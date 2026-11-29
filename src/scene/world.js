@@ -8,7 +8,7 @@ import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
 import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildCharter, buildMiller, HOVEL } from './structures.js';
-import { buildCart } from './cart.js';
+import { createCart } from './cart.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
@@ -22,9 +22,11 @@ const WINDOW_BY_DAY = new THREE.Color(0x4a2c16);
 const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
+// market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
+// cartClock: () => Date — the moment her day is read from
 // folk: { flaxwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour (?flaxwife=);
 //         stranger: () => has he yet to meet her }
-export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
+export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
 
@@ -63,7 +65,7 @@ export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
   };
   sky.refresh();
 
-  // home upgrades bought from the chapman: meshes pre-built, shown when owned
+  // home upgrades bought from the chapwoman: meshes pre-built, shown when owned
   const homeUpgrades = hovel.upgrades;
   function applyHomeUpgrades(ownedIds) {
     for (const [id, obj] of Object.entries(homeUpgrades)) {
@@ -150,40 +152,15 @@ export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
   scene.add(field.group);
   colliders.push(...field.colliders);
 
-  // the chapman's cart parks by the path on market days only — no cart, no
-  // collider, no prompt on other days (his wheel ruts stay painted year-round)
+  // the chapwoman's cart: by the path every day from opening to closing, up
+  // the east road before it and down the west road after (cart.js). Her
+  // colliders and the shop's E follow where she is; ?market=0 keeps her away
+  // altogether. (Her wheel ruts stay painted on her pitch at every hour.)
   let cart = null;
-  if (marketToday) {
-    const c = buildCart();
-    placeAt(c.group, LAYOUT.cart, 1.5);
-    const th = LAYOUT.cart.rotY;
-    // the mule stands ahead of the bed; his own collision circle
-    colliders.push({ x: LAYOUT.cart.x + 1.9 * Math.cos(th), z: LAYOUT.cart.z - 1.9 * Math.sin(th), r: 0.9 });
-    // the chapman's own world position (he stands off the cart's centre)
-    const chapman = makeAlive({
-      x: LAYOUT.cart.x + -0.3 * Math.cos(th) + -1.05 * Math.sin(th),
-      z: LAYOUT.cart.z - -0.3 * Math.sin(th) + -1.05 * Math.cos(th),
-      yaw: th,
-      forward: Math.PI, // he faces the path on local -z
-      sway: c.sway,
-      head: c.head,
-      gestures: [
-        // nudging a ware straight on the cart bed
-        { dur: 1.5, apply: (k) => { c.armCart.rotation.z = -1.0 + Math.sin(k * Math.PI) * 0.45; } },
-        // resettling his weight on the staff
-        { dur: 1.7, apply: (k) => { c.armStaff.rotation.z = 0.5 + Math.sin(k * Math.PI) * 0.35; } },
-      ],
-    });
-    let cartT = (LAYOUT.cart.x * 5.1) % Math.PI;
-    cart = {
-      chapman,
-      update(dt, playerPos) {
-        cartT += dt;
-        c.muleHead.rotation.z = -0.1 + Math.sin(cartT * 0.5) * 0.09; // dozy nod
-        c.muleTail.rotation.x = Math.sin(cartT * 2.1) * 0.3; // fly-swatting
-        chapman.update(dt, playerPos);
-      },
-    };
+  if (market !== 'never') {
+    cart = createCart({ terrainHeight, clock: cartClock, always: market === 'always' });
+    scene.add(cart.group);
+    colliders.push(...cart.colliders);
   }
 
   // hovel collision: axis-aligned wall/furniture rects (the hovel is unrotated)
@@ -284,7 +261,7 @@ export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
     { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     { id: 'guide', label: 'the Village Charter', x: LAYOUT.charter.x, z: LAYOUT.charter.z, radius: 2.2 },
-    millerSpot, // (the one object his rounds move: the prompt follows him)
+    millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },
     { id: 'ledger', label: 'the sleep ledger', x: hx + H.ledger.x, z: hz + H.ledger.z, radius: 1.5, insideOnly: true },
@@ -314,6 +291,7 @@ export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
   // is how far off that ridge's crest he may stand.
   field.spot = { id: 'field', label: 'the miller’s strip', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
   interactables.push(field.spot);
+  interactables.push(field.plough.spot); // the plough's handles: it moves the spot as it is wheeled about
 
   // The woman of the flax garth, the one neighbour who is at home: on her
   // bench, within, or at her door (src/folk/flaxwife.js). Her prompt hangs on
@@ -321,19 +299,7 @@ export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
   const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: folk.stranger });
   interactables.push(flaxwife.spot);
 
-  if (cart) {
-    // the chapman's side of the cart, in world coords (the cart is rotated)
-    const th = LAYOUT.cart.rotY;
-    const lx = -0.3;
-    const lz = -1.05;
-    interactables.push({
-      id: 'shop',
-      label: 'the chapman’s cart',
-      x: LAYOUT.cart.x + lx * Math.cos(th) + lz * Math.sin(th),
-      z: LAYOUT.cart.z - lx * Math.sin(th) + lz * Math.cos(th),
-      radius: 2.4,
-    });
-  }
+  if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
 
   // ambient life: smoke from the hovel's roof and the neighbours', motes, birds, butterflies
   const ambient = buildAmbient({

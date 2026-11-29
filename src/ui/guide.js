@@ -2,8 +2,8 @@
 // Every number here is read from config.js at render time, so re-tuning the
 // game can never leave the charter lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
+import { hourWords } from '../scene/cartday.js';
 
-const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const FIRE_LINES = {
   embers: 'cold embers',
@@ -89,17 +89,18 @@ export function renderGuide(guideBody) {
       </div>`
     : '';
 
-  // the chapman's section draws itself only while a shop exists in the config
+  // the chapwoman's section draws itself only while a shop exists in the config
   const marketSection = CONFIG.shop
     ? `<div class="sheet-section">
-        <h2>The Chapman&#8217;s Cart</h2>
-        <p class="muted">A peddler parks by the path on ${CONFIG.shop.marketWeekdays
-          .map((d) => WEEKDAY_NAMES[d])
-          .join(', ')}. He deals in comfort and swagger for coin — but virtue is not for sale,
-        at any price. No XP, no streak, no stamina changes hands at his cart.</p>
+        <h2>The Chapwoman&#8217;s Cart</h2>
+        <p class="muted">Every day a chapwoman keeps her cart by the path from
+        ${hourWords(CONFIG.shop.opens)} till ${hourWords(CONFIG.shop.closes)}. She leads her mule up the east
+        road a little before she opens, and on down the west road when she shuts. She deals in comfort
+        and swagger for coin — but virtue is not for sale, at any price. No XP, no streak, no stamina
+        changes hands at her cart.</p>
         ${
           CONFIG.chest
-            ? `<p class="muted">His bread keeps in the larder of the chest by thy cot — up to
+            ? `<p class="muted">Her bread keeps in the larder of the chest by thy cot — up to
               ${CONFIG.chest.larderCap} loaves — and a loaf eaten there mends every wound. Thy weapons
               hang on the peg rack by thy door (E): thou carriest one and choosest which, or hangest
               them all up to walk about empty-handed.</p>`
@@ -118,6 +119,10 @@ export function renderGuide(guideBody) {
         its turn — till, sow, weed, reap — and a job is all ${FM.rows} ridges. E at a ridge and he goes to its
         head and works his way along it to the other end; a step away stops him, and what is done stays done. The crop
         grows only across the days thou turnest up; a day missed costs nothing but the day.</p>
+        <p class="muted" style="margin-top:8px">The plough laid by outside the gate does the tilling quicker than the hoe.
+        E at its handles takes them, and it goes before thee: W walks it on, A and D bring it round, S draws it back.
+        Wheel it in at the gate, and E at a ridge ploughs it from end to end. C sets the plough down where it stands.
+        The same job and the same pay — only less of the day.</p>
         <div class="kv"><span>a day&#8217;s tilling, sowing or weeding</span><span class="v">${FM.wage} coins</span></div>
         <div class="kv"><span>the wheat brought in</span><span class="v">${FM.harvestPay} coins</span></div>
         <p class="muted" style="margin-top:8px">The field fills the purse and never a virtue:

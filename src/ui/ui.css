@@ -597,10 +597,10 @@ button:disabled {
 .deed-tag.tag-gold { color: #8a6d1c; }
 .deed-tag.tag-grim { color: #7a2e1f; }
 
-/* the chapman's price buttons sit at the end of a deed row */
+/* the chapwoman's price buttons sit at the end of a deed row */
 .deed button { flex-shrink: 0; padding: 3px 12px; font-size: 14px; align-self: center; }
 
-/* the chapman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
+/* the chapwoman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
 .deed.ware { align-items: center; padding: 5px 0; flex-wrap: wrap; }
 .deed.ware .deed-tag { align-self: center; }
 .ware-pic,
@@ -669,7 +669,7 @@ button.ware-pic:active { transform: translateY(1px); }
   letter-spacing: 1px;
   color: var(--ink-faded);
 }
-/* a ware above thy rank is shown, but faded, like a thing behind the chapman's counter;
+/* a ware above thy rank is shown, but faded, like a thing behind the chapwoman's counter;
    an empty larder fades its loaf the same way */
 .deed.ware.locked .ware-pic { opacity: 0.55; filter: grayscale(0.6) sepia(0.25); }
 
@@ -1664,4 +1664,41 @@ body.talking #caption, body.called #caption { display: none; }
   #talk .talk-line { font-size: 20px; min-height: 2.6em; margin-bottom: 6px; }
   #talk [data-reply] { font-size: 16px; padding: 5px 12px; }
   #talk .talk-aside { font-size: 14px; }
+}
+
+/* ---------- The miller's introduction ---------- */
+/* his likeness beside his words; the likeness goes above them on a narrow screen */
+.miller-meet { display: flex; gap: 18px; align-items: flex-start; margin-top: 14px; }
+.miller-face { flex: 0 0 150px; margin: 0; text-align: center; }
+.miller-svg {
+  display: block;
+  width: 150px;
+  height: 150px;
+  border: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+  background: rgba(255, 248, 220, 0.4);
+  box-shadow: inset 0 0 12px rgba(140, 105, 50, 0.2);
+}
+.miller-face figcaption { margin-top: 6px; font-size: 13px; font-style: italic; color: var(--ink-faded); }
+.miller-says { flex: 1; min-width: 0; }
+.miller-says p { margin: 0 0 10px; font-size: 16px; line-height: 1.4; }
+.miller-says h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: normal;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  color: var(--ink-faded);
+}
+.miller-after {
+  margin: 4px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--parchment-edge);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-faded);
+}
+.miller-actions { margin-top: 12px; text-align: center; }
+@media (max-width: 560px) {
+  .miller-meet { flex-direction: column; align-items: center; }
 }

@@ -142,6 +142,7 @@ function places(world) {
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
+    plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
   };
 }
@@ -383,7 +384,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, neighbor.',
+    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor.',
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
@@ -398,21 +399,21 @@ export const COMMANDS = [
     name: 'market',
     group: 'The village',
     usage: 'market on | off | auto',
-    about: 'Bring the chapman’s cart, send it away, or leave it to the weekday. Reloads.',
+    about: 'Keep the chapwoman’s cart by the path at every hour, keep her away, or leave her to her hours (auto). Reloads. To watch her come or go: time 7:58 or time 16:59.',
     run([word]) {
       if (!['on', 'off', 'auto'].includes(word)) fail('market on, market off, or market auto.');
       const url = new URL(location.href);
       if (word === 'auto') url.searchParams.delete('market');
       else url.searchParams.set('market', word === 'on' ? '1' : '0');
-      reloadWith({ on: 'The chapman is called to the village.', off: 'The chapman is sent on his way.', auto: 'The chapman keeps his own days again.' }[word], url.toString());
-      return 'Word is sent to the chapman…';
+      reloadWith({ on: 'The chapwoman stays by the path at every hour.', off: 'The chapwoman is sent on her way.', auto: 'The chapwoman keeps her own hours again.' }[word], url.toString());
+      return 'Word is sent to the chapwoman…';
     },
   },
   {
     name: 'give',
     group: 'The village',
     usage: `give <ware> | all`,
-    about: `Own one of the chapman’s wares without paying: ${itemIds().join(', ')}.`,
+    about: `Own one of the chapwoman’s wares without paying: ${itemIds().join(', ')}.`,
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
@@ -513,8 +514,8 @@ export const COMMANDS = [
   {
     name: 'reset',
     group: 'Starting over',
-    usage: 'reset stamina | hp | daily | weekly | monthly | quests | dummy | rats | farm | world',
-    about: 'Put one thing back as it began. “reset world” starts the whole test world over.',
+    usage: 'reset stamina | hp | daily | weekly | monthly | quests | dummy | rats | farm | miller | world',
+    about: 'Put one thing back as it began. “reset miller” makes him a stranger again, to hear his introduction over. “reset world” starts the whole test world over.',
     run([word], game) {
       const s = getState();
       switch (word) {
@@ -543,13 +544,17 @@ export const COMMANDS = [
           s.farm = { stage: 0, done: [], workedOn: null, part: {} };
           commit('farm');
           return 'The strip lies in stubble, waiting to be tilled.';
+        case 'miller':
+          delete s.met;
+          commit();
+          return 'The miller has never set eyes on thee. Go near him to be introduced.';
         case 'world':
           wipeSave();
           realClock();
           reloadWith('The test world begins anew. (Thy own commands are kept.)');
           return 'The test world is begun again…';
         default:
-          return fail('Reset what? stamina, hp, daily, weekly, monthly, quests, dummy, rats, farm or world.');
+          return fail('Reset what? stamina, hp, daily, weekly, monthly, quests, dummy, rats, farm, miller or world.');
       }
     },
   },

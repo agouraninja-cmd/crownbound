@@ -24,9 +24,11 @@ R, ST, SL, PL, FM = C['rewards'], C['stamina'], C['sleep'], C['player'], C['farm
 KING = C['ranks'][-1]['totalLevels']
 ITEM = {i['id']: i for i in C['shop']['items']}
 FOLK = C['folk']['flaxwife']
-DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-market = [DAYS[n] for n in C['shop']['marketWeekdays']]
-MARKET = ', '.join(market[:-1]) + ' and ' + market[-1]
+def hour_words(h):  # 8 -> "8 AM", 17 -> "5 PM", 8.5 -> "8:30 AM" (as cartday.js hourWords)
+    whole = int(h)
+    mins = round((h - whole) * 60)
+    return f"{(whole + 11) % 12 + 1}{f':{mins:02d}' if mins else ''} {'AM' if whole < 12 else 'PM'}"
+OPENS, CLOSES = hour_words(C['shop']['opens']), hour_words(C['shop']['closes'])
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
 # the prose below speaks of "two dozen" neighbors' houses: stop here if the village has changed
 assert C['houses'] == 24, f"the guide says two dozen houses; the layout has {C['houses']}"
@@ -121,10 +123,10 @@ fill(tour, [
     ["The flax garth", f"The house with dyed yarn hanging under its eaves, a little way from your hovel. **{FOLK['name']}** lives here — the first neighbor with a name, and your first friend. By day she is often on the bench by her door, sewing; when she is indoors, knock (E at her door) and she comes — after dark with a rushlight in her hand. The first time you come near she calls out to you, and in that first talk she asks your name: that is where your character is named (it shows over your rank, and the Tome lets you change it). After that she is a friend to visit — ask what she is making, or for a word of advice about how your day stands. A talk with her earns nothing: no XP, no coins."],
     ["The campfire", f"The living face of your streak. It swells and shrinks with your discipline — see The Streak below. Stand still beside it for {WORDS.get(PL['sitDelay'], PL['sitDelay'])} seconds and he sits down to warm his hands."],
     ["The training dummy", "Whack it for a trickle of Athleticism XP, with sharply diminishing returns each day."],
-    ["The granary and the miller", f"{WORDS[C['rats']['count']].capitalize()} rats prowl the yard, and the miller walks his rounds there. He pays a bounty per tail; E beside him tells the day’s tally."],
+    ["The granary and the miller", f"{WORDS[C['rats']['count']].capitalize()} rats prowl the yard, and the miller walks his rounds there. The first time you come near him he introduces himself — who he is, the bounty he pays per tail, and the wage for work on his strip. After that, E beside him tells the day’s tally."],
     ["The miller’s strip", "A fenced wheat field out past the granary to the north-east, at the end of a cart track. One job a day — see The Miller’s Strip."],
     ["The Exchequer", "A money-changer’s booth by the path — checkered counting cloth, scales, and a clerk. E at the counter opens the Treasury, where your real savings are tracked."],
-    ["The chapman’s cart", f"A mule cart parked by the path on market days only — {MARKET}. E opens the shop."],
+    ["The chapwoman’s cart", f"A mule cart by the path every day from {OPENS} to {CLOSES}. E opens the shop."],
 ])
 
 # ---- quests ----
@@ -168,7 +170,7 @@ s1 = para_after(h, BODY, "The moment stamina reaches zero, the day’s play is o
 s2 = para_after(s1, BODY, "From bed you can still open the Quest Board, the Tome and the Exchequer. If no daily deed is done yet today, completing one from bed **refills the pool and gets him up**. Once a daily deed is done, a second emptying is final until tomorrow. “Retire for the night” on the card marks your real bedtime; the walk home does not.")
 
 # ---- combat ----
-c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); the chapman sells a cudgel (damage {ITEM['cudgel']['damage']}) and, to a {ITEM['quarterstaff']['minRank']}, a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach).")
+c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); the chapwoman sells a cudgel (damage {ITEM['cudgel']['damage']}) and, to a {ITEM['quarterstaff']['minRank']}, a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach).")
 
 steps = C['dummy']
 curve = f"**{steps[0]['xp']} XP** per hit for the first {steps[0]['upTo']} hits" + ''.join(f", **{s_['xp']} XP** until {s_['upTo']} hits" for s_ in steps[1:])
@@ -178,12 +180,13 @@ set_text(P[24], f"{WORDS[C['rats']['count']].capitalize()} rats haunt the granar
 # ---- the miller's strip (after Death) ----
 fh = para_after(P[26], H2, "The Miller’s Strip")
 f1 = para_after(fh, BODY, f"The farming job. The strip is a fenced field of **{FM['rows']} ridges**, entered by its gate. There is **one job per real day**, each in its turn: **till, sow, weed, reap**. A job is every ridge — press E at a ridge and he goes to its head and works his way along it to the other end with the hoe, the sowing hand or the sickle, the ridge changing as he goes. Step away and he stops; the stretch done stays done, and E takes him back to it. Finish the last ridge and the miller pays: **+{FM['wage']} coins** for a day’s tilling, sowing or weeding, **+{FM['harvestPay']} coins** for the harvest.")
+f1 = para_after(f1, BODY, "**The plough** laid by outside the gate does the tilling quicker than the hoe. Press E at its handles to take them, and it goes before you: W walks it on, A and D bring it round (it turns like a cart, and a fence stops it), S draws it back. Wheel it in at the gate and press E at a ridge — he brings it round, draws it back to the ridge’s head and ploughs the ridge from end to end. C sets the plough down where it stands; with it in hand he cannot swing, leap or roll. It is the same job for the same pay, only less of the day — and where the plough is left is not saved: it is back by the gate when the game is next opened.")
 f2 = para_after(f1, BODY, "The crop grows only across the days you turn up: shoots the night after sowing, ripe wheat the night after weeding. Nothing spoils — a missed day costs only the day, and a half-done job keeps its ridges. Field work pays **coins only**: no XP, no stamina cost, no streak. Virtue is still earned only by real deeds.")
 
 # ---- wealth ----
 fill(purses, [
     ["", "What it is", "Where"],
-    ["Coins", "Quest spoils, rat bounties and field wages. Spent at the chapman’s cart on gear, home comforts and bread.", "Shown on the HUD and in the Tome"],
+    ["Coins", "Quest spoils, rat bounties and field wages. Spent at the chapwoman’s cart on gear, home comforts and bread.", "Shown on the HUD and in the Tome"],
     ["The Treasury", "Your real-world savings, tracked by hand against a goal. Game coins never convert into it and it pays no coins; a savings goal won earns Intelligence XP, its one reward.", "The Exchequer’s counting table"],
 ])
 set_text(P[29], "The Treasury is real money, on your honor. A coffer fills with coin as your savings near the goal, beside your savings in large numerals and a track to the goal that shows how far you are and when your monthly pledge gets you there.")
@@ -197,9 +200,9 @@ for kind, line in [
 ]:
     w = para_after(w, kind, line)
 
-# ---- the chapman's cart ----
-ch = para_after(w, H2, "The Chapman’s Cart")
-c1 = para_after(ch, BODY, f"The chapman parks by the path on **market days only — {MARKET}**. Each ware has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule:** coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
+# ---- the chapwoman's cart ----
+ch = para_after(w, H2, "The Chapwoman’s Cart")
+c1 = para_after(ch, BODY, f"The chapwoman keeps her cart by the path **every day from {OPENS} to {CLOSES}**, by your own clock. A little before she opens you can watch her lead her mule and cart up the east road into the village, and at closing she packs up and leads them on down the west road. If you are at her wares when she shuts, she waits for you to finish. Each ware has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule:** coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
 wares = table_after(c1, quests, [
     ["Ware", "Price", "What it does"],
     ["An oaken cudgel", coins(ITEM['cudgel']['price']), f"A weapon: damage {ITEM['cudgel']['damage']}"],
@@ -235,14 +238,14 @@ set_text(P[39], "Your save lives only in this browser, and separately for each a
 # ---- the proving ground (after Saving) ----
 ph = para_after(P[39], H2, "The Proving Ground (the Test World)")
 t1 = para_after(ph, BODY, "A second world for trying things out, kept wholly apart from your real one. Open it from **The Proving Ground** at the bottom of the Tome, or add **?test=1** to the game’s address (**https://agouraninja-cmd.github.io/crownbound/?test=1**). It has a save of its own: nothing done there changes your real chronicle, and a dark banner across the top of the screen always says which world you are in. **Leave** on the banner takes you back.")
-t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **market on**, **give cudgel**, **neighbor out** (the woman of the flax garth sat on her bench; **neighbor in**, **neighbor forget** to meet her afresh), **name wat**, **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop, market days and the dawn can all be tried in one sitting. **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
+t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **market on**, **give cudgel**, **neighbor out** (the woman of the flax garth sat on her bench; **neighbor in**, **neighbor forget** to meet her afresh), **name wat**, **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop and the dawn can all be tried in one sitting (and **time 7:58** shows the chapwoman coming up the road). **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
 t3 = para_after(t2, BODY, "You can make commands of your own. Type **make fresh = stamina full; heal; coins 1000** and from then on **fresh** runs all three; **forget fresh** unmakes it. Your own commands stay in the browser even when the test world is begun again.")
 
 # ---- the road ahead ----
 fill(road, [
     ["Version", "What comes"],
     ["v2 — The Living Village", "Villagers with AI-driven dialogue. Already here: the Sage, the Chronicler’s weekly entries, and the first neighbor to be met and talked with — the woman of the flax garth (her words are written, not yet the AI’s)"],
-    ["v3 — Coin & Commerce", "Festival mini-games, rotating cart stock, more gear and home upgrades. Already here: the chapman’s cart"],
+    ["v3 — Coin & Commerce", "Festival mini-games, rotating cart stock, more gear and home upgrades. Already here: the chapwoman’s cart"],
     ["v4 — Bonds & Bloodline", "Relationships, courtship, marriage, family — gated by sustained streaks"],
     ["v5 — The Ascension Arc", "Squire, Knight, and Lord chapters, real enemies, the militia, and the Coronation ceremony (the crowning itself already happens at King)"],
 ])

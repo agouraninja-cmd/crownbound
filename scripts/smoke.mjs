@@ -75,9 +75,15 @@ try {
 
   // What the E-prompt says once it says anything (up to 4s). A fixed wait can
   // fall between two frames where the software renderer manages ~3fps.
+  // A hidden prompt keeps its last words, so the step that moved the player
+  // must be drawn first (two frames), or the old prompt is read as the new.
   const promptOffered = async () => {
     const el = () => document.getElementById('interact-prompt').textContent;
-    await page.waitForFunction(() => document.getElementById('interact-prompt').textContent.length > 0, { timeout: 4000 }).catch(() => {});
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await page.waitForFunction(() => {
+      const p = document.getElementById('interact-prompt');
+      return !p.classList.contains('hidden') && p.textContent.length > 0;
+    }, { timeout: 4000 }).catch(() => {});
     return page.evaluate(el);
   };
 
@@ -1840,7 +1846,7 @@ try {
         daily: text.includes(`+${C.rewards.daily.xp} XP`),
         caps: text.includes(`${C.stamina.baseCap}`) && text.includes(`${C.stamina.questCap}`),
         king: text.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
-        market: !C.shop || text.includes('Chapman'),
+        market: !C.shop || (text.includes('Chapwoman') && text.includes(window.__game.cartday.hourWords(C.shop.opens)) && text.includes(window.__game.cartday.hourWords(C.shop.closes))),
       };
     });
     console.log('charter:', JSON.stringify(charter));
@@ -1850,7 +1856,7 @@ try {
     if (!charter.daily) errors.push('guide: daily reward not drawn from config');
     if (!charter.caps) errors.push('guide: stamina caps not drawn from config');
     if (!charter.king) errors.push('guide: rank ladder not drawn from config');
-    if (!charter.market) errors.push('guide: shop is configured but the charter is silent on market days');
+    if (!charter.market) errors.push('guide: shop is configured but the charter does not give the chapwoman’s hours');
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
     // frame the post from the northwest so the parchment faces the camera
@@ -2389,17 +2395,18 @@ try {
     }
     console.log('miller moved:', moved.toFixed(2));
     if (moved < 0.8) errors.push('alive: the miller never walked his rounds');
-    await page.evaluate(() => {
+    // stood on the far side of him from his post: out of the post's reach, within his own
+    const far = await page.evaluate(() => {
       const g = window.__game;
       const at = g.miller.at();
-      g.player.pos.x = at.x - 0.8;
-      g.player.pos.z = at.z - 0.6;
+      const post = g.layout.LAYOUT.miller;
+      const d = Math.hypot(at.x - post.x, at.z - post.z);
+      g.player.pos.x = at.x + ((at.x - post.x) / d) * 1.4;
+      g.player.pos.z = at.z + ((at.z - post.z) / d) * 1.4;
+      return Math.hypot(g.player.pos.x - post.x, g.player.pos.z - post.z);
     });
-    await new Promise((r) => setTimeout(r, 500));
-    const followPrompt = await page.evaluate(
-      () => document.getElementById('interact-prompt').textContent
-    );
-    console.log('follow prompt:', JSON.stringify(followPrompt));
+    const followPrompt = await promptOffered();
+    console.log('follow prompt:', JSON.stringify(followPrompt), 'from his post:', far.toFixed(2));
     if (!followPrompt.includes('miller'))
       errors.push(`alive: prompt "${followPrompt}" did not follow the walking miller`);
   } else if (scenario === 'sage') {
@@ -2555,7 +2562,7 @@ try {
     else if (!shown[0].includes('ball court')) errors.push('chronicle: Tome journal is not newest-first');
     await page.screenshot({ path: 'scripts/smoke-chronicle.png' });
   } else if (scenario === 'market') {
-    // 1) force a market day (any real weekday) and seed a fat purse
+    // 1) keep her stall open at every hour (market=1) and seed a fat purse
     await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     if (!(await page.evaluate(() => !!window.__game.cart)))
@@ -2572,12 +2579,12 @@ try {
     // 2) the prompt offers the cart; E opens the shop
     await page.evaluate(() => {
       const g = window.__game;
-      g.player.pos.x = 1.5; // on the path, the chapman's side
+      g.player.pos.x = 1.5; // on the path, the chapwoman's side
       g.player.pos.z = 9.0;
     });
     const prompt = await promptOffered();
     console.log('prompt:', JSON.stringify(prompt));
-    if (!prompt.includes('chapman')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
+    if (!prompt.includes('chapwoman')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
     await page.keyboard.press('KeyE');
     await new Promise((r) => setTimeout(r, 300));
     if (await page.evaluate(() => document.getElementById('shop-panel').classList.contains('hidden')))
@@ -2766,7 +2773,7 @@ try {
       g.player.pos.z = 9.0;
     });
 
-    // 7) cart portrait, then the empty spot on a non-market day
+    // 7) cart portrait, then the empty pitch with her kept away (market=0)
     await page.evaluate(() => window.__game.orbitCam.setView(-1.1, 0.3, 5.5));
     await new Promise((r) => setTimeout(r, 600));
     await page.screenshot({ path: 'scripts/smoke-market.png' });
@@ -2785,6 +2792,235 @@ try {
     console.log('off-day:', JSON.stringify({ cart: offDay.cart, promptHidden: offPrompt }));
     if (offDay.cart !== null) errors.push('market: cart present though market=0');
     if (!offPrompt) errors.push('market: something still prompts at the empty spot');
+  } else if (scenario === 'cart') {
+    // The chapwoman's day, by the clock: up the east road a little before
+    // she opens, her stall open till closing, off down the west road after.
+    // The clock is pinned through cart.setClock; her feet are quickened
+    // (cart.hurry) where the walk itself is not what is being checked.
+    // 0) opened at seven in the morning: her pitch empty — no cart, no prompt,
+    //    and no nod to him from nobody
+    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
+    await new Promise((r) => setTimeout(r, 1200));
+    const dawn = await page.evaluate(() => ({
+      phase: window.__game.cart.phase(),
+      shown: window.__game.cart.group.visible,
+      greeted: window.__game.cart.chapman.greetedYet(),
+      promptHidden: document.getElementById('interact-prompt').classList.contains('hidden'),
+    }));
+    console.log('loaded at 7:00:', JSON.stringify(dawn));
+    if (dawn.phase !== 'before' || dawn.shown || !dawn.promptHidden) errors.push(`cart: something at her pitch on a 7:00 load -> ${JSON.stringify(dawn)}`);
+    if (dawn.greeted) errors.push('cart: she greeted him from an empty pitch');
+
+    await page.goto(`http://localhost:${PORT}/?smoke=cart${DAY}`, { waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    const at = (h, m, s = 0) => `${h}:${m}:${s}`;
+    // pin her clock to a moment (running on from it, or held) — evaluated in the page
+    const pin = (hms, run = true) =>
+      page.evaluate(({ hms, run }) => {
+        const g = window.__game;
+        const [h, m, s] = hms.split(':').map(Number);
+        const d = new Date();
+        d.setHours(h, m, s, 0);
+        const t0 = performance.now();
+        g.cart.setClock(run ? () => new Date(d.getTime() + performance.now() - t0) : () => d);
+      }, { hms, run });
+    const cartNow = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const c = g.cart;
+        const [bed, mule] = c.colliders;
+        return {
+          phase: c.phase(),
+          d: c.distance(),
+          shown: c.group.visible,
+          x: c.group.position.x,
+          z: c.group.position.z,
+          off: c.spot.off,
+          bed: [bed.x, bed.z],
+          mule: [mule.x, mule.z],
+          toasts: window.__toastLog || [],
+          shop: !document.getElementById('shop-panel').classList.contains('hidden'),
+        };
+      });
+    // every toast raised from here on, kept (they fade before they can be read)
+    const words = await page.evaluate(() => {
+      window.__toastLog = [];
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+      }).observe(document.getElementById('toasts'), { childList: true });
+      const g = window.__game;
+      return { opens: g.cartday.hourWords(g.CONFIG.shop.opens), closes: g.cartday.hourWords(g.CONFIG.shop.closes) };
+    });
+    const waitPhase = (phase, ms = 15000) =>
+      page.waitForFunction((p) => window.__game.cart.phase() === p, { timeout: ms, polling: 'raf' }, phase).then(() => true, () => false);
+
+    // 1) the timetable: on the road a little before she opens, gone soon after she shuts
+    const tt = await page.evaluate(() => {
+      const g = window.__game;
+      const { cartDay, timetable, ROAD_IN, ROAD_OUT } = g.cartday;
+      const T = timetable();
+      const S = g.CONFIG.shop;
+      return {
+        T, opens: S.opens * 3600, closes: S.closes * 3600, roadIn: ROAD_IN.length, roadOut: ROAD_OUT.length,
+        at7: cartDay(7 * 3600).phase, at759: cartDay(T.sets + 10).phase, at8: cartDay(S.opens * 3600).phase,
+        at13: cartDay(13 * 3600).phase, at5: cartDay(S.closes * 3600 + 1).phase, at6: cartDay(18 * 3600).phase,
+      };
+    });
+    console.log('timetable:', JSON.stringify(tt));
+    if (!(tt.T.sets < tt.opens && tt.opens - tt.T.sets < 300)) errors.push(`cart: she does not set out a little before opening -> ${tt.opens - tt.T.sets}s before`);
+    if (tt.T.closes !== tt.closes || tt.T.gone - tt.closes > 300) errors.push(`cart: she is not gone soon after closing -> ${tt.T.gone - tt.closes}s after`);
+    const phases = [tt.at7, tt.at759, tt.at8, tt.at13, tt.at5, tt.at6].join(' ');
+    if (phases !== 'before coming stall stall packing after') errors.push(`cart: her day reads ${phases}`);
+
+    // 2) her roads are clear: the cart, the mule and she, at every step along
+    //    both, keep off every collider in the village (her own two aside)
+    const clear = await page.evaluate(() => {
+      const g = window.__game;
+      const own = new Set(g.cart.colliders);
+      const cols = g.colliders.filter((c) => !own.has(c));
+      const gap = (x, z) => {
+        let best = Infinity;
+        for (const c of cols) {
+          let d;
+          if (c.r !== undefined) d = Math.hypot(x - c.x, z - c.z) - c.r;
+          else if (c.cos !== undefined) {
+            const dx = x - c.x, dz = z - c.z;
+            const u = dx * c.cos - dz * c.sin, w = dx * c.sin + dz * c.cos;
+            d = Math.hypot(Math.max(Math.abs(u) - c.halfX, 0), Math.max(Math.abs(w) - c.halfZ, 0));
+          } else d = Math.hypot(Math.max(c.minX - x, 0, x - c.maxX), Math.max(c.minZ - z, 0, z - c.maxZ));
+          best = Math.min(best, d);
+        }
+        return best;
+      };
+      const foot = [];
+      for (let x = -1.1; x <= 1.01; x += 0.35) for (const z of [-0.9, 0, 0.9]) foot.push([x, z]);
+      for (let x = 1.2; x <= 2.81; x += 0.4) for (const z of [-0.45, 0, 0.45]) foot.push([x, z]);
+      foot.push([2.4, -0.7]); // she, at the mule's head
+      const out = {};
+      for (const [name, road] of [['in', g.cartday.ROAD_IN], ['out', g.cartday.ROAD_OUT]]) {
+        let worst = Infinity;
+        for (let d = 0; d <= road.length; d += 0.5) {
+          const p = road.at(d);
+          const c = Math.cos(p.rotY), s = Math.sin(p.rotY);
+          for (const [lx, lz] of foot) worst = Math.min(worst, gap(p.x + lx * c + lz * s, p.z - lx * s + lz * c));
+        }
+        out[name] = +worst.toFixed(2);
+      }
+      return out;
+    });
+    console.log('roads clear by:', JSON.stringify(clear));
+    if (!(clear.in > 0.3)) errors.push(`cart: the road in passes within ${clear.in} of something solid`);
+    if (!(clear.out > 0.3)) errors.push(`cart: the road out passes within ${clear.out} of something solid`);
+
+    // 3) at one in the afternoon her stall is open, and E is offered at it
+    const noon = await cartNow();
+    if (noon.phase !== 'stall' || noon.off || !noon.shown) errors.push(`cart: not open at 13:00 -> ${JSON.stringify(noon)}`);
+    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
+    const openPrompt = await promptOffered();
+    if (!openPrompt.includes('chapwoman')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
+
+    // 4) seven in the morning: nobody there — no cart, nothing solid, no prompt
+    await pin(at(7, 0));
+    await waitPhase('before', 4000);
+    await new Promise((r) => setTimeout(r, 800));
+    const seven = await cartNow();
+    const sevenPrompt = await page.evaluate(() => document.getElementById('interact-prompt').classList.contains('hidden'));
+    console.log('7:00:', JSON.stringify({ ...seven, toasts: undefined, promptHidden: sevenPrompt }));
+    if (seven.phase !== 'before' || seven.shown || seven.bed[0] < 1000 || seven.mule[0] < 1000) errors.push(`cart: still about at 7:00 -> ${JSON.stringify(seven)}`);
+    if (!sevenPrompt) errors.push('cart: something prompts at her empty pitch at 7:00');
+
+    // 5) half a minute after she sets out: on the east road, walking, the
+    //    shop shut; the cart moves along it
+    await page.evaluate(() => { const g = window.__game; g.player.pos.x = -5; g.player.pos.z = 4; });
+    const setOut = tt.T.sets + 30;
+    await pin(`${Math.floor(setOut / 3600)}:${Math.floor(setOut / 60) % 60}:${Math.floor(setOut % 60)}`);
+    await waitPhase('coming', 4000);
+    const c1 = await cartNow();
+    await new Promise((r) => setTimeout(r, 1500));
+    const c2 = await cartNow();
+    console.log('coming:', JSON.stringify({ d1: c1.d, d2: c2.d, z: c2.z, off: c2.off }));
+    if (c1.phase !== 'coming' || !c1.shown || !c1.off) errors.push(`cart: not coming, shown and shut at 30s past setting out -> ${JSON.stringify(c1)}`);
+    if (!(c1.z > 20)) errors.push(`cart: not on the east road -> z ${c1.z}`);
+    if (!(c2.d > c1.d + 0.5)) errors.push(`cart: did not move along the road (${c1.d} → ${c2.d})`);
+    if (Math.hypot(c2.mule[0] - c2.x, c2.mule[1] - c2.z) > 2.0) errors.push('cart: the mule’s collider does not follow the cart');
+    // her screenshot on the road, held still
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.cart.hurry(1e-6);
+      const q = g.cartday.ROAD_IN.at(g.cart.distance() + 2.2);
+      g.player.pos.x = q.x - 0.5 * Math.sin(q.rotY);
+      g.player.pos.z = q.z - 0.5 * Math.cos(q.rotY);
+      g.player.vel.set(0, 0);
+      g.player.mesh.group.scale.setScalar(0.001);
+      g.orbitCam.setView(-q.rotY - 1.6, 0.12, 3.4); // from ahead of her, on her side of the road
+    });
+    await new Promise((r) => setTimeout(r, 2500));
+    await page.screenshot({ path: 'scripts/smoke-cart.png' });
+    await page.evaluate(() => { const g = window.__game; g.player.mesh.group.scale.setScalar(1); g.cart.hurry(1); });
+
+    // 6) he stands in the road ahead of the mule: she waits; he steps aside: on she comes
+    const blockAt = await page.evaluate(() => {
+      const g = window.__game;
+      const q = g.cartday.ROAD_IN.at(g.cart.distance());
+      g.player.pos.x = q.x + 3.3 * Math.cos(q.rotY) + 0.4 * Math.sin(q.rotY);
+      g.player.pos.z = q.z - 3.3 * Math.sin(q.rotY) + 0.4 * Math.cos(q.rotY);
+      g.player.vel.set(0, 0);
+      return g.cart.distance();
+    });
+    await new Promise((r) => setTimeout(r, 1500));
+    const held = await page.evaluate(() => window.__game.cart.distance());
+    await page.evaluate(() => { const g = window.__game; g.player.pos.x = -5; g.player.pos.z = 4; });
+    await new Promise((r) => setTimeout(r, 1500));
+    const freed = await page.evaluate(() => window.__game.cart.distance());
+    console.log('held up:', JSON.stringify({ blockAt, held, freed }));
+    if (held - blockAt > 0.15) errors.push(`cart: she walked on into him (${blockAt} → ${held})`);
+    if (!(freed > held + 0.5)) errors.push(`cart: she did not walk on once he stepped aside (${held} → ${freed})`);
+
+    // 7) quicker feet for the rest of the walk: onto her pitch, a few steps
+    //    to her place, and the stall opens with a word of it
+    await page.evaluate(() => window.__game.cart.hurry(25));
+    const opened = await waitPhase('stall', 20000);
+    const o = await cartNow();
+    console.log('opened:', JSON.stringify({ phase: o.phase, x: o.x, z: o.z, off: o.off, toasts: o.toasts }));
+    if (!opened || o.off) errors.push(`cart: the stall never opened -> ${JSON.stringify(o)}`);
+    if (Math.hypot(o.x - 3.2, o.z - 8.5) > 0.05) errors.push(`cart: not on her pitch -> (${o.x}, ${o.z})`);
+    if (!o.toasts.some((t) => t.includes('chapwoman') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
+    if (!o.toasts.some((t) => t.includes('chapwoman has come') && t.includes(words.closes)))
+      errors.push('cart: no word of the stall opening, with its closing hour');
+
+    // 8) closing time with the shop open: she waits for him to finish
+    await page.evaluate(() => { const g = window.__game; g.cart.hurry(1); g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
+    await promptOffered();
+    await page.keyboard.press('KeyE');
+    await new Promise((r) => setTimeout(r, 400));
+    await pin(at(17, 0, 10));
+    await new Promise((r) => setTimeout(r, 1500));
+    const waiting = await cartNow();
+    if (!waiting.shop || waiting.phase !== 'stall') errors.push(`cart: she did not wait while the shop was open at closing -> ${waiting.phase}, shop ${waiting.shop}`);
+    await page.keyboard.press('Escape');
+    const packed = await waitPhase('packing', 4000);
+    if (!packed) errors.push(`cart: she did not pack up once the shop was shut -> ${(await cartNow()).phase}`);
+    await page.evaluate(() => window.__game.cart.hurry(25));
+
+    // 9) the road out, and gone: nothing solid left, no prompt, a word of her going
+    const gone = await waitPhase('after', 20000);
+    await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
+    await new Promise((r) => setTimeout(r, 800));
+    const g6 = await cartNow();
+    const gonePrompt = await page.evaluate(() => document.getElementById('interact-prompt').classList.contains('hidden'));
+    console.log('gone:', JSON.stringify({ phase: g6.phase, shown: g6.shown, bed: g6.bed, promptHidden: gonePrompt, toasts: g6.toasts }));
+    if (!gone || g6.shown || g6.bed[0] < 1000) errors.push(`cart: not gone after closing -> ${JSON.stringify(g6)}`);
+    if (!gonePrompt) errors.push('cart: something still prompts at her pitch after she has gone');
+    if (!g6.toasts.some((t) => t.includes('packs up') && t.includes(words.opens)))
+      errors.push('cart: no word of her packing up, with the hour she comes again');
+
+    // 10) the clock put back to the afternoon: her stall stands again at once
+    await pin(at(13, 0));
+    const back = await waitPhase('stall', 4000);
+    const b = await cartNow();
+    if (!back || b.off || !b.shown) errors.push(`cart: not back on her pitch at 13:00 -> ${JSON.stringify(b)}`);
   } else if (scenario === 'farm') {
     // The miller's strip. A v10 save gains a fallow field; E at a ridge works
     // it (tool in hand, the ridge redrawn, no pay yet); the last ridge
@@ -3116,6 +3352,363 @@ try {
     });
     await new Promise((r) => setTimeout(r, 2600));
     await page.screenshot({ path: 'scripts/smoke-farm.png' });
+  } else if (scenario === 'plough') {
+    // The plough by the field gate, on a blank save (a tilling day). E at its
+    // handles takes them; it goes where he goes, turning like a cart, and
+    // stops at a fence; E at a ridge ploughs it; C sets it down. Every step of
+    // the player is taken by hand (the loop's own are stopped), so the numbers
+    // do not hang on the frame rate; the prompts are the loop's and are waited for.
+    await page.evaluate(() => {
+      const g = window.__game;
+      const p = g.player;
+      const DT = 1 / 60;
+      const real = p.update;
+      p.update = () => {};
+      const pl = g.field.plough;
+      const inField = () => g.field.toField(p.pos.x, p.pos.z);
+      window.__pl = {
+        key: (code, down) => window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code })),
+        run: (seconds, yaw = p.facing + Math.PI) => {
+          for (let i = 0; i < Math.round(seconds / DT); i++) real(DT, yaw, g.colliders);
+        },
+        // step until `done()` or `max` seconds; how long it took, or -1. `each` is called every step.
+        until: (done, max = 30, each = null) => {
+          for (let i = 0; i < max / DT; i++) {
+            if (done()) return i * DT;
+            real(DT, p.facing + Math.PI, g.colliders);
+            if (each) each();
+          }
+          return done() ? max : -1;
+        },
+        // set him down (plough and all, if it is in his hands) at a spot on the strip
+        put: (u, v, facing) => {
+          const w = g.field.ridgePoint(0, u, v - g.field.toField(g.field.ridgePoint(0, 0).x, g.field.ridgePoint(0, 0).z).v);
+          p.pos.x = w.x;
+          p.pos.z = w.z;
+          p.vel.set(0, 0);
+          if (facing !== undefined) p.facing = facing;
+          real(DT, 0, g.colliders);
+        },
+        // how far his fists are from the handles' ends
+        fists: () => {
+          p.mesh.group.updateMatrixWorld(true);
+          return [0, 1].map((i) => {
+            const fist = p.mesh.arms[i].fore.localToWorld(p.mesh.arms[i].fore.position.clone().set(0, -0.27, 0));
+            return fist.distanceTo(pl.hands[i]);
+          });
+        },
+        // the front of the wheels, on the strip
+        nose: () => g.field.toField(p.pos.x + Math.sin(p.facing) * pl.nose, p.pos.z + Math.cos(p.facing) * pl.nose),
+        read: () => {
+          const f = inField();
+          const prompt = document.getElementById('interact-prompt');
+          const st = g.getState();
+          return {
+            mode: p.mode, haul: !!p.haul, held: pl.held, working: pl.working, u: f.u, v: f.v, facing: p.facing,
+            stick: p.mesh.weapon.visible, hoe: p.mesh.tools.hoe.visible, airborne: p.airborne,
+            backing: p.work?.backing ?? null, route: !!p.route,
+            parked: g.colliders.filter((c) => c.x > 1e5).length,
+            prompt: prompt.classList.contains('hidden') ? '' : prompt.textContent,
+            farm: JSON.parse(JSON.stringify(st.farm)), coins: st.coins, stamina: st.stamina.current, job: g.farmJob(),
+            toasts: document.getElementById('toasts').textContent,
+          };
+        },
+      };
+    });
+    const read = () => page.evaluate(() => window.__pl.read());
+    const promptSays = (text, ms = 6000) =>
+      page.waitForFunction((t) => { const el = document.getElementById('interact-prompt'); return !el.classList.contains('hidden') && el.textContent.includes(t); }, { timeout: ms, polling: 100 }, text).then(() => true, () => false);
+    const pause = () => new Promise((r) => setTimeout(r, 350));
+    const F = await page.evaluate(() => {
+      const g = window.__game;
+      const L = g.layout.LAYOUT.field;
+      return { HL: g.field.halfLength, HW: (g.field.rows * L.spacing) / 2, margin: L.margin, spacing: L.spacing, rows: g.field.rows, along: Math.PI / 2 + L.rotY, C: g.CONFIG.farm, walk: g.CONFIG.player.walkSpeed, reach: g.field.plough.reach, nose: g.field.plough.nose };
+    });
+    const rowV = (row) => (row - (F.rows - 1) / 2) * F.spacing;
+
+    // 1) laid by outside the gate: solid, and its handles offer themselves
+    const laid = await page.evaluate(() => {
+      const g = window.__game;
+      const pl = g.field.plough;
+      const st = { ...pl.stand };
+      const body = { x: st.x + Math.sin(st.facing) * 1.9, z: st.z + Math.cos(st.facing) * 1.9 }; // the middle of it
+      g.player.respawn(body.x, body.z);
+      window.__pl.run(0.1);
+      const pushed = Math.hypot(g.player.pos.x - body.x, g.player.pos.z - body.z);
+      g.player.respawn(st.x - 0.7, st.z - 0.5);
+      window.__pl.run(0.1);
+      const f = g.field.toField(st.x, st.z);
+      return { held: pl.held, pushed, u: f.u, v: f.v, shown: pl.group.visible && !!pl.group.parent };
+    });
+    console.log('laid by:', JSON.stringify(laid));
+    if (laid.held || !laid.shown) errors.push(`plough: laid by, it is held ${laid.held} / shown ${laid.shown}`);
+    if (!(laid.pushed > 0.3)) errors.push(`plough: a man set inside it was moved ${laid.pushed.toFixed(2)} — it is not solid`);
+    if (!(Math.abs(laid.v) > F.HW + F.margin)) errors.push(`plough: it lies at v ${laid.v.toFixed(2)}, inside the fence`);
+    if (!(await promptSays('take the plough'))) errors.push(`plough: prompt "${(await read()).prompt}" does not offer the handles`);
+
+    // 2) E: he steps behind the handles, turns the way it points and takes them
+    await page.keyboard.press('KeyE');
+    const took = await page.evaluate(() => {
+      const g = window.__game;
+      const t = window.__pl.until(() => !!g.player.haul, 6);
+      window.__pl.run(0.8); // the hands find the handles
+      return { t, fists: window.__pl.fists(), ...window.__pl.read() };
+    });
+    console.log('taken:', JSON.stringify({ t: took.t, fists: took.fists, haul: took.haul, stick: took.stick, parked: took.parked, facing: took.facing }));
+    if (!took.haul || !took.held) errors.push(`plough: E at the handles did not take them (walked ${took.t}s)`);
+    if (took.stick) errors.push('plough: the stick is still in his fist with both hands on the plough');
+    if (took.parked !== 3) errors.push(`plough: ${took.parked} of its colliders put away while it is carried, expected 3`);
+    if (Math.abs(took.facing - F.along) > 0.06) errors.push(`plough: he took it facing ${took.facing.toFixed(2)}, it points ${F.along.toFixed(2)}`);
+    if (took.fists.some((d) => !(d < 0.09))) errors.push(`plough: his fists are ${took.fists.map((d) => d.toFixed(2))} from the handles`);
+    if (!(await promptSays('leave the plough'))) errors.push(`plough: prompt "${(await read()).prompt}" outside the fence, expected leave the plough`);
+    if (!took.toasts.includes('The plough is in thy hands')) errors.push('plough: its keys were not told');
+
+    // 3) both hands are on it: no swing, no leap, no roll — and no stamina spent on them
+    const handsFull = await page.evaluate(() => {
+      const g = window.__game;
+      const T = window.__pl;
+      const before = g.getState().stamina.current;
+      T.key('KeyF', true);
+      T.key('KeyF', false);
+      T.run(0.1);
+      const swung = g.player.mode;
+      T.key('Space', true);
+      T.run(0.3);
+      T.key('Space', false);
+      return { swung, airborne: g.player.airborne, spent: before - g.getState().stamina.current, haul: !!g.player.haul };
+    });
+    if (handsFull.swung !== 'normal' || handsFull.airborne || handsFull.spent !== 0 || !handsFull.haul)
+      errors.push(`plough: with the plough in hand ${JSON.stringify(handsFull)}, expected no swing, no leap, nothing spent`);
+    await pause();
+
+    // 4) it goes where he goes: slower than a walk, it comes round no faster
+    // than it will, S draws it back, and its wheels turn
+    const wheeled = await page.evaluate(() => {
+      const g = window.__game;
+      const p = g.player;
+      const T = window.__pl;
+      const pl = g.field.plough;
+      const wheel = () => pl.group.children.find((c) => c.isGroup).rotation.x;
+      const at0 = { x: p.pos.x, z: p.pos.z, w: wheel() };
+      const f0 = p.facing;
+      T.key('KeyW', true);
+      T.run(1.0, f0 + Math.PI); // straight on
+      const went = Math.hypot(p.pos.x - at0.x, p.pos.z - at0.z);
+      const stood = Math.hypot(pl.stand.x - p.pos.x, pl.stand.z - p.pos.z);
+      const rolled = Math.abs(wheel() - at0.w);
+      T.run(0.5, f0 + Math.PI - Math.PI / 2); // steered a quarter turn aside
+      const turned = Math.abs(p.facing - f0);
+      T.key('KeyW', false);
+      T.run(0.5);
+      const f1 = p.facing;
+      const at1 = { x: p.pos.x, z: p.pos.z };
+      T.key('KeyS', true);
+      T.run(1.0, f1 + Math.PI); // S: back the way he came
+      T.key('KeyS', false);
+      T.run(0.5);
+      const back = (p.pos.x - at1.x) * Math.sin(f1) + (p.pos.z - at1.z) * Math.cos(f1);
+      return { went, stood, rolled, turned, back, swung: Math.abs(p.facing - f1), fists: T.fists() };
+    });
+    console.log('wheeled:', JSON.stringify(wheeled));
+    const haulSpeed = F.walk * F.C.haulPace;
+    if (!(wheeled.went > haulSpeed * 0.75 && wheeled.went < haulSpeed * 1.02)) errors.push(`plough: a second's walk took it ${wheeled.went.toFixed(2)}, expected about ${haulSpeed.toFixed(2)}`);
+    if (wheeled.stood > 0.01) errors.push(`plough: it stands ${wheeled.stood.toFixed(2)} from the man who holds it`);
+    if (!(wheeled.rolled > 3)) errors.push(`plough: its wheels turned ${wheeled.rolled.toFixed(2)} rad over ${wheeled.went.toFixed(2)} of ground`);
+    if (!(wheeled.turned > 0.6 && wheeled.turned <= F.C.haulTurn * 0.5 + 0.02)) errors.push(`plough: half a second's turn brought it round ${wheeled.turned.toFixed(2)} rad, expected under ${(F.C.haulTurn * 0.5).toFixed(2)}`);
+    if (!(wheeled.back < -0.8) || wheeled.swung > 0.1) errors.push(`plough: S moved him ${wheeled.back.toFixed(2)} along his facing and swung him ${wheeled.swung.toFixed(2)} rad — expected drawn straight back`);
+    if (wheeled.fists.some((d) => !(d < 0.09))) errors.push(`plough: after wheeling, his fists are ${wheeled.fists.map((d) => d.toFixed(2))} from the handles`);
+    await pause();
+
+    // 5) a fence stops it: walked at the far fence down a ridge, the wheels come up against the rails
+    const fenced = await page.evaluate((F) => {
+      const g = window.__game;
+      const T = window.__pl;
+      T.put(F.HL - 6, 0.7, F.along);
+      T.key('KeyW', true);
+      T.run(4, F.along + Math.PI);
+      T.key('KeyW', false);
+      T.run(0.4);
+      return { u: g.field.toField(g.player.pos.x, g.player.pos.z).u, nose: T.nose().u };
+    }, F);
+    console.log('at the fence:', JSON.stringify(fenced));
+    if (!(fenced.nose < F.HL + F.margin + 0.05 && fenced.nose > F.HL + F.margin - 0.7)) errors.push(`plough: walked at the fence its wheels stand at u ${fenced.nose.toFixed(2)} (the fence is at ${(F.HL + F.margin).toFixed(2)})`);
+    await pause();
+
+    // 6) E at a ridge ploughs it: out into the open to bring it round, drawn
+    // back to the head, then down the crown with the share in the earth
+    await page.evaluate((F) => window.__pl.put(1, 0.2, F.along + 1.2), F); // mid-field, askew, between ridges 4 and 5
+    if (!(await promptSays('plough this ridge'))) errors.push(`plough: prompt "${(await read()).prompt}" in the field does not offer the ploughing`);
+    const row = await page.evaluate(() => window.__game.field.spot.row);
+    await page.keyboard.press('KeyE');
+    const begun = await page.evaluate((F) => {
+      const g = window.__game;
+      const p = g.player;
+      const T = window.__pl;
+      let reach = 0; // how far the wheels got toward any fence, on the way
+      const watch = () => {
+        const n = T.nose();
+        reach = Math.max(reach, Math.abs(n.u) - F.HL, Math.abs(n.v) - F.HW);
+      };
+      const walked = T.until(() => p.mode === 'work', 20, watch);
+      const backingAt = T.read();
+      const backed = T.until(() => p.mode === 'work' && !p.work.backing, 10, watch);
+      const head = T.read();
+      T.run(2.5);
+      watch();
+      const mid = T.read();
+      const share = { x: p.pos.x + Math.sin(p.facing) * g.field.plough.reach, z: p.pos.z + Math.cos(p.facing) * g.field.plough.reach };
+      const dir = { x: Math.sin(p.facing), z: Math.cos(p.facing) };
+      return {
+        walked, backed, backingAt, head, mid, reach,
+        behind: g.field.riseAt(share.x - dir.x * 1.5, share.z - dir.z * 1.5), // the crown turned up behind the share
+        ahead: g.field.riseAt(share.x + dir.x * 1.5, share.z + dir.z * 1.5), // ...and the stubble still flat ahead
+        fists: T.fists(),
+      };
+    }, F);
+    const end = begun.head.u >= 0 ? 1 : -1;
+    console.log('ploughing:', JSON.stringify({ row, walked: begun.walked, backed: begun.backed, headU: begun.head.u, headV: begun.head.v, facing: begun.head.facing, midU: begun.mid.u, part: begun.mid.farm.part, working: begun.mid.working, behind: begun.behind, ahead: begun.ahead, reach: begun.reach, fists: begun.fists }));
+    if (begun.walked < 0) errors.push(`plough: E at the ridge never set him to work (${JSON.stringify(begun.backingAt)})`);
+    if (begun.backingAt.backing !== true) errors.push('plough: he did not draw the plough back to the head of the ridge first');
+    if (begun.backed < 0) errors.push('plough: the plough was never drawn back to the head');
+    if (Math.abs(begun.head.v - rowV(row)) > 0.1) errors.push(`plough: he begins at v ${begun.head.v.toFixed(2)}, the crown of ridge ${row} is at ${rowV(row).toFixed(2)}`);
+    if (Math.abs(Math.abs(begun.head.u) - (F.HL + 0.6)) > 0.1) errors.push(`plough: he begins at u ${begun.head.u.toFixed(2)}, expected the headland (${(F.HL + 0.6).toFixed(2)})`);
+    if (begun.head.hoe || begun.mid.hoe || begun.mid.stick) errors.push('plough: a hoe or the stick is in his fist at the plough');
+    if (!begun.mid.working) errors.push('plough: the share is not in the earth');
+    const part = begun.mid.farm.part[row];
+    if (!part || part.end !== end || !(part.k > 0.3 && part.k < 0.7)) errors.push(`plough: 2.5s down the ridge its part is ${JSON.stringify(part)}`);
+    if (!(begun.behind > begun.ahead + 0.08)) errors.push(`plough: the earth stands ${begun.behind.toFixed(2)} behind the share and ${begun.ahead.toFixed(2)} ahead — expected a crown turned up behind`);
+    if (begun.mid.coins !== 0 || begun.mid.farm.done.length) errors.push('plough: paid or counted before the ridge was done');
+    if (begun.reach > F.margin) errors.push(`plough: its wheels went ${begun.reach.toFixed(2)} out from the ploughland — through the fence (${F.margin})`);
+    if (begun.fists.some((d) => !(d < 0.09))) errors.push(`plough: at work his fists are ${begun.fists.map((d) => d.toFixed(2))} from the handles`);
+    await page.evaluate(() => { const p = window.__game.player; window.__game.orbitCam.setView(p.facing + Math.PI - 1.1, 0.42, 4.6); });
+    await new Promise((r) => setTimeout(r, 1800));
+    await page.screenshot({ path: 'scripts/smoke-plough.png' });
+
+    // 7) a movement key calls him off with the plough still in his hands and
+    // the stretch kept; E takes it straight on, to the end; the ridge is done
+    const off = await page.evaluate(() => {
+      const T = window.__pl;
+      T.key('KeyW', true);
+      T.run(0.1);
+      T.key('KeyW', false);
+      T.run(0.4);
+      return T.read();
+    });
+    if (off.mode !== 'normal' || !off.haul || !(off.farm.part[row]?.k >= part?.k)) errors.push(`plough: called off, he is ${off.mode}, hauling ${off.haul}, part ${JSON.stringify(off.farm.part[row])}`);
+    if (!(await promptSays('plough this ridge'))) errors.push(`plough: called off, the prompt is "${(await read()).prompt}"`);
+    await pause();
+    await page.keyboard.press('KeyE');
+    const done = await page.evaluate(() => {
+      const g = window.__game;
+      const T = window.__pl;
+      const straight = g.player.mode === 'work'; // already on its line: no walk round
+      const t = T.until(() => g.player.mode === 'normal' && !g.player.route, 20);
+      return { straight, t, nose: T.nose(), ...T.read() };
+    });
+    console.log('ridge done:', JSON.stringify({ straight: done.straight, t: done.t, done: done.farm.done, noseU: done.nose.u, haul: done.haul }));
+    if (!done.straight) errors.push('plough: E on the ridge he was called off did not take it straight on');
+    if (!done.farm.done.includes(row) || done.farm.part[row]) errors.push(`plough: the ridge is not done: ${JSON.stringify(done.farm)}`);
+    if (!done.haul) errors.push('plough: the plough left his hands at the ridge’s end');
+    if (Math.abs(done.nose.u) > F.HL + F.margin) errors.push(`plough: at the ridge’s end its wheels stand at u ${done.nose.u.toFixed(2)}, through the fence`);
+
+    // 8) the outermost ridge, hard by the side fence: brought round a little
+    // inward of it, and the wheels never through a rail — and quicker than the hoe
+    await page.evaluate((F) => window.__pl.put(F.HL - 5, -F.HW + 0.9, F.along - Math.PI / 2), F); // by ridge 0, the plough pointing in across the strip
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 700)));
+    if (!(await promptSays('plough this ridge'))) errors.push('plough: no prompt by the outermost ridge');
+    const edgeRow = await page.evaluate(() => window.__game.field.spot.row);
+    await page.keyboard.press('KeyE');
+    const edge = await page.evaluate((F) => {
+      const g = window.__game;
+      const p = g.player;
+      const T = window.__pl;
+      let reach = 0;
+      const watch = () => {
+        const n = T.nose();
+        reach = Math.max(reach, Math.abs(n.u) - F.HL, Math.abs(n.v) - F.HW);
+      };
+      const walked = T.until(() => p.mode === 'work' && !p.work.backing, 25, watch);
+      const furrow = T.until(() => p.mode === 'normal', 20, watch);
+      return { walked, furrow, reach, ...T.read() };
+    }, F);
+    console.log('outermost ridge:', JSON.stringify({ edgeRow, walked: edge.walked, furrow: edge.furrow, reach: edge.reach, done: edge.farm.done }));
+    if (edgeRow !== 0) errors.push(`plough: the prompt by the side fence is on ridge ${edgeRow}, expected 0`);
+    if (!edge.farm.done.includes(0)) errors.push('plough: the outermost ridge was not ploughed');
+    if (edge.reach > F.margin) errors.push(`plough: on the outermost ridge its wheels went ${edge.reach.toFixed(2)} out from the ploughland — through the fence (${F.margin})`);
+    const hoeTime = (F.HL * 2) / F.C.workPace;
+    if (!(edge.furrow > 3 && edge.furrow < hoeTime * 0.7)) errors.push(`plough: a ridge took ${edge.furrow.toFixed(1)}s behind the plough; the hoe takes ${hoeTime.toFixed(1)}s`);
+
+    // 9) C sets it down among ridges that want it: solid again where it
+    // stands, the stick back in his fist, its handles offered over the ridge
+    // underfoot — and a step away the hoe still has its ridge
+    await pause();
+    await page.keyboard.press('KeyC');
+    const down = await page.evaluate(() => {
+      const g = window.__game;
+      window.__pl.run(0.3);
+      const pl = g.field.plough;
+      const near = g.colliders.filter((c) => c.r && Math.hypot(c.x - pl.stand.x, c.z - pl.stand.z) < 3.2 && Math.hypot(c.x - pl.stand.x, c.z - pl.stand.z) > 0.5).length;
+      return { near, standOff: Math.hypot(pl.stand.x - g.player.pos.x, pl.stand.z - g.player.pos.z), ...window.__pl.read() };
+    });
+    if (down.haul || down.held || down.parked !== 0 || !down.stick) errors.push(`plough: C did not set it down: ${JSON.stringify({ haul: down.haul, held: down.held, parked: down.parked, stick: down.stick })}`);
+    if (down.near < 3) errors.push(`plough: set down, ${down.near} colliders stand along it, expected its 3`);
+    if (!(await promptSays('take the plough'))) errors.push(`plough: at the handles of a plough left on the strip the prompt is "${(await read()).prompt}"`);
+    await page.evaluate((F) => { const g = window.__game; g.player.respawn(g.field.ridgePoint(7, 2, 0.4).x, g.field.ridgePoint(7, 2, 0.4).z); }, F);
+    if (!(await promptSays('till this ridge'))) errors.push(`plough: away from the plough the prompt is "${(await read()).prompt}", expected the hoe's`);
+
+    // 10) the last ridge ploughed finishes the job: the wage once, and then
+    // E with the plough in hand only sets it down
+    await page.evaluate(() => {
+      const g = window.__game;
+      for (let r = 0; r < g.field.rows; r++) if (r !== 7 && !g.getState().farm.done.includes(r)) g.workFarmRow(r);
+      const st = g.field.plough.stand;
+      g.player.respawn(st.x, st.z);
+      g.player.facing = st.facing;
+      g.player.takeHaul(g.field.plough);
+      window.__pl.put(-2, 3.4, st.facing);
+    });
+    if (!(await promptSays('plough this ridge'))) errors.push('plough: no prompt at the last ridge');
+    await page.keyboard.press('KeyE');
+    const paid = await page.evaluate(() => {
+      const g = window.__game;
+      const t = window.__pl.until(() => g.getState().farm.stage === 1, 40);
+      window.__pl.run(0.3);
+      return { t, ...window.__pl.read() };
+    });
+    console.log('the job done:', JSON.stringify({ t: paid.t, coins: paid.coins, farm: paid.farm, job: paid.job, haul: paid.haul }));
+    if (paid.coins !== F.C.wage) errors.push(`plough: the job finished behind the plough paid ${paid.coins}, expected the wage ${F.C.wage}`);
+    if (paid.job !== null || paid.farm.stage !== 1) errors.push(`plough: after the last ridge the job is ${paid.job}, stage ${paid.farm.stage}`);
+    if (!paid.toasts.includes('The strip is tilled')) errors.push('plough: no word of the wage');
+    if (!(await promptSays('leave the plough'))) errors.push(`plough: with the job done the prompt is "${(await read()).prompt}"`);
+    await page.keyboard.press('KeyE');
+    await page.evaluate(() => window.__pl.run(0.2));
+    const left = await read();
+    if (left.haul || !left.stick) errors.push('plough: E with no ridge wanting it did not set the plough down');
+
+    // 11) the Charter tells of it
+    const told = await page.evaluate(() => {
+      window.__game.openPanel('guide');
+      const text = document.getElementById('panel-body')?.textContent ?? document.body.textContent;
+      return /plough laid by outside the gate/.test(text) && /C sets the plough down/.test(text);
+    });
+    if (!told) errors.push('plough: the Charter does not tell of the plough');
+    await page.keyboard.press('Escape');
+
+    // 12) spent with the plough in his hands: he lets go of it and walks home
+    const spentWith = await page.evaluate(async () => {
+      const g = window.__game;
+      const st = g.field.plough.stand;
+      g.player.respawn(st.x, st.z);
+      g.player.facing = st.facing;
+      g.player.takeHaul(g.field.plough);
+      const had = !!g.player.haul;
+      g.drainStamina(9999);
+      await new Promise((r) => setTimeout(r, 1500)); // the loop notices on its own frame
+      return { had, haul: !!g.player.haul, held: g.field.plough.held, ...g.spent() };
+    });
+    console.log('spent at the plough:', JSON.stringify(spentWith));
+    if (!spentWith.had || spentWith.haul || spentWith.held) errors.push(`plough: spent, the plough is still in his hands (${JSON.stringify(spentWith)})`);
+    if (!spentWith.homeward && !spentWith.resting) errors.push('plough: spent with the plough in hand, he did not turn for home');
   } else if (scenario === 'crown') {
     // the migration must have stripped the old scheduled deadline
     const migrated = await page.evaluate(() => {
@@ -4458,6 +5051,155 @@ try {
     want((await cmd('neighbor sideways')).bad, 'a word that is no order was taken');
     want(!(await cmd('name none')).bad && (await see()).name === undefined, '"name none" left him a name');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
+    await page.keyboard.press('Escape');
+  } else if (scenario === 'miller') {
+    // The miller's introduction: said once, the first time he is ever come near.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, ms = 10000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`miller: ${what}`);
+    };
+    const load = async (query) => {
+      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await until(() => !!window.__game);
+      await wait(1500);
+      // the rats are put out of the yard: this is about the miller, and a bite would move the player
+      await page.evaluate(() => {
+        for (const r of window.__game.rats.list) {
+          r.alive = false;
+          r.group.visible = false;
+        }
+      });
+    };
+    const panel = () => page.evaluate(() => window.__game.openPanelId());
+    const toasts = () => page.evaluate(() => document.getElementById('toasts').textContent);
+    const met = (key = 'crownbound_save') => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).met?.miller === true, key);
+    // stood d paces off the miller, wherever his rounds have him
+    const standBy = (d) =>
+      page.evaluate((d) => {
+        const g = window.__game;
+        const at = g.miller.at();
+        g.player.pos.x = at.x - d * 0.8;
+        g.player.pos.z = at.z - d * 0.6;
+      }, d);
+    const cardUp = () => until(() => window.__game.openPanelId() === 'miller');
+
+    // 1) ?intro=0, the old first load every other scenario stands on: no introduction, his wave as it was
+    await load(DAY);
+    await standBy(2.5);
+    want(await until(() => window.__game.miller.greetedYet()), 'with ?intro=0 he never noticed the player');
+    await wait(1200);
+    want((await panel()) === null, `with ?intro=0 a panel opened (${await panel()})`);
+    want((await toasts()).includes('floury hand'), `with ?intro=0 his wave was not told ("${await toasts()}")`);
+    want(!(await met()), 'with ?intro=0 the save says they have met');
+
+    // 2) a true load: nothing at the spawn, nothing from six paces, the card on coming near
+    await load(NOON);
+    want(!(await page.evaluate(() => window.__game.intro.playing())), 'the opening is playing over a save that owes none');
+    await wait(1000);
+    want((await panel()) === null, `a panel was open at the spawn (${await panel()})`);
+    await standBy(6);
+    await wait(1500);
+    want((await panel()) === null, 'the introduction came from six paces off');
+    await standBy(2.5);
+    want(await cardUp(), 'coming near him brought no introduction');
+    const card = await page.evaluate(() => {
+      const g = window.__game;
+      const el = document.getElementById('miller-panel');
+      const C = g.CONFIG;
+      const text = el.textContent;
+      const at = g.miller.at();
+      return {
+        shown: !el.classList.contains('hidden'),
+        text: text.replace(/\s+/g, ' ').slice(0, 160),
+        village: text.includes(C.realm.village),
+        bounty: text.replace(/\s+/g, ' ').includes(`${C.rewards.ratCoins} coins a tail`),
+        wage: text.replace(/\s+/g, ' ').includes(`${C.farm.wage} coins`),
+        harvest: text.includes(String(C.farm.harvestPay)),
+        face: !!el.querySelector('svg.miller-svg'),
+        keys: g.player.isEnabled(),
+        // turned to face him: the way he looks, against the way to the miller
+        turned: Math.cos(g.player.facing - Math.atan2(at.x - g.player.pos.x, at.z - g.player.pos.z)),
+      };
+    });
+    console.log('the card:', JSON.stringify(card));
+    want(card.shown, 'the miller panel is hidden though it is the one open');
+    want(card.village && card.bounty && card.wage && card.harvest, 'the card lacks the village or one of the config numbers');
+    want(card.face, 'the card has no likeness of him');
+    want(!card.keys, 'the keys were still the player’s under the card');
+    want(card.turned > 0.9, `he did not turn to the miller (${card.turned.toFixed(2)})`);
+    want(await met(), 'the meeting was not saved as the card opened');
+    want(!(await toasts()).includes('floury hand'), 'his passing wave was told over his introduction');
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-miller.png' });
+
+    // 3) Enter answers him: the card goes, the keys come back, and it is not said twice
+    await page.keyboard.press('Enter');
+    want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled()), 'Enter did not close the card and hand back the keys');
+    await wait(1500);
+    want((await panel()) === null, 'the introduction was said a second time');
+    // E beside him is what it was: the day's tally
+    await standBy(1.3);
+    const tag = await promptOffered();
+    want(tag.includes('miller'), `no prompt for the miller ("${tag}")`);
+    await page.keyboard.press('e');
+    want(await until(() => document.getElementById('toasts').textContent.includes('tail')), `E gave no tally ("${await toasts()}")`);
+    want((await panel()) === null, 'E beside him opened a panel');
+
+    // 4) the next load: they have met, so only the wave
+    await load(NOON);
+    await standBy(2.5);
+    want(await until(() => document.getElementById('toasts').textContent.includes('floury hand')), `met already, yet no wave ("${await toasts()}")`);
+    want((await panel()) === null, 'the introduction was said again on the next load');
+
+    // 5) a save from before the introduction (no `met`) is introduced once too — and the
+    //    card waits its turn: under another panel nothing happens till that one is shut
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('crownbound_save'));
+      delete s.met;
+      sessionStorage.setItem('smoke-older', JSON.stringify(s));
+    });
+    await page.evaluateOnNewDocument(() => {
+      const older = sessionStorage.getItem('smoke-older');
+      if (older) {
+        sessionStorage.removeItem('smoke-older');
+        localStorage.setItem('crownbound_save', older);
+      }
+    });
+    await load(NOON);
+    want(!(await met()), 'the older save was not put in place');
+    await page.evaluate(() => window.__game.openPanel('guide'));
+    await standBy(2.5);
+    await wait(1500);
+    want((await panel()) === 'guide', `the introduction did not wait for the Charter to be shut (${await panel()})`);
+    await page.keyboard.press('Escape');
+    want(await cardUp(), 'an older save was not introduced once the Charter was shut');
+    await page.click('[data-miller-done]');
+    want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled()), 'his button did not close the card');
+    want(await met(), 'the older save does not remember the meeting');
+
+    // 6) the test world meets him on its own save, and `reset miller` makes him a stranger again
+    await load(`${NOON}&test=1`);
+    await standBy(2.5);
+    want(await cardUp(), 'the test world brought no introduction');
+    want(await met('crownbound_test_save'), 'the test world’s meeting was not saved to the test save');
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.openPanelId() === null);
+    await standBy(8);
+    await wait(600);
+    const said = await page.evaluate(() => {
+      const input = document.querySelector('#proving-console input');
+      input.value = 'reset miller';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      const last = document.querySelector('#proving-console .pc-log').lastElementChild;
+      return { text: last.textContent, bad: last.className === 'pc-bad' };
+    });
+    console.log('reset miller:', JSON.stringify(said));
+    want(!said.bad && !(await met('crownbound_test_save')), `"reset miller" did not forget the meeting (${said.text})`);
+    await wait(800);
+    want((await panel()) === null, 'forgotten from eight paces off, the card came at once');
+    await standBy(2.5);
+    want(await cardUp(), 'after "reset miller" he did not introduce himself again');
     await page.keyboard.press('Escape');
   }
 

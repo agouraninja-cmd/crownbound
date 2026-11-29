@@ -199,7 +199,7 @@ export function buildHovel() {
   add(box(0.035, 0.52, 0.035), WOOD_PALE, { x: 0.33, y: 0.62, z: -1.76, rz: -0.55 });
   add(box(0.15, 0.1, 0.03), IRON, { x: 0.2, y: 0.47, z: -1.76, rz: -0.55 });
 
-  // ---- exterior shop upgrades, hidden until bought at the chapman's cart ----
+  // ---- exterior shop upgrades, hidden until bought at the chapwoman's cart ----
 
   // 'window': a real glass pane with a cross mullion over the dark opening
   const glassWindow = new THREE.Group();
@@ -716,7 +716,8 @@ export function buildGranary() {
 
 // The miller: the man who has been paying the rat bounty since M6 finally
 // gets to stand in his own yard. Flour-dusted, arms folded, watching the
-// grain. Mute until v2; E gets you a word about the day's tally (main.js).
+// grain. He says who he is the first time he is come near (src/ui/miller.js),
+// and after that E gets you a word about the day's tally (main.js).
 // Faces local +x; world.js turns him toward the village and walks him on
 // his rounds (alive.js makeStroll). Returns { group, props, sway, head,
 // armR, armL } — props (sack + fork) stay planted at his home spot.

@@ -61,14 +61,15 @@ src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbou
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
 src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+clerk), granary, miller, dummy mesh
-src/scene/cart.js     the chapman's cart: cart + mule + chapman, parked only on market days
-src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + plough + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works
+src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
+src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
+src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
-src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/sleep), springs — the only thing that turns the rig
-src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, HP, stamina spend
+src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep), springs — the only thing that turns the rig
+src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn)
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
@@ -89,6 +90,7 @@ src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, 
 src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
+src/ui/miller.js      the miller's introduction: the card shown the first time he is come near — his likeness (SVG) and his words, numbers from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
@@ -161,6 +163,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
   folk: { flaxwife: { met: "YYYY-MM-DD" } },            // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null)
+  met: { miller },                                      // the mute villagers who have introduced themselves (true once
+                                                        //   the card has been shown); absent = none met — a blank
+                                                        //   save and every older one alike (no version bump)
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
@@ -220,11 +225,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   ridge finishes the job and the miller pays: +4 coins for a day's tilling, sowing or weeding,
   +20 for the harvest (`wage` / `harvestPay`). The crop grows only across the days worked
   (shoots the night after sowing, ripe wheat the night after weeding). Nothing spoils: a missed
-  day costs only the day, and a half-done job keeps its ridges. COINS ONLY — field work pays no
+  day costs only the day, and a half-done job keeps its ridges. The plough laid by outside the
+  gate is the quicker way to till: E at its handles takes them, it is wheeled in at the gate
+  (W on, A/D round, S back; C sets it down), and E at a ridge ploughs it at a steady walk
+  (`ploughPace`, ~6s a ridge) — the same job, the same pay. COINS ONLY — field work pays no
   XP, costs no stamina and feeds no streak; virtue is still earned only by real deeds.
-- The shop (the chapman's cart): parked by the path on market days only — Sun/Wed/Fri local
-  (`CONFIG.shop.marketWeekdays`; `?market=1|0` URL param forces it for testing). E at the cart
-  opens the shop panel. THE SACRED RULE: coins buy comfort and swagger, never virtue — no XP,
+- The shop (the chapwoman's cart): by the path every day from `CONFIG.shop.opens` (8 AM) to
+  `closes` (5 PM) by the player's own clock. She walks her mule and cart up the east road a
+  little before opening and down the west road at closing — see "The Chapwoman's Hours" under
+  Noted decisions (`?market=1` keeps her there at every hour, `?market=0` away, for testing).
+  E at the cart opens the shop panel while the stall is open. THE SACRED RULE: coins buy comfort and swagger, never virtue — no XP,
   no streak repair, no stamina is ever for sale. Catalogue (config `shop.items`): gear
   (cudgel 300c → damage 2; quarterstaff 1000c → damage 3 + reach, Squire-gated), home upgrades
   (rug 250c, door paint 300c, glass window 400c, garden 600c — pre-built hidden meshes in the
@@ -332,9 +342,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The chapman's cart was pulled forward from v3 at the owner's request (2026-07-03), in mute
   form: the chapman and mule are scenery (breath/nod/tail sways via world.cart.update) until v2
   gives them dialogue. Stock rotation from the original pitch is deferred until the catalogue
-  outgrows one cart-load — all nine items show every market day. Market-day status is fixed per
-  load, like rollover. On non-market days the cart, its colliders, and its prompt don't exist;
-  only the wheel-rut dirt patch remains.
+  outgrows one cart-load — all nine items show every day. (Market days, fixed per load, are
+  gone since The Chapwoman's Hours: the chapman is a chapwoman and keeps daily hours.)
 - The wares have pictures (2026-11-16, the owner: "Add pictures of each item in the chapman's
   cart"). Each shop row shows a 60px ink-and-wash drawing beside its name — the Map's style, an
   SVG string from `warePicture(id)` in src/ui/wares.js, no image file. The washes are the
@@ -359,6 +368,37 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The miller lives in his granary yard, home post (9.0, 9.3) — the rat bounty's flavor text made
   flesh. Third mute villager, v2 NPC candidate alongside the clerk and chapman. E opens no panel:
   it toasts a one-line tally of today's ratsKilled (`millerGreeting()` in main.js).
+- The Miller's Introduction (2026-11-28), the owner: "Add an introduction for the miller when
+  you first meet him in the game." The first time the player ever comes within the miller's
+  notice (4 units — `MEET_RANGE`, main.js `stepMeeting`), he turns to the miller and a card
+  opens: the miller's likeness in ink and wash, and his own words — who he is, the bounty on
+  the rats, the wage on his strip, and that his coin is only coin (the sacred rule, told by
+  the man who pays). Its form was left to Claude. What a future session must know:
+  - It is a panel like any other (`openPanel('miller')`, src/ui/miller.js `renderMiller`),
+    so the sim is paused under it and Esc closes it; Enter and its one button ("Well met,
+    miller") close it too. Not E: a player walking up to press E for the tally would shut it
+    unread. Every number on it is read from config.js as it is shown.
+  - Once a save: `met.miller` (state.js `hasMet` / `meet`), set as the card OPENS — a card
+    shut unread is still an introduction made. Absent = not met, so an older save (the
+    owner's included) is introduced once on its next visit to the yard. `met` is keyed by
+    villager so the clerk and the chapman can have theirs the same way, if asked for.
+  - It waits its turn: only while the keys are the player's and he is on his feet (mode
+    `normal`, not airborne, not on the walk home spent) — never under another panel, over the
+    opening, abed, at work or sat by the fire. Come near at such a moment and it is said
+    as soon as he is free.
+  - His passing wave ("The miller raises a floury hand.") is left out on the visit he
+    introduces himself, and is his greeting on every load after. E beside him is unchanged —
+    the day's tally.
+  - `?intro=0` leaves the introduction out along with the opening and the cold fire
+    (`introductions`, main.js): the smoke suite's other scenarios stand in his yard on blank
+    saves. Only `miller` (and `intro`) load without it.
+  - The test world is introduced on its own save; `reset miller` there forgets the meeting.
+  - Found on the way and fixed: his E-prompt never did follow him on his rounds. world.js
+    built `millerSpot` and moved it with him, but listed a second, fixed copy among the
+    interactables — so E only worked within reach of his post. The list now holds
+    `millerSpot` itself, and the `alive` scenario stands where only a spot that follows can
+    reach (it used to stand where the post's own reach still covered).
+  - Not in the Charter (it is not a rule). CROWNBOUND-Guide.docx tells it in the tour.
 - The miller walks his rounds (makeStroll in alive.js): post → yard's west corner → south corner,
   fixed waypoints pre-cleared of colliders (scatter is seeded RNG, so cleared once = cleared
   forever), pausing 6–14s to work at each. He stops walking while the player is within notice
@@ -665,8 +705,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       every face lay flat (upNormals), so clods carry their own hand shading against a fixed
       light (`SHADE_LIGHT`) — keep that if adding solid things to it.
     - Laid by outside the fence on the gate's other hand: a heavy wheeled plough (beam,
-      coulter, share, mouldboard, handles) and a harrow leaned on the fence, baked into the
-      yard; four more circle colliders (`buildTools`).
+      coulter, share, mouldboard, handles) and a harrow leaned on the fence. The harrow is
+      baked into the yard (`buildTools`, one circle collider); the plough has been its own
+      Group since The Plough (below), because it is used.
     - Working throws things: `field.kick(kind, x, z, facing)` (a 64-puff pool in field.js,
       `field.update` from world.update) — earth and dust off the hoe, a fan of seed from the
       hand, chaff drifting off the sickle. main.js `onWorkStroke` calls it at the stroke's
@@ -717,6 +758,70 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       stubble ~25k, furrow ~19k, sown ~17k, weedy ~27k, tended ~38k, ripe ~56k, stook ~51k
       (was ~20k in wheat). The village view measured ~290k in all with the fallow strip.
       The first stook draw takes ~90ms in SwiftShader (each ridge's sheaves built once).
+  - The Plough (2026-11-28), the owner: "make it so you can use the plow". He left the how
+    to Claude; what was chosen, and what a future session must know:
+    - The plough is taken by its handles and goes where he goes. E at the handles
+      (`field.plough.spot`, an interactable that moves with it) walks him behind them, turns
+      him the way it points and puts both fists on them (`player.takeHaul(plough)` →
+      `player.haul`). He then wheels it about himself, in at the gate and onto the strip; E
+      at a ridge on a TILLING day ploughs that ridge; C sets the plough down anywhere, and so
+      does E wherever no ridge wants it (`player.dropHaul()`). It may be taken up on any day
+      and wheeled anywhere — only tilling has a use for it. The hoe still tills as before
+      for a man with empty hands: the plough is the quicker way, not the only one (a ridge
+      ~6s behind the plough, ~12s under the hoe; the whole job roughly a third less time once
+      the bringing-round is counted). Same job, same wage, no XP, no stamina beyond the walk.
+    - No oxen. A heavy wheeled plough wants a team; here he is his own (the comment in
+      field.js says the oxen are out at grass). An ox team yoked and walking is the honest
+      next step if the owner asks — it was left out as a build of its own.
+    - With the plough in hand (player.js, mode `normal` with `player.haul` set) he steers
+      like a cart: he turns toward where the keys point no faster than `CONFIG.farm.haulTurn`
+      and walks on only as he lines up (`haulPace` × the walk); a direction more than ~125°
+      behind him is drawn BACKWARD instead (S with the camera behind). No sprint, crouch,
+      leap, roll, swing or sitting by the fire; the stick is put away (`takeUp('plough')`)
+      and comes back when he lets go. Walking with it drains stamina as walking does. Spent
+      for the day, death, the cot and `respawn` all let go of it first.
+    - The plough collides while carried by two PROBES — circles ahead of him along his
+      facing (`PLOUGH.probes`, field.js) put out of every collider each step, moving him by
+      as much (`resolveHaul`; `resolveCollisions(colliders, p, radius)` now takes any
+      circle). So a fence stops the wheels, and turning it into a wall shoves him off
+      instead. Set down, it is three circle colliders along its length (`PLOUGH.rest`),
+      moved to wherever it stands; in hand they are parked far off the map (x = 1e6).
+    - Where it stands is `plough.stand` { x, z, facing } — the place and heading of the man
+      who holds or last held it; `plough.place()` draws it from that (the axle's foot on the
+      ground ahead of him, tipped to the ground between the wheels and the sole's heel, the
+      handles raised a little when wheeled and borne down at work, the wheels turned by the
+      ground covered) and gives `plough.hands`, the handles' ends in the world. NOT SAVED:
+      every load finds it back by the gate.
+    - His hands are solved onto the handles, as the off hand is onto the hoe: playerAnim.js
+      `reachHandles()` carries `plough.hands` into the chest's frame and `solveArm(i, pole,
+      w)` (the old graspShaft's solve, now for either arm) turns each arm onto its handle.
+      He leans to it (`wHaul`, more with the share in the earth, `wPlough`) and STOOPS as
+      far as the handles need (`stoop`, a slow servo on last step's reach — he walks the
+      turned crown, a hand higher than the stubble the wheels run on).
+    - Ploughing a ridge (main.js `ploughTheRidge`) is the same work mode with
+      `startWork('till', from, to, facing, { plough: true })`: he walks the CROWN (the hoe
+      walks the furrow beside it) at `ploughPace`, no blows, the earth counted turned every
+      `ploughBeat` (each a `workFarmStretch` up to the share, `plough.reach` ahead of him —
+      so `farm.part`, calling-off and resuming are the hoe's own rules, and a ridge begun
+      with one tool can be finished with the other). Before the furrow there are two moves,
+      because a plough 3.2 long cannot turn on a headland 1.3 wide: a walk out into the open
+      field to bring it round (`walkRoute(..., { facing })` — a route may now end with a
+      turn; `PLOUGH_ROOM` in from the start, and for the two outermost ridges a little
+      inward of their line, clear of the side fence), then `backing`, the plough drawn
+      backward to where the furrow begins. He starts `PLOUGH_HEAD` (0.6) out on the headland
+      with the fence at his back, so the share first bites ~1.3 into the ridge, and stops
+      with the wheels at the far fence, the share `PLOUGH_SHORT` (0.45) from the end: both
+      stubs are counted with the ridge. Standing already on a ridge's line and turned down
+      it (called off, then E), he goes straight on.
+    - The prompts: "take the plough" at its handles (they win over a ridge underfoot within
+      1.0, so a plough left on the strip can be taken up again); in hand, "plough this ridge
+      (C sets the plough down)" within `PLOUGH_REACH` (2.6) of a ridge that wants tilling —
+      only from inside the fence — else "leave the plough". A walk he was only asked to take
+      (`yields`) is now given up after 2s stopped dead, so a way blocked never holds him.
+    - The gate was thrown wider open for it (swing 1.25 → 2.75 rad): the leaf used to stand
+      across the first ridge's crown, where the hoe's man slid past it and the plough could
+      not. It stands on the headland now, back near the fence.
+    - The test world's `tp plough` stands him at its handles, wherever it was left.
 - The Setting (2026-11-15), the owner's choice: Crownbound takes place in **England, around
   1250** — the High Middle Ages. Everything new should fit that year: watermills and windmills,
   smiths, longbows and crossbows, chainmail, timber-and-thatch, silver pennies, hand-copied
@@ -744,8 +849,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     cached; it is a picture only, no place on it can be visited. The village plan beside it is
     redrawn every time the map opens, from the game's own data: LAYOUT positions and turns, the
     path (`pathX`), the strip (`fieldToWorld`, each ridge coloured by today's `farmRowLooks`),
-    the real trees and boulders (`world.mapMarks`, scatter's own arrays), the cart only on a
-    market day, the bounds (radius 78) — and the player as a red arrow along `player.facing`.
+    the real trees and boulders (`world.mapMarks`, scatter's own arrays), the cart only while
+    it stands on its pitch (`cart.present()`), the bounds (radius 78) — and the player as a red arrow along `player.facing`.
     Three zooms (two until The Neighbours): The Green (the village's heart), The Village
     (every neighbour's house) and The Bounds (all the walkable land); the first open picks
     by where he stands, then the choice holds for the session.
@@ -820,7 +925,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - The moved clock. The test world swaps `globalThis.Date` for `MovedDate`, which runs
     `shift` ms ahead for "now" only (`new Date()`, `Date.now()`); dates built from a value are
     untouched. So `nextday` is a stored count of days plus a reload, and the ordinary load
-    path — rollover, market day, the dawn verdict, the sky, the Chronicler's weeks — finds a
+    path — rollover, the chapwoman’s hours, the dawn verdict, the sky, the Chronicler's weeks — finds a
     new day with no test-only branch anywhere in the game. This is why
     `import './proving/proving.js'` must stay the first line of main.js. `time 7:30` moves the
     hour at once (same day, nothing to roll over). Stored in `crownbound_test_clock`
@@ -1107,6 +1212,53 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     staddle stones (a later fashion), the scarecrow shaped like a man, and the hovel's roof
     (flatter than thatch was laid).
 
+- The Chapwoman's Hours (2026-11-28), the owner: "Have her come every day from 8am to 5pm but
+  in the morning have an animation of her actually walking to the villege with her cart a
+  little before 8 and then leaving at 5pm." (He had asked what time "the cart women" came, and
+  then how a peddler came through a village in the period.) The chapman became a woman — he
+  called her "her" — and every word the player reads says "chapwoman" (Claude's word; the
+  period's "huckster" now reads as a swindler). The code still says `cart.chapman` for the
+  alive controller. No rule, reward or save changed. What a future session must know:
+  - Her day is the clock's (cartday.js, pure). `timetable()` works back from `opens`: she
+    comes over the world's edge on the east road (+z, toward Hollin Cross) ROAD_IN.length /
+    `pace` seconds before, plus `SETTLE` (4s) to step from the mule's head to her place — so
+    with `pace` 1.2 she sets out at 7:58:48 and her stall opens at 8:00:00. At `closes` she
+    steps back to the mule's head and leads it on down the west road (-z, the Marches), gone
+    by 5:01:27. `cartDay(seconds)` names the phase: before · coming · settling · stall ·
+    packing · going · after. The shop's E is offered only in `stall`.
+  - Two roads, hand-set points through a Catmull-Rom curve (`road()`): in down the middle of
+    the path and onto the pitch square to it; out straight off the pitch, past the Charter
+    post on its far side and back past the Tome, then down the middle. The `cart` smoke
+    scenario sweeps the cart's, mule's and her footprint along both against every collider
+    (clear by 2.87 in and 0.81 out, at the Charter post) — move a structure near the path and
+    it says so. The heading at the pitch is exact on both roads, so she never jumps there.
+  - cart.js `createCart()` drives it: each step it reads her clock and `reconcile`s — a
+    little behind the timetable (≤ 30 min, `LATE`) she catches up by herself (walks on, or
+    starts out late and further along); a little ahead (≤ 3 min, `EARLY` — the frame clock
+    and the wall clock drift) she waits; otherwise she is put where the clock says (the test
+    world's `time`, a load mid-walk, midnight). A load in the middle of her day says nothing;
+    seen live, her day raises three toasts (`onEvent`: coming, opened, packing; main.js).
+  - She will not pack up on him: while the shop panel is open at closing she stays (`hold`,
+    main.js passes `openPanelId() === 'shop'`). He standing ahead of the mule's nose holds
+    her up on the road (`blockedBy`). Her two colliders (bed r 1.5, mule r 0.9) follow the
+    cart and are parked at 10,000 while she is away; the shop's spot carries `off`, which
+    main.js `nearestInteractable` now honours.
+  - Under `?hour=` the sky holds still but her clock runs on from that hour (main.js
+    `cartClock`), so `?hour=7.97` shows her coming. `cart.setClock(fn)` pins it and
+    `cart.hurry(k)` quickens or stills her feet without moving her timetable (tests only).
+    In the test world, `time 7:58` / `time 16:59` show her come and go; `market on | off |
+    auto` keeps her at every hour, away, or to her hours.
+  - The model: every moving part is its own Group (bake keeps them) — the two wheels roll
+    by distance / radius, the mule's four legs swing in a walk (hind, fore, other hind, other
+    fore) by distance / `STRIDE` with a head bob, and her figure (russet gown, linen apron
+    and wimple, madder hood, purse) is its own Group whose arms hang from shoulder pivots
+    aimed by quaternion: one hand on the mule's cheek-strap and her staff in the other while
+    they walk, folded before her at the stall (her two fidgets: holding out a ware, smoothing
+    her apron). The staff is leaned on the cart while she trades, and the prop under the bed
+    shows only then. The cart pitches and rolls to the ground under it (Euler 'YZX').
+  - Left as it was: the wheel ruts painted on her pitch, the flora kept clear there, and her
+    stall spot (`LAYOUT.cart`, the same as the chapman's).
+
 - The First Friend (2026-11-29), the owner: "make the women who lives their the first elite NPC,
   she will sometimes be sewing outside and … when shes not in the house you can knock and she
   opens the door if shes in the house. her first role is to be your friend." He gave her
@@ -1118,8 +1270,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   what that house was). No rule, reward or number of the game changed. What a future session
   must know:
   - Words. "Elite NPC" is the owner's; the code and this file say **the folk** (src/folk/): a
-    villager with a name, a home, a day of her own and a memory of him — as against the mute
-    three (clerk, miller, chapman), who only nod. She is **Mabel** (from Amabel, "lovable":
+    villager with a name, a home, a day of her own and a memory of him — as against the clerk,
+    the miller and the chapwoman, who only nod (the miller says who he is once, on a card:
+    The Miller's Introduction — that is `met` in the save; the folk's own record is `folk`).
+    She is **Mabel** (from Amabel, "lovable":
     common in her time; Claude's choice, in `CONFIG.folk.flaxwife.name` — change it there and
     every line follows). Her id everywhere is `flaxwife`, her house's.
   - Who owns what. flaxwife.js is her body in the world (where she is, her walk, her door, her
@@ -1252,13 +1406,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     owner's beats in his order; a man who has played more than ten days "came here not so long
     ago"), `greeting()`, `HER_WORK` (five lines: the hem, the flax, the pit, the dyes, the hem
     again), `advice(now)` (the FIRST that holds of: wounded, a deed posted and none done, no
-    deed posted, late, the strip owes a job, market day, else a kind word — never the streak's
-    count), `parting(hour)`, `looksUp(hour, lit)`. The two lines that speak of her
+    deed posted, late, the strip owes a job, the chapwoman within an hour of packing up, else a
+    kind word — never the streak's count), `parting(hour)`, `looksUp(hour, lit)`. The two lines that speak of her
     flame ask the lamp (`her.lit()`), not the hour: it is lit by how far the sun is down, which
     at midsummer is not till 19:23. A line of hers is kept to about 118 letters, two rows of
     the box — whatever his name (20 letters at most) — and the word that stands in for a name
     he has not got ("neighbor") is given a capital where it begins a sentence. Her speech is
-    plain "you", as the owner drafted her lines; the narrator's toasts say thee. Nothing she says
+    plain "you", as the owner drafted her lines; the narrator's toasts say thee — and so, on his
+    card, does the miller (The Miller's Introduction, written the same week by another session):
+    one voice for every villager is a choice the owner has yet to make. Nothing she says
     names a year, a century or a country, nor anything she could not have (a spinning wheel,
     scissors that cross). No AI call: her words are written (v2 will give the folk the Sage's
     plumbing).
@@ -1272,8 +1428,6 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     rename; the rushlight; the knock's three raps; the Charter's "Thy Neighbors"; a word at each
     load, until they have met, of where she sits (not on a newcomer's first morning — the cold
     fire has that).
-  - Put right in passing: the miller's E-prompt never followed him on his rounds (world.js
-    listed a copy of his spot; it lists the live one now).
   - The Proving Ground: `neighbor out | in | free | forget` (also `neighbour`, `flaxwife`),
     `name <a name> | none`, `tp neighbor`.
   - The map's line for the flax garth is unchanged (a house's `note` names no person).
@@ -1814,6 +1968,26 @@ headlessly; everything else covered by the regression suite below.
   `hearth`, `body`, `combat`, `farm`, `house`, `spent` and the render pass (owner's machine,
   headless Edge).
 
+- [x] Post-v1 — "The Plough" (2026-11-28), the owner: "make it so you can use the plow". The
+  heavy plough laid by outside the field gate is no longer scenery. E at its handles takes
+  them and it goes before him wherever he walks — turning like a cart, stopping at a fence,
+  its wheels rolling, his fists on the handles; S draws it back, C sets it down. Wheeled in
+  at the gate on a tilling day, E at a ridge ploughs it: he brings the plough round in the
+  open field, draws it back to the head of the ridge and walks it down the crown with the
+  share in the earth, the furrow turning dark behind it and clods flying. About half the
+  hoe's time on a ridge; the same job, the same wage; the hoe still works for empty hands.
+  Left anywhere, it stands there (solid) until the game is next opened. The gate now stands
+  wider open, off the first ridge. No rule, reward or save changed; Charter and
+  CROWNBOUND-Guide.docx (rebuilt) tell of it. New smoke scenario `plough`. All 27 scenarios pass, first time (cloud container, headless
+  Chromium, `SMOKE_WAIT=load`); `plough` and `farm` again on the final build.
+  After merging The Tally of Blows and The Miller's Introduction: `plough`, `miller`, `proving`
+  and the render pass on the merge; `combat` fails one check there ("no damage number of 1 over
+  the dummy", the number never seen within its 4s wait) — and fails the same way on plain
+  `main` in this container, so it is not the plough's. Not looked into further.
+  Seen only in the software renderer, not yet on the owner's screen; a real touch at the
+  keys — how the steering feels — wants his hand. No oxen draw it (a build of its own).
+  Details: "The Plough" under "The Miller's Strip" in Noted decisions.
+
 - [x] Post-v1 — "The Neighbours" (2026-11-28), the owner: "Add 24 more houses to the villege
   dont, make all of the houses look the same, have a unique touch to each one of the houses,
   make sure to have it look like an actual villege for peasents in 1250 AD". Brackenley is a
@@ -1849,6 +2023,43 @@ headlessly; everything else covered by the regression suite below.
   Reduced motion holds the number still and only fades it. Rats show none (not asked).
   Looks only; no rule or save change. `combat` checks it; `combat`, render, `body`, `walk`,
   `keys` and `proving` pass (owner's machine, headless Edge); after merging The Neighbours, `combat`, render and `village` pass on the merge. Not seen in a visible pane.
+
+- [x] Post-v1 — "The Miller's Introduction" (2026-11-28), the owner: "Add an introduction for
+  the miller when you first meet him in the game." The first time the player comes near the
+  miller, a card opens with his portrait and his own words: who he is, the two coins a tail
+  for the granary's rats, the strip to the north-east and its wage, and that his coin will
+  fill the purse but make no one a better man. Enter, Esc or "Well met, miller" closes it;
+  it is said once a save (`met.miller`, no saveVersion bump — older saves are introduced
+  once too). The test world's `reset miller` plays it again. Fixed with it: the miller's
+  E-prompt now truly follows him on his rounds. CROWNBOUND-Guide.docx rebuilt. New smoke
+  scenario `miller`; it, `alive`, `combat`, `intro`, `proving`, `guide`, `spent` and the
+  render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`; `miller` failed once
+  before the prompt fix, on E beside the walking miller). After merging The Tally of Blows,
+  `miller` and the render pass on the merge; `combat` fails there on that feature's own
+  check ("no damage number of 1 over the dummy") — and fails the same way on plain `main`
+  without this work, in this container: the number lives under a second, two or three
+  frames of the software renderer. Seen only in the software renderer, not yet on the
+  owner's screen.
+  Details: "The Miller's Introduction" under Noted decisions.
+
+- [x] Post-v1 — "The Chapwoman's Hours" (2026-11-28): the chapman is a chapwoman, and she
+  comes every day. A little before 8 AM she leads her mule and cart up the east road into the
+  village — wheels turning, the mule walking, her hand on his cheek-strap and her staff in the
+  other — pulls onto her pitch by the path, steps round to her wares, and the stall opens at 8.
+  At 5 PM she packs up and leads them on down the west road, past the Charter post and the
+  Tome, and out of sight a minute and a half later. If he is at her wares at five she waits
+  for him; if he stands in the road ahead of the mule she stops. Every in-game word (Charter,
+  map, shop, wares, test-world `market`) and CROWNBOUND-Guide.docx (rebuilt) give her hours;
+  market days are gone. No rule, reward or save change. New smoke scenario `cart`. Cloud container, headless Chromium, `SMOKE_WAIT=load`: 26 of the 28
+  scenarios passed on the branch before `main` (The Miller's Introduction) was merged in; `cart`
+  then failed its new empty-pitch check (written after that build — fixed: no nod from an empty
+  pitch) and `combat` its damage-number check, which fails the same way on plain `main` in this
+  container (not this change's). On the merge, `cart`, `alive`, `miller`, `market`, `guide` and
+  the render pass. `promptOffered()` (smoke.mjs) now waits two frames and for a shown prompt: a
+  hidden prompt keeps its last words, and `alive` read the chapwoman's old prompt as the miller's.
+  After merging The Plough as well: `cart`, `plough`, `guide`, `spent` and the render pass.
+  Seen only in the software renderer, not yet on the owner's screen; the walk was judged from
+  stills. Details: "The Chapwoman's Hours" under Noted decisions.
 
 - [x] Post-v1 — "The First Friend" (2026-11-29), the owner: "make the women who lives their the
   first elite NPC, she will sometimes be sewing outside and … you can knock and she opens the
@@ -1941,6 +2152,7 @@ headlessly; everything else covered by the regression suite below.
   `house` door collider open/close + the peg rack (E opens its panel, all three weapons listed, Hang up empties the hands — no swing, no stamina, saved — and Take up the cudgel puts it in hand) + chest E opens lid + panel, Esc lowers it + cot sleep/heal (mid-nap pose screenshot → scripts/smoke-sleep.png)
   + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
+  `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (screenshot of her on the road → scripts/smoke-cart.png) ·
   `market` cart presence/absence via ?market=1|0 + prompt + every ware's picture and read-more
   (the cudgel's unfolds with its config damage and folds again; the chest's three pictures and
   a chest read-more without the buying talk checked later; shop panel →
@@ -1959,7 +2171,7 @@ headlessly; everything else covered by the regression suite below.
   `reckoning` v6→current migration (no month closed on an empty ledger) + verdict rules (with and without income/spending) + a day's money through the panel (blank refused, in/out/save with notes, a mistake struck out, the month's sums) + the month closed on a pinned clock (fat from in/out/saved, conquest, 300 Intelligence XP, no coin, log cleared, no second close) & next summit + a v12 save's `laid` migrated and its owed months closed on load (two unreckoned, one held) + a recount and a later month's entry counted apart (bled, then held) + the climb's bars and the seals (months past unfolded → scripts/smoke-reckoning.png) ·
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
-  follows (screenshot → scripts/smoke-alive.png) ·
+  follows (stood beyond him, out of his post's reach) (screenshot → scripts/smoke-alive.png) ·
   `sage` fetch-stubbed verdict auto-completes the daily + nonsense verdict falls back to the
   picker + Tome dismissal clears the key & restores manual (screenshot → scripts/smoke-sage.png) ·
   `chronicle` v7→current migration (old str/agi deeds re-tagged ath) + fetch-stubbed weekly entries: a failing call writes nothing,
@@ -2011,6 +2223,26 @@ headlessly; everything else covered by the regression suite below.
   of its own that names no year or country (screenshots → scripts/smoke-village-green-north.png,
   -green-south.png, -oak-lane.png, -birch-lane.png, -east.png, -from-strip.png, -hill.png,
   -air.png, -dusk.png, -night.png, -map.png) ·
+  `plough` the plough by the gate on a blank save, every step of the player taken by hand:
+  laid by it is solid and offers its handles; E takes them (turned the way it points, fists on
+  the handles, the stick put away, its colliders parked); no swing, leap or stamina spent with
+  it in hand; a second's walk at the hauling pace with the wheels turning, a turn no faster
+  than `haulTurn`, S drawing it straight back; the far fence stopping the wheels; E at a ridge
+  → brought round, drawn back to the head, the share in the earth on the crown's line, the
+  crown turned up behind the share and flat ahead, no pay yet, the wheels never through a
+  rail; a movement key calling him off with the plough still in hand and E going straight
+  on to the ridge's end; the outermost ridge ploughed without touching the side fence, in
+  under 70% of the hoe's time; C setting it down (solid again, the stick back, its handles
+  offered over the ridge underfoot, the hoe's prompt a step away); the last ridge paying the
+  wage once and E then only setting it down; the Charter's lines; spent with it in hand he
+  lets go and turns for home (screenshot → scripts/smoke-plough.png) ·
+  `miller` the miller's introduction: with `?intro=0` only his wave; on a true load nothing
+  from six paces, the card on coming near (the village named, the config numbers, his
+  likeness, the keys withheld, the player turned to him, the meeting saved, no wave told over
+  it), Enter closes it and it is not said twice, E beside him still tells the tally, the next
+  load has only the wave, a save without `met` is introduced once it is free (not under the
+  Charter) and his button closes it, the test world meets him on its own save and
+  `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
