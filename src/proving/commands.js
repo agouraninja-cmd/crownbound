@@ -14,7 +14,7 @@
 //               'stamina', 'quests', 'farm', 'shop', 'chest', 'streak') so it
 //               is stored and the HUD and the world follow.
 //   game        main.js's handle on the running game: player, world, rouse(),
-//               moveTo(x, z), applyPurchases(), abed().
+//               moveTo(x, z), applyPurchases(), abed(), stranger().
 // Prefer the game's own functions (addXp, completeDaily, drainStamina …) to
 // editing by hand where one exists — then the command tests the real rule.
 import { CONFIG, rankForTotalLevels } from '../state/config.js';
@@ -24,7 +24,7 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
-  FARM_JOBS, farmJob, workFarmRow,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet,
 } from '../state/state.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 
@@ -142,6 +142,7 @@ function places(world) {
     dummy: { x: -7.2, z: 8.5 },
     granary: { x: 7.5, z: 7.5 }, // the rats' yard, close enough to be noticed
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
+    neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
   };
 }
 
@@ -382,10 +383,11 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field.',
+    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, neighbor.',
     run([word], game) {
       const all = places(game.world);
-      const spot = all[(word ?? '').toLowerCase()];
+      const place = (word ?? '').toLowerCase();
+      const spot = all[place === 'neighbour' ? 'neighbor' : place]; // (either spelling)
       if (!spot) fail(`Where? ${Object.keys(all).join(', ')}.`);
       if (game.abed()) fail('He is abed, spent. “stamina full” gets him up first.');
       game.moveTo(spot.x, spot.z);
@@ -458,6 +460,52 @@ export const COMMANDS = [
       s.farm = { stage, done: [], workedOn: null, part: {} };
       commit('farm');
       return `The strip waits to be worked: ${word}.`;
+    },
+  },
+
+  {
+    name: 'neighbor',
+    also: ['neighbour', 'flaxwife'],
+    group: 'The village',
+    usage: 'neighbor out | in | free | forget',
+    about: 'The woman of the flax garth: sat on her bench, kept indoors, or given back to the clock — or made a stranger again, to be met afresh.',
+    run([word], game) {
+      const her = game.world.flaxwife;
+      if (word === 'out' || word === 'in') {
+        her.pin(word);
+        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes in and shuts her door, and stays within.';
+      }
+      if (word === 'free') {
+        her.pin(null);
+        return 'She keeps her own hours again.';
+      }
+      if (word === 'forget') {
+        if (!folkMet('flaxwife')) fail('She does not know thee yet.');
+        const s = getState();
+        delete s.folk;
+        s.history = s.history.filter((h) => h.type !== 'meeting');
+        commit('folk');
+        game.stranger();
+        return `She has never set eyes on thee.${heroName() ? ` (Thy name is kept — “name none” takes it away.)` : ''}`;
+      }
+      fail('neighbor out, neighbor in, neighbor free, or neighbor forget.');
+    },
+  },
+  {
+    name: 'name',
+    group: 'The village',
+    usage: 'name <a name> | none',
+    about: 'Name the character, or take his name away (a neighbor asks it of him the first time they meet).',
+    run(args) {
+      const s = getState();
+      if (!args.length) return heroName() ? `He is called ${heroName()}.` : 'He has no name yet.';
+      if (args.length === 1 && args[0].toLowerCase() === 'none') {
+        delete s.name;
+        commit('name');
+        return 'He has no name.';
+      }
+      if (!setHeroName(args.join(' '))) fail('That is no name.');
+      return `He is called ${heroName()}.`;
     },
   },
 

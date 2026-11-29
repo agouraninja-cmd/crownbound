@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAYOUT, houseToWorld } from './layout.js';
-import { bakeDeep } from './meshUtils.js';
+import { bake, bakeDeep } from './meshUtils.js';
 import { raiseHouse, houseColliders, turnedRect } from './cottage.js';
 import { HOUSES } from './houses/index.js';
 
@@ -9,12 +9,16 @@ import { HOUSES } from './houses/index.js';
 // built by its own file (src/scene/houses/<id>.js) out of the cottage and toft
 // kits, stood on its plot, and baked into the row it belongs to — a couple of
 // draw calls a row, however much stands in the yards. Returns
-//   group      everything, to add to the scene
+//   group      everything that never moves, to add to the scene
+//   live       the few parts that do (a live door's leaf), in a group of their own
 //   colliders  one turned rect a house, and whatever in its yard stops a man
 //   smokes     [{ x, y, z }] where a lit hearth's smoke leaves a roof
 //   setNight   (0 day … 1 night) lights the doorways and windows from within
 //   sight      (x, y, z, dx, dy, dz, length) how far a line is clear of the houses — the camera's guard
 //   houses     [{ id, x, z, floor }] as stood (the smoke suite reads it)
+//   places     { [house id]: { [name]: { x, y, z, facing } } } the places a house marks for its people (c.mark)
+//   doors      { [house id]: { pivot, swing, x, z, y, facing, w, h, depth } } its live door: turn pivot.rotation.y
+//              to swing × angle to open it; (x, z) the middle of its threshold, y its floor, facing the way out
 
 const SMALL = 0.36; // nothing shorter than this on every side throws a shadow worth drawing
 const EAVE = 0.3; // how far the thatch overhangs the walls, near enough
@@ -55,6 +59,10 @@ export function buildVillage(terrainHeight) {
   const blocks = []; // each house as the camera's guard knows it: its footprint out to the eaves, and how high it stands
   const windows = []; // { geo, value: how brightly it is lit after dark }
   const embers = []; // { geo, value: its colour }
+  const live = new THREE.Group();
+  live.name = 'village-live';
+  const places = {};
+  const doors = {};
 
   for (const plot of LAYOUT.houses) {
     const { c, floor } = raiseHouse(plot, HOUSES[plot.id], terrainHeight);
@@ -68,6 +76,24 @@ export function buildVillage(terrainHeight) {
     c.g.updateMatrixWorld(true);
     gather(c.openings, windows, (m) => m.userData.lit ?? 0);
     gather(c.embers, embers, (m) => m.material.color.clone());
+    // a live door's leaf leaves the house before the row is baked: it is hung
+    // on a mount that stands where its hinge stood, turned as its wall is
+    for (const d of c.doors) {
+      const mount = new THREE.Group();
+      d.pivot.matrixWorld.decompose(mount.position, mount.quaternion, mount.scale);
+      d.pivot.removeFromParent();
+      d.pivot.position.set(0, 0, 0);
+      bake(d.pivot);
+      mount.add(d.pivot);
+      live.add(mount);
+      const out = d.wall === 'back' ? -1 : 1; // (doorway() cuts front and back walls only)
+      const sill = houseToWorld(plot, d.at, (out * plot.width) / 2);
+      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth };
+    }
+    for (const [name, m] of Object.entries(c.marks)) {
+      const p = houseToWorld(plot, m.u, m.v);
+      (places[plot.id] ??= {})[name] = { x: p.x, y: floor + m.y, z: p.z, facing: plot.rotY + m.face };
+    }
     colliders.push(...houseColliders(plot, c));
     // what the eye may not pass: the house itself (its yard is low enough to see over)
     blocks.push({ ...turnedRect(plot.x, plot.z, plot.length / 2 + EAVE, plot.width / 2 + EAVE, plot.rotY), wallX: plot.length / 2, wallZ: plot.width / 2, eave: floor + c.eave + 0.5, top: floor + c.peak + 0.45 });
@@ -160,5 +186,5 @@ export function buildVillage(terrainHeight) {
     return clear;
   }
 
-  return { group, colliders, smokes, houses, sight, setNight: (night) => lit?.(night) };
+  return { group, live, colliders, smokes, houses, places, doors, sight, setNight: (night) => lit?.(night) };
 }

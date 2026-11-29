@@ -2,7 +2,7 @@ import { CONFIG } from '../state/config.js';
 
 const el = (id) => document.getElementById(id);
 
-let hpFill, staminaFill, coinCount, rankEl, streakCount, flameIcon, prompt, waymark;
+let hpFill, staminaFill, coinCount, nameEl, rankEl, streakCount, flameIcon, prompt, waymark;
 let lastPrompt = null;
 let lastWaymark = null;
 
@@ -10,6 +10,7 @@ export function initHud() {
   hpFill = el('hp-fill');
   staminaFill = el('stamina-fill');
   coinCount = el('coin-count');
+  nameEl = el('hud-name');
   rankEl = el('hud-rank');
   streakCount = el('streak-count');
   flameIcon = el('flame-icon');
@@ -50,6 +51,12 @@ export function setCoins(n) {
 
 export function setRank(title) {
   rankEl.textContent = title;
+}
+
+// his name over his rank, once he has given it to a neighbour ('' until then)
+export function setName(name) {
+  nameEl.textContent = name;
+  nameEl.classList.toggle('hidden', !name);
 }
 
 export function setStreak(days) {

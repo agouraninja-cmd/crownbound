@@ -6,6 +6,7 @@
 //   &marks=1                       draw the yard's bounds and every collider on the ground
 //   &all=1                         stand the other houses round it too
 //   &man=0                         leave out the man who stands by the door for scale
+//   &door=1.5                      swing a live door's leaf this far open (radians; 0 shut)
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
 import { terrainHeight, grassTint } from '../../src/scene/terrain.js';
@@ -102,6 +103,10 @@ try {
   const v1 = Math.max(plot.yard[3], plot.width / 2 + EAVES);
   report.outsideYard = box.min.x < u0 - 0.05 || box.max.x > u1 + 0.05 || box.min.z < v0 - 0.05 || box.max.z > v1 + 0.05;
   scene.add(c.g);
+  // a live door (the game hangs its leaf apart, to be opened): here it is baked in, as far open as asked
+  for (const d of c.doors) d.pivot.rotation.y = d.swing * parseFloat(q.get('door') ?? '0');
+  report.doors = c.doors.length;
+  report.marks = Object.keys(c.marks);
   bakeDeep(c.g, { smallBelow: 0.36 });
   // doorways and windows as the village shows them at this hour: dark by day, the hearth's light after dark
   const within = new THREE.Color();

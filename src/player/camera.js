@@ -148,6 +148,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   window.addEventListener('blur', () => held.clear());
 
   document.addEventListener('mousemove', (e) => {
+    if (isUiOpen()) return; // (the lock is let go a moment after it is asked: a hand still moving must not turn the eye under a panel or a talk)
     if (document.pointerLockElement !== canvas) {
       if (!dragging) return;
       dragDist += Math.abs(e.movementX) + Math.abs(e.movementY);
@@ -312,6 +313,11 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
       const tilt = Math.min(PITCH_MAX, Math.max(PITCH_MIN, newPitch)) - pitch;
       glide = { yaw0: yaw, pitch0: pitch, turn, tilt, t: 0, seconds };
       taken = true;
+    },
+    // Draw the eye in or back to a distance, as the wheel would (it eases
+    // there) — a talk's two-shot, and the zoom he had put back after it.
+    zoomTo(newDist) {
+      dist = Math.min(DIST_MAX, Math.max(DIST_MIN, newDist));
     },
     // look at a spot this high above his feet instead of at his head (null:
     // his head again). The first call takes hold at once; after that it eases.

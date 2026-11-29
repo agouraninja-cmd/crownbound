@@ -13,6 +13,7 @@ import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
+import { createFlaxwife } from '../folk/flaxwife.js';
 
 export { terrainHeight };
 
@@ -21,7 +22,9 @@ const WINDOW_BY_DAY = new THREE.Color(0x4a2c16);
 const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
-export function buildWorld(scene, marketToday = false, skyClock) {
+// folk: { flaxwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour (?flaxwife=);
+//         stranger: () => has he yet to meet her }
+export function buildWorld(scene, marketToday = false, skyClock, folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
 
@@ -44,9 +47,10 @@ export function buildWorld(scene, marketToday = false, skyClock) {
   placeAt(hovel.group, LAYOUT.hovel); // walls collide per-rect below, not as one circle
 
   // the neighbours' houses: 24 of them, round the green and down the lanes
-  // (village.js). Scenery only — nobody is at home to the E key — but solid.
+  // (village.js). Scenery, and solid — nobody is at home to the E key but at
+  // the flax garth, whose door works (village.live holds its leaf).
   const village = buildVillage(terrainHeight);
-  scene.add(village.group);
+  scene.add(village.group, village.live);
   colliders.push(...village.colliders);
 
   // the window keeps the hour: from within it shows the sky's own colour, from
@@ -280,7 +284,7 @@ export function buildWorld(scene, marketToday = false, skyClock) {
     { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
     { id: 'guide', label: 'the Village Charter', x: LAYOUT.charter.x, z: LAYOUT.charter.z, radius: 2.2 },
-    { id: 'miller', label: 'the miller', x: LAYOUT.miller.x, z: LAYOUT.miller.z, radius: 2.0 },
+    millerSpot, // (the one object his rounds move: the prompt follows him)
     // insideOnly: don't offer these through the walls
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },
     { id: 'ledger', label: 'the sleep ledger', x: hx + H.ledger.x, z: hz + H.ledger.z, radius: 1.5, insideOnly: true },
@@ -310,6 +314,12 @@ export function buildWorld(scene, marketToday = false, skyClock) {
   // is how far off that ridge's crest he may stand.
   field.spot = { id: 'field', label: 'the miller’s strip', x: LAYOUT.field.x, z: LAYOUT.field.z, radius: 1.25, row: 0 };
   interactables.push(field.spot);
+
+  // The woman of the flax garth, the one neighbour who is at home: on her
+  // bench, within, or at her door (src/folk/flaxwife.js). Her prompt hangs on
+  // her, or on her door when she is within; main.js stages what E begins.
+  const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: folk.stranger });
+  interactables.push(flaxwife.spot);
 
   if (cart) {
     // the chapman's side of the cart, in world coords (the cart is rotated)
@@ -356,5 +366,5 @@ export function buildWorld(scene, marketToday = false, skyClock) {
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

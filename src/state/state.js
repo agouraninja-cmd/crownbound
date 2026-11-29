@@ -188,6 +188,9 @@ function migrate(s) {
   if (!s.treasury.rolls) s.treasury.rolls = [];
   if (!s.treasury.conquered) s.treasury.conquered = [];
   if (!s.treasury.log) s.treasury.log = []; // the day book: entries of months not yet closed
+  // his name, and the folk who know him: both optional (absent = unnamed, none met) — but never some other thing
+  if ('name' in s && (typeof s.name !== 'string' || !s.name.trim())) delete s.name;
+  if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
   return s;
 }
 
@@ -997,6 +1000,48 @@ export function addChronicleEntry(week, text) {
   state.chronicle.push({ week, text, writtenAt: new Date().toISOString() });
   save();
   emit('chronicle');
+}
+
+// ---------- his name, and the folk who know him by it ----------
+
+// The character's name: given to the first neighbour who asks it (the flax
+// garth's — src/folk/), and rewritten in the Tome. '' until then.
+export function heroName() {
+  return state.name ?? '';
+}
+
+// What a name may be: one line, its spaces tidied, no longer than
+// CONFIG.hero.nameMax. Returns '' for a name that is no name at all.
+export function cleanName(text) {
+  const tidy = String(text ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  const [first, ...rest] = [...tidy].slice(0, CONFIG.hero.nameMax);
+  return first ? (first.toLocaleUpperCase() + rest.join('')).trim() : ''; // (a name begins with a capital, however it was typed)
+}
+
+export function setHeroName(text) {
+  const name = cleanName(text);
+  if (!name) return false;
+  state.name = name;
+  save();
+  emit('name');
+  return true;
+}
+
+// The villagers who know him: state.folk[id] = { met: 'YYYY-MM-DD' }. Absent
+// until the first is met — every older save, so no version bump.
+export function folkMet(id) {
+  return !!state.folk?.[id]?.met;
+}
+
+// The meeting itself, once: the day is kept, and the deed list is told of it
+// (`told` — the Chronicler reads history).
+export function meetFolk(id, told) {
+  if (folkMet(id)) return false;
+  state.folk = { ...state.folk, [id]: { met: todayStr() } };
+  state.history.push({ date: todayStr(), questText: told, statTrained: null, type: 'meeting' });
+  save();
+  emit('folk');
+  return true;
 }
 
 // ---------- combat-day counters (dummy XP cap, rat respawns) ----------

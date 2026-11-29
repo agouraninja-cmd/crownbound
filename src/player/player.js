@@ -98,6 +98,8 @@ export function createPlayer(scene, spawn) {
     rising: null, // getting up off the cot in plain sight (the opening): { spot, facing, onUp, t, from }
     restY: 0, // where the waist settles on the mattress, above the ground
     hearth: null, // { x, z } of the campfire he sits down by (main.js sets it)
+    attend: null, // { x, z } someone he is talking with: stood still, he turns to face them (main.js)
+    knocking: -1, // seconds into a knock at a door (-1: not knocking) — looks only, playerAnim.js raps the fist
     stillFor: 0, // seconds stood still near the hearth
     sitK: 0, // how far down onto the ground, 0..1, linear in time
     sit01: 0, // ...eased: 0 standing → 1 sat by the fire
@@ -492,6 +494,7 @@ export function createPlayer(scene, spawn) {
     player.lie01 = 0;
     player.rising = null;
     player.sitK = player.sit01 = player.stillFor = 0;
+    player.knocking = -1;
     player.route = null;
     stopWork(); // the stick back in hand — after a nap, or a death in the field
     anim.reset(); // on his feet, no leftover lean or half-finished pose
@@ -501,6 +504,7 @@ export function createPlayer(scene, spawn) {
   player.update = function update(dt, camYaw, colliders) {
     player.modeT += dt;
     player.time += dt;
+    if (player.knocking >= 0 && (player.knocking += dt) > 0.8) player.knocking = -1;
 
     if (player.mode === 'sleep') {
       updateSleep(dt);
@@ -738,6 +742,9 @@ export function createPlayer(scene, spawn) {
       player.facing = lerpAngle(player.facing, Math.atan2(player.rollDir.x, player.rollDir.z), 1 - Math.exp(-dt * P.turnLerp));
     } else if (player.mode === 'normal' && len > 0) {
       player.facing = lerpAngle(player.facing, Math.atan2(dirX, dirZ), 1 - Math.exp(-dt * P.turnLerp));
+    } else if (player.mode === 'normal' && player.attend) {
+      // stood talking with someone: he turns to face them
+      player.facing = lerpAngle(player.facing, Math.atan2(player.attend.x - px, player.attend.z - pz), 1 - Math.exp(-dt * 6));
     } else if (player.mode === 'sit') {
       // turned to face the flames
       const h = player.hearth;
@@ -753,6 +760,10 @@ export function createPlayer(scene, spawn) {
   };
 
   player.attack = startAttack;
+  // three raps of the free fist on a door before him (a neighbour's: main.js sounds them and brings her)
+  player.knock = () => {
+    player.knocking = 0;
+  };
   player.startSleep = startSleep;
   player.rise = startRise;
   player.startWork = startWork;

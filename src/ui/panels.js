@@ -25,6 +25,9 @@ import {
   exportSave,
   isSaveText,
   importSave,
+  heroName,
+  setHeroName,
+  folkMet,
 } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
@@ -49,6 +52,7 @@ let picked = []; // the virtues ticked for it so far, in the order ticked
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
 let editingEpic = false;
+let editingName = false; // the Tome's name is being rewritten
 let pendingImport = null; // { name, text } awaiting the player's confirmation
 
 const QUEST_TITLES = { daily: 'Daily Quests', weekly: 'Weekly Bounty', monthly: 'Monthly Campaign' };
@@ -422,8 +426,23 @@ function renderTome() {
     })
     .join('');
 
+  // his name, once a neighbour has asked it of him — his to rewrite here
+  const name = heroName();
+  const nameRow = !name
+    ? ''
+    : editingName
+      ? `<div class="row hero-name">
+           <input type="text" class="grow" data-name-input maxlength="${CONFIG.hero.nameMax}" value="${esc(name)}" autocomplete="off" spellcheck="false" />
+           <button class="primary" data-name-save>Keep it</button>
+           <button class="tr-quiet" data-name-cancel>Leave it</button>
+         </div>`
+      : `<div class="hero-name"><span data-hero-name>${esc(name)}</span><button class="tr-quiet" data-name-edit title="Write thy name anew">Rename</button></div>`;
+  // the folk who know him by it
+  const friends = folkMet('flaxwife') ? `<div class="kv"><span>Friends</span><span class="v">${esc(CONFIG.folk.flaxwife.name)}, of the flax garth</span></div>` : '';
+
   tomeBody.innerHTML = `
     <div class="sheet-section">
+      ${nameRow}
       <div class="rank-ladder">${ladder}</div>
     </div>
     <div class="sheet-section">
@@ -443,6 +462,7 @@ function renderTome() {
       <div class="kv"><span>Streak</span><span class="v">${s.streak.current} days (best ${s.streak.best})</span></div>
       <div class="kv"><span>Days walked this land</span><span class="v">${s.daysPlayed}</span></div>
       <div class="kv"><span>Deeds recorded</span><span class="v">${s.history.length}</span></div>
+      ${friends}
       <div class="deed-list">${deedRows(s.history)}</div>
     </div>
     <div class="sheet-section">
@@ -514,6 +534,35 @@ function renderTome() {
       }
     </div>`;
 
+  tomeBody.querySelector('[data-name-edit]')?.addEventListener('click', () => {
+    editingName = true;
+    renderTome();
+  });
+  const nameInput = tomeBody.querySelector('[data-name-input]');
+  if (nameInput) {
+    const keep = () => {
+      if (!setHeroName(nameInput.value)) {
+        nameInput.focus(); // no name at all: the old one stands until one is written
+        return;
+      }
+      editingName = false;
+      sfx.page();
+      renderTome();
+    };
+    const leaveIt = () => {
+      editingName = false;
+      renderTome();
+    };
+    nameInput.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') keep();
+      else if (e.key === 'Escape') leaveIt(); // the first Esc puts the quill down; the next shuts the Tome
+    });
+    tomeBody.querySelector('[data-name-save]').addEventListener('click', keep);
+    tomeBody.querySelector('[data-name-cancel]').addEventListener('click', leaveIt);
+    nameInput.focus();
+    nameInput.select();
+  }
   tomeBody.querySelector('[data-export]')?.addEventListener('click', () => {
     const blob = new Blob([exportSave()], { type: 'application/json' });
     const a = document.createElement('a');
@@ -851,6 +900,7 @@ function close() {
   judgeSeq += 1; // a verdict landing after close is discarded, not applied unseen
   judgingFor = null;
   editingEpic = false;
+  editingName = false;
   pendingImport = null;
   openWares.clear();
   resetTreasury();

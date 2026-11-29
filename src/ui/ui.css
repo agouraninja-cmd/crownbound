@@ -191,6 +191,15 @@ body.abed #vignette {
   align-items: flex-end;
 }
 
+/* his own name, over his rank — once he has one */
+#hud-name {
+  margin-bottom: -5px;
+  font-size: 17px;
+  font-style: italic;
+  color: #f3e6c4;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
 #hud-rank {
   font-size: 24px;
   letter-spacing: 2px;
@@ -485,6 +494,12 @@ button:disabled {
 .muted { color: var(--ink-faded); font-style: italic; font-size: 14px; }
 
 /* ---------- Character sheet ---------- */
+
+/* his name at the head of the Tome, and the quiet way to write it anew */
+.hero-name { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 0 0 10px; }
+.hero-name [data-hero-name] { font-size: 30px; font-variant: small-caps; letter-spacing: 2px; }
+.hero-name button.tr-quiet { font-size: 12px; padding: 2px 10px; }
+.row.hero-name { align-items: center; }
 
 .sheet-section { margin: 14px 0; }
 
@@ -1514,3 +1529,139 @@ body.opening #hud { opacity: 0; }
 
 .dmg[data-tier='2'] { font-size: 50px; color: #f7c45a; }
 .dmg[data-tier='3'] { font-size: 56px; color: #ffad4a; }
+
+/* ---------- the speech box (src/ui/talk.js: a talk with one of the folk) ---------- */
+
+/* low on the screen, the world still moving behind it — a leaf of the game's
+   own parchment, with the speaker's name on a wax tab at its head */
+#talk {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0 auto; /* centred without a transform: panel-in animates transform */
+  bottom: 5vh;
+  width: min(700px, calc(100vw - 32px));
+  z-index: 12; /* over the HUD, under the fade and the panels */
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 248, 220, 0.5), transparent 50%),
+    linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.65), inset 0 0 60px rgba(140, 105, 50, 0.25);
+  padding: 22px 28px 8px;
+  animation: panel-in 0.3s ease-out;
+}
+
+#talk .talk-who {
+  position: absolute;
+  left: 20px;
+  top: -16px;
+  padding: 2px 16px 3px;
+  background: linear-gradient(#a33424, var(--wax));
+  color: #f3e6c4;
+  border: 2px solid #4a120a;
+  border-radius: 3px;
+  font-size: 17px;
+  font-variant: small-caps;
+  letter-spacing: 1.5px;
+  box-shadow: 0 2px 0 rgba(43, 32, 20, 0.5);
+}
+
+#talk .talk-aside { margin: 0 0 4px; font-size: 16px; font-style: italic; color: var(--ink-faded); }
+
+#talk .talk-line {
+  margin: 0 0 10px;
+  min-height: 2.7em; /* two lines' worth, so the box does not jump as lines come and go */
+  font-size: 23px;
+  line-height: 1.35;
+}
+
+/* the part of a line not yet written: there, so the box keeps its size, but unseen */
+#talk .talk-unwrit { visibility: hidden; }
+
+#talk .talk-answer { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
+#talk .talk-answer:empty { display: none; }
+
+/* his own lines, to choose between: said as written, so not in small capitals */
+#talk [data-reply] {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  text-align: left;
+  font-size: 18px;
+  font-style: italic;
+  font-variant: normal;
+  letter-spacing: 0;
+  padding: 7px 14px;
+}
+
+#talk [data-reply].on {
+  border-color: #8f6f14;
+  background: linear-gradient(#f3e3b6, #e0ca8f);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.5), 0 2px 0 rgba(43, 32, 20, 0.5);
+}
+
+#talk kbd {
+  flex: none;
+  min-width: 1.5em;
+  padding: 0 5px;
+  border: 1px solid var(--ink-faded);
+  border-radius: 3px;
+  font: 13px/1.5 Georgia, 'Times New Roman', serif;
+  font-style: normal;
+  text-align: center;
+  color: var(--ink-faded);
+  background: rgba(255, 250, 235, 0.55);
+}
+
+/* the one thing he has to say: his own line, under his own name */
+#talk .talk-mine i {
+  flex: none;
+  padding: 0 9px 1px;
+  border-radius: 3px;
+  font-size: 14px;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  color: #f3e6c4;
+  background: var(--ink-faded);
+}
+
+#talk .talk-ask { display: flex; align-items: center; gap: 10px; font-size: 19px; font-style: italic; }
+#talk .talk-ask span { flex: none; }
+#talk .talk-ask input { flex: 1; min-width: 0; font-size: 19px; }
+#talk .talk-ask button { flex: none; }
+#talk .talk-ask input.wanted { animation: talk-wanted 0.5s ease-out; }
+@keyframes talk-wanted {
+  0% { outline: 3px solid var(--wax); background: rgba(138, 36, 24, 0.14); }
+}
+
+#talk .talk-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
+#talk .talk-foot button { font-size: 12px; padding: 2px 10px; }
+#talk .talk-hint { font-size: 13px; font-style: italic; color: var(--ink-faded); text-align: right; }
+#talk .talk-more { display: inline-block; color: var(--wax); animation: intro-pulse 1.4s ease-in-out infinite; }
+
+/* the quiet form: a line called out to him while the keys are still his — smaller,
+   and nothing in it to press */
+#talk[data-talk='call'] { width: min(560px, calc(100vw - 32px)); padding: 20px 24px 6px; pointer-events: none; opacity: 0.96; }
+#talk[data-talk='call'] .talk-line { font-size: 20px; min-height: 0; margin-bottom: 6px; }
+#talk[data-talk='call'] [data-talk-leave] { visibility: hidden; }
+#talk[data-talk='call'] .talk-hint { font-size: 14px; color: var(--wax); }
+
+/* while the box is up the toasts keep clear of it (they come in at the head of
+   the screen), and the narrator's line of ink waits */
+body.talking #toasts, body.called #toasts { bottom: auto; top: 86px; flex-direction: column; }
+body.talking #caption, body.called #caption { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #talk, #talk .talk-more, #talk .talk-ask input.wanted { animation: none; }
+}
+
+/* a small screen (a laptop's): the box draws in, so the two of them are still seen over it */
+@media (max-width: 560px), (max-height: 720px) {
+  #talk { bottom: 3vh; padding: 20px 18px 6px; }
+  #talk .talk-line { font-size: 20px; min-height: 2.6em; margin-bottom: 6px; }
+  #talk [data-reply] { font-size: 16px; padding: 5px 12px; }
+  #talk .talk-aside { font-size: 14px; }
+}

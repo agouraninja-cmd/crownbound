@@ -3,7 +3,7 @@
 ## Vision
 A third-person, low-poly 3D medieval life RPG — set in **England, around 1250** — that is also the owner's personal goal tracker.
 The player lives in **Brackenley**, a village in a clearing of the Brackenwood — his hovel and
-twenty-four neighbours' houses about a green — in the **Kingdom of Aldermere**
+twenty-four neighbours' houses about a green, in one of which lives his first friend — in the **Kingdom of Aldermere**
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom).
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
 (lifting, tennis, business, learning, saving), logs them as quests at the in-game Quest Board, and
@@ -28,7 +28,8 @@ happens the moment the character reaches King** (70 total virtue levels).
   str→ath, agi→int; v10→v11 Intelligence reset to level 1, rank recounted; v11→v12 the
   miller's strip — the field begins fallow; v12→v13 the day book — coin laid in by month
   becomes day-book entries; v13→v14 several deeds a day — the one daily slot becomes the
-  day's list). The test world (`?test=1`, The Proving Ground)
+  day's list). His name and the folk he has met (`name`, `folk`) came after, as optional
+  fields: no version bump. The test world (`?test=1`, The Proving Ground)
   keeps a save of its own under `crownbound_test_save` and never writes the true one.
 - Target 60fps on mid-range laptop: merged static geometry (props are baked — meshUtils.bake),
   one shadow-casting directional light, cheap particles, no post-processing.
@@ -46,10 +47,10 @@ vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/
 src/scene/layout.js   where everything stands: LAYOUT positions, NORTH (the compass), the path's centreline, dirt patches, the field's own frame (fieldToWorld / worldToField / fieldGap / trackGap), the neighbours' plots and the lanes between them (houseToWorld / worldToHouse / doorstep / houseGap / yardGap / doorGap / laneGap)
 src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() + bake() / bakeDeep() static batching, hull() for any convex solid, tint/sway/batch helpers, hit flash
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
-src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors, windows, smoke holes, lean-tos, outbuildings, a lean; raiseHouse() stands one on its plot, turnedRect() is its collider
+src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them
-src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (flaxwife.js is the one house lived in: a live door, her bench, the marks `seat` and `light`)
+src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
 src/scene/sky.js      the sky that keeps the hour: dome, sun, moon in her phase, stars, low-poly clouds, fog, the key + fill light, the shadow box that follows the player
@@ -72,13 +73,17 @@ src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, �
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
+src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews, looks, nods, speaks, carries a light
+src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth in the world — bench / within / doorway and the walk between, her day by the clock (flaxwifeOut), her door, her light after dark, her E-spot and collider
+src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget), the banner
 src/ai/sage.js        the Sage: Anthropic API names a completed deed's virtue; key kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
 src/ui/ui.css         parchment styling
-src/ui/hud.js         HP/stamina bars, coins, rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
+src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
+src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag
 src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
@@ -88,9 +93,9 @@ src/ui/rest.js        the rest card shown abed once stamina is spent: his line, 
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
-src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells)
+src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
-scripts/bench/        the house bench (a dev tool, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides (see Session notes)
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house (see Session notes)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -152,6 +157,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   version bump); a harvest also lands in history
                                                         //   as type "harvest"
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
+  name,                                                 // the character's name: given to the first neighbour who asks it (the
+                                                        //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
+  folk: { flaxwife: { met: "YYYY-MM-DD" } },            // the villagers who know him; absent = none met (no version bump). A
+                                                        //   meeting also lands in history as type "meeting" (statTrained null)
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
@@ -237,6 +246,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   main.js `applyPurchases` sets `player.setUnarmed` (hides `mesh.slot`, the stick's own Group
   in the fist) and `world.setRackWeapons(looks)` (looks[tier] from `WEAPON_LOOKS`,
   playerMesh.js, shared with the hand; null = empty pegs).
+- The folk (the owner's "elite NPCs", 2026-11-29): villagers with a name, a home, a day of their
+  own and a memory of him. The first is the woman of the flax garth — **Mabel**
+  (`CONFIG.folk.flaxwife.name`), his first friend. By the clock she is on the bench at her door,
+  sewing (her door ajar), or within (her door shut); she walks between the two in plain sight.
+  Until they have met she calls to a stranger who comes within `hail` (4.6) of her — his keys
+  still his: E answers, walking up to her answers, walking on lets it lapse (and she calls again
+  the next time he comes by) — and that first talk asks his name (`name` in the save: over his
+  rank in the HUD, his to rewrite in the Tome).
+  From then E at her is a visit (her greeting, what she is making, a word of advice by how his
+  day stands). When she is within, E at her door knocks and she comes to it — a rushlight in her
+  hand after dark. A talk pays NOTHING — no XP, no coin, no stamina, no streak: a friend is not
+  a quest. See "The First Friend" under Noted decisions.
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
   and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
@@ -1086,10 +1107,183 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     staddle stones (a later fashion), the scarecrow shaped like a man, and the hovel's roof
     (flatter than thatch was laid).
 
+- The First Friend (2026-11-29), the owner: "make the women who lives their the first elite NPC,
+  she will sometimes be sewing outside and … when shes not in the house you can knock and she
+  opens the door if shes in the house. her first role is to be your friend." He gave her
+  introduction beat by beat (she: never seen you, are you my new neighbour — he: just moved from
+  afar, spent the last of my coin on this place — she: I see, my name is … and yours? — he
+  names himself, "thats when you create your charecter name" — she: good to meet you, ask if you
+  need anything, I will be around — he: goodbye), asked for the wording to be put right, and
+  left her name to Claude. "The woman who lives there" is the flax garth's (he had just asked
+  what that house was). No rule, reward or number of the game changed. What a future session
+  must know:
+  - Words. "Elite NPC" is the owner's; the code and this file say **the folk** (src/folk/): a
+    villager with a name, a home, a day of her own and a memory of him — as against the mute
+    three (clerk, miller, chapman), who only nod. She is **Mabel** (from Amabel, "lovable":
+    common in her time; Claude's choice, in `CONFIG.folk.flaxwife.name` — change it there and
+    every line follows). Her id everywhere is `flaxwife`, her house's.
+  - Who owns what. flaxwife.js is her body in the world (where she is, her walk, her door, her
+    light, her E-spot, what stops a man walking through her). flaxwifeTalk.js is her words.
+    ui/talk.js is the speech box. main.js stages a talk (`visitHer`): the keys, where the two
+    stand, the eye. figure.js is the figure and its animator, and knows nothing of her day.
+  - Her day. `flaxwifeOut(date, stranger)` is pure: indoors before `up` (6:00), after `abed`
+    (22:00) and at her dinner; between, 20-minute slots, each out or in by a hash of the day —
+    about 70% out by day, 40% after sunset. Until they have met (`stranger`) she is out all her
+    waking day, so a new neighbour does not find only a shut door. She reads `skyClock` (so
+    `?hour=` and the test world's clock move her). `?flaxwife=in|out` pins her; so does
+    `her.pin('in' | 'out' | null, { atOnce })`. The clock's changes wait while he is within
+    `company` (6.5) of her; a pin is an order and does not.
+  - Three places and the walk between: `where` is 'bench' | 'within' | 'door', and a `plan` (a
+    list of steps, each `(dt) => done`) carries her from one to the next — rise, out round the
+    end of her bench (`ROUND`: straight along the wall her skirt went through the plank and the
+    basket), along to her door, in, the door shut; and the reverse. She turns to her way before
+    she takes it, gathers her pace over a step and slows into each mark (`walk()`; `pace` 0.7).
+    If he comes up to her on her way (unpinned, out of doors) she stops and turns to him
+    (`held`, stance 'afoot'), can be talked with there, and goes on once the talk is over.
+    `her.state()` is the smoke suite's window on all of it.
+  - Her door is real (cottage.js `c.door(..., { live: true })`): `doorway()` takes the daub
+    block out and puts back the house behind a room 1 deep and ONE slab with the hole in it
+    (ExtrudeGeometry: no seam can open about the door), lines the room with five unlit planes
+    (they join `village-windows`: dark by day, firelit by night), notches the plinth so the way
+    in is level, and lays a threshold; `hang()` hangs the leaf on a pivot at its hinge, opening
+    INWARD (`pivot.rotation.y = swing × angle`). village.js lifts the leaf out of the row's bake
+    onto a mount in `village.live` (a sibling of the group named `village`, which the suite
+    holds to 14 meshes) and hands it over as `village.doors.flaxwife`. One live door a house;
+    front or back wall of a daub house only. The player still cannot go in: the house's
+    collider is unchanged.
+  - THE STREAM OF CHANCE IS KEPT. A live door draws from `c.rng` exactly what the flat door of
+    the same `open` did, so `open: 0.55` on her house's call must stay (it is only that count
+    now), the leaf's own tones come from a stream of its own, and the new bench, marks, doorway
+    and light draw nothing. Checked: her house draws 946 values before and after, and the other
+    23 houses are piece-for-piece what they were.
+  - `c.mark(name, u, v, { y, face })` in a house's file names a place for whoever lives there;
+    village.js carries it into the world as `village.places[id][name]` = { x, y, z, facing }.
+    Hers: `seat` (the bench: a form on four stakes, its top 0.243 above the ground her feet are
+    on — `FIGURE.seat`, the seat that suits these short-legged folk: thighs a little below level,
+    shins plumb, soles flat — rebuilt free of the wall, she at its end away from the propped
+    shutter) and `light`.
+    Her yard was run out before her bench (`yard` v1 1.9 → 2.55): the meadow is weeded from under
+    it and the turf painted worn, as every yard's is (after the draw: nothing re-rolled).
+  - The figure (figure.js): built like the player — every joint a Group — but with one skirt in
+    two lengths (hip→knee, knee→hem) where he has legs: standing they hang in one line, seated
+    the upper folds forward into a lap and the lower hangs plumb from the knees. Arms are SOLVED
+    to hand targets (a two-bone solve, `reach()`), every pose a pair of targets in the body's
+    frame (`HANDS`), blended. As she faces +z, −x is her RIGHT: the needle hand is arm 0.
+    `update(dt, intent)` takes what she is about — seat, sew, work (the cloth with her), gaze (a
+    world point), speak, light. What the second review round (a reviewer with a bench of his
+    own, measuring) put right, and a future session should keep:
+    - SITTING NEVER MOVES HER FEET. She stands `anim.seatBack` (~0.24) before the middle of her
+      seat and stays there: to sit, her hips swing back and down about her knees. (Set between
+      two heights instead, her feet hung off the ground and were dragged as she sat.) So her
+      place seated is RISEN, not SEAT, and what stops a man is 0.12 behind it.
+    - Her feet keep to the ground they are put on. She is given no pace: the animator measures
+      how the group was moved and turned since the last step and steps to it — a planted foot
+      stays where it is in the world, a carried one comes down ahead (`STEP` 0.26, `DUTY` 0.6);
+      stopped with her feet apart she takes a closing step; a turn on the spot is stepped round.
+      (A bench that poses her without moving her passes `pace`.)
+    - The knees are a ball pressed long across her, the apron over them an open quarter-pipe:
+      a cylinder laid across stood 5 cm proud of the standing gown, front and back.
+    - A look to the side is shared: her shoulders come a third of the way (`CHEST_TURN`), her
+      head the rest. The thread is two slivers meeting at a belly — one length, taut only at
+      the top of the draw. She blinks; her mouth moves while a line of hers is said; one stitch
+      in five she looks her work over; now and then she threads her needle, both hands held up
+      to the light at her right.
+    - She wears a material of her own (`rig.cloth`, the same program as every baked mesh's) so
+      that `anim.dim(k)` can darken her alone: going in at her door she takes on the dark of
+      the house, and is not seen to be cut off by the doorway's back.
+    - Her chance is seeded (`createWomanAnimator(rig, { seed })`): a bench or a test can have
+      her the same every time.
+    Her look is her time's and her station's: a madder gown, a linen apron, hair under a
+    kerchief set back on the head, one plait over her left shoulder, a purse at her girdle, the
+    hem clear of her ankles (no wimple, no long sleeves: a young working woman, not a lady).
+    14 meshes standing, 18 sewing, ~1,650 triangles. (figure.js cannot be imported in plain
+    node — the rushlight's halo is a canvas sprite — so it is tried on the folk bench.)
+  - After dark she has a light: a rushlight in a cleft stick by her bench while she sits, one in
+    her hand on her feet (`intent.light`). ONE small PointLight (no shadow, reach 4.6) serves both
+    and is left in the scene unlit by day, so no shader is recompiled when it is first wanted.
+    It is the scene's third lamp after the campfire and the hovel's hearth; the perf rule was
+    stretched for her because most sittings are evening ones and she could not be seen.
+  - The speech box (ui/talk.js) is NOT a panel: the sim runs on behind it. A talk is an async
+    script — `await t.say(who, line, { aside, replies, ask })`, `t.pause(ms)` — run by
+    `runTalk()`; Esc, or the box's own button, refuses the step in hand with `LEFT` and the
+    script simply stops. E / Enter / Space / a click move a line on (the first press finishes
+    the writing of it), 1–9 or ↑ ↓ and Enter choose, and a line is deaf for 300 ms after it is
+    written. `callOut()` is the box's quiet form: a line said TO him while the keys are his
+    (her hail, her word at parting) — it takes no key and no click. Hooks for the suite:
+    `[data-talk-who]`, `[data-talk-line]`, `[data-reply="N"]`, `[data-talk-input]`,
+    `[data-talk-say]`, `[data-talk-leave]`, `[data-talk-hint]`, `#talk[data-talk="writing |
+    ready | call"]`, `talkShown()`.
+  - While a talk is staged `visiting` is true, and it is asked wherever the keys are handed
+    back: `keysWithheld()`, the camera's `isUiOpen`, the test console's `busy`, `stepSpent`.
+    The keys come back 280 ms AFTER the box closes, and main's E handler ignores a held key
+    (`e.repeat`): the E that says goodbye must not also knock again. A spent man is never
+    stopped for a talk (`abed()`), and the walk home leaves one that is in hand.
+  - The hail is a call, not a seizure (changed from the first draft on a reviewer's finding:
+    taking the keys of a man running past was wrong). Within `hail` (4.6), before her house, on
+    his feet: her first line in the quiet form, standing `callFor` (9 s) or until he is
+    `callGone` (7.5) off. While it stands E reaches her from that far; and once she has called,
+    coming within `reach` (2.4) at a walk begins the talk of itself (`beckoned`) — the owner's
+    "her introduction is based on if the player approaches her". She speaks ONCE each time he
+    comes by (`hailed`): not again while he stays about — E at her then offers "greet thy
+    neighbor" — but afresh once he has been `callGone` off and comes back. A talk begun (and
+    left) counts as her having spoken. Her call is counted by the world's clock (`callLeft`;
+    `callOut(..., { seconds: 0 })` sets no timer of its own) and is taken back when any panel
+    opens over it (`dropCall`). A man wheeling the plough is not called to.
+  - Staging (`visitHer`, `her.stage()`, `frameTalk`): he steps to a guest's place (1.8 out
+    before her seat, 1.25 before her door — or stays put if he stands well already), she
+    attends, and the eye glides round to 0.6 rad off the line between them, on the side toward
+    her door (the birches stand on the other), pitch 0.18, zoom 3.2, turning about a spot 35%
+    of the way from her to him (`talkFocus`, passed to `orbitCam.update` in place of the
+    player). Yaw, pitch and zoom are put back after. `orbitCam.zoomTo()` is new (it sets the
+    wheel's own target, so it eases); the camera's mousemove now asks `isUiOpen` (a hand still
+    on the mouse as a talk begins must not call off the eye's move).
+  - Met means NAMED: `setHeroName` + `meetFolk` run in the tick he gives his name; a talk left
+    before that keeps nothing and is simply had again. Names are tidied by `cleanName` (one
+    line, 20 letters, a capital first). The meeting is told when the box closes, however it
+    closes: "Thou art known in Brackenley as …", then the gold "Thou hast a friend…".
+  - The knock (E at her shut door): he steps up to it, turns square, and raps three times with
+    his free hand (arm 0; the stick stays in the other) — `player.knock()`, a pose layer of its
+    own in playerAnim.js (`wKnock`, the knuckles landing at `KNOCK_RAPS`), `sfx.knock()` timed
+    to the first — and she comes to it: in under a second by day, two when she was abed
+    (`answer()` in flaxwife.js).
+  - Her words (flaxwifeTalk.js) were set down by a reviewer briefed on her time and on the
+    game's voice, and each is one function or table: `firstWords(at, hour)` (by where he finds
+    her — bench, afoot, door — and at her door by whether it is dark), `introduce()` (the
+    owner's beats in his order; a man who has played more than ten days "came here not so long
+    ago"), `greeting()`, `HER_WORK` (five lines: the hem, the flax, the pit, the dyes, the hem
+    again), `advice(now)` (the FIRST that holds of: wounded, a deed posted and none done, no
+    deed posted, late, the strip owes a job, market day, else a kind word — never the streak's
+    count), `parting(hour)`, `looksUp(hour, lit)`. The two lines that speak of her
+    flame ask the lamp (`her.lit()`), not the hour: it is lit by how far the sun is down, which
+    at midsummer is not till 19:23. A line of hers is kept to about 118 letters, two rows of
+    the box — whatever his name (20 letters at most) — and the word that stands in for a name
+    he has not got ("neighbor") is given a capital where it begins a sentence. Her speech is
+    plain "you", as the owner drafted her lines; the narrator's toasts say thee. Nothing she says
+    names a year, a century or a country, nor anything she could not have (a spinning wheel,
+    scissors that cross). No AI call: her words are written (v2 will give the folk the Sage's
+    plumbing).
+  - Spelling. What the PLAYER reads is spelled the American way, as the rest of the game's text
+    already was ("honor", "labor"): neighbor, colors. Comments, this file and the smoke
+    scenario's name (`neighbour`) keep the spelling they had. The Proving Ground takes both.
+  - Claude's choices beyond what was asked (the owner may revisit any): her name; that she
+    calls rather than seizes; that a stranger always finds her out by day; what a friend's
+    visit holds (what she is making — it tells the flax, the dyes and the retting pit he had
+    asked about — and advice by the state of his day); the name over the rank and the Tome's
+    rename; the rushlight; the knock's three raps; the Charter's "Thy Neighbors"; a word at each
+    load, until they have met, of where she sits (not on a newcomer's first morning — the cold
+    fire has that).
+  - Put right in passing: the miller's E-prompt never followed him on his rounds (world.js
+    listed a copy of his spot; it lists the live one now).
+  - The Proving Ground: `neighbor out | in | free | forget` (also `neighbour`, `flaxwife`),
+    `name <a name> | none`, `tp neighbor`.
+  - The map's line for the flax garth is unchanged (a house's `note` names no person).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
-  (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.)
+  (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.
+  The first of the folk arrived early too, 2026-11-29 — the woman of the flax garth, with a
+  day, a door and written words; v2 gives her and the others the AI's.)
 - **v3 — Coin & Commerce**: festival mini-games, rotating cart stock, more gear tiers and home
   upgrades. (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
@@ -1656,6 +1850,47 @@ headlessly; everything else covered by the regression suite below.
   Looks only; no rule or save change. `combat` checks it; `combat`, render, `body`, `walk`,
   `keys` and `proving` pass (owner's machine, headless Edge); after merging The Neighbours, `combat`, render and `village` pass on the merge. Not seen in a visible pane.
 
+- [x] Post-v1 — "The First Friend" (2026-11-29), the owner: "make the women who lives their the
+  first elite NPC, she will sometimes be sewing outside and … you can knock and she opens the
+  door if shes in the house. her first role is to be your friend." The woman of the flax garth
+  is the first of the folk: **Mabel**. By the clock she sits sewing on a bench at her door or
+  is within; she walks between the two in plain sight. A stranger who comes near is called to
+  ("Well now — I've not seen your face before. Are you my new neighbor?"), and the talk that
+  follows — in a speech box, his replies chosen with E or the number keys — is the
+  introduction the owner wrote, put into her voice: he has come from afar and spent the last
+  of his coin on the hovel; she gives her name and asks his; he TYPES it (the character is
+  named here: it stands over his rank, and the Tome can rewrite it); she is glad to meet him by
+  name and is "never far"; he says goodbye. After that she is a friend: E at her is a visit (a
+  greeting by the hour, what she is making, a word of advice by how his day stands), and when
+  she is indoors E at her door knocks — three raps of his fist — and she comes to it, a
+  rushlight in her hand after dark. Her door is the first of the neighbours' that opens (he
+  still cannot go in). A talk pays nothing. No rule, reward or number changed; `name` and
+  `folk` are new optional fields of the save (no saveVersion bump). New: src/folk/ (figure.js,
+  flaxwife.js, flaxwifeTalk.js), src/ui/talk.js, a live door and named places in the cottage
+  kit, the folk bench. Charter ("Thy Neighbors"), CROWNBOUND-Guide.docx (rebuilt) and the
+  Proving Ground (`neighbor …`, `name …`) say so. New smoke scenario `neighbour`; `combat`'s
+  damage-number check hardened (it could not pass at a slow frame rate). Built with two review
+  rounds: a design panel while the wiring was being finished (staging, integration,
+  period-and-voice, the figure, the test plan — her lines and her dress are the period
+  reviewer's; how she sits, steps and turns her head is the figure reviewer's, who measured
+  each fault and handed back patches), and an adversarial review of the finished change in
+  four areas (the talk's staging, her body in the world, everything else the change touched,
+  her words), each reviewer running the real modules in plain node: one fault of the last
+  hour's making (a call heard out for its nine seconds was never taken down) and eleven small
+  ones, all put right; the area of regressions came back clean (the other 23 houses piece for
+  piece, the player's joints bit for bit, the true save untouched). `main` had moved meanwhile
+  (The Miller's Introduction, The Plough, The Chapwoman's Hours): merged, her advice taught
+  the chapwoman's hours, a man wheeling the plough left uncalled, and the merge itself
+  reviewed (five small things, put right). All 32 runs of the suite (its 31
+  scenarios and the render) pass on the merge with `main` (cloud container, headless Chromium,
+  `SMOKE_WAIT=load`, run from a worktree); after the last small fixes — her words, the E key
+  against a plough left by her bench, the hour of her word about the cart — `neighbour`,
+  `plough`, `cart`, `market`, `house`, `miller`, `village` and the render pass again on the
+  final build. Seen only in a cloud container's
+  software renderer, not yet on the owner's screen: her walk, the door's swing, the knock and
+  the night light were judged from stills, and the knock and the door are untested by ear.
+  Details: "The First Friend" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -1675,6 +1910,18 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
+- And with `&flaxwife=in` (`NOON` in smoke.mjs, which `DAY` is built on): the woman of the
+  flax garth kept indoors, so that nobody calls out to a man the suite walks past her house
+  (the `body` scenario strafes by it, `village` photographs the birch lane from inside her
+  hail) and no screenshot depends on her hour. Only the `neighbour` scenario brings her out
+  (`flaxwife.pin('out', { atOnce: true })`) or leaves her to the clock (its own two loads
+  without the pin). Traps a reviewer found, for whoever writes the next scenario about her:
+  the pin belongs on `NOON`, not `DAY` (`intro` loads with `NOON` only); main.js reads the
+  FIRST `flaxwife=` on the address, so one appended after a pinned `DAY` does nothing; a
+  STRANGER's day is the same on every date (out all her waking hours) but a FRIEND's slot is
+  a hash of the date — never leave a friend unpinned and expect a place by the calendar; and
+  `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
+  address without it.
 - Regression scenarios (run all after meaningful changes):
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
@@ -1764,6 +2011,30 @@ headlessly; everything else covered by the regression suite below.
   of its own that names no year or country (screenshots → scripts/smoke-village-green-north.png,
   -green-south.png, -oak-lane.png, -birch-lane.png, -east.png, -from-strip.png, -hill.png,
   -air.png, -dusk.png, -night.png, -map.png) ·
+  `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
+  dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
+  and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
+  keys and brings her to her door (it opens on her; the speech box itself shows her line and
+  his reply under his own tag), Esc before the name keeps nothing and she shuts it again;
+  pinned out she is seated, sewing, her door ajar, solid, and her soles on the ground; her
+  call at four paces leaves him his keys ("answer her") and is on the screen as a call, the
+  map opened over it takes it back, she does not call again while he stands about, but does
+  when he has gone off and comes by again; a call he only stands and hears out lapses of
+  itself (nine seconds of the world's time), and one walked away from lapses at once; called
+  a fourth time he walks right up to her and the talk begins of itself, no key pressed; left with Esc it keeps nothing and she
+  neither calls nor draws him in again, but E greets her; the talk draws the eye in and stands
+  him a guest's distance off; an empty name refused, `wat` kept as Wat, she met today, the
+  "meeting" deed, the HUD, and nothing paid (coins, streak, levels, XP; stamina no higher);
+  the E that says goodbye begins no second talk, the meeting told in two toasts, the eye put
+  back, her needle taken up; a friend's visit (three replies, advice, what she is making — a
+  hem, the flax, the dyes) writes no deed; told in she walks in and shuts her door, told out
+  she comes, and stops for a man who walks up to her ("afoot"); the Tome's name (one with
+  markup in it kept as plain text, there and over his rank), rename and friend; a
+  reload keeps both, her door then offers her by name and a greeting, not an introduction;
+  left to the clock a stranger finds her on her bench at 13 and within at 23; the Proving
+  Ground's `neighbor` / `name` / `tp neighbor` (both spellings) and the true save unchanged
+  (screenshots → scripts/smoke-neighbour-door.png, -bench.png, -call.png, -talk.png,
+  -name.png, -visit.png, -afoot.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
@@ -1772,6 +2043,31 @@ headlessly; everything else covered by the regression suite below.
   yard's bounds and every collider; `all=1` stands the other houses round it. The bench page
   loads no game and no save. (The game itself opened through a dev server mirrors its save
   into saves/ — that folder is ignored by git; a stray one from a test session can be deleted.)
+- The folk bench (2026-11-29), beside the house bench and served the same way:
+  `node scripts/bench/folk.mjs <sit|rest|stand|carry|walk|door> [out.png] [t=1.2] [gaze=1]
+  [speak=1] [thread=1] [hour=21] [door=1.5] [man=0] ["views=bearing,elev,dist,height;…"]`
+  stands the woman of the flax garth at her own house in one pose, from four sides, with
+  the player's figure beside her for scale. It has no lamp of her own: a night shot there
+  shows her rush's flame but not its light (the game adds the PointLight).
+- 2026-11-29: `combat`'s damage-number check waited from outside the page for a number that
+  hangs in the air under a second; with frames slower than ~half a second (a cloud container
+  with anything else running) no polled frame ever saw it. It is now measured by a
+  MutationObserver set before the swing, the moment it is placed. Likewise `intro`'s
+  "a returning newcomer is shown the way" reads a caption that shows for seven seconds from
+  1.8 s after boot: on a machine too busy to reach the check in time it fails — re-run alone.
+- 2026-11-29: `main` moved under this session — three other sessions' work landed in the
+  hours it took. Fetch `origin/main` BEFORE the last full run of the suite, not after it. The
+  merge was first tried in a scratch worktree (`git worktree add --detach`, the uncommitted
+  work snapshotted there with a temporary index, `rerere` on) so that reviewers still reading
+  the working tree were not disturbed; the suite runs from any worktree that has a
+  `node_modules` link and its own `dist/`.
+- 2026-11-29, the review rounds for The First Friend: this container has 4 CPUs, so a
+  workflow runs two agents at a time; reviewers that drive a headless browser (the folk
+  bench, the game) and the smoke suite fight over them, and the suite's fixed waits then
+  read too early (`combat`'s respawn and `intro`'s caption each failed only with a second
+  browser at work). Run the suite when the browser-driving agents are done, or forbid the
+  reviewers a browser (a code-reading review costs the suite nothing). The whole suite, 32
+  runs, takes about 30 minutes here alone: `quests` 7, `neighbour` and `intro` 5 each.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of

@@ -48,7 +48,7 @@ export const LAYOUT = {
     { id: 'smith', row: 'north', seed: 7263, x: 7.6, z: -19.8, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.7], yard: [-4.4, -2.6, 3.2, 4.4] },
     { id: 'potter', row: 'north', seed: 7394, x: 15.5, z: -37.0, rotY: 0.14, length: 4.2, width: 3.0, door: ['front', 0.4], yard: [-3.6, -4.6, 4.0, 3.0] },
     // south-west, about the birches
-    { id: 'flaxwife', row: 'west', seed: 7525, x: -15.8, z: -7.8, rotY: 1.466, length: 6.4, width: 3.5, door: ['front', 0.8], yard: [-4.4, -3.0, 4.2, 1.9] },
+    { id: 'flaxwife', row: 'west', seed: 7525, x: -15.8, z: -7.8, rotY: 1.466, length: 6.4, width: 3.5, door: ['front', 0.8], yard: [-4.4, -3.0, 4.2, 2.55] },
     { id: 'wright', row: 'west', seed: 7656, x: -14.0, z: -18.5, rotY: 1.658, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-3.8, -3.4, 4.0, 3.2] },
     { id: 'turfhut', row: 'west', seed: 7787, x: -25.5, z: -18.0, rotY: 0.14, length: 4.2, width: 3.0, door: ['front', 0.3], yard: [-3.2, -3.0, 3.2, 3.0] },
     { id: 'wellhouse', row: 'west', seed: 7918, x: -22.8, z: -10.2, rotY: 3.246, length: 5.2, width: 3.4, door: ['front', -0.4], yard: [-3.6, -3.0, 3.8, 3.6] },

@@ -1,7 +1,7 @@
 import { WASH, TIMBER, THATCHES, hull } from '../cottage.js';
 import { lump, cone } from '../toft.js';
 import { mesh, tone } from '../meshUtils.js';
-import { box, cyl, WOOD_PALE, WOOD_DARK, STONE } from '../kit.js';
+import { box, cyl, WOOD_PALE, WOOD_DARK, STONE, IRON } from '../kit.js';
 
 // The flax garth: the spinner's house, and the one the hovel wakes up looking
 // at. Her whole toft is given to fibre, and the work goes round the house:
@@ -9,8 +9,14 @@ import { box, cyl, WOOD_PALE, WOOD_DARK, STONE } from '../kit.js';
 // green; the pulled bundles stooked along the lane fence; behind, the retting
 // pit and the retted straw spread on the grass; and under the front eave,
 // where all the green can see it, the yarn — undyed and in the three colours
-// the dyer has. No wheel: she spins from a distaff, on the bench by her door.
+// the dyer has. No wheel: she spins from a distaff, which stands by the bench
+// at her door — and on that bench she sits to sew.
 // The green runs right up to her front wall, so nothing there stops a man.
+//
+// She is the one neighbour who is at home (src/folk/flaxwife.js): so this is
+// the one house whose door works (c.door's `live`), and it marks the places
+// she uses — c.mark('seat') where she sits to her needle, c.mark('light')
+// where her rushlight burns after dark.
 
 const TAU = Math.PI * 2;
 
@@ -53,35 +59,67 @@ function yarnPole(c) {
   });
 }
 
-// Where she spins: a plank laid on the stone footing with two legs under its
-// front edge, a basket of fleece on it and the spindle put down beside; the
-// distaff stands in the earth at the door end, a cloud of dressed flax bound
-// to its head. Flat to the wall, and nothing a man cannot walk past.
-function spinnersBench(c, at) {
+// How high her bench stands above the ground her feet are on: low, as a seat
+// of the time was, and as the folk of this village are built (her knee is not
+// a foot high). It is the seat that suits her — FIGURE.seat, src/folk/figure.js:
+// her thighs a little below level, her shins plumb, her soles flat.
+const SEAT_HIGH = 0.243;
+const FEET_OUT = 0.24; // …and that ground is this far out before the plank's middle
+
+// Where she sits to sew: a form — a plank on four splayed stakes — standing
+// free before the wall, clear of the footing stones, level by the end she
+// sits at (the end away from the window's propped shutter, which she would
+// knock with her head). At its other end her work basket, linen folded in it
+// and the spindle stuck upright; the distaff stands in the earth beside, a
+// cloud of dressed flax bound to its head. Nothing here draws from the
+// house's stream of chance, and nothing stops a man: she herself does, while
+// she sits (src/folk/flaxwife.js).
+function sewingBench(c, at) {
   const g = c.onWall('front', at);
-  const earth = (x) => c.ground(at + x, c.hz + 0.26); // the ground out here lies below the floor line
-  const top = 0.365; // the plank just clears the footing stones
-  g.add(mesh(box(1.2, 0.06, 0.24), WOOD_PALE, { y: top - 0.03, z: 0.185 }));
-  for (const x of [-0.48, 0.48]) {
-    const foot = earth(x) - 0.1;
-    g.add(mesh(box(0.07, top - 0.06 - foot, 0.08), WOOD_DARK, { x, y: (top - 0.06 + foot) / 2, z: 0.26 }));
+  const earth = (x, z) => c.ground(at + x, c.hz + z); // the ground out here lies below the floor line
+  const out = 0.36; // the plank's middle, out from the wall
+  const sitsAt = 0.3; // where along it she sits
+  const top = earth(sitsAt, out + FEET_OUT) + SEAT_HIGH;
+  g.add(mesh(box(1.26, 0.055, 0.3), WOOD_PALE, { y: top - 0.0275, z: out }));
+  for (const sx of [-1, 1]) {
+    for (const sz of [-1, 1]) {
+      const x = sx * 0.5;
+      const z = out + sz * 0.09;
+      const foot = earth(x, z) - 0.09;
+      g.add(mesh(cyl(0.027, 0.034, top - 0.03 - foot, 5), WOOD_DARK, { x: x + sx * 0.025, y: (top - 0.03 + foot) / 2, z: z + sz * 0.025, rz: sx * 0.13, rx: -sz * 0.13 }));
+    }
   }
-  // the basket of fleece
-  g.add(mesh(cyl(0.14, 0.1, 0.15, 7), 0xa98a55, { x: 0.37, y: top + 0.075, z: 0.2 }));
-  const fleece = mesh(lump(0.125), 0xe8e1cf, { x: 0.37, y: top + 0.15, z: 0.2, ry: 0.7 });
-  fleece.scale.y = 0.6;
-  g.add(fleece);
-  // the spindle, lying on its whorl and the cop of thread wound on it
-  g.add(mesh(box(0.26, 0.016, 0.016), WOOD_DARK, { x: -0.22, y: top + 0.032, z: 0.17 }));
-  g.add(mesh(box(0.02, 0.07, 0.07), STONE, { x: -0.3, y: top + 0.035, z: 0.17 }));
-  g.add(mesh(cyl(0.028, 0.02, 0.1, 5), CREAM, { x: -0.2, y: top + 0.03, z: 0.17, rz: Math.PI / 2 }));
+  // the work basket: a length of linen folded in it, a ball of thread, and the
+  // spindle stood in among them with its cop of spun yarn
+  const bx = -0.37;
+  g.add(mesh(cyl(0.15, 0.11, 0.14, 7), 0xa98a55, { x: bx, y: top + 0.07, z: out }));
+  g.add(mesh(cyl(0.155, 0.155, 0.025, 7), 0x8f7342, { x: bx, y: top + 0.14, z: out }));
+  g.add(mesh(box(0.2, 0.05, 0.14), CREAM, { x: bx - 0.01, y: top + 0.155, z: out + 0.01, ry: 0.5 }));
+  g.add(mesh(lump(0.045), 0xe8e1cf, { x: bx + 0.07, y: top + 0.2, z: out - 0.05, ry: 0.7 }));
+  g.add(mesh(box(0.016, 0.3, 0.016), WOOD_DARK, { x: bx - 0.07, y: top + 0.27, z: out - 0.03, rz: 0.22 }));
+  g.add(mesh(cyl(0.03, 0.022, 0.1, 5), CREAM, { x: bx - 0.085, y: top + 0.32, z: out - 0.03, rz: 0.22 }));
+  g.add(mesh(box(0.07, 0.02, 0.07), STONE, { x: bx - 0.045, y: top + 0.2, z: out - 0.03, rz: 0.22 })); // its whorl
   // the distaff
-  const foot = earth(-0.77) - 0.08;
-  g.add(mesh(box(0.03, 1.42 - foot, 0.03), WOOD_PALE, { x: -0.77, y: (1.42 + foot) / 2, z: 0.2, rz: 0.03 }));
-  const tow = mesh(lump(0.13), TOW, { x: -0.775, y: 1.13, z: 0.2, ry: 0.4 });
+  const foot = earth(-0.8, out - 0.1) - 0.08;
+  g.add(mesh(box(0.03, 1.42 - foot, 0.03), WOOD_PALE, { x: -0.8, y: (1.42 + foot) / 2, z: out - 0.1, rz: 0.03 }));
+  const tow = mesh(lump(0.13), TOW, { x: -0.805, y: 1.13, z: out - 0.1, ry: 0.4 });
   tow.scale.y = 1.6;
   g.add(tow);
-  g.add(mesh(cyl(0.125, 0.13, 0.035, 6), MADDER, { x: -0.775, y: 1.05, z: 0.2 })); // the ribbon that binds it
+  g.add(mesh(cyl(0.125, 0.13, 0.035, 6), MADDER, { x: -0.805, y: 1.05, z: out - 0.1 })); // the ribbon that binds it
+  // Her light: a cleft stick wedged into the wall beside her, low and well out from under her
+  // own straw eave, a peeled rush nipped in the cleft at a slant. After dark, while she sits out,
+  // the game lights it (src/folk/flaxwife.js: the flame is hers, not the house's) — at her left
+  // hand, so the needle hand throws no shadow on the work.
+  const lx = sitsAt + 0.44;
+  g.add(mesh(box(0.024, 0.024, 0.36), WOOD_DARK, { x: lx, y: 0.7, z: 0.15, rx: -0.42 }));
+  g.add(mesh(box(0.01, 0.2, 0.01), 0xd8cfa0, { x: lx, y: 0.79, z: 0.3, rx: 0.5 }));
+  // spring shears on the plank by her basket: a bow of iron and two blades (never a pair that crosses)
+  g.add(mesh(box(0.014, 0.008, 0.078), IRON, { x: bx + 0.21, y: top + 0.006, z: out + 0.06, ry: 0.5 }));
+  g.add(mesh(box(0.014, 0.008, 0.078), IRON, { x: bx + 0.235, y: top + 0.006, z: out + 0.05, ry: 0.74 }));
+  g.add(mesh(box(0.03, 0.008, 0.02), IRON, { x: bx + 0.265, y: top + 0.006, z: out + 0.086, ry: 0.62 }));
+  // where she sits; and where that light burns
+  c.mark('seat', at + sitsAt, c.hz + out, { y: top });
+  c.mark('light', at + lx, c.hz + 0.345, { y: 0.9 });
 }
 
 // one tied bundle of pulled stalks, in group g: its butt on the ground `x` out
@@ -146,7 +184,9 @@ export default {
   note: 'The flax garth — hemp taller than a man, flax in blue flower, dyed yarn drying under the eaves; the retting pit behind is smelt before it is seen.',
   build(c) {
     c.shell({ eave: 1.7, pitch: 51, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw' });
-    c.door(...c.plot.door, { open: 0.55 });
+    // her door works: she goes in and out by it, and comes to it when it is knocked at. (`open` is how the
+    // flat door drawn here before it stood: the house's stream of chance is kept in step with that one.)
+    c.door(...c.plot.door, { live: true, open: 0.55 });
     // three small windows, each set a hand low so the wall plate runs whole above it
     c.window('front', 2.1, { shutter: 'propped', y: 1.27 });
     c.window('left', 0.6, { y: 1.27 });
@@ -159,9 +199,9 @@ export default {
     c.add(mossPad(c, 1.25, 0.62), MOSS, c.onRoof(1, 2.0, 2.68, 0.012));
     c.onWall('left', -0.45).add(mesh(box(0.6, 0.5, 0.02), tone(WASH.daub, 1.13), { y: 2.25, z: 0.011 }));
 
-    // under the front eave: the yarn, and where it is spun
+    // under the front eave: the yarn, and where she sits to sew
     yarnPole(c);
-    spinnersBench(c, 2.35);
+    sewingBench(c, 2.35);
 
     // the garth, at the gable toward the green: the hemp behind, the flax before it
     c.bed(-4.35, -2.95, -3.58, -0.3, { crop: 'hemp', rows: 3 }).scale.y = 1.15; // well dunged: it stands a head over any man

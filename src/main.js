@@ -6,11 +6,12 @@ import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { createPlayer } from './player/player.js';
 import { WEAPON_LOOKS } from './player/playerMesh.js';
+import { KNOCK_RAPS } from './player/playerAnim.js';
 import { createOrbitCamera } from './player/camera.js';
 import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.js';
-import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setRank, setStreak } from './ui/hud.js';
+import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setName, setRank, setStreak } from './ui/hud.js';
 import { terrainHeight } from './scene/terrain.js';
-import { loadState, getState, onChange, introOwed, introDone, noDeedYet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch } from './state/state.js';
+import { loadState, getState, onChange, introOwed, introDone, noDeedYet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch } from './state/state.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed } from './ai/sage.js';
@@ -18,6 +19,9 @@ import { keepChronicle } from './ai/chronicler.js';
 import { toast } from './ui/toasts.js';
 import { initRest, showRest, setRestVisible } from './ui/rest.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
+import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
+import { flaxwifeOut } from './folk/flaxwife.js';
+import { introduce, visit as friendVisit, firstWords, parting, looksUp, STRANGER_SEEN, turnsBack, named, befriended } from './folk/flaxwifeTalk.js';
 import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
@@ -57,7 +61,14 @@ document.getElementById('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-const world = buildWorld(scene, marketToday, skyClock);
+// The woman of the flax garth keeps her own hours; ?flaxwife=in|out keeps her
+// indoors or on her bench whatever the hour (the smoke suite, and a look).
+const flaxwifeParam = new URLSearchParams(location.search).get('flaxwife');
+
+const world = buildWorld(scene, marketToday, skyClock, {
+  flaxwife: ['in', 'out'].includes(flaxwifeParam) ? flaxwifeParam : null,
+  stranger: () => !folkMet('flaxwife'),
+});
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
 
@@ -176,13 +187,15 @@ let homeward = false; // on the walk home
 let spentPending = false; // spent, waiting for a swing or a leap to finish first
 let bedtimeIso = null; // a bedtime marked from the rest card since he lay down
 let restTimer = null; // the last moments before the rest card: the tuck-in, or the hurry's fade
+let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
 const abed = () => resting || homeward || spentPending;
-// the keys are not his: abed for the day, or the opening is still playing
-const keysWithheld = () => abed() || introPlaying();
+// the keys are not his: abed for the day, the opening is still playing, or he is in talk with a neighbour
+const keysWithheld = () => abed() || introPlaying() || visiting;
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
 function beginHomeward() {
+  leaveTalk(); // (should a talk be in hand: he is past talking)
   spentPending = false;
   homeward = true;
   player.setEnabled(false);
@@ -303,7 +316,7 @@ window.addEventListener('keydown', (e) => {
 // on the way home: steps along (begun once a swing or leap is over), and a
 // walk that has stalled for a few seconds is hurried instead
 function stepSpent(dt) {
-  if (spentPending && player.mode === 'normal' && !player.airborne && player.hp > 0 && !sleeping) beginHomeward();
+  if (spentPending && player.mode === 'normal' && !player.airborne && player.hp > 0 && !sleeping && !visiting) beginHomeward();
   if (!homeward || !player.route) return;
   watch.t += dt;
   if (watch.t < 3) return;
@@ -315,7 +328,7 @@ function stepSpent(dt) {
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = isPanelOpen;
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying());
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting);
 orbitCam.setInterior(world.hovelInterior);
 orbitCam.setGuard(world.village.sight); // the eye stops at a neighbour's wall rather than pass behind it
 // where pointer lock is refused, a plain click on the scene is the swing
@@ -335,6 +348,7 @@ initPanels(
     if (opened) {
       orbitCam.unlock();
       showPrompt(null);
+      dropCall(); // a neighbour's call is not left standing over a panel
     } else if (world.chest.isOpen) {
       world.chest.setOpen(false); // closing the Chest panel lowers the lid
       sfx.creak();
@@ -384,6 +398,7 @@ if (staminaSpent()) {
 function syncHud() {
   const s = getState();
   setCoins(s.coins);
+  setName(heroName());
   setRank(s.rank);
   setStreak(s.streak.current);
   setStamina(s.stamina.current, staminaCap());
@@ -423,6 +438,8 @@ function greet() {
   for (const m of bootMessages) if (!(opening && m.greeting)) toast(m.text, m.style);
   if (opening) toast(KEYS_LINE, '');
   if (marketToday) toast('The chapman has come — his cart stands by the path.', 'gold');
+  // a neighbour he has yet to meet, sat where he can find her (not on his very first morning: the cold fire has that)
+  if (introParam !== '0' && !fireCold && !folkMet('flaxwife') && her.where() === 'bench') toast(STRANGER_SEEN, '');
 }
 
 // The cold fire: until a first daily deed has ever been logged the fire has
@@ -546,9 +563,17 @@ function nearestAction() {
   return it;
 }
 
+// what E would do at her, or at her door
+function folkPrompt(a) {
+  const met = folkMet('flaxwife');
+  if (a.kind === 'knock') return met ? `knock at ${FOLK.name}’s door` : 'knock at the door';
+  return met ? `talk with ${FOLK.name}` : callLeft > 0 ? 'answer her' : 'greet thy neighbor';
+}
+
 function promptText(a) {
   const label =
     a.id === 'door' ? (world.door.isOpen ? 'close the door' : 'open the door')
+    : a.id === 'flaxwife' ? folkPrompt(a)
     : a.label;
   return `Press <b>E</b> — ${label}`;
 }
@@ -562,7 +587,7 @@ function promptScreenPos(a) {
   // projecting through last frame's leaves the tag swimming while the
   // camera moves (updateMatrixWorld also refreshes matrixWorldInverse)
   camera.updateMatrixWorld();
-  promptV.set(a.x, terrainHeight(a.x, a.z) + PROMPT_RAISE, a.z).project(camera);
+  promptV.set(a.x, terrainHeight(a.x, a.z) + (a.raise ?? PROMPT_RAISE), a.z).project(camera);
   if (promptV.z > 1) return null;
   const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
   const py = (-promptV.y * 0.5 + 0.5) * window.innerHeight;
@@ -616,6 +641,180 @@ function millerGreeting() {
     toast(`${n === 1 ? 'One tail' : `${n} tails`} this day. The grain breathes easier.`, 'gold');
   } else {
     toast('The granary is quiet at last. Till the morrow, anyway.', 'gold');
+  }
+}
+
+// ---------- the folk: the woman of the flax garth ----------
+// The one neighbour who is at home (src/folk/flaxwife.js): on the bench at her
+// door, at her needle, or within — where a knock brings her to her doorway.
+// A stranger who comes near is called to (the keys still his); if he answers,
+// or walks up to her, they talk, and that first talk asks his name
+// (flaxwifeTalk.js). From then she is a friend: E at her, or a knock at her
+// door, is a visit.
+const FOLK = CONFIG.folk.flaxwife;
+const her = world.flaxwife;
+her.onGreet = () => {
+  if (folkMet('flaxwife')) toast(looksUp(skyClock().getHours(), her.lit()), ''); // (a stranger gets her first words instead)
+};
+her.onSound = (kind, vol) => sfx[kind](vol);
+initTalk();
+
+let hailed = false; // she has spoken to him as he came by: not again till he has gone off and come back
+let beckoned = false; // …and her call was not answered: if he walks up to her all the same, they talk
+let callLeft = 0; // seconds her call has yet to stand (0: none stands)
+let talkFocus = null; // while they talk: the spot between the two, which the eye turns about
+
+// what a staged scene waits on, in the world's own time: each { test, left, done }
+const waits = [];
+const until = (test, seconds) => new Promise((done) => waits.push({ test, left: seconds, done }));
+function stepWaits(dt) {
+  for (let i = waits.length - 1; i >= 0; i--) {
+    const w = waits[i];
+    w.left -= dt;
+    if (w.left > 0 && !w.test()) continue;
+    waits.splice(i, 1);
+    w.done();
+  }
+}
+
+// free to be spoken to: the keys his, on his feet, about nothing else
+const atLeisure = () => player.isEnabled() && !keysWithheld() && player.mode === 'normal' && !player.airborne && player.jumpIn === 0 && player.hp > 0;
+
+// her call taken back: it has stood its time, he has walked off, or a panel has covered it
+function dropCall() {
+  if (callLeft <= 0) return;
+  callLeft = 0;
+  her.called(false);
+  hush();
+}
+
+// Each step, until they have met: a stranger who comes near her is called to
+// and left his keys. He may answer (E), walk up to her (the talk takes hold of
+// itself — while her call stands, and after it for as long as he stays about),
+// or walk on: the call lapses, and she will speak again the next time he comes
+// by — once he has been `callGone` off.
+function stepHail(dt) {
+  if (visiting || folkMet('flaxwife')) return;
+  const far = Math.hypot(player.pos.x - her.at().x, player.pos.z - her.at().z);
+  const walkedUp = () => atLeisure() && her.hails(player.pos, FOLK.reach) && player.vel.length() <= CONFIG.player.walkSpeed * 1.1;
+  if (callLeft > 0) {
+    // (dropped while there is still time on it: dropCall() does nothing for a call that is not standing)
+    if (callLeft <= dt || !her.hails(player.pos, FOLK.callGone)) dropCall();
+    else {
+      callLeft -= dt;
+      if (walkedUp()) visitHer('hail'); // come up to her at a walk: he means to speak
+    }
+    return;
+  }
+  if (hailed) {
+    if (far > FOLK.callGone) hailed = beckoned = false;
+    else if (beckoned && walkedUp()) visitHer('hail');
+    return;
+  }
+  if (!atLeisure() || !her.hails(player.pos, FOLK.hail)) return;
+  hailed = beckoned = true;
+  callLeft = FOLK.callFor;
+  her.called(true);
+  her.nod();
+  const first = firstWords(her.stance(), skyClock().getHours());
+  callOut(first.who, first.text, { aside: first.aside, hint: 'E — answer her', seconds: 0 }); // (it stands by the world's clock: dropCall)
+}
+
+// The eye for a talk: round to one side of the line between them, low and
+// near, turning about a spot nearer her than him — so both are seen, and her
+// face. Of the two sides it takes the one toward her door (the birches stand
+// on the other). `view` is what it was before, to be put back after.
+function frameTalk(stage, seated) {
+  const { hers, his, along } = stage;
+  talkFocus = { x: hers.x + (his.x - hers.x) * 0.35, y: terrainHeight(his.x, his.z), z: hers.z + (his.z - hers.z) * 0.35 };
+  const line = Math.atan2(his.x - hers.x, his.z - hers.z);
+  const side = (yaw) => Math.sin(yaw) * along.x + Math.cos(yaw) * along.z; // how far toward the bench end of her wall the eye would stand
+  const yaw = [line + 0.6, line - 0.6].sort((a, b) => side(a) - side(b))[0];
+  orbitCam.glideTo(yaw, 0.18, 0.9);
+  orbitCam.zoomTo(3.2);
+  orbitCam.setGaze(seated ? 0.6 : 0.75);
+}
+
+// A talk with her, staged: the keys let go of him, he steps to where a guest
+// stands, the two turn to one another, the eye comes round, and the speech box
+// runs her script — then all is put back as it was. how: 'hail' he has come up
+// to her call · 'talk' he pressed E at her · 'knock' he knocked at her door.
+async function visitHer(how) {
+  if (visiting || abed() || sleeping) return; // (spent, he is on his way to bed — not to be stopped for a talk)
+  visiting = true;
+  let mine = null; // the few steps he takes to a guest's place: this scene's own walk, and the only one it may call off
+  hailed = true; // she has spoken to him now, however this ends…
+  beckoned = false; // …and will not draw him into talk again till he has gone off and come back
+  callLeft = 0;
+  her.called(false);
+  const view = orbitCam.getView();
+  const knew = folkMet('flaxwife');
+  player.setEnabled(false);
+  player.invulnerable = true; // nothing bites a man mid-sentence
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    const at = how === 'knock' ? 'door' : her.stance();
+    if (how === 'knock') {
+      // up to her door, three raps of his fist, and she is on her way to it
+      if (her.stance() !== 'within') return;
+      hush();
+      player.attend = her.places.door;
+      player.walkRoute([her.doorFront(0.62)], () => {});
+      mine = player.route;
+      await until(() => player.route !== mine, 1.2);
+      if (player.route === mine) player.route = null;
+      await until(() => false, 0.25); // (turned square to it)
+      if (abed() || !her.knock()) return;
+      player.knock();
+      setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
+      await until(() => false, 0.75);
+    } else if (at !== 'bench' && at !== 'afoot' && at !== 'door') {
+      return; // she has got up and gone in the moment he spoke
+    }
+    // he steps to where a guest stands — back off her doorstep, or up to her bench — as the eye comes round
+    // (her call, if it stands, stands meanwhile); answered from across the green it is some paces, but never
+    // long, and the talk begins wherever he has got to
+    const stage = her.stage(at, player.pos);
+    player.attend = stage.hers;
+    player.walkRoute([stage.his], () => {});
+    mine = player.route;
+    frameTalk(stage, at === 'bench');
+    if (how === 'knock') await until(() => her.where() === 'door' && her.settled(), 9);
+    else if (mine) await until(() => player.route !== mine, 2.3);
+    if (player.route === mine) player.route = null;
+    if (abed() || (how === 'knock' && (her.where() !== 'door' || !her.settled()))) return;
+    her.engage();
+    const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, lit: her.lit(), market: !!world.cart };
+    await runTalk((t) => (knew ? friendVisit(t, { at, now }) : introduce(t, { at, now })), {
+      onVoice: (who, on) => her.speaking(on),
+      you: () => heroName() || 'You',
+    });
+    her.nod();
+    if (folkMet('flaxwife')) {
+      // her word after him as he goes — and, the first time, what has come of it
+      callOut(FOLK.name, parting(now.hour), { seconds: 2.6 });
+      if (!knew) {
+        setTimeout(() => toast(named(), ''), 500);
+        setTimeout(() => toast(befriended(), 'gold'), 1300);
+      }
+    } else {
+      toast(turnsBack(at), ''); // he turned away before he had named himself
+    }
+  } finally {
+    her.release();
+    if (mine && player.route === mine) player.route = null;
+    player.attend = null;
+    if (!abed()) player.invulnerable = false; // (the walk home keeps its own)
+    talkFocus = null;
+    orbitCam.glideTo(view.yaw, view.pitch, 0.5);
+    orbitCam.zoomTo(view.dist);
+    orbitCam.setGaze(null);
+    // the keys come back a beat late: the press that ended the talk is not also a leap, a swing or a second knock
+    setTimeout(() => {
+      visiting = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
   }
 }
 
@@ -745,7 +944,7 @@ player.onWorkDone = () => {
 };
 
 window.addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyE' || !player.isEnabled() || isPanelOpen()) return;
+  if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
   const a = nearestAction();
   if (!a) return;
   if (a.id === 'door') {
@@ -764,6 +963,8 @@ window.addEventListener('keydown', (e) => {
     openPanel('rack');
   } else if (a.id === 'miller') {
     millerGreeting();
+  } else if (a.id === 'flaxwife') {
+    visitHer(a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
     workTheField();
   } else {
@@ -781,6 +982,10 @@ if (PROVING) {
     rouse,
     applyPurchases,
     abed,
+    // the neighbour made a stranger again: she may call to him afresh
+    stranger() {
+      hailed = beckoned = false;
+    },
     // set him down somewhere else, on his feet and no healthier than he was
     moveTo(x, z) {
       const hp = player.hp;
@@ -794,13 +999,13 @@ if (PROVING) {
       player.setEnabled(!on && !isPanelOpen() && !keysWithheld());
       if (on) orbitCam.unlock();
     },
-    busy: () => isPanelOpen() || sleeping || introPlaying(), // no command line under a panel, mid-nap or over the opening
+    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting, // no command line under a panel, mid-nap, over the opening or across a talk
   });
 }
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, exchequer: world.exchequer, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, exchequer: world.exchequer, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {
@@ -825,6 +1030,7 @@ function step(dt) {
     rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
     dummy.update(dt);
     aimFieldSpot();
+    stepHail(dt);
     promptFor = player.isEnabled() && player.mode !== 'work' ? nearestAction() : null; // none while asleep, dead or busy at a ridge
     showPrompt(promptFor ? promptText(promptFor) : null);
   }
@@ -836,7 +1042,9 @@ function step(dt) {
   world.exchequer.update(dt, player.pos);
   world.miller.update(dt, player.pos);
   world.cart?.update(dt, player.pos);
-  orbitCam.update(dt, player.pos);
+  her.update(dt, player.pos);
+  stepWaits(dt);
+  orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then
   player.mesh.group.visible = !orbitCam.crowded();
   world.update(dt, player.pos, camera);

@@ -76,6 +76,19 @@ export function renderGuide(guideBody) {
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
 
+  // the neighbours: twenty-four houses of scenery, and one woman who is at home (src/folk/)
+  const folkSection = CONFIG.folk?.flaxwife
+    ? `<div class="sheet-section">
+        <h2>Thy Neighbors</h2>
+        <p class="muted">Four-and-twenty houses stand about the green and down the lanes, and their folk keep
+        to themselves — all but one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits
+        sewing at her door: come near and she will speak to thee, and ask thy name (it is thine to
+        rewrite after, in the Tome). When she is within, knock — E at her door — and she will come.
+        She is a friend, not a quest: a talk with her earns no XP and no coin, only her word of how thy
+        day stands.</p>
+      </div>`
+    : '';
+
   // the chapman's section draws itself only while a shop exists in the config
   const marketSection = CONFIG.shop
     ? `<div class="sheet-section">
@@ -202,6 +215,7 @@ export function renderGuide(guideBody) {
     </div>
     ${farmSection}
     ${marketSection}
+    ${folkSection}
     <div class="sheet-section">
       <h2>The Keys</h2>
       ${controls}

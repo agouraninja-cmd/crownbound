@@ -110,6 +110,8 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
     embers: [], // unlit meshes that glow at any hour: a forge, an oven's mouth
     colliders: [], // extra solid things in the yard, in the house's frame: { u, v, r } circles, { u0, v0, u1, v1 } rects, { u, v, halfU, halfV, ry } turned ones
     smokes: [], // { u, y, v } where smoke leaves a lit hearth
+    doors: [], // live doors (door({ live })): { pivot, wall, at, w, h, depth, swing } — village.js lifts each leaf out of the bake
+    marks: {}, // named places for whoever lives here (c.mark): { u, v, y, face }
   };
 
   // ---------- placing things ----------
@@ -164,6 +166,15 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
   // smoke rising from a spot in the house's own frame, y above the floor line
   // (a kiln, a charcoal mound, an oven): a thin thread, as from a hearth
   c.smokeAt = (u, y, v) => c.smokes.push({ u, y, v });
+
+  // A named place about the house, for whoever lives in it (src/folk/): where
+  // she sits, where her light stands. (u, v) in the house's frame; y above the
+  // floor line (left out: the ground there); face: which way a body there
+  // looks, turned from the house's front (0 looks straight out of it).
+  // village.js carries every mark out into the world (village.places).
+  c.mark = (name, u, v, { y = ground(u, v), face = 0 } = {}) => {
+    c.marks[name] = { u, v, y, face };
+  };
 
   // an unlit thing that glows at every hour (keep these few and small)
   c.ember = (geo, color, opts = {}) => {
@@ -270,7 +281,8 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
       c.add(box(plot.length + 0.24, 0.5, plot.width + 0.24), 0x5a6b36, { y: -0.16 }); // the bank it grew out of
     } else {
       const stone = walls === 'stone';
-      c.add(box(plot.length, bodyH, plot.width), stone ? STONE_DARK : wash, { y: (eave - DEEP) / 2 });
+      const block = c.add(box(plot.length, bodyH, plot.width), stone ? STONE_DARK : wash, { y: (eave - DEEP) / 2 });
+      if (walls === 'daub') S.block = block; // a live door cuts its doorway through this (doorway())
       if (stone) rubble();
       if (walls === 'plank') {
         for (const s of [-1, 1]) {
@@ -470,33 +482,112 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
 
   // ---------- doors and windows ----------
 
+  // A real doorway, for a live door: the wall is cut through and a dark room
+  // stands behind it, `depth` deep — room for the leaf to swing in, and for
+  // whoever lives here to stand in her own door. Only the front or back of a
+  // daub house can be cut: its walls are one block, which is taken out here
+  // and put back as the house behind the room and the wall before it. That
+  // wall is one slab with a hole in it, so no seam can open about the door.
+  const REVEAL = 0.12; // the wall's own thickness shows this far in; the dark begins behind it
+  function doorway(sub, wall, at, w, h, depth, lit) {
+    const s = WALLS[wall].nz;
+    if (!S.block || !s) throw new Error('a live door wants the front or back wall of a daub house');
+    const wash = S.block.material.color.getHex();
+    body.remove(S.block);
+    S.block = null; // one live door a house
+    S.doorway = { at, w, depth, s }; // finish() leaves the plinth out of it
+    c.add(box(plot.length, S.eave + DEEP, plot.width - depth), wash, { y: (S.eave - DEEP) / 2, z: (-s * depth) / 2 });
+    const face = new THREE.Shape();
+    face.moveTo(-hx, -DEEP).lineTo(hx, -DEEP).lineTo(hx, S.eave).lineTo(-hx, S.eave).closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(at - w / 2, 0).lineTo(at - w / 2, h).lineTo(at + w / 2, h).lineTo(at + w / 2, 0).closePath();
+    face.holes.push(hole);
+    const slab = new THREE.ExtrudeGeometry(face, { depth, bevelEnabled: false }); // z 0…depth
+    slab.translate(0, 0, s > 0 ? hz - depth : -hz);
+    c.add(slab, wash);
+    // the dark within: the room's back, sides, roof and floor, unlit like every
+    // doorway's dark — the hearth shows on them after dark (village.js)
+    const deep = depth - REVEAL;
+    const mid = -REVEAL - deep / 2;
+    const dark = (pw, ph, x, y, z, rx, ry) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ color: 0x2a1c12 }));
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, 0);
+      m.userData.lit = lit;
+      sub.add(m);
+      c.openings.push(m);
+    };
+    dark(w, h, 0, h / 2, -depth + 0.006, 0, 0);
+    dark(deep, h, -w / 2 + 0.006, h / 2, mid, 0, Math.PI / 2);
+    dark(deep, h, w / 2 - 0.006, h / 2, mid, 0, -Math.PI / 2);
+    dark(w, deep, 0, h - 0.006, mid, Math.PI / 2, 0);
+    dark(w, deep, 0, 0.006, mid, -Math.PI / 2, 0);
+    // the threshold: a worn board across the foot of the doorway
+    sub.add(mesh(box(w, 0.05, REVEAL + 0.03), tone(S.timber, 0.82), { y: 0.012, z: -REVEAL / 2 + 0.01 }));
+  }
+
+  // The leaf of a live door: whole, hung within the doorway on a pivot at its
+  // hinge, so turning the pivot swings it. It stands a little back from the
+  // wall's face and opens INWARD, as a door that is barred at night must:
+  // pivot.rotation.y = swing × angle (0 shut, about 1.5 wide open). Its boards
+  // take their tones from a stream of their own.
+  function hang(sub, wall, at, w, h, depth, hinge, colour) {
+    const own = makeRng(seed * 31 + 7);
+    const pivot = new THREE.Group();
+    pivot.position.set(hinge * (w / 2 - 0.012), 0, -0.06);
+    const lw = w - 0.03;
+    const dir = -hinge; // the leaf runs this way from its hinge
+    const add = (geo, col, opts) => pivot.add(mesh(geo, col, opts));
+    const n = 4;
+    for (let i = 0; i < n; i++) add(box(lw / n - 0.012, h - 0.05, 0.05), tone(colour, 0.82 + own() * 0.28), { x: dir * (i + 0.5) * (lw / n), y: h / 2 + 0.015 });
+    for (const y of [h * 0.26, h * 0.74]) add(box(lw - 0.04, 0.11, 0.03), WOOD_DARK, { x: (dir * lw) / 2, y, z: 0.036 }); // ledges, on the face the green sees
+    add(box(0.09, (h * 0.48 - 0.11) / Math.cos(0.77), 0.028), WOOD_DARK, { x: (dir * lw) / 2, y: h * 0.5, z: 0.035, rz: -dir * 0.77 }); // the brace: up from the hinge side
+    for (const y of [h * 0.26, h * 0.74]) add(box(0.26, 0.05, 0.02), IRON, { x: dir * 0.13, y, z: 0.054, shadow: false }); // strap hinges
+    add(box(0.035, 0.1, 0.04), IRON, { x: dir * (lw - 0.08), y: h * 0.53, z: 0.045 }); // the pull, at the free edge
+    sub.add(pivot);
+    c.doors.push({ pivot, wall, at, w, h, depth, swing: -hinge });
+  }
+
   // A doorway. open: 0 shut … 1 standing open on the dark inside (in between,
   // ajar). kind 'plank' is a ledged door; 'hurdle' a wattle hurdle across the
   // foot of an open doorway (a byre's). hinge ±1: which jamb it hangs on.
   // lit: how the hearth shows through it after dark (an open door only).
   // w, h: the doorway's size · colour: the leaf's · step: false for no doorstep.
-  c.door = (wall, at = 0, { w = 0.86, h = Math.min(1.55, S.eave - 0.18), open = 0, hinge = 1, kind = 'plank', colour = WOOD, lit = 0.7, step = true } = {}) => {
+  // live: true makes it a door that works — a real doorway `depth` deep
+  // (doorway(), above) and a leaf hung on a hinge of its own, which swings
+  // inward: c.doors holds it, village.js lifts it out of the row's bake, and
+  // whoever lives here opens and shuts it (src/folk/).
+  c.door = (wall, at = 0, { w = 0.86, h = Math.min(1.55, S.eave - 0.18), open = 0, hinge = 1, kind = 'plank', colour = WOOD, lit = 0.7, step = true, live = false, depth = 1 } = {}) => {
     const sub = c.onWall(wall, at);
     const put = (geo, col, opts) => sub.add(mesh(geo, col, opts));
     holes.push({ wall, s0: at - w / 2 - 0.1, s1: at + w / 2 + 0.1, y0: -1, y1: h + 0.14 });
     const wide = kind === 'hurdle' ? 1 : open;
-    if (wide > 0) opening(sub, w, h, 0, h / 2, lit);
+    if (live) doorway(sub, wall, at, w, h, depth, lit);
+    else if (wide > 0) opening(sub, w, h, 0, h / 2, lit);
     // the frame: two jambs and a lintel, standing proud
     for (const s of [-1, 1]) put(box(0.1, h + 0.1, 0.09), tone(S.timber, 0.9 + rng() * 0.2), { x: s * (w / 2 + 0.05), y: h / 2 - 0.02, z: 0.03 });
     put(box(w + 0.34, 0.13, 0.1), tone(S.timber, 0.9 + rng() * 0.2), { y: h + 0.065, z: 0.035 });
     if (kind === 'hurdle') {
       wattle(sub, w - 0.06, h * 0.52, 0, 0.02, 0.05);
-    } else if (wide < 1) {
+    } else if (wide < 1 || live) {
       // the leaf: upright boards, ledged and braced; ajar, it covers less of
       // the doorway and stands in the house's shade
       const lw = w * (1 - wide * 0.72) - 0.03;
       const x0 = hinge > 0 ? w / 2 - lw - 0.015 : -w / 2 + 0.015;
       const shade = 1 - wide * 0.3;
-      const n = Math.max(2, Math.round(lw / 0.21));
-      for (let i = 0; i < n; i++) put(box(lw / n - 0.012, h - 0.06, 0.05), tone(colour, (0.82 + rng() * 0.28) * shade), { x: x0 + (i + 0.5) * (lw / n), y: h / 2, z: 0.03 });
-      for (const y of [h * 0.26, h * 0.74]) put(box(lw - 0.04, 0.11, 0.03), tone(WOOD_DARK, shade), { x: x0 + lw / 2, y, z: 0.066 });
-      for (const y of [h * 0.26, h * 0.74]) put(box(0.26, 0.05, 0.02), IRON, { x: x0 + (hinge > 0 ? lw - 0.13 : 0.13), y, z: 0.084, shadow: false });
-      if (!wide) put(box(0.035, 0.1, 0.04), IRON, { x: x0 + (hinge > 0 ? 0.08 : lw - 0.08), y: h * 0.53, z: 0.075 });
+      const n = wide < 1 ? Math.max(2, Math.round(lw / 0.21)) : 0;
+      // each board's tone is drawn whether or not the leaf is live: a house
+      // given a live door weathers, everywhere else, exactly as it did with
+      // the flat door of that `open` (so a live door's `open` must not change)
+      const tones = Array.from({ length: n }, () => tone(colour, (0.82 + rng() * 0.28) * shade));
+      if (live) {
+        hang(sub, wall, at, w, h, depth, hinge, colour);
+      } else {
+        for (let i = 0; i < n; i++) put(box(lw / n - 0.012, h - 0.06, 0.05), tones[i], { x: x0 + (i + 0.5) * (lw / n), y: h / 2, z: 0.03 });
+        for (const y of [h * 0.26, h * 0.74]) put(box(lw - 0.04, 0.11, 0.03), tone(WOOD_DARK, shade), { x: x0 + lw / 2, y, z: 0.066 });
+        for (const y of [h * 0.26, h * 0.74]) put(box(0.26, 0.05, 0.02), IRON, { x: x0 + (hinge > 0 ? lw - 0.13 : 0.13), y, z: 0.084, shadow: false });
+        if (!wide) put(box(0.035, 0.1, 0.04), IRON, { x: x0 + (hinge > 0 ? 0.08 : lw - 0.08), y: h * 0.53, z: 0.075 });
+      }
     }
     // the doorstep: a flat stone on the ground, two where the ground falls away
     if (step) {
@@ -819,7 +910,21 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
     // the footing: a stone plinth under framed walls, rough stones along its top
     if (S.walls === 'daub' || S.walls === 'plank') {
       const earthfast = S.frame === 'post';
-      c.add(box(plot.length + 0.1, DEEP + 0.16, plot.width + 0.1), earthfast ? tone(S.wash, 0.74) : tone(STONE_DARK, 0.86), { y: (0.16 - DEEP) / 2 });
+      const plinth = earthfast ? tone(S.wash, 0.74) : tone(STONE_DARK, 0.86);
+      const ph = DEEP + 0.16;
+      const py = (0.16 - DEEP) / 2;
+      if (!S.doorway) {
+        c.add(box(plot.length + 0.1, ph, plot.width + 0.1), plinth, { y: py });
+      } else {
+        // a real doorway (door({ live })): the plinth stops either side of it, and the way in is level with the floor
+        const { at, w, depth, s } = S.doorway;
+        const x0 = at - w / 2 - 0.02;
+        const x1 = at + w / 2 + 0.02;
+        const deepF = depth + 0.07; // the part the doorway runs through, front to back
+        c.add(box(plot.length + 0.1, ph, plot.width + 0.1 - deepF), plinth, { y: py, z: (-s * deepF) / 2 });
+        c.add(box(x0 + hx + 0.05, ph, deepF), plinth, { x: (x0 - hx - 0.05) / 2, y: py, z: s * (hz + 0.05 - deepF / 2) });
+        c.add(box(hx + 0.05 - x1, ph, deepF), plinth, { x: (x1 + hx + 0.05) / 2, y: py, z: s * (hz + 0.05 - deepF / 2) });
+      }
       if (!earthfast) {
         each((sub, wall, span, end, cut) => {
           let u = -span - 0.06;

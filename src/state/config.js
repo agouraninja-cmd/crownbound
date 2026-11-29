@@ -202,6 +202,45 @@ export const CONFIG = {
     workReach: 0.75, // how far ahead of him each blow lands
   },
 
+  // The character's own name: asked of him by the first neighbour he meets,
+  // and his to rewrite in the Tome.
+  hero: {
+    nameMax: 20, // letters a name may run to
+  },
+
+  // The folk: villagers with a name, a home, a day of their own and a memory
+  // of him (the owner's word for them: "elite NPCs") — as against the
+  // villagers who only nod (the clerk, the miller, the keeper of the cart).
+  // Each lives in src/folk/.
+  folk: {
+    // The spinner of the flax garth, the house the hovel looks out on: the
+    // first of them, and his first friend. By day she is often on the bench
+    // at her door, sewing; else she is within, and comes to a knock.
+    flaxwife: {
+      name: 'Mabel',
+      hail: 4.6, // a stranger who comes this near is called to — the keys still his: he may answer, or walk on
+      callFor: 9, // seconds her call stands…
+      callGone: 7.5, // …unless he goes this far off first (E answers it from anywhere nearer). Once he has been
+      //               this far off she will call to him again the next time he comes by.
+      reach: 2.4, // how near her he may press E to talk — and, once she has called to him, how near brings the talk on of itself
+      knock: 1.7, // how near the middle of her doorstep, to knock
+      notice: 6, // she looks up at him from this far
+      company: 6.5, // she does not get up and go while he is this near
+      // Her day, by the clock: indoors before `up` and after `abed`, and for
+      // her dinner. Between, the day goes by in slots of `slot` minutes, and
+      // in each she is out on her bench or indoors by a chance of that day's
+      // own — likelier out while the sun is up than after it has set, when
+      // she sews by a rushlight.
+      up: 6,
+      abed: 22,
+      dinner: [12, 12.67],
+      slot: 20,
+      outByDay: 0.72,
+      outByNight: 0.4,
+      pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
+    },
+  },
+
   // The sky keeps the hour of the player's own clock: the sun rises and sets
   // at fixed clock hours wherever he plays; the season sets only how high it rides.
   sky: {

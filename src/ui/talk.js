@@ -1,0 +1,371 @@
+// The speech box: how the folk of the village are talked with (src/folk/).
+//
+// It is not a panel. The world keeps moving behind it — she goes on breathing,
+// the fire burns — and nothing is paused; main.js only withholds the keys from
+// the player while a talk is staged, as it does abed and in the opening.
+//
+// A talk is a script: an async function handed the box, which says a line and
+// waits for him.
+//
+//   runTalk(async (t) => {
+//     await t.say('A neighbour', 'Are you my new neighbour?');           // her line; on when he presses on
+//     const i = await t.say('A neighbour', 'Well?', { replies: ['I am.', 'No.'] });  // …or answers: which one
+//     const name = await t.say('Mabel', 'And yours?', { ask: { lead: 'My name is', max: 20 } });  // …or writes
+//     await t.pause(400);
+//   });
+//
+// E, Enter, Space or a click on the box moves a line on (the first press only
+// finishes the writing of it). Replies: 1–9, or ↑ ↓ and Enter, or a click.
+// Esc, or the box's own "take thy leave", ends the talk from anywhere: the
+// step being waited on is refused with LEFT, the script stops where it stood,
+// and runTalk() answers false.
+//
+// The box has a quiet form too — callOut(): a line said TO him while the keys
+// are still his (her hail to a stranger across the green, a word at parting).
+// It takes no key and no click, and goes away by itself.
+import { sfx } from './audio.js';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export const LEFT = Symbol('the talk was left');
+
+const PACE = 60; // letters a second, as a line writes itself out
+const SETTLE = 300; // ms a fresh line is deaf to the keys: the press that brought it up is not also its answer
+const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+let root, whoEl, asideEl, lineEl, answerEl, hintEl;
+let live = null; // the talk in hand: { step, left, onVoice, you } — step is what the script is waiting on
+let called = null; // a line called out to him, the keys still his: { who, timer }
+let pen = null; // the line being written out: { text, t0, shown, done }
+let raf = 0;
+
+// ---------- the writing of a line ----------
+
+function write() {
+  if (!pen) return;
+  const n = Math.min(pen.text.length, Math.floor(((performance.now() - pen.t0) / 1000) * PACE));
+  if (n !== pen.shown) {
+    pen.shown = n;
+    lineEl.innerHTML = `${esc(pen.text.slice(0, n))}<span class="talk-unwrit">${esc(pen.text.slice(n))}</span>`;
+  }
+  if (n < pen.text.length) {
+    raf = requestAnimationFrame(write);
+  } else if (pen.done) {
+    const done = pen.done;
+    pen.done = null;
+    done();
+  }
+}
+
+// Write `text` out letter by letter, then done(). A line already part-written
+// in the box (her hail, as the talk takes it up) goes on from where it stood.
+function takeUpPen(text, done) {
+  cancelAnimationFrame(raf);
+  const sofar = pen && pen.text === text ? Math.max(pen.shown, 0) : 0;
+  pen = { text, t0: calm() ? -1e9 : performance.now() - (sofar / PACE) * 1000, shown: -1, done };
+  write();
+}
+
+const written = () => !!pen && pen.shown >= pen.text.length;
+
+function head(who, aside) {
+  whoEl.textContent = who;
+  whoEl.classList.toggle('hidden', !who);
+  asideEl.textContent = aside;
+  asideEl.classList.toggle('hidden', !aside);
+}
+
+function showBox(form) {
+  root.dataset.talk = form;
+  root.classList.remove('hidden');
+}
+
+function hideBox() {
+  cancelAnimationFrame(raf);
+  pen = null;
+  root.classList.add('hidden');
+  delete root.dataset.talk;
+}
+
+// ---------- a line called out to him ----------
+
+// The quiet form. who / text / aside as a line of a talk; hint: a word under
+// it ("E — answer her"); seconds: how long it stands (0: until whoever called
+// it takes it back with hush() — a call that is counted by the world's clock,
+// not the wall's). Nothing while a talk is in hand.
+export function callOut(who, text, { aside = '', hint = '', seconds = 9 } = {}) {
+  if (live) return;
+  hush();
+  called = { who, timer: seconds > 0 ? setTimeout(hush, seconds * 1000) : 0 };
+  head(who, aside);
+  answerEl.innerHTML = '';
+  hintEl.textContent = hint;
+  document.body.classList.add('called');
+  showBox('call');
+  takeUpPen(text, null);
+}
+
+// …and taken back (it has stood its time; he has walked on; a talk begins)
+export function hush() {
+  if (!called) return;
+  clearTimeout(called.timer);
+  called = null;
+  document.body.classList.remove('called');
+  if (!live) hideBox();
+}
+
+export const calling = () => called !== null;
+
+// ---------- a line of a talk, and what he may do about it ----------
+
+function ready() {
+  const s = live.step;
+  s.ready = performance.now();
+  root.dataset.talk = 'ready';
+  live.onVoice?.(s.who, false);
+  if (s.replies?.length === 1) {
+    // one thing to say: his own line, under his own name
+    answerEl.innerHTML = `<button class="talk-mine on" data-reply="0"><i>${esc(live.you())}</i><span>${esc(s.replies[0])}</span></button>`;
+    hintEl.textContent = 'E / Enter — say it';
+  } else if (s.replies) {
+    answerEl.innerHTML = s.replies.map((r, i) => `<button data-reply="${i}"${i === s.on ? ' class="on"' : ''}><kbd>${i + 1}</kbd><span>${esc(r)}</span></button>`).join('');
+    hintEl.textContent = `1–${s.replies.length}, or ↑ ↓ and Enter`;
+  } else if (s.ask) {
+    answerEl.innerHTML = `
+      <div class="talk-ask">
+        <span>${esc(s.ask.lead ?? '')}</span>
+        <input type="text" data-talk-input maxlength="${s.ask.max ?? 24}" placeholder="${esc(s.ask.placeholder ?? '')}" value="${esc(s.ask.value ?? '')}"
+          autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false" />
+        <button class="primary" data-talk-say>${esc(s.ask.button ?? 'Say it')}</button>
+      </div>`;
+    hintEl.textContent = 'Enter — say it';
+    const input = answerEl.querySelector('input');
+    let fresh = false; // a key still held from the line before must not write itself into the box
+    input.addEventListener('keydown', (e) => {
+      e.stopPropagation(); // what he writes must reach nothing else in the game
+      if (e.isComposing || e.keyCode === 229) return; // a key that belongs to an input method (its Enter accepts a word, not the name)
+      if (e.repeat && !fresh) {
+        e.preventDefault();
+        return;
+      }
+      fresh = true;
+      if (e.key === 'Enter') answerAsk();
+      else if (e.key === 'Escape') leave();
+    });
+    input.addEventListener('keyup', (e) => e.stopPropagation());
+    // a click on the scene must not take the quill out of his hand while the question stands
+    input.addEventListener('blur', () => setTimeout(() => live?.step === s && input.isConnected && input.focus(), 0));
+    // the quill is put in his hand a moment late, so the key that brought the
+    // question up is not written into it
+    s.focus = setTimeout(() => input.focus(), 350);
+  } else {
+    hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — onward';
+  }
+}
+
+function begin(step) {
+  live.step = step;
+  if (step.kind === 'pause') {
+    step.timer = setTimeout(() => {
+      if (live?.step === step) settle();
+    }, step.ms);
+    return;
+  }
+  hush();
+  head(step.who, step.aside);
+  answerEl.innerHTML = '';
+  hintEl.textContent = '';
+  showBox('writing');
+  step.t0 = performance.now();
+  live.onVoice?.(step.who, true);
+  takeUpPen(step.text, ready);
+}
+
+function settle(value) {
+  const s = live.step;
+  clearTimeout(s.focus);
+  clearTimeout(s.timer);
+  live.step = null;
+  answerEl.innerHTML = '';
+  hintEl.textContent = '';
+  s.resolve(value);
+}
+
+function answerAsk() {
+  const s = live.step;
+  const input = answerEl.querySelector('input');
+  const said = s.ask.clean ? s.ask.clean(input.value) : input.value.trim();
+  if (!said) {
+    // nothing written: the question stands, and says so
+    input.value = '';
+    input.focus();
+    hintEl.textContent = s.ask.empty ?? 'A word is wanted.';
+    input.classList.remove('wanted');
+    void input.offsetWidth; // so the pulse runs again
+    input.classList.add('wanted');
+    return;
+  }
+  settle(said);
+}
+
+function highlight(i) {
+  const s = live.step;
+  s.on = (i + s.replies.length) % s.replies.length;
+  answerEl.querySelectorAll('[data-reply]').forEach((b, k) => b.classList.toggle('on', k === s.on));
+}
+
+// E, Enter, Space, or a click on the parchment
+function press() {
+  const s = live?.step;
+  if (!s || s.kind !== 'say') return;
+  const now = performance.now();
+  if (!written()) {
+    if (now - s.t0 > 120) pen.t0 = -1e9; // the rest of the line at once (write() is already on its way)
+    return;
+  }
+  if (now - s.ready < SETTLE) return;
+  if (s.replies) settle(s.on);
+  else if (s.ask) answerEl.querySelector('input').focus();
+  else settle();
+}
+
+function onKey(e) {
+  if (!live || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    leave();
+    return;
+  }
+  const s = live.step;
+  if (!s || s.kind !== 'say' || e.repeat) return;
+  if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyE') {
+    // Enter or Space on a button of the box he has tabbed to presses THAT button (its own click: onClick)
+    if (e.code !== 'KeyE' && e.target instanceof HTMLButtonElement && root.contains(e.target)) return;
+    e.preventDefault();
+    press();
+  } else if (s.replies && s.ready && performance.now() - s.ready >= SETTLE) {
+    if (e.key >= '1' && e.key <= '9' && Number(e.key) <= s.replies.length) {
+      highlight(Number(e.key) - 1);
+      settle(s.on);
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+      highlight(s.on + 1);
+    } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+      highlight(s.on - 1);
+    }
+  }
+}
+
+function onClick(e) {
+  if (!live) return; // (a line called out takes no click)
+  if (e.target.closest('[data-talk-leave]')) {
+    leave();
+    return;
+  }
+  const s = live.step;
+  if (!s) return;
+  const reply = e.target.closest('[data-reply]');
+  if (reply && s.replies) {
+    if (performance.now() - s.ready < SETTLE) return;
+    highlight(Number(reply.dataset.reply));
+    settle(s.on);
+  } else if (e.target.closest('[data-talk-say]')) {
+    answerAsk();
+  } else if (!e.target.closest('input')) {
+    press();
+  }
+}
+
+// ---------- the script's hold on the box ----------
+
+function step(make) {
+  return new Promise((resolve, reject) => {
+    if (!live || live.left) {
+      reject(LEFT);
+      return;
+    }
+    begin({ ...make, resolve, reject });
+  });
+}
+
+const box = {
+  // A line said to him. Left as it is, it waits for him to press on. With
+  // `replies` (his own lines) it answers with the one he chose, 0-based; with
+  // `ask` ({ lead, max, placeholder, value, button, empty: what the box says
+  // of an empty answer, clean(text) → the answer, or '' to refuse it }) with
+  // what he wrote. `aside` is a line of telling above it ("She looks up from
+  // her sewing.").
+  say: (who, text, { aside = '', replies = null, ask = null } = {}) => step({ kind: 'say', who, text, aside, replies, ask, on: 0, ready: 0 }),
+  // a beat in which nothing is said — leaving the talk ends it early, like any step
+  pause: (ms) => step({ kind: 'pause', ms }),
+  // has he left? (for a script that waits on something of its own between lines)
+  left: () => !live || live.left,
+};
+
+// Esc, or the game calling the talk off: the script stops at the step it was
+// waiting on.
+export function leave() {
+  if (!live || live.left) return;
+  live.left = true;
+  const s = live.step;
+  live.step = null;
+  answerEl.innerHTML = ''; // (a name box left focused in a hidden box would go on swallowing his keys)
+  if (s) {
+    clearTimeout(s.focus);
+    clearTimeout(s.timer);
+    s.reject(LEFT);
+  }
+}
+
+// Run a talk. script(box) is the conversation. onVoice(who, speaking) is told
+// as each line begins to be said and when it has been (her lips, as it were);
+// you() is what his own lines are headed with (his name, once he has one).
+// The box comes up with the first line said. Answers true if the script ran to
+// its end, false if the talk was left.
+export async function runTalk(script, { onVoice = null, you = () => 'You' } = {}) {
+  if (live) return false;
+  live = { step: null, left: false, onVoice, you };
+  document.body.classList.add('talking');
+  sfx.page();
+  try {
+    await script(box);
+    return true;
+  } catch (err) {
+    if (err !== LEFT) throw err;
+    return false;
+  } finally {
+    live = null;
+    answerEl.innerHTML = '';
+    document.body.classList.remove('talking');
+    if (!called) hideBox();
+  }
+}
+
+export const talking = () => live !== null;
+
+// what the box shows, for the smoke suite
+export const talkShown = () => {
+  const s = live?.step;
+  if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false };
+  if (called && pen) return { who: called.who, text: pen.text, written: written(), replies: null, asking: false, call: true };
+  return null;
+};
+
+export function initTalk() {
+  root = document.getElementById('talk');
+  root.innerHTML = `
+    <div class="talk-who" data-talk-who></div>
+    <p class="talk-aside" data-talk-aside></p>
+    <p class="talk-line" data-talk-line></p>
+    <div class="talk-answer" data-talk-answer></div>
+    <div class="talk-foot">
+      <button class="tr-quiet" data-talk-leave>Take thy leave · Esc</button>
+      <span class="talk-hint" data-talk-hint></span>
+    </div>`;
+  whoEl = root.querySelector('.talk-who');
+  asideEl = root.querySelector('.talk-aside');
+  lineEl = root.querySelector('.talk-line');
+  answerEl = root.querySelector('.talk-answer');
+  hintEl = root.querySelector('.talk-hint');
+  window.addEventListener('keydown', onKey);
+  root.addEventListener('click', onClick);
+}

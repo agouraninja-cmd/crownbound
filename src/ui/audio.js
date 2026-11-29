@@ -97,9 +97,23 @@ export const sfx = {
     tone({ freq: 784, dur: 0.25, gain: 0.35, when: 0.27 });
   },
   page: () => noise({ dur: 0.15, gain: 0.12, freq: 2400 }),
-  creak: () => {
-    tone({ freq: 160, to: 70, type: 'sawtooth', dur: 0.3, gain: 0.12 });
-    noise({ dur: 0.12, gain: 0.08, freq: 600 });
+  // a door on its hinges. vol: how near it is (1 his own door in his hand,
+  // less a neighbour's across the green)
+  creak: (vol = 1) => {
+    tone({ freq: 160, to: 70, type: 'sawtooth', dur: 0.3, gain: 0.12 * vol });
+    noise({ dur: 0.12, gain: 0.08 * vol, freq: 600 });
+  },
+  // ...and pulled to: the leaf meeting its frame
+  shut: (vol = 1) => {
+    tone({ freq: 115, to: 58, dur: 0.09, gain: 0.22 * vol });
+    noise({ dur: 0.05, gain: 0.12 * vol, freq: 340 });
+  },
+  // knuckles on a plank door: three raps, wood with a hollow room behind it
+  knock: () => {
+    for (const when of [0, 0.2, 0.4]) {
+      tone({ freq: 185, to: 105, type: 'triangle', dur: 0.06, gain: 0.34, when });
+      noise({ dur: 0.035, gain: 0.2, freq: 760, when });
+    }
   },
   // a footfall on earth: a short low scuff, never quite the same twice
   step: (weight = 0.5) => {

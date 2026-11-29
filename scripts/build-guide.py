@@ -23,11 +23,12 @@ d = Document(str(root / 'scripts' / 'guide-template.docx'))
 R, ST, SL, PL, FM = C['rewards'], C['stamina'], C['sleep'], C['player'], C['farm']
 KING = C['ranks'][-1]['totalLevels']
 ITEM = {i['id']: i for i in C['shop']['items']}
+FOLK = C['folk']['flaxwife']
 DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 market = [DAYS[n] for n in C['shop']['marketWeekdays']]
 MARKET = ', '.join(market[:-1]) + ' and ' + market[-1]
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
-# the prose below speaks of "two dozen" neighbours' houses: stop here if the village has changed
+# the prose below speaks of "two dozen" neighbors' houses: stop here if the village has changed
 assert C['houses'] == 24, f"the guide says two dozen houses; the layout has {C['houses']}"
 num = lambda n: f'{n:,}'
 plain = lambda n: f'{n:g}'  # 2.0 -> 2, 0.25 -> 0.25
@@ -104,6 +105,7 @@ fill(controls, [
     ["Arrow keys", "No mouse needed: ← → turn the camera, ↑ ↓ tilt it. Walking with W while turning with ← or → walks a curve. The Tome’s feel sets how fast they turn"],
     ["− and =", "Zoom the camera out and in"],
     ["E", "Interact — one key for everything; the nearest thing in range wins"],
+    ["In a talk", "E or Enter says the line and moves on; 1, 2, 3 (or ↑ ↓ and Enter) choose a reply; Esc takes your leave"],
     ["M", "Unroll the Map of the Kingdom (M or Esc rolls it up)"],
     ["Esc", "Close an open panel / release the mouse"],
 ])
@@ -115,7 +117,8 @@ fill(tour, [
     ["The Tome", "A stone pedestal bearing your Character Sheet: rank ladder, virtues, coins, the Weekly Chronicle, the list of every deed recorded, the Sage, the camera’s feel (mouse, touchpad and arrow keys), and the Scribe (save backup)."],
     ["The Village Charter", "A parchment on a post by the path: the rules of the realm in one sheet, with every number read live from the game."],
     ["Your hovel", "Home — the smallest house in the village, beside the campfire, and the only one whose door opens to you. E opens the hinged door (closed, it is solid). Inside: your straw cot (stand at its open corner, E to sleep), the chest beside it (your loaves), the weapon rack by the door and the Sleep Ledger board. You wake here after death or a night’s rest."],
-    ["The neighbours’ houses", "Two dozen thatched houses about the green and down the lanes — the reeve’s, the smithy, the alewife’s and the rest — no two alike, each in its own yard: a forge, a pinfold, an orchard, bee skeps, a well. They are scenery: solid, lit from within after dark, but their doors do not open to you. The map (M) tells whose each one is."],
+    ["The neighbors’ houses", "Two dozen thatched houses about the green and down the lanes — the reeve’s, the smithy, the alewife’s and the rest — no two alike, each in its own yard: a forge, a pinfold, an orchard, bee skeps, a well. They are scenery: solid, lit from within after dark, and their doors do not open — all but the flax garth’s (next). The map (M) tells whose each one is."],
+    ["The flax garth", f"The house with dyed yarn hanging under its eaves, a little way from your hovel. **{FOLK['name']}** lives here — the first neighbor with a name, and your first friend. By day she is often on the bench by her door, sewing; when she is indoors, knock (E at her door) and she comes — after dark with a rushlight in her hand. The first time you come near she calls out to you, and in that first talk she asks your name: that is where your character is named (it shows over your rank, and the Tome lets you change it). After that she is a friend to visit — ask what she is making, or for a word of advice about how your day stands. A talk with her earns nothing: no XP, no coins."],
     ["The campfire", f"The living face of your streak. It swells and shrinks with your discipline — see The Streak below. Stand still beside it for {WORDS.get(PL['sitDelay'], PL['sitDelay'])} seconds and he sits down to warm his hands."],
     ["The training dummy", "Whack it for a trickle of Athleticism XP, with sharply diminishing returns each day."],
     ["The granary and the miller", f"{WORDS[C['rats']['count']].capitalize()} rats prowl the yard, and the miller walks his rounds there. He pays a bounty per tail; E beside him tells the day’s tally."],
@@ -138,7 +141,7 @@ fill(quests, [
 virtues = para_after(P[13], BODY, "What each virtue is for:")
 b = virtues
 for line in [
-    "**Athleticism** — lifting, sport, hard labour.",
+    "**Athleticism** — lifting, sport, hard labor.",
     "**Intelligence** — conduct: planning, strategy, discipline, judgment, and looking after your money.",
     "**Wisdom** — learning: study, coursework, reading, writing, coding. A good night’s sleep feeds it too.",
     "**Influence** — business and people.",
@@ -223,8 +226,8 @@ g1 = para_after(sh, BODY, "Two helpers run on the Anthropic API and need an API 
 g2 = para_after(g1, BULLET, "**The Sage** names the virtue of each completed deed — or two, when a deed plainly trained both — in place of the manual pick. His verdict is final. If he cannot be reached, is slow, or answers nonsense, the manual pick appears instead; “Choose thyself” cancels him.")
 g3 = para_after(g2, BULLET, "**The Chronicler** writes one short entry of medieval prose for each finished week, from your deeds and your sleep. He writes at most one entry each time you open the game, and they are read in the Tome under Weekly Chronicle.")
 mh = para_after(g3, H2, "The Map & the Sky")
-m1 = para_after(mh, BODY, f"**M** unrolls the Map of the Kingdom of {C['realm']['kingdom']} — coast, mountains, {C['realm']['lake']}, roads and towns, each named when you hover — with {C['realm']['village']} ringed in wax. Beside it is a plan of the village drawn from the game itself, in three zooms: your hovel and every neighbour’s house (point at a roof to read whose it is), the lanes, the trees, today’s crop on the strip, and an arrow for where you stand. Only the village can be walked; the kingdom is a picture.")
-m2 = para_after(m1, BODY, "The sky keeps the hour of your own clock. The sun rises at six in the morning and sets at six in the evening by your clock, wherever you play, riding high in summer and low in winter; night brings stars, the moon in her true phase, firelight in the hovel’s window and in the neighbours’ doorways and windows, and the campfire the brightest thing in the village.")
+m1 = para_after(mh, BODY, f"**M** unrolls the Map of the Kingdom of {C['realm']['kingdom']} — coast, mountains, {C['realm']['lake']}, roads and towns, each named when you hover — with {C['realm']['village']} ringed in wax. Beside it is a plan of the village drawn from the game itself, in three zooms: your hovel and every neighbor’s house (point at a roof to read whose it is), the lanes, the trees, today’s crop on the strip, and an arrow for where you stand. Only the village can be walked; the kingdom is a picture.")
+m2 = para_after(m1, BODY, "The sky keeps the hour of your own clock. The sun rises at six in the morning and sets at six in the evening by your clock, wherever you play, riding high in summer and low in winter; night brings stars, the moon in her true phase, firelight in the hovel’s window and in the neighbors’ doorways and windows, and the campfire the brightest thing in the village.")
 
 # ---- saving ----
 set_text(P[39], "Your save lives only in this browser, and separately for each address the game is opened at — the hosted game and the dev server do not share one. The **Scribe**, at the bottom of the Tome, guards against misfortune and carries your progress between them: **Download a copy** writes your whole chronicle to a JSON file; **Restore from a copy** validates the file, keeps your replaced save as a fallback, and reloads the realm from the copy. Take a copy now and then — a browser cleanup would otherwise take the year with it.")
@@ -232,13 +235,13 @@ set_text(P[39], "Your save lives only in this browser, and separately for each a
 # ---- the proving ground (after Saving) ----
 ph = para_after(P[39], H2, "The Proving Ground (the Test World)")
 t1 = para_after(ph, BODY, "A second world for trying things out, kept wholly apart from your real one. Open it from **The Proving Ground** at the bottom of the Tome, or add **?test=1** to the game’s address (**https://agouraninja-cmd.github.io/crownbound/?test=1**). It has a save of its own: nothing done there changes your real chronicle, and a dark banner across the top of the screen always says which world you are in. **Leave** on the banner takes you back.")
-t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **market on**, **give cudgel**, **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop, market days and the dawn can all be tried in one sitting. **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
+t2 = para_after(t1, BODY, f"Press **/** to open the command line, type a command and press Enter; Esc closes it. **help** lists every command. A few of them: **stamina full**, **rank {C['ranks'][-1]['title'].lower()}**, **level wis 10**, **coins 500**, **streak 30**, **daily**, **tp field**, **market on**, **give cudgel**, **neighbor out** (the woman of the flax garth sat on her bench; **neighbor in**, **neighbor forget** to meet her afresh), **name wat**, **time 7:30** and **nextday** — a night passes, which is how streaks, the growing crop, market days and the dawn can all be tried in one sitting. **copy** brings in a copy of your real save to experiment on (the real one is not touched), **reset world** begins the test world again, **newgame** starts it from nothing as a newcomer would — opening and all — and **intro** plays the game’s opening once more.")
 t3 = para_after(t2, BODY, "You can make commands of your own. Type **make fresh = stamina full; heal; coins 1000** and from then on **fresh** runs all three; **forget fresh** unmakes it. Your own commands stay in the browser even when the test world is begun again.")
 
 # ---- the road ahead ----
 fill(road, [
     ["Version", "What comes"],
-    ["v2 — The Living Village", "Villagers with AI-driven dialogue. Already here: the Sage, and the Chronicler’s weekly entries"],
+    ["v2 — The Living Village", "Villagers with AI-driven dialogue. Already here: the Sage, the Chronicler’s weekly entries, and the first neighbor to be met and talked with — the woman of the flax garth (her words are written, not yet the AI’s)"],
     ["v3 — Coin & Commerce", "Festival mini-games, rotating cart stock, more gear and home upgrades. Already here: the chapman’s cart"],
     ["v4 — Bonds & Bloodline", "Relationships, courtship, marriage, family — gated by sustained streaks"],
     ["v5 — The Ascension Arc", "Squire, Knight, and Lord chapters, real enemies, the militia, and the Coronation ceremony (the crowning itself already happens at King)"],

@@ -183,6 +183,12 @@ const SICKLE_CUT = { // swept across, low, through what the off hand holds
 // player.js names the job (pl.work.kind); weeding is hoe-work too
 const WORK = { till: [HOE_UP, HOE_DOWN], tend: [HOE_UP, HOE_DOWN], sow: [SEED_DRAW, SEED_CAST], reap: [SICKLE_BACK, SICKLE_CUT] };
 
+// ---------- a knock at a door: the free fist up by his shoulder, and three raps ----------
+// (the stick stays in its hand; the other does the knocking)
+const KNOCK_UP = { chestPitch: 0.05, chestYaw: -0.12, headPitch: 0.04, swing0: -1.25, spread0: -0.22, elbow0: -1.62 };
+const KNOCK_RAP = { chestPitch: 0.09, chestYaw: -0.16, headPitch: 0.04, swing0: -1.42, spread0: -0.22, elbow0: -1.0 };
+export const KNOCK_RAPS = [0.14, 0.34, 0.54]; // seconds after the fist comes up: each knuckle on the board (main.js sounds them)
+
 // ---------- the leap: pushed off, afloat, reaching for the ground ----------
 // Feet here are in the body's own frame, measured from each hip joint.
 const LAUNCH = {
@@ -246,6 +252,7 @@ export function createPlayerAnimator(m) {
   const air = { pose: { ...AFLOAT.pose }, feet: [foot(), foot()] }; // scratch: the leap, blended
   const blow = { ...WINDUP }; // scratch: the swing, blended
   const toil = { ...HOE_UP }; // scratch: field work, blended
+  const rapping = { ...KNOCK_UP }; // scratch: a knock, blended
   const step = { along: 0, up: 0, pitch: 0 }; // scratch: one foot's place in the stride
   const seat = [foot(), foot()]; // scratch: the seated feet, laid to the ground's tilt
 
@@ -259,6 +266,7 @@ export function createPlayerAnimator(m) {
   let blowKind = 0; // which swing: 0 chop, 1 backhand, 2 sweep
   let wWork = 0; // eased weight of the field-work layer
   let wGrasp = 0; // eased weight of the off hand on the hoe's shaft
+  let wKnock = 0; // eased weight of a knock at a door
   let workBeat = 0; // how far through the current stroke, 0..1, held while the layer fades
   let workKind = 'till';
   let lastVx = 0;
@@ -533,6 +541,17 @@ export function createPlayerAnimator(m) {
       pose.drop = dropWas + toil.drop * wWork; // he sinks into it from wherever he stood
     }
 
+    // ---- a knock at a door: the free fist comes up, raps three times, comes down ----
+    const knockT = pl.knocking ?? -1;
+    wKnock = ease(wKnock, knockT >= 0 ? 1 : 0, knockT >= 0 ? 20 : 9, dt);
+    if (wKnock > 0.001) {
+      let rap = 0;
+      for (const at of KNOCK_RAPS) rap = Math.max(rap, 1 - Math.abs(Math.max(knockT, 0) - at) / 0.085);
+      mix(rapping, KNOCK_UP, 1);
+      mix(rapping, KNOCK_RAP, rap);
+      mix(pose, rapping, wKnock);
+    }
+
     // ---- sat by the fire: breathing slow, and now and then rubbing his hands ----
     const sit = pl.sit01;
     if (sit > 0.001) {
@@ -605,7 +624,7 @@ export function createPlayerAnimator(m) {
     pose.headPitch += reelF.x * 0.6;
 
     // ---- arms, chest and head arrive a beat late; a swing is crisp, work firm ----
-    const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5));
+    const stiff = lerp(40, 90, Math.max(wBlow, wWork * 0.5, wKnock));
     for (const k of SPRUNG) pose[k] = chase(sprung[k], pose[k], stiff, 0.75, dt);
 
     // ---- lay the pose on the rig ----
@@ -663,7 +682,7 @@ export function createPlayerAnimator(m) {
     },
     // stand him up fresh (respawn): no leftover lean, sink or half-blended layer
     reset() {
-      wAir = wRoll = wBlow = wWork = wGrasp = load = 0;
+      wAir = wRoll = wBlow = wWork = wGrasp = wKnock = load = 0;
       blowT = 1;
       lastVx = lastVz = 0;
       for (const s of [bounce, leanF, leanS, reelF, reelS]) s.x = s.v = 0;

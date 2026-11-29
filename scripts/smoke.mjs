@@ -26,7 +26,10 @@ const PORT = Number(process.env.SMOKE_PORT) || 5199;
 // screenshots look the same whatever hour the suite is run — and skips the
 // opening a blank save would otherwise begin with (?intro=0). Only the `intro`
 // scenario loads without the second.
-const NOON = '&hour=13';
+// …and keeps the woman of the flax garth indoors (?flaxwife=in), so nobody is
+// on her bench to call out to a man a scenario walks past: she would follow
+// the clock otherwise. The `neighbour` scenario brings her out itself.
+const NOON = '&hour=13&flaxwife=in';
 const DAY = `${NOON}&intro=0`;
 // SMOKE_WAIT=load waits for the page's load event instead of a quiet network.
 // Where the software renderer keeps the page busy without a pause (a cloud
@@ -685,37 +688,48 @@ try {
     });
     let dmgShown = null;
     for (let i = 0; i < 2; i++) {
-      await page.evaluate(() => window.__game.player.attack());
       if (i === 0) {
-        // the blow's damage number thrown up over the dummy (the stick: 1)
-        // once placed: its screen spot against the dummy's head projected the same way
-        const placed = await page
-          .waitForFunction(() => {
-            const g = window.__game;
-            const el = document.querySelector('.dmg');
-            if (!el || !el.style.transform || el.style.visibility === 'hidden') return null;
+        // The blow's damage number thrown up over the dummy (the stick: 1). It
+        // hangs in the air under a second — at a slow frame rate, one frame —
+        // so it is not waited for from outside: a watch set BEFORE the swing
+        // measures it the moment it is placed (its screen spot against the
+        // dummy's head, projected the same way), and holds the page's clock
+        // there so that the slow, software screenshot still finds it in the air.
+        await page.evaluate(() => {
+          const g = window.__game;
+          window.__dmgSeen = null;
+          const layer = document.getElementById('damage-numbers');
+          const watch = new MutationObserver(() => {
+            const el = layer.querySelector('.dmg');
+            if (!el || !el.style.transform || el.style.visibility === 'hidden') return;
+            watch.disconnect();
             const r = el.getBoundingClientRect();
             const v = g.camera.position.clone().set(g.dummy.x, 0, g.dummy.z);
             v.y = g.player.pos.y + 2.0; // about the dummy's crown (ground there ~ his feet)
             v.project(g.camera);
-            return {
+            window.__dmgSeen = {
               shown: g.damageShown(),
               at: [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)],
               head: [Math.round((v.x * 0.5 + 0.5) * innerWidth), Math.round((-v.y * 0.5 + 0.5) * innerHeight)],
               size: Math.round(r.height),
             };
-          }, { timeout: 4000, polling: 'raf' })
+            window.__realNow = performance.now.bind(performance);
+            const t = window.__realNow();
+            performance.now = () => t;
+          });
+          watch.observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+        });
+      }
+      await page.evaluate(() => window.__game.player.attack());
+      if (i === 0) {
+        const placed = await page
+          .waitForFunction(() => window.__dmgSeen, { timeout: 8000, polling: 100 })
           .then((h) => h.jsonValue())
           .catch(() => null);
-        // the page's clock held while the (slow, software) screenshot is taken,
-        // or the number has faded before it is captured; let go after
-        await page.evaluate(() => {
-          window.__realNow = performance.now.bind(performance);
-          const t = window.__realNow();
-          performance.now = () => t;
-        });
         await page.screenshot({ path: 'scripts/smoke-damage.png' });
-        await page.evaluate(() => { performance.now = window.__realNow; });
+        await page.evaluate(() => {
+          if (window.__realNow) performance.now = window.__realNow; // the clock let go
+        });
         console.log('dummy damage number:', JSON.stringify(placed));
         dmgShown = placed?.shown ?? [];
         if (placed) {
@@ -4055,6 +4069,396 @@ try {
     await look('dusk', 2.5, 2, -Math.PI / 2 - 0.3, 0.16, 6, 18.6);
     await look('night', -12, 5.4, Math.PI / 2 - 0.5, 0.2, 9, 22);
     await page.evaluate(() => window.__game.sky.setClock(new Date(2026, 5, 21, 13, 0)));
+  } else if (scenario === 'neighbour') {
+    // The woman of the flax garth, the first of the folk: her day by the clock;
+    // within, a knock brings her to her door; out on her bench she sews, calls
+    // to a stranger (his keys still his), and the talk that follows asks his
+    // name; after it she is a friend to visit; she walks between bench and
+    // door in plain sight; the Tome and the HUD carry the name.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 12000) => page.waitForFunction(fn, { timeout: ms, polling: 100 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`neighbour: ${what}`);
+    };
+    const see = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const h = g.flaxwife.state();
+        const tag = document.getElementById('interact-prompt');
+        const box = document.getElementById('talk');
+        const s = g.getState();
+        return {
+          where: h.where, stance: h.stance, held: h.held, settled: h.settled, shown: h.shown, seat: h.seat, solid: h.solid, engaged: h.engaged, stitch: h.stitch,
+          leaf: Math.abs(g.village.doors.flaxwife.pivot.rotation.y), // her door as it is DRAWN (the hinge itself), radians open
+          spot: g.flaxwife.spot.kind, visiting: g.folk.visiting(), talk: g.folk.talkShown(), callLeft: g.folk.callLeft(), hailed: g.folk.hailed(),
+          // …and the box itself, as he sees it
+          box: {
+            shown: !box.classList.contains('hidden'), form: box.dataset.talk ?? null, who: box.querySelector('[data-talk-who]')?.textContent ?? '',
+            line: box.querySelector('[data-talk-line]')?.textContent ?? '', replies: [...box.querySelectorAll('[data-reply]')].map((b) => b.textContent),
+            called: document.body.classList.contains('called'), talking: document.body.classList.contains('talking'),
+          },
+          enabled: g.player.isEnabled(), prompt: tag.classList.contains('hidden') ? '' : tag.textContent, panel: g.openPanelId(),
+          name: s.name, folk: s.folk, deed: s.history.at(-1) ?? null, deeds: s.history.length,
+          purse: JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]), stamina: s.stamina.current, // what a talk must never pay
+          hud: document.getElementById('hud-name').classList.contains('hidden') ? '' : document.getElementById('hud-name').textContent,
+          toasts: [...document.querySelectorAll('.toast')].map((t) => t.textContent), zoom: g.orbitCam.getView().dist,
+          far: Math.hypot(g.player.pos.x - h.x, g.player.pos.z - h.z),
+        };
+      });
+    // stand him `out` paces straight before her bench (or her door), `aside` along her wall, the eye behind him
+    const stand = (out, aside = 0, door = false) =>
+      page.evaluate(
+        (out, aside, door) => {
+          const g = window.__game;
+          const P = g.flaxwife.places;
+          const f = P.door.facing;
+          const from = door ? P.door : P.SEAT;
+          g.player.respawn(from.x + Math.sin(f) * out + Math.cos(f) * aside, from.z + Math.cos(f) * out - Math.sin(f) * aside);
+          g.player.faceToward(from.x, from.z);
+          g.orbitCam.setView(f, 0.24, 6);
+        },
+        out, aside, door
+      );
+    // a line of a talk written out and ready for its answer (the box is deaf a moment after)
+    const line = async (has = '') => {
+      const ok = await until((w) => {
+        const t = window.__game.folk.talkShown();
+        return !!t && !t.call && t.written && t.text.includes(w);
+      }, has, 9000);
+      await wait(420);
+      return ok ? (await see()).talk : null;
+    };
+    const HER = await page.evaluate(() => window.__game.CONFIG.folk.flaxwife.name);
+
+    // 1) her day by the clock: a pure answer for any minute
+    const day = await page.evaluate(() => {
+      const out = window.__game.folk.flaxwifeOut;
+      const at = (h, m = 0, stranger = false, d = 10) => out(new Date(2026, 5, d, h, m), stranger);
+      const slots = (from, to, d) => {
+        const all = [];
+        for (let h = from; h < to; h += 1 / 3) all.push(at(Math.floor(h), Math.round((h % 1) * 60), false, d));
+        return all;
+      };
+      const days = [10, 11, 12, 13].map((d) => slots(8, 18, d)).flat();
+      const evenings = [10, 11, 12, 13, 14, 15].map((d) => slots(18, 22, d)).flat();
+      return {
+        early: at(5, 30), late: at(23), dinner: at(12, 20), same: at(15, 5) === at(15, 5) && at(15, 5) === at(15, 19),
+        strangerNoon: at(12, 20, true), strangerDusk: at(19, 40, true), strangerEarly: at(5, 30, true), strangerLate: at(23, 0, true),
+        dayOut: days.filter(Boolean).length / days.length, eveOut: evenings.filter(Boolean).length / evenings.length,
+      };
+    });
+    console.log('her day:', JSON.stringify(day));
+    want(!day.early && !day.late && !day.dinner, `she is out before she is up, after she is abed or at her dinner (${JSON.stringify(day)})`);
+    want(day.same, 'the same slot of the same day gave two answers');
+    want(day.strangerNoon && day.strangerDusk && !day.strangerEarly && !day.strangerLate, 'to a stranger she is not out all her waking day (or is out of her bed)');
+    want(day.dayOut > 0.45 && day.dayOut < 0.95, `by day she is out ${Math.round(day.dayOut * 100)}% of the time`);
+    want(day.eveOut > 0.1 && day.eveOut < day.dayOut, `after sunset she is out ${Math.round(day.eveOut * 100)}% of the time`);
+
+    // 2) kept within (the suite's every load): nobody out of doors, her door shut — and a knock is offered
+    const within = await see();
+    console.log('within:', JSON.stringify({ where: within.where, shown: within.shown, leaf: within.leaf, solid: within.solid, name: within.name, hud: within.hud }));
+    want(within.where === 'within' && !within.shown && within.leaf === 0 && !within.solid, 'pinned in, she is not within with her door shut');
+    want(within.name === undefined && within.folk === undefined && within.hud === '', 'a new save has a name or a friend already');
+    await stand(0.9, 0, true);
+    want(await until(() => !document.getElementById('interact-prompt').classList.contains('hidden')), 'no prompt at her door');
+    const atDoor = await see();
+    want(atDoor.prompt.includes('knock at the door') && !atDoor.prompt.includes(HER), `her door offers "${atDoor.prompt}" to a stranger`);
+
+    // 3) the knock: the keys let go, she comes to her door, and — a stranger — is spoken to as one
+    await page.keyboard.press('KeyE');
+    await wait(500);
+    const knocked = await see();
+    want(knocked.visiting && !knocked.enabled && knocked.prompt === '', `after the knock the keys are still his (${JSON.stringify({ visiting: knocked.visiting, enabled: knocked.enabled })})`);
+    want(await until(() => window.__game.flaxwife.state().where === 'door' && window.__game.flaxwife.state().settled), 'she never came to her door');
+    const opened = await line('new neighbor');
+    const atSill = await see();
+    console.log('at her door:', JSON.stringify({ leaf: atSill.leaf, shown: atSill.shown, far: +atSill.far.toFixed(2), talk: opened }));
+    want(atSill.shown && atSill.leaf > 1.3, 'her door did not open on her');
+    want(opened && opened.who === 'A neighbor' && opened.text.startsWith('Yes?') && opened.replies?.length === 1, `her first words at the door: ${JSON.stringify(opened)}`);
+    want(atSill.box.shown && atSill.box.form === 'ready' && atSill.box.who === 'A neighbor' && atSill.box.line === opened?.text && atSill.box.talking, `the speech box does not show her line (${JSON.stringify(atSill.box)})`);
+    want(atSill.box.replies.length === 1 && atSill.box.replies[0].startsWith('You') && atSill.box.replies[0].includes('afar'), `his reply is not on the box under his own tag (${JSON.stringify(atSill.box.replies)})`);
+    want(atSill.far > 0.9 && atSill.far < 2.6, `he stands ${atSill.far.toFixed(2)} from her at the door`);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-door.png' });
+    // Esc before he has named himself: nothing is kept, the keys come back, the door shuts on her
+    await page.keyboard.press('Escape');
+    await wait(900);
+    const fled = await see();
+    want(!fled.visiting && fled.enabled && fled.talk === null, `Esc did not end the talk (${JSON.stringify({ visiting: fled.visiting, enabled: fled.enabled })})`);
+    want(fled.name === undefined && fled.folk === undefined && fled.deeds === 0, 'a talk left before the name kept something');
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && window.__game.village.doors.flaxwife.pivot.rotation.y === 0; }), 'she did not go back in and shut her door');
+
+    // 4) out on her bench (set there at once): seated, sewing, her door ajar, and solid
+    await stand(9);
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await wait(700);
+    const sat = await see();
+    await wait(900);
+    const sewing = await see();
+    console.log('on her bench:', JSON.stringify({ where: sat.where, seat: sat.seat, leaf: +sat.leaf.toFixed(2), solid: sat.solid, stitch: [+sat.stitch.toFixed(2), +sewing.stitch.toFixed(2)] }));
+    want(sat.where === 'bench' && sat.shown && sat.seat > 0.98 && sat.leaf > 0.3 && sat.leaf < 1 && sat.solid, `pinned out, she is not seated at her bench with her door ajar (${JSON.stringify({ where: sat.where, seat: sat.seat, leaf: sat.leaf, solid: sat.solid })})`);
+    want(sat.stitch !== sewing.stitch, 'her needle does not move');
+    // seated, her feet are on the ground (her hips swing back about her knees: sitting never moves her feet)
+    const soles = await page.evaluate(() => {
+      const g = window.__game;
+      return g.flaxwife.rig.feet.map((foot) => {
+        foot.updateWorldMatrix(true, false);
+        const at = g.camera.position.clone().setFromMatrixPosition(foot.matrixWorld);
+        return +(at.y - 0.0275 - g.player.groundAt(at.x, at.z)).toFixed(3); // (the shoe's sole is 0.0275 under its middle)
+      });
+    });
+    want(soles.every((off) => Math.abs(off) < 0.03), `seated, her soles are ${soles.join(' and ')} off the ground`);
+    const shoved = await page.evaluate(() => {
+      const g = window.__game;
+      const P = g.flaxwife.places;
+      g.player.respawn(P.SEAT.x + Math.sin(P.door.facing) * 0.55, P.SEAT.z + Math.cos(P.door.facing) * 0.55);
+      for (let i = 0; i < 6; i++) g.player.update(1 / 60, 0, g.colliders);
+      const h = g.flaxwife.state();
+      const far = Math.hypot(g.player.pos.x - h.x, g.player.pos.z - h.z);
+      g.player.respawn(P.SEAT.x + Math.sin(P.door.facing) * 9, P.SEAT.z + Math.cos(P.door.facing) * 9); // (off again before the world takes a step: so near, she would speak to him)
+      return far;
+    });
+    want(shoved > 0.45, `a man set on her knees is left ${shoved.toFixed(2)} from her`); // (from where her knees are: her hips, and what stops him, are behind them)
+    await stand(7, 1.5);
+    await page.evaluate(() => window.__game.orbitCam.setView(window.__game.flaxwife.places.door.facing + 0.35, 0.2, 4.5));
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-bench.png' });
+
+    // 5) a stranger comes near: she calls to him, and his keys are still his
+    const calls = () => until(() => window.__game.folk.talkShown()?.call === true, null, 6000);
+    const farOff = await see();
+    const purse = farOff.purse;
+    want(farOff.talk === null && farOff.prompt === '', `at nine paces she has already spoken (${JSON.stringify(farOff.talk)})`);
+    await stand(4);
+    want(await calls(), 'she did not call to a stranger at four paces');
+    await wait(600);
+    const called = await see();
+    console.log('her call:', JSON.stringify({ talk: called.talk, enabled: called.enabled, visiting: called.visiting, prompt: called.prompt }));
+    want(called.talk?.who === 'A neighbor' && called.talk.text.startsWith('Well now') && called.enabled && !called.visiting, 'her call took his keys, or said the wrong thing');
+    want(called.box.shown && called.box.form === 'call' && called.box.who === 'A neighbor' && called.box.called && !called.box.replies.length, `her call is not on the screen as a call (${JSON.stringify(called.box)})`);
+    want(called.prompt.includes('answer her'), `while her call stands the prompt reads "${called.prompt}"`);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-call.png' });
+    // a panel opened over it takes her call back (it is counted by the world's clock, which a panel stops)…
+    await page.keyboard.press('KeyM');
+    await wait(500);
+    const covered = await see();
+    want(covered.panel === 'map' && covered.talk === null && covered.callLeft === 0 && !covered.box.shown, `her call was left standing over the map (${JSON.stringify({ panel: covered.panel, talk: covered.talk })})`);
+    await page.keyboard.press('Escape');
+    await wait(1500);
+    // …and she does not call again while he stands about
+    want((await see()).talk === null, 'she called a second time to a man who had not gone off');
+    // he goes off and comes by again: she calls again — and a call he only stands and hears out lapses of itself
+    await stand(9);
+    want(await until(() => !window.__game.folk.hailed(), null, 4000), 'gone off, he is still counted as spoken to');
+    await stand(4);
+    want(await calls(), 'coming by a second time, he was not called to again');
+    const stoodOut = await until(() => window.__game.folk.talkShown() === null, null, 30000); // (nine seconds of the world's time: longer by the wall on a slow machine)
+    const lapsed = await see();
+    want(stoodOut && lapsed.callLeft === 0 && !lapsed.box.shown && !lapsed.box.called && !lapsed.prompt.includes('answer her'), `a call heard out was left standing (${JSON.stringify({ talk: lapsed.talk, callLeft: lapsed.callLeft, box: lapsed.box, prompt: lapsed.prompt })})`);
+    // walked off with her call standing, it lapses at once
+    await stand(9);
+    await until(() => !window.__game.folk.hailed(), null, 4000);
+    await stand(4);
+    want(await calls(), 'coming by a third time, he was not called to');
+    await stand(9);
+    want(await until(() => window.__game.folk.talkShown() === null, null, 4000), 'her call did not lapse when he walked off');
+    // He comes back and walks right up to her: the talk begins of itself, no key pressed — the owner's own
+    // sentence ("her introduction is based on if the player approaches her").
+    await until(() => !window.__game.folk.hailed(), null, 4000);
+    await stand(4);
+    want(await calls(), 'coming by a fourth time, he was not called to');
+    await stand(2, 0.2);
+    const walkedUp = await line('new neighbor');
+    const begun = await see();
+    want(walkedUp && begun.visiting && !begun.enabled && begun.box.form === 'ready', `walking up to her did not begin the talk (${JSON.stringify({ line: walkedUp?.text, visiting: begun.visiting })})`);
+    // he turns away before he has named himself: nothing kept — and while he stays about she neither calls nor draws him in again
+    await page.keyboard.press('Escape');
+    await wait(2400);
+    const turned = await see();
+    want(!turned.visiting && turned.enabled && turned.talk === null && turned.name === undefined && turned.folk === undefined, `after he left her introduction she spoke again of herself, or something was kept (${JSON.stringify({ visiting: turned.visiting, talk: turned.talk, name: turned.name })})`);
+    // …but E at her is offered, and begins the same talk
+    await stand(2, 0.2);
+    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet thy neighbor'), null, 4000), `no way to greet her (${(await see()).prompt})`);
+    const zoomWas = (await see()).zoom;
+    await page.keyboard.press('KeyE');
+    const hello = await line('new neighbor');
+    const talking = await see();
+    console.log('the talk:', JSON.stringify({ talk: hello, far: +talking.far.toFixed(2), zoom: talking.zoom, enabled: talking.enabled }));
+    want(hello && hello.who === 'A neighbor' && hello.text.startsWith('Well now') && hello.replies?.length === 1 && hello.replies[0].includes('afar'), `the introduction's first line: ${JSON.stringify(hello)}`);
+    want(talking.visiting && !talking.enabled && talking.engaged, 'the talk did not take the keys, or she does not attend');
+    want(talking.far > 1.1 && talking.far < 2.5, `he stands ${talking.far.toFixed(2)} from her to talk`);
+    want(talking.zoom < zoomWas, 'the eye did not draw in for the talk');
+    await wait(900);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-talk.png' });
+
+    // 6) his answer, her name, and his own: an empty name refused, a name given kept
+    await page.keyboard.press('KeyE');
+    const asks = await line('what is yours');
+    want(asks && asks.who === HER && asks.asking && asks.text.includes(HER), `she did not give her name and ask his (${JSON.stringify(asks)})`);
+    await page.waitForSelector('[data-talk-input]', { timeout: 4000 }).catch(() => {});
+    await wait(450); // the quill is put in his hand a moment late
+    await page.keyboard.press('Enter');
+    await wait(300);
+    const blank = await see();
+    const hint = await page.evaluate(() => document.querySelector('[data-talk-hint]').textContent);
+    want(blank.talk?.asking && blank.name === undefined && /name/i.test(hint), `an empty name was taken, or refused without a word ("${hint}")`);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-name.png' });
+    await page.type('[data-talk-input]', 'wat');
+    await page.keyboard.press('Enter');
+    const glad = await line('Well met');
+    const met = await see();
+    console.log('met:', JSON.stringify({ name: met.name, folk: met.folk, deed: met.deed, hud: met.hud, talk: glad?.text }));
+    want(met.name === 'Wat', `his name was kept as ${JSON.stringify(met.name)}`);
+    want(met.folk?.flaxwife?.met === dstr(0), `she is not met today (${JSON.stringify(met.folk)})`);
+    want(met.deed?.type === 'meeting' && met.deed.questText.includes(HER) && met.deed.statTrained === null, `the meeting is not in the deed list (${JSON.stringify(met.deed)})`);
+    want(glad && glad.text.includes('Wat') && glad.replies?.length === 1, `she does not use his name (${JSON.stringify(glad)})`);
+    want(met.hud === 'Wat', `the HUD names him "${met.hud}"`);
+    want(met.purse === purse && met.stamina <= farOff.stamina, `the meeting paid something: ${purse} → ${met.purse} (stamina ${farOff.stamina} → ${met.stamina})`);
+
+    // 7) his goodbye — said with E, which must not begin another talk in the same press
+    await page.keyboard.press('KeyE');
+    await wait(700);
+    const parted = await see();
+    want(!parted.visiting && parted.enabled, 'the keys did not come back after the goodbye');
+    want(parted.talk === null || parted.talk.call, `the E that said goodbye began another talk (${JSON.stringify(parted.talk)})`);
+    await wait(1900);
+    const after = await see();
+    console.log('after:', JSON.stringify({ talk: after.talk, toasts: after.toasts, prompt: after.prompt, zoom: after.zoom }));
+    want(after.talk === null || after.talk.call, 'a talk began by itself after the goodbye');
+    want(after.toasts.some((t) => t.includes('known in') && t.includes('Wat')) && after.toasts.some((t) => t.includes('friend') && t.includes(HER)), `the meeting was not told (${JSON.stringify(after.toasts)})`);
+    want(after.zoom === zoomWas, `the eye was not put back (${after.zoom} for ${zoomWas})`);
+    want(await page.evaluate(() => window.__game.flaxwife.state().sewing), 'she did not take up her needle again');
+
+    // 8) a friend's visit: her greeting by name, what she is making, a word of advice, goodbye
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`talk with ${n}`), HER, 5000), `a friend's prompt reads "${(await see()).prompt}"`);
+    await page.keyboard.press('KeyE');
+    const greeting = await line('Wat');
+    want(greeting && greeting.who === HER && greeting.replies?.length === 3, `a friend's greeting: ${JSON.stringify(greeting)}`);
+    await page.screenshot({ path: 'scripts/smoke-neighbour-visit.png' });
+    await page.keyboard.press('Digit2');
+    const advice = await line('');
+    want(advice && advice.text !== greeting?.text && advice.replies?.length === 2, `her advice: ${JSON.stringify(advice)}`);
+    await page.keyboard.press('Digit1');
+    let making = await line('');
+    const told = [making?.text];
+    for (let i = 0; i < 6 && making && !making.replies; i++) {
+      await page.keyboard.press('KeyE');
+      await wait(250);
+      making = await line('');
+      told.push(making?.text);
+    }
+    want(/hem/i.test(told[0] ?? '') && told.some((t) => /flax/i.test(t ?? '')) && told.some((t) => /madder|woad/i.test(t ?? '')) && making?.replies?.length === 1, `what she is making: ${JSON.stringify({ told, last: making })}`);
+    await page.keyboard.press('Enter');
+    await wait(800);
+    const left = await see();
+    want(!left.visiting && left.enabled && (left.talk === null || left.talk.call), 'the visit did not end at his goodbye');
+    want(left.deeds === met.deeds, 'a visit wrote a deed');
+
+    // 9) she goes in, and comes out, in plain sight — and stops on her way for a man who comes up to her
+    await stand(10);
+    await page.evaluate(() => window.__game.flaxwife.pin('in'));
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.shown && h.seat < 0.5 && !h.settled; }, null, 6000), 'told to go in, she did not get up');
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && window.__game.village.doors.flaxwife.pivot.rotation.y === 0 && !h.solid; }, null, 15000), 'she did not walk in and shut her door');
+    await page.evaluate(() => window.__game.flaxwife.pin('out'));
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.shown && !h.settled && Math.abs(window.__game.village.doors.flaxwife.pivot.rotation.y) > 1.3; }, null, 6000), 'told to come out, her door did not open on her');
+    await page.evaluate(() => window.__game.flaxwife.pin(null)); // …left to herself for the rest of the walk, she will stop for him
+    want(await until(() => { const h = window.__game.flaxwife.state(); const P = window.__game.flaxwife.places; return Math.hypot(h.x - P.DOORSTEP.x, h.z - P.DOORSTEP.z) < 0.25 || h.settled; }, null, 8000), 'she did not come out of her door');
+    await page.evaluate(() => {
+      const g = window.__game;
+      const h = g.flaxwife.state();
+      const f = g.flaxwife.places.door.facing;
+      g.player.respawn(h.x + Math.sin(f) * 2.2, h.z + Math.cos(f) * 2.2);
+    });
+    const stopped = await until(() => window.__game.flaxwife.state().held, null, 4000);
+    const onHerWay = await see();
+    console.log('on her way:', JSON.stringify({ held: onHerWay.held, stance: onHerWay.stance, spot: onHerWay.spot, prompt: onHerWay.prompt }));
+    want(stopped && onHerWay.stance === 'afoot' && onHerWay.spot === 'talk', 'she walked on past a man who came up to her');
+    await page.screenshot({ path: 'scripts/smoke-neighbour-afoot.png' });
+    await stand(10);
+    await page.evaluate(() => window.__game.flaxwife.pin('out'));
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'bench' && h.settled && h.seat > 0.98 && h.sewing; }, null, 15000), 'she did not reach her bench and sit to her work');
+
+    // 10) the Tome: his name at its head, his to rewrite; his friend named
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await wait(400);
+    const tome = await page.evaluate(() => ({ name: document.querySelector('#tome-body [data-hero-name]')?.textContent, text: document.getElementById('tome-body').textContent }));
+    want(tome.name === 'Wat' && tome.text.includes('Friends') && tome.text.includes(HER), `the Tome reads ${JSON.stringify(tome.name)} (friends: ${tome.text.includes('Friends')})`);
+    // a name with markup in it is only ever text, in the Tome and over his rank
+    await page.click('#tome-body [data-name-edit]');
+    await page.waitForSelector('#tome-body [data-name-input]', { timeout: 3000 }).catch(() => {});
+    await page.evaluate(() => (document.querySelector('#tome-body [data-name-input]').value = ''));
+    await page.type('#tome-body [data-name-input]', '<b>wat</b>&amp;');
+    await page.keyboard.press('Enter');
+    await wait(300);
+    const marked = await page.evaluate(() => ({
+      tome: document.querySelector('#tome-body [data-hero-name]')?.textContent, tomeKids: document.querySelector('#tome-body [data-hero-name]')?.children.length,
+      hud: document.getElementById('hud-name').textContent, hudKids: document.getElementById('hud-name').children.length, saved: window.__game.getState().name,
+    }));
+    want(marked.saved === '<b>wat</b>&amp;' && marked.tome === marked.saved && marked.hud === marked.saved && marked.tomeKids === 0 && marked.hudKids === 0, `a name with markup in it was not kept as plain text (${JSON.stringify(marked)})`);
+    await page.click('#tome-body [data-name-edit]');
+    await page.waitForSelector('#tome-body [data-name-input]', { timeout: 3000 }).catch(() => {});
+    await page.evaluate(() => (document.querySelector('#tome-body [data-name-input]').value = ''));
+    await page.type('#tome-body [data-name-input]', 'walter of the green');
+    await page.keyboard.press('Enter');
+    await wait(300);
+    const renamed = await see();
+    want(renamed.name === 'Walter of the green' && renamed.hud === renamed.name, `renamed in the Tome, he is ${JSON.stringify(renamed.name)} (HUD "${renamed.hud}")`);
+    want(await page.evaluate(() => window.__game.openPanelId()) === 'tome', 'Enter in the name box shut the Tome');
+    await page.keyboard.press('Escape');
+    await wait(300);
+
+    // 11) another sitting: she knows him — no call, a knock by her name, and a greeting, not an introduction
+    await page.reload({ waitUntil: WAIT });
+    await wait(2500);
+    const again = await see();
+    want(again.name === 'Walter of the green' && again.folk?.flaxwife?.met && again.hud === again.name && again.where === 'within', `a reload forgot him or her (${JSON.stringify({ name: again.name, folk: again.folk, where: again.where })})`);
+    await stand(0.9, 0, true);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `a friend's door offers "${(await see()).prompt}"`);
+    await page.keyboard.press('KeyE');
+    const welcome = await line('Walter');
+    want(welcome && welcome.who === HER && welcome.replies?.length === 3, `at her door a friend is met with ${JSON.stringify(welcome)}`);
+    await page.keyboard.press('Digit3');
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && h.leaf === 0; }, null, 9000), 'after a friend left her door she did not shut it');
+    want((await see()).enabled, 'the keys did not come back at her door');
+
+    // 12) left to the clock: to a stranger she is out at midday, and abed at night
+    for (const [hour, where] of [[13, 'bench'], [23, 'within']]) {
+      await page.evaluate(() => localStorage.clear());
+      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+      await wait(2200);
+      const byClock = await see();
+      want(byClock.where === where && byClock.shown === (where === 'bench'), `at ${hour} o'clock a stranger finds her ${byClock.where}`);
+    }
+
+    // 13) the Proving Ground: its commands move her, forget her, and name him
+    await page.goto(`http://localhost:${PORT}/?smoke=neighbour&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && document.getElementById('proving-console'));
+    await wait(1500);
+    const TRUE = await page.evaluate(() => localStorage.getItem('crownbound_save'));
+    const cmd = async (text) => {
+      if (await page.evaluate(() => document.getElementById('proving-console').classList.contains('hidden'))) {
+        await page.keyboard.press('/');
+        await wait(250);
+      }
+      return page.evaluate((text) => {
+        const input = document.querySelector('#proving-console input');
+        input.value = text;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const last = document.querySelector('#proving-console .pc-log').lastElementChild;
+        return { text: last.textContent, bad: last.className === 'pc-bad' };
+      }, text);
+    };
+    const named = await cmd('name edric the bold');
+    want(!named.bad && (await see()).name === 'Edric the bold', `"name" answered ${JSON.stringify(named)}`);
+    want((await cmd('neighbor forget')).bad, '"neighbor forget" forgot a woman never met');
+    await cmd('neighbor out');
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'bench' && h.settled; }, null, 15000), '"neighbor out" did not bring her to her bench');
+    want(!(await cmd('tp neighbor')).bad && !(await cmd('tp neighbour')).bad, '"tp neighbor" was refused (in one spelling or the other)');
+    await cmd('neighbour in'); // (the other spelling is taken too)
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled; }, null, 15000), '"neighbour in" did not send her in');
+    want((await cmd('neighbor sideways')).bad, 'a word that is no order was taken');
+    want(!(await cmd('name none')).bad && (await see()).name === undefined, '"name none" left him a name');
+    want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
+    await page.keyboard.press('Escape');
   }
 
   await new Promise((r) => setTimeout(r, 1500));
