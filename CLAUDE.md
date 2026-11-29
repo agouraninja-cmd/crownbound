@@ -2119,6 +2119,16 @@ headlessly; everything else covered by the regression suite below.
   the night light were judged from stills, and the knock and the door are untested by ear.
   Details: "The First Friend" under Noted decisions.
 
+- [x] Post-v1 — "The Wayside House" (2026-11-29), the owner: "the smith is going to be in a
+  different city, change this house to just a normal looking house with no occupation." The
+  smithy on the north knoll is now a plain family home: daub under straw, beans and peas in a
+  wattled garth, the winter's wood under the back eave, hay, two hens, and a dog-rose climbing
+  the wall by the door over a bench. Forge, anvil and grindstone gone; id `smith` → `wayside`;
+  the map reads its new line. The smith's town is an idea in IDEAS.md, not built. No rule or
+  save change. CROWNBOUND-Guide.docx rebuilt. Photographed on the house bench; `village` and
+  `sky` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the
+  owner's screen.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
