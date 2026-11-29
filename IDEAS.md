@@ -25,6 +25,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Heralds** | In-game marketing |
 | **The Fuller Board** | More choices and stats on the Quest Board |
 | **The Vices** | Track addictions and drug use against a limit — going past it weakens your guy |
+| **The Smith's Town** | The blacksmith lives in another town, not in Brackenley |
 
 The Homelands and The Four Crowns are two different answers to the same question — what a
 kingdom *is*. They are alternatives; the owner has not picked one.
@@ -433,3 +434,17 @@ Open questions (guesses and cautions are Claude's, not the owner's):
   (the Anthropic API), and the save goes into the Scribe's export and the dev mirror file.
   Should this record be kept out of any of them?
 - How it sits with The Finer Virtues: keeping within a limit could feed Discipline.
+
+## The Smith's Town — the blacksmith lives elsewhere
+
+- The owner (2026-11-29): "the smith is going to be in a different city". Brackenley's smithy
+  was made a plain family house that day (The Wayside House, in `CLAUDE.md`).
+
+Open questions:
+- Which town? The Map of the Kingdom already names some (Hollin Cross down the east road,
+  Kingsholt the royal seat, Saltmouth, Edricminster, Wendham…) — or a new one.
+- Can the player go there? Today the walkable world is the village and nothing on the realm
+  map can be visited, so a town to walk to is a large build of its own.
+- What does the smith do for him: sell weapons (the chapwoman sells the cudgel and the
+  quarterstaff today), make better ones (the roadmap's v3 "more gear tiers"), mend things?
+- The sacred rule still holds there: coin buys comfort and swagger, never virtue.

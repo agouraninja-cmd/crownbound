@@ -1,7 +1,7 @@
 // Photograph one neighbour's house on the bench (scripts/bench/house.html):
 //   node scripts/bench/shot.mjs <id> [out.png] [query…]
-//   e.g. node scripts/bench/shot.mjs smith scripts/bench/smith.png hour=21 marks=1
-//        node scripts/bench/shot.mjs smith out.png "views=20,8,6,1.2;200,25,9,1"
+//   e.g. node scripts/bench/shot.mjs wayside scripts/bench/wayside.png hour=21 marks=1
+//        node scripts/bench/shot.mjs wayside out.png "views=20,8,6,1.2;200,25,9,1"
 // The bench is served by the dev server, on a port of its own so `npm run dev`
 // can stay up beside it:  npx vite --port 5180 --strictPort
 // Prints the bench's report as JSON: errors, triangles, colliders, how far the

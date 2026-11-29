@@ -1072,7 +1072,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     of free ground (clear of every tree, boulder and building, the road, the strip and its
     track, the rats' yard; no steep fall under a footprint) and then checked against every
     line the smoke suite walks or photographs. Three of that check's warnings were accepted
-    and are worth knowing: the smithy's front yard must stay low toward +u (the `sky`
+    and are worth knowing: the wayside house's front yard must stay low toward +u (the `sky`
     scenario's night camera looks across it), the flax garth has no front yard (the `body`
     scenario strafes along z = -9 past it), and the thatcher's yard ends where the walk home
     from the strip passes. Move a plot and the `village` scenario says whether its ground
@@ -1119,8 +1119,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     - north — `reeve` limewash · box · half-hip · straw, barge boards, the one louvre: the
       long house, a barn of its own gable-on behind, a fold yard with a pony, tally sticks ·
       `alewife` ochre · box · gable · straw: the ale-stake (a bush on a pole over the open
-      door), mash vat, jugs on a board · `smith` soot · post · gable · old thatch, turf
-      ridge: the forge apart under turf, its fire an ember by day, anvil, grindstone ·
+      door), mash vat, jugs on a board · `wayside` daub · box · gable · straw: a family's
+      home and no trade (it was the smithy until 2026-11-29 — see "The Wayside House"): a
+      garth of beans and peas, wood under the back eave, a haycock, a dog-rose by the door ·
       `potter` clay wash · post · hip · heather: a domed kiln that smokes, boards of grey
       pots, wasters, a claypit.
     - west — `flaxwife` daub · box · gable · straw: dyed skeins under the eave, hemp taller
@@ -1183,8 +1184,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (`village-windows`) whose colours `village.setNight(night)` rewrites on the sky's slow
     beat (world.js `sky.onLook`): `openingColour(lit, night)` — the dark within by day,
     firelight by night by each opening's own `lit`, and a cold house's openings sinking to
-    black (an unlit brown would glow against a night wall). What glows of itself (the forge,
-    the oven's mouth, the kiln's stoke holes) is a `c.ember` piece in a second unlit mesh.
+    black (an unlit brown would glow against a night wall). What glows of itself (the oven's
+    mouth, the kiln's stoke holes; the smithy's forge, till it went) is a `c.ember` piece in a second unlit mesh.
     No light was added — the perf rule holds. Hearth smoke is the ambient pool's (ambient.js
     `hearths`; six more puffs a hearth, still the one draw call).
   - The cost. Each row is baked with `bakeDeep()` (meshUtils) into two meshes — what throws
@@ -1431,6 +1432,22 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - The Proving Ground: `neighbor out | in | free | forget` (also `neighbour`, `flaxwife`),
     `name <a name> | none`, `tp neighbor`.
   - The map's line for the flax garth is unchanged (a house's `note` names no person).
+
+- The Wayside House (2026-11-29), the owner, looking at the smithy: "the smith is going to be
+  in a different city, change this house to just a normal looking house with no occupation."
+  The smithy is gone; its plot (same place, turn, size and seed) holds `wayside`, "The wayside
+  house" (src/scene/houses/wayside.js) — a family who hold their strips like most of the
+  village. Daub on grey oak under straw, a smoke hole, a door at front and back; a wattled garth
+  of beans and peas toward the road, two hens by the door, the winter's wood under the back
+  eave, a haycock, faggots, a chopping block, a rain butt, a spade, a midden, a cow's stake. Its
+  touch, the one thing done for its own sake: a dog-rose trained up the wall by the door, over
+  a bench. The forge, anvil, grindstone, slag and scorched ground went with the smith; the
+  village has no ember by day now. Its front yard is still kept low toward +u (the `sky`
+  scenario's camera). The id changed with the house (`smith` → `wayside`: layout.js, the
+  houses' index, the bench's examples), so the code never says one thing and shows another.
+  Where the smith now lives is the owner's — noted in IDEAS.md ("The Smith's Town"), not built.
+  Looks only; no rule, reward or save change. CROWNBOUND-Guide.docx rebuilt (its list of
+  houses named the smithy).
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;

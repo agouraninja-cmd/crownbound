@@ -4,7 +4,7 @@
 // (LAYOUT.houses, by the same id); village.js puts the two together.
 import reeve from './reeve.js';
 import alewife from './alewife.js';
-import smith from './smith.js';
+import wayside from './wayside.js';
 import potter from './potter.js';
 import flaxwife from './flaxwife.js';
 import wright from './wright.js';
@@ -27,4 +27,4 @@ import hayward from './hayward.js';
 import collier from './collier.js';
 import woodward from './woodward.js';
 
-export const HOUSES = { reeve, alewife, smith, potter, flaxwife, wright, turfhut, wellhouse, newhouse, goosewife, oxhouse, cruckhouse, dairy, cottar, beekeeper, shepherd, carter, widow, ovenwife, swineherd, thatcher, hayward, collier, woodward };
+export const HOUSES = { reeve, alewife, wayside, potter, flaxwife, wright, turfhut, wellhouse, newhouse, goosewife, oxhouse, cruckhouse, dairy, cottar, beekeeper, shepherd, carter, widow, ovenwife, swineherd, thatcher, hayward, collier, woodward };

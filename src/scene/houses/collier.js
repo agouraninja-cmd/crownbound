@@ -11,7 +11,7 @@ import { box, cyl, WOOD_DARK, ROPE } from '../kit.js';
 // to smoulder for days, a thread of smoke at its crown. The ground about it
 // is trodden black; cordwood for the next burn is ranked behind it, toward
 // the wood, and the coals of the last lie heaped before it, toward the
-// village, with two panniers already filled for the smith.
+// village, with two panniers already filled for market.
 
 const TAU = Math.PI * 2;
 const COAL = 0x1c1a18; // charcoal

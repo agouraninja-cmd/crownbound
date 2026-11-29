@@ -14,7 +14,7 @@ import { WOOD_DARK, WOOD, WOOD_PALE, STONE, STONE_DARK, STRAW, IRON, ROPE, THATC
 // Every prop takes ry (which way it is turned) and most take a size. Props
 // that would stop a man — a barrel, a rick, a trough — add their own collider;
 // pass solid: false to leave one out.
-// What is special to one house (the smith's forge, the potter's kiln) is not
+// What is special to one house (the potter's kiln, the collier's mound) is not
 // here: it belongs in that house's own file.
 
 const WICKER = 0xa98a55;

@@ -45,7 +45,7 @@ export const LAYOUT = {
     // north of the green, on the knoll, and west along the road
     { id: 'reeve', row: 'north', seed: 7001, x: 16.2, z: -3.4, rotY: -1.449, length: 7.4, width: 3.8, door: ['front', -0.9], yard: [-4.0, -4.4, 5.6, 3.0] },
     { id: 'alewife', row: 'north', seed: 7132, x: 10.8, z: -11.8, rotY: -1.99, length: 5.2, width: 3.4, door: ['front', 0.5], yard: [-3.4, -2.6, 3.2, 3.4] },
-    { id: 'smith', row: 'north', seed: 7263, x: 7.6, z: -19.8, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.7], yard: [-4.4, -2.6, 3.2, 4.4] },
+    { id: 'wayside', row: 'north', seed: 7263, x: 7.6, z: -19.8, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.7], yard: [-4.4, -2.6, 3.2, 4.4] },
     { id: 'potter', row: 'north', seed: 7394, x: 15.5, z: -37.0, rotY: 0.14, length: 4.2, width: 3.0, door: ['front', 0.4], yard: [-3.6, -4.6, 4.0, 3.0] },
     // south-west, about the birches
     { id: 'flaxwife', row: 'west', seed: 7525, x: -15.8, z: -7.8, rotY: 1.466, length: 6.4, width: 3.5, door: ['front', 0.8], yard: [-4.4, -3.0, 4.2, 2.55] },
@@ -81,12 +81,12 @@ export const LAYOUT = {
     [[-4.6, -14.2], [-8.8, -15], [-13.4, -13.3], [-18.5, -13.9], [-24.5, -14.1], [-29.4, -13]], // the birch lane, from the road past the birches
     [[1, -6.5], [5, -6], [9.6, -5], [12.9, -4.1]], // up the knoll to the reeve’s door
     [[-1.4, -10], [3.4, -11.2], [7.6, -12.3]], // to the alewife’s
-    [[-2.6, -18], [2.6, -17.6]], // to the smithy
+    [[-2.6, -18], [2.6, -17.6]], // to the wayside house
     [[-10.8, -7.5], [-6.4, -7.7], [-3.4, -9.2]], // from the flax garth to the road
     [[-4.3, 27.6], [0.5, 28], [4.7, 27.6]], // from the carter’s to the road
     [[-5.2, 10.4], [-7.8, 14.6], [-8.9, 20.5], [-9.1, 25.5], [-10.6, 30.4]], // the east lane, behind the dummy
     // a path worn from a door to the nearest lane, road or track
-    [[4.9, -19.5], [2.6, -17.6]], // smith
+    [[4.9, -19.5], [2.6, -17.6]], // wayside
     [[-13.1, -8.3], [-10.8, -7.5]], // flaxwife
     [[-11.4, -18.2], [-10, -14.6]], // wright
     [[-24.9, -15.7], [-24.5, -14.1]], // turfhut
