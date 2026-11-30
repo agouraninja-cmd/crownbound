@@ -78,6 +78,22 @@ const HER_WORK = [
   'And when all of that is done, there is still a hem. There is always a hem.',
 ];
 
+// How she came by her house: she is a widow, and keeps it by free bench —
+// the custom of the manor by which a widow holds her husband's land for her
+// life. (The owner, 2026-11-30: "make Mabel a widow who tells her story".)
+// Told whole, each time she is asked, as her work is.
+const HER_STORY = [
+  'This house was my husband’s, and his father’s before him. Hugh, his name was. Four winters he’s lain in the churchyard.',
+  'A fever took him in the lean weeks before harvest. Three days, and gone. No children of ours lived past the cradle.',
+  'The lord took our cow for the heriot — when a tenant dies, his best beast goes to the lord. That was a hard morning.',
+  'But by the custom of the manor a widow keeps her husband’s land while she lives. Free bench, they call it.',
+  'So the garth is mine for my life — so long as I pay the rent at Michaelmas and give the lord my days at harvest.',
+  'Hugh grew barley here. I put it all down to flax. A needle and a distaff pay the rent better than barley ever did.',
+  'Men have come asking — the reeve’s brother, twice. A man with land wants a wife; a widow with land is better still.',
+  'But if I wed, the garth goes with me to him. As I am, it is mine, and so is every penny my thread brings in.',
+  'I loved Hugh. I don’t need another. There — now you know more of me than half the green does.',
+];
+
 // A word of advice, by how his day stands: the first of these that holds.
 // now: { hour, wounded, lit, cartCloses } from main.js. (Never the streak: the fire may
 // be named, the count of days may not.)
@@ -104,6 +120,7 @@ export async function visit(t, { at, now }) {
     const asks = [
       !asked.has('work') && { id: 'work', text: 'What are you making?' },
       !asked.has('help') && { id: 'help', text: 'I could use some advice.' },
+      !asked.has('story') && { id: 'story', text: 'How did you come by this house?' },
       { id: 'bye', text: `Goodbye, ${her}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(her, line, { replies: asks.map((a) => a.text) })];
@@ -112,6 +129,9 @@ export async function visit(t, { at, now }) {
     if (pick.id === 'work') {
       for (const said of HER_WORK.slice(0, -1)) await t.say(her, said);
       line = HER_WORK.at(-1);
+    } else if (pick.id === 'story') {
+      for (const said of HER_STORY.slice(0, -1)) await t.say(her, said);
+      line = HER_STORY.at(-1);
     } else {
       line = advice(now);
     }

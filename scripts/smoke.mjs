@@ -5060,11 +5060,11 @@ try {
     want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`talk with ${n}`), HER, 5000), `a friend's prompt reads "${(await see()).prompt}"`);
     await page.keyboard.press('KeyE');
     const greeting = await line('Wat');
-    want(greeting && greeting.who === HER && greeting.replies?.length === 3, `a friend's greeting: ${JSON.stringify(greeting)}`);
+    want(greeting && greeting.who === HER && greeting.replies?.length === 4, `a friend's greeting: ${JSON.stringify(greeting)}`);
     await page.screenshot({ path: 'scripts/smoke-neighbour-visit.png' });
     await page.keyboard.press('Digit2');
     const advice = await line('');
-    want(advice && advice.text !== greeting?.text && advice.replies?.length === 2, `her advice: ${JSON.stringify(advice)}`);
+    want(advice && advice.text !== greeting?.text && advice.replies?.length === 3, `her advice: ${JSON.stringify(advice)}`);
     await page.keyboard.press('Digit1');
     let making = await line('');
     const told = [making?.text];
@@ -5074,7 +5074,18 @@ try {
       making = await line('');
       told.push(making?.text);
     }
-    want(/hem/i.test(told[0] ?? '') && told.some((t) => /flax/i.test(t ?? '')) && told.some((t) => /madder|woad/i.test(t ?? '')) && making?.replies?.length === 1, `what she is making: ${JSON.stringify({ told, last: making })}`);
+    want(/hem/i.test(told[0] ?? '') && told.some((t) => /flax/i.test(t ?? '')) && told.some((t) => /madder|woad/i.test(t ?? '')) && making?.replies?.length === 2, `what she is making: ${JSON.stringify({ told, last: making })}`);
+    // her story: a widow, keeping the garth by free bench
+    await page.keyboard.press('Digit1');
+    let story = await line('');
+    const heard = [story?.text];
+    for (let i = 0; i < 12 && story && !story.replies; i++) {
+      await page.keyboard.press('KeyE');
+      await wait(250);
+      story = await line('');
+      heard.push(story?.text);
+    }
+    want(/husband/i.test(heard[0] ?? '') && heard.some((t) => /free bench/i.test(t ?? '')) && heard.some((t) => /heriot/i.test(t ?? '')) && story?.replies?.length === 1, `her story: ${JSON.stringify({ heard, last: story })}`);
     await page.keyboard.press('Enter');
     await wait(800);
     const left = await see();
@@ -5143,8 +5154,8 @@ try {
     want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `a friend's door offers "${(await see()).prompt}"`);
     await page.keyboard.press('KeyE');
     const welcome = await line('Walter');
-    want(welcome && welcome.who === HER && welcome.replies?.length === 3, `at her door a friend is met with ${JSON.stringify(welcome)}`);
-    await page.keyboard.press('Digit3');
+    want(welcome && welcome.who === HER && welcome.replies?.length === 4, `at her door a friend is met with ${JSON.stringify(welcome)}`);
+    await page.keyboard.press('Digit4');
     want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && h.leaf === 0; }, null, 9000), 'after a friend left her door she did not shut it');
     want((await see()).enabled, 'the keys did not come back at her door');
 
