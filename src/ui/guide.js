@@ -76,7 +76,7 @@ export function renderGuide(guideBody) {
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
 
-  // the neighbours: twenty-four houses of scenery, and one woman who is at home (src/folk/)
+  // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Thy Neighbors</h2>
@@ -86,6 +86,10 @@ export function renderGuide(guideBody) {
         rewrite after, in the Tome). When she is within, knock — E at her door — and she will come.
         She is a friend, not a quest: a talk with her earns no XP and no coin, only her word of how thy
         day stands.</p>
+        ${CONFIG.folk.thatcher ? `<p class="muted">By the field lane the thatcher is new-laying his own roof, a
+        course a day from first light: watch it fill with gold straw as the days go by. Call up to him and he
+        comes down his ladders; of an evening he sits at his door pointing spars, and at night a knock brings
+        him. He has sayings, not rewards — a talk with him earns nothing either.</p>` : ''}
       </div>`
     : '';
 

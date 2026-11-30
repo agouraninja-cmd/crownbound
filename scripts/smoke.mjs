@@ -28,8 +28,9 @@ const PORT = Number(process.env.SMOKE_PORT) || 5199;
 // scenario loads without the second.
 // …and keeps the woman of the flax garth indoors (?flaxwife=in), so nobody is
 // on her bench to call out to a man a scenario walks past: she would follow
-// the clock otherwise. The `neighbour` scenario brings her out itself.
-const NOON = '&hour=13&flaxwife=in';
+// the clock otherwise. The `neighbour` scenario brings her out itself. The
+// thatcher likewise (?thatcher=in): only the `thatcher` scenario has him out.
+const NOON = '&hour=13&flaxwife=in&thatcher=in';
 const DAY = `${NOON}&intro=0`;
 // SMOKE_WAIT=load waits for the page's load event instead of a quiet network.
 // Where the software renderer keeps the page busy without a pause (a cloud
@@ -5533,6 +5534,240 @@ try {
     await wait(900);
     want((await page.evaluate(() => window.__game.openPanelId())) === 'treasury', 'the Treasury would not open at night');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'thatcher') {
+    // The thatcher, the second of the folk: his day by the clock; his roof a
+    // course a day (built from the save at each load, the ladders where he is at
+    // work); up his ladders he works, and comes down for a yealm and goes back
+    // up with it; a stranger is called down to from the roof (his keys still
+    // his), and E at the ladder's foot brings the thatcher down to talk — the
+    // introduction (he asks no name a neighbor already has); a friend's visit
+    // tells the roof; his stool of an evening; his door and a knock at night.
+    // A talk pays nothing.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`thatcher: ${what}`);
+    };
+    const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
+    const st = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const s = g.getState();
+        const box = document.getElementById('talk');
+        const tag = document.getElementById('interact-prompt');
+        return {
+          ...g.thatcher.state(),
+          spot: g.thatcher.spot.kind, visiting: g.folk.visiting(), call: g.folk.thatcherCall(), enabled: g.player.isEnabled(),
+          prompt: tag.classList.contains('hidden') ? '' : tag.textContent,
+          box: { shown: !box.classList.contains('hidden'), form: box.dataset.talk ?? null, who: box.querySelector('[data-talk-who]')?.textContent ?? '', line: box.querySelector('[data-talk-line]')?.textContent ?? '' },
+          drawnLeaf: Math.abs(g.village.doors.thatcher.pivot.rotation.y),
+          name: s.name, met: !!s.folk?.thatcher, deed: s.history.at(-1) ?? null,
+          purse: JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]),
+          laid: g.folk.thatchLaid(), ladders: !!g.village.places.thatcher.lowFoot,
+          far: Math.hypot(g.player.pos.x - g.thatcher.at().x, g.player.pos.z - g.thatcher.at().z),
+        };
+      });
+    // stand him `along` the house front from the door and `out` before it, turned to it, the eye behind him
+    const stand = (along, out) =>
+      page.evaluate(({ along, out }) => {
+        const g = window.__game;
+        const d = g.thatcher.places.door;
+        const f = d.facing;
+        g.player.respawn(d.x + Math.sin(f) * out + Math.cos(f) * along, d.z + Math.cos(f) * out - Math.sin(f) * along);
+        g.player.faceToward(d.x, d.z);
+        g.orbitCam.setView(f + 0.3, 0.2, 6);
+      }, { along, out });
+    // a line of the talk written out and ready for its answer
+    const line = async (has = '') => {
+      const ok = await until((w) => {
+        const t = window.__game.folk.talkShown();
+        return !!t && !t.call && t.written && t.text.includes(w);
+      }, has, 20000);
+      await wait(420);
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    const reply = (n) => page.keyboard.press(`Digit${n}`);
+    const toastsSeen = () => page.evaluate(() => window.__toastLog.join(' | '));
+    const WAL = await page.evaluate(() => window.__game.CONFIG.folk.thatcher.name);
+
+    // 0) the pure day, and the roof's count
+    const day = await page.evaluate(() => {
+      const { thatcherWants } = window.__game.folk;
+      const at = (h, m = 0) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
+      return [thatcherWants(at(6, 59)), thatcherWants(at(7)), thatcherWants(at(17, 59)), thatcherWants(at(18)), thatcherWants(at(20, 59)), thatcherWants(at(21)), thatcherWants(at(12), true)];
+    });
+    console.log('his day:', JSON.stringify(day));
+    want(JSON.stringify(day) === JSON.stringify(['within', 'roof', 'roof', 'stool', 'stool', 'within', 'stool']), `thatcherWants wrong ${JSON.stringify(day)}`);
+    const R = await page.evaluate(() => window.__game.CONFIG.folk.thatcher.roof);
+    want(R.courses === 24 && R.first === 12, `the roof's config disagrees with the house's eight strakes (${JSON.stringify(R)})`);
+
+    // 1) a blank save: twelve courses down, and he is up his ladders at his work (pinned there, at ten in the morning)
+    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&thatcher=roof&hour=10&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await wait(2500);
+    await page.evaluate(() => {
+      window.__toastLog = [];
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+      }).observe(document.getElementById('toasts'), { childList: true });
+    });
+    let s = await st();
+    console.log('up at his work:', JSON.stringify({ where: s.where, up: s.up, working: s.working, laid: s.laid, ladders: s.ladders, leaf: s.drawnLeaf }));
+    want(s.laid === R.first && s.ladders, `a blank save's roof: ${s.laid} courses, ladders ${s.ladders}`);
+    want(s.where === 'roof' && s.up && s.working && s.climb > 0.9, `not up his ladders at work ${JSON.stringify(s)}`);
+    want(s.drawnLeaf > 0.3 && s.drawnLeaf < 1, `his door not left ajar while he works (${s.drawnLeaf.toFixed(2)})`);
+    const rungs = await page.evaluate(() => window.__game.thatcher.places.rungs.map((r) => r.y));
+    want(rungs.length >= 10 && rungs.every((y, i) => !i || y > rungs[i - 1]), `the ladders' rungs: ${rungs.length}`);
+    // his hands and feet are on the rungs: each foot within a hand's breadth of one
+    const onRungs = await page.evaluate(() => {
+      const g = window.__game;
+      const rig = g.thatcher.rig;
+      const v = new g.thatcher.places.rungs[0].constructor();
+      return rig.legs.map((l) => {
+        l.foot.updateWorldMatrix(true, false);
+        v.setFromMatrixPosition(l.foot.matrixWorld);
+        return Math.min(...g.thatcher.places.rungs.map((r) => Math.hypot(v.x - r.x, v.z - r.z) + Math.abs(v.y - r.y - 0.05)));
+      });
+    });
+    console.log('feet from the rungs:', onRungs.map((d) => d.toFixed(2)).join(' '));
+    want(onRungs.every((d) => d < 0.22), `his feet are not on the rungs (${onRungs.map((d) => d.toFixed(2))})`);
+    await page.evaluate(() => {
+      const g = window.__game;
+      const B = g.thatcher.places.BASE;
+      const f = g.thatcher.places.door.facing;
+      // (out along the lane, beyond his call: a stranger nearer is called to, and walking up begins the talk)
+      g.player.respawn(B.x + Math.sin(f) * 1.2 + Math.cos(f) * 6.0, B.z + Math.cos(f) * 1.2 - Math.sin(f) * 6.0);
+      g.orbitCam.setView(f + 1.1, 0.2, 3.0);
+    });
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-thatcher-roof.png' });
+
+    // 2) down for a yealm, and back up with it on his shoulder
+    want(await page.evaluate(() => window.__game.thatcher.fetch()), 'he would not go down for a yealm');
+    const down = await until(() => !window.__game.thatcher.state().up, null, 20000);
+    const carried = await until(() => window.__game.thatcher.state().carrying, null, 30000);
+    const upAgain = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working && !t.carrying; }, null, 40000);
+    want(down && carried && upAgain, `the trip for a yealm (down ${down}, carried ${carried}, back at work ${upAgain})`);
+
+    // 3) a stranger along the lane before his house: called down to, his keys still his
+    await stand(3.0, 1.5);
+    const called = await until(() => window.__game.folk.thatcherCall() > 0, null, 8000);
+    s = await st();
+    console.log('called to:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
+    want(called && s.box.form === 'call' && s.box.line.length > 0 && s.box.who === 'The thatcher', `no call from the roof ${JSON.stringify(s.box)}`);
+    want(s.enabled && !s.visiting, 'his call took the keys');
+    want(s.prompt.includes('answer him'), `the prompt while his call stands: "${s.prompt}"`);
+    const before = s.purse;
+
+    // 4) E: he calls that he is coming, comes down his ladders, and the introduction begins at their foot
+    await page.keyboard.press('KeyE');
+    const holdThere = await until(() => (document.querySelector('[data-talk-line]')?.textContent ?? '').includes('come down'), null, 8000);
+    want(holdThere, 'no word from the roof that he is coming down');
+    let t = await line('hovel');
+    s = await st();
+    console.log('come down:', JSON.stringify({ stance: s.stance, up: s.up, engaged: s.engaged, far: s.far.toFixed(2) }));
+    want(t && s.stance === 'ground' && !s.up && s.engaged, `he did not come down to talk ${JSON.stringify({ t, stance: s.stance })}`);
+    want(s.far > 0.9 && s.far < 2.6, `not a guest's distance off (${s.far.toFixed(2)})`);
+    await page.screenshot({ path: 'scripts/smoke-thatcher-talk.png' });
+    await reply(1);
+    t = await line(WAL);
+    want(t?.who === WAL, `he never gave his name (${t?.who})`);
+    await page.keyboard.press('Enter');
+    t = await line('call you');
+    want(t?.asking, 'he did not ask the name of a man nobody had named');
+    await page.evaluate(() => {
+      const input = document.querySelector('[data-talk-input]');
+      input.value = 'wat';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await page.keyboard.press('Enter');
+    t = await line('roof over him');
+    s = await st();
+    want(s.name === 'Wat' && s.met, `named and met (${s.name}, ${s.met})`);
+    want(s.deed?.type === 'meeting' && s.deed.questText.includes(WAL), `the meeting deed: ${JSON.stringify(s.deed)}`);
+    await page.keyboard.press('Enter');
+    t = await line('doesn’t go on in a day');
+    await reply(1);
+    t = await line('first light');
+    await reply(1);
+    await until(() => !window.__game.folk.visiting(), null, 6000);
+    await wait(1800);
+    s = await st();
+    const told = await toastsSeen();
+    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, told }));
+    want(s.purse === before, 'a talk paid something');
+    want(told.includes('known in') && told.includes(`a friend in`) && told.includes(WAL), `the meeting not told (${told})`);
+    const backUp = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working; }, null, 30000);
+    want(backUp, 'he did not go back up his ladders after the talk');
+
+    // 5) a friend's visit: the roof told by the courses down
+    await stand(0.6, 1.4); // (by his door, on the lane: the foot of his ladders within reach)
+    await wait(600);
+    s = await st();
+    want(s.prompt.includes(`call up to ${WAL}`), `a friend's prompt at the ladder: "${s.prompt}"`);
+    await page.keyboard.press('KeyE');
+    t = await line('worth the climb');
+    want(!!t, 'no friend\'s greeting once he was down');
+    await reply(1); // how goes the roof
+    t = await line('courses down');
+    want(t?.text.includes(`${R.first} courses down, ${R.courses - R.first} to go`), `the roof report: "${t?.text}"`);
+    await page.keyboard.press('Enter');
+    t = await line('another');
+    await reply(3); // goodbye (the roof asked, three are left: advice, the straw, goodbye)
+    await until(() => !window.__game.folk.visiting(), null, 6000);
+    s = await st();
+    want(!s.visiting && s.deed?.type === 'meeting', 'a visit wrote a deed, or never ended');
+
+    // 6) evening: his stool and his spars
+    await page.evaluate(() => window.__game.thatcher.pin('stool'));
+    const sat = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'stool' && t.settled && t.seat > 0.98 && t.spars; }, null, 40000);
+    want(sat, 'he never sat down to his spars');
+    await page.evaluate(() => {
+      const g = window.__game;
+      const S = g.thatcher.places.SEAT;
+      const f = g.thatcher.places.door.facing;
+      g.player.respawn(S.x + Math.sin(f) * 2.2 + Math.cos(f) * 1.2, S.z + Math.cos(f) * 2.2 - Math.sin(f) * 1.2);
+      g.player.faceToward(S.x, S.z);
+      g.orbitCam.setView(f + 0.6, 0.15, 2.4);
+    });
+    await wait(1200);
+    s = await st();
+    want(s.prompt.includes(`talk with ${WAL}`), `the prompt at his stool: "${s.prompt}"`);
+    await page.screenshot({ path: 'scripts/smoke-thatcher-stool.png' });
+
+    // 7) night: in at his door, which he shuts; a knock brings him to it
+    await page.evaluate(() => window.__game.thatcher.pin('in'));
+    const within = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'within' && t.settled && !t.shown; }, null, 40000);
+    s = await st();
+    want(within && s.drawnLeaf < 0.02 && !s.solid, `not within behind a shut door ${JSON.stringify({ where: s.where, leaf: s.drawnLeaf })}`);
+    await stand(0, 1.1);
+    await wait(700);
+    s = await st();
+    want(s.spot === 'knock' && s.prompt.includes(`knock at ${WAL}`), `no knock offered at his door: "${s.prompt}"`);
+    await page.keyboard.press('KeyE');
+    t = await line('my door');
+    s = await st();
+    want(t && s.where === 'door' && s.drawnLeaf > 1, `the knock did not bring him to his door ${JSON.stringify({ t, where: s.where })}`);
+    await reply(4);
+    await until(() => !window.__game.folk.visiting(), null, 6000);
+    const shut = await until(() => { const t = window.__game.thatcher.state(); return t.where === 'within' && t.settled && t.leaf === 0; }, null, 15000);
+    want(shut, 'he did not go back in and shut his door');
+
+    // 8) the roof done (twelve days on): no ladders, and by day he sits at his spars
+    await page.evaluate(() => {
+      const g = window.__game;
+      const d = new Date();
+      d.setDate(d.getDate() - 30);
+      g.getState().thatch = { begun: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+      localStorage.setItem('crownbound_save', JSON.stringify(g.getState()));
+    });
+    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&hour=10&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await wait(2500);
+    s = await st();
+    console.log('the roof done:', JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where, done: s.done }));
+    want(s.laid === R.courses && !s.ladders && s.done && s.where === 'stool', `the roof done ${JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where })}`);
+    t = await page.evaluate(() => window.__game.folk.roofReport().join(' '));
+    want(t.startsWith('Done.'), `the finished roof's report: "${t}"`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));

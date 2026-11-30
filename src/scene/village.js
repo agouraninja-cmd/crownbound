@@ -51,7 +51,7 @@ function gather(list, into, tint, id) {
   }
 }
 
-export function buildVillage(terrainHeight) {
+export function buildVillage(terrainHeight, today = {}) {
   const group = new THREE.Group();
   group.name = 'village';
   const rows = new Map();
@@ -67,7 +67,7 @@ export function buildVillage(terrainHeight) {
   const doors = {};
 
   for (const plot of LAYOUT.houses) {
-    const { c, floor } = raiseHouse(plot, HOUSES[plot.id], terrainHeight);
+    const { c, floor } = raiseHouse(plot, HOUSES[plot.id], terrainHeight, today[plot.id]);
     if (!rows.has(plot.row)) {
       const row = new THREE.Group();
       row.name = `row-${plot.row}`;
@@ -94,7 +94,7 @@ export function buildVillage(terrainHeight) {
     }
     for (const [name, m] of Object.entries(c.marks)) {
       const p = houseToWorld(plot, m.u, m.v);
-      (places[plot.id] ??= {})[name] = { x: p.x, y: floor + m.y, z: p.z, facing: plot.rotY + m.face };
+      (places[plot.id] ??= {})[name] = { ...m.data, x: p.x, y: floor + m.y, z: p.z, facing: plot.rotY + m.face };
     }
     colliders.push(...houseColliders(plot, c));
     // what the eye may not pass: the house itself (its yard is low enough to see over)

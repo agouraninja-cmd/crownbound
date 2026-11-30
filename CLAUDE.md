@@ -49,7 +49,7 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (two are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — and wayside.js, the clerk's, a live door)
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (three are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's, a live door — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
@@ -78,6 +78,9 @@ src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
 src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews, looks, nods, speaks, carries a light
 src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth in the world — bench / within / doorway and the walk between, her day by the clock (flaxwifeOut), her door, her light after dark, her E-spot and collider
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks
+src/folk/thatcher.js  the second of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
+src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget), the banner
@@ -165,8 +168,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
-  folk: { flaxwife: { met: "YYYY-MM-DD" } },            // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife: { met: "YYYY-MM-DD" }, thatcher },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null)
+  thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
+                                                        //   save's first day, an older save's first load after he came
+                                                        //   (set by migrate — no version bump); thatchLaid() counts from it
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
@@ -274,7 +280,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   From then E at her is a visit (her greeting, what she is making, a word of advice by how his
   day stands, and her story — a widow who keeps the garth by free bench). When she is within, E at her door knocks and she comes to it — a rushlight in her
   hand after dark. A talk pays NOTHING — no XP, no coin, no stamina, no streak: a friend is not
-  a quest. See "The First Friend" under Noted decisions.
+  a quest. See "The First Friend" under Noted decisions. The second of the folk is the thatcher,
+  **Walter** (2026-11-30): up his own roof by day, new-laying it a course a real day; on his stool
+  of an evening; within at night. He calls down to a stranger, comes down his ladders to talk, and
+  pays nothing either. See "The Thatcher" under Noted decisions.
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
   and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
@@ -1159,7 +1168,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       daub patched in four clays, one panel fallen to the wattle · post · half-hip · old
       thatch: lean dark pigs penned under the oak.
     - lane — `thatcher` daub · box · gable · straw: his own roof half laid in new gold
-      strakes, a ladder on the slope, yealms and spars · `hayward` old limewash · box · hip ·
+      strakes, a ladder on the slope, yealms and spars (since The Thatcher he lives there, and
+      the roof goes on a course a day) · `hayward` old limewash · box · hip ·
       straw, he is out (dark at night): the pinfold with a stray cow, his horn by the door.
     - hill — `collier` soot · post · hip · heather, turf ridge: a smoking charcoal mound,
       black ground, panniers of charcoal · `woodward` daub · box · gable · straw: a pollard
@@ -1548,6 +1558,69 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
+
+- The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
+  then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
+  (not a mute villager); up on his own roof, coming down to talk; and both roles offered — a neighbor
+  with sayings AND a roof that gets finished over the real days. What a future session must know:
+  - Who he is: **Walter** (`CONFIG.folk.thatcher.name`; Claude's choice — a very common name in his
+    time), older, gruff, a coif and a grey-brown beard, a russet hood thrown back, leather pads over
+    his knees for the roof and a leather palm on his right hand. His id everywhere is `thatcher`.
+  - The roof is the village's time passing, not a reward. `thatch.begun` (the save) and
+    `thatchLaid(now)` (state.js): `roof.first` (12) courses down on the first day, `perDay` (1) more
+    each REAL day, played or not, to `courses` (24) — about twelve days. The house is built from that
+    count at each load (main.js passes `today: { thatcher: { laid } }` → world.js → `buildVillage(terrainHeight,
+    today)` → `raiseHouse(…, today)` → `c.today`), so it changes only between loads, like the rest of
+    the day's rollover. houses/thatcher.js `roofPlan(laid)`: the order the courses go on (the twelve
+    the house was first built with — the stair — then each strake finished in turn, eave first), the
+    course he is at, and the strake his ladder lies on. The roof ladder lies on the thatch; a short
+    ladder now stands in the yard at the eave under its foot (`standEaveLadder`), and both move with
+    the work from day to day; the burden of yealms hangs beside them, within reach. When the last
+    course is laid the ladders are put by against the gables and by day he sits at his spars.
+  - THE STREAM OF CHANCE IS KEPT, as at the flax garth: the roof's pieces draw from the house's
+    `c.rng` exactly what the first-built roof drew (`drawAsFirstBuilt`: 28 values, thrown away), and
+    today's roof is built from a stream of its own — so everything after it in his yard is what it
+    was (checked: the yard's pieces, tones and places unchanged). His short ladder, which stood at
+    the gable, is still drawn there and lifted out while the roof is going on; the roof's own ladder,
+    put by once it is done, is drawn last of all. His front door was made live (`open: 0.5` kept).
+    The yealm stack moved to the yard's front corner (along the gable's line) to leave the eave
+    ladder's foot clear; its collider moved with it.
+  - The figure (src/folk/man.js) is a man's, built as figure.js's woman is, but on two LEGS solved to
+    their feet (two bones, knee forward) — the feet planted as hers are while he walks, or on rungs.
+    On a ladder the animator is given its rungs in the world (`intent.ladder`) and takes them by
+    how high his hips are: each hand and foot steps to the next rung in turn as he rises. His
+    owner (thatcher.js) moves only his hips up `hipLine(y)` — the two ladders as one climb, his
+    hips standing back from the rungs and leaning in more on the roof's slope. At work
+    (`intent.work`): his left hand takes a handful from the burden and lays it, his right beats it
+    up with the leggett, every `THATCH` (5.2) seconds. `intent.carry`: a yealm on his shoulder
+    (one hand climbs, the other steadies it). `intent.stoop`, `intent.seat` + `spars` (a hazel rod
+    on his knee, the spar hook drawn up it and brought down).
+  - His day (`thatcherWants`, pure): within before `up` (7) and from `abed` (21); up his roof till
+    `down` (18); on his stool between. No chance in it — work is work — and a stranger finds him
+    the same. While at work he goes down for another yealm every `trip` (55–95) seconds: down the
+    ladders, to the stack, stoops, the yealm on his shoulder, back up (~17 s). `?thatcher=roof|stool|in`
+    and `him.pin()` hold him; `him.fetch()` sends him down for a yealm now.
+  - Talk: main.js's folk code is now a table, NEIGHBOURS, one entry a neighbour (body, config, words,
+    the stances a talk may begin from, what the words want of the world, how the parting is said),
+    and one `stepHail`, `visit(n, how)`, `dropCall`, `folkPrompt` serve both. `visitHer` is kept
+    (the smoke suite calls it). A stranger before his house is called down to from the roof
+    (`hail` 5.5, from the ladder's foot) — the keys still his, as with her. E at his ladder's foot
+    ("call up to Walter") — or walking up while called — has him call "Hold there — I'll come down
+    to you", come down (`comeDown()`, stance 'ground') and the talk is staged at the ladder's foot;
+    afterwards he goes back up. On his stool or at his door, as hers. Guests' places keep clear of
+    the field gate's plough, laid by just out before his house (his front yard opens on the gate).
+  - His words (thatcherTalk.js): the introduction (his name; the name of a man a neighbor already
+    knows is not asked again — Mabel's word is quoted, if she has met him; else he asks it); his one
+    piece of counsel ("A roof doesn't go on in a day…"); a visit's three questions — how goes the
+    roof (`roofReport`: courses down, to go, days left; "Done." after), any advice (by how his day
+    stands, as hers, in his voice — else one of SAYINGS, a different one each day), what is all
+    this straw (his craft). "Thou art known as…" is told only when the name changed in the talk.
+  - A talk pays nothing, as with her. The Charter's "Thy Neighbors" and CROWNBOUND-Guide.docx tell
+    of him. The Proving Ground: `thatcher roof | stool | in | free | fetch | forget` (also `walter`),
+    `roof <courses> | done | new` (reloads), `tp thatcher`.
+  - Claude's choices (the owner may revisit): his name and look; one course a day (twelve days to
+    finish); the front slope only; that the roof goes on whether or not the game is played; that he
+    calls down to strangers; his hours; the stool by day once the roof is done.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
@@ -2261,6 +2334,22 @@ headlessly; everything else covered by the regression suite below.
   `neighbour` checks the new question and the story. Details: "Her Story" under Noted
   decisions.
 
+- [x] Post-v1 — "The Thatcher" (2026-11-30), the owner: "have the thatcher be an NPC". The
+  thatcher by the field lane, **Walter**, is the second of the folk. By day he is up on his own
+  roof, new-laying the front slope: he climbs rung by rung up a short ladder at the eave and on up
+  the one on the thatch, lays straw and beats it home with his leggett, and now and then climbs
+  down for another yealm from the stack and carries it up on his shoulder. His roof goes on a
+  course a real day — twelve days from a save's first day with him — and the ladders move along it;
+  then it is done and the ladders are put by. Of an evening he sits on his stool at his door
+  pointing spars; at night a knock brings him to his door. He calls down to a stranger; E at the
+  ladder's foot calls him down to talk: an introduction, then a friend's visits (the roof, a saying,
+  his craft). A talk pays nothing. New: src/folk/man.js, thatcher.js, thatcherTalk.js; the folk code
+  in main.js made a table of neighbours; `thatch.begun` (no saveVersion bump); `c.today` for a house
+  that changes by the day; marks that carry data. Charter, CROWNBOUND-Guide.docx (rebuilt), the
+  Proving Ground (`thatcher …`, `roof …`). New smoke scenario `thatcher`. Built in a worktree of its
+  own (another session was at work in the main checkout). Details: "The Thatcher" under Noted
+  decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2280,6 +2369,9 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
+- And with `&thatcher=in` (`NOON` again): the thatcher kept within, so no scenario is called down
+  to from his roof (the walk home from the strip passes his yard). Only the `thatcher` scenario
+  loads without it.
 - And with `&flaxwife=in` (`NOON` in smoke.mjs, which `DAY` is built on): the woman of the
   flax garth kept indoors, so that nobody calls out to a man the suite walks past her house
   (the `body` scenario strafes by it, `village` photographs the birch lane from inside her
@@ -2403,6 +2495,15 @@ headlessly; everything else covered by the regression suite below.
   load has only the wave, a save without `met` is introduced once it is free (not under the
   Charter) and his button closes it, the test world meets him on its own save and
   `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
+  `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
+  eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
+  rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
+  the lane called to from the roof (a call: the keys his, "answer him"); E: "come down", the talk
+  at the ladder's foot a guest's distance off, his name, a name asked and kept (`wat` → Wat), met,
+  the meeting deed, nothing paid, the two toasts, back up his ladders after; a friend's prompt
+  ("call up to Walter") and the roof report by the courses down; his stool and spars; within behind
+  a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
+  "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
