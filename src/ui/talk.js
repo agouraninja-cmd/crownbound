@@ -135,10 +135,10 @@ function ready() {
       <div class="talk-ask">
         <span>${esc(s.ask.lead ?? '')}</span>
         <input type="text" data-talk-input maxlength="${s.ask.max ?? 24}" placeholder="${esc(s.ask.placeholder ?? '')}" value="${esc(s.ask.value ?? '')}"
-          autocomplete="off" autocapitalize="words" enterkeyhint="done" spellcheck="false" />
+          autocomplete="off" autocapitalize="${s.ask.number ? 'off' : 'words'}"${s.ask.number ? ' inputmode="decimal"' : ''} enterkeyhint="done" spellcheck="false" />
         <button class="primary" data-talk-say>${esc(s.ask.button ?? 'Say it')}</button>
       </div>`;
-    hintEl.textContent = 'Enter — say it';
+    hintEl.textContent = s.ask.optional ? 'Enter — say it, or leave it empty' : 'Enter — say it';
     const input = answerEl.querySelector('input');
     let fresh = false; // a key still held from the line before must not write itself into the box
     input.addEventListener('keydown', (e) => {
@@ -195,6 +195,7 @@ function answerAsk() {
   const s = live.step;
   const input = answerEl.querySelector('input');
   const said = s.ask.clean ? s.ask.clean(input.value) : input.value.trim();
+  if (!said && s.ask.optional && !input.value.trim()) return settle(''); // nothing written, and nothing was needed
   if (!said) {
     // nothing written: the question stands, and says so
     input.value = '';
@@ -291,8 +292,9 @@ const box = {
   // A line said to him. Left as it is, it waits for him to press on. With
   // `replies` (his own lines) it answers with the one he chose, 0-based; with
   // `ask` ({ lead, max, placeholder, value, button, empty: what the box says
-  // of an empty answer, clean(text) → the answer, or '' to refuse it }) with
-  // what he wrote. `aside` is a line of telling above it ("She looks up from
+  // of an empty answer, clean(text) → the answer, or '' to refuse it,
+  // optional: an empty answer will do (it answers ''), number: a phone's keys
+  // for figures }) with what he wrote. `aside` is a line of telling above it ("She looks up from
   // her sewing.").
   say: (who, text, { aside = '', replies = null, ask = null } = {}) => step({ kind: 'say', who, text, aside, replies, ask, on: 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step

@@ -267,14 +267,11 @@ export function createClerk({ figure, booth, door, colliders, avoid = [], terrai
     }
 
     // his door, as it stands
-    if (leaf !== leafTo) {
-      const was = leaf;
-      leaf += Math.sign(leafTo - leaf) * Math.min(Math.abs(leafTo - leaf), LEAF_RATE * dt);
-      const vol = 1 - Math.hypot(him.x - door.x, him.z - door.z) / 14;
-      if (vol > 0.05 && was < 0.02 && leaf >= 0.02) api.onSound?.('creak', vol); // as it leaves its frame
-      if (vol > 0.05 && leaf === leafTo && leaf === SHUT) api.onSound?.('shut', vol);
-    }
-    door.pivot.rotation.y = door.swing * leaf;
+    // (his wife goes in and out of it too: the door stands as open as either of them has it — village.js shareDoor)
+    if (leaf !== leafTo) leaf += Math.sign(leafTo - leaf) * Math.min(Math.abs(leafTo - leaf), LEAF_RATE * dt);
+    const moved = door.hold('clerk', leaf); // 'creak' as it leaves its frame, 'shut' as it meets it
+    const vol = 1 - Math.hypot(him.x - door.x, him.z - door.z) / 14;
+    if (moved && vol > 0.05) api.onSound?.(moved, vol);
 
     // abed: his fire banked and his windows dark, once he is home and the hour is late
     const nowAbed = where === 'home' && plan.length === 0 && clerkAbed(h);

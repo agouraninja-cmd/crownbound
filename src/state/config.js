@@ -272,7 +272,7 @@ export const CONFIG = {
     // a piece at a time. Of an evening he sits on his stool at the door
     // pointing spars; at night he is within, and comes to a knock.
     thatcher: {
-      name: 'Walter',
+      name: 'Roger',
       hail: 5.5, // from up there he sees a stranger coming further off than she does
       callFor: 9,
       callGone: 8,
@@ -290,6 +290,31 @@ export const CONFIG = {
       // in all (eight strakes of three — the house's own file counts them too),
       // and `perDay` more each real day from the day a save first sees it.
       roof: { first: 12, courses: 24, perDay: 1 },
+    },
+    // The clerk's wife, of the wayside house: she keeps the household's purse
+    // as he keeps the Exchequer's, and she will cut what came and went today
+    // into her tally — that is, into the Treasury's day book (clerkwifeTalk.js).
+    // By day she is often on the bench by her door, shelling peas from the
+    // garth; else she is within, and comes to a knock. She does not call out
+    // to strangers: a newcomer greets her (E).
+    clerkwife: {
+      name: 'Agnes',
+      husband: 'Walter', // the clerk, as she calls him (no one else in the village names him)
+      reach: 2.4, // how near her he may press E to talk
+      knock: 1.7, // how near the middle of her doorstep, to knock
+      notice: 6, // she looks up at him from this far
+      company: 6.5, // she does not get up and go while he is this near
+      // Her day, as Mabel's is reckoned (housewife.js outByClock): up with the
+      // clerk, abed when he is (CONFIG.clerk.abed — keep the two together:
+      // their windows go dark then), in for her dinner, and between, out on her
+      // bench by a chance of each slot.
+      up: 6.5,
+      abed: 20,
+      dinner: [12, 12.67],
+      slot: 25,
+      outByDay: 0.62,
+      outByNight: 0.35,
+      pace: 0.7,
     },
   },
 

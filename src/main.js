@@ -26,6 +26,8 @@ import { flaxwifeOut } from './folk/flaxwife.js';
 import { thatcherWants } from './folk/thatcher.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
 import * as thatcherWords from './folk/thatcherTalk.js';
+import { clerkwifeOut } from './folk/clerkwife.js';
+import * as agnesTalk from './folk/clerkwifeTalk.js';
 import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
@@ -70,16 +72,20 @@ document.getElementById('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-// The woman of the flax garth keeps her own hours; ?flaxwife=in|out keeps her
-// indoors or on her bench whatever the hour (the smoke suite, and a look) —
-// and ?thatcher=roof|stool|in keeps the thatcher up his roof, at his spars or within.
-const flaxwifeParam = new URLSearchParams(location.search).get('flaxwife');
-const thatcherParam = new URLSearchParams(location.search).get('thatcher');
+// The woman of the flax garth keeps her own hours, and so does the clerk's
+// wife; ?flaxwife=in|out (?clerkwife=in|out) keeps one indoors or on her bench
+// whatever the hour (the smoke suite, and a look) — and ?thatcher=roof|stool|in
+// keeps the thatcher up his roof, at his spars or within.
+const folkParam = (id, may = ['in', 'out']) => {
+  const p = new URLSearchParams(location.search).get(id);
+  return may.includes(p) ? p : null;
+};
 
 const world = buildWorld(scene, market, skyClock, cartClock, {
-  flaxwife: ['in', 'out'].includes(flaxwifeParam) ? flaxwifeParam : null,
-  stranger: () => !folkMet('flaxwife'),
-  thatcher: ['roof', 'stool', 'in'].includes(thatcherParam) ? thatcherParam : null,
+  flaxwife: folkParam('flaxwife'),
+  clerkwife: folkParam('clerkwife'),
+  stranger: (id) => !folkMet(id),
+  thatcher: folkParam('thatcher', ['roof', 'stool', 'in']),
   today: { thatcher: { laid: thatchLaid() } }, // his roof, as far as it has got today
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
@@ -606,7 +612,7 @@ function nearestAction() {
   return it;
 }
 
-// what E would do at her, or at her door
+// what E would do at one of the folk, or at her door
 function folkPrompt(a) {
   const n = neighbour(a.id);
   const met = folkMet(n.id);
@@ -614,7 +620,7 @@ function folkPrompt(a) {
   if (a.kind === 'knock') return met ? `knock at ${name}’s door` : 'knock at the door';
   if (n.callLeft > 0) return `answer ${n.pronoun}`;
   if (n.body.stance() === 'roof') return met ? `call up to ${name}` : 'call up to the thatcher'; // (he is up his ladders)
-  return met ? `talk with ${name}` : n.stranger;
+  return met ? (n.metLabel?.(name) ?? `talk with ${name}`) : n.stranger;
 }
 
 function promptText(a) {
@@ -751,6 +757,7 @@ function millerGreeting() {
 const FOLK = CONFIG.folk.flaxwife;
 const her = world.flaxwife;
 const thatcher = world.thatcher;
+const agnes = world.clerkwife;
 initTalk();
 
 const NEIGHBOURS = [
@@ -786,13 +793,43 @@ const NEIGHBOURS = [
     now: () => ({}),
     parting: (hour, at) => thatcherWords.parting(hour, at === 'ground'),
   },
+  {
+    // The clerk's wife (src/folk/clerkwife.js): Mabel's day and door at her own
+    // bench, but she calls to no one — a stranger who comes near gets a nod, and
+    // E begins the introduction. A friend's talk is her tally: the day's coin,
+    // into the Treasury's day book (clerkwifeTalk.js).
+    id: 'clerkwife',
+    body: agnes,
+    cfg: CONFIG.folk.clerkwife,
+    words: agnesTalk,
+    pronoun: 'her',
+    calls: false,
+    stranger: 'greet the clerk’s wife',
+    metLabel: (name) => `tell ${name} the day’s coin`,
+    talksAt: ['bench', 'afoot', 'door'],
+    seated: (at) => at === 'bench',
+    seen: () => false,
+    looks: () => agnesTalk.looksUp(skyClock().getHours(), agnes.lit()),
+    strangerNod: agnesTalk.strangerNod,
+    now: () => {
+      const clerk = world.exchequer.clerk;
+      return {
+        lit: agnes.lit(),
+        husbandHome: clerk.where() === 'home' && !clerk.walking(), // he is in, by the fire…
+        husbandAbed: clerk.state().abed, // …or abed
+        onCut: () => sfx.coin(), // a notch cut in her tally — the day book's own chink
+      };
+    },
+    parting: (hour) => agnesTalk.parting(hour),
+  },
 ];
 for (const n of NEIGHBOURS) {
   n.hailed = false; // they have spoken to him as he came by: not again till he has gone off and come back
   n.beckoned = false; // …and the call was not answered: if he walks up to them all the same, they talk
   n.callLeft = 0; // seconds their call has yet to stand (0: none stands)
   n.body.onGreet = () => {
-    if (folkMet(n.id)) toast(n.looks(), ''); // (a stranger gets their first words instead)
+    if (folkMet(n.id)) toast(n.looks(), '');
+    else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
   n.body.onSound = (kind, vol) => sfx[kind]?.(vol);
 }
@@ -833,7 +870,7 @@ function dropCall(n) {
 function stepHail(dt) {
   if (visiting) return;
   for (const n of NEIGHBOURS) {
-    if (folkMet(n.id)) continue;
+    if (folkMet(n.id) || n.calls === false) continue;
     const b = n.body;
     const F = n.cfg;
     const walkedUp = () => atLeisure() && b.hails(player.pos, F.reach) && player.vel.length() <= CONFIG.player.walkSpeed * 1.1;
@@ -853,7 +890,7 @@ function stepHail(dt) {
     }
   }
   for (const n of NEIGHBOURS) {
-    if (folkMet(n.id) || n.hailed || !atLeisure() || !n.body.hails(player.pos, n.cfg.hail)) continue;
+    if (folkMet(n.id) || n.calls === false || n.hailed || !atLeisure() || !n.body.hails(player.pos, n.cfg.hail)) continue;
     n.hailed = n.beckoned = true;
     n.callLeft = n.cfg.callFor;
     n.body.called(true);
@@ -953,7 +990,7 @@ async function visit(n, how) {
       // their word after him as he goes — and, the first time, what has come of it
       callOut(n.cfg.name, n.parting(now.hour, at), { seconds: 2.6 });
       if (!knew) {
-        if (heroName() !== nameBefore) setTimeout(() => toast(n.words.named(), ''), 500);
+        if (heroName() !== nameBefore) setTimeout(() => toast((n.words.named ?? flaxwifeWords.named)(), ''), 500);
         setTimeout(() => toast(n.words.befriended(), 'gold'), 1300);
       }
     } else {
@@ -978,6 +1015,7 @@ async function visit(n, how) {
   }
 }
 const visitHer = (how) => visit(neighbour('flaxwife'), how);
+const visitFolk = (id, how) => visit(neighbour(id), how);
 
 // ---------- the miller's strip ----------
 // E at a ridge works it: he goes to its head and works his way along it with
@@ -1261,7 +1299,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, thatcher, folk: { flaxwifeOut, thatcherWants, visitHer, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, folk: { flaxwifeOut, clerkwifeOut, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {
@@ -1301,6 +1339,7 @@ function step(dt) {
   world.cart?.update(dt, player.pos, openPanelId() === 'shop'); // she will not pack up on him mid-purchase
   her.update(dt, player.pos);
   thatcher.update(dt, player.pos);
+  agnes.update(dt, player.pos);
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then

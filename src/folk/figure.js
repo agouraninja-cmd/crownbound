@@ -70,6 +70,14 @@ export const WOMAN_LOOK = {
   work: 0x56719a, // the cloth in her lap
   thread: 0xf4eedb,
   tie: 0xd9b83a, // weld yarn, tying off her plait
+  // What she covers her hair with: 'kerchief' (a working kerchief set back, her
+  // plait over her shoulder) or 'veil' (a wife's: a linen veil to her shoulders
+  // over a wimple about her chin and throat, not a hair showing).
+  headdress: 'kerchief',
+  // What she does seated: 'sew' (a seam, with needle and thread) or 'shell' (peas
+  // from the garth into a bowl in her lap, the pods from a basket at her right).
+  craft: 'sew',
+  tally: false, // a notched tally stick hung at her girdle by her purse: she keeps a household's count
 };
 const EYE = 0x241a12;
 
@@ -90,6 +98,11 @@ export function buildWoman(look = {}) {
   body.add(flat(mesh(cyl(0.146, 0.15, 0.04, 10), L.belt, { y: M.spine }), 0.76)); // the girdle
   body.add(mesh(box(0.04, 0.05, 0.02), 0xb08d4f, { y: M.spine, z: 0.118 })); // its buckle
   body.add(mesh(box(0.075, 0.1, 0.05), tone(L.belt, 0.86), { x: -0.135, y: 0.02, z: 0.08, rz: 0.12 })); // a purse at her right hip
+  if (L.tally) {
+    // a hazel tally on a thong at her left hip, its notches cut across the face of it
+    body.add(mesh(box(0.022, 0.15, 0.022), 0xb59a68, { x: 0.142, y: -0.025, z: 0.07, rz: -0.1 }));
+    for (let n = 0; n < 4; n++) body.add(mesh(box(0.026, 0.006, 0.01), 0x5a4428, { x: 0.142 + n * 0.0016, y: 0.02 - n * 0.026, z: 0.081, rz: -0.1, shadow: false }));
+  }
   // her apron: a plain cloth hung from the girdle (this, its head; the rest rides the skirt, below)
   body.add(mesh(box(0.2, 0.1, 0.012), L.linen, { y: 0.035, z: 0.125, rx: -0.17 }));
 
@@ -132,14 +145,28 @@ export function buildWoman(look = {}) {
 
   // the work, lying on the apron in her lap (it rides the skirt, so it is there only seated)
   const lapCloth = new THREE.Group();
-  lapCloth.add(mesh(box(0.22, 0.19, 0.014), L.work, { y: -0.145, z: 0.172, rx: -0.12 }));
-  lapCloth.add(mesh(box(0.17, 0.012, 0.004), tone(L.work, 0.8), { y: -0.2, z: 0.182, rx: -0.12 })); // the hem she is turning
+  if (L.craft === 'shell') {
+    // a turned bowl stood on her lap, its shelled peas showing: its axis is the world's up once she sits
+    // (her thighs fold 1.22 rad on the seat that suits her, and the lap's own frame turns with them)
+    const bowl = new THREE.Group();
+    bowl.position.set(0, -0.135, 0.205);
+    bowl.rotation.x = 1.22;
+    bowl.add(mesh(cyl(0.095, 0.06, 0.065, 9), 0x9a7448));
+    bowl.add(mesh(cyl(0.083, 0.083, 0.012, 9), 0x7fa548, { y: 0.026 })); // the peas, near the brim
+    for (let i = 0; i < 3; i++) bowl.add(mesh(box(0.06, 0.012, 0.02), 0x6f9a44, { x: -0.03 + i * 0.03, y: 0.035, z: (i - 1) * 0.025, ry: i * 1.1 })); // a few pods not yet split
+    lapCloth.add(bowl);
+  } else {
+    lapCloth.add(mesh(box(0.22, 0.19, 0.014), L.work, { y: -0.145, z: 0.172, rx: -0.12 }));
+    lapCloth.add(mesh(box(0.17, 0.012, 0.004), tone(L.work, 0.8), { y: -0.2, z: 0.182, rx: -0.12 })); // the hem she is turning
+  }
   lapCloth.visible = false;
   skirtUpper.add(lapCloth);
   // …and where it falls over her knees (this part rides the lower skirt, which hangs plumb)
   const lapFall = new THREE.Group();
-  lapFall.add(mesh(box(0.22, 0.05, 0.05), tone(L.work, 0.95), { y: 0.01, z: 0.17 }));
-  lapFall.add(mesh(box(0.17, 0.07, 0.012), tone(L.work, 0.9), { x: 0.02, y: -0.04, z: 0.196, rx: -0.12, rz: 0.06 }));
+  if (L.craft !== 'shell') {
+    lapFall.add(mesh(box(0.22, 0.05, 0.05), tone(L.work, 0.95), { y: 0.01, z: 0.17 }));
+    lapFall.add(mesh(box(0.17, 0.07, 0.012), tone(L.work, 0.9), { x: 0.02, y: -0.04, z: 0.196, rx: -0.12, rz: 0.06 }));
+  }
   lapFall.visible = false;
   skirtLower.add(lapFall);
 
@@ -157,8 +184,8 @@ export function buildWoman(look = {}) {
   // short lumps turned against one another (a straight run of it reads as a
   // strap), tied off with a thread of weld yarn. It lies on the chest: her
   // head turns above it.
-  chest.add(mesh(box(0.13, 0.07, 0.07), L.hair, { x: 0.02, y: 0.455, z: -0.075 })); // the hair at her nape
-  const plait = [
+  if (L.headdress !== 'veil') chest.add(mesh(box(0.13, 0.07, 0.07), L.hair, { x: 0.02, y: 0.455, z: -0.075 })); // the hair at her nape
+  const plait = L.headdress === 'veil' ? [] : [
     [0.075, 0.468, -0.045, 0.038],
     [0.118, 0.452, 0.012, 0.037],
     [0.136, 0.412, 0.062, 0.035],
@@ -171,8 +198,10 @@ export function buildWoman(look = {}) {
     lump.scale.y = 1.25;
     chest.add(lump);
   });
-  chest.add(mesh(cyl(0.027, 0.027, 0.022, 6), L.tie, { x: 0.124, y: 0.212, z: 0.121 }));
-  chest.add(mesh(new THREE.ConeGeometry(0.026, 0.05, 5), tone(L.hair, 1.1), { x: 0.123, y: 0.178, z: 0.121, rx: Math.PI }));
+  if (plait.length) {
+    chest.add(mesh(cyl(0.027, 0.027, 0.022, 6), L.tie, { x: 0.124, y: 0.212, z: 0.121 }));
+    chest.add(mesh(new THREE.ConeGeometry(0.026, 0.05, 5), tone(L.hair, 1.1), { x: 0.123, y: 0.178, z: 0.121, rx: Math.PI }));
+  }
 
   const makeArm = (s) => {
     const upper = new THREE.Group();
@@ -193,10 +222,20 @@ export function buildWoman(look = {}) {
 
   // the work carried, folded, in her left hand (when she has it with her and is on her feet)
   const bundle = new THREE.Group();
-  bundle.add(mesh(box(0.13, 0.075, 0.1), L.work, { y: -M.forearm - 0.01, z: 0.035 }));
-  bundle.add(mesh(box(0.11, 0.02, 0.085), tone(L.work, 0.88), { y: -M.forearm + 0.035, z: 0.035 }));
+  if (L.craft === 'shell') {
+    bundle.add(mesh(cyl(0.095, 0.06, 0.065, 9), 0x9a7448, { y: -M.forearm - 0.02, z: 0.04 })); // the bowl, held at her side
+    bundle.add(mesh(cyl(0.083, 0.083, 0.012, 9), 0x7fa548, { y: -M.forearm + 0.006, z: 0.04 }));
+  } else {
+    bundle.add(mesh(box(0.13, 0.075, 0.1), L.work, { y: -M.forearm - 0.01, z: 0.035 }));
+    bundle.add(mesh(box(0.11, 0.02, 0.085), tone(L.work, 0.88), { y: -M.forearm + 0.035, z: 0.035 }));
+  }
   bundle.visible = false;
   arms[1].fore.add(bundle);
+
+  // a pea pod, in the right hand between the basket and the bowl (shelling)
+  const pod = mesh(box(0.075, 0.016, 0.024), 0x6f9a44, { y: -M.forearm - 0.03, z: 0.02, keep: true, shadow: false });
+  pod.visible = false;
+  arms[0].fore.add(pod);
 
   const head = new THREE.Group();
   head.position.y = M.neck;
@@ -217,7 +256,7 @@ export function buildWoman(look = {}) {
   for (const s of [-1, 1]) {
     eyes.add(mesh(box(0.027, 0.036, 0.02), EYE, { x: s * 0.057, shadow: false }));
     head.add(mesh(box(0.044, 0.008, 0.02), tone(L.hair, 1.45), { x: s * 0.058, y: 0.199, z: 0.134, rz: s * -0.07, shadow: false })); // a light brow, well clear of the eye
-    head.add(mesh(box(0.03, 0.125, 0.08), L.hair, { x: s * 0.141, y: 0.158, z: 0.03 })); // her hair at the temple, down to the lobe of her ear
+    if (L.headdress !== 'veil') head.add(mesh(box(0.03, 0.125, 0.08), L.hair, { x: s * 0.141, y: 0.158, z: 0.03 })); // her hair at the temple, down to the lobe of her ear
   }
   head.add(mesh(box(0.034, 0.05, 0.042), tone(L.skin, 0.93), { y: 0.137, z: 0.15 })); // nose
   mouth.add(mesh(box(0.052, 0.013, 0.02), L.lips, { y: -0.0065, shadow: false }));
@@ -225,11 +264,23 @@ export function buildWoman(look = {}) {
   // knotted at the nape. (Pulled down to her brows it read, from across the
   // green, as an old woman's white hair: the dark hair is what gives her face
   // an edge against her own wall.)
-  head.add(mesh(new THREE.SphereGeometry(0.157, 8, 5, 0, Math.PI * 2, 0, 1.4), L.hair, { y: 0.153, rx: -0.35 }));
-  head.add(mesh(new THREE.SphereGeometry(0.163, 8, 5, 0, Math.PI * 2, 0, 1.45), L.linen, { y: 0.158, rx: -0.78 }));
-  head.add(mesh(box(0.07, 0.05, 0.05), tone(L.linen, 0.9), { y: 0.072, z: -0.15 })); // the knot
-  head.add(mesh(box(0.035, 0.07, 0.018), tone(L.linen, 0.93), { x: -0.04, y: 0.032, z: -0.158, rz: -0.6 })); // …and its two short ends
-  head.add(mesh(box(0.035, 0.065, 0.018), tone(L.linen, 0.97), { x: 0.04, y: 0.035, z: -0.156, rz: 0.6 }));
+  if (L.headdress === 'veil') {
+    // A wife's head: the wimple, a linen band wound under her chin and about her throat (her face framed in it),
+    // and over the crown a veil pinned at the brow, falling behind to her shoulders.
+    head.add(mesh(new THREE.SphereGeometry(0.163, 8, 5, 0, Math.PI * 2, 0, 1.62), L.linen, { y: 0.16, z: -0.008, rx: -0.12 })); // the veil over her crown, down to her brow
+    head.add(mesh(new THREE.CylinderGeometry(0.16, 0.172, 0.21, 9, 1, true), L.linen, { y: 0.06, z: -0.03 })); // …falling about the sides of her head
+    head.add(mesh(box(0.3, 0.27, 0.03), tone(L.linen, 0.95), { y: -0.04, z: -0.15, rx: 0.12 })); // …and down her back to the shoulders
+    head.add(mesh(cyl(0.118, 0.13, 0.11, 9), tone(L.linen, 1.04), { y: 0.03, z: 0.005 })); // the wimple: about her throat
+    const chin = mesh(cyl(0.1, 0.11, 0.05, 9), tone(L.linen, 1.04), { y: 0.075, z: 0.03, rx: 0.5 }); // …and up under her chin
+    chin.scale.z = 0.9;
+    head.add(chin);
+  } else {
+    head.add(mesh(new THREE.SphereGeometry(0.157, 8, 5, 0, Math.PI * 2, 0, 1.4), L.hair, { y: 0.153, rx: -0.35 }));
+    head.add(mesh(new THREE.SphereGeometry(0.163, 8, 5, 0, Math.PI * 2, 0, 1.45), L.linen, { y: 0.158, rx: -0.78 }));
+    head.add(mesh(box(0.07, 0.05, 0.05), tone(L.linen, 0.9), { y: 0.072, z: -0.15 })); // the knot
+    head.add(mesh(box(0.035, 0.07, 0.018), tone(L.linen, 0.93), { x: -0.04, y: 0.032, z: -0.158, rz: -0.6 })); // …and its two short ends
+    head.add(mesh(box(0.035, 0.065, 0.018), tone(L.linen, 0.97), { x: 0.04, y: 0.035, z: -0.156, rz: 0.6 }));
+  }
 
   // A rushlight, for after dark: a peeled rush dipped in fat, carried in her
   // right hand as she comes to her door or crosses to her bench — held at a
@@ -263,7 +314,7 @@ export function buildWoman(look = {}) {
   group.traverse((o) => {
     if (o.isMesh && o.material.vertexColors) o.material = cloth;
   });
-  return { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, cloth };
+  return { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, flame, cloth, pod, craft: L.craft };
 }
 
 // ---------- the animator ----------
@@ -306,6 +357,10 @@ const DRAWN = [-0.47, 0.4, 0.2]; // the needle hand at the top of its draw: out 
 const STITCH_AT = [0.0, 0.143, 0.248]; // where the thread leaves the cloth
 const THREAD = Math.hypot(DRAWN[0] - STITCH_AT[0], DRAWN[1] + 0.03 - STITCH_AT[1], DRAWN[2] - STITCH_AT[2]); // its length
 const LAP_Y = 0.136; // the slack of it lies no lower than this: the top of the work in her lap
+// Shelling (craft 'shell'): the right hand goes out to the basket of pods on the seat at her right, takes one, brings
+// it back over the bowl, and both hands split it there, a round each STITCH.
+const TO_BASKET = [-0.33, 0.07, 0.06]; // the pods, on the seat beside her right hip (the body's frame)
+const SPLIT_AT = [0.02, 0.2, 0.25]; // over the bowl, where her two hands meet to split a pod
 
 // rig: what buildWoman() returned. seatHeight: how far above the ground she
 // stands on the top of her seat is (FIGURE.seat suits her; 0.2 to 0.3 will do,
@@ -326,7 +381,8 @@ const LAP_Y = 0.136; // the slack of it lies no lower than this: the top of the 
 // knees, which stay where they were — so do her shins, her hem and her soles —
 // and seat 0 brings her up again over the same feet.
 export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.random() * 1e4 } = {}) {
-  const { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, cloth } = rig;
+  const { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, cloth, pod } = rig;
+  const shells = rig.craft === 'shell'; // her work is peas, not a seam: no needle to thread, no thread to lay
   // how far her thighs fold forward from the plumb to sit on THIS seat with her shins plumb and her soles flat
   const sitThigh = Math.acos(clamp((seatHeight + M.sitRise - M.shin) / M.thigh, 0.17, 0.62));
   const seatBack = M.thigh * Math.sin(sitThigh);
@@ -364,6 +420,9 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
   const qi = new THREE.Quaternion();
   const unlean = new THREE.Quaternion(); // out of the chest's own turn
   const drawn = new THREE.Vector3(...DRAWN);
+  const basket = new THREE.Vector3(...TO_BASKET);
+  const splitAt = new THREE.Vector3(...SPLIT_AT);
+  let podIn = false; // a pod in her hand (shelling)
   const stitchAt = new THREE.Vector3(...STITCH_AT);
   const belly = new THREE.Vector3();
   const shade = new THREE.Color();
@@ -451,7 +510,7 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     speak01 += ((speak ? 1 : 0) - speak01) * k(6);
     light01 += ((light && seat01 < 0.3 ? 1 : 0) - light01) * k(6);
     // now and then the thread runs out, and a new one is put to the needle — held up to the light to see the eye
-    if (sewing && eyeLeft <= 0 && (eyeIn -= dt) <= 0 && stitchT > 0.9) eyeLeft = THREADING;
+    if (sewing && !shells && eyeLeft <= 0 && (eyeIn -= dt) <= 0 && stitchT > 0.9) eyeLeft = THREADING;
     if (!sewing) eyeLeft = 0;
     if (eyeLeft > 0 && (eyeLeft -= dt) <= 0) eyeIn = 28 + Math.random() * 14;
     eye01 += ((eyeLeft > 0.35 ? 1 : 0) - eye01) * k(7);
@@ -520,7 +579,7 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
 
     // ----- where she looks: her head, and her shoulders a third of the way with it -----
     // left to itself: down at the needle, or level
-    let yaw = -0.12 * sew01 * (stitchT > 0.1 && stitchT < 0.6 ? 1 : 0.3) * (1 - eye01) - 0.33 * eye01; // her eyes go a little way with the needle
+    let yaw = (shells ? -0.35 * sew01 * Math.sin(Math.PI * clamp(stitchT / 0.5, 0, 1)) : -0.12 * sew01 * (stitchT > 0.1 && stitchT < 0.6 ? 1 : 0.3)) * (1 - eye01) - 0.33 * eye01; // her eyes go a little way with the needle (or to the basket)
     let pitch = (0.38 * sew01 + 0.05) * (1 - eye01) - 0.13 * eye01 - (rest > 0 ? 0.1 : 0); // bowed to her work — or lifted to the needle, held up to the light
     let turn = -0.3 * eye01; // (she turns to the light to thread her needle)
     if (gaze) {
@@ -559,7 +618,26 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       const down = mix(w, HANDS.lap[i], HANDS.sew[i], sew01);
       want[i].copy(up).lerp(down, seat01);
     }
-    if (sew01 > 0.01) {
+    podIn = false;
+    if (sew01 > 0.01 && shells) {
+      // one pod: out to the basket, taken up, brought back over the bowl, and split there with both hands
+      const p = stitchT;
+      let out = 0;
+      let take = 0;
+      let split = 0;
+      if (p < 0.26) out = ease(p / 0.26);
+      else if (p < 0.36) (out = 1), (take = Math.sin(((p - 0.26) / 0.1) * Math.PI));
+      else if (p < 0.6) out = 1 - ease((p - 0.36) / 0.24);
+      else if (p < 0.92) split = Math.sin(((p - 0.6) / 0.32) * Math.PI);
+      podIn = p > 0.31 && p < 0.86;
+      v.set(...HANDS.sew[NEEDLE]);
+      v.lerp(basket, out);
+      v.y += Math.sin(out * Math.PI) * 0.06 - take * 0.03; // over in a bow, and down into the basket
+      v.lerp(splitAt, split * 0.8);
+      want[NEEDLE].lerp(v, sew01);
+      want[1 - NEEDLE].lerp(w.copy(splitAt).setX(splitAt.x + 0.05), split * 0.8 * sew01); // the other hand comes up from the bowl's rim to meet it
+      want[1 - NEEDLE].y += Math.sin(p * Math.PI * 14) * 0.006 * split * sew01; // the pod worked open between thumbs
+    } else if (sew01 > 0.01) {
       // one stitch: the needle put in, drawn up and out till the thread is taut, and brought back
       const p = stitchT;
       let out = 0; // how far along the draw the needle hand is
@@ -601,7 +679,8 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     // The thread: from the stitch to its belly to the needle hand (a touch above the hand's middle). It is one
     // length, so the belly hangs by what is left over: nothing at the top of the draw, where it is taut — a hand's
     // depth and more as the needle comes back, when it lies slack on her lap. It stays while her needle is in hand.
-    const threaded = sew01 > 0.12 && seat01 > 0.9 && eye01 < 0.15;
+    pod.visible = podIn && sew01 > 0.5;
+    const threaded = !shells && sew01 > 0.12 && seat01 > 0.9 && eye01 < 0.15;
     thread[0].visible = thread[1].visible = threaded;
     if (threaded) {
       v.copy(hands[NEEDLE]);

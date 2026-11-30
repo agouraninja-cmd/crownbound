@@ -16,6 +16,7 @@ import { createCampfire } from './campfire.js';
 import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
 import { createThatcher } from '../folk/thatcher.js';
+import { createClerkwife } from '../folk/clerkwife.js';
 
 export { terrainHeight };
 
@@ -26,8 +27,8 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
 // market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
 // cartClock: () => Date — the moment her day is read from
-// folk: { flaxwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour (?flaxwife=);
-//         stranger: () => has he yet to meet her;
+// folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
+//         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
 //         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
 //         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
@@ -320,8 +321,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // The woman of the flax garth, the one neighbour who is at home: on her
   // bench, within, or at her door (src/folk/flaxwife.js). Her prompt hangs on
   // her, or on her door when she is within; main.js stages what E begins.
-  const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: folk.stranger });
+  const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: () => !!folk.stranger?.('flaxwife') });
   interactables.push(flaxwife.spot);
+  // …and the clerk's wife, Agnes, at the wayside house (src/folk/clerkwife.js): the same, at her own bench and door
+  const clerkwife = createClerkwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.clerkwife ?? null, stranger: () => !!folk.stranger?.('clerkwife') });
+  interactables.push(clerkwife.spot);
   // The thatcher, up his roof by day, on his stool of an evening, within at
   // night (src/folk/thatcher.js); his prompt hangs at his ladder's foot while
   // he is up it.
@@ -361,5 +365,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, thatcher, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, clerkwife, thatcher, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }
