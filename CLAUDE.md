@@ -272,7 +272,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   the next time he comes by) — and that first talk asks his name (`name` in the save: over his
   rank in the HUD, his to rewrite in the Tome).
   From then E at her is a visit (her greeting, what she is making, a word of advice by how his
-  day stands). When she is within, E at her door knocks and she comes to it — a rushlight in her
+  day stands, and her story — a widow who keeps the garth by free bench). When she is within, E at her door knocks and she comes to it — a rushlight in her
   hand after dark. A talk pays NOTHING — no XP, no coin, no stamina, no streak: a friend is not
   a quest. See "The First Friend" under Noted decisions.
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
@@ -1510,6 +1510,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): a light in his hand after dark (his hours keep him in the light by the
     six-to-six sun), a bed seen within (the houses have no insides), words of his own.
 
+- Her Story (2026-11-30), the owner: "make Mabel a widow who tells her story" (after asking how
+  she afforded her house and when women of her time married). A visit offers a third question,
+  "How did you come by this house?", once a visit like the others; she tells it whole each time
+  (`HER_STORY` in flaxwifeTalk.js, nine lines, each within the box's two rows). What is now
+  true of her, and should be kept to: the house was her husband Hugh's and his father's; a
+  fever took him four winters ago, in the lean weeks before harvest; no child of theirs lived;
+  the lord took their cow as the heriot; she holds the garth for her life by free bench (the
+  manor's custom for widows), paying rent at Michaelmas and her days at harvest; Hugh grew
+  barley, she put it all to flax; the reeve's brother has asked for her twice, and she will not
+  remarry — wed, the garth would go to her husband; as she is, it and her thread's earnings are
+  hers. (The leaning house in the east knot is also called `widow` — a different neighbour,
+  scenery only.) No rule, reward or save change: a talk still pays nothing.
+
 - Left Undone (2026-11-30), the owner asked what could replace undone deeds simply vanishing
   at midnight "to benefit the players actual life", and then "build your recommendation" (a
   morning card: carry it / make it smaller / let it go, and an optional reason). What a future
@@ -2242,6 +2255,12 @@ headlessly; everything else covered by the regression suite below.
   pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's
   screen. Details: "Left Undone" under Noted decisions.
 
+- [x] Post-v1 — "Her Story" (2026-11-30): Mabel is a widow, and tells how she came by her
+  house — Hugh's death, the heriot, keeping the garth by free bench, flax in place of barley,
+  and why she will not wed again. A visit's third question. No rule, reward or save change.
+  `neighbour` checks the new question and the story. Details: "Her Story" under Noted
+  decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2399,8 +2418,8 @@ headlessly; everything else covered by the regression suite below.
   him a guest's distance off; an empty name refused, `wat` kept as Wat, she met today, the
   "meeting" deed, the HUD, and nothing paid (coins, streak, levels, XP; stamina no higher);
   the E that says goodbye begins no second talk, the meeting told in two toasts, the eye put
-  back, her needle taken up; a friend's visit (three replies, advice, what she is making — a
-  hem, the flax, the dyes) writes no deed; told in she walks in and shuts her door, told out
+  back, her needle taken up; a friend's visit (four replies, advice, what she is making — a
+  hem, the flax, the dyes — and her story: husband, heriot, free bench) writes no deed; told in she walks in and shuts her door, told out
   she comes, and stops for a man who walks up to her ("afoot"); the Tome's name (one with
   markup in it kept as plain text, there and over his rank), rename and friend; a
   reload keeps both, her door then offers her by name and a greeting, not an introduction;
