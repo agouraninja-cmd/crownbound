@@ -147,6 +147,10 @@ export function renderGuide(guideBody) {
       <p class="muted">The board takes up to ${CONFIG.quests.dailyMax} daily deeds in a day, each done
       and paid on its own. The first one done claims the day — it feeds the fire and refills thy
       stamina; the rest pay their XP and coins and ask nothing more.</p>
+      <p class="muted">A deed left undone does not vanish in the night: the next morning it waits
+      at the top of the board under <i>Left Undone</i>. Carry it to today, make it smaller (a first
+      step thou couldst start in two minutes), or let it go — none costs anything. Say why it
+      didn&#8217;t happen, if thou wilt, and the board shows what most often stops thee.</p>
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>

@@ -649,10 +649,145 @@ try {
     await new Promise((r) => setTimeout(r, 2000));
     const morrow = await page.evaluate(() => {
       const st = window.__game.getState();
-      return { deeds: st.quests.daily.deeds, streak: st.streak.current, stamina: st.stamina.current };
+      return { deeds: st.quests.daily.deeds, streak: st.streak.current, stamina: st.stamina.current, undone: (st.quests.unfinished ?? []).map((u) => u.text) };
     });
     console.log('the morrow:', JSON.stringify(morrow));
+    if (morrow.undone.join() !== 'Read a chapter,Call home') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
     if (morrow.deeds.length !== 0 || morrow.streak !== 1 || morrow.stamina !== 240) errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
+  } else if (scenario === 'undone') {
+    // a blank save is made by the load; then yesterday is written into it by hand
+    const ymdAgo = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const rewind = (deeds, extra = {}) =>
+      page.evaluate(
+        (ymd, deeds, extra) => {
+          const s = JSON.parse(localStorage.getItem('crownbound_save'));
+          s.quests.daily = { date: ymd, deeds };
+          Object.assign(s.quests, extra);
+          s.stamina.date = s.counters.date = ymd;
+          localStorage.setItem('crownbound_save', JSON.stringify(s));
+        },
+        ymdAgo(1),
+        deeds,
+        extra
+      );
+    const look = () =>
+      page.evaluate(() => {
+        const st = window.__game.getState();
+        const block = document.querySelector('.quest-block[data-kind="undone"]');
+        return {
+          unfinished: st.quests.unfinished ?? [],
+          today: st.quests.daily.deeds,
+          misses: st.misses ?? [],
+          coins: st.coins,
+          xp: Object.values(st.stats).reduce((a, v) => a + v.xp + v.level * 1000, 0),
+          streak: st.streak.current,
+          block: !!block,
+          rows: block ? block.querySelectorAll('[data-undone]').length : 0,
+          nudges: block ? [...block.querySelectorAll('[data-undone]')].map((r) => !!r.querySelector('.undone-nudge')) : [],
+          pattern: document.querySelector('[data-undone-pattern]')?.textContent ?? '',
+          toasts: window.__toastLog ?? '',
+          first: document.querySelector('#quest-panel .quest-block')?.dataset.kind,
+        };
+      });
+    // every toast the page raises, kept (they leave the screen on their own)
+    await page.evaluateOnNewDocument(() => {
+      window.__toastLog = '';
+      const watch = () => {
+        const box = document.getElementById('toasts');
+        if (!box) return requestAnimationFrame(watch);
+        new MutationObserver((ms) => {
+          for (const m of ms) for (const n of m.addedNodes) window.__toastLog += n.textContent + ' | ';
+        }).observe(box, { childList: true });
+      };
+      watch();
+    });
+    const before = await look();
+    if (before.block) errors.push('undone: a fresh save shows a Left Undone block');
+
+    await rewind([
+      { text: 'Run two miles', completed: false },
+      { text: 'Read chapter three', completed: true, virtues: ['wis'] },
+      { text: 'Write the business plan', completed: false, missed: 1 },
+    ]);
+    await page.reload({ waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2500));
+    let u = await look();
+    console.log('waiting:', JSON.stringify({ unfinished: u.unfinished, toasts: u.toasts.slice(0, 200) }));
+    if (u.unfinished.length !== 2) errors.push(`undone: ${u.unfinished.length} deeds waiting, not 2`);
+    if (u.unfinished[0]?.text !== 'Run two miles' || u.unfinished[0]?.days !== 1) errors.push(`undone: the first waiting ${JSON.stringify(u.unfinished[0])}`);
+    if (u.unfinished[1]?.days !== 2) errors.push(`undone: a carried deed's days ${u.unfinished[1]?.days} != 2`);
+    if (u.today.length !== 0) errors.push('undone: today’s list is not bare');
+    if (!u.toasts.includes('2 deeds left undone yesterday')) errors.push('undone: no word at load of the deeds waiting');
+
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await new Promise((r) => setTimeout(r, 200));
+    u = await look();
+    if (!u.block || u.rows !== 2 || u.first !== 'undone') errors.push(`undone: the board's block (shown ${u.block}, rows ${u.rows}, first ${u.first})`);
+    if (u.nudges.join() !== 'false,true') errors.push(`undone: the nudge to make it smaller (${u.nudges.join()})`);
+    await page.screenshot({ path: 'scripts/smoke-undone.png' });
+
+    // carry the first, saying it was forgotten
+    const base = { coins: u.coins, xp: u.xp, streak: u.streak };
+    await page.click('[data-undone="0"] [data-reason="forgot"]');
+    await page.click('[data-undone="0"] [data-carry]');
+    u = await look();
+    if (u.today.length !== 1 || u.today[0].text !== 'Run two miles' || u.today[0].missed !== 1) errors.push(`undone: carried ${JSON.stringify(u.today)}`);
+    if (u.unfinished.length !== 1 || u.rows !== 1) errors.push('undone: the carried deed still waits');
+    if (u.misses.at(-1)?.fate !== 'carry' || u.misses.at(-1)?.reason !== 'forgot') errors.push(`undone: the miss kept ${JSON.stringify(u.misses.at(-1))}`);
+
+    // make the second smaller: unchanged words are refused, smaller ones posted afresh
+    await page.click('[data-undone="0"] [data-reason="big"]');
+    await page.click('[data-undone="0"] [data-shrink]');
+    await page.click('[data-undone="0"] [data-shrink-post]');
+    u = await look();
+    if (u.today.length !== 1 || u.unfinished.length !== 1) errors.push('undone: a blank "smaller" deed was posted');
+    await page.type('[data-undone="0"] [data-shrink-input]', 'Write the business plan'); // the same words
+    await page.click('[data-undone="0"] [data-shrink-post]');
+    u = await look();
+    if (u.today.length !== 1 || u.unfinished.length !== 1) errors.push('undone: an unchanged "smaller" deed was posted');
+    await page.$eval('[data-undone="0"] [data-shrink-input]', (el) => { el.value = ''; el.dispatchEvent(new Event('input')); });
+    await page.type('[data-undone="0"] [data-shrink-input]', 'Write the plan’s first paragraph');
+    await page.keyboard.press('Enter');
+    u = await look();
+    console.log('settled:', JSON.stringify({ today: u.today, misses: u.misses, pattern: u.pattern }));
+    if (u.today.length !== 2 || u.today[1].text !== 'Write the plan’s first paragraph' || u.today[1].missed) errors.push(`undone: the smaller deed ${JSON.stringify(u.today[1])}`);
+    if (u.block || u.unfinished.length) errors.push('undone: the block stays with nothing waiting');
+    if (u.misses.at(-1)?.fate !== 'shrink' || u.misses.at(-1)?.into !== 'Write the plan’s first paragraph' || u.misses.at(-1)?.reason !== 'big')
+      errors.push(`undone: the shrink kept ${JSON.stringify(u.misses.at(-1))}`);
+    if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
+
+    // a carried deed undone again is counted again; the same words are not listed twice;
+    // with today's board full, carrying is refused and letting go still works
+    await page.keyboard.press('Escape');
+    await rewind(
+      [
+        { text: 'Run two miles', completed: false, missed: 1 },
+        { text: 'Call the bank', completed: false },
+        { text: 'Call the bank', completed: false },
+      ],
+      { unfinished: [{ text: 'Stretch', from: ymdAgo(3), days: 1 }] }
+    );
+    await page.reload({ waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2500));
+    u = await look();
+    if (u.unfinished.map((x) => `${x.text}:${x.days}`).join() !== 'Stretch:1,Run two miles:2,Call the bank:1') errors.push(`undone: the second morning ${JSON.stringify(u.unfinished)}`);
+    await page.evaluate(() => window.__game.openPanel('board'));
+    for (const text of ['A', 'B', 'C', 'D', 'E']) {
+      await page.type('.quest-block[data-kind="daily"] [data-input]', text);
+      await page.click('.quest-block[data-kind="daily"] [data-post]');
+    }
+    u = await look();
+    const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
+    if (!carryOff) errors.push('undone: carry offered with today’s board full');
+    if (!u.pattern.includes('too big ×1') || !u.pattern.includes('forgot ×1')) errors.push(`undone: the pattern line "${u.pattern}"`);
+    for (let i = 0; i < 3; i++) await page.click('[data-undone="0"] [data-let]');
+    u = await look();
+    if (u.unfinished.length || u.block || u.today.length !== 5) errors.push(`undone: letting go (${u.unfinished.length} left, today ${u.today.length})`);
+    if (u.misses.filter((m) => m.fate === 'let').length !== 3) errors.push('undone: the let-go deeds not kept');
   } else if (scenario === 'tome') {
     // the Scribe: export a copy, doctor it, restore it, expect it back after reload
     const trip = await page.evaluate(() => {

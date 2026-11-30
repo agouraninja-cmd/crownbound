@@ -126,8 +126,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, virtues? } ] },  // today's deeds (≤ quests.dailyMax),
-                                                 //   each paid on its own; the list empties each local day
+    daily:  { date, deeds: [ { text, completed, virtues?, missed? } ] },  // today's deeds (≤ quests.dailyMax),
+                                                 //   each paid on its own; the list empties each local day.
+                                                 //   missed = days a carried deed had already gone undone
+    unfinished: [ { text, from, days } ],        // deeds left undone, waiting to be settled at the board
+                                                 //   (carry / make smaller / let go); absent = none
     weekly: { text, completed, weekStart },      // resets each Monday (local)
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
@@ -167,6 +170,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
+  misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
+              reason?: big|forgot|time|want, into? } ], //   the day it went undone; into = the smaller words);
+                                                        //   append-only, absent = none (no version bump)
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
@@ -1504,6 +1510,32 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): a light in his hand after dark (his hours keep him in the light by the
     six-to-six sun), a bed seen within (the houses have no insides), words of his own.
 
+- Left Undone (2026-11-30), the owner asked what could replace undone deeds simply vanishing
+  at midnight "to benefit the players actual life", and then "build your recommendation" (a
+  morning card: carry it / make it smaller / let it go, and an optional reason). What a future
+  session must know:
+  - The day's turn (`turnDailyList`, state.js — rollover and `postDaily` both call it) moves
+    every undone deed of the old list into `quests.unfinished` as `{ text, from, days }`,
+    `days` being how many days those words have gone undone (a carried deed carries `missed`).
+    The same words are never listed twice. A waiting deed nobody settled simply keeps waiting.
+    The load says how many were left ("2 deeds left undone yesterday wait at the Quest Board").
+  - The board shows them at its top, in a "Left Undone" block (panels.js `unfinishedBlock` /
+    `bindUnfinished`), one row each: an optional reason (Too big · Forgot · No time · Didn't
+    want to — `MISS_REASONS`), then Carry to today · Make it smaller · Let it go
+    (`settleUnfinished(i, fate, { text, reason })`). Make it smaller asks for a first piece he
+    could start in two minutes; unchanged or blank words are refused. Carry and smaller need
+    room on today's list (refused at the cap; let go always works). From two days undone the
+    row says it is probably too big and "Make it smaller" becomes the primary button.
+  - NOTHING IS PAID OR TAKEN: no XP, coins, streak or stamina either way (Claude's reading of
+    the owner's ADHD and "healthy" brief: penalties breed avoidance; partial credit would
+    cheapen the honor system). A carried deed done today pays as any deed.
+  - Each settling is kept in `misses`; `missReasons(30)` tallies the last 30 days' reasons and
+    the block ends with that pattern and one suggestion for the commonest (`REASON_HINTS`).
+  - Mabel's advice speaks of it first after a wound. The Charter's Law of the Land and
+    CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
+    `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
+    `[data-undone-pattern]`.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
@@ -2199,6 +2231,17 @@ headlessly; everything else covered by the regression suite below.
   software renderer (stills of him walking, at his door, his house lit and dark), not yet on
   the owner's screen. Details: "The Clerk Goes Home" under Noted decisions.
 
+- [x] Post-v1 — "Left Undone" (2026-11-30): a deed not done no longer vanishes at midnight.
+  Next morning it waits at the top of the Quest Board: carry it to today, make it smaller (a
+  first step — suggested once it has gone undone two days), or let it go, with an optional
+  one-tap reason (too big, forgot, no time, didn't want to). The board then shows what most
+  often stops him and one thing to try. Nothing is paid or taken either way. New optional
+  save fields `quests.unfinished`, `misses` (no saveVersion bump). Charter, Mabel's advice and
+  CROWNBOUND-Guide.docx (rebuilt) tell of it. New smoke scenario `undone`; `quests` checks the
+  morrow's waiting deeds. `undone`, `quests`, `rollover`, `guide`, `proving` and `neighbour`
+  pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's
+  screen. Details: "Left Undone" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2231,6 +2274,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block (screenshot → scripts/smoke-undone.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·

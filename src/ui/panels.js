@@ -6,6 +6,10 @@ import {
   completeDaily,
   removeDaily,
   dailyDeeds,
+  unfinishedDeeds,
+  settleUnfinished,
+  missReasons,
+  MISS_REASONS,
   shareXp,
   deedVirtues,
   postWeekly,
@@ -33,7 +37,7 @@ import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
-import { todayStr } from '../state/dates.js';
+import { todayStr, yesterdayStr } from '../state/dates.js';
 import { renderGuide } from './guide.js';
 import { renderMap } from './map.js';
 import { renderMiller } from './miller.js';
@@ -56,6 +60,9 @@ let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dism
 let editingEpic = false;
 let editingName = false; // the Tome's name is being rewritten
 let pendingImport = null; // { name, text } awaiting the player's confirmation
+// a deed left undone, being settled: its reason ticked, and whether it is being
+// made smaller (and the smaller words typed so far) — keyed by `from|text`
+const settling = new Map();
 
 const QUEST_TITLES = { daily: 'Daily Quests', weekly: 'Weekly Bounty', monthly: 'Monthly Campaign' };
 const QUEST_DONE_LINES = {
@@ -195,6 +202,124 @@ function dailyBlock(sub) {
     </div>`;
 }
 
+// ---------- left undone ----------
+
+// what each reason, when it is the commonest of late, suggests trying
+const REASON_HINTS = {
+  big: 'make them smaller from the start — a first step, not the whole climb.',
+  forgot: 'tie each to a time and a place: “after class, at the library.”',
+  time: 'post fewer, or smaller — two done beat five begun.',
+  want: 'ask whether each is truly thine own goal, or one thou thinkest thou shouldst have.',
+};
+
+const unfinishedKey = (u) => `${u.from}|${u.text}`;
+
+// Yesterday's deeds that were not done, waiting to be settled one by one:
+// carried to today, made smaller, or let go. Nothing is lost whichever is chosen.
+function unfinishedBlock() {
+  const list = unfinishedDeeds();
+  if (!list.length) return '';
+  const full = dailyDeeds().length >= CONFIG.quests.dailyMax;
+  const rows = list
+    .map((u, i) => {
+      const st = settling.get(unfinishedKey(u)) ?? {};
+      const when = u.from === yesterdayStr() ? '' : `<span class="undone-from">from ${deedDate(u.from)}</span>`;
+      const nudge =
+        u.days >= 2
+          ? `<p class="undone-nudge">Undone ${u.days} days now. That usually means it is too big to start — try making it smaller.</p>`
+          : '';
+      const reasons = Object.entries(MISS_REASONS)
+        .map(([k, name]) => `<button data-reason="${k}" class="${st.reason === k ? 'chosen' : ''}" aria-pressed="${st.reason === k}">${name}</button>`)
+        .join('');
+      const act = st.shrinking
+        ? `<p class="muted">What is the smallest first piece of it? Something thou couldst start in two minutes.</p>
+          <div class="row">
+            <input type="text" class="grow" data-shrink-input maxlength="120" value="${esc(st.draft ?? '')}"
+              placeholder="e.g. just the first step of it..." />
+            <button class="primary" data-shrink-post ${full ? 'disabled' : ''}>Post the smaller deed</button>
+          </div>
+          <div class="row right"><button class="tr-quiet" data-shrink-cancel>Never mind</button></div>`
+        : `<div class="row right undone-acts">
+            <button class="tr-quiet" data-let>Let it go</button>
+            <button data-shrink ${full ? 'disabled' : ''} class="${u.days >= 2 ? 'primary' : ''}">Make it smaller</button>
+            <button data-carry ${full ? 'disabled' : ''} class="${u.days >= 2 ? '' : 'primary'}">Carry to today</button>
+          </div>`;
+      return `<div class="deed-slot undone" data-undone="${i}">
+          <div class="quest-text">“${esc(u.text)}” ${when}</div>
+          ${nudge}
+          <div class="undone-why"><span class="muted">Why didn’t it happen? <span class="opt">(optional)</span></span>
+            <div class="stat-pick reason-pick">${reasons}</div></div>
+          ${act}
+        </div>`;
+    })
+    .join('');
+  // the pattern of late: why deeds go undone, and what that suggests
+  const tally = Object.entries(missReasons()).sort((a, b) => b[1] - a[1]);
+  const pattern = tally.length
+    ? `<p class="muted undone-pattern" data-undone-pattern>Of late, deeds go undone for: ${tally
+        .map(([k, n]) => `${MISS_REASONS[k].toLowerCase()} ×${n}`)
+        .join(' · ')}. Try this: ${REASON_HINTS[tally[0][0]]}</p>`
+    : '';
+  return `
+    <div class="quest-block undone-block" data-kind="undone">
+      <h2>Left Undone <span class="sub">no XP lost, whichever thou choosest</span></h2>
+      <p class="muted">Posted, and not done. A miss is a clue, not a crime — carry each to today, make it smaller, or let it go.</p>
+      ${full ? `<p class="muted">Today’s board is full (${CONFIG.quests.dailyMax} deeds). Take one down, or let these go.</p>` : ''}
+      ${rows}
+      ${pattern}
+    </div>`;
+}
+
+function bindUnfinished() {
+  for (const el of boardBody.querySelectorAll('[data-undone]')) {
+    const i = Number(el.dataset.undone);
+    const u = unfinishedDeeds()[i];
+    if (!u) continue;
+    const key = unfinishedKey(u);
+    const st = () => settling.get(key) ?? {};
+    const set = (patch) => settling.set(key, { ...st(), ...patch });
+    for (const btn of el.querySelectorAll('[data-reason]')) {
+      btn.addEventListener('click', () => {
+        set({ reason: st().reason === btn.dataset.reason ? null : btn.dataset.reason });
+        renderBoard();
+      });
+    }
+    const settle = (fate, text) => {
+      if (!settleUnfinished(i, fate, { text, reason: st().reason })) {
+        toast(fate === 'shrink' ? 'Write it smaller than it was.' : 'Today’s board is full.', 'grim');
+        return;
+      }
+      settling.delete(key);
+      sfx.page();
+      toast(
+        fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
+        fate === 'let' ? '' : 'gold'
+      );
+      renderBoard();
+    };
+    el.querySelector('[data-carry]')?.addEventListener('click', () => settle('carry'));
+    el.querySelector('[data-let]')?.addEventListener('click', () => settle('let'));
+    el.querySelector('[data-shrink]')?.addEventListener('click', () => {
+      set({ shrinking: true, draft: '' });
+      renderBoard();
+      el.ownerDocument.querySelector(`[data-undone="${i}"] [data-shrink-input]`)?.focus();
+    });
+    el.querySelector('[data-shrink-cancel]')?.addEventListener('click', () => {
+      set({ shrinking: false });
+      renderBoard();
+    });
+    const input = el.querySelector('[data-shrink-input]');
+    if (input) {
+      input.addEventListener('input', () => set({ draft: input.value }));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') settle('shrink', input.value);
+        e.stopPropagation(); // typing must not move the player
+      });
+      el.querySelector('[data-shrink-post]').addEventListener('click', () => settle('shrink', input.value));
+    }
+  }
+}
+
 function renderBoard() {
   const s = getState();
   const epic = s.quests.epic;
@@ -220,6 +345,7 @@ function renderBoard() {
         </div>`;
 
   boardBody.innerHTML = `
+    ${unfinishedBlock()}
     ${dailyBlock(`+${r.daily.xp} XP · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
       kind: 'weekly',
@@ -261,6 +387,7 @@ function openPicker(slot) {
 }
 
 function bindBoard() {
+  bindUnfinished();
   // posting: one box per kind (the daily's adds another deed to today's list)
   for (const block of boardBody.querySelectorAll('.quest-block[data-kind]')) {
     const kind = block.dataset.kind;
@@ -904,6 +1031,7 @@ function close() {
   editingEpic = false;
   editingName = false;
   pendingImport = null;
+  settling.clear();
   openWares.clear();
   resetTreasury();
   overlay.classList.add('hidden');

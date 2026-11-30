@@ -253,7 +253,13 @@ function rollover() {
   }
 
   if (state.quests.daily.date !== today) {
-    state.quests.daily = { date: today, deeds: [] }; // yesterday's deeds, done or not, come down
+    const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
+    if (left) {
+      messages.push({
+        text: left === 1 ? 'A deed left undone yesterday waits at the Quest Board.' : `${left} deeds left undone yesterday wait at the Quest Board.`,
+        style: '',
+      });
+    }
   }
 
   const ws = weekStartStr();
@@ -517,13 +523,95 @@ export function postDaily(text) {
   const t = text.trim();
   if (!t) return false;
   const today = todayStr();
-  if (state.quests.daily.date !== today) state.quests.daily = { date: today, deeds: [] };
+  if (state.quests.daily.date !== today) turnDailyList(today);
   const deeds = state.quests.daily.deeds;
   if (deeds.length >= CONFIG.quests.dailyMax) return false;
   deeds.push({ text: t, completed: false });
   save();
   emit('quests');
   return true;
+}
+
+// ---------- left undone (the morning's settling) ----------
+//
+// A deed posted and not done no longer simply vanishes at midnight: it waits
+// at the board, in `quests.unfinished`, for the player to choose what becomes
+// of it — carried to today, made smaller, or let go. None of the three costs
+// anything; the point is that a miss is looked at, not lost. Each choice (and
+// the reason, if one was given) is kept in `misses` for the pattern line.
+// Both fields are optional: absent = none (no saveVersion bump).
+
+export const MISS_REASONS = {
+  big: 'Too big',
+  forgot: 'Forgot',
+  time: 'No time',
+  want: 'Didn’t want to',
+};
+
+// the day turns over today's list: the undone go to wait at the board (once
+// each — the same words are not listed twice), and the list starts bare.
+// Returns how many were newly left waiting.
+function turnDailyList(today) {
+  const old = state.quests.daily;
+  const waiting = state.quests.unfinished ?? [];
+  let left = 0;
+  for (const d of old.deeds ?? []) {
+    if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) continue;
+    // `days`: how many days these words have now gone undone
+    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1 });
+    left += 1;
+  }
+  if (waiting.length) state.quests.unfinished = waiting;
+  state.quests.daily = { date: today, deeds: [] };
+  return left;
+}
+
+export function unfinishedDeeds() {
+  return state.quests.unfinished ?? [];
+}
+
+// Settle one deed left undone. fate: 'carry' (onto today's list as it was),
+// 'shrink' (onto today's list as `text`, a smaller first piece of it) or 'let'
+// (let go). `reason` is a key of MISS_REASONS, or nothing. Returns false — and
+// changes nothing — when today's list is full, or a shrink is blank or unchanged.
+export function settleUnfinished(index, fate, { text = '', reason = null } = {}) {
+  const list = unfinishedDeeds();
+  const u = list[index];
+  if (!u || !['carry', 'shrink', 'let'].includes(fate)) return false;
+  const today = todayStr();
+  if (fate !== 'let') {
+    if (state.quests.daily.date !== today) turnDailyList(today);
+    if (state.quests.daily.deeds.length >= CONFIG.quests.dailyMax) return false;
+    const t = fate === 'shrink' ? text.trim() : u.text;
+    if (!t || (fate === 'shrink' && t === u.text)) return false;
+    // carried, it remembers the days it has gone undone; made smaller, it starts afresh
+    state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days } : { text: t, completed: false });
+  }
+  list.splice(index, 1);
+  if (!list.length) delete state.quests.unfinished;
+  state.misses ??= [];
+  state.misses.push({
+    date: u.from,
+    text: u.text,
+    fate,
+    ...(reason && reason in MISS_REASONS ? { reason } : {}),
+    ...(fate === 'shrink' ? { into: text.trim() } : {}),
+  });
+  save();
+  emit('quests');
+  return true;
+}
+
+// why deeds have gone undone of late: { big: 3, forgot: 1, … } over the last `days`
+export function missReasons(days = 30, now = new Date()) {
+  const since = new Date(now);
+  since.setDate(since.getDate() - days);
+  const from = todayStr(since);
+  const tally = {};
+  for (const m of state.misses ?? []) {
+    if (m.reason && m.date >= from) tally[m.reason] = (tally[m.reason] ?? 0) + 1;
+  }
+  return tally;
 }
 
 // a deed posted in error is taken down — never one already done

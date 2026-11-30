@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, farmJob } from '../state/state.js';
+import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, unfinishedDeeds, farmJob } from '../state/state.js';
 
 // What the woman of the flax garth says: the introduction, and what a friend
 // says on every visit after. Each is a script for the speech box (ui/talk.js):
@@ -84,6 +84,7 @@ const HER_WORK = [
 function advice(now) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt — I can see it from here. A loaf from the chest by your cot will mend you, or a sleep on the cot itself.';
+  if (unfinishedDeeds().length) return 'Yesterday’s work still waits at the board, I’d wager. Carry it, cut it smaller, or let it go — but do choose.';
   if (deeds.length && !deeds.some((d) => d.completed)) return 'There is a deed of yours on the board, still waiting. Go and do it — then mark it done, and watch your fire catch.';
   if (!deeds.length) return 'Been to the board by the path today? Write up one thing you mean to do. A day asked nothing gives nothing back.';
   if (now.hour >= 21 || now.hour < 1) return 'It is late, and tomorrow is long. To your cot — be up before the dawn bell, and the whole day goes easier.';

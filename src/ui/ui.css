@@ -482,6 +482,17 @@ button:disabled {
 .grow { flex: 1; }
 
 .stat-pick { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* left undone: yesterday's deeds waiting to be carried, made smaller or let go */
+.undone-block { border-left: 3px solid var(--gold); }
+.undone-from { font-size: 13px; font-style: normal; color: var(--ink-faded); margin-left: 6px; }
+.undone-nudge { margin: 0 0 6px; font-size: 14px; color: var(--wax); }
+.undone-why { margin: 2px 0 8px; }
+.undone-why .opt { font-size: 12px; }
+.reason-pick { margin-top: 6px; gap: 6px; }
+.reason-pick button { min-width: 70px; font-size: 13px; padding: 3px 8px; }
+.undone-acts { flex-wrap: wrap; }
+.undone-pattern { margin-top: 10px; border-top: 1px dashed var(--parchment-edge); padding-top: 8px; }
 .stat-pick button { flex: 1; min-width: 90px; }
 
 /* the currently held choice in a pick row (mouse feel etc.) */
