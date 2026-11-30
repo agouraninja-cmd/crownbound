@@ -3552,7 +3552,9 @@ try {
       };
     });
     const read = () => page.evaluate(() => window.__pl.read());
-    const promptSays = (text, ms = 6000) =>
+    // (two frames first: a hidden or stale prompt keeps its last words, and he has just been set down elsewhere)
+    const promptSays = async (text, ms = 6000) =>
+      (await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))) ??
       page.waitForFunction((t) => { const el = document.getElementById('interact-prompt'); return !el.classList.contains('hidden') && el.textContent.includes(t); }, { timeout: ms, polling: 100 }, text).then(() => true, () => false);
     const pause = () => new Promise((r) => setTimeout(r, 350));
     const F = await page.evaluate(() => {
