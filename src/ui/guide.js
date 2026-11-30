@@ -76,16 +76,18 @@ export function renderGuide(guideBody) {
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
 
-  // the neighbours: twenty-four houses of scenery, and one woman who is at home (src/folk/)
+  // the neighbours: twenty-four houses of scenery, and two women who are at home (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Thy Neighbors</h2>
         <p class="muted">Four-and-twenty houses stand about the green and down the lanes, and their folk keep
-        to themselves — all but one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits
+        to themselves — all but two. At the flax garth, where dyed yarn hangs under the eaves, a woman sits
         sewing at her door: come near and she will speak to thee, and ask thy name (it is thine to
-        rewrite after, in the Tome). When she is within, knock — E at her door — and she will come.
-        She is a friend, not a quest: a talk with her earns no XP and no coin, only her word of how thy
-        day stands.</p>
+        rewrite after, in the Tome). At the clerk&#8217;s house on the north knoll his wife,
+        ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose: she keeps the
+        household&#8217;s purse, and will cut what coin came in, went out or was put by today into her
+        tally — that is, into the clerk&#8217;s day book. When either is within, knock — E at her door —
+        and she will come. They are friends, not quests: a talk earns no XP and no coin.</p>
       </div>`
     : '';
 
@@ -220,7 +222,7 @@ export function renderGuide(guideBody) {
       happens — putting money into savings fills the coffer at once. On the 1st of each month the
       clerk closes the month just ended by himself, from those entries, and seals it — fat if the
       pledge was kept, held if no ground was lost, bled if it was. A goal is won when a month closes
-      with thy savings at it.</p>
+      with thy savings at it. (The clerk&#8217;s wife will take the day&#8217;s entries at her bench, too.)</p>
     </div>
     ${farmSection}
     ${marketSection}

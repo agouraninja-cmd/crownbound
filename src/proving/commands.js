@@ -144,6 +144,7 @@ function places(world) {
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
+    wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
   };
 }
@@ -167,6 +168,16 @@ function takeItem(id) {
 }
 
 // ---------- the commands ----------
+
+// one of the folk made a stranger again: her meeting forgotten, and its deed struck from the history
+function forgetFolk(id) {
+  const s = getState();
+  if (s.folk) delete s.folk[id];
+  if (s.folk && !Object.keys(s.folk).length) delete s.folk;
+  const who = CONFIG.folk[id].name;
+  s.history = s.history.filter((h) => !(h.type === 'meeting' && h.questText.includes(who)));
+  commit('folk');
+}
 
 export const COMMANDS = [
   // ----- body -----
@@ -385,7 +396,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, clerk (his house).',
+    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, clerk (his house), wife (his wife’s bench).',
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
@@ -483,14 +494,35 @@ export const COMMANDS = [
       }
       if (word === 'forget') {
         if (!folkMet('flaxwife')) fail('She does not know thee yet.');
-        const s = getState();
-        delete s.folk;
-        s.history = s.history.filter((h) => h.type !== 'meeting');
-        commit('folk');
+        forgetFolk('flaxwife');
         game.stranger();
         return `She has never set eyes on thee.${heroName() ? ` (Thy name is kept — “name none” takes it away.)` : ''}`;
       }
       fail('neighbor out, neighbor in, neighbor free, or neighbor forget.');
+    },
+  },
+  {
+    name: 'wife',
+    also: ['clerkwife', 'agnes'],
+    group: 'The village',
+    usage: 'wife out | in | free | forget',
+    about: 'The clerk’s wife, Agnes: sat on her bench shelling peas, kept indoors, or given back to the clock — or made a stranger again. tp wife stands thee before her.',
+    run([word], game) {
+      const her = game.world.clerkwife;
+      if (word === 'out' || word === 'in') {
+        her.pin(word);
+        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes in and shuts her door, and stays within.';
+      }
+      if (word === 'free') {
+        her.pin(null);
+        return 'She keeps her own hours again.';
+      }
+      if (word === 'forget') {
+        if (!folkMet('clerkwife')) fail('She does not know thee yet.');
+        forgetFolk('clerkwife');
+        return 'She has never set eyes on thee. (What she cut in her tally stays in the day book.)';
+      }
+      fail('wife out, wife in, wife free, or wife forget.');
     },
   },
   {

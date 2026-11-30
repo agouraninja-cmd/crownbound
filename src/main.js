@@ -24,6 +24,8 @@ import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } fr
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
 import { introduce, visit as friendVisit, firstWords, parting, looksUp, STRANGER_SEEN, turnsBack, named, befriended } from './folk/flaxwifeTalk.js';
+import { clerkwifeOut } from './folk/clerkwife.js';
+import * as agnesTalk from './folk/clerkwifeTalk.js';
 import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
@@ -68,13 +70,18 @@ document.getElementById('app').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-// The woman of the flax garth keeps her own hours; ?flaxwife=in|out keeps her
-// indoors or on her bench whatever the hour (the smoke suite, and a look).
-const flaxwifeParam = new URLSearchParams(location.search).get('flaxwife');
+// The woman of the flax garth keeps her own hours, and so does the clerk's
+// wife; ?flaxwife=in|out (?clerkwife=in|out) keeps one indoors or on her bench
+// whatever the hour (the smoke suite, and a look).
+const folkParam = (id) => {
+  const p = new URLSearchParams(location.search).get(id);
+  return ['in', 'out'].includes(p) ? p : null;
+};
 
 const world = buildWorld(scene, market, skyClock, cartClock, {
-  flaxwife: ['in', 'out'].includes(flaxwifeParam) ? flaxwifeParam : null,
-  stranger: () => !folkMet('flaxwife'),
+  flaxwife: folkParam('flaxwife'),
+  clerkwife: folkParam('clerkwife'),
+  stranger: (id) => !folkMet(id),
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
@@ -595,17 +602,19 @@ function nearestAction() {
   return it;
 }
 
-// what E would do at her, or at her door
+// what E would do at one of the folk, or at her door
 function folkPrompt(a) {
-  const met = folkMet('flaxwife');
-  if (a.kind === 'knock') return met ? `knock at ${FOLK.name}’s door` : 'knock at the door';
-  return met ? `talk with ${FOLK.name}` : callLeft > 0 ? 'answer her' : 'greet thy neighbor';
+  const met = folkMet(a.id);
+  const name = CONFIG.folk[a.id].name;
+  if (a.kind === 'knock') return met ? `knock at ${name}’s door` : 'knock at the door';
+  if (a.id === 'clerkwife') return met ? `tell ${name} the day’s coin` : 'greet the clerk’s wife';
+  return met ? `talk with ${name}` : callLeft > 0 ? 'answer her' : 'greet thy neighbor';
 }
 
 function promptText(a) {
   const label =
     a.id === 'door' ? (world.door.isOpen ? 'close the door' : 'open the door')
-    : a.id === 'flaxwife' ? folkPrompt(a)
+    : CONFIG.folk[a.id] ? folkPrompt(a)
     : a.label;
   return `Press <b>E</b> — ${label}`;
 }
@@ -736,6 +745,39 @@ her.onGreet = () => {
   if (folkMet('flaxwife')) toast(looksUp(skyClock().getHours(), her.lit()), ''); // (a stranger gets her first words instead)
 };
 her.onSound = (kind, vol) => sfx[kind](vol);
+// The clerk's wife (src/folk/clerkwife.js): the same at her own bench and door,
+// but she calls to no one — a stranger who comes near gets a nod, and E begins
+// the introduction. A friend's talk is her tally: the day's coin, into the
+// Treasury's day book (clerkwifeTalk.js).
+const agnes = world.clerkwife;
+agnes.onGreet = () => toast(folkMet('clerkwife') ? agnesTalk.looksUp(skyClock().getHours(), agnes.lit()) : agnesTalk.strangerNod, '');
+agnes.onSound = (kind, vol) => sfx[kind](vol);
+// each of the folk, as a talk with her is staged: her body, and her words
+const FOLKS = {
+  flaxwife: {
+    body: her,
+    introduce,
+    visit: friendVisit,
+    parting,
+    turnsBack,
+    // the first time, what has come of it
+    met: () => {
+      setTimeout(() => toast(named(), ''), 500);
+      setTimeout(() => toast(befriended(), 'gold'), 1300);
+    },
+  },
+  clerkwife: {
+    body: agnes,
+    introduce: agnesTalk.introduce,
+    visit: agnesTalk.visit,
+    parting: agnesTalk.parting,
+    turnsBack: agnesTalk.turnsBack,
+    met: (named_) => {
+      if (named_) setTimeout(() => toast(named(), ''), 500); // (named by her: Mabel had not had his name)
+      setTimeout(() => toast(agnesTalk.befriended(), 'gold'), named_ ? 1300 : 500);
+    },
+  },
+};
 initTalk();
 
 let hailed = false; // she has spoken to him as he came by: not again till he has gone off and come back
@@ -814,20 +856,27 @@ function frameTalk(stage, seated) {
   orbitCam.setGaze(seated ? 0.6 : 0.75);
 }
 
-// A talk with her, staged: the keys let go of him, he steps to where a guest
-// stands, the two turn to one another, the eye comes round, and the speech box
-// runs her script — then all is put back as it was. how: 'hail' he has come up
-// to her call · 'talk' he pressed E at her · 'knock' he knocked at her door.
-async function visitHer(how) {
+// A talk with one of the folk, staged: the keys let go of him, he steps to
+// where a guest stands, the two turn to one another, the eye comes round, and
+// the speech box runs her script — then all is put back as it was. id: whose
+// ('flaxwife' | 'clerkwife') · how: 'hail' he has come up to her call · 'talk'
+// he pressed E at her · 'knock' he knocked at her door.
+const visitHer = (how) => visitFolk('flaxwife', how);
+async function visitFolk(id, how) {
   if (visiting || abed() || sleeping) return; // (spent, he is on his way to bed — not to be stopped for a talk)
+  const folk = FOLKS[id];
+  const her = folk.body; // (in here, "her" is whichever woman he is visiting)
   visiting = true;
   let mine = null; // the few steps he takes to a guest's place: this scene's own walk, and the only one it may call off
-  hailed = true; // she has spoken to him now, however this ends…
-  beckoned = false; // …and will not draw him into talk again till he has gone off and come back
-  callLeft = 0;
-  her.called(false);
+  if (id === 'flaxwife') {
+    hailed = true; // she has spoken to him now, however this ends…
+    beckoned = false; // …and will not draw him into talk again till he has gone off and come back
+    callLeft = 0;
+    her.called(false);
+  }
   const view = orbitCam.getView();
-  const knew = folkMet('flaxwife');
+  const knew = folkMet(id);
+  const hadName = !!heroName();
   player.setEnabled(false);
   player.invulnerable = true; // nothing bites a man mid-sentence
   showPrompt(null);
@@ -865,21 +914,27 @@ async function visitHer(how) {
     if (abed() || (how === 'knock' && (her.where() !== 'door' || !her.settled()))) return;
     her.engage();
     const cartHour = cartClock().getHours() + cartClock().getMinutes() / 60;
-    const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, lit: her.lit(), cartCloses: !!world.cart?.open() && cartHour >= CONFIG.shop.closes - 1 && cartHour < CONFIG.shop.closes };
-    await runTalk((t) => (knew ? friendVisit(t, { at, now }) : introduce(t, { at, now })), {
+    const clerk = world.exchequer.clerk;
+    const now = {
+      hour: skyClock().getHours(),
+      wounded: player.hp < player.maxHp - 0.01,
+      lit: her.lit(),
+      cartCloses: !!world.cart?.open() && cartHour >= CONFIG.shop.closes - 1 && cartHour < CONFIG.shop.closes,
+      husbandHome: clerk.where() === 'home' && !clerk.walking(), // (the clerk's wife: he is in, by the fire…)
+      husbandAbed: clerk.state().abed, // (…or abed)
+      onCut: () => sfx.coin(), // (the clerk's wife: a notch cut in her tally — the day book's own chink)
+    };
+    await runTalk((t) => (knew ? folk.visit(t, { at, now }) : folk.introduce(t, { at, now })), {
       onVoice: (who, on) => her.speaking(on),
       you: () => heroName() || 'You',
     });
     her.nod();
-    if (folkMet('flaxwife')) {
+    if (folkMet(id)) {
       // her word after him as he goes — and, the first time, what has come of it
-      callOut(FOLK.name, parting(now.hour), { seconds: 2.6 });
-      if (!knew) {
-        setTimeout(() => toast(named(), ''), 500);
-        setTimeout(() => toast(befriended(), 'gold'), 1300);
-      }
+      callOut(CONFIG.folk[id].name, folk.parting(now.hour), { seconds: 2.6 });
+      if (!knew) folk.met(!hadName);
     } else {
-      toast(turnsBack(at), ''); // he turned away before he had named himself
+      toast(folk.turnsBack(at), ''); // he turned away before they had met
     }
   } finally {
     her.release();
@@ -1127,8 +1182,8 @@ window.addEventListener('keydown', (e) => {
     openPanel('rack');
   } else if (a.id === 'miller') {
     millerGreeting();
-  } else if (a.id === 'flaxwife') {
-    visitHer(a.kind === 'knock' ? 'knock' : 'talk');
+  } else if (FOLKS[a.id]) {
+    visitFolk(a.id, a.kind === 'knock' ? 'knock' : 'talk');
   } else if (a.id === 'field') {
     workTheField();
   } else if (a.id === 'plough') {
@@ -1180,7 +1235,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, folk: { flaxwifeOut, clerkwifeOut, visitHer, visitFolk, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {
@@ -1219,6 +1274,7 @@ function step(dt) {
   world.miller.update(dt, player.pos);
   world.cart?.update(dt, player.pos, openPanelId() === 'shop'); // she will not pack up on him mid-purchase
   her.update(dt, player.pos);
+  agnes.update(dt, player.pos);
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then

@@ -34,6 +34,23 @@ const FIRE_WITHIN = new THREE.Color(0xe08a34);
 // day; after dark the hearth's light, by how well `lit` the house is (0–1).
 // A cold house's openings sink with the night — they are unlit pieces, and a
 // brown that is dark at noon would glow against a wall at midnight.
+// A door that more than one of the folk go in and out of (the clerk's house: he
+// and his wife). Each who uses it moves a leaf of their own and calls
+// hold(who, angle) every step; the door stands as open as the most open of
+// them asks. It answers 'creak' as it leaves its frame and 'shut' as it meets
+// it, so whoever moved it can make the sound.
+function shareDoor(pivot, swing) {
+  const holds = {};
+  let stands = 0;
+  return (who, angle) => {
+    holds[who] = angle;
+    const was = stands;
+    stands = Math.max(...Object.values(holds));
+    pivot.rotation.y = swing * stands;
+    return was < 0.02 && stands >= 0.02 ? 'creak' : was > 0 && stands === 0 ? 'shut' : null;
+  };
+}
+
 export function openingColour(lit, night, into) {
   return into.copy(DARK_WITHIN).multiplyScalar(1 - 0.8 * night).lerp(FIRE_WITHIN, night * lit);
 }
@@ -90,7 +107,7 @@ export function buildVillage(terrainHeight) {
       live.add(mount);
       const out = d.wall === 'back' ? -1 : 1; // (doorway() cuts front and back walls only)
       const sill = houseToWorld(plot, d.at, (out * plot.width) / 2);
-      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth };
+      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, hold: shareDoor(d.pivot, d.swing) };
     }
     for (const [name, m] of Object.entries(c.marks)) {
       const p = houseToWorld(plot, m.u, m.v);

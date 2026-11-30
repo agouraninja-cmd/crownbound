@@ -266,6 +266,31 @@ export const CONFIG = {
       outByNight: 0.4,
       pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
     },
+    // The clerk's wife, of the wayside house: she keeps the household's purse
+    // as he keeps the Exchequer's, and she will cut what came and went today
+    // into her tally — that is, into the Treasury's day book (clerkwifeTalk.js).
+    // By day she is often on the bench by her door, shelling peas from the
+    // garth; else she is within, and comes to a knock. She does not call out
+    // to strangers: a newcomer greets her (E).
+    clerkwife: {
+      name: 'Agnes',
+      husband: 'Walter', // the clerk, as she calls him (no one else in the village names him)
+      reach: 2.4, // how near her he may press E to talk
+      knock: 1.7, // how near the middle of her doorstep, to knock
+      notice: 6, // she looks up at him from this far
+      company: 6.5, // she does not get up and go while he is this near
+      // Her day, as Mabel's is reckoned (housewife.js outByClock): up with the
+      // clerk, abed when he is (CONFIG.clerk.abed — keep the two together:
+      // their windows go dark then), in for her dinner, and between, out on her
+      // bench by a chance of each slot.
+      up: 6.5,
+      abed: 20,
+      dinner: [12, 12.67],
+      slot: 25,
+      outByDay: 0.62,
+      outByNight: 0.35,
+      pace: 0.7,
+    },
   },
 
   // The sky keeps the hour of the player's own clock: the sun rises and sets
