@@ -91,6 +91,8 @@ export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, 
 // gestures  [{ dur, apply(k) }] with apply(0) = rest pose; picked at random
 // notice    how near the player must be to be watched and greeted
 // stroll    optional makeStroll controller — drives his position and body yaw
+//           (or anything with its pose / idle / update; one with away() true is
+//           out of sight — indoors — and neither watches nor greets)
 export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notice = 4, stroll = null }) {
   const staticPose = { x, z, bodyYaw: yaw + forward };
   const pose = () => (stroll ? stroll.pose() : staticPose);
@@ -124,7 +126,7 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
       sway.position.y = baseSwayY + Math.sin(t * tempo) * 0.012;
 
       // the head: watch the player when near, drift back to the work when not
-      const dist = p ? Math.hypot(p.x - at.x, p.z - at.z) : Infinity;
+      const dist = p && !stroll?.away?.() ? Math.hypot(p.x - at.x, p.z - at.z) : Infinity;
       let target = 0;
       if (dist < notice) {
         target = wrapAngle(Math.atan2(p.x - at.x, p.z - at.z) - at.bodyYaw);

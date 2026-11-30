@@ -221,6 +221,20 @@ export const CONFIG = {
     nameMax: 20, // letters a name may run to
   },
 
+  // The clerk of the Exchequer lives in the wayside house on the north knoll
+  // and keeps the day's hours (src/scene/clerk.js): out of his door and up to
+  // his counter in the morning, home again at dusk, and soon abed — his fire
+  // banked and his windows dark. The Treasury is not his to shut: E at the
+  // counter opens it at any hour, he there or not (most sittings are evening
+  // ones). Hours by the player's own clock.
+  clerk: {
+    comes: 7, // he sets out from his door for the booth
+    leaves: 18.5, // dusk: he shuts his ledger and walks home
+    abed: 20, // his windows go dark: he is abed till `rises`
+    rises: 6.5, // his fire stirred again, before he sets out
+    pace: 1.0, // his walk, units a second
+  },
+
   // The folk: villagers with a name, a home, a day of their own and a memory
   // of him (the owner's word for them: "elite NPCs") — as against the
   // villagers who only nod (the clerk, the miller, the keeper of the cart).

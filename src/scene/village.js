@@ -14,6 +14,8 @@ import { HOUSES } from './houses/index.js';
 //   colliders  one turned rect a house, and whatever in its yard stops a man
 //   smokes     [{ x, y, z }] where a lit hearth's smoke leaves a roof
 //   setNight   (0 day … 1 night) lights the doorways and windows from within
+//   setGlow    (house id, 0…1) how much of its hearth one house shows after dark (1 as built; the clerk’s
+//              goes dark when he is abed)
 //   sight      (x, y, z, dx, dy, dz, length) how far a line is clear of the houses — the camera's guard
 //   houses     [{ id, x, z, floor }] as stood (the smoke suite reads it)
 //   places     { [house id]: { [name]: { x, y, z, facing } } } the places a house marks for its people (c.mark)
@@ -38,13 +40,13 @@ export function openingColour(lit, night, into) {
 
 // Lift the unlit pieces (doorways, windows; embers) out of a built house as
 // geometry in the world, each carrying what `tint` says of its mesh.
-function gather(list, into, tint) {
+function gather(list, into, tint, id) {
   for (const m of list) {
     m.updateWorldMatrix(true, false);
     const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     geo.applyMatrix4(m.matrixWorld);
     for (const name of Object.keys(geo.attributes)) if (name !== 'position') geo.deleteAttribute(name);
-    into.push({ geo, value: tint(m) });
+    into.push({ geo, value: tint(m), id });
     m.parent.remove(m);
   }
 }
@@ -74,7 +76,7 @@ export function buildVillage(terrainHeight) {
     }
     rows.get(plot.row).add(c.g);
     c.g.updateMatrixWorld(true);
-    gather(c.openings, windows, (m) => m.userData.lit ?? 0);
+    gather(c.openings, windows, (m) => m.userData.lit ?? 0, plot.id);
     gather(c.embers, embers, (m) => m.material.color.clone());
     // a live door's leaf leaves the house before the row is baked: it is hung
     // on a mount that stands where its hinge stood, turned as its wall is
@@ -108,6 +110,8 @@ export function buildVillage(terrainHeight) {
 
   // every doorway and window in the village is one unlit mesh; night relights it
   let lit = null;
+  let night = 0;
+  const glows = {}; // { [house id]: 0…1 } — a house's hearth turned down; absent = as built
   if (windows.length) {
     const merged = mergeGeometries(windows.map((w) => w.geo), false);
     const colours = new Float32Array(merged.attributes.position.count * 3);
@@ -116,10 +120,10 @@ export function buildVillage(terrainHeight) {
     glow.name = 'village-windows';
     group.add(glow);
     const c = new THREE.Color();
-    lit = (night) => {
+    lit = () => {
       let o = 0;
       for (const w of windows) {
-        openingColour(w.value, night, c);
+        openingColour(w.value * (glows[w.id] ?? 1), night, c);
         for (let i = 0; i < w.geo.attributes.position.count; i++, o += 3) {
           colours[o] = c.r;
           colours[o + 1] = c.g;
@@ -128,7 +132,7 @@ export function buildVillage(terrainHeight) {
       }
       merged.attributes.color.needsUpdate = true;
     };
-    lit(0);
+    lit();
   }
   if (embers.length) {
     for (const e of embers) {
@@ -186,5 +190,14 @@ export function buildVillage(terrainHeight) {
     return clear;
   }
 
-  return { group, live, colliders, smokes, houses, places, doors, sight, setNight: (night) => lit?.(night) };
+  const setNight = (k) => {
+    night = k;
+    lit?.();
+  };
+  const setGlow = (id, k) => {
+    if ((glows[id] ?? 1) === k) return;
+    glows[id] = k;
+    lit?.();
+  };
+  return { group, live, colliders, smokes, houses, places, doors, sight, setNight, setGlow, glowOf: (id) => glows[id] ?? 1 };
 }

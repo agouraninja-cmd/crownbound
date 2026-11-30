@@ -5203,6 +5203,192 @@ try {
     await page.keyboard.press('Escape');
   }
 
+  if (scenario === 'clerk') {
+    // The clerk's day: at his counter by day, home in the wayside house by
+    // night. His clock is pinned through clerk.setClock (running on from the
+    // moment given) and his feet quickened (clerk.hurry) — the walk is ~30s.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`clerk: ${what}`);
+    };
+    const pin = (h, m) =>
+      page.evaluate(({ h, m }) => {
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        const t0 = performance.now();
+        window.__game.clerk.setClock(() => new Date(d.getTime() + performance.now() - t0));
+      }, { h, m });
+    const st = () => page.evaluate(() => {
+      const g = window.__game;
+      const c = g.clerk;
+      return { ...c.state(), glow: g.village.glowOf('wayside'), body: [c.collider.x, c.collider.z], toasts: window.__toastLog || [] };
+    });
+    const until = (fn, arg, ms = 30000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
+    await page.evaluate(() => {
+      window.__toastLog = [];
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+      }).observe(document.getElementById('toasts'), { childList: true });
+    });
+
+    // 0) the pure day
+    const day = await page.evaluate(() => {
+      const { clerkDay, clerkAbed, CONFIG } = window.__game;
+      const K = CONFIG.clerk;
+      return { noon: clerkDay(13), early: clerkDay(K.comes - 0.1), late: clerkDay(K.leaves + 0.01), abed: clerkAbed(K.abed + 0.5), up: clerkAbed(K.rises + 0.1), midnight: clerkAbed(0) };
+    });
+    console.log('his day:', JSON.stringify(day));
+    want(day.noon === 'booth' && day.early === 'home' && day.late === 'home', `clerkDay wrong ${JSON.stringify(day)}`);
+    want(day.abed && day.midnight && !day.up, `clerkAbed wrong ${JSON.stringify(day)}`);
+
+    // 1) his road: clear of every fixed collider, inside the world, from his counter to inside his door
+    const road = await page.evaluate(() => {
+      const g = window.__game;
+      const pts = g.clerk.road();
+      const moving = new Set([g.clerk.collider, ...(g.cart?.colliders ?? [])]);
+      const fixed = g.colliders.filter((c) => !moving.has(c) && c.x !== undefined && c.r !== undefined && c.r < 1.3); // circles (the booth's own, and the houses' rects, are entered on purpose at the ends)
+      let worst = Infinity;
+      let where = null;
+      let length = 0;
+      // the outdoor stretch only: from a pace out of the booth's side (index 3) to the doorstep (the third from last)
+      for (let i = 3; i < pts.length - 3; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.1);
+        length += Math.hypot(b.x - a.x, b.z - a.z);
+        for (let k = 0; k <= n; k++) {
+          const x = a.x + ((b.x - a.x) * k) / n;
+          const z = a.z + ((b.z - a.z) * k) / n;
+          for (const c of fixed) {
+            const d = Math.hypot(x - c.x, z - c.z) - c.r;
+            if (d < worst) { worst = d; where = { x: +x.toFixed(2), z: +z.toFixed(2), c: [c.x, c.z, c.r] }; }
+          }
+        }
+      }
+      return JSON.stringify({ n: pts.length, worst, where, length });
+    }).then(JSON.parse);
+    console.log('his road:', JSON.stringify(road));
+    want(road.n >= 8 && road.length > 15, `no real road home (${road.n} points, ${road.length.toFixed(1)} long)`);
+    want(road.worst > 0.25, `his road passes ${road.worst.toFixed(2)} from a collider at ${JSON.stringify(road.where)}`);
+
+    // 2) one in the afternoon: at his counter, his door ajar, his windows as built
+    let s = await st();
+    console.log('13:00:', JSON.stringify(s));
+    want(s.where === 'booth' && s.shown && !s.walking, `not at his counter at 13:00 ${JSON.stringify(s)}`);
+    const atBooth = { x: s.x, z: s.z };
+    want(s.glow === 1, 'his windows dimmed by day');
+
+    // 3) dusk: the ledger open, he waits; shut, he goes
+    await page.evaluate(() => window.__game.openPanel('treasury'));
+    await pin(18, 30);
+    await wait(1500);
+    s = await st();
+    want(s.where === 'booth' && !s.walking && s.holding, `he left with the ledger open ${JSON.stringify(s)}`);
+    // the player beside the booth to see him go (and hear of it)
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = g.clerk.places.GATE[2].x + 2.2;
+      g.player.pos.z = g.clerk.places.GATE[2].z - 1.5;
+    });
+    await page.keyboard.press('Escape');
+    await until(() => window.__game.clerk.walking());
+    s = await st();
+    console.log('setting off:', JSON.stringify(s));
+    want(s.walking && s.where === 'home', `he did not set off home at dusk ${JSON.stringify(s)}`);
+    await page.evaluate(() => window.__game.clerk.hurry(6));
+    // out of the booth and on his road: solid, moving, away from the counter
+    await until(() => { const c = window.__game.clerk; return Math.hypot(c.collider.x - c.state().x, c.collider.z - c.state().z) < 0.01; }, null, 15000);
+    s = await st();
+    console.log('on his road:', JSON.stringify(s));
+    want(Math.hypot(s.x - atBooth.x, s.z - atBooth.z) > 2, `he never left the booth ${JSON.stringify(s)}`);
+    want(Math.hypot(s.body[0] - s.x, s.body[1] - s.z) < 0.01, 'his collider does not follow him on his road');
+    // a look at him on his road: the player stood off to his side (not in his way), the eye beyond, over his shoulder
+    await page.evaluate(() => {
+      const g = window.__game;
+      const c = g.clerk.state();
+      g.clerk.hurry(0.0001);
+      const fx = Math.sin(c.facing);
+      const fz = Math.cos(c.facing);
+      g.player.pos.x = c.x + fz * 3.2 + fx * 2.2;
+      g.player.pos.z = c.z - fx * 3.2 + fz * 2.2;
+      g.orbitCam.setView(Math.atan2(g.player.pos.x - c.x, g.player.pos.z - c.z), 0.5, 3);
+    });
+    await wait(1500);
+    await page.screenshot({ path: 'scripts/smoke-clerk-road.png' });
+    await page.evaluate(() => window.__game.clerk.hurry(6));
+    // his door opens for him, and shuts behind him
+    const passes = s.passes;
+    const opened = await until((n) => window.__game.clerk.state().passes > n, passes, 40000);
+    want(opened, 'his door never opened for him');
+    const home = await until(() => { const c = window.__game.clerk.state(); return c.where === 'home' && !c.walking; }, null, 30000);
+    s = await st();
+    console.log('home:', JSON.stringify(s));
+    want(home && !s.shown && s.leaf < 0.05, `not in at his door, it shut ${JSON.stringify(s)}`);
+    want(s.body[0] > 1000, 'his collider left standing when he went in');
+    want(!s.abed && s.glow === 1, `abed already at half past six ${JSON.stringify(s)}`);
+
+    // 4) late: abed, his windows dark — and told to a player by his house
+    await page.evaluate(() => {
+      const g = window.__game;
+      const d = g.clerk.places.DOORSTEP;
+      g.player.pos.x = d.x + 3;
+      g.player.pos.z = d.z + 3;
+    });
+    await pin(await page.evaluate(() => Math.floor(window.__game.CONFIG.clerk.abed)), 30);
+    const abed = await until(() => window.__game.clerk.abed(), null, 10000);
+    s = await st();
+    console.log('abed:', JSON.stringify(s));
+    want(abed && s.glow < 0.2, `not abed with his windows dark at night ${JSON.stringify(s)}`);
+    want(s.toasts.some((t) => t.includes('abed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
+    want(s.toasts.some((t) => t.includes('home for the night')), `no word of him leaving (${JSON.stringify(s.toasts)})`);
+    await page.evaluate(() => { const g = window.__game; g.sky.setClock((() => { const d = new Date(); d.setHours(22, 0, 0, 0); return d; })()); });
+    await wait(1500);
+    await page.evaluate(() => {
+      // before his door, the eye behind the player looking at it: his windows dark, the neighbours' lit
+      const g = window.__game;
+      const d = g.clerk.places.door;
+      g.player.pos.x = d.x + Math.sin(d.facing) * 5.5 + Math.cos(d.facing) * 1.2;
+      g.player.pos.z = d.z + Math.cos(d.facing) * 5.5 - Math.sin(d.facing) * 1.2;
+      g.orbitCam.setView(d.facing, 0.3, 5.5);
+    });
+    await wait(800);
+    await page.screenshot({ path: 'scripts/smoke-clerk-night.png' });
+
+    // 5) morning: up, out of his door, down to his counter
+    await pin(6, 45);
+    await until(() => !window.__game.clerk.abed(), null, 10000);
+    s = await st();
+    want(!s.abed && s.glow === 1 && s.where === 'home' && !s.shown, `not up and indoors at a quarter to seven ${JSON.stringify(s)}`);
+    await pin(7, 0);
+    const out = await until(() => window.__game.clerk.state().shown, null, 10000);
+    want(out, 'he never came out in the morning');
+    const back = await until(() => { const c = window.__game.clerk.state(); return c.where === 'booth' && !c.walking; }, null, 60000);
+    s = await st();
+    console.log('back at work:', JSON.stringify(s));
+    want(back && Math.hypot(s.x - atBooth.x, s.z - atBooth.z) < 0.05, `not back at his counter ${JSON.stringify(s)}`);
+    want(s.leaf > 0.3 && s.leaf < 1, `his door not left ajar behind him (${s.leaf.toFixed(2)})`);
+
+    // 6) a load at night finds him home and abed, with no word said of it
+    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await wait(2500);
+    s = await st();
+    console.log('loaded at 23:00:', JSON.stringify(s));
+    want(s.where === 'home' && !s.shown && s.abed && s.glow < 0.2 && !s.walking, `a night load did not find him abed ${JSON.stringify(s)}`);
+    want(!(await page.evaluate(() => document.getElementById('toasts').textContent)).includes('clerk'), 'a word of the clerk on a night load');
+    // …and the Treasury still opens at his counter, he gone
+    await page.evaluate(() => {
+      const g = window.__game;
+      const t = g.layout.LAYOUT.exchequer;
+      g.player.pos.x = t.x + 2.0 * Math.cos(t.rotY);
+      g.player.pos.z = t.z - 2.0 * Math.sin(t.rotY);
+    });
+    await wait(900);
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    want((await page.evaluate(() => window.__game.openPanelId())) === 'treasury', 'the Treasury would not open at night');
+    await page.keyboard.press('Escape');
+  }
+
   await new Promise((r) => setTimeout(r, 1500));
 
   const info = await page.evaluate(() => window.__smoke || null);

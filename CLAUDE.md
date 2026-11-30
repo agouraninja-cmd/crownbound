@@ -49,7 +49,7 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (flaxwife.js is the one house lived in: a live door, her bench, the marks `seat` and `light`)
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (two are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — and wayside.js, the clerk's, a live door)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
@@ -60,8 +60,9 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+clerk), granary, miller, dummy mesh
+src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
+src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll
@@ -330,7 +331,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Treasury lives at the Exchequer — an open-fronted money-changer's booth by the path at
   (6.5, 3), counter toward the road (E at the counting table opens the Treasury panel). Checkered
   counting cloth, scales, coffer; the clerk behind it is mute scenery with a breathing sway
-  (world.exchequer.update) and is a natural v2 NPC candidate. The Tome's Wealth section shows
+  (world.exchequer.update) and is a natural v2 NPC candidate. Since The Clerk Goes Home
+  (2026-11-30) he walks home to the wayside house at dusk and back in the morning; the
+  Treasury still opens at the counter at any hour. The Tome's Wealth section shows
   coins only. Data model unchanged. (Lived briefly at the hovel's chest before getting its own
   building the same week.)
 - The Village Charter (post by the path at (1.2, 0.4), E → guide panel) is the in-game rule
@@ -1119,8 +1122,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     - north — `reeve` limewash · box · half-hip · straw, barge boards, the one louvre: the
       long house, a barn of its own gable-on behind, a fold yard with a pony, tally sticks ·
       `alewife` ochre · box · gable · straw: the ale-stake (a bush on a pole over the open
-      door), mash vat, jugs on a board · `wayside` daub · box · gable · straw: a family's
-      home and no trade (it was the smithy until 2026-11-29 — see "The Wayside House"): a
+      door), mash vat, jugs on a board · `wayside` daub · box · gable · straw: the clerk's
+      home, its front door live (2026-11-30, "The Clerk Goes Home"; no trade is shown there — it
+      was the smithy until 2026-11-29, see "The Wayside House"): a
       garth of beans and peas, wood under the back eave, a haycock, a dog-rose by the door ·
       `potter` clay wash · post · hip · heather: a domed kiln that smokes, boards of grey
       pots, wasters, a claypit.
@@ -1449,12 +1453,64 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Looks only; no rule, reward or save change. CROWNBOUND-Guide.docx rebuilt (its list of
   houses named the smithy).
 
+- The Clerk Goes Home (2026-11-30), the owner, pointing at the wayside house: "have this house be
+  the clerks house and make sure he walks back home and goes to bed during night time." The
+  Exchequer's clerk lives in the wayside house (map name "The clerk’s house"; its id stays
+  `wayside` — the house itself did not change, only who lives there). No rule, reward or save
+  changed. What a future session must know:
+  - His day is the clock's (src/scene/clerk.js, `CONFIG.clerk`): `clerkDay(h)` — 'booth' from
+    `comes` (7:00) to `leaves` (18:30, dusk), else 'home'; `clerkAbed(h)` — from `abed` (20:00)
+    to `rises` (6:30). Pure, nothing saved. Read from main.js `cartClock` (it runs on under
+    `?hour=`, as the chapwoman's does; the test world's clock moves it).
+  - The Treasury is NOT closed at night (Claude's choice: most sittings are evening ones and the
+    ledger is the owner's real money). E at the counter opens it at any hour, the clerk there or
+    not. He will not leave his counter while the Treasury panel is open (`clerk.held`, main.js);
+    he goes when it is shut.
+  - His figure was lifted out of the booth's bake into a group of his own
+    (`buildExchequer().clerk`), stood as before. He is robed, so he walks as the miller does: the
+    whole figure carried, a bob a step and a sway (rotation order 'YXZ', the sway about his own
+    forward line), his arms let down from the counter to swing at his sides (each arm's pivot is
+    at its middle, so `arms()` places it from the shoulder). At the counter alive.js still
+    breathes, turns his head, nods and fidgets him: the clerk controller is makeAlive's `stroll`
+    (pose / idle / update), and its new `away()` — out of sight indoors — stops the watching and
+    the greeting. The booth's +z side rail is gone: that is his way in and out, between the
+    table's end and his coffer.
+  - His road: the booth's open side (three hand-set points, `GATE`) → a route planned ONCE at
+    load by pathfind.js `planPath` round the fixed colliders (the miller's and the cart's left
+    out: they move) → his doorstep → sill → within. Today it is nearly one straight line up the
+    green past the Quest Board (clear of every collider by ~0.69). Move a structure on the green
+    and the `clerk` scenario says whether his road is still clear.
+  - His door is the wayside house's front door made live (`c.door(..., { live: true, open:
+    0.35 })` — the 0.35 must stay: it is only the old flat door's count of boards now, the
+    house's stream of chance). It stands ajar by day while he is out, opens wide for him, and is
+    shut behind him at night. The knock is Mabel's alone — E does nothing at his door, and the
+    house's collider is unchanged (no one goes in but him).
+  - Abed: once he is home and the hour is past `abed`, his house's openings are turned down to
+    `BANKED` (0: dark, as a cold house) — `village.setGlow(id, k)`, a per-house multiplier on each opening's `lit`
+    (village.js; `glowOf(id)` reads it). The hearth's smoke is left rising (a banked fire smokes).
+  - Going in he takes on the dark of the doorway (his own cloned materials, `dim()`, only while
+    he stands in the doorway itself — a first draft dimmed him anywhere behind his wall's line,
+    i.e. black across half the village). He is solid (a 0.3 circle) only while out on his road;
+    he stops for a player standing just ahead of him on his line.
+  - A load finds him where the clock says; a load within `LATE` (20 min) of a change finds him
+    setting out. A clock moved far (test world `time`) puts him where he belongs, unless the
+    player is within 25 paces — then he walks it, late.
+  - Toasts (main.js `onEvent`), only to a player near enough to see: setting off home, going in
+    at his door, his windows going dark ("He is abed."), at his counter in the morning; his
+    greeting while walking is "The clerk nods to thee on his way home." Nothing on a load.
+  - The Proving Ground: `tp clerk` (before his door). `time 18:29` / `time 6:59` show him go and
+    come. Not in the Charter (it is not a rule); CROWNBOUND-Guide.docx tells his hours (rebuilt;
+    its houses line no longer names the forge).
+  - Not done (ask first): a light in his hand after dark (his hours keep him in the light by the
+    six-to-six sun), a bed seen within (the houses have no insides), words of his own.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
   (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.
   The first of the folk arrived early too, 2026-11-29 — the woman of the flax garth, with a
-  day, a door and written words; v2 gives her and the others the AI's.)
+  day, a door and written words; v2 gives her and the others the AI's. The clerk got a home
+  and a day of his own on 2026-11-30, still without words.)
 - **v3 — Coin & Commerce**: festival mini-games, rotating cart stock, more gear tiers and home
   upgrades. (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
@@ -2129,6 +2185,20 @@ headlessly; everything else covered by the regression suite below.
   `sky` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the
   owner's screen.
 
+- [x] Post-v1 — "The Clerk Goes Home" (2026-11-30), the owner: "have this house be the clerks
+  house and make sure he walks back home and goes to bed during night time." The wayside house
+  is the Exchequer clerk's home. At dusk (6:30 PM) he shuts his ledger, comes out of the booth's
+  open side and walks home up the green; his door opens for him and shuts behind him; at 8 PM
+  his windows go dark — he is abed. At 7 AM he comes out of his door, pulls it to, and walks
+  back to his counter. He will not leave while the Treasury is open, and the Treasury opens at
+  any hour. Looks only; no rule, reward or save change. New: src/scene/clerk.js, `CONFIG.clerk`,
+  a per-house window glow (village.js `setGlow`), the clerk lifted out of the booth's bake,
+  `tp clerk`. CROWNBOUND-Guide.docx rebuilt. New smoke scenario `clerk`; it, `alive`,
+  `exchequer`, `village`, `sky`, the render, `proving`, `cart`, `neighbour` and `house` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`). Seen only in the
+  software renderer (stills of him walking, at his door, his house lit and dark), not yet on
+  the owner's screen. Details: "The Clerk Goes Home" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2294,6 +2364,14 @@ headlessly; everything else covered by the regression suite below.
   Ground's `neighbor` / `name` / `tp neighbor` (both spellings) and the true save unchanged
   (screenshots → scripts/smoke-neighbour-door.png, -bench.png, -call.png, -talk.png,
   -name.png, -visit.png, -afoot.png) ·
+  `clerk` the clerk's day: clerkDay / clerkAbed; his road home clear of every fixed collider
+  (> 0.25) and a real length; at his counter at 13:00, windows as built; at 18:30 with the
+  Treasury open he waits, shut he sets off; out of the booth and solid on his road; his door
+  opens for him and shuts behind him, his collider put away; not yet abed at half past six; at
+  night abed with his windows dark and the word of it told; at 6:45 up and still within; at 7:00
+  out of his door and back to the same spot at his counter, his door left ajar; a load at 23:00
+  finds him abed with no word said; the Treasury opens at night (screenshots →
+  scripts/smoke-clerk-road.png, -night.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

@@ -144,6 +144,7 @@ function places(world) {
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
+    clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
   };
 }
 
@@ -384,7 +385,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor.',
+    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, clerk (his house).',
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();

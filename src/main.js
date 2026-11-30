@@ -5,6 +5,7 @@ import { buildWorld } from './scene/world.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
 import { LAYOUT, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT } from './scene/cartday.js';
+import { clerkDay, clerkAbed } from './scene/clerk.js';
 import { createPlayer } from './player/player.js';
 import { WEAPON_LOOKS } from './player/playerMesh.js';
 import { KNOCK_RAPS } from './player/playerAnim.js';
@@ -653,13 +654,28 @@ function waymarkPlace() {
 }
 
 // the villagers mark your coming — once per visit, a nod and a quiet word
-world.exchequer.onGreet = () =>
-  toast(
-    loggedToday()
-      ? 'The clerk inclines his head.'
-      : 'The clerk looks up. Any coin come or gone today?',
-    ''
-  );
+world.exchequer.onGreet = () => {
+  const clerk = world.exchequer.clerk;
+  if (clerk.walking()) {
+    toast(clerk.where() === 'home' ? 'The clerk nods to thee on his way home.' : 'The clerk bids thee good morrow on his way to the booth.', '');
+    return;
+  }
+  toast(loggedToday() ? 'The clerk inclines his head.' : 'The clerk looks up. Any coin come or gone today?', '');
+};
+// The clerk keeps the day's hours (src/scene/clerk.js): he will not leave his
+// counter while the player is at the ledger, and what he does is told only to
+// a player near enough to see it.
+world.exchequer.clerk.held = () => openPanelId() === 'treasury';
+world.exchequer.clerk.onSound = (kind, vol) => sfx[kind](vol);
+world.exchequer.clerk.onEvent = (kind, near) => {
+  const line = {
+    leaves: 'The clerk shuts his ledger and sets off home for the night.',
+    home: 'The clerk goes in at his door and shuts it behind him.',
+    abed: 'The clerk’s fire is banked and his windows go dark. He is abed.',
+    comes: 'The clerk is at his counter.',
+  }[kind];
+  if (line && near < (kind === 'abed' ? 18 : 12)) toast(line, '');
+};
 world.miller.onGreet = () => {
   // a stranger gets no passing wave: the miller's introduction is his greeting
   if (introductions && (!hasMet('miller') || openPanelId() === 'miller')) return;
@@ -1164,7 +1180,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {

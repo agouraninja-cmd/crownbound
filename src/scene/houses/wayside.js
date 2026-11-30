@@ -2,13 +2,16 @@ import { span, lump } from '../toft.js';
 import { mesh, tone } from '../meshUtils.js';
 import { box, WOOD_DARK } from '../kit.js';
 
-// The wayside house: a family's home by the road out of the green, and no
-// more than that. Nobody here keeps a trade: they hold their strips in the
-// fields like most of the village, and the house shows it. Daub on a frame of
-// grey oak under a straw roof a few winters old, a garth of beans and peas
-// fenced from the hens, the winter's wood stacked under the back eave, hay
-// for the beast, and the one thing done for its own sake: a dog-rose trained
-// up the wall by the door, over a bench to sit on of an evening.
+// The wayside house: the home of the Exchequer's clerk, by the road out of
+// the green. He keeps his trade at the booth by the path, not here — the house
+// is a plain one, and shows it. Daub on a frame of grey oak under a straw roof
+// a few winters old, a garth of beans and peas fenced from the hens, the
+// winter's wood stacked under the back eave, hay for the beast, and the one
+// thing done for its own sake: a dog-rose trained up the wall by the door,
+// over a bench to sit on of an evening. Its front door is live (village.js
+// lifts the leaf out): the clerk goes in at it at dusk and out of it in the
+// morning (src/scene/clerk.js). It keeps `open: 0.35` — the count of the old
+// flat door's boards, so the house weathers as it did.
 // (The plot was the smithy's until the smith was given a town of his own.
 // Its front yard stays low toward +u: the `sky` scenario's night camera
 // looks across it.)
@@ -47,12 +50,12 @@ function rose(c, wall, at) {
 
 export default {
   id: 'wayside',
-  name: 'The wayside house',
-  note: 'The wayside house — a family’s home and no more: beans in the garth, the winter’s wood under the eaves, a rose climbing by the door.',
+  name: 'The clerk’s house',
+  note: 'The clerk’s house — he keeps the Exchequer by day and comes home at dusk: beans in the garth, a rose climbing by the door.',
   build(c) {
     const [, doorAt] = c.plot.door;
     c.shell({ eave: 1.6, pitch: 50, walls: 'daub', frame: 'box', roof: 'gable', thatch: 'straw', moss: 1 }); // the common wash and the common grey oak
-    c.door(...c.plot.door, { open: 0.35 });
+    c.door(...c.plot.door, { live: true, open: 0.35 }); // the clerk's own (clerk.js)
     c.door('back', doorAt); // the passage runs straight through, as in most houses
     c.window('front', -1.4, { shutter: 'side', hinge: -1 });
     c.window('right', -1.0);

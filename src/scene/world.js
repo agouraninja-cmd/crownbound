@@ -13,6 +13,7 @@ import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
+import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
 
 export { terrainHeight };
@@ -84,24 +85,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const campfire = createCampfire();
   placeAt(campfire.group, LAYOUT.campfire, 0.7);
 
-  // the Exchequer booth; the clerk breathes, watches the path, and fidgets
-  // (alive.js drives it — update(dt, playerPos) from main.js)
+  // the Exchequer booth (its clerk is set going further down, once every
+  // fixed collider is in the list: he walks home at dusk round all of them)
   const exch = buildExchequer();
   placeAt(exch.group, LAYOUT.exchequer, 1.35);
-  const exchequer = makeAlive({
-    x: LAYOUT.exchequer.x,
-    z: LAYOUT.exchequer.z,
-    yaw: LAYOUT.exchequer.rotY,
-    forward: Math.PI / 2, // he faces the counter on local +x
-    sway: exch.sway,
-    head: exch.head,
-    gestures: [
-      // counting the cloth: the right hand pats out coins in little rows
-      { dur: 1.8, apply: (k) => { exch.armR.rotation.z = -1.15 + Math.sin(k * Math.PI * 4) * 0.12 * Math.sin(k * Math.PI); } },
-      // reaching across to square the ledger
-      { dur: 1.5, apply: (k) => { exch.armL.rotation.z = -1.15 + Math.sin(k * Math.PI) * 0.4; } },
-    ],
-  });
+  scene.add(exch.clerk.group);
 
   // the miller minds his granary — the rat bounty finally has a face, and
   // rounds to walk: post → west corner → south corner, pausing to work at
@@ -256,6 +244,39 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     y: terrainHeight(hx, hz) + H.bed.topY,
     facing: 0,
   };
+
+  // The clerk: behind his counter by day, home in the wayside house by night
+  // (clerk.js) — he walks between the two by the clock, and is abed soon
+  // after he is home (his windows go dark). He breathes, watches, nods and
+  // fidgets at the counter as before (alive.js drives that); clerk.js carries
+  // him about. His day is read from the cart's clock: it runs on under ?hour=.
+  const ex = exch.clerk;
+  const clerk = createClerk({
+    figure: ex,
+    booth: LAYOUT.exchequer,
+    door: village.doors.wayside,
+    colliders,
+    avoid: [millerCollider, ...(cart?.colliders ?? [])], // they move: his road is planned round what does not
+    terrainHeight,
+    clock: cartClock,
+    glow: (k) => village.setGlow('wayside', k),
+  });
+  const exchequer = makeAlive({
+    x: LAYOUT.exchequer.x,
+    z: LAYOUT.exchequer.z,
+    yaw: LAYOUT.exchequer.rotY,
+    forward: Math.PI / 2, // he faces the counter on local +x
+    stroll: clerk,
+    sway: ex.sway,
+    head: ex.head,
+    gestures: [
+      // counting the cloth: the right hand pats out coins in little rows
+      { dur: 1.8, apply: (k) => { ex.armR.rotation.z = -1.15 + Math.sin(k * Math.PI * 4) * 0.12 * Math.sin(k * Math.PI); } },
+      // reaching across to square the ledger
+      { dur: 1.5, apply: (k) => { ex.armL.rotation.z = -1.15 + Math.sin(k * Math.PI) * 0.4; } },
+    ],
+  });
+  exchequer.clerk = clerk;
 
   const interactables = [
     { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
