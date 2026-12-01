@@ -551,6 +551,20 @@ try {
     if (!w.done) errors.push('weekly: not completed');
     if (w.history !== 2) errors.push(`weekly: history ${w.history} != 2`);
 
+    // monthly campaign taken down: posted in error, struck, nothing paid, the box back
+    await page.type('.quest-block[data-kind="monthly"] [data-input]', 'A campaign posted in error');
+    await page.click('.quest-block[data-kind="monthly"] [data-post]');
+    await page.click('.quest-block[data-kind="monthly"] [data-strike]');
+    const struckM = await page.evaluate(() => ({
+      text: window.__game.getState().quests.monthly.text,
+      coins: window.__game.getState().coins,
+      box: !!document.querySelector('.quest-block[data-kind="monthly"] [data-input]'),
+    }));
+    console.log('monthly struck:', JSON.stringify(struckM));
+    if (struckM.text !== '') errors.push(`monthly take-down: text left "${struckM.text}"`);
+    if (struckM.coins !== 60) errors.push(`monthly take-down: coins ${struckM.coins} != 60`);
+    if (!struckM.box) errors.push('monthly take-down: no box to post another');
+
     // monthly campaign: post, complete, train Influence (+300 XP -> level 3 with 0 spare)
     await page.type('.quest-block[data-kind="monthly"] [data-input]', 'Land the first paying client');
     await page.click('.quest-block[data-kind="monthly"] [data-post]');

@@ -2910,7 +2910,8 @@ headlessly; everything else covered by the regression suite below.
   weekly goal." A weekly bounty not yet done has a "Take down" button on the Quest Board, as a
   daily deed has: the bounty is cleared (`removeWeekly()`, state.js — never one already done) and
   the box to post another comes back the same week. Nothing paid or taken. The monthly campaign
-  has none (not asked). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
+  got the same the same day (`removeMonthly()`; the owner: "do the same for the monthly
+  campaign"). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
   passes (owner's machine, headless Edge).
 
 ### Session notes
