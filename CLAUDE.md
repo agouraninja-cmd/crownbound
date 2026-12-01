@@ -3090,7 +3090,13 @@ headlessly; everything else covered by the regression suite below.
   pills all at once. New: src/state/vow.js, src/ui/vow.js, `CONFIG.vow`, `vow` in the save (no
   saveVersion bump), the candle in the hovel, `#hud-candle`, the rest card's "The Vow", the Proving
   Ground's `vow` and `tp candle`. Charter ("The Vow") and CROWNBOUND-Guide.docx (rebuilt) tell of it.
-  New smoke scenario `vow`. Details: "The Vow" under Noted decisions.
+  New smoke scenario `vow`. `vow`, `house`, `market`, `rollover`, `tome`, `guide`, `proving`, `spent`,
+  `clerkwife`, `exchequer` and the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`,
+  one at a time). `house` first failed: the candle's E reached the corner where the chest is opened —
+  its spot was moved a step toward the ledger (`HOVEL.candle.reach`), and `house` and `market` (which
+  opens the chest from the same corner) pass since. Seen only in the software renderer, not yet on the
+  owner's screen; the candle on the shelf and the panel's breathing judged from stills.
+  Details: "The Vow" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
