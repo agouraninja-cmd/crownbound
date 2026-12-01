@@ -4632,6 +4632,16 @@ try {
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
     want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    // P opens the line with the whole list already shown, read from its top
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
+    await page.keyboard.press('p');
+    const listed = await page.evaluate(() => ({
+      open: !document.getElementById('proving-console').classList.contains('hidden'),
+      log: document.querySelector('#proving-console .pc-log').textContent,
+      typed: document.querySelector('#proving-console input').value,
+    }));
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');

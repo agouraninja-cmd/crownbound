@@ -3,6 +3,7 @@
 //   /            opens it (so does `). Enter runs the line; Esc, or Enter on
 //                an empty line, closes it. ↑ and ↓ walk back through what was
 //                typed, Tab finishes a command's name.
+//   P            opens it with every command listed (the same as typing help)
 //   help         lists every command (they live in commands.js)
 //   a; b; c      runs several, in order
 //
@@ -168,12 +169,22 @@ function enter() {
   recallAt = recall.length;
   sessionStorage.setItem(RECALL_KEY, JSON.stringify(recall));
   input.value = '';
+  answer(line, runLine(line));
+  drawClock();
+}
+
+// a line echoed and what it brought back
+function answer(line, shown) {
   const echo = show([{ text: `/ ${line}`, echo: true }]);
-  const shown = runLine(line);
   show(shown);
   // a long answer (help) is read from its top, not its tail
   if (shown.length > 6) logEl.scrollTop = echo.offsetTop - logEl.offsetTop;
-  drawClock();
+}
+
+// P: the line opened with every command already listed
+function openHelp() {
+  open();
+  answer('help', help());
 }
 
 // Tab finishes the first word, if only one command begins that way
@@ -240,7 +251,7 @@ export function initConsole(handle) {
   banner.innerHTML = `
     <b>The Proving Ground</b>
     <span>A test world. Thy true save is untouched.</span>
-    <span>Press <kbd>/</kbd> for commands</span>
+    <span>Press <kbd>/</kbd> for commands · <kbd>P</kbd> lists them all</span>
     <span id="proving-clock" class="hidden"></span>
     <button data-leave>Leave</button>`;
   banner.querySelector('[data-leave]').addEventListener('click', () => {
@@ -264,19 +275,22 @@ export function initConsole(handle) {
   input.addEventListener('keyup', (e) => e.stopPropagation());
   input.addEventListener('blur', close); // clicked away: back to the game
 
-  // `/` (or `) opens the line — not while writing in a panel's box, nor under a panel
+  // `/` (or `) opens the line, P opens it with every command listed — not
+  // while writing in a panel's box, nor under a panel
   window.addEventListener('keydown', (e) => {
-    if (e.key !== '/' && e.code !== 'Backquote') return;
+    const listAll = e.code === 'KeyP';
+    if (e.key !== '/' && e.code !== 'Backquote' && !listAll) return;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isOpen || game.busy()) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-    e.preventDefault(); // or the slash itself would be typed into the line
-    open();
+    e.preventDefault(); // or the key itself would be typed into the line
+    if (listAll) openHelp();
+    else open();
   });
 
   drawClock();
   setInterval(drawClock, 15000);
 
-  show([ok('The Proving Ground. Type help to see every command.')]);
+  show([ok('The Proving Ground. Type help (or press P) to see every command.')]);
   // what the last command said it would do, once the reload it asked for is over
   const note = takeNote();
   if (note) {
