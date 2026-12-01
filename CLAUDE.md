@@ -1011,7 +1011,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     at once. Its input stops key events reaching the game, and `typing(true)` lets go of the
     player and frees the mouse (so the first Esc closes the line instead of being spent on
     the pointer lock). `/` or the backquote opens it — not under a panel or mid-nap, but it
-    does abed.
+    does abed. P opens it with every command already listed, read from the top (2026-12-01,
+    the owner: "make the key p bring upp all of the different commands"; console.js
+    `openHelp`, the same list `help` gives). P is no key in the true world.
     Commands that only take hold on a load (nextday, market, copy, reset world, reset rats)
     reload the page and leave their line in sessionStorage to be shown on return.
   - `rouse()` (main.js) is for the console alone: stamina handed back gets him up from any
@@ -2541,6 +2543,12 @@ headlessly; everything else covered by the regression suite below.
   headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "The
   Pattern" under "Left Undone".
 
+- [x] Post-v1 — "The List at a Key" (2026-12-01), the owner: "in the proving ground make the key p
+  bring upp all of the different commands". In the test world, P opens the command line with
+  every command already listed (the same list `help` gives, read from its top); the banner says
+  so. P does nothing in the true world. No rule or save change. CROWNBOUND-Guide.docx rebuilt.
+  `proving` checks it and passes (cloud container, headless Chromium, `SMOKE_WAIT=load`).
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2642,6 +2650,7 @@ headlessly; everything else covered by the regression suite below.
   held and taken back, coins, streak, daily + reset, give/take, farm, tp (the board's prompt
   offered), stamina handed back on the road home and abed, own commands made / run with a
   word passed on / forgotten / kept through a reload and a wipe, built-in names refused,
+  `help` and P (the line opened with every command listed, nothing typed into it),
   `time`, `nextday` (the game's day moves, the streak holds; two missed nights kill it),
   `time real`, `market on`, `copy`, `reset world` — and at the end THE TRUE SAVE UNCHANGED to
   the letter, then `leave` back onto it (screenshot → scripts/smoke-proving.png) ·
