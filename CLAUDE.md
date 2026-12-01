@@ -2586,7 +2586,11 @@ headlessly; everything else covered by the regression suite below.
   and Walter are asleep"). The house's windows now go dark only when both are abed. No rule,
   reward or save change; the Exchequer's counter still takes the day's coin at any hour. Charter
   and CROWNBOUND-Guide.docx (rebuilt) say so. `clerk`, `clerkwife` (alone), `village`, `sky` and
-  the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). `neighbour` fails its
+  the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`); after merging The
+  Miller Speaks: `clerk`, `proving`, `shed`, `miller` (alone) and the render pass; `clerkwife`
+  then failed once alone on its DAYTIME knock (her greeting not seen within its 9 s) — replayed
+  by hand on the merged build, the knock at 1 PM brings her greeting in ~5 s and at 11 PM no one
+  comes and the asleep line is told, so the wait, not her door. `neighbour` fails its
   check after the reload ("a friend's door offers … knock at Mabel's door" — the prompt read
   inside 5 s of a reload) on plain `main` too, and here also the greeting that follows; a knock
   at Mabel's door replayed by hand on both builds behaves the same to the second (prompt in
