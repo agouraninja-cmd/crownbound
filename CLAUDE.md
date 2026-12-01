@@ -84,6 +84,7 @@ src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (C
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
 src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks
 src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
+src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, the strip's wage, numbers from config.js
 src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
@@ -98,7 +99,6 @@ src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, 
 src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
-src/ui/miller.js      the miller's introduction: the card shown the first time he is come near — his likeness (SVG) and his words, numbers from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
@@ -400,34 +400,38 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   it toasts a one-line tally of today's ratsKilled (`millerGreeting()` in main.js).
 - The Miller's Introduction (2026-11-28), the owner: "Add an introduction for the miller when
   you first meet him in the game." The first time the player ever comes within the miller's
-  notice (4 units — `MEET_RANGE`, main.js `stepMeeting`), he turns to the miller and a card
-  opens: the miller's likeness in ink and wash, and his own words — who he is, the bounty on
-  the rats, the wage on his strip, and that his coin is only coin (the sacred rule, told by
-  the man who pays). Its form was left to Claude. What a future session must know:
-  - It is a panel like any other (`openPanel('miller')`, src/ui/miller.js `renderMiller`),
-    so the sim is paused under it and Esc closes it; Enter and its one button ("Well met,
-    miller") close it too. Not E: a player walking up to press E for the tally would shut it
-    unread. Every number on it is read from config.js as it is shown.
-  - Once a save: `met.miller` (state.js `hasMet` / `meet`), set as the card OPENS — a card
-    shut unread is still an introduction made. Absent = not met, so an older save (the
-    owner's included) is introduced once on its next visit to the yard. `met` is keyed by
-    villager so the clerk and the chapman can have theirs the same way, if asked for.
-  - It waits its turn: only while the keys are the player's and he is on his feet (mode
-    `normal`, not airborne, not on the walk home spent) — never under another panel, over the
-    opening, abed, at work or sat by the fire. Come near at such a moment and it is said
-    as soon as he is free.
-  - His passing wave ("The miller raises a floury hand.") is left out on the visit he
-    introduces himself, and is his greeting on every load after. E beside him is unchanged —
-    the day's tally.
+  notice (4 units — `MEET_RANGE`, main.js `stepMeeting`), the miller stops him and says who he
+  is, the bounty on the rats, the wage on his strip, and that his coin is only coin (the sacred
+  rule, told by the man who pays). It began as a card (a panel with his likeness in SVG); on
+  2026-12-01 the owner asked "have the miller actually talk to you instead of the text pop up",
+  and it is now a TALK in the folk's speech box (ui/talk.js). What a future session must know:
+  - His words are src/folk/millerTalk.js `introduce(t)`: a script like the folk's, in his own
+    thee-and-thou voice (as the card had it), with three choices of reply (who he is / word
+    travels; where are the rats / I'll take that; what would I do / what does it pay) that
+    change a line or two, never what he tells. Every number is read from config.js as it is
+    said; lines ≤ ~118 letters. He knows the player's name if someone has it (Mabel's word, if
+    she met him). He asks for nothing and pays nothing. After it, a toast: E beside him for
+    the tally, the Map (M) for the strip — the card's old footer. The box calls him "The miller".
+  - main.js `meetMiller()` stages it as `visit()` stages a neighbour's talk: `visiting` (so the
+    keys, the camera's isUiOpen, the console's busy all wait), he steps to a guest's distance
+    (1.7–2.4), the eye comes round on the side away from the granary (`frameTalk`), the miller
+    stands and turns his body to him (`world.miller.attend(p)` → makeStroll's `attend`: while
+    set his rounds and errands simply wait), nods, and his head works while his lines are said
+    (makeAlive's `speaking(on)`, `nod()`). All is put back after; the keys 280 ms late.
+  - Once a save: `met.miller` (state.js `hasMet` / `meet`), set as the talk BEGINS — a talk left
+    with Esc is still an introduction made. Absent = not met, so an older save is introduced once.
+  - It waits its turn: only while he is `atLeisure()` (keys his, on his feet, mode `normal`, not
+    airborne, not hauling the plough), never under a panel, across another talk, on the walk
+    home spent, abed or over the opening. Come near at such a moment and it is said as soon as
+    he is free.
+  - His passing wave ("The miller raises a floury hand.") is left out on the visit he introduces
+    himself, and is his greeting on every load after. E beside him is unchanged — the tally.
   - `?intro=0` leaves the introduction out along with the opening and the cold fire
     (`introductions`, main.js): the smoke suite's other scenarios stand in his yard on blank
     saves. Only `miller` (and `intro`) load without it.
   - The test world is introduced on its own save; `reset miller` there forgets the meeting.
-  - Found on the way and fixed: his E-prompt never did follow him on his rounds. world.js
-    built `millerSpot` and moved it with him, but listed a second, fixed copy among the
-    interactables — so E only worked within reach of his post. The list now holds
-    `millerSpot` itself, and the `alive` scenario stands where only a spot that follows can
-    reach (it used to stand where the post's own reach still covered).
+  - Found on the way (2026-11-28) and fixed: his E-prompt never did follow him on his rounds
+    (world.js listed a fixed copy of `millerSpot`); the list now holds `millerSpot` itself.
   - Not in the Charter (it is not a rule). CROWNBOUND-Guide.docx tells it in the tour.
 - The miller walks his rounds (makeStroll in alive.js): post → yard's west corner → south corner,
   fixed waypoints pre-cleared of colliders (scatter is seeded RNG, so cleared once = cleared
@@ -2541,6 +2545,16 @@ headlessly; everything else covered by the regression suite below.
   headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "The
   Pattern" under "Left Undone".
 
+- [x] Post-v1 — "The Miller Speaks" (2026-12-01), the owner: "Have the miller actually talk to
+  you instead of the text pop up". The miller's introduction is no longer a card: he stops the
+  player, turns to him and talks in the speech box the folk use — who he is, two coins a tail
+  for the rats, the strip's wage — with replies to choose, his head working as he speaks, and a
+  toast after (E for the tally, M for the strip). Same words and numbers as the card, same
+  once-a-save rule (`met.miller`); no save change. src/ui/miller.js, its panel and CSS removed;
+  new src/folk/millerTalk.js, `meetMiller` (main.js), makeStroll `attend`, makeAlive
+  `speaking` / `nod`. `miller` smoke scenario rewritten for the talk. CROWNBOUND-Guide.docx
+  reworded. Details: "The Miller's Introduction" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2681,12 +2695,13 @@ headlessly; everything else covered by the regression suite below.
   wage once and E then only setting it down; the Charter's lines; spent with it in hand he
   lets go and turns for home (screenshot → scripts/smoke-plough.png) ·
   `miller` the miller's introduction: with `?intro=0` only his wave; on a true load nothing
-  from six paces, the card on coming near (the village named, the config numbers, his
-  likeness, the keys withheld, the player turned to him, the meeting saved, no wave told over
-  it), Enter closes it and it is not said twice, E beside him still tells the tally, the next
-  load has only the wave, a save without `met` is introduced once it is free (not under the
-  Charter) and his button closes it, the test world meets him on its own save and
-  `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
+  from six paces, the talk on coming near (no panel, the keys withheld, he steps to a guest's
+  distance and is turned to the miller, the meeting saved, no wave told over it), heard out
+  to the end (the village named, the config numbers, "better man"), the keys back and the
+  word after of the tally and the map, not said twice, E beside him still tells the tally, the
+  next load has only the wave, a save without `met` is introduced once it is free (not under
+  the Charter) and Esc part-way still keeps the meeting, the test world meets him on its own
+  save and `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
   `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
   eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
   rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
