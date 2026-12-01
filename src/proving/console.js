@@ -12,9 +12,8 @@
 //   make boost = level $1 20                        `boost wis` → level wis 20
 //   forget fresh
 //
-// Also drawn here: the banner that says, always, that this is the test world.
-import { COMMANDS, Refusal, clockText } from './commands.js';
-import { clockMoved, takeNote, worldUrl } from './proving.js';
+import { COMMANDS, Refusal } from './commands.js';
+import { takeNote } from './proving.js';
 import { toast } from '../ui/toasts.js';
 
 const OWN_KEY = 'crownbound_test_commands'; // { name: 'command; command' } — outside the save, so a wiped world keeps them
@@ -23,7 +22,7 @@ const MAX_LOG = 80;
 const MAX_DEPTH = 6; // how deep an own command may call other own commands
 
 let game; // main.js's handle on the running game
-let box, logEl, input, clockEl;
+let box, logEl, input;
 let isOpen = false;
 let recall = [];
 let recallAt = 0;
@@ -170,7 +169,6 @@ function enter() {
   sessionStorage.setItem(RECALL_KEY, JSON.stringify(recall));
   input.value = '';
   answer(line, runLine(line));
-  drawClock();
 }
 
 // a line echoed and what it brought back
@@ -230,14 +228,6 @@ function close() {
   game.typing(false);
 }
 
-// the banner tells the test world's hour once the clock has been moved
-function drawClock() {
-  const { days, ms } = clockMoved();
-  const moved = days !== 0 || Math.abs(ms) > 60000;
-  clockEl.textContent = moved ? `The clock is moved: ${clockText()}` : '';
-  clockEl.classList.toggle('hidden', !moved);
-}
-
 export function initConsole(handle) {
   game = handle;
   try {
@@ -246,18 +236,8 @@ export function initConsole(handle) {
     recall = [];
   }
 
-  const banner = document.createElement('div');
-  banner.id = 'proving-banner';
-  banner.innerHTML = `
-    <b>The Proving Ground</b>
-    <span>A test world. Thy true save is untouched.</span>
-    <span>Press <kbd>/</kbd> for commands · <kbd>P</kbd> lists them all</span>
-    <span id="proving-clock" class="hidden"></span>
-    <button data-leave>Leave</button>`;
-  banner.querySelector('[data-leave]').addEventListener('click', () => {
-    location.href = worldUrl(false);
-  });
-
+  // no banner on the screen (2026-12-01, the owner: "remove the thing that says
+  // proving ground in the top") — the tab's title still says which world this is
   box = document.createElement('div');
   box.id = 'proving-console';
   box.className = 'hidden';
@@ -265,11 +245,10 @@ export function initConsole(handle) {
     <div class="pc-log"></div>
     <div class="pc-line"><span>/</span><input type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command" /></div>
     <div class="pc-hint">Enter runs · Esc closes · ↑ the last line · Tab finishes a name · “help” lists every command</div>`;
-  document.body.append(banner, box);
+  document.body.append(box);
   document.title = 'Crownbound — the Proving Ground'; // the tab says which world it holds
   logEl = box.querySelector('.pc-log');
   input = box.querySelector('input');
-  clockEl = banner.querySelector('#proving-clock');
 
   input.addEventListener('keydown', onKey);
   input.addEventListener('keyup', (e) => e.stopPropagation());
@@ -286,9 +265,6 @@ export function initConsole(handle) {
     if (listAll) openHelp();
     else open();
   });
-
-  drawClock();
-  setInterval(drawClock, 15000);
 
   show([ok('The Proving Ground. Type help (or press P) to see every command.')]);
   // what the last command said it would do, once the reload it asked for is over

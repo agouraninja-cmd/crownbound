@@ -96,7 +96,7 @@ src/folk/householdWords.js  what the householders say, one entry a villager (WOR
 src/folk/householdTalk.js  their scripts for the speech box: householdWords(spec) → introduce / visit / the narrator's toasts; facts() gathers what the answers read
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
-src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget), the banner
+src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
 src/ai/sage.js        the Sage: Anthropic API names a completed deed's virtue; key kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
 src/ui/ui.css         parchment styling
@@ -999,7 +999,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Proving Ground (2026-11-16), asked for by the owner ("Create a Seperate Crown Bound world
   for Testing where I can create my own commands such as reset my stamina to full, Level me up
   to sage, etc"). A second world on the same page: `?test=1`. The Tome's last section is the
-  door both ways; the banner's Leave and the `leave` command go back. What a future session
+  door both ways; the `leave` command goes back. (There was a banner across the top with a Leave button; the owner had it removed, 2026-12-01 — the tab's title still names the world.) What a future session
   must know:
   - The separation is one constant. `SAVE_KEY` (proving.js) is `crownbound_save`, or in the
     test world `crownbound_test_save`, and state.js reads and writes nothing else. In the test
@@ -2966,6 +2966,12 @@ headlessly; everything else covered by the regression suite below.
   campaign"). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
   passes (owner's machine, headless Edge).
 
+- [x] Fix — "No Banner" (2026-12-01), the owner: "in the proving ground remove the thing that says
+  proving ground in the top". The test world's banner (its name, the keys, the moved clock, Leave)
+  is gone; the tab's title still says "the Proving Ground", `leave` and the Tome go back, and
+  `time` still tells the moved clock. No rule or save change. CROWNBOUND-Guide.docx rebuilt.
+  `proving` updated (checks the tab's title instead).
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3067,7 +3073,7 @@ headlessly; everything else covered by the regression suite below.
   against December, a known full moon and new moon, the wall clock read as is under an emulated New York
   clock (screenshots → scripts/smoke-sky-noon.png, -sunset.png, -dusk.png, -night.png) ·
   `proving` the test world: the true world has no command line, the Tome's door leads to
-  `?test=1`, a save of its own and the banner, `/` opens the line and typing there moves no
+  `?test=1`, a save of its own and the tab's title, `/` opens the line and typing there moves no
   one, then by command: stamina, rank (and `rank sage` refused), level, xp, the Coronation
   held and taken back, coins, streak, daily + reset, give/take, farm, tp (the board's prompt
   offered), stamina handed back on the road home and abed, own commands made / run with a
@@ -3266,6 +3272,10 @@ headlessly; everything else covered by the regression suite below.
   and for her to be settled on her bench after its reload, gives every prompt 15 s, the lines that
   follow a slow step (her first words, a friend's greeting, the knock's) 20 s, her going in and out
   30 s, and presses E at a friend's visit and the daytime knock only once the prompt is offered.
+- 2026-12-01: `miller` likewise (his word after the talk, the wave). It read the toast box itself,
+  and a toast can come and fade between two slow polls; it now keeps a log of every toast as it is
+  posted (a MutationObserver set at each load, as `clerkwife` has) and asks that, gives the talk,
+  the keys and his prompt 15–20 s, and presses E beside him only once his prompt stands.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of
