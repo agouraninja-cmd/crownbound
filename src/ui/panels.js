@@ -6,6 +6,7 @@ import {
   completeDaily,
   removeDaily,
   removeWeekly,
+  removeMonthly,
   dailyDeeds,
   unfinishedDeeds,
   settleUnfinished,
@@ -114,7 +115,8 @@ function crownText() {
 
 // A posted quest not yet done, in whichever state it stands: before the sage,
 // its virtues being chosen, or waiting to be marked. `strike` lets one of
-// today's deeds, or the week's bounty, posted in error be taken down.
+// today's deeds, the week's bounty or the month's campaign, posted in error,
+// be taken down.
 function waitingBody(slot, q, strike = false) {
   const text = `<div class="quest-text">“${esc(q.text)}”</div>`;
   if (judgingFor === slot) {
@@ -165,7 +167,7 @@ function waitingBody(slot, q, strike = false) {
   return `${text}
     ${plan}
     <div class="row right">
-      ${strike ? `<button class="tr-quiet" data-strike title="Take this ${daily ? 'deed' : 'bounty'} down">Take down</button>` : ''}
+      ${strike ? `<button class="tr-quiet" data-strike title="Take this ${daily ? 'deed' : slot === 'weekly' ? 'bounty' : 'campaign'} down">Take down</button>` : ''}
       ${daily && !q.plan ? '<button class="tr-quiet" data-plan-open title="Say when and where you will do it">When &amp; where?</button>' : ''}
       <button class="primary" data-complete>Mark Complete</button>
     </div>`;
@@ -208,7 +210,7 @@ function questSlot({ kind, q, sub, placeholder }) {
     return `
       <div class="quest-block" data-kind="${kind}" data-slot="${kind}">
         <h2>${QUEST_TITLES[kind]} <span class="sub">${sub}</span></h2>
-        ${waitingBody(kind, q, kind === 'weekly')}
+        ${waitingBody(kind, q, true)}
       </div>`;
   }
   return `
@@ -570,6 +572,7 @@ function bindBoard() {
       judgeSeq += 1;
       judgingFor = pickFor = planFor = planDraft = null;
       if (slot === 'weekly') removeWeekly();
+      else if (slot === 'monthly') removeMonthly();
       else removeDaily(slotIndex(slot));
       renderBoard();
     });

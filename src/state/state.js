@@ -746,6 +746,17 @@ export function postMonthly(text) {
   emit('quests');
 }
 
+// the month's campaign, posted in error or outgrown, is taken down — never one already done.
+// The board is then bare for another to be posted this month.
+export function removeMonthly() {
+  const q = state.quests.monthly;
+  if (!q.text || q.completed) return false;
+  state.quests.monthly = { text: '', completed: false, monthStart: monthStartStr() };
+  save();
+  emit('quests');
+  return true;
+}
+
 export function completeMonthly(virtues) {
   const keys = virtueList(virtues);
   const q = state.quests.monthly;

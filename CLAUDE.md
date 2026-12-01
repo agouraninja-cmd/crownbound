@@ -2962,7 +2962,8 @@ headlessly; everything else covered by the regression suite below.
   weekly goal." A weekly bounty not yet done has a "Take down" button on the Quest Board, as a
   daily deed has: the bounty is cleared (`removeWeekly()`, state.js — never one already done) and
   the box to post another comes back the same week. Nothing paid or taken. The monthly campaign
-  has none (not asked). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
+  got the same the same day (`removeMonthly()`; the owner: "do the same for the monthly
+  campaign"). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
   passes (owner's machine, headless Edge).
 
 ### Session notes
@@ -3260,6 +3261,11 @@ headlessly; everything else covered by the regression suite below.
   before the prompt stood and no knock happened. It now waits for the game and for her to be settled
   within before timing anything, gives the prompt 15 s and her greeting 20 s, and presses E only once
   the knock is offered. Passes alone there since.
+- 2026-12-01: `clerkwife` the same way (a stranger's prompt read 5 s after she was reached; her
+  greeting at a daytime knock in 9 s; "told in" and "wife out" under load). It now waits for the game
+  and for her to be settled on her bench after its reload, gives every prompt 15 s, the lines that
+  follow a slow step (her first words, a friend's greeting, the knock's) 20 s, her going in and out
+  30 s, and presses E at a friend's visit and the daytime knock only once the prompt is offered.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of
