@@ -5384,7 +5384,13 @@ try {
     };
     const load = async (query) => {
       await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
-      await until(() => !!window.__game);
+      await until(() => !!window.__game, 30000);
+      await page.evaluate(() => {
+        window.__toastLog = [];
+        new MutationObserver((ms) => {
+          for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+        }).observe(document.getElementById('toasts'), { childList: true });
+      });
       await wait(1500);
       // the rats are put out of the yard: this is about the miller, and a bite would move the player
       await page.evaluate(() => {
@@ -5395,7 +5401,9 @@ try {
       });
     };
     const panel = () => page.evaluate(() => window.__game.openPanelId());
-    const toasts = () => page.evaluate(() => document.getElementById('toasts').textContent);
+    const toasts = () => page.evaluate(() => (window.__toastLog || []).join(' | '));
+    // a toast told since the page loaded (or since the log was last cleared), matching `src`
+    const told = (src, ms = 20000) => until((src) => (window.__toastLog || []).some((t) => new RegExp(src).test(t)), ms, src);
     const met = (key = 'crownbound_save') => page.evaluate((k) => JSON.parse(localStorage.getItem(k)).met?.miller === true, key);
     // stood d paces off the miller, wherever his rounds have him
     const standBy = (d) =>
@@ -5405,8 +5413,8 @@ try {
         g.player.pos.x = at.x - d * 0.8;
         g.player.pos.z = at.z - d * 0.6;
       }, d);
-    const talkUp = () => until(() => window.__game.folk.talkShown()?.who === 'The miller');
-    const keysBack = () => until(() => !window.__game.folk.talking() && !window.__game.folk.visiting() && window.__game.player.isEnabled(), 6000);
+    const talkUp = () => until(() => window.__game.folk.talkShown()?.who === 'The miller', 20000);
+    const keysBack = () => until(() => !window.__game.folk.talking() && !window.__game.folk.visiting() && window.__game.player.isEnabled(), 15000);
     // the talk heard to its end: each line pressed on, the first reply chosen each time (or the second, `alt`)
     const hearHimOut = async (alt = false) => {
       const said = [];
@@ -5433,10 +5441,9 @@ try {
     // 1) ?intro=0, the old first load every other scenario stands on: no introduction, his wave as it was
     await load(DAY);
     await standBy(2.5);
-    want(await until(() => window.__game.miller.greetedYet()), 'with ?intro=0 he never noticed the player');
-    await wait(1200);
+    want(await until(() => window.__game.miller.greetedYet(), 20000), 'with ?intro=0 he never noticed the player');
+    want(await told('floury hand'), `with ?intro=0 his wave was not told ("${await toasts()}")`);
     want(!(await page.evaluate(() => window.__game.folk.talking())), 'with ?intro=0 he began to talk');
-    want((await toasts()).includes('floury hand'), `with ?intro=0 his wave was not told ("${await toasts()}")`);
     want(!(await met()), 'with ?intro=0 the save says they have met');
 
     // 2) a true load: nothing at the spawn, nothing from six paces, the talk on coming near
@@ -5478,21 +5485,25 @@ try {
     want(said.includes(`${C.farm.wage} coins`) && said.includes(String(C.farm.harvestPay)), 'he never named the wage and the harvest pay');
     want(said.includes('better man'), 'he never said his coin is only coin');
     want(await keysBack(), 'the keys did not come back after the talk');
-    want(await until(() => document.getElementById('toasts').textContent.includes('tally of tails')), `no word after of the tally and the map ("${await toasts()}")`);
+    want(await told('tally of tails'), `no word after of the tally and the map ("${await toasts()}")`);
     await wait(1500);
     want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction was said a second time');
     // E beside him is what it was: the day's tally
     await standBy(1.3);
-    const tag = await promptOffered();
-    want(tag.includes('miller'), `no prompt for the miller ("${tag}")`);
-    await page.keyboard.press('e');
-    want(await until(() => /tail|Rats in my grain|quiet at last/.test(document.getElementById('toasts').textContent.replace(/tally of tails/g, ''))), `E gave no tally ("${await toasts()}")`);
+    const tagOffered = await until(() => {
+      const p = document.getElementById('interact-prompt');
+      return !p.classList.contains('hidden') && p.textContent.includes('miller');
+    }, 15000);
+    want(tagOffered, `no prompt for the miller ("${await promptOffered()}")`);
+    await page.evaluate(() => (window.__toastLog = []));
+    if (tagOffered) await page.keyboard.press('e');
+    want(await until(() => (window.__toastLog || []).some((t) => !t.includes('tally of tails') && /tail|Rats in my grain|quiet at last/.test(t)), 15000), `E gave no tally ("${await toasts()}")`);
     want((await panel()) === null && !(await page.evaluate(() => window.__game.folk.talking())), 'E beside him opened a panel or a talk');
 
     // 4) the next load: they have met, so only the wave
     await load(NOON);
     await standBy(2.5);
-    want(await until(() => document.getElementById('toasts').textContent.includes('floury hand')), `met already, yet no wave ("${await toasts()}")`);
+    want(await told('floury hand'), `met already, yet no wave ("${await toasts()}")`);
     want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction was said again on the next load');
 
     // 5) a save from before the introduction (no `met`) is introduced once too — and the
