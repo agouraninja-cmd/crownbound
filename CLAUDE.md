@@ -3220,6 +3220,10 @@ headlessly; everything else covered by the regression suite below.
   and for her to be settled on her bench after its reload, gives every prompt 15 s, the lines that
   follow a slow step (her first words, a friend's greeting, the knock's) 20 s, her going in and out
   30 s, and presses E at a friend's visit and the daytime knock only once the prompt is offered.
+- 2026-12-01: `miller` likewise (his word after the talk, the wave). It read the toast box itself,
+  and a toast can come and fade between two slow polls; it now keeps a log of every toast as it is
+  posted (a MutationObserver set at each load, as `clerkwife` has) and asks that, gives the talk,
+  the keys and his prompt 15–20 s, and presses E beside him only once his prompt stands.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of
