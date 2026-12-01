@@ -5473,7 +5473,7 @@ try {
     // till he is up (src/scene/millerday.js) — the walk there, the door, the
     // walk back out, and what E at his shed says while he sleeps.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const until = (fn, ms = 10000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const until = (fn, ms = 10000, arg) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
     const want = (ok, what) => {
       if (!ok) errors.push(`shed: ${what}`);
     };
@@ -5575,10 +5575,9 @@ try {
     st = await night();
     console.log('up again:', JSON.stringify(st));
     want(!st.hidden && !st.inside && st.leaf === 0, `up, yet not out with his door shut (${JSON.stringify(st)})`);
+    // (he works a while at the corner he came back to — 4 to 10 s, as on any round — before walking on)
     const before = await page.evaluate(() => window.__game.miller.at());
-    await wait(9000);
-    const after = await page.evaluate(() => window.__game.miller.at());
-    want(Math.hypot(after.x - before.x, after.z - before.z) > 0.5, 'back out, he does not walk his rounds');
+    want(await until((b) => { const a = window.__game.miller.at(); return Math.hypot(a.x - b.x, a.z - b.z) > 0.5; }, 20000, before), 'back out, he does not walk his rounds');
 
     // 6) a load in the night finds him already abed — no walk to bed on every load
     await load('&hour=23');
