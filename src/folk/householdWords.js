@@ -13,6 +13,7 @@ import { CONFIG } from '../state/config.js';
 //
 //   place   where they are to be found, as the well-wife would send him there
 //   first   their first words to a stranger (the box calls them by their trade until they have named themselves)
+//   reply   what he says back — it tells them who he is, and asks who they are
 //   self    who they are — said once they are named
 //   hello   a friend greeted: at their work · at their ease
 //   work    what they are about, by the station they are found at (households.js `stations`, in order)
@@ -25,7 +26,8 @@ import { CONFIG } from '../state/config.js';
 export const WORDS = {
   reeve: {
     place: 'the reeve, in the long white house on the knoll',
-    first: 'You’re the one in the old hovel. I’d have come to you by week’s end — I come to everyone.',
+    first: 'So you are the one in the old hovel. I’d have come to you by week’s end — I come to everyone.',
+    reply: 'You come to everyone? Then you’d be the reeve.',
     self: ['Gilbert. Reeve of this village: I see the lord’s work done, and the village’s with it.', 'Keep your fences, pay what’s owed, and you’ll find me easy company, {you}. Most do.'],
     hello: ['{You}. Good — a man who shows his face. Half my work is finding the ones who don’t.', 'Evening, {you}. The day’s accounted for. Stand easy.'],
     work: [
@@ -34,7 +36,7 @@ export const WORDS = {
       'Looking over the fold. That pony is the lord’s, not mine — so she is fed before I am.',
       'Forking hay off the rick. I ask no man to fork what I won’t fork myself.',
     ],
-    ease: 'Cutting tomorrow’s tallies. A reeve’s evening: the same notches, on a softer seat.',
+    ease: 'Cutting fresh tallies. A reeve’s rest: the same notches, on a softer seat.',
     ask: 'What does a reeve look for in a man?',
     news: [
       'My brother has asked the widow at the flax garth twice. I told him: a woman who says no twice has said it.',
@@ -46,8 +48,9 @@ export const WORDS = {
   },
 
   alewife: {
-    place: 'the alewife, north of the green — look for the bush on a pole',
-    first: 'A new face! You’ll be the one from the hovel by the green. I wondered when you’d find my door.',
+    place: 'the alewife, up on the knoll — look for the bush on a pole',
+    first: 'A new face at my door! I wondered when the hovel’s new man would find it. They all do.',
+    reply: 'I followed the bush on the pole. Whose door have I found?',
     self: ['Alice. I brew for the village — when the bush hangs on that pole, the ale is ready.', 'You’re welcome any day, {you}. A village is only folk who know each other’s names.'],
     hello: ['{You}! Mind the vat — it’s hotter than it looks.', 'Evening, {you}. The brew is sleeping. Talk low.'],
     work: [
@@ -55,11 +58,11 @@ export const WORDS = {
       'Wiping the jugs. Folk forgive weak ale sooner than a dirty cup.',
       'Sweeping my step. When the bush goes up the whole village comes, and they all look down first.',
     ],
-    ease: 'Resting my feet. The brew works on without me — that’s the best thing about ale.',
+    ease: 'Taking my ease. The brew works on without me — that’s the best thing about ale.',
     ask: 'Is there ale for me?',
     news: [
-      'The thatcher drinks here of an evening and says one thing an hour. It is always worth the hour.',
-      'The new house wants only its hearth, and then young Tom weds the goose-wife’s Cecily. I’m brewing for it.',
+      'The thatcher has a jug of mine at his door of an evening, and says one thing an hour. Always worth the hour.',
+      'When the new house has its hearth, young Tom weds the goose-wife’s Cecily. I’m brewing for it already.',
       'The ale-taster comes round unannounced. Mine has never failed him. Ask anyone but the potter.',
     ],
     bye: 'Come back thirsty!',
@@ -68,7 +71,8 @@ export const WORDS = {
 
   potter: {
     place: 'the potter, out along the road past the knoll — follow the kiln smoke',
-    first: 'Mind your feet — wasters. You’ll be the new man from the hovel.',
+    first: 'Mind your feet — wasters. …A new face. Come to buy, or come to look? Looking is free.',
+    reply: 'To look, today. I’ve taken the hovel by the green.',
     self: ['Osbert. I’m the potter. Every crock and jug in this village is mine — the cracked ones too.', 'Come by when you like, {you}. Only touch nothing that’s wet.'],
     hello: ['{You}. Don’t lean on anything — half of it’s wet.', '{You}. The kiln is banked; I can hear myself think.'],
     work: [
@@ -90,8 +94,9 @@ export const WORDS = {
 
   wright: {
     place: 'the wright, among the birches — you will hear his axe',
-    first: 'Hold a moment — let me finish the stroke. There. You’ll be the newcomer by the green.',
-    self: ['Adam. I’m the wright — if it’s oak, and it stands or rolls, I likely made it.', 'Come and watch whenever, {you}. Folk say I’m no talker, but I’ll answer what I’m asked.'],
+    first: 'A moment — let me finish the stroke. …There. Now. What do you need made?',
+    reply: 'Nothing yet. I’m new here — I took the hovel by the green.',
+    self: ['Adam. I’m the wright — if it’s oak, and it stands or rolls, I likely made it.', 'Come and watch any day, {you}. Folk say I’m no talker, but I’ll answer what I’m asked.'],
     hello: ['{You}. Stand upwind of the chips.', 'Evening, {you}. The tools are oiled and put up. Ask me anything but to lift.'],
     work: [
       'Hewing a beam square. Follow the line and take off what isn’t beam. It’s all in not hurrying the last inch.',
@@ -112,7 +117,8 @@ export const WORDS = {
 
   turfhut: {
     place: 'the old cottar in the turf hut, just over my lane',
-    first: 'Eh? A stranger. No — you’re the one in the hovel. I’ve seen you go by.',
+    first: 'Eh? Who’s that? …Not one of ours. Wait — the hovel. You’re the one who lit the old fire again.',
+    reply: 'I am. You’ve lived here a long while, I think?',
     self: ['Godwin. I was born in this hut, and so was my father. It’s turf, and it’s dry, and it’s mine.', 'You’ll want something, being young. Come and tell me what, {you}. I’ve time. It’s all I have got.'],
     hello: ['Eh? Oh — {you}. Come closer, my ears are older than the rest of me.', '{You}. Still light enough to see you by. Just.'],
     work: [
@@ -133,11 +139,12 @@ export const WORDS = {
 
   wellhouse: {
     place: 'the goodwife by the well, in the stone house',
-    first: 'Ah — the new one from the hovel. Everyone comes to the well in the end.',
+    first: 'Ah, here he is at last. I’ve heard about you at this well since the day you came.',
+    reply: 'All of it good, I hope. And who is it I’m speaking with?',
     self: ['Edith. The well is mine, and was my mother’s. The whole village fills its pails here.', 'So I hear everything, {you}. Come and ask me who’s who, any day.'],
     hello: ['{You}! Come for water, or for news? I’ve both.', 'Evening, {you}. The well is quiet. So am I, nearly.'],
     work: [
-      'Drawing water. Forty pulls before breakfast. Every pail in the village is filled here, so I hear it all.',
+      'Drawing water. Forty pulls before I’ve broken my fast. Every pail in the village fills here, so I hear it all.',
       'Filling the trough. Whatever beast is led by drinks at my gable — the carter’s pony most of all.',
       'Pulling leeks for the pot. A well, a leek bed and a sound roof: I’ve wanted nothing else since I was a girl.',
       'Sweeping. The whole village tramps mud to my well and leaves half of it at my door.',
@@ -155,11 +162,12 @@ export const WORDS = {
 
   newhouse: {
     place: 'the young builder, at the new house by the birches',
-    first: 'Mind the pit! — Oh. You’re the one who took the old hovel. We’re both new, then, after a fashion.',
-    self: ['Tom. The ploughman’s son. This is my house — well, it will be. It wants only its hearth.', 'Come and see her grow, {you}. Someone should, besides me.'],
+    first: 'You took the old hovel! So mine isn’t the only house being made a home. Good. It was lonely work.',
+    reply: 'You’re building this yourself?',
+    self: ['Tom. The ploughman’s son. Mine, every peg — or it will be, when the daub is done and the hearth laid.', 'Come and see her grow, {you}. Someone should, besides me.'],
     hello: ['{You}! Come to see how she’s coming on? Mind the daub pit.', 'Evening, {you}. I’ve stopped. My arms have, anyway.'],
     work: [
-      'Treading daub. Clay, straw, dung and water — and you mix it with your feet. Nobody tells you that part.',
+      'Mixing daub. Clay, straw, dung and water. You turn it with a spade, and then you tread it. Nobody tells you.',
       'Daubing. Push it well into the wattle and smooth it before it dries. The wright says I’m slow. He’s right.',
       'Trimming the spare rails. What the frame didn’t want will fence the garth. Nothing here is bought twice.',
       'Gathering straw for the daub. It holds the clay together. Without it the wall cracks by winter.',
@@ -169,7 +177,7 @@ export const WORDS = {
     news: [
       'Cecily and I wed when the hearth is laid. Her mother counts the days louder than we do.',
       'My father says a house built slow stands long. He says it mostly when I ask him for help.',
-      'The thatcher laid my roof before his own. That’s why his is half done and mine is whole. I owe him ale.',
+      'The thatcher laid my roof before he so much as began his own. His waited on mine. I owe him ale.',
     ],
     bye: 'Come and see her when the hearth is in!',
     abed: 'Tomorrow! I’ve daub in my hair and no strength left.',
@@ -177,7 +185,8 @@ export const WORDS = {
 
   goosewife: {
     place: 'the goose-wife, down the oak lane — by the pond',
-    first: 'Stand still — let the gander look at you. There. You’re the one from the hovel.',
+    first: 'Stand still and let the gander look at you. …There, he’s decided. You may come in at the gate.',
+    reply: 'I’m honored. I’m the new man at the hovel — and you are?',
     self: ['Maud. The geese are mine. So is the pond, the mud, and a daughter of marrying age.', 'You’ve passed the gander, {you}. That is more than the hayward has.'],
     hello: ['{You}. Walk slow — the gander is watching you.', 'Evening, {you}. They’re all in off the pond. I’ve counted twice.'],
     work: [
@@ -199,7 +208,8 @@ export const WORDS = {
 
   oxhouse: {
     place: 'the ploughman, in the long house down the oak lane',
-    first: 'Whoa — not you, the ox. You’ll be the newcomer by the green.',
+    first: 'Whoa — not you. The ox. …You’ve hands that have worked, I see. The newcomer?',
+    reply: 'The same. Those are fine beasts. Yours?',
     self: ['Stephen. I plough the lord’s land, and my own after. The oxen live under my roof and eat better than I do.', 'You’ve the look of a man who’d work, {you}. Good. This village has talkers enough.'],
     hello: ['{You}. Mind the oxen’s feet; they won’t mind yours.', 'Evening, {you}. The beasts are fed. Now it’s my turn.'],
     work: [
@@ -221,16 +231,17 @@ export const WORDS = {
 
   cruckhouse: {
     place: 'the goodwife of the orchard, down the oak lane',
-    first: 'Mind your head! They drop without asking. You’re the new neighbor from the hovel?',
-    self: ['Joan. My grandfather planted these trees; I pick up after them.', 'Come by in the autumn, {you} — the whole lane smells of apples then.'],
+    first: 'Mind your head — they drop without asking. Are you lost, or are you my new neighbor?',
+    reply: 'Your new neighbor, from the hovel. Are these all your trees?',
+    self: ['Joan. My grandfather planted these trees; I pick up after them.', 'Come by of a morning, {you} — the whole lane smells of apples then.'],
     hello: ['{You}! Mind your head — they fall when they’ve a mind to.', 'Evening, {you}. The trees are quiet. Listen — you can hear them drop.'],
     work: [
-      'Picking up windfalls before the pig does. He’s faster, but I’m up earlier.',
+      'Picking up windfalls before the pig does. She’s faster, but I’m up earlier.',
       'Seeing what’s ripe. A plum comes away in your hand when it’s ready. If you have to pull, it isn’t.',
       'Sweeping the leaves off my step. Under an orchard you sweep twice a day, or not at all.',
       'Sorting the baskets. Bruised ones for the pig, sound ones for the loft, the best for whoever asks kindly.',
     ],
-    ease: 'Spinning under my own trees. My grandfather planted them; I only sit in the shade.',
+    ease: 'Spinning under my own trees. My grandfather planted them; I only stand in their shade.',
     ask: 'How long before a tree bears?',
     news: [
       'That pig under my trees is the swineherd’s, strayed again. He says it fattens on my windfalls. So it’s half mine.',
@@ -243,7 +254,8 @@ export const WORDS = {
 
   dairy: {
     place: 'the dairymaid, at the white dairy down the oak lane',
-    first: 'Don’t startle the cow! — There. You’ll be the one in the hovel by the green.',
+    first: 'A stranger in my yard, and you didn’t startle the cow? You’ve a quiet step. The hovel’s new man?',
+    reply: 'I am. And you keep the dairy?',
     self: ['Margery. I keep the dairy — the butter, and the cheeses under the eave.', 'You’ve quiet feet, {you}. She likes that. So do I.'],
     hello: ['{You}. Wipe your feet — no, you’re outside. Wipe them anyway.', 'Evening, {you}. The milk is set, and so am I.'],
     work: [
@@ -266,7 +278,8 @@ export const WORDS = {
 
   cottar: {
     place: 'the cottar, at the cob house down the oak lane',
-    first: 'Good day to you. You’re the one who has taken the hovel? It stood empty a long while.',
+    first: 'Good day to you. You’ve taken the hovel, haven’t you? It stood empty a long while. I’m glad of the smoke.',
+    reply: 'Thank you. I don’t yet know anyone’s name here.',
     self: ['Emma. I’ve this cottage and its garth, and three days a week on the lord’s land pays for them.', 'Folk here are kinder than they look, {you}. Give them time.'],
     hello: ['{You}. Mind the leeks — they’re the rent.', 'Evening, {you}. The day’s done, near enough.'],
     work: [
@@ -287,7 +300,8 @@ export const WORDS = {
 
   beekeeper: {
     place: 'the beekeeper, east of the green — mind the skeps',
-    first: 'Slowly, friend. Slowly. They can tell a stranger. …You’re the one from the hovel.',
+    first: 'Slowly, friend. They don’t know you yet. …Stand a moment. Let them take your measure.',
+    reply: 'I’ll stand. I’m from the hovel by the green. And you keep these?',
     self: ['Simon. I keep the bees — or they keep me; we’ve never settled which.', 'They’ve had a look at you now, {you}. They’ll know you next time.'],
     hello: ['{You}. Walk gently. They know a hurried man.', 'Evening, {you}. They’re all home. Hear that hum? That is content.'],
     work: [
@@ -308,7 +322,8 @@ export const WORDS = {
 
   shepherd: {
     place: 'the shepherd, east of the green, by the sheepfold',
-    first: 'Easy — you’ll scatter them. You’ll be the newcomer. I’ve seen your fire from the hill.',
+    first: 'You’re the one with the fire by the old hovel. I’ve watched it of a night. Some nights it’s low.',
+    reply: 'Some nights it is. Who is it that’s watching?',
     self: ['Hob. Shepherd. These are mine, and the dog’s — he’d say mostly the dog’s.', 'A man who keeps a fire in is worth a nod, {you}. I’ll look for yours of a night.'],
     hello: ['{You}. Stand still a moment — you’ll set them running.', '{You}. Evening. The fold is shut; all counted.'],
     work: [
@@ -330,7 +345,8 @@ export const WORDS = {
 
   carter: {
     place: 'the carter, east of the green — where the cart stands tipped',
-    first: 'Hold there — a new face in the village? The one from the hovel! I heard of you on the road.',
+    first: 'Now there’s a face I’ve not passed on any road. The hovel’s new man! I heard of you at Hollin Cross.',
+    reply: 'At Hollin Cross? Who’s been carrying tales?',
     self: ['Jordan. I’m the carter. What this village makes, I take out; what it lacks, I bring home.', 'Anything you’d know of the roads, {you}, ask. I’ve been down all of them twice.'],
     hello: ['{You}! You’re in the road — no, I’m jesting. Nobody is in my road today.', 'Evening, {you}. Pony’s fed, cart’s greased. I’m at liberty.'],
     work: [
@@ -351,11 +367,12 @@ export const WORDS = {
 
   widow: {
     place: 'the old herb-wife, in the leaning house east of the green',
-    first: 'Who’s there? Come closer. …I don’t know that face. The hovel, is it?',
+    first: 'Who’s there? Closer — my eyes are old. …No, I never brought you into the world. A stranger, then.',
+    reply: 'A stranger till now. I’ve taken the hovel by the green.',
     self: ['Sibyl. I grow the herbs, and I’ve physicked this village since before you had teeth.', 'You look sound enough, {you}. Keep so. Come to me before you’re ill, not after.'],
     hello: ['Who’s that? {You}. Come where I can see you. Closer. There.', '{You}. Out in the evening damp? It gets in the chest.'],
     work: [
-      'Cutting sage and feverfew. Pick before noon, when the dew is off and the strength is still in the leaf.',
+      'Cutting sage and feverfew. Best picked once the dew is off, while the strength is still in the leaf.',
       'Hanging bunches to dry. In the smoke under the eaves they’ll keep a year, if the mice are kind.',
       'Sorting what’s dry. Comfrey for a break, yarrow for a cut — and for most ills, a night’s sleep.',
       'Turning my washing on the hedge. Two cloths. At my age that is a full line.',
@@ -367,13 +384,14 @@ export const WORDS = {
       'The old cottar and I are the last of the old ones. He says he’ll outlive me. He’s said it thirty years.',
       'They call my house crooked. It was straight when I was; we have only kept each other company.',
     ],
-    bye: 'Sleep well tonight. That’s an order.',
+    bye: 'Sleep well tonight. I’ll know if you don’t.',
     abed: 'Is someone dying? No? Then come when it’s light.',
   },
 
   ovenwife: {
     place: 'the baker, east of the green — follow your nose',
-    first: 'Mind the oven! — Now then. You’ll be the one in the hovel. You’ve eaten my bread and never knew it.',
+    first: 'So you’re the one! Any loaf you’ve had off the chapwoman’s cart was mine. Did nobody tell you?',
+    reply: 'Nobody did. Then I know whom to thank.',
     self: ['Lettice. I bake for the village — and for the chapwoman’s basket.', 'Now you know whose loaf it is, {you}. Come and tell me if one is ever short.'],
     hello: ['{You}! Mind the oven’s mouth — it bites.', '{You}. The oven is cooling, and so am I.'],
     work: [
@@ -381,7 +399,7 @@ export const WORDS = {
       'Setting the loaves to cool. Cut one hot and it’s paste. Bread wants its patience, like everything.',
       'Grinding a little at the quern. Don’t tell the miller — by rights every grain goes through his stones.',
     ],
-    ease: 'Off my feet at last. I’ve been up since before the birds, firing the oven.',
+    ease: 'Done for the day at last. I’ve been up since before the birds, firing the oven.',
     ask: 'Is it your bread the chapwoman sells?',
     news: [
       'The dairymaid’s butter on my bread — there is the best thing in this village, and I’ll fight the alewife over it.',
@@ -394,11 +412,12 @@ export const WORDS = {
 
   swineherd: {
     place: 'the swineherd, under the oak east of the green',
-    first: 'They won’t hurt you. Mostly. You’re the new man by the green?',
-    self: ['Edric. The pigs are mine — mine, the lord’s and half the village’s, by the time it’s reckoned.', 'You didn’t hold your nose, {you}. I’ll remember that.'],
+    first: 'They won’t hurt you. Mostly. …You don’t hold your nose. Most do, the first time.',
+    reply: 'I’ve smelled worse. I’m new — from the hovel by the green.',
+    self: ['Edric. The pigs are mine — mine, the lord’s and half the village’s, by the time it’s reckoned.', 'Come by when you like, {you}. Upwind, if you’re wise.'],
     hello: ['{You}. Don’t mind the smell. I don’t.', 'Evening, {you}. They’re bedded down. The quietest they’ll be till morning.'],
     work: [
-      'Slopping the pigs. Whey, peelings, brewer’s grains — a pig turns what nobody wants into what everybody does.',
+      'Slopping the pigs. Whey, parings, brewer’s grains — a pig turns what nobody wants into what everybody does.',
       'Acorns for the old sow. Come autumn I drive them all into the Brackenwood for mast — a penny a pig.',
       'Hoeing the leeks. Let one pig into a garden and you’ve a ploughed field by noon.',
       'Turning the muck heap. A pig is a clean beast, given the choice. Mostly he isn’t given it.',
@@ -406,7 +425,7 @@ export const WORDS = {
     ease: 'Leaning on my stick, as I do all day in the wood. Pigs mind themselves, mostly.',
     ask: 'Could you fight off a boar?',
     news: [
-      'My old sow got under the orchard trees again. The goodwife says the pig is half hers now. The pig agrees.',
+      'A young sow of mine is under the orchard trees again. The goodwife says she’s half hers now. The pig agrees.',
       'At Martinmas we kill and salt. Till then I know every one by name — a mistake I make each year.',
       'One of my wall panels fell out in the spring. I look at it every day. That’s as far as I have got.',
     ],
@@ -416,7 +435,8 @@ export const WORDS = {
 
   hayward: {
     place: 'the hayward, by the field lane — at the pinfold',
-    first: 'Stand a moment. I like to know who walks my bounds. You’re the one from the hovel.',
+    first: 'Stand a moment. I like to know who walks my bounds. …No beast with you? Then you’re welcome.',
+    reply: 'No beast. Only the new man from the hovel.',
     self: ['Piers. Hayward. The hedges, the fences and the pinfold are mine to keep — and the corn, till it’s cut.', 'Keep your feet on the path and out of the corn, {you}, and we’ll never quarrel.'],
     hello: ['{You}. Keep to the path, and we’ll stay friends.', 'Evening, {you}. Nothing has strayed today. It makes me uneasy.'],
     work: [
@@ -437,14 +457,15 @@ export const WORDS = {
 
   collier: {
     place: 'the collier, up at the wood’s edge — follow the smoke',
-    first: 'Stand off the turf — it’s fire underneath. …You’re the one from the hovel. I’ve seen your smoke.',
+    first: 'Stand off the turf — it’s fire underneath. …Few walk up this far. You’ll be wanting something.',
+    reply: 'Only to know my neighbors. I’ve the hovel by the green.',
     self: ['Grim. Collier. I burn wood to charcoal out here, where the smoke offends nobody but me.', 'Not many walk up this far, {you}. Come again. The fire is poor company.'],
     hello: ['{You}. Stand off the turf — she’s hot under there.', '{You}. Sit upwind. Unless you like the smoke; I’ve stopped noticing.'],
     work: [
       'Minding the clamp. Five days she burns under the turf, watched every hour. She must smolder, never flame.',
       'Shoveling the last burn. Knock two pieces together: good charcoal rings like a bell.',
       'Filling the panniers for the carter. Black to the elbows, I am, and it never washes out.',
-      'Cording wood for the next burn. Oak and hazel, cut a year. Green wood makes smoke and nothing else.',
+      'Stacking wood for the next burn. Oak and hazel, cut a year. Green wood makes smoke and nothing else.',
     ],
     ease: 'Watching her smoke. Blue smoke is good. White smoke, and I’m up all night.',
     ask: 'How do you keep a fire in so long?',
@@ -459,12 +480,13 @@ export const WORDS = {
 
   woodward: {
     place: 'the woodward, up at the wood’s edge — by the pollard ash',
-    first: 'You came up the lane, not through the wood. Good. You’ll be the newcomer by the green.',
+    first: 'You came up by the lane, not through the wood. Good. A man who keeps to the lane, I can talk to.',
+    reply: 'I’m new here — the hovel by the green. Whose wood is it?',
     self: ['Ralph. Woodward. The lord’s trees are mine to keep — every one felled, I’ve marked.', 'Take dead wood and welcome, {you}. Cut green without leave, and we’ll talk differently.'],
     hello: ['{You}. By the lane again? Good man.', 'Evening, {you}. The wood is putting itself to bed.'],
     work: [
       'Weaving a hurdle. Hazel rods, in and out, and a twist at each end so it can’t spring. Sheep-proof by supper.',
-      'Stacking cordwood. Four foot long, four high, eight along — that’s a cord, and I answer for every one.',
+      'Stacking the lord’s wood: four foot long, four high. Every stack is on my tally, and I answer for it.',
       'Lopping the pollard. Cut above a cow’s reach and she grows again. This ash has been cut a hundred years.',
       'Bundling bark. The tanner pays for it by the load. Nothing off a tree is wasted but the shade.',
     ],
@@ -484,7 +506,7 @@ export const WORDS = {
 export const ELDER_PLACES = {
   flaxwife: 'the widow at the flax garth, who sews at her door',
   clerkwife: 'the clerk’s wife, at the house with the rose on the knoll',
-  thatcher: 'the thatcher, up his own roof by the field lane',
+  thatcher: 'the thatcher, at his own house by the field lane',
 };
 
 // ---------- small tools for their answers ----------
@@ -554,7 +576,7 @@ export const ANSWERS = {
     const best = keys.reduce((a, b) => (f.stats[b] > f.stats[a] ? b : a));
     const worst = keys.reduce((a, b) => (f.stats[b] < f.stats[a] ? b : a));
     if (f.stats[best] - f.stats[worst] < 0.5) return ['A man all of a piece, so far: strength, judgment, learning and your way with folk stand level.', 'Something will pull ahead. It always does. Watch what — and mind the one it leaves behind.'];
-    return [`I’ve watched men seventy years. In you, ${VIRTUE_WORDS[best]} runs ahead — and ${VIRTUE_WORDS[worst]} lags.`, 'A stool with one short leg still stands. But you feel it every time you sit. Feed the lame one.'];
+    return [`I’ve watched men seventy years. In you, ${VIRTUE_WORDS[best]} runs ahead — and ${VIRTUE_WORDS[worst]} lags.`, 'A stool with one short leg still stands. But you feel it every time you sit. Mend the short one.'];
   },
   wellhouse: (f) => {
     if (!f.unmet.length) return `You know every door in ${CONFIG.realm.village} now. That’s more than the reeve can say — half of them shut when he comes.`;
@@ -629,12 +651,12 @@ export const ANSWERS = {
   ],
   hayward: (f) => {
     if (!f.job) return 'All its ridges done for today — I counted. Come back tomorrow. Corn grows at night, when nobody is looking at it.';
-    if (f.ridges === 0) return [`The miller’s? Not a ridge of the ${count(f.rows)} ${JOB_DONE[f.job]} yet today. I count them from the fence.`, 'Start at one end and go ridge by ridge. Nothing spoils if you stop — but he pays only when all are done.'];
-    return [`The miller’s? ${Cap(count(f.ridges))} of the ${count(f.rows)} ridges ${JOB_DONE[f.job]} today. I count them from the fence.`, 'Finish the rest and he pays. Leave them, and they’ll wait for you — a strip is patient.'];
+    if (f.ridges === 0) return [`The miller’s? Not a ridge of the ${count(f.rows)} ${JOB_DONE[f.job]} yet. I count them from the fence.`, 'Start at one end and go ridge by ridge. Nothing spoils if you stop — but he pays only when all are done.'];
+    return [`The miller’s? ${Cap(count(f.ridges))} of the ${count(f.rows)} ridges ${JOB_DONE[f.job]} so far. I count them from the fence.`, 'Finish the rest and he pays. Leave them, and they’ll wait for you — a strip is patient.'];
   },
   collier: (f) => [
     'Feed it a little, often, and never let it blaze. That’s all the craft there is.',
-    f.deedsDone >= 1 ? 'Your own fire has caught today, I see — a deed done. Do the same tomorrow. A fire is kept, not made.' : 'Your own fire is burning low by the hovel — it wants its deed. Feed it before dark.',
+    f.deedsDone >= 1 ? 'Your own fire has caught today, I see — a deed done. Do the same tomorrow. A fire is kept, not made.' : `Your own fire is burning low by the hovel — it wants its deed. Feed it before ${f.night ? 'you sleep' : 'dark'}.`,
   ],
   woodward: (f) => {
     if (!f.epic.text) return ['A hundred years to a beam. So somebody has to start.', 'You’ve named no great work at the board. The oak you never plant is the one that never grows.'];

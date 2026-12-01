@@ -6356,6 +6356,33 @@ try {
       const at = (h, m = 0, sec = 0) => new Date(2026, 5, 10, h, m, sec);
       const NAME = 'Bartholomew Longname'; // twenty letters: as long as a name may be
       let lines = 0;
+      // the ways a day can stand, for their answers: every branch of every one of them is said at least once
+      const LONG = 'Write the whole of the business plan for the company and send it to everyone at once';
+      const everyone = ['flaxwife', 'clerkwife', 'thatcher', ...ids];
+      const ways = [];
+      for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
+        for (const done of [0, 1, 5]) {
+          for (const job of [null, 'till', 'sow', 'tend', 'reap']) {
+            for (const night of [false, true]) {
+              for (const moonLit of [0.02, 0.5, 0.97]) {
+                ways.push({
+                  weekly: quest, monthly: quest, epic: { text: quest.text, pct: quest.done ? 100 : done * 17 },
+                  deedsDone: done,
+                  waiting: done === 0 ? [] : done === 1 ? [{ text: LONG, plan: 'after the last class of the day, at the library' }] : [{ text: LONG, plan: '' }],
+                  leftOver: done === 5 ? 2 : 0,
+                  stats: done === 0 ? { ath: 1, int: 1, wis: 1, inf: 1 } : { ath: 12.4, int: 1.2, wis: 7, inf: 3.3 },
+                  met: done === 0 ? 1 : 23, unmet: done === 5 ? [] : done === 1 ? ['potter'] : everyone.filter((id) => id !== 'wellhouse'), day: ways.length,
+                  days: done === 0 ? 1 : 364, rats: done === 0 ? 0 : done === 1 ? 1 : 3,
+                  job, ridges: done === 0 ? 0 : 7, rows: 10,
+                  coins: done * 400, cudgel: 300, saved: done * 10, loaves: done === 0 ? 0 : done === 1 ? 1 : 6,
+                  dummy: done > 0, wounded: done === 1 && night, hour: night ? 22 : 13, night, moonLit, waxing: job !== 'sow',
+                  slept: job === 'till' ? 'dawn' : job === 'sow' ? 'late' : null, cart: job === 'till' ? 'open' : job === 'sow' ? 'early' : 'gone', sleepHours: 7,
+                });
+              }
+            }
+          }
+        }
+      }
       for (const spec of HOUSEHOLDS) {
         const H = spec.hours;
         const door = g.village.doors[spec.id];
@@ -6366,7 +6393,9 @@ try {
         if (householderDay(spec, at(10)).place !== 'work') bad.push(`${spec.id} is not at work at ten`);
         const eve = H.rest + 0.1;
         if (eve < H.abed && householderDay(spec, at(0, 0, eve * 3600)).place !== 'rest') bad.push(`${spec.id} is not at ease after ${H.rest}`);
-        if (JSON.stringify(householderDay(spec, at(10, 30))) !== JSON.stringify(householderDay(spec, at(10, 30)))) bad.push(`${spec.id}: two answers for one moment`);
+        const once = JSON.stringify(householderDay(spec, at(10, 30)));
+        householderDay(spec, new Date(2026, 5, 11, 10, 30)); // (another day's round worked out in between)
+        if (JSON.stringify(householderDay(spec, at(10, 30))) !== once) bad.push(`${spec.id}: two answers for one moment`);
         let last = -1;
         const been = new Set();
         for (let sec = H.up * 3600 + 1; sec < H.rest * 3600; sec += spec.slot) {
@@ -6388,17 +6417,24 @@ try {
         }
         if (W.work.length !== spec.stations.length) bad.push(`${spec.id}: ${W.work.length} work lines for ${spec.stations.length} stations`);
         if (!W.self[0].startsWith(`${spec.name}.`)) bad.push(`${spec.id} does not give the name ${spec.name}`);
-        const said = [W.first, ...W.self, ...W.hello, ...W.work, W.ease, W.ask, ...W.news, W.bye, W.abed, `Go and see ${W.place}.`, ...[].concat(ANSWERS[spec.id](facts(spec, { hour: 13 })))];
+        // …their answer to their own question on this save as it stands, and over every way a day can stand
+        const answers = new Set([].concat(ANSWERS[spec.id](facts(spec, { hour: 13 }))));
+        for (const f of ways) for (const a of [].concat(ANSWERS[spec.id](f))) answers.add(a);
+        const said = [W.first, W.reply, ...W.self, ...W.hello, ...W.work, W.ease, W.ask, ...W.news, W.bye, W.abed, `Go and see ${W.place}.`, ...answers];
         for (const raw of said) {
-          const text = String(raw).replaceAll('{you}', NAME).replaceAll('{You}', NAME);
+          if (typeof raw !== 'string' || !raw) {
+            bad.push(`${spec.id}: a line that is no line (${raw})`);
+            continue;
+          }
+          const text = raw.replaceAll('{you}', NAME).replaceAll('{You}', NAME);
           lines++;
           if (text.length > 118) bad.push(`${spec.id}: a line of ${text.length} letters — ${text}`);
-          if (/neighbour|colour|\bgrey\b|\d{3,}|[{}]|'/.test(text)) bad.push(`${spec.id}: not the game's spelling, or a year, in — ${text}`);
+          if (/neighbour|colour|\bgrey\b|\d{3,}|[{}]|'|undefined|NaN/.test(text)) bad.push(`${spec.id}: not the game's spelling, a year, or a hole, in — ${text}`);
         }
       }
-      return { bad, lines, n: HOUSEHOLDS.length };
+      return { bad, lines, n: HOUSEHOLDS.length, ways: ways.length };
     });
-    console.log('the householders:', pure.n, '·', pure.lines, 'lines read');
+    console.log('the householders:', pure.n, '·', pure.lines, 'lines read, their answers over', pure.ways, 'ways a day can stand');
     want(pure.n === 21, `${pure.n} householders`);
     for (const b of pure.bad) want(false, b);
     let all = await everyone();
@@ -6427,6 +6463,19 @@ try {
     want(all.every((h) => h.leaf > 0.3 && Math.abs(h.drawn - h.leaf) < 0.02), `doors not left ajar: ${all.filter((h) => !(h.leaf > 0.3)).map((h) => h.id)}`);
     const atChore = await until(() => window.__game.householders.every((h) => { const s = h.state(); return s.doing === h.spec.stations[s.station].chore && s.into > 0.9; }), null, 15000);
     want(atChore, `not all at the chore of their station: ${(await everyone()).filter((h) => !(h.into > 0.9)).map((h) => `${h.id}:${h.doing}`)}`);
+    // …and every station of every one of them, a round at a time (which stations today's clock sends them to is a
+    // chance of the day: this is the same on any date)
+    const most = await page.evaluate(() => Math.max(...window.__game.householders.map((h) => h.spec.stations.length)));
+    for (let k = 0; k < most; k++) {
+      await page.evaluate((k) => {
+        for (const h of window.__game.householders) if (k < h.spec.stations.length) h.pin('out', { atOnce: true, at: k });
+      }, k);
+      const taken = await until((k) => window.__game.householders.every((h) => { const st = h.state(); return k >= h.spec.stations.length || (st.station === k && st.shown && st.solid && st.doing === h.spec.stations[k].chore && st.into > 0.9); }), k, 15000);
+      want(taken, `at station ${k} some are not at its chore: ${(await everyone()).filter((h) => h.station === k && !(h.into > 0.9)).map((h) => `${h.id}:${h.doing}`)}`);
+    }
+    await page.evaluate(() => {
+      for (const h of window.__game.householders) h.pin(null, { atOnce: true });
+    });
     const built = await page.evaluate(() => {
       const g = window.__game;
       const out = { skins: [], loose: [], tight: [], lost: [] };
@@ -6532,13 +6581,15 @@ try {
     // 4) a neighbour who knows him looks up as he comes by — told once, not at every pass
     const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)).length);
     const comeBy = async () => {
-      await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh)
-      await wait(900);
+      await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh…
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); // …once the world has taken a step with him there)
+      await wait(300);
       await standBy('wright', 3.2);
       await wait(1500);
     };
     await comeBy();
     want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
+    await wait(3000); // (past the toasts' own refusal to say one line twice in a breath: it is the villagers' rule that is tried)
     await comeBy();
     want((await nods()) === 1, `his nod was told ${await nods()} times in a breath`);
 
@@ -6586,6 +6637,19 @@ try {
     want(await talkOver(), 'the keys did not come back after a talk left');
     want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'wright').state(); return h.station === 0 && h.settled && h.doing === 'hew'; }, null, 40000), 'he did not go on to his beam after the talk');
 
+    // at his ease in the middle of the day (as four of them are, over their nooning) his greeting is the day's, not the evening's
+    await page.evaluate(() => window.__game.householders.find((x) => x.spec.id === 'wright').pin('out', { atOnce: true, at: 'rest' }));
+    await standBy('wright');
+    await wait(1200);
+    await page.keyboard.press('KeyE');
+    l = await line();
+    want(l?.text === W.hello[0].replace('{You}', 'Neighbor'), `at his ease at midday he greets with: ${JSON.stringify(l?.text)}`);
+    await reply(1);
+    l = await line();
+    want(l?.text === W.ease, `at his ease, what he is about: ${JSON.stringify(l?.text)}`);
+    await page.keyboard.press('Escape');
+    want(await talkOver(), 'the keys did not come back after the midday talk');
+
     // 6) the evening: at their ease by the door — and those who have a seat, sat on it
     await page.goto(address('&hour=19.75'), { waitUntil: WAIT, timeout: 40000 });
     await until(() => window.__game && window.__smoke);
@@ -6604,6 +6668,14 @@ try {
     await standBy('reeve', 2.6);
     await wait(1500);
     await page.screenshot({ path: 'scripts/smoke-households-evening.png' });
+    // …and of an evening, a neighbour's greeting is the evening's
+    await standBy('wright');
+    await wait(1200);
+    await page.keyboard.press('KeyE');
+    l = await line();
+    want(l?.text === W.hello[1].replace('{you}', 'neighbor'), `of an evening he greets with: ${JSON.stringify(l?.text)}`);
+    await page.keyboard.press('Escape');
+    await until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
 
     // 7) the night: all within behind shut doors (but the collier, who watches his clamp late); a knock is answered
     //    through the door — by trade from a stranger, by name from a neighbour

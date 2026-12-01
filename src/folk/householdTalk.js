@@ -19,12 +19,15 @@ import { WORDS, ANSWERS, ELDER_PLACES } from './householdWords.js';
 // news, a piece a day. Like every talk in the village it pays NOTHING.
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const fill = (line, you) => line.replaceAll('{you}', you).replaceAll('{You}', cap(you));
+const fill = (line, you) => line.replaceAll('{you}', () => you).replaceAll('{You}', () => cap(you)); // (as functions: a name is not a pattern)
 const dark = (hour) => hour >= 19 || hour < 5;
 const EVERYONE = [...Object.keys(ELDER_PLACES), ...HOUSEHOLDS.map((h) => h.id)]; // all of the village who may be met
 
-// how many days the save has seen: what turns each villager's news over
-const dayCount = () => Math.floor(new Date(getState().createdAt).getTime() / 86400000) + getState().daysPlayed;
+// how many days the save has seen: what turns each villager's news over (a save with no day of its making counts from nought)
+const dayCount = () => {
+  const made = new Date(getState().createdAt).getTime();
+  return Math.floor((Number.isFinite(made) ? made : 0) / 86400000) + (getState().daysPlayed || 0);
+};
 
 // How he stands, for a villager's answer (householdWords.js ANSWERS says what
 // each field is). now: { hour, wounded } and what main.js adds of the world —
@@ -80,7 +83,7 @@ export function householdWords(spec) {
   // The first meeting. at: how they were found — 'work', 'rest', or 'afoot' (stopped on a way across the yard).
   async function introduce(t, { at }) {
     const aside = at === 'afoot' ? `${cap(he)} stops, and looks you over.` : at === 'rest' ? `${cap(he)} looks you over.` : `${cap(he)} looks up from ${his} work.`;
-    await t.say(Title, W.first, { aside, replies: ['I am. And who might you be?'] });
+    await t.say(Title, W.first, { aside, replies: [W.reply] });
     meetFolk(spec.id, `Met ${name}, ${spec.title}`); // met as they name themselves: a talk left before that keeps nothing
     await t.say(name, fill(W.self[0], you()));
     await t.say(name, fill(W.self[1], you()), { replies: [`Good to meet you, ${name}.`] });
@@ -94,7 +97,8 @@ export function householdWords(spec) {
   // A neighbour's visit: their greeting, then what they are asked until he takes his leave. now.station: the
   // station they were found at (main.js).
   async function visit(t, { at, now }) {
-    let line = at === 'afoot' ? `${cap(you())}. You’ve caught me between one job and the next — say on.` : fill(W.hello[at === 'rest' ? 1 : 0], you());
+    // (their evening's greeting only of an evening: a few of them take their ease over a nooning too)
+    let line = at === 'afoot' ? `${cap(you())}. You’ve caught me between one job and the next — say on.` : fill(W.hello[at === 'rest' && now.hour >= 16 ? 1 : 0], you());
     const asked = new Set();
     for (;;) {
       const asks = [
@@ -122,7 +126,7 @@ export function householdWords(spec) {
     // a neighbour who knows him looks up as he comes by (at: 'work' | 'rest' | 'afoot')
     looks: (at) =>
       at === 'rest'
-        ? `${name} nods to thee from ${his} door.`
+        ? `${name} nods to thee.`
         : at === 'afoot'
           ? `${name} lifts a hand to thee in passing.`
           : [`${name} looks up from ${his} work, and nods to thee.`, `${name} lifts a hand to thee.`, `${name} gives thee good day.`][spec.seed % 3],
