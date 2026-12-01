@@ -561,7 +561,8 @@ function turnDailyList(today) {
   for (const d of old.deeds ?? []) {
     if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) continue;
     // `days`: how many days these words have now gone undone
-    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1 });
+    // the plan it had (when and where) goes with it, to be looked at — not carried on
+    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1, ...(d.plan ? { plan: d.plan } : {}) });
     left += 1;
   }
   if (waiting.length) state.quests.unfinished = waiting;
@@ -615,6 +616,22 @@ export function missReasons(days = 30, now = new Date()) {
     if (m.reason && m.date >= from) tally[m.reason] = (tally[m.reason] ?? 0) + 1;
   }
   return tally;
+}
+
+// When and where a deed will be done ("after class, at the library") — an
+// implementation intention, the surest help known for doing what one meant to.
+// Set on one of today's undone deeds, or cleared with blank words. Optional
+// field `plan` on the deed (absent = none; no saveVersion bump).
+export const PLAN_MAX = 40;
+export function planDaily(index, text) {
+  const q = dailyDeeds()[index];
+  if (!q || q.completed) return false;
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PLAN_MAX);
+  if (t) q.plan = t;
+  else delete q.plan;
+  save();
+  emit('quests');
+  return true;
 }
 
 // a deed posted in error is taken down — never one already done

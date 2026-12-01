@@ -101,6 +101,8 @@ function advice(now) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt — I can see it from here. A loaf from the chest by your cot will mend you, or a sleep on the cot itself.';
   if (unfinishedDeeds().length) return 'Yesterday’s work still waits at the board, I’d wager. Carry it, cut it smaller, or let it go — but do choose.';
+  const planned = deeds.find((d) => !d.completed && d.plan);
+  if (planned && !deeds.some((d) => d.completed)) return `You told the board “${planned.plan}” for one of yours. Hold to that — and mark it done after.`;
   if (deeds.length && !deeds.some((d) => d.completed)) return 'There is a deed of yours on the board, still waiting. Go and do it — then mark it done, and watch your fire catch.';
   if (!deeds.length) return 'Been to the board by the path today? Write up one thing you mean to do. A day asked nothing gives nothing back.';
   if (now.hour >= 21 || now.hour < 1) return 'It is late, and tomorrow is long. To your cot — be up before the dawn bell, and the whole day goes easier.';

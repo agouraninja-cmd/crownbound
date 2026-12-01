@@ -157,6 +157,9 @@ export function renderGuide(guideBody) {
       at the top of the board under <i>Left Undone</i>. Carry it to today, make it smaller (a first
       step thou couldst start in two minutes), or let it go — none costs anything. Say why it
       didn&#8217;t happen, if thou wilt, and the board shows what most often stops thee.</p>
+      <p class="muted">Any deed waiting on today&#8217;s list may be given a <i>when &amp; where</i> —
+      &#8220;after class, at the library&#8221;. A set time and place make a deed far likelier done;
+      a deed carried over is asked for one outright. It pays nothing and costs nothing.</p>
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>

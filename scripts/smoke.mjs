@@ -740,6 +740,26 @@ try {
     if (u.unfinished.length !== 1 || u.rows !== 1) errors.push('undone: the carried deed still waits');
     if (u.misses.at(-1)?.fate !== 'carry' || u.misses.at(-1)?.reason !== 'forgot') errors.push(`undone: the miss kept ${JSON.stringify(u.misses.at(-1))}`);
 
+    // carried, it is asked outright when and where it will be done today
+    const planBox = (slot) =>
+      page.evaluate((slot) => {
+        const row = document.querySelector(`[data-slot="${slot}"]`);
+        return {
+          open: !!row?.querySelector('[data-plan-input]'),
+          ask: row?.querySelector('p.muted')?.textContent ?? '',
+          shown: row?.querySelector('[data-plan-shown]')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
+          button: !!row?.querySelector('[data-plan-open]'),
+        };
+      }, slot);
+    let pb = await planBox('daily:0');
+    if (!pb.open || !pb.ask.includes('slipped once')) errors.push(`plan: the carried deed was not asked when and where (${JSON.stringify(pb)})`);
+    await page.type('[data-slot="daily:0"] [data-plan-input]', 'after class,   at the library');
+    await page.keyboard.press('Enter');
+    u = await look();
+    pb = await planBox('daily:0');
+    if (u.today[0].plan !== 'after class, at the library') errors.push(`plan: kept as ${JSON.stringify(u.today[0].plan)}`);
+    if (pb.open || !pb.shown.includes('When & where: after class, at the library')) errors.push(`plan: not shown on the board (${JSON.stringify(pb)})`);
+
     // make the second smaller: unchanged words are refused, smaller ones posted afresh
     await page.click('[data-undone="0"] [data-reason="big"]');
     await page.click('[data-undone="0"] [data-shrink]');
@@ -759,6 +779,24 @@ try {
     if (u.block || u.unfinished.length) errors.push('undone: the block stays with nothing waiting');
     if (u.misses.at(-1)?.fate !== 'shrink' || u.misses.at(-1)?.into !== 'Write the plan’s first paragraph' || u.misses.at(-1)?.reason !== 'big')
       errors.push(`undone: the shrink kept ${JSON.stringify(u.misses.at(-1))}`);
+    // made smaller, it is asked too; "Not now" leaves it without; the button sets one later, and blank words clear it
+    pb = await planBox('daily:1');
+    if (!pb.open) errors.push('plan: the smaller deed was not asked when and where');
+    await page.click('[data-slot="daily:1"] [data-plan-cancel]');
+    pb = await planBox('daily:1');
+    u = await look();
+    if (pb.open || !pb.button || u.today[1].plan) errors.push(`plan: "Not now" (${JSON.stringify(pb)}, plan ${u.today[1].plan})`);
+    await page.click('[data-slot="daily:1"] [data-plan-open]');
+    await page.type('[data-slot="daily:1"] [data-plan-input]', '7pm, my desk');
+    await page.click('[data-slot="daily:1"] [data-plan-save]');
+    u = await look();
+    if (u.today[1].plan !== '7pm, my desk') errors.push(`plan: set by the button ${JSON.stringify(u.today[1].plan)}`);
+    await page.click('[data-slot="daily:1"] [data-plan-open]');
+    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
+    await page.click('[data-slot="daily:1"] [data-plan-save]');
+    u = await look();
+    if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
+    await page.screenshot({ path: 'scripts/smoke-plan.png' });
     if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
 
     // a carried deed undone again is counted again; the same words are not listed twice;
@@ -766,7 +804,7 @@ try {
     await page.keyboard.press('Escape');
     await rewind(
       [
-        { text: 'Run two miles', completed: false, missed: 1 },
+        { text: 'Run two miles', completed: false, missed: 1, plan: 'after class, at the library' },
         { text: 'Call the bank', completed: false },
         { text: 'Call the bank', completed: false },
       ],
@@ -776,7 +814,10 @@ try {
     await new Promise((r) => setTimeout(r, 2500));
     u = await look();
     if (u.unfinished.map((x) => `${x.text}:${x.days}`).join() !== 'Stretch:1,Run two miles:2,Call the bank:1') errors.push(`undone: the second morning ${JSON.stringify(u.unfinished)}`);
+    if (u.unfinished[1]?.plan !== 'after class, at the library') errors.push(`plan: not kept with the deed left undone ${JSON.stringify(u.unfinished[1])}`);
     await page.evaluate(() => window.__game.openPanel('board'));
+    const hadPlan = await page.evaluate(() => document.querySelector('[data-undone="1"] .undone-plan')?.textContent ?? '');
+    if (!hadPlan.includes('after class, at the library')) errors.push(`plan: the undone row does not show the plan it had ("${hadPlan}")`);
     for (const text of ['A', 'B', 'C', 'D', 'E']) {
       await page.type('.quest-block[data-kind="daily"] [data-input]', text);
       await page.click('.quest-block[data-kind="daily"] [data-post]');
