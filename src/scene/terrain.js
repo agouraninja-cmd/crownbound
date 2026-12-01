@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap } from './layout.js';
+import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
 
 // Analytic height so gameplay code can sample the ground anywhere without raycasts.
@@ -116,6 +116,9 @@ function groundColor(x, z, out) {
     if (step < 3) out.lerp(DIRT, (1 - smoothstep(step + fray, 0.7, 1.9)) * 0.75);
     const lane = laneGap(x, z);
     if (lane < 3) out.lerp(DIRT, (1 - smoothstep(lane + fray, 0.4, 1.3)) * 0.6);
+    // the miller's shed: earth under it and trodden before its door
+    const shed = shedGap(x, z);
+    if (shed < 2) out.lerp(DIRT_DARK, (1 - smoothstep(shed + fray * 0.5, 0.1, 0.9)) * 0.85);
   }
   return out;
 }

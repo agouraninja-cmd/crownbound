@@ -23,6 +23,12 @@ const HEAD_TURN_MAX = 0.7; // ~40° — interested, never owl-necked
 // terrainY  terrainHeight fn — his feet follow the ground
 // waypoints [{ x, z, face }] — face = world bodyYaw to settle into while idle
 // onMove    called with (x, z) each frame so collider/prompt can follow him
+//
+// He can also be sent off his rounds on an ERRAND (the miller's walk to his
+// shed at night, and back in the morning — millerday.js): a path of points
+// walked in turn without stopping to work, then a callback. Where an errand
+// ends he stands (`held`) until he is sent on another or put back on his
+// rounds (`rejoin`). Company stops him on an errand as on his rounds.
 export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, notice = 4, onMove }) {
   let wi = 0;
   const pos = { x: waypoints[0].x, z: waypoints[0].z };
@@ -31,18 +37,77 @@ export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, 
   let wait = 4 + Math.random() * 6;
   let walkT = 0;
   let waddle = 0; // eases in while the feet move, out while they don't
+  let errand = null; // { path: [{ x, z }], i, done } — a walk off his rounds, the point he is bound for path[i]
+  let held = null; // { face }: standing where an errand left him, his rounds left off
+  let hidden = false; // gone indoors: not drawn, not to be noticed
 
   function easeYaw(target, dt, rate) {
     bodyYaw += wrapAngle(target - bodyYaw) * (1 - Math.exp(-dt * rate));
   }
 
   return {
+    waypoints,
     pose: () => ({ x: pos.x, z: pos.z, bodyYaw }),
-    idle: () => idle,
+    idle: () => idle && !errand,
+    hidden: () => hidden,
+    onErrand: () => !!errand,
+    // walk `path` in turn, off his rounds; then done()
+    errand(path, done) {
+      errand = { path, i: 0, done };
+      held = null;
+    },
+    // stand where he is, turned to `face`, his rounds left off
+    hold(face) {
+      errand = null;
+      held = { face };
+    },
+    // back to his rounds, at work at waypoint `index` (he is taken to be there)
+    rejoin(index) {
+      errand = null;
+      held = null;
+      wi = index;
+      idle = true;
+      wait = 4 + Math.random() * 6;
+    },
+    // put him somewhere at once (a load at night finds him already abed)
+    place(x, z, yaw) {
+      pos.x = x;
+      pos.z = z;
+      bodyYaw = yaw;
+    },
+    setHidden(v) {
+      hidden = v;
+      group.visible = !v;
+    },
     update(dt, p) {
-      const playerNear = p && Math.hypot(p.x - pos.x, p.z - pos.z) < notice;
+      const playerNear = !hidden && p && Math.hypot(p.x - pos.x, p.z - pos.z) < notice;
       let stepping = false;
-      if (idle) {
+      if (errand) {
+        const w = errand.path[errand.i];
+        const dx = w.x - pos.x;
+        const dz = w.z - pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.06) {
+          errand.i += 1;
+          if (errand.i >= errand.path.length) {
+            const done = errand.done;
+            errand = null;
+            held = { face: bodyYaw };
+            done?.();
+          }
+        } else {
+          easeYaw(Math.atan2(dx, dz), dt, 5);
+          if (!playerNear) {
+            const step = Math.min(d, speed * dt);
+            pos.x += (dx / d) * step;
+            pos.z += (dz / d) * step;
+            walkT += dt;
+            stepping = true;
+          }
+        }
+      } else if (held) {
+        easeYaw(held.face, dt, 4);
+      } else if (idle) {
         easeYaw(waypoints[wi].face, dt, 3);
         if (!playerNear) {
           wait -= dt;
@@ -124,7 +189,7 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
       sway.position.y = baseSwayY + Math.sin(t * tempo) * 0.012;
 
       // the head: watch the player when near, drift back to the work when not
-      const dist = p ? Math.hypot(p.x - at.x, p.z - at.z) : Infinity;
+      const dist = p && !stroll?.hidden?.() ? Math.hypot(p.x - at.x, p.z - at.z) : Infinity; // (nobody notices thee from behind a shut door)
       let target = 0;
       if (dist < notice) {
         target = wrapAngle(Math.atan2(p.x - at.x, p.z - at.z) - at.bodyYaw);
@@ -171,6 +236,7 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
 
     // windows for the smoke suite
     at: () => ({ x: pose().x, z: pose().z }),
+    hidden: () => !!stroll?.hidden?.(),
     headYaw: () => head.rotation.y,
     greetedYet: () => greeted,
     gesturesPlayed: () => played,

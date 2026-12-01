@@ -196,6 +196,14 @@ export const CONFIG = {
     wanderRadius: 5,
   },
 
+  // The miller's night (src/scene/millerday.js): by the player's own clock he
+  // walks his rounds from `up` and goes into his shed behind the granary to
+  // sleep at `abed`, shutting the door after him.
+  miller: {
+    up: 6,
+    abed: 21,
+  },
+
   // The miller's strip: a wheat field worked one job per real day — till,
   // sow, tend, reap — so the crop grows only across the days you turn up.
   // It pays the purse and never a virtue: no XP is earned in the field.

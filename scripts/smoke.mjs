@@ -5347,6 +5347,128 @@ try {
     await standBy(2.5);
     want(await cardUp(), 'after "reset miller" he did not introduce himself again');
     await page.keyboard.press('Escape');
+  } else if (scenario === 'shed') {
+    // The miller's night: abed in his shed behind the granary from his bedtime
+    // till he is up (src/scene/millerday.js) — the walk there, the door, the
+    // walk back out, and what E at his shed says while he sleeps.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, ms = 10000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`shed: ${what}`);
+    };
+    const load = async (query) => {
+      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await until(() => !!window.__game);
+      await wait(1500);
+      // the rats are put out of the yard, and the player well away from it: nobody keeps the miller company
+      await page.evaluate(() => {
+        const g = window.__game;
+        for (const r of g.rats.list) {
+          r.alive = false;
+          if (r.group) r.group.visible = false;
+        }
+        g.player.pos.x = -5;
+        g.player.pos.z = 4;
+      });
+    };
+    const night = () =>
+      page.evaluate(() => {
+        const g = window.__game;
+        const S = g.layout.LAYOUT.millerShed;
+        const at = g.miller.at();
+        // how far inside his shed's walls he stands (in its own frame), + outside
+        const dx = at.x - S.x;
+        const dz = at.z - S.z;
+        const u = Math.abs(dx * Math.cos(S.rotY) - dz * Math.sin(S.rotY)) - S.halfX;
+        const v = Math.abs(dx * Math.sin(S.rotY) + dz * Math.cos(S.rotY)) - S.halfZ;
+        return { ...g.miller.night.state(), inside: u < 0 && v < 0 };
+      });
+
+    // 1) his hours, by the clock alone
+    await load('&hour=13');
+    const hrs = await page.evaluate(() => {
+      const g = window.__game;
+      const at = (h, m) => {
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        return g.millerAbed(d);
+      };
+      return [at(5, 59), at(6, 0), at(20, 59), at(21, 0), at(0, 30)];
+    });
+    console.log('miller abed at 5:59, 6:00, 20:59, 21:00, 0:30:', JSON.stringify(hrs));
+    want(JSON.stringify(hrs) === JSON.stringify([true, false, false, true, true]), `his hours are wrong (${JSON.stringify(hrs)})`);
+
+    // 2) by day he is out on his rounds, and his shed stands solid with its door shut
+    let st = await night();
+    console.log('one in the afternoon:', JSON.stringify(st));
+    want(st.where === 'out' && !st.hidden && !st.inside, 'by day he is not out on his rounds');
+    want(st.leaf === 0, 'by day his shed door stands open');
+    want(await page.evaluate(() => {
+      const S = window.__game.layout.LAYOUT.millerShed;
+      return window.__game.colliders.some((c) => c.cos !== undefined && Math.abs(c.x - S.x) < 0.01 && Math.abs(c.z - S.z) < 0.01);
+    }), 'his shed has no collider');
+
+    // 3) bedtime: he walks to his shed, the door swings open, he goes in, it shuts, and he is gone
+    await page.evaluate(() => {
+      window.__smokeLeaf = 0;
+      const g = window.__game;
+      g.miller.night.pin('in');
+      const watch = () => {
+        window.__smokeLeaf = Math.max(window.__smokeLeaf, g.miller.night.state().leaf);
+        if (g.miller.night.state().where !== 'abed') requestAnimationFrame(watch);
+      };
+      watch();
+    });
+    want(await until(() => window.__game.miller.night.state().where === 'going', 3000), 'bedtime came and he did not set off');
+    want(await until(() => window.__game.miller.night.state().where === 'abed', 90000), 'he never got to bed');
+    st = await night();
+    const opened = await page.evaluate(() => window.__smokeLeaf);
+    console.log('abed:', JSON.stringify(st), 'door opened to', opened.toFixed(2));
+    want(opened > 1.6, `his door never opened to let him in (${opened.toFixed(2)})`);
+    want(st.hidden && st.inside && st.leaf === 0, `abed, yet not shut in out of sight (${JSON.stringify(st)})`);
+
+    // 4) E at his shed while he sleeps: the shed is offered, and he is heard, not seen
+    await page.evaluate(() => {
+      const g = window.__game;
+      const S = g.layout.LAYOUT.millerShed;
+      // a pace before his door (its own +x)
+      g.player.pos.x = S.x + (S.halfX + 0.7) * Math.cos(S.rotY);
+      g.player.pos.z = S.z - (S.halfX + 0.7) * Math.sin(S.rotY);
+    });
+    const tag = await promptOffered();
+    console.log('prompt at his shed:', JSON.stringify(tag));
+    want(tag.includes('shed'), `no prompt for his shed ("${tag}")`);
+    await page.keyboard.press('e');
+    want(await until(() => document.getElementById('toasts').textContent.includes('abed till morning')), 'E at his shed did not find him asleep');
+    want(!(await page.evaluate(() => window.__game.miller.greetedYet())), 'he noticed the player through a shut door');
+
+    // 5) morning: the door opens, he comes out, shuts it behind him and goes back to his rounds
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = -5;
+      g.player.pos.z = 4;
+      g.miller.night.pin('out');
+    });
+    want(await until(() => window.__game.miller.night.state().where === 'out', 60000), 'morning came and he never got up');
+    await until(() => window.__game.miller.night.state().leaf === 0, 8000);
+    st = await night();
+    console.log('up again:', JSON.stringify(st));
+    want(!st.hidden && !st.inside && st.leaf === 0, `up, yet not out with his door shut (${JSON.stringify(st)})`);
+    const before = await page.evaluate(() => window.__game.miller.at());
+    await wait(9000);
+    const after = await page.evaluate(() => window.__game.miller.at());
+    want(Math.hypot(after.x - before.x, after.z - before.z) > 0.5, 'back out, he does not walk his rounds');
+
+    // 6) a load in the night finds him already abed — no walk to bed on every load
+    await load('&hour=23');
+    st = await night();
+    console.log('a load at eleven at night:', JSON.stringify(st));
+    want(st.where === 'abed' && st.hidden && st.inside && st.leaf === 0, `a load at night did not find him abed (${JSON.stringify(st)})`);
+    // ...and ?miller=out keeps him out at any hour
+    await load('&hour=23&miller=out');
+    st = await night();
+    want(st.where === 'out' && !st.hidden, `?miller=out did not keep him out at night (${JSON.stringify(st)})`);
+    await page.screenshot({ path: 'scripts/smoke-shed.png' });
   }
 
   await new Promise((r) => setTimeout(r, 1500));

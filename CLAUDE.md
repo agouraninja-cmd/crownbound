@@ -60,11 +60,12 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+clerk), granary, miller, dummy mesh
+src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+clerk), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
-src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll
+src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
+src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
@@ -411,6 +412,38 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   range (company on the rounds), his collision circle and E-prompt follow him (mutated live via
   onMove), and his sack + fork stay planted at the post (separate `props` group). Smoke tests
   that need him must stand relative to `miller.at()`, not his layout spot.
+- The Miller's Night (2026-11-30), the owner: "make the miller go into his shed at night to
+  sleep." He had no shed, so one was built: a plank hut on a stone footing in the grass behind
+  his granary (LAYOUT.millerShed, (15.8, 7.0), door on its own +x toward the yard), thatched
+  like the granary, a straw pallet and a blanket within. Its form and his hours were left to
+  Claude. What a future session must know:
+  - His hours are `CONFIG.miller` (`up` 6, `abed` 21) by `skyClock` — so `?hour=` and the test
+    world's moved clock move him. `millerAbed(date)` (millerday.js) is pure; the suite tests it.
+    `?miller=in|out` pins him (`world.miller.night.pin('in' | 'out' | null)` in a page).
+  - The night is a controller over his stroll (`createMillerNight`), never a second walker: the
+    stroll gained ERRANDS (alive.js) — a path walked in turn without stopping to work, then a
+    callback; `hold` stands him where an errand left him; `rejoin(i)` puts him back on his
+    rounds at waypoint i; `setHidden` takes him out of the scene's sight. Company still stops
+    him on an errand as on his rounds.
+  - The walk, both ways, goes by the yard's south corner (`waypoints[2]`): straight from his
+    post to the shed passes through the granary's staddle corner. At the shed he waits a pace
+    out and to the +z side (`ASIDE`) while the door swings OUT (it is hung on the -z jamb and
+    sweeps the ground before the doorway), goes in through `MOUTH` to `BED`, turns, pulls it
+    shut, and is hidden once it is shut. Morning is the reverse: shown, door open, out to
+    `ASIDE`, the door pulled to behind him as he goes, back to the south corner and his rounds.
+    A clock change mid-walk waits till that walk is done.
+  - A load in the night finds him already abed (`settle(true)`): no walk to bed on every load.
+  - Abed: makeAlive notices nothing (no nod, no wave — `stroll.hidden()`), his introduction
+    waits for morning (main.js `stepMeeting`), and his prompt, which still follows him, reads
+    "the miller’s shed" — E there toasts his snoring (`millerGreeting`). The rat bounty and the
+    strip's wage are paid as before, abed or not (they are toasts, not him).
+  - The shed is solid (one turned rect, world.js) and nobody goes in but him. The ground under
+    it is painted bare (terrain.js) and the meadow is weeded from it AFTER the draw (`shedGap`
+    in flora.js `built`) — never added to `dirtPatches` or `keepClear`, which the flora reads
+    while it draws its random numbers and would re-roll the meadow. The door creaks and shuts
+    by `sfx`, as loud as it is near. The Map draws it (`shed`) with its hours.
+  - Charter ("Arms & the Yard") and CROWNBOUND-Guide.docx (rebuilt) give his hours. Smoke
+    scenario `shed`.
 - The Sage (2026-07-04): AI names the virtue of a completed deed, replacing the manual
   four-button pick when appointed. His verdict is FINAL (auto-completes the quest with a toast);
   the manual picker is every failure's fallback — no key, network trouble, a timeout
@@ -2190,6 +2223,24 @@ headlessly; everything else covered by the regression suite below.
   and why she will not wed again. A visit's third question. No rule, reward or save change.
   `neighbour` checks the new question and the story. Details: "Her Story" under Noted
   decisions.
+
+- [x] Post-v1 — "The Miller's Night" (2026-11-30), the owner: "make the miller go into his shed
+  at night to sleep." He had no shed, so one stands in the grass behind his granary: planks on a
+  stone footing, thatched, a straw pallet within, its door toward the yard. From 9 PM till 6 AM
+  (`CONFIG.miller`, by the player's clock) he sleeps there: at bedtime he leaves his rounds,
+  goes round the granary's south corner to the shed, stands aside while its door swings out,
+  goes in and pulls it shut; in the morning he comes out, shuts it behind him and goes back to
+  work. A load at night finds him already abed. While he sleeps he notices no one, his
+  introduction waits for the morning, and E at the shed hears him snore. The shed is solid,
+  the Map draws it with his hours, and the Charter and CROWNBOUND-Guide.docx (rebuilt) say so.
+  No rule, reward or save change: the rat bounty and the strip's wage are paid as before. New:
+  src/scene/millerday.js, errands on the stroll (alive.js), `buildMillerShed`, `?miller=in|out`.
+  New smoke scenario `shed`. `shed`, `alive`, `map`, `spent`, `village`, `farm`, `sky` and the
+  render pass pass (cloud container, headless Chromium, `SMOKE_WAIT=load`); `miller` and
+  `combat` failed once each when run three suites at a time (the wave's toast read early;
+  the dummy's damage number and the respawn — not the miller's part, which passed) and both
+  passed run alone. Seen only in the software renderer, judged from stills, not yet on the
+  owner's screen. Details: "The Miller's Night" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's

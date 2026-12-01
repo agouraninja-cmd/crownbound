@@ -29,6 +29,7 @@ import { createDummy } from './combat/dummy.js';
 import { createRats } from './combat/rats.js';
 import { CONFIG } from './state/config.js';
 import { initConsole } from './proving/console.js';
+import { millerAbed } from './scene/millerday.js';
 
 const { messages: bootMessages } = loadState();
 initMirror(); // dev-only: shadow the save to saves/crownbound-save.json (adopts it on an empty boot; never in the test world)
@@ -70,10 +71,14 @@ const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerH
 // The woman of the flax garth keeps her own hours; ?flaxwife=in|out keeps her
 // indoors or on her bench whatever the hour (the smoke suite, and a look).
 const flaxwifeParam = new URLSearchParams(location.search).get('flaxwife');
+// The miller sleeps in his shed at night (src/scene/millerday.js); ?miller=in|out
+// keeps him abed or on his rounds whatever the hour.
+const millerParam = new URLSearchParams(location.search).get('miller');
 
 const world = buildWorld(scene, market, skyClock, cartClock, {
   flaxwife: ['in', 'out'].includes(flaxwifeParam) ? flaxwifeParam : null,
   stranger: () => !folkMet('flaxwife'),
+  miller: ['in', 'out'].includes(millerParam) ? millerParam : null,
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
@@ -660,6 +665,11 @@ world.exchequer.onGreet = () =>
       : 'The clerk looks up. Any coin come or gone today?',
     ''
   );
+// his shed door, as loud as it is near
+world.miller.night.onSound = (kind, at) => {
+  const vol = Math.min(1, Math.max(0, 1.15 - Math.hypot(player.pos.x - at.x, player.pos.z - at.z) / 14));
+  if (vol > 0.05) sfx[kind](vol);
+};
 world.miller.onGreet = () => {
   // a stranger gets no passing wave: the miller's introduction is his greeting
   if (introductions && (!hasMet('miller') || openPanelId() === 'miller')) return;
@@ -687,6 +697,7 @@ const introductions = introParam !== '0';
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
 function stepMeeting() {
   if (!introductions || hasMet('miller')) return;
+  if (world.miller.abed()) return; // asleep behind his shut door: he says who he is in the morning
   if (!player.isEnabled() || player.mode !== 'normal' || player.airborne || homeward || spentPending) return;
   const m = world.miller.at();
   if (Math.hypot(player.pos.x - m.x, player.pos.z - m.z) > MEET_RANGE) return;
@@ -697,6 +708,10 @@ function stepMeeting() {
 
 // after that the miller has no panel — just a word on the day's tally for the rat-catcher
 function millerGreeting() {
+  if (world.miller.abed()) {
+    toast('A slow snore comes through the planks. The miller is abed till morning.', '');
+    return;
+  }
   const n = getState().counters.ratsKilled;
   if (n === 0) {
     toast('Rats in my grain again, friend. Two coins a tail — the offer stands.', '');
@@ -1164,7 +1179,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, miller: world.miller, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, folk: { flaxwifeOut, visitHer, visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => hailed, callLeft: () => callLeft }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {

@@ -24,6 +24,9 @@ export const LAYOUT = {
   dummy: { x: -8.5, z: 9.5 },
   granary: { x: 11, z: 11, rotY: -Math.PI / 5 },
   miller: { x: 9.0, z: 9.3, rotY: 2.44 }, // minding his granary, facing the village
+  // where the miller sleeps: a plank shed in the grass behind his granary,
+  // its door (on its own +x) toward the yard. halfX/halfZ: its walls' half-size.
+  millerShed: { x: 15.8, z: 7.0, rotY: 3.67, halfX: 1.0, halfZ: 1.15 },
   // The miller's strip: out past his granary to the north-east, fenced, its
   // gate toward the village. Its ridges run `length` along the field's own x,
   // side by side `spacing` apart along its z (how many: CONFIG.farm.rows);
@@ -249,6 +252,20 @@ export function doorGap(x, z) {
     if (gap < best) best = gap;
   }
   return best;
+}
+
+// How far outside the miller's shed a spot lies — 0 under its roof. The
+// ground is worn bare under it and nothing wild grows there (terrain.js,
+// flora.js: weeded after the draw, like a house).
+const SHED = LAYOUT.millerShed;
+const SHED_COS = Math.cos(SHED.rotY);
+const SHED_SIN = Math.sin(SHED.rotY);
+export function shedGap(x, z) {
+  const dx = x - SHED.x;
+  const dz = z - SHED.z;
+  const u = Math.abs(dx * SHED_COS - dz * SHED_SIN) - SHED.halfX;
+  const v = Math.abs(dx * SHED_SIN + dz * SHED_COS) - SHED.halfZ;
+  return Math.hypot(Math.max(u, 0), Math.max(v, 0));
 }
 
 // How far a spot lies from the middle of the nearest lane.

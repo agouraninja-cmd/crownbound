@@ -197,7 +197,8 @@ export function renderGuide(guideBody) {
       less with every blow:</p>
       ${dummyRows()}
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
-      the miller pays ${R.ratCoins} coins a tail, and the slain return on the morrow. Shouldst thou
+      the miller pays ${R.ratCoins} coins a tail, and the slain return on the morrow. From
+      ${hourWords(CONFIG.miller.abed)} till ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. Shouldst thou
       fall, thou wakest on thy cot at home, whole, having lost nothing but pride.</p>
     </div>
     <div class="sheet-section">
