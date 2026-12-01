@@ -388,7 +388,9 @@ body.abed #vignette {
   align-items: baseline;
 }
 
-.quest-block h2 .sub {
+.quest-block h2 .sub,
+.sheet-section h2 .sub {
+  margin-left: 8px;
   font-size: 13px;
   color: var(--ink-faded);
   font-style: italic;
@@ -1717,3 +1719,6 @@ body.talking #caption, body.called #caption { display: none; }
 @media (max-width: 560px) {
   .miller-meet { flex-direction: column; align-items: center; }
 }
+
+/* the Tome's Pattern: its bar sits under the line it measures */
+[data-pattern] .xpbar { margin: 2px 0 8px; }

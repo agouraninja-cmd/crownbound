@@ -9,6 +9,7 @@ import {
   unfinishedDeeds,
   settleUnfinished,
   missReasons,
+  dailyPattern,
   MISS_REASONS,
   planDaily,
   PLAN_MAX,
@@ -592,6 +593,56 @@ function journalEntries(chronicle) {
     .join('');
 }
 
+// The Pattern: where his days actually go, read from the last 30 days of the
+// board — done against left undone, whether a when & where helps, what his deeds
+// trained, and why the rest slipped. Only shows; nothing here is paid or taken.
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+function patternSection() {
+  const p = dailyPattern(30);
+  const posted = p.done + p.undone;
+  if (!posted) {
+    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show thee where thy days go and where they slip.</p>`;
+  }
+  const rows = [
+    `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
+     <div class="xpbar" title="${pct(p.done, posted)}%"><div style="width:${pct(p.done, posted)}%"></div></div>`,
+  ];
+  // does a when & where help him? shown once any deed has had one
+  const pl = p.planned, un = p.unplanned;
+  const plN = pl.done + pl.undone, unN = un.done + un.undone;
+  if (plN) {
+    let verdict = '';
+    if (plN >= 3 && unN >= 3) {
+      const gap = pct(pl.done, plN) - pct(un.done, unN);
+      if (gap >= 10) verdict = 'Thy times and places are working — give every deed one.';
+      else if (gap <= -10) verdict = 'Thy times and places aren’t holding — choose ones thou canst truly keep.';
+    }
+    rows.push(`<div data-pattern-plans>
+      <div class="kv"><span>With a when &amp; where</span><span class="v">${pl.done} of ${plN} done · ${pct(pl.done, plN)}%</span></div>
+      <div class="kv"><span>Without one</span><span class="v">${un.done} of ${unN} done · ${pct(un.done, unN)}%</span></div>
+      ${verdict ? `<p class="muted">${verdict}</p>` : ''}
+    </div>`);
+  }
+  // what the deeds done trained, and which virtue none did
+  const trained = Object.entries(p.trained).sort((a, b) => b[1] - a[1]);
+  if (trained.length) {
+    const untouched = Object.keys(STAT_NAMES).filter((k) => !p.trained[k]).map((k) => STAT_NAMES[k]);
+    rows.push(`<div class="kv" data-pattern-trained><span>Deeds done trained</span><span class="v">${trained.map(([k, n]) => `${STAT_NAMES[k]} ${n}`).join(' · ')}</span></div>
+      ${untouched.length ? `<p class="muted">Untouched these 30 days: ${untouched.join(', ')}.</p>` : ''}`);
+  }
+  // why the rest went undone, and the one thing to try
+  const why = Object.entries(p.reasons).sort((a, b) => b[1] - a[1]);
+  if (why.length) {
+    rows.push(`<div data-pattern-why>
+      <div class="kv"><span>Why deeds went undone</span><span class="v">${why.map(([k, n]) => `${MISS_REASONS[k].toLowerCase()} ×${n}`).join(' · ')}</span></div>
+      <p class="muted">Try this: ${REASON_HINTS[why[0][0]]}</p>
+    </div>`);
+  } else if (p.undone) {
+    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show thee what most often stops thee.</p>`);
+  }
+  return `<div data-pattern>${rows.join('')}</div>`;
+}
+
 function renderTome() {
   const s = getState();
 
@@ -638,6 +689,10 @@ function renderTome() {
     <div class="sheet-section">
       <h2>Virtues</h2>
       ${statRows}
+    </div>
+    <div class="sheet-section">
+      <h2>The Pattern <span class="sub">the last 30 days</span></h2>
+      ${patternSection()}
     </div>
     <div class="sheet-section">
       <h2>Wealth</h2>
