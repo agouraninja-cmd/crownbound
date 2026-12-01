@@ -4992,11 +4992,11 @@ try {
         out, aside, door
       );
     // a line of a talk written out and ready for its answer (the box is deaf a moment after)
-    const line = async (has = '') => {
+    const line = async (has = '', ms = 9000) => {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 9000);
+      }, has, ms);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5290,14 +5290,19 @@ try {
     await wait(300);
 
     // 11) another sitting: she knows him — no call, a knock by her name, and a greeting, not an introduction
+    // (a reload's first frames are slow in the software renderer — the village and its shaders built afresh
+    // — so nothing here is timed until the game is up and she is settled within; then the waits are generous)
     await page.reload({ waitUntil: WAIT });
+    await until(() => !!window.__game, null, 30000);
     await wait(2500);
+    await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled; }, null, 15000);
     const again = await see();
     want(again.name === 'Walter of the green' && again.folk?.flaxwife?.met && again.hud === again.name && again.where === 'within', `a reload forgot him or her (${JSON.stringify({ name: again.name, folk: again.folk, where: again.where })})`);
     await stand(0.9, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `a friend's door offers "${(await see()).prompt}"`);
-    await page.keyboard.press('KeyE');
-    const welcome = await line('Walter');
+    const knockOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000);
+    want(knockOffered, `a friend's door offers "${(await see()).prompt}"`);
+    if (knockOffered) await page.keyboard.press('KeyE');
+    const welcome = await line('Walter', 20000);
     want(welcome && welcome.who === HER && welcome.replies?.length === 4, `at her door a friend is met with ${JSON.stringify(welcome)}`);
     await page.keyboard.press('Digit4');
     want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && h.leaf === 0; }, null, 9000), 'after a friend left her door she did not shut it');

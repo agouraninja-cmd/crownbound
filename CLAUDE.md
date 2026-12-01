@@ -3173,6 +3173,12 @@ headlessly; everything else covered by the regression suite below.
   scenario that screenshots during something timed should do the same. (2) Its dozen loads waited
   for `networkidle2`, which now and then never came on a page opening on the opening; they now
   wait for `load` (`OPEN`), `booted()` doing the rest.
+- 2026-12-01: `neighbour` step 11 (a friend's door after a reload) failed in the cloud container on
+  plain `main` too: it gave the knock prompt 5 s after the reload and her greeting 9 s after E, and a
+  reload's first frames are slow there (the village and its shaders built afresh), so E was pressed
+  before the prompt stood and no knock happened. It now waits for the game and for her to be settled
+  within before timing anything, gives the prompt 15 s and her greeting 20 s, and presses E only once
+  the knock is offered. Passes alone there since.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of
