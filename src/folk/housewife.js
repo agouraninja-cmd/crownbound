@@ -60,7 +60,8 @@ function turnToward(from, to, k) {
 // while she is out of doors) · clock(): the moment the game is keeping · pinned:
 // 'in' | 'out' to keep her there whatever the hour, or null · stranger(): has he
 // yet to meet her?
-export function createHousewife({ id, house = id, F, out: outAt, look = {}, label, scene, village, terrainHeight, colliders, clock, pinned = null, stranger = () => false }) {
+// asleep(date): is she abed in earnest at this moment — no knock wakes her (absent: never; Mabel has none)
+export function createHousewife({ id, house = id, F, out: outAt, asleep: asleepAt = null, look = {}, label, scene, village, terrainHeight, colliders, clock, pinned = null, stranger = () => false }) {
   const seat = village.places[house].seat; // { x, y, z, facing }: the bench, where she sits
   const door = village.doors[house]; // { pivot, swing, x, z, y, facing, w, h, depth, hold }
   const out = { x: Math.sin(door.facing), z: Math.cos(door.facing) }; // the way out of her door
@@ -422,8 +423,15 @@ export function createHousewife({ id, house = id, F, out: outAt, look = {}, labe
   api.called = (on) => {
     calling = on;
   };
-  // he has knocked: she comes to her door (false: she is not within to hear it)
+  // the smoke suite moves her hour without the sky's (a test's only)
+  api.setClock = (fn) => {
+    clock = fn;
+  };
+  // asleep in her bed: a knock goes unanswered (main.js raps and says so)
+  api.asleep = () => where === 'within' && plan.length === 0 && !!asleepAt?.(clock());
+  // he has knocked: she comes to her door (false: she is not within to hear it, or is asleep)
   api.knock = () => {
+    if (api.asleep()) return false;
     if (where !== 'within' || plan.length) return false;
     answer();
     return true;

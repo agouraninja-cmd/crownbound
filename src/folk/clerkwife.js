@@ -31,6 +31,12 @@ export const CLERKWIFE_LOOK = {
 // Is she out on her bench at this moment of the clock? (her own chance of each slot: not Mabel's)
 export const clerkwifeOut = (date, stranger = false) => outByClock(F, date, stranger, 4127);
 
+// Is she asleep (no knock wakes her)? From `sleeps` till she is up. Pure.
+export function clerkwifeAsleep(date) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  return h >= F.sleeps || h < F.up;
+}
+
 // The options are housewife.js's (scene, village, terrainHeight, colliders, clock, pinned, stranger).
 export const createClerkwife = (opts) =>
-  createHousewife({ ...opts, id: 'clerkwife', house: 'wayside', F, out: clerkwifeOut, look: CLERKWIFE_LOOK, label: 'the clerk’s house' });
+  createHousewife({ ...opts, id: 'clerkwife', house: 'wayside', F, out: clerkwifeOut, asleep: clerkwifeAsleep, look: CLERKWIFE_LOOK, label: 'the clerk’s house' });

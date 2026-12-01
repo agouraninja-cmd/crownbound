@@ -662,18 +662,20 @@ try {
       d.setDate(d.getDate() - n);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
-    const rewind = (deeds, extra = {}) =>
+    const rewind = (deeds, extra = {}, top = {}) =>
       page.evaluate(
-        (ymd, deeds, extra) => {
+        (ymd, deeds, extra, top) => {
           const s = JSON.parse(localStorage.getItem('crownbound_save'));
           s.quests.daily = { date: ymd, deeds };
           Object.assign(s.quests, extra);
+          Object.assign(s, top);
           s.stamina.date = s.counters.date = ymd;
           localStorage.setItem('crownbound_save', JSON.stringify(s));
         },
         ymdAgo(1),
         deeds,
-        extra
+        extra,
+        top
       );
     const look = () =>
       page.evaluate(() => {
@@ -809,6 +811,9 @@ try {
     u = await look();
     if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
     await page.screenshot({ path: 'scripts/smoke-plan.png' });
+    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its when & where
+    const noticed1 = await page.evaluate(() => window.__game.folk.notice());
+    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('after class, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
     if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
 
     // a carried deed undone again is counted again; the same words are not listed twice;
@@ -820,11 +825,36 @@ try {
         { text: 'Call the bank', completed: false },
         { text: 'Call the bank', completed: false },
       ],
-      { unfinished: [{ text: 'Stretch', from: ymdAgo(3), days: 1 }] }
+      { unfinished: [{ text: 'Stretch', from: ymdAgo(3), days: 1 }] },
+      { name: 'Wat', folk: { flaxwife: { met: ymdAgo(5) } } }
     );
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2500));
     u = await look();
+    // Mabel, a friend, notices the deed left waiting — after her greeting, once a day
+    const talkLine = async (has) => {
+      const ok = await page.waitForFunction((w) => { const t = window.__game.folk.talkShown(); return !!t && !t.call && t.written && t.text.includes(w); }, { timeout: 12000 }, has).then(() => true, () => false);
+      await new Promise((r) => setTimeout(r, 420));
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await new Promise((r) => setTimeout(r, 1000));
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const hello = await talkLine('Wat');
+    if (!hello || hello.replies?.length) errors.push(`mabel: her greeting before the noticing ${JSON.stringify(hello)}`);
+    await page.keyboard.press('Enter');
+    const seen = await talkLine('Stretch');
+    console.log('mabel notices:', JSON.stringify(seen));
+    if (!seen || !seen.text.includes('was left on the board') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
+    await page.keyboard.press('Digit4'); // goodbye
+    await new Promise((r) => setTimeout(r, 1200));
+    const noticedSaved = await page.evaluate(() => window.__game.getState().folk.flaxwife.noticed);
+    if (noticedSaved !== ymdAgo(0)) errors.push(`mabel: the noticing not kept for the day (${noticedSaved})`);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const hello2 = await talkLine('Wat');
+    if (!hello2 || hello2.replies?.length !== 4 || hello2.text.includes('Stretch')) errors.push(`mabel: noticed twice in a day ${JSON.stringify(hello2)}`);
+    await page.keyboard.press('Digit4');
+    await new Promise((r) => setTimeout(r, 1200));
     if (u.unfinished.map((x) => `${x.text}:${x.days}`).join() !== 'Stretch:1,Run two miles:2,Call the bank:1') errors.push(`undone: the second morning ${JSON.stringify(u.unfinished)}`);
     if (u.unfinished[1]?.plan !== 'after class, at the library') errors.push(`plan: not kept with the deed left undone ${JSON.stringify(u.unfinished[1])}`);
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -864,6 +894,22 @@ try {
     if (!tp.why.includes('too big ×1') || !tp.why.includes('forgot ×1') || !tp.why.includes('Try this:')) errors.push(`pattern: why "${tp.why}"`);
     await page.evaluate(() => document.querySelector('#tome-panel [data-pattern]').scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: 'scripts/smoke-pattern.png' });
+    // Mabel is glad of a slipped deed done at last; and has nothing to say when nothing slipped
+    const lastNotices = await page.evaluate(() => {
+      const d = window.__game.getState().quests.daily.deeds;
+      const none = window.__game.folk.notice();
+      const was = { ...d[1] };
+      Object.assign(d[1], { completed: true, missed: 2 });
+      const glad = window.__game.folk.notice();
+      Object.assign(d[1], { completed: false, missed: 2 });
+      const stuck = window.__game.folk.notice();
+      d[1] = was;
+      return { none, glad, stuck };
+    });
+    console.log('mabel:', JSON.stringify(lastNotices));
+    if (lastNotices.none !== null) errors.push(`mabel: noticed something with nothing slipped — "${lastNotices.none}"`);
+    if (!lastNotices.glad?.includes('done at last')) errors.push(`mabel: a slipped deed done — "${lastNotices.glad}"`);
+    if (!lastNotices.stuck?.includes('again?') || !lastNotices.stuck.includes('small enough')) errors.push(`mabel: a deed two days undone — "${lastNotices.stuck}"`);
   } else if (scenario === 'tome') {
     // the Scribe: export a copy, doctor it, restore it, expect it back after reload
     const trip = await page.evaluate(() => {
@@ -5473,7 +5519,7 @@ try {
     // till he is up (src/scene/millerday.js) — the walk there, the door, the
     // walk back out, and what E at his shed says while he sleeps.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const until = (fn, ms = 10000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const until = (fn, ms = 10000, arg) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
     const want = (ok, what) => {
       if (!ok) errors.push(`shed: ${what}`);
     };
@@ -5575,10 +5621,9 @@ try {
     st = await night();
     console.log('up again:', JSON.stringify(st));
     want(!st.hidden && !st.inside && st.leaf === 0, `up, yet not out with his door shut (${JSON.stringify(st)})`);
+    // (he works a while at the corner he came back to — 4 to 10 s, as on any round — before walking on)
     const before = await page.evaluate(() => window.__game.miller.at());
-    await wait(9000);
-    const after = await page.evaluate(() => window.__game.miller.at());
-    want(Math.hypot(after.x - before.x, after.z - before.z) > 0.5, 'back out, he does not walk his rounds');
+    want(await until((b) => { const a = window.__game.miller.at(); return Math.hypot(a.x - b.x, a.z - b.z) > 0.5; }, 20000, before), 'back out, he does not walk his rounds');
 
     // 6) a load in the night finds him already abed — no walk to bed on every load
     await load('&hour=23');
@@ -5727,8 +5772,16 @@ try {
     const abed = await until(() => window.__game.clerk.abed(), null, 10000);
     s = await st();
     console.log('abed:', JSON.stringify(s));
-    want(abed && s.glow < 0.2, `not abed with his windows dark at night ${JSON.stringify(s)}`);
+    want(abed && s.glow === 1, `abed, yet his windows are dark while his wife sits up ${JSON.stringify(s)}`);
     want(s.toasts.some((t) => t.includes('abed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
+    // his wife goes to her bed later (CONFIG.folk.clerkwife.sleeps): then the house goes dark, and that is told
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.clerkwife.setClock(() => { const d = new Date(); d.setHours(g.CONFIG.folk.clerkwife.sleeps, 30, 0, 0); return d; });
+    });
+    want(await until(() => window.__game.village.glowOf('wayside') < 0.2, null, 8000), 'his wife asleep too, yet the house still shows a light');
+    s = await st();
+    want(s.toasts.some((t) => t.includes('last light')), `no word of the house going dark (${JSON.stringify(s.toasts)})`);
     want(s.toasts.some((t) => t.includes('home for the night')), `no word of him leaving (${JSON.stringify(s.toasts)})`);
     await page.evaluate(() => { const g = window.__game; g.sky.setClock((() => { const d = new Date(); d.setHours(22, 0, 0, 0); return d; })()); });
     await wait(1500);
@@ -6020,6 +6073,31 @@ try {
     await page.screenshot({ path: 'scripts/smoke-clerkwife-door.png' });
     await page.keyboard.press('Escape');
     want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 12000), 'she did not go back in after the knock');
+
+    // 9b) asleep: from her bedtime till she is up no knock brings her — his raps, and word that the house is asleep
+    const sleeps = await page.evaluate(() => {
+      const g = window.__game;
+      const at = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return g.folk.clerkwifeAsleep(d); };
+      const S = g.CONFIG.folk.clerkwife.sleeps;
+      return [at(S - 1, 0), at(S, 0), at(2, 0), at(6, 0), at(7, 0)];
+    });
+    want(JSON.stringify(sleeps) === '[false,true,true,true,false]', `her sleeping hours are wrong (${JSON.stringify(sleeps)})`);
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.clerkwife.setClock(() => { const d = new Date(); d.setHours(23, 0, 0, 0); return d; });
+      window.__toastLog = [];
+    });
+    await stand(9, 0);
+    await wait(600);
+    await stand(1.1, 0, true);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 8000), 'a knock while she sleeps said nothing');
+    await wait(1500);
+    s = await see();
+    want(s.where === 'within' && s.leaf < 0.05 && !s.shown, `asleep, yet the knock brought her (${JSON.stringify({ where: s.where, leaf: s.leaf })})`);
+    want(!(await page.evaluate(() => window.__game.folk.talkShown())), 'a talk began with a woman asleep');
+    await page.evaluate(() => window.__game.clerkwife.setClock(() => new Date(new Date().setHours(13, 0, 0, 0))));
 
     // 10) the Proving Ground: wife out / in / forget, tp wife — and the true save untouched
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });

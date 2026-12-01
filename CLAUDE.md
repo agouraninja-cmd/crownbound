@@ -174,8 +174,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
-  folk: { flaxwife|clerkwife|thatcher: { met } },      // the villagers who know him; absent = none met (no version bump). A
-                                                        //   meeting also lands in history as type "meeting" (statTrained null)
+  folk: { flaxwife|clerkwife|thatcher: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
+                                                        //   meeting also lands in history as type "meeting" (statTrained null);
+                                                        //   noticed: the day Mabel last remarked on his deeds
   thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
                                                         //   save's first day, an older save's first load after he came
                                                         //   (set by migrate — no version bump); thatchLaid() counts from it
@@ -1553,7 +1554,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     shut behind him at night. (Since The Clerk's Wife the door is shared with Agnes — village.js
     `shareDoor` — and E at it, while she is within, knocks for her.) The house's collider is
     unchanged (no one goes in but the two of them).
-  - Abed: once he is home and the hour is past `abed`, his house's openings are turned down to
+  - Abed (and since Her Bed, 2026-12-01, only once his wife is asleep too — see The Clerk's Wife):
+    once he is home and the hour is past `abed`, his house's openings are turned down to
     `BANKED` (0: dark, as a cold house) — `village.setGlow(id, k)`, a per-house multiplier on each opening's `lit`
     (village.js; `glowOf(id)` reads it). The hearth's smoke is left rising (a banked fire smokes).
   - Going in he takes on the dark of the doorway (his own cloned materials, `dim()`, only while
@@ -1619,6 +1621,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     each 25-minute slot (`salt` 4127 keeps her slots apart from Mabel's), out all a stranger's
     waking day. A knock after dark brings her with a rushlight; if Walter is truly abed
     (`clerk.state().abed`) she says so.
+  - Her bed (2026-12-01, the owner: "make the clerk's wife go to bed too"; of three ways put to
+    him he chose "bed at 10 PM, then asleep"). From `abed` (20) she is within and still comes to
+    a knock; from `sleeps` (22) till `up` she is ASLEEP: `clerkwifeAsleep(date)` (clerkwife.js,
+    pure), housewife.js's optional `asleep` (Mabel has none) and `api.asleep()` (within, nothing
+    in hand, and the hour). A knock then is his three raps and no one comes — main.js `visit`
+    toasts `clerkwifeTalk.asleep()` and no talk begins; her `api.knock()` refuses too. The
+    wayside house's windows now go dark only when BOTH are abed: the clerk's `glow` callback no
+    longer sets the house (world.js keeps it as `clerkGlow`) and world.update sets
+    `setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1)`. So his 'abed' toast no longer says
+    his windows go dark ("A light still shows within — Agnes sits up a while yet"), and her going
+    to bed is told to a player within 18 of the door ("The last light goes out…", main.js
+    `stepAgnesAsleep`; never on a load). `api.setClock(fn)` moves her hour for a test (her clock
+    is the held `?hour=` one, the clerk's runs on). Charter and CROWNBOUND-Guide.docx say so.
+    `clerkwife` checks her hours and the unanswered knock; `clerk` checks the light kept while she
+    sits up and gone once she sleeps.
   - Her talk (clerkwifeTalk.js): the introduction names her and Walter; if he has no name yet
     (Mabel has not had it) she asks it, the same `cleanName` ask, and is then the one he is
     named by (the "Thou art known…" toast). Then she shows her tally and asks him to come of
@@ -1697,6 +1714,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     true` on its history deed, and a miss on its `misses` entry, when it had a plan (older
     entries count as without). Read-only; pays nothing. Hooks `[data-pattern]`,
     `[data-pattern-done]`, `-plans`, `-trained`, `-why`.
+  - Mabel notices (2026-12-01, the owner: "add 7 mabel noticing" — the seventh idea of the
+    first list). On a friend's visit, after her greeting, she remarks on his deeds by name,
+    once a day (`folk.flaxwife.noticed`, a date; state.js `noticedToday` / `markNoticed`; no
+    saveVersion bump): flaxwifeTalk.js `notice()`, the FIRST of — a deed that had slipped
+    (`missed`) done today ("done at last … well done, truly"); a deed waiting in Left Undone
+    ("was left on the board … No shame in that. Carry it, or cut it smaller."); a carried deed
+    two or more days undone ("again? … small enough to start before supper"); a carried deed
+    once ("back on the board … a second day", or with its when & where, "you said. I'll hold
+    you to it"). Never a scolding, never a count of days. A deed's words are clipped to 34
+    letters and a plan to 30, so a line stays in her two rows. Her greeting is then said
+    alone and the noticing carries the menu; her advice skips its own Left Undone line that
+    visit. Pays nothing. `__game.folk.notice` for the suite.
 
 - The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
@@ -2573,6 +2602,33 @@ headlessly; everything else covered by the regression suite below.
   `speaking` / `nod`. `miller` smoke scenario rewritten for the talk. CROWNBOUND-Guide.docx
   reworded. Details: "The Miller's Introduction" under Noted decisions.
 
+- [x] Post-v1 — "Mabel Notices" (2026-12-01): on a visit, after her greeting, Mabel speaks of
+  his deeds by name, once a day — glad of one that slipped and is done at last, gentle about
+  one left on the board, a nudge to make one small that has followed him two days, and his
+  own when & where held up to him. Never a scolding. Pays nothing; `folk.flaxwife.noticed`
+  (no saveVersion bump). Charter and CROWNBOUND-Guide.docx (rebuilt) tell of it; the `undone`
+  smoke scenario checks it; `undone`, `neighbour` and `guide` pass (cloud container, headless
+  Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "Mabel notices"
+  under "Left Undone".
+
+- [x] Post-v1 — "Her Bed" (2026-12-01), the owner: "make the clerk's wife go to bed too". Agnes
+  sits up a while after the clerk has turned in (indoors from 8 PM, still answering a knock with
+  a rushlight); at 10 PM she goes to her bed, the last light goes out in the wayside house, and
+  till she is up at 6:30 a knock is his three raps and no one comes ("The house is dark — Agnes
+  and Walter are asleep"). The house's windows now go dark only when both are abed. No rule,
+  reward or save change; the Exchequer's counter still takes the day's coin at any hour. Charter
+  and CROWNBOUND-Guide.docx (rebuilt) say so. `clerk`, `clerkwife` (alone), `village`, `sky` and
+  the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`); after merging The
+  Miller Speaks: `clerk`, `proving`, `shed`, `miller` (alone) and the render pass; `clerkwife`
+  then failed once alone on its DAYTIME knock (her greeting not seen within its 9 s) — replayed
+  by hand on the merged build, the knock at 1 PM brings her greeting in ~5 s and at 11 PM no one
+  comes and the asleep line is told, so the wait, not her door. `neighbour` fails its
+  check after the reload ("a friend's door offers … knock at Mabel's door" — the prompt read
+  inside 5 s of a reload) on plain `main` too, and here also the greeting that follows; a knock
+  at Mabel's door replayed by hand on both builds behaves the same to the second (prompt in
+  ~0.9 s, her greeting at ~5 s), so the scenario's wait, not her door. Not yet seen on the
+  owner's screen. Details: "Her bed" under "The Clerk's Wife" in Noted decisions.
+
 - [x] Fix — "Face to Face" (2026-12-01), the owner: "The thatcher doesnt look at you when he is
   talking to you, fix it. also only have him talk to you if you approach him, and dont have him
   ask you your name". Roger now turns to face the man he talks to (come down off his ladder, he
@@ -2620,7 +2676,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·

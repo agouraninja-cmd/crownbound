@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, unfinishedDeeds, farmJob } from '../state/state.js';
+import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, unfinishedDeeds, farmJob, noticedToday, markNoticed } from '../state/state.js';
 
 // What the woman of the flax garth says: the introduction, and what a friend
 // says on every visit after. Each is a script for the speech box (ui/talk.js):
@@ -94,13 +94,37 @@ const HER_STORY = [
   'I loved Hugh. I don’t need another. There — now you know more of me than half the green does.',
 ];
 
+// What she has noticed of his deeds — a friend who sees the board on her way
+// past and says so, once a day, by name, and kindly: never a scolding, never
+// a count of days missed beyond "two". The first of these that holds:
+//   a deed that had slipped and is done today — she is glad of it;
+//   a deed left undone yesterday, still waiting at the board;
+//   a deed carried back that has now gone undone two days or more;
+//   a deed carried back once — a second day for it (and its when & where).
+// (The owner, 2026-12-01: "add 7 mabel noticing" — the seventh idea of the list
+// he was first given: Mabel brings up yesterday's undone deed, gently.)
+const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 2).trimEnd()}…` : text);
+const quoted = (text) => `“${clip(text, 34)}”`; // a deed's words kept short enough for her two rows
+export function notice() {
+  const deeds = dailyDeeds();
+  const back = deeds.find((d) => d.completed && d.missed);
+  if (back) return `I saw ${quoted(back.text)} is done at last. That one had been hanging about you — well done, truly.`;
+  const waiting = unfinishedDeeds()[0];
+  if (waiting) return `${quoted(waiting.text)} was left on the board, wasn’t it? No shame in that. Carry it, or cut it smaller.`;
+  const stuck = deeds.find((d) => !d.completed && d.missed >= 2);
+  if (stuck) return `${quoted(stuck.text)} again? It has followed you a while. Make it small enough to start before supper.`;
+  const again = deeds.find((d) => !d.completed && d.missed);
+  if (again) return again.plan ? `${quoted(again.text)} is back, I see — ${clip(again.plan, 30)}, you said. I’ll hold you to it.` : `${quoted(again.text)} is back on the board, I see. Good — it gets a second day. When will you do it?`;
+  return null;
+}
+
 // A word of advice, by how his day stands: the first of these that holds.
 // now: { hour, wounded, lit, cartCloses } from main.js. (Never the streak: the fire may
 // be named, the count of days may not.)
-function advice(now) {
+function advice(now, noticed = false) {
   const deeds = dailyDeeds();
   if (now.wounded) return 'You’re hurt — I can see it from here. A loaf from the chest by your cot will mend you, or a sleep on the cot itself.';
-  if (unfinishedDeeds().length) return 'Yesterday’s work still waits at the board, I’d wager. Carry it, cut it smaller, or let it go — but do choose.';
+  if (unfinishedDeeds().length && !noticed) return 'Yesterday’s work still waits at the board, I’d wager. Carry it, cut it smaller, or let it go — but do choose.';
   const planned = deeds.find((d) => !d.completed && d.plan);
   if (planned && !deeds.some((d) => d.completed)) return `You told the board “${planned.plan}” for one of yours. Hold to that — and mark it done after.`;
   if (deeds.length && !deeds.some((d) => d.completed)) return 'There is a deed of yours on the board, still waiting. Go and do it — then mark it done, and watch your fire catch.';
@@ -117,6 +141,13 @@ export async function visit(t, { at, now }) {
   const her = F.name;
   const him = heroName() || 'neighbor';
   let line = greeting(now.hour, at, him, now.lit);
+  // what she has noticed of his deeds, once a day: said after her greeting
+  const seen = noticedToday(ID) ? null : notice();
+  if (seen) {
+    await t.say(her, line);
+    markNoticed(ID);
+    line = seen;
+  }
   const asked = new Set();
   for (;;) {
     const asks = [
@@ -135,7 +166,7 @@ export async function visit(t, { at, now }) {
       for (const said of HER_STORY.slice(0, -1)) await t.say(her, said);
       line = HER_STORY.at(-1);
     } else {
-      line = advice(now);
+      line = advice(now, !!seen);
     }
   }
 }

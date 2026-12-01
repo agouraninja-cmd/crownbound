@@ -286,6 +286,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // fidgets at the counter as before (alive.js drives that); clerk.js carries
   // him about. His day is read from the cart's clock: it runs on under ?hour=.
   const ex = exch.clerk;
+  let clerkGlow = 1; // what the clerk's own hours say of the wayside house's windows (dark once he is abed)
   const clerk = createClerk({
     figure: ex,
     booth: LAYOUT.exchequer,
@@ -294,7 +295,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     avoid: [millerCollider, ...(cart?.colliders ?? [])], // they move: his road is planned round what does not
     terrainHeight,
     clock: cartClock,
-    glow: (k) => village.setGlow('wayside', k),
+    glow: (k) => { clerkGlow = k; }, // the house goes dark only once his wife is asleep too (update(), below)
   });
   const exchequer = makeAlive({
     x: LAYOUT.exchequer.x,
@@ -378,6 +379,8 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // slow turning, its clouds, the shadow box centred on the player.
   let hearthT = 0;
   function update(dt, playerPos, camera) {
+    // the wayside house's windows: lit while either of them is up, dark once he is abed and she asleep
+    village.setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1);
     // the hearth indoors: a small unsteady flame and the glow it throws
     hearthT += dt;
     const flick = 1 + Math.sin(hearthT * 11.3) * 0.08 + Math.sin(hearthT * 27.1) * 0.05;
