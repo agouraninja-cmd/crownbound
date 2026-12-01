@@ -224,7 +224,7 @@ export default {
     // The footing the walls stand on. The kit's courses stop at the floor line, and the ground lies a hand or
     // two below that behind the house and at its far gable: without this the wall would hang over the grass.
     c.add(box(c.L + 0.14, 0.92, c.W + 0.14), tone(STONE_DARK, 0.9), { y: -0.45 });
-    c.door(...c.plot.door, { open: 0.35 }); // left ajar: somebody is always coming in with water
+    c.door(...c.plot.door, { open: 0.35, live: 'flat' }); // left ajar: somebody is always coming in with water
     c.window('front', -1.85, { w: 0.3, h: 0.28, bars: 1 }); // the one window: a hand's breadth of light
     c.smoke('hole', 0.8);
     // kept up, if not kept new: where the back wall began to shed its stones, the gap was packed with clay and smeared over

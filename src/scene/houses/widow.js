@@ -193,7 +193,7 @@ export default {
     // low smoke-brown walls under thatch laid coat upon coat, thicker than any roof in the village
     c.shell({ eave: 1.4, pitch: 47, walls: 'daub', wash: WASH.soot, frame: 'post', timber: TIMBER.old, roof: 'gable', thatch: 'old', moss: 8, ridge: 'turf', thick: 0.27 });
     c.lean(0, LEAN);
-    c.door(...c.plot.door, { w: 0.8, open: 0.35, colour: 0x7a6b58 }); // ajar: it no longer shuts true in its frame
+    c.door(...c.plot.door, { w: 0.8, open: 0.35, colour: 0x7a6b58, live: true }); // ajar: it no longer shuts true in its frame
     c.window('front', -1.3, { w: 0.36, h: 0.3, shutter: 'side', hinge: -1 });
     c.smoke('seep', -0.6, { lit: true });
 

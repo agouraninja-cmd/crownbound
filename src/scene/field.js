@@ -801,6 +801,7 @@ export function buildField() {
     group: built.group,
     held: false,
     working: false, // the share in the earth (a ridge being ploughed)
+    colliders: ploughColliders, // what stops a man at it, set down (they move with it: no part of a way planned once)
     stand: { x: restAt.x, z: restAt.z, facing: Math.PI / 2 + LAYOUT.field.rotY }, // where its man stands, and the way it points
     spot: { id: 'plough', label: 'take the plough', x: restAt.x, z: restAt.z, radius: 1.3 }, // E here takes its handles
     hands: [new THREE.Vector3(), new THREE.Vector3()], // the handles' ends in the world: his fists go there

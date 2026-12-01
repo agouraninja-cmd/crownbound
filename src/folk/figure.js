@@ -78,6 +78,12 @@ export const WOMAN_LOOK = {
   // from the garth into a bowl in her lap, the pods from a basket at her right).
   craft: 'sew',
   tally: false, // a notched tally stick hung at her girdle by her purse: she keeps a household's count
+  // For the householders (src/folk/householder.js) — each left as it is, she is the woman of the flax garth:
+  apron: true, // a linen apron from her girdle to her shins
+  purse: true, // a purse at her right hip
+  plait: true, // (under a kerchief) her plait, over her left shoulder — an older woman's hair is put up out of sight
+  sleeves: 'long', // or 'rolled': her forearms bare to the elbow, for the dough or the churn
+  hood: 0x8a4f32, // headdress 'hood': a woollen hood up over her hair, its cape on her shoulders
 };
 const EYE = 0x241a12;
 
@@ -97,14 +103,14 @@ export function buildWoman(look = {}) {
   body.add(flat(mesh(cyl(0.14, 0.172, 0.13, 10), L.gown, { y: 0.045 }), 0.76));
   body.add(flat(mesh(cyl(0.146, 0.15, 0.04, 10), L.belt, { y: M.spine }), 0.76)); // the girdle
   body.add(mesh(box(0.04, 0.05, 0.02), 0xb08d4f, { y: M.spine, z: 0.118 })); // its buckle
-  body.add(mesh(box(0.075, 0.1, 0.05), tone(L.belt, 0.86), { x: -0.135, y: 0.02, z: 0.08, rz: 0.12 })); // a purse at her right hip
+  if (L.purse) body.add(mesh(box(0.075, 0.1, 0.05), tone(L.belt, 0.86), { x: -0.135, y: 0.02, z: 0.08, rz: 0.12 })); // a purse at her right hip
   if (L.tally) {
     // a hazel tally on a thong at her left hip, its notches cut across the face of it
     body.add(mesh(box(0.022, 0.15, 0.022), 0xb59a68, { x: 0.142, y: -0.025, z: 0.07, rz: -0.1 }));
     for (let n = 0; n < 4; n++) body.add(mesh(box(0.026, 0.006, 0.01), 0x5a4428, { x: 0.142 + n * 0.0016, y: 0.02 - n * 0.026, z: 0.081, rz: -0.1, shadow: false }));
   }
   // her apron: a plain cloth hung from the girdle (this, its head; the rest rides the skirt, below)
-  body.add(mesh(box(0.2, 0.1, 0.012), L.linen, { y: 0.035, z: 0.125, rx: -0.17 }));
+  if (L.apron) body.add(mesh(box(0.2, 0.1, 0.012), L.linen, { y: 0.035, z: 0.125, rx: -0.17 }));
 
   // the skirt, hip to knee: standing, part of the gown's fall; sitting, her lap
   const skirtUpper = new THREE.Group();
@@ -116,11 +122,11 @@ export function buildWoman(look = {}) {
   const knees = mesh(ball(0.148, 10, 6), L.gown, { y: -M.thigh });
   knees.scale.x = 1.33;
   skirtUpper.add(knees);
-  skirtUpper.add(mesh(box(0.24, M.thigh + 0.02, 0.012), L.linen, { y: -M.thigh / 2, z: 0.152, rx: -0.115 })); // the apron, down her lap
+  if (L.apron) skirtUpper.add(mesh(box(0.24, M.thigh + 0.02, 0.012), L.linen, { y: -M.thigh / 2, z: 0.152, rx: -0.115 })); // the apron, down her lap
   // …and over her knees, seated: a quarter-pipe of linen about the knee line, open at its ends, from the foot of
   // this panel round to the head of the one below. Standing, it is out of sight between the gown and the apron's foot.
   const kneeCloth = mesh(new THREE.CylinderGeometry(0.153, 0.153, 0.24, 5, 1, true, -1.3, 1.38), L.linen, { y: -M.thigh, rz: Math.PI / 2 });
-  skirtUpper.add(kneeCloth);
+  if (L.apron) skirtUpper.add(kneeCloth);
 
   // …and knee to hem, which hangs plumb whatever the thighs do. The hem is
   // hitched clear of the ground, as a working woman's is: her shoes show.
@@ -130,8 +136,10 @@ export function buildWoman(look = {}) {
   const fall = M.shin - 0.075;
   skirtLower.add(flat(mesh(gore(0.207, 0.252, fall), L.gown, { y: -fall / 2 }), 0.79));
   skirtLower.add(flat(mesh(gore(0.254, 0.258, 0.035), GOWN_DARK, { y: -fall + 0.012 }), 0.79)); // the hem, darker with wear
-  skirtLower.add(mesh(box(0.26, 0.115, 0.012), L.linen, { y: -0.062, z: 0.176, rx: -0.165 })); // the apron's foot
-  skirtLower.add(mesh(box(0.26, 0.016, 0.014), tone(L.linen, 0.88), { y: -0.118, z: 0.186, rx: -0.165 })); // …its edge
+  if (L.apron) {
+    skirtLower.add(mesh(box(0.26, 0.115, 0.012), L.linen, { y: -0.062, z: 0.176, rx: -0.165 })); // the apron's foot
+    skirtLower.add(mesh(box(0.26, 0.016, 0.014), tone(L.linen, 0.88), { y: -0.118, z: 0.186, rx: -0.165 })); // …its edge
+  }
   const feet = [-1, 1].map((s) => {
     const foot = new THREE.Group();
     foot.position.set(s * 0.078, -M.shin + 0.03, M.footZ);
@@ -184,8 +192,11 @@ export function buildWoman(look = {}) {
   // short lumps turned against one another (a straight run of it reads as a
   // strap), tied off with a thread of weld yarn. It lies on the chest: her
   // head turns above it.
-  if (L.headdress !== 'veil') chest.add(mesh(box(0.13, 0.07, 0.07), L.hair, { x: 0.02, y: 0.455, z: -0.075 })); // the hair at her nape
-  const plait = L.headdress === 'veil' ? [] : [
+  const hooded = L.headdress === 'hood';
+  const covered = L.headdress === 'veil' || hooded; // not a hair showing
+  if (hooded) chest.add(flat(mesh(cyl(0.105, 0.225, 0.115, 10), L.hood, { y: 0.352 }), 0.8)); // the hood's cape, over her shoulders
+  if (!covered) chest.add(mesh(box(0.13, 0.07, 0.07), L.hair, { x: 0.02, y: 0.455, z: -0.075 })); // the hair at her nape
+  const plait = covered || !L.plait ? [] : [
     [0.075, 0.468, -0.045, 0.038],
     [0.118, 0.452, 0.012, 0.037],
     [0.136, 0.412, 0.062, 0.035],
@@ -210,8 +221,13 @@ export function buildWoman(look = {}) {
     upper.add(mesh(ball(0.054, 6, 4), tone(L.gown, 0.95), { y: -M.upperArm })); // the elbow
     const fore = new THREE.Group();
     fore.position.y = -M.upperArm;
-    fore.add(mesh(cyl(0.05, 0.043, 0.165), L.gown, { y: -0.082 }));
-    fore.add(mesh(cyl(0.046, 0.046, 0.03), L.smock, { y: -0.168 })); // the smock's cuff
+    if (L.sleeves === 'rolled') {
+      fore.add(mesh(cyl(0.044, 0.038, 0.165), L.skin, { y: -0.092 })); // her forearm, bare
+      fore.add(mesh(cyl(0.058, 0.056, 0.045), L.smock, { y: -0.012 })); // …the sleeve rolled above the elbow
+    } else {
+      fore.add(mesh(cyl(0.05, 0.043, 0.165), L.gown, { y: -0.082 }));
+      fore.add(mesh(cyl(0.046, 0.046, 0.03), L.smock, { y: -0.168 })); // the smock's cuff
+    }
     fore.add(mesh(box(0.068, 0.085, 0.07), L.skin, { y: -M.forearm }));
     fore.add(mesh(box(0.028, 0.045, 0.035), tone(L.skin, 0.94), { x: -s * 0.04, y: -M.forearm + 0.01, z: 0.03 })); // the thumb
     upper.add(fore);
@@ -256,7 +272,7 @@ export function buildWoman(look = {}) {
   for (const s of [-1, 1]) {
     eyes.add(mesh(box(0.027, 0.036, 0.02), EYE, { x: s * 0.057, shadow: false }));
     head.add(mesh(box(0.044, 0.008, 0.02), tone(L.hair, 1.45), { x: s * 0.058, y: 0.199, z: 0.134, rz: s * -0.07, shadow: false })); // a light brow, well clear of the eye
-    if (L.headdress !== 'veil') head.add(mesh(box(0.03, 0.125, 0.08), L.hair, { x: s * 0.141, y: 0.158, z: 0.03 })); // her hair at the temple, down to the lobe of her ear
+    if (!covered) head.add(mesh(box(0.03, 0.125, 0.08), L.hair, { x: s * 0.141, y: 0.158, z: 0.03 })); // her hair at the temple, down to the lobe of her ear
   }
   head.add(mesh(box(0.034, 0.05, 0.042), tone(L.skin, 0.93), { y: 0.137, z: 0.15 })); // nose
   mouth.add(mesh(box(0.052, 0.013, 0.02), L.lips, { y: -0.0065, shadow: false }));
@@ -274,6 +290,12 @@ export function buildWoman(look = {}) {
     const chin = mesh(cyl(0.1, 0.11, 0.05, 9), tone(L.linen, 1.04), { y: 0.075, z: 0.03, rx: 0.5 }); // …and up under her chin
     chin.scale.z = 0.9;
     head.add(chin);
+  } else if (hooded) {
+    // a woollen hood, up: close about her face from brow to chin, a short point hanging behind
+    head.add(mesh(new THREE.SphereGeometry(0.168, 8, 5, 0, Math.PI * 2, 0, 1.75), L.hood, { y: 0.158, z: -0.012, rx: -0.3 }));
+    head.add(mesh(cyl(0.125, 0.14, 0.12, 9), tone(L.hood, 0.94), { y: 0.03, z: -0.005 })); // …about her throat
+    head.add(mesh(new THREE.ConeGeometry(0.06, 0.16, 5), tone(L.hood, 0.9), { y: 0.1, z: -0.2, rx: -2.3 })); // its point
+    head.add(mesh(box(0.2, 0.03, 0.03), L.hair, { y: 0.212, z: 0.118 })); // a line of hair under its edge
   } else {
     head.add(mesh(new THREE.SphereGeometry(0.157, 8, 5, 0, Math.PI * 2, 0, 1.4), L.hair, { y: 0.153, rx: -0.35 }));
     head.add(mesh(new THREE.SphereGeometry(0.163, 8, 5, 0, Math.PI * 2, 0, 1.45), L.linen, { y: 0.158, rx: -0.78 }));
@@ -380,7 +402,13 @@ const SPLIT_AT = [0.02, 0.2, 0.25]; // over the bowl, where her two hands meet t
 // and leave her there: seat 1 lowers her hips back and down onto it about her
 // knees, which stay where they were — so do her shins, her hem and her soles —
 // and seat 0 brings her up again over the same feet.
-export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.random() * 1e4 } = {}) {
+//
+// For the householders (src/folk/householder.js), three things more, each nothing unless asked for:
+//   chores   a chore layer (chores.js createChores) — then intent.chore names the work she is at, standing
+//   stoop    how far an old woman's back is bent, always (radians)
+//   intent.duck  0…1: she bows under a low lintel
+// …and she may be built smaller or taller: scale the group, and her stride is measured in her own lengths.
+export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.random() * 1e4, chores = null, stoop = 0 } = {}) {
   const { group, body, skirtUpper, skirtLower, feet, chest, arms, head, eyes, mouth, lapCloth, lapFall, bundle, thread, rush, cloth, pod } = rig;
   const shells = rig.craft === 'shell'; // her work is peas, not a seam: no needle to thread, no thread to lay
   // how far her thighs fold forward from the plumb to sit on THIS seat with her shins plumb and her soles flat
@@ -431,6 +459,8 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
   const foot = FEET.map((x) => ({ x, z: M.footZ, yaw: 0, fx: x, fz: M.footZ, fyaw: 0, down: true }));
   let reachOut = 0; // 0 a foot is only brought under her (turning, settling) … 1 it is put out ahead (walking on)
   let settle = false; // she has stopped with her feet apart: they are brought together
+  let duck01 = 0; // bowed under a lintel
+  const choreState = { seated: false, standing: true, still: true };
 
   const mix = (out, a, b, k) => out.set(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k);
 
@@ -465,9 +495,10 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     sliver.lookAt(w.copy(b).applyMatrix4(body.matrixWorld));
   }
 
-  function update(dt, { seat = 0, sew = false, work = false, pace = null, gaze = null, speak = false, light = false } = {}) {
+  function update(dt, { seat = 0, sew = false, work = false, pace = null, gaze = null, speak = false, light = false, chore = null, duck = 0 } = {}) {
     t += dt;
     const k = (rate) => 1 - Math.exp(-dt * rate);
+    const size = group.scale.y || 1; // (a smaller woman covers the same ground in more steps)
 
     // how she has been moved since the last step, in her own frame — ahead, aside, and turned
     let ahead = 0;
@@ -479,8 +510,8 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       const dz = group.position.z - last.z;
       const sin = Math.sin(group.rotation.y);
       const cos = Math.cos(group.rotation.y);
-      ahead = dx * sin + dz * cos;
-      aside = dx * cos - dz * sin;
+      ahead = (dx * sin + dz * cos) / size;
+      aside = (dx * cos - dz * sin) / size;
       turned = wrap(group.rotation.y - last.yaw);
     }
     if (!last) last = { x: 0, z: 0, yaw: 0 };
@@ -495,6 +526,17 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     seat01 = ease(seatK);
     const moving = dt > 0 && covered > 0.05 * dt && seat01 < 0.05;
     going += ((moving ? 1 : 0) - going) * k(7);
+    // her chore, if she has one in hand: how far into it she is, and the pose it asks
+    duck01 += (duck - duck01) * k(7);
+    let ck = 0;
+    if (chores) {
+      choreState.seated = seat01 > 0.97;
+      choreState.standing = seat01 < 0.03;
+      choreState.still = going < 0.15;
+      chores.step(dt, chore, choreState);
+      ck = chores.k;
+    }
+    const crouch = Math.min(1, (ck ? ck * chores.pose.crouch : 0) + duck01 * 0.9); // 0 upright … 1 her knees well bent
     if (moving) {
       phase = (phase + covered / (2 * STEP)) % 1;
       settle = true;
@@ -527,7 +569,7 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     // and her feet never move for it (set between two heights instead, her feet rode up off the ground as she sat).
     // Walking, her weight goes from foot to foot: the hips tip, and are carried sideways by as much as keeps her feet
     // under her where they were (a tip about the joint alone drags both feet across the ground and back at every step).
-    const fold = sitThigh * seat01;
+    const fold = Math.max(sitThigh * seat01, 0.95 * crouch);
     const beat = Math.cos(4 * Math.PI * phase); // +1 as each foot comes down
     const side = Math.sin(2 * Math.PI * (phase - DUTY / 2)); // which foot bears her: − over foot 0, + over foot 1
     const pump = Math.cos(2 * Math.PI * phase); // +1 as foot 0 reaches forward
@@ -575,7 +617,7 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
     // the spine: she leans over her feet to rise and to sit, bends a little to
     // her needle, and breathes
     const breath = Math.sin(t * 1.25);
-    const lean = Math.sin(Math.PI * seatK) * 0.42 + 0.17 * sew01 * (1 - eye01) + 0.04 * seat01 * (1 - sew01);
+    const lean = Math.sin(Math.PI * seatK) * 0.42 + 0.17 * sew01 * (1 - eye01) + 0.04 * seat01 * (1 - sew01) + stoop + (ck ? ck * chores.pose.lean : 0) + 0.5 * duck01;
 
     // ----- where she looks: her head, and her shoulders a third of the way with it -----
     // left to itself: down at the needle, or level
@@ -595,7 +637,8 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
         pitch = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) - lean, -HEAD_TILT, HEAD_TILT); // (her head rides a leaning chest)
       }
     }
-    chestYaw += (turn - chestYaw) * k(3.2); // the shoulders follow the head, a beat behind
+    if (ck) turn += ck * chores.pose.twist; // (the work turns her shoulders too)
+    chestYaw += (turn - chestYaw) * k(ck > 0.5 ? 9 : 3.2); // the shoulders follow the head, a beat behind
     headYaw += (yaw - headYaw) * k(6);
     headPitch += (pitch - headPitch) * k(5);
     // the shoulders turn against the stride, and stay level over tipping hips
@@ -660,11 +703,16 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       want[NEEDLE].z += (0.04 + Math.sin(t * 3.3 + 1) * 0.02) * speak01;
       want[NEEDLE].x -= 0.03 * speak01;
     }
+    if (ck > 0.01) {
+      // her chore's own places for her hands (written from her feet: brought into the body's frame)
+      for (let i = 0; i < 2; i++) if (chores.pose.has[i]) want[i].lerp(chores.target(i, body.position, v), ck);
+    }
     unlean.copy(chest.quaternion).invert();
     for (let i = 0; i < 2; i++) {
-      hands[i].lerp(want[i], k(sew01 > 0.5 ? 26 : 9));
+      hands[i].lerp(want[i], k(sew01 > 0.5 ? 26 : ck > 0.5 ? (chores.pose.quick ? 30 : 14) : 9));
       reach(i, v.copy(hands[i]).sub(chest.position).applyQuaternion(unlean));
     }
+    if (chores) chores.place(hands);
 
     // her light: tipped a little forward of plumb, as a rush is burnt, whatever her arm is about
     rush.visible = light01 > 0.5;
@@ -731,7 +779,9 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       nodT = 0;
     },
     // set down at once in a pose, with nothing to ease from (placing her at a load)
-    reset({ seat = 0, sew = false, work = false, light = false, stitch = stitchT, stride = phase } = {}) {
+    reset({ seat = 0, sew = false, work = false, light = false, stitch = stitchT, stride = phase, chore = null } = {}) {
+      chores?.reset(chore);
+      duck01 = 0;
       stitchT = stitch;
       phase = stride;
       last = null;
@@ -746,7 +796,12 @@ export function createWomanAnimator(rig, { seatHeight = M.seat, seed = Math.rand
       light01 = light && !seat ? 1 : 0;
       going = speak01 = 0;
       for (let i = 0; i < 2; i++) hands[i].set(...(seat ? (sew ? HANDS.sew[i] : HANDS.lap[i]) : work ? HANDS.carry[i] : HANDS.folded[i]));
-      update(0, { seat, sew, work, light });
+      update(0, { seat, sew, work, light, chore });
+      if (chores?.k) {
+        // set down at her work: her hands are on it already
+        for (let i = 0; i < 2; i++) if (chores.pose.has[i]) hands[i].copy(chores.target(i, body.position, v));
+        update(0, { seat, sew, work, light, chore });
+      }
       group.updateMatrixWorld(true);
     },
     // where her head is, in the world (for the eye, and for whoever looks at her)

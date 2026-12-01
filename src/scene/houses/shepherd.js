@@ -127,7 +127,7 @@ export default {
   build(c) {
     const { hx, hz } = c;
     c.shell({ eave: 1.5, pitch: 48, walls: 'daub', wash: WASH.clay, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'heather', ridge: 'turf', moss: 5 });
-    c.door(...c.plot.door, { open: 0.3, colour: DOOR });
+    c.door(...c.plot.door, { open: 0.3, colour: DOOR, live: true });
     c.door('back', c.plot.door[1], { open: 0.5, hinge: -1, colour: DOOR }); // straight through the house to the fold
     c.window('front', -1.92, { shutter: 'propped' });
     c.smoke('seep', 0, { lit: true });

@@ -2,6 +2,7 @@
 // config, as JSON — scripts/build-guide.py writes them into the document.
 import { CONFIG } from '../src/state/config.js';
 import { LAYOUT } from '../src/scene/layout.js';
+import { HOUSEHOLDS } from '../src/folk/households.js';
 
 // walk the dummy's diminishing-returns curve: [{ upTo, xp }], ending where it pays nothing
 const dummy = [];
@@ -15,4 +16,4 @@ for (let h = 1; h <= 500 && xp > 0; h++) {
 }
 
 const { realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers } = CONFIG;
-console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, dummy, houses: LAYOUT.houses.length }));
+console.log(JSON.stringify({ realm, xpPerLevel, ranks, rewards, quests, stamina, sleep, shop, chest, player, rats, miller, farm, folk, clerk, campfireTiers, dummy, houses: LAYOUT.houses.length, villagers: HOUSEHOLDS.map((h) => ({ id: h.id, name: h.name, title: h.title })) }));

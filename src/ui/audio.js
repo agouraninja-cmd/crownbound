@@ -133,6 +133,19 @@ export const sfx = {
     noise({ dur: 0.08, gain: 0.16, freq: 480 + Math.random() * 120 });
   },
   sow: () => noise({ dur: 0.14, gain: 0.07, freq: 3000 + Math.random() * 600 }),
+  // a neighbour at work in a yard, as loud as it is near (vol 0…1): an axe in wood, a mallet's tap, a hoe in earth
+  chop: (vol = 1) => {
+    tone({ freq: 230, to: 95, type: 'triangle', dur: 0.07, gain: 0.3 * vol });
+    noise({ dur: 0.045, gain: 0.2 * vol, freq: 1100 + Math.random() * 200 });
+  },
+  tap: (vol = 1) => {
+    tone({ freq: 340, to: 190, type: 'triangle', dur: 0.045, gain: 0.2 * vol });
+    noise({ dur: 0.03, gain: 0.1 * vol, freq: 1500 });
+  },
+  hoe: (vol = 1) => {
+    tone({ freq: 95, to: 48, dur: 0.08, gain: 0.2 * vol });
+    noise({ dur: 0.08, gain: 0.14 * vol, freq: 480 + Math.random() * 120 });
+  },
   reap: () => noise({ dur: 0.11, gain: 0.15, freq: 1700 + Math.random() * 300 }),
   // The bells of a crowning, rung in the opening's dream. They ring on a bus
   // of their own so the waking can cut them off mid-peal: the hush is returned.

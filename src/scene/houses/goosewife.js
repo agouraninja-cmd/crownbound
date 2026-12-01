@@ -97,7 +97,7 @@ export default {
   note: 'The goose-wife’s cottage — a muddy pond, a gaggle that hisses at every stranger, and her washing spread on the hedge.',
   build(c) {
     c.shell({ eave: 1.5, pitch: 50, walls: 'daub', wash: WASH.limeOld, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'straw' });
-    c.door(...c.plot.door, { open: 0.55 });
+    c.door(...c.plot.door, { open: 0.55, live: true });
     c.window('front', -1.35, { shutter: 'side', hinge: -1 });
     c.window('right', 0.6, { w: 0.32, h: 0.3 });
     c.smoke('gablet', 1);

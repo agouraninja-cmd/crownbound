@@ -326,6 +326,17 @@ export const CONFIG = {
     },
   },
 
+  // The householders: the folk of the other twenty-one houses. Who each one
+  // is — their name and trade, their hours, their work about the yard — is
+  // src/folk/households.js, one entry a house; these are what they all share.
+  householders: {
+    notice: 5.5, // they look up at a man this near
+    reach: 2.3, // …and may be spoken to from this near
+    knock: 1.6, // how near the middle of a doorstep, to knock
+    far: 60, // beyond this from him a figure is moved, but its joints are turned only now and then
+    nodEvery: 25, // seconds between their nods told of in a toast: a walk down a lane is not a column of them
+  },
+
   // The sky keeps the hour of the player's own clock: the sun rises and sets
   // at fixed clock hours wherever he plays; the season sets only how high it rides.
   sky: {

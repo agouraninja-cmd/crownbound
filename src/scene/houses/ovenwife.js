@@ -196,7 +196,7 @@ export default {
   build(c) {
     const { hx, hz, rng } = c;
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.clay, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 4 });
-    c.door(...c.plot.door, { open: 0.6 });
+    c.door(...c.plot.door, { open: 0.6, live: true });
     c.window('front', 1.45, { ...WINDOW, shutter: 'propped' });
     c.window('right', 0.55, { ...WINDOW, shutter: 'side', hinge: -1 });
     c.smoke('hole', 0.9, { lit: true });

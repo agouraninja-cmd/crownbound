@@ -79,7 +79,7 @@ export default {
     c.shell({ eave: 1.3, pitch: 40, walls: 'turf', frame: 'none', timber: TIMBER.old, roof: 'hip', thatch: 'turf', ridge: 'none', over: OVER });
     const [, door] = c.plot.door;
     // no window: by day the hurdle keeps the hens out and the doorway lets the light in; after dark a turf fire glows more than it burns
-    c.door(...c.plot.door, { kind: 'hurdle', step: false, lit: 0.5 });
+    c.door(...c.plot.door, { kind: 'hurdle', step: false, lit: 0.5, live: 'flat' });
     c.smoke('seep', 0);
 
     // ---------- the hummock ----------

@@ -42,7 +42,7 @@ export default {
     const [, doorAt] = c.plot.door;
 
     c.shell({ eave: 1.7, pitch: 50, walls: 'daub', wash: WASH.ochre, frame: 'box', timber: TIMBER.old, roof: 'gable', thatch: 'straw' });
-    c.door(...c.plot.door, { open: 1 }); // it stands open while there is ale to sell
+    c.door(...c.plot.door, { open: 1, live: true }); // it stands open while there is ale to sell
     c.door('back', doorAt);
     c.window('right', 0, { shutter: 'side' });
     c.smoke('hole', -1.1, { side: -1 }); // the hearth's smoke leaves by the back slope, clear of the bush

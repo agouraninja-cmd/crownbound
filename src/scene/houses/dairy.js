@@ -31,7 +31,7 @@ export default {
   build(c) {
     c.shell({ eave: 1.7, pitch: 49, walls: 'daub', wash: WASH.lime, frame: 'box', timber: TIMBER.grey, roof: 'hip', thatch: 'straw' });
     const door = c.plot.door[1];
-    c.door(...c.plot.door, { open: 0.6, hinge: -1 });
+    c.door(...c.plot.door, { open: 0.6, hinge: -1, live: true });
     c.door('back', door); // the passage runs door to door
     c.window('front', 2.0);
     c.window('back', -1.64);
@@ -163,13 +163,14 @@ function cheeseRack(c, at) {
 
 // The dairy's work, out in front where the light is.
 function dairyWork(c) {
-  // the plunge churn by the door: a tall stave tub narrowing to its lid, the dasher's staff standing out of it
+  // the plunge churn by the door: a tall stave tub narrowing to its lid. (Its dasher stood in it until the
+  // dairymaid came to live here: it is in her hands now when she churns — src/folk/chores.js `dash` — and
+  // scalded and put by when she does not. Leaving it out draws nothing from the house's stream of chance.)
   const [cu, cv] = [-0.12, 2.34];
   const churn = c.at(cu, cv);
   churn.add(mesh(cyl(0.13, 0.2, 0.78, 7), WOOD_PALE, { y: 0.39 }));
   for (const [y, r] of [[0.14, 0.195], [0.58, 0.156]]) churn.add(mesh(cyl(r, r + 0.008, 0.05, 7), HOOP, { y }));
   churn.add(mesh(cyl(0.15, 0.15, 0.04, 7), WOOD_DARK, { y: 0.8 }));
-  churn.add(mesh(box(0.035, 0.62, 0.035), WOOD, { x: 0.01, y: 1.12, rz: -0.05 }));
   c.solid(cu, cv, 0.22);
 
   // the red cow at her stake by the dairy end, a rope round her horns

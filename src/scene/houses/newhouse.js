@@ -157,7 +157,7 @@ export default {
     // the thatch is cut close and square at the eaves: it has not had a winter to grow shaggy in
     // (and the toft ends hard behind the back wall, with no room for more)
     c.shell({ eave: 1.75, pitch: 51, walls: 'daub', wash: DAUB_NEW, frame: 'box', timber: TIMBER.new, roof: 'gable', thatch: 'new', over: 0.22 });
-    c.door(...c.plot.door, { colour: DOOR });
+    c.door(...c.plot.door, { colour: DOOR, live: true });
     // two small windows, each set square between the rail and the plate, and shuttered: the house is shut up till it is wanted
     c.window('front', -1.4, { h: 0.28, y: 1.38, shutter: 'shut', bars: 0 });
     c.window('back', 1.4, { h: 0.28, y: 1.38, shutter: 'shut', bars: 0 });

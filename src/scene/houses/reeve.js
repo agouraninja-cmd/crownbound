@@ -65,7 +65,7 @@ export default {
   build(c) {
     c.shell({ eave: 1.9, pitch: 49, walls: 'daub', wash: WASH.lime, frame: 'box', timber: TIMBER.grey, roof: 'halfhip', thatch: 'straw', barge: true });
     // opposed doors, a passage between them; the hall and its hearth lie to the right of it
-    c.door(...c.plot.door, { open: 0.5 });
+    c.door(...c.plot.door, { open: 0.5, live: true });
     c.door('back', -0.9);
     c.window('front', 2.6, { shutter: 'side' });
     c.window('front', -2.6, { shutter: 'side', hinge: -1 });

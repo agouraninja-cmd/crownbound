@@ -27,6 +27,7 @@ import {
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
 } from '../state/state.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
+import { HOUSEHOLDS } from '../folk/households.js';
 
 // a command refused: the line is shown to the player, nothing else happens
 export class Refusal extends Error {}
@@ -147,8 +148,13 @@ function places(world) {
     thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: not yet called to
     wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
+    // …and before the door of any of the other houses, by the house's name (reeve, potter, dairy, …)
+    ...Object.fromEntries(world.householders.map((h) => [h.spec.id, h.doorFront(4.5)])),
   };
 }
+
+// one of the householders, by their house (potter) or their own name (osbert); null if there is none such
+const householder = (world, word) => world.householders.find((h) => h.spec.id === word || h.spec.name.toLowerCase() === word) ?? null;
 
 const item = (id) => CONFIG.shop.items.find((i) => i.id === id);
 const itemIds = () => CONFIG.shop.items.map((i) => i.id);
@@ -175,8 +181,9 @@ function forgetFolk(id) {
   const s = getState();
   if (s.folk) delete s.folk[id];
   if (s.folk && !Object.keys(s.folk).length) delete s.folk;
-  const who = CONFIG.folk[id].name;
-  s.history = s.history.filter((h) => !(h.type === 'meeting' && h.questText.includes(who)));
+  const villager = HOUSEHOLDS.find((h) => h.id === id);
+  const who = villager?.name ?? CONFIG.folk[id].name;
+  s.history = s.history.filter((h) => !(h.type === 'meeting' && (villager ? h.questText.startsWith(`Met ${who},`) : h.questText.includes(who))));
   commit('folk');
 }
 
@@ -397,7 +404,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench).',
+    about: `Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or before any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
@@ -567,6 +574,35 @@ export const COMMANDS = [
         return 'She has never set eyes on thee. (What she cut in her tally stays in the day book.)';
       }
       fail('wife out, wife in, wife free, or wife forget.');
+    },
+  },
+  {
+    name: 'villagers',
+    also: ['villager', 'householders', 'village'],
+    group: 'The village',
+    usage: 'villagers out | rest | in | free | forget  [house]',
+    about: `The folk of the other houses, all of them or the one named by house or by name (${HOUSEHOLDS.map((h) => h.id).join(', ')}): kept out at their work, at their ease by the door, or indoors — or given back to the clock; or made strangers again. tp <house> stands thee before a door.`,
+    run([word, whom], game) {
+      const all = game.world.householders;
+      const one = whom ? householder(game.world, whom.toLowerCase()) : null;
+      if (whom && !one) fail(`Whose house? ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`);
+      const those = one ? [one] : all;
+      const who = one ? `${one.spec.name}, ${one.spec.title},` : 'The village';
+      if (word === 'out' || word === 'rest' || word === 'in') {
+        for (const h of those) h.pin(word === 'in' ? 'in' : 'out', { at: word === 'rest' ? 'rest' : null });
+        return { out: `${who} ${one ? 'is' : 'is all'} out at work, whatever the hour.`, rest: `${who} ${one ? 'takes' : 'takes its'} ease by the door, whatever the hour.`, in: `${who} ${one ? 'goes' : 'goes'} in and shuts the door.` }[word];
+      }
+      if (word === 'free') {
+        for (const h of those) h.pin(null);
+        return `${who} ${one ? 'keeps' : 'keeps its'} own hours again.`;
+      }
+      if (word === 'forget') {
+        const known = those.filter((h) => folkMet(h.spec.id));
+        if (!known.length) fail(one ? `${one.spec.name} does not know thee yet.` : 'None of them knows thee yet.');
+        for (const h of known) forgetFolk(h.spec.id);
+        return one ? `${one.spec.name} has never set eyes on thee.` : `${known.length} of the village have never set eyes on thee.`;
+      }
+      fail('villagers out, villagers rest, villagers in, villagers free, or villagers forget — and a house after it, for one of them.');
     },
   },
   {

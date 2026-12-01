@@ -19,8 +19,9 @@ import { HOUSES } from './houses/index.js';
 //   sight      (x, y, z, dx, dy, dz, length) how far a line is clear of the houses — the camera's guard
 //   houses     [{ id, x, z, floor }] as stood (the smoke suite reads it)
 //   places     { [house id]: { [name]: { x, y, z, facing } } } the places a house marks for its people (c.mark)
-//   doors      { [house id]: { pivot, swing, x, z, y, facing, w, h, depth } } its live door: turn pivot.rotation.y
-//              to swing × angle to open it; (x, z) the middle of its threshold, y its floor, facing the way out
+//   doors      { [house id]: { pivot, swing, x, z, y, facing, w, h, depth, flat, hold } } its live door: hold(who, angle)
+//              stands it that far open; (x, z) the middle of its threshold, y its floor, facing the way out;
+//              flat: no doorway is cut behind it (cottage.js `live: 'flat'`) — whoever goes in is lost at the wall
 
 const SMALL = 0.36; // nothing shorter than this on every side throws a shadow worth drawing
 const EAVE = 0.3; // how far the thatch overhangs the walls, near enough
@@ -107,7 +108,7 @@ export function buildVillage(terrainHeight, today = {}) {
       live.add(mount);
       const out = d.wall === 'back' ? -1 : 1; // (doorway() cuts front and back walls only)
       const sill = houseToWorld(plot, d.at, (out * plot.width) / 2);
-      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, hold: shareDoor(d.pivot, d.swing) };
+      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, flat: !!d.flat, hold: shareDoor(d.pivot, d.swing) };
     }
     for (const [name, m] of Object.entries(c.marks)) {
       const p = houseToWorld(plot, m.u, m.v);
