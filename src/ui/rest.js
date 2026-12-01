@@ -2,7 +2,7 @@
 // himself home to his cot. He speaks a line to himself — meant for the player
 // as much as for him — and the game says plainly that play resumes tomorrow.
 // The real-life ledgers stay open from the bed (the Quest Board, the Tome, the
-// Exchequer) — today's daily posted from bed refills the pool and gets him up
+// Exchequer, the Vow — a pull can come at any hour) — today's daily posted from bed refills the pool and gets him up
 // (main.js) — and "Retire for the night" marks a real bedtime for the dawn
 // judgment, since the cot itself can't be reached with E while he lies on it.
 import { CONFIG } from '../state/config.js';
@@ -56,6 +56,7 @@ export function showRest({ dailyDone, bedtimeIso }) {
       <button data-rest="board">The Quest Board</button>
       <button data-rest="tome">The Tome</button>
       <button data-rest="treasury">The Exchequer</button>
+      <button data-rest="vow">The Vow</button>
       <button data-rest="retire">Retire for the night</button>
     </div>
     <p class="rest-small">${

@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, logMoney, monthTally, loggedToday } from '../state/state.js';
+import { getState, heroName, setHeroName, cleanName, meetFolk, folkMet, noticedToday, markNoticed, logMoney, monthTally, loggedToday, vowCoinUnbanked, putVowCoinBy } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 
 // What the clerk's wife says. Agnes keeps the household's purse as her husband
@@ -143,10 +143,54 @@ async function cut(t, kind, now) {
   return `Cut: ${money(amount)} ${k.said}${note ? `, for ${note}` : ''}.`;
 }
 
+// The coin his vow kept (the candle on his shelf: state.js) — a day of it, at
+// what a day of it costs, for every clean day — that he has not yet put by.
+// She asks after it once a day, at the start of a visit; it is cut in as
+// savings, the same entry as "I put some by". She knows only "your vow", never
+// its words. (2026-12-01: "Agnes could ask: what you'd have spent on it — put it by?")
+const coin = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+async function putByVow(t, now, him) {
+  const her = F.name;
+  const rest = vowCoinUnbanked();
+  const hello = now.hour < 11 ? 'Good morrow' : now.hour < 17 ? 'Good day' : 'Good evening';
+  const pick = await t.say(her, `${hello}, ${him}. Your vow kept ${coin(rest)} from going out, these days past — will you put it by?`, {
+    replies: ['Put it all by.', 'Some of it.', 'Not today.'],
+  });
+  if (pick === 2) return 'As you like — it keeps. Anything else today?';
+  let amount = rest;
+  if (pick === 1) {
+    amount = Number(
+      await t.say(her, `How much of the ${coin(rest)}, then?`, {
+        ask: {
+          lead: 'I put by',
+          max: 12,
+          number: true,
+          clean: (text) => {
+            const a = cleanAmount(text);
+            return a && Number(a) <= rest ? a : '';
+          },
+          placeholder: 'e.g. 20',
+          button: 'That much',
+          empty: `She waits — a sum up to ${coin(rest)}.`,
+        },
+      }),
+    );
+  }
+  const entry = putVowCoinBy(amount);
+  if (!entry) return 'Anything else today?';
+  now.onCut?.('save', entry.amount); // (main.js: the coin's chink)
+  return `Cut: ${coin(entry.amount)} put by, kept by your vow. That’s savings, not luck. Anything else today?`;
+}
+
 // A friend's visit: her greeting, and what he tells or asks until he goes.
 export async function visit(t, { at, now, line = null }) {
   const her = F.name;
   const him = heroName() || 'neighbor';
+  // the coin his vow kept, asked after once a day (not on the day they meet: she has her tally to show)
+  if (!line && folkMet(ID) && vowCoinUnbanked() > 0 && !noticedToday(ID)) {
+    markNoticed(ID);
+    line = await putByVow(t, now, him);
+  }
   line ??= greeting(now.hour, at, him, now);
   let explained = false;
   let cuts = 0;

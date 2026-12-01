@@ -25,17 +25,17 @@ function startPushing() {
     clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      fetch(ENDPOINT, { method: 'POST', body: exportSave() }).catch(() => {});
+      fetch(ENDPOINT, { method: 'POST', body: exportSave({ vow: true }) }).catch(() => {});
     }, 1000);
   });
   // Closing the tab must not lose the last second of play: sendBeacon
   // survives page teardown where fetch does not.
   addEventListener('pagehide', () => {
     clearTimeout(timer);
-    navigator.sendBeacon(ENDPOINT, exportSave());
+    navigator.sendBeacon(ENDPOINT, exportSave({ vow: true })); // (the vow too: the file is on his own disk)
   });
   // Push once now so the file exists from the very first session.
-  fetch(ENDPOINT, { method: 'POST', body: exportSave() }).catch(() => {});
+  fetch(ENDPOINT, { method: 'POST', body: exportSave({ vow: true }) }).catch(() => {});
 }
 
 export async function initMirror() {

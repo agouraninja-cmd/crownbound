@@ -229,6 +229,18 @@ export const CONFIG = {
     nameMax: 20, // letters a name may run to
   },
 
+  // The Vow (state.js, src/state/vow.js, src/ui/vow.js): a thing he has sworn
+  // off or cut down, kept at the candle on the hovel's shelf. It pays nothing
+  // and takes nothing — no XP, coin, streak or stamina either way.
+  vow: {
+    candleMinutes: 10, // the candle lit when the pull comes burns this long (most pulls crest and fade within a quarter of an hour or so; another can be lit)
+    limitMax: 50, // the most times a week a cut-down vow may allow
+    keptBackMax: 365, // the days already kept that may be counted when it is sworn
+    insteadMax: 8, // his own things to do instead, kept
+    plansMax: 3, // if-then plans, kept
+    chipsKept: 6, // the times and places it learns from him, kept (each)
+  },
+
   // The clerk of the Exchequer lives in the wayside house on the north knoll
   // and keeps the day's hours (src/scene/clerk.js): out of his door and up to
   // his counter in the morning, home again at dusk, and soon abed — his fire

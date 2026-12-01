@@ -265,6 +265,22 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     });
   }
 
+  // The vow candle on the shelf (src/ui/vow.js): `left` is how much of it is
+  // left (0..1) while it burns, or null — unlit, and whole again. main.js keeps
+  // it in step with the save; update() makes the flame breathe.
+  const cdl = hovel.candle;
+  let candleLit = false;
+  function setCandle(left) {
+    candleLit = left !== null && left !== undefined;
+    const h = cdl.height * (candleLit ? 0.3 + 0.7 * Math.max(0, Math.min(1, left)) : 1);
+    cdl.stick.scale.y = h;
+    cdl.stick.position.y = h / 2;
+    cdl.wick.position.y = h + 0.008;
+    cdl.flame.position.y = h + 0.012;
+    cdl.flame.visible = candleLit;
+  }
+  setCandle(null);
+
   // the indoor camera zone + where you stand up from the cot
   const hovelInterior = {
     minX: hx - inX,
@@ -331,6 +347,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },
     { id: 'ledger', label: 'the sleep ledger', x: hx + H.ledger.x, z: hz + H.ledger.z, radius: 1.5, insideOnly: true },
     { id: 'rack', label: 'the weapon rack', x: hx + 1.25, z: hz + H.rack.z, radius: 0.85, insideOnly: true },
+    { id: 'vow', label: 'the vow candle', x: hx + H.candle.reach.x, z: hz + H.candle.reach.z, radius: H.candle.reach.radius, insideOnly: true },
     {
       id: 'chest',
       label: 'open the chest',
@@ -402,6 +419,15 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     fire.flames.rotation.y += dt * 1.1;
     fire.glow.intensity = 2.2 * (1 + (flick - 1) * 1.4);
     fire.halo.material.opacity = 0.4 * flick;
+    // the vow candle, lit: its flame swells and settles at a slow breath's pace —
+    // in for four, out for six (the panel's own breathing keeps the same)
+    if (candleLit) {
+      const t = (hearthT % 10) / 10;
+      const breath = t < 0.4 ? Math.sin((t / 0.4) * Math.PI / 2) : Math.cos(((t - 0.4) / 0.6) * Math.PI / 2);
+      const s = 0.8 + breath * 0.45 + Math.sin(hearthT * 17.3) * 0.04;
+      cdl.flame.scale.set(1, s, 1);
+      cdl.glow.material.opacity = 0.35 + breath * 0.35;
+    }
 
     windTime.value += dt;
     sky.update(dt, playerPos, camera);
@@ -412,5 +438,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, setCandle, candle: cdl, exchequer, cart, miller, flaxwife, clerkwife, thatcher, householders, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

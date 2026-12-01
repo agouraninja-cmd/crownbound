@@ -235,6 +235,27 @@ export function renderGuide(guideBody) {
       the Well-Rested boon — +${SL.wisXp} Wisdom XP, +${SL.coins} coins, +${SL.staminaBonus} stamina
       cap for the day, once each day. The Sleep Ledger on the hovel wall remembers every judged night.</p>
     </div>
+    ${
+      CONFIG.vow
+        ? `<div class="sheet-section">
+        <h2>The Vow</h2>
+        <p class="muted">On the shelf in thy hovel stands a candle. E there to swear a vow: a thing thou keepest
+        from, or cut down to so many times a week — named however thou wilt, in code if thou wouldst rather. Mark
+        each day as it goes, kept or slipped: the days kept are counted up, and never back down. A slip is one day,
+        not a fall. The next morning it asks what came before it (one tap: tired, lonely, bored, stressed, with
+        friends, hungry), gives one thing to try, and the vow still stands.</p>
+        <p class="muted">When the pull comes, light the candle. It burns ${CONFIG.vow.candleMinutes} minutes wherever
+        thou walkest (the minutes show under thy streak): breathe with its flame, do one of thy things instead, and
+        ride the pull out. Make if-then plans beforehand — &#8220;If late at night, in my room — a walk outside
+        instead.&#8221; In time the candle&#8217;s panel shows thy pattern (when the pull comes, and why), thy sleep
+        after a day kept beside thy sleep after a slip, and the coin the vow kept from going out, which thou mayst
+        put into savings there or with the clerk&#8217;s wife.</p>
+        <p class="muted">The vow pays nothing and takes nothing — no XP, no coin, no streak, no stamina, kept or
+        slipped. Its words are never sent to the Sage or the Chronicler, and a copy of thy chronicle leaves it out
+        unless thou choosest. If it is drink or pills, do not stop all at once without a doctor: cut down instead.</p>
+      </div>`
+        : ''
+    }
     <div class="sheet-section">
       <h2>The Two Purses</h2>
       <div class="kv"><span>Coins</span><span class="v">${FM ? 'quest spoils, rat bounties, field wages' : 'quest spoils and rat bounties'}</span></div>

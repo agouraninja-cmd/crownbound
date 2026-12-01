@@ -2,6 +2,10 @@ import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { splitPlan, learnChip, chipRow, DEFAULT_WHEN, DEFAULT_WHERE } from './plans.js';
+import {
+  dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
+  TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
+} from './vow.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -38,8 +42,13 @@ export function save() {
 
 // ---------- backup (the Scribe) ----------
 
-export function exportSave() {
-  return JSON.stringify(state, null, 2);
+// The save as text. The vow (state.vow) is left out unless asked for: a copy
+// downloaded and kept or passed around should not carry it unless he chooses
+// (the Tome's Scribe asks). The dev mirror — a file on his own disk — keeps it.
+export function exportSave({ vow = false } = {}) {
+  if (vow || !state.vow) return JSON.stringify(state, null, 2);
+  const { vow: _left, ...rest } = state;
+  return JSON.stringify(rest, null, 2);
 }
 
 function parseSave(text) {
@@ -62,6 +71,8 @@ export function isSaveText(text) {
 export function importSave(text) {
   const parsed = parseSave(text);
   if (!parsed) return false;
+  // a copy made without the vow (the Scribe's default) leaves the vow he has where it is
+  if (!parsed.vow && state?.vow) parsed.vow = state.vow;
   const current = localStorage.getItem(SAVE_KEY);
   if (current) localStorage.setItem(SAVE_KEY + '_prev', current);
   localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
@@ -195,6 +206,18 @@ function migrate(s) {
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
   // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
   if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
+  // the vow: optional (absent = none sworn) — but never a broken one
+  if ('vow' in s) {
+    const v = s.vow;
+    const ymd = /^\d{4}-\d{2}-\d{2}$/;
+    if (!v || typeof v !== 'object' || typeof v.text !== 'string' || !v.text.trim() || !ymd.test(v.begun ?? '')) delete s.vow;
+    else {
+      if (!v.days || typeof v.days !== 'object' || Array.isArray(v.days)) v.days = {};
+      for (const key of ['slips', 'urges', 'instead', 'plans']) if (!Array.isArray(v[key])) v[key] = [];
+      if (!Number.isFinite(v.limit) || v.limit < 0) v.limit = 0;
+      if (v.candle && !Number.isFinite(Date.parse(v.candle.lit))) delete v.candle;
+    }
+  }
   return s;
 }
 
@@ -254,7 +277,14 @@ function rollover() {
   if (state.counters.date !== today) {
     state.daysPlayed += 1;
     state.counters = { date: today, dummyHits: 0, ratsKilled: 0 };
+    // the vow: a slip of a day gone by waits to be looked at (said once a day,
+    // and never in its own words — it may be read over his shoulder)
+    if (state.vow && slipsToLookAt(state.vow).length) {
+      messages.push({ text: 'A slip waits by the candle on thy shelf. The vow still stands.', style: '' });
+    }
   }
+  // a candle lit for the pull, and the game shut before it burned down
+  if (tendCandle()) messages.push({ text: 'The candle thou didst light has burned down. The pull passed.', style: '' });
 
   if (state.quests.daily.date !== today) {
     const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
@@ -1180,6 +1210,304 @@ export function setSummit(name, goal) {
   state.treasury.goal = Math.max(1, Math.round(goal));
   save();
   emit('treasury');
+}
+
+// ---------- the vow (the candle on the hovel's shelf) ----------
+// A thing he has sworn off, or cut down to so many times a week (src/state/
+// vow.js reads it; src/ui/vow.js is its panel). It pays NOTHING and takes
+// NOTHING — no XP, coin, streak or stamina, kept or slipped — and it writes
+// nothing into the history, so neither the Chronicler nor the Sage (who are
+// sent the history and a deed's words) ever hear of it. Its words are his,
+// named in code if he likes; nothing in the game says them but its own panel.
+
+const vowWords = (s, max) =>
+  String(s ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+const cents = (n) => Math.round(n * 100) / 100;
+const vowLimit = (n) => Math.max(0, Math.min(CONFIG.vow.limitMax, Math.floor(Number(n) || 0)));
+
+export function getVow() {
+  return state.vow ?? null;
+}
+
+// Swear it (a vow sworn again starts afresh). `limit`: times a week allowed,
+// 0 = not at all. `keptAlready`: days he had already kept it before today,
+// counted as kept. `cost`: what a day of it costs him (optional). Returns
+// false for words that are no words.
+export function swearVow({ text, limit = 0, cost = 0, keptAlready = 0 }, now = new Date()) {
+  const words = vowWords(text, VOW_WORDS_MAX);
+  if (!words) return false;
+  const today = todayStr(now);
+  const back = Math.max(0, Math.min(CONFIG.vow.keptBackMax, Math.floor(Number(keptAlready) || 0)));
+  const days = {};
+  for (let i = back; i >= 1; i--) days[shiftDay(today, -i)] = 0;
+  state.vow = {
+    text: words,
+    limit: vowLimit(limit),
+    begun: shiftDay(today, -back),
+    days,
+    slips: [],
+    urges: [],
+    instead: [],
+    plans: [],
+    ...(cost > 0 ? { cost: cents(cost) } : {}),
+  };
+  save();
+  emit('vow');
+  return true;
+}
+
+// Its words, its limit or its cost changed; the days marked are kept.
+export function editVow({ text, limit, cost } = {}) {
+  const v = state.vow;
+  if (!v) return false;
+  if (text !== undefined) {
+    const words = vowWords(text, VOW_WORDS_MAX);
+    if (!words) return false;
+    v.text = words;
+  }
+  if (limit !== undefined) v.limit = vowLimit(limit);
+  if (cost !== undefined) {
+    if (cost > 0) v.cost = cents(cost);
+    else delete v.cost;
+  }
+  syncSlips(v);
+  save();
+  emit('vow');
+  return true;
+}
+
+// Let the vow go: everything of it is struck from the save.
+export function forgetVow() {
+  if (!state.vow) return false;
+  delete state.vow;
+  save();
+  emit('vow');
+  return true;
+}
+
+// Every day over the vow has a record in `slips`, so it can be looked at the
+// next morning; a day marked again and no longer over loses its record.
+function syncSlips(v) {
+  const over = Object.keys(v.days).filter((d) => dayVerdict(v, d) === 'slip');
+  v.slips = v.slips.filter((s) => over.includes(s.date));
+  for (const d of over) if (!v.slips.some((s) => s.date === d)) v.slips.push({ date: d });
+  v.slips.sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+// Mark a day, from the vow's first to today: `uses` 0 = kept clean, n = used
+// n times (a vow of none slips at the first), null = not marked after all.
+export function markVowDay(date, uses, now = new Date()) {
+  const v = state.vow;
+  if (!v || date < v.begun || date > todayStr(now)) return false;
+  if (uses === null || uses === undefined) delete v.days[date];
+  else v.days[date] = Math.max(0, Math.min(99, Math.floor(Number(uses) || 0)));
+  syncSlips(v);
+  save();
+  emit('vow');
+  return true;
+}
+
+// one use more on a day (the candle's "I gave in")
+function addVowUse(date, now) {
+  const v = state.vow;
+  const d = date < v.begun ? v.begun : date;
+  return markVowDay(d, (v.days[d] ?? 0) + 1, now);
+}
+
+// A slip looked at, the morning after: what came before it (keys of TRIGGERS,
+// none needed). Nothing is paid or taken.
+export function settleSlip(date, before = []) {
+  const s = state.vow?.slips.find((x) => x.date === date);
+  if (!s) return false;
+  const tags = [...new Set(before)].filter((t) => t in TRIGGERS);
+  if (tags.length) s.before = tags;
+  else delete s.before;
+  s.seen = true;
+  save();
+  emit('vow');
+  return true;
+}
+
+export function vowSlipsToLookAt(now = new Date()) {
+  return state.vow ? slipsToLookAt(state.vow, now) : [];
+}
+
+// ----- the candle -----
+
+// seconds left of the candle burning, or null when none is lit
+export function candleLeft(now = new Date()) {
+  const lit = state.vow?.candle?.lit;
+  return lit ? candleSecondsLeft(lit, CONFIG.vow.candleMinutes, now) : null;
+}
+
+// The pull has come: the candle is lit, and the pull written down (an urge).
+export function lightCandle(now = new Date()) {
+  const v = state.vow;
+  if (!v || v.candle) return false;
+  v.urges.push({ at: now.toISOString() });
+  v.candle = { lit: now.toISOString() };
+  save();
+  emit('vow');
+  return true;
+}
+
+// What he says of the pull while the candle burns (all optional): `before`,
+// what came before it; `where`, where he is; `instead`, what he chose to do.
+export function noteUrge({ before, where, instead } = {}) {
+  const v = state.vow;
+  const u = v?.urges.at(-1);
+  if (!u) return false;
+  if (before !== undefined) {
+    const tags = [...new Set(before)].filter((t) => t in TRIGGERS);
+    if (tags.length) u.before = tags;
+    else delete u.before;
+  }
+  if (where !== undefined) {
+    const w = vowWords(where, CHIP_WORDS_MAX);
+    if (w) {
+      u.where = w;
+      v.chips = { when: v.chips?.when ?? [], where: learnChip(v.chips?.where ?? [], w).slice(0, CONFIG.vow.chipsKept) };
+    } else delete u.where;
+  }
+  if (instead !== undefined) {
+    const w = vowWords(instead, INSTEAD_MAX);
+    if (w) {
+      u.instead = w;
+      learnInstead(v, w);
+    } else delete u.instead;
+  }
+  save();
+  emit('vow');
+  return true;
+}
+
+// The candle put out: 'passed' (the pull passed) or 'gave' (he gave in — a
+// use is marked on the day, which may make it a slip; nothing is taken).
+export function putOutCandle(outcome = 'passed', now = new Date()) {
+  const v = state.vow;
+  if (!v?.candle) return false;
+  const u = v.urges.at(-1);
+  if (u) u.outcome = outcome === 'gave' ? 'gave' : 'passed';
+  delete v.candle;
+  if (outcome === 'gave') addVowUse(todayStr(u ? new Date(u.at) : now), now); // (saves and tells)
+  save();
+  emit('vow');
+  return true;
+}
+
+// Burned down by the clock: true if it went out just now (it passed — he may
+// say after that it did not: gaveInAfter).
+export function tendCandle(now = new Date()) {
+  const left = candleLeft(now);
+  if (left === null || left > 0) return false;
+  return putOutCandle('passed', now);
+}
+
+// The candle went out, but the pull won after all: the last pull is marked so,
+// and a use on its day.
+export function gaveInAfter(now = new Date()) {
+  const v = state.vow;
+  const u = v?.urges.at(-1);
+  if (!u || v.candle || u.outcome === 'gave') return false;
+  u.outcome = 'gave';
+  addVowUse(todayStr(new Date(u.at)), now); // (saves and tells)
+  return true;
+}
+
+// ----- what to do instead, and the if-then plans -----
+
+function learnInstead(v, words) {
+  v.instead = [words, ...v.instead.filter((x) => x.toLowerCase() !== words.toLowerCase())].slice(0, CONFIG.vow.insteadMax);
+}
+
+// his own things first (newest first), then the ones to begin with
+export function insteadChips() {
+  const own = state.vow?.instead ?? [];
+  const out = [...own];
+  for (const d of DEFAULT_INSTEAD) if (!out.some((x) => x.toLowerCase() === d)) out.push(d);
+  return out.slice(0, Math.max(CONFIG.vow.insteadMax, own.length));
+}
+
+export function addInstead(words) {
+  const v = state.vow;
+  const w = vowWords(words, INSTEAD_MAX);
+  if (!v || !w) return false;
+  learnInstead(v, w);
+  save();
+  emit('vow');
+  return true;
+}
+
+export function removeInstead(words) {
+  const v = state.vow;
+  if (!v || !v.instead.includes(words)) return false;
+  v.instead = v.instead.filter((x) => x !== words);
+  save();
+  emit('vow');
+  return true;
+}
+
+// The times and places an if-then plan offers: what the vow has learned from
+// him, then the Quest Board's own learned chips (the same When & Where), then
+// a few to begin with. Reading the board's chips never teaches it the vow's.
+export function vowChips() {
+  const c = state.vow?.chips ?? {};
+  const board = state.planChips ?? {};
+  return {
+    when: chipRow([...(c.when ?? []), ...(board.when ?? [])], VOW_WHEN),
+    where: chipRow([...(c.where ?? []), ...(board.where ?? [])], VOW_WHERE),
+  };
+}
+
+// If <when>, <where> — <then> instead. A when or a where, and a then.
+export function addVowPlan({ when = '', where = '', then = '' }) {
+  const v = state.vow;
+  if (!v) return false;
+  const p = { when: vowWords(when, CHIP_WORDS_MAX), where: vowWords(where, CHIP_WORDS_MAX), then: vowWords(then, INSTEAD_MAX) };
+  if (!p.then || (!p.when && !p.where) || v.plans.length >= CONFIG.vow.plansMax) return false;
+  v.plans.push(p);
+  const c = (v.chips ??= { when: [], where: [] });
+  c.when = learnChip(c.when ?? [], p.when).slice(0, CONFIG.vow.chipsKept);
+  c.where = learnChip(c.where ?? [], p.where).slice(0, CONFIG.vow.chipsKept);
+  learnInstead(v, p.then);
+  save();
+  emit('vow');
+  return true;
+}
+
+export function removeVowPlan(index) {
+  const v = state.vow;
+  if (!v?.plans[index]) return false;
+  v.plans.splice(index, 1);
+  save();
+  emit('vow');
+  return true;
+}
+
+// ----- the coin it kept -----
+
+// what the vow's clean days kept from going out and he has not yet put by
+export function vowCoinUnbanked() {
+  return state.vow ? coinKept(state.vow).unbanked : 0;
+}
+
+// Put some of it into savings: a day-book entry (the very one the Treasury's
+// "Into savings" makes), and remembered, so it is not offered twice. Returns
+// the entry, or null.
+export function putVowCoinBy(amount, now = new Date()) {
+  const v = state.vow;
+  if (!v) return null;
+  const a = cents(Math.min(Number(amount) || 0, coinKept(v).unbanked));
+  if (!(a > 0)) return null;
+  const entry = logMoney('save', a, 'kept by the vow', now); // (saves and tells the Treasury)
+  v.putBy = cents((v.putBy ?? 0) + a);
+  save();
+  emit('vow');
+  return entry;
 }
 
 // ---------- the chronicle (the Chronicler's weekly entries) ----------

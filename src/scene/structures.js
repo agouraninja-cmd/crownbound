@@ -32,6 +32,9 @@ export const HOVEL = {
   table: { x: 1.0, z: 0.95, r: 0.5 },
   ledger: { x: 0.85, z: -1.1 }, // where you stand to read the sleep ledger
   rack: { z: 0.26, pegY: 1.62, slots: [-0.15, 0, 0.15] }, // the peg rack on the +x wall between the door and the window; a slot per weapon tier
+  // the vow candle, a tallow dip in a clay dish at the pot shelf's end (src/ui/vow.js):
+  // where it stands, how tall it is whole, and where its E is measured from (the floor before it)
+  candle: { x: 0.27, y: 1.305, z: -1.16, height: 0.14, reach: { x: 0.35, z: -0.85, radius: 0.65 } }, // (kept out of reach of the wake spot, where E is the cot)
   ceilY: 1.85, // indoor camera stays under this
   smoke: { x: 0.3, y: 3.12, z: 0.48 }, // the smoke hole in the thatch, over the hearth
   barrel: { x: 1.1, z: 1.75, r: 0.38 }, // the water butt outside the +z wall
@@ -240,7 +243,7 @@ export function buildHovel() {
   const upgrades = { door: doorPaint, window: glassWindow, lantern, garden, ...inside.upgrades };
 
   bake(g);
-  return { group: g, doorPivot, chestLid: inside.chestLid, rack: inside.rack, upgrades, hearth: inside.hearth, windowGlow: opening, windowLight: inside.windowLight };
+  return { group: g, doorPivot, chestLid: inside.chestLid, rack: inside.rack, candle: inside.candle, upgrades, hearth: inside.hearth, windowGlow: opening, windowLight: inside.windowLight };
 }
 
 // One-room medieval peasant interior: straw cot, open hearth with a pot over
@@ -366,6 +369,29 @@ function furnish(g, rng) {
   add(cyl(0.08, 0.1, 0.18, 7), CLAY, { x: -0.18, y: 1.4, z: -1.18 });
   add(cyl(0.07, 0.1, 0.24, 7), 0x86715a, { x: 0.1, y: 1.43, z: -1.18 });
 
+  // the vow candle at the shelf's end: a tallow dip in a clay dish. Unlit
+  // until the pull comes (src/ui/vow.js); lit, it burns down over its minutes
+  // (world.js setCandle). Its own Group of kept meshes, so the bake leaves it whole.
+  const C = H.candle;
+  add(cyl(0.055, 0.045, 0.022, 8), CLAY, { x: C.x, y: C.y + 0.011, z: C.z, shadow: false });
+  add(box(0.012, 0.03, 0.05), tone(CLAY, 0.8), { x: C.x + 0.06, y: C.y + 0.015, z: C.z, shadow: false }); // its little handle
+  const candleGroup = new THREE.Group();
+  candleGroup.position.set(C.x, C.y + 0.022, C.z);
+  const stick = mesh(cyl(0.02, 0.023, 1, 7), 0xe6d9b4, { keep: true, shadow: false });
+  const wick = mesh(box(0.006, 0.022, 0.006), INK, { keep: true, shadow: false });
+  const flame = new THREE.Group();
+  const outerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.065, 6), new THREE.MeshBasicMaterial({ color: 0xffa940 }));
+  outerFlame.position.y = 0.032;
+  const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.035, 5), new THREE.MeshBasicMaterial({ color: 0xfff1b8 }));
+  innerFlame.position.y = 0.02;
+  const candleGlow = glowSprite(0xffc866, 0.5, 0.55);
+  candleGlow.position.y = 0.035;
+  flame.add(outerFlame, innerFlame, candleGlow);
+  flame.visible = false;
+  candleGroup.add(stick, wick, flame);
+  g.add(candleGroup);
+  const candle = { group: candleGroup, stick, wick, flame, glow: candleGlow, height: C.height };
+
   // herbs drying on the tie beam
   for (const hxp of [0.1, 0.65]) {
     add(box(0.015, 0.14, 0.015), 0x4a3220, { x: hxp, y: 1.89, z: -0.7, shadow: false });
@@ -444,7 +470,7 @@ function furnish(g, rng) {
   trophy.visible = false;
   g.add(trophy);
 
-  return { upgrades: { rug, trophy }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, windowLight: daylight };
+  return { upgrades: { rug, trophy }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
 }
 
 export function buildQuestBoard() {

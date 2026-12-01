@@ -42,6 +42,7 @@ src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, c
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
 src/state/plans.js    a deed's when & where read and made quick (pure): splitPlan / composePlan, the chips learned and shown, planStart (an hour guessed from the words) and calendarUrl (Google Calendar's new-event link)
+src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json)
@@ -61,7 +62,7 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
+src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on the pot shelf, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
@@ -105,6 +106,7 @@ src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) �
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag
 src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
+src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
@@ -198,6 +200,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
               reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
               planned? } ],                             //   planned = it had a when & where);
                                                         //   append-only, absent = none (no version bump)
+  vow: { text, limit, begun, days: { 'YYYY-MM-DD': uses }, // the vow (the candle on the shelf): his words for it, times a week
+         cost?, putBy?, slips: [ { date, before?, seen? } ], //   allowed (0 = not at all), the day it began, the days marked (0 = kept clean,
+         urges: [ { at, before?, where?, instead?, outcome? } ], // n = used n times); what a day of it costs and how much of the coin
+         candle?: { lit }, instead: [], plans: [ { when, where, then } ], // it kept is put by; each slip and each candle lit; his
+         chips?: { when, where } },                     //   things to do instead and if-then plans. Absent = none sworn (no version bump).
+                                                        //   NEVER in the history (the Sage and Chronicler never hear of it); left out of
+                                                        //   the Scribe's copy unless ticked (exportSave({ vow }))
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
@@ -328,6 +337,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   appended to sleep.log (bed/wake/verdict: dawn|late|unwitnessed); the panel shows the last 7 nights
   with times, hours slept, and a weekly well-rested count. Log is kept in full — storage is
   negligible (~20 KB/year) and the v2 Chronicler will narrate from it.
+- The Vow (the candle at the pot shelf's end in the hovel; E, or "The Vow" on the rest card): a thing
+  he has sworn off, or cut down to N times a week (`limit`, 0 = not at all). Days are marked kept or
+  slipped (or, cut down, a count); days kept are counted up and NEVER back down — there is no streak.
+  A day of none is always kept; a day with uses is kept while the week (Monday on) is within the
+  limit, a slip once past it. A slip of a day gone by is looked at the next morning (what came before
+  it — one tap — one thing to try, "the vow still stands"). "I feel the pull" lights the candle:
+  `CONFIG.vow.candleMinutes` (10) by the wall clock, panel open or not, then it goes out ("it
+  passed"). It PAYS NOTHING AND TAKES NOTHING — no XP, coin, streak or stamina — and writes nothing
+  into the history. See "The Vow" under Noted decisions.
 
 ## Noted decisions (simplest reasonable choices where spec was ambiguous)
 - Daily/weekly rollover is detected on page load (sessions are short; no mid-session midnight handling).
@@ -2061,6 +2079,80 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     evening, a light in the hand after dark (at ease in the dark they are lit by the night alone),
     reactions to the weather or to a swung stick, the AI's words (v2), and the Tome listing who is known.
 
+- The Vow (2026-12-01), the owner asked for ideas "for helping with people's addictions", was given
+  ten, and said "Implement ideas 1 through 5 and 10": (1) the vow — "not ___" or "no more than N a
+  week", total days kept that never reset; (2) a slip, not a fall — the next morning, what came
+  before it, one thing to try, the vow still stands, nothing taken; (3) the ten-minute candle —
+  "I feel the pull" lights a candle in the hovel, breathe with it, his own list of things to do
+  instead, "it passed"; (4) the trigger ledger — the pattern read back, and if-then plans on the When &
+  Where chips; (5) sleep and coin side by side, and the clerk's wife asking to put by what it kept;
+  (10) privacy — never sent to the Sage or Chronicler, named in code, out of the save export unless
+  chosen. NOT built (he left them out): pilgrim tokens / a sapling that grows (6), a confidant villager
+  (7), a real friend one tap away (8), help lines (9). It answers the open questions of The Vices in
+  IDEAS.md — not the "going past it weakens your guy" of that note: Claude advised against any cost
+  for honesty (the abstinence-violation effect; an honor system where logging costs you is an honor
+  system nobody logs in), and the owner's pick kept that out. What a future session must know:
+  - Where things are. src/state/vow.js READS a vow (pure, plain node); state.js changes it (the
+    "the vow" section: swearVow, editVow, forgetVow, markVowDay, settleSlip, lightCandle, noteUrge,
+    putOutCandle, tendCandle, gaveInAfter, addInstead / removeInstead, addVowPlan / removeVowPlan,
+    putVowCoinBy, vowChips, insteadChips); src/ui/vow.js is the panel; structures.js `HOVEL.candle` /
+    `furnish` the candle (its own Group of kept meshes — the bake leaves it whole); world.js the E-spot
+    (`id: 'vow'`, kept out of reach of the wake spot, where E must stay the cot) and `setCandle(left)`;
+    main.js `stepCandle` (every half second, OUTSIDE the paused block: it burns under a panel too).
+  - One rule for both kinds: a vow of "not at all" is a limit of 0 a week. `days[date]` is the uses
+    that day (0 = clean). `dayVerdict`: none → kept; some → kept while `weekUses` (Monday to that day)
+    ≤ limit, else slip. So a change to Monday can change Wednesday: every mark re-reads the slips
+    (`syncSlips`), which keeps one record a slipped day and drops the record of a day no longer over.
+  - Days kept can be backdated when it is sworn ("Days already kept", ≤ `keptBackMax`): `begun` moves
+    back and those days are marked 0. Days before `begun` cannot be marked. The month's line counts
+    marked days only ("24 days kept this month · of 26 marked · 3 not marked yet") — an unmarked day
+    is not counted against him.
+  - The slip card shows a slip from a day BEFORE today, not yet looked at (`slipsToLookAt`); today's
+    slip waits for the morning (the idea's own words). The load says once a day, without its words,
+    "A slip waits by the candle on thy shelf." "Plan for next time" settles it and opens the plans.
+  - The candle: `vow.candle.lit` (ISO) in the save, so it burns across a reload; a load after it would
+    have gone out puts it out with a word. Each candle lit is an urge in `vow.urges` (what came before,
+    where, what instead, and the outcome: 'passed' — by "It passed" or by the clock — or 'gave', which
+    marks a use on the urge's day). "It didn't pass" (`gaveInAfter`) can still be said of the last
+    candle for twelve hours. The HUD shows the minutes left under the streak (`#hud-candle`), never the
+    vow's words. The panel's breathing (in 4 s, out 6 s, a CSS animation) and the shelf flame's swell
+    (world.js update) keep the same 10-second beat. No light was added: a glow sprite.
+  - If-then plans (≤ 3): "If <when>, <where> — <then> instead." The when and where chips are the vow's
+    own learned words, then the Quest Board's learned when & where (read, never taught by the vow — the
+    board stays free of it), then `VOW_WHEN` / `VOW_WHERE`. The "then" is from his instead list
+    (`DEFAULT_INSTEAD` until he has his own; newest first, ≤ 8).
+  - The pattern (30 days): the hour band most pulls come in (morning / afternoon / evening / late at
+    night), the trigger most often before them (urges and looked-at slips), the place he says most; said
+    in a sentence only once there are three things to read. One hint (`TRIGGER_HINTS`) for the top one.
+  - Sleep side by side: each night in the Sleep Ledger with a morning belongs to the day its bedtime
+    less six hours falls on (`nightOf`: 1 AM is still the night before), and is set beside that day's
+    verdict — averages after kept days and after slips, compared once each has two nights.
+  - Coin: `cost` (what a day of it costs, optional) × clean days (uses 0) = coin kept; `putBy` what of
+    it has gone into savings. "Put N into savings" (the panel) and the clerk's wife (clerkwifeTalk.js
+    `putByVow`: once a day — `noticedToday('clerkwife')` — at the start of a friend's visit, not the
+    meeting) both call `putVowCoinBy`, which is `logMoney('save', n, 'kept by the vow')` — the same
+    day-book entry as "Into savings" — and remembers it. She says "your vow", never its words.
+  - Privacy. Nothing about the vow is written into `history` — the Chronicler reads only history and
+    the sleep log, and the Sage is sent only a deed's words, so neither ever hears of it (a deed he
+    posts about it himself is his choice). `exportSave({ vow })` leaves `state.vow` out unless asked:
+    the Tome's Scribe has a "Put thy vow in the copy too" box (shown only with a vow; unticked by
+    default; reset on close). `importSave` of a copy without a vow keeps the vow already there. The dev
+    mirror (a file on his own disk) keeps it (`exportSave({ vow: true })`). The day-book note "kept by
+    the vow" says that a vow exists, not what it is.
+  - The one line of caution (setup and the Charter): drink or pills — don't stop all at once without a
+    doctor; cut down instead. Kept because stopping some things suddenly is dangerous; the help lines
+    (idea 9) were not asked for and are not in the game.
+  - It pays nothing and takes nothing. Do not give it XP for kept days without the owner: a reward for
+    a day kept is a cost for a day slipped, and an honor system with a cost for honesty is lied to.
+  - Copy voice: the narrator's thee and thou, plainly put; the slip is never scolded; the words "a slip
+    is one day" and "the vow still stands" are the point of it. The big count is set in Palatino (IM
+    Fell's old-style 1 reads as I — the damage numbers' reason).
+  - The Proving Ground: `vow` (how it stands), `vow swear <words>`, `vow kept <days>`, `vow slip`
+    (yesterday), `vow burn` (the lit candle out now), `vow forget`; `tp candle`. Smoke scenario `vow`.
+  - Not done (ask first): rewards or tokens for days kept (idea 6), a villager who asks after it (7 —
+    Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
+    once, notifications or reminders outside the game, the vow on the Map.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
@@ -2981,6 +3073,25 @@ headlessly; everything else covered by the regression suite below.
   read 700 ms later — `main` had lengthened the same waits in two other sessions meanwhile, and its version was kept at the merge, as was its own toast log in `miller`). The game is unchanged. The four, the render and `combat` pass (cloud container,
   headless Chromium, `SMOKE_WAIT=load`, each alone).
 
+- [x] Post-v1 — "The Vow" (2026-12-01), the owner, of ten ideas he was given for helping with
+  addictions: "Implement ideas 1 through 5 and 10". A candle stands at the end of the pot shelf in the
+  hovel. E there swears a vow — a thing he keeps from, or cuts down to so many times a week, named
+  however he likes (in code, if he would rather) — and counts the days kept, this month and in all,
+  never back down. The last seven days are seals to tap: kept, slipped, or how many times. A slip is
+  looked at the next morning: what came before it (tired, lonely, bored, stressed, with friends,
+  hungry — one tap), one thing to try, and "the vow still stands". When the pull comes, "I feel the
+  pull" lights the candle: it burns ten minutes on the shelf and under the streak, the panel breathes
+  with him (in four, out six), offers his own things to do instead and his if-then plans, and "it
+  passed" — or he gave in, and nothing is taken. If-then plans on the When & Where chips; the pattern of
+  the pulls; his sleep after a day kept beside his sleep after a slip; the coin it kept from going out,
+  put into savings at the panel or by the clerk's wife, who asks after it once a day. It pays nothing
+  and takes nothing, writes nothing into the history (so neither the Sage nor the Chronicler hear of
+  it), and the Scribe's copy leaves it out unless ticked. One line of caution about stopping drink or
+  pills all at once. New: src/state/vow.js, src/ui/vow.js, `CONFIG.vow`, `vow` in the save (no
+  saveVersion bump), the candle in the hovel, `#hud-candle`, the rest card's "The Vow", the Proving
+  Ground's `vow` and `tp candle`. Charter ("The Vow") and CROWNBOUND-Guide.docx (rebuilt) tell of it.
+  New smoke scenario `vow`. Details: "The Vow" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3201,6 +3312,7 @@ headlessly; everything else covered by the regression suite below.
   `villagers out` / `in margery` / `rest reeve` / `forget` / `free` and `tp potter`, and the true
   save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
   -evening.png) ·
+  `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
