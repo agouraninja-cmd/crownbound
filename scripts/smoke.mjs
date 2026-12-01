@@ -4123,13 +4123,17 @@ try {
     const want = (ok, what) => {
       if (!ok) errors.push(`intro: ${what}`);
     };
+    // Its own loads wait for the load event, not for the network to fall quiet:
+    // a page that opens on the opening is seldom quiet enough, and one of its
+    // dozen loads would time out now and then. booted() waits for the game.
+    const OPEN = 'load';
     const BASE = `http://localhost:${PORT}/?smoke=intro${NOON}`;
     const booted = async () => {
       await until(() => window.__game);
       await wait(1500);
     };
     const load = async (extra = '') => {
-      await page.goto(BASE + extra, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(BASE + extra, { waitUntil: OPEN, timeout: 40000 });
       await booted();
     };
     // what the opening and the game around it are doing
@@ -4185,10 +4189,16 @@ try {
     want(still.panel === null && still.mode === 'sleep' && still.beat === 'title', `a game key reached the game under the title (${JSON.stringify({ panel: still.panel, mode: still.mode })})`);
 
     // 2) left unfinished, it is owed again on the next load
-    await page.reload({ waitUntil: WAIT });
+    await page.reload({ waitUntil: OPEN });
     await booted();
     v = await look();
     want(v.beat === 'title' && v.owed, 'an unfinished opening was not played again on the next load');
+
+    // A page's FIRST screenshot is slow in the software renderer (~18 s on the
+    // owner's machine, the page frozen meanwhile); taken in the dream it froze
+    // the opening's own clock past the snatching and the waking. So the first
+    // one is spent here, under the title, where nothing is timed.
+    await page.screenshot({ path: 'scripts/smoke.png' });
 
     // 3) Enter begins: the dream — a crown, and the line
     await page.keyboard.press('Enter');
@@ -4368,7 +4378,7 @@ try {
     want(v.beat === null && v.enabled && !v.owed, 'a blank test world opened on the opening');
     await page.keyboard.press('/');
     await Promise.all([
-      page.waitForNavigation({ waitUntil: WAIT, timeout: 40000 }),
+      page.waitForNavigation({ waitUntil: OPEN, timeout: 40000 }),
       page.evaluate(() => {
         const input = document.querySelector('#proving-console input');
         input.value = 'intro';
@@ -4394,7 +4404,7 @@ try {
     await load('&test=1');
     await page.keyboard.press('/');
     await Promise.all([
-      page.waitForNavigation({ waitUntil: WAIT, timeout: 40000 }),
+      page.waitForNavigation({ waitUntil: OPEN, timeout: 40000 }),
       page.evaluate(() => {
         const input = document.querySelector('#proving-console input');
         input.value = 'newgame';
@@ -4622,6 +4632,16 @@ try {
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
     want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    // P opens the line with the whole list already shown, read from its top
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
+    await page.keyboard.press('p');
+    const listed = await page.evaluate(() => ({
+      open: !document.getElementById('proving-console').classList.contains('hidden'),
+      log: document.querySelector('#proving-console .pc-log').textContent,
+      typed: document.querySelector('#proving-console input').value,
+    }));
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');

@@ -26,6 +26,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Fuller Board** | More choices and stats on the Quest Board |
 | **The Vices** | Track addictions and drug use against a limit — going past it weakens your guy |
 | **The Smith's Town** | The blacksmith lives in another town, not in Brackenley |
+| **The Symbolic Foes** | Boss fights that stand for something |
 
 The Homelands and The Four Crowns are two different answers to the same question — what a
 kingdom *is*. They are alternatives; the owner has not picked one.
@@ -448,3 +449,26 @@ Open questions:
 - What does the smith do for him: sell weapons (the chapwoman sells the cudgel and the
   quarterstaff today), make better ones (the roadmap's v3 "more gear tiers"), mend things?
 - The sacred rule still holds there: coin buys comfort and swagger, never virtue.
+
+---
+
+## The Symbolic Foes — boss fights that stand for something
+
+*Noted 2026-11-27.*
+
+- **Boss fights are symbolic.**
+
+Open questions (the idea was one line; the examples are guesses, not the owner's):
+- What a boss stands for: a struggle in the player's own life (putting things off, doubt, fear,
+  a habit from The Vices), a great goal such as the Epic or a savings summit, or the
+  weakness opposite each of the four virtues (sloth for Athleticism, and so on)?
+- Who chooses the symbol — fixed foes everyone meets, or one the player names for himself?
+- How the symbol is shown: a creature shaped after it, the place it is fought, words spoken in
+  the fight, or only its name?
+- How real deeds bear on the fight: do virtue levels decide his strength, does each deed against
+  the struggle wear the boss down, or is it skill with the stick?
+- Can he lose, and what then? A defeat that reads as "your struggle beat you" should not shame.
+- Can a beaten boss come back, as a struggle can?
+- When they appear: tied to rank (v5, The Ascension Arc, already plans real enemies), to the
+  Epic Quest, or whenever the player is ready?
+- How to keep them in the setting: a beast, a knight or an old tale rather than anything modern.
