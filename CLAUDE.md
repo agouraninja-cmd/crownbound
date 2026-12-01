@@ -302,8 +302,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   out / put some by, how much and (optionally) for what, and `logMoney` enters it in the
   Treasury's day book — no panel opened. Still pays nothing. See "The Clerk's Wife".
   The third is the thatcher, **Roger** (`CONFIG.folk.thatcher`): up his own roof by day,
-  new-laying it a course a real day; on his stool of an evening; within at night. He calls down to
-  a stranger, comes down his ladders to talk, and pays nothing either. See "The Thatcher".
+  new-laying it a course a real day; on his stool of an evening; within at night. He calls to no
+  one (E at his ladder's foot brings him down), turns to face him, never asks his name (he is told
+  the one Mabel had), and pays nothing either. See "The Thatcher".
   The householders (2026-12-01): the other twenty-one houses have their people too — one named
   villager a house, each with a trade (`HOUSEHOLDS`, src/folk/households.js: Gilbert the reeve,
   Alice the alewife, Osbert the potter, …). By the clock each is out at work about the yard by
@@ -1789,24 +1790,33 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Talk: main.js's folk code is now a table, NEIGHBOURS, one entry a neighbour (body, config, words,
     the stances a talk may begin from, what the words want of the world, how the parting is said),
     and one `stepHail`, `visit(n, how)`, `dropCall`, `folkPrompt` serve both. `visitHer` is kept
-    (the smoke suite calls it). A stranger before his house is called down to from the roof
-    (`hail` 5.5, from the ladder's foot) — the keys still his, as with her. E at his ladder's foot
-    ("call up to Roger") — or walking up while called — has him call "Hold there — I'll come down
-    to you", come down (`comeDown()`, stance 'ground') and the talk is staged at the ladder's foot;
-    afterwards he goes back up. On his stool or at his door, as hers. Guests' places keep clear of
+    (the smoke suite calls it). He calls to NO ONE (`calls: false`, 2026-12-01, the owner: "only
+    have him talk to you if you approach him"): a stranger gets no hail and no call box. E at his
+    ladder's foot ("call up to the thatcher" / "call up to Roger") has him call "Hold there — I'll
+    come down to you", come down (`comeDown()`, stance 'ground') and the talk is staged at the
+    ladder's foot; afterwards he goes back up. (`CONFIG.folk.thatcher.hail`/`callFor`/`callGone`
+    are unread while `calls` is false.)
+  - He faces the man he talks to (2026-12-01, the owner: "the thatcher doesnt look at you"). Off
+    his ladder he stood turned to it, and the head's look (man.js) gives up past HEAD_TURN +
+    CHEST_TURN + 0.5 — so nothing looked. Now, come down and waiting (`expecting`) or engaged, on
+    his feet, not seated, not in his doorway, his body turns to the man each step (thatcher.js,
+    after the plan runs). The `thatcher` scenario checks he faces him within 0.35 rad. On his stool or at his door, as hers. Guests' places keep clear of
     the field gate's plough, laid by just out before his house (his front yard opens on the gate).
-  - His words (thatcherTalk.js): the introduction (his name; the name of a man a neighbor already
-    knows is not asked again — Mabel's word is quoted, if she has met him; else he asks it); his one
+  - His words (thatcherTalk.js): the introduction (his name; he NEVER asks the man's — 2026-12-01,
+    the owner: "when you tell mabel your name the system saves it and then you just automatically
+    tell the thatcher your name": the man's reply says "I'm <name>" and Roger takes it, quoting
+    Mabel if she has met him; a man with no name yet just says "Good to meet you" and is met unnamed); his one
     piece of counsel ("A roof doesn't go on in a day…"); a visit's three questions — how goes the
     roof (`roofReport`: courses down, to go, days left; "Done." after), any advice (by how his day
     stands, as hers, in his voice — else one of SAYINGS, a different one each day), what is all
-    this straw (his craft). "Thou art known as…" is told only when the name changed in the talk.
+    this straw (his craft). "Thou art known as…" is never told by him now (he changes no name).
   - A talk pays nothing, as with her. The Charter's "Thy Neighbors" and CROWNBOUND-Guide.docx tell
     of him. The Proving Ground: `thatcher roof | stool | in | free | fetch | forget` (also `roger`),
     `roof <courses> | done | new` (reloads), `tp thatcher`.
   - Claude's choices (the owner may revisit): his name and look; one course a day (twelve days to
-    finish); the front slope only; that the roof goes on whether or not the game is played; that he
-    calls down to strangers; his hours; the stool by day once the roof is done.
+    finish); the front slope only; that the roof goes on whether or not the game is played; his
+    hours; the stool by day once the roof is done. (That he called down to strangers was one, until
+    the owner took it out, 2026-12-01.)
 
 - The Householders (2026-12-01), the owner: "Add NPCs to all of the houses that dont have them to make
   the world feel more alive." Three of the twenty-four houses had their folk (Mabel; the clerk and
@@ -2885,6 +2895,17 @@ headlessly; everything else covered by the regression suite below.
   Householders" under Noted decisions.
 
 
+- [x] Fix — "Face to Face" (2026-12-01), the owner: "The thatcher doesnt look at you when he is
+  talking to you, fix it. also only have him talk to you if you approach him, and dont have him
+  ask you your name". Roger now turns to face the man he talks to (come down off his ladder, he
+  stood turned to it and his head gave up the look); he calls down to no one — E at his ladder's
+  foot brings him down; and he never asks a name: the man tells him the one Mabel had ("I'm
+  Wat"), or none if he has none yet. No rule, reward or save change. Charter unchanged (it already
+  said "call up to him"); build-guide.py reworded and the .docx rebuilt. `thatcher` (rewritten
+  for it), `neighbour` and `proving` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`).
+  Seen in the smoke suite's still of the talk, not yet on the owner's screen. Details under "The
+  Thatcher".
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3041,9 +3062,10 @@ headlessly; everything else covered by the regression suite below.
   `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
   eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
   rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
-  the lane called to from the roof (a call: the keys his, "answer him"); E: "come down", the talk
-  at the ladder's foot a guest's distance off, his name, a name asked and kept (`wat` → Wat), met,
-  the meeting deed, nothing paid, the two toasts, back up his ladders after; a friend's prompt
+  the lane NOT called to (no call, no box, the keys his); at the ladder's foot "call up to the
+  thatcher"; E: "come down", the talk at the ladder's foot a guest's distance off, turned to face
+  him (within 0.35 rad), his name, the man's reply telling his own ("I'm Wat") and no name asked,
+  met, the meeting deed, nothing paid, the friend's toast, back up his ladders after; a friend's prompt
   ("call up to Roger") and the roof report by the courses down; his stool and spars; within behind
   a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
   "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
