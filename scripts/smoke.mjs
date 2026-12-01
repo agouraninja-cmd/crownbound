@@ -514,6 +514,20 @@ try {
     if (s.stamina !== 480) errors.push(`quests: stamina ${s.stamina} != 480`);
     if (s.history !== 1) errors.push(`quests: history ${s.history} != 1`);
 
+    // weekly bounty taken down: posted in error, struck, nothing paid, the box back
+    await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A bounty posted in error');
+    await page.click('.quest-block[data-kind="weekly"] [data-post]');
+    await page.click('.quest-block[data-kind="weekly"] [data-strike]');
+    const struck = await page.evaluate(() => ({
+      text: window.__game.getState().quests.weekly.text,
+      coins: window.__game.getState().coins,
+      box: !!document.querySelector('.quest-block[data-kind="weekly"] [data-input]'),
+    }));
+    console.log('weekly struck:', JSON.stringify(struck));
+    if (struck.text !== '') errors.push(`weekly take-down: text left "${struck.text}"`);
+    if (struck.coins !== 10) errors.push(`weekly take-down: coins ${struck.coins} != 10`);
+    if (!struck.box) errors.push('weekly take-down: no box to post another');
+
     // weekly bounty: post, complete, train Wisdom (+100 XP -> level 2 with 0 spare)
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'Ship the Felmark proposal');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');

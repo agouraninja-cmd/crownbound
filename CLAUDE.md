@@ -2906,6 +2906,13 @@ headlessly; everything else covered by the regression suite below.
   Seen in the smoke suite's still of the talk, not yet on the owner's screen. Details under "The
   Thatcher".
 
+- [x] Post-v1 — "The Bounty Taken Down" (2026-12-01), the owner: "make a way to take down the
+  weekly goal." A weekly bounty not yet done has a "Take down" button on the Quest Board, as a
+  daily deed has: the bounty is cleared (`removeWeekly()`, state.js — never one already done) and
+  the box to post another comes back the same week. Nothing paid or taken. The monthly campaign
+  has none (not asked). No save change. CROWNBOUND-Guide.docx rebuilt. `quests` checks it and
+  passes (owner's machine, headless Edge).
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured

@@ -700,6 +700,17 @@ export function postWeekly(text) {
   emit('quests');
 }
 
+// the week's bounty, posted in error or outgrown, is taken down — never one already done.
+// The board is then bare for another to be posted this week.
+export function removeWeekly() {
+  const q = state.quests.weekly;
+  if (!q.text || q.completed) return false;
+  state.quests.weekly = { text: '', completed: false, weekStart: weekStartStr() };
+  save();
+  emit('quests');
+  return true;
+}
+
 export function completeWeekly(virtues) {
   const keys = virtueList(virtues);
   const q = state.quests.weekly;
