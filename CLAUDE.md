@@ -2557,6 +2557,20 @@ headlessly; everything else covered by the regression suite below.
   headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "The
   Pattern" under "Left Undone".
 
+- [x] Post-v1 — "Her Bed" (2026-12-01), the owner: "make the clerk's wife go to bed too". Agnes
+  sits up a while after the clerk has turned in (indoors from 8 PM, still answering a knock with
+  a rushlight); at 10 PM she goes to her bed, the last light goes out in the wayside house, and
+  till she is up at 6:30 a knock is his three raps and no one comes ("The house is dark — Agnes
+  and Walter are asleep"). The house's windows now go dark only when both are abed. No rule,
+  reward or save change; the Exchequer's counter still takes the day's coin at any hour. Charter
+  and CROWNBOUND-Guide.docx (rebuilt) say so. `clerk`, `clerkwife` (alone), `village`, `sky` and
+  the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). `neighbour` fails its
+  check after the reload ("a friend's door offers … knock at Mabel's door" — the prompt read
+  inside 5 s of a reload) on plain `main` too, and here also the greeting that follows; a knock
+  at Mabel's door replayed by hand on both builds behaves the same to the second (prompt in
+  ~0.9 s, her greeting at ~5 s), so the scenario's wait, not her door. Not yet seen on the
+  owner's screen. Details: "Her bed" under "The Clerk's Wife" in Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
