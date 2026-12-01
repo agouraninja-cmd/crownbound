@@ -34,7 +34,7 @@ export const HOVEL = {
   rack: { z: 0.26, pegY: 1.62, slots: [-0.15, 0, 0.15] }, // the peg rack on the +x wall between the door and the window; a slot per weapon tier
   // the vow candle, a tallow dip in a clay dish at the pot shelf's end (src/ui/vow.js):
   // where it stands, how tall it is whole, and where its E is measured from (the floor before it)
-  candle: { x: 0.27, y: 1.305, z: -1.16, height: 0.14, reach: { x: 0.35, z: -0.85, radius: 0.65 } }, // (kept out of reach of the wake spot, where E is the cot)
+  candle: { x: 0.27, y: 1.305, z: -1.16, height: 0.14, reach: { x: 0.5, z: -0.85, radius: 0.55 } }, // (kept out of reach of the wake spot, where E is the cot, and of the chest's corner at (-0.2, -0.95), where E is the chest)
   ceilY: 1.85, // indoor camera stays under this
   smoke: { x: 0.3, y: 3.12, z: 0.48 }, // the smoke hole in the thatch, over the hearth
   barrel: { x: 1.1, z: 1.75, r: 0.38 }, // the water butt outside the +z wall

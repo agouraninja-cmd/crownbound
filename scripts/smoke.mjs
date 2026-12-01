@@ -7050,7 +7050,7 @@ try {
     want(!(await candle()).flame, 'the candle is lit on a blank save');
     await page.evaluate(() => {
       const g = window.__game;
-      g.player.pos.x = -8.65; // local (0.35, -0.85): the floor before the pot shelf's end
+      g.player.pos.x = -8.5; // local (0.5, -0.85): the floor before the pot shelf's end
       g.player.pos.z = 1.15;
     });
     const offered = await promptOffered();
