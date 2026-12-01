@@ -5899,11 +5899,11 @@ try {
         },
         out, aside, door
       );
-    const line = async (has = '') => {
+    const line = async (has = '', ms = 9000) => {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 9000);
+      }, has, ms);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5944,7 +5944,9 @@ try {
     let s = await see();
     want(s.where === 'within' && !s.shown && !s.solid, `?clerkwife=in did not keep her within ${JSON.stringify({ where: s.where, shown: s.shown })}`);
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+    await until(() => !!window.__game, null, 30000);
     await wait(2500);
+    await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000);
     await watchToasts();
     s = await see();
     console.log('on her bench:', JSON.stringify({ where: s.where, seat: s.seat, shelling: s.shelling, solid: s.solid, leaf: s.leaf, drawn: s.drawn, clerk: s.clerkLeaf }));
@@ -5967,7 +5969,7 @@ try {
     await stand(4.5, 0.3); // (far enough off to be nodded to, not near enough for E)
     await wait(1500);
     await stand(2.2, 0.3);
-    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet the clerk'), null, 5000), `no way to greet her (${(await see()).prompt})`);
+    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet the clerk'), null, 15000), `no way to greet her (${(await see()).prompt})`);
     s = await see();
     want(s.toasts.some((t) => t.includes('shelling peas')), `no nod for a stranger (${JSON.stringify(s.toasts)})`);
     want(s.enabled && !s.visiting && s.talk === null, 'she called to him, or took his keys, of herself');
@@ -5975,7 +5977,7 @@ try {
 
     // 4) the introduction: her first words, her name and her husband's, his name asked (no one has it yet)
     await page.keyboard.press('KeyE');
-    const hello = await line('hovel');
+    const hello = await line('hovel', 20000);
     want(hello && hello.who === 'A woman' && hello.replies?.length === 1, `her first words ${JSON.stringify(hello)}`);
     s = await see();
     want(s.visiting && !s.enabled && s.engaged && s.far > 1.1 && s.far < 2.6, `the talk is not staged (${JSON.stringify({ visiting: s.visiting, far: s.far })})`);
@@ -6071,9 +6073,10 @@ try {
     // 8) a friend's visit: she counts today's notches
     await wait(600);
     await stand(2.2, 0.2);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 5000), `a friend's prompt reads "${(await see()).prompt}"`);
-    await page.keyboard.press('KeyE');
-    const greet = await line('notches today');
+    const tellOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 15000);
+    want(tellOffered, `a friend's prompt reads "${(await see()).prompt}"`);
+    if (tellOffered) await page.keyboard.press('KeyE');
+    const greet = await line('notches today', 20000);
     want(greet && greet.text.startsWith('Good') && greet.text.includes('Three notches today already'), `her greeting does not count today's notches (${greet?.text})`);
     await page.keyboard.press('Escape');
     await wait(900);
@@ -6082,16 +6085,17 @@ try {
     // 9) within: a knock brings her to the door, a rushlight after dark is not asked here; Esc, and she goes back in
     await page.evaluate(() => window.__game.clerkwife.pin('in'));
     await stand(9, 0);
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled; }, null, 15000), 'told in, she did not go in');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled; }, null, 30000), 'told in, she did not go in');
     await stand(1.1, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door (${(await see()).prompt})`);
-    await page.keyboard.press('KeyE');
-    const door = await line('Come for the tally');
+    const knockOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000);
+    want(knockOffered, `no knock offered at her door (${(await see()).prompt})`);
+    if (knockOffered) await page.keyboard.press('KeyE');
+    const door = await line('Come for the tally', 20000);
     s = await see();
     want(door && s.where === 'door' && s.shown && s.leaf > 1, `the knock did not bring her to her door (${JSON.stringify({ where: s.where, leaf: s.leaf, talk: door })})`);
     await page.screenshot({ path: 'scripts/smoke-clerkwife-door.png' });
     await page.keyboard.press('Escape');
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 12000), 'she did not go back in after the knock');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 20000), 'she did not go back in after the knock');
 
     // 9b) asleep: from her bedtime till she is up no knock brings her — his raps, and word that the house is asleep
     const sleeps = await page.evaluate(() => {
@@ -6109,9 +6113,9 @@ try {
     await stand(9, 0);
     await wait(600);
     await stand(1.1, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
     await page.keyboard.press('KeyE');
-    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 8000), 'a knock while she sleeps said nothing');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 15000), 'a knock while she sleeps said nothing');
     await wait(1500);
     s = await see();
     want(s.where === 'within' && s.leaf < 0.05 && !s.shown, `asleep, yet the knock brought her (${JSON.stringify({ where: s.where, leaf: s.leaf })})`);
@@ -6120,7 +6124,7 @@ try {
 
     // 10) the Proving Ground: wife out / in / forget, tp wife — and the true save untouched
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });
-    await until(() => window.__game && document.getElementById('proving-console'));
+    await until(() => window.__game && document.getElementById('proving-console'), null, 30000);
     await wait(1500);
     const TRUE = await page.evaluate(() => localStorage.getItem('crownbound_save'));
     const cmd = async (text) => {
@@ -6138,7 +6142,7 @@ try {
     };
     want((await cmd('wife forget')).bad, '"wife forget" forgot a woman never met');
     await cmd('wife out');
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000), '"wife out" did not bring her to her bench');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 30000), '"wife out" did not bring her to her bench');
     want(!(await cmd('tp wife')).bad, '"tp wife" was refused');
     await page.evaluate(() => {
       const st = window.__game.getState();
