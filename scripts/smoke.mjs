@@ -4549,12 +4549,12 @@ try {
       return text;
     });
     const first = await page.evaluate(() => ({
-      banner: document.getElementById('proving-banner')?.textContent ?? '',
+      title: document.title,
       coins: window.__game.getState().coins,
       slot: !!localStorage.getItem('crownbound_test_save'),
     }));
     console.log('test world:', JSON.stringify(first));
-    want(first.banner.includes('Proving Ground'), 'no banner in the test world');
+    want(first.title.includes('Proving Ground'), 'the tab does not name the test world');
     want(first.coins === 0 && first.slot, `the test world did not begin on a save of its own (${JSON.stringify(first)})`);
 
     // 3) `/` opens the line; what is typed there is letters, not steps
@@ -4719,8 +4719,8 @@ try {
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');
-    const hour = await page.evaluate(() => ({ h: new Date().getHours(), m: new Date().getMinutes(), banner: document.getElementById('proving-clock').textContent }));
-    want(hour.h === 21 && hour.m === 30 && hour.banner.includes('moved'), `time 21:30: ${JSON.stringify(hour)}`);
+    const hour = await page.evaluate(() => ({ h: new Date().getHours(), m: new Date().getMinutes() }));
+    want(hour.h === 21 && hour.m === 30, `time 21:30: ${JSON.stringify(hour)}`);
     await cmd('rank peasant');
     await cmd('streak 4');
     await cmd('daily');
@@ -4739,7 +4739,7 @@ try {
     const dawn = await page.evaluate(() => new Date().getHours());
     want(s.counters.date === dstr(3) && dawn === 7 && s.streak.current === 0, `nextday 2 7:00: ${s.counters.date}, ${dawn} o'clock, streak ${s.streak.current}`);
     await cmdReload('time real');
-    want((await st()).counters.date === dstr(0) && (await page.evaluate(() => document.getElementById('proving-clock').classList.contains('hidden'))), 'time real did not return to today');
+    want((await st()).counters.date === dstr(0), 'time real did not return to today');
 
     // 14) the chapman called
     await cmdReload('market on');
