@@ -864,6 +864,56 @@ try {
     await page.click('[data-slot="daily:1"] [data-plan-save]');
     u = await look();
     if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
+
+    // the quick chips: his own times and places (learned from the two plans set
+    // above) come first, then the defaults; a chip fills its half, tapped again
+    // empties it; the plan shown carries its place's ink mark and a calendar link
+    const chipsOf = () =>
+      page.evaluate(() => {
+        const row = document.querySelector('[data-slot="daily:1"]');
+        const of = (k) => [...row.querySelectorAll(`[data-plan-chip="${k}"]`)].map((b) => ({ w: b.dataset.words, on: b.classList.contains('chosen'), icon: !!b.querySelector('svg.place-icon') }));
+        return { when: of('when'), where: of('where'), value: row.querySelector('[data-plan-input]')?.value ?? null };
+      });
+    const tapChip = (kind, words) => page.click(`[data-slot="daily:1"] [data-plan-chip="${kind}"][data-words="${words}"]`);
+    await page.click('[data-slot="daily:1"] [data-plan-open]');
+    let ch = await chipsOf();
+    const whens = ch.when.map((c) => c.w), wheres = ch.where.map((c) => c.w);
+    if (whens[0] !== '7pm' || whens[1] !== 'after class' || !whens.includes('this morning') || whens.filter((w) => w === 'after class').length !== 1 || whens.length !== 5)
+      errors.push(`chips: the when row ${JSON.stringify(whens)}`);
+    if (wheres[0] !== 'my desk' || wheres[1] !== 'at the library' || !wheres.includes('at the gym') || wheres.length !== 5)
+      errors.push(`chips: the where row ${JSON.stringify(wheres)}`);
+    if (!ch.where.every((c) => c.icon) || ch.when.some((c) => c.icon)) errors.push('chips: places want their ink marks, times none');
+    await tapChip('where', 'at the library');
+    await tapChip('when', 'after class');
+    ch = await chipsOf();
+    if (ch.value !== 'after class, at the library' || !ch.when.find((c) => c.w === 'after class')?.on || !ch.where.find((c) => c.w === 'at the library')?.on)
+      errors.push(`chips: two taps made "${ch.value}"`);
+    await tapChip('when', 'after class'); // again: out
+    ch = await chipsOf();
+    if (ch.value !== 'at the library') errors.push(`chips: tapped again left "${ch.value}"`);
+    await tapChip('when', 'this evening');
+    await page.screenshot({ path: 'scripts/smoke-plan-chips.png' });
+    await page.click('[data-slot="daily:1"] [data-plan-save]');
+    u = await look();
+    if (u.today[1].plan !== 'this evening, at the library') errors.push(`chips: set as ${JSON.stringify(u.today[1].plan)}`);
+    const shownPlan = await page.evaluate(() => {
+      const p = document.querySelector('[data-slot="daily:1"] [data-plan-shown]');
+      const a = p?.querySelector('a[data-plan-calendar]');
+      return { icon: !!p?.querySelector('svg.place-icon'), href: a?.href ?? '', target: a?.target, rel: a?.rel ?? '' };
+    });
+    const cal = shownPlan.href ? new URL(shownPlan.href) : null;
+    if (!shownPlan.icon) errors.push('plan: the shown plan has no ink mark for its place');
+    if (!cal || cal.origin + cal.pathname !== 'https://calendar.google.com/calendar/render' || cal.searchParams.get('action') !== 'TEMPLATE'
+        || cal.searchParams.get('text') !== 'Write the plan’s first paragraph' || cal.searchParams.get('location') !== 'the library'
+        || !/^\d{8}T\d{6}\/\d{8}T\d{6}$/.test(cal.searchParams.get('dates') ?? '') || shownPlan.target !== '_blank' || !shownPlan.rel.includes('noopener'))
+      errors.push(`plan: the calendar link ${JSON.stringify(shownPlan)}`);
+    const learned = await page.evaluate(() => window.__game.getState?.().planChips ?? JSON.parse(localStorage.getItem('crownbound_save')).planChips);
+    if (learned?.when?.[0] !== 'this evening' || learned?.where?.[0] !== 'at the library' || learned.where.length !== 2)
+      errors.push(`chips: learned ${JSON.stringify(learned)}`);
+    // and cleared again, as the rest of the scenario expects
+    await page.click('[data-slot="daily:1"] [data-plan-open]');
+    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
+    await page.click('[data-slot="daily:1"] [data-plan-save]');
     await page.screenshot({ path: 'scripts/smoke-plan.png' });
     // Mabel notices a deed carried back (nothing left waiting now), and holds him to its when & where
     const noticed1 = await page.evaluate(() => window.__game.folk.notice());

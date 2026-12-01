@@ -498,6 +498,27 @@ button:disabled {
 .deed-plan .plan-mark { color: var(--wax); font-variant: small-caps; letter-spacing: 0.5px; margin-right: 4px; }
 .deed-plan button.tr-quiet { font-size: 12px; padding: 1px 8px; margin-left: 6px; }
 .undone-plan { margin: 0 0 6px; }
+/* when & where made quick: a row of his own times, a row of his own places (each with its ink mark) */
+.plan-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.plan-chips-label { min-width: 46px; font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; color: var(--wax); }
+button.plan-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 3px 9px; letter-spacing: 0.5px; }
+button.plan-chip.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.22); font-weight: bold; }
+.place-icon { flex: none; vertical-align: -3px; }
+.deed-plan .place-icon { margin-right: 5px; color: var(--ink-faded); }
+a.tr-link {
+  display: inline-block;
+  font-size: 12px;
+  font-variant: small-caps;
+  letter-spacing: 1px;
+  padding: 1px 8px;
+  margin-left: 4px;
+  border: 1px solid var(--ink-faded);
+  border-radius: 3px;
+  color: var(--ink-faded);
+  text-decoration: none;
+  cursor: var(--cursor-quill);
+}
+a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
 .undone-pattern { margin-top: 10px; border-top: 1px dashed var(--parchment-edge); padding-top: 8px; }
 .stat-pick button { flex: 1; min-width: 90px; }
 

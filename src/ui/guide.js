@@ -171,7 +171,10 @@ export function renderGuide(guideBody) {
       didn&#8217;t happen, if thou wilt, and the board shows what most often stops thee.</p>
       <p class="muted">Any deed waiting on today&#8217;s list may be given a <i>when &amp; where</i> —
       &#8220;after class, at the library&#8221;. A set time and place make a deed far likelier done;
-      a deed carried over is asked for one outright. It pays nothing and costs nothing.</p>
+      a deed carried over is asked for one outright. Tap one of thy times and one of thy places
+      (the board learns them from what thou writest), or write it plainly. Once set, <i>Add to my
+      calendar</i> opens Google Calendar with the deed filled in, so a reminder can find thee —
+      nothing is sent or saved until thou pressest Save there. It pays nothing and costs nothing.</p>
       <p class="muted">The Tome keeps <i>The Pattern</i> of thy last thirty days: how many deeds
       were done against those left undone, whether a when &amp; where helps thee, which virtues
       thy deeds trained and which none did, and why the rest slipped.</p>

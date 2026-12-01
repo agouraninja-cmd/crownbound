@@ -14,6 +14,7 @@ import {
   dailyPattern,
   MISS_REASONS,
   planDaily,
+  planChips,
   PLAN_MAX,
   shareXp,
   deedVirtues,
@@ -44,6 +45,8 @@ import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { renderGuide } from './guide.js';
+import { splitPlan, composePlan, sameWords, chipLabel, calendarUrl } from '../state/plans.js';
+import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
@@ -60,6 +63,7 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 let pickFor = null; // the slot whose virtues are being chosen
 let planFor = null; // the daily slot whose when-and-where is being written
 let planNote = ''; // why the board asks for it (a carried deed is asked outright)
+let planDraft = null; // its words so far, typed or tapped (null = the deed's own plan)
 let picked = []; // the virtues ticked for it so far, in the order ticked
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
@@ -142,10 +146,12 @@ function waitingBody(slot, q, strike = false) {
   // today's deeds may carry a when-and-where
   const daily = slot.startsWith('daily:');
   if (daily && planFor === slot) {
+    const draft = planDraft ?? q.plan ?? '';
     return `${text}
-      <p class="muted">${planNote || 'When and where wilt thou do it? Say it plainly — a set time and place make a deed far likelier done.'}</p>
+      <p class="muted">${planNote || 'When and where wilt thou do it? Tap one of each, or say it plainly — a set time and place make a deed far likelier done.'}</p>
+      ${planChipRows(draft)}
       <div class="row">
-        <input type="text" class="grow" data-plan-input maxlength="${PLAN_MAX}" value="${esc(q.plan ?? '')}"
+        <input type="text" class="grow" data-plan-input maxlength="${PLAN_MAX}" value="${esc(draft)}"
           placeholder="e.g. after class, at the library" />
         <button class="primary" data-plan-save>Set</button>
       </div>
@@ -153,8 +159,10 @@ function waitingBody(slot, q, strike = false) {
   }
   const plan =
     daily && q.plan
-      ? `<p class="deed-plan" data-plan-shown><span class="plan-mark">When &amp; where:</span> ${esc(q.plan)}
-          <button class="tr-quiet" data-plan-open>Change</button></p>`
+      ? `<p class="deed-plan" data-plan-shown>${placeIcon(splitPlan(q.plan).where)}<span class="plan-mark">When &amp; where:</span> ${esc(q.plan)}
+          <button class="tr-quiet" data-plan-open>Change</button>
+          <a class="tr-quiet tr-link" data-plan-calendar href="${esc(calendarUrl(q.text, q.plan))}" target="_blank" rel="noopener noreferrer"
+            title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to my calendar</a></p>`
       : '';
   return `${text}
     ${plan}
@@ -163,6 +171,25 @@ function waitingBody(slot, q, strike = false) {
       ${daily && !q.plan ? '<button class="tr-quiet" data-plan-open title="Say when and where you will do it">When &amp; where?</button>' : ''}
       <button class="primary" data-complete>Mark Complete</button>
     </div>`;
+}
+
+// The when & where box's quick chips: his own times and places first (learned
+// from the plans he has set), then a few to begin with. Tapping one puts it in
+// as that half of the plan; tapping it again takes it out.
+function planChipRows(draft) {
+  const now = splitPlan(draft);
+  const chips = planChips();
+  const row = (kind, words, icon) =>
+    `<div class="plan-chips" data-plan-chips="${kind}">
+      <span class="plan-chips-label">${kind === 'when' ? 'When' : 'Where'}</span>
+      ${words
+        .map((w) => {
+          const on = sameWords(now[kind], w);
+          return `<button class="plan-chip${on ? ' chosen' : ''}" aria-pressed="${on}" data-plan-chip="${kind}" data-words="${esc(w)}">${icon ? placeIcon(w) : ''}${esc(chipLabel(w))}</button>`;
+        })
+        .join('')}
+    </div>`;
+  return row('when', chips.when, false) + row('where', chips.where, true);
 }
 
 // the weekly bounty and the monthly campaign: one quest each
@@ -321,6 +348,7 @@ function bindUnfinished() {
       if (fate !== 'let') {
         // it slipped once: the board asks outright when and where it will be done today
         planFor = `daily:${dailyDeeds().length - 1}`;
+        planDraft = null;
         planNote = u.plan
           ? 'The last time and place didn’t hold. When and where today, then?'
           : 'It slipped once. When and where wilt thou do it today?';
@@ -499,6 +527,7 @@ function bindBoard() {
     el.querySelector('[data-plan-open]')?.addEventListener('click', () => {
       planFor = slot;
       planNote = '';
+      planDraft = null;
       renderBoard();
       boardBody.querySelector(`[data-slot="${slot}"] [data-plan-input]`)?.focus();
     });
@@ -509,9 +538,13 @@ function bindBoard() {
         const set = planInput.value.trim();
         planFor = null;
         planNote = '';
+        planDraft = null;
         if (set) toast('Set. When the hour comes, go.', 'gold');
         renderBoard();
       };
+      planInput.addEventListener('input', () => {
+        planDraft = planInput.value;
+      });
       planInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') setPlan();
         e.stopPropagation(); // typing must not move the player
@@ -520,13 +553,24 @@ function bindBoard() {
       el.querySelector('[data-plan-cancel]').addEventListener('click', () => {
         planFor = null;
         planNote = '';
+        planDraft = null;
         renderBoard();
       });
+      // a chip fills its half of the plan (or, tapped again, empties it)
+      for (const chip of el.querySelectorAll('[data-plan-chip]')) {
+        chip.addEventListener('click', () => {
+          const kind = chip.dataset.planChip;
+          const parts = splitPlan(planInput.value);
+          parts[kind] = sameWords(parts[kind], chip.dataset.words) ? '' : chip.dataset.words;
+          planDraft = composePlan(parts);
+          renderBoard();
+        });
+      }
     }
     el.querySelector('[data-strike]')?.addEventListener('click', () => {
       // the deeds below it move up a place: nothing may be left pointing at the old one
       judgeSeq += 1;
-      judgingFor = pickFor = planFor = null;
+      judgingFor = pickFor = planFor = planDraft = null;
       if (slot === 'weekly') removeWeekly();
       else if (slot === 'monthly') removeMonthly();
       else removeDaily(slotIndex(slot));
@@ -1151,6 +1195,7 @@ function close() {
   settling.clear();
   planFor = null;
   planNote = '';
+  planDraft = null;
   openWares.clear();
   resetTreasury();
   overlay.classList.add('hidden');

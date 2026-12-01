@@ -1,6 +1,7 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
+import { splitPlan, learnChip, chipRow, DEFAULT_WHEN, DEFAULT_WHERE } from './plans.js';
 
 export const STAT_NAMES = {
   ath: 'Athleticism',
@@ -652,11 +653,29 @@ export function planDaily(index, text) {
   const q = dailyDeeds()[index];
   if (!q || q.completed) return false;
   const t = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PLAN_MAX);
-  if (t) q.plan = t;
-  else delete q.plan;
+  if (t) {
+    q.plan = t;
+    learnPlan(t);
+  } else delete q.plan;
   save();
   emit('quests');
   return true;
+}
+
+// The board's quick chips learn his own times and places from the plans he
+// sets (state.planChips { when, where }: newest first; absent = none learned —
+// no saveVersion bump). Kept in the save, not the device: they are his life's.
+function learnPlan(text) {
+  const { when, where } = splitPlan(text);
+  const c = (state.planChips ??= { when: [], where: [] });
+  c.when = learnChip(c.when ?? [], when);
+  c.where = learnChip(c.where ?? [], where);
+}
+
+// the two rows of chips the board shows: his own words first, then the defaults
+export function planChips() {
+  const c = state.planChips ?? {};
+  return { when: chipRow(c.when ?? [], DEFAULT_WHEN), where: chipRow(c.where ?? [], DEFAULT_WHERE) };
 }
 
 // a deed posted in error is taken down — never one already done

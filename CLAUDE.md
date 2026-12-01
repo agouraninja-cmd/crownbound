@@ -41,6 +41,7 @@ src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
+src/state/plans.js    a deed's when & where read and made quick (pure): splitPlan / composePlan, the chips learned and shown, planStart (an hour guessed from the words) and calendarUrl (Google Calendar's new-event link)
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
 vite.config.js        dev server config + save-mirror plugin (/__save ⇄ saves/crownbound-save.json)
@@ -109,6 +110,7 @@ src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered 
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
+src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
@@ -190,6 +192,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
+  planChips: { when: [], where: [] },                   // the board's quick chips, learned from the plans he sets: his own
+                                                        //   times and places, newest first, ≤ 8 each; absent = none (no version bump)
   misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
               reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
               planned? } ],                             //   planned = it had a when & where);
@@ -1718,6 +1722,42 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     costs nothing; no saveVersion bump. Panel state `planFor` / `planNote` (panels.js);
     hooks `[data-plan-open]`, `[data-plan-input]`, `[data-plan-save]`, `[data-plan-cancel]`,
     `[data-plan-shown]`, `.undone-plan`.
+  - Chips, marks and the calendar (2026-12-01). The owner asked whether to put Google Maps in the
+    when & where box "to have a visual reference so it's less overwhelming"; Claude advised
+    against it (a map is more to read, not less; an API key in a page with no server; his routine
+    sent to Google; a modern street map on the parchment) and offered three things instead, and
+    he said "Create the 3 alternatives". What a future session must know:
+    - A plan is still ONE line of words on the deed (`plan`); nothing about how it is kept,
+      carried, judged or noticed changed. src/state/plans.js reads it in two halves —
+      `splitPlan` cuts at the first comma and tells each half by whether it speaks of time
+      (`isWhen`: day-words, before/after, class, a digit…); one half alone is a when if it speaks
+      of time, else a where — and `composePlan` puts them back ("after class, at the library").
+    - The chips. The plan box shows a When row and a Where row (`planChips()`, state.js): his
+      own words first, newest first, then `DEFAULT_WHEN` / `DEFAULT_WHERE` (a student's day:
+      this morning, after class… at home, at the library, at the gym, at the courts), six a
+      row. Tapping one sets that half of what is in the box (typed or tapped); tapping it again
+      empties it. Every plan set teaches both halves (`learnPlan` in `planDaily`; a half over
+      `CHIP_MAX` 26 letters is not learned), into `state.planChips`, kept to `CHIPS_KEPT` 8 —
+      so a typo falls off on its own. In the save, not the device: they are his life's.
+      Panel state `planDraft` (panels.js) holds the box's words across a re-render.
+    - The marks (src/ui/placeIcons.js): each where chip, and the plan shown under a deed, wears
+      an ink SVG chosen by the place's words; anything unknown gets the waymark. currentColor,
+      no ids, aria-hidden (the chip's words say it). A new kind is one drawing in `ICONS` and
+      one line in `BY_WORDS`.
+    - The calendar: a deed with a plan shows "Add to my calendar", a plain link (target _blank,
+      rel noopener) to Google Calendar's new-event page (`calendarUrl`): the deed as the title,
+      the where as the location ("at " taken off), today at the hour `planStart` guesses — a
+      clock time written in the when ("7pm", "4:30" — a bare 1–7 is the afternoon), else the
+      hour its words mean (`HOURS`: morning 9, after class 15, before dinner 17, evening 19…),
+      else, or if that hour has gone, the next half hour — an hour long, in the browser's own
+      zone (`ctz`). No API, no key, no account: nothing leaves the game until he follows the
+      link, and nothing is saved until he presses Save there. Google's editor lets him move
+      the time first. (An .ics download, for a calendar not Google's, was not built.)
+    - Pays and costs nothing. Charter and CROWNBOUND-Guide.docx (rebuilt) tell of it. The
+      `undone` smoke scenario checks the two rows (learned first, no twice, marks on places
+      only), taps (two make a plan, one again takes its half out), the plan set by them, the
+      mark and the link (its address, title, location, dates, new tab) and what was learned
+      (screenshot → scripts/smoke-plan-chips.png).
   - The Pattern (2026-12-01, the owner: "add the pattern line to the Tome" — the sixth idea of
     the first list, "Athleticism deeds: 9 of 10 done. Wisdom: 3 of 8"). A Tome section, "The
     Pattern — the last 30 days" (panels.js `patternSection`, state.js `dailyPattern(30)`):
@@ -2906,6 +2946,18 @@ headlessly; everything else covered by the regression suite below.
   Seen in the smoke suite's still of the talk, not yet on the owner's screen. Details under "The
   Thatcher".
 
+- [x] Post-v1 — "Quick Plans" (2026-12-01): the when & where box made quick, in place of a
+  Google Maps the owner had asked about (Claude advised against it; he chose the three
+  alternatives offered). One tap for a time and one for a place — his own, learned from the
+  plans he writes, then a few to begin with; each place wears a small ink mark (a book for the
+  library, a racket for the courts); and a deed with a plan has "Add to my calendar", opening
+  Google Calendar with the deed, a likely hour and the place filled in. Nothing paid or taken;
+  `planChips` is a new optional save field (no saveVersion bump). New: src/state/plans.js,
+  src/ui/placeIcons.js. Charter and CROWNBOUND-Guide.docx (rebuilt) say so. `undone` checks it
+  and passes, and `quests` (cloud container, headless Chrome, `SMOKE_WAIT=load`). The link was
+  not followed into a real Google account (no browser signed in here). Not yet seen on the
+  owner's screen. Details: "Chips, marks and the calendar" under "Left Undone".
+
 - [x] Post-v1 — "The Bounty Taken Down" (2026-12-01), the owner: "make a way to take down the
   weekly goal." A weekly bounty not yet done has a "Take down" button on the Quest Board, as a
   daily deed has: the bounty is cleared (`removeWeekly()`, state.js — never one already done) and
@@ -2970,7 +3022,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the quick chips — learned times and places first, then the defaults, no twice, ink marks on places only, two taps making a plan and a tap again taking its half out, the place's mark and the calendar link (Google's new-event address, the deed, the place, the dates, a new tab) on the plan shown, the chips learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
