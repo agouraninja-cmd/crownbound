@@ -830,9 +830,10 @@ function millerGreeting() {
 // The neighbours who are at home (src/folk/): the woman of the flax garth, on
 // the bench at her door or within, and the thatcher, up his roof by day, on
 // his stool at the door of an evening and within at night — where a knock
-// brings either to the doorway. A stranger who comes near is called to (the
-// keys still his); if he answers, or walks up, they talk, and that first talk
-// is an introduction (it asks his name, if nobody has it yet). From then each
+// brings either to the doorway. A stranger who comes near Mabel is called to
+// (the keys still his); if he answers, or walks up, they talk, and that first
+// talk is an introduction (hers asks his name). The thatcher calls to no one: he
+// talks when a man comes up to him and presses E, and is told the name. From then each
 // is a friend: E at them, or a knock at their door, is a visit. Each is one
 // entry in NEIGHBOURS: the body in the world (flaxwife.js, thatcher.js), the
 // words (…Talk.js), and the little the two differ in.
@@ -886,6 +887,7 @@ const NEIGHBOURS = [
     cfg: CONFIG.folk.thatcher,
     words: thatcherWords,
     pronoun: 'him',
+    calls: false, // he calls down to no one: he talks when a man comes up to him (E at the ladder's foot, his stool, his door)
     stranger: 'greet the thatcher',
     talksAt: ['ground', 'stool', 'afoot', 'door'],
     seated: (at) => at === 'stool',
