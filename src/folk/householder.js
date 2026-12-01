@@ -72,7 +72,9 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
 
   // ---------- their places ----------
   const flat = !!door.flat; // a door that cannot be gone in at for real: they are lost to sight at the wall's face
-  const DOOR_OUT = from(door, 0, 1.0); // before the door, clear of the eaves: where every way about the yard begins
+  // before the door, clear of the eaves: where every way about the yard begins (further out before a leaf that swings
+  // outward, which sweeps the ground before it)
+  const DOOR_OUT = from(door, 0, flat ? 1.3 : 1.0);
   const DOORSTEP = from(door, 0, 0.6);
   const SILL = from(door, 0, 0.04);
   const WITHIN = from(door, 0, flat ? -0.5 : -(door.depth + 0.35));
@@ -100,7 +102,9 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     bounds.minZ = Math.min(bounds.minZ, p.z - 2.5);
     bounds.maxZ = Math.max(bounds.maxZ, p.z + 2.5);
   }
-  const yard = makeYard(statics, bounds);
+  // (and round any spot they are told to keep clear of: where a neighbour comes to stand in their yard — spec.avoid)
+  const keepOut = (spec.avoid ?? []).map(([u, v, r]) => ({ ...world([u, v]), r }));
+  const yard = makeYard([...statics, ...keepOut], bounds);
 
   // what is under their feet: the earth, the doorstep, or their own floor
   function footing(p) {
@@ -176,15 +180,17 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
       speed = 0;
       return true;
     }
-    // a man stood in the way: they wait for him a moment (and then go on: he will be put aside)
+    // a man stood in the way: they wait for him a moment — and then go on, and he is put aside. (Their patience
+    // comes back only once he is out of the way: given back as soon as they moved, it had them stop at every step.)
     const hx = him.x - pos.x;
     const hz = him.z - pos.z;
-    if (Math.hypot(hx, hz) < 0.95 && hx * dx + hz * dz > 0 && waited < 3) {
+    const inWay = Math.hypot(hx, hz) < 0.95 && hx * dx + hz * dz > 0;
+    if (inWay && waited < 3) {
       waited += dt;
       speed = 0;
       return false;
     }
-    if (speed > 0.1) waited = Math.max(0, waited - dt * 0.5);
+    if (!inWay) waited = Math.max(0, waited - dt * 0.5);
     // they turn to the way before they take it, gather pace over a step, and slow into the mark
     const t = turnToward(facing, Math.atan2(dx, dz), 1 - Math.exp(-dt * 6));
     facing = t.facing;
@@ -248,10 +254,14 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     intent.chore = null;
   }
 
-  // out at the door, which is left as it stands by day
-  const outAtDoor = () => [now(() => (passing = true)), swing(WIDE), now(() => appear(WITHIN, door.facing)), walk(SILL), walk(DOORSTEP), now(() => (leafTo = AJAR)), walk(DOOR_OUT), now(() => (passing = false))];
+  // Out at the door, which is left as it stands by day. A leaf that swings OUT (a flat door's) sweeps the doorstep:
+  // it is pulled to only once they are clear of it, and going in it is opened wide before they step up.
+  const outAtDoor = () => [
+    now(() => (passing = true)), swing(WIDE), now(() => appear(WITHIN, door.facing)), walk(SILL), walk(DOORSTEP),
+    now(() => (leafTo = flat ? WIDE : AJAR)), walk(DOOR_OUT), now(() => ((leafTo = AJAR), (passing = false))),
+  ];
   // …and in at it, shut behind them
-  const inAtDoor = () => [route(DOOR_OUT), now(() => ((passing = true), (leafTo = WIDE))), walk(DOORSTEP), walk(SILL), walk(WITHIN), now(vanish), swing(SHUT), now(() => (passing = false))];
+  const inAtDoor = () => [route(DOOR_OUT), now(() => (passing = true)), flat ? swing(WIDE) : now(() => (leafTo = WIDE)), walk(DOORSTEP), walk(SILL), walk(WITHIN), now(vanish), swing(SHUT), now(() => (passing = false))];
 
   // what they are about at a station, or at their ease
   const takeUp = (s) => now(() => (intent.chore = engaged ? null : s.chore ?? null));

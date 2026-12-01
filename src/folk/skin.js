@@ -16,10 +16,23 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // pieces an animator shows and hides), and anything not wearing `material`.
 // They still hang on their joints and are drawn only while shown.
 //
+//
+// The same fold serves anything that is many small pieces each turning with a
+// Group of its own: the village's door leaves are one skin too (village.js).
+//
 //   root      the figure's group (rig.group), in the pose it was built in
 //   material  the figure's own cloth (rig.cloth): only meshes wearing it are folded
+//   wear      what the skin itself wears (left out: `material`) — a material no unskinned mesh shares, or the
+//             renderer changes programs each time it goes from the one kind to the other
+//   shadow    whether the skin throws a shadow (it always takes one)
 // Returns the SkinnedMesh (a child of root).
-export function skinFigure(root, material) {
+
+// In the sun's shadow pass three draws every mesh with ONE shared depth material, and has to change that
+// material's program each time it goes from an unskinned mesh to a skinned one or back — once or twice a villager
+// a frame, with a village of them. Every skin is given this depth material of its own instead, so neither changes.
+const SKIN_DEPTH = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+
+export function skinFigure(root, material, { wear = material, shadow = true } = {}) {
   root.updateMatrixWorld(true);
   const toRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const m4 = new THREE.Matrix4();
@@ -55,10 +68,11 @@ export function skinFigure(root, material) {
     o.parent.remove(o);
     o.geometry.dispose();
   }
-  const skinned = new THREE.SkinnedMesh(mergeGeometries(geos, false), material);
+  const skinned = new THREE.SkinnedMesh(mergeGeometries(geos, false), wear);
   skinned.name = 'skin';
-  skinned.castShadow = true;
+  skinned.castShadow = shadow;
   skinned.receiveShadow = true;
+  skinned.customDepthMaterial = SKIN_DEPTH;
   root.add(skinned);
   skinned.updateMatrixWorld(true);
   // the joints themselves are the bones: bound as they stand, each carries its own pieces from here on

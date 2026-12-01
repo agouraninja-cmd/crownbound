@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAYOUT, houseToWorld } from './layout.js';
 import { bake, bakeDeep } from './meshUtils.js';
+import { skinFigure } from '../folk/skin.js';
 import { raiseHouse, houseColliders, turnedRect } from './cottage.js';
 import { HOUSES } from './houses/index.js';
 
@@ -10,7 +11,8 @@ import { HOUSES } from './houses/index.js';
 // kits, stood on its plot, and baked into the row it belongs to — a couple of
 // draw calls a row, however much stands in the yards. Returns
 //   group      everything that never moves, to add to the scene
-//   live       the few parts that do (a live door's leaf), in a group of their own
+//   live       the few parts that do (every house's door leaf), in a group of their own — drawn as ONE mesh:
+//              the leaves are folded into a single skin whose bones are their hinges (src/folk/skin.js)
 //   colliders  one turned rect a house, and whatever in its yard stops a man
 //   smokes     [{ x, y, z }] where a lit hearth's smoke leaves a roof
 //   setNight   (0 day … 1 night) lights the doorways and windows from within
@@ -125,6 +127,20 @@ export function buildVillage(terrainHeight, today = {}) {
   }
   // each row one batch; its small pieces are shaded but throw no shadow (the sun draws far less)
   for (const row of rows.values()) bakeDeep(row, { smallBelow: SMALL });
+
+  // Every house's door leaf turns on a hinge of its own — two dozen leaves, and as many meshes twice over if each
+  // were drawn alone. They are folded into ONE skin whose bones are the hinges (the pivots go on being turned by
+  // whoever lives there, exactly as before). It throws no shadow — a leaf's own is next to nothing, and the sun
+  // would draw every one of them again — and is never culled: the village is all about the eye.
+  let cloth = null;
+  live.traverse((o) => {
+    if (o.isMesh && !cloth) cloth = o.material;
+  });
+  if (cloth) {
+    const leaves = skinFigure(live, cloth, { wear: cloth.clone(), shadow: false });
+    leaves.name = 'village-leaves';
+    leaves.frustumCulled = false;
+  }
 
   // every doorway and window in the village is one unlit mesh; night relights it
   let lit = null;

@@ -6499,6 +6499,13 @@ try {
           const way = h.yard.path(P.DOOR_OUT, s);
           const straight = Math.hypot(s.x - P.DOOR_OUT.x, s.z - P.DOOR_OUT.z);
           if (!way || h.yard.length(P.DOOR_OUT, way) > Math.max(0.5, straight) * 3.2) out.lost.push(s.name);
+          // …and from each of their other spots (round the house is a way; round the whole yard for a board three paces off is not)
+          for (const t of spots) {
+            if (t === s) continue;
+            const between = h.yard.path(t, s);
+            const direct = Math.hypot(s.x - t.x, s.z - t.z);
+            if (!between || h.yard.length(t, between) > direct * 3.2 + 4) out.lost.push(`${t.name} → ${s.name}`);
+          }
         }
       }
       return out;

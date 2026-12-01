@@ -21,8 +21,11 @@ import { hash2 } from '../scene/meshUtils.js';
 //             ground their feet are on (left out: they stand) · chore: what their hands do meanwhile
 //   ajar      how far the door stands open while they are about (radians; left out, ajar as any door)
 //   roam      [[u, v], …] far spots their ways may reach beyond the yard (the hayward's beat)
+//   avoid     [[u, v, r], …] spots their ways keep clear of, beside what stands in the yard: where a neighbour
+//             comes to stand in it (the old cottar at the stone house's well)
 // Every spot was set on the yard's plan (scripts/bench/house.html?plan=1) and is checked by the `households`
-// smoke scenario: free ground, and a way to it from the door.
+// smoke scenario: free ground, and a way to it — from the door, and from each of their other spots — that is
+// no long way round.
 
 // cloth, as it comes: undyed wool in its greys and browns, and the few dyes a village has
 const HODDEN = 0x857a66; // undyed grey-brown
@@ -100,6 +103,7 @@ export const HOUSEHOLDS = [
   },
   {
     id: 'wellhouse', name: 'Edith', title: 'the goodwife by the well', sex: 'f', seed: 13, size: 0.97, stoop: 0.08, pace: 0.65,
+    avoid: [[2.34, 3.67, 0.3]], // where the old cottar stands to draw at her well: her ways go round him, not through
     look: { gown: WOAD, linen: 0xd8cfae, headdress: 'veil', hair: GREY_HAIR, skin: 0xd4a47c },
     hours: { up: 6, rest: 18.5, abed: 20.5 }, slot: 100,
     stations: [
@@ -236,7 +240,7 @@ export const HOUSEHOLDS = [
     hours: { up: 4.5, rest: 17, abed: 19.5 }, slot: 100,
     stations: [
       { at: [3.12, -2.775], to: [2.0, -2.775], chore: 'peel', eye: 0.7, w: 2 },
-      { at: [3.85, 0.65], to: [3.1, 0.65], chore: 'tend', eye: 0.8 },
+      { at: [3.85, 1.0], to: [3.1, 1.0], chore: 'tend', eye: 0.8 },
       { at: [-1.7, 2.95], to: [-1.7, 2.2], chore: 'grind', eye: 0.3 },
     ],
     rest: { at: [0.0, 2.45], face: 0, chore: null },
