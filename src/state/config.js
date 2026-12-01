@@ -318,6 +318,10 @@ export const CONFIG = {
       // bench by a chance of each slot.
       up: 6.5,
       abed: 20,
+      // …but she sits up a while after he has gone to bed: from `abed` she is
+      // within and a knock still brings her, till `sleeps`, when she goes to her
+      // bed, their windows go dark and a knock gets no answer until she is up.
+      sleeps: 22,
       dinner: [12, 12.67],
       slot: 25,
       outByDay: 0.62,

@@ -26,8 +26,9 @@ import { flaxwifeOut } from './folk/flaxwife.js';
 import { thatcherWants } from './folk/thatcher.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
 import * as thatcherWords from './folk/thatcherTalk.js';
-import { clerkwifeOut } from './folk/clerkwife.js';
+import { clerkwifeOut, clerkwifeAsleep } from './folk/clerkwife.js';
 import * as agnesTalk from './folk/clerkwifeTalk.js';
+import * as millerWords from './folk/millerTalk.js';
 import { HOUSEHOLDS, householderDay } from './folk/households.js';
 import { householdWords, facts as householdFacts } from './folk/householdTalk.js';
 import { WORDS as HOUSEHOLD_WORDS, ANSWERS as HOUSEHOLD_ANSWERS } from './folk/householdWords.js';
@@ -701,7 +702,7 @@ world.exchequer.clerk.onEvent = (kind, near) => {
   const line = {
     leaves: 'The clerk shuts his ledger and sets off home for the night.',
     home: 'The clerk goes in at his door and shuts it behind him.',
-    abed: 'The clerk’s fire is banked and his windows go dark. He is abed.',
+    abed: `The clerk is abed. A light still shows within — ${CONFIG.folk.clerkwife.name} sits up a while yet.`,
     comes: 'The clerk is at his counter.',
   }[kind];
   if (line && near < (kind === 'abed' ? 18 : 12)) toast(line, '');
@@ -713,7 +714,7 @@ world.miller.night.onSound = (kind, at) => {
 };
 world.miller.onGreet = () => {
   // a stranger gets no passing wave: the miller's introduction is his greeting
-  if (introductions && (!hasMet('miller') || openPanelId() === 'miller')) return;
+  if (introductions && (!hasMet('miller') || millerTalking)) return;
   toast('The miller raises a floury hand.', '');
 };
 if (world.cart) {
@@ -729,25 +730,87 @@ if (world.cart) {
 }
 
 // Meeting the miller: the first time he is ever come near (once a save —
-// `met.miller`), the miller says who he is and what he pays for, on a card of
-// its own (src/ui/miller.js). It waits for a moment when the keys are the
-// player's and he is on his feet — not mid-swing or mid-leap, not at work or
-// sat down, never on the walk home spent. ?intro=0 leaves it out with the
-// rest of a newcomer's welcome (the smoke suite's old first load).
+// `met.miller`), the miller turns to him and says who he is and what he pays
+// for, in the speech box the folk talk in (src/folk/millerTalk.js). It waits
+// for a moment when the keys are the player's and he is on his feet — not
+// mid-swing or mid-leap, not at work or sat down, never on the walk home
+// spent, never under a panel or across another talk. ?intro=0 leaves it out
+// with the rest of a newcomer's welcome (the smoke suite's old first load).
 const introductions = introParam !== '0';
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
+let millerTalking = false;
 function stepMeeting() {
-  if (!introductions || hasMet('miller')) return;
+  if (!introductions || hasMet('miller') || visiting) return;
   if (world.miller.abed()) return; // asleep behind his shut door: he says who he is in the morning
-  if (!player.isEnabled() || player.mode !== 'normal' || player.airborne || homeward || spentPending) return;
+  if (!atLeisure() || homeward || spentPending || isPanelOpen()) return;
   const m = world.miller.at();
   if (Math.hypot(player.pos.x - m.x, player.pos.z - m.z) > MEET_RANGE) return;
-  meet('miller'); // told once: a card shut unread is still an introduction made
-  player.faceToward(m.x, m.z);
-  openPanel('miller');
+  meetMiller();
 }
 
-// after that the miller has no panel — just a word on the day's tally for the rat-catcher
+// The talk, staged as a neighbour's is (visit(), below): the keys let go, he
+// steps to a guest's distance, the miller stands and turns to him, the eye
+// comes round — and all is put back after.
+async function meetMiller() {
+  visiting = true;
+  millerTalking = true;
+  meet('miller'); // told once: a talk left unheard is still an introduction made
+  const m = world.miller;
+  const view = orbitCam.getView();
+  let mine = null;
+  dropCall();
+  player.setEnabled(false);
+  player.invulnerable = true; // nothing bites a man mid-sentence (the rats are his yard's)
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    const at = m.at();
+    m.attend(player.pos);
+    m.nod();
+    player.attend = at;
+    // a guest's distance: neither on top of him nor across the yard
+    const far = Math.hypot(player.pos.x - at.x, player.pos.z - at.z) || 1;
+    const want = Math.min(2.4, Math.max(1.7, far));
+    const his = { x: at.x + ((player.pos.x - at.x) / far) * want, z: at.z + ((player.pos.z - at.z) / far) * want };
+    // the eye on the side away from his granary, so the building stands behind neither of them
+    const G = LAYOUT.granary;
+    const gd = Math.hypot(G.x - at.x, G.z - at.z) || 1;
+    frameTalk({ hers: at, his, along: { x: (G.x - at.x) / gd, z: (G.z - at.z) / gd } }, false);
+    if (Math.abs(want - far) > 0.15) {
+      player.walkRoute([his], () => {});
+      mine = player.route;
+      await until(() => player.route !== mine, 2.3);
+      if (player.route === mine) player.route = null;
+    } else {
+      await until(() => false, 0.4); // (the two of them turned to one another)
+    }
+    if (abed()) return;
+    await runTalk((t) => millerWords.introduce(t), {
+      onVoice: (who, on) => m.speaking(on),
+      you: () => heroName() || 'You',
+    });
+    m.nod();
+    setTimeout(() => toast(millerWords.after(), ''), 400);
+  } finally {
+    m.speaking(false);
+    m.attend(null);
+    if (mine && player.route === mine) player.route = null;
+    player.attend = null;
+    if (!abed()) player.invulnerable = false;
+    talkFocus = null;
+    orbitCam.glideTo(view.yaw, view.pitch, 0.5);
+    orbitCam.zoomTo(view.dist);
+    orbitCam.setGaze(null);
+    // the keys come back a beat late: the press that ended the talk is not also a swing or an E at him
+    setTimeout(() => {
+      visiting = false;
+      millerTalking = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
+  }
+}
+
+// after that, E at the miller is just a word on the day's tally for the rat-catcher
 function millerGreeting() {
   if (world.miller.abed()) {
     toast('A slow snore comes through the planks. The miller is abed till morning.', '');
@@ -785,6 +848,17 @@ const FOLK = CONFIG.folk.flaxwife;
 const her = world.flaxwife;
 const thatcher = world.thatcher;
 const agnes = world.clerkwife;
+// When she goes to her bed the wayside house goes dark (world.js): told to a
+// player near enough to see it — never on a load, when it was dark already.
+let agnesAsleep = null;
+function stepAgnesAsleep() {
+  const now = agnes.asleep();
+  if (agnesAsleep === false && now) {
+    const door = world.village.doors.wayside;
+    if (Math.hypot(player.pos.x - door.x, player.pos.z - door.z) < 18) toast(`The last light goes out in the clerk’s house. ${CONFIG.folk.clerkwife.name} has gone to her bed.`, '');
+  }
+  agnesAsleep = now;
+}
 initTalk();
 
 const NEIGHBOURS = [
@@ -1010,7 +1084,16 @@ async function visit(n, how) {
       await until(() => player.route !== mine, 1.2);
       if (player.route === mine) player.route = null;
       await until(() => false, 0.25); // (turned square to it)
-      if (abed() || !b.knock()) return;
+      if (abed()) return;
+      if (b.asleep?.()) {
+        // abed in earnest (the clerk's wife, from her bedtime till she is up): his raps, and no one comes
+        player.knock();
+        setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
+        await until(() => false, 1.6);
+        toast(n.words.asleep?.() ?? 'No one comes to the door.', '');
+        return;
+      }
+      if (!b.knock()) return;
       player.knock();
       setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
       await until(() => false, 0.75);
@@ -1393,7 +1476,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {
@@ -1430,6 +1513,7 @@ function step(dt) {
   world.chest.update(dt);
   world.exchequer.update(dt, player.pos);
   world.miller.update(dt, player.pos);
+  stepAgnesAsleep();
   world.cart?.update(dt, player.pos, openPanelId() === 'shop'); // she will not pack up on him mid-purchase
   her.update(dt, player.pos);
   thatcher.update(dt, player.pos);

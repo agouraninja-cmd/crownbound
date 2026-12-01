@@ -84,6 +84,7 @@ src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (C
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
 src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js)
 src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
+src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, the strip's wage, numbers from config.js
 src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
 src/folk/households.js  the householders — the folk of the other 21 houses: HOUSEHOLDS, one entry a house (name, trade, look, hours, the stations of their work, their ease by the door), and their day by the clock, householderDay / householderStation (pure; loads in plain node)
 src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin()
@@ -105,7 +106,6 @@ src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, 
 src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
-src/ui/miller.js      the miller's introduction: the card shown the first time he is come near — his likeness (SVG) and his words, numbers from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
@@ -181,8 +181,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
-  folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met } },  // the villagers who know him; absent = none met (no version bump). A
-                                                        //   meeting also lands in history as type "meeting" (statTrained null)
+  folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
+                                                        //   meeting also lands in history as type "meeting" (statTrained null);
+                                                        //   noticed: the day Mabel last remarked on his deeds
   thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
                                                         //   save's first day, an older save's first load after he came
                                                         //   (set by migrate — no version bump); thatchLaid() counts from it
@@ -416,34 +417,38 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   it toasts a one-line tally of today's ratsKilled (`millerGreeting()` in main.js).
 - The Miller's Introduction (2026-11-28), the owner: "Add an introduction for the miller when
   you first meet him in the game." The first time the player ever comes within the miller's
-  notice (4 units — `MEET_RANGE`, main.js `stepMeeting`), he turns to the miller and a card
-  opens: the miller's likeness in ink and wash, and his own words — who he is, the bounty on
-  the rats, the wage on his strip, and that his coin is only coin (the sacred rule, told by
-  the man who pays). Its form was left to Claude. What a future session must know:
-  - It is a panel like any other (`openPanel('miller')`, src/ui/miller.js `renderMiller`),
-    so the sim is paused under it and Esc closes it; Enter and its one button ("Well met,
-    miller") close it too. Not E: a player walking up to press E for the tally would shut it
-    unread. Every number on it is read from config.js as it is shown.
-  - Once a save: `met.miller` (state.js `hasMet` / `meet`), set as the card OPENS — a card
-    shut unread is still an introduction made. Absent = not met, so an older save (the
-    owner's included) is introduced once on its next visit to the yard. `met` is keyed by
-    villager so the clerk and the chapman can have theirs the same way, if asked for.
-  - It waits its turn: only while the keys are the player's and he is on his feet (mode
-    `normal`, not airborne, not on the walk home spent) — never under another panel, over the
-    opening, abed, at work or sat by the fire. Come near at such a moment and it is said
-    as soon as he is free.
-  - His passing wave ("The miller raises a floury hand.") is left out on the visit he
-    introduces himself, and is his greeting on every load after. E beside him is unchanged —
-    the day's tally.
+  notice (4 units — `MEET_RANGE`, main.js `stepMeeting`), the miller stops him and says who he
+  is, the bounty on the rats, the wage on his strip, and that his coin is only coin (the sacred
+  rule, told by the man who pays). It began as a card (a panel with his likeness in SVG); on
+  2026-12-01 the owner asked "have the miller actually talk to you instead of the text pop up",
+  and it is now a TALK in the folk's speech box (ui/talk.js). What a future session must know:
+  - His words are src/folk/millerTalk.js `introduce(t)`: a script like the folk's, in his own
+    thee-and-thou voice (as the card had it), with three choices of reply (who he is / word
+    travels; where are the rats / I'll take that; what would I do / what does it pay) that
+    change a line or two, never what he tells. Every number is read from config.js as it is
+    said; lines ≤ ~118 letters. He knows the player's name if someone has it (Mabel's word, if
+    she met him). He asks for nothing and pays nothing. After it, a toast: E beside him for
+    the tally, the Map (M) for the strip — the card's old footer. The box calls him "The miller".
+  - main.js `meetMiller()` stages it as `visit()` stages a neighbour's talk: `visiting` (so the
+    keys, the camera's isUiOpen, the console's busy all wait), he steps to a guest's distance
+    (1.7–2.4), the eye comes round on the side away from the granary (`frameTalk`), the miller
+    stands and turns his body to him (`world.miller.attend(p)` → makeStroll's `attend`: while
+    set his rounds and errands simply wait), nods, and his head works while his lines are said
+    (makeAlive's `speaking(on)`, `nod()`). All is put back after; the keys 280 ms late.
+  - Once a save: `met.miller` (state.js `hasMet` / `meet`), set as the talk BEGINS — a talk left
+    with Esc is still an introduction made. Absent = not met, so an older save is introduced once.
+  - It waits its turn: only while he is `atLeisure()` (keys his, on his feet, mode `normal`, not
+    airborne, not hauling the plough), never under a panel, across another talk, on the walk
+    home spent, abed or over the opening. Come near at such a moment and it is said as soon as
+    he is free.
+  - His passing wave ("The miller raises a floury hand.") is left out on the visit he introduces
+    himself, and is his greeting on every load after. E beside him is unchanged — the tally.
   - `?intro=0` leaves the introduction out along with the opening and the cold fire
     (`introductions`, main.js): the smoke suite's other scenarios stand in his yard on blank
     saves. Only `miller` (and `intro`) load without it.
   - The test world is introduced on its own save; `reset miller` there forgets the meeting.
-  - Found on the way and fixed: his E-prompt never did follow him on his rounds. world.js
-    built `millerSpot` and moved it with him, but listed a second, fixed copy among the
-    interactables — so E only worked within reach of his post. The list now holds
-    `millerSpot` itself, and the `alive` scenario stands where only a spot that follows can
-    reach (it used to stand where the post's own reach still covered).
+  - Found on the way (2026-11-28) and fixed: his E-prompt never did follow him on his rounds
+    (world.js listed a fixed copy of `millerSpot`); the list now holds `millerSpot` itself.
   - Not in the Charter (it is not a rule). CROWNBOUND-Guide.docx tells it in the tour.
 - The miller walks his rounds (makeStroll in alive.js): post → yard's west corner → south corner,
   fixed waypoints pre-cleared of colliders (scatter is seeded RNG, so cleared once = cleared
@@ -1565,7 +1570,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     shut behind him at night. (Since The Clerk's Wife the door is shared with Agnes — village.js
     `shareDoor` — and E at it, while she is within, knocks for her.) The house's collider is
     unchanged (no one goes in but the two of them).
-  - Abed: once he is home and the hour is past `abed`, his house's openings are turned down to
+  - Abed (and since Her Bed, 2026-12-01, only once his wife is asleep too — see The Clerk's Wife):
+    once he is home and the hour is past `abed`, his house's openings are turned down to
     `BANKED` (0: dark, as a cold house) — `village.setGlow(id, k)`, a per-house multiplier on each opening's `lit`
     (village.js; `glowOf(id)` reads it). The hearth's smoke is left rising (a banked fire smokes).
   - Going in he takes on the dark of the doorway (his own cloned materials, `dim()`, only while
@@ -1631,6 +1637,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     each 25-minute slot (`salt` 4127 keeps her slots apart from Mabel's), out all a stranger's
     waking day. A knock after dark brings her with a rushlight; if Walter is truly abed
     (`clerk.state().abed`) she says so.
+  - Her bed (2026-12-01, the owner: "make the clerk's wife go to bed too"; of three ways put to
+    him he chose "bed at 10 PM, then asleep"). From `abed` (20) she is within and still comes to
+    a knock; from `sleeps` (22) till `up` she is ASLEEP: `clerkwifeAsleep(date)` (clerkwife.js,
+    pure), housewife.js's optional `asleep` (Mabel has none) and `api.asleep()` (within, nothing
+    in hand, and the hour). A knock then is his three raps and no one comes — main.js `visit`
+    toasts `clerkwifeTalk.asleep()` and no talk begins; her `api.knock()` refuses too. The
+    wayside house's windows now go dark only when BOTH are abed: the clerk's `glow` callback no
+    longer sets the house (world.js keeps it as `clerkGlow`) and world.update sets
+    `setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1)`. So his 'abed' toast no longer says
+    his windows go dark ("A light still shows within — Agnes sits up a while yet"), and her going
+    to bed is told to a player within 18 of the door ("The last light goes out…", main.js
+    `stepAgnesAsleep`; never on a load). `api.setClock(fn)` moves her hour for a test (her clock
+    is the held `?hour=` one, the clerk's runs on). Charter and CROWNBOUND-Guide.docx say so.
+    `clerkwife` checks her hours and the unanswered knock; `clerk` checks the light kept while she
+    sits up and gone once she sleeps.
   - Her talk (clerkwifeTalk.js): the introduction names her and Walter; if he has no name yet
     (Mabel has not had it) she asks it, the same `cleanName` ask, and is then the one he is
     named by (the "Thou art known…" toast). Then she shows her tally and asks him to come of
@@ -1709,6 +1730,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     true` on its history deed, and a miss on its `misses` entry, when it had a plan (older
     entries count as without). Read-only; pays nothing. Hooks `[data-pattern]`,
     `[data-pattern-done]`, `-plans`, `-trained`, `-why`.
+  - Mabel notices (2026-12-01, the owner: "add 7 mabel noticing" — the seventh idea of the
+    first list). On a friend's visit, after her greeting, she remarks on his deeds by name,
+    once a day (`folk.flaxwife.noticed`, a date; state.js `noticedToday` / `markNoticed`; no
+    saveVersion bump): flaxwifeTalk.js `notice()`, the FIRST of — a deed that had slipped
+    (`missed`) done today ("done at last … well done, truly"); a deed waiting in Left Undone
+    ("was left on the board … No shame in that. Carry it, or cut it smaller."); a carried deed
+    two or more days undone ("again? … small enough to start before supper"); a carried deed
+    once ("back on the board … a second day", or with its when & where, "you said. I'll hold
+    you to it"). Never a scolding, never a count of days. A deed's words are clipped to 34
+    letters and a plan to 30, so a line stays in her two rows. Her greeting is then said
+    alone and the noticing carries the menu; her advice skips its own Left Undone line that
+    visit. Pays nothing. `__game.folk.notice` for the suite.
 
 - The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
@@ -2725,6 +2758,43 @@ headlessly; everything else covered by the regression suite below.
   so. P does nothing in the true world. No rule or save change. CROWNBOUND-Guide.docx rebuilt.
   `proving` checks it and passes (cloud container, headless Chromium, `SMOKE_WAIT=load`).
 
+- [x] Post-v1 — "The Miller Speaks" (2026-12-01), the owner: "Have the miller actually talk to
+  you instead of the text pop up". The miller's introduction is no longer a card: he stops the
+  player, turns to him and talks in the speech box the folk use — who he is, two coins a tail
+  for the rats, the strip's wage — with replies to choose, his head working as he speaks, and a
+  toast after (E for the tally, M for the strip). Same words and numbers as the card, same
+  once-a-save rule (`met.miller`); no save change. src/ui/miller.js, its panel and CSS removed;
+  new src/folk/millerTalk.js, `meetMiller` (main.js), makeStroll `attend`, makeAlive
+  `speaking` / `nod`. `miller` smoke scenario rewritten for the talk. CROWNBOUND-Guide.docx
+  reworded. Details: "The Miller's Introduction" under Noted decisions.
+
+- [x] Post-v1 — "Mabel Notices" (2026-12-01): on a visit, after her greeting, Mabel speaks of
+  his deeds by name, once a day — glad of one that slipped and is done at last, gentle about
+  one left on the board, a nudge to make one small that has followed him two days, and his
+  own when & where held up to him. Never a scolding. Pays nothing; `folk.flaxwife.noticed`
+  (no saveVersion bump). Charter and CROWNBOUND-Guide.docx (rebuilt) tell of it; the `undone`
+  smoke scenario checks it; `undone`, `neighbour` and `guide` pass (cloud container, headless
+  Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "Mabel notices"
+  under "Left Undone".
+
+- [x] Post-v1 — "Her Bed" (2026-12-01), the owner: "make the clerk's wife go to bed too". Agnes
+  sits up a while after the clerk has turned in (indoors from 8 PM, still answering a knock with
+  a rushlight); at 10 PM she goes to her bed, the last light goes out in the wayside house, and
+  till she is up at 6:30 a knock is his three raps and no one comes ("The house is dark — Agnes
+  and Walter are asleep"). The house's windows now go dark only when both are abed. No rule,
+  reward or save change; the Exchequer's counter still takes the day's coin at any hour. Charter
+  and CROWNBOUND-Guide.docx (rebuilt) say so. `clerk`, `clerkwife` (alone), `village`, `sky` and
+  the render pass (cloud container, headless Chromium, `SMOKE_WAIT=load`); after merging The
+  Miller Speaks: `clerk`, `proving`, `shed`, `miller` (alone) and the render pass; `clerkwife`
+  then failed once alone on its DAYTIME knock (her greeting not seen within its 9 s) — replayed
+  by hand on the merged build, the knock at 1 PM brings her greeting in ~5 s and at 11 PM no one
+  comes and the asleep line is told, so the wait, not her door. `neighbour` fails its
+  check after the reload ("a friend's door offers … knock at Mabel's door" — the prompt read
+  inside 5 s of a reload) on plain `main` too, and here also the greeting that follows; a knock
+  at Mabel's door replayed by hand on both builds behaves the same to the second (prompt in
+  ~0.9 s, her greeting at ~5 s), so the scenario's wait, not her door. Not yet seen on the
+  owner's screen. Details: "Her bed" under "The Clerk's Wife" in Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2766,7 +2836,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
@@ -2871,12 +2941,13 @@ headlessly; everything else covered by the regression suite below.
   wage once and E then only setting it down; the Charter's lines; spent with it in hand he
   lets go and turns for home (screenshot → scripts/smoke-plough.png) ·
   `miller` the miller's introduction: with `?intro=0` only his wave; on a true load nothing
-  from six paces, the card on coming near (the village named, the config numbers, his
-  likeness, the keys withheld, the player turned to him, the meeting saved, no wave told over
-  it), Enter closes it and it is not said twice, E beside him still tells the tally, the next
-  load has only the wave, a save without `met` is introduced once it is free (not under the
-  Charter) and his button closes it, the test world meets him on its own save and
-  `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
+  from six paces, the talk on coming near (no panel, the keys withheld, he steps to a guest's
+  distance and is turned to the miller, the meeting saved, no wave told over it), heard out
+  to the end (the village named, the config numbers, "better man"), the keys back and the
+  word after of the tally and the map, not said twice, E beside him still tells the tally, the
+  next load has only the wave, a save without `met` is introduced once it is free (not under
+  the Charter) and Esc part-way still keeps the meeting, the test world meets him on its own
+  save and `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
   `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
   eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
   rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
