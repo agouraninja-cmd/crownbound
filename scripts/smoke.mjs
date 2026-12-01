@@ -540,6 +540,20 @@ try {
     if (s.stamina !== 480) errors.push(`quests: stamina ${s.stamina} != 480`);
     if (s.history !== 1) errors.push(`quests: history ${s.history} != 1`);
 
+    // weekly bounty taken down: posted in error, struck, nothing paid, the box back
+    await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A bounty posted in error');
+    await page.click('.quest-block[data-kind="weekly"] [data-post]');
+    await page.click('.quest-block[data-kind="weekly"] [data-strike]');
+    const struck = await page.evaluate(() => ({
+      text: window.__game.getState().quests.weekly.text,
+      coins: window.__game.getState().coins,
+      box: !!document.querySelector('.quest-block[data-kind="weekly"] [data-input]'),
+    }));
+    console.log('weekly struck:', JSON.stringify(struck));
+    if (struck.text !== '') errors.push(`weekly take-down: text left "${struck.text}"`);
+    if (struck.coins !== 10) errors.push(`weekly take-down: coins ${struck.coins} != 10`);
+    if (!struck.box) errors.push('weekly take-down: no box to post another');
+
     // weekly bounty: post, complete, train Wisdom (+100 XP -> level 2 with 0 spare)
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'Ship the Felmark proposal');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');
@@ -562,6 +576,20 @@ try {
       errors.push(`weekly: wis L${w.wis.level}/${w.wis.xp} != L2/0`);
     if (!w.done) errors.push('weekly: not completed');
     if (w.history !== 2) errors.push(`weekly: history ${w.history} != 2`);
+
+    // monthly campaign taken down: posted in error, struck, nothing paid, the box back
+    await page.type('.quest-block[data-kind="monthly"] [data-input]', 'A campaign posted in error');
+    await page.click('.quest-block[data-kind="monthly"] [data-post]');
+    await page.click('.quest-block[data-kind="monthly"] [data-strike]');
+    const struckM = await page.evaluate(() => ({
+      text: window.__game.getState().quests.monthly.text,
+      coins: window.__game.getState().coins,
+      box: !!document.querySelector('.quest-block[data-kind="monthly"] [data-input]'),
+    }));
+    console.log('monthly struck:', JSON.stringify(struckM));
+    if (struckM.text !== '') errors.push(`monthly take-down: text left "${struckM.text}"`);
+    if (struckM.coins !== 60) errors.push(`monthly take-down: coins ${struckM.coins} != 60`);
+    if (!struckM.box) errors.push('monthly take-down: no box to post another');
 
     // monthly campaign: post, complete, train Influence (+300 XP -> level 3 with 0 spare)
     await page.type('.quest-block[data-kind="monthly"] [data-input]', 'Land the first paying client');
@@ -5020,11 +5048,11 @@ try {
         out, aside, door
       );
     // a line of a talk written out and ready for its answer (the box is deaf a moment after)
-    const line = async (has = '') => {
+    const line = async (has = '', ms = 9000) => {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 20000);
+      }, has, ms);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5318,14 +5346,19 @@ try {
     await wait(300);
 
     // 11) another sitting: she knows him — no call, a knock by her name, and a greeting, not an introduction
+    // (a reload's first frames are slow in the software renderer — the village and its shaders built afresh
+    // — so nothing here is timed until the game is up and she is settled within; then the waits are generous)
     await page.reload({ waitUntil: WAIT });
+    await until(() => !!window.__game, null, 30000);
     await wait(2500);
+    await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled; }, null, 15000);
     const again = await see();
     want(again.name === 'Walter of the green' && again.folk?.flaxwife?.met && again.hud === again.name && again.where === 'within', `a reload forgot him or her (${JSON.stringify({ name: again.name, folk: again.folk, where: again.where })})`);
     await stand(0.9, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `a friend's door offers "${(await see()).prompt}"`);
-    await page.keyboard.press('KeyE');
-    const welcome = await line('Walter');
+    const knockOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000);
+    want(knockOffered, `a friend's door offers "${(await see()).prompt}"`);
+    if (knockOffered) await page.keyboard.press('KeyE');
+    const welcome = await line('Walter', 20000);
     want(welcome && welcome.who === HER && welcome.replies?.length === 4, `at her door a friend is met with ${JSON.stringify(welcome)}`);
     await page.keyboard.press('Digit4');
     want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled && !h.shown && h.leaf === 0; }, null, 9000), 'after a friend left her door she did not shut it');
@@ -5908,11 +5941,11 @@ try {
         },
         out, aside, door
       );
-    const line = async (has = '') => {
+    const line = async (has = '', ms = 9000) => {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 20000);
+      }, has, ms);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5953,7 +5986,9 @@ try {
     let s = await see();
     want(s.where === 'within' && !s.shown && !s.solid, `?clerkwife=in did not keep her within ${JSON.stringify({ where: s.where, shown: s.shown })}`);
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+    await until(() => !!window.__game, null, 30000);
     await wait(2500);
+    await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000);
     await watchToasts();
     s = await see();
     console.log('on her bench:', JSON.stringify({ where: s.where, seat: s.seat, shelling: s.shelling, solid: s.solid, leaf: s.leaf, drawn: s.drawn, clerk: s.clerkLeaf }));
@@ -5984,7 +6019,7 @@ try {
 
     // 4) the introduction: her first words, her name and her husband's, his name asked (no one has it yet)
     await page.keyboard.press('KeyE');
-    const hello = await line('hovel');
+    const hello = await line('hovel', 20000);
     want(hello && hello.who === 'A woman' && hello.replies?.length === 1, `her first words ${JSON.stringify(hello)}`);
     s = await see();
     want(s.visiting && !s.enabled && s.engaged && s.far > 1.1 && s.far < 2.6, `the talk is not staged (${JSON.stringify({ visiting: s.visiting, far: s.far })})`);
@@ -6080,9 +6115,10 @@ try {
     // 8) a friend's visit: she counts today's notches
     await wait(600);
     await stand(2.2, 0.2);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 15000), `a friend's prompt reads "${(await see()).prompt}"`);
-    await page.keyboard.press('KeyE');
-    const greet = await line('notches today');
+    const tellOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 15000);
+    want(tellOffered, `a friend's prompt reads "${(await see()).prompt}"`);
+    if (tellOffered) await page.keyboard.press('KeyE');
+    const greet = await line('notches today', 20000);
     want(greet && greet.text.startsWith('Good') && greet.text.includes('Three notches today already'), `her greeting does not count today's notches (${greet?.text})`);
     await page.keyboard.press('Escape');
     await wait(900);
@@ -6091,16 +6127,17 @@ try {
     // 9) within: a knock brings her to the door, a rushlight after dark is not asked here; Esc, and she goes back in
     await page.evaluate(() => window.__game.clerkwife.pin('in'));
     await stand(9, 0);
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled; }, null, 15000), 'told in, she did not go in');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled; }, null, 30000), 'told in, she did not go in');
     await stand(1.1, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `no knock offered at her door (${(await see()).prompt})`);
-    await page.keyboard.press('KeyE');
-    const door = await line('Come for the tally');
+    const knockOffered = await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000);
+    want(knockOffered, `no knock offered at her door (${(await see()).prompt})`);
+    if (knockOffered) await page.keyboard.press('KeyE');
+    const door = await line('Come for the tally', 20000);
     s = await see();
     want(door && s.where === 'door' && s.shown && s.leaf > 1, `the knock did not bring her to her door (${JSON.stringify({ where: s.where, leaf: s.leaf, talk: door })})`);
     await page.screenshot({ path: 'scripts/smoke-clerkwife-door.png' });
     await page.keyboard.press('Escape');
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 12000), 'she did not go back in after the knock');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 20000), 'she did not go back in after the knock');
 
     // 9b) asleep: from her bedtime till she is up no knock brings her — his raps, and word that the house is asleep
     const sleeps = await page.evaluate(() => {
@@ -6120,7 +6157,7 @@ try {
     await stand(1.1, 0, true);
     want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
     await page.keyboard.press('KeyE');
-    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 8000), 'a knock while she sleeps said nothing');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 15000), 'a knock while she sleeps said nothing');
     await wait(1500);
     s = await see();
     want(s.where === 'within' && s.leaf < 0.05 && !s.shown, `asleep, yet the knock brought her (${JSON.stringify({ where: s.where, leaf: s.leaf })})`);
@@ -6129,7 +6166,7 @@ try {
 
     // 10) the Proving Ground: wife out / in / forget, tp wife — and the true save untouched
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });
-    await until(() => window.__game && document.getElementById('proving-console'));
+    await until(() => window.__game && document.getElementById('proving-console'), null, 30000);
     await wait(1500);
     const TRUE = await page.evaluate(() => localStorage.getItem('crownbound_save'));
     const cmd = async (text) => {
@@ -6147,7 +6184,7 @@ try {
     };
     want((await cmd('wife forget')).bad, '"wife forget" forgot a woman never met');
     await cmd('wife out');
-    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 15000), '"wife out" did not bring her to her bench');
+    want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'bench' && h.settled; }, null, 30000), '"wife out" did not bring her to her bench');
     want(!(await cmd('tp wife')).bad, '"tp wife" was refused');
     await page.evaluate(() => {
       const st = window.__game.getState();
@@ -6171,9 +6208,9 @@ try {
     // The thatcher, the second of the folk: his day by the clock; his roof a
     // course a day (built from the save at each load, the ladders where he is at
     // work); up his ladders he works, and comes down for a yealm and goes back
-    // up with it; a stranger is called down to from the roof (his keys still
-    // his), and E at the ladder's foot brings the thatcher down to talk — the
-    // introduction (he asks no name a neighbor already has); a friend's visit
+    // up with it; he calls to no stranger, and E at the ladder's foot brings the
+    // thatcher down to talk, turned to face him — the introduction (he asks no
+    // name: the man tells the one he has); a friend's visit
     // tells the roof; his stool of an evening; his door and a knock at night.
     // A talk pays nothing.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6280,17 +6317,21 @@ try {
     const upAgain = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working && !t.carrying; }, null, 40000);
     want(down && carried && upAgain, `the trip for a yealm (down ${down}, carried ${carried}, back at work ${upAgain})`);
 
-    // 3) a stranger along the lane before his house: called down to, his keys still his
+    // 3) a stranger along the lane before his house: he calls to no one — he talks only when a man comes up to him
     await stand(3.0, 1.5);
-    const called = await until(() => window.__game.folk.thatcherCall() > 0, null, 8000);
+    await wait(4000);
     s = await st();
-    console.log('called to:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
-    want(called && s.box.form === 'call' && s.box.line.length > 0 && s.box.who === 'The thatcher', `no call from the roof ${JSON.stringify(s.box)}`);
-    want(s.enabled && !s.visiting, 'his call took the keys');
-    want(s.prompt.includes('answer him'), `the prompt while his call stands: "${s.prompt}"`);
+    console.log('passing by:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
+    want(!(s.call > 0) && !s.box.shown && !s.visiting && s.enabled, `he called out to a man passing by ${JSON.stringify(s.box)}`);
+    await stand(0.6, 1.4); // up to the foot of his ladders
+    await wait(600);
+    s = await st();
+    want(s.prompt.includes('call up to the thatcher'), `the prompt at his ladder's foot: "${s.prompt}"`);
     const before = s.purse;
+    // the name Mabel would have had of him: told, not asked
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
 
-    // 4) E: he calls that he is coming, comes down his ladders, and the introduction begins at their foot
+    // 4) E: he calls that he is coming, comes down his ladders, turns to face him, and the introduction begins
     await page.keyboard.press('KeyE');
     const holdThere = await until(() => (document.querySelector('[data-talk-line]')?.textContent ?? '').includes('come down'), null, 8000);
     want(holdThere, 'no word from the roof that he is coming down');
@@ -6299,18 +6340,23 @@ try {
     console.log('come down:', JSON.stringify({ stance: s.stance, up: s.up, engaged: s.engaged, far: s.far.toFixed(2) }));
     want(t && s.stance === 'ground' && !s.up && s.engaged, `he did not come down to talk ${JSON.stringify({ t, stance: s.stance })}`);
     want(s.far > 0.9 && s.far < 2.6, `not a guest's distance off (${s.far.toFixed(2)})`);
+    await wait(1200);
+    const faces = await page.evaluate(() => {
+      const g = window.__game;
+      const t = g.thatcher.state();
+      const toHim = Math.atan2(g.player.pos.x - t.x, g.player.pos.z - t.z);
+      return Math.abs(Math.atan2(Math.sin(toHim - t.facing), Math.cos(toHim - t.facing)));
+    });
+    want(faces < 0.35, `he does not face the man he talks to (${faces.toFixed(2)} rad off)`);
     await page.screenshot({ path: 'scripts/smoke-thatcher-talk.png' });
     await reply(1);
     t = await line(WAL);
     want(t?.who === WAL, `he never gave his name (${t?.who})`);
-    await page.keyboard.press('Enter');
-    t = await line('call you');
-    want(t?.asking, 'he did not ask the name of a man nobody had named');
-    await page.evaluate(() => {
-      const input = document.querySelector('[data-talk-input]');
-      input.value = 'wat';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    const told = await page.evaluate(() => document.querySelector('[data-reply="0"]')?.textContent ?? '');
+    want(told.includes('I’m Wat'), `the man did not tell his name: "${told}"`);
+    await reply(1);
+    t = await line('Wat.');
+    want(!!t && !t.asking, 'no word on the name he was told, or a name asked');
     await page.keyboard.press('Enter');
     t = await line('roof over him');
     s = await st();
@@ -6324,10 +6370,10 @@ try {
     await until(() => !window.__game.folk.visiting(), null, 6000);
     await wait(1800);
     s = await st();
-    const told = await toastsSeen();
-    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, told }));
+    const toasts = await toastsSeen();
+    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, toasts }));
     want(s.purse === before, 'a talk paid something');
-    want(told.includes('known in') && told.includes(`a friend in`) && told.includes(WAL), `the meeting not told (${told})`);
+    want(toasts.includes(`a friend in`) && toasts.includes(WAL), `the meeting not told (${toasts})`);
     const backUp = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working; }, null, 30000);
     want(backUp, 'he did not go back up his ladders after the talk');
 

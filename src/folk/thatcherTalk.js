@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, setHeroName, cleanName, meetFolk, folkMet, dailyDeeds, unfinishedDeeds, farmJob, thatchLaid } from '../state/state.js';
+import { getState, heroName, meetFolk, folkMet, dailyDeeds, unfinishedDeeds, farmJob, thatchLaid } from '../state/state.js';
 
 // What the thatcher says: the introduction, and a friend's visit after. Each
 // is a script for the speech box (ui/talk.js); main.js stages the talk around
@@ -19,7 +19,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // His first words to a stranger, by where he is found: 'roof' (called down
 // from his ladder), 'stool', 'afoot', or 'door' (come to a knock). Called out
-// as the stranger comes near (main.js), and the introduction's first line.
+// He calls to no one: these open the introduction, once the stranger has come up to him.
 export const firstWords = (at, hour = 12) => ({
   who: STRANGER,
   text:
@@ -34,8 +34,8 @@ export const firstWords = (at, hour = 12) => ({
 });
 
 // The first meeting. at: how he was found — 'ground' when he has come down off
-// his roof for it (main.js calls down his "Hold there" first). Met once the
-// name is known.
+// his roof for it (main.js calls down his "Hold there" first). He asks no name:
+// the man tells his own, if he has one (Mabel is the one who asks it).
 export async function introduce(t, { at, now }) {
   const name = T.name;
   const first = firstWords(at === 'ground' ? 'roof' : at, now.hour);
@@ -44,20 +44,18 @@ export async function introduce(t, { at, now }) {
   } else {
     await t.say(first.who, first.text, { aside: first.aside, replies: [at === 'door' ? 'I am. Forgive the knock — you’d be the thatcher?' : 'I am. And you’d be the thatcher, by the look of that roof.'] });
   }
-  await t.say(name, `Half of it says so, anyway. ${name}. I’ve roofed every house on this green but my own — and now I’m at mine.`);
-  if (heroName()) {
-    const heard = folkMet('flaxwife') ? `${CONFIG.folk.flaxwife.name} says you’re ${heroName()}. She’s a fair judge of folk; I’ll take her word for you.` : `${heroName()}, they tell me. Well.`;
-    await t.say(name, heard, { replies: ['That’s me.'] });
-  } else {
-    const given = await t.say(name, 'And what do they call you?', {
-      ask: { lead: 'My name is', max: CONFIG.hero.nameMax, value: heroName(), clean: cleanName, button: 'Say it', empty: 'He waits for thy name.' },
-    });
-    setHeroName(given);
+  // He never asks a name: the man gives his own, if he has one yet (told first to the flax garth — Mabel asks it).
+  const hero = heroName();
+  await t.say(name, `Half of it says so, anyway. ${name}. I’ve roofed every house on this green but my own — and now I’m at mine.`, {
+    replies: [hero ? `Good to meet you, ${name}. I’m ${hero}.` : `Good to meet you, ${name}.`],
+  });
+  if (hero) {
+    await t.say(name, folkMet('flaxwife') ? `${hero}. ${CONFIG.folk.flaxwife.name}’s spoken of you. She’s a fair judge of folk — I’ll take her word for you.` : `${hero}. Well. I’ll remember it.`);
   }
   meetFolk(ID, `Met ${name}, the thatcher by the field lane`);
-  await t.say(name, `I’ll tell you what I tell every man with a new roof over him, ${heroName()}. Free, and worth it.`);
+  await t.say(name, `I’ll tell you what I tell every man with a new roof over him${hero ? `, ${hero}` : ''}. Free, and worth it.`);
   await t.say(name, 'A roof doesn’t go on in a day. One course, then the next — and you don’t stand back to look till it’s done.', {
-    replies: [`Good counsel. Good to meet you, ${name}.`],
+    replies: ['Good counsel. I’ll mind it.'],
   });
   await t.say(name, at === 'stool' ? 'Come by when you like. Up there by day, here of an evening.' : 'Come by when you like. I’m up there from first light — shout, and I’ll come down. Mind the ladder.', {
     replies: [`Goodbye, ${name}.`],

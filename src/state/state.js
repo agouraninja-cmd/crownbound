@@ -700,6 +700,17 @@ export function postWeekly(text) {
   emit('quests');
 }
 
+// the week's bounty, posted in error or outgrown, is taken down — never one already done.
+// The board is then bare for another to be posted this week.
+export function removeWeekly() {
+  const q = state.quests.weekly;
+  if (!q.text || q.completed) return false;
+  state.quests.weekly = { text: '', completed: false, weekStart: weekStartStr() };
+  save();
+  emit('quests');
+  return true;
+}
+
 export function completeWeekly(virtues) {
   const keys = virtueList(virtues);
   const q = state.quests.weekly;
@@ -714,6 +725,17 @@ export function postMonthly(text) {
   state.quests.monthly = { text: t, completed: false, monthStart: monthStartStr() };
   save();
   emit('quests');
+}
+
+// the month's campaign, posted in error or outgrown, is taken down — never one already done.
+// The board is then bare for another to be posted this month.
+export function removeMonthly() {
+  const q = state.quests.monthly;
+  if (!q.text || q.completed) return false;
+  state.quests.monthly = { text: '', completed: false, monthStart: monthStartStr() };
+  save();
+  emit('quests');
+  return true;
 }
 
 export function completeMonthly(virtues) {
