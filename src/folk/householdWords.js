@@ -66,7 +66,7 @@ export const WORDS = {
       'The ale-taster comes round unannounced. Mine has never failed him. Ask anyone but the potter.',
     ],
     bye: 'Come back thirsty!',
-    abed: 'No ale till the bush is up! Tomorrow, neighbor.',
+    abed: 'The bush is up, but the alewife is abed! Tomorrow, neighbor.',
   },
 
   potter: {
@@ -76,7 +76,7 @@ export const WORDS = {
     self: ['Osbert. I’m the potter. Every crock and jug in this village is mine — the cracked ones too.', 'Come by when you like, {you}. Only touch nothing that’s wet.'],
     hello: ['{You}. Don’t lean on anything — half of it’s wet.', '{You}. The kiln is banked; I can hear myself think.'],
     work: [
-      'Feeding the kiln. A day and a night she burns, and I don’t sleep till she’s cold. Open her early: shards.',
+      'Feeding the kiln. A day and a night she burns, and I’m out to her twice before dawn. Open her early: shards.',
       'Setting the pots to dry. Fire a wet pot and it bursts — and takes its neighbors with it.',
       'Digging clay. The good seam is a spade down. Everything a man wants is a spade deeper than he’d like.',
       'Looking over the last firing. Rap one with your knuckle: a true pot sings, a cracked one clacks.',
@@ -86,10 +86,10 @@ export const WORDS = {
     news: [
       'The carter takes my pots to market packed in straw. He’s broken two in ten years, and talks of both.',
       'The alewife says my jugs sweat. Her ale would sweat through stone.',
-      'The clay here fires gray. At Hollin Cross they call it our ware. I call it Tuesday’s digging.',
+      'The clay here digs gray and fires red. At Hollin Cross they call it our ware. I call it Tuesday’s digging.',
     ],
     bye: 'Mind the wasters going out.',
-    abed: 'Abed. Unless the kiln’s afire, it will keep till morning.',
+    abed: 'Abed. Unless the kiln has cracked, it will keep till morning.',
   },
 
   wright: {
@@ -97,7 +97,7 @@ export const WORDS = {
     first: 'A moment — let me finish the stroke. …There. Now. What do you need made?',
     reply: 'Nothing yet. I’m new here — I took the hovel by the green.',
     self: ['Adam. I’m the wright — if it’s oak, and it stands or rolls, I likely made it.', 'Come and watch any day, {you}. Folk say I’m no talker, but I’ll answer what I’m asked.'],
-    hello: ['{You}. Stand upwind of the chips.', 'Evening, {you}. The tools are oiled and put up. Ask me anything but to lift.'],
+    hello: ['{You}. Stand upwind of the chips.', 'Evening, {you}. The axe can bide in the beam till morning. Ask me anything but to lift.'],
     work: [
       'Hewing a beam square. Follow the line and take off what isn’t beam. It’s all in not hurrying the last inch.',
       'Fitting felloes to a wheel. Two more and she’s round. A wheel nearly round is a cart that nearly goes.',
@@ -129,7 +129,7 @@ export const WORDS = {
     ease: 'Standing. At my age it is work enough.',
     ask: 'What do you see when you look at me?',
     news: [
-      'The turf of this hut has been cut fresh a dozen times. The hole in the roof is the same hole.',
+      'The turf of this hut has been cut fresh a dozen times. The smoke finds the same way out through it.',
       'The herb-wife and I are the last who remember the oak lane before its oaks were worth the name.',
       'The young ones run everywhere. I walk to the well and back, and see more than they do.',
     ],
@@ -168,7 +168,7 @@ export const WORDS = {
     hello: ['{You}! Come to see how she’s coming on? Mind the daub pit.', 'Evening, {you}. I’ve stopped. My arms have, anyway.'],
     work: [
       'Mixing daub. Clay, straw, dung and water. You turn it with a spade, and then you tread it. Nobody tells you.',
-      'Daubing. Push it well into the wattle and smooth it before it dries. The wright says I’m slow. He’s right.',
+      'Daubing. Push it well into the wattle and smooth it before it dries. The wright only watches. I know that look.',
       'Trimming the spare rails. What the frame didn’t want will fence the garth. Nothing here is bought twice.',
       'Gathering straw for the daub. It holds the clay together. Without it the wall cracks by winter.',
     ],
@@ -188,7 +188,7 @@ export const WORDS = {
     first: 'Stand still and let the gander look at you. …There, he’s decided. You may come in at the gate.',
     reply: 'I’m honored. I’m the new man at the hovel — and you are?',
     self: ['Maud. The geese are mine. So is the pond, the mud, and a daughter of marrying age.', 'You’ve passed the gander, {you}. That is more than the hayward has.'],
-    hello: ['{You}. Walk slow — the gander is watching you.', 'Evening, {you}. They’re all in off the pond. I’ve counted twice.'],
+    hello: ['{You}. Walk slow — the gander is watching you.', 'Evening, {you}. They’ll not come in off the pond till dark. I’ve counted twice.'],
     work: [
       'Feeding the geese. They’d sooner bite the hand, but they know whose hand it is.',
       'Turning the washing on the hedge. Sun and thorn do the work; I only move it about.',
@@ -241,7 +241,7 @@ export const WORDS = {
       'Sweeping the leaves off my step. Under an orchard you sweep twice a day, or not at all.',
       'Sorting the baskets. Bruised ones for the pig, sound ones for the loft, the best for whoever asks kindly.',
     ],
-    ease: 'Spinning under my own trees. My grandfather planted them; I only stand in their shade.',
+    ease: 'Spinning in sight of my own trees. My grandfather planted them; I only watch them drop.',
     ask: 'How long before a tree bears?',
     news: [
       'That pig under my trees is the swineherd’s, strayed again. He says it fattens on my windfalls. So it’s half mine.',
@@ -287,11 +287,11 @@ export const WORDS = {
       'Feeding the hens. I know which one isn’t laying. She knows I know.',
       'Looking over the onions. Hung dry under the eaves they keep till spring. One soft one spoils the rope.',
     ],
-    ease: 'Spinning for the flax-wife. She pays by the hank — and fairly.',
+    ease: 'Spinning wool for the flax-wife. Her own hands are full of flax; she pays by the hank — and fairly.',
     ask: 'Is it a hard living?',
     news: [
       'Three days a week I work the lord’s land for this cottage. The other four I work for the pot.',
-      'The widow at the flax garth buys my thread, and pays on the day. There’s few enough who do.',
+      'The widow at the flax garth buys my wool yarn, and pays on the day. There’s few enough who do.',
       'My walls are cob — mud and straw, trodden. Warm in winter, cool in summer, and gone if the thatch fails.',
     ],
     bye: 'God keep you, neighbor.',
@@ -351,7 +351,7 @@ export const WORDS = {
     hello: ['{You}! You’re in the road — no, I’m jesting. Nobody is in my road today.', 'Evening, {you}. Pony’s fed, cart’s greased. I’m at liberty.'],
     work: [
       'Feeding the pony. She pulls on oats and opinions, and she’s never short of either.',
-      'Greasing the axle. Tallow, every week. A dry axle screams, and then it burns, and then you walk.',
+      'Knocking the linchpin home, and tallow on the axle after. A dry axle screams, then it burns, then you walk.',
       'Knocking a spoke home. The wright built the wheel; the road shakes it loose; I knock it back. That’s carting.',
     ],
     ease: 'Standing still. A carter’s holiday.',
@@ -372,10 +372,10 @@ export const WORDS = {
     self: ['Sibyl. I grow the herbs, and I’ve physicked this village since before you had teeth.', 'You look sound enough, {you}. Keep so. Come to me before you’re ill, not after.'],
     hello: ['Who’s that? {You}. Come where I can see you. Closer. There.', '{You}. Out in the evening damp? It gets in the chest.'],
     work: [
-      'Cutting sage and feverfew. Best picked once the dew is off, while the strength is still in the leaf.',
+      'Cutting thyme and hyssop. Best picked once the dew is off, while the strength is still in the leaf.',
       'Hanging bunches to dry. In the smoke under the eaves they’ll keep a year, if the mice are kind.',
       'Sorting what’s dry. Comfrey for a break, yarrow for a cut — and for most ills, a night’s sleep.',
-      'Turning my washing on the hedge. Two cloths. At my age that is a full line.',
+      'Turning my washing on the hedge. Two cloths. At my age that is a full hedge.',
     ],
     ease: 'Spinning. My eyes are going, but the fingers remember.',
     ask: 'Have you a remedy for me?',
@@ -471,7 +471,7 @@ export const WORDS = {
     ask: 'How do you keep a fire in so long?',
     news: [
       'My charcoal goes to the smith, away in the town. He says none burns hotter. He says it to keep my price down.',
-      'I sleep by the clamp when she’s lit. The woodward thinks I’m half wild. He is half right.',
+      'I sit by the clamp till midnight when she’s lit. The woodward thinks I’m half wild. He is half right.',
       'Folk say colliers are strange. Sit five nights alone with a fire, and see how you come out.',
     ],
     bye: 'Keep your fire in.',
@@ -480,10 +480,10 @@ export const WORDS = {
 
   woodward: {
     place: 'the woodward, up at the wood’s edge — by the pollard ash',
-    first: 'You came up by the lane, not through the wood. Good. A man who keeps to the lane, I can talk to.',
+    first: 'You came up over the open hill, not through the wood. Good. A man who keeps out of my coppice, I can talk to.',
     reply: 'I’m new here — the hovel by the green. Whose wood is it?',
     self: ['Ralph. Woodward. The lord’s trees are mine to keep — every one felled, I’ve marked.', 'Take dead wood and welcome, {you}. Cut green without leave, and we’ll talk differently.'],
-    hello: ['{You}. By the lane again? Good man.', 'Evening, {you}. The wood is putting itself to bed.'],
+    hello: ['{You}. Over the hill again, and not through my coppice? Good man.', 'Evening, {you}. The wood is putting itself to bed.'],
     work: [
       'Weaving a hurdle. Hazel rods, in and out, and a twist at each end so it can’t spring. Sheep-proof by supper.',
       'Stacking the lord’s wood: four foot long, four high. Every stack is on my tally, and I answer for it.',
@@ -497,7 +497,7 @@ export const WORDS = {
       'The lord’s steward counts the oaks each spring. I count them each week. We have never yet agreed.',
       'The wright wants crooked oak for crucks and straight for beams. The wood grows as it likes; I walk till I find it.',
     ],
-    bye: 'Go by the lane.',
+    bye: 'Go round the wood, not through it.',
     abed: 'The wood keeps till morning. So will your errand.',
   },
 };
@@ -506,7 +506,7 @@ export const WORDS = {
 export const ELDER_PLACES = {
   flaxwife: 'the widow at the flax garth, who sews at her door',
   clerkwife: 'the clerk’s wife, at the house with the rose on the knoll',
-  thatcher: 'the thatcher, at his own house by the field lane',
+  thatcher: 'the thatcher, at the house with the new gold roof by the field lane',
 };
 
 // ---------- small tools for their answers ----------

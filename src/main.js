@@ -963,7 +963,10 @@ for (const n of NEIGHBOURS) {
     } else if (folkMet(n.id)) toast(n.looks(), '');
     else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
-  n.body.onSound = (kind, vol) => sfx[kind]?.(vol);
+  // (the householders' work is not heard over the opening: a hoe at every other breath of the dream)
+  n.body.onSound = (kind, vol) => {
+    if (!(n.light && introPlaying())) sfx[kind]?.(vol);
+  };
 }
 const neighbour = (id) => NEIGHBOURS.find((n) => n.id === id);
 let talkFocus = null; // while they talk: the spot between the two, which the eye turns about
@@ -1120,6 +1123,7 @@ async function visit(n, how) {
     if (mine) await until(() => player.route !== mine, 2.3);
     if (player.route === mine) player.route = null;
     if (abed() || (how === 'knock' && (b.where() !== 'door' || !b.settled())) || (at === 'ground' && b.stance() !== 'ground')) return;
+    player.invulnerable = true; // (set again: a roll he was in as he spoke has ended since, and took it back with it)
     b.engage();
     talked = true;
     const now = { hour: skyClock().getHours(), wounded: player.hp < player.maxHp - 0.01, ...n.now() };
@@ -1177,11 +1181,11 @@ async function knockAt(n) {
     await until(() => player.route !== mine, 1.2);
     if (player.route === mine) player.route = null;
     await until(() => false, 0.25); // (turned square to it)
-    if (abed()) return;
+    if (abed() || b.stance() !== 'within') return; // (their hour came as he stepped up: they are on their way out to him)
     player.knock();
     setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
     await until(() => false, 1.5);
-    if (!abed()) toast(n.words.within(skyClock().getHours(), folkMet(n.id)), '');
+    if (!abed() && b.stance() === 'within') toast(n.words.within(skyClock().getHours(), folkMet(n.id)), '');
   } finally {
     if (mine && player.route === mine) player.route = null;
     player.attend = null;

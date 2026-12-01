@@ -185,7 +185,10 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     const hx = him.x - pos.x;
     const hz = him.z - pos.z;
     const inWay = Math.hypot(hx, hz) < 0.95 && hx * dx + hz * dz > 0;
-    if (inWay && waited < 3) {
+    // …but never onto a man stood on the very mark they are bound for: there they wait him out (pushed on to it,
+    // their body would drive him into whatever the mark stands by)
+    const onMark = Math.hypot(him.x - to.x, him.z - to.z) < 0.65;
+    if (inWay && (waited < 3 || onMark)) {
       waited += dt;
       speed = 0;
       return false;
@@ -439,7 +442,7 @@ export function createHouseholder({ spec, scene, village, terrainHeight, collide
     if (out_ !== solid) {
       solid = out_;
       const i = colliders.indexOf(body);
-      if (solid && i < 0) colliders.push(body);
+      if (solid && i < 0) colliders.unshift(body); // first of the list: he is put out of them BEFORE the walls and fences, which then have the last word
       else if (!solid && i >= 0) colliders.splice(i, 1);
     }
 

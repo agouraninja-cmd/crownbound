@@ -86,7 +86,7 @@ export const HOUSEHOLDS = [
       { at: [2.4, 3.3], to: [2.4, 2.55], chore: 'hew', eye: 0.6, w: 2 },
       { at: [-1.95, 2.95], to: [-1.95, 2.06], chore: 'hammer', eye: 0.7 },
       { at: [-4.05, 0.45], to: [-3.22, 0.45], chore: 'chop', eye: 0.3 },
-      { at: [-0.5, -3.7], to: [-0.9, -2.4], chore: 'tend', eye: 0.6 },
+      { at: [-1.5, -3.7], to: [-1.4, -2.5], chore: 'tend', eye: 0.6 }, // before the open half of his lean-to: the stack, and the cat on it
     ],
     rest: { at: [0.35, 2.5], face: 0, chore: 'tally' },
   },
@@ -217,7 +217,7 @@ export const HOUSEHOLDS = [
     hours: { up: 5.5, rest: 18.5, abed: 21 }, slot: 105,
     stations: [
       { at: [0.15, 3.25], to: [-0.5, 2.6], chore: 'fork', eye: 0.5, w: 2 },
-      { at: [3.3, 2.4], to: [3.1, 0.6], chore: 'tinker', eye: 0.4 },
+      { at: [4.0, 0.5], to: [3.47, 0.5], chore: 'tinker', eye: 0.4 }, // at the cart's outer wheel: the blow lands on the nave's end
       { at: [1.95, 2.9], to: [1.95, 2.1], chore: 'hammer', eye: 0.5 },
     ],
     rest: { at: [1.2, 2.5], face: 0, chore: 'oversee' },
@@ -228,7 +228,7 @@ export const HOUSEHOLDS = [
     hours: { up: 6.5, rest: 17.5, abed: 20, noon: [12, 13] }, slot: 135,
     stations: [
       { at: [-3.75, 2.6], to: [-2.6, 2.6], chore: 'gather', eye: 0.2, w: 2 },
-      { at: [-0.25, 2.3], to: [-0.25, 1.5], chore: 'reach', eye: 1.1 },
+      { at: [1.05, 2.5], to: [1.1, 1.65], chore: 'reach', eye: 1.2 }, // before the rod of bunches, over her bench
       { at: [1.5, 2.6], to: [1.4, 1.84], chore: 'setdown', eye: 0.5 },
       { at: [-1.9, -3.45], to: [-1.9, -2.72], chore: 'tend', eye: 0.9 },
     ],

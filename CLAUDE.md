@@ -50,7 +50,7 @@ src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone f
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own; `live: 'flat'`: no doorway cut — the leaf or hurdle hung on the wall's face, for walls that cannot be cut), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
 src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
-src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
+src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
 src/scene/sky.js      the sky that keeps the hour: dome, sun, moon in her phase, stars, low-poly clouds, fog, the key + fill light, the shadow box that follows the player
@@ -89,9 +89,9 @@ src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobod
 src/folk/households.js  the householders — the folk of the other 21 houses: HOUSEHOLDS, one entry a house (name, trade, look, hours, the stations of their work, their ease by the door), and their day by the clock, householderDay / householderStation (pure; loads in plain node)
 src/folk/householder.js  one householder's body in the world (createHouseholder): a woman's or a man's figure skinned to one mesh, the walk between door, stations and ease by ways found round the yard, the door, the E-spot and collider, pin()
 src/folk/chores.js    the work a figure's hands do: a layer over either animator — rounds of keyed hand places with lean, crouch and twist, and the tool in hand (hoe, spade, rake, fork, besom, churn dash, axe, mallet, pail, distaff…); `hit`, for a blow's sound
-src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh with rigid weights, its bones the rig's own Groups — one draw call a villager
+src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh with rigid weights, its bones the rig's own Groups — one draw call a villager (and one for all the village's door leaves: village.js)
 src/folk/yardpath.js  makeYard(): one yard's static colliders drawn once onto a fine grid; a way across it found by A*, pulled taut, and kept
-src/folk/householdWords.js  what the householders say, one entry a villager (WORDS), and ANSWERS — the one question each answers from how his day stands; words only, loads in plain node
+src/folk/householdWords.js  what the householders say, one entry a villager (WORDS: first words, his reply, who they are, greetings, a line a station, news…), and ANSWERS — the one question each answers from how his day stands; words only, loads in plain node
 src/folk/householdTalk.js  their scripts for the speech box: householdWords(spec) → introduce / visit / the narrator's toasts; facts() gathers what the answers read
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
@@ -1238,7 +1238,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     - lane — `thatcher` daub · box · gable · straw: his own roof half laid in new gold
       strakes, a ladder on the slope, yealms and spars (since The Thatcher he lives there, and
       the roof goes on a course a day) · `hayward` old limewash · box · hip ·
-      straw, he is out (dark at night): the pinfold with a stray cow, his horn by the door.
+      straw, its hearth cold (dark at night — Piers the hayward lives there since The Householders, out on
+      his beat all day): the pinfold with a stray cow, his horn by the door.
     - hill — `collier` soot · post · hip · heather, turf ridge: a smoking charcoal mound,
       black ground, panniers of charcoal · `woodward` daub · box · gable · straw: a pollard
       ash, cordwood in long rows, a hurdle half woven on its mould.
@@ -1600,8 +1601,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   manor's custom for widows), paying rent at Michaelmas and her days at harvest; Hugh grew
   barley, she put it all to flax; the reeve's brother has asked for her twice, and she will not
   remarry — wed, the garth would go to her husband; as she is, it and her thread's earnings are
-  hers. (The leaning house in the east knot is also called `widow` — a different neighbour,
-  scenery only.) No rule, reward or save change: a talk still pays nothing.
+  hers. (The leaning house in the east knot is also called `widow` — a different neighbour:
+  Sibyl, the old herb-wife, one of the householders. In the villagers' mouths "the widow" is
+  always Mabel, "at the flax garth".) No rule, reward or save change: a talk still pays nothing.
 
 - The Clerk's Wife (2026-11-30), the owner: "I want to give the clerk a wife, who lives in his
   house with him, but I don't know what she would do?" Of four roles offered (household purse,
@@ -1823,7 +1825,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     abed, noon? }, `slot` (seconds at a station), `stations` [{ at: [u, v], to | face, chore, eye, w?,
     bring? }], `rest` { at, to | face, seat?, chore } and `ajar?`. Every place is in the house's own
     frame (layout.js houseToWorld), so a station is set down beside the thing it is work at: read the
-    house's build() for where that stands. The 21 (their chores are the stations in order):
+    house's build() for where that stands. `avoid` [[u, v, r]] names spots a yard's ways keep clear
+    of beside what stands there (the goodwife's go round where the old cottar stands at her well).
+    The 21 (their chores are the stations in order):
     - `reeve` Gilbert, the reeve · up 6, at ease 18, abed 21 · tally / setdown / oversee / fork · ease: whittling, seated
     - `alewife` Alice, the alewife · 6:30, 19, 22 · stir / wipe / sweep · ease: stands
     - `potter` Osbert, the potter · 6, 18:30, 20:30 · stoke / setdown / dig / tend · ease: oversee
@@ -1859,54 +1863,78 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (a way across the yard, found as they set out), `turn`, `sit` / `rise`, `takeUp(chore)`. They look
     at the hour every second and a half and, when it would have them elsewhere, go. A load sets them
     where they belong, unseen (`place()`). On a way they stop for a man stood before them (three
-    seconds, then on: he is put aside by their collider); spoken to, they stop and turn to him.
-    Going in they duck a low lintel and take on the dark of the house (`anim.dim`, only in the
-    doorway itself). Out of doors each is a circle collider (r 0.28) that joins and leaves the
-    world's list. `h.state()` is the smoke suite's window on all of it.
+    seconds, then on: he is put aside by their collider — their patience comes back only once he is
+    out of the way; given back as soon as they moved, it had them stop at every step); a man stood on
+    the very mark they are bound for is waited out, never pushed on to; spoken to, they stop and turn
+    to him. Going in they duck a low lintel and take on the dark of the house (`anim.dim`, only in
+    the doorway itself). Out of doors each is a circle collider (r 0.28) that joins and leaves the
+    world's list — at its HEAD (`unshift`): player.js puts him out of each collider in turn, and
+    the walls and fences must have the last word, or a villager's body drove him into a wall.
+    `h.state()` is the smoke suite's window on all of it.
   - Ways about a yard (yardpath.js `makeYard`): the yard's STATIC colliders (world.js `statics`: all
     but the miller's, the cart's and the plough's) drawn once onto a quarter-pace grid, clearance
     0.32; A* with no squeezing between corners, pulled taut, each way kept once found. The yards
     stand closer than their plans suggest (the alewife's vat is 0.6 from the clerk's rain butt; the
     beekeeper's skeps back onto the shepherd's house; a tree stands in the new house's front yard),
     so a new station must be tried in the WORLD, not on the house bench: the `households` scenario
-    fails a spot that is hard against something or reached only by a long way round.
+    fails a spot that is hard against something, or reached only by a long way round — from the door
+    or from any other of their spots. (The baker's oven and her cooling board were three paces apart
+    and twenty-one by the only way the grid found: a tree off her gable left a gap a hand too narrow.
+    Her board was stood 0.35 nearer the lane — one of the two pieces of scenery this change moved.)
   - ONE DRAW CALL A VILLAGER (skin.js). A figure is a dozen and more meshes, one a joint — twice
     that with the shadow pass — which was nothing for three neighbours and would be the whole frame
     for a village. `skinFigure(rig.group, rig.cloth)` folds every piece that is always drawn into ONE
     SkinnedMesh with rigid weights whose bones are the rig's own Groups: the animators go on turning
     those Groups and know nothing of it. Left out, and drawn only while shown: whatever is hidden when
     it is called (the tools). Its bounding sphere is set by hand (a pace or two about the feet) so
-    none is worked out each frame. Each villager is about 1,300–1,650 triangles and one or two draw
-    calls; a view of the green with the village out measured +11 calls and +9,400 triangles over the
-    same view with them kept in. Beyond `far` (60) from the player a figure is moved every step but
-    its joints are turned only every fourth. The three elders are NOT skinned (their work pieces show
-    and hide); no light was added.
+    none is worked out each frame. Every skin wears a depth material of its own (`SKIN_DEPTH`): in the
+    sun's shadow pass three draws everything with one shared depth material, and had to change its
+    program at every step from an unskinned mesh to a skinned one. Each villager is about 1,300–1,650
+    triangles and one or two draw calls; a view of the green with the village out measured +11 calls
+    and +9,400 triangles over the same view with them kept in. Beyond `far` (60) from the player a
+    figure is moved every step but its joints are turned only every fourth. The three elders are NOT
+    skinned (their work pieces show and hide); no light was added.
   - Chores (chores.js `createChores(rig, D)`): a layer both animators take (`intent.chore`). A chore is
     a round of keys — where the two hands are (in the frame of the feet, in units of shoulder height,
     so one table serves man and woman), lean, crouch, twist — with a tool: laid through both hands
     (`shaft`: hoe, spade, rake, fork, besom, peel, paddle, churn dash, axe, the well's rope), in one
     hand (mallet, knife, switch, float, brush), hung plumb from one (pail, basket), planted (staff,
-    crook), or the distaff-and-spindle of `spin`. Tools are built along the forearm's own line (−y):
-    built along +z they pointed at the face. `hit: { t, sound }` names a blow's moment; main.js plays
-    `sfx.chop` / `sfx.tap` / `sfx.hoe`, as loud as it is near. `bring` on a station is a chore that
-    walks (a pail, a basket, a stave carried). The 40-odd chores are one table (`CHORES`): a new one
-    is a row there, tried on the chore bench.
+    crook), or the distaff-and-spindle of `spin`. A tool held in ONE hand is built along the forearm's
+    own line (−y) — built along +z it pointed at the face; a shaft is built along +z from the rear
+    hand's grip and laid through both hands. `hit: { t, sound }` names a blow's moment; main.js plays
+    `sfx.chop` / `sfx.tap` / `sfx.hoe`, as loud as it is near (and not at all over the opening). `bring`
+    on a station is a chore that walks (a pail, a basket, a stave carried). The 37 chores (three of
+    them the things carried) are one table (`CHORES`): a new one is a row there, tried on the chore
+    bench.
   - Seats. These figures' legs are short: a woman cannot sit a bench 0.41–0.47 high with her feet on
     the ground, so every woman takes her ease standing (spinning, or with folded hands); three men
     sit, on their own house's bench with `rest.seat` set lower than the bench is (0.33–0.37), which
     reads as seated. A low form like Mabel's (0.243) would let anyone sit.
   - Doors. Every house's front door is live now (village.js `doors[id]`, shared by `hold(who, angle)`
-    as the clerk's and his wife's is). Eighteen are cut doorways (`live: true` — daub walls). The cob,
-    stone and turf houses (`cottar`, `wellhouse`, `turfhut`) cannot be cut: cottage.js `live: 'flat'`
-    hangs the leaf (or the turf hut's hurdle) on a pivot on the wall's face, swinging OUT, over a dark
-    plane, and its `doors` entry says `flat: true, depth: 0` — whoever lives there is lost to sight at
-    the wall's face. THE STREAM OF CHANCE IS KEPT: every `open`, colour, hinge and width on those door
-    calls is what it was, and all 21 houses were compared piece for piece before and after — walls,
-    yards, colliders, smoke and the next number of each house's stream the same, only the door's own
-    pieces changed. By day a door stands ajar (`ajar`, 0.62; the alewife's wide) and is shut at night.
+    as the clerk's and his wife's is). Twenty-one are cut doorways (`live: true` — daub walls: the
+    three elders' and eighteen of the householders'). The cob, stone and turf houses (`cottar`,
+    `wellhouse`, `turfhut`) cannot be cut: cottage.js `live: 'flat'` hangs the leaf (or the turf hut's
+    hurdle) on a pivot on the wall's face, swinging OUT, over a dark plane, and its `doors` entry says
+    `flat: true, depth: 0` — whoever lives there is lost to sight at the wall's face. A leaf that
+    swings out sweeps the doorstep: it is opened wide before they step up to it and pulled to only
+    once they are clear, and they start their ways further out before it (1.3, not 1.0). THE STREAM OF
+    CHANCE IS KEPT: every `open`, colour, hinge and width on those door calls is what it was, and all
+    21 houses were compared piece for piece before and after — walls, yards, colliders, smoke and the
+    next number of each house's stream the same, only the door's own pieces changed (three reviewers
+    built all 24 both ways and found the same). By day a door stands ajar (`ajar`, 0.62; the
+    alewife's wide) and is shut at night. Two doorways show NO fire (`lit: 0` on the door call): the
+    new house's, whose hearth is not laid, and the hayward's, whose hearth is cold — both were dark
+    at night before, and a cut doorway's default would have lit them.
+  - ALL THE LEAVES ARE ONE MESH. Twenty-four leaves each on a pivot of its own were 47 meshes (bake()
+    splits what casts a shadow from what does not), half of them drawn again by the sun — more than
+    the villagers cost. village.js folds them into one skin (`village-leaves`, skin.js) whose bones
+    are the pivots: `hold()` goes on turning the pivots exactly as before. It throws no shadow and is
+    never culled. `village.doors[id].pivot` is still the thing to read or turn; there is no leaf mesh
+    under it any more.
   - One piece of scenery went: the dairy churn's fixed dasher (dairy.js). It is in Margery's hands now
     when she churns, and a second one standing still in the tub read as a pole she slid her hands on.
-    Taking it out draws nothing from that house's stream.
+    Taking it out draws nothing from that house's stream. (And one moved — the baker's board, above.
+    The potter's map note says "gray pots" now, as the rest of what the player reads is spelled.)
   - Talk. main.js's NEIGHBOURS table holds them too — one entry a householder, `light: true`,
     `calls: false`, `talksAt: ['work', 'rest', 'afoot']` — so a talk is staged by the same `visit()`
     (the guest's place, the eye, the speech box, the keys back a beat late). What `light` changes: the
@@ -1917,17 +1945,28 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     met). `b.attend()` stops a householder on a way the moment E is pressed (the three elders stop of
     themselves when he comes near; these do not). Spoken to at their work they turn from it to him;
     seated, they only look round. Prompts: "greet the potter" · "talk with Osbert" · "knock at the
-    door" / "knock at Osbert’s door".
+    door" / "knock at Osbert’s door". Two things visit() and knockAt() learned in review: the talk's
+    invulnerability is set AGAIN as the talk begins (a roll he was in when he pressed E ends by
+    taking it back — and the reeve's fold is within a rat's leash of the granary), and a knock reads
+    their stance again before it is answered (their rising hour may come as he steps up).
   - Words (householdWords.js; scripts in householdTalk.js). A meeting is three lines: their first
-    words under their trade ("The potter"), then — met, as they name themselves; a talk left before
-    that keeps nothing — who they are. His name they have from the neighbours or go without
-    ("neighbor"): asking it is the elders'. A visit: a greeting, then "What are you about?" (the line
-    for the station he finds them at, `work[i]`, or `ease`), the one question that is theirs alone,
-    "What news in the village?" (three pieces each, one a day), goodbye. Each line was checked against
-    what stands at its station (the potter raps the pots that are on the bench he bends over) — move a
-    station and its line moves with it. Plain "you"; American spelling; nothing out of period; a line
+    words under their trade ("The potter") and his reply — each villager's own (`first`, `reply`: the
+    first draft gave all 21 one pattern and one reply, and by the fifth meeting the mould showed) —
+    then, met as they name themselves (a talk left before that keeps nothing), who they are. His name
+    they have from the neighbours or go without ("neighbor"): asking it is the elders'. A visit: a
+    greeting (`hello[0]`; `hello[1]`, the evening's, only at their ease from four in the afternoon —
+    four of them rest over a nooning), then "What are you about?" (the line for the station he finds
+    them at, `work[i]`, or `ease`), the one question that is theirs alone, "What news in the
+    village?" (three pieces each, one a day), goodbye. Each line was checked against what stands at
+    its station — by hand, and then by a reviewer who built every house in node and measured (the
+    herb-wife now reaches at the rod her bunches hang from, the carter knocks at his cart's wheel, the
+    wright stands at the open half of his lean-to) — move a station and its line moves with it. And
+    against their own bodies and hours: no woman says she sits (none has a seat), nobody says they
+    never sleep who is abed by nine. Plain "you"; American spelling; nothing out of period; a line
     within 118 letters whatever his name; the village's name only from `CONFIG.realm`. The suite reads
-    every line for all of that.
+    every fixed line, and every branch of every answer over 270 ways a day can stand, for length,
+    three British spellings, a year, a stray brace and a hole ("undefined"); plain "you", the period
+    and the village's name are kept by eye (two answers stand at exactly 118 letters).
   - The question that is theirs alone (`ANSWERS`, from `facts()`): each reads how his real day stands
     and says it back in their own terms — the game's purpose, in twenty-one mouths. Gilbert: the
     weekly bounty · Alice: deeds done today · Osbert: a deed left undone ("make it smaller, and fire
@@ -1940,14 +1979,22 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     wound, or how today's rising was judged · Lettice: loaves in the chest · Edric: whether the dummy
     was struck today · Piers: the strip's ridges done · Grim: whether today's fire has caught (never
     the streak's count) · Ralph: the Epic and how far it stands. None of them pays or takes anything.
-  - What the village now says of itself (keep to it): Tom is Stephen's son, his house wants only its
-    hearth, and he weds Cecily, Maud's daughter, when it is laid; Adam cut his frame and Roger laid
-    his roof before his own; the reeve's brother has asked Mabel twice (her story's own fact) and
-    Piers once pounded the reeve's cow; Sibyl was midwife to half the village and she and Godwin are
-    its oldest; Godwin draws water at Edith's well; Lettice bakes the chapwoman's loaves; Jordan carts
-    Osbert's pots, Margery's cheeses and Grim's charcoal; the charcoal goes to "the smith, away in
+  - What the village now says of itself (keep to it): Tom is Stephen's son; his house wants its
+    hearth yet and the last of its daub, and he weds Cecily, Maud's daughter, when the hearth is laid;
+    Adam cut his frame (and only watches him daub it) and Roger laid his roof before he began his own
+    — said so that it stays true when Roger's roof is done; Roger has a jug of Alice's at his own door
+    of an evening (he is on his stool there, not at hers); the reeve's brother has asked Mabel twice
+    (her story's own fact) and Piers once pounded the reeve's cow; Sibyl was midwife to half the
+    village and she and Godwin are its oldest; Godwin draws water at Edith's well; Lettice bakes the
+    chapwoman's loaves; Emma spins WOOL for Mabel (whose own thread is flax); a young sow of Edric's
+    roots under Joan's trees (his old sow is at home); Jordan carts Osbert's pots, Margery's cheeses
+    and Grim's charcoal; the clay digs gray and fires red; the charcoal goes to "the smith, away in
     the town" — which town is still the owner's to say (IDEAS.md, The Smith's Town); Stephen's oxen
-    are Bran (the black) and Broad (the red), Margery's cow is Rose.
+    are Bran (the black) and Broad (the red), Margery's cow is Rose. Things that are always drawn are
+    never said to be otherwise: the alewife's bush is always up, the geese are always on the pond,
+    the kiln and the clamp always burn. No lane runs up to the hill houses (the woodward says "over
+    the open hill"), and "north of the green" on the Map is not the knot the code calls `north`: the
+    well-wife's directions were checked against the Map's own compass (layout.js NORTH).
   - Checked against the other walkers: no spot or way of theirs comes within 0.8 of the clerk's road,
     2.3 of the chapwoman's two roads (her cart is wide), or 1.6 of an elder's bench, marks or door.
   - The smoke suite keeps them indoors on every address (`&village=in` on `NOON` and on the few loads
@@ -2993,22 +3040,27 @@ headlessly; everything else covered by the regression suite below.
   `households` the folk of the other 21 houses: they are the houses that stood empty, no name shared
   (nor an elder's), a live door each; the day (within at three and at a quarter to midnight, at work
   at ten, at ease after their hour, every station visited and none twice running, one answer for one
-  moment); every line read — its length with the longest name, the game's spelling, no year — and
-  each one's answer on the real save; kept in by the suite's address (hidden, doors shut, not solid,
-  a knock offered); by the clock at 13:00 all at work, solid, to be spoken to, doors ajar, at the
-  chore of their station; one skinned mesh each; every station and ease free ground with a way from
-  the door that is no long way round; a frame's cost against the same view with them kept in; the
-  wright a stranger ("greet the wright", nothing told of him), the meeting (he turns from his beam,
-  the keys taken, met only as he names himself, the "meeting" deed, the plain toast, nothing paid,
-  "talk with Adam", back to his beam); a visit (four replies, the station's own line, his answer
-  reading the day's deed and its when & where, a piece of news, no deed written); his nod told once
-  and not again at the next pass; the walk to another station (clear of everything, solid, the
-  mallet taken up) and a word on the way (he stops and turns, and goes on after); at 19:45 each where
-  the hour would have them, the three with a bench sat down, those abed unseen; at 23:00 all within
-  but the collier, a stranger's knock answered by trade through the door and a neighbour's by name
-  (no talk, nobody comes out, the keys back); the Proving Ground's `villagers out` / `in margery` /
-  `rest reeve` / `forget` / `free` and `tp potter`, and the true save unchanged (screenshots →
-  scripts/smoke-households-green.png, -work.png, -talk.png, -evening.png) ·
+  moment though another day's round was worked out between); every line read — its length with the
+  longest name, the game's spelling, no year, no hole — the fixed ones and every branch of every
+  answer over 270 ways a day can stand; kept in by the suite's address (hidden, doors shut, not
+  solid, a knock offered); by the clock at 13:00 all at work, solid, to be spoken to, doors ajar, at
+  the chore of their station — and then every station of every one of them in turn, whatever the
+  day's round (which stations the clock picks is a chance of the date); one skinned mesh each; every
+  station and ease free ground, with a way that is no long way round from the door and from each of
+  their other spots; a frame's cost against the same view with them kept in; the wright a stranger
+  ("greet the wright", nothing told of him), the meeting (he turns from his beam, the keys taken, met
+  only as he names himself, the "meeting" deed, the plain toast, nothing paid, "talk with Adam", back
+  to his beam); a visit (four replies, the station's own line, his answer reading the day's deed and
+  its when & where, a piece of news, no deed written); his nod told once and not again at the next
+  pass (three seconds on: past the toasts' own refusal to repeat a line); the walk to another station
+  (clear of everything, solid, the mallet taken up) and a word on the way (he stops and turns, and
+  goes on after); at his ease at midday the day's greeting, not the evening's; at 19:45 each where
+  the hour would have them, the three with a bench sat down, those abed unseen, the evening's
+  greeting; at 23:00 all within but the collier, a stranger's knock answered by trade through the
+  door and a neighbour's by name (no talk, nobody comes out, the keys back); the Proving Ground's
+  `villagers out` / `in margery` / `rest reeve` / `forget` / `free` and `tp potter`, and the true
+  save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
+  -evening.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
@@ -3017,6 +3069,23 @@ headlessly; everything else covered by the regression suite below.
   yard's bounds and every collider; `all=1` stands the other houses round it. The bench page
   loads no game and no save. (The game itself opened through a dev server mirrors its save
   into saves/ — that folder is ignored by git; a stray one from a test session can be deleted.)
+- The whole world builds in plain node (2026-12-01, found by the reviewers of The Householders): the
+  few canvas-drawn textures are all that want a DOM, so a ten-line stub is enough — `globalThis.
+  document = { createElement: () => canvas, … }` with a canvas whose getContext() swallows every call
+  (a Proxy), `window` and `performance` stubs — and then `buildWorld(new THREE.Scene(), 'clock', () =>
+  now, () => now, { village: 'in', … })` runs: every house, collider, yard and villager for real, no
+  browser. That is how every station was measured against the scenery, every way between two spots
+  walked, a whole day of all 21 stepped at sixty frames a second, the elders' joints compared bit
+  for bit old against new, and all 24 houses' streams of chance compared. Use it for anything that
+  is geometry or state and not pixels: it is seconds where the suite is minutes, and it does not
+  care how loaded the machine is.
+- A scratch worktree for a merge or a baseline wants `node_modules`; link the main checkout's
+  (`ln -s`). `.gitignore` now ignores `node_modules` folder or link alike — it said `node_modules/`,
+  which matches only a folder, and a `git add -A` in a worktree swept the link into a merge commit
+  (2026-12-01; the branch's history was remade without it before it reached main).
+- 2026-12-01: reviewers and the suite on one 4-CPU machine again — eight agents reading code and
+  running node harnesses took the load average past 4, and `neighbour`, `clerkwife`, `thatcher`
+  and `miller` each failed a timed wait they pass alone. Run the suite when the agents are done.
 - The house bench's plan (2026-12-01): `plan=1` on shot.mjs's address photographs the yard from
   straight above with a numbered u / v grid (the front toward the foot of the picture, +u to the
   right) — what a station's `at` and `to` are read off.
