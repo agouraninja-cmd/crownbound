@@ -548,7 +548,12 @@ function scribbleFlat(g, x, y, tilt) {
 // banks; the checkered counting cloth is what named the royal Exchequer).
 // The clerk behind it is scenery until v2 gives him words; E at the counter
 // opens the Treasury panel. Front faces local +x; world.js turns it to the
-// path. Returns { group, sway, head, armR, armL } — the clerk's moving parts.
+// path. The clerk is a group of his own, built as he stands behind the
+// counter (local +x is his front too): he goes home at dusk and comes back in
+// the morning (clerk.js), so he is not baked into the booth. The side toward
+// his road home (+z) has no rail: that is his way in and out, between the
+// table's end and his coffer. Returns { group, clerk: { group, sway, head,
+// armR, armL } }.
 export function buildExchequer() {
   const g = new THREE.Group();
   const rng = makeRng(404);
@@ -585,8 +590,7 @@ export function buildExchequer() {
   add(box(0.06, 1.2, 2.6), tone(WOOD_DARK, 0.85), { x: -0.93, y: 0.45 });
   boards(g, rng, { axis: 'x', at: -0.89, from: -1.3, to: 1.3, y0: -0.15, y1: 1.05, color: WOOD });
   boards(g, rng, { axis: 'x', at: -0.97, from: -1.3, to: 1.3, y0: -0.15, y1: 1.05, color: WOOD });
-  add(box(1.6, 0.08, 0.08), WOOD_PALE, { y: 0.95, z: 1.25 });
-  add(box(1.6, 0.08, 0.08), WOOD_PALE, { y: 0.95, z: -1.25 });
+  add(box(1.6, 0.08, 0.08), WOOD_PALE, { y: 0.95, z: -1.25 }); // (the +z side is left open: the clerk's way out)
 
   // the counting table, its front boarded
   add(box(0.5, 1.0, 2.26), tone(WOOD_DARK, 0.9), { x: 0.7, y: 0.4 });
@@ -622,10 +626,13 @@ export function buildExchequer() {
   add(box(0.01, 0.22, 0.035), 0xe9e2d0, { x: 0.57, y: 1.12, z: 1.02, rz: -0.3, shadow: false }); // quill
 
   // the clerk: robe and belt stand still; chest, head, coif and arms breathe.
-  // The head is its own pivot so alive.js can turn it.
-  villagerRobe(g, { robe: ROBE, x: 0.05 });
+  // The head is its own pivot so alive.js can turn it. His own group, stood
+  // where he works (clerk.js moves it bodily from there).
+  const clerk = new THREE.Group();
+  clerk.name = 'clerk';
+  villagerRobe(clerk, { robe: ROBE });
   const sway = new THREE.Group();
-  sway.position.set(0.05, 0.78, 0);
+  sway.position.set(0, 0.78, 0);
   sway.add(mesh(cyl(0.15, 0.175, 0.34, 8), ROBE, { y: 0.12 }));
   sway.add(mesh(cyl(0.1, 0.155, 0.06, 8), tone(ROBE, 0.8), { y: 0.3 })); // collar
   const head = villagerHead({ skin: SKIN, brow: 0x5a4632 });
@@ -636,7 +643,8 @@ export function buildExchequer() {
   const armR = villagerArm({ sleeve: ROBE, skin: SKIN, x: 0.2, y: 0.1, z: -0.13, rz: -1.15 });
   const armL = villagerArm({ sleeve: ROBE, skin: SKIN, x: 0.2, y: 0.1, z: 0.13, rz: -1.15 });
   sway.add(armR, armL);
-  g.add(sway);
+  clerk.add(sway);
+  bake(clerk);
 
   // iron-banded coffer at his heel
   add(box(0.52, 0.3, 0.36), WOOD, { x: -0.5, y: 0.15, z: 0.7 });
@@ -652,7 +660,7 @@ export function buildExchequer() {
   add(cyl(0.11, 0.11, 0.05, 9), COIN, { x: 0.99, y: 1.72, z: -0.95, rz: Math.PI / 2, shadow: false });
 
   bake(g);
-  return { group: g, sway, head, armR, armL };
+  return { group: g, clerk: { group: clerk, sway, head, armR, armL } };
 }
 
 export function buildGranary() {

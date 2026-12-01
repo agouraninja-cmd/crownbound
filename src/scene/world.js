@@ -13,7 +13,10 @@ import { buildField } from './field.js';
 import { buildVillage } from './village.js';
 import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
+import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
+import { createThatcher } from '../folk/thatcher.js';
+import { createClerkwife } from '../folk/clerkwife.js';
 import { createMillerNight } from './millerday.js';
 import { turnedRect } from './cottage.js';
 
@@ -26,9 +29,11 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 // skyClock: () => Date — the moment the sky shows (main.js: the real clock, or ?hour=)
 // market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
 // cartClock: () => Date — the moment her day is read from
-// folk: { flaxwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour (?flaxwife=);
-//         stranger: () => has he yet to meet her,
-//         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds whatever the hour (?miller=) }
+// folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
+//         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
+//         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
+//         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
+//         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
@@ -53,8 +58,8 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   // the neighbours' houses: 24 of them, round the green and down the lanes
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
-  // the flax garth, whose door works (village.live holds its leaf).
-  const village = buildVillage(terrainHeight);
+  // the flax garth and the thatcher's, whose doors work (village.live holds their leaves).
+  const village = buildVillage(terrainHeight, folk.today);
   scene.add(village.group, village.live);
   colliders.push(...village.colliders);
 
@@ -87,24 +92,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const campfire = createCampfire();
   placeAt(campfire.group, LAYOUT.campfire, 0.7);
 
-  // the Exchequer booth; the clerk breathes, watches the path, and fidgets
-  // (alive.js drives it — update(dt, playerPos) from main.js)
+  // the Exchequer booth (its clerk is set going further down, once every
+  // fixed collider is in the list: he walks home at dusk round all of them)
   const exch = buildExchequer();
   placeAt(exch.group, LAYOUT.exchequer, 1.35);
-  const exchequer = makeAlive({
-    x: LAYOUT.exchequer.x,
-    z: LAYOUT.exchequer.z,
-    yaw: LAYOUT.exchequer.rotY,
-    forward: Math.PI / 2, // he faces the counter on local +x
-    sway: exch.sway,
-    head: exch.head,
-    gestures: [
-      // counting the cloth: the right hand pats out coins in little rows
-      { dur: 1.8, apply: (k) => { exch.armR.rotation.z = -1.15 + Math.sin(k * Math.PI * 4) * 0.12 * Math.sin(k * Math.PI); } },
-      // reaching across to square the ledger
-      { dur: 1.5, apply: (k) => { exch.armL.rotation.z = -1.15 + Math.sin(k * Math.PI) * 0.4; } },
-    ],
-  });
+  scene.add(exch.clerk.group);
 
   // the miller minds his granary — the rat bounty finally has a face, and
   // rounds to walk: post → west corner → south corner, pausing to work at
@@ -287,6 +279,39 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     facing: 0,
   };
 
+  // The clerk: behind his counter by day, home in the wayside house by night
+  // (clerk.js) — he walks between the two by the clock, and is abed soon
+  // after he is home (his windows go dark). He breathes, watches, nods and
+  // fidgets at the counter as before (alive.js drives that); clerk.js carries
+  // him about. His day is read from the cart's clock: it runs on under ?hour=.
+  const ex = exch.clerk;
+  const clerk = createClerk({
+    figure: ex,
+    booth: LAYOUT.exchequer,
+    door: village.doors.wayside,
+    colliders,
+    avoid: [millerCollider, ...(cart?.colliders ?? [])], // they move: his road is planned round what does not
+    terrainHeight,
+    clock: cartClock,
+    glow: (k) => village.setGlow('wayside', k),
+  });
+  const exchequer = makeAlive({
+    x: LAYOUT.exchequer.x,
+    z: LAYOUT.exchequer.z,
+    yaw: LAYOUT.exchequer.rotY,
+    forward: Math.PI / 2, // he faces the counter on local +x
+    stroll: clerk,
+    sway: ex.sway,
+    head: ex.head,
+    gestures: [
+      // counting the cloth: the right hand pats out coins in little rows
+      { dur: 1.8, apply: (k) => { ex.armR.rotation.z = -1.15 + Math.sin(k * Math.PI * 4) * 0.12 * Math.sin(k * Math.PI); } },
+      // reaching across to square the ledger
+      { dur: 1.5, apply: (k) => { ex.armL.rotation.z = -1.15 + Math.sin(k * Math.PI) * 0.4; } },
+    ],
+  });
+  exchequer.clerk = clerk;
+
   const interactables = [
     { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
@@ -326,8 +351,16 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // The woman of the flax garth, the one neighbour who is at home: on her
   // bench, within, or at her door (src/folk/flaxwife.js). Her prompt hangs on
   // her, or on her door when she is within; main.js stages what E begins.
-  const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: folk.stranger });
+  const flaxwife = createFlaxwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.flaxwife ?? null, stranger: () => !!folk.stranger?.('flaxwife') });
   interactables.push(flaxwife.spot);
+  // …and the clerk's wife, Agnes, at the wayside house (src/folk/clerkwife.js): the same, at her own bench and door
+  const clerkwife = createClerkwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.clerkwife ?? null, stranger: () => !!folk.stranger?.('clerkwife') });
+  interactables.push(clerkwife.spot);
+  // The thatcher, up his roof by day, on his stool of an evening, within at
+  // night (src/folk/thatcher.js); his prompt hangs at his ladder's foot while
+  // he is up it.
+  const thatcher = createThatcher({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.thatcher ?? null });
+  interactables.push(thatcher.spot);
 
   if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
 
@@ -362,5 +395,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, clerkwife, thatcher, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

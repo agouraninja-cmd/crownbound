@@ -103,6 +103,7 @@ function defaultState(now = new Date()) {
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
     farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
     coronationAt: null, // set the moment the rank reaches King — the Coronation
+    thatch: { begun: today }, // the day the thatcher's roof began to go on in this save (thatchLaid)
     // a save begun from nothing owes its player the opening (never in the test world)
     ...(PROVING ? {} : { introOwed: true }),
   };
@@ -191,6 +192,8 @@ function migrate(s) {
   // his name, and the folk who know him: both optional (absent = unnamed, none met) — but never some other thing
   if ('name' in s && (typeof s.name !== 'string' || !s.name.trim())) delete s.name;
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
+  // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
+  if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
   return s;
 }
 
@@ -1145,6 +1148,28 @@ export function meetFolk(id, told) {
   save();
   emit('folk');
   return true;
+}
+
+// ---------- the thatcher's roof ----------
+
+// He new-lays the front slope of his own roof a course a day (CONFIG.folk.
+// thatcher.roof): how many courses of it are down on the day of `now`, from
+// the day this save first saw it (`thatch.begun`). Real days, played or not —
+// it is the village's time passing, not a reward. The house is built from it
+// at each load (src/scene/houses/thatcher.js).
+export function thatchLaid(now = new Date()) {
+  const R = CONFIG.folk.thatcher.roof;
+  const [y, m, d] = (state.thatch?.begun ?? todayStr(now)).split('-').map(Number);
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+  return Math.min(R.courses, R.first + Math.max(0, days) * R.perDay);
+}
+
+// The test world's `roof` command: the roof as if `laid` courses were down today.
+export function setThatchLaid(laid, now = new Date()) {
+  const R = CONFIG.folk.thatcher.roof;
+  const days = Math.max(0, Math.ceil((Math.max(R.first, Math.min(R.courses, laid)) - R.first) / R.perDay));
+  state.thatch = { begun: todayStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)) };
+  save();
 }
 
 // ---------- combat-day counters (dummy XP cap, rat respawns) ----------

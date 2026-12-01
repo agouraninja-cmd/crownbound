@@ -49,7 +49,7 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (flaxwife.js is the one house lived in: a live door, her bench, the marks `seat` and `light`)
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (three are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
@@ -60,8 +60,9 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+clerk), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
+src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
+src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
 src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
@@ -75,9 +76,15 @@ src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, �
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
-src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews, looks, nods, speaks, carries a light
-src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth in the world — bench / within / doorway and the walk between, her day by the clock (flaxwifeOut), her door, her light after dark, her E-spot and collider
+src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light
+src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
+src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth — her hours (flaxwifeOut) and createFlaxwife, housewife.js told who she is
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
+src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (CLERKWIFE_LOOK), her hours (clerkwifeOut) and createClerkwife
+src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks
+src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
+src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget), the banner
@@ -165,8 +172,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
-  folk: { flaxwife: { met: "YYYY-MM-DD" } },            // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife|clerkwife|thatcher: { met } },      // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null)
+  thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
+                                                        //   save's first day, an older save's first load after he came
+                                                        //   (set by migrate — no version bump); thatchLaid() counts from it
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
@@ -275,6 +285,14 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   day stands, and her story — a widow who keeps the garth by free bench). When she is within, E at her door knocks and she comes to it — a rushlight in her
   hand after dark. A talk pays NOTHING — no XP, no coin, no stamina, no streak: a friend is not
   a quest. See "The First Friend" under Noted decisions.
+  The second is the clerk's wife, **Agnes** (`CONFIG.folk.clerkwife`), of the wayside house: the
+  same day and door, shelling peas on the bench under the rose. She calls to no one (a stranger
+  gets a nod; E greets her). Her part is the household purse: a visit asks coin came in / went
+  out / put some by, how much and (optionally) for what, and `logMoney` enters it in the
+  Treasury's day book — no panel opened. Still pays nothing. See "The Clerk's Wife".
+  The third is the thatcher, **Roger** (`CONFIG.folk.thatcher`): up his own roof by day,
+  new-laying it a course a real day; on his stool of an evening; within at night. He calls down to
+  a stranger, comes down his ladders to talk, and pays nothing either. See "The Thatcher".
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
   and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
@@ -337,7 +355,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The Treasury lives at the Exchequer — an open-fronted money-changer's booth by the path at
   (6.5, 3), counter toward the road (E at the counting table opens the Treasury panel). Checkered
   counting cloth, scales, coffer; the clerk behind it is mute scenery with a breathing sway
-  (world.exchequer.update) and is a natural v2 NPC candidate. The Tome's Wealth section shows
+  (world.exchequer.update) and is a natural v2 NPC candidate. Since The Clerk Goes Home
+  (2026-11-30) he walks home to the wayside house at dusk and back in the morning; the
+  Treasury still opens at the counter at any hour. The Tome's Wealth section shows
   coins only. Data model unchanged. (Lived briefly at the hovel's chest before getting its own
   building the same week.)
 - The Village Charter (post by the path at (1.2, 0.4), E → guide panel) is the in-game rule
@@ -1158,8 +1178,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     - north — `reeve` limewash · box · half-hip · straw, barge boards, the one louvre: the
       long house, a barn of its own gable-on behind, a fold yard with a pony, tally sticks ·
       `alewife` ochre · box · gable · straw: the ale-stake (a bush on a pole over the open
-      door), mash vat, jugs on a board · `wayside` daub · box · gable · straw: a family's
-      home and no trade (it was the smithy until 2026-11-29 — see "The Wayside House"): a
+      door), mash vat, jugs on a board · `wayside` daub · box · gable · straw: the clerk's
+      home, its front door live (2026-11-30, "The Clerk Goes Home"; no trade is shown there — it
+      was the smithy until 2026-11-29, see "The Wayside House"): a
       garth of beans and peas, wood under the back eave, a haycock, a dog-rose by the door ·
       `potter` clay wash · post · hip · heather: a domed kiln that smokes, boards of grey
       pots, wasters, a claypit.
@@ -1188,7 +1209,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       daub patched in four clays, one panel fallen to the wattle · post · half-hip · old
       thatch: lean dark pigs penned under the oak.
     - lane — `thatcher` daub · box · gable · straw: his own roof half laid in new gold
-      strakes, a ladder on the slope, yealms and spars · `hayward` old limewash · box · hip ·
+      strakes, a ladder on the slope, yealms and spars (since The Thatcher he lives there, and
+      the roof goes on a course a day) · `hayward` old limewash · box · hip ·
       straw, he is out (dark at night): the pinfold with a stray cow, his horn by the door.
     - hill — `collier` soot · post · hip · heather, turf ridge: a smoking charcoal mound,
       black ground, panniers of charcoal · `woodward` daub · box · gable · straw: a pollard
@@ -1488,6 +1510,58 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Looks only; no rule, reward or save change. CROWNBOUND-Guide.docx rebuilt (its list of
   houses named the smithy).
 
+- The Clerk Goes Home (2026-11-30), the owner, pointing at the wayside house: "have this house be
+  the clerks house and make sure he walks back home and goes to bed during night time." The
+  Exchequer's clerk lives in the wayside house (map name "The clerk’s house"; its id stays
+  `wayside` — the house itself did not change, only who lives there). No rule, reward or save
+  changed. What a future session must know:
+  - His day is the clock's (src/scene/clerk.js, `CONFIG.clerk`): `clerkDay(h)` — 'booth' from
+    `comes` (7:00) to `leaves` (18:30, dusk), else 'home'; `clerkAbed(h)` — from `abed` (20:00)
+    to `rises` (6:30). Pure, nothing saved. Read from main.js `cartClock` (it runs on under
+    `?hour=`, as the chapwoman's does; the test world's clock moves it).
+  - The Treasury is NOT closed at night (Claude's choice: most sittings are evening ones and the
+    ledger is the owner's real money). E at the counter opens it at any hour, the clerk there or
+    not. He will not leave his counter while the Treasury panel is open (`clerk.held`, main.js);
+    he goes when it is shut.
+  - His figure was lifted out of the booth's bake into a group of his own
+    (`buildExchequer().clerk`), stood as before. He is robed, so he walks as the miller does: the
+    whole figure carried, a bob a step and a sway (rotation order 'YXZ', the sway about his own
+    forward line), his arms let down from the counter to swing at his sides (each arm's pivot is
+    at its middle, so `arms()` places it from the shoulder). At the counter alive.js still
+    breathes, turns his head, nods and fidgets him: the clerk controller is makeAlive's `stroll`
+    (pose / idle / update), and its new `away()` — out of sight indoors — stops the watching and
+    the greeting. The booth's +z side rail is gone: that is his way in and out, between the
+    table's end and his coffer.
+  - His road: the booth's open side (three hand-set points, `GATE`) → a route planned ONCE at
+    load by pathfind.js `planPath` round the fixed colliders (the miller's and the cart's left
+    out: they move) → his doorstep → sill → within. Today it is nearly one straight line up the
+    green past the Quest Board (clear of every collider by ~0.69). Move a structure on the green
+    and the `clerk` scenario says whether his road is still clear.
+  - His door is the wayside house's front door made live (`c.door(..., { live: true, open:
+    0.35 })` — the 0.35 must stay: it is only the old flat door's count of boards now, the
+    house's stream of chance). It stands ajar by day while he is out, opens wide for him, and is
+    shut behind him at night. (Since The Clerk's Wife the door is shared with Agnes — village.js
+    `shareDoor` — and E at it, while she is within, knocks for her.) The house's collider is
+    unchanged (no one goes in but the two of them).
+  - Abed: once he is home and the hour is past `abed`, his house's openings are turned down to
+    `BANKED` (0: dark, as a cold house) — `village.setGlow(id, k)`, a per-house multiplier on each opening's `lit`
+    (village.js; `glowOf(id)` reads it). The hearth's smoke is left rising (a banked fire smokes).
+  - Going in he takes on the dark of the doorway (his own cloned materials, `dim()`, only while
+    he stands in the doorway itself — a first draft dimmed him anywhere behind his wall's line,
+    i.e. black across half the village). He is solid (a 0.3 circle) only while out on his road;
+    he stops for a player standing just ahead of him on his line.
+  - A load finds him where the clock says; a load within `LATE` (20 min) of a change finds him
+    setting out. A clock moved far (test world `time`) puts him where he belongs, unless the
+    player is within 25 paces — then he walks it, late.
+  - Toasts (main.js `onEvent`), only to a player near enough to see: setting off home, going in
+    at his door, his windows going dark ("He is abed."), at his counter in the morning; his
+    greeting while walking is "The clerk nods to thee on his way home." Nothing on a load.
+  - The Proving Ground: `tp clerk` (before his door). `time 18:29` / `time 6:59` show him go and
+    come. Not in the Charter (it is not a rule); CROWNBOUND-Guide.docx tells his hours (rebuilt;
+    its houses line no longer names the forge).
+  - Not done (ask first): a light in his hand after dark (his hours keep him in the light by the
+    six-to-six sun), a bed seen within (the houses have no insides), words of his own.
+
 - Her Story (2026-11-30), the owner: "make Mabel a widow who tells her story" (after asking how
   she afforded her house and when women of her time married). A visit offers a third question,
   "How did you come by this house?", once a visit like the others; she tells it whole each time
@@ -1500,6 +1574,65 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   remarry — wed, the garth would go to her husband; as she is, it and her thread's earnings are
   hers. (The leaning house in the east knot is also called `widow` — a different neighbour,
   scenery only.) No rule, reward or save change: a talk still pays nothing.
+
+- The Clerk's Wife (2026-11-30), the owner: "I want to give the clerk a wife, who lives in his
+  house with him, but I don't know what she would do?" Of four roles offered (household purse,
+  brewster, coin-weigher, thrift adviser) he chose the first: she keeps the household's purse as
+  her husband keeps the Exchequer's. Her name, **Agnes**, and the clerk's, **Walter** (said only by
+  her: `CONFIG.folk.clerkwife.husband` — the narrator still says "the clerk"), are Claude's. No
+  rule, reward or number changed; `folk.clerkwife` is a new optional save key. What a future
+  session must know:
+  - Her body is Mabel's code. flaxwife.js's body went into src/folk/housewife.js
+    (`createHousewife({ id, house, F, out, look, label, … })`, `outByClock(F, date, stranger,
+    salt)`); flaxwife.js and clerkwife.js are a few lines each telling it who she is. Mabel is
+    unchanged to the bit — `outByClock` with salt 0 is the old `flaxwifeOut` — and her
+    `neighbour` scenario passes. A third woman of the folk is one more such file, a house with
+    `c.mark('seat')`, `c.mark('light')` and a live front door, and a CONFIG.folk entry.
+  - Her house: the wayside house's old bench (`c.bench`, 0.45 high — her feet would hang) is
+    now `peaBench` in wayside.js, a low form like Mabel's (`SEAT_HIGH` 0.243) beside the rose,
+    a basket of pods at her right hand, the empty pods by its foot, her rushlight's cleft stick
+    at her left, and the two marks. It draws nothing from the house's stream of chance; the
+    old bench's two collider circles are gone (she is solid while she sits, as Mabel is).
+  - One door, two people. The clerk and his wife go in and out of the same live door, so
+    village.js gives every live door `hold(who, angle)` (`shareDoor`): each keeps a leaf of
+    its own and the door stands as open as the more open of them; it answers 'creak' / 'shut'
+    as the shared leaf leaves or meets its frame, for whoever moved it to sound. clerk.js and
+    housewife.js both use it (never set `pivot.rotation.y` directly again).
+  - Her look (figure.js `WOMAN_LOOK`, all optional): `headdress: 'veil'` — a married woman's
+    linen veil over a wimple, no plait, no hair showing; `craft: 'shell'` — a bowl of peas in
+    her lap (its own Group turned 1.22 rad to stand level on the folded lap), the right hand
+    out to the basket (`TO_BASKET`), a pod in it (`rig.pod`), both hands splitting it over the
+    bowl (`SPLIT_AT`), no needle-threading, no thread; `tally: true` — a notched stick at her
+    girdle. Gown weld-and-woad green. Mabel's defaults are untouched.
+  - Her day: `up` 6.5 and `abed` 20, with the clerk's (`CONFIG.clerk` rises / abed — keep
+    them together: their windows go dark then), out ~55% of a friend's day by her own chance of
+    each 25-minute slot (`salt` 4127 keeps her slots apart from Mabel's), out all a stranger's
+    waking day. A knock after dark brings her with a rushlight; if Walter is truly abed
+    (`clerk.state().abed`) she says so.
+  - Her talk (clerkwifeTalk.js): the introduction names her and Walter; if he has no name yet
+    (Mabel has not had it) she asks it, the same `cleanName` ask, and is then the one he is
+    named by (the "Thou art known…" toast). Then she shows her tally and asks him to come of
+    an evening, and goes straight into a visit. A visit: her greeting (with today's count of
+    notches, "Three notches today already — any more?") and five replies — Coin came in · Coin
+    went out · I put some by · What does Walter do with it? (once a visit: the day book, the
+    month closing itself, striking a wrong notch at the counter, it pays nothing) · Goodbye.
+    A kind asks the sum (talk.js `ask.number`; `cleanAmount` takes figures, a coin sign or
+    commas, refuses nothing-but-words and 0) and then what for (`ask.optional`: Enter on an
+    empty box is fine), then `logMoney` — the very entry the Today card makes — the coin's
+    chink (`now.onCut`), and she reads it back; the month's sums lead the next question.
+    Putting by tells what is left to the goal. Striking a mistake is left to the Treasury
+    panel (she says where). Six replies were tried first and the box covered the scene.
+  - talk.js gained `ask.optional` and `ask.number` (inputmode decimal).
+  - main.js: a talk is staged by `visitFolk(id, how)` from a `FOLKS` table (body, introduce,
+    visit, parting, turnsBack, met); `visitHer(how)` is `visitFolk('flaxwife', how)`. Mabel's
+    hail (calling to strangers) is hers alone. `folkPrompt` reads "greet the clerk's wife" /
+    "tell Agnes the day's coin" / "knock at Agnes's door". `?clerkwife=in|out` pins her.
+  - The smoke suite keeps her indoors on every address (`NOON` has `&clerkwife=in`), as Mabel
+    is, so no other scenario's screenshots or walks change; only `clerkwife` brings her out.
+  - The Proving Ground: `wife out | in | free | forget` (also `clerkwife`, `agnes`), `tp
+    wife`. `neighbor forget` now forgets Mabel only (it used to drop every meeting).
+  - Charter ("Thy Neighbors", and a line under The Two Purses) and CROWNBOUND-Guide.docx
+    (rebuilt) tell of her.
 
 - Left Undone (2026-11-30), the owner asked what could replace undone deeds simply vanishing
   at midnight "to benefit the players actual life", and then "build your recommendation" (a
@@ -1527,12 +1660,76 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
 
+- The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
+  then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
+  (not a mute villager); up on his own roof, coming down to talk; and both roles offered — a neighbor
+  with sayings AND a roof that gets finished over the real days. What a future session must know:
+  - Who he is: **Roger** (`CONFIG.folk.thatcher.name`; Claude's choice — a very common name in his
+    time; first Walter, changed at the merge because the clerk had just been named Walter), older, gruff, a coif and a grey-brown beard, a russet hood thrown back, leather pads over
+    his knees for the roof and a leather palm on his right hand. His id everywhere is `thatcher`.
+  - The roof is the village's time passing, not a reward. `thatch.begun` (the save) and
+    `thatchLaid(now)` (state.js): `roof.first` (12) courses down on the first day, `perDay` (1) more
+    each REAL day, played or not, to `courses` (24) — about twelve days. The house is built from that
+    count at each load (main.js passes `today: { thatcher: { laid } }` → world.js → `buildVillage(terrainHeight,
+    today)` → `raiseHouse(…, today)` → `c.today`), so it changes only between loads, like the rest of
+    the day's rollover. houses/thatcher.js `roofPlan(laid)`: the order the courses go on (the twelve
+    the house was first built with — the stair — then each strake finished in turn, eave first), the
+    course he is at, and the strake his ladder lies on. The roof ladder lies on the thatch; a short
+    ladder now stands in the yard at the eave under its foot (`standEaveLadder`), and both move with
+    the work from day to day; the burden of yealms hangs beside them, within reach. When the last
+    course is laid the ladders are put by against the gables and by day he sits at his spars.
+  - THE STREAM OF CHANCE IS KEPT, as at the flax garth: the roof's pieces draw from the house's
+    `c.rng` exactly what the first-built roof drew (`drawAsFirstBuilt`: 28 values, thrown away), and
+    today's roof is built from a stream of its own — so everything after it in his yard is what it
+    was (checked: the yard's pieces, tones and places unchanged). His short ladder, which stood at
+    the gable, is still drawn there and lifted out while the roof is going on; the roof's own ladder,
+    put by once it is done, is drawn last of all. His front door was made live (`open: 0.5` kept).
+    The yealm stack moved to the yard's front corner (along the gable's line) to leave the eave
+    ladder's foot clear; its collider moved with it.
+  - The figure (src/folk/man.js) is a man's, built as figure.js's woman is, but on two LEGS solved to
+    their feet (two bones, knee forward) — the feet planted as hers are while he walks, or on rungs.
+    On a ladder the animator is given its rungs in the world (`intent.ladder`) and takes them by
+    how high his hips are: each hand and foot steps to the next rung in turn as he rises. His
+    owner (thatcher.js) moves only his hips up `hipLine(y)` — the two ladders as one climb, his
+    hips standing back from the rungs and leaning in more on the roof's slope. At work
+    (`intent.work`): his left hand takes a handful from the burden and lays it, his right beats it
+    up with the leggett, every `THATCH` (5.2) seconds. `intent.carry`: a yealm on his shoulder
+    (one hand climbs, the other steadies it). `intent.stoop`, `intent.seat` + `spars` (a hazel rod
+    on his knee, the spar hook drawn up it and brought down).
+  - His day (`thatcherWants`, pure): within before `up` (7) and from `abed` (21); up his roof till
+    `down` (18); on his stool between. No chance in it — work is work — and a stranger finds him
+    the same. While at work he goes down for another yealm every `trip` (55–95) seconds: down the
+    ladders, to the stack, stoops, the yealm on his shoulder, back up (~17 s). `?thatcher=roof|stool|in`
+    and `him.pin()` hold him; `him.fetch()` sends him down for a yealm now.
+  - Talk: main.js's folk code is now a table, NEIGHBOURS, one entry a neighbour (body, config, words,
+    the stances a talk may begin from, what the words want of the world, how the parting is said),
+    and one `stepHail`, `visit(n, how)`, `dropCall`, `folkPrompt` serve both. `visitHer` is kept
+    (the smoke suite calls it). A stranger before his house is called down to from the roof
+    (`hail` 5.5, from the ladder's foot) — the keys still his, as with her. E at his ladder's foot
+    ("call up to Roger") — or walking up while called — has him call "Hold there — I'll come down
+    to you", come down (`comeDown()`, stance 'ground') and the talk is staged at the ladder's foot;
+    afterwards he goes back up. On his stool or at his door, as hers. Guests' places keep clear of
+    the field gate's plough, laid by just out before his house (his front yard opens on the gate).
+  - His words (thatcherTalk.js): the introduction (his name; the name of a man a neighbor already
+    knows is not asked again — Mabel's word is quoted, if she has met him; else he asks it); his one
+    piece of counsel ("A roof doesn't go on in a day…"); a visit's three questions — how goes the
+    roof (`roofReport`: courses down, to go, days left; "Done." after), any advice (by how his day
+    stands, as hers, in his voice — else one of SAYINGS, a different one each day), what is all
+    this straw (his craft). "Thou art known as…" is told only when the name changed in the talk.
+  - A talk pays nothing, as with her. The Charter's "Thy Neighbors" and CROWNBOUND-Guide.docx tell
+    of him. The Proving Ground: `thatcher roof | stool | in | free | fetch | forget` (also `roger`),
+    `roof <courses> | done | new` (reloads), `tp thatcher`.
+  - Claude's choices (the owner may revisit): his name and look; one course a day (twelve days to
+    finish); the front slope only; that the roof goes on whether or not the game is played; that he
+    calls down to strangers; his hours; the stool by day once the roof is done.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
   (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.
   The first of the folk arrived early too, 2026-11-29 — the woman of the flax garth, with a
-  day, a door and written words; v2 gives her and the others the AI's.)
+  day, a door and written words; v2 gives her and the others the AI's. The clerk got a home
+  and a day of his own on 2026-11-30, still without words.)
 - **v3 — Coin & Commerce**: festival mini-games, rotating cart stock, more gear tiers and home
   upgrades. (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
@@ -2207,6 +2404,20 @@ headlessly; everything else covered by the regression suite below.
   `sky` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the
   owner's screen.
 
+- [x] Post-v1 — "The Clerk Goes Home" (2026-11-30), the owner: "have this house be the clerks
+  house and make sure he walks back home and goes to bed during night time." The wayside house
+  is the Exchequer clerk's home. At dusk (6:30 PM) he shuts his ledger, comes out of the booth's
+  open side and walks home up the green; his door opens for him and shuts behind him; at 8 PM
+  his windows go dark — he is abed. At 7 AM he comes out of his door, pulls it to, and walks
+  back to his counter. He will not leave while the Treasury is open, and the Treasury opens at
+  any hour. Looks only; no rule, reward or save change. New: src/scene/clerk.js, `CONFIG.clerk`,
+  a per-house window glow (village.js `setGlow`), the clerk lifted out of the booth's bake,
+  `tp clerk`. CROWNBOUND-Guide.docx rebuilt. New smoke scenario `clerk`; it, `alive`,
+  `exchequer`, `village`, `sky`, the render, `proving`, `cart`, `neighbour` and `house` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`). Seen only in the
+  software renderer (stills of him walking, at his door, his house lit and dark), not yet on
+  the owner's screen. Details: "The Clerk Goes Home" under Noted decisions.
+
 - [x] Post-v1 — "Left Undone" (2026-11-30): a deed not done no longer vanishes at midnight.
   Next morning it waits at the top of the Quest Board: carry it to today, make it smaller (a
   first step — suggested once it has gone undone two days), or let it go, with an optional
@@ -2223,6 +2434,46 @@ headlessly; everything else covered by the regression suite below.
   and why she will not wed again. A visit's third question. No rule, reward or save change.
   `neighbour` checks the new question and the story. Details: "Her Story" under Noted
   decisions.
+
+- [x] Post-v1 — "The Clerk's Wife" (2026-11-30), the owner: "give the clerk a wife, who lives in
+  his house with him" — and, of the roles offered, "she keeps the household purse". **Agnes**
+  lives with the clerk (Walter, she calls him) in the wayside house. By day she sits shelling
+  peas on a low bench under the rose by their door — veil and wimple, a green gown, a tally at
+  her girdle — or is within and comes to a knock, a rushlight in her hand after dark. Greet her
+  once; after that each visit asks what coin came in, went out or was put by today, how much
+  and what for, and cuts it straight into the Treasury's day book — no panel to open. It pays
+  nothing. Mabel's body code became the shared src/folk/housewife.js; the clerk and his wife
+  share one door (village.js `shareDoor`). `folk.clerkwife` is a new optional save key (no
+  saveVersion bump). Charter, CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground (`wife …`,
+  `tp wife`) say so. New smoke scenario `clerkwife`. Details: "The Clerk's Wife" under Noted
+  decisions.
+
+- [x] Post-v1 — "The Thatcher" (2026-11-30), the owner: "have the thatcher be an NPC". The
+  thatcher by the field lane, **Roger**, is the third of the folk. By day he is up on his own
+  roof, new-laying the front slope: he climbs rung by rung up a short ladder at the eave and on up
+  the one on the thatch, lays straw and beats it home with his leggett, and now and then climbs
+  down for another yealm from the stack and carries it up on his shoulder. His roof goes on a
+  course a real day — twelve days from a save's first day with him — and the ladders move along it;
+  then it is done and the ladders are put by. Of an evening he sits on his stool at his door
+  pointing spars; at night a knock brings him to his door. He calls down to a stranger; E at the
+  ladder's foot calls him down to talk: an introduction, then a friend's visits (the roof, a saying,
+  his craft). A talk pays nothing. New: src/folk/man.js, thatcher.js, thatcherTalk.js; the folk code
+  in main.js made a table of neighbours; `thatch.begun` (no saveVersion bump); `c.today` for a house
+  that changes by the day; marks that carry data. Charter, CROWNBOUND-Guide.docx (rebuilt), the
+  Proving Ground (`thatcher …`, `roof …`). New smoke scenario `thatcher`. Built in a worktree of its
+  own (another session was at work in the main checkout). Owner's machine, headless Edge, the
+  whole suite (33 runs): 29 passed first time; `clerk` passed alone (a harness timeout under a
+  second session's suite); `plough` failed on a race in the scenario — `promptSays` read the
+  prompt left from where the player had been before he was moved, at ~4 frames a second — and
+  passes now that it waits two frames first (as `promptOffered` does); `farm` (ridges 1, 4, 6, 8
+  never finished) and `intro` (the dream never snatched away) failed alone and fail the same way
+  on plain `main` at that frame rate — not this change's, not looked into further. After merging
+  The Clerk's Wife (the clerk is called Walter, so the thatcher became Roger), the render,
+  `thatcher`, `clerkwife`, `neighbour`, `clerk`, `village`, `proving`, `guide` and `plough` pass
+  on the merge. Seen in the Browser pane on the real GPU (the climb, the work, the trip for a
+  yealm, the stool, the knock, the roof at 18 courses and done); the motion is not yet judged
+  by the owner, and the door's and the straw's sounds are untested by ear. Details: "The
+  Thatcher" under Noted decisions.
 
 - [x] Post-v1 — "The Miller's Night" (2026-11-30), the owner: "make the miller go into his shed
   at night to sleep." He had no shed, so one stands in the grass behind his granary: planks on a
@@ -2261,7 +2512,11 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
-- And with `&flaxwife=in` (`NOON` in smoke.mjs, which `DAY` is built on): the woman of the
+- And with `&thatcher=in` (`NOON` again): the thatcher kept within, so no scenario is called down
+  to from his roof (the walk home from the strip passes his yard). Only the `thatcher` scenario
+  loads without it.
+- And with `&flaxwife=in&clerkwife=in` (`NOON` in smoke.mjs, which `DAY` is built on; the clerk's
+  wife was added 2026-11-30 and is kept in the same way — only `clerkwife` brings her out): the woman of the
   flax garth kept indoors, so that nobody calls out to a man the suite walks past her house
   (the `body` scenario strafes by it, `village` photographs the birch lane from inside her
   hail) and no screenshot depends on her hour. Only the `neighbour` scenario brings her out
@@ -2384,6 +2639,15 @@ headlessly; everything else covered by the regression suite below.
   load has only the wave, a save without `met` is introduced once it is free (not under the
   Charter) and his button closes it, the test world meets him on its own save and
   `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
+  `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
+  eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
+  rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
+  the lane called to from the roof (a call: the keys his, "answer him"); E: "come down", the talk
+  at the ladder's foot a guest's distance off, his name, a name asked and kept (`wat` → Wat), met,
+  the meeting deed, nothing paid, the two toasts, back up his ladders after; a friend's prompt
+  ("call up to Roger") and the roof report by the courses down; his stool and spars; within behind
+  a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
+  "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the
@@ -2408,6 +2672,15 @@ headlessly; everything else covered by the regression suite below.
   Ground's `neighbor` / `name` / `tp neighbor` (both spellings) and the true save unchanged
   (screenshots → scripts/smoke-neighbour-door.png, -bench.png, -call.png, -talk.png,
   -name.png, -visit.png, -afoot.png) ·
+  `clerkwife` the clerk's wife: her day (within at dawn, at night and at her dinner, out at noon to a stranger, ~55% of a friend's day, her slots not Mabel's); kept within by the suite's own address; pinned out she is seated and shelling, solid, a pod in her hand now and then and no thread, the shared door drawn as the more open of her leaf and the clerk's; a stranger nodded to (not called, his keys still his) and E offered as "greet the clerk's wife"; the introduction staged (her first words, her name and Walter's, his name asked and kept, the meeting deed), her menu of five; coin went out (an empty sum and one with no figures refused, "$1,200" taken, an empty note allowed), put by (the savings grow) and came in (with words) — all three in the day book and nothing paid; what Walter does with it, then offered no more that visit; goodbye with the friendship told; the Treasury's sums show her notches; a friend's visit counts "Three notches today already"; within, a knock brings her to the door and Esc sends her back in; the Proving Ground's `wife` / `agnes` / `tp wife`, `agnes forget` keeping Mabel's meeting, and the true save unchanged (screenshots → scripts/smoke-clerkwife-bench.png, -talk.png, -door.png) ·
+  `clerk` the clerk's day: clerkDay / clerkAbed; his road home clear of every fixed collider
+  (> 0.25) and a real length; at his counter at 13:00, windows as built; at 18:30 with the
+  Treasury open he waits, shut he sets off; out of the booth and solid on his road; his door
+  opens for him and shuts behind him, his collider put away; not yet abed at half past six; at
+  night abed with his windows dark and the word of it told; at 6:45 up and still within; at 7:00
+  out of his door and back to the same spot at his counter, his door left ajar; a load at 23:00
+  finds him abed with no word said; the Treasury opens at night (screenshots →
+  scripts/smoke-clerk-road.png, -night.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

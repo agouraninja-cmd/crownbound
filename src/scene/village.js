@@ -14,6 +14,8 @@ import { HOUSES } from './houses/index.js';
 //   colliders  one turned rect a house, and whatever in its yard stops a man
 //   smokes     [{ x, y, z }] where a lit hearth's smoke leaves a roof
 //   setNight   (0 day … 1 night) lights the doorways and windows from within
+//   setGlow    (house id, 0…1) how much of its hearth one house shows after dark (1 as built; the clerk’s
+//              goes dark when he is abed)
 //   sight      (x, y, z, dx, dy, dz, length) how far a line is clear of the houses — the camera's guard
 //   houses     [{ id, x, z, floor }] as stood (the smoke suite reads it)
 //   places     { [house id]: { [name]: { x, y, z, facing } } } the places a house marks for its people (c.mark)
@@ -32,24 +34,41 @@ const FIRE_WITHIN = new THREE.Color(0xe08a34);
 // day; after dark the hearth's light, by how well `lit` the house is (0–1).
 // A cold house's openings sink with the night — they are unlit pieces, and a
 // brown that is dark at noon would glow against a wall at midnight.
+// A door that more than one of the folk go in and out of (the clerk's house: he
+// and his wife). Each who uses it moves a leaf of their own and calls
+// hold(who, angle) every step; the door stands as open as the most open of
+// them asks. It answers 'creak' as it leaves its frame and 'shut' as it meets
+// it, so whoever moved it can make the sound.
+function shareDoor(pivot, swing) {
+  const holds = {};
+  let stands = 0;
+  return (who, angle) => {
+    holds[who] = angle;
+    const was = stands;
+    stands = Math.max(...Object.values(holds));
+    pivot.rotation.y = swing * stands;
+    return was < 0.02 && stands >= 0.02 ? 'creak' : was > 0 && stands === 0 ? 'shut' : null;
+  };
+}
+
 export function openingColour(lit, night, into) {
   return into.copy(DARK_WITHIN).multiplyScalar(1 - 0.8 * night).lerp(FIRE_WITHIN, night * lit);
 }
 
 // Lift the unlit pieces (doorways, windows; embers) out of a built house as
 // geometry in the world, each carrying what `tint` says of its mesh.
-function gather(list, into, tint) {
+function gather(list, into, tint, id) {
   for (const m of list) {
     m.updateWorldMatrix(true, false);
     const geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
     geo.applyMatrix4(m.matrixWorld);
     for (const name of Object.keys(geo.attributes)) if (name !== 'position') geo.deleteAttribute(name);
-    into.push({ geo, value: tint(m) });
+    into.push({ geo, value: tint(m), id });
     m.parent.remove(m);
   }
 }
 
-export function buildVillage(terrainHeight) {
+export function buildVillage(terrainHeight, today = {}) {
   const group = new THREE.Group();
   group.name = 'village';
   const rows = new Map();
@@ -65,7 +84,7 @@ export function buildVillage(terrainHeight) {
   const doors = {};
 
   for (const plot of LAYOUT.houses) {
-    const { c, floor } = raiseHouse(plot, HOUSES[plot.id], terrainHeight);
+    const { c, floor } = raiseHouse(plot, HOUSES[plot.id], terrainHeight, today[plot.id]);
     if (!rows.has(plot.row)) {
       const row = new THREE.Group();
       row.name = `row-${plot.row}`;
@@ -74,7 +93,7 @@ export function buildVillage(terrainHeight) {
     }
     rows.get(plot.row).add(c.g);
     c.g.updateMatrixWorld(true);
-    gather(c.openings, windows, (m) => m.userData.lit ?? 0);
+    gather(c.openings, windows, (m) => m.userData.lit ?? 0, plot.id);
     gather(c.embers, embers, (m) => m.material.color.clone());
     // a live door's leaf leaves the house before the row is baked: it is hung
     // on a mount that stands where its hinge stood, turned as its wall is
@@ -88,11 +107,11 @@ export function buildVillage(terrainHeight) {
       live.add(mount);
       const out = d.wall === 'back' ? -1 : 1; // (doorway() cuts front and back walls only)
       const sill = houseToWorld(plot, d.at, (out * plot.width) / 2);
-      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth };
+      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, hold: shareDoor(d.pivot, d.swing) };
     }
     for (const [name, m] of Object.entries(c.marks)) {
       const p = houseToWorld(plot, m.u, m.v);
-      (places[plot.id] ??= {})[name] = { x: p.x, y: floor + m.y, z: p.z, facing: plot.rotY + m.face };
+      (places[plot.id] ??= {})[name] = { ...m.data, x: p.x, y: floor + m.y, z: p.z, facing: plot.rotY + m.face };
     }
     colliders.push(...houseColliders(plot, c));
     // what the eye may not pass: the house itself (its yard is low enough to see over)
@@ -108,6 +127,8 @@ export function buildVillage(terrainHeight) {
 
   // every doorway and window in the village is one unlit mesh; night relights it
   let lit = null;
+  let night = 0;
+  const glows = {}; // { [house id]: 0…1 } — a house's hearth turned down; absent = as built
   if (windows.length) {
     const merged = mergeGeometries(windows.map((w) => w.geo), false);
     const colours = new Float32Array(merged.attributes.position.count * 3);
@@ -116,10 +137,10 @@ export function buildVillage(terrainHeight) {
     glow.name = 'village-windows';
     group.add(glow);
     const c = new THREE.Color();
-    lit = (night) => {
+    lit = () => {
       let o = 0;
       for (const w of windows) {
-        openingColour(w.value, night, c);
+        openingColour(w.value * (glows[w.id] ?? 1), night, c);
         for (let i = 0; i < w.geo.attributes.position.count; i++, o += 3) {
           colours[o] = c.r;
           colours[o + 1] = c.g;
@@ -128,7 +149,7 @@ export function buildVillage(terrainHeight) {
       }
       merged.attributes.color.needsUpdate = true;
     };
-    lit(0);
+    lit();
   }
   if (embers.length) {
     for (const e of embers) {
@@ -186,5 +207,14 @@ export function buildVillage(terrainHeight) {
     return clear;
   }
 
-  return { group, live, colliders, smokes, houses, places, doors, sight, setNight: (night) => lit?.(night) };
+  const setNight = (k) => {
+    night = k;
+    lit?.();
+  };
+  const setGlow = (id, k) => {
+    if ((glows[id] ?? 1) === k) return;
+    glows[id] = k;
+    lit?.();
+  };
+  return { group, live, colliders, smokes, houses, places, doors, sight, setNight, setGlow, glowOf: (id) => glows[id] ?? 1 };
 }
