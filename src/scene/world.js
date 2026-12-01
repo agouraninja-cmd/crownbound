@@ -160,6 +160,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
     pinned: folk.miller ?? null,
   });
   miller.night = night;
+  miller.attend = (p) => rounds.attend(p); // in talk with him: turned to him, his rounds waiting (main.js meetMiller)
   miller.abed = () => night.abed();
   const millerUpdate = miller.update;
   miller.update = (dt, p) => {
