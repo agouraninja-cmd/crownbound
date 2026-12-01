@@ -160,6 +160,9 @@ export function renderGuide(guideBody) {
       <p class="muted">Any deed waiting on today&#8217;s list may be given a <i>when &amp; where</i> —
       &#8220;after class, at the library&#8221;. A set time and place make a deed far likelier done;
       a deed carried over is asked for one outright. It pays nothing and costs nothing.</p>
+      <p class="muted">The Tome keeps <i>The Pattern</i> of thy last thirty days: how many deeds
+      were done against those left undone, whether a when &amp; where helps thee, which virtues
+      thy deeds trained and which none did, and why the rest slipped.</p>
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>

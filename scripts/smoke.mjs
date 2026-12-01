@@ -708,6 +708,18 @@ try {
     });
     const before = await look();
     if (before.block) errors.push('undone: a fresh save shows a Left Undone block');
+    // the Tome's Pattern on a fresh save: nothing to read yet, said plainly
+    const tomePattern = () =>
+      page.evaluate(() => {
+        const box = document.querySelector('#tome-panel [data-pattern]');
+        const t = (sel) => box?.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+        return { shown: !!box, text: box?.textContent.replace(/\s+/g, ' ').trim() ?? '', done: t('[data-pattern-done]'), plans: t('[data-pattern-plans]'), trained: t('[data-pattern-trained]'), why: t('[data-pattern-why]') };
+      });
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await new Promise((r) => setTimeout(r, 200));
+    let tp = await tomePattern();
+    if (!tp.shown || !tp.text.includes('No deeds yet')) errors.push(`pattern: a fresh Tome ${JSON.stringify(tp)}`);
+    await page.keyboard.press('Escape');
 
     await rewind([
       { text: 'Run two miles', completed: false },
@@ -830,6 +842,28 @@ try {
     u = await look();
     if (u.unfinished.length || u.block || u.today.length !== 5) errors.push(`undone: letting go (${u.unfinished.length} left, today ${u.today.length})`);
     if (u.misses.filter((m) => m.fate === 'let').length !== 3) errors.push('undone: the let-go deeds not kept');
+
+    // the Tome's Pattern: one deed done with a when & where (kept on its history deed), five left undone
+    await page.click('[data-slot="daily:0"] [data-plan-open]');
+    await page.type('[data-slot="daily:0"] [data-plan-input]', 'before breakfast');
+    await page.keyboard.press('Enter');
+    await page.click('[data-slot="daily:0"] [data-complete]');
+    await page.click('[data-pick="ath"]');
+    await page.click('[data-pick-done]');
+    const lastDeed = await page.evaluate(() => window.__game.getState().history.at(-1));
+    if (!lastDeed.planned) errors.push(`pattern: a planned deed done kept no mark of its plan ${JSON.stringify(lastDeed)}`);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await new Promise((r) => setTimeout(r, 200));
+    tp = await tomePattern();
+    console.log('pattern:', JSON.stringify(tp));
+    if (!tp.done.includes('1 of 6') || !tp.done.includes('17%')) errors.push(`pattern: done line "${tp.done}"`);
+    // planned: the deed done + the let-go deed that had a plan; unplanned: the other four undone
+    if (!/With a when & where\s*1 of 2 done/.test(tp.plans) || !/Without one\s*0 of 4 done/.test(tp.plans)) errors.push(`pattern: plans line "${tp.plans}"`);
+    if (!tp.trained.includes('Athleticism 1') || !tp.text.includes('Untouched these 30 days: Intelligence, Wisdom, Influence')) errors.push(`pattern: trained "${tp.trained}"`);
+    if (!tp.why.includes('too big ×1') || !tp.why.includes('forgot ×1') || !tp.why.includes('Try this:')) errors.push(`pattern: why "${tp.why}"`);
+    await page.evaluate(() => document.querySelector('#tome-panel [data-pattern]').scrollIntoView({ block: 'center' }));
+    await page.screenshot({ path: 'scripts/smoke-pattern.png' });
   } else if (scenario === 'tome') {
     // the Scribe: export a copy, doctor it, restore it, expect it back after reload
     const trip = await page.evaluate(() => {

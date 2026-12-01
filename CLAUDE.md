@@ -143,7 +143,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
-  history: [ { date, questText, statTrained, virtues?, type } ],  // append-only; the Chronicler reads this.
+  history: [ { date, questText, statTrained, virtues?, type, planned? } ],  // append-only; the Chronicler reads this.
+                                                 //   planned: a daily done that had a when & where
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
@@ -182,7 +183,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
   misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
-              reason?: big|forgot|time|want, into? } ], //   the day it went undone; into = the smaller words);
+              reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
+              planned? } ],                             //   planned = it had a when & where);
                                                         //   append-only, absent = none (no version bump)
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
@@ -1673,6 +1675,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     costs nothing; no saveVersion bump. Panel state `planFor` / `planNote` (panels.js);
     hooks `[data-plan-open]`, `[data-plan-input]`, `[data-plan-save]`, `[data-plan-cancel]`,
     `[data-plan-shown]`, `.undone-plan`.
+  - The Pattern (2026-12-01, the owner: "add the pattern line to the Tome" — the sixth idea of
+    the first list, "Athleticism deeds: 9 of 10 done. Wisdom: 3 of 8"). A Tome section, "The
+    Pattern — the last 30 days" (panels.js `patternSection`, state.js `dailyPattern(30)`):
+    daily deeds done of all posted (with a bar), done with a when & where against without
+    (shown once any deed has had one; a word when either way leads by 10 points and both
+    have 3+), what the deeds done trained and which virtue none did, and the reasons tally
+    with its one hint (the board's `REASON_HINTS`). An undone deed names no virtue — virtues
+    are named only on completion — so the owner's "N of M by virtue" could not be had; the
+    split by virtue is of the deeds DONE, and "Untouched" names the virtues with none (a
+    choice the owner may revisit, e.g. by naming a virtue when a deed is posted). Undone =
+    each day a deed went undone (`misses`, and deeds still waiting in `unfinished`), so a
+    deed carried twice and missed twice counts twice. A completed daily now keeps `planned:
+    true` on its history deed, and a miss on its `misses` entry, when it had a plan (older
+    entries count as without). Read-only; pays nothing. Hooks `[data-pattern]`,
+    `[data-pattern-done]`, `-plans`, `-trained`, `-why`.
 
 - The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
@@ -2515,6 +2532,15 @@ headlessly; everything else covered by the regression suite below.
   it (screenshot → scripts/smoke-plan.png); `undone`, `quests`, `guide` and `neighbour` pass
   (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "When & where" under "Left Undone".
 
+- [x] Post-v1 — "The Pattern" (2026-12-01): the Tome reads back the last 30 days — daily deeds
+  done of those posted, done with a when & where against without, what the deeds done trained
+  (and which virtue none did), and why the rest slipped, with one thing to try. Read-only,
+  pays nothing; completed dailies and misses now note `planned` (no saveVersion bump). Charter
+  and CROWNBOUND-Guide.docx (rebuilt) tell of it; `undone` smoke scenario checks it (screenshot
+  → scripts/smoke-pattern.png); `undone`, `tome`, `quests` and `guide` pass (cloud container,
+  headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "The
+  Pattern" under "Left Undone".
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2551,7 +2577,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row (screenshots → scripts/smoke-undone.png, -plan.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·

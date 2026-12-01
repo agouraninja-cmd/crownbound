@@ -507,7 +507,7 @@ export function deedVirtues(h) {
 // The reward of a quest done: its deed written in the history, its coins, and
 // its XP shared among the virtues. Returns { xp, coins, gains }, gains being
 // one { stat, xp, levelUps } per virtue.
-function rewardQuest(type, text, keys, reward) {
+function rewardQuest(type, text, keys, reward, extra = {}) {
   state.coins += reward.coins;
   state.history.push({
     date: todayStr(),
@@ -515,6 +515,7 @@ function rewardQuest(type, text, keys, reward) {
     statTrained: keys[0], // the virtue named first
     ...(keys.length > 1 ? { virtues: keys } : {}),
     type,
+    ...extra,
   });
   const gains = shareXp(reward.xp, keys).map((g) => ({ ...g, levelUps: addXp(g.stat, g.xp) })); // addXp saves + emits
   emit('quests');
@@ -600,10 +601,34 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     fate,
     ...(reason && reason in MISS_REASONS ? { reason } : {}),
     ...(fate === 'shrink' ? { into: text.trim() } : {}),
+    ...(u.plan ? { planned: true } : {}),
   });
   save();
   emit('quests');
   return true;
+}
+
+// The pattern of the last `days` days, for the Tome: daily deeds done against
+// deeds left undone (each day a deed went undone counts once — settled, or still
+// waiting at the board), split by whether they had a when & where; what the deeds
+// done trained; and why the undone went undone. Read-only; nothing in it is paid.
+export function dailyPattern(days = 30, now = new Date()) {
+  const since = new Date(now);
+  since.setDate(since.getDate() - days);
+  const from = todayStr(since);
+  const out = { days, done: 0, undone: 0, planned: { done: 0, undone: 0 }, unplanned: { done: 0, undone: 0 }, trained: {}, reasons: missReasons(days, now) };
+  for (const h of state.history) {
+    if (h.type !== 'daily' || h.date < from) continue;
+    out.done += 1;
+    out[h.planned ? 'planned' : 'unplanned'].done += 1;
+    for (const k of deedVirtues(h)) out.trained[k] = (out.trained[k] ?? 0) + 1;
+  }
+  const undone = [...(state.misses ?? []).filter((m) => m.date >= from), ...unfinishedDeeds().filter((u) => u.from >= from).map((u) => ({ planned: !!u.plan }))];
+  for (const m of undone) {
+    out.undone += 1;
+    out[m.planned ? 'planned' : 'unplanned'].undone += 1;
+  }
+  return out;
 }
 
 // why deeds have gone undone of late: { big: 3, forgot: 1, … } over the last `days`
@@ -663,7 +688,8 @@ export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.
     // deed gets him up again (a fresh pool carries no `spent` flag)
     state.stamina = { current: staminaCap(), date: today };
   }
-  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily), first };
+  // `planned`: it had a when & where — the Tome's pattern weighs whether plans help
+  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
 }
 
 export function postWeekly(text) {
