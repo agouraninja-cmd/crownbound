@@ -211,11 +211,11 @@ function kiln(c) {
 export default {
   id: 'potter',
   name: 'The potter’s cottage',
-  note: 'The potter’s cottage — a clay kiln smoking behind it, boards of grey pots set out to dry, and a heap of all the fire cracked.',
+  note: 'The potter’s cottage — a clay kiln smoking behind it, boards of gray pots set out to dry, and a heap of all the fire cracked.',
   build(c) {
     const { hz, rng } = c;
     c.shell({ eave: 1.45, pitch: 50, walls: 'daub', wash: WASH.clay, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'heather', ridge: 'turf', moss: 2 });
-    c.door(...c.plot.door, { open: 0.4 });
+    c.door(...c.plot.door, { open: 0.4, live: true });
     c.window('front', -1.4, { shutter: 'propped', bars: 1 }); // light for the wheel, which stands within
     c.window('left', 0.72, { w: 0.36, h: 0.32 });
     c.smoke('gablet', 1);

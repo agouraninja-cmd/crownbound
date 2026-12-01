@@ -245,7 +245,7 @@ export default {
   note: 'The wright’s house — a beam half hewn on its trestles, a cart wheel short of two felloes, and pale chips trodden into every path.',
   build(c) {
     c.shell({ eave: 1.75, pitch: 50, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.new, roof: 'halfhip', thatch: 'reed', barge: true });
-    c.door(...c.plot.door, { open: 0.35, colour: 0xa98f62 }); // a new door of his own making
+    c.door(...c.plot.door, { open: 0.35, colour: 0xa98f62, live: true }); // a new door of his own making
     c.window('front', 1.5, { shutter: 'side' });
     c.window('left', 0.6);
     // a gablet at each end of the ridge; the hearth is under the far one

@@ -149,7 +149,7 @@ export default {
   build(c) {
     const { rng } = c;
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.ochre, frame: 'box', timber: TIMBER.grey, roof: 'halfhip', thatch: 'straw' });
-    c.door(...c.plot.door, { open: 0.45 });
+    c.door(...c.plot.door, { open: 0.45, live: true });
     // the hall and its hearth are at the far end from the door: both windows are there, and the smoke leaves by that end's gablet
     c.window('front', 1.5, { ...WINDOW, shutter: 'side' });
     c.window('right', 0.55, { ...WINDOW, shutter: 'propped', bars: 0 });

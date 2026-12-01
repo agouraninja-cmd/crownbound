@@ -324,7 +324,7 @@ export default {
   build(c) {
     const { rng, hx, hz } = c;
     c.shell({ eave: 1.4, pitch: 46, walls: 'daub', wash: WASH.soot, frame: 'post', timber: TIMBER.dark, roof: 'hip', thatch: 'heather', ridge: 'turf' });
-    c.door(...c.plot.door, { open: 0.3, colour: 0x5c4a38 });
+    c.door(...c.plot.door, { open: 0.3, colour: 0x5c4a38, live: true });
     c.window('front', 1.25, { w: 0.34, h: 0.3, bars: 1, shutter: 'side' });
     // No hole in this roof: the smoke soaks out through the ling all round the
     // ridge, and has blackened the head of both slopes and of both hips.

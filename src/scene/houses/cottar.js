@@ -151,7 +151,7 @@ export default {
     const { rng } = c;
     // eaves 0.37 deep and no deeper: the yard is only 0.4 wide at the +u end, and the hip's fringe must stay inside it
     c.shell({ eave: 1.45, pitch: 50, walls: 'cob', wash: WASH.earth, roof: 'hip', thatch: 'heather', ridge: 'turf', over: 0.37 });
-    c.door(...c.plot.door, { open: 0.4 });
+    c.door(...c.plot.door, { open: 0.4, live: 'flat' });
     c.window('right', 0.1);
     c.smoke('seep', 0.1);
     // a hole in the thatch mended with this year's bracken, not yet weathered dark

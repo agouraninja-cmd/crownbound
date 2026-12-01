@@ -343,7 +343,7 @@ export default {
   note: 'The woodward’s house — a pollard ash crowned with young poles, cordwood stacked in long rows, and a hurdle half woven on its mould.',
   build(c) {
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 2 });
-    c.door(...c.plot.door, { open: 0.3 });
+    c.door(...c.plot.door, { open: 0.3, live: true });
     // set a hand low, so the plate runs whole above them
     c.window('front', -1.5, { y: 1.22, shutter: 'side', hinge: -1 });
     c.window('right', -0.3, { y: 1.22 });

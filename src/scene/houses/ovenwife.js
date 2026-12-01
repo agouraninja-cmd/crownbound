@@ -196,7 +196,7 @@ export default {
   build(c) {
     const { hx, hz, rng } = c;
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.clay, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 4 });
-    c.door(...c.plot.door, { open: 0.6 });
+    c.door(...c.plot.door, { open: 0.6, live: true });
     c.window('front', 1.45, { ...WINDOW, shutter: 'propped' });
     c.window('right', 0.55, { ...WINDOW, shutter: 'side', hinge: -1 });
     c.smoke('hole', 0.9, { lit: true });
@@ -219,8 +219,9 @@ export default {
     peel.add(mesh(hull([-1, 1].flatMap((s) => [-0.011, 0.011].flatMap((x) => [[x, 1.7, s * 0.03], [x, 1.84, s * 0.14], [x, 2.14, s * 0.14]]))), tone(WOOD_PALE, 0.88)));
     c.faggots(0.3, -2.85, { n: 5 });
 
-    // the batch, cooling on a board under the gable window
-    const board = c.trestle(3.1, 0.65, { len: 1.1, wide: 0.5, ry: Math.PI / 2 });
+    // the batch, cooling on a board under the gable window (stood a little toward the lane: between it and the
+    // tree off this gable there must be room for the baker to come round from her oven — src/folk/households.js)
+    const board = c.trestle(3.1, 1.0, { len: 1.1, wide: 0.5, ry: Math.PI / 2 });
     for (let i = 0; i < 6; i++) {
       const r = 0.13 + rng() * 0.025;
       const loaf = mesh(lump(r), tone(CRUST, 0.86 + rng() * 0.22), { x: ((i % 3) - 1) * 0.33 + (rng() - 0.5) * 0.05, y: 0.745 + r * 0.42, z: (i < 3 ? -1 : 1) * 0.12, ry: rng() * 3 });

@@ -31,7 +31,7 @@ export default {
   note: 'The ox house — man and beast under one long thatch: a red ox and a black in the hurdle yard, the yoke hung by the door, the plough laid on its side.',
   build(c) {
     c.shell({ eave: 1.7, pitch: 50, walls: 'daub', wash: WASH.earth, frame: 'cruck', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 3 });
-    c.door(...c.plot.door, { open: 0.4 });
+    c.door(...c.plot.door, { open: 0.4, live: true });
     // the passage runs door to door between hall and byre, and the wind is let through it
     c.door('back', c.plot.door[1], { open: 1, lit: 0.4 });
     c.door('front', BYRE, { w: 1.3, kind: 'hurdle', lit: 0 }); // the beasts' own way in: wide, and shut by nothing but a hurdle

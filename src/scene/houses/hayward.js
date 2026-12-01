@@ -105,7 +105,7 @@ export default {
   note: 'The hayward’s cottage — his horn hangs by the door, and a stray cow waits in the pinfold until her owner pays the fine.',
   build(c) {
     c.shell({ eave: 1.6, pitch: 50, walls: 'daub', wash: WASH.limeOld, frame: 'box', timber: TIMBER.grey, roof: 'hip', thatch: 'straw' });
-    c.door(...c.plot.door);
+    c.door(...c.plot.door, { live: true, lit: 0 }); // (a cold hearth: his doorway is as dark as his window)
     c.window('front', -1.4, { shutter: 'shut' });
     c.window('back', 0.5, { bars: 1, lit: 0 }); // it looks on the miller's strip: he can watch the corn from his bed
     c.smoke('gablet', -1, { lit: false });

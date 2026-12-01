@@ -172,7 +172,7 @@ export default {
   build(c) {
     const { rng } = c;
     c.shell({ eave: 1.7, pitch: 50, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 3 });
-    c.door(...c.plot.door, { open: 0.35 });
+    c.door(...c.plot.door, { open: 0.35, live: true });
     c.window('front', -1.55, { shutter: 'propped' });
     c.window('back', -0.9);
     c.smoke('hole', -0.4, { lit: true });

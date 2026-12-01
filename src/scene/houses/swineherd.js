@@ -236,7 +236,7 @@ export default {
   build(c) {
     const { hz, rng } = c;
     c.shell({ eave: 1.55, pitch: 49, walls: 'daub', wash: WASH.daub, frame: 'post', timber: TIMBER.old, roof: 'halfhip', thatch: 'old', moss: 4 });
-    c.door(...c.plot.door, { open: 0.3, colour: 0x6f6252 });
+    c.door(...c.plot.door, { open: 0.3, colour: 0x6f6252, live: true });
     c.window('front', 0.78, { shutter: 'side', hinge: -1 });
     c.smoke('hole', 0.5, { lit: true });
     // a wad of straw stuffed in at the head of each hip, where the ridge post comes up under the thatch and the

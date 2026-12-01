@@ -114,7 +114,7 @@ export default {
   build(c) {
     c.shell({ eave: 1.75, pitch: 52, walls: 'daub', wash: WASH.daub, frame: 'cruck', timber: OAK, roof: 'gable', thatch: 'straw', moss: 4 });
     const door = c.plot.door[1];
-    c.door(...c.plot.door, { open: 0.45 });
+    c.door(...c.plot.door, { open: 0.45, live: true });
     c.door('back', door); // the passage runs door to door, below the hall
     c.window('front', 2.25, { shutter: 'side', lit: 0.5 }); // the chamber: a rushlight, no more
     c.window('back', -1.75); // the hall's own

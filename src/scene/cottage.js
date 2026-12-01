@@ -532,10 +532,12 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
   // wall's face and opens INWARD, as a door that is barred at night must:
   // pivot.rotation.y = swing × angle (0 shut, about 1.5 wide open). Its boards
   // take their tones from a stream of their own.
-  function hang(sub, wall, at, w, h, depth, hinge, colour) {
+  // flat: the door of a wall that cannot be cut (c.door's `live: 'flat'`) — the same leaf, hung on the wall's own
+  // face before the dark of the doorway, and swinging OUTWARD: there is no room behind it to swing into.
+  function hang(sub, wall, at, w, h, depth, hinge, colour, flat = false) {
     const own = makeRng(seed * 31 + 7);
     const pivot = new THREE.Group();
-    pivot.position.set(hinge * (w / 2 - 0.012), 0, -0.06);
+    pivot.position.set(hinge * (w / 2 - 0.012), 0, flat ? 0.045 : -0.06);
     const lw = w - 0.03;
     const dir = -hinge; // the leaf runs this way from its hinge
     const add = (geo, col, opts) => pivot.add(mesh(geo, col, opts));
@@ -546,7 +548,7 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
     for (const y of [h * 0.26, h * 0.74]) add(box(0.26, 0.05, 0.02), IRON, { x: dir * 0.13, y, z: 0.054, shadow: false }); // strap hinges
     add(box(0.035, 0.1, 0.04), IRON, { x: dir * (lw - 0.08), y: h * 0.53, z: 0.045 }); // the pull, at the free edge
     sub.add(pivot);
-    c.doors.push({ pivot, wall, at, w, h, depth, swing: -hinge });
+    c.doors.push({ pivot, wall, at, w, h, depth: flat ? 0 : depth, swing: flat ? hinge : -hinge, flat });
   }
 
   // A doorway. open: 0 shut … 1 standing open on the dark inside (in between,
@@ -558,17 +560,29 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
   // (doorway(), above) and a leaf hung on a hinge of its own, which swings
   // inward: c.doors holds it, village.js lifts it out of the row's bake, and
   // whoever lives here opens and shuts it (src/folk/).
+  // live: 'flat' is the same for a wall that cannot be cut (cob, stone, turf):
+  // no doorway is made — the dark of it stays a plane on the wall's face — and
+  // the leaf (or a hurdle, hinged like one) is hung before it and swings
+  // outward. Whoever goes in at it is lost to sight at the wall.
   c.door = (wall, at = 0, { w = 0.86, h = Math.min(1.55, S.eave - 0.18), open = 0, hinge = 1, kind = 'plank', colour = WOOD, lit = 0.7, step = true, live = false, depth = 1 } = {}) => {
     const sub = c.onWall(wall, at);
     const put = (geo, col, opts) => sub.add(mesh(geo, col, opts));
     holes.push({ wall, s0: at - w / 2 - 0.1, s1: at + w / 2 + 0.1, y0: -1, y1: h + 0.14 });
     const wide = kind === 'hurdle' ? 1 : open;
-    if (live) doorway(sub, wall, at, w, h, depth, lit);
-    else if (wide > 0) opening(sub, w, h, 0, h / 2, lit);
+    const flat = live === 'flat';
+    if (live && !flat) doorway(sub, wall, at, w, h, depth, lit);
+    else if (wide > 0 || flat) opening(sub, w, h, 0, h / 2, lit);
     // the frame: two jambs and a lintel, standing proud
     for (const s of [-1, 1]) put(box(0.1, h + 0.1, 0.09), tone(S.timber, 0.9 + rng() * 0.2), { x: s * (w / 2 + 0.05), y: h / 2 - 0.02, z: 0.03 });
     put(box(w + 0.34, 0.13, 0.1), tone(S.timber, 0.9 + rng() * 0.2), { y: h + 0.065, z: 0.035 });
-    if (kind === 'hurdle') {
+    if (kind === 'hurdle' && flat) {
+      // the hurdle, hung like a gate on the jamb it is tied to: the same hurdle, piece for piece
+      const pivot = new THREE.Group();
+      pivot.position.set(hinge * (w / 2 - 0.03), 0, 0.05);
+      wattle(pivot, w - 0.06, h * 0.52, -hinge * (w / 2 - 0.03), 0.02, 0);
+      sub.add(pivot);
+      c.doors.push({ pivot, wall, at, w, h, depth: 0, swing: hinge, flat: true });
+    } else if (kind === 'hurdle') {
       wattle(sub, w - 0.06, h * 0.52, 0, 0.02, 0.05);
     } else if (wide < 1 || live) {
       // the leaf: upright boards, ledged and braced; ajar, it covers less of
@@ -582,7 +596,7 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
       // the flat door of that `open` (so a live door's `open` must not change)
       const tones = Array.from({ length: n }, () => tone(colour, (0.82 + rng() * 0.28) * shade));
       if (live) {
-        hang(sub, wall, at, w, h, depth, hinge, colour);
+        hang(sub, wall, at, w, h, depth, hinge, colour, flat);
       } else {
         for (let i = 0; i < n; i++) put(box(lw / n - 0.012, h - 0.06, 0.05), tones[i], { x: x0 + (i + 0.5) * (lw / n), y: h / 2, z: 0.03 });
         for (const y of [h * 0.26, h * 0.74]) put(box(lw - 0.04, 0.11, 0.03), tone(WOOD_DARK, shade), { x: x0 + lw / 2, y, z: 0.066 });

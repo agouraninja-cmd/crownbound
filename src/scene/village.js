@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAYOUT, houseToWorld } from './layout.js';
 import { bake, bakeDeep } from './meshUtils.js';
+import { skinFigure } from '../folk/skin.js';
 import { raiseHouse, houseColliders, turnedRect } from './cottage.js';
 import { HOUSES } from './houses/index.js';
 
@@ -10,7 +11,8 @@ import { HOUSES } from './houses/index.js';
 // kits, stood on its plot, and baked into the row it belongs to — a couple of
 // draw calls a row, however much stands in the yards. Returns
 //   group      everything that never moves, to add to the scene
-//   live       the few parts that do (a live door's leaf), in a group of their own
+//   live       the few parts that do (every house's door leaf), in a group of their own — drawn as ONE mesh:
+//              the leaves are folded into a single skin whose bones are their hinges (src/folk/skin.js)
 //   colliders  one turned rect a house, and whatever in its yard stops a man
 //   smokes     [{ x, y, z }] where a lit hearth's smoke leaves a roof
 //   setNight   (0 day … 1 night) lights the doorways and windows from within
@@ -19,8 +21,9 @@ import { HOUSES } from './houses/index.js';
 //   sight      (x, y, z, dx, dy, dz, length) how far a line is clear of the houses — the camera's guard
 //   houses     [{ id, x, z, floor }] as stood (the smoke suite reads it)
 //   places     { [house id]: { [name]: { x, y, z, facing } } } the places a house marks for its people (c.mark)
-//   doors      { [house id]: { pivot, swing, x, z, y, facing, w, h, depth } } its live door: turn pivot.rotation.y
-//              to swing × angle to open it; (x, z) the middle of its threshold, y its floor, facing the way out
+//   doors      { [house id]: { pivot, swing, x, z, y, facing, w, h, depth, flat, hold } } its live door: hold(who, angle)
+//              stands it that far open; (x, z) the middle of its threshold, y its floor, facing the way out;
+//              flat: no doorway is cut behind it (cottage.js `live: 'flat'`) — whoever goes in is lost at the wall
 
 const SMALL = 0.36; // nothing shorter than this on every side throws a shadow worth drawing
 const EAVE = 0.3; // how far the thatch overhangs the walls, near enough
@@ -107,7 +110,7 @@ export function buildVillage(terrainHeight, today = {}) {
       live.add(mount);
       const out = d.wall === 'back' ? -1 : 1; // (doorway() cuts front and back walls only)
       const sill = houseToWorld(plot, d.at, (out * plot.width) / 2);
-      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, hold: shareDoor(d.pivot, d.swing) };
+      doors[plot.id] = { pivot: d.pivot, swing: d.swing, x: sill.x, z: sill.z, y: floor, facing: plot.rotY + (out < 0 ? Math.PI : 0), w: d.w, h: d.h, depth: d.depth, flat: !!d.flat, hold: shareDoor(d.pivot, d.swing) };
     }
     for (const [name, m] of Object.entries(c.marks)) {
       const p = houseToWorld(plot, m.u, m.v);
@@ -124,6 +127,20 @@ export function buildVillage(terrainHeight, today = {}) {
   }
   // each row one batch; its small pieces are shaded but throw no shadow (the sun draws far less)
   for (const row of rows.values()) bakeDeep(row, { smallBelow: SMALL });
+
+  // Every house's door leaf turns on a hinge of its own — two dozen leaves, and as many meshes twice over if each
+  // were drawn alone. They are folded into ONE skin whose bones are the hinges (the pivots go on being turned by
+  // whoever lives there, exactly as before). It throws no shadow — a leaf's own is next to nothing, and the sun
+  // would draw every one of them again — and is never culled: the village is all about the eye.
+  let cloth = null;
+  live.traverse((o) => {
+    if (o.isMesh && !cloth) cloth = o.material;
+  });
+  if (cloth) {
+    const leaves = skinFigure(live, cloth, { wear: cloth.clone(), shadow: false });
+    leaves.name = 'village-leaves';
+    leaves.frustumCulled = false;
+  }
 
   // every doorway and window in the village is one unlit mesh; night relights it
   let lit = null;

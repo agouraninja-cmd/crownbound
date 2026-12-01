@@ -7,6 +7,7 @@
 //   &all=1                         stand the other houses round it too
 //   &man=0                         leave out the man who stands by the door for scale
 //   &door=1.5                      swing a live door's leaf this far open (radians; 0 shut)
+//   &plan=1                        the yard from straight above, a numbered line at every whole u and v (add marks=1 for colliders)
 import * as THREE from 'three';
 import { createSky } from '../../src/scene/sky.js';
 import { terrainHeight, grassTint } from '../../src/scene/terrain.js';
@@ -170,8 +171,56 @@ if (q.get('marks')) {
   scene.add(yard);
 }
 
+// plan=1: the yard measured — a line at every whole u and v of the house's own frame (u = 0 and v = 0 in yellow,
+// each line numbered at its ends), to be looked at from straight above (it sets the one view itself)
+const plan = q.get('plan');
+if (plan) {
+  const [u0, v0, u1, v1] = plot.yard;
+  const m = 1.5; // how far beyond the yard the lines run
+  const up = 0.1;
+  const line = (a, b, colour) => {
+    const pts = [a, b].map(([u, v]) => {
+      const p = houseToWorld(plot, u, v);
+      return new THREE.Vector3(p.x, Math.max(terrainHeight(p.x, p.z), floor) + up, p.z);
+    });
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: colour, depthTest: false, transparent: true, opacity: colour === 0xffe14a ? 0.95 : 0.5 }));
+    l.renderOrder = 10;
+    scene.add(l);
+  };
+  const label = (text, u, v, colour = '#fff') => {
+    const cv = document.createElement('canvas');
+    cv.width = 96;
+    cv.height = 48;
+    const ctx = cv.getContext('2d');
+    ctx.font = 'bold 34px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#000';
+    ctx.strokeText(text, 48, 24);
+    ctx.fillStyle = colour;
+    ctx.fillText(text, 48, 24);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+    const p = houseToWorld(plot, u, v);
+    sp.position.set(p.x, floor + 6, p.z);
+    sp.scale.set(0.8, 0.4, 1);
+    sp.renderOrder = 11;
+    scene.add(sp);
+  };
+  for (let u = Math.ceil(u0 - m); u <= u1 + m; u++) {
+    line([u, v0 - m], [u, v1 + m], u === 0 ? 0xffe14a : 0xffffff);
+    label(`u${u}`, u, v1 + m + 0.3, '#ffe14a');
+    label(`u${u}`, u, v0 - m - 0.3, '#ffe14a');
+  }
+  for (let v = Math.ceil(v0 - m); v <= v1 + m; v++) {
+    line([u0 - m, v], [u1 + m, v], v === 0 ? 0xffe14a : 0xffffff);
+    label(`v${v}`, u0 - m - 0.45, v, '#9fe8ff');
+    label(`v${v}`, u1 + m + 0.45, v, '#9fe8ff');
+  }
+}
+
 // bearing, elevation (degrees), distance, and the height looked at
-const VIEWS = (q.get('views') || '32,10,11.5,1.5;212,12,11.5,1.5;-55,38,15,1;0,6,6.5,1.3')
+const VIEWS = plan ? [[0, 90, 30, 0]] : (q.get('views') || '32,10,11.5,1.5;212,12,11.5,1.5;-55,38,15,1;0,6,6.5,1.3')
   .split(';')
   .map((s) => s.split(',').map(Number));
 const camera = new THREE.PerspectiveCamera(55, W / 2 / (H / 2), 0.1, 1000);
@@ -180,6 +229,18 @@ const cols = VIEWS.length > 1 ? 2 : 1;
 const rowsN = Math.ceil(VIEWS.length / cols);
 renderer.setScissorTest(true);
 renderer.info.autoReset = false;
+// (the plan's own eye: straight down, no perspective, the house's front toward the foot of the picture and +u to the right)
+const planCam = (() => {
+  if (!plan) return null;
+  const [u0, v0, u1, v1] = plot.yard;
+  const mid = houseToWorld(plot, (u0 + u1) / 2, (v0 + v1) / 2);
+  const half = Math.max((u1 - u0) / 2 + 2.6, ((v1 - v0) / 2 + 2.4) * (W / H));
+  const cam = new THREE.OrthographicCamera(-half, half, half * (H / W), -half * (H / W), 0.1, 200);
+  cam.position.set(mid.x, floor + 40, mid.z);
+  cam.up.set(-Math.sin(plot.rotY), 0, -Math.cos(plot.rotY));
+  cam.lookAt(mid.x, floor, mid.z);
+  return cam;
+})();
 VIEWS.forEach(([bearing, elev, dist, lookY = 1.4], i) => {
   const a = plot.rotY + (bearing * Math.PI) / 180; // bearing 0 looks at the front
   const e = (elev * Math.PI) / 180;
@@ -189,14 +250,14 @@ VIEWS.forEach(([bearing, elev, dist, lookY = 1.4], i) => {
   camera.lookAt(plot.x, floor + lookY, plot.z);
   camera.aspect = W / cols / (H / rowsN);
   camera.updateProjectionMatrix();
-  sky.update(0.016, focus, camera);
+  sky.update(0.016, focus, planCam ?? camera);
   const vw = W / cols;
   const vh = H / rowsN;
   const vx = (i % cols) * vw;
   const vy = H - (Math.floor(i / cols) + 1) * vh;
   renderer.setViewport(vx, vy, vw, vh);
   renderer.setScissor(vx, vy, vw, vh);
-  renderer.render(scene, camera);
+  renderer.render(scene, planCam ?? camera);
 });
 report.calls = Math.round(renderer.info.render.calls / VIEWS.length);
 

@@ -8,8 +8,9 @@ import * as THREE from 'three';
 // its oak still pale and its thatch still gold — and the builders' leavings lie
 // about it: the pit the daub was trodden in, the chips where the frame was
 // hewn, a hurdle and a bundle of rods that were not wanted, stones over from
-// the footing, the ladder still at the eave. Nobody lives in it: the hearth is
-// not laid, and it stands dark after nightfall.
+// the footing, the ladder still at the eave. The hearth is not laid, and it
+// stands dark after nightfall — though the young builder sleeps in it already
+// (src/folk/households.js).
 
 const DAUB_NEW = 0xcdb78a; // daub put up this summer, still clean
 const DAUB_WET = 0x7e623a; // the same stuff, wet in the pit
@@ -157,7 +158,7 @@ export default {
     // the thatch is cut close and square at the eaves: it has not had a winter to grow shaggy in
     // (and the toft ends hard behind the back wall, with no room for more)
     c.shell({ eave: 1.75, pitch: 51, walls: 'daub', wash: DAUB_NEW, frame: 'box', timber: TIMBER.new, roof: 'gable', thatch: 'new', over: 0.22 });
-    c.door(...c.plot.door, { colour: DOOR });
+    c.door(...c.plot.door, { colour: DOOR, live: true, lit: 0 }); // (no hearth yet: no fire shows through it)
     // two small windows, each set square between the rail and the plate, and shuttered: the house is shut up till it is wanted
     c.window('front', -1.4, { h: 0.28, y: 1.38, shutter: 'shut', bars: 0 });
     c.window('back', 1.4, { h: 0.28, y: 1.38, shutter: 'shut', bars: 0 });

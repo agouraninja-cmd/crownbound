@@ -66,6 +66,15 @@ export const MAN_LOOK = {
   iron: 0x6c6f72,
   straw: 0xd3b45e,
   bond: 0x8f7236,
+  // For the householders (src/folk/householder.js) — each left as it is, he is the thatcher:
+  pads: true, // leather pads strapped over his knees
+  palm: true, // a leather palm on his right hand
+  cape: true, // his hood thrown back: its cape over his shoulders, the hood lying on his back
+  head: 'coif', // what he wears on it: 'coif' · 'bare' (his own hair) · 'hood' (the hood up) · 'hat' (a broad straw hat) · 'cap' (a felt cap)
+  chin: 'short', // his beard's cut: 'short' · 'long' (an old man's) · 'none' (shaven, or too young)
+  hair: 0x5a4632,
+  apron: null, // a colour: a leather apron from his chest to his knees (a wright's, a potter's)
+  sleeves: 'long', // or 'rolled': his forearms bare
 };
 const EYE = 0x241a12;
 
@@ -92,8 +101,10 @@ export function buildMan(look = {}) {
     const shin = new THREE.Group();
     shin.position.y = -M.thigh;
     shin.add(mesh(ball(0.05, 6, 4), L.hose)); // the knee
-    shin.add(mesh(box(0.105, 0.11, 0.035), L.leather, { y: -0.01, z: 0.05 })); // the pad strapped over it
-    shin.add(mesh(box(0.11, 0.018, 0.1), tone(L.leather, 0.8), { y: -0.05, z: 0.012 })); // …and its strap
+    if (L.pads) {
+      shin.add(mesh(box(0.105, 0.11, 0.035), L.leather, { y: -0.01, z: 0.05 })); // the pad strapped over it
+      shin.add(mesh(box(0.11, 0.018, 0.1), tone(L.leather, 0.8), { y: -0.05, z: 0.012 })); // …and its strap
+    }
     shin.add(mesh(cyl(0.048, 0.038, M.shin), L.hose, { y: -M.shin / 2 }));
     const foot = new THREE.Group();
     foot.position.y = -M.shin;
@@ -110,11 +121,23 @@ export function buildMan(look = {}) {
   body.add(chest);
   chest.add(flat(mesh(cyl(0.17, 0.15, 0.32, 10), L.tunic, { y: 0.16 }), 0.72));
   // the hood thrown back: a cape over his shoulders, and the hood itself lying on his back
-  chest.add(flat(mesh(cyl(0.11, 0.235, 0.12, 10), L.hood, { y: 0.34 }), 0.8));
-  chest.add(flat(mesh(cyl(0.1, 0.12, 0.05, 8), tone(L.hood, 0.9), { y: 0.41 }), 0.85));
-  const hoodBack = mesh(new THREE.ConeGeometry(0.1, 0.22, 6), tone(L.hood, 0.92), { y: 0.3, z: -0.15, rx: Math.PI + 0.5 });
-  hoodBack.scale.z = 0.6;
-  chest.add(hoodBack);
+  if (L.cape || L.head === 'hood') {
+    chest.add(flat(mesh(cyl(0.11, 0.235, 0.12, 10), L.hood, { y: 0.34 }), 0.8));
+    chest.add(flat(mesh(cyl(0.1, 0.12, 0.05, 8), tone(L.hood, 0.9), { y: 0.41 }), 0.85));
+  } else {
+    chest.add(flat(mesh(cyl(0.1, 0.2, 0.09, 10), L.tunic, { y: 0.355 }), 0.78)); // his shoulders, in the tunic alone
+    chest.add(flat(mesh(cyl(0.075, 0.1, 0.04, 8), tone(L.tunic, 0.86), { y: 0.41 }), 0.85)); // …and its neck
+  }
+  if (L.cape && L.head !== 'hood') {
+    const hoodBack = mesh(new THREE.ConeGeometry(0.1, 0.22, 6), tone(L.hood, 0.92), { y: 0.3, z: -0.15, rx: Math.PI + 0.5 });
+    hoodBack.scale.z = 0.6;
+    chest.add(hoodBack);
+  }
+  if (L.apron !== null) {
+    // a leather apron: a bib on his chest, and its skirt hung from the belt to his knees
+    chest.add(mesh(box(0.2, 0.2, 0.014), L.apron, { y: 0.17, z: 0.128, rx: -0.03 }));
+    body.add(mesh(box(0.27, 0.3, 0.014), tone(L.apron, 0.94), { y: -0.07, z: 0.158, rx: -0.14 }));
+  }
 
   const makeArm = (s) => {
     const upper = new THREE.Group();
@@ -123,8 +146,13 @@ export function buildMan(look = {}) {
     upper.add(mesh(ball(0.052, 6, 4), tone(L.tunic, 0.95), { y: -M.upperArm }));
     const fore = new THREE.Group();
     fore.position.y = -M.upperArm;
-    fore.add(mesh(cyl(0.048, 0.04, 0.18), L.tunic, { y: -0.09 }));
-    fore.add(mesh(box(0.072, 0.09, 0.075), s < 0 ? L.leather : L.skin, { y: -M.forearm })); // his right in its leather palm
+    if (L.sleeves === 'rolled') {
+      fore.add(mesh(cyl(0.043, 0.038, 0.18), L.skin, { y: -0.1 })); // his forearm, bare
+      fore.add(mesh(cyl(0.056, 0.054, 0.045), tone(L.tunic, 0.9), { y: -0.012 })); // …the sleeve pushed up
+    } else {
+      fore.add(mesh(cyl(0.048, 0.04, 0.18), L.tunic, { y: -0.09 }));
+    }
+    fore.add(mesh(box(0.072, 0.09, 0.075), s < 0 && L.palm ? L.leather : L.skin, { y: -M.forearm })); // his right in its leather palm
     fore.add(mesh(box(0.03, 0.05, 0.035), tone(L.skin, 0.94), { x: -s * 0.042, y: -M.forearm + 0.012, z: 0.03 })); // the thumb
     upper.add(fore);
     chest.add(upper);
@@ -192,14 +220,37 @@ export function buildMan(look = {}) {
   }
   head.add(mesh(box(0.04, 0.06, 0.05), tone(L.skin, 0.9), { y: 0.135, z: 0.152 })); // a broad nose
   // His beard: short, grey through brown, from ear to ear under the jaw — and the mouth set in it.
-  const beard = mesh(new THREE.SphereGeometry(0.152, 8, 5, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.4), L.beard, { y: 0.15, z: 0.012 });
-  beard.scale.set(1.0, 1.15, 1.02);
-  head.add(beard);
-  head.add(mesh(box(0.1, 0.03, 0.03), tone(L.beard, 1.1), { y: 0.095, z: 0.14 })); // the moustache
+  if (L.chin !== 'none') {
+    const beard = mesh(new THREE.SphereGeometry(0.152, 8, 5, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.4), L.beard, { y: 0.15, z: 0.012 });
+    beard.scale.set(1.0, L.chin === 'long' ? 1.5 : 1.15, 1.02);
+    head.add(beard);
+    head.add(mesh(box(0.1, 0.03, 0.03), tone(L.beard, 1.1), { y: 0.095, z: 0.14 })); // the moustache
+    if (L.chin === 'long') head.add(mesh(new THREE.ConeGeometry(0.075, 0.2, 5), tone(L.beard, 1.06), { y: -0.07, z: 0.1, rx: Math.PI - 0.25 })); // …and the length of it, down on his chest
+  }
   mouth.add(mesh(box(0.05, 0.012, 0.02), L.lips, { y: -0.006, shadow: false }));
-  // the coif: close linen over the crown and the ears' tops, its strings tied under his chin
-  head.add(mesh(new THREE.SphereGeometry(0.158, 8, 5, 0, Math.PI * 2, 0, 1.25), L.coif, { y: 0.16, rx: -0.12 }));
-  for (const s of [-1, 1]) head.add(mesh(box(0.012, 0.13, 0.012), tone(L.coif, 0.92), { x: s * 0.11, y: 0.06, z: 0.06, rz: s * 0.35, shadow: false }));
+  if (L.head === 'coif') {
+    // the coif: close linen over the crown and the ears' tops, its strings tied under his chin
+    head.add(mesh(new THREE.SphereGeometry(0.158, 8, 5, 0, Math.PI * 2, 0, 1.25), L.coif, { y: 0.16, rx: -0.12 }));
+    for (const s of [-1, 1]) head.add(mesh(box(0.012, 0.13, 0.012), tone(L.coif, 0.92), { x: s * 0.11, y: 0.06, z: 0.06, rz: s * 0.35, shadow: false }));
+  } else if (L.head === 'hood') {
+    // the hood up: close about his face, a point hanging behind
+    head.add(mesh(new THREE.SphereGeometry(0.168, 8, 5, 0, Math.PI * 2, 0, 1.75), L.hood, { y: 0.158, z: -0.012, rx: -0.3 }));
+    head.add(mesh(cyl(0.125, 0.14, 0.12, 9), tone(L.hood, 0.94), { y: 0.03, z: -0.008 }));
+    head.add(mesh(new THREE.ConeGeometry(0.06, 0.2, 5), tone(L.hood, 0.9), { y: 0.1, z: -0.21, rx: -2.3 }));
+  } else {
+    // his own hair: a cap of it over the crown and down to the nape
+    head.add(mesh(new THREE.SphereGeometry(0.157, 8, 5, 0, Math.PI * 2, 0, 1.35), L.hair, { y: 0.158, rx: -0.42 }));
+    head.add(mesh(box(0.2, 0.1, 0.06), tone(L.hair, 0.92), { y: 0.09, z: -0.125 }));
+    if (L.head === 'hat') {
+      // a broad hat of plaited straw, for the sun
+      head.add(mesh(cyl(0.3, 0.31, 0.02, 10), L.straw, { y: 0.262, rx: -0.06 }));
+      head.add(mesh(cyl(0.12, 0.15, 0.1, 8), tone(L.straw, 0.94), { y: 0.31, rx: -0.06 }));
+    } else if (L.head === 'cap') {
+      // a felt cap, close and round, its edge turned up
+      head.add(mesh(new THREE.SphereGeometry(0.162, 8, 4, 0, Math.PI * 2, 0, 1.05), L.hood, { y: 0.17, rx: -0.1 }));
+      head.add(mesh(cyl(0.166, 0.166, 0.035, 9), tone(L.hood, 0.86), { y: 0.25, rx: -0.1 }));
+    }
+  }
 
   bake(group);
   const cloth = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -258,7 +309,13 @@ const SPAR_HANDS = { rod: [0.07, 0.12, 0.3], hookUp: [-0.02, 0.36, 0.3], hookDow
 // Walking is measured as hers is: from how the group was moved since the last
 // step, so a planted foot keeps to the ground. SITTING NEVER MOVES HIS FEET:
 // stand the group where his feet go, `seatBack` before the seat's middle.
-export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random() * 1e4 } = {}) {
+//
+// For the householders (src/folk/householder.js), three things more, each nothing unless asked for:
+//   chores   a chore layer (chores.js createChores) — then intent.chore names the work he is at
+//   stoop    how far an old man's back is bent, always (radians)
+//   intent.duck  0…1: he bows under a low lintel
+// …and he may be built smaller or taller: scale the group, and his stride is measured in his own lengths.
+export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random() * 1e4, chores = null, stoop: bent = 0 } = {}) {
   const { group, body, legs, chest, arms, head, eyes, mouth, leggett, handful, rod, hook, shouldered, cloth } = rig;
   const seatBack = 0.27;
   let roll = seed;
@@ -286,6 +343,8 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
   let nodT = -1;
   let blinkIn = 1.5;
   let blink = 0;
+  let duck01 = 0; // bowed under a lintel
+  const choreState = { seated: false, standing: true, still: true };
   const foot = FEET.map((x) => ({ x, z: M.footZ, yaw: 0, fx: x, fz: M.footZ, fyaw: 0, down: true }));
   // on a ladder, each limb's rung: the rung it is on or bound for, where it set out from, and how far it has got
   const holds = [0, 1, 2, 3].map(() => ({ idx: null, from: new THREE.Vector3(), now: new THREE.Vector3(), k: 1 }));
@@ -340,9 +399,10 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
   }
 
   function update(dt, intent = {}) {
-    const { ladder = null, lean = null, work = null, carry = false, stoop = null, seat = 0, spars = false, gaze = null, speak = false } = intent;
+    const { ladder = null, lean = null, work = null, carry = false, stoop = null, seat = 0, spars = false, gaze = null, speak = false, chore = null, duck = 0 } = intent;
     t += dt;
     const k = (rate) => 1 - Math.exp(-dt * rate);
+    const size = group.scale.y || 1; // (a smaller man covers the same ground in more steps)
     climb01 += ((ladder ? 1 : 0) - climb01) * k(9);
     stoop01 += ((stoop ? 1 : 0) - stoop01) * k(5);
     work01 += ((work && ladder ? 1 : 0) - work01) * k(4);
@@ -364,8 +424,8 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       const dz = group.position.z - last.z;
       const sin = Math.sin(group.rotation.y);
       const cos = Math.cos(group.rotation.y);
-      ahead = dx * sin + dz * cos;
-      aside = dx * cos - dz * sin;
+      ahead = (dx * sin + dz * cos) / size;
+      aside = (dx * cos - dz * sin) / size;
       turned = wrap(group.rotation.y - last.yaw);
     }
     if (!last) last = { x: 0, z: 0, yaw: 0 };
@@ -384,15 +444,26 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       else settle = false;
     }
     reachOut += ((moving && covered > 0 ? Math.max(0, ahead) / covered : 0) - reachOut) * k(8);
+    // his chore, if he has one in hand: how far into it he is, and the pose it asks
+    duck01 += (duck - duck01) * k(7);
+    let ck = 0;
+    if (chores) {
+      choreState.seated = seat01 > 0.97;
+      choreState.standing = seat01 < 0.03 && climb01 < 0.03;
+      choreState.still = going < 0.15;
+      chores.step(dt, chore, choreState);
+      ck = chores.k;
+    }
+    const crouch = Math.min(1, (ck ? ck * chores.pose.crouch : 0) + duck01 * 0.8); // 0 upright … 1 his knees well bent
 
     // ----- the hips -----
     const beat = Math.cos(4 * Math.PI * phase);
     const side = Math.sin(2 * Math.PI * (phase - DUTY / 2));
     const pump = Math.cos(2 * Math.PI * phase);
     const tip = side * 0.025 * going * (1 - climb01);
-    const standY = M.hip - 0.025 - (0.008 + 0.008 * beat) * going - 0.17 * stoop01;
+    const standY = M.hip - 0.025 - (0.008 + 0.008 * beat) * going - 0.17 * stoop01 - 0.3 * crouch;
     const sitY = seatHeight + M.sitRise;
-    body.position.set(0, standY + (sitY - standY) * seat01, -seatBack * seat01 - 0.06 * stoop01);
+    body.position.set(0, standY + (sitY - standY) * seat01, -seatBack * seat01 - 0.06 * stoop01 - 0.1 * crouch);
     body.rotation.set(0, 0, tip);
     body.updateMatrix();
     group.updateMatrixWorld(true);
@@ -483,7 +554,7 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
 
     // ----- the spine -----
     const breath = Math.sin(t * 1.15);
-    const lean_ = leanNow + 0.35 * Math.sin(Math.PI * seatK) * (seat ? 1 : 1) + 0.06 * spar01;
+    const lean_ = leanNow + 0.35 * Math.sin(Math.PI * seatK) * (seat ? 1 : 1) + 0.06 * spar01 + bent + (ck ? ck * chores.pose.lean : 0) + 0.6 * duck01;
     // ----- where he looks: his head, and his shoulders a part of the way -----
     let yaw = 0;
     let pitch = 0.05 + 0.3 * spar01 + 0.25 * work01;
@@ -501,7 +572,8 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
         pitch = clamp(-Math.atan2(v.y, Math.hypot(v.x, v.z)) - lean_, -HEAD_TILT, HEAD_TILT);
       }
     }
-    chestYaw += (turn - chestYaw) * k(3.2);
+    if (ck) turn += ck * chores.pose.twist; // (the work turns his shoulders too)
+    chestYaw += (turn - chestYaw) * k(ck > 0.5 ? 9 : 3.2);
     headYaw += (yaw - headYaw) * k(6);
     headPitch += (pitch - headPitch) * k(5);
     chest.rotation.set(lean_ + breath * 0.014 + 0.03 * going, chestYaw - pump * 0.07 * going, Math.sin(t * 0.57 + 1.1) * 0.012 - tip * 0.7, 'YXZ');
@@ -570,10 +642,15 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       want[0].y += (0.05 + Math.sin(t * 4.7) * 0.025) * speak01;
       want[0].z += (0.06 + Math.sin(t * 3.1 + 1) * 0.02) * speak01;
     }
+    if (ck > 0.01) {
+      // his chore's own places for his hands (written from his feet: brought into the body's frame)
+      for (let i = 0; i < 2; i++) if (chores.pose.has[i]) want[i].lerp(chores.target(i, body.position, v), ck);
+    }
     for (let i = 0; i < 2; i++) {
-      hands[i].lerp(want[i], k(climb01 > 0.5 || work01 > 0.5 ? 30 : 10));
+      hands[i].lerp(want[i], k(climb01 > 0.5 || work01 > 0.5 || (ck > 0.5 && chores.pose.quick) ? 30 : ck > 0.5 ? 14 : 10));
       reachArm(i, v.copy(hands[i]).sub(chest.position).applyQuaternion(unlean));
     }
+    if (chores) chores.place(hands);
     leggett.visible = work01 > 0.5;
     shouldered.visible = carry01 > 0.5;
     rod.visible = hook.visible = spar01 > 0.4;
@@ -612,7 +689,9 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       nodT = 0;
     },
     // set down at once, with nothing to ease from (a load, or a place given at once)
-    reset({ seat = 0, ladder = null, spars = false, work = null } = {}) {
+    reset({ seat = 0, ladder = null, spars = false, work = null, chore = null } = {}) {
+      chores?.reset(chore);
+      duck01 = 0;
       last = null;
       settle = false;
       reachOut = 0;
@@ -626,8 +705,9 @@ export function createManAnimator(rig, { seatHeight = 0.385, seed = Math.random(
       spar01 = spars && seat ? 1 : 0;
       going = speak01 = stoop01 = carry01 = 0;
       for (let i = 0; i < 2; i++) hands[i].set(...(seat ? HANDS.knees[i] : HANDS.hang[i]));
-      update(0, { seat, ladder, spars, work });
-      update(0, { seat, ladder, spars, work });
+      update(0, { seat, ladder, spars, work, chore });
+      if (chores?.k) for (let i = 0; i < 2; i++) if (chores.pose.has[i]) hands[i].copy(chores.target(i, body.position, v)); // set down at his work: his hands are on it already
+      update(0, { seat, ladder, spars, work, chore });
       group.updateMatrixWorld(true);
     },
     headAt(out) {

@@ -30,7 +30,7 @@ const PORT = Number(process.env.SMOKE_PORT) || 5199;
 // on her bench to call out to a man a scenario walks past: she would follow
 // the clock otherwise. The `neighbour` scenario brings her out itself. The
 // thatcher likewise (?thatcher=in): only the `thatcher` scenario has him out.
-const NOON = '&hour=13&flaxwife=in&clerkwife=in&thatcher=in'; // (the folk all kept indoors: nobody greets a man the suite walks past)
+const NOON = '&hour=13&flaxwife=in&clerkwife=in&thatcher=in&village=in'; // (the folk all kept indoors — the householders too: nobody greets a man the suite walks past, stands in his way or takes his E)
 const DAY = `${NOON}&intro=0`;
 // SMOKE_WAIT=load waits for the page's load event instead of a quiet network.
 // Where the software renderer keeps the page busy without a pause (a cloud
@@ -3056,7 +3056,7 @@ try {
     // (cart.hurry) where the walk itself is not what is being checked.
     // 0) opened at seven in the morning: her pitch empty — no cart, no prompt,
     //    and no nod to him from nobody
-    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&clerkwife=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=cart&hour=7&flaxwife=in&clerkwife=in&village=in&intro=0`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
     await new Promise((r) => setTimeout(r, 1200));
@@ -5306,7 +5306,7 @@ try {
     // 12) left to the clock: to a stranger she is out at midday, and abed at night
     for (const [hour, where] of [[13, 'bench'], [23, 'within']]) {
       await page.evaluate(() => localStorage.clear());
-      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=neighbour&hour=${hour}&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
       await wait(2200);
       const byClock = await see();
       want(byClock.where === where && byClock.shown === (where === 'bench'), `at ${hour} o'clock a stranger finds her ${byClock.where}`);
@@ -5350,7 +5350,7 @@ try {
       if (!ok) errors.push(`miller: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=miller&market=0&village=in${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game);
       await wait(1500);
       // the rats are put out of the yard: this is about the miller, and a bite would move the player
@@ -5524,7 +5524,7 @@ try {
       if (!ok) errors.push(`shed: ${what}`);
     };
     const load = async (query) => {
-      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(`http://localhost:${PORT}/?smoke=shed&market=0&flaxwife=in&village=in&intro=0${query}`, { waitUntil: WAIT, timeout: 40000 });
       await until(() => !!window.__game);
       await wait(1500);
       // the rats are put out of the yard, and the player well away from it: nobody keeps the miller company
@@ -5811,7 +5811,7 @@ try {
     want(s.leaf > 0.3 && s.leaf < 1, `his door not left ajar behind him (${s.leaf.toFixed(2)})`);
 
     // 6) a load at night finds him home and abed, with no word said of it
-    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerk&hour=23&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
     await wait(2500);
     s = await st();
     console.log('loaded at 23:00:', JSON.stringify(s));
@@ -5924,7 +5924,7 @@ try {
     // 2) kept within by the suite's own address (as every other scenario has her); then out on her bench
     let s = await see();
     want(s.where === 'within' && !s.shown && !s.solid, `?clerkwife=in did not keep her within ${JSON.stringify({ where: s.where, shown: s.shown })}`);
-    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&intro=0`, { waitUntil: WAIT, timeout: 40000 });
+    await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&hour=13&flaxwife=in&clerkwife=out&village=in&intro=0`, { waitUntil: WAIT, timeout: 40000 });
     await wait(2500);
     await watchToasts();
     s = await see();
@@ -6206,7 +6206,7 @@ try {
     want(R.courses === 24 && R.first === 12, `the roof's config disagrees with the house's eight strakes (${JSON.stringify(R)})`);
 
     // 1) a blank save: twelve courses down, and he is up his ladders at his work (pinned there, at ten in the morning)
-    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&thatcher=roof&hour=10&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&thatcher=roof&hour=10&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
     await wait(2500);
     await page.evaluate(() => {
       window.__toastLog = [];
@@ -6373,13 +6373,506 @@ try {
       g.getState().thatch = { begun: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
       localStorage.setItem('crownbound_save', JSON.stringify(g.getState()));
     });
-    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&hour=10&flaxwife=in&intro=0`, { waitUntil: WAIT });
+    await page.goto(`http://localhost:${PORT}/?smoke=thatcher&hour=10&flaxwife=in&village=in&intro=0`, { waitUntil: WAIT });
     await wait(2500);
     s = await st();
     console.log('the roof done:', JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where, done: s.done }));
     want(s.laid === R.courses && !s.ladders && s.done && s.where === 'stool', `the roof done ${JSON.stringify({ laid: s.laid, ladders: s.ladders, where: s.where })}`);
     t = await page.evaluate(() => window.__game.folk.roofReport().join(' '));
     want(t.startsWith('Done.'), `the finished roof's report: "${t}"`);
+  }
+
+  if (scenario === 'households') {
+    // The householders: the folk of the other twenty-one houses (src/folk/
+    // householder.js). Who they are and what they say, checked whole; their
+    // day by the clock (pure); kept indoors by the suite's own address; out at
+    // their work at one in the afternoon — each drawn as one mesh, solid, at
+    // the chore of their station, every spot of theirs free ground with a way
+    // to it; a stranger's meeting and a neighbour's visit (the answer reads his
+    // day); a nod told of, but not twice in a breath; the walk between two
+    // stations, and a word on the way; the evening's ease and the night; a
+    // knock answered through the door; the Proving Ground's commands. A talk
+    // pays nothing.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`households: ${what}`);
+    };
+    const until = (fn, arg, ms = 20000) => page.waitForFunction(fn, { timeout: ms, polling: 'raf' }, arg).then(() => true, () => false);
+    const address = (query) => `http://localhost:${PORT}/?smoke=households&flaxwife=in&clerkwife=in&thatcher=in&intro=0${query}`;
+    const watchToasts = () =>
+      page.evaluate(() => {
+        window.__toastLog = [];
+        new MutationObserver((ms) => {
+          for (const m of ms) for (const n of m.addedNodes) window.__toastLog.push(n.textContent);
+        }).observe(document.getElementById('toasts'), { childList: true });
+      });
+    const toastsSeen = () => page.evaluate(() => window.__toastLog.join(' | '));
+    const everyone = () => page.evaluate(() => window.__game.householders.map((h) => ({ id: h.spec.id, spot: h.spot.kind, drawn: Math.abs(window.__game.village.doors[h.spec.id].pivot.rotation.y), ...h.state() })));
+    const one = (id) => page.evaluate((id) => {
+      const g = window.__game;
+      const h = g.householders.find((x) => x.spec.id === id);
+      const s = g.getState();
+      return {
+        ...h.state(), spot: h.spot.kind, visiting: g.folk.visiting(), enabled: g.player.isEnabled(),
+        toHim: Math.cos(h.state().facing - Math.atan2(g.player.pos.x - h.at().x, g.player.pos.z - h.at().z)),
+        far: Math.hypot(g.player.pos.x - h.at().x, g.player.pos.z - h.at().z),
+        met: s.folk?.[id]?.met ?? null, deeds: s.history.length, deed: s.history.at(-1) ?? null,
+        purse: JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]), stamina: s.stamina.current,
+      };
+    }, id);
+    // stand him a couple of paces from one of them, on the freest ground about, turned to them, the eye behind him
+    const standBy = (id, paces = 1.9) =>
+      page.evaluate(({ id, paces }) => {
+        const g = window.__game;
+        const h = g.householders.find((x) => x.spec.id === id);
+        const p = h.at();
+        let best = null;
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const q = { x: p.x + Math.sin(a) * paces, z: p.z + Math.cos(a) * paces };
+          const gap = h.yard.gapAt(q.x, q.z);
+          if (!best || gap > best.gap) best = { ...q, gap, a };
+        }
+        g.player.respawn(best.x, best.z);
+        g.player.faceToward(p.x, p.z);
+        g.orbitCam.setView(best.a + 0.5, 0.22, 5);
+        return best.gap;
+      }, { id, paces });
+    // a line of the talk written out and ready for its answer
+    const line = async (has = '') => {
+      const ok = await until((w) => {
+        const t = window.__game.folk.talkShown();
+        return !!t && !t.call && t.written && t.text.includes(w);
+      }, has, 20000);
+      await wait(420);
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    const reply = (n) => page.keyboard.press(`Digit${n}`);
+    const talkOver = () => until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
+
+    // 0) who they are, what they say, and their day by the clock — all of it, on the page the suite opens (the
+    //    villagers kept in)
+    const pure = await page.evaluate(() => {
+      const g = window.__game;
+      const { HOUSEHOLDS, householderDay, WORDS, ANSWERS, facts } = g.households;
+      const bad = [];
+      const houses = g.layout.LAYOUT.houses.map((h) => h.id);
+      const elders = ['flaxwife', 'wayside', 'thatcher'];
+      const ids = HOUSEHOLDS.map((h) => h.id);
+      if (houses.filter((id) => !elders.includes(id)).sort().join() !== [...ids].sort().join()) bad.push('the householders are not the houses that stood empty');
+      if (new Set(HOUSEHOLDS.map((h) => h.name)).size !== ids.length) bad.push('two of them share a name');
+      const taken = [g.CONFIG.folk.flaxwife.name, g.CONFIG.folk.clerkwife.name, g.CONFIG.folk.clerkwife.husband, g.CONFIG.folk.thatcher.name];
+      for (const h of HOUSEHOLDS) if (taken.includes(h.name)) bad.push(`${h.id} has an elder's name`);
+      const at = (h, m = 0, sec = 0) => new Date(2026, 5, 10, h, m, sec);
+      const NAME = 'Bartholomew Longname'; // twenty letters: as long as a name may be
+      let lines = 0;
+      // the ways a day can stand, for their answers: every branch of every one of them is said at least once
+      const LONG = 'Write the whole of the business plan for the company and send it to everyone at once';
+      const everyone = ['flaxwife', 'clerkwife', 'thatcher', ...ids];
+      const ways = [];
+      for (const quest of [{ text: '', done: false }, { text: LONG, done: false }, { text: LONG, done: true }]) {
+        for (const done of [0, 1, 5]) {
+          for (const job of [null, 'till', 'sow', 'tend', 'reap']) {
+            for (const night of [false, true]) {
+              for (const moonLit of [0.02, 0.5, 0.97]) {
+                ways.push({
+                  weekly: quest, monthly: quest, epic: { text: quest.text, pct: quest.done ? 100 : done * 17 },
+                  deedsDone: done,
+                  waiting: done === 0 ? [] : done === 1 ? [{ text: LONG, plan: 'after the last class of the day, at the library' }] : [{ text: LONG, plan: '' }],
+                  leftOver: done === 5 ? 2 : 0,
+                  stats: done === 0 ? { ath: 1, int: 1, wis: 1, inf: 1 } : { ath: 12.4, int: 1.2, wis: 7, inf: 3.3 },
+                  met: done === 0 ? 1 : 23, unmet: done === 5 ? [] : done === 1 ? ['potter'] : everyone.filter((id) => id !== 'wellhouse'), day: ways.length,
+                  days: done === 0 ? 1 : 364, rats: done === 0 ? 0 : done === 1 ? 1 : 3,
+                  job, ridges: done === 0 ? 0 : 7, rows: 10,
+                  coins: done * 400, cudgel: 300, saved: done * 10, loaves: done === 0 ? 0 : done === 1 ? 1 : 6,
+                  dummy: done > 0, wounded: done === 1 && night, hour: night ? 22 : 13, night, moonLit, waxing: job !== 'sow',
+                  slept: job === 'till' ? 'dawn' : job === 'sow' ? 'late' : null, cart: job === 'till' ? 'open' : job === 'sow' ? 'early' : 'gone', sleepHours: 7,
+                });
+              }
+            }
+          }
+        }
+      }
+      for (const spec of HOUSEHOLDS) {
+        const H = spec.hours;
+        const door = g.village.doors[spec.id];
+        if (!door?.hold) bad.push(`${spec.id} has no live door`);
+        // the day
+        if (householderDay(spec, at(3)).place !== 'within') bad.push(`${spec.id} is up at three in the night`);
+        if (householderDay(spec, at(23, 45)).place !== 'within') bad.push(`${spec.id} is up at a quarter to midnight`);
+        if (householderDay(spec, at(10)).place !== 'work') bad.push(`${spec.id} is not at work at ten`);
+        const eve = H.rest + 0.1;
+        if (eve < H.abed && householderDay(spec, at(0, 0, eve * 3600)).place !== 'rest') bad.push(`${spec.id} is not at ease after ${H.rest}`);
+        const once = JSON.stringify(householderDay(spec, at(10, 30)));
+        householderDay(spec, new Date(2026, 5, 11, 10, 30)); // (another day's round worked out in between)
+        if (JSON.stringify(householderDay(spec, at(10, 30))) !== once) bad.push(`${spec.id}: two answers for one moment`);
+        let last = -1;
+        const been = new Set();
+        for (let sec = H.up * 3600 + 1; sec < H.rest * 3600; sec += spec.slot) {
+          const day = householderDay(spec, at(0, 0, sec));
+          if (day.place !== 'work') {
+            last = -1;
+            continue;
+          }
+          if (day.station === last && spec.stations.length > 1) bad.push(`${spec.id} at station ${last} two slots running`);
+          last = day.station;
+          been.add(day.station);
+        }
+        if (been.size !== spec.stations.length) bad.push(`${spec.id} goes to ${been.size} of ${spec.stations.length} stations in a day`);
+        // the words
+        const W = WORDS[spec.id];
+        if (!W) {
+          bad.push(`${spec.id} has no words`);
+          continue;
+        }
+        if (W.work.length !== spec.stations.length) bad.push(`${spec.id}: ${W.work.length} work lines for ${spec.stations.length} stations`);
+        if (!W.self[0].startsWith(`${spec.name}.`)) bad.push(`${spec.id} does not give the name ${spec.name}`);
+        // …their answer to their own question on this save as it stands, and over every way a day can stand
+        const answers = new Set([].concat(ANSWERS[spec.id](facts(spec, { hour: 13 }))));
+        for (const f of ways) for (const a of [].concat(ANSWERS[spec.id](f))) answers.add(a);
+        const said = [W.first, W.reply, ...W.self, ...W.hello, ...W.work, W.ease, W.ask, ...W.news, W.bye, W.abed, `Go and see ${W.place}.`, ...answers];
+        for (const raw of said) {
+          if (typeof raw !== 'string' || !raw) {
+            bad.push(`${spec.id}: a line that is no line (${raw})`);
+            continue;
+          }
+          const text = raw.replaceAll('{you}', NAME).replaceAll('{You}', NAME);
+          lines++;
+          if (text.length > 118) bad.push(`${spec.id}: a line of ${text.length} letters — ${text}`);
+          if (/neighbour|colour|\bgrey\b|\d{3,}|[{}]|'|undefined|NaN/.test(text)) bad.push(`${spec.id}: not the game's spelling, a year, or a hole, in — ${text}`);
+        }
+      }
+      return { bad, lines, n: HOUSEHOLDS.length, ways: ways.length };
+    });
+    console.log('the householders:', pure.n, '·', pure.lines, 'lines read, their answers over', pure.ways, 'ways a day can stand');
+    want(pure.n === 21, `${pure.n} householders`);
+    for (const b of pure.bad) want(false, b);
+    let all = await everyone();
+    want(all.length === 21 && all.every((h) => h.where === 'within' && !h.shown && !h.solid && h.leaf === 0 && h.drawn < 0.01 && h.spot === 'knock'), `kept in by the suite's address, some are not within behind a shut door: ${all.filter((h) => h.shown || h.leaf > 0).map((h) => h.id)}`);
+    // what one frame costs, from one place and one way of looking (the villagers kept in, for now)
+    const cost = async () => {
+      await page.evaluate(() => {
+        const g = window.__game;
+        g.player.respawn(-9, -5);
+        g.orbitCam.setView(0.75, 0.42, 13);
+      });
+      await wait(1500);
+      return page.evaluate(() => ({ calls: window.__game.renderer.info.render.calls, triangles: window.__game.renderer.info.render.triangles }));
+    };
+    const bare = await cost();
+
+    // 1) left to the clock at one in the afternoon: every one of them out at their work
+    await page.goto(address('&hour=13'), { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && window.__smoke);
+    await wait(2500);
+    await watchToasts();
+    all = await everyone();
+    console.log('at one:', all.map((h) => `${h.id}:${h.station}:${h.doing}`).join(' '));
+    want(all.every((h) => h.where === 'work' && h.shown && h.settled), `not all at work: ${all.filter((h) => h.where !== 'work' || !h.shown).map((h) => `${h.id}:${h.where}`)}`);
+    want(all.every((h) => h.solid && h.spot === 'talk'), `not all solid and to be spoken to: ${all.filter((h) => !h.solid || h.spot !== 'talk').map((h) => h.id)}`);
+    want(all.every((h) => h.leaf > 0.3 && Math.abs(h.drawn - h.leaf) < 0.02), `doors not left ajar: ${all.filter((h) => !(h.leaf > 0.3)).map((h) => h.id)}`);
+    const atChore = await until(() => window.__game.householders.every((h) => { const s = h.state(); return s.doing === h.spec.stations[s.station].chore && s.into > 0.9; }), null, 15000);
+    want(atChore, `not all at the chore of their station: ${(await everyone()).filter((h) => !(h.into > 0.9)).map((h) => `${h.id}:${h.doing}`)}`);
+    // …and every station of every one of them, a round at a time (which stations today's clock sends them to is a
+    // chance of the day: this is the same on any date)
+    const most = await page.evaluate(() => Math.max(...window.__game.householders.map((h) => h.spec.stations.length)));
+    for (let k = 0; k < most; k++) {
+      await page.evaluate((k) => {
+        for (const h of window.__game.householders) if (k < h.spec.stations.length) h.pin('out', { atOnce: true, at: k });
+      }, k);
+      const taken = await until((k) => window.__game.householders.every((h) => { const st = h.state(); return k >= h.spec.stations.length || (st.station === k && st.shown && st.solid && st.doing === h.spec.stations[k].chore && st.into > 0.9); }), k, 15000);
+      want(taken, `at station ${k} some are not at its chore: ${(await everyone()).filter((h) => h.station === k && !(h.into > 0.9)).map((h) => `${h.id}:${h.doing}`)}`);
+    }
+    await page.evaluate(() => {
+      for (const h of window.__game.householders) h.pin(null, { atOnce: true });
+    });
+    const built = await page.evaluate(() => {
+      const g = window.__game;
+      const out = { skins: [], loose: [], tight: [], lost: [] };
+      for (const h of g.householders) {
+        let skins = 0;
+        let meshes = 0;
+        h.rig.group.traverse((o) => {
+          if (!o.isMesh) return;
+          for (let p = o; p && p !== h.rig.group.parent; p = p.parent) if (!p.visible) return;
+          meshes++;
+          if (o.isSkinnedMesh) skins++;
+        });
+        if (skins !== 1) out.skins.push(`${h.spec.id}:${skins}`);
+        if (meshes > 5) out.loose.push(`${h.spec.id}:${meshes}`);
+        // every spot of theirs: ground a man may stand on, and a way to it from the door that is no long way round
+        const P = h.places;
+        const spots = [...P.stations.map((s, i) => ({ name: `${h.spec.id} station ${i}`, chore: s.chore, x: s.x, z: s.z })), ...(P.rest ? [{ name: `${h.spec.id} ease`, chore: P.rest.chore, seat: P.rest.seat, x: P.rest.x, z: P.rest.z }] : [])];
+        for (const s of spots) {
+          const snug = s.seat !== undefined || s.chore === 'churn'; // (sat on a bench against the wall, stood hard by her churn)
+          if (h.yard.gapAt(s.x, s.z) < (snug ? -0.2 : 0.2)) out.tight.push(`${s.name} (${h.yard.gapAt(s.x, s.z).toFixed(2)})`);
+          const way = h.yard.path(P.DOOR_OUT, s);
+          const straight = Math.hypot(s.x - P.DOOR_OUT.x, s.z - P.DOOR_OUT.z);
+          if (!way || h.yard.length(P.DOOR_OUT, way) > Math.max(0.5, straight) * 3.2) out.lost.push(s.name);
+          // …and from each of their other spots (round the house is a way; round the whole yard for a board three paces off is not)
+          for (const t of spots) {
+            if (t === s) continue;
+            const between = h.yard.path(t, s);
+            const direct = Math.hypot(s.x - t.x, s.z - t.z);
+            if (!between || h.yard.length(t, between) > direct * 3.2 + 4) out.lost.push(`${t.name} → ${s.name}`);
+          }
+        }
+      }
+      return out;
+    });
+    want(!built.skins.length, `not drawn as one skinned mesh: ${built.skins}`);
+    want(!built.loose.length, `too many loose pieces drawn: ${built.loose}`);
+    want(!built.tight.length, `spots hard against something: ${built.tight}`);
+    want(!built.lost.length, `spots with no way to them (or only a long way round): ${built.lost}`);
+    const peopled = await cost();
+    console.log('a frame, the village kept in:', JSON.stringify(bare), '· out at work:', JSON.stringify(peopled));
+    want(peopled.calls - bare.calls < 45 && peopled.triangles - bare.triangles < 40000, `the villagers cost ${peopled.calls - bare.calls} draw calls and ${peopled.triangles - bare.triangles} triangles in one view of the green`);
+    await page.screenshot({ path: 'scripts/smoke-households-green.png' });
+
+    // 2) a stranger's meeting: the wright, hewing his beam
+    await page.evaluate(() => window.__game.householders.find((h) => h.spec.id === 'wright').pin('out', { atOnce: true, at: 0 }));
+    const W = await page.evaluate(() => window.__game.households.WORDS.wright);
+    await standBy('wright');
+    await wait(1200);
+    await page.screenshot({ path: 'scripts/smoke-households-work.png' });
+    let tag = await promptOffered();
+    want(tag.includes('greet the wright'), `a stranger's prompt reads "${tag}"`);
+    want((await toastsSeen()) === '', `a stranger was told of: "${await toastsSeen()}"`);
+    const before = await one('wright');
+    await page.keyboard.press('KeyE');
+    let l = await line();
+    let s = await one('wright');
+    want(l?.who === 'The wright' && l.text === W.first, `his first words: ${JSON.stringify(l)}`);
+    want(s.visiting && !s.enabled, 'the talk did not take the keys');
+    want(s.toHim > 0.8, `he did not turn from his work to the man (${s.toHim.toFixed(2)})`);
+    want(s.far > 1.1 && s.far < 2.4, `they stand ${s.far.toFixed(2)} apart`);
+    want(s.met === null, 'met before he had named himself');
+    await reply(1);
+    l = await line('Adam.');
+    s = await one('wright');
+    want(l?.who === 'Adam', `he did not give his name: ${JSON.stringify(l)}`);
+    want(!!s.met && s.deed?.type === 'meeting' && s.deed.questText === 'Met Adam, the wright' && s.deed.statTrained === null, `the meeting was not kept: ${JSON.stringify(s.deed)}`);
+    await page.keyboard.press('KeyE');
+    l = await line('answer');
+    want(l?.replies?.length === 1 && l.replies[0].includes('Good to meet you, Adam'), `the meeting's last line: ${JSON.stringify(l)}`);
+    await page.screenshot({ path: 'scripts/smoke-households-talk.png' });
+    await reply(1);
+    want(await talkOver(), 'the keys did not come back after the meeting');
+    await until(() => window.__toastLog.some((t) => t.includes('Thou art known to Adam')), null, 6000);
+    want((await toastsSeen()).includes('Thou art known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
+    s = await one('wright');
+    want(s.purse === before.purse && s.stamina <= before.stamina, `a meeting paid something: ${before.purse} → ${s.purse}`);
+    tag = await promptOffered();
+    want(tag.includes('talk with Adam'), `a neighbour's prompt reads "${tag}"`);
+    want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'wright').state(); return h.doing === 'hew' && h.into > 0.9; }, null, 12000), 'he did not go back to his beam');
+
+    // 3) a neighbour's visit: what he is about, the question that is his alone (it reads the day's deed and its
+    //    when & where), the village's news — and no deed written of it
+    await page.evaluate(() => {
+      const g = window.__game;
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      g.getState().quests.daily = { date: today, deeds: [{ text: 'Read ten pages', completed: false, plan: 'after supper, by the fire' }] };
+    });
+    await page.keyboard.press('KeyE');
+    l = await line();
+    want(l?.who === 'Adam' && l.text === W.hello[0].replace('{You}', 'Neighbor'), `his greeting: ${JSON.stringify(l)}`);
+    want(l?.replies?.length === 4 && l.replies[0] === 'What are you about?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
+    await reply(1);
+    l = await line();
+    want(l?.text === W.work[0] && l.replies?.length === 3, `what he is about: ${JSON.stringify(l)}`);
+    await reply(1);
+    l = await line('Read ten pages');
+    want(!!l && l.text.includes('after supper, by the fire'), `his answer does not read the deed and its plan: ${JSON.stringify(l)}`);
+    await page.keyboard.press('KeyE');
+    l = await line('scribed');
+    want(l?.replies?.length === 2, `after his answer: ${JSON.stringify(l)}`);
+    await reply(1);
+    l = await line();
+    want(W.news.includes(l?.text) && l.replies?.length === 1, `the news: ${JSON.stringify(l)}`);
+    await reply(1);
+    want(await talkOver(), 'the keys did not come back after the visit');
+    s = await one('wright');
+    want(s.deeds === before.deeds + 1 && s.purse === before.purse, `a visit wrote a deed or paid (${before.deeds} → ${s.deeds} deeds)`);
+
+    // 4) a neighbour who knows him looks up as he comes by — told once, not at every pass
+    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)).length);
+    const comeBy = async () => {
+      await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh…
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); // …once the world has taken a step with him there)
+      await wait(300);
+      await standBy('wright', 3.2);
+      await wait(1500);
+    };
+    await comeBy();
+    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
+    await wait(3000); // (past the toasts' own refusal to say one line twice in a breath: it is the villagers' rule that is tried)
+    await comeBy();
+    want((await nods()) === 1, `his nod was told ${await nods()} times in a breath`);
+
+    // 5) to another station: the way is walked, round what stands in the yard, and he takes up the work there;
+    //    spoken to on a way, he stops for it
+    await page.evaluate(() => {
+      const g = window.__game;
+      const h = g.householders.find((x) => x.spec.id === 'wright');
+      g.player.respawn(-5, 4); // (out of his way)
+      window.__walk = { least: Infinity, afoot: false, solid: true };
+      const watch = () => {
+        const st = h.state();
+        if (st.afoot) {
+          window.__walk.afoot = true;
+          window.__walk.least = Math.min(window.__walk.least, h.yard.gapAt(st.x, st.z));
+          window.__walk.solid = window.__walk.solid && st.solid;
+        }
+        if (!window.__walk.done) requestAnimationFrame(watch);
+      };
+      watch();
+      h.pin('out', { at: 1 });
+    });
+    want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'wright').state(); return h.station === 1 && h.settled && h.doing === 'hammer' && h.into > 0.9; }, null, 40000), `he did not walk to his wheel and take up the mallet: ${JSON.stringify(await one('wright'))}`);
+    const walk = await page.evaluate(() => ((window.__walk.done = true), window.__walk));
+    console.log('his walk:', JSON.stringify(walk));
+    want(walk.afoot && walk.least > 0.15 && walk.solid, `the walk across his yard: ${JSON.stringify(walk)}`);
+    await page.evaluate(() => window.__game.householders.find((x) => x.spec.id === 'wright').pin('out', { at: 0 }));
+    want(await until(() => window.__game.householders.find((x) => x.spec.id === 'wright').state().afoot, null, 10000), 'he did not set out again');
+    await page.evaluate(() => {
+      const g = window.__game;
+      const h = g.householders.find((x) => x.spec.id === 'wright');
+      const st = h.state();
+      // beside his way, not in it
+      const side = { x: st.x + Math.cos(st.facing) * 1.5, z: st.z - Math.sin(st.facing) * 1.5 };
+      const other = { x: st.x - Math.cos(st.facing) * 1.5, z: st.z + Math.sin(st.facing) * 1.5 };
+      const to = h.yard.gapAt(side.x, side.z) > h.yard.gapAt(other.x, other.z) ? side : other;
+      g.player.respawn(to.x, to.z);
+      g.folk.visitFolk('wright', 'talk');
+    });
+    l = await line('between one job and the next');
+    s = await one('wright');
+    want(!!l, `spoken to on his way: ${JSON.stringify(await page.evaluate(() => window.__game.folk.talkShown()))}`);
+    want(s.stance === 'afoot' && s.toHim > 0.8, `on his way he did not stop and turn (${s.stance}, ${s.toHim.toFixed(2)})`);
+    await page.keyboard.press('Escape');
+    want(await talkOver(), 'the keys did not come back after a talk left');
+    want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'wright').state(); return h.station === 0 && h.settled && h.doing === 'hew'; }, null, 40000), 'he did not go on to his beam after the talk');
+
+    // at his ease in the middle of the day (as four of them are, over their nooning) his greeting is the day's, not the evening's
+    await page.evaluate(() => window.__game.householders.find((x) => x.spec.id === 'wright').pin('out', { atOnce: true, at: 'rest' }));
+    await standBy('wright');
+    await wait(1200);
+    await page.keyboard.press('KeyE');
+    l = await line();
+    want(l?.text === W.hello[0].replace('{You}', 'Neighbor'), `at his ease at midday he greets with: ${JSON.stringify(l?.text)}`);
+    await reply(1);
+    l = await line();
+    want(l?.text === W.ease, `at his ease, what he is about: ${JSON.stringify(l?.text)}`);
+    await page.keyboard.press('Escape');
+    want(await talkOver(), 'the keys did not come back after the midday talk');
+
+    // 6) the evening: at their ease by the door — and those who have a seat, sat on it
+    await page.goto(address('&hour=19.75'), { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && window.__smoke);
+    await wait(2500);
+    const evening = await page.evaluate(() => {
+      const g = window.__game;
+      const d = new Date();
+      d.setHours(19, 45, 0, 0);
+      return g.householders.map((h) => ({ ...h.state(), id: h.spec.id, ought: g.households.householderDay(h.spec, d).place, bench: h.spec.rest?.seat !== undefined }));
+    });
+    console.log('at a quarter to eight:', evening.map((h) => `${h.id}:${h.where}`).join(' '));
+    want(evening.every((h) => h.where === h.ought), `not where the hour would have them: ${evening.filter((h) => h.where !== h.ought).map((h) => `${h.id}:${h.where}≠${h.ought}`)}`);
+    const easy = evening.filter((h) => h.where === 'rest');
+    want(easy.length >= 10 && easy.every((h) => h.shown && h.bench === h.seated), `at their ease, those with a bench are not the ones sat down: ${easy.filter((h) => h.bench !== h.seated).map((h) => h.id)}`);
+    want(evening.filter((h) => h.where === 'within').every((h) => !h.shown && h.leaf === 0), 'one abed is still seen, or their door open');
+    await standBy('reeve', 2.6);
+    await wait(1500);
+    await page.screenshot({ path: 'scripts/smoke-households-evening.png' });
+    // …and of an evening, a neighbour's greeting is the evening's
+    await standBy('wright');
+    await wait(1200);
+    await page.keyboard.press('KeyE');
+    l = await line();
+    want(l?.text === W.hello[1].replace('{you}', 'neighbor'), `of an evening he greets with: ${JSON.stringify(l?.text)}`);
+    await page.keyboard.press('Escape');
+    await until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
+
+    // 7) the night: all within behind shut doors (but the collier, who watches his clamp late); a knock is answered
+    //    through the door — by trade from a stranger, by name from a neighbour
+    await page.goto(address('&hour=23'), { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && window.__smoke);
+    await wait(2500);
+    await watchToasts();
+    all = await everyone();
+    want(all.filter((h) => h.id !== 'collier').every((h) => h.where === 'within' && !h.shown && !h.solid && h.leaf === 0 && h.spot === 'knock'), `at night some are not within: ${all.filter((h) => h.shown).map((h) => h.id)}`);
+    want(all.find((h) => h.id === 'collier').where === 'rest', 'the collier is not at his clamp at eleven');
+    const knock = async (id) => {
+      await page.evaluate((id) => {
+        const g = window.__game;
+        const h = g.householders.find((x) => x.spec.id === id);
+        const p = h.doorFront(1.3);
+        g.player.respawn(p.x, p.z);
+        g.player.faceToward(h.places.door.x, h.places.door.z);
+        g.orbitCam.setView(h.places.door.facing + 0.4, 0.25, 5);
+      }, id);
+      const offered = await promptOffered();
+      await page.keyboard.press('KeyE');
+      await wait(500);
+      const mid = await one(id);
+      await until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 15000);
+      await wait(400);
+      return { offered, mid, after: await one(id), box: await page.evaluate(() => window.__game.folk.talkShown()) };
+    };
+    let k = await knock('dairy');
+    const abed = await page.evaluate(() => window.__game.households.WORDS.dairy.abed);
+    want(k.offered.includes('knock at the door'), `a stranger's door reads "${k.offered}"`);
+    want(k.mid.visiting && !k.mid.enabled, 'the knock did not take the keys');
+    want((await toastsSeen()).includes(`The dairymaid calls through the door: “${abed}”`), `her answer through the door: "${await toastsSeen()}"`);
+    want(k.after.enabled && !k.after.shown && k.after.leaf === 0 && k.box === null, 'after the knock: she came out, or a talk began, or the keys were kept');
+    k = await knock('wright');
+    want(k.offered.includes('knock at Adam’s door'), `a neighbour's door reads "${k.offered}"`);
+    want((await toastsSeen()).includes('Adam calls through the door'), `his answer through the door: "${await toastsSeen()}"`);
+
+    // 8) the Proving Ground: its commands keep them out or in, stand him at any door, forget a meeting — and the
+    //    true save is not written
+    await page.goto(`http://localhost:${PORT}/?smoke=households&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && document.getElementById('proving-console'));
+    await wait(1500);
+    const TRUE = await page.evaluate(() => localStorage.getItem('crownbound_save'));
+    const cmd = async (text) => {
+      if (await page.evaluate(() => document.getElementById('proving-console').classList.contains('hidden'))) {
+        await page.keyboard.press('/');
+        await wait(250);
+      }
+      return page.evaluate((text) => {
+        const input = document.querySelector('#proving-console input');
+        input.value = text;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const last = document.querySelector('#proving-console .pc-log').lastElementChild;
+        return { text: last.textContent, bad: last.className === 'pc-bad' };
+      }, text);
+    };
+    want((await everyone()).every((h) => h.where === 'within'), 'the test world did not keep them in');
+    want(!(await cmd('villagers out')).bad, '"villagers out" was refused');
+    want(await until(() => window.__game.householders.every((h) => { const st = h.state(); return st.where === 'work' && st.shown && st.settled; }), null, 60000), `"villagers out" did not bring them all out to their work: ${(await everyone()).filter((h) => !h.settled || h.where !== 'work').map((h) => h.id)}`);
+    want(!(await cmd('tp potter')).bad && (await cmd('tp nowhere')).bad, '"tp potter" was refused, or "tp nowhere" taken');
+    const atPotter = await page.evaluate(() => { const g = window.__game; const d = g.village.doors.potter; return Math.hypot(g.player.pos.x - d.x, g.player.pos.z - d.z); });
+    want(atPotter > 3 && atPotter < 6, `"tp potter" stood him ${atPotter.toFixed(1)} from the potter's door`);
+    want(!(await cmd('villagers in margery')).bad, '"villagers in margery" was refused');
+    want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'dairy').state(); return h.where === 'within' && h.settled && !h.shown && h.leaf === 0; }, null, 60000), '"villagers in margery" did not send the dairymaid in');
+    want((await everyone()).filter((h) => h.id !== 'dairy').every((h) => h.shown), '"villagers in margery" sent others in too');
+    want(!(await cmd('villagers rest reeve')).bad, '"villagers rest reeve" was refused');
+    want(await until(() => { const h = window.__game.householders.find((x) => x.spec.id === 'reeve').state(); return h.where === 'rest' && h.settled && h.seated; }, null, 60000), '"villagers rest reeve" did not sit the reeve on his bench');
+    want((await cmd('villagers forget')).bad, '"villagers forget" forgot folk never met');
+    want((await cmd('villagers sideways')).bad && (await cmd('villagers in nobody')).bad, 'a word that is no order, or a house that is none, was taken');
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.getState().folk = { potter: { met: '2026-01-01' } };
+      g.getState().history.push({ date: '2026-01-01', questText: 'Met Osbert, the potter', statTrained: null, type: 'meeting' });
+    });
+    want(!(await cmd('villagers forget potter')).bad, '"villagers forget potter" was refused');
+    const forgot = await page.evaluate(() => ({ folk: window.__game.getState().folk ?? null, deed: window.__game.getState().history.some((h) => h.type === 'meeting') }));
+    want(forgot.folk === null && !forgot.deed, `"villagers forget potter" left ${JSON.stringify(forgot)}`);
+    want(!(await cmd('villagers free')).bad, '"villagers free" was refused');
+    want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
+    await page.keyboard.press('Escape');
   }
 
   await new Promise((r) => setTimeout(r, 1500));

@@ -80,8 +80,8 @@ export function renderGuide(guideBody) {
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Thy Neighbors</h2>
-        <p class="muted">Four-and-twenty houses stand about the green and down the lanes, and their folk keep
-        to themselves — all but two. At the flax garth, where dyed yarn hangs under the eaves, a woman sits
+        <p class="muted">Four-and-twenty houses stand about the green and down the lanes, and there is
+        someone at home in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits
         sewing at her door: come near and she will speak to thee, and ask thy name (it is thine to
         rewrite after, in the Tome). At the clerk&#8217;s house on the north knoll his wife,
         ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'}, shells peas on the bench by the rose: she keeps the
@@ -96,6 +96,14 @@ export function renderGuide(guideBody) {
         course a day from first light: watch it fill with gold straw as the days go by. Call up to him and he
         comes down his ladders; of an evening he sits at his door pointing spars, and at night a knock brings
         him. He has sayings, not rewards — a talk with him earns nothing either.</p>` : ''}
+        <p class="muted">In the other houses live the rest of the village, one-and-twenty of them: the reeve
+        and the alewife, the potter and the wright, a ploughman, a dairymaid, a baker, a shepherd, a collier
+        up at the wood&#8217;s edge and more. By day each is out at their work about the yard; of an evening
+        they take their ease by the door; at night they are within, and a knock gets only a word through the
+        door. Greet one — E — and they will tell thee who they are. After that, ask what they are about, what
+        the village&#8217;s news is, and the one question each has an answer of their own to: they see how
+        thy day stands, and say so plainly. It earns no XP and no coin; a village is only folk who know each
+        other&#8217;s names.</p>
       </div>`
     : '';
 
