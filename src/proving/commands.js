@@ -24,7 +24,7 @@ import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
-  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet,
+  FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
 } from '../state/state.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 
@@ -144,6 +144,7 @@ function places(world) {
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
+    thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: not yet called to
     wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
   };
@@ -396,7 +397,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, clerk (his house), wife (his wife’s bench).',
+    about: 'Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench).',
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
@@ -499,6 +500,49 @@ export const COMMANDS = [
         return `She has never set eyes on thee.${heroName() ? ` (Thy name is kept — “name none” takes it away.)` : ''}`;
       }
       fail('neighbor out, neighbor in, neighbor free, or neighbor forget.');
+    },
+  },
+  {
+    name: 'thatcher',
+    also: ['roger'],
+    group: 'The village',
+    usage: 'thatcher roof | stool | in | free | fetch | forget',
+    about: 'The thatcher: kept up his roof, on his stool, or within — or given back to the clock; sent down for a yealm; or made a stranger again.',
+    run([word], game) {
+      const him = game.world.thatcher;
+      if (word === 'roof' || word === 'stool' || word === 'in') {
+        if (word === 'roof' && him.done) fail('His roof is done: there is nothing up there for him. (“roof new” starts it again.)');
+        him.pin(word);
+        return { roof: 'He goes up his ladders, and stays at his work.', stool: 'He sits down at his spars, and stays there.', in: 'He goes in and shuts his door, and stays within.' }[word];
+      }
+      if (word === 'free') {
+        him.pin(null);
+        return 'He keeps his own hours again.';
+      }
+      if (word === 'fetch') {
+        if (!him.fetch()) fail('He is not up at his work.');
+        return 'Down he comes for another yealm.';
+      }
+      if (word === 'forget') {
+        if (!folkMet('thatcher')) fail('He does not know thee yet.');
+        forgetFolk('thatcher');
+        return 'He has never set eyes on thee.';
+      }
+      fail('thatcher roof, thatcher stool, thatcher in, thatcher free, thatcher fetch, or thatcher forget.');
+    },
+  },
+  {
+    name: 'roof',
+    group: 'The village',
+    usage: 'roof <courses> | done | new',
+    about: `How far the thatcher's roof has got: ${CONFIG.folk.thatcher.roof.first} courses as it began, ${CONFIG.folk.thatcher.roof.courses} done. The game reloads to build it.`,
+    run([word]) {
+      const R = CONFIG.folk.thatcher.roof;
+      if (!word) return `${thatchLaid()} of ${R.courses} courses are down.`;
+      const n = word === 'done' ? R.courses : word === 'new' ? R.first : Number(word);
+      if (!Number.isInteger(n) || n < R.first || n > R.courses) fail(`roof ${R.first}…${R.courses}, done or new.`);
+      setThatchLaid(n);
+      reloadWith(n >= R.courses ? 'The thatcher’s roof is done.' : `${n} of ${R.courses} courses of the thatcher’s roof are down.`);
     },
   },
   {

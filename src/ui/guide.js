@@ -76,7 +76,7 @@ export function renderGuide(guideBody) {
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
 
-  // the neighbours: twenty-four houses of scenery, and two women who are at home (src/folk/)
+  // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Thy Neighbors</h2>
@@ -88,6 +88,10 @@ export function renderGuide(guideBody) {
         household&#8217;s purse, and will cut what coin came in, went out or was put by today into her
         tally — that is, into the clerk&#8217;s day book. When either is within, knock — E at her door —
         and she will come. They are friends, not quests: a talk earns no XP and no coin.</p>
+        ${CONFIG.folk.thatcher ? `<p class="muted">By the field lane the thatcher is new-laying his own roof, a
+        course a day from first light: watch it fill with gold straw as the days go by. Call up to him and he
+        comes down his ladders; of an evening he sits at his door pointing spars, and at night a knock brings
+        him. He has sayings, not rewards — a talk with him earns nothing either.</p>` : ''}
       </div>`
     : '';
 
@@ -153,6 +157,12 @@ export function renderGuide(guideBody) {
       at the top of the board under <i>Left Undone</i>. Carry it to today, make it smaller (a first
       step thou couldst start in two minutes), or let it go — none costs anything. Say why it
       didn&#8217;t happen, if thou wilt, and the board shows what most often stops thee.</p>
+      <p class="muted">Any deed waiting on today&#8217;s list may be given a <i>when &amp; where</i> —
+      &#8220;after class, at the library&#8221;. A set time and place make a deed far likelier done;
+      a deed carried over is asked for one outright. It pays nothing and costs nothing.</p>
+      <p class="muted">The Tome keeps <i>The Pattern</i> of thy last thirty days: how many deeds
+      were done against those left undone, whether a when &amp; where helps thee, which virtues
+      thy deeds trained and which none did, and why the rest slipped.</p>
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>
@@ -199,7 +209,8 @@ export function renderGuide(guideBody) {
       less with every blow:</p>
       ${dummyRows()}
       <p class="muted" style="margin-top:8px">${CONFIG.rats.count} rats haunt the granary yard;
-      the miller pays ${R.ratCoins} coins a tail, and the slain return on the morrow. Shouldst thou
+      the miller pays ${R.ratCoins} coins a tail, and the slain return on the morrow. From
+      ${hourWords(CONFIG.miller.abed)} till ${hourWords(CONFIG.miller.up)} he sleeps in his shed behind the granary. Shouldst thou
       fall, thou wakest on thy cot at home, whole, having lost nothing but pride.</p>
     </div>
     <div class="sheet-section">

@@ -9,7 +9,10 @@ import {
   unfinishedDeeds,
   settleUnfinished,
   missReasons,
+  dailyPattern,
   MISS_REASONS,
+  planDaily,
+  PLAN_MAX,
   shareXp,
   deedVirtues,
   postWeekly,
@@ -54,6 +57,8 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 // A quest on the board is known by its slot: 'weekly', 'monthly', or one of
 // today's deeds — 'daily:0', 'daily:1' …
 let pickFor = null; // the slot whose virtues are being chosen
+let planFor = null; // the daily slot whose when-and-where is being written
+let planNote = ''; // why the board asks for it (a carried deed is asked outright)
 let picked = []; // the virtues ticked for it so far, in the order ticked
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
@@ -132,9 +137,28 @@ function waitingBody(slot, q, strike = false) {
         <button class="primary" data-pick-done ${picked.length ? '' : 'disabled'}>Claim</button>
       </div>`;
   }
+  // today's deeds (the ones that can be struck) may carry a when-and-where
+  const daily = strike;
+  if (daily && planFor === slot) {
+    return `${text}
+      <p class="muted">${planNote || 'When and where wilt thou do it? Say it plainly — a set time and place make a deed far likelier done.'}</p>
+      <div class="row">
+        <input type="text" class="grow" data-plan-input maxlength="${PLAN_MAX}" value="${esc(q.plan ?? '')}"
+          placeholder="e.g. after class, at the library" />
+        <button class="primary" data-plan-save>Set</button>
+      </div>
+      <div class="row right"><button class="tr-quiet" data-plan-cancel>Not now</button></div>`;
+  }
+  const plan =
+    daily && q.plan
+      ? `<p class="deed-plan" data-plan-shown><span class="plan-mark">When &amp; where:</span> ${esc(q.plan)}
+          <button class="tr-quiet" data-plan-open>Change</button></p>`
+      : '';
   return `${text}
+    ${plan}
     <div class="row right">
       ${strike ? '<button class="tr-quiet" data-strike title="Take this deed down">Take down</button>' : ''}
+      ${daily && !q.plan ? '<button class="tr-quiet" data-plan-open title="Say when and where you will do it">When &amp; where?</button>' : ''}
       <button class="primary" data-complete>Mark Complete</button>
     </div>`;
 }
@@ -246,6 +270,7 @@ function unfinishedBlock() {
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
+          ${u.plan ? `<p class="muted undone-plan">Thou hadst meant to do it: ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
           ${nudge}
           <div class="undone-why"><span class="muted">Why didn’t it happen? <span class="opt">(optional)</span></span>
             <div class="stat-pick reason-pick">${reasons}</div></div>
@@ -291,6 +316,13 @@ function bindUnfinished() {
       }
       settling.delete(key);
       sfx.page();
+      if (fate !== 'let') {
+        // it slipped once: the board asks outright when and where it will be done today
+        planFor = `daily:${dailyDeeds().length - 1}`;
+        planNote = u.plan
+          ? 'The last time and place didn’t hold. When and where today, then?'
+          : 'It slipped once. When and where wilt thou do it today?';
+      }
       toast(
         fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
         fate === 'let' ? '' : 'gold'
@@ -462,10 +494,37 @@ function bindBoard() {
       if (res) rewardToast(res);
       renderBoard();
     });
+    el.querySelector('[data-plan-open]')?.addEventListener('click', () => {
+      planFor = slot;
+      planNote = '';
+      renderBoard();
+      boardBody.querySelector(`[data-slot="${slot}"] [data-plan-input]`)?.focus();
+    });
+    const planInput = el.querySelector('[data-plan-input]');
+    if (planInput) {
+      const setPlan = () => {
+        planDaily(slotIndex(slot), planInput.value);
+        const set = planInput.value.trim();
+        planFor = null;
+        planNote = '';
+        if (set) toast('Set. When the hour comes, go.', 'gold');
+        renderBoard();
+      };
+      planInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') setPlan();
+        e.stopPropagation(); // typing must not move the player
+      });
+      el.querySelector('[data-plan-save]').addEventListener('click', setPlan);
+      el.querySelector('[data-plan-cancel]').addEventListener('click', () => {
+        planFor = null;
+        planNote = '';
+        renderBoard();
+      });
+    }
     el.querySelector('[data-strike]')?.addEventListener('click', () => {
       // the deeds below it move up a place: nothing may be left pointing at the old one
       judgeSeq += 1;
-      judgingFor = pickFor = null;
+      judgingFor = pickFor = planFor = null;
       removeDaily(slotIndex(slot));
       renderBoard();
     });
@@ -534,6 +593,56 @@ function journalEntries(chronicle) {
     .join('');
 }
 
+// The Pattern: where his days actually go, read from the last 30 days of the
+// board — done against left undone, whether a when & where helps, what his deeds
+// trained, and why the rest slipped. Only shows; nothing here is paid or taken.
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+function patternSection() {
+  const p = dailyPattern(30);
+  const posted = p.done + p.undone;
+  if (!posted) {
+    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show thee where thy days go and where they slip.</p>`;
+  }
+  const rows = [
+    `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
+     <div class="xpbar" title="${pct(p.done, posted)}%"><div style="width:${pct(p.done, posted)}%"></div></div>`,
+  ];
+  // does a when & where help him? shown once any deed has had one
+  const pl = p.planned, un = p.unplanned;
+  const plN = pl.done + pl.undone, unN = un.done + un.undone;
+  if (plN) {
+    let verdict = '';
+    if (plN >= 3 && unN >= 3) {
+      const gap = pct(pl.done, plN) - pct(un.done, unN);
+      if (gap >= 10) verdict = 'Thy times and places are working — give every deed one.';
+      else if (gap <= -10) verdict = 'Thy times and places aren’t holding — choose ones thou canst truly keep.';
+    }
+    rows.push(`<div data-pattern-plans>
+      <div class="kv"><span>With a when &amp; where</span><span class="v">${pl.done} of ${plN} done · ${pct(pl.done, plN)}%</span></div>
+      <div class="kv"><span>Without one</span><span class="v">${un.done} of ${unN} done · ${pct(un.done, unN)}%</span></div>
+      ${verdict ? `<p class="muted">${verdict}</p>` : ''}
+    </div>`);
+  }
+  // what the deeds done trained, and which virtue none did
+  const trained = Object.entries(p.trained).sort((a, b) => b[1] - a[1]);
+  if (trained.length) {
+    const untouched = Object.keys(STAT_NAMES).filter((k) => !p.trained[k]).map((k) => STAT_NAMES[k]);
+    rows.push(`<div class="kv" data-pattern-trained><span>Deeds done trained</span><span class="v">${trained.map(([k, n]) => `${STAT_NAMES[k]} ${n}`).join(' · ')}</span></div>
+      ${untouched.length ? `<p class="muted">Untouched these 30 days: ${untouched.join(', ')}.</p>` : ''}`);
+  }
+  // why the rest went undone, and the one thing to try
+  const why = Object.entries(p.reasons).sort((a, b) => b[1] - a[1]);
+  if (why.length) {
+    rows.push(`<div data-pattern-why>
+      <div class="kv"><span>Why deeds went undone</span><span class="v">${why.map(([k, n]) => `${MISS_REASONS[k].toLowerCase()} ×${n}`).join(' · ')}</span></div>
+      <p class="muted">Try this: ${REASON_HINTS[why[0][0]]}</p>
+    </div>`);
+  } else if (p.undone) {
+    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show thee what most often stops thee.</p>`);
+  }
+  return `<div data-pattern>${rows.join('')}</div>`;
+}
+
 function renderTome() {
   const s = getState();
 
@@ -580,6 +689,10 @@ function renderTome() {
     <div class="sheet-section">
       <h2>Virtues</h2>
       ${statRows}
+    </div>
+    <div class="sheet-section">
+      <h2>The Pattern <span class="sub">the last 30 days</span></h2>
+      ${patternSection()}
     </div>
     <div class="sheet-section">
       <h2>Wealth</h2>
@@ -1032,6 +1145,8 @@ function close() {
   editingName = false;
   pendingImport = null;
   settling.clear();
+  planFor = null;
+  planNote = '';
   openWares.clear();
   resetTreasury();
   overlay.classList.add('hidden');

@@ -422,6 +422,7 @@ function siteNotes() {
     charter: 'The Village Charter — the rules of the realm, posted by the path.',
     exchequer: 'The Exchequer — the clerk keeps the Treasury and hears the monthly Reckoning.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
+    shed: `The miller’s shed — he sleeps in it from ${hourWords(CONFIG.miller.abed)} till ${hourWords(CONFIG.miller.up)}, his door shut.`,
     dummy: 'The training dummy — honest sweat for a trickle of Athleticism.',
     cart: `The chapwoman’s pitch — her cart stands here from ${hourWords(CONFIG.shop.opens)} till ${hourWords(CONFIG.shop.closes)}.`,
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
@@ -543,6 +544,7 @@ function drawPlan(view, info) {
   const marks = [
     site('hovel', `<path d="${rect(L.hovel.x, L.hovel.z, 1.7, 1.45, L.hovel.rotY)}" class="m-roof"/>`),
     site('granary', `<path d="${rect(L.granary.x, L.granary.z, 1.7, 1.3, L.granary.rotY)}" class="m-roof"/>`),
+    site('shed', `<path d="${rect(L.millerShed.x, L.millerShed.z, L.millerShed.halfX, L.millerShed.halfZ, L.millerShed.rotY)}" class="m-roof"/>`),
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
     site('board', `<path d="${rect(L.questBoard.x, L.questBoard.z, 0.9, 0.18, L.questBoard.rotY)}" fill="#7a5a34" stroke="${INK}" stroke-width="0.8"/>`),
     site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),

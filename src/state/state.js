@@ -103,6 +103,7 @@ function defaultState(now = new Date()) {
     chest: { wielded: 'stick', loaves: 0 }, // the weapon in hand (the rest lie in the chest) + the larder
     farm: { stage: 0, done: [], workedOn: null, part: {} }, // the miller's strip: the job owed, the ridges done of it, the day the last job was finished, the ridges begun
     coronationAt: null, // set the moment the rank reaches King — the Coronation
+    thatch: { begun: today }, // the day the thatcher's roof began to go on in this save (thatchLaid)
     // a save begun from nothing owes its player the opening (never in the test world)
     ...(PROVING ? {} : { introOwed: true }),
   };
@@ -191,6 +192,8 @@ function migrate(s) {
   // his name, and the folk who know him: both optional (absent = unnamed, none met) — but never some other thing
   if ('name' in s && (typeof s.name !== 'string' || !s.name.trim())) delete s.name;
   if ('folk' in s && (typeof s.folk !== 'object' || s.folk === null || Array.isArray(s.folk))) delete s.folk;
+  // the thatcher's roof: an older save sees it begin to go on from its first load after he came (no version bump)
+  if (typeof s.thatch?.begun !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.thatch.begun)) s.thatch = { begun: todayStr() };
   return s;
 }
 
@@ -504,7 +507,7 @@ export function deedVirtues(h) {
 // The reward of a quest done: its deed written in the history, its coins, and
 // its XP shared among the virtues. Returns { xp, coins, gains }, gains being
 // one { stat, xp, levelUps } per virtue.
-function rewardQuest(type, text, keys, reward) {
+function rewardQuest(type, text, keys, reward, extra = {}) {
   state.coins += reward.coins;
   state.history.push({
     date: todayStr(),
@@ -512,6 +515,7 @@ function rewardQuest(type, text, keys, reward) {
     statTrained: keys[0], // the virtue named first
     ...(keys.length > 1 ? { virtues: keys } : {}),
     type,
+    ...extra,
   });
   const gains = shareXp(reward.xp, keys).map((g) => ({ ...g, levelUps: addXp(g.stat, g.xp) })); // addXp saves + emits
   emit('quests');
@@ -558,7 +562,8 @@ function turnDailyList(today) {
   for (const d of old.deeds ?? []) {
     if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) continue;
     // `days`: how many days these words have now gone undone
-    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1 });
+    // the plan it had (when and where) goes with it, to be looked at — not carried on
+    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1, ...(d.plan ? { plan: d.plan } : {}) });
     left += 1;
   }
   if (waiting.length) state.quests.unfinished = waiting;
@@ -596,10 +601,34 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     fate,
     ...(reason && reason in MISS_REASONS ? { reason } : {}),
     ...(fate === 'shrink' ? { into: text.trim() } : {}),
+    ...(u.plan ? { planned: true } : {}),
   });
   save();
   emit('quests');
   return true;
+}
+
+// The pattern of the last `days` days, for the Tome: daily deeds done against
+// deeds left undone (each day a deed went undone counts once — settled, or still
+// waiting at the board), split by whether they had a when & where; what the deeds
+// done trained; and why the undone went undone. Read-only; nothing in it is paid.
+export function dailyPattern(days = 30, now = new Date()) {
+  const since = new Date(now);
+  since.setDate(since.getDate() - days);
+  const from = todayStr(since);
+  const out = { days, done: 0, undone: 0, planned: { done: 0, undone: 0 }, unplanned: { done: 0, undone: 0 }, trained: {}, reasons: missReasons(days, now) };
+  for (const h of state.history) {
+    if (h.type !== 'daily' || h.date < from) continue;
+    out.done += 1;
+    out[h.planned ? 'planned' : 'unplanned'].done += 1;
+    for (const k of deedVirtues(h)) out.trained[k] = (out.trained[k] ?? 0) + 1;
+  }
+  const undone = [...(state.misses ?? []).filter((m) => m.date >= from), ...unfinishedDeeds().filter((u) => u.from >= from).map((u) => ({ planned: !!u.plan }))];
+  for (const m of undone) {
+    out.undone += 1;
+    out[m.planned ? 'planned' : 'unplanned'].undone += 1;
+  }
+  return out;
 }
 
 // why deeds have gone undone of late: { big: 3, forgot: 1, … } over the last `days`
@@ -612,6 +641,22 @@ export function missReasons(days = 30, now = new Date()) {
     if (m.reason && m.date >= from) tally[m.reason] = (tally[m.reason] ?? 0) + 1;
   }
   return tally;
+}
+
+// When and where a deed will be done ("after class, at the library") — an
+// implementation intention, the surest help known for doing what one meant to.
+// Set on one of today's undone deeds, or cleared with blank words. Optional
+// field `plan` on the deed (absent = none; no saveVersion bump).
+export const PLAN_MAX = 40;
+export function planDaily(index, text) {
+  const q = dailyDeeds()[index];
+  if (!q || q.completed) return false;
+  const t = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PLAN_MAX);
+  if (t) q.plan = t;
+  else delete q.plan;
+  save();
+  emit('quests');
+  return true;
 }
 
 // a deed posted in error is taken down — never one already done
@@ -643,7 +688,8 @@ export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.
     // deed gets him up again (a fresh pool carries no `spent` flag)
     state.stamina = { current: staminaCap(), date: today };
   }
-  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily), first };
+  // `planned`: it had a when & where — the Tome's pattern weighs whether plans help
+  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
 }
 
 export function postWeekly(text) {
@@ -1145,6 +1191,28 @@ export function meetFolk(id, told) {
   save();
   emit('folk');
   return true;
+}
+
+// ---------- the thatcher's roof ----------
+
+// He new-lays the front slope of his own roof a course a day (CONFIG.folk.
+// thatcher.roof): how many courses of it are down on the day of `now`, from
+// the day this save first saw it (`thatch.begun`). Real days, played or not —
+// it is the village's time passing, not a reward. The house is built from it
+// at each load (src/scene/houses/thatcher.js).
+export function thatchLaid(now = new Date()) {
+  const R = CONFIG.folk.thatcher.roof;
+  const [y, m, d] = (state.thatch?.begun ?? todayStr(now)).split('-').map(Number);
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+  return Math.min(R.courses, R.first + Math.max(0, days) * R.perDay);
+}
+
+// The test world's `roof` command: the roof as if `laid` courses were down today.
+export function setThatchLaid(laid, now = new Date()) {
+  const R = CONFIG.folk.thatcher.roof;
+  const days = Math.max(0, Math.ceil((Math.max(R.first, Math.min(R.courses, laid)) - R.first) / R.perDay));
+  state.thatch = { begun: todayStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days)) };
+  save();
 }
 
 // ---------- combat-day counters (dummy XP cap, rat respawns) ----------

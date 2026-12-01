@@ -33,6 +33,8 @@ scripts/smoke-intro-fire.png
 scripts/smoke-rack.png
 scripts/smoke-quests.png
 scripts/smoke-undone.png
+scripts/smoke-plan.png
+scripts/smoke-pattern.png
 scripts/smoke-village-map.png
 scripts/smoke-village-green-north.png
 scripts/smoke-village-green-south.png
@@ -56,6 +58,10 @@ scripts/smoke-neighbour-afoot.png
 scripts/smoke-cart.png
 scripts/smoke-clerk-road.png
 scripts/smoke-clerk-night.png
+scripts/smoke-thatcher-roof.png
+scripts/smoke-thatcher-talk.png
+scripts/smoke-thatcher-stool.png
 scripts/smoke-clerkwife-bench.png
 scripts/smoke-clerkwife-talk.png
 scripts/smoke-clerkwife-door.png
+scripts/smoke-shed.png

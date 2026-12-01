@@ -172,8 +172,9 @@ export function raiseCottage(plot, { ground = () => 0, seed = 1 } = {}) {
   // floor line (left out: the ground there); face: which way a body there
   // looks, turned from the house's front (0 looks straight out of it).
   // village.js carries every mark out into the world (village.places).
-  c.mark = (name, u, v, { y = ground(u, v), face = 0 } = {}) => {
-    c.marks[name] = { u, v, y, face };
+  // (Any other keys ride along as they are: the thatcher's ladders, their rungs.)
+  c.mark = (name, u, v, { y = ground(u, v), face = 0, ...data } = {}) => {
+    c.marks[name] = { u, v, y, face, data };
   };
 
   // an unlit thing that glows at every hour (keep these few and small)
@@ -967,14 +968,17 @@ export function floorOf(plot, terrainHeight) {
 
 // One house, built by its own file (`house`: { build(c) }) and standing on
 // its plot, not yet baked: { c, floor }. c is the cottage it was raised as;
-// c.g is placed in the world.
-export function raiseHouse(plot, house, terrainHeight) {
+// c.g is placed in the world. today: how the house stands on this day, for the
+// few houses that change from one day to the next (c.today; the thatcher's
+// roof) — left out, a house is built as it was looked at on the bench.
+export function raiseHouse(plot, house, terrainHeight, today) {
   const floor = floorOf(plot, terrainHeight);
   const ground = (u, v) => {
     const p = houseToWorld(plot, u, v);
     return terrainHeight(p.x, p.z) - floor;
   };
   const c = raiseCottage(plot, { ground, seed: plot.seed });
+  c.today = today;
   house.build(c);
   c.finish();
   c.g.position.set(plot.x, floor, plot.z);

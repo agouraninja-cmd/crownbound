@@ -7,7 +7,7 @@ import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildCharter, buildMiller, HOVEL } from './structures.js';
+import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildCharter, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { createCart } from './cart.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
@@ -15,7 +15,10 @@ import { makeAlive, makeStroll } from './alive.js';
 import { createCampfire } from './campfire.js';
 import { createClerk } from './clerk.js';
 import { createFlaxwife } from '../folk/flaxwife.js';
+import { createThatcher } from '../folk/thatcher.js';
 import { createClerkwife } from '../folk/clerkwife.js';
+import { createMillerNight } from './millerday.js';
+import { turnedRect } from './cottage.js';
 
 export { terrainHeight };
 
@@ -27,7 +30,10 @@ const WINDOW_BY_NIGHT = new THREE.Color(0xd9822e);
 // market: 'clock' (the chapwoman keeps her hours) | 'always' | 'never'
 // cartClock: () => Date — the moment her day is read from
 // folk: { flaxwife, clerkwife: 'in' | 'out' | null — the neighbour kept indoors or out whatever the hour
-//         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her }
+//         (?flaxwife= / ?clerkwife=); stranger: (id) => has he yet to meet her;
+//         thatcher: 'roof' | 'stool' | 'in' | null — the thatcher kept there whatever the hour (?thatcher=);
+//         miller: 'in' | 'out' | null — the miller kept abed in his shed or out on his rounds (?miller=);
+//         today: { [house id]: … } how the few houses that change from day to day stand today (the thatcher's roof) }
 export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => new Date(), folk = {}) {
   const sky = createSky(scene, skyClock);
   scene.add(buildTerrain());
@@ -52,8 +58,8 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   // the neighbours' houses: 24 of them, round the green and down the lanes
   // (village.js). Scenery, and solid — nobody is at home to the E key but at
-  // the flax garth, whose door works (village.live holds its leaf).
-  const village = buildVillage(terrainHeight);
+  // the flax garth and the thatcher's, whose doors work (village.live holds their leaves).
+  const village = buildVillage(terrainHeight, folk.today);
   scene.add(village.group, village.live);
   colliders.push(...village.colliders);
 
@@ -102,6 +108,12 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const millerCollider = { x: LAYOUT.miller.x, z: LAYOUT.miller.z, r: 0.4 };
   colliders.push(millerCollider);
   const millerSpot = { id: 'miller', label: 'the miller', x: LAYOUT.miller.x, z: LAYOUT.miller.z, radius: 2.0 };
+  // ...and his shed behind it, where he sleeps (millerday.js walks him there
+  // at night). Solid: nobody goes in but him.
+  const SH = LAYOUT.millerShed;
+  const shed = buildMillerShed(SH);
+  placeAt(shed.group, SH);
+  colliders.push(turnedRect(SH.x, SH.z, SH.halfX + 0.1, SH.halfZ + 0.1, SH.rotY));
   const rounds = makeStroll({
     group: mill.group,
     forward: Math.PI / 2, // he faces local +x
@@ -134,6 +146,27 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
       { dur: 1.9, apply: (k) => { mill.armL.rotation.x = -1.25 + Math.sin(k * Math.PI) * 0.75; } },
     ],
   });
+  // his night: abed in the shed from his bedtime till he is up (millerday.js).
+  // He goes by the yard's south corner, the side of the granary toward his
+  // shed, both ways; his prompt follows him in and speaks of the shed.
+  const night = createMillerNight({
+    rounds,
+    doorPivot: shed.doorPivot,
+    shed: SH,
+    open: SHED_DOOR.open,
+    via: rounds.waypoints[2],
+    viaIndex: 2,
+    clock: skyClock ?? (() => new Date()),
+    pinned: folk.miller ?? null,
+  });
+  miller.night = night;
+  miller.abed = () => night.abed();
+  const millerUpdate = miller.update;
+  miller.update = (dt, p) => {
+    night.update(dt);
+    millerUpdate(dt, p);
+    millerSpot.label = night.abed() ? 'the miller’s shed' : 'the miller';
+  };
 
   // the miller's strip: built in world coordinates, so it is added as it
   // stands. main.js draws its ridges from the save and aims its prompt.
@@ -323,6 +356,11 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // …and the clerk's wife, Agnes, at the wayside house (src/folk/clerkwife.js): the same, at her own bench and door
   const clerkwife = createClerkwife({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.clerkwife ?? null, stranger: () => !!folk.stranger?.('clerkwife') });
   interactables.push(clerkwife.spot);
+  // The thatcher, up his roof by day, on his stool of an evening, within at
+  // night (src/folk/thatcher.js); his prompt hangs at his ladder's foot while
+  // he is up it.
+  const thatcher = createThatcher({ scene, village, terrainHeight, colliders, clock: skyClock ?? (() => new Date()), pinned: folk.thatcher ?? null });
+  interactables.push(thatcher.spot);
 
   if (cart) interactables.push(cart.spot); // offered only while her stall is open (spot.off)
 
@@ -357,5 +395,5 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the village plan on the map draws the real trees and boulders
   const mapMarks = { trees: scatter.trees, rocks: scatter.rocks };
 
-  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, clerkwife, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
+  return { colliders, interactables, sky, campfire, dummy, door, chest, setRackWeapons, exchequer, cart, miller, flaxwife, clerkwife, thatcher, field, village, homeUpgrades, applyHomeUpgrades, hovelInterior, wakeSpot, bedRest, mapMarks, update };
 }

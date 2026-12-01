@@ -49,7 +49,7 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (two are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — and wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light`)
+src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (three are lived in: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (a live door's leaf, lifted out of the bake), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
@@ -60,12 +60,13 @@ src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
-src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, dummy mesh
+src/scene/structures.js  hovel (+interior, sleep ledger board, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
 src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
-src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll
+src/scene/alive.js    villager aliveness driver: breathing, head-tracking, fidgets, greet nod, waypoint stroll (+errands off the rounds: errand / hold / rejoin / place / setHidden)
+src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, CONFIG.miller) + createMillerNight — the walk to his shed, its door, abed out of sight, and out again in the morning
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
@@ -81,6 +82,9 @@ src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woma
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
 src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (CLERKWIFE_LOOK), her hours (clerkwifeOut) and createClerkwife
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks
+src/folk/thatcher.js  the third of the folk: the thatcher in the world — up his ladders at work (and down for a yealm), his stool of an evening, within / his doorway at night, his day by the clock (thatcherWants), the climb, his door, his E-spot and collider
+src/folk/thatcherTalk.js  his words: the introduction (asks a name only if nobody has it), a friend's visit (the roof, a saying, his craft), the roof's report, the narrator's toasts
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget), the banner
@@ -129,16 +133,18 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, virtues?, missed? } ] },  // today's deeds (≤ quests.dailyMax),
+    daily:  { date, deeds: [ { text, completed, virtues?, missed?, plan? } ] },  // today's deeds (≤ quests.dailyMax),
                                                  //   each paid on its own; the list empties each local day.
-                                                 //   missed = days a carried deed had already gone undone
-    unfinished: [ { text, from, days } ],        // deeds left undone, waiting to be settled at the board
+                                                 //   missed = days a carried deed had already gone undone;
+                                                 //   plan = its when & where ("after class, at the library")
+    unfinished: [ { text, from, days, plan? } ], // deeds left undone, waiting to be settled at the board
                                                  //   (carry / make smaller / let go); absent = none
     weekly: { text, completed, weekStart },      // resets each Monday (local)
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
-  history: [ { date, questText, statTrained, virtues?, type } ],  // append-only; the Chronicler reads this.
+  history: [ { date, questText, statTrained, virtues?, type, planned? } ],  // append-only; the Chronicler reads this.
+                                                 //   planned: a daily done that had a when & where
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
@@ -168,13 +174,17 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
-  folk: { flaxwife|clerkwife: { met: "YYYY-MM-DD" } },  // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife|clerkwife|thatcher: { met } },      // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null)
+  thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
+                                                        //   save's first day, an older save's first load after he came
+                                                        //   (set by migrate — no version bump); thatchLaid() counts from it
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
   misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
-              reason?: big|forgot|time|want, into? } ], //   the day it went undone; into = the smaller words);
+              reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
+              planned? } ],                             //   planned = it had a when & where);
                                                         //   append-only, absent = none (no version bump)
   introOwed                                             // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
@@ -283,6 +293,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   gets a nod; E greets her). Her part is the household purse: a visit asks coin came in / went
   out / put some by, how much and (optionally) for what, and `logMoney` enters it in the
   Treasury's day book — no panel opened. Still pays nothing. See "The Clerk's Wife".
+  The third is the thatcher, **Roger** (`CONFIG.folk.thatcher`): up his own roof by day,
+  new-laying it a course a real day; on his stool of an evening; within at night. He calls down to
+  a stranger, comes down his ladders to talk, and pays nothing either. See "The Thatcher".
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
   and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
@@ -422,6 +435,38 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   range (company on the rounds), his collision circle and E-prompt follow him (mutated live via
   onMove), and his sack + fork stay planted at the post (separate `props` group). Smoke tests
   that need him must stand relative to `miller.at()`, not his layout spot.
+- The Miller's Night (2026-11-30), the owner: "make the miller go into his shed at night to
+  sleep." He had no shed, so one was built: a plank hut on a stone footing in the grass behind
+  his granary (LAYOUT.millerShed, (15.8, 7.0), door on its own +x toward the yard), thatched
+  like the granary, a straw pallet and a blanket within. Its form and his hours were left to
+  Claude. What a future session must know:
+  - His hours are `CONFIG.miller` (`up` 6, `abed` 21) by `skyClock` — so `?hour=` and the test
+    world's moved clock move him. `millerAbed(date)` (millerday.js) is pure; the suite tests it.
+    `?miller=in|out` pins him (`world.miller.night.pin('in' | 'out' | null)` in a page).
+  - The night is a controller over his stroll (`createMillerNight`), never a second walker: the
+    stroll gained ERRANDS (alive.js) — a path walked in turn without stopping to work, then a
+    callback; `hold` stands him where an errand left him; `rejoin(i)` puts him back on his
+    rounds at waypoint i; `setHidden` takes him out of the scene's sight. Company still stops
+    him on an errand as on his rounds.
+  - The walk, both ways, goes by the yard's south corner (`waypoints[2]`): straight from his
+    post to the shed passes through the granary's staddle corner. At the shed he waits a pace
+    out and to the +z side (`ASIDE`) while the door swings OUT (it is hung on the -z jamb and
+    sweeps the ground before the doorway), goes in through `MOUTH` to `BED`, turns, pulls it
+    shut, and is hidden once it is shut. Morning is the reverse: shown, door open, out to
+    `ASIDE`, the door pulled to behind him as he goes, back to the south corner and his rounds.
+    A clock change mid-walk waits till that walk is done.
+  - A load in the night finds him already abed (`settle(true)`): no walk to bed on every load.
+  - Abed: makeAlive notices nothing (no nod, no wave — `stroll.hidden()`), his introduction
+    waits for morning (main.js `stepMeeting`), and his prompt, which still follows him, reads
+    "the miller’s shed" — E there toasts his snoring (`millerGreeting`). The rat bounty and the
+    strip's wage are paid as before, abed or not (they are toasts, not him).
+  - The shed is solid (one turned rect, world.js) and nobody goes in but him. The ground under
+    it is painted bare (terrain.js) and the meadow is weeded from it AFTER the draw (`shedGap`
+    in flora.js `built`) — never added to `dirtPatches` or `keepClear`, which the flora reads
+    while it draws its random numbers and would re-roll the meadow. The door creaks and shuts
+    by `sfx`, as loud as it is near. The Map draws it (`shed`) with its hours.
+  - Charter ("Arms & the Yard") and CROWNBOUND-Guide.docx (rebuilt) give his hours. Smoke
+    scenario `shed`.
 - The Sage (2026-07-04): AI names the virtue of a completed deed, replacing the manual
   four-button pick when appointed. His verdict is FINAL (auto-completes the quest with a toast);
   the manual picker is every failure's fallback — no key, network trouble, a timeout
@@ -1167,7 +1212,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       daub patched in four clays, one panel fallen to the wattle · post · half-hip · old
       thatch: lean dark pigs penned under the oak.
     - lane — `thatcher` daub · box · gable · straw: his own roof half laid in new gold
-      strakes, a ladder on the slope, yealms and spars · `hayward` old limewash · box · hip ·
+      strakes, a ladder on the slope, yealms and spars (since The Thatcher he lives there, and
+      the roof goes on a course a day) · `hayward` old limewash · box · hip ·
       straw, he is out (dark at night): the pinfold with a stray cow, his horn by the door.
     - hill — `collier` soot · post · hip · heather, turf ridge: a smoking charcoal mound,
       black ground, panniers of charcoal · `woodward` daub · box · gable · straw: a pollard
@@ -1616,6 +1662,97 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
+  - When & where (2026-12-01, the owner: "add the time and place idea to the board" — the
+    third idea of the list he was first given, an implementation intention). Any undone deed
+    on today's list has a quiet "When & where?" button; it opens a box (`PLAN_MAX` 40 letters,
+    "e.g. after class, at the library") and `planDaily(i, text)` sets `plan` on the deed
+    (blank words clear it). The plan then shows under the deed ("When & where: …", with
+    Change). A deed carried or made smaller is ASKED at once — its box opens with "It slipped
+    once…" (or, if the last plan didn't hold, "The last time and place didn't hold…"); "Not
+    now" leaves it without. A deed left undone takes its plan with it into `unfinished`, and
+    its Left Undone row asks whether that was the right time and place; the carried deed
+    starts without one (asked afresh). Mabel's advice names a waiting deed's plan. Pays and
+    costs nothing; no saveVersion bump. Panel state `planFor` / `planNote` (panels.js);
+    hooks `[data-plan-open]`, `[data-plan-input]`, `[data-plan-save]`, `[data-plan-cancel]`,
+    `[data-plan-shown]`, `.undone-plan`.
+  - The Pattern (2026-12-01, the owner: "add the pattern line to the Tome" — the sixth idea of
+    the first list, "Athleticism deeds: 9 of 10 done. Wisdom: 3 of 8"). A Tome section, "The
+    Pattern — the last 30 days" (panels.js `patternSection`, state.js `dailyPattern(30)`):
+    daily deeds done of all posted (with a bar), done with a when & where against without
+    (shown once any deed has had one; a word when either way leads by 10 points and both
+    have 3+), what the deeds done trained and which virtue none did, and the reasons tally
+    with its one hint (the board's `REASON_HINTS`). An undone deed names no virtue — virtues
+    are named only on completion — so the owner's "N of M by virtue" could not be had; the
+    split by virtue is of the deeds DONE, and "Untouched" names the virtues with none (a
+    choice the owner may revisit, e.g. by naming a virtue when a deed is posted). Undone =
+    each day a deed went undone (`misses`, and deeds still waiting in `unfinished`), so a
+    deed carried twice and missed twice counts twice. A completed daily now keeps `planned:
+    true` on its history deed, and a miss on its `misses` entry, when it had a plan (older
+    entries count as without). Read-only; pays nothing. Hooks `[data-pattern]`,
+    `[data-pattern-done]`, `-plans`, `-trained`, `-why`.
+
+- The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
+  then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
+  (not a mute villager); up on his own roof, coming down to talk; and both roles offered — a neighbor
+  with sayings AND a roof that gets finished over the real days. What a future session must know:
+  - Who he is: **Roger** (`CONFIG.folk.thatcher.name`; Claude's choice — a very common name in his
+    time; first Walter, changed at the merge because the clerk had just been named Walter), older, gruff, a coif and a grey-brown beard, a russet hood thrown back, leather pads over
+    his knees for the roof and a leather palm on his right hand. His id everywhere is `thatcher`.
+  - The roof is the village's time passing, not a reward. `thatch.begun` (the save) and
+    `thatchLaid(now)` (state.js): `roof.first` (12) courses down on the first day, `perDay` (1) more
+    each REAL day, played or not, to `courses` (24) — about twelve days. The house is built from that
+    count at each load (main.js passes `today: { thatcher: { laid } }` → world.js → `buildVillage(terrainHeight,
+    today)` → `raiseHouse(…, today)` → `c.today`), so it changes only between loads, like the rest of
+    the day's rollover. houses/thatcher.js `roofPlan(laid)`: the order the courses go on (the twelve
+    the house was first built with — the stair — then each strake finished in turn, eave first), the
+    course he is at, and the strake his ladder lies on. The roof ladder lies on the thatch; a short
+    ladder now stands in the yard at the eave under its foot (`standEaveLadder`), and both move with
+    the work from day to day; the burden of yealms hangs beside them, within reach. When the last
+    course is laid the ladders are put by against the gables and by day he sits at his spars.
+  - THE STREAM OF CHANCE IS KEPT, as at the flax garth: the roof's pieces draw from the house's
+    `c.rng` exactly what the first-built roof drew (`drawAsFirstBuilt`: 28 values, thrown away), and
+    today's roof is built from a stream of its own — so everything after it in his yard is what it
+    was (checked: the yard's pieces, tones and places unchanged). His short ladder, which stood at
+    the gable, is still drawn there and lifted out while the roof is going on; the roof's own ladder,
+    put by once it is done, is drawn last of all. His front door was made live (`open: 0.5` kept).
+    The yealm stack moved to the yard's front corner (along the gable's line) to leave the eave
+    ladder's foot clear; its collider moved with it.
+  - The figure (src/folk/man.js) is a man's, built as figure.js's woman is, but on two LEGS solved to
+    their feet (two bones, knee forward) — the feet planted as hers are while he walks, or on rungs.
+    On a ladder the animator is given its rungs in the world (`intent.ladder`) and takes them by
+    how high his hips are: each hand and foot steps to the next rung in turn as he rises. His
+    owner (thatcher.js) moves only his hips up `hipLine(y)` — the two ladders as one climb, his
+    hips standing back from the rungs and leaning in more on the roof's slope. At work
+    (`intent.work`): his left hand takes a handful from the burden and lays it, his right beats it
+    up with the leggett, every `THATCH` (5.2) seconds. `intent.carry`: a yealm on his shoulder
+    (one hand climbs, the other steadies it). `intent.stoop`, `intent.seat` + `spars` (a hazel rod
+    on his knee, the spar hook drawn up it and brought down).
+  - His day (`thatcherWants`, pure): within before `up` (7) and from `abed` (21); up his roof till
+    `down` (18); on his stool between. No chance in it — work is work — and a stranger finds him
+    the same. While at work he goes down for another yealm every `trip` (55–95) seconds: down the
+    ladders, to the stack, stoops, the yealm on his shoulder, back up (~17 s). `?thatcher=roof|stool|in`
+    and `him.pin()` hold him; `him.fetch()` sends him down for a yealm now.
+  - Talk: main.js's folk code is now a table, NEIGHBOURS, one entry a neighbour (body, config, words,
+    the stances a talk may begin from, what the words want of the world, how the parting is said),
+    and one `stepHail`, `visit(n, how)`, `dropCall`, `folkPrompt` serve both. `visitHer` is kept
+    (the smoke suite calls it). A stranger before his house is called down to from the roof
+    (`hail` 5.5, from the ladder's foot) — the keys still his, as with her. E at his ladder's foot
+    ("call up to Roger") — or walking up while called — has him call "Hold there — I'll come down
+    to you", come down (`comeDown()`, stance 'ground') and the talk is staged at the ladder's foot;
+    afterwards he goes back up. On his stool or at his door, as hers. Guests' places keep clear of
+    the field gate's plough, laid by just out before his house (his front yard opens on the gate).
+  - His words (thatcherTalk.js): the introduction (his name; the name of a man a neighbor already
+    knows is not asked again — Mabel's word is quoted, if she has met him; else he asks it); his one
+    piece of counsel ("A roof doesn't go on in a day…"); a visit's three questions — how goes the
+    roof (`roofReport`: courses down, to go, days left; "Done." after), any advice (by how his day
+    stands, as hers, in his voice — else one of SAYINGS, a different one each day), what is all
+    this straw (his craft). "Thou art known as…" is told only when the name changed in the talk.
+  - A talk pays nothing, as with her. The Charter's "Thy Neighbors" and CROWNBOUND-Guide.docx tell
+    of him. The Proving Ground: `thatcher roof | stool | in | free | fetch | forget` (also `roger`),
+    `roof <courses> | done | new` (reloads), `tp thatcher`.
+  - Claude's choices (the owner may revisit): his name and look; one course a day (twelve days to
+    finish); the front slope only; that the roof goes on whether or not the game is played; that he
+    calls down to strangers; his hours; the stool by day once the roof is done.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
@@ -2342,6 +2479,68 @@ headlessly; everything else covered by the regression suite below.
   `tp wife`) say so. New smoke scenario `clerkwife`. Details: "The Clerk's Wife" under Noted
   decisions.
 
+- [x] Post-v1 — "The Thatcher" (2026-11-30), the owner: "have the thatcher be an NPC". The
+  thatcher by the field lane, **Roger**, is the third of the folk. By day he is up on his own
+  roof, new-laying the front slope: he climbs rung by rung up a short ladder at the eave and on up
+  the one on the thatch, lays straw and beats it home with his leggett, and now and then climbs
+  down for another yealm from the stack and carries it up on his shoulder. His roof goes on a
+  course a real day — twelve days from a save's first day with him — and the ladders move along it;
+  then it is done and the ladders are put by. Of an evening he sits on his stool at his door
+  pointing spars; at night a knock brings him to his door. He calls down to a stranger; E at the
+  ladder's foot calls him down to talk: an introduction, then a friend's visits (the roof, a saying,
+  his craft). A talk pays nothing. New: src/folk/man.js, thatcher.js, thatcherTalk.js; the folk code
+  in main.js made a table of neighbours; `thatch.begun` (no saveVersion bump); `c.today` for a house
+  that changes by the day; marks that carry data. Charter, CROWNBOUND-Guide.docx (rebuilt), the
+  Proving Ground (`thatcher …`, `roof …`). New smoke scenario `thatcher`. Built in a worktree of its
+  own (another session was at work in the main checkout). Owner's machine, headless Edge, the
+  whole suite (33 runs): 29 passed first time; `clerk` passed alone (a harness timeout under a
+  second session's suite); `plough` failed on a race in the scenario — `promptSays` read the
+  prompt left from where the player had been before he was moved, at ~4 frames a second — and
+  passes now that it waits two frames first (as `promptOffered` does); `farm` (ridges 1, 4, 6, 8
+  never finished) and `intro` (the dream never snatched away) failed alone and fail the same way
+  on plain `main` at that frame rate — not this change's, not looked into further. After merging
+  The Clerk's Wife (the clerk is called Walter, so the thatcher became Roger), the render,
+  `thatcher`, `clerkwife`, `neighbour`, `clerk`, `village`, `proving`, `guide` and `plough` pass
+  on the merge. Seen in the Browser pane on the real GPU (the climb, the work, the trip for a
+  yealm, the stool, the knock, the roof at 18 courses and done); the motion is not yet judged
+  by the owner, and the door's and the straw's sounds are untested by ear. Details: "The
+  Thatcher" under Noted decisions.
+
+- [x] Post-v1 — "The Miller's Night" (2026-11-30), the owner: "make the miller go into his shed
+  at night to sleep." He had no shed, so one stands in the grass behind his granary: planks on a
+  stone footing, thatched, a straw pallet within, its door toward the yard. From 9 PM till 6 AM
+  (`CONFIG.miller`, by the player's clock) he sleeps there: at bedtime he leaves his rounds,
+  goes round the granary's south corner to the shed, stands aside while its door swings out,
+  goes in and pulls it shut; in the morning he comes out, shuts it behind him and goes back to
+  work. A load at night finds him already abed. While he sleeps he notices no one, his
+  introduction waits for the morning, and E at the shed hears him snore. The shed is solid,
+  the Map draws it with his hours, and the Charter and CROWNBOUND-Guide.docx (rebuilt) say so.
+  No rule, reward or save change: the rat bounty and the strip's wage are paid as before. New:
+  src/scene/millerday.js, errands on the stroll (alive.js), `buildMillerShed`, `?miller=in|out`.
+  New smoke scenario `shed`. `shed`, `alive`, `map`, `spent`, `village`, `farm`, `sky` and the
+  render pass pass (cloud container, headless Chromium, `SMOKE_WAIT=load`); `miller` and
+  `combat` failed once each when run three suites at a time (the wave's toast read early;
+  the dummy's damage number and the respawn — not the miller's part, which passed) and both
+  passed run alone. Seen only in the software renderer, judged from stills, not yet on the
+  owner's screen. Details: "The Miller's Night" under Noted decisions.
+
+- [x] Post-v1 — "When & Where" (2026-12-01): any deed waiting on today's board can be given a
+  time and place ("after class, at the library"), shown under it; a deed carried over or made
+  smaller is asked for one at once, and a deed left undone shows the plan it had so he can
+  judge it. Mabel holds him to it. Nothing paid or taken; optional `plan` field (no saveVersion
+  bump). Charter and CROWNBOUND-Guide.docx (rebuilt) tell of it; `undone` smoke scenario checks
+  it (screenshot → scripts/smoke-plan.png); `undone`, `quests`, `guide` and `neighbour` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "When & where" under "Left Undone".
+
+- [x] Post-v1 — "The Pattern" (2026-12-01): the Tome reads back the last 30 days — daily deeds
+  done of those posted, done with a when & where against without, what the deeds done trained
+  (and which virtue none did), and why the rest slipped, with one thing to try. Read-only,
+  pays nothing; completed dailies and misses now note `planned` (no saveVersion bump). Charter
+  and CROWNBOUND-Guide.docx (rebuilt) tell of it; `undone` smoke scenario checks it (screenshot
+  → scripts/smoke-pattern.png); `undone`, `tome`, `quests` and `guide` pass (cloud container,
+  headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "The
+  Pattern" under "Left Undone".
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2361,6 +2560,9 @@ headlessly; everything else covered by the regression suite below.
   waymark — a blank save as it was before The Opening. Only the `intro` scenario loads
   without it. A new scenario that begins on a blank save must keep `${DAY}` on its address,
   or it will sit on the title card with the keys withheld.
+- And with `&thatcher=in` (`NOON` again): the thatcher kept within, so no scenario is called down
+  to from his roof (the walk home from the strip passes his yard). Only the `thatcher` scenario
+  loads without it.
 - And with `&flaxwife=in&clerkwife=in` (`NOON` in smoke.mjs, which `DAY` is built on; the clerk's
   wife was added 2026-11-30 and is kept in the same way — only `clerkwife` brings her out): the woman of the
   flax garth kept indoors, so that nobody calls out to a man the suite walks past her house
@@ -2375,7 +2577,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block (screenshot → scripts/smoke-undone.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
@@ -2485,6 +2687,15 @@ headlessly; everything else covered by the regression suite below.
   load has only the wave, a save without `met` is introduced once it is free (not under the
   Charter) and his button closes it, the test world meets him on its own save and
   `reset miller` brings the introduction back (screenshot → scripts/smoke-miller.png) ·
+  `thatcher` the thatcher: his day by the clock (pure), the roof's config agreeing with the house's
+  eight strakes; a blank save's twelve courses with him up his ladders at work, his door ajar, the
+  rungs in order and his feet on them; down for a yealm and back up carrying it; a stranger along
+  the lane called to from the roof (a call: the keys his, "answer him"); E: "come down", the talk
+  at the ladder's foot a guest's distance off, his name, a name asked and kept (`wat` → Wat), met,
+  the meeting deed, nothing paid, the two toasts, back up his ladders after; a friend's prompt
+  ("call up to Roger") and the roof report by the courses down; his stool and spars; within behind
+  a shut door, a knock and back in; the roof done thirty days on — no ladders, on his stool by day,
+  "Done." (screenshots → scripts/smoke-thatcher-roof.png, -talk.png, -stool.png) ·
   `neighbour` the woman of the flax garth: her day by the clock (abed early and late, at her
   dinner, the same answer for the same slot, out all a stranger's waking day, ~70% of the day
   and less after sunset); kept within, a stranger's door offers a knock; the knock takes the

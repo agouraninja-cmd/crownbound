@@ -388,7 +388,9 @@ body.abed #vignette {
   align-items: baseline;
 }
 
-.quest-block h2 .sub {
+.quest-block h2 .sub,
+.sheet-section h2 .sub {
+  margin-left: 8px;
   font-size: 13px;
   color: var(--ink-faded);
   font-style: italic;
@@ -492,6 +494,10 @@ button:disabled {
 .reason-pick { margin-top: 6px; gap: 6px; }
 .reason-pick button { min-width: 70px; font-size: 13px; padding: 3px 8px; }
 .undone-acts { flex-wrap: wrap; }
+.deed-plan { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.deed-plan .plan-mark { color: var(--wax); font-variant: small-caps; letter-spacing: 0.5px; margin-right: 4px; }
+.deed-plan button.tr-quiet { font-size: 12px; padding: 1px 8px; margin-left: 6px; }
+.undone-plan { margin: 0 0 6px; }
 .undone-pattern { margin-top: 10px; border-top: 1px dashed var(--parchment-edge); padding-top: 8px; }
 .stat-pick button { flex: 1; min-width: 90px; }
 
@@ -1713,3 +1719,6 @@ body.talking #caption, body.called #caption { display: none; }
 @media (max-width: 560px) {
   .miller-meet { flex-direction: column; align-items: center; }
 }
+
+/* the Tome's Pattern: its bar sits under the line it measures */
+[data-pattern] .xpbar { margin: 2px 0 8px; }

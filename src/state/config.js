@@ -196,6 +196,14 @@ export const CONFIG = {
     wanderRadius: 5,
   },
 
+  // The miller's night (src/scene/millerday.js): by the player's own clock he
+  // walks his rounds from `up` and goes into his shed behind the granary to
+  // sleep at `abed`, shutting the door after him.
+  miller: {
+    up: 6,
+    abed: 21,
+  },
+
   // The miller's strip: a wheat field worked one job per real day — till,
   // sow, tend, reap — so the crop grows only across the days you turn up.
   // It pays the purse and never a virtue: no XP is earned in the field.
@@ -265,6 +273,31 @@ export const CONFIG = {
       outByDay: 0.72,
       outByNight: 0.4,
       pace: 0.7, // her walk along her own wall, units a second (her stride is short: her feet keep to the ground they are put on)
+    },
+    // The thatcher, by the field lane: up on his own roof from first light,
+    // new-laying the front slope a course a day, down his ladders for another
+    // yealm now and then. Gruff, and full of sayings about getting a job done
+    // a piece at a time. Of an evening he sits on his stool at the door
+    // pointing spars; at night he is within, and comes to a knock.
+    thatcher: {
+      name: 'Roger',
+      hail: 5.5, // from up there he sees a stranger coming further off than she does
+      callFor: 9,
+      callGone: 8,
+      reach: 2.6, // how near him (or the foot of his ladder, while he is up it) E is offered
+      knock: 1.7,
+      notice: 7,
+      company: 6.5, // he does not go up, come down or go in while he is this near (not for the clock, anyway)
+      up: 7, // out of his door and up his ladder
+      down: 18, // down off the roof when the sun is: to his stool by the door
+      abed: 21, // in at his door
+      pace: 0.8, // his walk, units a second
+      climb: 0.5, // up or down a ladder, units a second (his hips' rise)
+      trip: [55, 95], // seconds of work on the roof between trips down for another yealm
+      // His front slope: `first` courses down as the house was built, `courses`
+      // in all (eight strakes of three — the house's own file counts them too),
+      // and `perDay` more each real day from the day a save first sees it.
+      roof: { first: 12, courses: 24, perDay: 1 },
     },
     // The clerk's wife, of the wayside house: she keeps the household's purse
     // as he keeps the Exchequer's, and she will cut what came and went today

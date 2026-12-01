@@ -775,6 +775,78 @@ export function buildMiller() {
   return { group: g, props, sway, head, armR, armL };
 }
 
+// The miller's shed: where he sleeps. A plank hut on a stone footing behind
+// his granary, thatched like it, with a straw pallet along its back wall and
+// a ledged door on its +x face, hung on its -z jamb and opening OUTWARD (he
+// steps back to let it swing, then goes in). halfX/halfZ: the walls'
+// half-size (LAYOUT.millerShed). Returns { group, doorPivot } — doorPivot
+// stays its own Group so world.js can swing it (rotation.y = SHED_DOOR.open).
+export const SHED_DOOR = { half: 0.4, h: 1.55, open: 1.75 };
+export function buildMillerShed({ halfX: W, halfZ: D }) {
+  const g = new THREE.Group();
+  const rng = makeRng(303);
+  const add = (geo, color, opts) => g.add(mesh(geo, color, opts));
+  const EAVE = 1.85;
+  const DARK = tone(WOOD_DARK, 0.6); // the walls' inner faces, out of the light
+  const dh = SHED_DOOR.half;
+
+  // the walls: a dark inner skin, boarded outside, posts at the corners
+  add(box(0.08, EAVE, 2 * D), DARK, { x: -W + 0.04, y: EAVE / 2 });
+  for (const s of [-1, 1]) add(box(2 * W, EAVE, 0.08), DARK, { z: s * (D - 0.04), y: EAVE / 2 });
+  for (const s of [-1, 1]) add(box(0.08, EAVE, D - dh), DARK, { x: W - 0.04, y: EAVE / 2, z: s * (dh + (D - dh) / 2) });
+  add(box(0.08, EAVE - SHED_DOOR.h, 2 * dh), DARK, { x: W - 0.04, y: (EAVE + SHED_DOOR.h) / 2 });
+  boards(g, rng, { axis: 'z', at: D + 0.02, from: -W, to: W, y0: 0.04, y1: EAVE, color: WOOD_PALE });
+  boards(g, rng, { axis: 'z', at: -D - 0.02, from: -W, to: W, y0: 0.04, y1: EAVE, color: WOOD_PALE });
+  boards(g, rng, { axis: 'x', at: -W - 0.02, from: -D, to: D, y0: 0.04, y1: EAVE, color: WOOD_PALE });
+  boards(g, rng, { axis: 'x', at: W + 0.02, from: -D, to: -dh, y0: 0.04, y1: EAVE, color: WOOD_PALE });
+  boards(g, rng, { axis: 'x', at: W + 0.02, from: dh, to: D, y0: 0.04, y1: EAVE, color: WOOD_PALE });
+  add(box(0.05, EAVE - SHED_DOOR.h, 2 * dh), tone(WOOD_PALE, 0.9), { x: W + 0.02, y: (EAVE + SHED_DOOR.h) / 2 });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(box(0.13, EAVE + 0.04, 0.13), WOOD_DARK, { x: sx * W, y: (EAVE + 0.04) / 2, z: sz * D });
+  // the door frame: jambs and a lintel, and a flat stone for a threshold
+  for (const s of [-1, 1]) add(box(0.1, SHED_DOOR.h, 0.08), WOOD_DARK, { x: W + 0.03, y: SHED_DOOR.h / 2, z: s * (dh + 0.03) });
+  add(box(0.1, 0.1, 2 * dh + 0.14), WOOD_DARK, { x: W + 0.03, y: SHED_DOOR.h + 0.03 });
+  add(box(0.42, 0.1, 2 * dh + 0.1), tone(STONE, 0.95), { x: W + 0.12, y: 0.02 });
+
+  // its footing runs below grade, so the slope of the yard never shows a gap
+  footing(g, rng, { axis: 'z', at: D + 0.04, from: -W, to: W, top: 0.14 });
+  footing(g, rng, { axis: 'z', at: -D - 0.04, from: -W, to: W, top: 0.14 });
+  footing(g, rng, { axis: 'x', at: -W - 0.04, from: -D, to: D, top: 0.14 });
+  footing(g, rng, { axis: 'x', at: W + 0.04, from: -D, to: -dh - 0.06, top: 0.14 });
+  footing(g, rng, { axis: 'x', at: W + 0.04, from: dh + 0.06, to: D, top: 0.14 });
+
+  // thatch, the ridge running from the door to the back, boarded gables
+  thatchRoof(g, rng, { length: 2 * W + 0.3, halfZ: D + 0.04, eaveY: EAVE, peakY: EAVE + 0.8, over: 0.28, thick: 0.15 });
+  add(gableGeometry(D + 0.04, EAVE, EAVE + 0.8, 0.06), WOOD, { x: W + 0.06 });
+  add(gableGeometry(D + 0.04, EAVE, EAVE + 0.8, 0.06), WOOD, { x: -W });
+
+  // within, seen only with the door open: an earth floor strewn with straw,
+  // his pallet along the back wall, a blanket thrown over it
+  add(box(2 * W - 0.1, 0.04, 2 * D - 0.1), tone(STRAW, 0.7), { y: 0.0, shadow: false });
+  add(box(0.72, 0.16, 1.7), tone(STRAW, 0.95), { x: -W + 0.46, y: 0.08 });
+  add(box(0.66, 0.05, 1.05), WOOL, { x: -W + 0.47, y: 0.18, z: 0.25 });
+  add(box(0.34, 0.1, 0.24), tone(PARCHMENT, 0.85), { x: -W + 0.42, y: 0.2, z: -0.62 }); // a sack stuffed for a pillow
+  // outside: a flour sack and a broom by the door
+  sack(g, { x: W + 0.32, z: D - 0.32, r: 0.24, color: 0xd5c9a8, lean: 0.2 });
+  add(box(0.035, 1.2, 0.035), WOOD, { x: W + 0.12, y: 0.6, z: -dh - 0.32, rz: 0.16 });
+  add(new THREE.ConeGeometry(0.11, 0.3, 6), tone(STRAW, 0.85), { x: W + 0.04, y: 0.14, z: -dh - 0.32 });
+
+  // the door: four ledged boards on a pivot at the -z jamb, opening outward (+x)
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(W + 0.03, 0, -dh);
+  const leafLen = 2 * dh - 0.02;
+  const leafH = SHED_DOOR.h - 0.05;
+  for (let i = 0; i < 4; i++) {
+    const bw = leafLen / 4;
+    doorPivot.add(mesh(box(0.05, leafH, bw - 0.012), tone(WOOD, 0.82 + rng() * 0.28), { y: leafH / 2 + 0.03, z: 0.01 + bw * (i + 0.5) }));
+  }
+  for (const y of [0.35, 1.2]) doorPivot.add(mesh(box(0.035, 0.1, leafLen - 0.04), WOOD_DARK, { x: 0.04, y, z: leafLen / 2 }));
+  doorPivot.add(mesh(box(0.035, 0.04, 0.12), IRON, { x: 0.06, y: 0.8, z: leafLen - 0.08 })); // the latch
+  g.add(doorPivot);
+
+  bake(g);
+  return { group: g, doorPivot };
+}
+
 // Returns { group, pivot } — pivot is the part that wobbles when struck.
 export function buildDummy() {
   const g = new THREE.Group();
