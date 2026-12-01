@@ -2869,7 +2869,7 @@ headlessly; everything else covered by the regression suite below.
   `miller` (his word after the talk) and `intro` (the dream's snatching, the waking's lines) — fail
   the SAME checks on plain `main` (b1ea17b), built in a worktree and run back to back with this
   branch in the same container: the suite's waits there, not this change (the entries above say as
-  much of the first two). They want putting right on `main`; that was not done here. Measured: a
+  much of the first two). They were put right the same day (Fix — "What Came and Went", below). Measured: a
   view of the green with everyone out costs 11 draw calls and 9,400 triangles more than the same view
   with them kept in; the `village` scenario's view is 129 calls (it was 130 before any of this — the
   door leaves folded into one mesh paid for the doorways). Reviewed three times while it was built,
@@ -2884,6 +2884,15 @@ headlessly; everything else covered by the regression suite below.
   measured, and the new sounds (an axe's chop, a mallet's tap) are untested by ear. Details: "The
   Householders" under Noted decisions.
 
+
+- [x] Fix — "What Came and Went" (2026-12-01): the four smoke scenarios that failed on `main` in a
+  cloud container pass again — `miller`, `intro`, `neighbour` and `clerkwife`. Two causes, both the
+  suite's, not the game's: toasts and captions that came and went while the page was frozen by a heavy
+  frame (now read from `window.__seen`, a record the page keeps from its first instant — see Session
+  notes), and waits too short for ~3 frames a second (a knock answered, a prompt after a reload: the
+  speech box's line now waits 20 s, a prompt 15 s, the keys after a goodbye are waited for rather than
+  read 700 ms later). The game is unchanged. The four, the render and `combat` pass (cloud container,
+  headless Chromium, `SMOKE_WAIT=load`, each alone).
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -3126,6 +3135,14 @@ headlessly; everything else covered by the regression suite below.
   (`ln -s`). `.gitignore` now ignores `node_modules` folder or link alike — it said `node_modules/`,
   which matches only a folder, and a `git add -A` in a worktree swept the link into a merge commit
   (2026-12-01; the branch's history was remade without it before it reached main).
+- 2026-12-01, "What Came and Went": `window.__seen` (smoke.mjs, set on every page by
+  `evaluateOnNewDocument` before any of the game's own code) records every toast, every caption, the
+  waking's lines and the dream's snatching THE MOMENT THEY HAPPEN; `seenToasts()` / `seenCaptions()`
+  read it back as one string. Use it for anything that shows for a few seconds of wall-clock time: one
+  heavy frame (a first draw, a screenshot) in the software renderer can freeze the page longer than a
+  toast's 4.2 s, and a check that looks at the screen afterwards finds nothing (it is how `miller`'s
+  word after the talk and `intro`'s dream, waking and greetings were missed). Every load starts a fresh
+  record.
 - 2026-12-01: reviewers and the suite on one 4-CPU machine again — eight agents reading code and
   running node harnesses took the load average past 4, and `neighbour`, `clerkwife`, `thatcher`
   and `miller` each failed a timed wait they pass alone. Run the suite when the agents are done.

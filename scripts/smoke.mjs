@@ -73,6 +73,32 @@ try {
     if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  // What came and went on the screen, recorded the moment it did. A toast
+  // lives 4.2 s and a caption 7 s by the wall clock, and in the software
+  // renderer one heavy frame (a first draw, a screenshot) can freeze the page
+  // longer than that: a check that looks afterwards finds nothing. So the page
+  // keeps a log from its first instant (every load starts a fresh one):
+  // window.__seen = { toasts: [text…], captions: [text…], waking: [text…], dreamNot }.
+  await page.evaluateOnNewDocument(() => {
+    const seen = (window.__seen = { toasts: [], captions: [], waking: [], dreamNot: false });
+    const watch = () =>
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          const t = m.target;
+          if (m.type === 'childList') {
+            if (t.id === 'toasts') for (const n of m.addedNodes) seen.toasts.push(n.textContent);
+            else if (t.id === 'caption' && t.textContent) seen.captions.push(t.textContent);
+          } else if (t.classList) {
+            if (t.classList.contains('intro-dream') && t.classList.contains('not')) seen.dreamNot = true;
+            if (t.matches?.('.intro-caption p.on') && !seen.waking.includes(t.textContent)) seen.waking.push(t.textContent);
+          }
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    watch(); // (the document itself is there from the first instant, before any element)
+  });
+  // the whole log of toasts (or captions) since the page was loaded, as one string
+  const seenToasts = () => page.evaluate(() => (window.__seen?.toasts ?? []).join(' | '));
+  const seenCaptions = () => page.evaluate(() => (window.__seen?.captions ?? []).join(' | '));
 
   // What the E-prompt says once it says anything (up to 4s). A fixed wait can
   // fall between two frames where the software renderer manages ~3fps.
@@ -4255,13 +4281,12 @@ try {
     await wait(4300);
     await page.screenshot({ path: 'scripts/smoke-intro-dream.png' });
     // ...snatched away, and "Not yet."
-    const snatched = await until(() => document.querySelector('.intro-dream.not'), null, 8000);
+    const snatched = await until(() => window.__seen.dreamNot, null, 15000); // (recorded as it happened: a screenshot can freeze the page past it)
     want(snatched, 'the dream was never snatched away');
 
     // 4) the waking: the dark lifts on him abed; the village is named, the hour kept
-    await until(() => window.__game.intro.beat() === 'waking', null, 8000);
-    await until(() => document.querySelectorAll('.intro-caption p.on').length === 2, null, 10000);
-    const lines = await page.evaluate(() => [...document.querySelectorAll('.intro-caption p')].map((p) => p.textContent));
+    await until(() => window.__seen.waking.length >= 2, null, 20000);
+    const lines = await page.evaluate(() => window.__seen.waking.slice(0, 2));
     console.log('waking:', JSON.stringify(lines));
     want(lines[0] === 'Another day in Brackenley.' && lines[1] === 'Nothing changes unless thou dost.', `the waking's lines read ${JSON.stringify(lines)}`);
     await wait(1400);
@@ -4394,8 +4419,9 @@ try {
       localStorage.setItem('crownbound_save', JSON.stringify(s));
     });
     await load();
-    await until(() => !document.getElementById('caption').classList.contains('hidden'), null, 6000);
+    await until(() => window.__seen.captions.length > 0, null, 15000);
     v = await look();
+    v.caption = await seenCaptions();
     console.log('back again:', JSON.stringify({ beat: v.beat, waymark: v.waymark, caption: v.caption, enabled: v.enabled }));
     want(v.beat === null && v.enabled && !inHovel(v), 'a returning newcomer was shown the opening again');
     want(v.waymark === 'board' && v.caption.includes('The fire is cold'), `a returning newcomer is not shown the way (${v.waymark}, "${v.caption}")`);
@@ -4413,7 +4439,9 @@ try {
     // 14) ?intro=0 (every other scenario): a blank save as it ever was — by the fire, both greetings, no waymark
     await page.evaluate(() => localStorage.clear());
     await load('&intro=0');
+    await until(() => window.__seen.toasts.length >= 2, null, 15000);
     v = await look();
+    v.toasts = await seenToasts();
     console.log('intro=0:', JSON.stringify({ beat: v.beat, owed: v.owed, waymark: v.waymark, toasts: v.toasts.slice(0, 60) }));
     want(v.beat === null && !v.shown && v.enabled && !inHovel(v) && !v.owed, '?intro=0 still played the opening, or left it owed');
     want(v.waymark === null && v.caption === '' && v.toasts.includes('humble clearing') && v.toasts.includes('WASD walk'), `?intro=0 is not the old first load (${v.waymark}, "${v.toasts}")`);
@@ -4996,7 +5024,7 @@ try {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 9000);
+      }, has, 20000);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5188,7 +5216,7 @@ try {
 
     // 7) his goodbye — said with E, which must not begin another talk in the same press
     await page.keyboard.press('KeyE');
-    await wait(700);
+    await until(() => !window.__game.folk.visiting() && window.__game.player.isEnabled(), null, 6000); // (the keys come back a beat after the box shuts)
     const parted = await see();
     want(!parted.visiting && parted.enabled, 'the keys did not come back after the goodbye');
     want(parted.talk === null || parted.talk.call, `the E that said goodbye began another talk (${JSON.stringify(parted.talk)})`);
@@ -5201,7 +5229,7 @@ try {
     want(await page.evaluate(() => window.__game.flaxwife.state().sewing), 'she did not take up her needle again');
 
     // 8) a friend's visit: her greeting by name, what she is making, a word of advice, goodbye
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`talk with ${n}`), HER, 5000), `a friend's prompt reads "${(await see()).prompt}"`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`talk with ${n}`), HER, 15000), `a friend's prompt reads "${(await see()).prompt}"`);
     await page.keyboard.press('KeyE');
     const greeting = await line('Wat');
     want(greeting && greeting.who === HER && greeting.replies?.length === 4, `a friend's greeting: ${JSON.stringify(greeting)}`);
@@ -5295,7 +5323,7 @@ try {
     const again = await see();
     want(again.name === 'Walter of the green' && again.folk?.flaxwife?.met && again.hud === again.name && again.where === 'within', `a reload forgot him or her (${JSON.stringify({ name: again.name, folk: again.folk, where: again.where })})`);
     await stand(0.9, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `a friend's door offers "${(await see()).prompt}"`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `a friend's door offers "${(await see()).prompt}"`);
     await page.keyboard.press('KeyE');
     const welcome = await line('Walter');
     want(welcome && welcome.who === HER && welcome.replies?.length === 4, `at her door a friend is met with ${JSON.stringify(welcome)}`);
@@ -5334,7 +5362,7 @@ try {
     want(!named.bad && (await see()).name === 'Edric the bold', `"name" answered ${JSON.stringify(named)}`);
     want((await cmd('neighbor forget')).bad, '"neighbor forget" forgot a woman never met');
     await cmd('neighbor out');
-    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'bench' && h.settled; }, null, 15000), '"neighbor out" did not bring her to her bench');
+    want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'bench' && h.settled; }, null, 30000), '"neighbor out" did not bring her to her bench');
     want(!(await cmd('tp neighbor')).bad && !(await cmd('tp neighbour')).bad, '"tp neighbor" was refused (in one spelling or the other)');
     await cmd('neighbour in'); // (the other spelling is taken too)
     want(await until(() => { const h = window.__game.flaxwife.state(); return h.where === 'within' && h.settled; }, null, 15000), '"neighbour in" did not send her in');
@@ -5445,7 +5473,7 @@ try {
     want(said.includes(`${C.farm.wage} coins`) && said.includes(String(C.farm.harvestPay)), 'he never named the wage and the harvest pay');
     want(said.includes('better man'), 'he never said his coin is only coin');
     want(await keysBack(), 'the keys did not come back after the talk');
-    want(await until(() => document.getElementById('toasts').textContent.includes('tally of tails')), `no word after of the tally and the map ("${await toasts()}")`);
+    want(await until(() => window.__seen.toasts.some((t) => t.includes('tally of tails'))), `no word after of the tally and the map ("${await seenToasts()}")`);
     await wait(1500);
     want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction was said a second time');
     // E beside him is what it was: the day's tally
@@ -5884,7 +5912,7 @@ try {
       const ok = await until((w) => {
         const t = window.__game.folk.talkShown();
         return !!t && !t.call && t.written && t.text.includes(w);
-      }, has, 9000);
+      }, has, 20000);
       await wait(420);
       return ok ? (await see()).talk : null;
     };
@@ -5948,7 +5976,7 @@ try {
     await stand(4.5, 0.3); // (far enough off to be nodded to, not near enough for E)
     await wait(1500);
     await stand(2.2, 0.3);
-    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet the clerk'), null, 5000), `no way to greet her (${(await see()).prompt})`);
+    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet the clerk'), null, 15000), `no way to greet her (${(await see()).prompt})`);
     s = await see();
     want(s.toasts.some((t) => t.includes('shelling peas')), `no nod for a stranger (${JSON.stringify(s.toasts)})`);
     want(s.enabled && !s.visiting && s.talk === null, 'she called to him, or took his keys, of herself');
@@ -6052,7 +6080,7 @@ try {
     // 8) a friend's visit: she counts today's notches
     await wait(600);
     await stand(2.2, 0.2);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 5000), `a friend's prompt reads "${(await see()).prompt}"`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`tell ${n}`), HER, 15000), `a friend's prompt reads "${(await see()).prompt}"`);
     await page.keyboard.press('KeyE');
     const greet = await line('notches today');
     want(greet && greet.text.startsWith('Good') && greet.text.includes('Three notches today already'), `her greeting does not count today's notches (${greet?.text})`);
@@ -6065,7 +6093,7 @@ try {
     await stand(9, 0);
     want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled; }, null, 15000), 'told in, she did not go in');
     await stand(1.1, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door (${(await see()).prompt})`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `no knock offered at her door (${(await see()).prompt})`);
     await page.keyboard.press('KeyE');
     const door = await line('Come for the tally');
     s = await see();
@@ -6090,7 +6118,7 @@ try {
     await stand(9, 0);
     await wait(600);
     await stand(1.1, 0, true);
-    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 15000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
     await page.keyboard.press('KeyE');
     want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 8000), 'a knock while she sleeps said nothing');
     await wait(1500);
