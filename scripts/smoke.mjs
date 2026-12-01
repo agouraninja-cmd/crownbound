@@ -6022,9 +6022,9 @@ try {
     // The thatcher, the second of the folk: his day by the clock; his roof a
     // course a day (built from the save at each load, the ladders where he is at
     // work); up his ladders he works, and comes down for a yealm and goes back
-    // up with it; a stranger is called down to from the roof (his keys still
-    // his), and E at the ladder's foot brings the thatcher down to talk — the
-    // introduction (he asks no name a neighbor already has); a friend's visit
+    // up with it; he calls to no stranger, and E at the ladder's foot brings the
+    // thatcher down to talk, turned to face him — the introduction (he asks no
+    // name: the man tells the one he has); a friend's visit
     // tells the roof; his stool of an evening; his door and a knock at night.
     // A talk pays nothing.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6131,17 +6131,21 @@ try {
     const upAgain = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working && !t.carrying; }, null, 40000);
     want(down && carried && upAgain, `the trip for a yealm (down ${down}, carried ${carried}, back at work ${upAgain})`);
 
-    // 3) a stranger along the lane before his house: called down to, his keys still his
+    // 3) a stranger along the lane before his house: he calls to no one — he talks only when a man comes up to him
     await stand(3.0, 1.5);
-    const called = await until(() => window.__game.folk.thatcherCall() > 0, null, 8000);
+    await wait(4000);
     s = await st();
-    console.log('called to:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
-    want(called && s.box.form === 'call' && s.box.line.length > 0 && s.box.who === 'The thatcher', `no call from the roof ${JSON.stringify(s.box)}`);
-    want(s.enabled && !s.visiting, 'his call took the keys');
-    want(s.prompt.includes('answer him'), `the prompt while his call stands: "${s.prompt}"`);
+    console.log('passing by:', JSON.stringify({ call: s.call, box: s.box, prompt: s.prompt, enabled: s.enabled }));
+    want(!(s.call > 0) && !s.box.shown && !s.visiting && s.enabled, `he called out to a man passing by ${JSON.stringify(s.box)}`);
+    await stand(0.6, 1.4); // up to the foot of his ladders
+    await wait(600);
+    s = await st();
+    want(s.prompt.includes('call up to the thatcher'), `the prompt at his ladder's foot: "${s.prompt}"`);
     const before = s.purse;
+    // the name Mabel would have had of him: told, not asked
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
 
-    // 4) E: he calls that he is coming, comes down his ladders, and the introduction begins at their foot
+    // 4) E: he calls that he is coming, comes down his ladders, turns to face him, and the introduction begins
     await page.keyboard.press('KeyE');
     const holdThere = await until(() => (document.querySelector('[data-talk-line]')?.textContent ?? '').includes('come down'), null, 8000);
     want(holdThere, 'no word from the roof that he is coming down');
@@ -6150,18 +6154,23 @@ try {
     console.log('come down:', JSON.stringify({ stance: s.stance, up: s.up, engaged: s.engaged, far: s.far.toFixed(2) }));
     want(t && s.stance === 'ground' && !s.up && s.engaged, `he did not come down to talk ${JSON.stringify({ t, stance: s.stance })}`);
     want(s.far > 0.9 && s.far < 2.6, `not a guest's distance off (${s.far.toFixed(2)})`);
+    await wait(1200);
+    const faces = await page.evaluate(() => {
+      const g = window.__game;
+      const t = g.thatcher.state();
+      const toHim = Math.atan2(g.player.pos.x - t.x, g.player.pos.z - t.z);
+      return Math.abs(Math.atan2(Math.sin(toHim - t.facing), Math.cos(toHim - t.facing)));
+    });
+    want(faces < 0.35, `he does not face the man he talks to (${faces.toFixed(2)} rad off)`);
     await page.screenshot({ path: 'scripts/smoke-thatcher-talk.png' });
     await reply(1);
     t = await line(WAL);
     want(t?.who === WAL, `he never gave his name (${t?.who})`);
-    await page.keyboard.press('Enter');
-    t = await line('call you');
-    want(t?.asking, 'he did not ask the name of a man nobody had named');
-    await page.evaluate(() => {
-      const input = document.querySelector('[data-talk-input]');
-      input.value = 'wat';
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    const told = await page.evaluate(() => document.querySelector('[data-reply="0"]')?.textContent ?? '');
+    want(told.includes('I’m Wat'), `the man did not tell his name: "${told}"`);
+    await reply(1);
+    t = await line('Wat.');
+    want(!!t && !t.asking, 'no word on the name he was told, or a name asked');
     await page.keyboard.press('Enter');
     t = await line('roof over him');
     s = await st();
@@ -6175,10 +6184,10 @@ try {
     await until(() => !window.__game.folk.visiting(), null, 6000);
     await wait(1800);
     s = await st();
-    const told = await toastsSeen();
-    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, told }));
+    const toasts = await toastsSeen();
+    console.log('after the introduction:', JSON.stringify({ where: s.where, steps: s.steps, toasts }));
     want(s.purse === before, 'a talk paid something');
-    want(told.includes('known in') && told.includes(`a friend in`) && told.includes(WAL), `the meeting not told (${told})`);
+    want(toasts.includes(`a friend in`) && toasts.includes(WAL), `the meeting not told (${toasts})`);
     const backUp = await until(() => { const t = window.__game.thatcher.state(); return t.up && t.working; }, null, 30000);
     want(backUp, 'he did not go back up his ladders after the talk');
 

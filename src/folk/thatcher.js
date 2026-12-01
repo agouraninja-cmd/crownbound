@@ -375,6 +375,13 @@ export function createThatcher({ scene, village, terrainHeight, colliders, clock
     if (!plan.length) goOn = false;
     if (comingDown && !plan.length) comingDown = false;
 
+    // Come down to talk, or in a talk on his feet out of doors: he turns his whole body to the man — off his
+    // ladder he stands turned to it, and his head alone cannot reach round that far (man.js gives up the look).
+    const waiting = where === 'roof' && hipY === null && expecting > 0;
+    if ((engaged || waiting) && !plan.length && hipY === null && anim.seat01 < 0.1 && where !== 'door' && playerFar > 0.3) {
+      facing = turnToward(facing, Math.atan2(him.x - pos.x, him.z - pos.z), 1 - Math.exp(-dt * 5)).facing;
+    }
+
     // his door
     if (leaf !== leafTo) {
       const was = leaf;

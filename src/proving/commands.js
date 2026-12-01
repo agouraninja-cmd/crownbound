@@ -144,7 +144,7 @@ function places(world) {
     field: { x: LAYOUT.field.x, z: LAYOUT.field.z }, // the middle of the miller's strip
     plough: { x: world.field.plough.stand.x, z: world.field.plough.stand.z }, // at its handles, wherever it was left
     neighbor: world.flaxwife.doorFront(7), // out on the green before the flax garth: far enough not to be spoken to yet
-    thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: not yet called to
+    thatcher: world.thatcher.doorFront(7.5), // out before the thatcher's, by the field lane: out of his reach
     wife: world.clerkwife.doorFront(5), // before the clerk's house, his wife's bench in sight
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
   };
