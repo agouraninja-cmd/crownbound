@@ -2842,6 +2842,49 @@ headlessly; everything else covered by the regression suite below.
   ~0.9 s, her greeting at ~5 s), so the scenario's wait, not her door. Not yet seen on the
   owner's screen. Details: "Her bed" under "The Clerk's Wife" in Noted decisions.
 
+- [x] Post-v1 — "The Householders" (2026-12-01), the owner: "Add NPCs to all of the houses that dont
+  have them to make the world feel more alive." Every house in Brackenley has someone at home now.
+  The twenty-one that stood empty each have a villager with a name and a trade: Gilbert the reeve,
+  Alice the alewife, Osbert the potter, Adam the wright, old Godwin in his turf hut, Edith by her
+  well, young Tom at his unfinished house, Maud the goose-wife, Stephen the ploughman, Joan of the
+  orchard, Margery the dairymaid, Emma the cottar, Simon the beekeeper, Hob the shepherd, Jordan the
+  carter, old Sibyl the herb-wife, Lettice the baker, Edric the swineherd, Piers the hayward, Grim
+  the collier and Ralph the woodward. By the player's own clock each is out at work about their
+  yard by day — feeding a kiln, churning, hewing a beam, drawing water, forking hay, weaving a
+  hurdle — going from one job to the next; at ease by the door of an evening (some spinning, three
+  sat on their benches); and within at night, behind a door that opens and shuts for them. They
+  look up as he passes. E greets one, and they say who they are; after that a visit — what they are
+  about (by what he finds them doing), the village's news, and one question each answers from how
+  his real day stands. A knock at night is answered through the door. A talk pays nothing. New:
+  src/folk/households.js, householder.js, chores.js, skin.js (one draw call a villager),
+  yardpath.js, householdWords.js, householdTalk.js; a `live: 'flat'` door for walls that cannot be
+  cut, and every house's front door live; `CONFIG.householders`; `?village=in|out`; the house
+  bench's plan, the chore bench and the household bench; `folk.<house id>` (no saveVersion bump).
+  Charter, CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground (`villagers …`, `tp <house>`) say
+  so. New smoke scenario `households`; every other scenario keeps them indoors (`&village=in`).
+  The whole suite on the merge with `main` (The Miller Speaks, Her Bed, Mabel Notices) — cloud
+  container, headless Chromium, `SMOKE_WAIT=load`, nothing else running: 34 of its 38 runs pass,
+  `households` among them. The four that fail — `neighbour` (a friend's door after the reload: its
+  prompt, and her greeting), `clerkwife` (a stranger's prompt; her greeting at a daytime knock),
+  `miller` (his word after the talk) and `intro` (the dream's snatching, the waking's lines) — fail
+  the SAME checks on plain `main` (b1ea17b), built in a worktree and run back to back with this
+  branch in the same container: the suite's waits there, not this change (the entries above say as
+  much of the first two). They want putting right on `main`; that was not done here. Measured: a
+  view of the green with everyone out costs 11 draw calls and 9,400 triangles more than the same view
+  with them kept in; the `village` scenario's view is 129 calls (it was 130 before any of this — the
+  door leaves folded into one mesh paid for the doorways). Reviewed three times while it was built,
+  all read-only: an engine review and a words review, each running the real modules in plain node,
+  and then six lenses on the merge with a skeptic set on every finding. None found a crash, a way to
+  be paid, a change in the three elders (their joints bit for bit over thousands of frames) or in
+  any house's stream of chance; what they did find — a stop-start walk, two neighbours crossing at
+  the well, doors drawn as 47 meshes, two cold houses lit, stations a pace from their things, lines
+  the game itself made false — is put right, and told under Noted decisions.
+  Seen only in a cloud container's software renderer, not yet on the owner's screen: their walk and
+  their work were judged from stills, the frame rate on a real GPU with skinned figures is not
+  measured, and the new sounds (an axe's chop, a mallet's tap) are untested by ear. Details: "The
+  Householders" under Noted decisions.
+
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
