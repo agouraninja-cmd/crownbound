@@ -28,6 +28,7 @@ import * as flaxwifeWords from './folk/flaxwifeTalk.js';
 import * as thatcherWords from './folk/thatcherTalk.js';
 import { clerkwifeOut } from './folk/clerkwife.js';
 import * as agnesTalk from './folk/clerkwifeTalk.js';
+import * as millerWords from './folk/millerTalk.js';
 import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
 import { createDummy } from './combat/dummy.js';
@@ -707,7 +708,7 @@ world.miller.night.onSound = (kind, at) => {
 };
 world.miller.onGreet = () => {
   // a stranger gets no passing wave: the miller's introduction is his greeting
-  if (introductions && (!hasMet('miller') || openPanelId() === 'miller')) return;
+  if (introductions && (!hasMet('miller') || millerTalking)) return;
   toast('The miller raises a floury hand.', '');
 };
 if (world.cart) {
@@ -723,25 +724,87 @@ if (world.cart) {
 }
 
 // Meeting the miller: the first time he is ever come near (once a save —
-// `met.miller`), the miller says who he is and what he pays for, on a card of
-// its own (src/ui/miller.js). It waits for a moment when the keys are the
-// player's and he is on his feet — not mid-swing or mid-leap, not at work or
-// sat down, never on the walk home spent. ?intro=0 leaves it out with the
-// rest of a newcomer's welcome (the smoke suite's old first load).
+// `met.miller`), the miller turns to him and says who he is and what he pays
+// for, in the speech box the folk talk in (src/folk/millerTalk.js). It waits
+// for a moment when the keys are the player's and he is on his feet — not
+// mid-swing or mid-leap, not at work or sat down, never on the walk home
+// spent, never under a panel or across another talk. ?intro=0 leaves it out
+// with the rest of a newcomer's welcome (the smoke suite's old first load).
 const introductions = introParam !== '0';
 const MEET_RANGE = 4; // the miller's own notice range: his nod and his words come together
+let millerTalking = false;
 function stepMeeting() {
-  if (!introductions || hasMet('miller')) return;
+  if (!introductions || hasMet('miller') || visiting) return;
   if (world.miller.abed()) return; // asleep behind his shut door: he says who he is in the morning
-  if (!player.isEnabled() || player.mode !== 'normal' || player.airborne || homeward || spentPending) return;
+  if (!atLeisure() || homeward || spentPending || isPanelOpen()) return;
   const m = world.miller.at();
   if (Math.hypot(player.pos.x - m.x, player.pos.z - m.z) > MEET_RANGE) return;
-  meet('miller'); // told once: a card shut unread is still an introduction made
-  player.faceToward(m.x, m.z);
-  openPanel('miller');
+  meetMiller();
 }
 
-// after that the miller has no panel — just a word on the day's tally for the rat-catcher
+// The talk, staged as a neighbour's is (visit(), below): the keys let go, he
+// steps to a guest's distance, the miller stands and turns to him, the eye
+// comes round — and all is put back after.
+async function meetMiller() {
+  visiting = true;
+  millerTalking = true;
+  meet('miller'); // told once: a talk left unheard is still an introduction made
+  const m = world.miller;
+  const view = orbitCam.getView();
+  let mine = null;
+  dropCall();
+  player.setEnabled(false);
+  player.invulnerable = true; // nothing bites a man mid-sentence (the rats are his yard's)
+  showPrompt(null);
+  orbitCam.unlock(); // the mouse is wanted for the box
+  try {
+    const at = m.at();
+    m.attend(player.pos);
+    m.nod();
+    player.attend = at;
+    // a guest's distance: neither on top of him nor across the yard
+    const far = Math.hypot(player.pos.x - at.x, player.pos.z - at.z) || 1;
+    const want = Math.min(2.4, Math.max(1.7, far));
+    const his = { x: at.x + ((player.pos.x - at.x) / far) * want, z: at.z + ((player.pos.z - at.z) / far) * want };
+    // the eye on the side away from his granary, so the building stands behind neither of them
+    const G = LAYOUT.granary;
+    const gd = Math.hypot(G.x - at.x, G.z - at.z) || 1;
+    frameTalk({ hers: at, his, along: { x: (G.x - at.x) / gd, z: (G.z - at.z) / gd } }, false);
+    if (Math.abs(want - far) > 0.15) {
+      player.walkRoute([his], () => {});
+      mine = player.route;
+      await until(() => player.route !== mine, 2.3);
+      if (player.route === mine) player.route = null;
+    } else {
+      await until(() => false, 0.4); // (the two of them turned to one another)
+    }
+    if (abed()) return;
+    await runTalk((t) => millerWords.introduce(t), {
+      onVoice: (who, on) => m.speaking(on),
+      you: () => heroName() || 'You',
+    });
+    m.nod();
+    setTimeout(() => toast(millerWords.after(), ''), 400);
+  } finally {
+    m.speaking(false);
+    m.attend(null);
+    if (mine && player.route === mine) player.route = null;
+    player.attend = null;
+    if (!abed()) player.invulnerable = false;
+    talkFocus = null;
+    orbitCam.glideTo(view.yaw, view.pitch, 0.5);
+    orbitCam.zoomTo(view.dist);
+    orbitCam.setGaze(null);
+    // the keys come back a beat late: the press that ended the talk is not also a swing or an E at him
+    setTimeout(() => {
+      visiting = false;
+      millerTalking = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
+  }
+}
+
+// after that, E at the miller is just a word on the day's tally for the rat-catcher
 function millerGreeting() {
   if (world.miller.abed()) {
     toast('A slow snore comes through the planks. The miller is abed till morning.', '');
