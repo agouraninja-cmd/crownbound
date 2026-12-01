@@ -4123,13 +4123,17 @@ try {
     const want = (ok, what) => {
       if (!ok) errors.push(`intro: ${what}`);
     };
+    // Its own loads wait for the load event, not for the network to fall quiet:
+    // a page that opens on the opening is seldom quiet enough, and one of its
+    // dozen loads would time out now and then. booted() waits for the game.
+    const OPEN = 'load';
     const BASE = `http://localhost:${PORT}/?smoke=intro${NOON}`;
     const booted = async () => {
       await until(() => window.__game);
       await wait(1500);
     };
     const load = async (extra = '') => {
-      await page.goto(BASE + extra, { waitUntil: WAIT, timeout: 40000 });
+      await page.goto(BASE + extra, { waitUntil: OPEN, timeout: 40000 });
       await booted();
     };
     // what the opening and the game around it are doing
@@ -4185,10 +4189,16 @@ try {
     want(still.panel === null && still.mode === 'sleep' && still.beat === 'title', `a game key reached the game under the title (${JSON.stringify({ panel: still.panel, mode: still.mode })})`);
 
     // 2) left unfinished, it is owed again on the next load
-    await page.reload({ waitUntil: WAIT });
+    await page.reload({ waitUntil: OPEN });
     await booted();
     v = await look();
     want(v.beat === 'title' && v.owed, 'an unfinished opening was not played again on the next load');
+
+    // A page's FIRST screenshot is slow in the software renderer (~18 s on the
+    // owner's machine, the page frozen meanwhile); taken in the dream it froze
+    // the opening's own clock past the snatching and the waking. So the first
+    // one is spent here, under the title, where nothing is timed.
+    await page.screenshot({ path: 'scripts/smoke.png' });
 
     // 3) Enter begins: the dream — a crown, and the line
     await page.keyboard.press('Enter');
@@ -4368,7 +4378,7 @@ try {
     want(v.beat === null && v.enabled && !v.owed, 'a blank test world opened on the opening');
     await page.keyboard.press('/');
     await Promise.all([
-      page.waitForNavigation({ waitUntil: WAIT, timeout: 40000 }),
+      page.waitForNavigation({ waitUntil: OPEN, timeout: 40000 }),
       page.evaluate(() => {
         const input = document.querySelector('#proving-console input');
         input.value = 'intro';
@@ -4394,7 +4404,7 @@ try {
     await load('&test=1');
     await page.keyboard.press('/');
     await Promise.all([
-      page.waitForNavigation({ waitUntil: WAIT, timeout: 40000 }),
+      page.waitForNavigation({ waitUntil: OPEN, timeout: 40000 }),
       page.evaluate(() => {
         const input = document.querySelector('#proving-console input');
         input.value = 'newgame';
@@ -4622,6 +4632,16 @@ try {
     await page.screenshot({ path: 'scripts/smoke-proving.png' });
     const helped = await page.evaluate(() => document.querySelector('#proving-console .pc-log').textContent);
     want(helped.includes('stamina full') && helped.includes('fresh  stamina 100; coins 1000') && helped.includes('make <name>'), 'help does not list the commands');
+    // P opens the line with the whole list already shown, read from its top
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { document.querySelector('#proving-console .pc-log').textContent = ''; });
+    await page.keyboard.press('p');
+    const listed = await page.evaluate(() => ({
+      open: !document.getElementById('proving-console').classList.contains('hidden'),
+      log: document.querySelector('#proving-console .pc-log').textContent,
+      typed: document.querySelector('#proving-console input').value,
+    }));
+    want(listed.open && listed.log.includes('stamina full') && listed.log.includes('make <name>') && listed.typed === '', `P does not list the commands: ${JSON.stringify({ ...listed, log: listed.log.slice(0, 80) })}`);
 
     // 13) the clock: the hour, then a night
     await cmd('time 21:30');
@@ -5279,7 +5299,7 @@ try {
   } else if (scenario === 'miller') {
     // The miller's introduction: said once, the first time he is ever come near.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    const until = (fn, ms = 10000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }).then(() => true, () => false);
+    const until = (fn, ms = 10000, ...args) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, ...args).then(() => true, () => false);
     const want = (ok, what) => {
       if (!ok) errors.push(`miller: ${what}`);
     };
@@ -5306,78 +5326,98 @@ try {
         g.player.pos.x = at.x - d * 0.8;
         g.player.pos.z = at.z - d * 0.6;
       }, d);
-    const cardUp = () => until(() => window.__game.openPanelId() === 'miller');
+    const talkUp = () => until(() => window.__game.folk.talkShown()?.who === 'The miller');
+    const keysBack = () => until(() => !window.__game.folk.talking() && !window.__game.folk.visiting() && window.__game.player.isEnabled(), 6000);
+    // the talk heard to its end: each line pressed on, the first reply chosen each time (or the second, `alt`)
+    const hearHimOut = async (alt = false) => {
+      const said = [];
+      for (let i = 0; i < 80; i++) {
+        const shown = await page.evaluate(() => window.__game.folk.talkShown());
+        if (!shown) {
+          if (!(await page.evaluate(() => window.__game.folk.talking()))) break;
+          await wait(200);
+          continue;
+        }
+        if (!shown.written) {
+          await wait(250);
+          continue;
+        }
+        if (said[said.length - 1] !== shown.text) said.push(shown.text);
+        await wait(380); // (a fresh line is deaf for 300 ms)
+        if (shown.replies?.length > 1) await page.keyboard.press(alt ? '2' : '1');
+        else await page.keyboard.press('Enter');
+        await until((t) => window.__game.folk.talkShown()?.text !== t, 3000, shown.text);
+      }
+      return said;
+    };
 
     // 1) ?intro=0, the old first load every other scenario stands on: no introduction, his wave as it was
     await load(DAY);
     await standBy(2.5);
     want(await until(() => window.__game.miller.greetedYet()), 'with ?intro=0 he never noticed the player');
     await wait(1200);
-    want((await panel()) === null, `with ?intro=0 a panel opened (${await panel()})`);
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'with ?intro=0 he began to talk');
     want((await toasts()).includes('floury hand'), `with ?intro=0 his wave was not told ("${await toasts()}")`);
     want(!(await met()), 'with ?intro=0 the save says they have met');
 
-    // 2) a true load: nothing at the spawn, nothing from six paces, the card on coming near
+    // 2) a true load: nothing at the spawn, nothing from six paces, the talk on coming near
     await load(NOON);
     want(!(await page.evaluate(() => window.__game.intro.playing())), 'the opening is playing over a save that owes none');
     await wait(1000);
-    want((await panel()) === null, `a panel was open at the spawn (${await panel()})`);
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'a talk was begun at the spawn');
     await standBy(6);
     await wait(1500);
-    want((await panel()) === null, 'the introduction came from six paces off');
-    await standBy(2.5);
-    want(await cardUp(), 'coming near him brought no introduction');
-    const card = await page.evaluate(() => {
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction came from six paces off');
+    await standBy(3.6);
+    want(await talkUp(), 'coming near him brought no introduction');
+    const first = await page.evaluate(() => {
       const g = window.__game;
-      const el = document.getElementById('miller-panel');
-      const C = g.CONFIG;
-      const text = el.textContent;
       const at = g.miller.at();
       return {
-        shown: !el.classList.contains('hidden'),
-        text: text.replace(/\s+/g, ' ').slice(0, 160),
-        village: text.includes(C.realm.village),
-        bounty: text.replace(/\s+/g, ' ').includes(`${C.rewards.ratCoins} coins a tail`),
-        wage: text.replace(/\s+/g, ' ').includes(`${C.farm.wage} coins`),
-        harvest: text.includes(String(C.farm.harvestPay)),
-        face: !!el.querySelector('svg.miller-svg'),
+        panel: g.openPanelId(),
         keys: g.player.isEnabled(),
-        // turned to face him: the way he looks, against the way to the miller
+        far: Math.hypot(g.player.pos.x - at.x, g.player.pos.z - at.z),
         turned: Math.cos(g.player.facing - Math.atan2(at.x - g.player.pos.x, at.z - g.player.pos.z)),
       };
     });
-    console.log('the card:', JSON.stringify(card));
-    want(card.shown, 'the miller panel is hidden though it is the one open');
-    want(card.village && card.bounty && card.wage && card.harvest, 'the card lacks the village or one of the config numbers');
-    want(card.face, 'the card has no likeness of him');
-    want(!card.keys, 'the keys were still the player’s under the card');
-    want(card.turned > 0.9, `he did not turn to the miller (${card.turned.toFixed(2)})`);
-    want(await met(), 'the meeting was not saved as the card opened');
+    console.log('the talk begins:', JSON.stringify(first));
+    want(first.panel === null, `a panel opened for his introduction (${first.panel})`);
+    want(!first.keys, 'the keys were still the player’s while he talked');
+    want(first.far > 1.5 && first.far < 2.6, `he was not stood a guest's distance off (${first.far.toFixed(2)})`);
+    want(first.turned > 0.9, `he did not turn to the miller (${first.turned.toFixed(2)})`);
+    want(await met(), 'the meeting was not saved as the talk began');
     want(!(await toasts()).includes('floury hand'), 'his passing wave was told over his introduction');
-    await wait(1200);
+    await wait(1500);
     await page.screenshot({ path: 'scripts/smoke-miller.png' });
 
-    // 3) Enter answers him: the card goes, the keys come back, and it is not said twice
-    await page.keyboard.press('Enter');
-    want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled()), 'Enter did not close the card and hand back the keys');
+    // 3) heard out: the village, every number from config, the honest-coin rule; the keys come back
+    const said = (await hearHimOut()).join(' ');
+    console.log('he said:', said.slice(0, 220), '…');
+    const C = await page.evaluate(() => window.__game.CONFIG);
+    want(said.includes(C.realm.village), 'he never named the village');
+    want(said.includes(`${C.rewards.ratCoins} coins a tail`), 'he never named the bounty');
+    want(said.includes(`${C.farm.wage} coins`) && said.includes(String(C.farm.harvestPay)), 'he never named the wage and the harvest pay');
+    want(said.includes('better man'), 'he never said his coin is only coin');
+    want(await keysBack(), 'the keys did not come back after the talk');
+    want(await until(() => document.getElementById('toasts').textContent.includes('tally of tails')), `no word after of the tally and the map ("${await toasts()}")`);
     await wait(1500);
-    want((await panel()) === null, 'the introduction was said a second time');
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction was said a second time');
     // E beside him is what it was: the day's tally
     await standBy(1.3);
     const tag = await promptOffered();
     want(tag.includes('miller'), `no prompt for the miller ("${tag}")`);
     await page.keyboard.press('e');
-    want(await until(() => document.getElementById('toasts').textContent.includes('tail')), `E gave no tally ("${await toasts()}")`);
-    want((await panel()) === null, 'E beside him opened a panel');
+    want(await until(() => /tail|Rats in my grain|quiet at last/.test(document.getElementById('toasts').textContent.replace(/tally of tails/g, ''))), `E gave no tally ("${await toasts()}")`);
+    want((await panel()) === null && !(await page.evaluate(() => window.__game.folk.talking())), 'E beside him opened a panel or a talk');
 
     // 4) the next load: they have met, so only the wave
     await load(NOON);
     await standBy(2.5);
     want(await until(() => document.getElementById('toasts').textContent.includes('floury hand')), `met already, yet no wave ("${await toasts()}")`);
-    want((await panel()) === null, 'the introduction was said again on the next load');
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'the introduction was said again on the next load');
 
     // 5) a save from before the introduction (no `met`) is introduced once too — and the
-    //    card waits its turn: under another panel nothing happens till that one is shut
+    //    talk waits its turn: under a panel nothing happens till that one is shut
     await page.evaluate(() => {
       const s = JSON.parse(localStorage.getItem('crownbound_save'));
       delete s.met;
@@ -5395,35 +5435,38 @@ try {
     await page.evaluate(() => window.__game.openPanel('guide'));
     await standBy(2.5);
     await wait(1500);
-    want((await panel()) === 'guide', `the introduction did not wait for the Charter to be shut (${await panel()})`);
+    want((await panel()) === 'guide' && !(await page.evaluate(() => window.__game.folk.talking())), `the introduction did not wait for the Charter to be shut (${await panel()})`);
     await page.keyboard.press('Escape');
-    want(await cardUp(), 'an older save was not introduced once the Charter was shut');
-    await page.click('[data-miller-done]');
-    want(await until(() => window.__game.openPanelId() === null && window.__game.player.isEnabled()), 'his button did not close the card');
+    want(await talkUp(), 'an older save was not introduced once the Charter was shut');
+    await wait(500);
+    await page.keyboard.press('Escape'); // left part-way: the meeting still stands
+    want(await keysBack(), 'Esc did not end his talk and hand back the keys');
     want(await met(), 'the older save does not remember the meeting');
 
     // 6) the test world meets him on its own save, and `reset miller` makes him a stranger again
     await load(`${NOON}&test=1`);
     await standBy(2.5);
-    want(await cardUp(), 'the test world brought no introduction');
+    want(await talkUp(), 'the test world brought no introduction');
     want(await met('crownbound_test_save'), 'the test world’s meeting was not saved to the test save');
+    await wait(400);
     await page.keyboard.press('Escape');
-    await until(() => window.__game.openPanelId() === null);
+    await keysBack();
     await standBy(8);
     await wait(600);
-    const said = await page.evaluate(() => {
+    const said6 = await page.evaluate(() => {
       const input = document.querySelector('#proving-console input');
       input.value = 'reset miller';
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
       const last = document.querySelector('#proving-console .pc-log').lastElementChild;
       return { text: last.textContent, bad: last.className === 'pc-bad' };
     });
-    console.log('reset miller:', JSON.stringify(said));
-    want(!said.bad && !(await met('crownbound_test_save')), `"reset miller" did not forget the meeting (${said.text})`);
+    console.log('reset miller:', JSON.stringify(said6));
+    want(!said6.bad && !(await met('crownbound_test_save')), `"reset miller" did not forget the meeting (${said6.text})`);
     await wait(800);
-    want((await panel()) === null, 'forgotten from eight paces off, the card came at once');
+    want(!(await page.evaluate(() => window.__game.folk.talking())), 'forgotten from eight paces off, the talk came at once');
     await standBy(2.5);
-    want(await cardUp(), 'after "reset miller" he did not introduce himself again');
+    want(await talkUp(), 'after "reset miller" he did not introduce himself again');
+    await wait(400);
     await page.keyboard.press('Escape');
   } else if (scenario === 'shed') {
     // The miller's night: abed in his shed behind the granary from his bedtime

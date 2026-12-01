@@ -40,6 +40,7 @@ export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, 
   let errand = null; // { path: [{ x, z }], i, done } — a walk off his rounds, the point he is bound for path[i]
   let held = null; // { face }: standing where an errand left him, his rounds left off
   let hidden = false; // gone indoors: not drawn, not to be noticed
+  let attending = null; // { x, z } someone he is in talk with: he stands, turned to them, his rounds and errands waiting
 
   function easeYaw(target, dt, rate) {
     bodyYaw += wrapAngle(target - bodyYaw) * (1 - Math.exp(-dt * rate));
@@ -75,6 +76,10 @@ export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, 
       pos.z = z;
       bodyYaw = yaw;
     },
+    // turn to someone and stand while they talk (null: back to what he was about, where he left off)
+    attend(p) {
+      attending = p;
+    },
     setHidden(v) {
       hidden = v;
       group.visible = !v;
@@ -82,7 +87,9 @@ export function makeStroll({ group, forward, terrainY, waypoints, speed = 0.55, 
     update(dt, p) {
       const playerNear = !hidden && p && Math.hypot(p.x - pos.x, p.z - pos.z) < notice;
       let stepping = false;
-      if (errand) {
+      if (attending) {
+        easeYaw(Math.atan2(attending.x - pos.x, attending.z - pos.z), dt, 5);
+      } else if (errand) {
         const w = errand.path[errand.i];
         const dx = w.x - pos.x;
         const dz = w.z - pos.z;
@@ -171,6 +178,8 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
 
   let headYaw = 0;
   let nodT = -1; // <0 = no nod playing
+  let voice = 0; // eases to 1 while a line of his is being said: his head works with the words
+  let speaking = false;
   let greeted = false;
   let played = 0;
   let gest = null;
@@ -213,6 +222,8 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
         nod = Math.sin(k * Math.PI) * 0.28;
         if (k === 1) nodT = -1;
       }
+      voice += ((speaking ? 1 : 0) - voice) * (1 - Math.exp(-dt * 6));
+      if (voice > 0.001) nod += voice * (Math.sin(t * 7.1) * 0.035 + Math.sin(t * 2.3 + 0.7) * 0.025);
       head.rotation.x = nodX * nod;
       head.rotation.z = nodZ * nod;
 
@@ -234,6 +245,15 @@ export function makeAlive({ x, z, yaw, forward, sway, head, gestures = [], notic
           played += 1;
         }
       }
+    },
+
+    // a nod, now (as a talk begins and ends)
+    nod() {
+      nodT = 0;
+    },
+    // a line of his is being said (the speech box's onVoice)
+    speaking(on) {
+      speaking = on;
     },
 
     // windows for the smoke suite
