@@ -662,18 +662,20 @@ try {
       d.setDate(d.getDate() - n);
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
-    const rewind = (deeds, extra = {}) =>
+    const rewind = (deeds, extra = {}, top = {}) =>
       page.evaluate(
-        (ymd, deeds, extra) => {
+        (ymd, deeds, extra, top) => {
           const s = JSON.parse(localStorage.getItem('crownbound_save'));
           s.quests.daily = { date: ymd, deeds };
           Object.assign(s.quests, extra);
+          Object.assign(s, top);
           s.stamina.date = s.counters.date = ymd;
           localStorage.setItem('crownbound_save', JSON.stringify(s));
         },
         ymdAgo(1),
         deeds,
-        extra
+        extra,
+        top
       );
     const look = () =>
       page.evaluate(() => {
@@ -809,6 +811,9 @@ try {
     u = await look();
     if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
     await page.screenshot({ path: 'scripts/smoke-plan.png' });
+    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its when & where
+    const noticed1 = await page.evaluate(() => window.__game.folk.notice());
+    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('after class, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
     if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
 
     // a carried deed undone again is counted again; the same words are not listed twice;
@@ -820,11 +825,36 @@ try {
         { text: 'Call the bank', completed: false },
         { text: 'Call the bank', completed: false },
       ],
-      { unfinished: [{ text: 'Stretch', from: ymdAgo(3), days: 1 }] }
+      { unfinished: [{ text: 'Stretch', from: ymdAgo(3), days: 1 }] },
+      { name: 'Wat', folk: { flaxwife: { met: ymdAgo(5) } } }
     );
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2500));
     u = await look();
+    // Mabel, a friend, notices the deed left waiting — after her greeting, once a day
+    const talkLine = async (has) => {
+      const ok = await page.waitForFunction((w) => { const t = window.__game.folk.talkShown(); return !!t && !t.call && t.written && t.text.includes(w); }, { timeout: 12000 }, has).then(() => true, () => false);
+      await new Promise((r) => setTimeout(r, 420));
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await new Promise((r) => setTimeout(r, 1000));
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const hello = await talkLine('Wat');
+    if (!hello || hello.replies?.length) errors.push(`mabel: her greeting before the noticing ${JSON.stringify(hello)}`);
+    await page.keyboard.press('Enter');
+    const seen = await talkLine('Stretch');
+    console.log('mabel notices:', JSON.stringify(seen));
+    if (!seen || !seen.text.includes('was left on the board') || seen.replies?.length !== 4) errors.push(`mabel: the noticing line ${JSON.stringify(seen)}`);
+    await page.keyboard.press('Digit4'); // goodbye
+    await new Promise((r) => setTimeout(r, 1200));
+    const noticedSaved = await page.evaluate(() => window.__game.getState().folk.flaxwife.noticed);
+    if (noticedSaved !== ymdAgo(0)) errors.push(`mabel: the noticing not kept for the day (${noticedSaved})`);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const hello2 = await talkLine('Wat');
+    if (!hello2 || hello2.replies?.length !== 4 || hello2.text.includes('Stretch')) errors.push(`mabel: noticed twice in a day ${JSON.stringify(hello2)}`);
+    await page.keyboard.press('Digit4');
+    await new Promise((r) => setTimeout(r, 1200));
     if (u.unfinished.map((x) => `${x.text}:${x.days}`).join() !== 'Stretch:1,Run two miles:2,Call the bank:1') errors.push(`undone: the second morning ${JSON.stringify(u.unfinished)}`);
     if (u.unfinished[1]?.plan !== 'after class, at the library') errors.push(`plan: not kept with the deed left undone ${JSON.stringify(u.unfinished[1])}`);
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -864,6 +894,22 @@ try {
     if (!tp.why.includes('too big ×1') || !tp.why.includes('forgot ×1') || !tp.why.includes('Try this:')) errors.push(`pattern: why "${tp.why}"`);
     await page.evaluate(() => document.querySelector('#tome-panel [data-pattern]').scrollIntoView({ block: 'center' }));
     await page.screenshot({ path: 'scripts/smoke-pattern.png' });
+    // Mabel is glad of a slipped deed done at last; and has nothing to say when nothing slipped
+    const lastNotices = await page.evaluate(() => {
+      const d = window.__game.getState().quests.daily.deeds;
+      const none = window.__game.folk.notice();
+      const was = { ...d[1] };
+      Object.assign(d[1], { completed: true, missed: 2 });
+      const glad = window.__game.folk.notice();
+      Object.assign(d[1], { completed: false, missed: 2 });
+      const stuck = window.__game.folk.notice();
+      d[1] = was;
+      return { none, glad, stuck };
+    });
+    console.log('mabel:', JSON.stringify(lastNotices));
+    if (lastNotices.none !== null) errors.push(`mabel: noticed something with nothing slipped — "${lastNotices.none}"`);
+    if (!lastNotices.glad?.includes('done at last')) errors.push(`mabel: a slipped deed done — "${lastNotices.glad}"`);
+    if (!lastNotices.stuck?.includes('again?') || !lastNotices.stuck.includes('small enough')) errors.push(`mabel: a deed two days undone — "${lastNotices.stuck}"`);
   } else if (scenario === 'tome') {
     // the Scribe: export a copy, doctor it, restore it, expect it back after reload
     const trip = await page.evaluate(() => {
