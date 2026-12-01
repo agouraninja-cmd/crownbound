@@ -1193,6 +1193,18 @@ export function meetFolk(id, told) {
   return true;
 }
 
+// What a friend has already remarked on today, so she says it once a day and
+// not at every visit (`folk[id].noticed`, a date; absent = nothing yet — no
+// saveVersion bump). Kept beside the meeting it belongs to.
+export function noticedToday(id) {
+  return state.folk?.[id]?.noticed === todayStr();
+}
+export function markNoticed(id) {
+  if (!folkMet(id)) return;
+  state.folk[id] = { ...state.folk[id], noticed: todayStr() };
+  save();
+}
+
 // ---------- the thatcher's roof ----------
 
 // He new-lays the front slope of his own roof a course a day (CONFIG.folk.
