@@ -133,10 +133,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, virtues?, missed? } ] },  // today's deeds (≤ quests.dailyMax),
+    daily:  { date, deeds: [ { text, completed, virtues?, missed?, plan? } ] },  // today's deeds (≤ quests.dailyMax),
                                                  //   each paid on its own; the list empties each local day.
-                                                 //   missed = days a carried deed had already gone undone
-    unfinished: [ { text, from, days } ],        // deeds left undone, waiting to be settled at the board
+                                                 //   missed = days a carried deed had already gone undone;
+                                                 //   plan = its when & where ("after class, at the library")
+    unfinished: [ { text, from, days, plan? } ], // deeds left undone, waiting to be settled at the board
                                                  //   (carry / make smaller / let go); absent = none
     weekly: { text, completed, weekStart },      // resets each Monday (local)
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
@@ -1659,6 +1660,19 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
+  - When & where (2026-12-01, the owner: "add the time and place idea to the board" — the
+    third idea of the list he was first given, an implementation intention). Any undone deed
+    on today's list has a quiet "When & where?" button; it opens a box (`PLAN_MAX` 40 letters,
+    "e.g. after class, at the library") and `planDaily(i, text)` sets `plan` on the deed
+    (blank words clear it). The plan then shows under the deed ("When & where: …", with
+    Change). A deed carried or made smaller is ASKED at once — its box opens with "It slipped
+    once…" (or, if the last plan didn't hold, "The last time and place didn't hold…"); "Not
+    now" leaves it without. A deed left undone takes its plan with it into `unfinished`, and
+    its Left Undone row asks whether that was the right time and place; the carried deed
+    starts without one (asked afresh). Mabel's advice names a waiting deed's plan. Pays and
+    costs nothing; no saveVersion bump. Panel state `planFor` / `planNote` (panels.js);
+    hooks `[data-plan-open]`, `[data-plan-input]`, `[data-plan-save]`, `[data-plan-cancel]`,
+    `[data-plan-shown]`, `.undone-plan`.
 
 - The Thatcher (2026-11-30), the owner, looking at the thatcher's cottage ("what does this house do?",
   then "have the thatcher be an NPC"). He chose, of the options put to him: a man who talks, like Mabel
@@ -2493,6 +2507,14 @@ headlessly; everything else covered by the regression suite below.
   passed run alone. Seen only in the software renderer, judged from stills, not yet on the
   owner's screen. Details: "The Miller's Night" under Noted decisions.
 
+- [x] Post-v1 — "When & Where" (2026-12-01): any deed waiting on today's board can be given a
+  time and place ("after class, at the library"), shown under it; a deed carried over or made
+  smaller is asked for one at once, and a deed left undone shows the plan it had so he can
+  judge it. Mabel holds him to it. Nothing paid or taken; optional `plan` field (no saveVersion
+  bump). Charter and CROWNBOUND-Guide.docx (rebuilt) tell of it; `undone` smoke scenario checks
+  it (screenshot → scripts/smoke-plan.png); `undone`, `quests`, `guide` and `neighbour` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen. Details: "When & where" under "Left Undone".
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -2529,7 +2551,7 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block (screenshot → scripts/smoke-undone.png) ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row (screenshots → scripts/smoke-undone.png, -plan.png) ·
   `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·

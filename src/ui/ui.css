@@ -492,6 +492,10 @@ button:disabled {
 .reason-pick { margin-top: 6px; gap: 6px; }
 .reason-pick button { min-width: 70px; font-size: 13px; padding: 3px 8px; }
 .undone-acts { flex-wrap: wrap; }
+.deed-plan { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
+.deed-plan .plan-mark { color: var(--wax); font-variant: small-caps; letter-spacing: 0.5px; margin-right: 4px; }
+.deed-plan button.tr-quiet { font-size: 12px; padding: 1px 8px; margin-left: 6px; }
+.undone-plan { margin: 0 0 6px; }
 .undone-pattern { margin-top: 10px; border-top: 1px dashed var(--parchment-edge); padding-top: 8px; }
 .stat-pick button { flex: 1; min-width: 90px; }
 

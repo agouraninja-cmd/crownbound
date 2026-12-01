@@ -10,6 +10,8 @@ import {
   settleUnfinished,
   missReasons,
   MISS_REASONS,
+  planDaily,
+  PLAN_MAX,
   shareXp,
   deedVirtues,
   postWeekly,
@@ -54,6 +56,8 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 // A quest on the board is known by its slot: 'weekly', 'monthly', or one of
 // today's deeds — 'daily:0', 'daily:1' …
 let pickFor = null; // the slot whose virtues are being chosen
+let planFor = null; // the daily slot whose when-and-where is being written
+let planNote = ''; // why the board asks for it (a carried deed is asked outright)
 let picked = []; // the virtues ticked for it so far, in the order ticked
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
@@ -132,9 +136,28 @@ function waitingBody(slot, q, strike = false) {
         <button class="primary" data-pick-done ${picked.length ? '' : 'disabled'}>Claim</button>
       </div>`;
   }
+  // today's deeds (the ones that can be struck) may carry a when-and-where
+  const daily = strike;
+  if (daily && planFor === slot) {
+    return `${text}
+      <p class="muted">${planNote || 'When and where wilt thou do it? Say it plainly — a set time and place make a deed far likelier done.'}</p>
+      <div class="row">
+        <input type="text" class="grow" data-plan-input maxlength="${PLAN_MAX}" value="${esc(q.plan ?? '')}"
+          placeholder="e.g. after class, at the library" />
+        <button class="primary" data-plan-save>Set</button>
+      </div>
+      <div class="row right"><button class="tr-quiet" data-plan-cancel>Not now</button></div>`;
+  }
+  const plan =
+    daily && q.plan
+      ? `<p class="deed-plan" data-plan-shown><span class="plan-mark">When &amp; where:</span> ${esc(q.plan)}
+          <button class="tr-quiet" data-plan-open>Change</button></p>`
+      : '';
   return `${text}
+    ${plan}
     <div class="row right">
       ${strike ? '<button class="tr-quiet" data-strike title="Take this deed down">Take down</button>' : ''}
+      ${daily && !q.plan ? '<button class="tr-quiet" data-plan-open title="Say when and where you will do it">When &amp; where?</button>' : ''}
       <button class="primary" data-complete>Mark Complete</button>
     </div>`;
 }
@@ -246,6 +269,7 @@ function unfinishedBlock() {
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
+          ${u.plan ? `<p class="muted undone-plan">Thou hadst meant to do it: ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
           ${nudge}
           <div class="undone-why"><span class="muted">Why didn’t it happen? <span class="opt">(optional)</span></span>
             <div class="stat-pick reason-pick">${reasons}</div></div>
@@ -291,6 +315,13 @@ function bindUnfinished() {
       }
       settling.delete(key);
       sfx.page();
+      if (fate !== 'let') {
+        // it slipped once: the board asks outright when and where it will be done today
+        planFor = `daily:${dailyDeeds().length - 1}`;
+        planNote = u.plan
+          ? 'The last time and place didn’t hold. When and where today, then?'
+          : 'It slipped once. When and where wilt thou do it today?';
+      }
       toast(
         fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
         fate === 'let' ? '' : 'gold'
@@ -462,10 +493,37 @@ function bindBoard() {
       if (res) rewardToast(res);
       renderBoard();
     });
+    el.querySelector('[data-plan-open]')?.addEventListener('click', () => {
+      planFor = slot;
+      planNote = '';
+      renderBoard();
+      boardBody.querySelector(`[data-slot="${slot}"] [data-plan-input]`)?.focus();
+    });
+    const planInput = el.querySelector('[data-plan-input]');
+    if (planInput) {
+      const setPlan = () => {
+        planDaily(slotIndex(slot), planInput.value);
+        const set = planInput.value.trim();
+        planFor = null;
+        planNote = '';
+        if (set) toast('Set. When the hour comes, go.', 'gold');
+        renderBoard();
+      };
+      planInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') setPlan();
+        e.stopPropagation(); // typing must not move the player
+      });
+      el.querySelector('[data-plan-save]').addEventListener('click', setPlan);
+      el.querySelector('[data-plan-cancel]').addEventListener('click', () => {
+        planFor = null;
+        planNote = '';
+        renderBoard();
+      });
+    }
     el.querySelector('[data-strike]')?.addEventListener('click', () => {
       // the deeds below it move up a place: nothing may be left pointing at the old one
       judgeSeq += 1;
-      judgingFor = pickFor = null;
+      judgingFor = pickFor = planFor = null;
       removeDaily(slotIndex(slot));
       renderBoard();
     });
@@ -1032,6 +1090,8 @@ function close() {
   editingName = false;
   pendingImport = null;
   settling.clear();
+  planFor = null;
+  planNote = '';
   openWares.clear();
   resetTreasury();
   overlay.classList.add('hidden');
