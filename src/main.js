@@ -26,7 +26,7 @@ import { flaxwifeOut } from './folk/flaxwife.js';
 import { thatcherWants } from './folk/thatcher.js';
 import * as flaxwifeWords from './folk/flaxwifeTalk.js';
 import * as thatcherWords from './folk/thatcherTalk.js';
-import { clerkwifeOut } from './folk/clerkwife.js';
+import { clerkwifeOut, clerkwifeAsleep } from './folk/clerkwife.js';
 import * as agnesTalk from './folk/clerkwifeTalk.js';
 import { planPath } from './player/pathfind.js';
 import { initAudio, sfx } from './ui/audio.js';
@@ -695,7 +695,7 @@ world.exchequer.clerk.onEvent = (kind, near) => {
   const line = {
     leaves: 'The clerk shuts his ledger and sets off home for the night.',
     home: 'The clerk goes in at his door and shuts it behind him.',
-    abed: 'The clerk’s fire is banked and his windows go dark. He is abed.',
+    abed: `The clerk is abed. A light still shows within — ${CONFIG.folk.clerkwife.name} sits up a while yet.`,
     comes: 'The clerk is at his counter.',
   }[kind];
   if (line && near < (kind === 'abed' ? 18 : 12)) toast(line, '');
@@ -771,6 +771,17 @@ const FOLK = CONFIG.folk.flaxwife;
 const her = world.flaxwife;
 const thatcher = world.thatcher;
 const agnes = world.clerkwife;
+// When she goes to her bed the wayside house goes dark (world.js): told to a
+// player near enough to see it — never on a load, when it was dark already.
+let agnesAsleep = null;
+function stepAgnesAsleep() {
+  const now = agnes.asleep();
+  if (agnesAsleep === false && now) {
+    const door = world.village.doors.wayside;
+    if (Math.hypot(player.pos.x - door.x, player.pos.z - door.z) < 18) toast(`The last light goes out in the clerk’s house. ${CONFIG.folk.clerkwife.name} has gone to her bed.`, '');
+  }
+  agnesAsleep = now;
+}
 initTalk();
 
 const NEIGHBOURS = [
@@ -965,7 +976,16 @@ async function visit(n, how) {
       await until(() => player.route !== mine, 1.2);
       if (player.route === mine) player.route = null;
       await until(() => false, 0.25); // (turned square to it)
-      if (abed() || !b.knock()) return;
+      if (abed()) return;
+      if (b.asleep?.()) {
+        // abed in earnest (the clerk's wife, from her bedtime till she is up): his raps, and no one comes
+        player.knock();
+        setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
+        await until(() => false, 1.6);
+        toast(n.words.asleep?.() ?? 'No one comes to the door.', '');
+        return;
+      }
+      if (!b.knock()) return;
       player.knock();
       setTimeout(() => sfx.knock(), KNOCK_RAPS[0] * 1000);
       await until(() => false, 0.75);
@@ -1312,7 +1332,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, folk: { flaxwifeOut, clerkwifeOut, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, wakeSpot: world.wakeSpot, CONFIG };
 }
 
 window.addEventListener('resize', () => {
@@ -1349,6 +1369,7 @@ function step(dt) {
   world.chest.update(dt);
   world.exchequer.update(dt, player.pos);
   world.miller.update(dt, player.pos);
+  stepAgnesAsleep();
   world.cart?.update(dt, player.pos, openPanelId() === 'shop'); // she will not pack up on him mid-purchase
   her.update(dt, player.pos);
   thatcher.update(dt, player.pos);

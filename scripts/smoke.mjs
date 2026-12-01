@@ -5684,8 +5684,16 @@ try {
     const abed = await until(() => window.__game.clerk.abed(), null, 10000);
     s = await st();
     console.log('abed:', JSON.stringify(s));
-    want(abed && s.glow < 0.2, `not abed with his windows dark at night ${JSON.stringify(s)}`);
+    want(abed && s.glow === 1, `abed, yet his windows are dark while his wife sits up ${JSON.stringify(s)}`);
     want(s.toasts.some((t) => t.includes('abed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
+    // his wife goes to her bed later (CONFIG.folk.clerkwife.sleeps): then the house goes dark, and that is told
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.clerkwife.setClock(() => { const d = new Date(); d.setHours(g.CONFIG.folk.clerkwife.sleeps, 30, 0, 0); return d; });
+    });
+    want(await until(() => window.__game.village.glowOf('wayside') < 0.2, null, 8000), 'his wife asleep too, yet the house still shows a light');
+    s = await st();
+    want(s.toasts.some((t) => t.includes('last light')), `no word of the house going dark (${JSON.stringify(s.toasts)})`);
     want(s.toasts.some((t) => t.includes('home for the night')), `no word of him leaving (${JSON.stringify(s.toasts)})`);
     await page.evaluate(() => { const g = window.__game; g.sky.setClock((() => { const d = new Date(); d.setHours(22, 0, 0, 0); return d; })()); });
     await wait(1500);
@@ -5977,6 +5985,31 @@ try {
     await page.screenshot({ path: 'scripts/smoke-clerkwife-door.png' });
     await page.keyboard.press('Escape');
     want(await until(() => { const h = window.__game.clerkwife.state(); return h.where === 'within' && h.settled && !h.shown; }, null, 12000), 'she did not go back in after the knock');
+
+    // 9b) asleep: from her bedtime till she is up no knock brings her — his raps, and word that the house is asleep
+    const sleeps = await page.evaluate(() => {
+      const g = window.__game;
+      const at = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return g.folk.clerkwifeAsleep(d); };
+      const S = g.CONFIG.folk.clerkwife.sleeps;
+      return [at(S - 1, 0), at(S, 0), at(2, 0), at(6, 0), at(7, 0)];
+    });
+    want(JSON.stringify(sleeps) === '[false,true,true,true,false]', `her sleeping hours are wrong (${JSON.stringify(sleeps)})`);
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.clerkwife.setClock(() => { const d = new Date(); d.setHours(23, 0, 0, 0); return d; });
+      window.__toastLog = [];
+    });
+    await stand(9, 0);
+    await wait(600);
+    await stand(1.1, 0, true);
+    want(await until((n) => document.getElementById('interact-prompt').textContent.includes(`knock at ${n}`), HER, 5000), `no knock offered at her door while she sleeps (${(await see()).prompt})`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep'), null, 8000), 'a knock while she sleeps said nothing');
+    await wait(1500);
+    s = await see();
+    want(s.where === 'within' && s.leaf < 0.05 && !s.shown, `asleep, yet the knock brought her (${JSON.stringify({ where: s.where, leaf: s.leaf })})`);
+    want(!(await page.evaluate(() => window.__game.folk.talkShown())), 'a talk began with a woman asleep');
+    await page.evaluate(() => window.__game.clerkwife.setClock(() => new Date(new Date().setHours(13, 0, 0, 0))));
 
     // 10) the Proving Ground: wife out / in / forget, tp wife — and the true save untouched
     await page.goto(`http://localhost:${PORT}/?smoke=clerkwife&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });

@@ -186,3 +186,6 @@ export const strangerNod = 'A woman shelling peas at the clerk’s door looks up
 // he turned away before they had met
 export const turnsBack = (at) => (at === 'door' ? 'The woman draws her door to.' : at === 'afoot' ? 'The woman goes on her way.' : 'The woman goes back to her peas.');
 export const befriended = () => `${F.name}, the clerk’s wife, will keep thy day’s coin in her tally.`;
+// a knock after she has gone to her bed: no one comes
+export const asleep = () =>
+  `No one comes. The house is dark — ${F.name} and ${F.husband} are asleep. The clerk’s counter keeps the day’s coin at any hour.`;

@@ -1546,7 +1546,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     shut behind him at night. (Since The Clerk's Wife the door is shared with Agnes — village.js
     `shareDoor` — and E at it, while she is within, knocks for her.) The house's collider is
     unchanged (no one goes in but the two of them).
-  - Abed: once he is home and the hour is past `abed`, his house's openings are turned down to
+  - Abed (and since Her Bed, 2026-12-01, only once his wife is asleep too — see The Clerk's Wife):
+    once he is home and the hour is past `abed`, his house's openings are turned down to
     `BANKED` (0: dark, as a cold house) — `village.setGlow(id, k)`, a per-house multiplier on each opening's `lit`
     (village.js; `glowOf(id)` reads it). The hearth's smoke is left rising (a banked fire smokes).
   - Going in he takes on the dark of the doorway (his own cloned materials, `dim()`, only while
@@ -1612,6 +1613,21 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     each 25-minute slot (`salt` 4127 keeps her slots apart from Mabel's), out all a stranger's
     waking day. A knock after dark brings her with a rushlight; if Walter is truly abed
     (`clerk.state().abed`) she says so.
+  - Her bed (2026-12-01, the owner: "make the clerk's wife go to bed too"; of three ways put to
+    him he chose "bed at 10 PM, then asleep"). From `abed` (20) she is within and still comes to
+    a knock; from `sleeps` (22) till `up` she is ASLEEP: `clerkwifeAsleep(date)` (clerkwife.js,
+    pure), housewife.js's optional `asleep` (Mabel has none) and `api.asleep()` (within, nothing
+    in hand, and the hour). A knock then is his three raps and no one comes — main.js `visit`
+    toasts `clerkwifeTalk.asleep()` and no talk begins; her `api.knock()` refuses too. The
+    wayside house's windows now go dark only when BOTH are abed: the clerk's `glow` callback no
+    longer sets the house (world.js keeps it as `clerkGlow`) and world.update sets
+    `setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1)`. So his 'abed' toast no longer says
+    his windows go dark ("A light still shows within — Agnes sits up a while yet"), and her going
+    to bed is told to a player within 18 of the door ("The last light goes out…", main.js
+    `stepAgnesAsleep`; never on a load). `api.setClock(fn)` moves her hour for a test (her clock
+    is the held `?hour=` one, the clerk's runs on). Charter and CROWNBOUND-Guide.docx say so.
+    `clerkwife` checks her hours and the unanswered knock; `clerk` checks the light kept while she
+    sits up and gone once she sleeps.
   - Her talk (clerkwifeTalk.js): the introduction names her and Walter; if he has no name yet
     (Mabel has not had it) she asks it, the same `cleanName` ask, and is then the one he is
     named by (the "Thou art known…" toast). Then she shows her tally and asks him to come of
