@@ -2551,6 +2551,13 @@ headlessly; everything else covered by the regression suite below.
   browser at work). Run the suite when the browser-driving agents are done, or forbid the
   reviewers a browser (a code-reading review costs the suite nothing). The whole suite, 32
   runs, takes about 30 minutes here alone: `quests` 7, `neighbour` and `intro` 5 each.
+- 2026-11-30: `intro` failed on the owner's machine (on `main` too) for two reasons. (1) A page's FIRST
+  screenshot freezes it for ~18 s in the software renderer, whatever is on screen (later ones take
+  under 2 s); `intro`'s first was taken mid-dream, so the opening's clock ran past the snatching and
+  the waking while the suite waited. It now spends a throwaway screenshot under the title. Any new
+  scenario that screenshots during something timed should do the same. (2) Its dozen loads waited
+  for `networkidle2`, which now and then never came on a page opening on the opening; they now
+  wait for `load` (`OPEN`), `booted()` doing the rest.
 - 2026-11-28: the `reckoning` scenario's v12 seed check still said `gap.version !== 13` after
   saveVersion went to 14 (Many Deeds), so it failed on plain `main`; it now expects 14.
 - 2026-11-28, building the 24 houses: many agents at once exhausted the week's usage limit of
