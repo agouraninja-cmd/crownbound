@@ -3340,7 +3340,8 @@ headlessly; everything else covered by the regression suite below.
   to their written words. Pays nothing. New: src/ai/voices.js, src/folk/chat.js, talk.js `t.wait`,
   `CONFIG.voices`, `folk[id].talk` (no saveVersion bump), six or more replies in two columns.
   Charter, Tome and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `voices`; it passes
-  first time (cloud container, headless Chromium, `SMOKE_WAIT=load`). Never tried against the real
+  first time, and `neighbour`, `clerkwife`, `thatcher`, `sage`, `guide` and `tome` pass after it (cloud
+  container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Never tried against the real
   Anthropic API (no key in this container — the stub answers as Haiku 5.5 would), so what they
   actually say has not been read; not yet seen on the owner's screen. Details: "Their Own Words"
   under Noted decisions.
