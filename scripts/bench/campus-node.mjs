@@ -72,9 +72,12 @@ for (let x = LIBRARY_BOX.x0 + 0.5; x < LIBRARY_BOX.x1; x += 3) {
 for (const [x, z, want] of [[-20, -32, -0.4], [-27, -37, -0.4], [-20, -45, -0.4], [-40, -25.5, -0.4], [-45, -25.6, -0.8], [0, 0, null], [-20, -47.2, null], [-11, -46, null]]) {
   say(campus.waterAt(x, z) === want, `waterAt(${x}, ${z}) = ${campus.waterAt(x, z)}, wanted ${want}`);
 }
-for (const [x, z, deep] of [[-27, -37, 3.5], [-28.6, -32, 3.5], [-20, -42, 4]]) {
-  const bed = G(x, z, -0.4);
-  say(-0.4 - bed >= deep, `the pond at (${x}, ${z}) is only ${(-0.4 - bed).toFixed(2)} deep (wanted ${deep})`);
+// deep enough where a man who jumps from the top of the falls comes down (the lip x -23..-16, a few paces out)
+for (const x of [-21.6, -20.4, -19.5, -18.4, -17.4]) {
+  for (const z of [-43.2, -42, -40.5]) {
+    const bed = G(x, z, -0.4);
+    say(-0.4 - bed >= 4.5, `the pond under the falls at (${x}, ${z}) is only ${(-0.4 - bed).toFixed(2)} deep (wanted 4.5)`);
+  }
 }
 
 // ---------- walking ----------
@@ -145,63 +148,89 @@ function walk(name, from, pts, { jumps = false } = {}) {
   return p;
 }
 const P = campus.places;
-const pt = (x, z) => ({ x, z });
+const pt = (x, z, y) => (y === undefined ? { x, z } : { x, z, y });
 console.log('walks:');
-const up = walk('spawn → lawn', P.gate, [pt(0, 45), pt(0, 30), pt(0, 18)]);
+const up = walk('spawn → landing → lawn', P.gate, [pt(0, 45), pt(0, 38), pt(0, 35), pt(0, 30), pt(0, 18)]);
 say(Math.abs(up.y) < 0.05, `the grand stair did not bring him to the lawn (y ${up.y})`);
-const door = walk('lawn → hall door', P.lawn, [pt(10, 8), pt(19, -1), pt(23, -1), pt(25, -1)]);
+const door = walk('lawn → CS hall door', P.lawn, [pt(8, 4), pt(15, -1), pt(19, -1), pt(23, -1), pt(25, -1)]);
 say(Math.abs(door.y - 0.3) < 0.05, `not in at the hall's door (y ${door.y})`);
-const beach = walk('lawn → the beach', P.lawn, [pt(-6, 0), pt(-8, -16), pt(-10, -22), pt(-11.8, -24.4)]);
+const scr = walk('lawn → the Scriptorium door', P.lawn, [pt(-8, 4), pt(-15, -1), pt(-22, -1), pt(-24, -1)]);
+say(Math.abs(scr.y - 3.0) < 0.05 && scr.x < -23.5, `not before the Scriptorium's door (${JSON.stringify(scr)})`);
+// the trail: from the hall's forecourt round its north side to the trailhead, then every point of it to the glade
+const head = walk('hall → the trailhead', P.hall, [pt(20.5, -18.9), pt(32, -18.6), pt(32, -20.4)]);
+say(Math.abs(head.y) < 0.1, `not at the trailhead (${JSON.stringify(head)})`);
+const hike = walk('trailhead → along the trail → the glade', head, campus.trail);
+say(Math.abs(hike.y) < 0.1 && hike.x < -5.5, `the trail did not bring him into the glade (${JSON.stringify(hike)})`);
+const beach = walk('the glade → the beach', hike, [pt(-9, -25), pt(-11.6, -24.6)]);
 say(Math.abs(beach.y) < 0.2, `not on the beach (y ${beach.y})`);
-const dry = walk('beach → the dry door → library', P.beach, [pt(-7.5, -30), pt(-8, -40), pt(-11, -42.8), pt(-11, -45), pt(-11, -47.5), pt(-11, -50.5)]);
+console.log(`  the trail is ${campus.stats.trailLength.toFixed(0)} paces from the trailhead to the glade`);
+say(campus.stats.trailLength >= 145, `the trail is only ${campus.stats.trailLength.toFixed(0)} paces long`);
+const fork = campus.trail.find((p, i) => i > 3 && Math.abs(p.x - 4.8) < 1.2 && Math.abs(p.z + 45.4) < 1.2) ?? campus.trailBranch[0];
+const topOf = walk('the fork → the stair → the top of the falls', { ...campus.trailBranch[0], y: 7.6 }, campus.trailBranch.slice(1));
+say(Math.abs(topOf.y - 13.8) < 0.15 && topOf.z > -45, `not at the lip of the falls (${JSON.stringify(topOf)})`);
+void fork;
+const wade = walk('across the stream at the top of the falls', { x: -26, z: -45.5, y: 13.8 }, [pt(-20, -46), pt(-12, -45.5)]);
+say(Math.abs(wade.y - 13.8) < 0.15, `not across the top of the falls (${JSON.stringify(wade)})`);
+const lip = walk('out to the very lip', P['falls-top'], [pt(-19.5, -43.5)]);
+say(Math.abs(lip.y - 13.9) < 0.15, `not out on the lip rock (${JSON.stringify(lip)})`);
+const dry = walk('beach → the dry door → library', P.beach, [pt(-8.6, -28), pt(-8.6, -40), pt(-11, -42.8), pt(-11, -45), pt(-11, -47.5), pt(-11, -50.5)]);
 say(Math.abs(dry.y - 0.6) < 0.05 && dry.z < -50, `not through the tunnel into the library (${JSON.stringify(dry)})`);
-const ledge = walk('lawn → shelf → ledge → grotto', P.lawn, [pt(-6, 0), pt(-16, -16), pt(-27, -20), pt(-32, -21.5), pt(-32, -24), pt(-32, -30), pt(-31.8, -40), pt(-31, -43.2), pt(-26, -43.3), pt(-23.5, -43.4), pt(-23.4, -47.3), pt(-20, -47.4), pt(-20, -50.5)]);
+const ledge = walk('beach → shelf → ledge → grotto → library', P.beach, [pt(-14, -22.4), pt(-27, -22.4), pt(-32, -22.4), pt(-32, -24), pt(-32, -30), pt(-31.8, -40), pt(-31, -43.2), pt(-26, -43.3), pt(-24.5, -43.6), pt(-23.4, -45.2), pt(-23.4, -47.3), pt(-20, -47.4), pt(-20, -50.5)]);
 say(Math.abs(ledge.y - 0.6) < 0.05 && ledge.z < -50, `not through the grotto's water gate into the library (${JSON.stringify(ledge)})`);
-const dive = walk('shelf → cut steps → diving rock', pt(-32, -30), [pt(-33.6, -30), pt(-41.6, -30), pt(-44, -30), pt(-44, -31.6), pt(-44, -38.4), pt(-40, -38.4), pt(-34, -37), pt(-27.6, -37)]);
-say(Math.abs(dive.y - 7.5) < 0.05 && dive.x > -28, `not out on the high lip (${JSON.stringify(dive)})`);
-const low = walk('cut steps → low lip', pt(-32, -30), [pt(-33.6, -30), pt(-41.6, -30), pt(-44, -30), pt(-42.3, -31.6), pt(-41.5, -32.4), pt(-34, -32.2), pt(-29, -32)]);
-say(Math.abs(low.y - 3.5) < 0.05 && low.x > -29.5, `not out on the low lip (${JSON.stringify(low)})`);
-walk('over the east footbridge to the shelf', pt(-27, -20), [pt(-32, -21.8), pt(-32, -29.6), pt(-31.8, -40)]);
-const stream = walk('lawn → the west footbridge → the west fall', P.lawn, [pt(-6, 0), pt(-16, -16), pt(-27, -20), pt(-49.5, -20.2), pt(-49.5, -29.2), pt(-55, -33), pt(-49.5, -29.2), pt(-49.5, -20.2), pt(-57.6, -19.6)]);
+const ledge2 = walk('the ledge (place) → grotto', P.ledge, [pt(-24.5, -43.6), pt(-23.4, -45.2), pt(-23.4, -47.3), pt(-20, -47.3)]);
+say(Math.abs(ledge2.y - 0.05) < 0.2 && ledge2.z < -46.5, `not on the grotto's ledge (${JSON.stringify(ledge2)})`);
+const stream = walk('beach → the west footbridge → the west fall', P.beach, [pt(-14, -22.4), pt(-27, -22.4), pt(-33, -21.4), pt(-49.5, -20.8), pt(-49.5, -29.2), pt(-55, -31), pt(-49.5, -29.2), pt(-49.5, -20.8), pt(-57.6, -20.6)]);
 say(Math.abs(stream.y) < 0.05, `not at the west fall (${JSON.stringify(stream)})`);
-const com = walk('lawn → commerce', P.lawn, [pt(-18, 0), pt(-21, 0), pt(-28, 0), pt(-40, 12)]);
-say(Math.abs(com.y - 3) < 0.05, `not up on the Commerce terrace (${JSON.stringify(com)})`);
-walk('commerce → stream terrace', pt(-56, 0), [pt(-56, -11), pt(-56, -18), pt(-50, -20)]);
-const obs = walk('lawn → observatory', P.lawn, [pt(10, -10), pt(10, -19), pt(10, -35), pt(19.6, -46.4)]);
+const studies = walk('landing → studies → commerce', P.landing, [pt(-6, 35), pt(-19, 35), pt(-21, 38.5), pt(-38.6, 38.5), pt(-38.6, 31), pt(-45.6, 31)]);
+say(Math.abs(studies.y + 3) < 0.05 && studies.x < -45.2, `not at Commerce (${JSON.stringify(studies)})`);
+const gh = walk('landing → greenhouse → belvedere', P.landing, [pt(6, 35), pt(12, 35), pt(16, 32.6), pt(26, 32.6), pt(26.4, 37), pt(32.5, 37), pt(33.6, 37)]);
+say(Math.abs(gh.y) < 0.05 && gh.x > 32, `not up the Belvedere's stair from the Greenhouse (${JSON.stringify(gh)})`);
+const obs = walk('hall → observatory', P.hall, [pt(20.5, -18.9), pt(39, -18.6), pt(39, -21), pt(39, -33.5), pt(39, -35)]);
 say(Math.abs(obs.y - 8) < 0.05, `not up on the Observatory's knob (${JSON.stringify(obs)})`);
-const st = walk('lawn → studies → gate', P.lawn, [pt(-14, 12), pt(-14, 20), pt(-12, 30), pt(-12, 37.5), pt(-12, 44), pt(0, 50)]);
-say(Math.abs(st.y + 6) < 0.05, `not down at the gate by General Studies (${JSON.stringify(st)})`);
-const gh = walk('lawn → garden → greenhouse → gate', P.lawn, [pt(4, 12), pt(16, 20), pt(16, 26.5), pt(16, 33), pt(12.5, 33.2), pt(12, 37.6), pt(12, 44), pt(0, 50)]);
-say(Math.abs(gh.y + 6) < 0.05, `not down at the gate by the Greenhouse (${JSON.stringify(gh)})`);
-const bv = walk('path → belvedere → greenhouse', pt(30, 20.5), [pt(47.2, 21), pt(47.2, 38), pt(33, 37), pt(26, 37)]);
-say(Math.abs(bv.y + 3) < 0.05, `not down the Belvedere's stair (${JSON.stringify(bv)})`);
+const bv = walk('path under the bridge → round the Belvedere', pt(30, 20.5), [pt(46.8, 21), pt(46.8, 39.4), pt(36.8, 39.9), pt(33.2, 38.6), pt(33, 37)]);
+say(Math.abs(bv.y) < 0.05, `not round the Belvedere (${JSON.stringify(bv)})`);
 const roof = walk('belvedere reading room → roof', { x: 39, z: 30, y: 4.3 }, [pt(36.3, 28.0), pt(36.3, 36.2), pt(38.4, 36.0), pt(42.6, 33.2)]);
 say(Math.abs(roof.y - 10.0) < 0.05, `not up on the Belvedere's roof (${JSON.stringify(roof)})`);
 walk('hall → east platform', pt(46, 0), [pt(52, -6), pt(57.6, -3)]);
 const under = walk('the path under the bridge', pt(30, 20.5), [pt(46, 20.5)]);
 say(Math.abs(under.y) < 0.05, `the path under the bridge is not at ground level (${under.y})`);
+const sw = walk('the Scriptorium → its west terrace', P.scriptorium, [pt(-24, 13.6), pt(-50, 13.6), pt(-57, 12)]);
+say(Math.abs(sw.y - 3) < 0.05 && sw.x < -56, `not out on the Scriptorium's west terrace (${JSON.stringify(sw)})`);
 for (const v of campus.spots.filter((s) => s.kind === 'view')) {
   const y = G(v.x, v.z, v.y + 0.3);
   say(Math.abs(y - v.y) < 0.05, `view ${v.id}: ground ${y}`);
 }
+say(campus.spots.filter((s) => s.kind === 'view').length >= 6, 'fewer than six look-outs');
 
 // ---------- the cliffs: no way up them ----------
 // from below every edge, walk straight at it: he must not end up on top
 console.log('cliffs:');
 const tries = [
   ['up the crag face from the ledge', pt(-28, -43.2), pt(-28, -50)],
-  ['up the crag from the east bank', pt(-6, -42.6), pt(-6, -50)],
-  ['up the diving rock from the shelf', pt(-31.6, -38), pt(-40, -38)],
-  ['up the diving rock from the stream terrace', pt(-50, -36), pt(-40, -36)],
-  ['up to commerce from the lawn', pt(-20, 8), pt(-30, 8)],
-  ['up to the knob from the gully', pt(-3, -36), pt(10, -38)],
-  ['onto the avenue from studies', pt(-10, 24), pt(0, 24)],
-  ['up from the gate to studies', pt(-8, 46), pt(-8, 38)],
-  ['off the pond terrace into the gully', pt(-4, -30), pt(6, -30)],
-  ['off the lawn into the gorge', pt(0, -18), pt(0, -30)],
+  ['up the crag from the beach', pt(-8, -42.6), pt(-8, -50)],
+  ['from the lawn north into the glade', pt(-8, -15), pt(-12, -30)],
+  ['from the lawn west into the jungle', pt(-15.4, 8), pt(-20, 8)],
+  ['from the lawn north-east to the trail', pt(10, -15.4), pt(10, -26)],
+  ['off the Scriptorium into the stream', pt(-40, -17), pt(-40, -26)],
+  ['off the Scriptorium down to the lawn', pt(-23, 8), pt(-15, 8)],
+  ['off the hall terrace into the jungle', pt(26, -19), pt(26, -26)],
+  ['off the trail on its downhill side', pt(15, -24.7), pt(15, -21)],
+  ['off the trail on its uphill side', pt(15, -30.2), pt(15, -33)],
+  ['off the trail at a bend', pt(25.5, -32.8), pt(29.5, -32.8)],
+  ['from the glade up the hill', pt(-7, -35), pt(2, -35)],
+  ['from the glade up the west ridge', pt(-32, -36), pt(-40, -36)],
+  ['from the stream meadow north', pt(-50, -30), pt(-50, -40)],
+  ['off the top of the falls east of the lip', pt(-12, -45, 13.8), pt(-12, -40)],
+  ['off the top of the falls west of the lip', pt(-25.5, -45, 13.8), pt(-25.5, -40)],
+  ['north from the top of the falls', pt(-20, -46.5, 13.8), pt(-20, -53)],
+  ['north from the top of the falls, over the tunnel', pt(-11, -46, 13.8), pt(-11, -53)],
+  ['off the fork', pt(5, -45, 7.6), pt(9, -42)],
+  ['off the stair up the crag', pt(-3, -46, 10.5), pt(-3, -40)],
+  ['off the avenue', pt(3, 20), pt(9, 20)],
+  ['off the landing', pt(-6, 36), pt(-6, 41)],
   ['off the platform', pt(58, 0), pt(70, 0)],
   ['off the gate terrace down the road', pt(0, 60), pt(0, 75)],
-  ['off the west edge', pt(-56, -18), pt(-70, -18)],
+  ['off the west edge', pt(-57, -20.5), pt(-70, -20.5)],
   ['out over the stream\'s weir', pt(-55, -24.8), pt(-70, -24.8)],
   ['up the grand stair\'s side', pt(9, 40, -3), pt(3, 40)],
 ];

@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { mesh, hash2, fbm2, tintFaces } from '../meshUtils.js';
 import { landInfo, FLANK, STAIRS, WATER_Y, waterAt } from './terrain.js';
+
+// (2026-12-02, the jungle) The ground that belongs to no pad — the jungle floor, the trail
+// through it, the mountainside — is one piece (terrain.js WILD, WILD_TRAIL, FLANK: pad.wild).
+// No one walks the jungle but on the trail: wherever a walkable pad meets ground no one walks,
+// whatever the drop, its edge is a barrier.
 import { SAND, SAND_LIGHT, SAND_DARK, SAND_DEEP, stoneTone, BRASS } from './stone.js';
 
 // What stands at every edge of every terrace: read off the land itself. Where
@@ -19,14 +24,12 @@ import { SAND, SAND_LIGHT, SAND_DARK, SAND_DEEP, stoneTone, BRASS } from './ston
 
 const SCAN = { x0: -62, x1: 62, z0: -60, z1: 66 };
 
-// Where the rail is left off an edge (he may walk out over it) — the diving
-// rock's two lips, and where the hall's terrace runs on out onto the platform
-// over the drop. { x | z: the line, a0, a1: the span along it }
+// Where the rail is left off an edge (he may walk out over it) — the lip of the
+// falls, where a man may jump from their top into the pond, and where the hall's
+// terrace runs on out onto the platform over the drop. { x | z: the line, a0, a1: the span along it }
 export const OPEN = [
-  { x: -33, a0: -39, a1: -35 }, // the high lip
-  { x: -33, a0: -33, a1: -31 }, // the low lip
-  { x: 48, a0: -22, a1: 18 }, // the hall's terrace, onto the east platform
-  { x: 50, a0: 14, a1: 18 },
+  { z: -44, a0: -22, a1: -17 }, // the lip of the falls
+  { x: 48, a0: -20, a1: 18 }, // the hall's terrace, onto the east platform
 ];
 const isOpen = (axis, at, a) => OPEN.some((o) => (axis === 'z' ? o.x === at : o.z === at) && a >= o.a0 - 1e-6 && a <= o.a1 + 1e-6);
 
@@ -54,8 +57,8 @@ export function deriveEdges(visual) {
           const walkA = A.pad.walk;
           const walkB = B.pad.walk;
           const d = Math.abs(A.y - B.y);
-          const flank = A.pad === FLANK || B.pad === FLANK;
-          let edge = walkA || walkB ? d > 0.5 || flank : visual && d > 0.5;
+          // walkable against ground no one walks: always an edge, however small the drop
+          let edge = walkA || walkB ? d > 0.5 || walkA !== walkB : visual && d > 0.5;
           if (Math.max(A.y, B.y) < WATER_Y + 0.15 && (waterAt(ax, az) !== null || waterAt(bx, bz) !== null)) edge = false; // a ledge under the water
           if (edge) {
             const hiA = A.y > B.y;
@@ -63,7 +66,7 @@ export function deriveEdges(visual) {
           }
         }
         const fits = run && seg && run.side === seg.side && run.hiPad === seg.hiPad && run.loPad.tag === seg.loPad.tag && run.open === seg.open && run.a1 === a &&
-          (seg.hiPad.face === 'rock' || seg.hiPad === FLANK || (Math.abs(run.segs[0].hi - seg.hi) < 0.3 && Math.abs(run.segs[0].lo - seg.lo) < 0.6));
+          (seg.hiPad.face === 'rock' || seg.hiPad.wild || seg.loPad.wild || (Math.abs(run.segs[0].hi - seg.hi) < 0.3 && Math.abs(run.segs[0].lo - seg.lo) < 0.6));
         if (fits) {
           run.a1 = a + 1;
           run.segs.push(seg);
@@ -93,14 +96,29 @@ function slab(run, into, out, y0, y1) {
     : { minX: run.a0, maxX: run.a1, minZ: n0, maxZ: n1, y0, y1 };
 }
 
+// how high an edge's collider stands: it stops a man below it, and one on top unless the
+// edge is left open for him to walk (or jump) off it
+function colliderTop(r) {
+  const hi = highOf(r);
+  const lo = lowOf(r);
+  const rail = railOf(r);
+  if (r.open) return hi - 1.2; // he walks off the top; whoever is below (in the water) is stopped by it
+  // a cave cut under a pad (the grotto and the tunnel under the top of the falls): only as high as its roof
+  if (r.loPad.carve && r.hiPad.walk && inside(r.loPad, r.hiPad)) return r.loPad.ceil + 0.5;
+  if (r.hiPad.walk && !r.loPad.walk) return hi + 1.1; // never down off a pad into the jungle
+  if (!r.hiPad.walk && r.loPad.walk) return Math.max(hi, lo + 1.1); // nor up out of one, however low the bank
+  return hi + (rail ? 1.1 : 0);
+}
+const inside = (a, b) => a.x0 >= b.x0 && a.x1 <= b.x1 && a.z0 >= b.z0 && a.z1 <= b.z1;
+
 export function edgeColliders(runs, colliders, boxes) {
   for (const r of runs) {
     const rail = railOf(r);
     const hi = highOf(r);
     const lo = lowOf(r);
-    const c = slab(r, 0.05, 0.12, lo - 1, hi + (rail ? 1.1 : 0));
+    const c = slab(r, 0.05, 0.12, lo - 1, colliderTop(r));
     colliders.push(c);
-    if (hi - lo > 1.6) boxes.push({ minX: c.minX, maxX: c.maxX, minY: lo - 1, maxY: hi + (rail ? 1.0 : 0), minZ: c.minZ, maxZ: c.maxZ });
+    if (hi - lo > 1.6 && !r.hiPad.wild) boxes.push({ minX: c.minX, maxX: c.maxX, minY: lo - 1, maxY: hi + (rail ? 1.0 : 0), minZ: c.minZ, maxZ: c.maxZ });
   }
 }
 
@@ -171,17 +189,28 @@ function kerbAlong(g, run, a0, a1, top, rng) {
   boxAlong(g, run, a0, a1, 0.24, -0.16, top + 0.6, top + 0.64, 0x3c3934);
 }
 
+// A path's edge through the jungle: a low line of rounded, mossy stones, half sunk
+// (the jungle module plants the growth that stands up through it)
+function growthAlong(g, run, a0, a1, top, rng) {
+  for (let a = a0 + 0.2; a < a1 - 0.1; a += 0.55 + rng() * 0.35) {
+    const p = onRun(run, a, -0.2, top + 0.05);
+    const s = 0.18 + rng() * 0.14;
+    g.add(mesh(new THREE.DodecahedronGeometry(s, 0), stoneTone(rng, rng() < 0.55 ? 0x6f7f4a : 0x9a8a6e, 0.1), { x: p[0], y: p[1], z: p[2], rx: rng() * 3, ry: rng() * 3, shadow: false }));
+  }
+}
+
 export function railAlong(g, run, a0, a1, top, kind, rng) {
   if (kind === 'parapet') battlementsAlong(g, run, a0, a1, top, rng);
   else if (kind === 'balustrade') balustradeAlong(g, run, a0, a1, top, rng);
   else if (kind === 'kerb') kerbAlong(g, run, a0, a1, top, rng);
+  else if (kind === 'growth') growthAlong(g, run, a0, a1, top, rng);
 }
 
 // A retaining wall of dressed sandstone: courses shaded stone by stone, a plinth,
 // a coping, buttresses on the tall ones
-function masonry(g, run, rng) {
+function masonry(g, run, rng, footAt = null) {
   const top = run.segs[0].hi;
-  const foot = lowOf(run) - 0.8;
+  const foot = footAt ?? lowOf(run) - 0.8;
   const h = top - foot;
   const len = run.a1 - run.a0;
   // the face in courses of large blocks, each a shade off its neighbours
@@ -215,7 +244,8 @@ function masonry(g, run, rng) {
 
 // A face of the crag's own rock: a curtain of facets from the foot of the edge to its top,
 // pushed out a little and broken by strata; `openings` (a, y) → true where it is left open
-export function rockFace(batch, run, visual, openings, heights = null) {
+// palette: 'sand' (the crag's warm strata) · 'earth' (a jungle bank: loam and roots, moss on top)
+export function rockFace(batch, run, visual, openings, heights = null, palette = 'sand') {
   const pts = [];
   const STEP = 1;
   const n = Math.max(1, Math.round((run.a1 - run.a0) / STEP));
@@ -266,25 +296,58 @@ export function rockFace(batch, run, visual, openings, heights = null) {
   if (!pts.length) return;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const top = Math.max(...col.map((k) => k.hi));
   tintFaces(geo, (x, y, z, ny, c) => {
-    // warm sandstone rock in strata: tan, honey and grey bands, darker in the cracks
+    const n = fbm2(x * 0.4 + z * 0.3, y * 0.5);
+    if (palette === 'earth') {
+      // dark loam and red-brown earth, roots in it, moss growing over its top and wherever it leans back
+      const m = fbm2(x * 1.1 + z * 0.9, y * 1.3);
+      c.setHex(y > top - 0.45 || ny > 0.35 || m > 0.66 ? (m > 0.5 ? 0x4f6d2f : 0x5d7c35) : m < 0.3 ? 0x4a3a2a : n > 0.5 ? 0x6b5035 : 0x5a4430);
+      c.multiplyScalar(0.84 + n * 0.3);
+      return;
+    }
+    // warm sandstone rock in strata: tan, honey and grey bands, darker in the cracks; moss on the ledges
     const band = Math.floor((y + 40) / 1.3);
     const base = [0xc8ae86, 0xd4bb92, 0xb69c76, 0xccb089, 0xb09a7c][((band % 5) + 5) % 5];
-    c.setHex(base);
-    c.multiplyScalar(0.82 + fbm2(x * 0.4 + z * 0.3, y * 0.5) * 0.32 + ny * 0.1);
+    c.setHex(ny > 0.45 && fbm2(x * 0.8, z * 0.8 + y) > 0.45 ? 0x6f8a45 : base);
+    c.multiplyScalar(0.82 + n * 0.32 + ny * 0.1);
   });
   batch.add(geo);
 }
 
-// build the look of every run: masonry and rails into g (baked by the caller), rock into the batch
+// build the look of every run: masonry and rails into g (baked by the caller), rock and
+// banks into the batch. Returns the lines along which the jungle should grow thick:
+// { ax, az, bx, bz, y, out: [nx, nz] (toward the jungle) }
 export function buildEdges(runs, { g, rock, openings, rng, visual = true }) {
+  const hedges = [];
   for (const r of runs) {
-    const rockish = r.hiPad === FLANK || r.hiPad.face === 'rock';
-    if (rockish) rockFace(rock, r, visual, openings);
-    else masonry(g, r, rng);
+    const hi = highOf(r);
+    const lo = lowOf(r);
+    if (r.hiPad.wild) rockFace(rock, r, visual, openings, null, hi - lo > 3.2 || r.hiPad === FLANK ? 'sand' : 'earth'); // the jungle above a path: a bank
+    else if (r.hiPad.face === 'rock') rockFace(rock, r, visual, openings);
+    else if (r.hiPad.face === 'bank') rockFace(rock, r, visual, openings, null, 'earth');
+    else if (hi - lo > 3.4) {
+      // a tall wall: dressed stone founded on the mountain's own rock, which shows below it
+      const base = hi - 2.6;
+      const lowAt = (a) => {
+        const ai = Math.min(r.a1 - 0.02, Math.max(r.a0 + 0.02, a));
+        return sample(...(r.axis === 'z' ? [r.at + r.side * 0.02, ai] : [ai, r.at + r.side * 0.02]), visual).y;
+      };
+      rockFace(rock, r, visual, openings, (a) => [Math.min(lowAt(a), base) - 0.4, base + 0.15], 'sand');
+      masonry(g, r, rng, base - 0.2);
+    } else masonry(g, r, rng);
     const rail = railOf(r);
-    if (rail) railAlong(g, r, r.a0, r.a1, highOf(r), rail, rng);
+    if (rail) railAlong(g, r, r.a0, r.a1, hi, rail, rng);
+    // where a walkable pad meets the jungle, the jungle grows thick along the line
+    const wildSide = r.loPad.wild && !r.loPad.walk ? 1 : r.hiPad.wild && !r.hiPad.walk ? -1 : 0;
+    if (wildSide && (r.hiPad.walk || r.loPad.walk)) {
+      const [ax, , az] = onRun(r, r.a0, 0, 0);
+      const [bx, , bz] = onRun(r, r.a1, 0, 0);
+      const s = r.side * wildSide; // toward the jungle
+      hedges.push({ ax, az, bx, bz, hi, lo, wildHigh: wildSide < 0, rail, out: r.axis === 'z' ? [s, 0] : [0, s] });
+    }
   }
+  return { hedges };
 }
 
 // ---------- stairs ----------

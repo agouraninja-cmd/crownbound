@@ -3,7 +3,7 @@
 // Needs the dev server on BENCH_PORT (default 5183): npx vite --port 5183 --strictPort
 //   extra words: hour=21 (the sky's hour), t=4 (seconds of water running); views also view:east … (the look-outs)
 import puppeteer from 'puppeteer-core';
-const ALL = ['gate', 'arrival', 'grandstair', 'lawn', 'falls', 'pond', 'ledge', 'grotto', 'door', 'tunnel', 'well', 'divebelow', 'divelip', 'diverock', 'stream', 'westfall', 'westfallbelow', 'commerce', 'studies', 'greenhouse', 'observatory', 'knob', 'belvedere', 'roof', 'reading', 'platform', 'air', 'airwest', 'airnorth', 'view:east', 'view:belvedere', 'view:dive', 'view:gate', 'view:west', 'view:observatory', 'view:commerce', 'view:greenhouse'];
+const ALL = ['air', 'airtop', 'airsouth', 'airwest', 'airnorth', 'gate', 'grandstair', 'landing', 'signgate', 'signlanding', 'signcs', 'signen', 'signfork', 'signhall', 'avenue', 'lawn', 'lawnwest', 'scriptorium', 'scriptoriumair', 'hall', 'hallnorth', 'trailhead', 'trail1', 'trail2', 'trail3', 'trail4', 'trailmid', 'fork', 'descent', 'glade', 'falls', 'fallstop', 'fallslip', 'pond', 'ledge', 'grotto', 'door', 'stream', 'westfall', 'commerce', 'studies', 'greenhouse', 'observatory', 'knob', 'belvedere', 'roof', 'platform', 'view:east', 'view:belvedere', 'view:falls', 'view:gate', 'view:west', 'view:observatory', 'view:commerce', 'view:greenhouse'];
 const views = process.argv.slice(2).filter((a) => !a.includes('=')).length ? process.argv.slice(2).filter((a) => !a.includes('=')) : ALL;
 const extra = process.argv.slice(2).filter((a) => a.includes('='));
 const port = process.env.BENCH_PORT || 5183;

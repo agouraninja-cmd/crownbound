@@ -1,44 +1,45 @@
 import * as THREE from 'three';
 import { fbm2, smoothstep, tintFaces } from '../meshUtils.js';
 
-// The mountain top Highstrand is built into: where every terrace, stair and
-// cliff stands, how high the ground is at any (x, z), where the water is, and
-// the ground itself drawn as one faceted mesh.
+// The mountain top Highstrand is built into: where every pad, stair and cliff
+// stands, how high the ground is at any (x, z), where the water is, and the
+// ground itself drawn as one faceted mesh.
 //
-// The summit of the Grimfells is not flat. The university is cut into it in
-// terraces: the Great Lawn and the Hall of Computer Science on the main level
-// (y 0), the gate a level below it (y -6) at the head of the road up from the
-// south, the halls still to come on terraces of their own (Commerce up at +3,
-// General Studies and the Greenhouse down at -3, the Observatory on a knob of
-// rock at +8). Behind it all to the north-west the crag — the true summit
-// rock — rises twenty paces sheer, and out of a cleft in it the falls drop
-// into the pond, whose overflow runs west across the stream terrace and over
-// the edge of the mountain. The Library is in the crag, behind the falls.
+// The summit of the Grimfells is jungle (the owner, 2026-12-02: "built in and
+// mixed with the nature … a jungly vibe with trees"). The halls do not stand on
+// one great terrace: each has a pad of its own — a sandstone platform, a paved
+// court, a lawn — and between them the jungle floor runs on at its own levels,
+// a little below the paths as a rule, rising into ridges and a hill. Stone
+// stairs and paths join the pads; the jungle between them is not walked (its
+// edges are banks and walls with something on top to stop a man), but for one
+// way through it: the Waterfall Trail, a dirt path that climbs the hill north of
+// the Hall of Computer Science in five long switchbacks to a fork under the crag,
+// where a stair cut in the rock goes on up to the top of the falls and the trail
+// itself comes down into the glade where the pond is. The glade is shut in on
+// every other side: the crag to the north, ridges west and south, the hill east.
+//
+// Levels: the gate -6; the landing on the grand stair, General Studies, Commerce
+// and the Greenhouse -3; the Great Lawn, the Hall of Computer Science, the
+// Belvedere and the glade 0; the Scriptorium (the Hall of English) +3; the
+// Observatory's knob +8; the top of the falls +13.8.
 //
 // Campus coordinates: x east, z south (the gate is at +z), y up.
 //
-// Everything that stands on the ground is laid square to x and z, and every
-// terrace's edge lies on a whole number: the ground mesh then meets each cliff
-// and retaining wall exactly at its foot and its top (buildGround), and the
-// walls and their colliders can be read off the land itself (walls.js).
+// Every pad and stair is square to x and z, and every edge of one lies on a
+// whole number: the ground mesh then meets each wall, bank and cliff exactly
+// at its foot and its top (buildGround), and the walls and their colliders are
+// read off the land itself (walls.js).
 //
 //   campusLand(x, z)      the walked ground (the library's floor, the grotto and the tunnel cut out of the crag)
 //   visualLand(x, z)      the drawn ground (the crag whole over them: from outside it is one mountain)
-//   landInfo(x, z, visual)  { y, pad } — the pad that ground belongs to (FLANK: the mountainside)
+//   landInfo(x, z, visual)  { y, pad } — the pad that ground belongs to (WILD: the jungle floor; FLANK: the mountainside)
 //   waterAt(x, z)         the water's surface there, or null: the pond, the grotto's pool, the stream
+//   trailNear(x, z)       the Waterfall Trail nearest (x, z): { d, y, s, nx, nz, leg }
 //   buildGround()         the ground's mesh, near and far
 
 export const WATER_Y = -0.4; // the pond's surface
 
-// ---------- the pads: every level piece of ground, and the crag ----------
-// rect [x0, x1, z0, z1]; y (level) or h(x, z) (the crag); later pads win where they overlap.
-//   walk   a man may stand on it
-//   face   what its edge shows where the ground falls away from it: 'wall' (dressed
-//          sandstone), 'rock' (the mountain's own)
-//   rail   what stops him at the top of that edge: 'parapet' (battlements),
-//          'balustrade', 'kerb' (rough stones and an iron rail), null (nothing)
-//   drop   how far below its edge the mountainside begins (0: the slope starts at its rim)
-//   ground how its top is painted
+// ---------- the crag and what is cut into it ----------
 
 // The crag: the summit rock, its top broken and rising to the north-west
 export function crag(x, z) {
@@ -58,6 +59,11 @@ export const TUNNEL = { x0: -12, x1: -10, z0: -48, z1: -44, floor: 0.05, ceil: 2
 export const LIBRARY_BOX = { x0: -34, x1: -6, z0: -66, z1: -48, land: 0.05, floor: 0.6, ceil: 10, well: { x: -20, z: -54.07, r: 1.1, top: 10.7 } };
 // the falls: their lip in the crag's face, and the cleft the water comes down to it in
 export const FALLS = { x0: -22.8, x1: -16.2, lip: 14, face: -44, foot: -41.7, spill: { x0: -24.2, x1: -23.0 } };
+// the top of the falls: flat rocks either side of the stream where it pours over (a man
+// may stand at the lip and jump), reached by the stair cut up the crag from the trail's fork
+export const FALLS_TOP = { x0: -27, x1: -8, z0: -48, z1: -44, y: FALLS.lip - 0.2 };
+// the fork in the trail, under the crag: the stair up to the top of the falls goes on from it
+export const FORK = { x0: 2, x1: 6, z0: -48, z1: -44, y: 7.6 };
 
 function grottoFloor(x, z) {
   const P = GROTTO.pool;
@@ -65,77 +71,209 @@ function grottoFloor(x, z) {
   return GROTTO.ledge;
 }
 
-const P = (id, rect, opts) => ({ id, x0: rect[0], x1: rect[1], z0: rect[2], z1: rect[3], walk: true, face: 'wall', rail: 'parapet', drop: 2.6, ground: 'paving', ...opts });
+// ---------- the pads: every level piece of ground ----------
+// rect [x0, x1, z0, z1]; y (level) or h(x, z) (the crag); later pads win where they overlap.
+//   walk   a man may stand on it
+//   face   what its edge shows where it stands above the ground beside it: 'wall' (dressed
+//          sandstone — a building's platform), 'rock' (the mountain's own), 'bank' (earth,
+//          roots and moss — a path's or a garden's)
+//   rail   what stops him at the top of that edge: 'parapet' (battlements), 'balustrade',
+//          'kerb' (rough stones and an iron rail), 'growth' (a low line of mossy stones,
+//          the jungle grown up through it), null (nothing)
+//   sink   how far below it the jungle floor beside it lies (negative: above it)
+//   drop   how far below its edge the mountainside begins, past the jungle (0: the slope starts at its rim)
+//   ground how its top is painted
+const P = (id, rect, opts) => ({ id, x0: rect[0], x1: rect[1], z0: rect[2], z1: rect[3], walk: true, face: 'wall', rail: 'parapet', drop: 2.6, sink: 1.4, ground: 'paving', ...opts });
 
 export const PADS = [
   // the crag, and the summit rock behind it
-  P('crag-west', [-68, -46, -100, -42], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, ground: 'rock' }),
-  P('crag', [-46, 4, -100, -44], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, ground: 'rock' }),
-  P('crag-east', [2, 14, -100, -48], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, ground: 'rock' }),
-  // the main level
-  P('pond', [-40, -2, -44, -12], { y: 0, ground: 'garden' }),
-  P('stream', [-60, -30, -29, -12], { y: 0, ground: 'meadow' }),
-  P('stream-north', [-60, -46, -42, -29], { y: 0, ground: 'meadow' }),
-  P('core', [-22, 20, -20, 14], { y: 0, rail: 'balustrade', ground: 'lawn' }),
-  P('hall', [17, 48, -22, 18], { y: 0, ground: 'paving' }),
-  P('garden', [5, 32, 14, 27], { y: 0, rail: 'balustrade', ground: 'garden' }),
-  P('path', [17, 50, 14, 27], { y: 0, ground: 'paving' }),
-  P('belvedere', [32, 48, 26, 41], { y: 0, ground: 'paving' }),
-  P('avenue', [-6, 6, 14, 31], { y: 0, rail: 'balustrade', ground: 'avenue' }),
-  // the terraces of the halls still to come, and the gate's
-  P('commerce', [-60, -22, -12, 14], { y: 3, ground: 'site' }),
-  P('studies', [-44, -6, 14, 43], { y: -3, rail: 'balustrade', ground: 'site' }),
-  P('greenhouse', [6, 32, 27, 43], { y: -3, rail: 'balustrade', ground: 'garden' }),
-  P('gate', [-15, 15, 43, 63], { y: -6, ground: 'paving' }),
-  P('knob', [2, 22, -48, -34], { y: 8, ground: 'site' }),
-  // the diving rock: a spur of the crag over the pond's west side, in two steps
-  P('dive-high', [-46, -33, -44, -34], { y: 7.5, face: 'rock', rail: 'kerb', ground: 'rock' }),
-  P('dive-low', [-46, -33, -34, -31], { y: 3.5, face: 'rock', rail: 'kerb', ground: 'rock' }),
-  P('dive-landing', [-46, -42, -31, -29], { y: 3.5, face: 'rock', rail: 'kerb', ground: 'rock' }),
+  P('crag-west', [-68, -46, -100, -42], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, sink: 7, ground: 'rock' }),
+  P('crag', [-46, -4, -100, -44], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, sink: 7, ground: 'rock' }),
+  P('crag-east', [-4, 14, -100, -49], { h: crag, tag: 'crag', walk: false, face: 'rock', rail: null, drop: 0, sink: 6, ground: 'rock' }),
   // the cleft in the crag the falls come down to their lip in
   P('cleft', [-24, -16, -58, -44], { y: FALLS.lip - 0.2, tag: 'cleft', walk: false, face: 'rock', rail: null, drop: 0, ground: 'rock' }),
+  // the top of the falls, and the trail's fork below it
+  P('falls-top', [FALLS_TOP.x0, FALLS_TOP.x1, FALLS_TOP.z0, FALLS_TOP.z1], { y: FALLS_TOP.y, face: 'rock', rail: 'kerb', drop: 0, sink: 0, ground: 'rock' }),
+  P('fork', [FORK.x0, FORK.x1, FORK.z0, FORK.z1], { y: FORK.y, face: 'rock', rail: 'kerb', drop: 0, sink: 0.6, ground: 'rock' }),
+  // the glade: the pond, its beach and the ledge along the crag's foot, and the stream running west
+  P('glade', [-33, -6, -44, -21], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.6, ground: 'garden' }),
+  P('stream', [-61, -33, -32, -18], { y: 0, tag: 'glade', face: 'rock', rail: 'kerb', sink: -2.2, ground: 'meadow' }),
+  // the main level: the Great Lawn, the avenue down to the stairs, the walks, the Hall of
+  // Computer Science's terrace, the path under its bridge and the Belvedere's bastion
+  P('lawn', [-16, 16, -16, 13], { y: 0, rail: 'balustrade', sink: 1.5, ground: 'lawn' }),
+  P('avenue', [-4, 4, 13, 27], { y: 0, face: 'bank', rail: 'growth', sink: 1.3, ground: 'avenue' }),
+  P('east-walk', [16, 19, -3, 1], { y: 0, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
+  P('hall', [19, 48, -20, 18], { y: 0, sink: 2.4, ground: 'paving' }),
+  P('bridge-walk', [28, 48, 18, 26], { y: 0, rail: 'balustrade', sink: 2.0, ground: 'paving' }),
+  P('belvedere', [32, 48, 26, 41], { y: 0, sink: 2.6, ground: 'paving' }),
+  // the halls on the lower level, off the landing halfway down the grand stair
+  P('landing', [-8, 8, 33, 37], { y: -3, rail: 'balustrade', sink: 1.6, ground: 'paving' }),
+  P('studies-walk', [-20, -8, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
+  P('studies', [-40, -20, 24, 40], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'site' }),
+  P('commerce-walk', [-44, -40, 29, 33], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
+  P('commerce', [-58, -44, 22, 38], { y: -3, rail: 'balustrade', sink: 2.2, ground: 'site' }),
+  P('greenhouse-walk', [8, 14, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
+  P('greenhouse', [14, 30, 28, 43], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'garden' }),
+  // the gate's terrace, at the head of the road
+  P('gate', [-15, 15, 43, 63], { y: -6, sink: 2.4, ground: 'paving' }),
+  // the Scriptorium — the Hall of English — on its platform west of the lawn, and the terrace off its west end
+  P('scriptorium', [-52, -22, -18, 16], { y: 3, sink: 3.4, ground: 'court' }),
+  P('scriptorium-west', [-60, -52, 2, 16], { y: 3, sink: 3.4, ground: 'court' }),
+  // the Observatory's knob of rock, north of the Hall
+  P('knob', [30, 48, -47, -33], { y: 8, face: 'rock', sink: 4.5, ground: 'site' }),
 ];
 
 // The stairs, each a ramp (floors.js) with steps drawn on it. The ground under
 // a stair is its lower level (land is always found underfoot, so a stair's
 // footprint must never be higher ground than its foot). viaduct: no ground at
-// all under it — it crosses a gorge on arches.
+// all under it — it crosses a gorge on arches. rock: cut in the rock.
 //   [x0, x1, z0, z1], axis, the height at the low end of the axis, at the high end
 const S = (id, rect, axis, a, b, opts = {}) => ({ id, x0: rect[0], x1: rect[1], z0: rect[2], z1: rect[3], axis, ya: a, yb: b, low: Math.min(a, b), high: Math.max(a, b), ...opts });
 export const STAIRS = [
-  S('grand', [-6, 6, 31, 43], 'z', 0, -6, { steps: 15, grand: true }), // the avenue down to the gate
-  S('commerce', [-27, -22, -3, 3], 'x', 3, 0, { steps: 7 }),
-  S('studies', [-16, -12, 14, 19], 'z', 0, -3, { steps: 7 }),
-  S('studies-gate', [-14, -10, 38, 43], 'z', -3, -6, { steps: 7 }),
-  S('greenhouse-gate', [10, 14, 38, 43], 'z', -3, -6, { steps: 7 }),
-  S('greenhouse', [14, 18, 27, 32], 'z', 0, -3, { steps: 7 }),
-  S('belvedere', [27, 32, 35, 39], 'x', -3, 0, { steps: 7 }), // the Belvedere's own way down
-  S('observatory', [8, 12, -34, -20], 'z', 8, 0, { steps: 19, viaduct: true }), // over the gorge, up to the knob
-  S('stream-commerce', [-58, -54, -17, -12], 'z', 0, 3, { steps: 7 }),
-  S('dive-low', [-42, -33, -31, -29], 'x', 3.5, 0, { steps: 9, rock: true }), // cut in the rock
-  S('dive-high', [-45, -43, -38, -32], 'z', 7.5, 3.5, { steps: 9, rock: true }),
+  S('grand-lower', [-4, 4, 37, 43], 'z', -3, -6, { steps: 8, grand: true, landing: true }), // the gate up to the landing
+  S('grand-upper', [-4, 4, 27, 33], 'z', 0, -3, { steps: 8, grand: true, landing: true }), // the landing up to the avenue
+  S('scriptorium', [-22, -16, -3, 1], 'x', 3, 0, { steps: 8, landing: true }), // the lawn up to the Scriptorium
+  S('belvedere', [27, 32, 35, 39], 'x', -3, 0, { steps: 7 }), // the Belvedere's own way down to the Greenhouse
+  S('observatory', [37, 41, -33, -20], 'z', 8, 0, { steps: 19, viaduct: true, landing: true }), // over the gorge, up to the knob
+  S('falls-climb', [-8, 2, -47, -45], 'x', FALLS_TOP.y, FORK.y, { steps: 15, rock: true, landing: true }), // cut up the crag from the fork
 ];
 
 // Pieces cut out of the crag for the walker only (the drawn crag stays whole over them)
 const CARVES = [
-  { id: 'grotto', x0: GROTTO.x0, x1: GROTTO.x1, z0: GROTTO.z0, z1: GROTTO.z1, h: grottoFloor, tag: 'grotto' },
-  { id: 'tunnel', x0: TUNNEL.x0, x1: TUNNEL.x1, z0: TUNNEL.z0, z1: TUNNEL.z1, y: TUNNEL.floor, tag: 'tunnel' },
-  { id: 'library', x0: LIBRARY_BOX.x0, x1: LIBRARY_BOX.x1, z0: LIBRARY_BOX.z0, z1: LIBRARY_BOX.z1, y: LIBRARY_BOX.land, tag: 'library' },
+  { id: 'grotto', x0: GROTTO.x0, x1: GROTTO.x1, z0: GROTTO.z0, z1: GROTTO.z1, h: grottoFloor, tag: 'grotto', ceil: GROTTO.ceil },
+  { id: 'tunnel', x0: TUNNEL.x0, x1: TUNNEL.x1, z0: TUNNEL.z0, z1: TUNNEL.z1, y: TUNNEL.floor, tag: 'tunnel', ceil: TUNNEL.ceil },
+  { id: 'library', x0: LIBRARY_BOX.x0, x1: LIBRARY_BOX.x1, z0: LIBRARY_BOX.z0, z1: LIBRARY_BOX.z1, y: LIBRARY_BOX.land, tag: 'library', ceil: LIBRARY_BOX.ceil + 0.6 },
 ].map((c) => ({ walk: true, face: 'rock', rail: null, drop: 0, ground: 'rock', carve: true, ...c }));
 
-const STAIR_PADS = STAIRS.filter((s) => !s.viaduct).map((s) => ({ id: `stair:${s.id}`, x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, y: s.low, walk: true, face: 'wall', rail: null, drop: 3, ground: 'paving', stair: s }));
+const STAIR_PADS = STAIRS.filter((s) => !s.viaduct).map((s) => ({ id: `stair:${s.id}`, x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, y: s.low, walk: true, face: 'wall', rail: null, drop: 3, sink: 1.4, ground: 'paving', stair: s }));
 
-// the main level is one piece of ground, whatever pads it is laid out in
-const MAIN = ['pond', 'stream', 'stream-north', 'core', 'hall', 'garden', 'path', 'belvedere', 'avenue'];
-for (const p of PADS) if (MAIN.includes(p.id)) p.tag = 'main';
+// pads on one level that are one piece of ground, whatever pads they are laid out in
+const TAGS = {
+  main: ['lawn', 'avenue', 'east-walk', 'hall', 'bridge-walk', 'belvedere'],
+  lower: ['landing', 'studies-walk', 'studies', 'commerce-walk', 'commerce', 'greenhouse-walk', 'greenhouse'],
+  scriptorium: ['scriptorium', 'scriptorium-west'],
+};
+for (const [tag, ids] of Object.entries(TAGS)) for (const p of PADS) if (ids.includes(p.id)) p.tag = tag;
 for (const p of [...PADS, ...STAIR_PADS, ...CARVES]) p.tag ??= p.id;
 
-export const FLANK = { id: 'flank', tag: 'flank', walk: false, face: 'rock', rail: null, ground: 'flank' };
+// The ground that belongs to no pad: the jungle floor (WILD) on the summit, the trail
+// through it (WILD_TRAIL — the only piece of it a man walks), and the mountainside
+// (FLANK) beyond. One tag: the ground mesh runs over the three as one surface.
+export const FLANK = { id: 'flank', tag: 'flank', walk: false, wild: true, face: 'rock', rail: null, ground: 'flank' };
+export const WILD = { id: 'wild', tag: 'flank', walk: false, wild: true, face: 'bank', rail: null, ground: 'jungle' };
+export const WILD_TRAIL = { id: 'trail', tag: 'flank', walk: true, wild: true, trail: true, face: 'bank', rail: null, ground: 'trail' };
 
 const WALK_PADS = [...PADS, ...STAIR_PADS, ...CARVES];
 const SEEN_PADS = [...PADS, ...STAIR_PADS];
-// the pads that throw a slope of mountainside round themselves (carves and stairs are inside others)
+// the pads that throw a slope of mountainside round themselves
 const CONE_PADS = PADS;
+
+// ---------- the Waterfall Trail ----------
+// Its middle line, [x, z, y] at each point it is drawn through (a smooth curve is laid
+// through them). Up: from the trailhead on the north edge of the Hall's terrace, five long
+// switchbacks up the hill to the fork. Down: from the fork into the glade, by its beach.
+export const TRAIL_HW = 1.1; // half its width
+const TRAIL_BANK = 1.7; // how far out from its edge the hillside is cut back to it
+const UP = [
+  [32, -20.0, 0], [32, -21.6, 0], [31.2, -23.6, 0.05], [28.5, -24.6, 0.1], [24, -24.2, 0.2], [19.5, -24.9, 0.35], [15, -24.0, 0.5], [10.5, -24.9, 0.6],
+  [7.2, -25.4, 0.7], [5.2, -27.2, 1.2], [6.2, -29.3, 1.8], [9.0, -30.3, 2.0],
+  [13.5, -29.6, 2.15], [18, -30.5, 2.3], [22.2, -29.8, 2.45], [25.0, -30.7, 2.6],
+  [26.6, -32.8, 3.1], [25.0, -35.0, 3.8], [21.5, -35.7, 4.0],
+  [17, -35.3, 4.15], [12.5, -35.9, 4.3], [8.6, -35.4, 4.45], [6.6, -36.4, 4.6],
+  [5.1, -38.6, 5.2], [6.5, -40.6, 5.7], [10, -41.3, 5.9],
+  [14.5, -40.7, 6.05], [19, -41.5, 6.2], [22.6, -40.9, 6.35], [25.2, -41.9, 6.5],
+  [26.6, -44.0, 7.0], [24.8, -46.2, 7.3], [21, -46.7, 7.4],
+  [16.5, -46.3, 7.5], [12, -46.8, 7.55], [8.4, -46.4, FORK.y], [FORK.x1, -46.4, FORK.y],
+];
+const DOWN = [
+  [3.0, FORK.z1, FORK.y], [2.9, -42.6, 7.4], [1.6, -41.0, 6.9], [-0.6, -39.6, 6.3], [-2.2, -37.4, 5.6], [-2.6, -34.6, 4.7],
+  [-2.2, -31.8, 3.7], [-2.8, -29.0, 2.6], [-3.4, -26.8, 1.6], [-4.4, -25.4, 0.7], [-5.2, -25.0, 0.2], [-6.0, -25.0, 0],
+];
+
+// a Catmull-Rom curve through the points, sampled every `step` along it: [{ x, z, y, s }]
+function curve(pts, step = 0.25) {
+  const out = [];
+  const at = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const n = Math.max(2, Math.ceil(len / step));
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const cr = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      // the height runs straight from point to point (a curve in it would overshoot at the turns)
+      out.push({ x: cr(p0[0], p1[0], p2[0], p3[0]), z: cr(p0[1], p1[1], p2[1], p3[1]), y: p1[2] + (p2[2] - p1[2]) * (t2 * (3 - 2 * t)) });
+    }
+  }
+  const last = pts[pts.length - 1];
+  out.push({ x: last[0], z: last[1], y: last[2] });
+  let s = 0;
+  out.forEach((p, i) => {
+    if (i) s += Math.hypot(p.x - out[i - 1].x, p.z - out[i - 1].z);
+    p.s = s;
+  });
+  // each point's way along the trail, and its left hand
+  out.forEach((p, i) => {
+    const a = out[Math.max(0, i - 1)];
+    const b = out[Math.min(out.length - 1, i + 1)];
+    const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    p.dx = (b.x - a.x) / L;
+    p.dz = (b.z - a.z) / L;
+  });
+  return out;
+}
+
+export const TRAIL = { up: curve(UP), down: curve(DOWN), hw: TRAIL_HW };
+TRAIL.length = TRAIL.up.at(-1).s + Math.hypot(FORK.x1 - 3, -46.4 - FORK.z1) + TRAIL.down.at(-1).s;
+
+// the segments of both legs in a grid of 4-pace cells, so the nearest is found quickly
+const CELL = 4;
+const SEG = new Map();
+const LEGS = [TRAIL.up, TRAIL.down];
+LEGS.forEach((leg, li) => {
+  for (let i = 0; i < leg.length - 1; i++) {
+    const a = leg[i];
+    const b = leg[i + 1];
+    const r = TRAIL_HW + TRAIL_BANK + 0.5;
+    for (let cx = Math.floor((Math.min(a.x, b.x) - r) / CELL); cx <= Math.floor((Math.max(a.x, b.x) + r) / CELL); cx++) {
+      for (let cz = Math.floor((Math.min(a.z, b.z) - r) / CELL); cz <= Math.floor((Math.max(a.z, b.z) + r) / CELL); cz++) {
+        const key = cx * 1000 + cz;
+        if (!SEG.has(key)) SEG.set(key, []);
+        SEG.get(key).push(li * 100000 + i);
+      }
+    }
+  }
+});
+
+// The trail nearest (x, z), if it is within its banks: { d, y (its height there), s, leg, i }, else null
+const _near = { d: 0, y: 0, s: 0, leg: 0, i: 0 };
+export function trailNear(x, z) {
+  const list = SEG.get(Math.floor(x / CELL) * 1000 + Math.floor(z / CELL));
+  if (!list) return null;
+  let best = Infinity;
+  for (const code of list) {
+    const leg = LEGS[Math.floor(code / 100000)];
+    const i = code % 100000;
+    const a = leg[i];
+    const b = leg[i + 1];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const L = dx * dx + dz * dz || 1;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L));
+    const d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
+    if (d < best) {
+      best = d;
+      _near.d = d;
+      _near.y = a.y + (b.y - a.y) * t;
+      _near.s = a.s + (b.s - a.s) * t;
+      _near.leg = Math.floor(code / 100000);
+      _near.i = i;
+    }
+  }
+  return best < Infinity ? _near : null;
+}
 
 // ---------- the pond ----------
 // Its outline, round from the cliff under the falls; each edge's shore: how far
@@ -170,12 +308,11 @@ export function inPond(x, z) {
   return x > -31 && x < -9.5 && z > -44.01 && z < -22 && inPoly(POND, x, z);
 }
 
-// how deep the pond may be here: deepest under the falls and under the diving rock
+// how deep the pond may be here: deepest in the bowl the falls dig, where a man who jumps
+// from their top comes down (x -22.8..-16.2, a few paces out from the cliff: 4.5 and more)
 function pondDepth(x, z) {
   let d = 2.6;
-  d += 1.8 * Math.exp(-((x + 19.6) ** 2 + (z + 42.2) ** 2) / 20); // the falls dig their own pool
-  d += 1.6 * Math.exp(-((x + 28.4) ** 2 + (z + 36.8) ** 2) / 12); // under the high rock
-  d += 1.5 * Math.exp(-((x + 28.9) ** 2 + (z + 32.2) ** 2) / 6); // under the low one
+  d += 2.4 * (1 - smoothstep(Math.abs(x + 19.5), 3.6, 6.5)) * (1 - smoothstep(Math.abs(z + 41.4), 2.6, 5.2));
   d -= 1.1 * smoothstep(z, -30, -23); // shallower to the south, where the beach is
   return d;
 }
@@ -194,12 +331,12 @@ function pondBed(x, z) {
 }
 
 // ---------- the stream ----------
-// From the pond's south-west corner across the stream terrace and over the
-// mountain's western edge. The water steps down once on the way, at a sill.
+// From the pond's south-west corner across its meadow and over the mountain's
+// western edge. The water steps down once on the way, at a sill.
 export const STREAM = {
   pts: [[-29.0, -26.6], [-33.0, -26.0], [-38.0, -25.0], [-43.0, -25.8], [-48.0, -24.6], [-53.0, -25.2], [-61.0, -24.8]],
   half: 1.5, // the water's half-width
-  bank: 0.7, // and the bank's, up to the terrace
+  bank: 0.7, // and the bank's, up to the meadow
   sill: -40.4, // where it steps down
   edge: -60, // the summit's edge: over it, the long fall
 };
@@ -283,8 +420,8 @@ function padHeight(p, x, z) {
   return p.h ? p.h(x, z) : p.y;
 }
 
-// the ground off every pad: the mountainside, falling steeply from each terrace's
-// edge (a wall's height below it) and from the crag's rim, down to the mountain under it all
+// the ground off every pad, out past the jungle: the mountainside, falling steeply from each
+// pad's edge (a wall's height below it) and from the crag's rim, down to the mountain under it all
 function flank(x, z) {
   let h = base(x, z);
   for (const p of CONE_PADS) {
@@ -295,6 +432,128 @@ function flank(x, z) {
     if (c > h) h = c;
   }
   return h;
+}
+
+// ---------- the jungle floor ----------
+// Between the pads the summit is jungle. Its floor follows the pads round it — a little below
+// each (its `sink`), so a path is a raised way through the trees and a hall's platform stands
+// up out of them — rises into ridges round the glade, climbs the hill the trail goes up (the
+// trail's own heights, spread out over the hillside), and past the summit's edge it falls
+// away into the mountainside. It is worked out once on a grid and read back smoothly.
+export const SUMMIT = { x: -2, z: 0, r: 64 };
+const RIDGES = [
+  // [x0, x1, z0, z1, height, softness]: a ridge of rock and jungle, highest along its middle
+  [-36, -6, -21.5, -16, 3.6, 2.2], // between the glade and the lawn
+  [-47, -33, -45, -30, 7.5, 3.5], // the glade's west side, against the crag
+  [-61, -46, -44, -32, 6.5, 3], // behind the stream's meadow, under the crag's west end
+  [-6, 3, -47, -22, 2.5, 2.5], // the hill's west shoulder, between the glade and the trail
+];
+
+const BLEND = [...PADS, ...STAIR_PADS];
+function padBlend(x, z) {
+  let sw = 0;
+  let sy = 0;
+  for (const p of BLEND) {
+    const d = rectDist(p, x, z);
+    if (d > 26) continue;
+    const top = p.h ? p.h(Math.min(p.x1, Math.max(p.x0, x)), Math.min(p.z1, Math.max(p.z0, z))) : p.stair ? (p.stair.low + p.stair.high) / 2 : p.y;
+    const w = 1 / (d * d + 2) ** 1.6;
+    sw += w;
+    sy += w * (top - (p.sink ?? 1.4));
+  }
+  return sw ? sy / sw : -2;
+}
+
+// the trail's own heights, spread over the hill it goes up (Shepard)
+const TRAIL_PTS = [...TRAIL.up, ...TRAIL.down].filter((p, i) => i % 4 === 0);
+function trailBlend(x, z) {
+  let sw = 0;
+  let sy = 0;
+  let near = Infinity;
+  for (const p of TRAIL_PTS) {
+    const d2 = (p.x - x) ** 2 + (p.z - z) ** 2;
+    near = Math.min(near, d2);
+    const w = 1 / (d2 + 0.6) ** 2;
+    sw += w;
+    sy += w * p.y;
+  }
+  return { y: sy / sw, d: Math.sqrt(near) };
+}
+
+function jungleNatural(x, z) {
+  let y = padBlend(x, z);
+  // the hill: near the trail its heights take over
+  const t = trailBlend(x, z);
+  const k = smoothstep(t.d, 3.5, 10);
+  y = t.y * (1 - k) + y * k;
+  // the hill keeps rising behind the trail's last bend, up to the crag
+  if (x > -8 && x < 30 && z < -46) y = Math.max(y, 7.6 + (-46 - z) * 1.6);
+  for (const [x0, x1, z0, z1, h, soft] of RIDGES) {
+    const dx = Math.max(x0 - x, 0, x - x1);
+    const dz = Math.max(z0 - z, 0, z - z1);
+    const inX = Math.min(x - x0, x1 - x);
+    const inZ = Math.min(z - z0, z1 - z);
+    if (dx > soft || dz > soft) continue;
+    const edge = Math.min(inX, inZ); // how far in from the ridge's rim (negative outside)
+    const k2 = smoothstep(edge, -soft, soft * 0.8);
+    y = Math.max(y, y + (h - y) * k2 * (0.75 + 0.25 * fbm2(x * 0.3, z * 0.3)));
+  }
+  // mounds and hollows, quieter near the trail
+  const quiet = smoothstep(t.d, 1.5, 4.5);
+  y += (fbm2(x * 0.11 + 4.2, z * 0.11 - 7.7) - 0.5) * 1.6 * quiet;
+  // the mountain's east face, under the platform the Hall's terrace runs out onto, falls away
+  if (x > 47) y = Math.min(y, -2.4 - (x - 47) * 1.7);
+  // the gorge the Observatory's viaduct crosses
+  for (const s of STAIRS) {
+    if (!s.viaduct) continue;
+    const d = Math.hypot(Math.max(s.x0 - 1.5 - x, 0, x - s.x1 - 1.5), Math.max(s.z0 - 1 - z, 0, z - s.z1 - 0.2));
+    if (d < 4) y = Math.min(y, s.low - 4 + d * 1.2);
+  }
+  // past the summit's edge the jungle gives way to the mountainside: the summit is a dome,
+  // and away from the halls its jungle falls off down the fells
+  const r = Math.hypot(x - SUMMIT.x, z - SUMMIT.z);
+  y -= Math.max(0, r - 44) ** 1.35 * 0.28;
+  const f = flank(x, z);
+  const out = smoothstep(r, SUMMIT.r - 8, SUMMIT.r + 4);
+  return y * (1 - out) + Math.min(y, f) * out;
+}
+
+const GRID = { x0: -70, z0: -70, step: 0.5, nx: 281, nz: 281 };
+let NAT = null;
+function natAt(x, z) {
+  if (!NAT) {
+    NAT = new Float32Array(GRID.nx * GRID.nz);
+    for (let j = 0; j < GRID.nz; j++) for (let i = 0; i < GRID.nx; i++) NAT[j * GRID.nx + i] = jungleNatural(GRID.x0 + i * GRID.step, GRID.z0 + j * GRID.step);
+  }
+  const fx = (x - GRID.x0) / GRID.step;
+  const fz = (z - GRID.z0) / GRID.step;
+  if (fx < 0 || fz < 0 || fx >= GRID.nx - 1 || fz >= GRID.nz - 1) return null;
+  const i = Math.floor(fx);
+  const j = Math.floor(fz);
+  const u = fx - i;
+  const v = fz - j;
+  const a = NAT[j * GRID.nx + i];
+  const b = NAT[j * GRID.nx + i + 1];
+  const c = NAT[(j + 1) * GRID.nx + i];
+  const d = NAT[(j + 1) * GRID.nx + i + 1];
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+// The jungle floor at (x, z), with the trail cut into it: { y, onTrail }
+function wild(x, z) {
+  const n = natAt(x, z);
+  if (n === null) return { y: flank(x, z), onTrail: false, flank: true };
+  const t = trailNear(x, z);
+  if (!t || t.d > TRAIL_HW + TRAIL_BANK) return { y: n, onTrail: false };
+  if (t.d <= TRAIL_HW) return { y: t.y, onTrail: true };
+  const k = smoothstep(t.d, TRAIL_HW, TRAIL_HW + TRAIL_BANK);
+  return { y: t.y + (n - t.y) * k, onTrail: false };
+}
+export function wildHeight(x, z) {
+  return wild(x, z).y;
+}
+export function inSummit(x, z) {
+  return Math.hypot(x - SUMMIT.x, z - SUMMIT.z) < SUMMIT.r - 2;
 }
 
 const _info = { y: 0, pad: FLANK };
@@ -308,13 +567,14 @@ export function landInfo(x, z, visual = false) {
     }
   }
   if (!pad) {
-    _info.y = flank(x, z);
-    _info.pad = FLANK;
+    const w = wild(x, z);
+    _info.y = w.y;
+    _info.pad = w.onTrail ? WILD_TRAIL : w.flank || !inSummit(x, z) ? FLANK : WILD;
     return _info;
   }
   let y = padHeight(pad, x, z);
-  if (pad.id === 'pond' && inPond(x, z)) y = pondBed(x, z);
-  else if (pad.id === 'stream' || pad.id === 'pond') {
+  if (pad.id === 'glade' && inPond(x, z)) y = pondBed(x, z);
+  else if (pad.id === 'stream' || pad.id === 'glade') {
     const s = streamBed(x, z);
     if (s !== null) y = Math.min(y, s);
   }
@@ -344,17 +604,24 @@ const C = {
   paving: 0xe5d5b3,
   pavingDark: 0xcdb68e,
   lawn: 0x86ad55,
-  meadow: 0x9cab5c,
-  garden: 0x8fb05a,
+  meadow: 0x8fa856,
+  garden: 0x7fa64e,
   rock: 0xa08c70,
   rockDark: 0x86735c,
-  heather: 0x7d7a52,
+  heather: 0x6f7a48,
   sand: 0xe2cfa0,
   wetSand: 0xb7a27a,
   bed: 0x6f7c63,
   bedDeep: 0x3f5a5a,
   pebble: 0x9a927c,
   site: 0xc9b48e,
+  court: 0xd9c7a2,
+  moss: 0x4d6b2e,
+  mossLight: 0x5f7f34,
+  loam: 0x5a4630,
+  litter: 0x6e5636,
+  earth: 0x7a5a3a,
+  earthDark: 0x5e4430,
 };
 
 // where on a pad the paths run (paved) and where it is grass
@@ -369,46 +636,68 @@ function paintPad(pad, x, z, y, c) {
   switch (pad.ground) {
     case 'paving':
       return set((Math.floor(x / 1.6) + Math.floor(z / 1.6)) % 2 ? C.paving : C.pavingDark, 0.06);
+    case 'court': {
+      // the Scriptorium's court: paving round a garden, moss in the joints
+      if (pad.id === 'scriptorium' && x > -50 && x < -24 && z > -16 && z < 14 && !(x > -48 && x < -26 && z > -14 && z < 12)) return set((Math.floor(x / 1.4) + Math.floor(z / 1.4)) % 2 ? C.paving : C.pavingDark, 0.06);
+      if (pad.id === 'scriptorium' && x > -48 && x < -26 && z > -14 && z < 12) return set(C.site, 0.05);
+      const k = fbm2(x * 0.5, z * 0.5);
+      return set(k > 0.62 ? C.mossLight : (Math.floor(x / 1.4) + Math.floor(z / 1.4)) % 2 ? C.paving : C.pavingDark, 0.08);
+    }
     case 'lawn': {
       const r = Math.hypot(x, z);
-      if (r < 15.5) return set(C.lawn, 0.18);
-      if (r < 19) return set(C.paving, 0.08);
-      if (Math.abs(z) < 2.2 || Math.abs(x) < 2.2 || Math.abs(x - z) < 2.4) return set(C.paving, 0.08); // the paths out from the ring
+      if (r < 11.5) return set(C.lawn, 0.18);
+      if (r < 14) return set(C.paving, 0.08);
+      if (Math.abs(z + 1) < 2 || Math.abs(x) < 2.2) return set(C.paving, 0.08); // the paths out from the ring
       return set(C.garden, 0.2);
     }
     case 'avenue':
-      return set(Math.abs(x) < 2.6 ? C.paving : C.lawn, Math.abs(x) < 2.6 ? 0.08 : 0.16);
+      return set(Math.abs(x) < 1.9 ? C.paving : C.lawn, Math.abs(x) < 1.9 ? 0.08 : 0.16);
     case 'site':
-      return set(pad.id === 'knob' && Math.hypot(x - 12, z + 41) > 6.6 && Math.abs(x - 10) > 2 ? C.meadow : C.site, 0.14);
+      return set(fbm2(x * 0.4, z * 0.4) > 0.6 ? C.meadow : C.site, 0.14);
     case 'rock':
+      if (pad.id === 'falls-top' || pad.id === 'fork') return set(fbm2(x * 0.9, z * 0.9) > 0.64 ? C.moss : C.rock, 0.16);
       return set(C.rock, 0.22);
     case 'meadow': {
       if (y < -0.05) return set(y < -0.7 ? C.pebble : C.wetSand, 0.14); // the stream's bed and banks
-      const onPath = Math.abs(z + 20) < 1.4 || Math.abs(x + 56) < 1.3;
-      return set(onPath ? C.paving : C.meadow, onPath ? 0.08 : 0.2);
+      const onPath = Math.abs(z + 20.6) < 1.1 && x > -56;
+      return set(onPath ? C.earth : C.meadow, onPath ? 0.12 : 0.2);
     }
     case 'garden': {
-      if (pad.id === 'pond') {
+      if (pad.id === 'glade') {
         if (y < -0.12) return set(y < -2.2 ? C.bedDeep : y < -0.9 ? C.bed : C.wetSand, 0.14);
-        // the beach on the south and east, a rock shelf along the cliff and under the diving rock
+        // the beach on the south and east, a rock shelf along the cliff and down the west side
         if (z < -42.2 || (x < -30.3 && z < -28.6)) return set(C.rock, 0.2);
-        const shore = inPond(x - 2.4, z + 0) || inPond(x, z + 2.4) || inPond(x + 1.5, z - 1.2);
+        const shore = inPond(x - 2.4, z + 0) || inPond(x, z + 2.4) || inPond(x + 1.5, z - 1.2) || inPond(x + 2.6, z - 0.5);
         if (shore && x > -30 && z > -41) return set(C.sand, 0.08);
-        const onPath = Math.abs(x + 5) < 1.4 || Math.abs(z + 15) < 1.4;
-        return set(onPath ? C.paving : C.garden, onPath ? 0.08 : 0.2);
-      }
-      if (pad.id === 'garden') {
-        const onPath = Math.abs(z - 20.5) < 1.6 || Math.abs(x - 16) < 1.2;
-        return set(onPath ? C.paving : C.garden, onPath ? 0.08 : 0.2);
+        return set(fbm2(x * 0.3, z * 0.3) > 0.55 ? C.mossLight : C.garden, 0.2);
       }
       if (pad.id === 'greenhouse') {
-        const onPath = Math.abs(z - 31) < 1.5 || Math.hypot(x - 21.5, z - 37) < 6;
+        const onPath = Math.abs(z - 35) < 1.5 || Math.hypot(x - 21.5, z - 36.5) < 6;
         return set(onPath ? C.site : C.garden, 0.18);
       }
       return set(C.garden, 0.2);
     }
   }
   return set(C.meadow);
+}
+
+// the jungle floor: moss and leaf litter, black loam in the hollows; earth and rock where it is steep
+function paintWild(x, y, z, ny, c) {
+  const steep = 1 - ny;
+  const n = fbm2(x * 0.22 + 1.3, z * 0.22 - 2.1);
+  const m = fbm2(x * 0.9, z * 0.9);
+  if (steep > 0.5) c.setHex(m > 0.55 ? C.moss : C.earthDark);
+  else if (steep > 0.25) c.setHex(n > 0.52 ? C.mossLight : C.earth);
+  else c.setHex(n > 0.62 ? C.litter : n > 0.42 ? C.moss : n > 0.3 ? C.mossLight : C.loam);
+  c.multiplyScalar(0.86 + m * 0.26);
+}
+
+// the trail: trodden brown earth, darker down its middle, a few stones
+function paintTrail(x, y, z, ny, c, d) {
+  const m = fbm2(x * 1.3, z * 1.3);
+  c.setHex(m > 0.74 ? 0x7d705c : d < TRAIL_HW * 0.55 ? C.earthDark : C.earth);
+  c.multiplyScalar(0.88 + fbm2(x * 0.5, z * 0.5) * 0.24);
+  if (d > TRAIL_HW - 0.1) c.lerp(new THREE.Color(C.moss), smoothstep(d, TRAIL_HW - 0.1, TRAIL_HW + 0.5));
 }
 
 function paintFlank(x, y, z, ny, c) {
@@ -422,11 +711,11 @@ function paintFlank(x, y, z, ny, c) {
 
 const NUDGE = 0.02;
 
-// The near ground on a grid of whole paces (fine), then of two (coarse), then
-// rings out to the plain (far). A grid cell whose corners lie on more than one
-// pad straddles an edge: each corner is then read a hair inside the cell, so
-// the cell lies flat on its own pad right up to the edge — the drop at the
-// edge is left open for the wall or the cliff face that stands there (walls.js).
+// The near ground on a grid of whole paces (fine; halves along the trail), then of two
+// (coarse), then rings out to the plain (far). A grid cell whose corners lie on more than
+// one pad straddles an edge: each corner is then read a hair inside the cell, so the cell
+// lies flat on its own pad right up to the edge — the drop at the edge is left open for the
+// wall, the bank or the cliff face that stands there (walls.js).
 export function buildGround() {
   const F = { x0: -62, x1: 62, z0: -60, z1: 66 };
   const pos = [];
@@ -450,6 +739,15 @@ export function buildGround() {
     const cz = z + s / 2;
     if (Math.hypot(cx - W.x, cz - W.z) < W.r + 0.15) return; // the light-well's mouth, left open to the sky
     const mid = sample(cx, cz);
+    // along the trail the ground is laid in half paces, so its edges read as a path's
+    if (depth === 0 && mid.pad.tag === 'flank') {
+      const t = trailNear(cx, cz);
+      if (t && t.d < TRAIL_HW + 1.4) {
+        const h = s / 2;
+        for (const [dx, dz] of [[0, 0], [h, 0], [0, h], [h, h]]) cell(x + dx, z + dz, h, depth + 1);
+        return;
+      }
+    }
     const corners = [[x, z], [x + s, z], [x, z + s], [x + s, z + s]];
     const pts = [];
     let pure = true;
@@ -505,7 +803,12 @@ export function buildGround() {
   let f = 0;
   tintFaces(geo, (x, y, z, ny, c) => {
     const pad = pads[f++];
-    if (pad === FLANK || pad.ground === 'flank') return paintFlank(x, y, z, ny, c);
+    if (pad === WILD_TRAIL || pad === WILD) {
+      const t = trailNear(x, z);
+      if (t && t.d < TRAIL_HW + 0.5) return paintTrail(x, y, z, ny, c, t.d);
+      return paintWild(x, y, z, ny, c);
+    }
+    if (pad === FLANK || pad.ground === 'flank') return inSummit(x, z) ? paintWild(x, y, z, ny, c) : paintFlank(x, y, z, ny, c);
     if (pad.face === 'rock' && ny < 0.75) return paintFlank(x, y, z, ny, c);
     paintPad(pad, x, z, y, c);
   });
@@ -518,16 +821,16 @@ export function buildGround() {
   // below it where they overlap
   const rings = [];
   for (let r = 112; r < 900; r *= 1.085) rings.push(r);
-  const SEG = 120;
+  const SEGS = 120;
   const fp = [];
   const at = (r, i) => {
-    const a = (i / SEG) * Math.PI * 2;
+    const a = (i / SEGS) * Math.PI * 2;
     const x = Math.sin(a) * r;
     const z = 4 + Math.cos(a) * r;
     return [x, base(x, z) - 0.6 * (1 - smoothstep(r, 112, 126)), z];
   };
   for (let k = 0; k < rings.length - 1; k++) {
-    for (let i = 0; i < SEG; i++) {
+    for (let i = 0; i < SEGS; i++) {
       const a = at(rings[k], i);
       const b = at(rings[k], i + 1);
       const c = at(rings[k + 1], i);

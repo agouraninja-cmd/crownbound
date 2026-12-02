@@ -44,31 +44,62 @@ const C = campus.classrooms;
 const seat = C.wren.seats[2];
 const P = campus.places;
 const at = (p) => ({ ...p });
+const T = campus.trail;
+const tp = (i) => T[Math.min(T.length - 1, i)];
+const behind = (i, back = 4.5, up = 2.6, ahead = 6) => {
+  // an eye behind the man on the trail at point i, looking on along it
+  const p = tp(i);
+  const q = tp(i + 4);
+  const L = Math.hypot(q.x - p.x, q.z - p.z) || 1;
+  const dx = (q.x - p.x) / L;
+  const dz = (q.z - p.z) / L;
+  const y = campus.groundAt(p.x, p.z, 20);
+  return [p.x - dx * back, y + up, p.z - dz * back, p.x + dx * ahead, y + 0.6, p.z + dz * ahead, { x: p.x, z: p.z, y, facing: Math.atan2(dx, dz) }];
+};
 const VIEWS = {
   gate: [0, -3.4, 58.5, 0, -1, 30, at(P.gate)],
   arrival: [11, -1.5, 61, -3, -3, 40, { x: 1.2, z: 50, y: -6, facing: Math.PI }],
   counselor: [-1.2, -4.3, 55.2, 2.1, -5, 50.6, { x: 0.2, z: 53.6, y: -6, facing: 2.7 }],
-  grandstair: [3, -3.2, 48, -1, 1.6, 22, { x: 0, z: 38, y: -3.5, facing: Math.PI }],
-  avenue: [2, 3.4, 33, 14, 3, -6, { x: 1.5, z: 26, facing: Math.PI }],
-  lawn: [-16, 6, 22, 30, 4, -2, { x: -4, z: 16, facing: 2.2 }],
+  grandstair: [3, -3.2, 50, -1, 1.6, 24, { x: 0, z: 41, y: -5, facing: Math.PI }],
+  landing: [6.5, -0.6, 41, -1, 0.5, 26, at(P.landing)],
+  signgate: [6.6, -4.3, 48.2, 6.6, -4.3, 44.6, null],
+  signlanding: [6.0, -1.3, 37.6, 6.0, -1.3, 34.0, null],
+  signcs: [9.0, 1.85, 2.6, 12.8, 1.85, 2.6, null],
+  signen: [-9.0, 1.85, 2.6, -12.8, 1.85, 2.6, null],
+  signfork: [9.0, 9.5, -45.0, 5.3, 9.4, -45.0, null],
+  signhall: [26.4, 2.0, -4.4, 29.8, 2.1, -4.4, null],
+  avenue: [2, 3.4, 33, 2, 2, 0, { x: 1.5, z: 26, facing: Math.PI }],
+  lawn: [-3, 6.5, 22, 10, 2, -8, { x: 0, z: 9, facing: 2.6 }],
+  lawnwest: [9, 5, 9, -32, 3, -2, { x: -6, z: -1, facing: -Math.PI / 2 }],
+  scriptorium: [-12, 8, 11, -38, 4, -3, at(P.scriptorium)],
+  scriptoriumair: [-10, 30, 24, -36, 2, -2, null],
   hall: [6, 5, -2, 34, 5, -1, { x: 18, z: -1, facing: Math.PI / 2 }],
+  hallnorth: [16, 7, -26, 34, 4, -10, null],
+  trailhead: [27.4, 2.3, -18.2, 33, 1.0, -25.5, at(P.trailhead)],
+  trail1: behind(14),
+  trail2: behind(46),
+  trail3: behind(80),
+  trail4: behind(112),
+  trailmid: behind(Math.floor(T.length / 2)),
+  fork: [11, 11, -40, 0, 9, -46, { x: 4.4, z: -45.4, y: 7.6, facing: -Math.PI / 2 }],
+  descent: behind(T.length - 16, 4, 3, 8),
+  glade: [-3.6, 3.2, -24.6, -20, 4.5, -42, { x: -7.5, z: -25, facing: -2.2 }],
   falls: [-13, 2.2, -24, -20, 6.5, -44, at(P.beach)],
+  fallstop: [-19.5, 16.9, -46.4, -19.5, -0.4, -37.5, at(P['falls-top'])],
+  fallslip: [-26, 15.6, -47.4, -12, 13.4, -43, at(P['falls-top'])],
   pond: [-3, 7, -16, -22, 1, -38, at(P.pond)],
   ledge: [-30.6, 1.8, -42.2, -21, 2.2, -44.5, at(P.ledge)],
   grotto: [-19.4, 1.4, -47.6, -20.5, 2.4, -38, at(P.grotto)],
   door: [-5, 2, -37, -11, 2.4, -44, at(P.door)],
   tunnel: [-11, 1.6, -43.2, -11, 1.0, -48, at(P.tunnel)],
-  divebelow: [-16, 1.2, -29, -31, 5, -37, { x: -14, z: -26, facing: -2 }],
-  divelip: [-29.2, 9.4, -37.2, -12, -1, -33, at(P.dive)],
-  diverock: [-48, 12, -22, -36, 4, -36, at(P['dive-top'])],
   stream: [-28, 4.2, -18.5, -48, -0.6, -26, at(P.stream)],
   westfall: [-51, 5, -37, -66, -14, -22, null],
   westfallbelow: [-92, -40, -6, -62, -18, -25, null],
-  commerce: [-16, 6, 7, -42, 3, -2, at(P.commerce)],
+  commerce: [-36, 4, 44, -50, -3, 30, at(P.commerce)],
   studies: [-4, 4, 18, -28, -3, 30, at(P.studies)],
   greenhouse: [4, 3, 24, 24, -3, 38, at(P.greenhouse)],
-  observatory: [-4, 6, -8, 11, 6, -33, { x: 10, z: -24, y: 2.3, facing: Math.PI }],
-  knob: [6, 13, -26, 13, 8, -44, at(P.observatory)],
+  observatory: [26, 6, -10, 39, 6, -33, { x: 39, z: -24, y: 2.3, facing: Math.PI }],
+  knob: [30, 14, -26, 38, 8, -44, at(P.observatory)],
   bridge: [26, 2.6, 22, 40, 4.6, 20, { x: 30, z: 20.5, facing: Math.PI / 2 }],
   bridgetop: [40, 6.2, 16, 40, 5, 27, { x: 40, z: 19, y: 4.3, facing: 0 }],
   belvedere: [22, 9, 50, 40, 6, 31, { x: 33, z: 37, facing: 2.5 }],
@@ -82,12 +113,15 @@ const VIEWS = {
   terrace: [48, 2.4, 9, 58, 1.5, -6, at(P.terrace)],
   piers: [28, -22, -34, 45, -6, -18, null],
   air: [95, 115, 130, -8, -2, -12, null],
+  airtop: [0, 150, 20, 0, 0, -6, null],
   airwest: [-120, 90, 40, -20, 0, -20, null],
   airnorth: [20, 70, -130, -10, 0, -20, null],
+  airsouth: [-30, 55, 110, 0, 0, -10, null],
   well: [-13, 19, -49, -20, 13.6, -54.5, null],
   library: [-20, 2.6, -49.6, -20, 3.2, -62, { x: -20, z: -51, y: 0.6, facing: Math.PI }],
 };
 let v = VIEWS[view];
+window.__views = Object.keys(VIEWS);
 if (!v && view.startsWith('view:')) {
   const s = campus.spots.find((p) => p.id === view);
   if (s) {
