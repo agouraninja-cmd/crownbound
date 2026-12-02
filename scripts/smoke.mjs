@@ -4481,7 +4481,7 @@ try {
     await page.click('[data-oath-later]');
     await wait(500);
     const posted = await page.evaluate(() => document.querySelector('.intro-oath').textContent);
-    want(posted.includes('Lift for forty minutes') && posted.includes('done already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
+    want(posted.includes('Lift for forty minutes') && posted.includes('already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
     await page.click('[data-oath-later]');
     await wait(600);
     v = await look();

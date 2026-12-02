@@ -3140,6 +3140,15 @@ headlessly; everything else covered by the regression suite below.
   `setRankProgress`, `#hud-rankup`. No rule or save change. The render and `tome` pass (cloud
   container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen.
 
+- [x] Fix — "Plain Speech" (2026-12-02), the owner: "cut the old english vocabulary turn it to
+  modern, its too confusing. Keep the names of the players." Every word the player reads is plain
+  modern English: no thee/thou/thy, -est verbs, morrow, abed or "Well met"; the chapwoman is the
+  peddler; the Treasury's verdicts read Strong / Steady / Losing. Every name is kept (people,
+  places, the in-world things, virtues, ranks). The Chronicler is asked for plain prose. No rule,
+  reward, id or save key changed. CROWNBOUND-Guide.docx rebuilt. The whole suite, 37 runs, passes
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`; `intro` on a re-run after its oath check
+  was taught the new words). Details: "Plain Speech" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
