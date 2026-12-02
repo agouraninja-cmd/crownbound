@@ -5,6 +5,7 @@ import { CLASSES, classById } from './catalogue.js';
 import { lessonById, lessonsOf } from './lessons/index.js';
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
+import { paperStack } from './library.js';
 
 // The notebook: what he has written in his own words, lesson by lesson; the
 // words he has met (a glossary from every lesson heard); the questions he
@@ -16,6 +17,7 @@ import { SCHOOL } from './session.js';
 //       the professor has asked for a note: a sheet with her prompt and a
 //       ruled page; saved to the notebook on "Save" (null: skipped)
 //   openNotebook({ tab }) → Promise                    the whole notebook, until it is closed
+//       tab: 'notes' | 'words' | 'asked' | 'homework' | 'papers' (the papers printed at the library)
 //   notebookOpen()
 //
 // While a sheet is open the speech box keeps its keys to itself (body.talk-held).
@@ -225,7 +227,7 @@ export function openNotebook({ tab = 'notes' } = {}) {
       <h2>Your notebook</h2>
       <p class="sc-sub">Highstrand University — ${lessonsDone().length} lesson${lessonsDone().length === 1 ? '' : 's'} heard, ${notes().length} note${notes().length === 1 ? '' : 's'} written</p>
       <div class="sc-tabs" role="tablist">
-        <button data-tab="notes">Notes</button><button data-tab="words">Words</button><button data-tab="asked">Questions</button><button data-tab="homework">Homework</button>
+        <button data-tab="notes">Notes</button><button data-tab="words">Words</button><button data-tab="asked">Questions</button><button data-tab="homework">Homework</button><button data-tab="papers">Papers</button>
       </div>
       <div class="sc-body" data-body></div>
       <div class="sc-write hidden" data-write>
@@ -246,6 +248,14 @@ export function openNotebook({ tab = 'notes' } = {}) {
     const show = (t) => {
       current = t;
       root.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+      if (t === 'papers') {
+        // the papers he printed at the library (library.js draws them, and keeps its own clicks:
+        // a fresh element each time, so they are never bound twice)
+        const host = document.createElement('div');
+        body.replaceChildren(host);
+        paperStack(host, { compact: true, onSay: (w) => (said.textContent = w) });
+        return;
+      }
       body.innerHTML = t === 'words' ? glossaryHtml() : t === 'asked' ? askedHtml() : t === 'homework' ? homeworkHtml() : notesHtml();
     };
     show(tab);

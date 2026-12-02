@@ -23,6 +23,9 @@
 //   closeSlate()   close it from outside (resolves the same way)
 //   slateOpen()    is one open
 //   highlightCode(code, kind)   the slate's colouring as HTML (kind 'js' | 'web')
+//   makeEditor, SLATE_ICON, SLATE_CORNER   the editor, the icons and the brass corner,
+//                               for the library's computers (workbench.js: the slate
+//                               in a free mode — no exercise, no tests)
 //
 // Keys: while the slate is open no key reaches the game — keydown/keyup are
 // stopped at the slate's root, and a capture listener on window swallows any
@@ -397,6 +400,9 @@ const ICON = {
 // a brass corner bracket for the frame (one drawing, turned for each corner)
 const CORNER = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="sl-brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc97"/><stop offset=".45" stop-color="#d3a24b"/><stop offset="1" stop-color="#8c6526"/></linearGradient></defs><path d="M3 3h27c0 2.6-1.8 4.4-4.4 4.4H10.2c-1.6 0-2.8 1.2-2.8 2.8v15.4C7.4 28.2 5.6 30 3 30z" fill="url(#sl-brass)" stroke="#4a3412" stroke-width=".9"/><path d="M5 5h20.5M5 5v20.5" stroke="#fff3cf" stroke-opacity=".55" stroke-width=".8" fill="none"/><circle cx="11.6" cy="11.6" r="2.3" fill="url(#sl-brass)" stroke="#4a3412" stroke-width=".8"/><circle cx="11.1" cy="11.1" r=".8" fill="#fff6d6" fill-opacity=".8"/></svg>`;
 
+export const SLATE_ICON = ICON;
+export const SLATE_CORNER = CORNER;
+
 // ---------- the editor ----------
 
 // A textarea laid exactly over a coloured <pre>: the textarea holds the text
@@ -406,7 +412,7 @@ const CORNER = `<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><d
 const PAIRS = { '{': '}', '(': ')', '[': ']' };
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
-function makeEditor({ kind, value, label, onInput, onRun, onSaveNow, onCaret }) {
+export function makeEditor({ kind, value, label, onInput, onRun, onSaveNow, onCaret }) {
   const el = document.createElement('div');
   el.className = 'sl-editor';
   el.innerHTML = `

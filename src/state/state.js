@@ -1934,6 +1934,156 @@ export function askedQuestions() {
   return state.school?.asked ?? [];
 }
 
+// ---------- the library (papers, the computers' drafts, the study carrels) ----------
+//
+// The Library under the Falls at Highstrand (src/school/library.js). All of it
+// optional (absent = none — no saveVersion bump):
+//   papers   [PAPER, …]  what he has printed and taken from the printers' tray, oldest
+//            first, the newest PAPERS_KEPT kept. A PAPER is plain data that stands alone
+//            (src/school/papers.js has its shape and why): { id, kind: 'code' | 'page' |
+//            'notes' | 'chapter', title, body, lang?: 'js' | 'web', author, printedAt, where }
+//   library  { drafts: [{ id, name, lang: 'js' | 'web', code, at }],   the computers' drafts
+//              open: draft id,                                         the one last worked on
+//              study: { cards: { [card id]: { box, due, seen, right, miss } },  the carrels'
+//                       sessions, last } }                             spaced review (study.js)
+
+const PAPERS_KEPT = 60;
+const DRAFTS_KEPT = 20;
+const DRAFT_CODE_MAX = 20000;
+// ⚠ the same as src/school/papers.js: PAPER_KINDS, PAPER_TITLE_MAX, PAPER_BODY_MAX
+const PAPER_SHAPE = { kinds: ['code', 'page', 'notes', 'chapter'], titleMax: 80, bodyMax: 40000 };
+
+export function papers() {
+  return state.papers ?? [];
+}
+
+// A paper taken from the tray (or, one day, handed to him by another player):
+// its shape checked and tidied, an id and a time given if it has none (or an
+// id already in his papers), kept, and the oldest let go past PAPERS_KEPT.
+// Returns the paper as kept, or null if it is no paper at all.
+export function addPaper(p) {
+  if (!p || typeof p !== 'object' || !PAPER_SHAPE.kinds.includes(p.kind)) return null;
+  const list = (state.papers ??= []);
+  const taken = (id) => list.some((x) => x.id === id);
+  const at = new Date(p.printedAt);
+  const paper = {
+    id: typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) && !taken(p.id) ? p.id : `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+    kind: p.kind,
+    title: String(p.title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax) || 'A paper',
+    body: String(p.body ?? '').slice(0, PAPER_SHAPE.bodyMax),
+    ...(p.kind === 'code' ? { lang: p.lang === 'web' ? 'web' : 'js' } : {}),
+    author: typeof p.author === 'string' && p.author.trim() ? p.author.trim().slice(0, 40) : null,
+    printedAt: Number.isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(),
+    where: typeof p.where === 'string' && p.where.trim() ? p.where.trim().slice(0, 60) : 'Highstrand Library',
+  };
+  list.push(paper);
+  if (list.length > PAPERS_KEPT) list.splice(0, list.length - PAPERS_KEPT);
+  save();
+  emit('papers');
+  return paper;
+}
+
+export function removePaper(id) {
+  const list = state.papers;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  save();
+  emit('papers');
+  return true;
+}
+
+export function renamePaper(id, title) {
+  const p = papers().find((x) => x.id === id);
+  const t = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax);
+  if (!p || !t) return false;
+  p.title = t;
+  save();
+  emit('papers');
+  return true;
+}
+
+function libraryBook() {
+  state.library ??= {};
+  return state.library;
+}
+
+// the computers' drafts, as he left them
+export function drafts() {
+  return state.library?.drafts ?? [];
+}
+
+// A draft written or changed: a new one when it has no id (or an id not kept),
+// else that one. Returns the draft as kept (null when the drafts are full).
+export function keepDraft({ id = null, name, lang, code }) {
+  const book = libraryBook();
+  const list = (book.drafts ??= []);
+  let d = id ? list.find((x) => x.id === id) : null;
+  if (!d) {
+    if (list.length >= DRAFTS_KEPT) return null;
+    d = { id: `d${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}` };
+    list.push(d);
+  }
+  if (name !== undefined) d.name = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || d.name || 'Untitled';
+  d.name ??= 'Untitled';
+  if (lang !== undefined || !d.lang) d.lang = lang === 'web' ? 'web' : 'js';
+  if (code !== undefined || d.code === undefined) d.code = String(code ?? '').slice(0, DRAFT_CODE_MAX);
+  d.at = new Date().toISOString();
+  save();
+  return d;
+}
+
+export function removeDraft(id) {
+  const list = state.library?.drafts;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  if (state.library.open === id) delete state.library.open;
+  save();
+  return true;
+}
+
+export const draftsFull = () => drafts().length >= DRAFTS_KEPT;
+
+// the draft last worked on (the computer opens on it)
+export function openDraftId() {
+  return state.library?.open ?? null;
+}
+
+export function setOpenDraft(id) {
+  const book = libraryBook();
+  if (id) book.open = id;
+  else delete book.open;
+  save();
+}
+
+// the carrels' spaced review: each card's box and when it is due again
+export function studyProgress() {
+  return state.library?.study?.cards ?? {};
+}
+
+export function keepCard(id, entry) {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.cards ??= {};
+  book.study.cards[id] = entry;
+  save();
+}
+
+// a sitting finished (counted, for the carrel's word on how it goes)
+export function studySessionDone() {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.sessions = (book.study.sessions ?? 0) + 1;
+  book.study.last = todayStr();
+  save();
+  emit('library');
+}
+
+export function studySessions() {
+  return state.library?.study?.sessions ?? 0;
+}
+
 // ---------- the Proving Ground (the test world, ?test=1) ----------
 // Its console sets things no rule of the game does — a level, a streak, a
 // full purse. A command edits getState() by hand, then calls commit() to save
