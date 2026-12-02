@@ -3209,7 +3209,13 @@ headlessly; everything else covered by the regression suite below.
   reply's first block, which on Haiku 5.5 can be a thinking block. `quests.ahead` and a deed's
   `hour` / `where` / `virtues` are new optional fields (no saveVersion bump). Charter, Tome and
   CROWNBOUND-Guide.docx (rebuilt) say so. `quests`, `undone` and `sage` rewritten; `rollover`,
-  `crown`, `spent` and `intro` set and complete their deeds on the calendar. Details: "The
+  `crown`, `spent` and `intro` set and complete their deeds on the calendar (the suite's `setDeed`
+  / `completeDeed`, words put in whole — typed, a deed took over a minute at ~3 frames a second).
+  `quests`, `undone`, `sage` (on its second run, after a fix to the scenario: its day was full),
+  `rollover`, `crown`, `spent`, the render, `tome`, `guide`, `chronicle`, `proving`, `intro` and
+  `households` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen
+  in the suite's stills and a bench look, not yet on the owner's screen; never tried against the
+  real Anthropic API (no key here — the stub answers as Haiku 5.5 would). Details: "The
   Calendar" under Noted decisions.
 
 ### Session notes
