@@ -3396,6 +3396,20 @@ headlessly; everything else covered by the regression suite below.
   actually say has not been read; not yet seen on the owner's screen. Details: "Their Own Words"
   under Noted decisions.
 
+- [x] v3 begun — "The Turning Stock" (2026-12-02), the owner: "Start v3". The shop half of Coin &
+  Commerce. The peddler's stock turns over: bread every day, and of everything else a share, each
+  ware coming round once in every three days; her cart lists what is coming another day, and her
+  arrival names what is new. Two more weapons: an arming sword for a Knight (damage 4, long reach)
+  and a flanged mace for a Lord (damage 5) — built piece by piece, in the hand, laid by the fire and
+  on a rack of five pegs. Three more home goods: a feather bolster and blue coverlet on the cot, a
+  pair of hens pecking about the hovel, a painted hunting cloth on the wall. No rule, reward or save
+  changed (no saveVersion bump). New: src/state/stock.js, `weaponModel` (playerMesh.js),
+  `?stock=all`, the test world's `stock`. Charter and CROWNBOUND-Guide.docx (rebuilt) say so.
+  `market` extended; `market`, `hearth`, `house`, `guide`, `proving`, `body` and `combat` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen in stills (the
+  rack, the cot, the cloth, the hens, the sword and mace in hand, the shop), not yet on the owner's
+  screen. Festivals are next. Details: "The Turning Stock" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
