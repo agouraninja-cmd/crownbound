@@ -659,7 +659,8 @@ function roadsHtml(travel) {
       <button data-go="${d.id}" data-how="walk">Walk · ${d.walk}s</button>
       <button data-go="${d.id}" data-how="ride"${travel.horse ? '' : ' disabled title="Buy a horse from the dealer at Hollin Cross"'}>Ride · ${d.ride}s</button></div>`)
     .join('');
-  const hint = travel.horse ? `Your horse${travel.horseName ? `, ${travel.horseName},` : ''} is the fastest way.` : 'A horse is the fastest way — the dealer at Hollin Cross sells them.';
+  const name = travel.horseName ? String(travel.horseName).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : '';
+  const hint = travel.horse ? `Your horse${name ? `, ${name},` : ''} is the fastest way.` : 'A horse is the fastest way — the dealer at Hollin Cross sells them.';
   return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p></div>`;
 }
 

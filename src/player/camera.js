@@ -255,7 +255,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     desired.set(pivot.x + ox * d, pivot.y + 1.4 + oy * d, pivot.z + oz * d);
     const floor = ground(desired.x, desired.z, pivot.y + 0.5) + 0.35;
     if (desired.y < floor) desired.y = floor;
-    if (indoor01 > 0.001) {
+    if (indoor01 > 0.001 && room) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
       const capped = Math.min(desired.y, room.ceilY);
@@ -287,12 +287,20 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     getYaw: () => yaw,
     // the guard has the eye hard up behind his head: he is better left undrawn
     crowded: () => crowded,
+    // how far the eye is boxed into a room, 0..1 (a reading for the smoke tests)
+    indoors: () => indoor01,
     // a room the eye pulls in close for and is boxed inside: { minX, maxX, minZ,
     // maxZ, ceilY, dist? } — or a function (x, y, z) naming the room a point is
     // in (a hall of many rooms on more than one floor), or null for none
     setInterior(zone) {
       interior = zone;
       room = typeof zone === 'function' ? null : zone;
+      indoor01 = 0; // (a new place: whatever room the eye was easing out of is not in it)
+    },
+    // set down somewhere else at once (a journey's end): the pivot jumps to him next frame instead of easing across
+    snap() {
+      pivotSnapped = false;
+      guarded = Infinity;
     },
     // the ground the eye keeps above: (x, z, fromY) → height (floors.js groundAt; the land by default)
     setGround(fn) {

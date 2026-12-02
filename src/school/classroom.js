@@ -426,13 +426,15 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   const T = teacherOf(room);
   const name = heroName();
   let ended = false;
-  const ok = await runTalk(
+  let ok = false;
+  try {
+  ok = await runTalk(
     async (t) => {
       const say = sayer(t, T.short);
       if (meetProfessor(room)) {
         await say(`Welcome to ${ROOMS[room].name}. I’m ${T.name}.`);
         await say(T.hello ?? T.about);
-        if (!school()) await say('You haven’t seen the counselor at the gate yet? No matter — anyone may sit in.');
+        if (!metProfessor('counselor')) await say('You haven’t seen the counselor at the gate yet? No matter — anyone may sit in.');
         await say('Here’s how my class works: I teach, you answer, you write things down, and you ask me anything — any time. Hold V and just ask.');
       } else {
         await say(`${pick(['Welcome back', 'Good to see you', 'Ah, there you are'])}${name ? `, ${name}` : ''}.`);
@@ -479,6 +481,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
       },
     }
   );
+  } finally {
   // over, or left: the screens come down; a lesson left partway keeps its place (keepPlace, each step)
   hush();
   hideScreens();
@@ -490,5 +493,6 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   mirror();
   if (!ok && was?.lesson) toast(`Your place in “${was.lesson.title}” is kept — sit down in ${ROOMS[room].name} to go on.`);
   if (ended) toast('Class is over. Your notebook has everything — press N in class, or visit the Library Keep.');
+  }
   return ok;
 }

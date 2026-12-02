@@ -40,8 +40,8 @@ function mount(html, { narrow = false } = {}) {
 function unmount(root) {
   root.remove();
   if (!document.querySelector('.sc-overlay')) {
-    document.body.classList.remove('talk-held');
     SCHOOL.sheet = false;
+    if (!document.getElementById('sc-ask')) document.body.classList.remove('talk-held'); // (the question box still open keeps the talk's keys held)
   }
 }
 
@@ -88,10 +88,12 @@ export function writeNote({ prompt, example = '', lesson = null, title = 'Your n
     );
     const ta = root.querySelector('[data-text]');
     const detach = wireMic(root, ta);
+    const under = open; // the sheet this one is laid over (the notebook, for an edit): it is open again after
     const done = (text) => {
       detach();
       unmount(root);
-      open = null;
+      open = under;
+      if (under) SCHOOL.sheet = true;
       resolve(text);
     };
     const saveIt = () => {

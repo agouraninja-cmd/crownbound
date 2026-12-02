@@ -1771,7 +1771,8 @@ export function ownsHorse() {
 }
 
 export function horseName() {
-  return state.horse?.name ?? null;
+  const n = state.horse?.name;
+  return typeof n === 'string' && n ? n.slice(0, 20) : null;
 }
 
 // Bought from the dealer at Hollin Cross: coins only, and once. Lands in the

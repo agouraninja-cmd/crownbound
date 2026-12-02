@@ -7499,6 +7499,13 @@ try {
       window.__game.getState().coins = 400;
     });
 
+    // the road begun from INSIDE the hovel, the camera boxed in its room: the room
+    // must not follow him out (it once threw on every frame there and froze the game)
+    await g(() => window.__game.player.respawn(window.__game.wakeSpot.x, window.__game.wakeSpot.z));
+    await wait(1600);
+    const boxedIn = await g(() => window.__game.orbitCam.indoors());
+    want(boxedIn > 0.5, `the camera never went indoors in the hovel (${boxedIn.toFixed(2)}), so the road from inside was not tried`);
+
     // the map's roads: two places to go, riding refused without a horse
     await page.keyboard.press('KeyM');
     await wait(500);
@@ -7515,10 +7522,11 @@ try {
     want(roads.here === 'you are here', 'no "you are here" on the map');
     await page.click('#map-body [data-go="hollin"][data-how="walk"]');
     want(await until(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), null, 90000), 'never arrived at Hollin Cross');
-    const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI() }));
+    const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
     console.log('at Hollin Cross:', JSON.stringify(atHollin));
     want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
     want(atHollin.where === 'hollin', 'the save does not say Hollin Cross');
+    want(atHollin.indoors < 0.01, `the hovel's room followed him to Hollin Cross (camera indoors ${atHollin.indoors})`);
     await page.screenshot({ path: 'scripts/smoke-hollin.png' });
 
     // the dealer: met, the horse bought and named

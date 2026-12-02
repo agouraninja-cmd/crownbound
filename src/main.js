@@ -1512,6 +1512,7 @@ function enterPlace(id, p, from = null) {
   }
   player.hp = hp;
   player.onHpChange(hp, player.maxHp);
+  orbitCam.snap();
   orbitCam.setView(player.facing + Math.PI, 0.3, p ? 4.6 : 6);
   setWhereAmI(id);
 }
@@ -1650,10 +1651,11 @@ function spotLabel(s) {
   if (s.id === 'counselor') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
   if (s.kind === 'teacher') return `talk with ${ROOM_TEACHERS[s.room]}`;
   if (s.id === 'dealer') return 'talk with the horse dealer';
-  if (s.id === 'horse') return `your horse${horseName() ? `, ${horseName()}` : ''} — ride`;
+  if (s.id === 'horse') return `your horse${horseName() ? `, ${escHtml(horseName())}` : ''} — ride`;
   return s.label;
 }
 const ROOM_TEACHERS = { wren: 'Professor Wren', hale: 'Professor Hale', calder: 'Professor Calder', okafor: 'Professor Okafor' };
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function actAway(a) {
   if (a.id === 'counselor') talkWithCounselor();
@@ -1749,7 +1751,8 @@ async function sitForClass(spot) {
   orbitCam.zoomTo(3);
   orbitCam.setGaze(0.95);
   await wait(750);
-  if (player.mode === 'desk') runClass(spot.room);
+  // (a panel opened meanwhile — the map — and the class waits for his E, as after any lesson)
+  if (player.mode === 'desk' && !isPanelOpen() && !visiting && !travelling) runClass(spot.room);
 }
 
 async function runClass(room) {
@@ -1757,14 +1760,27 @@ async function runClass(room) {
   showPrompt(null);
   orbitCam.unlock();
   player.setEnabled(false);
-  await schoolUi.holdClass({ room, classroom: away.classrooms[room], scholar: away.teachers[room], openSlate, logDeed: logLessonDeed });
-  player.setEnabled(!isPanelOpen() && !keysWithheld());
-  orbitCam.setGaze(player.mode === 'desk' ? 0.95 : null);
+  try {
+    await schoolUi.holdClass({ room, classroom: away.classrooms[room], scholar: away.teachers[room], openSlate, logDeed: logLessonDeed });
+  } catch (e) {
+    console.error('[class] the lesson stopped:', e);
+    toast('The lesson stopped short. Your place is kept — sit down again to go on.', 'grim');
+  } finally {
+    player.setEnabled(!isPanelOpen() && !keysWithheld());
+    orbitCam.setGaze(player.mode === 'desk' ? 0.95 : null);
+  }
 }
 
 // the slate on the desk (school/computer.js): loaded the first time it is wanted
 async function openSlate(exercise, opts) {
-  const { openSlate: open } = await import('./school/computer.js');
+  let open;
+  try {
+    ({ openSlate: open } = await import('./school/computer.js'));
+  } catch (e) {
+    console.error('[slate] could not be loaded:', e);
+    toast('The slate would not wake just now. Your place is kept — try again in a moment.', 'grim');
+    return { passed: false, code: opts?.saved ?? '' };
+  }
   return open(exercise, opts);
 }
 
