@@ -28,7 +28,7 @@ const DRAIN = 1.0; // the drain, along the end wall (toward the front)
 export default {
   id: 'oxhouse',
   name: 'The ox house',
-  note: 'The ox house — man and beast under one long thatch: a red ox and a black in the hurdle yard, the yoke hung by the door, the plough laid on its side.',
+  note: 'The ox house — man and beast under one long thatch: a red ox and a black one in the fenced yard, the yoke by the door, the plough on its side.',
   build(c) {
     c.shell({ eave: 1.7, pitch: 50, walls: 'daub', wash: WASH.earth, frame: 'cruck', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 3 });
     c.door(...c.plot.door, { open: 0.4, live: true });

@@ -69,12 +69,12 @@ export const CONFIG = {
     pace: 1.2, // how fast she and the mule walk the road, units a second (he walks 4.2)
     items: [
       // wares for the hand (gear; damage/reach read by main.js)
-      { id: 'cudgel', name: 'an oaken cudgel', flavor: 'Twice the argument of a stick.',
+      { id: 'cudgel', name: 'an oak cudgel', flavor: 'Twice the argument of a stick.',
         price: 300, category: 'hand', once: true, damage: 2, tier: 1 },
       { id: 'quarterstaff', name: 'a quarterstaff', flavor: 'Six feet of persuasion, squire-trained.',
         price: 1000, category: 'hand', once: true, damage: 3, reach: 0.25, tier: 2, minRank: 'Squire' },
       // wares for the home (visible hovel upgrades)
-      { id: 'rug', name: 'a wool rug', flavor: 'Dyed madder red. The floor forgives.',
+      { id: 'rug', name: 'a wool rug', flavor: 'Dyed deep red with madder root. The floor forgives.',
         price: 250, category: 'home', once: true },
       { id: 'door', name: 'door paint', flavor: 'A door the color of oxblood says someone lives here on purpose.',
         price: 300, category: 'home', once: true },
@@ -83,9 +83,9 @@ export const CONFIG = {
       { id: 'garden', name: 'a garden plot', flavor: 'Seed, string, and somewhere for the mornings to go.',
         price: 600, category: 'home', once: true },
       // small comforts
-      { id: 'loaf', name: 'a hearty loaf', flavor: 'Warm bread mends what the road takes.',
+      { id: 'loaf', name: 'a hearty loaf', flavor: 'Warm bread heals what the road takes out of you.',
         price: 10, category: 'comforts', once: false },
-      { id: 'trophy', name: 'a mounted rat', flavor: 'Proof of bounties past, stuffed and staring.',
+      { id: 'trophy', name: 'a mounted rat', flavor: 'Proof of past bounties, stuffed and staring.',
         price: 60, category: 'comforts', once: true },
       { id: 'lantern', name: 'a candle lantern', flavor: 'A little light for the doorpost.',
         price: 120, category: 'comforts', once: true },
@@ -97,7 +97,7 @@ export const CONFIG = {
   // heal, wounded only). Still the sacred rule — bread mends HP, nothing more.
   chest: {
     larderCap: 6, // loaves the chest can keep at once
-    stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let thee down. It has never impressed anyone either.' },
+    stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let you down. It has never impressed anyone either.' },
   },
 
   // The Sage: AI judgment of which virtue a deed trains (the Anthropic API —

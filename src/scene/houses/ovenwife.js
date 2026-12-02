@@ -192,7 +192,7 @@ function quern(c, u, v) {
 export default {
   id: 'ovenwife',
   name: 'The oven house',
-  note: 'The oven house — a clay oven out back under a thatch of its own, never quite cold; the batch cools on a board, and the hens know it.',
+  note: 'The oven house — a clay oven out back under its own little thatch, never quite cold; the bread cools on a board, and the hens know it.',
   build(c) {
     const { hx, hz, rng } = c;
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.clay, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 4 });

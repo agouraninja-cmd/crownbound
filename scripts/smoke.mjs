@@ -1478,7 +1478,7 @@ try {
     });
     if (panel.after !== panel.opened) errors.push(`keys: the view turned ${(panel.after - panel.opened).toFixed(3)} rad under an open panel`);
     const charter = await page.evaluate(() => document.body.innerText);
-    if (!/left click or F/.test(charter) || !/arrows turn the eye/.test(charter)) errors.push('keys: the Charter does not list F and the arrows');
+    if (!/left click or F/.test(charter) || !/arrows turn the camera/.test(charter)) errors.push('keys: the Charter does not list F and the arrows');
     await page.keyboard.press('Escape');
   } else if (scenario === 'body') {
     // The Living Body: weight, knees and feet. Each check drives player.update
@@ -2287,7 +2287,7 @@ try {
         daily: text.includes(`+${C.rewards.daily.xp} XP`),
         caps: text.includes(`${C.stamina.baseCap}`) && text.includes(`${C.stamina.questCap}`),
         king: text.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
-        market: !C.shop || (text.includes('Chapwoman') && text.includes(window.__game.cartday.hourWords(C.shop.opens)) && text.includes(window.__game.cartday.hourWords(C.shop.closes))),
+        market: !C.shop || (text.includes('Peddler') && text.includes(window.__game.cartday.hourWords(C.shop.opens)) && text.includes(window.__game.cartday.hourWords(C.shop.closes))),
       };
     });
     console.log('charter:', JSON.stringify(charter));
@@ -2297,7 +2297,7 @@ try {
     if (!charter.daily) errors.push('guide: daily reward not drawn from config');
     if (!charter.caps) errors.push('guide: stamina caps not drawn from config');
     if (!charter.king) errors.push('guide: rank ladder not drawn from config');
-    if (!charter.market) errors.push('guide: shop is configured but the charter does not give the chapwoman’s hours');
+    if (!charter.market) errors.push('guide: shop is configured but the charter does not give the peddler’s hours');
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
     // frame the post from the northwest so the parchment faces the camera
@@ -3069,7 +3069,7 @@ try {
     });
     const prompt = await promptOffered();
     console.log('prompt:', JSON.stringify(prompt));
-    if (!prompt.includes('chapwoman')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
+    if (!prompt.includes('peddler')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
     await page.keyboard.press('KeyE');
     await new Promise((r) => setTimeout(r, 300));
     if (await page.evaluate(() => document.getElementById('shop-panel').classList.contains('hidden')))
@@ -3098,7 +3098,7 @@ try {
       const cudgel = window.__game.CONFIG.shop.items.find((i) => i.id === 'cudgel');
       return {
         open: document.querySelectorAll('#shop-body .ware-more').length,
-        uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for thee'),
+        uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
         damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
         bigPicture: !!box && !!box.querySelector('.ware-big svg'),
       };
@@ -3187,7 +3187,7 @@ try {
     await new Promise((r) => setTimeout(r, 400));
     const rackOpen = await page.evaluate(() => ({
       panel: !document.getElementById('rack-panel').classList.contains('hidden'),
-      hand: document.getElementById('rack-body').textContent.includes('oaken cudgel'),
+      hand: document.getElementById('rack-body').textContent.includes('oak cudgel'),
       pictures: [...document.querySelectorAll('#rack-body .ware-pic svg')].filter(
         (svg) => svg.querySelectorAll('path, rect, circle, ellipse').length >= 5
       ).length,
@@ -3404,7 +3404,7 @@ try {
     if (noon.phase !== 'stall' || noon.off || !noon.shown) errors.push(`cart: not open at 13:00 -> ${JSON.stringify(noon)}`);
     await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
     const openPrompt = await promptOffered();
-    if (!openPrompt.includes('chapwoman')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
+    if (!openPrompt.includes('peddler')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
 
     // 4) seven in the morning: nobody there — no cart, nothing solid, no prompt
     await pin(at(7, 0));
@@ -3471,8 +3471,8 @@ try {
     console.log('opened:', JSON.stringify({ phase: o.phase, x: o.x, z: o.z, off: o.off, toasts: o.toasts }));
     if (!opened || o.off) errors.push(`cart: the stall never opened -> ${JSON.stringify(o)}`);
     if (Math.hypot(o.x - 3.2, o.z - 8.5) > 0.05) errors.push(`cart: not on her pitch -> (${o.x}, ${o.z})`);
-    if (!o.toasts.some((t) => t.includes('chapwoman') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
-    if (!o.toasts.some((t) => t.includes('chapwoman has come') && t.includes(words.closes)))
+    if (!o.toasts.some((t) => t.includes('peddler') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
+    if (!o.toasts.some((t) => t.includes('peddler has arrived') && t.includes(words.closes)))
       errors.push('cart: no word of the stall opening, with its closing hour');
 
     // 8) closing time with the shop open: she waits for him to finish
@@ -3710,7 +3710,7 @@ try {
     }));
     console.log('same day:', JSON.stringify(idle));
     if (idle.mode === 'work' || idle.refused !== null || idle.coins !== 30 + wage) errors.push('farm: more work was had the same day');
-    if (!idle.toasts.includes('on the morrow')) errors.push(`farm: no word on what the strip waits for ("${idle.toasts}")`);
+    if (!idle.toasts.includes('tomorrow')) errors.push(`farm: no word on what the strip waits for ("${idle.toasts}")`);
 
     // 6) the save carries the field across a reload
     await page.reload({ waitUntil: WAIT });
@@ -3948,7 +3948,7 @@ try {
     if (Math.abs(took.facing - F.along) > 0.06) errors.push(`plough: he took it facing ${took.facing.toFixed(2)}, it points ${F.along.toFixed(2)}`);
     if (took.fists.some((d) => !(d < 0.09))) errors.push(`plough: his fists are ${took.fists.map((d) => d.toFixed(2))} from the handles`);
     if (!(await promptSays('leave the plough'))) errors.push(`plough: prompt "${(await read()).prompt}" outside the fence, expected leave the plough`);
-    if (!took.toasts.includes('The plough is in thy hands')) errors.push('plough: its keys were not told');
+    if (!took.toasts.includes('The plough is in your hands')) errors.push('plough: its keys were not told');
 
     // 3) both hands are on it: no swing, no leap, no roll — and no stamina spent on them
     const handsFull = await page.evaluate(() => {
@@ -4176,7 +4176,7 @@ try {
     const told = await page.evaluate(() => {
       window.__game.openPanel('guide');
       const text = document.getElementById('panel-body')?.textContent ?? document.body.textContent;
-      return /plough laid by outside the gate/.test(text) && /C sets the plough down/.test(text);
+      return /plough left outside the gate/.test(text) && /C sets the plough down/.test(text);
     });
     if (!told) errors.push('plough: the Charter does not tell of the plough');
     await page.keyboard.press('Escape');
@@ -4231,7 +4231,7 @@ try {
         at: st.coronationAt,
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
-        boardLine: document.getElementById('quest-body').textContent.includes('hath its King'),
+        boardLine: document.getElementById('quest-body').textContent.includes('has its King'),
         toasts: document.getElementById('toasts').textContent,
       };
     });
@@ -4303,7 +4303,7 @@ try {
     if (!abed.door) errors.push('spent: he walked through a shut door');
     if (!card.shown) errors.push('spent: no rest card');
     if (!card.text.includes('tomorrow')) errors.push('spent: the card does not say play resumes tomorrow');
-    if (!card.text.includes('thy strength returns at once')) errors.push('spent: the card forgets the deed still owed');
+    if (!card.text.includes('your strength returns at once')) errors.push('spent: the card forgets the deed still owed');
     await page.screenshot({ path: 'scripts/smoke-spent.png' });
 
     // 3) the keys have no say abed
@@ -4337,7 +4337,7 @@ try {
     const again = await until(() => window.__game.spent().resting, null, 30000);
     const card2b = await restCard();
     if (!again || !card2b.shown) errors.push('spent: a second emptying did not put him back to bed');
-    if (card2b.text.includes('thy strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
+    if (card2b.text.includes('your strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
 
     // 5) retire for the night marks a real bedtime
     await page.click('[data-rest="retire"]');
@@ -4473,7 +4473,7 @@ try {
     v = await look();
     want(v.beat === 'dream', `Enter did not begin the dream (${v.beat})`);
     const dream = await page.evaluate(() => ({ crown: !!document.querySelector('.dream-crown svg path'), line: document.querySelector('.dream-line')?.textContent }));
-    want(dream.crown && dream.line === 'Thou art King.', `the dream shows ${JSON.stringify(dream)}`);
+    want(dream.crown && dream.line === 'You are King.', `the dream shows ${JSON.stringify(dream)}`);
     await wait(4300);
     await page.screenshot({ path: 'scripts/smoke-intro-dream.png' });
     // ...snatched away, and "Not yet."
@@ -4484,7 +4484,7 @@ try {
     await until(() => window.__seen.waking.length >= 2, null, 20000);
     const lines = await page.evaluate(() => window.__seen.waking.slice(0, 2));
     console.log('waking:', JSON.stringify(lines));
-    want(lines[0] === 'Another day in Brackenley.' && lines[1] === 'Nothing changes unless thou dost.', `the waking's lines read ${JSON.stringify(lines)}`);
+    want(lines[0] === 'Another day in Brackenley.' && lines[1] === 'Nothing changes unless you do.', `the waking's lines read ${JSON.stringify(lines)}`);
     await wait(1400);
     await page.screenshot({ path: 'scripts/smoke-intro-waking.png' });
 
@@ -4498,7 +4498,7 @@ try {
     want(Math.hypot(v.x - wake.x, v.z - wake.z) < 0.1, `he rose to (${v.x.toFixed(2)}, ${v.z.toFixed(2)}), not the wake spot`);
     await wait(700); // the quill is put in his hand
     const oath1 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent, focused: document.activeElement?.matches('[data-oath-input]') }));
-    want(oath1.step === 'epic' && oath1.text.includes('What great work wilt thou do this year?') && oath1.text.includes('70 levels of virtue'), `the first question reads "${oath1.text.slice(0, 160)}"`);
+    want(oath1.step === 'epic' && oath1.text.includes('What great work will you do this year?') && oath1.text.includes('70 levels of virtue'), `the first question reads "${oath1.text.slice(0, 160)}"`);
     want(oath1.focused, 'the oath did not put the quill in his hand');
     await page.screenshot({ path: 'scripts/smoke-intro-oath.png' });
     // nothing written: the question stands
@@ -4511,7 +4511,7 @@ try {
     want(v.epic === 'Earn the degree, mew' && v.panel === null, `the great work was not inscribed ("${v.epic}", panel ${v.panel})`);
     await wait(600);
     const oath2 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent }));
-    want(oath2.step === 'daily' && oath2.text.includes('what wilt thou do this day?') && oath2.text.includes('+25 XP, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
+    want(oath2.step === 'daily' && oath2.text.includes('what will you do today?') && oath2.text.includes('+25 XP, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
     await page.type('[data-oath-input]', 'Lift for forty minutes');
     await page.click('[data-oath-swear]');
 
@@ -4545,7 +4545,7 @@ try {
     v = await look();
     console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, edge: v.edge, caption: v.caption }));
     want(v.waymark === 'board' && v.mark.includes('The Quest Board') && v.mark.includes('paces') && v.edge === '', `outside, the waymark reads "${v.mark}" (edge "${v.edge}")`);
-    want(v.caption === 'The fire is cold. Only a deed done will light it.', `the line said was "${v.caption}"`);
+    want(v.caption === 'The fire is cold. Only a finished deed will light it.', `the line said was "${v.caption}"`);
     await wait(1200);
     await page.screenshot({ path: 'scripts/smoke-intro-fire.png' });
     // the board behind him: the waymark waits at the side to turn toward
@@ -4600,7 +4600,7 @@ try {
     await page.click('[data-oath-later]');
     await wait(500);
     const posted = await page.evaluate(() => document.querySelector('.intro-oath').textContent);
-    want(posted.includes('Lift for forty minutes') && posted.includes('done already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
+    want(posted.includes('Lift for forty minutes') && posted.includes('already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
     await page.click('[data-oath-later]');
     await wait(600);
     v = await look();
@@ -5374,7 +5374,7 @@ try {
     want(!turned.visiting && turned.enabled && turned.talk === null && turned.name === undefined && turned.folk === undefined, `after he left her introduction she spoke again of herself, or something was kept (${JSON.stringify({ visiting: turned.visiting, talk: turned.talk, name: turned.name })})`);
     // …but E at her is offered, and begins the same talk
     await stand(2, 0.2);
-    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet thy neighbor'), null, 4000), `no way to greet her (${(await see()).prompt})`);
+    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet your neighbor'), null, 4000), `no way to greet her (${(await see()).prompt})`);
     const zoomWas = (await see()).zoom;
     await page.keyboard.press('KeyE');
     const hello = await line('new neighbor');
@@ -5401,7 +5401,7 @@ try {
     await page.screenshot({ path: 'scripts/smoke-neighbour-name.png' });
     await page.type('[data-talk-input]', 'wat');
     await page.keyboard.press('Enter');
-    const glad = await line('Well met');
+    const glad = await line('Good to meet you');
     const met = await see();
     console.log('met:', JSON.stringify({ name: met.name, folk: met.folk, deed: met.deed, hud: met.hud, talk: glad?.text }));
     want(met.name === 'Wat', `his name was kept as ${JSON.stringify(met.name)}`);
@@ -5847,7 +5847,7 @@ try {
     console.log('prompt at his shed:', JSON.stringify(tag));
     want(tag.includes('shed'), `no prompt for his shed ("${tag}")`);
     await page.keyboard.press('e');
-    want(await until(() => document.getElementById('toasts').textContent.includes('abed till morning')), 'E at his shed did not find him asleep');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep until morning')), 'E at his shed did not find him asleep');
     want(!(await page.evaluate(() => window.__game.miller.greetedYet())), 'he noticed the player through a shut door');
 
     // 5) morning: the door opens, he comes out, shuts it behind him and goes back to his rounds
@@ -6014,7 +6014,7 @@ try {
     s = await st();
     console.log('abed:', JSON.stringify(s));
     want(abed && s.glow === 1, `abed, yet his windows are dark while his wife sits up ${JSON.stringify(s)}`);
-    want(s.toasts.some((t) => t.includes('abed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
+    want(s.toasts.some((t) => t.includes('The clerk has gone to bed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
     // his wife goes to her bed later (CONFIG.folk.clerkwife.sleeps): then the house goes dark, and that is told
     await page.evaluate(() => {
       const g = window.__game;
@@ -6209,7 +6209,7 @@ try {
     const asks = await line('call you');
     want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
     await answer('wat');
-    want(await line('Well met, Wat'), 'she did not take his name');
+    want(await line('Good to meet you, Wat'), 'she did not take his name');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');
@@ -6221,7 +6221,7 @@ try {
     await page.keyboard.press('KeyE');
     const menu = await line('Anything to tell me');
     console.log('her menu:', JSON.stringify(menu?.replies));
-    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some by'), `her menu ${JSON.stringify(menu?.replies)}`);
+    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some aside'), `her menu ${JSON.stringify(menu?.replies)}`);
 
     // 5) coin went out: an empty sum and a wordless one refused; a sum taken, the note left empty
     await page.keyboard.press('Digit2');
@@ -6248,7 +6248,7 @@ try {
     const again = await line('Anything else');
     want(again && /so far/.test(again.text), `the month's sums were not told (${again?.text})`);
     await page.keyboard.press('Digit3');
-    await line('put by');
+    await line('put aside');
     const before = (await see()).current;
     await answer('40');
     await line('what for');
@@ -6903,8 +6903,8 @@ try {
     await page.screenshot({ path: 'scripts/smoke-households-talk.png' });
     await reply(1);
     want(await talkOver(), 'the keys did not come back after the meeting');
-    await until(() => window.__toastLog.some((t) => t.includes('Thou art known to Adam')), null, 6000);
-    want((await toastsSeen()).includes('Thou art known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
+    await until(() => window.__toastLog.some((t) => t.includes('You are known to Adam')), null, 6000);
+    want((await toastsSeen()).includes('You are known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
     s = await one('wright');
     want(s.purse === before.purse && s.stamina <= before.stamina, `a meeting paid something: ${before.purse} → ${s.purse}`);
     tag = await promptOffered();
@@ -6922,7 +6922,7 @@ try {
     await page.keyboard.press('KeyE');
     l = await line();
     want(l?.who === 'Adam' && l.text === W.hello[0].replace('{You}', 'Neighbor'), `his greeting: ${JSON.stringify(l)}`);
-    want(l?.replies?.length === 4 && l.replies[0] === 'What are you about?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
+    want(l?.replies?.length === 4 && l.replies[0] === 'What are you up to?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
     await reply(1);
     l = await line();
     want(l?.text === W.work[0] && l.replies?.length === 3, `what he is about: ${JSON.stringify(l)}`);
@@ -6941,7 +6941,7 @@ try {
     want(s.deeds === before.deeds + 1 && s.purse === before.purse, `a visit wrote a deed or paid (${before.deeds} → ${s.deeds} deeds)`);
 
     // 4) a neighbour who knows him looks up as he comes by — told once, not at every pass
-    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)).length);
+    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)).length);
     const comeBy = async () => {
       await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh…
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); // …once the world has taken a step with him there)
@@ -6950,7 +6950,7 @@ try {
       await wait(1500);
     };
     await comeBy();
-    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
+    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
     await wait(3000); // (past the toasts' own refusal to say one line twice in a breath: it is the villagers' rule that is tried)
     await comeBy();
     want((await nods()) === 1, `his nod was told ${await nods()} times in a breath`);
@@ -7206,7 +7206,7 @@ try {
     want((await text('[data-vow-total]')).startsWith('3 days kept'), `a slip took a kept day back ("${await text('[data-vow-total]')}")`);
     want((await seenToasts()).includes('Nothing is taken'), 'no word that nothing is taken');
     want(await shown('[data-slip]'), 'yesterday’s slip is not there to be looked at');
-    want((await text('.vow-stands')).includes('3 days thou hast kept are still kept'), `the slip's words "${await text('.vow-stands')}"`);
+    want((await text('.vow-stands')).includes('3 days you have kept still count'), `the slip's words "${await text('.vow-stands')}"`);
     await click('[data-slip-tag="tired"]');
     want((await text('[data-slip-hint]')).includes('tiredness'), 'no thing to try for tiredness');
     await page.screenshot({ path: 'scripts/smoke-vow-slip.png' });
@@ -7338,7 +7338,7 @@ try {
       return { first, second: [...said], last: g.getState().treasury.log.at(-1), putBy: g.getState().vow.putBy };
     }, today);
     console.log('agnes:', JSON.stringify(agnes));
-    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put by') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
+    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put aside') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
     want(!agnes.second[0]?.includes('vow') && !JSON.stringify(agnes).includes('old habit'), `Agnes asked twice in a day, or said its words ${JSON.stringify(agnes.second)}`);
 
     // 12) cut down instead: rewritten to no more than 3 a week — its days kept, the stepper

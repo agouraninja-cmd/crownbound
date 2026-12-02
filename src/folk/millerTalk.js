@@ -8,10 +8,12 @@ import { heroName, folkMet } from '../state/state.js';
 // It was a card of its own until 2026-12-01 (the owner: "have the miller
 // actually talk to you instead of the text pop up").
 //
-// He says thee and thou, as he did on his card; the player's own lines are
-// plain, as they are with the folk. Every number is read from config.js as it
-// is said. A line is kept to about 118 letters (two rows of the box). He has
-// no name of his own: the box calls him the miller.
+// He speaks plain modern English, as every villager and the narrator do: no
+// thee, thou or old words (changed 2026-12-02 at the owner's request: "cut the
+// old english vocabulary turn it to modern, its too confusing" — don't put
+// them back). Every number is read from config.js as it is said. A line is
+// kept to about 118 letters (two rows of the box). He has no name of his own:
+// the box calls him the miller.
 
 const WHO = 'The miller';
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -27,39 +29,39 @@ export async function introduce(t) {
 
   // he knows the face: everyone has heard of the newcomer in the hovel by the fire
   const opening = name
-    ? `Hold there — ${name}, is it? ${folkMet('flaxwife') ? 'Mabel said as much.' : 'Word travels.'} The one from the hovel by the fire.`
-    : 'Hold there, friend — I know that face. Thou art the one from the hovel by the fire.';
+    ? `Hold on — ${name}, is it? ${folkMet('flaxwife') ? 'Mabel said as much.' : 'Word travels.'} The one from the hovel by the fire.`
+    : 'Hold on, friend — I know that face. You’re the one from the hovel by the fire.';
   const first = await t.say(WHO, opening, {
-    aside: 'A broad man in a floury smock dusts off his hands and looks thee over.',
-    replies: ['That I am. And who might you be?', 'Word travels fast here.'],
+    aside: 'A broad man in a floury smock dusts off his hands and looks you over.',
+    replies: ['I am. And who are you?', 'Word travels fast here.'],
   });
   if (first === 1) await t.say(WHO, 'In a village this size, friend, a new face is news for a week.');
-  await t.say(WHO, `I am the miller. Every ear of wheat in ${village} comes to my granary in the end.`);
+  await t.say(WHO, `I’m the miller. Every ear of wheat in ${village} comes to my granary in the end.`);
 
   // the rats
-  const r = await t.say(WHO, `And where the grain goes, the rats follow. I pay ${R.ratCoins} coins a tail for every one laid low.`, {
+  const r = await t.say(WHO, `And where the grain goes, the rats follow. I pay ${R.ratCoins} coins a tail for every one you kill.`, {
     replies: ['Where do I find them?', `${cap(count(R.ratCoins))} coins a tail — I’ll take that.`],
   });
-  if (r === 0) await t.say(WHO, `Round the granary yonder — ${count(rats)} of them, bold as bishops. They are back by morning, so the offer never grows old.`);
-  else await t.say(WHO, 'Good. Mind their teeth — they bite. And they are back by morning, so the offer never grows old.');
+  if (r === 0) await t.say(WHO, `All around the granary — ${count(rats)} of them, bold as bishops. They’re back every morning, so the offer never runs out.`);
+  else await t.say(WHO, 'Good. Watch their teeth — they bite. And they’re back every morning, so the offer never runs out.');
 
   // the strip
-  const s = await t.say(WHO, 'I have a strip of wheat besides, out along the cart track to the north-east, and too few hands for it.', {
+  const s = await t.say(WHO, 'I also have a strip of wheat, out along the cart track to the north-east, and too few hands for it.', {
     replies: ['What would I do there?', 'What does it pay?'],
   });
   if (s === 0) {
-    await t.say(WHO, 'One job a day, each in its turn — till, sow, weed, reap. The plough lies by the gate, if thy back is up to it.');
+    await t.say(WHO, 'One job a day, each in its turn — till, sow, weed, reap. The plough is by the gate, if your back is up to it.');
     await t.say(WHO, `${F.wage} coins for the day’s work, and ${F.harvestPay} when the harvest is in.`);
   } else {
     await t.say(WHO, `${F.wage} coins for the day’s work, ${F.harvestPay} when the harvest is in. One job a day, each in its turn — till, sow, weed, reap.`);
   }
 
   // and what coin is not
-  await t.say(WHO, 'Honest coin, mind, and nothing more. My wage will fill thy purse — it will not make thee a better man.', {
+  await t.say(WHO, 'Honest coin, mind you, and nothing more. My wages will fill your purse — they won’t make you a better man.', {
     aside: 'He taps his chest with a floury finger.',
   });
-  await t.say(WHO, 'That is thine own work.', { replies: ['Well met, miller.'] });
-  await t.say(WHO, 'Well met. Come and tell me the tally of tails any day — I’m about the yard from dawn till dark.');
+  await t.say(WHO, 'That’s your own work.', { replies: ['Good to meet you, miller.'] });
+  await t.say(WHO, 'Likewise. Come and tell me your tally of tails any day — I’m around the yard from dawn till dark.');
 }
 
 // told after he has had his say, however it ended (the card's old footer)

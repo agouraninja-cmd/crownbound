@@ -280,11 +280,11 @@ function rollover() {
     // the vow: a slip of a day gone by waits to be looked at (said once a day,
     // and never in its own words — it may be read over his shoulder)
     if (state.vow && slipsToLookAt(state.vow).length) {
-      messages.push({ text: 'A slip waits by the candle on thy shelf. The vow still stands.', style: '' });
+      messages.push({ text: 'A slip is waiting by the candle on your shelf. The vow still stands.', style: '' });
     }
   }
   // a candle lit for the pull, and the game shut before it burned down
-  if (tendCandle()) messages.push({ text: 'The candle thou didst light has burned down. The pull passed.', style: '' });
+  if (tendCandle()) messages.push({ text: 'The candle you lit has burned down. The pull passed.', style: '' });
 
   if (state.quests.daily.date !== today) {
     const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
@@ -336,10 +336,10 @@ function rollover() {
   }
   // the clerk closes every finished month from the day book — nothing to remember, nothing to file
   for (const res of closeMonths()) {
-    const v = { fat: 'the hoard grew fat', held: 'held the line', bled: 'the purse bled' }[res.roll.verdict];
+    const v = { fat: 'a strong month', held: 'a steady month', bled: 'a losing month' }[res.roll.verdict];
     if (v) messages.push({ text: `The clerk has closed ${monthLabel(res.roll.month)} — ${v}.`, style: res.roll.verdict === 'fat' ? 'gold' : '' });
     if (res.conquered) {
-      messages.push({ text: `${res.conquered.name} — conquered! +${res.xp} Intelligence XP.`, style: 'gold' });
+      messages.push({ text: `${res.conquered.name} — goal won! +${res.xp} Intelligence XP.`, style: 'gold' });
       for (const lvl of res.levelUps) messages.push({ text: `Intelligence rises to level ${lvl}!`, style: 'gold' });
     }
   }
@@ -351,7 +351,7 @@ function rollover() {
       style: 'gold',
     });
   } else if (verdict === 'late') {
-    messages.push({ text: 'You slept long past the dawn bell. No boon today.', style: 'grim' });
+    messages.push({ text: 'You slept long past dawn. No Well-Rested bonus today.', style: 'grim' });
   }
 
   return messages;
@@ -376,7 +376,7 @@ export function loadState() {
     } catch {
       // a corrupt save should never brick the game
       state = defaultState();
-      messages.push({ text: 'Your chronicle was illegible; a fresh page begins.', style: 'grim' });
+      messages.push({ text: 'Your save could not be read, so a fresh one begins.', style: 'grim' });
     }
   }
   state.lastPlayedAt = new Date().toISOString();
@@ -984,7 +984,7 @@ export function buyItem(id) {
   if (id === 'loaf') state.chest.loaves += 1; // bread keeps in the chest's larder
   state.history.push({
     date: todayStr(),
-    questText: `Bought ${item.name} from the chapwoman`,
+    questText: `Bought ${item.name} from the peddler`,
     statTrained: null,
     type: 'purchase',
   });
@@ -1310,13 +1310,13 @@ export function closeMonths(now = new Date()) {
 
     let conquered = null;
     if (t.goal > 0 && Number.isFinite(roll.counted) && roll.counted >= t.goal) {
-      conquered = { name: t.name || 'the unnamed hoard', goal: t.goal, conqueredAt: new Date().toISOString() };
+      conquered = { name: t.name || 'an unnamed goal', goal: t.goal, conqueredAt: new Date().toISOString() };
       t.conquered.push(conquered);
       t.goal = 0;
       t.name = '';
       state.history.push({
         date: todayStr(),
-        questText: `${conquered.name} — the hoard reached ${conquered.goal.toLocaleString()}`,
+        questText: `${conquered.name} — savings reached ${conquered.goal.toLocaleString()}`,
         statTrained: 'int',
         type: 'treasury',
       });

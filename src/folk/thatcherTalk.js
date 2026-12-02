@@ -7,7 +7,10 @@ import { getState, heroName, meetFolk, folkMet, dailyDeeds, unfinishedDeeds, far
 // thing once: most of what he has to give is sayings about a job done a piece
 // at a time — which is how his own roof is going on, a course a day.
 //
-// His speech is plain "you", as hers is; the narrator's toasts say thee.
+// His speech is plain "you", as hers is, and since 2026-12-02 (the owner's
+// request) the narrator's toasts are plain modern English too: no thee, thou
+// or old words — don't put them back. A craft word (yealm, leggett, spars,
+// course) is said with what it means the first time it comes up.
 // Nothing here may name a year, a century or a country, nor anything he could
 // not have. A line of his is kept to about 118 letters (two rows of the box).
 
@@ -24,13 +27,13 @@ export const firstWords = (at, hour = 12) => ({
   who: STRANGER,
   text:
     at === 'roof'
-      ? 'You there, below! Aye, you. You’ll be the one who took the old hovel by the green.'
+      ? 'You there, below! Yes, you. You’ll be the one who took the old hovel by the green.'
       : at === 'door'
         ? dark(hour)
           ? 'Who’s knocking at this hour? — Hm. You’ll be the one who took the old hovel by the green.'
           : 'Yes? — Hm. You’ll be the one who took the old hovel by the green.'
         : 'Hm. You’ll be the one who took the old hovel by the green, I’d say.',
-  aside: at === 'roof' ? 'A man calls down from the roof.' : at === 'door' ? 'The door opens.' : at === 'afoot' ? 'He stops, and looks you over.' : 'He looks up from his spars.',
+  aside: at === 'roof' ? 'A man calls down from the roof.' : at === 'door' ? 'The door opens.' : at === 'afoot' ? 'He stops, and looks you over.' : 'He looks up from the thatching pegs in his lap.',
 });
 
 // The first meeting. at: how he was found — 'ground' when he has come down off
@@ -46,18 +49,18 @@ export async function introduce(t, { at, now }) {
   }
   // He never asks a name: the man gives his own, if he has one yet (told first to the flax garth — Mabel asks it).
   const hero = heroName();
-  await t.say(name, `Half of it says so, anyway. ${name}. I’ve roofed every house on this green but my own — and now I’m at mine.`, {
+  await t.say(name, `Half of it says so, anyway. ${name}. I’ve roofed every house in this village but my own — and now I’m on mine.`, {
     replies: [hero ? `Good to meet you, ${name}. I’m ${hero}.` : `Good to meet you, ${name}.`],
   });
   if (hero) {
-    await t.say(name, folkMet('flaxwife') ? `${hero}. ${CONFIG.folk.flaxwife.name}’s spoken of you. She’s a fair judge of folk — I’ll take her word for you.` : `${hero}. Well. I’ll remember it.`);
+    await t.say(name, folkMet('flaxwife') ? `${hero}. ${CONFIG.folk.flaxwife.name}’s spoken of you. She’s a fair judge of people — I’ll take her word for you.` : `${hero}. Well. I’ll remember it.`);
   }
   meetFolk(ID, `Met ${name}, the thatcher by the field lane`);
   await t.say(name, `I’ll tell you what I tell every man with a new roof over him${hero ? `, ${hero}` : ''}. Free, and worth it.`);
-  await t.say(name, 'A roof doesn’t go on in a day. One course, then the next — and you don’t stand back to look till it’s done.', {
-    replies: ['Good counsel. I’ll mind it.'],
+  await t.say(name, 'A roof doesn’t go on in a day. One course — a row of straw — then the next. Don’t step back to look till it’s done.', {
+    replies: ['Good advice. I’ll remember it.'],
   });
-  await t.say(name, at === 'stool' ? 'Come by when you like. Up there by day, here of an evening.' : 'Come by when you like. I’m up there from first light — shout, and I’ll come down. Mind the ladder.', {
+  await t.say(name, at === 'stool' ? 'Come by when you like. Up there by day, here in the evening.' : 'Come by when you like. I’m up there from first light — shout, and I’ll come down. Watch the ladder.', {
     replies: [`Goodbye, ${name}.`],
   });
 }
@@ -66,10 +69,10 @@ export async function introduce(t, { at, now }) {
 
 function greeting(hour, at, him) {
   const Him = cap(him);
-  if (at === 'ground') return `${Him}. You’ve had me down off my roof — it’d best be worth the climb.`;
-  if (at === 'door') return dark(hour) ? `Who’s — oh. It’s you, ${him}. It’s late, and I was abed. What is it?` : `${Him}. Come to my door, have you? What is it?`;
-  if (at === 'afoot') return `${Him}. I’m between one thing and the next — say on.`;
-  if (hour < T.down) return `${Him}. Mind the spars — they’re sharper than they look.`;
+  if (at === 'ground') return `${Him}. You’ve had me down off my roof — it had better be worth the climb.`;
+  if (at === 'door') return dark(hour) ? `Who’s — oh. It’s you, ${him}. It’s late, and I was in bed. What is it?` : `${Him}. Come to my door, have you? What is it?`;
+  if (at === 'afoot') return `${Him}. I’m between one thing and the next — go on.`;
+  if (hour < T.down) return `${Him}. Mind the spars — those pegs are sharper than they look.`;
   return `Evening, ${him}. Sit on the ground if you like. It’s free.`;
 }
 
@@ -79,7 +82,7 @@ export function roofReport(laid = thatchLaid()) {
   if (laid >= R.courses) {
     return [
       'Done. Every course of it, eave to ridge. She’ll keep the rain off thirty years, and me under her.',
-      'Now I’m pointing spars for the reeve’s barn. There’s always another roof — a thatcher’s blessing and his curse.',
+      'Now I’m sharpening spars — thatching pegs — for the reeve’s barn. There’s always another roof: blessing and curse.',
     ];
   }
   const left = R.courses - laid;
@@ -93,9 +96,9 @@ export function roofReport(laid = thatchLaid()) {
 // his craft, when asked what all the straw is
 const HIS_WORK = [
   'Wheat straw, drawn out straight and wetted, and bound in yealms — a bundle a man can carry up a ladder one-handed.',
-  'I lay them in courses, eave to ridge, a strake at a time: an arm’s width of roof, then I shift the ladder over.',
-  'Each course is pinned down with spars — hazel, split and twisted double — and beaten up tight with the leggett.',
-  'Laid right, the rain runs down the straw’s ends and never gets in. Laid wrong, you’re thatching it again in five years.',
+  'I lay them in courses — rows — from eave to ridge, a strake at a time: an arm’s width of roof, then I move the ladder.',
+  'Each row is pinned with spars — split hazel, twisted double — then beaten tight with the leggett, a flat wooden bat.',
+  'Laid right, rain runs down the straw’s ends and never gets in. Laid wrong, you’re thatching it again in five years.',
 ];
 
 // the saying for a day with nothing in particular to say: one a day, by the day
@@ -115,7 +118,7 @@ function advice(now) {
   if (now.wounded) return 'You’re hurt, lad. See to that first. A roof with a hole in it lets all the rest rot.';
   if (unfinishedDeeds().length) return 'You’ve a job left from yesterday. Too big, was it? Then cut it in two. Nobody lays a whole roof in a morning.';
   if (deeds.length && !deeds.some((d) => d.completed)) return 'There’s a deed of yours on the board, waiting. Don’t stand looking at the whole of it. Do the first handful.';
-  if (!deeds.length) return 'Nothing on the board today? Put one thing up. Just the one. A course is a course.';
+  if (!deeds.length) return 'Nothing on the board today? Put one thing up. Just the one. One row of straw is still a row.';
   if (now.hour >= 21 || now.hour < 4) return 'It’s late. Go to your cot. A tired man lays crooked straw, and pulls it out again in the morning.';
   if (farmJob()) return 'The miller’s strip wants working. A ridge at a time, same as a roof. There’s no other way a field gets done.';
   const day = Math.floor(new Date(getState().createdAt).getTime() / 86400000) + getState().daysPlayed;
@@ -130,7 +133,7 @@ export async function visit(t, { at, now }) {
   const asked = new Set();
   for (;;) {
     const asks = [
-      !asked.has('roof') && { id: 'roof', text: 'How goes the roof?' },
+      !asked.has('roof') && { id: 'roof', text: 'How’s the roof coming along?' },
       !asked.has('help') && { id: 'help', text: 'Any advice for me?' },
       !asked.has('work') && { id: 'work', text: 'What is all this straw?' },
       { id: 'bye', text: `Goodbye, ${name}.` },
@@ -147,15 +150,15 @@ export async function visit(t, { at, now }) {
 // his word after him as he goes (`up`: he is going back up his ladder)
 export const parting = (hour, up) => {
   if (up) return 'Right. Back up I go.';
-  if (hour >= 21 || hour < 5) return 'Night. Bar your door against the damp.';
-  return hour >= 17 ? 'Evening, then. Mind the lane in the dark.' : 'Mind how you go.';
+  if (hour >= 21 || hour < 5) return 'Good night. Bar your door against the damp.';
+  return hour >= 17 ? 'Evening, then. Mind the lane in the dark.' : 'Watch your step.';
 };
 
-// ---------- the narrator's part (toasts: his voice says thee) ----------
+// ---------- the narrator's part (toasts: plain modern English, as every line is) ----------
 
 export const STRANGER_SEEN = 'A man is at work on a roof by the field lane, laying new straw.'; // a word at a load, until they have met
 export const looksDown = (where) =>
-  where === 'roof' ? `${T.name} looks down from his ladder, and lifts his leggett to thee.` : `${T.name} looks up from his spars, and grunts a greeting.`;
-export const turnsBack = (at) => (at === 'door' ? 'The thatcher shuts his door.' : at === 'stool' ? 'The thatcher goes back to his spars.' : at === 'ground' ? 'The thatcher shrugs, and goes back up his ladder.' : 'The thatcher goes on his way.');
-export const named = () => `Thou art known in ${CONFIG.realm.village} as ${heroName()}.`;
-export const befriended = () => `Thou hast a friend in ${CONFIG.realm.village}: ${T.name}, the thatcher by the field lane.`;
+  where === 'roof' ? `${T.name} looks down from his ladder, and raises his thatching bat to you.` : `${T.name} looks up from his thatching pegs, and grunts a greeting.`;
+export const turnsBack = (at) => (at === 'door' ? 'The thatcher shuts his door.' : at === 'stool' ? 'The thatcher goes back to his pegs.' : at === 'ground' ? 'The thatcher shrugs, and goes back up his ladder.' : 'The thatcher goes on his way.');
+export const named = () => `You are known in ${CONFIG.realm.village} as ${heroName()}.`;
+export const befriended = () => `You have a friend in ${CONFIG.realm.village}: ${T.name}, the thatcher by the field lane.`;

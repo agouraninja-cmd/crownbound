@@ -952,8 +952,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   setting is a design guide ONLY — the owner does not want the period mentioned in the game
   (corrected the same day): no year, century or country in any in-game text or AI prompt.
   The Chronicler is told to name no year, century or country and to avoid those
-  anachronisms; the Sage's prompt just says "medieval". The thee/thy voice and the
-  IM Fell font are later (1600s) but stay — the style, not the history.
+  anachronisms; the Sage's prompt just says "medieval". The IM Fell font is later (1600s)
+  but stays — the style, not the history. (The thee/thy voice that went with it is gone
+  since Plain Speech, 2026-12-02: the game speaks plain modern English.)
 - The Map of the Kingdom (2026-11-15), asked for by the owner ("Create a Kingdom map and add our
   village in it, keep the game boundaries the same for now"; the village's name was left to
   Claude). M opens and closes it (nothing while asleep, dead or under another panel; Esc also
@@ -1345,8 +1346,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   in the morning have an animation of her actually walking to the villege with her cart a
   little before 8 and then leaving at 5pm." (He had asked what time "the cart women" came, and
   then how a peddler came through a village in the period.) The chapman became a woman — he
-  called her "her" — and every word the player reads says "chapwoman" (Claude's word; the
-  period's "huckster" now reads as a swindler). The code still says `cart.chapman` for the
+  called her "her" — and every word the player read said "chapwoman" (Claude's word; the
+  period's "huckster" now reads as a swindler) until Plain Speech (2026-12-02), when it became
+  "peddler", the plain word. The code still says `cart.chapman` for the
   alive controller. No rule, reward or save changed. What a future session must know:
   - Her day is the clock's (cartday.js, pure). `timetable()` works back from `opens`: she
     comes over the world's edge on the east road (+z, toward Hollin Cross) ROAD_IN.length /
@@ -1541,9 +1543,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     at midsummer is not till 19:23. A line of hers is kept to about 118 letters, two rows of
     the box — whatever his name (20 letters at most) — and the word that stands in for a name
     he has not got ("neighbor") is given a capital where it begins a sentence. Her speech is
-    plain "you", as the owner drafted her lines; the narrator's toasts say thee — and so, on his
-    card, does the miller (The Miller's Introduction, written the same week by another session):
-    one voice for every villager is a choice the owner has yet to make. Nothing she says
+    plain "you", as the owner drafted her lines. (The narrator's toasts and the miller said thee
+    until Plain Speech, 2026-12-02; now everyone speaks plain modern English.) Nothing she says
     names a year, a century or a country, nor anything she could not have (a spinning wheel,
     scissors that cross). No AI call: her words are written (v2 will give the folk the Sage's
     plumbing).
@@ -2163,7 +2164,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (idea 9) were not asked for and are not in the game.
   - It pays nothing and takes nothing. Do not give it XP for kept days without the owner: a reward for
     a day kept is a cost for a day slipped, and an honor system with a cost for honesty is lied to.
-  - Copy voice: the narrator's thee and thou, plainly put; the slip is never scolded; the words "a slip
+  - Copy voice: plain modern English (since Plain Speech); the slip is never scolded; the words "a slip
     is one day" and "the vow still stands" are the point of it. The big count is set in Palatino (IM
     Fell's old-style 1 reads as I — the damage numbers' reason).
   - The Proving Ground: `vow` (how it stands), `vow swear <words>`, `vow kept <days>`, `vow slip`
@@ -2172,6 +2173,38 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
     once, notifications or reminders outside the game, the vow on the Map.
 
+- Plain Speech (2026-12-02), the owner: "cut the old english vocabulary turn it to modern, its too
+  confusing. Keep the names of the players." Every word the player reads is now plain, modern,
+  American English: no thee / thou / thy / thine / art / hast / dost, no -est and -eth verbs, no
+  morrow, abed, naught, ere, nay, aye, anon, 'tis, "Well met", "heartbeats" for seconds. The
+  medieval SETTING stays (the village, the miller, wheat, coins, a king); only the language
+  changed. What a future session must know:
+  - THE RULE FOR NEW TEXT: write it as a person would say it today. Warm and a little
+    old-fashioned in what is said is fine; archaic grammar or words are not. This covers the
+    narrator's toasts, panels, the Charter, the opening, every villager's lines, the test world's
+    replies and the AI's output. The Chronicler is now asked for plain modern English with a
+    storybook feel (and told no thee/thou/thy, hath, doth, ere or 'tis); the Sage only names keys.
+  - Kept as they were (names): every person (Mabel, Agnes, Walter, Roger, Hugh, the 21
+    householders, the player's own name), every place (Brackenley, Aldermere, Lake Laney, the map's
+    places, the houses' names such as "The flax garth"), the in-world names of things (the Quest
+    Board, the Tome, the Charter, the Exchequer, the Treasury, the Sage, the Chronicler, the
+    Proving Ground, the Sleep Ledger, the Vow, the Epic Quest), the villagers' trades as titles (the
+    reeve, the hayward, the cottar, the collier…), the virtues and the ranks. "hovel" and "cot"
+    stay, and so does the British "plough" (it runs through prompts, toasts and the suite; switching
+    to "plow" would have to be done everywhere at once — not done).
+  - Words that were only vocabulary changed: the chapwoman is **the peddler** (the cart's prompt,
+    the Charter's "The Peddler’s Cart", the map, the toasts, the test world's `market`); the
+    Treasury's month verdicts read **Strong / Steady / Losing** and an empty month "no entries"
+    (the save's keys `fat` / `held` / `bled` / `unreckoned` are unchanged); "hoard" is "savings";
+    the Well-Rested "boon" is a "bonus"; the Sleep Ledger's tags read "well rested" / "up too
+    late" / "morning not logged"; the Tome's metaphor headings keep their names with a plain
+    subtitle ("The Scribe — back up your save", "The Reins — camera speed"). A craft word a
+    villager or a map note still uses (yealm, spars, leggett, skep, pinfold…) is explained in the
+    same line the first time.
+  - No rule, reward, number, id or save key changed. Speech-box lines are still kept within about
+    118 letters with a 20-letter name; the `households` scenario still reads every householder
+    line. CROWNBOUND-Guide.docx rebuilt (it was already in plain "you"; its quotes of the game's
+    buttons and verdicts follow the new words).
 - The Calendar (2026-12-02), the owner: "create a calender system in crowbound, and instead of the
   when and where and have the user create the tasks and in the hour of the calender instead of just
   saying it in general. The AI uses haiku 5.5 to determine what type of task it is but only if that
@@ -2196,8 +2229,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     every box too, so the colour is never the only sign.
   - The virtue is named when a deed is SET, not when it is done (it is its colour). With the Sage
     appointed and under the limit, a deed set without a virtue ticked is sent to him
-    (`askSage`, once a sitting a deed): "the sage reads…" until his verdict colours it ("The sage
-    names it …"); a silence, a refusal or a garble leaves it for the player. A virtue ticked by hand
+    (`askSage`, once a sitting a deed): "the sage is reading…" until his verdict colours it ("The
+    sage names it …"); a silence, a refusal or a garble leaves it for the player. A virtue ticked by hand
     is never sent. Any undone deed of the shown day with no virtue (the opening's oath, the test
     console's, one carried from before the calendar) is sent once when the board is drawn. Done,
     a daily pays the virtues it was set with (`completeDaily(null, i)`); the picker at completion is
@@ -3197,6 +3230,14 @@ headlessly; everything else covered by the regression suite below.
   `setRankProgress`, `#hud-rankup`. No rule or save change. The render and `tome` pass (cloud
   container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen.
 
+- [x] Fix — "Plain Speech" (2026-12-02), the owner: "cut the old english vocabulary turn it to
+  modern, its too confusing. Keep the names of the players." Every word the player reads is plain
+  modern English: no thee/thou/thy, -est verbs, morrow, abed or "Well met"; the chapwoman is the
+  peddler; the Treasury's verdicts read Strong / Steady / Losing. Every name is kept (people,
+  places, the in-world things, virtues, ranks). The Chronicler is asked for plain prose. No rule,
+  reward, id or save key changed. CROWNBOUND-Guide.docx rebuilt. The whole suite, 37 runs, passes
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`; `intro` on a re-run after its oath check
+  was taught the new words). Details: "Plain Speech" under Noted decisions.
 - [x] Post-v1 — "The Calendar" (2026-12-02): the Quest Board's daily deeds live on a calendar.
   Today and the next six days, hour by hour: choose an hour, write the deed and where — the place
   is written under it in the same box — and the box takes the colour of the virtue it trains
@@ -3215,8 +3256,9 @@ headlessly; everything else covered by the regression suite below.
   `rollover`, `crown`, `spent`, the render, `tome`, `guide`, `chronicle`, `proving`, `intro` and
   `households` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen
   in the suite's stills and a bench look, not yet on the owner's screen; never tried against the
-  real Anthropic API (no key here — the stub answers as Haiku 5.5 would). Details: "The
-  Calendar" under Noted decisions.
+  real Anthropic API (no key here — the stub answers as Haiku 5.5 would). `main` moved under it
+  (Plain Speech): merged, and the calendar's words put into plain modern English with the rest
+  (no thee/thy; "color" as the player reads it). Details: "The Calendar" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's

@@ -123,7 +123,7 @@ function sheepskin(c, at) {
 export default {
   id: 'shepherd',
   name: 'The shepherd’s house',
-  note: 'The shepherd’s house — ewes folded in hurdles under the back eaves, a sheepskin pegged to the wall, and a dog that sleeps with one ear up.',
+  note: 'The shepherd’s house — ewes penned in woven fences under the back eaves, a sheepskin pegged to the wall, and a dog that sleeps with one ear up.',
   build(c) {
     const { hx, hz } = c;
     c.shell({ eave: 1.5, pitch: 48, walls: 'daub', wash: WASH.clay, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'heather', ridge: 'turf', moss: 5 });

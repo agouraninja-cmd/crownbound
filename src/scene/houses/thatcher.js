@@ -240,7 +240,7 @@ function drawAsFirstBuilt(c, roof) {
 export default {
   id: 'thatcher',
   name: 'The thatcher’s cottage',
-  note: 'The thatcher’s cottage — he has got to his own roof at last, and new gold straw goes up the old grey a strake at a time.',
+  note: 'The thatcher’s cottage — he is finally redoing his own roof, and new gold straw goes up over the old gray, one strip at a time.',
   build(c) {
     c.shell({ eave: 1.55, pitch: 52, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw' });
     c.door(...c.plot.door, { open: 0.5, live: true }); // his own (src/folk/thatcher.js): `open` is the old flat door's board count

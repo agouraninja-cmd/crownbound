@@ -10,14 +10,14 @@ import { todayStr } from '../state/dates.js';
 
 // what he says to himself, by whether today's deed is already on the board
 const LINES_DONE = [
-  'Today has been productive. I shall go to sleep.',
-  'A good day, honestly spent. I shall sleep now, and rise the stronger for it.',
+  'Today has been productive. Time to go to sleep.',
+  'A good day, honestly spent. I’ll sleep now, and wake up stronger for it.',
   'Every step today was a step toward the crown. Rest now — more tomorrow.',
   'I gave this day all I had. That is how kings are made. Now, sleep.',
 ];
 const LINES_OWED = [
-  'My legs are spent, but the day is not lost. One honest deed on the board, and I rise again.',
-  'Tired to the bone. Still — today’s deed done, and I’ll find my strength once more.',
+  'My legs are worn out, but the day isn’t lost. One honest deed on the board, and I’m back on my feet.',
+  'Tired to the bone. Still — once today’s deed is done, I’ll find my strength again.',
 ];
 
 // the same line all day: a reload shouldn't make him change his mind
@@ -48,10 +48,10 @@ export function showRest({ dailyDone, bedtimeIso }) {
   const line = lineFor(dailyDone ? LINES_DONE : LINES_OWED);
   card.innerHTML = `
     <p class="rest-thought">“${line}”</p>
-    <h2>Rest till the morrow</h2>
-    <p class="rest-note">Thy stamina is spent for today. Come back tomorrow — thy strength returns
-    with the dawn, and thou mayst play again.</p>
-    ${dailyDone ? '' : '<p class="rest-note">Or post today’s deed at the Quest Board — thy strength returns at once, and thou art up again.</p>'}
+    <h2>Rest until tomorrow</h2>
+    <p class="rest-note">Your stamina is used up for today. Come back tomorrow — your strength returns
+    with the dawn, and you can play again.</p>
+    ${dailyDone ? '' : '<p class="rest-note">Or post today’s deed at the Quest Board — your strength returns at once, and you’re up again.</p>'}
     <div class="rest-actions">
       <button data-rest="board">The Quest Board</button>
       <button data-rest="tome">The Tome</button>
@@ -61,8 +61,8 @@ export function showRest({ dailyDone, bedtimeIso }) {
     </div>
     <p class="rest-small">${
       bedtimeIso
-        ? `Bedtime marked at ${clock(bedtimeIso)}. Rise by ${CONFIG.sleep.wakeByHour} o’clock for the Well-Rested boon.`
-        : 'When thou goest to bed in earnest, retire for the night — it marks thy bedtime for the dawn.'
+        ? `Bedtime marked at ${clock(bedtimeIso)}. Get up by ${CONFIG.sleep.wakeByHour} o’clock for the Well-Rested bonus.`
+        : 'When you really go to bed, press “Retire for the night” — it records your bedtime for the morning’s Well-Rested check.'
     }</p>`;
   card.classList.remove('hidden');
 }

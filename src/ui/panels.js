@@ -105,7 +105,7 @@ function crownText() {
   const s = getState();
   if (s.coronationAt) {
     const d = new Date(s.coronationAt);
-    return `The realm hath its King — crowned ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;
+    return `The realm has its King — crowned ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;
   }
   const need = CONFIG.ranks.find((r) => r.title === 'King').totalLevels;
   return `The crown is not given — it is earned. ${totalLevels()} of ${need} virtue levels won.`;
@@ -120,8 +120,8 @@ function waitingBody(slot, q, strike = false) {
   const text = `<div class="quest-text">“${esc(q.text)}”</div>`;
   if (judgingFor === slot) {
     return `${text}
-      <p class="muted">The sage reads thy deed…</p>
-      <div class="row right"><button data-sage-cancel>Choose thyself</button></div>`;
+      <p class="muted">The sage is reading your deed…</p>
+      <div class="row right"><button data-sage-cancel>Choose yourself</button></div>`;
   }
   if (pickFor === slot) {
     const picks = Object.entries(STAT_NAMES)
@@ -135,7 +135,7 @@ function waitingBody(slot, q, strike = false) {
       ? shareXp(CONFIG.rewards[slotKind(slot)].xp, picked).map((g) => `${STAT_NAMES[g.stat]} +${g.xp}`).join(' · ')
       : 'Choose at least one.';
     return `${text}
-      <p class="muted">Which virtue did this deed train? Choose one — or each it truly trained, and the XP is shared among them.</p>
+      <p class="muted">Which virtue did this deed train? Choose one — or every one it really trained, and the XP is shared among them.</p>
       <div class="stat-pick">${picks}</div>
       <div class="row">
         <span class="grow muted" data-pick-share>${share}</span>
@@ -245,11 +245,11 @@ function deedBox(q, i) {
   const cls = ['cal-deed', keys[0] ? `v-${keys[0]}` : 'v-none', keys[1] ? `v2-${keys[1]}` : '', q.completed ? 'done' : '', calOpen === q ? 'open' : '']
     .filter(Boolean)
     .join(' ');
-  const tag = calJudging.has(q) ? 'the sage reads…' : keys.length ? keys.map((k) => STAT_NAMES[k]).join(' · ') : 'no virtue named';
+  const tag = calJudging.has(q) ? 'the sage is reading…' : keys.length ? keys.map((k) => STAT_NAMES[k]).join(' · ') : 'no virtue named';
   const where = q.where
     ? `<span class="cal-deed-where">${placeIcon(q.where)}${esc(q.where)}</span>`
     : !hasHour(q) && q.plan
-      ? `<span class="cal-deed-where">Thou hadst said: ${esc(q.plan)}</span>`
+      ? `<span class="cal-deed-where">You had said: ${esc(q.plan)}</span>`
       : '';
   const inner = `<span class="cal-deed-tag">${q.completed ? 'Done · ' : ''}${tag}</span>
       <span class="cal-deed-text">${esc(q.text)}</span>${where}`;
@@ -278,7 +278,7 @@ function deedDetail(q, i, date) {
       </div>
       <div class="cal-virtues"><span class="cal-label">Trains</span>${virtueToggles(keys, 'data-deed-virtue')}</div>
       <p class="muted cal-share" data-pick-share>${
-        calJudging.has(q) ? 'The sage reads thy deed…' : keys.length ? shareLine(keys) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
+        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
       }</p>
       <div class="row right cal-acts">
         <button class="tr-quiet" data-strike title="Take this deed down">Take down</button>
@@ -293,10 +293,10 @@ function deedDetail(q, i, date) {
 function addForm(h) {
   const judged = sageWillJudge(calDraft.text || '·');
   const ask = judged
-    ? 'The sage will name its virtue — its colour here. Or name it thyself:'
+    ? 'The sage will name its virtue — its color here. Or name it yourself:'
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
-      : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for thee.)';
+      : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for you.)';
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -331,10 +331,10 @@ function askSage(date, q) {
     } else
       toast(
         keyTrouble
-          ? 'The sage rejects thy key — see him in the Tome.'
+          ? 'The sage rejected your key — check it in the Tome.'
           : tooDear
-            ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue thyself.`
-            : 'The sage is silent. Name its virtue thyself.',
+            ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
+            : 'The sage is silent. Name its virtue yourself.',
         'grim'
       );
     if (open === 'board') renderBoard();
@@ -573,7 +573,7 @@ const REASON_HINTS = {
   big: 'make them smaller from the start — a first step, not the whole climb.',
   forgot: 'set each at an hour on the calendar, with its place — “3 PM, at the library.”',
   time: 'post fewer, or smaller — two done beat five begun.',
-  want: 'ask whether each is truly thine own goal, or one thou thinkest thou shouldst have.',
+  want: 'ask whether each one is really your own goal, or one you think you should have.',
 };
 
 const unfinishedKey = (u) => `${u.from}|${u.text}`;
@@ -596,7 +596,7 @@ function unfinishedBlock() {
         .map(([k, name]) => `<button data-reason="${k}" class="${st.reason === k ? 'chosen' : ''}" aria-pressed="${st.reason === k}">${name}</button>`)
         .join('');
       const act = st.shrinking
-        ? `<p class="muted">What is the smallest first piece of it? Something thou couldst start in two minutes.</p>
+        ? `<p class="muted">What is the smallest first piece of it? Something you could start in two minutes.</p>
           <div class="row">
             <input type="text" class="grow" data-shrink-input maxlength="120" value="${esc(st.draft ?? '')}"
               placeholder="e.g. just the first step of it..." />
@@ -610,7 +610,7 @@ function unfinishedBlock() {
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
-          ${u.plan ? `<p class="muted undone-plan">Thou hadst set it ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
+          ${u.plan ? `<p class="muted undone-plan">You had planned to do it ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
           ${nudge}
           <div class="undone-why"><span class="muted">Why didn’t it happen? <span class="opt">(optional)</span></span>
             <div class="stat-pick reason-pick">${reasons}</div></div>
@@ -627,7 +627,7 @@ function unfinishedBlock() {
     : '';
   return `
     <div class="quest-block undone-block" data-kind="undone">
-      <h2>Left Undone <span class="sub">no XP lost, whichever thou choosest</span></h2>
+      <h2>Left Undone <span class="sub">no XP lost, whichever you choose</span></h2>
       <p class="muted">Posted, and not done. A miss is a clue, not a crime — carry each to today, make it smaller, or let it go.</p>
       ${full ? `<p class="muted">Today’s board is full (${CONFIG.quests.dailyMax} deeds). Take one down, or let these go.</p>` : ''}
       ${rows}
@@ -727,13 +727,13 @@ function renderBoard() {
       kind: 'weekly',
       q: s.quests.weekly,
       sub: `+${r.weekly.xp} XP · +${r.weekly.coins} coins · resets Monday`,
-      placeholder: 'One greater labor for this week.',
+      placeholder: 'One bigger task for this week.',
     })}
     ${questSlot({
       kind: 'monthly',
       q: s.quests.monthly,
       sub: `+${r.monthly.xp} XP · +${r.monthly.coins} coins · resets the 1st`,
-      placeholder: 'One mighty campaign for this moon.',
+      placeholder: 'One big campaign for this month.',
     })}
     <div class="quest-block">
       <h2>The Epic Quest <span class="sub">the year&#8217;s great work</span></h2>
@@ -810,10 +810,10 @@ function bindBoard() {
         } else {
           toast(
             keyTrouble
-              ? 'The sage rejects thy key — see him in the Tome.'
+              ? 'The sage rejected your key — check it in the Tome.'
               : tooDear
-                ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose thyself.`
-                : 'The sage is silent. Choose thyself.',
+                ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
+                : 'The sage is silent. Choose yourself.',
             'grim'
           );
           openPicker(slot);
@@ -885,7 +885,7 @@ function deedDate(ymd) {
 }
 
 function deedRows(history) {
-  if (!history.length) return `<p class="muted">No deeds yet writ. The board awaits.</p>`;
+  if (!history.length) return `<p class="muted">No deeds written yet. The board is waiting.</p>`;
   return [...history]
     .reverse()
     .map((h) => {
@@ -922,7 +922,7 @@ function patternSection() {
   const p = dailyPattern(30);
   const posted = p.done + p.undone;
   if (!posted) {
-    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show thee where thy days go and where they slip.</p>`;
+    return `<p class="muted" data-pattern>No deeds yet to read a pattern from. Post them at the board — in a few days this will show you where your days go and where they slip.</p>`;
   }
   const rows = [
     `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
@@ -936,7 +936,7 @@ function patternSection() {
     if (plN >= 3 && unN >= 3) {
       const gap = pct(pl.done, plN) - pct(un.done, unN);
       if (gap >= 10) verdict = 'Deeds set at an hour get done — give every deed its hour.';
-      else if (gap <= -10) verdict = 'Thy hours aren’t holding — choose ones thou canst truly keep.';
+      else if (gap <= -10) verdict = 'Your hours aren’t holding — choose ones you can really keep.';
     }
     rows.push(`<div data-pattern-plans>
       <div class="kv"><span>Set at an hour</span><span class="v">${pl.done} of ${plN} done · ${pct(pl.done, plN)}%</span></div>
@@ -959,7 +959,7 @@ function patternSection() {
       <p class="muted">Try this: ${REASON_HINTS[why[0][0]]}</p>
     </div>`);
   } else if (p.undone) {
-    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show thee what most often stops thee.</p>`);
+    rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show you what stops you most often.</p>`);
   }
   return `<div data-pattern>${rows.join('')}</div>`;
 }
@@ -1003,7 +1003,7 @@ function renderTome() {
            <button class="primary" data-name-save>Keep it</button>
            <button class="tr-quiet" data-name-cancel>Leave it</button>
          </div>`
-      : `<div class="hero-name"><span data-hero-name>${esc(name)}</span><button class="tr-quiet" data-name-edit title="Write thy name anew">Rename</button></div>`;
+      : `<div class="hero-name"><span data-hero-name>${esc(name)}</span><button class="tr-quiet" data-name-edit title="Change your name">Rename</button></div>`;
   // the folk who know him by it
   const friends = folkMet('flaxwife') ? `<div class="kv"><span>Friends</span><span class="v">${esc(CONFIG.folk.flaxwife.name)}, of the flax garth</span></div>` : '';
 
@@ -1025,13 +1025,13 @@ function renderTome() {
     </div>
     <div class="sheet-section">
       <h2>Wealth</h2>
-      <div class="kv"><span>Coins (quest spoils)</span><span class="v">${s.coins}</span></div>
-      <p class="muted">Thy true hoard is counted at the Exchequer&#8217;s table.</p>
+      <div class="kv"><span>Coins (quest rewards)</span><span class="v">${s.coins}</span></div>
+      <p class="muted">Your real-life savings are kept at the Exchequer&#8217;s table.</p>
     </div>
     <div class="sheet-section">
       <h2>The Chronicle</h2>
       <div class="kv"><span>Streak</span><span class="v">${s.streak.current} days (best ${s.streak.best})</span></div>
-      <div class="kv"><span>Days walked this land</span><span class="v">${s.daysPlayed}</span></div>
+      <div class="kv"><span>Days played</span><span class="v">${s.daysPlayed}</span></div>
       <div class="kv"><span>Deeds recorded</span><span class="v">${s.history.length}</span></div>
       ${friends}
       <div class="deed-list">${deedRows(s.history)}</div>
@@ -1043,23 +1043,23 @@ function renderTome() {
           ? `<div class="deed-list journal">${journalEntries(s.chronicle)}</div>`
           : `<p class="muted">${
               sageEnabled()
-                ? 'The chronicler has yet to take up his pen. He writes of each week once it has ended.'
-                : 'Appoint the sage (below) and the chronicler will write of thy weeks in his own hand.'
+                ? 'The chronicler has not written anything yet. He writes about each week once it has ended.'
+                : 'Set up the sage (below) and the chronicler will write about your weeks in his own hand.'
             }</p>`
       }
     </div>
     <div class="sheet-section">
-      <h2>The Scribe</h2>
-      <p class="muted">Thy chronicle lives only in this browser. Keep a copy against misfortune.</p>
+      <h2>The Scribe <span class="sub">back up your save</span></h2>
+      <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
       ${
         getVow() && !pendingImport
-          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put thy vow in the copy too</label>
-            <p class="muted">Left out unless ticked. A copy restored without it leaves thy vow as it is.</p>`
+          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
+            <p class="muted">Left out unless ticked. Restoring a copy without it leaves your vow as it is.</p>`
           : ''
       }
       ${
         pendingImport
-          ? `<p>Replace thy current chronicle with “${esc(pendingImport.name)}”? All present progress yields to the copy.</p>
+          ? `<p>Replace your current save with “${esc(pendingImport.name)}”? All your current progress will be replaced by the copy.</p>
             <div class="row">
               <button class="primary" data-import-confirm>Restore the copy</button>
               <button data-import-cancel>Keep mine</button>
@@ -1072,8 +1072,8 @@ function renderTome() {
       }
     </div>
     <div class="sheet-section">
-      <h2>The Reins</h2>
-      <p class="muted">How sharply the camera answers thy mouse, touchpad and arrow keys. Kept to this browser, outside thy save.</p>
+      <h2>The Reins <span class="sub">camera speed</span></h2>
+      <p class="muted">How quickly the camera turns with your mouse, touchpad and arrow keys. Kept in this browser, outside your save.</p>
       <div class="stat-pick">
         ${CONFIG.mouse.feels
           .map(
@@ -1087,18 +1087,18 @@ function renderTome() {
       <h2>The Sage</h2>
       ${
         sageEnabled()
-          ? `<p class="muted">The sage is in thy service — he names the virtue of each deed thou
-              settest on the calendar (its colour), and of each bounty and campaign thou completest.
-              Thine own choice returns whenever he falters.</p>
+          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
+              on the calendar (its color there), and of each bounty and campaign you complete.
+              Whenever he can’t, you choose by hand.</p>
             ${sageCostLine()}
             <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
-          : `<p class="muted">Grant the sage a key (console.anthropic.com) and he will name the
-              virtue of each deed thou settest on the calendar — its colour there. The key stays in
-              this browser, outside thy save.</p>
+          : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
+              virtue of each deed you set on the calendar — its color there. The key stays in this
+              browser, outside your save.</p>
             ${sageCostLine()}
             <div class="row">
               <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
-              <button data-sage-set>Appoint</button>
+              <button data-sage-set>Use this key</button>
             </div>`
       }
     </div>
@@ -1106,11 +1106,11 @@ function renderTome() {
       <h2>The Proving Ground</h2>
       ${
         PROVING
-          ? `<p class="muted">Thou standest in the test world. Nothing done here touches thy true
-              chronicle. Press / for its commands.</p>
-            <div class="row right"><button data-world="true">Return to the true realm</button></div>`
+          ? `<p class="muted">You are in the test world. Nothing done here touches your real
+              save. Press / for its commands.</p>
+            <div class="row right"><button data-world="true">Return to the real game</button></div>`
           : `<p class="muted">A second world for trying things out: its own save, commands to set
-              anything, and days that pass when told to. Nothing done there touches this chronicle.</p>
+              anything, and days that pass when you tell them to. Nothing done there touches this save.</p>
             <div class="row right"><button data-world="test">Enter the test world</button></div>`
       }
     </div>`;
@@ -1151,7 +1151,7 @@ function renderTome() {
     a.download = `crownbound-save-${todayStr()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    toast('The scribe copies thy chronicle.', 'gold');
+    toast('Your save was copied to a file.', 'gold');
   });
 
   tomeBody.querySelector('[data-export-vow]')?.addEventListener('change', (e) => {
@@ -1165,7 +1165,7 @@ function renderTome() {
     if (!f) return;
     const text = await f.text();
     if (!isSaveText(text)) {
-      toast('That scroll is no chronicle of this realm.', 'grim');
+      toast('That file isn’t a save from this game.', 'grim');
       fileInput.value = '';
       return;
     }
@@ -1174,10 +1174,10 @@ function renderTome() {
   });
   tomeBody.querySelector('[data-import-confirm]')?.addEventListener('click', () => {
     if (importSave(pendingImport.text)) {
-      toast('The chronicle is restored. The realm awakens anew.', 'gold');
+      toast('Your save is restored. The game is reloading.', 'gold');
       setTimeout(() => location.reload(), 900);
     } else {
-      toast('That scroll is no chronicle of this realm.', 'grim');
+      toast('That file isn’t a save from this game.', 'grim');
       pendingImport = null;
       renderTome();
     }
@@ -1191,7 +1191,7 @@ function renderTome() {
     btn.addEventListener('click', () => {
       if (btn.dataset.feel === mouseFeelId()) return;
       setMouseFeel(btn.dataset.feel);
-      toast(`The reins are set ${btn.textContent.toLowerCase()}.`, '');
+      toast(`Camera speed set to ${btn.textContent.toLowerCase()}.`, '');
       renderTome();
     });
   }
@@ -1200,12 +1200,12 @@ function renderTome() {
     const k = tomeBody.querySelector('[data-sage-key]').value.trim();
     if (!k) return;
     setSageKey(k);
-    toast('The sage enters thy service.', 'gold');
+    toast('The sage is now working for you.', 'gold');
     renderTome();
   });
   tomeBody.querySelector('[data-sage-clear]')?.addEventListener('click', () => {
     setSageKey(null);
-    toast('The sage departs the village.', '');
+    toast('The sage leaves the village.', '');
     renderTome();
   });
 
@@ -1233,9 +1233,9 @@ function nightTime(iso) {
 }
 
 const NIGHT_TAGS = {
-  dawn: ['rose with the dawn', 'tag-gold'],
-  late: ['past the bell', 'tag-grim'],
-  unwitnessed: ['unwitnessed', ''],
+  dawn: ['well rested', 'tag-gold'],
+  late: ['up too late', 'tag-grim'],
+  unwitnessed: ['morning not logged', ''],
 };
 
 function renderLedger() {
@@ -1246,12 +1246,12 @@ function renderLedger() {
   const rows = week
     .map((n) => {
       const [tagText, tagClass] = NIGHT_TAGS[n.verdict] ?? ['—', ''];
-      let times = `abed ${nightTime(n.bed)}`;
+      let times = `in bed ${nightTime(n.bed)}`;
       if (n.wake) {
         const mins = Math.max(0, Math.round((new Date(n.wake) - new Date(n.bed)) / 60000));
-        times += ` · rose ${nightTime(n.wake)} · ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+        times += ` · up ${nightTime(n.wake)} · ${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
       } else {
-        times += ' · the morning went unmarked';
+        times += ' · no morning logged';
       }
       return `<div class="deed">
         <span class="deed-date">${nightDate(n.wake ?? n.bed)}</span>
@@ -1263,15 +1263,15 @@ function renderLedger() {
 
   ledgerBody.innerHTML = `
     <div class="sheet-section">
-      <p class="muted">Sleep in thy cot to mark the night; return with the dawn to mark the morning.
-      Seven hours abed and back by ${CONFIG.sleep.wakeByHour} o&#8217;clock earns the Well-Rested boon.</p>
+      <p class="muted">Sleep in your cot to log the night; come back in the morning to log the morning.
+      Seven hours in bed and back by ${CONFIG.sleep.wakeByHour} o&#8217;clock earns the Well-Rested bonus.</p>
       ${
         week.length
           ? `<div class="kv"><span>This week</span>
               <span class="v">${wellRested} of ${week.length} night${week.length === 1 ? '' : 's'} well-rested</span></div>
             <div class="deed-list">${rows}</div>`
-          : `<p class="muted" style="text-align:center; margin-top:14px">No nights yet recorded.
-              The cot awaits, and the dawn keeps its own tally.</p>`
+          : `<p class="muted" style="text-align:center; margin-top:14px">No nights recorded yet.
+              Sleep in your cot, and the morning will be counted.</p>`
       }
     </div>`;
 }
@@ -1289,7 +1289,7 @@ function warePic(item) {
   if (!hasWareLore(item.id)) return `<span class="ware-pic">${pic}</span>`;
   const open = openWares.has(item.id);
   return `<button class="ware-pic" data-more="${item.id}" aria-expanded="${open}"
-    title="Read more of ${item.name}">${pic}</button>`;
+    title="Read more about ${item.name}">${pic}</button>`;
 }
 
 // the words that unfold (or fold) a ware's "read more", after its flavor line
@@ -1340,7 +1340,7 @@ function renderShop() {
         else if (locked) action = `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`;
         else
           action = `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
-            title="${larderFull ? 'Thy chest&#8217;s larder is full.' : ''}">${item.price}c</button>`;
+            title="${larderFull ? 'The larder in your chest is full.' : ''}">${item.price}c</button>`;
         return `<div class="deed ware${locked ? ' locked' : ''}">
           ${warePic(item)}
           <span class="deed-text"><b>${item.name}</b> — <span class="muted">${item.flavor}</span>
@@ -1355,9 +1355,9 @@ function renderShop() {
 
   shopBody.innerHTML = `
     <div class="sheet-section">
-      <div class="kv"><span>Thy purse</span><span class="v">${s.coins} coins</span></div>
-      <p class="muted">The chapwoman deals in comfort and swagger. Virtue is not for sale, at any price.
-        Click a ware&#8217;s picture to read more of it.</p>
+      <div class="kv"><span>Your purse</span><span class="v">${s.coins} coins</span></div>
+      <p class="muted">The peddler sells comfort and swagger. Virtue is not for sale, at any price.
+        Click an item&#8217;s picture to read more about it.</p>
     </div>
     ${sections}`;
 
@@ -1367,12 +1367,12 @@ function renderShop() {
     btn.addEventListener('click', () => {
       const res = buyItem(btn.dataset.buy);
       if (res.ok) {
-        const where = res.item.id === 'loaf' ? ' It waits in thy chest at home.' : '';
+        const where = res.item.id === 'loaf' ? ' It’s waiting in your chest at home.' : '';
         toast(`${res.item.name} — bought and paid for.${where}`, 'gold');
         sfx.questDone();
         shopActions.onPurchase(res.item);
       } else if (res.why === 'coins') {
-        toast('Thy purse is too light for that.', 'grim');
+        toast('You don’t have enough coins for that.', 'grim');
       }
       renderShop();
     });
@@ -1406,9 +1406,9 @@ function renderRack() {
 
   rackBody.innerHTML = `
     <div class="sheet-section">
-      <div class="kv"><span>In thy hand</span><span class="v">${hung ? 'nothing' : inHand.name}</span></div>
-      <p class="muted">Thou carriest one weapon; the rest hang here on their pegs. Hang up the one
-        in hand to walk about empty-handed &#8212; but empty hands cannot swing.</p>
+      <div class="kv"><span>In your hand</span><span class="v">${hung ? 'nothing' : inHand.name}</span></div>
+      <p class="muted">You carry one weapon; the rest hang here on their pegs. Hang up the one
+        in your hand to walk around empty-handed &#8212; but you can&#8217;t swing with empty hands.</p>
     </div>
     <div class="sheet-section">
       <h2>Weapons</h2>
@@ -1418,7 +1418,7 @@ function renderRack() {
   for (const btn of rackBody.querySelectorAll('[data-wield]')) {
     btn.addEventListener('click', () => {
       if (wieldWeapon(btn.dataset.wield)) {
-        toast(`Thou takest down ${wieldedWeapon().name}.`, '');
+        toast(`You take down ${wieldedWeapon().name}.`, '');
         shopActions.onWield();
       }
       renderRack();
@@ -1426,7 +1426,7 @@ function renderRack() {
   }
   rackBody.querySelector('[data-hang]')?.addEventListener('click', () => {
     hangUpWeapon(true);
-    toast(`Thou hangest ${inHand.name} on its pegs.`, '');
+    toast(`You hang ${inHand.name} on its pegs.`, '');
     shopActions.onWield();
     renderRack();
   });
@@ -1442,7 +1442,7 @@ function renderChest() {
   const loaf = CONFIG.shop.items.find((i) => i.id === 'loaf');
   chestBody.innerHTML = `
     <div class="sheet-section">
-      <p class="muted">Thy weapons hang on the rack by the door.</p>
+      <p class="muted">Your weapons hang on the rack by the door.</p>
     </div>
     <div class="sheet-section">
       <h2>The Larder</h2>
@@ -1452,8 +1452,8 @@ function renderChest() {
           <div class="kv"><span>Loaves</span><span class="v">${loaves} of ${CONFIG.chest.larderCap}</span></div>
           <span class="muted">${
             loaves
-              ? 'A loaf mends every wound at once. Bread keeps; eat it when thou art hurt.'
-              : `Empty. The chapwoman sells loaves at her cart, ${hourWords(CONFIG.shop.opens)} till ${hourWords(CONFIG.shop.closes)}.`
+              ? 'A loaf heals every wound at once. Bread keeps; eat it when you’re hurt.'
+              : `Empty. The peddler sells loaves at her cart, ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`
           }</span>
           ${wareMoreLink(loaf)}
         </div>
@@ -1461,7 +1461,7 @@ function renderChest() {
       </div>
       <div class="row right">
         <button class="primary" data-eat ${!loaves || hale ? 'disabled' : ''}
-          title="${loaves && hale ? 'Thou art hale — bread keeps.' : ''}">Eat a loaf</button>
+          title="${loaves && hale ? 'You aren’t hurt — bread keeps.' : ''}">Eat a loaf</button>
       </div>
     </div>`;
 

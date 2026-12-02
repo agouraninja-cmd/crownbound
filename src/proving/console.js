@@ -61,7 +61,7 @@ function make(line) {
 
 function forget(name) {
   const own = ownCommands();
-  if (!Object.hasOwn(own, name)) return bad(name ? `Thou hast made no command called “${name}”.` : 'Forget which? forget <name>');
+  if (!Object.hasOwn(own, name)) return bad(name ? `You haven’t made a command called “${name}”.` : 'Forget which? forget <name>');
   delete own[name];
   localStorage.setItem(OWN_KEY, JSON.stringify(own));
   return ok(`“${name}” is forgotten.`);
@@ -84,12 +84,12 @@ function help() {
     }
     lines.push({ text: c.usage, note: c.about });
   }
-  lines.push({ text: 'Thy own commands', head: true });
+  lines.push({ text: 'Your own commands', head: true });
   const own = Object.entries(ownCommands());
   for (const [name, body] of own) lines.push({ text: name, note: body });
   if (!own.length) lines.push({ text: '', note: 'None yet.' });
   lines.push({ text: 'make <name> = <command>; <command>', note: 'Make one. $1, $2 stand for the words typed after it.' });
-  lines.push({ text: 'forget <name>', note: 'Unmake it.' });
+  lines.push({ text: 'forget <name>', note: 'Delete it.' });
   return lines;
 }
 
@@ -112,7 +112,7 @@ function runOne(words, depth) {
 
   const own = ownCommands();
   if (Object.hasOwn(own, name)) {
-    if (depth >= MAX_DEPTH) return [bad(`“${name}” goes round in circles.`)];
+    if (depth >= MAX_DEPTH) return [bad(`“${name}” goes around in circles.`)];
     return runLine(fillIn(own[name], args), depth + 1);
   }
   return [bad(`No such command: “${name}”. Type help to see them all.`)];

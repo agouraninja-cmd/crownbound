@@ -181,7 +181,7 @@ function nettles(c, u, v) {
 export default {
   id: 'flaxwife',
   name: 'The flax garth',
-  note: 'The flax garth — hemp taller than a man, flax in blue flower, dyed yarn drying under the eaves; the retting pit behind is smelt before it is seen.',
+  note: 'The flax garth — hemp taller than a man, flax in blue flower, dyed yarn drying under the eaves; you smell the flax-soaking pit before you see it.',
   build(c) {
     c.shell({ eave: 1.7, pitch: 51, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw' });
     // her door works: she goes in and out by it, and comes to it when it is knocked at. (`open` is how the

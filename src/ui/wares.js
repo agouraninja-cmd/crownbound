@@ -229,7 +229,7 @@ export function warePicture(id, label = '') {
 // the comforts' law, said once: home goods and trinkets are for looking at
 const COMFORT_ONLY =
   'Comfort, not virtue: like everything at the cart it earns no XP, no streak and no stamina. ' +
-  'What it gives is a home that looks lived in, and the purchase is written among thy deeds in the Tome.';
+  'What it gives is a home that looks lived in, and the purchase is recorded among your deeds in the Tome.';
 
 // a weapon's numbers, as the swing actually uses them (main.js applyPurchases)
 function weaponFacts(w) {
@@ -248,11 +248,11 @@ function ratLine(blows) {
 
 // how to carry a weapon again once another is in hand
 const RACK_SWAP =
-  'When thou carriest another weapon it hangs on the rack by thy door: go into thy hovel, stand ' +
+  'When you carry another weapon, this one hangs on the rack by your door: go into your hovel, stand ' +
   'at the rack, press E, and choose &#8220;Take up&#8221;.';
 
 // how a weapon reaches the hand — said at the cart, needless at home (rack or chest)
-const BOUGHT = (inChest) => (inChest ? '' : 'Once bought it goes straight to thy hand. ');
+const BOUGHT = (inChest) => (inChest ? '' : 'Once bought, it goes straight to your hand. ');
 
 const SWING =
   'Swing with the left mouse button or the F key (or a plain click where the mouse cannot be captured). ' +
@@ -261,8 +261,8 @@ const SWING =
 const LORE = {
   stick: {
     about:
-      'A crooked length of hazel with a rag wound round the grip. Every villager starts with one.',
-    use: () => `It is thy first weapon and is never lost. ${SWING} ${RACK_SWAP}`,
+      'A crooked length of hazel with a rag wrapped around the grip. Every villager starts with one.',
+    use: () => `It is your first weapon, and you can never lose it. ${SWING} ${RACK_SWAP}`,
     boon: () => {
       const f = weaponFacts(CONFIG.chest.stick);
       return `${f.damage} damage a blow, at a reach of ${f.reach}. ${ratLine(f.blows)}. It costs nothing and asks nothing.`;
@@ -288,13 +288,13 @@ const LORE = {
 
   quarterstaff: {
     about:
-      'Six feet of pale ash, shod with iron at both ends and wrapped for the hands at the middle. ' +
-      'A weapon for one who has trained for it.',
+      'Six feet of pale ash, capped with iron at both ends and wrapped for the hands in the middle. ' +
+      'A weapon for someone who has trained for it.',
     use: (item, inChest) => {
       const rank = CONFIG.ranks.find((r) => r.title === item.minRank);
       const gate =
         rank && !inChest
-          ? `The chapwoman sells it only to a ${rank.title} or better: ${rank.totalLevels} virtue levels in all, won by real deeds at the Quest Board. `
+          ? `The peddler sells it only to a ${rank.title} or higher: ${rank.totalLevels} virtue levels in all, won by real deeds at the Quest Board. `
           : '';
       return `${gate}${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`;
     },
@@ -303,62 +303,62 @@ const LORE = {
       const stick = weaponFacts(CONFIG.chest.stick);
       return (
         `${f.damage} damage a blow and a longer reach (${f.reach}, the stick's is ${stick.reach}), ` +
-        `so thou canst strike from a little farther off. ${ratLine(f.blows)}. A swing still costs ` +
+        `so you can strike from a little farther away. ${ratLine(f.blows)}. A swing still costs ` +
         `${CONFIG.stamina.attackCost} stamina.`
       );
     },
   },
 
   rug: {
-    about: 'Wool dyed madder red, bordered dark at both ends, with a gold lozenge at its heart.',
+    about: 'Wool dyed deep red with madder root, with dark bands at both ends and a gold diamond in the middle.',
     use: () =>
-      'Nothing to do but buy it: it is laid at once on the floor of thy hovel, between the cot and the hearth. Step inside to see it.',
+      'Nothing to do but buy it: it is laid right away on the floor of your hovel, between the cot and the hearth. Step inside to see it.',
     boon: () => COMFORT_ONLY,
   },
 
   door: {
     about: 'A pot of oxblood paint and a good brush, for a door that has only ever been bare boards.',
-    use: () => 'Bought, it goes on at once: thy hovel&#8217;s door turns oxblood red.',
+    use: () => 'As soon as you buy it, the paint goes on: your hovel&#8217;s door turns oxblood red.',
     boon: () => COMFORT_ONLY,
   },
 
   window: {
     about:
-      'A real pane of glass in an oak frame with a cross mullion, hauled from the city unbroken. ' +
+      'A real pane of glass in an oak frame, split into four by a wooden cross, carried from the city without a crack. ' +
       'Glass is a luxury few peasants ever own.',
-    use: () => 'Bought, it is glazed at once into the little window beside thy hovel&#8217;s door.',
+    use: () => 'As soon as you buy it, it is fitted into the little window beside your hovel&#8217;s door.',
     boon: () => COMFORT_ONLY,
   },
 
   garden: {
     about: 'Seed, string and a spade&#8217;s worth of work: a little kitchen plot of cabbages and seedlings.',
     use: () =>
-      'Bought, it is dug at once along the side wall of thy hovel. It is there to look on: it is not ' +
-      'worked like the miller&#8217;s strip and yields no crop. (For a wage, the miller&#8217;s strip pays.)',
+      'As soon as you buy it, it is dug along the side wall of your hovel. It is there to look at: you don&#8217;t ' +
+      'work it like the miller&#8217;s strip, and it grows no crop. (For a wage, work the miller&#8217;s strip.)',
     boon: () => COMFORT_ONLY,
   },
 
   loaf: {
-    about: 'A round of brown bread from the chapwoman&#8217;s basket, scored and dusted with flour. Bread keeps.',
+    about: 'A round loaf of brown bread from the peddler&#8217;s basket, scored and dusted with flour. Bread keeps.',
     use: () =>
-      `Each loaf goes to the larder of the chest by thy cot, which holds ${CONFIG.chest.larderCap}; ` +
-      'the chapwoman will not sell bread to a full larder. When thou art hurt, go into thy hovel, ' +
+      `Each loaf goes into the larder of the chest by your cot, which holds ${CONFIG.chest.larderCap}; ` +
+      'the peddler won&#8217;t sell bread to a full larder. When you are hurt, go into your hovel, ' +
       'stand at the chest, press E to open it, and choose &#8220;Eat a loaf&#8221;.',
     boon: () =>
-      `A loaf mends every wound at once, back to the full ${CONFIG.player.maxHp} HP. It mends health ` +
-      'and nothing more (no XP, no stamina) and cannot be eaten while thou art hale. Unlike the rest ' +
-      'of the cart, loaves may be bought again and again.',
+      `A loaf heals every wound at once, back to the full ${CONFIG.player.maxHp} HP. It restores health ` +
+      'and nothing else (no XP, no stamina), and it can&#8217;t be eaten while you are unhurt. Unlike everything ' +
+      'else at the cart, loaves can be bought again and again.',
   },
 
   trophy: {
     about: 'A granary rat, stuffed and mounted on a wooden shield. It stares.',
-    use: () => 'Bought, it hangs at once on the wall of thy hovel, above the pot shelf.',
+    use: () => 'As soon as you buy it, it hangs on the wall of your hovel, above the pot shelf.',
     boon: () => COMFORT_ONLY,
   },
 
   lantern: {
-    about: 'A candle burning in an iron lantern with horn panes, hung from a bracket.',
-    use: () => 'Bought, it hangs at once beside thy hovel&#8217;s door, lit and glowing warm.',
+    about: 'A candle burning in an iron lantern with panes of thin horn, hung from a bracket.',
+    use: () => 'As soon as you buy it, it hangs beside your hovel&#8217;s door, lit and glowing warm.',
     boon: () => COMFORT_ONLY,
   },
 };
@@ -379,7 +379,7 @@ export function wareLore(item, inChest = false) {
         <p class="ware-about">${lore.about}</p>
         <h3>How to use it</h3>
         <p>${lore.use(item, inChest)}</p>
-        <h3>What it does for thee</h3>
+        <h3>What it does for you</h3>
         <p>${lore.boon(item)}</p>
       </div>
     </div>`;
