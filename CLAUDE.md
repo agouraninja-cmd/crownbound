@@ -3471,6 +3471,32 @@ headlessly; everything else covered by the regression suite below.
   the owner's screen; never tried against the real Anthropic API or a real microphone (no key, no
   microphone in the container).
 
+- [x] Post-v1 — "The Mountain Campus and the Library under the Falls" (2026-12-02, the owner's
+  second message of the day): the professors on Sonnet 5.5 at medium effort; the horse kept at 150
+  coins; no stamina spent and no fighting at Highstrand (his stick slung on his back). The campus
+  rebuilt INTO the summit: terraces at five levels with retaining walls and the crag's faces between
+  them, a grand stair from the gate terrace up to the lawn, the halls still to come on terraces and
+  a knob of their own, an east platform on arched piers, bridges and footbridges, eight look-outs
+  that name what is in sight (Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river,
+  the Brackenwood). A waterfall from the crag into a pond he can swim in, with a diving rock at two
+  heights; the stream it spills into goes over the mountain's western edge and down to a river. The
+  player wades, swims (breaststroke, the crawl), ducks under, climbs out and dives head first. The
+  Library under the Falls, carved into the rock behind the falls, reached three ways (swimming under
+  the falls, the ledge through them, the dry door to their right): ten class shelves whose books are
+  the classes' own lessons, Further Reading (free real books and courses), study carrels with review
+  cards, computers (a free workbench) and printers whose papers are kept, read, downloaded — made to
+  be handed between players one day — and the librarian, Aldous Penn. The Library Keep became the
+  Belvedere. The campus's sky is turned to its own compass (createSky `turn`). Built by four agents
+  in worktrees and merged. No saveVersion bump (`papers`, `library` optional). Verified (cloud
+  container, headless Chromium, `SMOKE_WAIT=load`): the `university` scenario end to end with all the
+  new parts (it failed once on its own route through the grotto's pool, fixed); campus-node.mjs (18
+  walks, 2,820 places × 8 ways, every cliff refused); the swim, library and libui benches and
+  libui.node.mjs; lessons-check; and, after the player's and camera's changes, the render, `walk`,
+  `body`, `keys`, `combat`, `hearth`, `house`, `sky`, `map`, `proving`, `spent`, `farm` and `plough` (all 13 first time). Not yet seen on the
+  owner's screen; the splash and stroke sounds untested by ear; 19 of the 22 further-reading links
+  could not be fetched from the container (its network allows few hosts). Details: "The Mountain
+  Campus and the Library under the Falls" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
