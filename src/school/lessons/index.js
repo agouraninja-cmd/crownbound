@@ -122,6 +122,10 @@ import { CS203 } from './cs203.js';
 import { CS301 } from './cs301.js';
 import { CS302 } from './cs302.js';
 import { CS303 } from './cs303.js';
+import { ENG101 } from './eng101.js';
+import { ENG102 } from './eng102.js';
+import { ENG103 } from './eng103.js';
+import { ENG104 } from './eng104.js';
 import { ENG201 } from './eng201.js';
 import { ENG202 } from './eng202.js';
 import { ENG203 } from './eng203.js';
@@ -140,6 +144,10 @@ export const LESSONS = {
   cs301: CS301,
   cs302: CS302,
   cs303: CS303,
+  eng101: ENG101,
+  eng102: ENG102,
+  eng103: ENG103,
+  eng104: ENG104,
   eng201: ENG201,
   eng202: ENG202,
   eng203: ENG203,

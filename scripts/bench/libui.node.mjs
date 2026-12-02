@@ -63,13 +63,13 @@ for (const c of CLASSES) {
     if (!md.includes(ch.title) || !md.includes(ch.recap[0]) || !md.includes(ch.words[0].term) || !md.includes(ch.homework.deed)) bad.push(`${ch.id} markdown`);
   }
 }
-ok(`all 51 chapters compile with their content (${pages} pages, ${extras} boxes)`, chapters === 51 && !bad.length, bad.slice(0, 6).join('; '));
+ok(`all 101 chapters compile with their content (${pages} pages, ${extras} boxes)`, chapters === 101 && !bad.length, bad.slice(0, 6).join('; '));
 ok('chapterOf finds a lesson', books.chapterOf('cs202-3')?.chapter.n === 3 && books.chapterOf('cs202-3').book.code === 'CS 202');
 ok('chapterOf refuses a stranger', books.chapterOf('cs999-1') === null && books.compileBook('nope') === null);
 
 // where he is
 ok('a newcomer is on CS 101', books.currentClass({ done: [] }) === 'cs101');
-ok('general education starts with its own', books.currentClass({ done: [], track: 'gened' }) === 'cs101');
+ok('general education starts with its own (ENG 101 first since English opened)', books.currentClass({ done: [], track: 'gened' }) === 'eng101');
 ok('a class begun is the class', books.currentClass({ done: ['cs102-1'] }) === 'cs102');
 ok('a lesson left wins', books.currentClass({ done: ['cs102-1'], resume: { lesson: 'cs103-2' } }) === 'cs103');
 const all101 = lessonsOf('cs101').map((l) => l.id);
