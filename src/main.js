@@ -44,7 +44,7 @@ import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen } from './school/session.js';
 import { COUNSELOR } from './school/catalogue.js';
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES } from './state/state.js';
+import { whereAmI, setWhereAmI, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers } from './state/state.js';
 
 const { messages: bootMessages } = loadState();
 initMirror(); // dev-only: shadow the save to saves/crownbound-save.json (adopts it on an empty boot; never in the test world)
@@ -1466,6 +1466,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
 let seatedRoom = null; // the classroom whose desk he sits at
+let seatedAt = null; // a seat in the library he sits at: { kind: 'carrel' | 'computer', index, printer }
+let librarianSpeaking = false;
+const tray = []; // per printer: the ids of the papers printed there, in the order their sheets come out
 let arrivedAt = null; // where he was set down in this place (the way back is offered once he has walked off it)
 
 // the ground under (x, z) in the place he is in
@@ -1499,6 +1502,8 @@ function enterPlace(id, p, from = null) {
   place = id;
   away = p;
   seatedRoom = null;
+  seatedAt = null;
+  tray.length = 0;
   (p ? p.scene : scene).add(player.mesh.group);
   if (p) {
     player.groundAt = p.groundAt;
@@ -1618,6 +1623,7 @@ function arriveAtCampus() {
 // ---------- in a place beyond ----------
 
 function stepAway(dt) {
+  if (seatedAt && player.mode !== 'desk') seatedAt = null;
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
   if (waymark === 'hall' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15) waymark = null; // in at the door: found
   if (!isUiOpen()) {
@@ -1645,11 +1651,14 @@ function stepScholars(dt) {
   const C = away.counselor;
   C.update(dt, { gaze: near(C, 8) ? headAt : null, speak: counselorSpeaking });
   for (const [room, t] of Object.entries(away.teachers)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
+  const L = away.library?.librarian;
+  if (L) L.update(dt, { gaze: near(L, 8) ? headAt : null, speak: librarianSpeaking });
 }
 
 // the nearest thing E would do here, on his own floor
 function nearestAway() {
   if (player.mode === 'desk' && seatedRoom) return { id: 'desk-again', label: 'another lesson <span class="muted">(W A S D — stand up)</span>', x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
+  if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${seatedAt.kind === 'carrel' ? 'study' : 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
   let best = null;
   let bestD = Infinity;
   for (const s of away.spots) {
@@ -1672,6 +1681,11 @@ function spotLabel(s) {
   if (s.id === 'counselor') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
   if (s.kind === 'teacher') return `talk with ${ROOM_TEACHERS[s.room]}`;
   if (s.id === 'dealer') return 'talk with the horse dealer';
+  if (s.id === 'librarian') return metProfessor('librarian') ? `talk with ${schoolUi?.LIBRARIAN?.short ?? 'the librarian'}` : 'talk with the librarian';
+  if (s.kind === 'printer') {
+    const n = away?.library?.printers?.[s.index]?.waiting?.() ?? 0;
+    return n ? `collect your paper${n > 1 ? ` (${n} in the tray)` : ''}` : 'the printer';
+  }
   if (s.id === 'horse') return `your horse${horseName() ? `, ${escHtml(horseName())}` : ''} — ride`;
   return s.label;
 }
@@ -1691,6 +1705,73 @@ function actAway(a) {
   } else if (a.id === 'horse' || a.id === 'gate' || a.id === 'north-road' || a.id === 'south-road') chooseRoad(a.id);
   else if (a.id === 'dealer') talkWithDealer();
   else if (a.kind === 'view') lookOut(a);
+  else if (a.kind === 'shelf') overlay(() => schoolUi.openShelf(a.shelf));
+  else if (a.kind === 'carrel' || a.kind === 'computer') sitInLibrary(a);
+  else if (a.id === 'seat-again') useLibrarySeat();
+  else if (a.kind === 'printer') collectPaper(a.index);
+  else if (a.id === 'librarian') talkWithLibrarian();
+}
+
+// ---------- the Library under the Falls ----------
+// The building is campus/library.js; what its shelves, carrels, computers and
+// printers do is the school's (school/library.js, workbench.js, papers.js).
+
+// a carrel (to study) or a computer (the workbench): he sits, the eye comes
+// round over his shoulder, and the sheet opens; standing up is a movement key
+async function sitInLibrary(spot) {
+  const list = away.library?.seats?.[spot.kind === 'carrel' ? 'carrels' : 'computers'];
+  const seat = list?.[spot.seat];
+  if (!seat || !player.sitAtDesk({ ...seat })) return;
+  seatedAt = { kind: spot.kind, index: spot.seat, printer: spot.printer ?? 0 };
+  showPrompt(null);
+  orbitCam.glideTo(seat.facing + Math.PI, 0.14, 0.8);
+  orbitCam.zoomTo(3);
+  orbitCam.setGaze(0.95);
+  await wait(750);
+  if (player.mode === 'desk' && seatedAt && !isPanelOpen() && !visiting && !travelling) useLibrarySeat();
+}
+
+function useLibrarySeat() {
+  if (!seatedAt || !schoolUi) return;
+  if (seatedAt.kind === 'carrel') {
+    overlay(() => schoolUi.openStudy());
+    return;
+  }
+  const printer = seatedAt.printer;
+  overlay(() => schoolUi.openWorkbench({ printerName: 'the printer by the computers', onPrint: (paper) => printPaper(paper, printer) }));
+}
+
+// Printed: the paper is his at once (kept in the save, so nothing he wrote is
+// lost if he never goes to the tray), and the printer puts the sheet out for
+// him to collect. The tray itself is not saved.
+function printPaper(paper, i) {
+  const kept = addPaper(paper);
+  if (!kept) return;
+  const pr = away?.library?.printers?.[i];
+  if (!pr) return;
+  (tray[i] ??= []).push(kept.id);
+  pr.feed({ title: kept.title }, () => {});
+}
+
+function collectPaper(i) {
+  const pr = away.library?.printers?.[i];
+  if (!pr || !pr.waiting()) {
+    toast('The printer is idle. Print something from one of the computers.', '');
+    return;
+  }
+  pr.take();
+  const id = tray[i]?.shift();
+  const paper = papers().find((p) => p.id === id);
+  sfx.page?.();
+  toast(paper ? `You take “${paper.title}” from the tray. It’s in your notebook — press N, then Papers.` : 'You take the paper from the tray.', '');
+  if (paper) overlay(() => schoolUi.openPapers({ id }));
+}
+
+async function talkWithLibrarian() {
+  const L = away.library?.librarian;
+  if (!L) return;
+  await talkTo(L, () => schoolUi.talkWithLibrarian({ onVoice: (who, on) => (librarianSpeaking = on) }));
+  librarianSpeaking = false;
 }
 
 // A viewpoint (campus.js, kind 'view'): he turns to the view, the eye swings
