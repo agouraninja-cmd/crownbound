@@ -12,7 +12,8 @@ import { createBoard } from '../../school/board.js';
 // round tower at each corner, battlements and a copper dome; four
 // classrooms, two on each floor, each with its professor, its slate board and
 // six desks; a grand stair up to a gallery; and from the north room upstairs
-// a bridge hung with ivy, over the path, to the Library Keep's reading room.
+// a bridge hung with ivy, over the path, to the Belvedere: a lookout tower with
+// a small reading room and a stair up to its roof.
 //
 // It stands square to the campus's grid, its front to the west (−x) on the
 // Great Lawn. Everything is in campus coordinates (campus.js).
@@ -39,9 +40,13 @@ export const HALL = {
   door: { z0: -2.3, z1: 0.3, top: 3.7 }, // the great door, in the front wall
   roomDoor0: { x0: 26.3, x1: 28.3 }, // the classrooms' doors off the entrance hall, downstairs…
   roomDoor1: { x0: 39.6, x1: 41.6 }, // …and off the gallery, upstairs
-  keep: { x0: 35, x1: 45, z0: 27, z1: 37 }, // the Library Keep
+  keep: { x0: 35, x1: 45, z0: 27, z1: 37 }, // the Belvedere (its old id, the keep, is kept)
   bridge: { x0: 38.7, x1: 41.3 },
 };
+
+// the Belvedere's stair up inside its west wall, the hole in its roof over the stair's head, the roof
+// (the roof sits 0.4 under the walls' top, and the battlements are low: a parapet to look out over)
+export const BELVEDERE = { stair: { x0: 35.6, x1: 37.1, z0: 28.4, z1: 35.6 }, hole: { z0: 33.0 }, roof: 10.0 };
 
 // which professor teaches in which room, and where the room is
 const ROOM_AT = {
@@ -145,7 +150,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   raise({
     axis: 'z', at: H.x0 + H.t / 2, from: H.z0, to: H.z1, y0: 0, y1: H.roof, t: H.t,
     openings: [DOOR, win(-13.2, 1.35, W0), win(-9.0, 1.35, W0), win(7.0, 1.35, W0), win(11.2, 1.35, W0), win(-13.2, 1.35, W1), win(-9.0, 1.35, W1), win(7.0, 1.35, W1), win(11.2, 1.35, W1),
-      { a0: -4.6, a1: -3.4, b0: H.floor1 + 0.6, b1: H.floor1 + 3.3, arch: true }, { a0: 1.4, a1: 2.6, b0: H.floor1 + 0.6, b1: H.floor1 + 3.3, arch: true }, { a0: -1.75, a1: -0.25, b0: H.floor1 + 0.4, b1: H.floor1 + 3.4, arch: true }],
+      { a0: -4.6, a1: -3.4, b0: H.floor1 + 0.6, b1: H.floor1 + 3.3, arch: true }, { a0: 1.4, a1: 2.6, b0: H.floor1 + 0.6, b1: H.floor1 + 3.3, arch: true }, { a0: H.door.z0, a1: H.door.z1, b0: H.floor1 + 0.4, b1: H.floor1 + 3.4, arch: true }],
   });
   // the back (x = x1): the boards hang inside it; one tall window from the gallery, out over the sea
   raise({ axis: 'z', at: H.x1 - H.t / 2, from: H.z0, to: H.z1, y0: 0, y1: H.roof, t: H.t, openings: [{ a0: -1.8, a1: -0.2, b0: H.floor1 + 0.7, b1: H.floor1 + 3.3, arch: true }] });
@@ -327,7 +332,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     lights.push(l2);
   }
 
-  // ---------- the bridge to the Library Keep ----------
+  // ---------- the bridge to the Belvedere ----------
   const K = H.keep;
   const B = HALL.bridge;
   {
@@ -373,10 +378,14 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     }
   }
 
-  // ---------- the Library Keep ----------
+  // ---------- the Belvedere ----------
+  // A lookout tower on the hall terrace's southern bastion, over the bridge from
+  // the hall's upstairs: a small reading room, and a stair up inside its west
+  // wall to the roof, where the battlements look out over the lake and the sea.
   {
     floors.slab({ minX: K.x0, maxX: K.x1, minZ: K.z0, maxZ: K.z1, y: H.floor1 });
     const top = 10.4;
+    const R = BELVEDERE;
     const KW = { b0: H.floor1 + 0.9, b1: H.floor1 + 3.4 };
     // south: the bridge's door upstairs; a shut door below to the path
     raise({ axis: 'x', at: K.z0 + 0.3, from: K.x0, to: K.x1, y0: 0, y1: top, t: 0.6, openings: [{ a0: B.x0, a1: B.x1, b0: H.floor1, b1: H.floor1 + 2.8, arch: true }] });
@@ -384,34 +393,78 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     raise({ axis: 'z', at: K.x0 + 0.3, from: K.z0, to: K.z1, y0: 0, y1: top, t: 0.6, openings: [{ a0: 31.2, a1: 32.8, b0: KW.b0, b1: KW.b1, arch: true }, { a0: 31, a1: 33, b0: 0, b1: 2.6, arch: true }] });
     raise({ axis: 'z', at: K.x1 - 0.3, from: K.z0, to: K.z1, y0: 0, y1: top, t: 0.6, openings: [{ a0: 30.9, a1: 33.1, b0: KW.b0 - 0.4, b1: KW.b1 + 0.6, arch: true }] });
     doorLeaf(g, { axis: 'z', at: K.x0 + 0.05, a0: 31, a1: 33, b0: 0, b1: 2.6, open: 0 });
-    // its floors: the reading room's boards, and the roof
+    // its floors: the reading room's boards
     g.add(mesh(box(K.x1 - K.x0 - 1.2, 0.3, K.z1 - K.z0 - 1.2), SAND_DARK, { x: (K.x0 + K.x1) / 2, y: H.floor1 - 0.15, z: (K.z0 + K.z1) / 2 }));
     for (let i = 0; i < 20; i++) {
       const z = K.z0 + 0.6 + ((K.z1 - K.z0 - 1.2) * (i + 0.5)) / 20;
       g.add(mesh(box(K.x1 - K.x0 - 1.2, 0.04, (K.z1 - K.z0 - 1.2) / 20 - 0.02), stoneTone(rng, OAK, 0.05), { x: (K.x0 + K.x1) / 2, y: H.floor1 - 0.01, z }));
     }
-    g.add(mesh(box(K.x1 - K.x0, 0.4, K.z1 - K.z0), SAND_DARK, { x: (K.x0 + K.x1) / 2, y: 9.0, z: (K.z0 + K.z1) / 2 }));
+    // the stair up the inside of the west wall, from the reading room to the roof, and its landing
+    floors.ramp({ minX: R.stair.x0, maxX: R.stair.x1, minZ: R.stair.z0, maxZ: R.stair.z1, axis: 'z', y0: H.floor1, y1: R.roof });
+    floors.slab({ minX: R.stair.x0, maxX: R.stair.x1, minZ: R.stair.z1, maxZ: K.z1 - 0.6, y: R.roof });
+    {
+      const n = 14;
+      const run = R.stair.z1 - R.stair.z0;
+      for (let i = 0; i < n; i++) {
+        const z0 = R.stair.z0 + (run * i) / n;
+        const t = H.floor1 + ((R.roof - H.floor1) * (i + 1)) / n;
+        g.add(mesh(box(R.stair.x1 - R.stair.x0, t - H.floor1 + 0.02, run / n + 0.01), stoneTone(rng, SAND_LIGHT, 0.03), { x: (R.stair.x0 + R.stair.x1) / 2, y: (H.floor1 + t) / 2 - 0.01, z: z0 + run / n / 2 }));
+      }
+      g.add(mesh(box(R.stair.x1 - R.stair.x0, 0.3, K.z1 - 0.6 - R.stair.z1), SAND_LIGHT, { x: (R.stair.x0 + R.stair.x1) / 2, y: R.roof - 0.15, z: (R.stair.z1 + K.z1 - 0.6) / 2 }));
+      // its open side: a wall to the floor with a rail on top (he steps on only at its foot);
+      // up on the roof, a balustrade round the hole over its head
+      solid(R.stair.x1, R.stair.x1 + 0.16, R.stair.z0 + 0.9, R.hole.z0, H.floor1 - 0.2, R.roof - 0.6);
+      solid(R.stair.x1, R.stair.x1 + 0.16, R.hole.z0, R.stair.z1, H.floor1 - 0.2, R.roof + 1.1);
+      solid(R.stair.x0, R.stair.x1, R.hole.z0 - 0.16, R.hole.z0, R.roof - 0.4, R.roof + 1.1);
+      balustrade(g, { axis: 'z', at: R.stair.x1 + 0.08, from: R.hole.z0, to: R.stair.z1 - 0.1, y: R.roof, rng });
+      balustrade(g, { axis: 'x', at: R.hole.z0 - 0.08, from: R.stair.x0 + 0.1, to: R.stair.x1, y: R.roof, rng });
+      for (let i = 0; i < 6; i++) {
+        const z0 = R.stair.z0 + 0.9 + ((R.hole.z0 - R.stair.z0 - 0.9) * i) / 6;
+        const z1 = z0 + (R.hole.z0 - R.stair.z0 - 0.9) / 6;
+        const h = H.floor1 + ((R.roof - H.floor1) * (z1 - R.stair.z0)) / (R.stair.z1 - R.stair.z0);
+        g.add(mesh(box(0.16, h - H.floor1 + 0.9, z1 - z0), stoneTone(rng, SAND, 0.03), { x: R.stair.x1 + 0.08, y: (H.floor1 + h + 0.9) / 2, z: (z0 + z1) / 2 }));
+        g.add(mesh(box(0.26, 0.1, z1 - z0 + 0.02), SAND_LIGHT, { x: R.stair.x1 + 0.08, y: h + 0.95, z: (z0 + z1) / 2 }));
+      }
+    }
+    // the roof: paved, open over the stair's head, the battlements its parapet
+    floors.slab({ minX: R.stair.x1, maxX: K.x1 - 0.6, minZ: K.z0 + 0.6, maxZ: K.z1 - 0.6, y: R.roof });
+    floors.slab({ minX: K.x0 + 0.6, maxX: R.stair.x1, minZ: K.z0 + 0.6, maxZ: R.hole.z0, y: R.roof });
+    const roofAt = (x0, x1, z0, z1) => {
+      g.add(mesh(box(x1 - x0, 0.4, z1 - z0), PLASTER, { x: (x0 + x1) / 2, y: R.roof - 0.2, z: (z0 + z1) / 2 }));
+      for (let x = x0; x < x1 - 0.05; x += 1.2) {
+        for (let z = z0; z < z1 - 0.05; z += 1.2) {
+          const w = Math.min(1.2, x1 - x);
+          const d = Math.min(1.2, z1 - z);
+          g.add(mesh(box(w - 0.03, 0.04, d - 0.03), stoneTone(rng, (Math.round(x / 1.2) + Math.round(z / 1.2)) % 2 ? PAVING : PAVING_DARK, 0.03), { x: x + w / 2, y: R.roof + 0.01, z: z + d / 2, shadow: false }));
+        }
+      }
+    };
+    roofAt(R.stair.x1, K.x1 - 0.6, K.z0 + 0.6, K.z1 - 0.6);
+    roofAt(K.x0 + 0.6, R.stair.x1, K.z0 + 0.6, R.hole.z0);
+    // the roof's own furniture: pots of flowers, a flagpole with the university's colours
+    for (const [x, z] of [[43.8, 28.2], [37.8, 28.2]]) flowerPot(g, { x, y: R.roof, z, r: 0.42, rng, bloom: x > 40 ? 0xe0679a : 0xf4efe2 });
+    solid(43.3, 44.4, 27.6, 28.7, R.roof - 0.2, R.roof + 1.5);
+    solid(37.3, 38.3, 27.6, 28.7, R.roof - 0.2, R.roof + 1.5);
+    g.add(mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 6), OAK_DARK, { x: 40.8, y: R.roof + 2.1, z: 28.0 }));
+    g.add(mesh(box(1.6, 0.9, 0.04), CLOTH_TEAL, { x: 41.62, y: R.roof + 3.7, z: 28.0, shadow: false }));
+    g.add(mesh(box(0.5, 0.5, 0.05), CLOTH_GOLD, { x: 41.62, y: R.roof + 3.75, z: 28.0, shadow: false }));
+    solid(40.65, 40.95, 27.85, 28.15, R.roof - 0.2, R.roof + 4);
     for (const [axis, at, from, to] of [['x', K.z0, K.x0, K.x1], ['x', K.z1, K.x0, K.x1], ['z', K.x0, K.z0, K.z1], ['z', K.x1, K.z0, K.z1]]) {
       course(g, { axis, at, from, to, y: 0.15, h: 0.3, t: 0.84, color: SAND_DARK });
       course(g, { axis, at, from, to, y: H.floor1 - 0.2, h: 0.22, t: 0.76 });
-      battlements(g, { axis, at, from: from + 1.1, to: to - 1.1, y: top, t: 0.5, rng });
+      battlements(g, { axis, at, from: from + 1.1, to: to - 1.1, y: top, t: 0.5, h: 0.5, rng });
       vines.push(...drape(axis === 'x' ? [from + 1.2, at + (at === K.z0 ? -0.4 : 0.4)] : [at + (at === K.x0 ? -0.4 : 0.4), from + 1.2], axis === 'x' ? [to - 1.2, at + (at === K.z0 ? -0.4 : 0.4)] : [at + (at === K.x0 ? -0.4 : 0.4), to - 1.2], top, axis === 'x' ? [0, at === K.z0 ? -1 : 1] : [at === K.x0 ? -1 : 1, 0], { every: 0.6, len: [1.0, 4.5], rng, gaps: 0.45 }));
     }
     for (const [x, z] of [[K.x0, K.z0], [K.x1, K.z0], [K.x0, K.z1], [K.x1, K.z1]]) {
       colliders.push(roundTower(g, { x, z, r: 1.25, y0: 0, y1: 12.2, cap: 'cone', rng, slits: 3, seg: 10 }));
       boxes.push({ minX: x - 1.2, maxX: x + 1.2, minY: 0, maxY: 15, minZ: z - 1.2, maxZ: z + 1.2 });
     }
-    // the reading room: books on every wall, a reading desk, a window seat over the sea
+    // the reading room: books on the walls, a reading desk, a window seat over the sea
     const y = H.floor1;
-    bookcase(g, { x: K.x0 + 0.65, z: 35.2, y, w: 2.2, h: 3.0, face: 'px', rng });
-    bookcase(g, { x: K.x0 + 0.65, z: 28.9, y, w: 1.6, h: 3.0, face: 'px', rng });
-    bookcase(g, { x: 36.6, z: K.z1 - 0.65, y, w: 2.4, h: 3.0, face: 'nz', rng });
     bookcase(g, { x: 43.2, z: K.z1 - 0.65, y, w: 2.0, h: 3.0, face: 'nz', rng });
-    bookcase(g, { x: 36.4, z: K.z0 + 0.65, y, w: 1.9, h: 3.0, face: 'pz', rng });
+    bookcase(g, { x: 40.0, z: K.z1 - 0.65, y, w: 1.6, h: 0.9, face: 'nz', rng });
     bookcase(g, { x: 43.4, z: K.z0 + 0.65, y, w: 1.7, h: 3.0, face: 'pz', rng });
-    solid(K.x0 + 0.5, K.x0 + 1.1, 27.6, 36.4, y - 0.2, y + 3);
-    solid(K.x0 + 0.5, K.x1 - 0.5, K.z1 - 1.1, K.z1 - 0.5, y - 0.2, y + 3);
-    solid(K.x0 + 0.5, 37.6, K.z0 + 0.5, K.z0 + 1.1, y - 0.2, y + 3);
+    solid(39.1, K.x1 - 0.5, K.z1 - 1.1, K.z1 - 0.5, y - 0.2, y + 3);
     solid(42.4, K.x1 - 0.5, K.z0 + 0.5, K.z0 + 1.1, y - 0.2, y + 3);
     // the reading desk: wide, with an open book and a lamp
     g.add(mesh(box(1.1, 0.08, 2.0), OAK, { x: 40, y: y + 0.62, z: 32 }));
@@ -450,7 +503,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   const rooms = [
     ...Object.values(classrooms).map((c) => ({ id: c.id, minX: inX0, maxX: inX1, minZ: c.z0, maxZ: c.z1, minY: c.floor ? H.ceil0 : -1, maxY: c.floor ? H.ceil1 : H.ceil0, ceilY: (c.floor ? H.ceil1 : H.ceil0) - 0.25, dist: 3.4 })),
     { id: 'hall', minX: inX0, maxX: inX1, minZ: H.south + H.part / 2, maxZ: H.north - H.part / 2, minY: -1, maxY: H.ceil1, ceilY: H.ceil1 - 0.3, dist: 4.5 },
-    { id: 'keep', minX: K.x0 + 0.6, maxX: K.x1 - 0.6, minZ: K.z0 + 0.6, maxZ: K.z1 - 0.6, minY: H.ceil0, maxY: 9, ceilY: 8.6, dist: 3.2 },
+    { id: 'keep', minX: K.x0 + 0.6, maxX: K.x1 - 0.6, minZ: K.z0 + 0.6, maxZ: K.z1 - 0.6, minY: H.ceil0, maxY: BELVEDERE.roof - 0.4, ceilY: BELVEDERE.roof - 0.65, dist: 3.2 },
   ];
 
   return {
