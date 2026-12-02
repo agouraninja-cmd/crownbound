@@ -3160,7 +3160,11 @@ headlessly; everything else covered by the regression suite below.
   reward or save change. New: src/ui/settings.js; src/ui/guide.js → src/ui/rules.js; camera.js
   `setOnLockLost` / `lock`. CROWNBOUND-Guide.docx rebuilt. The `guide` smoke scenario became
   `settings`; `keys`, `map`, `farm`, `plough`, `village`, `miller`, `vow`, `sage` and `proving` read
-  the settings where they read the Charter or the Tome. Details: "The Settings" under Noted decisions.
+  the settings where they read the Charter or the Tome. `settings`, the render, `keys`, `map`, `sage`,
+  `tome`, `proving`, `vow`, `miller`, `farm`, `plough`, `village`, `cart`, `clerk`, `intro` and
+  `neighbour` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). The
+  lock-loss path (Esc with the mouse locked) is untested: headless Chrome grants no pointer lock.
+  Not yet seen on the owner's screen. Details: "The Settings" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
