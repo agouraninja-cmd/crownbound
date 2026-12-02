@@ -1690,6 +1690,22 @@ function actAway(a) {
     openPanel('map');
   } else if (a.id === 'horse' || a.id === 'gate' || a.id === 'north-road' || a.id === 'south-road') chooseRoad(a.id);
   else if (a.id === 'dealer') talkWithDealer();
+  else if (a.kind === 'view') lookOut(a);
+}
+
+// A viewpoint (campus.js, kind 'view'): he turns to the view, the eye swings
+// round behind him and draws back a little, and a line names what is in sight
+// (the owner: "a lot of places to admire the view of Aldermere"). Nothing is
+// taken from him: the keys stay his, and walking on is the way out of it.
+function lookOut(spot) {
+  const [x, y, z] = spot.view?.at ?? [];
+  if (x === undefined) return;
+  const facing = Math.atan2(x - player.pos.x, z - player.pos.z);
+  player.faceToward(x, z);
+  const down = Math.atan2(player.pos.y + 1.6 - y, Math.hypot(x - player.pos.x, z - player.pos.z));
+  orbitCam.glideTo(facing + Math.PI, Math.min(0.42, Math.max(0.04, down * 0.6)), 1.4);
+  orbitCam.zoomTo(4.4);
+  if (spot.view.line) caption(spot.view.line, 7);
 }
 
 // a sheet of the school's (the notebook, the catalogue): the keys let go of him while it is open
