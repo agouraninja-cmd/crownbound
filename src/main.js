@@ -42,7 +42,8 @@ import { initConsole } from './proving/console.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
 import { inClass, speakingNow, notebookOpen } from './school/session.js';
-import { COUNSELOR } from './school/catalogue.js';
+import * as CATALOGUE from './school/catalogue.js';
+const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
 import { whereAmI, setWhereAmI, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers } from './state/state.js';
 
@@ -531,9 +532,21 @@ const COLD_FIRE = 'The fire is cold. Only a finished deed will light it.';
 const WAYMARKS = {
   door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
   board: { label: 'The Quest Board', at: () => LAYOUT.questBoard, raise: 3.1, where: 'village' },
-  // at Highstrand: the way to the Hall of Computer Science, once the counselor has pointed it out
-  hall: { label: 'The Hall of Computer Science', at: () => ({ x: 21.4, z: -1, y: 0 }), raise: 3.2, where: 'campus' },
+  // at Highstrand: the way to his major's hall (the Hall of Computer Science, the Scriptorium),
+  // once the counselor has pointed it out — the spot before its door is the campus's (`halls`)
+  hall: {
+    get label() {
+      const name = CATALOGUE.HALLS?.[hallWay]?.name ?? 'the Hall of Computer Science';
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    },
+    at: () => away?.halls?.[hallWay]?.door ?? { x: 21.4, z: -1, y: 0 },
+    raise: 3.2,
+    where: 'campus',
+  },
 };
+// which hall the waymark leads to: 'cs' | 'en' (his major's; the counselor sets it as she points the way)
+let hallWay = 'cs';
+const hallOfMajor = () => (school()?.major === 'english' ? 'en' : 'cs');
 let fireCold = introParam !== '0' && noDeedYet(); // still waiting on its first deed
 let waymark = null; // 'door' | 'board' | null — what the waymark hangs on
 
@@ -1531,7 +1544,10 @@ function enterPlace(id, p, from = null) {
     player.respawn(s.x, s.z, (s.y ?? 0) + 0.5); // (the campus is built on several levels: the spawn says which)
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
-    if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) waymark = 'hall';
+    if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) {
+      hallWay = hallOfMajor();
+      waymark = 'hall';
+    }
   } else {
     player.groundAt = villageGround;
     player.waterAt = noWater;
@@ -1640,7 +1656,13 @@ function arriveAtCampus() {
 function stepAway(dt) {
   if (seatedAt && player.mode !== 'desk') seatedAt = null;
   if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
-  if (waymark === 'hall' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15) waymark = null; // in at the door: found
+  if (waymark === 'hall') {
+    // at its door (or, for the CS hall, anywhere inside it): found
+    const d = WAYMARKS.hall.at();
+    const atDoor = Math.hypot(player.pos.x - d.x, player.pos.z - d.z) < 2.2 && Math.abs(player.pos.y - (d.y ?? 0)) < 1.5;
+    const inCs = hallWay === 'cs' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15;
+    if (atDoor || inCs) waymark = null;
+  }
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), away.colliders);
@@ -1694,7 +1716,7 @@ function nearestAway() {
 
 function spotLabel(s) {
   if (s.id === 'counselor') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
-  if (s.kind === 'teacher') return `talk with ${ROOM_TEACHERS[s.room]}`;
+  if (s.kind === 'teacher') return `talk with ${teacherName(s.room)}`;
   if (s.id === 'dealer') return 'talk with the horse dealer';
   if (s.id === 'librarian') return metProfessor('librarian') ? `talk with ${schoolUi?.LIBRARIAN?.short ?? 'the librarian'}` : 'talk with the librarian';
   if (s.kind === 'printer') {
@@ -1704,7 +1726,8 @@ function spotLabel(s) {
   if (s.id === 'horse') return `your horse${horseName() ? `, ${escHtml(horseName())}` : ''} — ride`;
   return s.label;
 }
-const ROOM_TEACHERS = { wren: 'Professor Wren', hale: 'Professor Hale', calder: 'Professor Calder', okafor: 'Professor Okafor' };
+// a classroom's professor, by the catalogue (every hall's rooms are in ROOMS)
+const teacherName = (room) => CATALOGUE.ROOMS?.[room]?.teacher?.short ?? 'the professor';
 const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 function actAway(a) {
@@ -1859,14 +1882,19 @@ async function talkTo(npc, script) {
 async function talkWithCounselor() {
   const point = await talkTo(away.counselor, () => schoolUi.counsel({ onVoice: (who, on) => (counselorSpeaking = on) }));
   counselorSpeaking = false;
-  if (point === 'hall') {
+  // she points the way to his major's hall: 'hall' (older), or { point: 'hall', hall: 'cs' | 'en' }
+  const pointed = point === 'hall' || point?.point === 'hall';
+  if (pointed) {
+    hallWay = point?.hall ?? hallOfMajor();
     waymark = 'hall';
-    setTimeout(() => toast('The Hall of Computer Science: east across the Great Lawn, under the copper dome.', 'gold'), 400);
+    const H = CATALOGUE.HALLS?.[hallWay];
+    const line = H ? `${WAYMARKS.hall.label}: ${H.where}.` : 'The Hall of Computer Science: east across the Great Lawn, under the copper dome.';
+    setTimeout(() => toast(line, 'gold'), 400);
   }
 }
 
 async function talkWithProfessor(room) {
-  const T = ROOM_TEACHERS[room];
+  const T = teacherName(room);
   await talkTo(away.teachers[room], () =>
     runTalk(async (t) => {
       await t.say(T, metProfessor(room) ? 'Take any desk and we’ll begin. Ask me anything, any time.' : 'Welcome! Take a seat at any desk — we’ll start as soon as you’re sitting down.');
@@ -1882,7 +1910,7 @@ async function sitForClass(spot) {
   seatedRoom = spot.room;
   if (waymark === 'hall') waymark = null;
   showPrompt(null);
-  orbitCam.glideTo(-Math.PI / 2, 0.12, 0.8);
+  orbitCam.glideTo((seat.facing ?? Math.PI / 2) + Math.PI, 0.12, 0.8); // the eye behind him, toward the board (the desk's own facing)
   orbitCam.zoomTo(3);
   orbitCam.setGaze(0.95);
   await wait(750);
