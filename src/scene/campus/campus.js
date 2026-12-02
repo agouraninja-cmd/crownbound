@@ -543,6 +543,7 @@ export function buildCampus({ clock, horse = null } = {}) {
   // ---------- the jungle ----------
   const jungle = buildJungle({ hedges, views: viewpoints(), rng: makeRng(4242) });
   for (const m of jungle.meshes) scene.add(m);
+  colliders.push(...jungle.colliders); // the hedge under the Scriptorium's north wall
   vineStrands.push(...jungle.strands);
 
   // ---------- baked ----------

@@ -17,7 +17,7 @@ import { landInfo, wildHeight, trailNear, TRAIL_HW, PADS, STAIRS, inSummit, LIBR
 // ribbons drawn from both sides. Nothing here stops a man: no one walks the jungle
 // floor (its edges stop him), and the trail is walled by its own colliders (trail.js).
 //
-//   buildJungle({ hedges, rng }) → { meshes: [cast, plain], strands (lianas and wall ivy, for vines.js), stats }
+//   buildJungle({ hedges, rng }) → { meshes: [cast, plain], strands (lianas and wall ivy, for vines.js), colliders, stats }
 //   plantOn(batch, kind, x, y, z, opts)   one plant, for a garden on a pad (campus.js): 'palm' | 'treefern' |
 //                                         'banana' | 'shrub' | 'fern' | 'ear' | 'bamboo' | 'canopy'
 
@@ -418,6 +418,7 @@ export function buildJungle({ hedges = [], views = [], rng = makeRng(4242) } = {
   const cast = makeBatch({ sway: true });
   const plain = makeBatch({ sway: true });
   const strands = [];
+  const colliders = []; // the few plants that stand on walkable ground and must stop a man (the hedge)
   const stats = {};
   const count = (k) => (stats[k] = (stats[k] ?? 0) + 1);
   const grow = (batch, kind, x, z, opts = {}) => {
@@ -459,38 +460,67 @@ export function buildJungle({ hedges = [], views = [], rng = makeRng(4242) } = {
     if (r2() > dense(x, z) + 0.15) return;
     grow(cast, 'canopy', x, z, { s: on ? 0.95 + r2() * 0.45 : 0.85 + r2() * 0.3, flowering: r2() < 0.07 });
   });
-  // the screen: a belt of the tallest growth along the ridge between the Great Lawn and the glade, so
-  // the falls are not seen from the lawn or the avenue — the glade is found by the trail alone (the
-  // owner: "a secluded area that you have to hike to get to"). It stands in the look-out's cone at the
-  // top of the falls on purpose, and is kept to about ten above the lawn, so that look-out sees the
-  // halls' roofs and Aldermere over it ("the roofs of Highstrand in the trees").
+  // the screen: belts of the tallest growth between the main campus and the glade, so the falls are
+  // not seen from the Great Lawn, the avenue or the Scriptorium's terrace — the glade is found by the
+  // trail alone (the owner: "a secluded area that you have to hike to get to"). The first runs along
+  // the ridge between the lawn and the glade; it stands in the look-out's cone at the top of the falls
+  // on purpose, and is kept to about ten above the lawn, so that look-out sees the halls' roofs and
+  // Aldermere over it ("the roofs of Highstrand in the trees"). Under its trees and bamboo an
+  // understory of bananas and tree ferns fills the height between their stems and their crowns. The
+  // second is a hedge at the foot of the Scriptorium's north wall, in the stream's meadow: walkable
+  // ground, so it is made solid (`colliders`, which campus.js adds) — the walk along the stream keeps
+  // the meadow between the hedge and the bank.
   {
     const r4 = makeRng(5150); // a stream of its own: the rest of the jungle is planted as it was
-    const plant = (kind, x, z, opts) => {
-      const place = { x, y: wildHeight(x, z) - 0.06, z, ry: r4() * Math.PI * 2, s: opts.s ?? 1 };
+    const plant = (kind, x, z, opts, y = wildHeight(x, z)) => {
+      const place = { x, y: y - 0.06, z, ry: r4() * Math.PI * 2, s: opts.s ?? 1 };
       const l = BUILDERS[kind](cast, r4, place, opts);
       if (l?.length) strands.push(...l);
+      count('screen');
     };
-    const SCREEN = [[-34, -18.9], [-21, -18.7], [-7, -18.6], [-3.6, -19.9], [1.6, -21.9]];
-    let n = 0;
-    for (let i = 0; i < SCREEN.length - 1; i++) {
-      const [ax, az] = SCREEN[i];
-      const [bx, bz] = SCREEN[i + 1];
-      const L = Math.hypot(bx - ax, bz - az);
-      for (let at = i ? 0.6 : 0; at < L; at += 1.15, n++) {
-        const k = at / L;
-        const across = (r4() - 0.5) * 1.3;
-        const x = ax + (bx - ax) * k - ((bz - az) / L) * across;
-        const z = az + (bz - az) * k + ((bx - ax) / L) * across;
-        if (!floorAt(x, z, 0.5, TRAIL_HW + 1.2)) continue;
-        // the ground there: a ridge about three up west of the glade's corner, lower east of it
-        const low = wildHeight(x, z) < 1.5;
-        if (n % 3 === 0 && clearOf(x, z) > 1.9) plant('canopy', x, z, { s: low ? 0.85 + r4() * 0.1 : 0.66 + r4() * 0.1 });
-        else if (r4() < 0.62) plant('bamboo', x, z, { s: low ? 1.25 + r4() * 0.15 : 1.0 + r4() * 0.2 });
-        else plant('palm', x, z, { tall: low ? 1.45 : 1.15 + r4() * 0.2 });
-        count('screen');
+    const under = (x, z, big, y) => {
+      const w = r4();
+      if (w < 0.4) plant('banana', x, z, { s: big + r4() * 0.2 }, y);
+      else if (w < 0.75) plant('treefern', x, z, { s: big + r4() * 0.2 }, y);
+      else plant('ear', x, z, { s: big + 0.1 + r4() * 0.2 }, y);
+    };
+    // along a line: `fn(x, z, n, side)` at every step, `side` across it (+ is the line's left)
+    const along = (line, step, fn) => {
+      let n = 0;
+      for (let i = 0; i < line.length - 1; i++) {
+        const [ax, az] = line[i];
+        const [bx, bz] = line[i + 1];
+        const L = Math.hypot(bx - ax, bz - az);
+        for (let at = i ? step / 2 : 0; at < L; at += step, n++) {
+          const k = at / L;
+          const put = (across) => [ax + (bx - ax) * k - ((bz - az) / L) * across, az + (bz - az) * k + ((bx - ax) / L) * across];
+          fn(put, n);
+        }
       }
-    }
+    };
+    // the ridge between the lawn and the glade (+ across is the lawn's side)
+    along([[-34, -18.9], [-21, -18.7], [-7, -18.6], [-3.6, -19.9], [1.6, -21.9]], 1.0, (put, n) => {
+      const [x, z] = put((r4() - 0.5) * 1.0);
+      if (floorAt(x, z, 0.5, TRAIL_HW + 1.2)) {
+        const low = wildHeight(x, z) < 1.5; // a ridge about three up west of the glade's corner, lower east of it
+        if (n % 3 === 0 && clearOf(x, z) > 1.9) plant('canopy', x, z, { s: low ? 0.85 + r4() * 0.1 : 0.66 + r4() * 0.1 });
+        else if (r4() < 0.55) plant('bamboo', x, z, { s: low ? 1.25 + r4() * 0.15 : 1.0 + r4() * 0.2 });
+        else plant('palm', x, z, { tall: low ? 1.45 : 1.15 + r4() * 0.2 });
+      }
+      // the understory, on the lawn's side and the glade's by turns
+      const [ux, uz] = put((n % 2 ? 0.95 : -0.95) + (r4() - 0.5) * 0.4);
+      if (floorAt(ux, uz, 0.35, TRAIL_HW + 0.8)) under(ux, uz, wildHeight(ux, uz) < 1.5 ? 1.35 : 1.15);
+    });
+    // the hedge under the Scriptorium's north wall (its terrace's edge is z -18), between the footbridges
+    along([[-47.4, -19.25], [-33.8, -19.25]], 0.85, (put, n) => {
+      const [x, z] = put((r4() - 0.5) * 0.5);
+      if (n % 4 === 1) plant('canopy', x, z, { s: 0.72 + r4() * 0.1 }, 0);
+      else if (r4() < 0.6) plant('bamboo', x, z, { s: 1.2 + r4() * 0.2 }, 0);
+      else plant('palm', x, z, { tall: 1.2 + r4() * 0.2 }, 0);
+      const [ux, uz] = put(-0.75 - r4() * 0.3);
+      under(ux, uz, 1.2, 0);
+    });
+    for (let x = -47.6; x <= -33.6; x += 0.5) colliders.push({ x, z: -19.25, r: 0.45, y0: -1, y1: 6 });
   }
   // the crag's top and the fells below the summit: the jungle running on over the rock and down the mountainside,
   // simpler trees (no one comes near them), thinning as they go down into the haze
@@ -601,5 +631,5 @@ export function buildJungle({ hedges = [], views = [], rng = makeRng(4242) } = {
     meshes.push(m);
   }
   void LIBRARY_BOX;
-  return { meshes, strands, stats };
+  return { meshes, strands, colliders, stats };
 }
