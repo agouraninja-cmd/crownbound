@@ -97,7 +97,9 @@
 //     { name, count: 'regex source', min?, max?, flags? }  how many matches ('g' is added; min or max given)
 //   Counted exactly so:
 //     words      = text.trim().split(/\s+/).filter(Boolean).length
-//     sentences  = text.trim().split(/(?<=[.!?]['"”’)\]]*)\s+/).filter((s) => /[A-Za-z]/.test(s)).length
+//     sentences  = text.trim().split(SENTENCE_END).filter((s) => /[A-Za-z]/.test(s)).length
+//                SENTENCE_END: a . ! or ? (and any closing quote or bracket) then a space — but not
+//                the dot of a title before a name (Mr. Ms. Mrs. Dr. Prof. St. Jr. Sr.) or of e.g. / i.e. / vs.
 //     paragraphs = text.trim().split(/\n\s*\n/).filter((p) => p.trim()).length
 //   lessons-check.mjs judges the model answer (it must pass every test) and the
 //   starter (it must not pass them all) with writecheck.js itself.

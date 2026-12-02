@@ -71,6 +71,11 @@ const VIEWS = {
   avenue: [2, 3.4, 33, 2, 2, 0, { x: 1.5, z: 26, facing: Math.PI }],
   lawn: [-3, 6.5, 22, 10, 2, -8, { x: 0, z: 9, facing: 2.6 }],
   lawnwest: [9, 5, 9, -32, 3, -2, { x: -6, z: -1, facing: -Math.PI / 2 }],
+  // where the falls would be seen from, if the screen did not stand between (a man's eye, aimed at them)
+  tofalls: [-2, 1.7, -12, -19.5, 7, -44, null],
+  tofallseast: [12, 1.7, -10, -19.5, 7, -44, null],
+  tofallsavenue: [0, 1.7, 20, -19.5, 7, -44, null],
+  tofallsscriptorium: [-36, 4.7, -16.5, -19.5, 7, -44, null],
   scriptorium: [-12, 8, 11, -38, 4, -3, at(P.scriptorium)],
   scriptoriumair: [-10, 30, 24, -36, 2, -2, null],
   hall: [6, 5, -2, 34, 5, -1, { x: 18, z: -1, facing: Math.PI / 2 }],

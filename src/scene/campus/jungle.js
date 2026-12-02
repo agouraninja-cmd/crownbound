@@ -459,6 +459,39 @@ export function buildJungle({ hedges = [], views = [], rng = makeRng(4242) } = {
     if (r2() > dense(x, z) + 0.15) return;
     grow(cast, 'canopy', x, z, { s: on ? 0.95 + r2() * 0.45 : 0.85 + r2() * 0.3, flowering: r2() < 0.07 });
   });
+  // the screen: a belt of the tallest growth along the ridge between the Great Lawn and the glade, so
+  // the falls are not seen from the lawn or the avenue — the glade is found by the trail alone (the
+  // owner: "a secluded area that you have to hike to get to"). It stands in the look-out's cone at the
+  // top of the falls on purpose, and is kept to about ten above the lawn, so that look-out sees the
+  // halls' roofs and Aldermere over it ("the roofs of Highstrand in the trees").
+  {
+    const r4 = makeRng(5150); // a stream of its own: the rest of the jungle is planted as it was
+    const plant = (kind, x, z, opts) => {
+      const place = { x, y: wildHeight(x, z) - 0.06, z, ry: r4() * Math.PI * 2, s: opts.s ?? 1 };
+      const l = BUILDERS[kind](cast, r4, place, opts);
+      if (l?.length) strands.push(...l);
+    };
+    const SCREEN = [[-34, -18.9], [-21, -18.7], [-7, -18.6], [-3.6, -19.9], [1.6, -21.9]];
+    let n = 0;
+    for (let i = 0; i < SCREEN.length - 1; i++) {
+      const [ax, az] = SCREEN[i];
+      const [bx, bz] = SCREEN[i + 1];
+      const L = Math.hypot(bx - ax, bz - az);
+      for (let at = i ? 0.6 : 0; at < L; at += 1.15, n++) {
+        const k = at / L;
+        const across = (r4() - 0.5) * 1.3;
+        const x = ax + (bx - ax) * k - ((bz - az) / L) * across;
+        const z = az + (bz - az) * k + ((bx - ax) / L) * across;
+        if (!floorAt(x, z, 0.5, TRAIL_HW + 1.2)) continue;
+        // the ground there: a ridge about three up west of the glade's corner, lower east of it
+        const low = wildHeight(x, z) < 1.5;
+        if (n % 3 === 0 && clearOf(x, z) > 1.9) plant('canopy', x, z, { s: low ? 0.85 + r4() * 0.1 : 0.66 + r4() * 0.1 });
+        else if (r4() < 0.62) plant('bamboo', x, z, { s: low ? 1.25 + r4() * 0.15 : 1.0 + r4() * 0.2 });
+        else plant('palm', x, z, { tall: low ? 1.45 : 1.15 + r4() * 0.2 });
+        count('screen');
+      }
+    }
+  }
   // the crag's top and the fells below the summit: the jungle running on over the rock and down the mountainside,
   // simpler trees (no one comes near them), thinning as they go down into the haze
   scatter(7.0, 16, (x, z, r2) => {

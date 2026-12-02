@@ -21,11 +21,17 @@
 // The counting is exactly this (the lesson writers built their tests on it —
 // change it and every English exercise must be checked again):
 //   words      = text.trim().split(/\s+/).filter(Boolean).length
-//   sentences  = text.trim().split(/(?<=[.!?]['"”’)\]]*)\s+/).filter((s) => /[A-Za-z]/.test(s)).length
+//   sentences  = text.trim().split(SENTENCE_END).filter((s) => /[A-Za-z]/.test(s)).length
+//                SENTENCE_END: a . ! or ? (and any closing quote or bracket) then a space — but not
+//                the dot of a title before a name (Mr. Ms. Mrs. Dr. Prof. St. Jr. Sr.) or of e.g. / i.e. / vs.
 //   paragraphs = text.trim().split(/\n\s*\n/).filter((p) => p.trim()).length
 //   uses       = new RegExp(src, flags ?? '').test(text)
 //   lacks      = !new RegExp(src, flags ?? '').test(text)
 //   count      = (text.match(new RegExp(src, (flags ?? '') + 'g')) ?? []).length, within [min ?? 0, max ?? Infinity]
+
+// a sentence ends at . ! or ? (with any closing quote or bracket after it) and a space — but not at
+// the dot of a title before a name, "Ms. Reyes", or of e.g. / i.e. / vs.
+const SENTENCE_END = /(?<=[.!?]['"”’)\]]*)(?<!\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|e\.g|i\.e)\.)\s+/;
 
 export const WRITE_TESTS = ['words', 'sentences', 'paragraphs', 'uses', 'lacks', 'count'];
 const RANGES = ['words', 'sentences', 'paragraphs'];
@@ -35,7 +41,7 @@ export function countWriting(text) {
   const t = String(text ?? '').trim();
   return {
     words: t.split(/\s+/).filter(Boolean).length,
-    sentences: t.split(/(?<=[.!?]['"”’)\]]*)\s+/).filter((s) => /[A-Za-z]/.test(s)).length,
+    sentences: t.split(SENTENCE_END).filter((s) => /[A-Za-z]/.test(s)).length,
     paragraphs: t.split(/\n\s*\n/).filter((p) => p.trim()).length,
   };
 }

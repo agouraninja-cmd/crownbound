@@ -118,14 +118,14 @@ src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, l
 src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand)
 src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a jointed low-poly palfrey with idle life — breathing, head, ears, tail, a weight shift; HORSE, its measurements (Hollin Cross's yard, his horse at Highstrand's rail)
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
-src/scene/campus/     Highstrand University, built into the summit of the Grimfells, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair, the Great Lawn and its fountain, the halls still being built on their terraces, the eight look-outs, the gardens, the counselor and the professors, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — every terrace, stair and cliff, the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel, the diving rock's two lips), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves, carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the professors and the librarian: the village's figures in academic dress, LOOKS)
-src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, ROOMS — the four classrooms and their professors —, CLASSES — the ten classes —, MAJORS, GEN_ED, PICKING; words only, plain node), lessons/ (one file a class, 51 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty classes, CS and ENG —, MAJORS, GEN_ED, PICKING, hallFor; words only, plain node), lessons/ (one file a class, 101 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, and the way to the major's hall), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), under the Sage's key; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
-scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise: its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
+scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
-scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, 18 routes, every cliff tried); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes)
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -2464,6 +2464,82 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     players, pinned on boards or carried home; sitting in the library's window seat; a breath limit
     under water; weather, or the pond in winter.
 
+- The Jungle Campus and the Scriptorium (2026-12-02, the same night), the owner: "The university
+  should not all be together. The buildings and stuff should be close together but not all
+  attached. The look I'm going for is to have the university be built in and mixed with the nature.
+  I'm going for kind a a jugly vibe with trees. … signs as you go up the stairs as to where the
+  classes are. Make the waterfall in a secluded area that you have to hike to get to in a dirt
+  pathed path. And don't have the diving boards have people be able to jump from the top of the
+  waterfall into the pond. English is the next major. Build it with 10 classes like you did with
+  computer science." What a future session must know:
+  - **Pads, not one platform.** Every hall and walk stands on a level pad of its own
+    (terrain.js `PADS`: an id, its rect, its height, what its edge is — wall, bank or rock — and
+    its rail — parapet, balustrade, kerb or the growth itself), close to the next and joined to it
+    only by a stair, a walk or a bridge; between them is the jungle floor (`WILD`), lower and rough,
+    where nobody walks — the pads' edges stop him (walls.js), and the jungle grows thickest along
+    them to hide the line. Kept from before: the gate terrace (y −6), the grand stair (now in two
+    flights with a landing at −3, from which walks go west to General Studies and Commerce and east
+    to the Greenhouse), the Great Lawn (0), the Hall of Computer Science and its east platform, the
+    bridge to the Belvedere, the Observatory on its knob, the library in the crag.
+  - **The jungle** (jungle.js): great broadleaf trees on buttress roots with lianas, palms, tree
+    ferns, bananas, elephant ears, bamboo, hibiscus and bougainvillea, ferns and mossy rocks — all of
+    it TWO meshes (what throws a shadow and what does not) swaying in the wind, with no colliders.
+    The air view measured ~112 draw calls and ~366k triangles; views on the ground 41–79 calls.
+  - **Signs** (signs.js): chalk boards on oak posts at the foot of the grand stair, on its
+    landing, at the fork in the trail and before each hall's door. A hall's sign lists its rooms and
+    the classes taught in each ("Upstairs, the Ivy Room: CS 201–203"), READ FROM THE CATALOGUE
+    (ROOMS / CLASSES), so a class moved or a hall opened is on the signs at the next load.
+  - **The Waterfall Trail** (trail.js; terrain.js `TRAIL`): the falls are no longer in sight of the
+    lawn. A dirt path leaves the trailhead behind the Hall of Computer Science (32, 0, −21; two
+    carved posts and a sign) and climbs five switchbacks through the jungle — log steps on the bends,
+    stones and roots in it — to a fork under the crag (y 7.6), then comes down rough stone steps into
+    the glade, ~153 paces in all. It is 2.2 wide and walled on both sides by hidden posts (r 0.3
+    every 0.36, y-limited), so the only way along it is the way it goes. The glade (−33..−6 ×
+    −44..−21) holds the pond, its beach, the ledge to the grotto and the stream's meadow; the
+    library's three ways in are unchanged.
+  - **The jump** replaces the diving rock (its two lips are gone): from the fork a stair cut in the
+    crag climbs to the top of the falls (`FALLS_TOP`, y 13.8), flat rock either side of the stream
+    where it pours over, with no rail at the lip. He walks out and goes in head first, ~14 into the
+    pond (4.5 deep under the falls) — the dive is the water's own rule (player.js `diving`), nothing
+    new. The diving rock's look-out is now "look out from the top of the falls". The Proving
+    Ground's `at` lost `dive` / `dive-low` and gained `landing`, `scriptorium`, `trailhead`,
+    `trail-mid`, `fork`, `falls-top`.
+  - **English** is the second major, built as CS was: `HALLS` in the catalogue (`cs`, `en`); four
+    rooms with `hall: 'en'` — the Quill Room (Professor Elena Marsh: ENG 101, 103), the Hearth Room
+    (Professor Desmond Abara: ENG 102, 104), the Rose Room upstairs (Professor Iris Vale: ENG
+    201–203), the Bell Room upstairs (Professor Julian Thorne: ENG 301–303); ten classes, 50 lessons,
+    82 writing exercises (Writing Clearly, The Essay, Reading Closely, Grammar That Matters; Research
+    & Argument, Writing for Work, Creative Writing; Rhetoric & Persuasion, Great Works, Capstone:
+    Your Portfolio). The major is open (`MAJORS` english, `hallId: 'en'`); general education starts
+    with ENG 101 and CS 101. The counselor's talk is read from the catalogue and, the major chosen,
+    sends the waymark to that hall's door (main.js `hallWay`, WAYMARKS.hall). A room with no `hall`
+    is CS's (the first four were written before there was a second).
+  - **The Scriptorium** (enghall.js): on its platform at y 3 west of the lawn, up a flight of steps;
+    floors 3.3 and 7.3. Tall arched windows, verdigris roofs over three gables, a rose window over
+    the door, a bell tower, and a cloister garden open to the sky with a banyan growing up through
+    the building. Each classroom is cshall.js's shape (desks facing a board on the east wall, the
+    professor beside it), with its own touch (the Hearth Room's fire, the Rose Room's trellises, the
+    Bell Room's ropes). Its furnishing is left undrawn while he is far off.
+  - **The writing desk** (writer.js, writecheck.js): an exercise of kind `'write'` opens a sheet of
+    paper full screen instead of the slate (computer.js `openSlate` hands it over). Words, sentences
+    and paragraphs are counted live and the checks tick as he writes — never a red mark for a
+    sentence still being written; one hint at a time; the model answer only after he has had a go;
+    "Ask the professor" sends his draft to teacher.js `reviewWriting` (what works, then the ONE
+    thing to improve; the model answer is in the prompt for the professor's eyes only). The tests
+    are six kinds (words / sentences / paragraphs ranges, `uses`, `lacks`, `count`), and the
+    counting rules in writecheck.js's header are what every English exercise was written against —
+    change them and re-run lessons-check, which judges every writing exercise with that same file
+    (its solution passes, its starter does not). The professors' AI now gets a charge by subject.
+  - **The library** has an English bay: ten shelves `shelf:eng101` … `shelf:eng303`, each a
+    book compiled from its class's lessons, as the CS shelves are. The atlas of the library is
+    laid out by fixed position, so twenty classes fit.
+  - Built as before: agents in worktrees (the campus as a jungle; the Scriptorium; the writing desk
+    and the catalogue; three on the lessons), each briefed with the branch's base commit this time,
+    merged and wired by the lead.
+  - Not done (ask first): the other majors and their halls (Commerce, General Studies, the
+    Observatory and the Greenhouse still stand in scaffolding); the jungle's creatures (birds,
+    monkeys, insects); rain; a second trail.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
@@ -3738,10 +3814,14 @@ headlessly; everything else covered by the regression suite below.
   the explain skipped), the lesson marked heard, logged as today's deed done and its homework on
   tomorrow's board; the notebook's Markdown; then the mountain campus: no stamina spent sprinting
   and no swing (the peace line), a look-out naming the sea, in from the beach wading then swimming,
-  C taking him under and back up, the high diving rock (head first, a big splash, swimming after),
+  C taking him under and back up, the Waterfall Trail walked from the trailhead to the glade, the
+  top of the falls (stood at y 13.8, jumped: head first, a big splash, swimming after),
   the ledge through the falls into the grotto and in at the water gate (y 0.6), in at the dry door,
   a shelf's book, a carrel (seated, studying), a computer (the workbench), a page printed, its
-  sheet in the tray, collected and kept in his papers, the librarian (Aldous Penn, met); a reload
+  sheet in the tray, collected and kept in his papers, the librarian (Aldous Penn, met); the
+  Scriptorium (on its platform, in at its door, a desk in the Quill Room, ENG 101 begun with
+  Professor Marsh speaking, the class left; the writing desk opened on ENG 101's first writing
+  exercise, the model answer written in, every check ticked, left passed); a reload
   begun at the university; the ride home to the
   east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
