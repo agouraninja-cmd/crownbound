@@ -650,7 +650,7 @@ export function buildCampus({ clock, horse = null } = {}) {
     windTime.value += dt;
     sky.update(dt, playerPos, camera);
     hall.update(dt);
-    english.update(dt);
+    english.update(dt, playerPos); // (its furnishing is left undrawn while he is far off)
     library.update(dt, playerPos);
     water.update(dt, playerPos);
     if (steed?.group.visible) steed.update(dt);

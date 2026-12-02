@@ -700,7 +700,7 @@ export const COMMANDS = [
     name: 'at',
     group: 'The roads & Highstrand',
     usage: 'at <spot>',
-    about: 'At the university, stand somewhere: the gate, the lawn, the hall and its rooms (lantern, tide downstairs; ivy, tower upstairs), the gallery, the bridge, the Belvedere, the pond, the falls, the grotto, the library, the diving rock… “at” alone lists them all.',
+    about: 'At the university, stand somewhere: the gate, the lawn, the hall and its rooms (lantern, tide downstairs; ivy, tower upstairs), the gallery, the bridge, the Belvedere, the pond, the falls, the grotto, the library, the trailhead, the top of the falls… “at” alone lists them all.',
     run([word], game) {
       if (game.place() !== 'campus') fail('That’s for the university. “go campus” first.');
       // the campus names its own places (campus.js `places`: { x, y, z, facing })

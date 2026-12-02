@@ -7757,20 +7757,32 @@ try {
     want(await until(() => !window.__game.player.under, null, 15000), 'he never came back up');
     want(await g(() => window.__game.player.swimming), 'not swimming after coming up');
 
-    // the diving rock: off the high lip, head first, into the deep water
-    await toPlace('dive');
+    // the Waterfall Trail (the owner: "a secluded area that you have to hike to get to in a dirt path"):
+    // from the trailhead behind the CS hall, along the trail's whole line, down into the glade
+    await toPlace('trailhead');
+    const trail = await g(() => window.__game.places.away().trail);
+    want(Array.isArray(trail) && trail.length > 60, `no trail to walk (${trail?.length})`);
+    const hiked = await walk(trail.slice(1));
+    const end = trail.at(-1);
+    console.log('the hike:', JSON.stringify(hiked), 'points', trail.length);
+    want(Math.hypot(hiked.x - end.x, hiked.z - end.z) < 2.5 && Math.abs(hiked.y) < 0.6, `the trail did not bring him to the glade (${JSON.stringify(hiked)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-glade.png' });
+
+    // off the top of the falls (no diving boards): head first into the deep water
+    await toPlace('falls-top');
     const lip = await body();
-    want(Math.abs(lip.y - 7.5) < 0.3, `not on the diving rock (${JSON.stringify(lip)})`);
+    want(Math.abs(lip.y - 13.8) < 0.4, `not at the top of the falls (${JSON.stringify(lip)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-fallstop.png' });
     const splashesBefore = await g(() => window.__game.places.away().__splashes.length);
-    await headTo(-20, -37);
+    await headTo(-19.5, -38);
     const fall = await holdWatching('KeyW', 9000, (b) => b.swimming);
     const dived = fall.some((b) => b.diving);
     const inPond = await until(() => window.__game.player.swimming, null, 15000);
     const splash = await g(() => window.__game.places.away().__splashes.slice(-3));
-    console.log('the dive:', JSON.stringify({ dived, splash, end: fall.at(-1) }));
-    want(dived, 'he did not go in head first off the high rock');
-    want(inPond, 'he was not swimming after the dive');
-    want(splash.length && (await g(() => window.__game.places.away().__splashes.length)) > splashesBefore && Math.max(...splash) >= 0.6, `no big splash off the rock (${JSON.stringify(splash)})`);
+    console.log('the jump:', JSON.stringify({ dived, splash, end: fall.at(-1) }));
+    want(dived, 'he did not go in head first off the top of the falls');
+    want(inPond, 'he was not swimming after the jump');
+    want(splash.length && (await g(() => window.__game.places.away().__splashes.length)) > splashesBefore && Math.max(...splash) >= 0.6, `no big splash from the top of the falls (${JSON.stringify(splash)})`);
 
     // through the falls: along the ledge at the cliff's foot, into the grotto, in at the water gate
     await toPlace('ledge');
@@ -7836,6 +7848,45 @@ try {
     console.log('the librarian said:', lib.map((l) => l.text).join(' / ').slice(0, 300));
     want(lib.some((l) => /Aldous Penn/.test(l.text)), 'the librarian did not give his name');
     want(await g(() => !!window.__game.getState().school?.met?.librarian), 'the librarian was not met');
+
+    // ---- English (2026-12-02): the Scriptorium, a class in the Quill Room, the writing desk ----
+    await toPlace('scriptorium');
+    const before_door = await body();
+    want(Math.abs(before_door.y - 3.0) < 0.3, `not before the Scriptorium's door (${JSON.stringify(before_door)})`);
+    const inHall = await walk([{ x: -28.5, z: -1 }]);
+    want(Math.abs(inHall.y - 3.3) < 0.2 && inHall.x < -27, `not in at the Scriptorium's door (${JSON.stringify(inHall)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-scriptorium.png' });
+    await toSpot('desk:marsh:0');
+    want(/desk/.test(await promptOffered()), 'no desk offered in the Quill Room');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.school.inClass(), null, 15000), 'the English class never began');
+    want(await until(() => /Marsh/.test(window.__game.folk.talkShown()?.who ?? ''), null, 30000), 'Professor Marsh never spoke');
+    await page.screenshot({ path: 'scripts/smoke-uni-quill.png' });
+    for (let i = 0; i < 4 && (await g(() => window.__game.school.inClass())); i++) {
+      await page.keyboard.press('Escape');
+      await wait(900);
+      if (await g(() => !!document.querySelector('[data-dlg="yes"]'))) await page.click('[data-dlg="yes"]');
+      await wait(600);
+    }
+    want(!(await g(() => window.__game.school.inClass())), 'could not leave the English class');
+    await holdWatching('KeyW', 1200);
+    // the writing desk on ENG 101's first writing exercise: the model answer ticks every check
+    const ex = await g(() => window.__game.school.lesson('eng101-1')?.steps.find((st) => st.code?.kind === 'write')?.code ?? null);
+    want(!!ex, 'ENG 101 lesson 1 has no writing exercise');
+    if (ex) {
+      await g((x) => { window.__wrote = null; window.__game.school.openSlate(x, {}).then((r) => (window.__wrote = r)); }, ex);
+      want(await until(() => !!document.querySelector('.wr-root textarea'), null, 20000), 'the writing desk never opened');
+      await g((t) => {
+        const ta = document.querySelector('.wr-root textarea');
+        ta.value = t;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      }, ex.solution);
+      want(await until(() => !!document.querySelector('.wr-score.all'), null, 10000), 'the model answer did not tick every check');
+      await page.screenshot({ path: 'scripts/smoke-uni-writer.png' });
+      await page.click('.wr-root [data-act="done"]');
+      want(await until(() => !document.querySelector('.wr-root') && window.__wrote, null, 15000), 'the writing desk would not close');
+      want(await g(() => window.__wrote?.passed === true), `the writing was not judged passed (${JSON.stringify(await g(() => window.__wrote))})`);
+    }
 
     // a reload at the university begins him there
     await page.reload({ waitUntil: WAIT });

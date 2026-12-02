@@ -256,7 +256,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   catalogue.group.position.set(inX1 - 0.05, H.floor0 + 1.75, -1);
   catalogue.group.rotation.y = -Math.PI / 2;
   catalogue.write({ title: 'Course Catalogue', lines: ['Basic — downstairs', 'Intermediate & Advanced — upstairs', 'Press E to read it'] }, { atOnce: true });
-  spots.push({ id: 'catalogue', label: 'the course catalogue', x: inX1 - 1.2, z: -1, y: H.floor0, radius: 2.0 });
+  spots.push({ id: 'catalogue', hall: 'cs', label: 'the course catalogue', x: inX1 - 1.2, z: -1, y: H.floor0, radius: 2.0 });
   banner(g, { x: inX1, z: -4.4, y: H.floor0 + 3.5, face: 'nx', h: 2.2 });
   banner(g, { x: inX1, z: 2.4, y: H.floor0 + 3.5, face: 'nx', h: 2.2 });
   // benches and palms in the entrance hall
