@@ -74,22 +74,39 @@ export function lastAnswerCost() {
   }
 }
 
+// One request. Opus 5.5 thinks always (it cannot be turned off): low effort
+// keeps it brief. A refusal falls back server-side to the model the API picks
+// for its category (fallbacks: 'default'), so a question about, say, security
+// in a web class is not simply dropped.
+function request(teacher, messages, withFallbacks) {
+  const T = CONFIG.teacher;
+  const body = {
+    model: T.model,
+    max_tokens: T.maxTokens,
+    ...(T.effort ? { output_config: { effort: T.effort } } : {}),
+    system: charge(teacher),
+    messages,
+  };
+  if (withFallbacks) return client().beta.messages.create({ ...body, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
+  return client().messages.create(body);
+}
+
+let fallbackRefused = false;
+
 async function ask(teacher, messages) {
   if (!teacherReady()) return { text: null, why: 'nokey' };
   try {
     const T = CONFIG.teacher;
-    // Opus 5.5 thinks always (it cannot be turned off): low effort keeps it
-    // brief. A refusal falls back server-side to the model the API picks
-    // for its category (fallbacks: 'default'), so a question about, say,
-    // security in a web class is not simply dropped.
-    const response = await client().beta.messages.create({
-      model: T.model,
-      max_tokens: T.maxTokens,
-      ...(T.effort ? { output_config: { effort: T.effort } } : {}),
-      ...(T.fallbacks ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } : {}),
-      system: charge(teacher),
-      messages,
-    });
+    let response;
+    const fallback = !!T.fallbacks && !fallbackRefused;
+    try {
+      response = await request(teacher, messages, fallback);
+    } catch (err) {
+      // an account or a model that will not take the fallback: the question asked again without it (and so for the rest of the sitting)
+      if (!(fallback && err instanceof Anthropic.BadRequestError)) throw err;
+      fallbackRefused = true;
+      response = await request(teacher, messages, false);
+    }
     if (response.stop_reason === 'refusal') return { text: null, why: 'refused' };
     const text = (response.content ?? [])
       .filter((b) => b.type === 'text')

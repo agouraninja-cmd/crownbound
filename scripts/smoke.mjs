@@ -7454,9 +7454,14 @@ try {
         const shown = await g(() => window.__game.folk.talkShown());
         const live = await g(() => window.__game.folk.talking());
         if (!live) return said;
-        if (!shown || !shown.written) {
-          await page.keyboard.press('Enter'); // (the rest of the line at once)
-          await wait(120);
+        if (!shown) {
+          // between lines: a question box he opened is answered and closed (with no key: the gentle line)
+          if (await g(() => !!document.getElementById('sc-ask'))) await askOnce();
+          await wait(200);
+          continue;
+        }
+        if (!shown.written) {
+          await wait(200); // (never Enter to hurry it: an Enter as it finishes would choose the first reply)
           continue;
         }
         if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
@@ -7473,6 +7478,20 @@ try {
         await wait(380);
       }
       return said;
+    };
+
+    // the question box in class: a question typed and sent, the professor's answer (no key here: the gentle line), closed
+    let asked = null;
+    const askOnce = async () => {
+      if (!asked) {
+        await page.type('#sc-ask input', 'What is a statement?');
+        await page.keyboard.press('Enter');
+        await until(() => !document.querySelector('#sc-ask .sc-a.thinking') && !!document.querySelector('#sc-ask .sc-a'), null, 20000);
+        asked = await g(() => document.querySelector('#sc-ask .sc-a')?.textContent ?? '');
+        await page.screenshot({ path: 'scripts/smoke-uni-ask.png' });
+      }
+      await page.click('#sc-ask [data-close]');
+      await wait(300);
     };
 
     // a purse for the horse
@@ -7580,7 +7599,7 @@ try {
       if (r.some((x) => /^CS 101/.test(x))) return r.findIndex((x) => /^CS 101/.test(x));
       if (r.some((x) => /^Lesson 1:/.test(x))) return r.findIndex((x) => /^Lesson 1:/.test(x));
       if (r.some((x) => /Open my slate/.test(x))) return slate ? r.findIndex((x) => /Skip/.test(x)) : null;
-      if (r.some((x) => /I have a question/.test(x))) return r.findIndex((x) => /go on/.test(x));
+      if (r.some((x) => /I have a question/.test(x))) return asked === null ? 0 : r.findIndex((x) => /go on/.test(x));
       if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
       if (r.some((x) => /Explain it/.test(x))) return 1;
       if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
@@ -7589,7 +7608,7 @@ try {
       if (r.some((x) => /Start it now/.test(x))) return 1;
       checks++;
       return 0;
-    }, 600);
+    }, 900);
     // the slate: it opens full screen over the class, runs, and lets him go back
     if (await g(() => window.__game.folk.talking())) {
       await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
@@ -7616,7 +7635,8 @@ try {
         return 0;
       }, 800)));
     }
-    console.log(`the lesson: ${heard.length} lines, ${checks} checks answered; first "${heard[0]?.text}"`);
+    console.log(`the lesson: ${heard.length} lines, ${checks} checks answered; first "${heard[0]?.text}"; asked → "${asked}"`);
+    want(asked && /Sage’s key/.test(asked), `the question with no key was answered "${asked}"`);
     want(heard.some((l) => /Professor Wren/.test(l.who)), 'Professor Wren never spoke');
     want(checks >= 2, `only ${checks} quick questions were met`);
     const after = await g(() => {

@@ -136,9 +136,10 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   const along = [27.5, 31.6, 35.7, 39.8]; // the windows' middles along the side walls
   // south (z = z0): four windows a floor, looking out to the sea
   raise({ axis: 'x', at: H.z0 + H.t / 2, from: H.x0, to: H.x1, y0: 0, y1: H.roof, t: H.t, openings: [...along.map((a) => win(a, 1.35, W0)), ...along.map((a) => win(a, 1.35, W1))] });
-  // north (z = z1): the same, but upstairs the bridge's door in place of the last window
+  // north (z = z1): the same, but upstairs the bridge's door in place of the last window — and
+  // no window under it downstairs (an opening under another must share its column: stone.js wall())
   const BD = { a0: HALL.bridge.x0, a1: HALL.bridge.x1, b0: H.floor1, b1: H.floor1 + 2.8, arch: true };
-  raise({ axis: 'x', at: H.z1 - H.t / 2, from: H.x0, to: H.x1, y0: 0, y1: H.roof, t: H.t, openings: [...along.map((a) => win(a, 1.35, W0)), ...along.slice(0, 3).map((a) => win(a, 1.35, W1)), BD] });
+  raise({ axis: 'x', at: H.z1 - H.t / 2, from: H.x0, to: H.x1, y0: 0, y1: H.roof, t: H.t, openings: [...along.slice(0, 3).map((a) => win(a, 1.35, W0)), ...along.slice(0, 3).map((a) => win(a, 1.35, W1)), BD] });
   // the front (x = x0): the great door, a window each side for each room, and tall windows over the door
   const DOOR = { a0: H.door.z0, a1: H.door.z1, b0: H.floor0, b1: H.door.top, arch: true };
   raise({
@@ -151,7 +152,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   for (const a of along) {
     windowDressing(g, { axis: 'x', at: H.z0 + H.t / 2, a0: a - 0.68, a1: a + 0.68, b0: W0.b0, side: -1 });
     windowDressing(g, { axis: 'x', at: H.z0 + H.t / 2, a0: a - 0.68, a1: a + 0.68, b0: W1.b0, side: -1 });
-    windowDressing(g, { axis: 'x', at: H.z1 - H.t / 2, a0: a - 0.68, a1: a + 0.68, b0: W0.b0, side: 1 });
+    if (a !== along[3]) windowDressing(g, { axis: 'x', at: H.z1 - H.t / 2, a0: a - 0.68, a1: a + 0.68, b0: W0.b0, side: 1 });
   }
   for (const a of [-13.2, -9.0, 7.0, 11.2]) for (const at of [W0, W1]) windowDressing(g, { axis: 'z', at: H.x0 + H.t / 2, a0: a - 0.68, a1: a + 0.68, b0: at.b0, side: -1 });
   // the courses: a plinth, a string course between the floors, the parapet's battlements

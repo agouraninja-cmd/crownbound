@@ -1446,6 +1446,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
 let seatedRoom = null; // the classroom whose desk he sits at
+let arrivedAt = null; // where he was set down in this place (the way back is offered once he has walked off it)
 
 // the ground under (x, z) in the place he is in
 function groundHere(x, z) {
@@ -1488,6 +1489,7 @@ function enterPlace(id, p, from = null) {
     orbitCam.setInterior(p.rooms ?? null);
     orbitCam.setGuard(p.sight ?? null);
     const s = p.spawn;
+    arrivedAt = { x: s.x, z: s.z };
     player.respawn(s.x, s.z, 0.5);
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
@@ -1576,6 +1578,7 @@ function arriveAtCampus() {
 // ---------- in a place beyond ----------
 
 function stepAway(dt) {
+  if (arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) >= 3) arrivedAt = null;
   if (waymark === 'hall' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15) waymark = null; // in at the door: found
   if (!isUiOpen()) {
     stepSpent(dt);
@@ -1613,6 +1616,8 @@ function nearestAway() {
     if (s.off) continue;
     if (s.y !== undefined && Math.abs(player.pos.y - s.y) > 1.3) continue;
     if (s.id === 'horse' && !ownsHorse()) continue;
+    // the road he came in by is not offered back to him till he has walked away from where he was set down
+    if ((s.id === 'south-road' || s.id === 'gate') && arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) < 3) continue;
     const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
     if (d < s.radius && d < bestD) {
       bestD = d;
