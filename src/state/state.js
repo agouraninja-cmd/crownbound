@@ -1,7 +1,7 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
-import { splitPlan, learnChip, chipRow, DEFAULT_WHEN, DEFAULT_WHERE } from './plans.js';
+import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
@@ -553,15 +553,138 @@ function rewardQuest(type, text, keys, reward, extra = {}) {
   return { xp: reward.xp, coins: reward.coins, gains };
 }
 
-// another deed for today's list; false once the board is full for the day
-export function postDaily(text) {
-  const t = text.trim();
-  if (!t) return false;
+// ---------- the calendar (2026-12-02) ----------
+//
+// The owner: "create a calendar system … have the user create the tasks in the
+// hour of the calendar instead of just saying it in general". A daily deed is
+// set on the Quest Board's calendar, at an hour of a day:
+//   { text, completed, hour?, where?, plan?, virtues?, missed? }
+//   hour    0–23, its hour on the calendar. Absent: not yet given one (the
+//           opening's oath, a deed carried over, one posted before the calendar)
+//   where   the place, shown under the deed in its box (optional)
+//   plan    the two in words ("at 3 PM, at the library"), written whenever the
+//           hour or the place is set — for all that reads a deed's when & where
+//           (Mabel, the wright, Left Undone, the Tome's Pattern)
+//   virtues named when it is set (the Sage, or the player): its colour on the
+//           calendar, and the virtues it trains when it is done
+// Deeds set on a day after today wait in `quests.ahead` { 'YYYY-MM-DD': [deed] }
+// and come onto the board when their day does (absent = none). Every field is
+// optional: no saveVersion bump.
+
+const dayAfter = (ymd, n) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return todayStr(new Date(y, m - 1, d + n));
+};
+
+// the days the calendar offers: today and the CONFIG.quests.calendarDays − 1 after it
+export function calendarDays() {
   const today = todayStr();
-  if (state.quests.daily.date !== today) turnDailyList(today);
-  const deeds = state.quests.daily.deeds;
-  if (deeds.length >= CONFIG.quests.dailyMax) return false;
-  deeds.push({ text: t, completed: false });
+  return Array.from({ length: CONFIG.quests.calendarDays }, (_, i) => dayAfter(today, i));
+}
+
+// the deeds set on a day (today's list for today; none for a day gone by)
+export function deedsOn(date) {
+  const today = todayStr();
+  if (date === today) return dailyDeeds();
+  if (date > today) return state.quests.ahead?.[date] ?? [];
+  return [];
+}
+
+// the list a deed for `date` goes on — made if need be; null past the calendar or before today
+function listFor(date) {
+  const today = todayStr();
+  if (date === today) {
+    if (state.quests.daily.date !== today) turnDailyList(today);
+    return state.quests.daily.deeds;
+  }
+  if (date < today || date > calendarDays().at(-1)) return null;
+  state.quests.ahead ??= {};
+  return (state.quests.ahead[date] ??= []);
+}
+
+// a deed on a day, by its place in the day's list or by the deed itself
+function deedAt(date, which) {
+  const list = deedsOn(date);
+  const q = typeof which === 'number' ? list[which] : list.includes(which) ? which : null;
+  return q && !q.completed ? q : null;
+}
+
+// a day ahead left with nothing on it is dropped from the save
+function tidyAhead() {
+  const a = state.quests.ahead;
+  if (!a) return;
+  for (const [day, list] of Object.entries(a)) if (!list.length) delete a[day];
+  if (!Object.keys(a).length) delete state.quests.ahead;
+}
+
+// set (or, hour null, take away) a deed's hour and place, and its plan with them
+function setWhen(q, hour, where) {
+  const h = Number.isInteger(hour) && hour >= 0 && hour < 24 ? hour : null;
+  const w = tidyWhere(where);
+  if (h === null) {
+    delete q.hour;
+    delete q.where;
+    delete q.plan;
+    return;
+  }
+  q.hour = h;
+  if (w) q.where = w;
+  else delete q.where;
+  q.plan = deedPlan(h, w);
+  learnWhere(w);
+}
+
+// Another deed on the calendar: today's list (or a day ahead), at an hour and a
+// place, with its virtues if they are already known. Returns the deed, or null
+// (blank words, a day off the calendar, or that day full — CONFIG.quests.dailyMax).
+export function postDaily(text, { date = todayStr(), hour = null, where = '', virtues = null } = {}) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  const list = listFor(date);
+  if (!list || list.length >= CONFIG.quests.dailyMax) {
+    tidyAhead();
+    return null;
+  }
+  const q = { text: t, completed: false };
+  setWhen(q, hour, where);
+  const keys = virtueList(virtues);
+  if (keys.length) q.virtues = keys;
+  list.push(q);
+  save();
+  emit('quests');
+  return q;
+}
+
+// give an undone deed its hour and place (or move it to another hour)
+export function scheduleDeed(date, which, { hour, where = '' }) {
+  const q = deedAt(date, which);
+  if (!q || !Number.isInteger(hour)) return false;
+  setWhen(q, hour, where);
+  save();
+  emit('quests');
+  return true;
+}
+
+// the virtues an undone deed trains — its colour on the calendar (the Sage's
+// verdict when it is set, or the player's own choice); an empty list unnames it
+export function nameDeedVirtues(date, which, virtues) {
+  const q = deedAt(date, which);
+  if (!q) return false;
+  const keys = virtueList(virtues);
+  if (keys.length) q.virtues = keys;
+  else delete q.virtues;
+  save();
+  emit('quests');
+  return true;
+}
+
+// a deed set in error is taken down — never one already done
+export function removeDeed(date, index) {
+  if (date === todayStr()) return removeDaily(index);
+  const list = deedsOn(date);
+  if (!list[index] || list[index].completed) return false;
+  list.splice(index, 1);
+  tidyAhead();
   save();
   emit('quests');
   return true;
@@ -584,21 +707,37 @@ export const MISS_REASONS = {
 };
 
 // the day turns over today's list: the undone go to wait at the board (once
-// each — the same words are not listed twice), and the list starts bare.
-// Returns how many were newly left waiting.
+// each — the same words are not listed twice), and the list starts with what
+// was set ahead for the new day. A day set ahead that went by unopened was
+// never done either: its deeds wait too. Returns how many were newly left waiting.
 function turnDailyList(today) {
   const old = state.quests.daily;
   const waiting = state.quests.unfinished ?? [];
   let left = 0;
-  for (const d of old.deeds ?? []) {
-    if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) continue;
-    // `days`: how many days these words have now gone undone
-    // the plan it had (when and where) goes with it, to be looked at — not carried on
-    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1, ...(d.plan ? { plan: d.plan } : {}) });
+  const leave = (d, from) => {
+    if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) return;
+    // `days`: how many days these words have now gone undone. The plan it had
+    // (when and where) goes with it, to be looked at — not carried on; its
+    // virtues go too, and keep its colour if it is carried
+    waiting.push({
+      text: d.text,
+      from,
+      days: (d.missed ?? 0) + 1,
+      ...(d.plan ? { plan: d.plan } : {}),
+      ...(d.virtues?.length ? { virtues: d.virtues } : {}),
+    });
     left += 1;
+  };
+  for (const d of old.deeds ?? []) leave(d, old.date);
+  const ahead = state.quests.ahead ?? {};
+  for (const day of Object.keys(ahead).sort()) {
+    if (day < today) for (const d of ahead[day]) leave(d, day);
   }
+  const coming = (ahead[today] ?? []).slice(0, CONFIG.quests.dailyMax);
+  for (const day of Object.keys(ahead)) if (day <= today) delete ahead[day];
+  tidyAhead();
   if (waiting.length) state.quests.unfinished = waiting;
-  state.quests.daily = { date: today, deeds: [] };
+  state.quests.daily = { date: today, deeds: coming };
   return left;
 }
 
@@ -620,8 +759,11 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     if (state.quests.daily.deeds.length >= CONFIG.quests.dailyMax) return false;
     const t = fate === 'shrink' ? text.trim() : u.text;
     if (!t || (fate === 'shrink' && t === u.text)) return false;
-    // carried, it remembers the days it has gone undone; made smaller, it starts afresh
-    state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days } : { text: t, completed: false });
+    // carried, it remembers the days it has gone undone; made smaller, it starts afresh.
+    // Either way it keeps its virtues (its colour): a smaller piece of a deed trains
+    // what the deed did. It comes without an hour, and is given one on the calendar.
+    const kept = u.virtues?.length ? { virtues: u.virtues } : {};
+    state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days, ...kept } : { text: t, completed: false, ...kept });
   }
   list.splice(index, 1);
   if (!list.length) delete state.quests.unfinished;
@@ -633,6 +775,7 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     ...(reason && reason in MISS_REASONS ? { reason } : {}),
     ...(fate === 'shrink' ? { into: text.trim() } : {}),
     ...(u.plan ? { planned: true } : {}),
+    ...(u.virtues?.length ? { virtues: u.virtues } : {}), // what it would have trained (kept for a pattern by virtue)
   });
   save();
   emit('quests');
@@ -674,38 +817,23 @@ export function missReasons(days = 30, now = new Date()) {
   return tally;
 }
 
-// When and where a deed will be done ("after class, at the library") — an
-// implementation intention, the surest help known for doing what one meant to.
-// Set on one of today's undone deeds, or cleared with blank words. Optional
-// field `plan` on the deed (absent = none; no saveVersion bump).
-export const PLAN_MAX = 40;
-export function planDaily(index, text) {
-  const q = dailyDeeds()[index];
-  if (!q || q.completed) return false;
-  const t = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PLAN_MAX);
-  if (t) {
-    q.plan = t;
-    learnPlan(t);
-  } else delete q.plan;
-  save();
-  emit('quests');
-  return true;
-}
-
-// The board's quick chips learn his own times and places from the plans he
-// sets (state.planChips { when, where }: newest first; absent = none learned —
-// no saveVersion bump). Kept in the save, not the device: they are his life's.
-function learnPlan(text) {
-  const { when, where } = splitPlan(text);
+// The calendar's quick places learn his own from the places he sets (state.planChips
+// .where: newest first; absent = none learned — no saveVersion bump). Kept in the
+// save, not the device: they are his life's. (`planChips.when`, learned by the
+// when & where box before the calendar, is still read by the vow's if-then plans.)
+function learnWhere(where) {
+  if (!where) return;
   const c = (state.planChips ??= { when: [], where: [] });
-  c.when = learnChip(c.when ?? [], when);
   c.where = learnChip(c.where ?? [], where);
 }
 
-// the two rows of chips the board shows: his own words first, then the defaults
-export function planChips() {
-  const c = state.planChips ?? {};
-  return { when: chipRow(c.when ?? [], DEFAULT_WHEN), where: chipRow(c.where ?? [], DEFAULT_WHERE) };
+// the places the calendar offers: his own first, then the defaults — once each
+// ("the courts" and "at the courts" are one place)
+export function whereChips() {
+  const bare = (w) => w.toLowerCase().replace(/^at\s+/, '');
+  const out = [];
+  for (const w of [...(state.planChips?.where ?? []), ...DEFAULT_WHERE]) if (!out.some((x) => bare(x) === bare(w))) out.push(w);
+  return out.slice(0, CHIPS_SHOWN);
 }
 
 // a deed posted in error is taken down — never one already done
@@ -718,11 +846,14 @@ export function removeDaily(index) {
   return true;
 }
 
-// `index` picks the deed; left out, the first one still waiting
+// `index` picks the deed; left out, the first one still waiting. `virtues`
+// left empty, the deed is done as training the virtues it was set with.
 export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.completed)) {
-  const keys = virtueList(virtues);
   const q = dailyDeeds()[index];
-  if (!q || q.completed || !keys.length) return null;
+  if (!q || q.completed) return null;
+  let keys = virtueList(virtues);
+  if (!keys.length) keys = virtueList(q.virtues);
+  if (!keys.length) return null;
   const today = todayStr();
   const first = !dailyDoneToday(); // the deed that claims the day
   q.completed = true;

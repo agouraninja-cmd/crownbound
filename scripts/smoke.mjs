@@ -114,6 +114,29 @@ try {
     return page.evaluate(el);
   };
 
+  // The Quest Board's calendar (The Calendar, 2026-12-02): a daily deed is set
+  // at an hour, its virtue named (no sage on a page unless the scenario
+  // appoints one), and is marked done from its open box.
+  // Words are put in the boxes whole, not typed (at ~3 frames a second a typed
+  // deed takes a minute and more); the boxes' typing is tried in `quests`.
+  const fill = (sel, text) =>
+    page.$eval(sel, (el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, text);
+  const setDeed = async (text, { hour = 9, virtues = ['ath'], where = '' } = {}) => {
+    await page.click(`[data-cal-add="${hour}"]`);
+    await fill('[data-cal-text]', text);
+    if (where) await fill('[data-cal-where]', where);
+    for (const k of virtues) await page.click(`[data-cal-pick="${k}"]`);
+    await page.click('[data-cal-set]');
+  };
+  const completeDeed = async (i, virtues = []) => {
+    await page.click(`[data-deed="${i}"]`);
+    for (const k of virtues) await page.click(`[data-deed-detail="${i}"] [data-deed-virtue="${k}"]`);
+    await page.click(`[data-deed-detail="${i}"] [data-complete]`);
+  };
+
   // optional scenario hook, e.g. node scripts/smoke.mjs aerial
   const scenario = process.argv[2] || '';
 
@@ -329,21 +352,27 @@ try {
         if (!url.includes('api.anthropic.com')) return realFetch(input, init);
         const bodyText = init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '');
         const req = JSON.parse(bodyText);
+        window.__sageCalls = (window.__sageCalls ?? 0) + 1;
+        window.__sageReq = req;
         const deed = String(req.messages?.[0]?.content ?? '');
         let verdict = 'wis';
         if (deed.includes('tennis')) verdict = 'ath';
         if (deed.includes('client')) verdict = 'ath inf';
         if (deed.includes('garble')) verdict = 'the moon knows no virtue';
+        // what a judgment truly costs is read from the usage: 200 + 4 tokens is
+        // (200 × $0.10 + 4 × $0.50) a million = 0.0022¢; a "costly" one comes back at 600
+        const usage = { input_tokens: deed.includes('costly') ? 600 : 200, output_tokens: 4 };
         return new Response(
           JSON.stringify({
             id: 'msg_smoke',
             type: 'message',
             role: 'assistant',
             model: req.model,
-            content: [{ type: 'text', text: verdict }],
+            // a thinking block may stand before the text: the verdict is the first TEXT block
+            content: [{ type: 'thinking', thinking: '', signature: 'smoke' }, { type: 'text', text: verdict }],
             stop_reason: 'end_turn',
             stop_sequence: null,
-            usage: { input_tokens: 1, output_tokens: 1 },
+            usage,
           }),
           { status: 200, headers: { 'content-type': 'application/json' } }
         );
@@ -473,16 +502,17 @@ try {
 
     // round trip: post a quest, reload, expect it back
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Morning run');
-    await page.click('[data-post]');
+    await setDeed('Morning run', { hour: 7, where: 'the park' });
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     const s2 = await page.evaluate(() => {
       const st = window.__game.getState();
-      return { text: (st.quests.daily.deeds[0]?.text ?? ''), done: st.quests.daily.deeds.some((d) => d.completed), coins: st.coins };
+      const d = st.quests.daily.deeds[0] ?? {};
+      return { text: d.text ?? '', hour: d.hour, where: d.where, virtues: d.virtues, done: st.quests.daily.deeds.some((d) => d.completed), coins: st.coins };
     });
     console.log('after reload:', JSON.stringify(s2));
     if (s2.text !== 'Morning run') errors.push(`roundtrip: daily text "${s2.text}"`);
+    if (s2.hour !== 7 || s2.where !== 'the park' || s2.virtues?.join() !== 'ath') errors.push(`roundtrip: its hour, place and virtue ${JSON.stringify(s2)}`);
     if (s2.done) errors.push('roundtrip: daily wrongly completed');
     if (s2.coins !== 42) errors.push('roundtrip: coins lost');
   }
@@ -513,11 +543,50 @@ try {
   } else if (scenario === 'quests') {
     const gutterBefore = await page.evaluate(() => window.__game.campfire.getGutter());
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Bench press session');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // the calendar: today's hours, the days ahead, the colours' key; no sage here,
+    // so a deed cannot be set until its virtue is named
+    const cal0 = await page.evaluate(() => ({
+      hours: document.querySelectorAll('[data-cal-hours] [data-cal-hour]').length,
+      days: [...document.querySelectorAll('[data-cal-day]')].map((b) => b.textContent.trim()),
+      legend: document.querySelector('.cal-legend')?.textContent ?? '',
+    }));
+    console.log('the calendar:', JSON.stringify(cal0));
+    if (cal0.hours !== 24) errors.push(`calendar: ${cal0.hours} hours shown, not 24`);
+    if (cal0.days.length !== 7 || !cal0.days[0].startsWith('Today') || !cal0.days[1].startsWith('Tomorrow')) errors.push(`calendar: the days ${JSON.stringify(cal0.days)}`);
+    for (const v of ['Athleticism', 'Intelligence', 'Wisdom', 'Influence']) if (!cal0.legend.includes(v)) errors.push(`calendar: the key lacks ${v}`);
+    await page.click('[data-cal-add="7"]');
+    await page.type('[data-cal-text]', 'Bench press session');
+    await page.type('[data-cal-where]', 'the gym');
+    const unnamed = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (unnamed.set !== true || !unnamed.ask.includes('Appoint the Sage')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
+    await page.click('[data-cal-pick="ath"]');
+    await page.click('[data-cal-set]');
+    // set at its hour, the place under it in the same box, the box Athleticism red
+    const box = (i) =>
+      page.evaluate((i) => {
+        const b = document.querySelector(`[data-deed="${i}"]`);
+        if (!b) return null;
+        return {
+          hour: b.closest('[data-cal-hour]')?.dataset.calHour ?? null,
+          tray: !!b.closest('[data-cal-tray]'),
+          text: b.querySelector('.cal-deed-text')?.textContent ?? '',
+          where: b.querySelector('.cal-deed-where')?.textContent.trim() ?? '',
+          whereIcon: !!b.querySelector('.cal-deed-where svg.place-icon'),
+          tag: b.querySelector('.cal-deed-tag')?.textContent ?? '',
+          cls: b.className,
+          bg: getComputedStyle(b).backgroundColor,
+          band: getComputedStyle(b).borderRightColor,
+        };
+      }, i);
+    let b0 = await box(0);
+    console.log('the first deed:', JSON.stringify(b0));
+    if (b0?.hour !== '7' || b0.tray) errors.push(`calendar: the deed is not at 7 AM (${JSON.stringify(b0)})`);
+    if (b0?.text !== 'Bench press session' || b0.where !== 'the gym' || !b0.whereIcon) errors.push(`calendar: the deed's words and place in its box ${JSON.stringify(b0)}`);
+    if (b0?.bg !== 'rgb(184, 56, 42)' || !b0.tag.includes('Athleticism')) errors.push(`calendar: an Athleticism deed is not red (${b0?.bg}, "${b0?.tag}")`);
+    const set0 = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]);
+    if (set0.hour !== 7 || set0.where !== 'the gym' || set0.plan !== 'at 7 AM, at the gym' || set0.virtues?.join() !== 'ath' || set0.completed)
+      errors.push(`calendar: the deed kept ${JSON.stringify(set0)}`);
+    await completeDeed(0);
     const s = await page.evaluate(() => {
       const st = window.__game.getState();
       return {
@@ -527,6 +596,7 @@ try {
         done: st.quests.daily.deeds.some((d) => d.completed),
         stamina: st.stamina.current,
         history: st.history.length,
+        planned: st.history.at(-1)?.planned,
         gutter: window.__game.campfire.getGutter(),
       };
     });
@@ -538,7 +608,9 @@ try {
     if (s.streak !== 1) errors.push(`quests: streak ${s.streak} != 1`);
     if (!s.done) errors.push('quests: daily not completed');
     if (s.stamina !== 480) errors.push(`quests: stamina ${s.stamina} != 480`);
-    if (s.history !== 1) errors.push(`quests: history ${s.history} != 1`);
+    if (s.history !== 1 || s.planned !== true) errors.push(`quests: history ${s.history} != 1, or the deed set at an hour not marked planned`);
+    b0 = await box(0);
+    if (!b0 || !b0.tag.includes('Done') || !b0.cls.includes('done')) errors.push(`calendar: the done deed's box ${JSON.stringify(b0)}`);
 
     // weekly bounty taken down: posted in error, struck, nothing paid, the box back
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A bounty posted in error');
@@ -631,24 +703,23 @@ try {
           stamina: st.stamina.current,
           last: st.history.at(-1),
           history: st.history.length,
-          input: !!daily.querySelector('[data-input]'),
-          claim: daily.querySelector('[data-pick-done]')?.disabled,
-          share: daily.querySelector('[data-pick-share]')?.textContent,
+          add: daily.querySelectorAll('[data-cal-add]').length,
+          claim: daily.querySelector('[data-deed-detail] [data-complete]')?.disabled,
+          share: daily.querySelector('[data-deed-detail] [data-pick-share]')?.textContent,
           text: daily.textContent,
         };
       });
     await page.evaluate(() => window.__game.spendStamina(30)); // 480 -> 450
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'Tennis with a client');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:1"] [data-complete]');
+    await setDeed('Tennis with a client', { hour: 16, virtues: ['ath', 'inf'], where: 'the courts' });
+    const b1 = await box(1);
+    console.log('two virtues:', JSON.stringify(b1));
+    if (b1?.bg !== 'rgb(184, 56, 42)' || b1.band !== 'rgb(107, 58, 140)' || !b1.tag.includes('Athleticism · Influence'))
+      errors.push(`calendar: a deed of two virtues is not red with a purple band (${b1?.bg} / ${b1?.band}, "${b1?.tag}")`);
+    await page.click('[data-deed="1"]');
     let d = await board();
-    if (d.claim !== true) errors.push('deeds: the reward could be claimed with no virtue chosen');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick="inf"]');
-    d = await board();
-    console.log('two virtues chosen:', JSON.stringify({ claim: d.claim, share: d.share }));
+    console.log('two virtues shown:', JSON.stringify({ claim: d.claim, share: d.share }));
     if (d.claim !== false || d.share !== 'Athleticism +13 · Influence +12') errors.push(`deeds: the share shown is "${d.share}"`);
-    await page.click('[data-pick-done]');
+    await page.click('[data-deed-detail="1"] [data-complete]');
     d = await board();
     console.log('second deed:', JSON.stringify({ ...d, text: undefined }));
     if (d.ath !== 38 || d.inf !== 12) errors.push(`deeds: the XP was not shared 13 + 12 (ath ${d.ath}, inf ${d.inf})`);
@@ -661,54 +732,85 @@ try {
       errors.push(`deeds: today's list ${JSON.stringify(d.deeds)}`);
     if (!d.text.includes('Done · Athleticism · Influence')) errors.push('deeds: the done deed does not name its virtues');
 
-    // a virtue ticked twice is unticked; a deed posted in error is taken down
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'A slip of the quill');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:2"] [data-complete]');
-    await page.click('[data-pick="wis"]');
-    await page.click('[data-pick="wis"]');
+    // a virtue unticked leaves nothing to claim; the deed moved to another hour; then taken down
+    await setDeed('A slip of the quill', { hour: 11, virtues: ['wis'] });
+    const wisBg = (await box(2))?.bg;
+    if (wisBg !== 'rgb(224, 176, 33)') errors.push(`calendar: a Wisdom deed is not yellow (${wisBg})`);
+    await page.click('[data-deed="2"]');
+    await page.click('[data-deed-detail="2"] [data-deed-virtue="wis"]');
     d = await board();
-    if (d.claim !== true) errors.push('deeds: a virtue unticked still left the reward to claim');
-    await page.keyboard.press('Escape'); // closing the board forgets the half-made choice
+    if (d.claim !== true || d.deeds[2].virtues) errors.push('deeds: a virtue unticked still left the reward to claim');
+    await page.click('[data-deed-detail="2"] [data-deed-virtue="int"]');
+    const intBg = (await box(2))?.bg;
+    if (intBg !== 'rgb(47, 85, 151)') errors.push(`calendar: an Intelligence deed is not blue (${intBg})`);
+    await page.select('[data-deed-detail="2"] [data-move-hour]', '13');
+    await page.click('[data-deed-detail="2"] [data-move-save]');
+    const moved = await box(2);
+    d = await board();
+    if (moved?.hour !== '13' || d.deeds[2].hour !== 13 || d.deeds[2].plan !== 'at 1 PM') errors.push(`calendar: the deed not moved to 1 PM (${JSON.stringify(moved)}, ${JSON.stringify(d.deeds[2])})`);
+    await page.keyboard.press('Escape'); // closing the board forgets the open box
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.click('[data-slot="daily:2"] [data-strike]');
+    const shut = await page.evaluate(() => !!document.querySelector('[data-deed-detail]'));
+    if (shut) errors.push('calendar: a deed still open after the board was closed');
+    await page.click('[data-deed="2"]');
+    await page.click('[data-deed-detail="2"] [data-strike]');
     d = await board();
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
-    // the board takes five deeds a day and no more; three virtues share 9 + 8 + 8
-    for (const text of ['Read a chapter', 'Call home', 'Plan the week']) {
-      await page.type('.quest-block[data-kind="daily"] [data-input]', text);
-      await page.click('.quest-block[data-kind="daily"] [data-post]');
-    }
+    // the board takes five deeds a day and no more; three virtues share 9 + 8 + 8 (and the purple of Influence)
+    for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
-    if (d.deeds.length !== 5 || d.input) errors.push(`deeds: the board took ${d.deeds.length} deeds, box ${d.input ? 'still there' : 'gone'}`);
-    await page.click('[data-slot="daily:4"] [data-complete]');
-    for (const k of ['int', 'wis', 'inf']) await page.click(`[data-pick="${k}"]`);
-    await page.click('[data-pick-done]');
+    if (d.deeds.length !== 5 || d.add !== 0) errors.push(`deeds: the board took ${d.deeds.length} deeds, ${d.add} hours still offered`);
+    const infBg = (await box(3))?.bg;
+    if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
+    await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
     if (d.wis !== 8 || d.inf !== 20 || d.coins !== 230) errors.push(`deeds: three virtues did not share 9 + 8 + 8 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-hour="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
-    // tomorrow the list is bare again, and yesterday's deed keeps the streak
+    // a deed set for tomorrow: kept ahead, not to be marked done today
+    const tomorrow = dstr(1);
+    await page.click(`[data-cal-day="${tomorrow}"]`);
+    await setDeed('Long run before class', { hour: 6, virtues: ['ath'], where: 'the river path' });
+    const ahead = await page.evaluate((t) => ({
+      ahead: window.__game.getState().quests.ahead?.[t],
+      today: window.__game.getState().quests.daily.deeds.length,
+      complete: !!document.querySelector('[data-deed-detail] [data-complete]'),
+      count: document.querySelector(`[data-cal-day="${t}"] .cal-count`)?.textContent,
+    }), tomorrow);
+    await page.click('[data-deed="0"]');
+    const aheadOpen = await page.evaluate(() => ({ complete: !!document.querySelector('[data-deed-detail] [data-complete]'), says: document.querySelector('[data-deed-detail]')?.textContent ?? '' }));
+    console.log('tomorrow:', JSON.stringify({ ...ahead, aheadOpen }));
+    if (ahead.ahead?.length !== 1 || ahead.ahead[0].hour !== 6 || ahead.ahead[0].where !== 'the river path' || ahead.today !== 5 || ahead.count !== '1')
+      errors.push(`calendar: tomorrow's deed ${JSON.stringify(ahead)}`);
+    if (aheadOpen.complete || !aheadOpen.says.includes('Marked done on its day')) errors.push('calendar: tomorrow’s deed could be marked done today');
+    await page.click(`[data-cal-day="${dstr(0)}"]`);
+
+    // tomorrow the list is bare again but for the deed set ahead, and yesterday's deed keeps the streak
     await page.evaluate(() => {
       const s = JSON.parse(localStorage.getItem('crownbound_save'));
-      const y = new Date();
-      y.setDate(y.getDate() - 1);
-      const ymd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-      s.quests.daily.date = s.lastQuestDate = s.stamina.date = s.counters.date = ymd;
+      const ymd = (n) => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      s.quests.daily.date = s.lastQuestDate = s.stamina.date = s.counters.date = ymd(-1);
+      s.quests.ahead = { [ymd(0)]: s.quests.ahead[ymd(1)] }; // the deed set for "tomorrow" is today's now
       localStorage.setItem('crownbound_save', JSON.stringify(s));
     });
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     const morrow = await page.evaluate(() => {
       const st = window.__game.getState();
-      return { deeds: st.quests.daily.deeds, streak: st.streak.current, stamina: st.stamina.current, undone: (st.quests.unfinished ?? []).map((u) => u.text) };
+      return { deeds: st.quests.daily.deeds, ahead: st.quests.ahead ?? null, streak: st.streak.current, stamina: st.stamina.current, undone: (st.quests.unfinished ?? []).map((u) => `${u.text}:${u.virtues?.join('+')}`) };
     });
     console.log('the morrow:', JSON.stringify(morrow));
-    if (morrow.undone.join() !== 'Read a chapter,Call home') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
-    if (morrow.deeds.length !== 0 || morrow.streak !== 1 || morrow.stamina !== 240) errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
+    if (morrow.undone.join() !== 'Read a chapter:wis,Call home:inf') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
+    if (morrow.deeds.length !== 1 || morrow.deeds[0].text !== 'Long run before class' || morrow.deeds[0].hour !== 6 || morrow.ahead !== null || morrow.streak !== 1 || morrow.stamina !== 240)
+      errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
   } else if (scenario === 'undone') {
     // a blank save is made by the load; then yesterday is written into it by hand
     const ymdAgo = (n) => {
@@ -808,25 +910,28 @@ try {
     if (u.unfinished.length !== 1 || u.rows !== 1) errors.push('undone: the carried deed still waits');
     if (u.misses.at(-1)?.fate !== 'carry' || u.misses.at(-1)?.reason !== 'forgot') errors.push(`undone: the miss kept ${JSON.stringify(u.misses.at(-1))}`);
 
-    // carried, it is asked outright when and where it will be done today
-    const planBox = (slot) =>
-      page.evaluate((slot) => {
-        const row = document.querySelector(`[data-slot="${slot}"]`);
-        return {
-          open: !!row?.querySelector('[data-plan-input]'),
-          ask: row?.querySelector('p.muted')?.textContent ?? '',
-          shown: row?.querySelector('[data-plan-shown]')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
-          button: !!row?.querySelector('[data-plan-open]'),
-        };
-      }, slot);
-    let pb = await planBox('daily:0');
-    if (!pb.open || !pb.ask.includes('slipped once')) errors.push(`plan: the carried deed was not asked when and where (${JSON.stringify(pb)})`);
-    await page.type('[data-slot="daily:0"] [data-plan-input]', 'after class,   at the library');
-    await page.keyboard.press('Enter');
+    // carried, it comes without an hour: its box opens on the calendar and asks for one outright
+    const detail = () =>
+      page.evaluate(() => {
+        const d = document.querySelector('[data-deed-detail]');
+        const i = d ? Number(d.dataset.deedDetail) : null;
+        const box = i === null ? null : document.querySelector(`[data-deed="${i}"]`);
+        return { i, note: d?.querySelector('.cal-note')?.textContent ?? '', tray: !!box?.closest('[data-cal-tray]') };
+      });
+    const boxOf = (i) =>
+      page.evaluate((i) => {
+        const b = document.querySelector(`[data-deed="${i}"]`);
+        return { hour: b?.closest('[data-cal-hour]')?.dataset.calHour ?? null, tray: !!b?.closest('[data-cal-tray]'), where: b?.querySelector('.cal-deed-where')?.textContent.trim() ?? '' };
+      }, i);
+    let dt = await detail();
+    if (dt.i !== 0 || !dt.note.includes('slipped once') || !dt.tray) errors.push(`hour: the carried deed was not asked its hour (${JSON.stringify(dt)})`);
+    await page.select('[data-deed-detail="0"] [data-move-hour]', '15');
+    await fill('[data-deed-detail="0"] [data-move-where]', '  the   library ');
+    await page.click('[data-deed-detail="0"] [data-move-save]');
     u = await look();
-    pb = await planBox('daily:0');
-    if (u.today[0].plan !== 'after class, at the library') errors.push(`plan: kept as ${JSON.stringify(u.today[0].plan)}`);
-    if (pb.open || !pb.shown.includes('When & where: after class, at the library')) errors.push(`plan: not shown on the board (${JSON.stringify(pb)})`);
+    let bx = await boxOf(0);
+    if (u.today[0].hour !== 15 || u.today[0].where !== 'the library' || u.today[0].plan !== 'at 3 PM, at the library') errors.push(`hour: kept as ${JSON.stringify(u.today[0])}`);
+    if (bx.hour !== '15' || bx.where !== 'the library' || (await detail()).i !== null) errors.push(`hour: not shown at 3 PM with its place (${JSON.stringify(bx)})`);
 
     // make the second smaller: unchanged words are refused, smaller ones posted afresh
     await page.click('[data-undone="0"] [data-reason="big"]');
@@ -847,77 +952,60 @@ try {
     if (u.block || u.unfinished.length) errors.push('undone: the block stays with nothing waiting');
     if (u.misses.at(-1)?.fate !== 'shrink' || u.misses.at(-1)?.into !== 'Write the plan’s first paragraph' || u.misses.at(-1)?.reason !== 'big')
       errors.push(`undone: the shrink kept ${JSON.stringify(u.misses.at(-1))}`);
-    // made smaller, it is asked too; "Not now" leaves it without; the button sets one later, and blank words clear it
-    pb = await planBox('daily:1');
-    if (!pb.open) errors.push('plan: the smaller deed was not asked when and where');
-    await page.click('[data-slot="daily:1"] [data-plan-cancel]');
-    pb = await planBox('daily:1');
+    // made smaller, it is asked too; its box shut, it waits in the tray without an hour
+    dt = await detail();
+    if (dt.i !== 1 || !dt.tray || !dt.note.includes('slipped once')) errors.push(`hour: the smaller deed was not asked its hour (${JSON.stringify(dt)})`);
+    await page.click('[data-deed="1"]');
     u = await look();
-    if (pb.open || !pb.button || u.today[1].plan) errors.push(`plan: "Not now" (${JSON.stringify(pb)}, plan ${u.today[1].plan})`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.type('[data-slot="daily:1"] [data-plan-input]', '7pm, my desk');
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
-    u = await look();
-    if (u.today[1].plan !== '7pm, my desk') errors.push(`plan: set by the button ${JSON.stringify(u.today[1].plan)}`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
-    u = await look();
-    if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
+    bx = await boxOf(1);
+    if ((await detail()).i !== null || !bx.tray || 'hour' in u.today[1] || 'plan' in u.today[1]) errors.push(`hour: shut unasked (${JSON.stringify(bx)}, ${JSON.stringify(u.today[1])})`);
 
-    // the quick chips: his own times and places (learned from the two plans set
-    // above) come first, then the defaults; a chip fills its half, tapped again
-    // empties it; the plan shown carries its place's ink mark and a calendar link
-    const chipsOf = () =>
+    // the quick places: his own (learned from the place set above) first, then the
+    // defaults, "the library" and "at the library" once; a chip fills the place, tapped
+    // again empties it; set at 7 PM, the deed has its place's ink mark and a calendar link
+    const placesOf = () =>
       page.evaluate(() => {
-        const row = document.querySelector('[data-slot="daily:1"]');
-        const of = (k) => [...row.querySelectorAll(`[data-plan-chip="${k}"]`)].map((b) => ({ w: b.dataset.words, on: b.classList.contains('chosen'), icon: !!b.querySelector('svg.place-icon') }));
-        return { when: of('when'), where: of('where'), value: row.querySelector('[data-plan-input]')?.value ?? null };
+        const of = [...document.querySelectorAll('[data-cal-place]')].map((b) => ({ w: b.dataset.calPlace, on: b.classList.contains('chosen'), icon: !!b.querySelector('svg.place-icon') }));
+        return { chips: of, value: document.querySelector('[data-cal-where]')?.value ?? null };
       });
-    const tapChip = (kind, words) => page.click(`[data-slot="daily:1"] [data-plan-chip="${kind}"][data-words="${words}"]`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    let ch = await chipsOf();
-    const whens = ch.when.map((c) => c.w), wheres = ch.where.map((c) => c.w);
-    if (whens[0] !== '7pm' || whens[1] !== 'after class' || !whens.includes('this morning') || whens.filter((w) => w === 'after class').length !== 1 || whens.length !== 5)
-      errors.push(`chips: the when row ${JSON.stringify(whens)}`);
-    if (wheres[0] !== 'my desk' || wheres[1] !== 'at the library' || !wheres.includes('at the gym') || wheres.length !== 5)
-      errors.push(`chips: the where row ${JSON.stringify(wheres)}`);
-    if (!ch.where.every((c) => c.icon) || ch.when.some((c) => c.icon)) errors.push('chips: places want their ink marks, times none');
-    await tapChip('where', 'at the library');
-    await tapChip('when', 'after class');
-    ch = await chipsOf();
-    if (ch.value !== 'after class, at the library' || !ch.when.find((c) => c.w === 'after class')?.on || !ch.where.find((c) => c.w === 'at the library')?.on)
-      errors.push(`chips: two taps made "${ch.value}"`);
-    await tapChip('when', 'after class'); // again: out
-    ch = await chipsOf();
-    if (ch.value !== 'at the library') errors.push(`chips: tapped again left "${ch.value}"`);
-    await tapChip('when', 'this evening');
+    await page.click('[data-cal-add="19"]');
+    let pl = await placesOf();
+    const wheres = pl.chips.map((c) => c.w);
+    if (wheres.join('|') !== 'the library|at home|at the gym|at the courts') errors.push(`places: the row ${JSON.stringify(wheres)}`);
+    if (!pl.chips.every((c) => c.icon)) errors.push('places: a place wants its ink mark');
+    await page.click('[data-cal-place="at the gym"]');
+    pl = await placesOf();
+    if (pl.value !== 'at the gym' || !pl.chips.find((c) => c.w === 'at the gym')?.on) errors.push(`places: a tap made "${pl.value}"`);
+    await page.click('[data-cal-place="at the gym"]'); // again: out
+    pl = await placesOf();
+    if (pl.value !== '') errors.push(`places: tapped again left "${pl.value}"`);
+    await page.click('[data-cal-place="the library"]');
+    await fill('[data-cal-text]', 'Stretch for ten minutes');
+    await page.click('[data-cal-pick="ath"]');
     await page.screenshot({ path: 'scripts/smoke-plan-chips.png' });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
+    await page.click('[data-cal-set]');
     u = await look();
-    if (u.today[1].plan !== 'this evening, at the library') errors.push(`chips: set as ${JSON.stringify(u.today[1].plan)}`);
+    if (u.today[2]?.hour !== 19 || u.today[2]?.where !== 'the library' || u.today[2]?.plan !== 'at 7 PM, at the library') errors.push(`places: set as ${JSON.stringify(u.today[2])}`);
+    await page.click('[data-deed="2"]');
     const shownPlan = await page.evaluate(() => {
-      const p = document.querySelector('[data-slot="daily:1"] [data-plan-shown]');
-      const a = p?.querySelector('a[data-plan-calendar]');
-      return { icon: !!p?.querySelector('svg.place-icon'), href: a?.href ?? '', target: a?.target, rel: a?.rel ?? '' };
+      const b = document.querySelector('[data-deed="2"]');
+      const a = document.querySelector('[data-deed-detail="2"] a[data-deed-calendar]');
+      return { icon: !!b?.querySelector('.cal-deed-where svg.place-icon'), href: a?.href ?? '', target: a?.target, rel: a?.rel ?? '' };
     });
     const cal = shownPlan.href ? new URL(shownPlan.href) : null;
-    if (!shownPlan.icon) errors.push('plan: the shown plan has no ink mark for its place');
+    const today8 = ymdAgo(0).replace(/-/g, '');
+    if (!shownPlan.icon) errors.push('places: the deed shown has no ink mark for its place');
     if (!cal || cal.origin + cal.pathname !== 'https://calendar.google.com/calendar/render' || cal.searchParams.get('action') !== 'TEMPLATE'
-        || cal.searchParams.get('text') !== 'Write the plan’s first paragraph' || cal.searchParams.get('location') !== 'the library'
-        || !/^\d{8}T\d{6}\/\d{8}T\d{6}$/.test(cal.searchParams.get('dates') ?? '') || shownPlan.target !== '_blank' || !shownPlan.rel.includes('noopener'))
-      errors.push(`plan: the calendar link ${JSON.stringify(shownPlan)}`);
-    const learned = await page.evaluate(() => window.__game.getState?.().planChips ?? JSON.parse(localStorage.getItem('crownbound_save')).planChips);
-    if (learned?.when?.[0] !== 'this evening' || learned?.where?.[0] !== 'at the library' || learned.where.length !== 2)
-      errors.push(`chips: learned ${JSON.stringify(learned)}`);
-    // and cleared again, as the rest of the scenario expects
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
+        || cal.searchParams.get('text') !== 'Stretch for ten minutes' || cal.searchParams.get('location') !== 'the library'
+        || cal.searchParams.get('dates') !== `${today8}T190000/${today8}T200000` || shownPlan.target !== '_blank' || !shownPlan.rel.includes('noopener'))
+      errors.push(`places: the calendar link ${JSON.stringify(shownPlan)}`);
+    const learned = await page.evaluate(() => window.__game.getState().planChips);
+    if (learned?.where?.[0] !== 'the library' || learned.where.length !== 1) errors.push(`places: learned ${JSON.stringify(learned)}`);
+    await page.click('[data-deed-detail="2"] [data-strike]'); // and taken down again, as the rest of the scenario expects
     await page.screenshot({ path: 'scripts/smoke-plan.png' });
-    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its when & where
+    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its hour and place
     const noticed1 = await page.evaluate(() => window.__game.folk.notice());
-    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('after class, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
+    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('at 3 PM, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
     if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
 
     // a carried deed undone again is counted again; the same words are not listed twice;
@@ -964,10 +1052,7 @@ try {
     await page.evaluate(() => window.__game.openPanel('board'));
     const hadPlan = await page.evaluate(() => document.querySelector('[data-undone="1"] .undone-plan')?.textContent ?? '');
     if (!hadPlan.includes('after class, at the library')) errors.push(`plan: the undone row does not show the plan it had ("${hadPlan}")`);
-    for (const text of ['A', 'B', 'C', 'D', 'E']) {
-      await page.type('.quest-block[data-kind="daily"] [data-input]', text);
-      await page.click('.quest-block[data-kind="daily"] [data-post]');
-    }
+    for (const [i, text] of ['A', 'B', 'C', 'D', 'E'].entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
     if (!carryOff) errors.push('undone: carry offered with today’s board full');
@@ -977,13 +1062,8 @@ try {
     if (u.unfinished.length || u.block || u.today.length !== 5) errors.push(`undone: letting go (${u.unfinished.length} left, today ${u.today.length})`);
     if (u.misses.filter((m) => m.fate === 'let').length !== 3) errors.push('undone: the let-go deeds not kept');
 
-    // the Tome's Pattern: one deed done with a when & where (kept on its history deed), five left undone
-    await page.click('[data-slot="daily:0"] [data-plan-open]');
-    await page.type('[data-slot="daily:0"] [data-plan-input]', 'before breakfast');
-    await page.keyboard.press('Enter');
-    await page.click('[data-slot="daily:0"] [data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // the Tome's Pattern: one deed done, set at an hour (kept on its history deed), five left undone
+    await completeDeed(0);
     const lastDeed = await page.evaluate(() => window.__game.getState().history.at(-1));
     if (!lastDeed.planned) errors.push(`pattern: a planned deed done kept no mark of its plan ${JSON.stringify(lastDeed)}`);
     await page.keyboard.press('Escape');
@@ -993,7 +1073,7 @@ try {
     console.log('pattern:', JSON.stringify(tp));
     if (!tp.done.includes('1 of 6') || !tp.done.includes('17%')) errors.push(`pattern: done line "${tp.done}"`);
     // planned: the deed done + the let-go deed that had a plan; unplanned: the other four undone
-    if (!/With a when & where\s*1 of 2 done/.test(tp.plans) || !/Without one\s*0 of 4 done/.test(tp.plans)) errors.push(`pattern: plans line "${tp.plans}"`);
+    if (!/Set at an hour\s*1 of 2 done/.test(tp.plans) || !/Without an hour\s*0 of 4 done/.test(tp.plans)) errors.push(`pattern: plans line "${tp.plans}"`);
     if (!tp.trained.includes('Athleticism 1') || !tp.text.includes('Untouched these 30 days: Intelligence, Wisdom, Influence')) errors.push(`pattern: trained "${tp.trained}"`);
     if (!tp.why.includes('too big ×1') || !tp.why.includes('forgot ×1') || !tp.why.includes('Try this:')) errors.push(`pattern: why "${tp.why}"`);
     await page.evaluate(() => document.querySelector('#tome-panel [data-pattern]').scrollIntoView({ block: 'center' }));
@@ -2771,54 +2851,93 @@ try {
     if (!followPrompt.includes('miller'))
       errors.push(`alive: prompt "${followPrompt}" did not follow the walking miller`);
   } else if (scenario === 'sage') {
-    // 1) the sage judges the daily: no picker, the reward lands on his verdict
+    const calls = () => page.evaluate(() => window.__sageCalls ?? 0);
+    const deedNow = (i) => page.evaluate((i) => {
+      const st = window.__game.getState();
+      const b = document.querySelector(`[data-deed="${i}"]`);
+      return { deed: st.quests.daily.deeds[i], tag: b?.querySelector('.cal-deed-tag')?.textContent ?? '', bg: b ? getComputedStyle(b).backgroundColor : '', toast: document.getElementById('toasts').textContent };
+    }, i);
+    const named = async (i) => {
+      let d = null;
+      for (let k = 0; k < 25 && !d?.deed?.virtues; k++) {
+        await new Promise((r) => setTimeout(r, 200));
+        d = await deedNow(i);
+      }
+      return d;
+    };
+    // 1) a deed set on the calendar with no virtue named: the sage names it (its colour)
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Play tennis for an hour');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    let daily = null;
-    for (let i = 0; i < 20 && !daily?.done; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      daily = await page.evaluate(() => {
-        const st = window.__game.getState();
-        return {
-          done: st.quests.daily.deeds.some((d) => d.completed),
-          athXp: st.stats.ath.xp,
-          picker: !!document.querySelector('[data-pick]'),
-          toast: document.getElementById('toasts').textContent,
-        };
-      });
-    }
+    await page.click('[data-cal-add="10"]');
+    await fill('[data-cal-text]', 'Play tennis for an hour');
+    const offered = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (offered.set !== false || !offered.ask.includes('The sage will name')) errors.push(`sage: the form did not leave the virtue to him (${JSON.stringify(offered)})`);
+    await page.click('[data-cal-set]');
+    let one = await named(0);
+    const req = await page.evaluate(() => window.__sageReq);
+    console.log('sage names a deed:', JSON.stringify({ virtues: one?.deed?.virtues, tag: one?.tag, bg: one?.bg, model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking }));
+    if (one?.deed?.virtues?.join() !== 'ath' || one.bg !== 'rgb(184, 56, 42)' || !one.tag.includes('Athleticism')) errors.push(`sage: the deed not named Athleticism and coloured red (${JSON.stringify(one)})`);
+    if (req?.model !== 'claude-haiku-5-5' || req.max_tokens !== 8 || req.thinking?.type !== 'disabled' || !/Reply with only the keys/.test(req.system ?? ''))
+      errors.push(`sage: the request ${JSON.stringify({ model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking })}`);
+    if (!one?.toast.includes('The sage names it Athleticism')) errors.push(`sage: no word of his verdict ("${one?.toast}")`);
+    // done with the virtue he named: no picker, no second judgment
+    const before = await calls();
+    await completeDeed(0);
+    const daily = await page.evaluate(() => ({ done: window.__game.getState().quests.daily.deeds[0].completed, athXp: window.__game.getState().stats.ath.xp, picker: !!document.querySelector('[data-pick]') }));
     console.log('sage daily:', JSON.stringify(daily));
-    if (!daily.done) errors.push('sage: daily never completed');
-    if (daily.athXp !== 25) errors.push(`sage: ath xp ${daily.athXp} != 25 (verdict not honored)`);
-    if (daily.picker) errors.push('sage: picker shown despite a verdict');
-    if (!daily.toast.includes('sage')) errors.push(`sage: no verdict toast ("${daily.toast}")`);
+    if (!daily.done || daily.athXp !== 25 || daily.picker) errors.push(`sage: the deed not done as Athleticism (${JSON.stringify(daily)})`);
+    if ((await calls()) !== before) errors.push('sage: asked again at completion');
 
     // 1b) a deed of two virtues: he names both, and the XP is shared between them
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'A hard set with a client');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:1"] [data-complete]');
-    let two = null;
-    for (let i = 0; i < 20 && !two?.done; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      two = await page.evaluate(() => {
-        const st = window.__game.getState();
-        return {
-          done: !!st.quests.daily.deeds[1]?.completed,
-          ath: st.stats.ath.xp,
-          inf: st.stats.inf.xp,
-          virtues: st.history.at(-1).virtues,
-          toast: document.getElementById('toasts').textContent,
-        };
-      });
-    }
+    await setDeed('A hard set with a client', { hour: 11, virtues: [] });
+    const two0 = await named(1);
+    if (two0?.deed?.virtues?.join() !== 'ath,inf' || !two0.tag.includes('Athleticism · Influence')) errors.push(`sage: two virtues not named (${JSON.stringify(two0)})`);
+    await completeDeed(1);
+    const two = await page.evaluate(() => ({ ath: window.__game.getState().stats.ath.xp, inf: window.__game.getState().stats.inf.xp, virtues: window.__game.getState().history.at(-1).virtues }));
     console.log('sage, two virtues:', JSON.stringify(two));
-    if (!two.done || two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf')
-      errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
-    if (!two.toast.includes('Athleticism and Influence')) errors.push('sage: the verdict toast does not name both virtues');
+    if (two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf') errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
 
-    // 2) an off-list answer falls back to the manual picker
+    // 1c) a virtue named by hand: the sage is not asked at all
+    const handBefore = await calls();
+    await setDeed('Read for half an hour', { hour: 12, virtues: ['wis'] });
+    await new Promise((r) => setTimeout(r, 600));
+    if ((await calls()) !== handBefore) errors.push('sage: asked though the virtue was named by hand');
+    await page.click('[data-deed="2"]'); // taken down: the day holds five
+    await page.click('[data-deed-detail="2"] [data-strike]');
+
+    // 1d) what he cost, in the Tome: the limit and the last judgment's true cost
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    const costLine = await page.evaluate(() => document.querySelector('[data-sage-cost]')?.textContent.replace(/\s+/g, ' ') ?? '');
+    console.log('the Tome:', costLine);
+    if (!costLine.includes('under 0.005¢') || !costLine.includes('0.0022¢') || !costLine.includes('200 + 4 tokens')) errors.push(`sage: the cost line "${costLine}"`);
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+
+    // 1e) the owner's limit: a judgment that came back dear (600 tokens = 0.0062¢) raises the
+    // next estimate past 0.005¢, and he is not asked again — the player names it instead
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await setDeed('A costly deed', { hour: 13, virtues: [] });
+    const costly = await named(2);
+    if (costly?.deed?.virtues?.join() !== 'wis') errors.push(`sage: the costly deed not named (${JSON.stringify(costly?.deed)})`);
+    const dearBefore = await calls();
+    await page.click('[data-cal-add="14"]');
+    await fill('[data-cal-text]', 'Swim twenty lengths');
+    const dear = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    console.log('too dear:', JSON.stringify(dear));
+    if (dear.set !== true || !dear.ask.includes('would cost more than 0.005¢')) errors.push(`sage: a judgment over the limit was offered (${JSON.stringify(dear)})`);
+    await page.click('[data-cal-pick="ath"]');
+    await page.click('[data-cal-set]');
+    await new Promise((r) => setTimeout(r, 600));
+    if ((await calls()) !== dearBefore) errors.push('sage: asked though a judgment would cost more than the limit');
+    const est = await page.evaluate(() => window.__game.sageEstimate('Swim twenty lengths'));
+    if (!(est >= 0.005)) errors.push(`sage: the estimate after a dear judgment ${est}`);
+    await page.evaluate(() => localStorage.removeItem('crownbound_sage_cost')); // back under the limit
+    const cheap = await page.evaluate(() => window.__game.sageEstimate('Swim twenty lengths'));
+    console.log('the estimate:', JSON.stringify({ afterDear: est, fresh: cheap }));
+    if (!(cheap > 0 && cheap < 0.005)) errors.push(`sage: a fresh estimate ${cheap} is not under the limit`);
+
+    // 2) an off-list answer at a bounty's completion falls back to the manual picker
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A deed of pure garble');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');
     await page.click('.quest-block[data-kind="weekly"] [data-complete]');
@@ -2836,9 +2955,16 @@ try {
     await page.click('[data-pick-done]');
     const weeklyDone = await page.evaluate(() => window.__game.getState().quests.weekly.completed);
     if (!weeklyDone) errors.push('sage: manual fallback did not complete the weekly');
+    // a garbled answer for a deed on the calendar leaves it for the player to name
+    await setDeed('Another garble', { hour: 15, virtues: [] });
+    await new Promise((r) => setTimeout(r, 1500));
+    const silent = await deedNow(4);
+    if (silent.deed?.virtues || !silent.tag.includes('no virtue named')) errors.push(`sage: a garbled verdict coloured the deed (${JSON.stringify(silent)})`);
     await page.screenshot({ path: 'scripts/smoke-sage.png' });
+    await page.click('[data-deed="4"]'); // taken down: the day holds five, and one more is tried below
+    await page.click('[data-deed-detail="4"] [data-strike]');
 
-    // 3) dismissed at the Tome, the key is gone and the picker returns at once
+    // 3) dismissed at the Tome, the key is gone and the player names every virtue at once
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('tome'));
@@ -2848,12 +2974,10 @@ try {
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'March a mile in the rain');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await new Promise((r) => setTimeout(r, 300));
-    const manual = await page.evaluate(() => !!document.querySelector('[data-pick]'));
-    if (!manual) errors.push('sage: picker absent after dismissal');
+    await page.click('[data-cal-add="16"]');
+    await fill('[data-cal-text]', 'March a mile in the rain');
+    const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (manual.set !== true || !manual.ask.includes('Appoint the Sage')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -4097,11 +4221,8 @@ try {
 
     // complete the last daily: ath 24 -> 25, total levels 70 -> the Coronation
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'The final deed');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    await setDeed('The final deed');
+    await completeDeed(0);
     await new Promise((r) => setTimeout(r, 400));
     const crowned = await page.evaluate(() => {
       const st = window.__game.getState();
@@ -4195,11 +4316,8 @@ try {
 
     // 4) the Quest Board from bed: the deed counts, refills the pool, and gets him up
     await page.click('[data-rest="board"]');
-    await page.type('[data-input]', 'Evening lift');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    await setDeed('Evening lift', { hour: 20 });
+    await completeDeed(0);
     await page.keyboard.press('Escape');
     await wait(600);
     const deed = await page.evaluate(() => {
@@ -4443,10 +4561,11 @@ try {
     want(v.waymark === null && v.mark === '', `the waymark stayed up over the board (${v.waymark})`);
     want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the board does not hold what was sworn');
 
-    // 9) the first deed lights the fire
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // 9) the first deed lights the fire (the oath's deed has no hour: it waits in the
+    // calendar's tray, and is named and done from there)
+    const tray = await page.evaluate(() => !!document.querySelector('[data-cal-tray] [data-deed="0"]'));
+    want(tray, 'the oath’s deed is not waiting in the calendar’s tray');
+    await completeDeed(0, ['ath']);
     await until(() => document.getElementById('toasts').textContent.includes('The fire catches'), null, 5000);
     v = await look();
     const lit = await page.evaluate(() => ({ gutter: window.__game.campfire.getGutter(), streak: window.__game.getState().streak.current }));
