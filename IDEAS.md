@@ -28,6 +28,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Smith's Town** | The blacksmith lives in another town, not in Brackenley |
 | **The Symbolic Foes** | Boss fights that stand for something |
 | **The Campaign** | A story told in chapters, one a rank, on the road to the crown |
+| **The Four Paths** | Four classes — swordsman, artificer, wizard, sorcerer — one a virtue, one a crown |
 
 The Homelands and The Four Crowns are two different answers to the same question — what a
 kingdom *is*. They are alternatives; the owner has not picked one.
@@ -518,6 +519,55 @@ Open questions:
   not healthy).
 - Does it lead into Kingdoms — the last chapter choosing one of The Four Crowns, say?
 - Is it the v5 Ascension Arc moved earlier, or something of its own beside it?
+
+### The Four Paths — four classes, found in the campaign
+
+*Noted 2026-12-02. Ties The Campaign to The Four Crowns.*
+
+- The owner: today the only specialty is the swordsman (the stick). For The Four Crowns there
+  could be **four classes**: a **swordsman**, a **wizard**, a **sorcerer**, and **someone who
+  uses or invents tech** to his advantage.
+
+Claude's suggestion, asked for (nothing chosen):
+
+| Class | Virtue | Why |
+| --- | --- | --- |
+| **Swordsman** | Athleticism | The body, training, sport |
+| **Artificer** (the tech inventor) | Intelligence | Planning, strategy, things built |
+| **Wizard** | Wisdom | Magic learned from books, by study |
+| **Sorcerer** | Influence | Magic from within: will, presence, power over people |
+
+That answers what parts a wizard from a sorcerer: the wizard studied for his power, the
+sorcerer commands it. Real deeds of the class's virtue grow the class.
+
+How it could fit the campaign:
+1. **Everyone begins a peasant with a stick.** The Peasant chapter has no class.
+2. **Four teachers met in it, one a path**, each giving a taste: Sibyl the herb-wife for the
+   sorcerer, Adam the wright (or the smith in his town) for the artificer, a monk of Whitwold
+   Abbey (on the Map) for the wizard, a man-at-arms for the sword.
+3. **The class chosen at Squire**: apprenticed to that teacher; chapter 2 is the class's own.
+4. **The class's abilities unlock by its virtue's level** — the swordsman's moves by
+   Athleticism, the wizard's spells by Wisdom, and so on.
+5. **The class leads to a crown.** In Kingdoms each of the four kingdoms could be one class's
+   home; the campaign is where a player finds which crown is his before choosing it for good.
+
+Cautions:
+- **No locking to one virtue.** The owner wants the character to show the whole person, so a
+  class changes how he fights and plays, never which deeds count: a wizard who lifts still
+  gains Athleticism.
+- **The artificer keeps to the year**: crossbows, traps, siege engines, waterwheels, alchemy —
+  no guns or clockwork.
+- **Magic is a world-sized choice.** Crownbound has none today. Is it real everywhere, or only
+  in some realms (The Four Realms)?
+- **One class at a time.** The swordsman exists; each other class needs a fighting system of
+  its own (spells, a mana bar or stamina, gadgets made). The campaign's first chapters with the
+  swordsman first.
+
+Open questions:
+- Can a class be changed later, or only before a crown is chosen?
+- Does the class bend the numbers (stamina, reach, damage) or only add abilities?
+- How classes are kept even in PvP, where one stronger class would empty the other crowns.
+- How it sits with The Finer Virtues' substats (a swordsman's Speed and Agility, say).
 
 ### On PvP, for when Kingdoms comes (Claude's cautions, 2026-12-02)
 
