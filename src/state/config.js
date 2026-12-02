@@ -129,16 +129,18 @@ export const CONFIG = {
 
   // The professors of Highstrand University, when he asks them something
   // (src/ai/teacher.js): under the Sage's key. A question is worth a good
-  // answer, so it goes to Opus 5.5 at low effort — about a cent or two an
-  // answer (the cost of each is shown in the classroom). For a fraction of
-  // that, model 'claude-haiku-5-5' with price { input: 0.1, output: 0.5 }
-  // and effort null.
+  // answer, so it goes to Sonnet 5.5 at medium effort (the owner's choice,
+  // 2026-12-02) — about a cent an answer (the cost of each is shown in the
+  // classroom). Sonnet 5.5 thinks before it answers unless told otherwise
+  // (adaptive thinking, its default), and the thinking is paid as output and
+  // counts toward maxTokens. For a fraction of the cost: model
+  // 'claude-haiku-5-5', price { input: 0.1, output: 0.5 }, effort 'low'.
   teacher: {
-    model: 'claude-opus-5-5',
-    effort: 'low', // Opus 5.5 always thinks; low keeps it short
+    model: 'claude-sonnet-5-5',
+    effort: 'medium', // how hard it thinks before answering (low · medium · high)
     fallbacks: true, // a refused question is re-asked on the model the API picks for it
-    price: { input: 4, output: 20 }, // dollars a million tokens — Opus 5.5's; change them with the model
-    maxTokens: 2000, // the thinking and the answer together; answers are asked to be short
+    price: { input: 2, output: 10 }, // dollars a million tokens — Sonnet 5.5's; change them with the model
+    maxTokens: 4000, // the thinking and the answer together (only what is used is paid); answers are asked to be short
     timeoutMs: 45000,
   },
 

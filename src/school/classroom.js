@@ -492,7 +492,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   live = null;
   mirror();
   if (!ok && was?.lesson) toast(`Your place in “${was.lesson.title}” is kept — sit down in ${ROOMS[room].name} to go on.`);
-  if (ended) toast('Class is over. Your notebook has everything — press N in class, or visit the Library Keep.');
+  if (ended) toast('Class is over. Your notebook has everything — press N anywhere at the university.');
   }
   return ok;
 }

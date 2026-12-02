@@ -74,8 +74,10 @@ export function lastAnswerCost() {
   }
 }
 
-// One request. Opus 5.5 thinks always (it cannot be turned off): low effort
-// keeps it brief. A refusal falls back server-side to the model the API picks
+// One request. Sonnet 5.5 thinks before it answers (adaptive thinking, its
+// default): the effort says how much (CONFIG.teacher.effort, medium). The
+// answer is read from the text blocks, never the first block, which may be
+// a thinking block. A refusal falls back server-side to the model the API picks
 // for its category (fallbacks: 'default'), so a question about, say, security
 // in a web class is not simply dropped.
 function request(teacher, messages, withFallbacks) {

@@ -125,14 +125,22 @@ function applyPurchases() {
 }
 applyPurchases();
 
-// combat actions draw from the daily stamina pool
-player.trySpend = (cost) => spendStamina(cost);
-// walking and running draw on it too; emptied, he is done for the day (see "spent")
-player.tire = (n) => drainStamina(n);
-player.onUnarmed = () =>
-  toast(`Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, 'grim');
-player.onActionBlocked = () =>
-  toast('Your arms are worn out. Earn your strength back — the Quest Board is waiting.', 'grim');
+// combat actions draw from the daily stamina pool; walking and running draw on
+// it too (emptied, he is done for the day — see "spent"). Not at Highstrand
+// (the owner, 2026-12-02: walking about the campus costs no stamina): a place
+// to study is no place to tire.
+const staminaFree = () => place === 'campus';
+player.trySpend = (cost) => staminaFree() || spendStamina(cost);
+player.tire = (n) => {
+  if (!staminaFree()) drainStamina(n);
+};
+// Highstrand is a place of peace (the owner: "a no combat zone"): his stick
+// rides slung on his back there and a swing is refused (player.peaceful)
+const PEACE_LINE = 'No fighting at Highstrand — your stick stays on your back.';
+player.onUnarmed = (why) =>
+  toast(why === 'peace' ? PEACE_LINE : `Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, why === 'peace' ? '' : 'grim');
+player.onActionBlocked = (why) =>
+  toast(why === 'peace' ? PEACE_LINE : 'Your arms are worn out. Earn your strength back — the Quest Board is waiting.', why === 'peace' ? '' : 'grim');
 
 initAudio();
 const dummy = createDummy(world.dummy);
@@ -145,6 +153,7 @@ function angleDiff(a, b) {
 
 player.onAttackSwing = () => {
   sfx.swing();
+  if (away) return; // the rats and the dummy are Brackenley's: a swing elsewhere hits nothing of theirs
   const P = CONFIG.player;
   const halfArc = (P.attackArcDeg * Math.PI) / 360;
   rats.tryHit(player.pos.x, player.pos.z, player.facing, player.attackReach, halfArc, player.attackDamage);
@@ -428,6 +437,17 @@ window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || e.repeat) return;
   if (openPanelId() === 'map') closePanel();
   else if (!isPanelOpen() && player.isEnabled()) openPanel('map');
+});
+
+// N, at the university, opens his notebook (his notes, words, questions, homework
+// and the papers he has printed) anywhere on the campus; in class the classroom
+// has its own N
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyN' || e.repeat || place !== 'campus' || !schoolUi) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName ?? '') || e.target?.isContentEditable) return;
+  if (inClass() || visiting || travelling || isPanelOpen() || !player.isEnabled()) return;
+  e.preventDefault();
+  overlay(() => schoolUi.openNotebook());
 });
 
 initRest({
@@ -1490,7 +1510,7 @@ function enterPlace(id, p, from = null) {
     orbitCam.setGuard(p.sight ?? null);
     const s = p.spawn;
     arrivedAt = { x: s.x, z: s.z };
-    player.respawn(s.x, s.z, 0.5);
+    player.respawn(s.x, s.z, (s.y ?? 0) + 0.5); // (the campus is built on several levels: the spawn says which)
     player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
     p.setHorse?.(ownsHorse());
     if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) waymark = 'hall';
@@ -1510,6 +1530,7 @@ function enterPlace(id, p, from = null) {
     }
     if (waymark === 'hall') waymark = null;
   }
+  player.peaceful = id === 'campus';
   player.hp = hp;
   player.onHpChange(hp, player.maxHp);
   orbitCam.snap();
@@ -1950,6 +1971,8 @@ if (PROVING) {
     busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || inClass(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road or in class
     // the roads and Highstrand
     place: () => place,
+    places: () => away?.places ?? {}, // the place's named spots ({ x, y, z, facing }), for "at"
+    face: (x, z) => player.faceToward(x, z),
     go: (to) => goAtOnce(to),
     horseChanged: () => away?.setHorse?.(ownsHorse()),
   });

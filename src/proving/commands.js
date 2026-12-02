@@ -700,17 +700,17 @@ export const COMMANDS = [
     name: 'at',
     group: 'The roads & Highstrand',
     usage: 'at <spot>',
-    about: 'At the university, stand somewhere: gate, counselor, lawn, hall, stair, lantern, tide (downstairs rooms), ivy, tower (upstairs rooms), gallery, bridge, keep, terrace.',
+    about: 'At the university, stand somewhere: the gate, the lawn, the hall and its rooms (lantern, tide downstairs; ivy, tower upstairs), the gallery, the bridge, the Belvedere, the pond, the falls, the grotto, the library, the diving rock… “at” alone lists them all.',
     run([word], game) {
       if (game.place() !== 'campus') fail('That’s for the university. “go campus” first.');
-      const SPOTS = {
-        gate: [0, 52.2, 0], counselor: [0.6, 49.8, 0], lawn: [0, 16, 0], hall: [20.5, -1, 0], stair: [29.6, -1, 0.3],
-        lantern: [31, -8.4, 0.3], tide: [31, 6.4, 0.3], ivy: [31, -8.4, 4.3], tower: [31, 6.4, 4.3], gallery: [40.6, -1, 4.3],
-        bridge: [40, 20, 4.3], keep: [39, 30, 4.3], terrace: [50, -6, 0],
-      };
-      const at = SPOTS[(word ?? '').toLowerCase()];
-      if (!at) fail(`Where? ${Object.keys(SPOTS).join(', ')}.`);
-      game.moveTo(at[0], at[1], at[2] + 0.2);
+      // the campus names its own places (campus.js `places`: { x, y, z, facing })
+      const SPOTS = game.places();
+      const names = Object.keys(SPOTS);
+      if (!word) return `Places: ${names.join(', ')}.`;
+      const at = SPOTS[word.toLowerCase()];
+      if (!at) fail(`Where? ${names.join(', ')}.`);
+      game.moveTo(at.x, at.z, at.y + 0.2);
+      if (at.facing !== undefined) game.face(at.x + Math.sin(at.facing), at.z + Math.cos(at.facing));
       return `He stands at the ${word.toLowerCase()}.`;
     },
   },
