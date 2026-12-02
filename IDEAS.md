@@ -27,6 +27,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 | **The Vices** | Track addictions and drug use against a limit — going past it weakens your guy |
 | **The Smith's Town** | The blacksmith lives in another town, not in Brackenley |
 | **The Symbolic Foes** | Boss fights that stand for something |
+| **The Campaign** | A story told in chapters, one a rank, on the road to the crown |
 
 The Homelands and The Four Crowns are two different answers to the same question — what a
 kingdom *is*. They are alternatives; the owner has not picked one.
@@ -110,7 +111,8 @@ Open questions:
 
 Multiplayer is called **Kingdoms**. What holds in either shape below:
 
-- Players play **against each other**.
+- Players play **against each other** — PvP is to be the emphasis (the owner, 2026-12-02:
+  "multiplayer eventually with an emphasis for player against player").
 - Each kingdom has **only one ruler** — a King or a Queen.
 - To take the throne, a challenger must either **win a vote** or **challenge the ruler to a
   duel and win**. (Given with the first version of the idea; not restated for The Four Crowns.)
@@ -480,3 +482,53 @@ Open questions (the idea was one line; the examples are guesses, not the owner's
 - When they appear: tied to rank (v5, The Ascension Arc, already plans real enemies), to the
   Epic Quest, or whenever the player is ready?
 - How to keep them in the setting: a beast, a knight or an old tale rather than anything modern.
+
+---
+
+## The Campaign — the road to the crown, told in chapters
+
+*Noted 2026-12-02.*
+
+- The owner is thinking about **a campaign**, alongside (and before) multiplayer.
+- Claude's advice, asked for and given the same day: build the campaign before Kingdoms. It
+  fits the game as it stands (single player, the save in the browser, no server), it grows the
+  ladder already there — Peasant → Squire → Knight → Lord → King, the Coronation at the end —
+  and it comes out a chapter at a time, each one finished and playable. The roadmap's v5, The
+  Ascension Arc ("Squire/Knight/Lord chapters, real enemies"), is most of a campaign already.
+
+The shape suggested (Claude's, not chosen):
+- **One chapter a rank.** Chapter 1 is the Peasant's, and ends when he becomes a Squire.
+- **The big moment waits for the rank; the small steps wait for deeds.** Squire is a few weeks
+  of real deeds from a new save, and the later ranks are months apart — a story unlocked by
+  rank alone would leave long stretches with nothing new. So each chapter's ending (a boss,
+  perhaps one of The Symbolic Foes) waits for the rank, and the scenes between unlock as deeds
+  are done, so there is always a next thing.
+- **Short sittings.** A scene or two a day at most, to keep to the 10–15 minute sessions.
+- **The sacred rule holds**: the story never pays virtue. Virtue is still earned only by real deeds.
+
+Open questions:
+- What the story is: a threat to Brackenley, the realm's politics (Kingsholt, the throne), the
+  dream of the crown from the opening, or a mix?
+- Where it happens: in the village as it is, in the Brackenwood, or beyond — a town on the Map
+  to walk to (The Smith's Town) is a large build of its own.
+- Who carries it: the folk (Mabel, Agnes, Roger), the householders, new people — and whether
+  they speak written words or the AI's (v2).
+- What fights it needs: today's stick is fine for rats, thin for a boss. Real enemies are v5's.
+- Can a scene be failed, and what then? It should never shame (the owner has said streaks are
+  not healthy).
+- Does it lead into Kingdoms — the last chapter choosing one of The Four Crowns, say?
+- Is it the v5 Ascension Arc moved earlier, or something of its own beside it?
+
+### On PvP, for when Kingdoms comes (Claude's cautions, 2026-12-02)
+
+- **Honesty.** Alone, a lie about a deed cheats only the liar; in PvP it beats an honest
+  player, so lying wins fights. Two answers: the duel decided by skill with both fighters made
+  even, the virtues only opening the door (a Knight to challenge for the throne); or kingdom
+  against kingdom, each real deed adding to its score in the yearly war (The Four Crowns),
+  where one liar weighs little.
+- **The combat** is too thin today to carry PvP; PvP games live or die on it.
+- **The tone.** A player having a bad week who logs in and is beaten is likely to quit — the
+  game has been built not to punish.
+- Suggested order: the campaign; then choose The Four Crowns or The Homelands (Claude leans to
+  The Four Crowns — simpler, and no one's real location needed); then friendly play first
+  (friends' villages, a war scored by deeds), duels after.
