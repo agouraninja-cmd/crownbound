@@ -25,7 +25,9 @@ import {
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
+  getVow, swearVow, markVowDay, forgetVow, candleLeft,
 } from '../state/state.js';
+import { vowTally, shiftDay } from '../state/vow.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 
@@ -135,6 +137,7 @@ function places(world) {
     fire: { x: -4.6, z: 4.5 }, // near enough that he sits down if left standing
     home: { x: door.x + 1.3, z: door.z }, // the doorstep
     bed: world.wakeSpot, // indoors, beside the cot
+    candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
     board: { x: 4, z: -0.5 },
     tome: { x: -2.2, z: -4.3 },
     charter: { x: 0.2, z: 1.5 },
@@ -404,7 +407,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Stand somewhere else: spawn, fire, home, bed, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or before any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Stand somewhere else: spawn, fire, home, bed, candle, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or before any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
@@ -603,6 +606,58 @@ export const COMMANDS = [
         return one ? `${one.spec.name} has never set eyes on thee.` : `${known.length} of the village have never set eyes on thee.`;
       }
       fail('villagers out, villagers rest, villagers in, villagers free, or villagers forget — and a house after it, for one of them.');
+    },
+  },
+  {
+    name: 'vow',
+    also: ['candle'],
+    group: 'The village',
+    usage: 'vow | vow swear <words> | vow kept <days> | vow slip | vow burn | vow forget',
+    about: 'The vow at the candle on the shelf: how it stands; swear one; the last days marked kept; yesterday a slip (to look at in the panel); the candle burned down now; or let it go. tp candle stands thee before it.',
+    run([word, ...rest]) {
+      const v = getVow();
+      const today = todayStr();
+      // a day before the vow began: it began then after all
+      const reach = (date) => {
+        if (date < v.begun) v.begun = date;
+      };
+      if (word === 'swear') {
+        if (!swearVow({ text: rest.join(' ') || 'the old habit' })) fail('That is no words.');
+        return `Sworn: “${getVow().text}” — not at all.`;
+      }
+      if (!v) fail('No vow is sworn. “vow swear <words>”, or E at the candle on the hovel’s shelf.');
+      if (!word) {
+        const t = vowTally(v);
+        const left = candleLeft();
+        return `“${v.text}” — ${plural(t.kept, 'day')} kept, ${plural(t.slips, 'slip')}, since ${v.begun}. The candle is ${left === null ? 'unlit' : `lit, ${Math.ceil(left / 60)} min left`}.`;
+      }
+      if (word === 'kept') {
+        const n = wholeNumber(rest[0], 'Days', 1, CONFIG.vow.keptBackMax);
+        for (let i = 1; i <= n; i++) {
+          const d = shiftDay(today, -i);
+          reach(d);
+          v.days[d] = 0;
+        }
+        markVowDay(today, v.days[today] ?? null); // (re-reads the slips and tells the panel)
+        return `The last ${plural(n, 'day')} before today are marked kept.`;
+      }
+      if (word === 'slip') {
+        const y = yesterdayStr();
+        reach(y);
+        markVowDay(y, (v.limit ?? 0) + 1);
+        return 'Yesterday is marked a slip. It waits to be looked at in the panel.';
+      }
+      if (word === 'burn') {
+        if (!v.candle) fail('No candle is lit.');
+        v.candle.lit = new Date(Date.now() - CONFIG.vow.candleMinutes * 60000 - 1000).toISOString();
+        commit('vow');
+        return 'The candle burns down…';
+      }
+      if (word === 'forget') {
+        forgetVow();
+        return 'The vow is let go — struck from the test save.';
+      }
+      fail('vow, vow swear <words>, vow kept <days>, vow slip, vow burn, or vow forget.');
     },
   },
   {

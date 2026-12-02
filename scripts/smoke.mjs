@@ -6999,6 +6999,302 @@ try {
     want(!(await cmd('villagers free')).bad, '"villagers free" was refused');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  } else if (scenario === 'vow') {
+    // The Vow (the candle on the hovel's shelf): offered at the candle, sworn
+    // (no words refused; days already kept counted), the days marked, a slip
+    // looked at the next morning, the candle lit (what came before, where,
+    // what instead), burned down by the clock and given in to, an if-then plan,
+    // the pattern, sleep and coin side by side, Agnes asking after the coin —
+    // and nothing paid or taken, nothing in the history, nothing in a copy
+    // unless asked, a copy restored without it leaving it be; the Charter, and
+    // the test world's `vow` command with the true save unchanged.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
+    const want = (ok, what) => {
+      if (!ok) errors.push(`vow: ${what}`);
+    };
+    const ymd = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const today = ymd(0);
+    const yesterday = ymd(-1);
+    const vow = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__game.getState().vow ?? null)));
+    const purse = () =>
+      page.evaluate(() => {
+        const s = window.__game.getState();
+        return { coins: s.coins, xp: Object.values(s.stats).map((v) => `${v.level}/${v.xp}`).join(), streak: s.streak.current, history: s.history.length };
+      });
+    const shown = (sel) => page.evaluate((sel) => !!document.querySelector(sel), sel);
+    const text = (sel) => page.evaluate((sel) => document.querySelector(sel)?.textContent.replace(/\s+/g, ' ').trim() ?? '', sel);
+    const click = async (sel) => {
+      await page.click(sel);
+      await wait(200);
+    };
+    const type = async (sel, words) => {
+      await page.click(sel);
+      await page.keyboard.down('Control');
+      await page.keyboard.press('KeyA'); // (what is in the box already goes: a number box has no triple-click select)
+      await page.keyboard.up('Control');
+      await page.type(sel, words);
+    };
+    const candle = () =>
+      page.evaluate(() => {
+        const hud = document.getElementById('hud-candle');
+        return { flame: window.__game.vow.candle.flame.visible, hud: hud.classList.contains('hidden') ? '' : hud.textContent };
+      });
+    const before = await purse();
+
+    // 1) the candle on the shelf, unlit, and offered from the floor before it
+    want(!(await candle()).flame, 'the candle is lit on a blank save');
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = -8.5; // local (0.5, -0.85): the floor before the pot shelf's end
+      g.player.pos.z = 1.15;
+    });
+    const offered = await promptOffered();
+    want(offered.includes('the vow candle'), `the candle was not offered ("${offered}")`);
+    await page.keyboard.press('KeyE');
+    await wait(500);
+    want(await shown('#vow-panel:not(.hidden) [data-vow-setup]'), 'E at the candle did not open the vow, to be sworn');
+    want((await text('[data-vow-caution]')).includes('doctor'), 'no word of caution about drink or pills');
+
+    // 2) sworn: no words refused; then words, three days already kept, a cost
+    await click('[data-vow-swear]');
+    want((await vow()) === null, 'a vow with no words was sworn');
+    await type('[data-vow-text]', 'the old habit');
+    await type('[data-vow-back]', '3');
+    await type('[data-vow-cost]', '8');
+    await click('[data-vow-swear]');
+    let v = await vow();
+    want(v && v.text === 'the old habit' && v.limit === 0 && v.begun === ymd(-3) && v.cost === 8 && [-3, -2, -1].every((n) => v.days[ymd(n)] === 0), `the vow sworn ${JSON.stringify(v)}`);
+    want((await text('[data-vow-total]')).startsWith('3 days kept in all'), `the count reads "${await text('[data-vow-total]')}"`);
+    want((await text('[data-vow-words]')).includes('the old habit'), 'the panel does not say its words');
+
+    // 3) the last seven days: three before it began, three kept, today in hand
+    const seals = await page.evaluate(() => [...document.querySelectorAll('[data-vow-day]')].map((b) => ({ d: b.dataset.vowDay, off: b.disabled, cls: b.className })));
+    want(seals.length === 7 && seals.filter((x) => x.off).length === 3 && seals.filter((x) => x.cls.includes(' kept')).length === 3, `the seven days ${JSON.stringify(seals)}`);
+    want(seals.at(-1)?.d === today && seals.at(-1)?.cls.includes('picked'), 'today is not the day in hand');
+    await click('[data-vow-kept]');
+    want((await vow()).days[today] === 0, 'today was not marked kept');
+
+    // 4) yesterday slipped: nothing taken, the kept days still kept, and looked at
+    await click(`[data-vow-day="${yesterday}"]`);
+    await click('[data-vow-slipped]');
+    v = await vow();
+    want(v.days[yesterday] === 1 && v.slips.length === 1 && v.slips[0].date === yesterday && !v.slips[0].seen, `yesterday's slip ${JSON.stringify(v.slips)}`);
+    want((await text('[data-vow-total]')).startsWith('3 days kept'), `a slip took a kept day back ("${await text('[data-vow-total]')}")`);
+    want((await seenToasts()).includes('Nothing is taken'), 'no word that nothing is taken');
+    want(await shown('[data-slip]'), 'yesterday’s slip is not there to be looked at');
+    want((await text('.vow-stands')).includes('3 days thou hast kept are still kept'), `the slip's words "${await text('.vow-stands')}"`);
+    await click('[data-slip-tag="tired"]');
+    want((await text('[data-slip-hint]')).includes('tiredness'), 'no thing to try for tiredness');
+    await page.screenshot({ path: 'scripts/smoke-vow-slip.png' });
+    await click('[data-slip-done]');
+    v = await vow();
+    want(v.slips[0].seen && v.slips[0].before?.join() === 'tired' && !(await shown('[data-slip]')), `the slip looked at ${JSON.stringify(v.slips)}`);
+
+    // 5) the pull: the candle lit, on the shelf and under the streak; what came before it, where, what instead
+    await click('[data-light]');
+    await page.evaluate(() => window.__game.vow.step());
+    v = await vow();
+    let c = await candle();
+    want(v.candle && v.urges.length === 1 && c.flame && c.hud.includes('10 min') && (await shown('[data-candle]')), `the candle lit ${JSON.stringify({ candle: v.candle, c })}`);
+    await click('[data-urge-tag="bored"]');
+    await click('[data-urge-where]');
+    await click('[data-urge-instead]');
+    v = await vow();
+    const u = v.urges[0];
+    want(u.before?.join() === 'bored' && u.where && u.instead && v.instead[0] === u.instead, `what was said of the pull ${JSON.stringify(u)}`);
+    want((await text('[data-candle]')).includes('Breathe in'), 'no breath to keep while it burns');
+    await page.screenshot({ path: 'scripts/smoke-vow-candle.png' });
+    // …and on the shelf, burning (the panel shut: the candle burns on)
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = -9.05; // a step along the shelf from it, so his head does not hide it
+      g.player.facing = Math.PI; // turned to the -z wall and its shelf
+      g.orbitCam.setView(0.35, 0.05, 1.5);
+    });
+    await wait(1500);
+    want((await vow()).candle, 'shutting the panel put the candle out');
+    await page.screenshot({ path: 'scripts/smoke-vow-shelf.png' });
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    await wait(300);
+
+    // 6) burned down by the clock: out, it passed, the word said, the shelf and the HUD dark, the panel turned
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.getState().vow.candle.lit = new Date(Date.now() - 11 * 60000).toISOString();
+      g.vow.step();
+    });
+    v = await vow();
+    c = await candle();
+    want(!v.candle && v.urges[0].outcome === 'passed' && !c.flame && c.hud === '', `the candle burned down ${JSON.stringify({ candle: v.candle, outcome: v.urges[0].outcome, c })}`);
+    want((await seenToasts()).includes('burned down'), 'no word when the candle burned down');
+    want(await until(() => document.querySelector('[data-last-candle]')?.textContent.includes('passed'), null, 6000), 'the panel did not turn to the candle gone out');
+
+    // 7) lit again, and given in to: a use today, so today a slip (looked at tomorrow, not now)
+    await click('[data-light]');
+    await click('[data-candle-gave]');
+    v = await vow();
+    want(v.urges[1]?.outcome === 'gave' && v.days[today] === 1 && v.slips.some((s) => s.date === today) && !(await shown('[data-slip]')), `given in ${JSON.stringify({ urges: v.urges, today: v.days[today], slips: v.slips })}`);
+
+    // 8) an if-then plan: none refused, then one tapped together
+    await page.click('[data-fold="plans"] summary');
+    await wait(250);
+    await click('[data-vplan-save]');
+    want((await vow()).plans.length === 0, 'an empty plan was made');
+    await click('[data-vplan-chip="when"]');
+    await click('[data-vplan-chip="where"]');
+    await click('[data-vplan-chip="then"]');
+    await click('[data-vplan-save]');
+    v = await vow();
+    want(v.plans.length === 1 && v.plans[0].when && v.plans[0].where && v.plans[0].then && (await text('[data-vow-plan="0"]')).startsWith('If '), `the plan ${JSON.stringify(v.plans)}`);
+    want(await shown('[data-fold="plans"][open]'), 'the plans fold shut itself on a fresh page');
+
+    // 9) the pattern, once there is enough to read
+    await page.evaluate(() => {
+      const vw = window.__game.getState().vow;
+      for (const [h, m] of [[23, 0], [23, 30], [1, 0]]) {
+        const d = new Date();
+        d.setHours(h, m, 0, 0);
+        vw.urges.push({ at: d.toISOString(), before: ['tired'], where: 'in my room', outcome: 'passed' });
+      }
+    });
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    await page.click('[data-fold="pattern"] summary');
+    await wait(250);
+    const pat = await text('[data-vow-pattern]');
+    want(pat.includes('late at night') && pat.includes('when tired') && pat.includes('Candles lit'), `the pattern reads "${pat}"`);
+
+    // 10) sleep and coin, side by side: two nights after kept days (8 h), two after the slip (5 h); two clean days at 8
+    await page.evaluate((d) => {
+      const s = window.__game.getState();
+      const at = (day, h) => {
+        const [y, m, dd] = day.split('-').map(Number);
+        return new Date(y, m - 1, dd, h, 0).toISOString();
+      };
+      s.sleep.log.push(
+        { bed: at(d.m3, 23), wake: at(d.m2, 7), verdict: 'dawn' },
+        { bed: at(d.m2, 22), wake: at(d.m1, 6), verdict: 'dawn' },
+        { bed: at(d.m1, 23), wake: at(d.t, 4), verdict: 'late' },
+        { bed: at(d.t, 1), wake: at(d.t, 6), verdict: 'late' }
+      );
+    }, { m3: ymd(-3), m2: ymd(-2), m1: yesterday, t: today });
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    await page.click('[data-fold="side"] summary');
+    await wait(250);
+    const side = await text('[data-fold="side"]');
+    want(side.includes('8 h a night · 2 nights') && side.includes('5 h a night · 2 nights') && side.includes('3 h more'), `sleep side by side: "${side}"`);
+    want((await text('[data-vow-coin]')).startsWith('16 · 2 clean days at 8'), `the coin it kept: "${await text('[data-vow-coin]')}"`);
+    await page.screenshot({ path: 'scripts/smoke-vow.png' });
+    const tr0 = await page.evaluate(() => window.__game.getState().treasury.current);
+    await click('[data-vow-putby]');
+    const tr = await page.evaluate(() => {
+      const t = window.__game.getState().treasury;
+      return { current: t.current, last: t.log.at(-1) };
+    });
+    v = await vow();
+    want(tr.current === tr0 + 16 && tr.last?.kind === 'save' && tr.last.amount === 16 && tr.last.note === 'kept by the vow' && v.putBy === 16 && !(await shown('[data-vow-putby]')), `put by ${JSON.stringify({ tr, putBy: v.putBy })}`);
+
+    // 11) Agnes asks after the rest, once a day — "your vow", never its words
+    await page.evaluate((y) => window.__game.vow.markVowDay(y, 0), yesterday); // yesterday kept after all: one clean day more
+    const agnes = await page.evaluate(async (today) => {
+      const g = window.__game;
+      g.getState().folk = { ...(g.getState().folk ?? {}), clerkwife: { met: today } };
+      const said = [];
+      const sayer = (plan) => async (who, line, opts = {}) => {
+        said.push(line);
+        const a = plan.shift();
+        if (opts.replies) return a === 'bye' ? opts.replies.length - 1 : a;
+        if (opts.ask) return opts.ask.clean ? opts.ask.clean(a) : a;
+        return undefined;
+      };
+      await g.vow.agnesVisit({ say: sayer([0, 'bye']), pause: async () => {} }, { at: 'bench', now: { hour: 19 } });
+      const first = [...said];
+      said.length = 0;
+      await g.vow.agnesVisit({ say: sayer(['bye']), pause: async () => {} }, { at: 'bench', now: { hour: 19 } });
+      return { first, second: [...said], last: g.getState().treasury.log.at(-1), putBy: g.getState().vow.putBy };
+    }, today);
+    console.log('agnes:', JSON.stringify(agnes));
+    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put by') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
+    want(!agnes.second[0]?.includes('vow') && !JSON.stringify(agnes).includes('old habit'), `Agnes asked twice in a day, or said its words ${JSON.stringify(agnes.second)}`);
+
+    // 12) cut down instead: rewritten to no more than 3 a week — its days kept, the stepper
+    await page.evaluate(() => window.__game.openPanel('vow'));
+    await page.click('[data-fold="self"] summary');
+    await wait(250);
+    want((await text('[data-vow-privacy]')).includes('never sent to the Sage'), 'no word of where the vow goes and does not');
+    await click('[data-vow-rewrite]');
+    await click('[data-vow-kind="limit"]');
+    await type('[data-vow-limit]', '3');
+    await click('[data-vow-swear]');
+    v = await vow();
+    want(v.limit === 3 && v.text === 'the old habit' && v.days[ymd(-3)] === 0 && !v.slips.some((s) => s.date === today), `rewritten ${JSON.stringify({ limit: v.limit, days: v.days, slips: v.slips })}`);
+    await click(`[data-vow-day="${today}"]`);
+    want((await text('[data-vow-edit]')).includes('of 3 this week'), `the week's count "${await text('[data-vow-edit]')}"`);
+    await click('[data-vow-more]');
+    want((await vow()).days[today] === 2, 'the stepper did not add one');
+    const rule = await page.evaluate(() => {
+      const R = window.__game.vow.read;
+      const cut = { limit: 3, begun: '2026-11-30', days: { '2026-11-30': 2, '2026-12-01': 1, '2026-12-02': 1, '2026-12-03': 0 } }; // a Monday on
+      const none = { limit: 0, begun: '2026-11-30', days: { '2026-11-30': 0, '2026-12-01': 1 } };
+      return [...['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].map((d) => R.dayVerdict(cut, d)), ...['2026-11-30', '2026-12-01'].map((d) => R.dayVerdict(none, d))].join();
+    });
+    want(rule === 'kept,kept,slip,kept,unmarked,kept,slip', `the rule of a day: ${rule}`);
+
+    // 13) nothing paid or taken; nothing in the history; left out of a copy unless asked
+    const after = await purse();
+    want(after.coins === before.coins && after.xp === before.xp && after.streak === before.streak && after.history === before.history, `something was paid or written ${JSON.stringify({ before, after })}`);
+    const priv = await page.evaluate(() => {
+      const g = window.__game;
+      return { history: JSON.stringify(g.getState().history).includes('old habit'), plain: g.exportSave().includes('"vow"'), asked: g.exportSave({ vow: true }).includes('old habit') };
+    });
+    want(!priv.history && !priv.plain && priv.asked, `the vow in the history or a copy ${JSON.stringify(priv)}`);
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    await wait(300);
+    want(await shown('[data-export-vow]'), 'the Scribe does not offer to put the vow in the copy');
+    await page.evaluate(() => window.__game.openPanel('guide'));
+    await wait(300);
+    want((await text('#guide-body')).includes('light the candle'), 'the Charter does not tell of the vow');
+    await page.keyboard.press('Escape');
+    const copy = await page.evaluate(() => window.__game.exportSave());
+    await page.evaluate((text) => window.__game.importSave(text), copy);
+    await page.reload({ waitUntil: WAIT, timeout: 40000 });
+    await until(() => !!window.__game, null, 30000);
+    await wait(2000);
+    v = await vow();
+    want(v && v.text === 'the old habit' && v.plans.length === 1 && v.limit === 3, `a copy restored without the vow lost it ${JSON.stringify(v)}`);
+
+    // 14) the test world: its own vow, by command; the true save untouched
+    const TRUE = await page.evaluate(() => localStorage.getItem('crownbound_save'));
+    await page.goto(`http://localhost:${PORT}/?smoke=vow&test=1${DAY}`, { waitUntil: WAIT, timeout: 40000 });
+    await until(() => window.__game && document.getElementById('proving-console'), null, 30000);
+    await wait(1500);
+    const cmd = async (line) => {
+      if (await page.evaluate(() => document.getElementById('proving-console').classList.contains('hidden'))) {
+        await page.keyboard.press('/');
+        await wait(250);
+      }
+      return page.evaluate((line) => {
+        const input = document.querySelector('#proving-console input');
+        input.value = line;
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const last = document.querySelector('#proving-console .pc-log').lastElementChild;
+        return { text: last.textContent, bad: last.className === 'pc-bad' };
+      }, line);
+    };
+    want((await cmd('vow')).bad, '"vow" with none sworn was not refused');
+    want(!(await cmd('vow swear the thing')).bad, '"vow swear" was refused');
+    want(!(await cmd('vow kept 5')).bad && !(await cmd('vow slip')).bad, '"vow kept" or "vow slip" was refused');
+    const told = await cmd('vow');
+    want(told.text.includes('4 days kept') && told.text.includes('1 slip'), `"vow" answered "${told.text}"`);
+    want(!(await cmd('tp candle')).bad, '"tp candle" was refused');
+    want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
+    want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
+    await page.keyboard.press('Escape');
   }
 
   await new Promise((r) => setTimeout(r, 1500));

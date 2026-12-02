@@ -29,6 +29,7 @@
       <div id="hud-rank">Peasant</div>
       <div id="hud-coins"><span class="coin-icon"></span><span id="coin-count">0</span></div>
       <div id="hud-streak"><span class="flame-icon" id="flame-icon"></span><span id="streak-count">0</span></div>
+      <div id="hud-candle" class="hidden" title="The vow candle burns"><span class="candle-icon"></span><span id="candle-left"></span></div>
     </div>
     <div id="interact-prompt" class="hidden"></div>
     <div id="waymark" class="hidden"></div>
@@ -89,6 +90,11 @@
       <h1>The Map of the Kingdom</h1>
       <div class="panel-body" id="map-body"></div>
       <div class="panel-hint">M or Esc to close</div>
+    </div>
+    <div id="vow-panel" class="panel hidden">
+      <h1>The Vow</h1>
+      <div class="panel-body" id="vow-body"></div>
+      <div class="panel-hint">Esc to close &#183; the candle keeps burning</div>
     </div>
     <div id="guide-panel" class="panel hidden">
       <h1>The Village Charter</h1>

@@ -411,6 +411,14 @@ Open questions (the idea was one line; the examples are guesses, not the owner's
 
 *Noted 2026-11-27.*
 
+> **Part of it is built (2026-12-01): The Vow** — see `CLAUDE.md`, "The Vow" under Noted decisions.
+> A vow of "not at all" or "no more than N a week", its days kept counted and never counted back,
+> a slip looked at the next morning, the ten-minute candle for a pull, if-then plans, the pattern,
+> sleep and coin side by side, and privacy. Left as ideas (the owner did not pick them): a token or a
+> growing thing for days kept, a villager confidant, a real friend one tap away, help lines. Not
+> built, on Claude's advice: anything that *weakens* him for going past the limit (a cost for
+> honesty, on an honor system, teaches him not to log). The questions below are kept as they were.
+
 - The game **tracks addictions and drug use**.
 - There is **a certain limit**; going past it **weakens your guy**.
 

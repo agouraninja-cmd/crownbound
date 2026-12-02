@@ -208,7 +208,7 @@ body.abed #vignette {
   font-variant: small-caps;
 }
 
-#hud-coins, #hud-streak {
+#hud-coins, #hud-streak, #hud-candle {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -233,6 +233,34 @@ body.abed #vignette {
   background: radial-gradient(ellipse at 50% 85%, #ffd66e 0%, #ff8a26 45%, #b8401c 80%);
   border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
   transform: rotate(-2deg);
+}
+
+/* the vow candle, while it burns: a stub of tallow and its flame, and the minutes left */
+#hud-candle { font-size: 15px; font-variant: small-caps; letter-spacing: 1px; }
+.candle-icon {
+  position: relative;
+  width: 7px;
+  height: 13px;
+  margin-top: 5px;
+  display: inline-block;
+  background: linear-gradient(90deg, #d9c9a0, #f3e6c4 45%, #c8b68a);
+  border-radius: 1px;
+}
+.candle-icon::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -10px;
+  width: 9px;
+  height: 11px;
+  background: radial-gradient(ellipse at 50% 85%, #fff1b8 0%, #ffa940 50%, rgba(184, 64, 28, 0) 85%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  animation: candle-breath 10s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes candle-breath {
+  0%, 100% { transform: scale(0.85); }
+  40% { transform: scale(1.2); }
 }
 
 .flame-icon.dead {
@@ -1659,3 +1687,101 @@ body.talking #caption, body.called #caption { display: none; }
 
 /* the Tome's Pattern: its bar sits under the line it measures */
 [data-pattern] .xpbar { margin: 2px 0 8px; }
+
+/* ---------- the Vow (src/ui/vow.js) ---------- */
+
+.vow-card { margin: 12px 0; padding: 12px 14px; border: 1px solid var(--parchment-edge); background: rgba(255, 250, 235, 0.35); }
+.vow-card h2 { font-size: 18px; font-variant: small-caps; letter-spacing: 1.5px; margin: 0 0 8px; }
+.vow-card h2 .sub { font-size: 13px; font-variant: normal; letter-spacing: 0; font-style: italic; color: var(--ink-faded); margin-left: 6px; }
+.vow-label { display: block; font-variant: small-caps; letter-spacing: 1px; margin: 4px 0; }
+.vow-card input[data-vow-text] { width: 100%; box-sizing: border-box; }
+.vow-kind button { min-width: 120px; }
+.vow-caution { border-left: 3px solid var(--wax); padding-left: 8px; margin: 10px 0; }
+.opt { font-size: 12px; color: var(--ink-faded); font-style: italic; }
+
+/* the count, and the one big button for when the pull comes */
+.vow-head { text-align: center; margin: 10px 0 14px; }
+.vow-words { font-size: 22px; font-style: italic; }
+.vow-kindline { font-variant: small-caps; letter-spacing: 1.2px; color: var(--ink-faded); font-size: 14px; margin-bottom: 8px; }
+.vow-count { font-size: 17px; }
+.vow-count .big {
+  font-size: 40px;
+  font-weight: bold;
+  color: var(--wax);
+  vertical-align: -6px;
+  margin-right: 4px;
+  /* lining figures: IM Fell's old-style 1 reads as an I (the damage numbers' font, for the same reason) */
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, "Times New Roman", serif;
+}
+.vow-head .muted { margin: 3px 0; }
+.vow-pull { justify-content: center; margin-top: 12px; }
+.vow-pull button { font-size: 17px; padding: 8px 18px; }
+
+/* the last seven days: a seal each — the mark, not the colour alone, says how it went */
+.vow-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+button.vow-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; min-width: 0; font-size: 13px; }
+.vow-day .wd { font-variant: small-caps; letter-spacing: 0.5px; }
+.vow-day .mk { font-size: 19px; line-height: 1; height: 20px; }
+.vow-day.kept { background: rgba(201, 162, 39, 0.28); border-color: var(--gold); }
+.vow-day.slip { background: rgba(138, 36, 24, 0.12); border-color: var(--wax); color: var(--wax); }
+.vow-day.unmarked { border-style: dashed; color: var(--ink-faded); }
+.vow-day.before { opacity: 0.35; border-style: dotted; }
+.vow-day.picked { outline: 2px solid var(--ink); outline-offset: 1px; }
+.vow-edit { flex-wrap: wrap; margin-top: 10px; }
+.vow-edit button.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.22); font-weight: bold; }
+
+/* the candle's card: breathe in for four, out for six */
+.vow-candle { border-color: var(--gold); border-width: 2px; text-align: center; }
+.vow-candle .plan-chips { justify-content: center; }
+.vow-candle .row.right { justify-content: center; }
+.vow-breath { width: 70px; height: 70px; margin: 6px auto 0; display: flex; align-items: center; justify-content: center; }
+.vow-breath-flame {
+  width: 34px;
+  height: 46px;
+  background: radial-gradient(ellipse at 50% 80%, #fff1b8 0%, #ffa940 45%, rgba(184, 64, 28, 0.15) 80%, rgba(184, 64, 28, 0) 100%);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+  animation: vow-breathe 10s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+@keyframes vow-breathe {
+  0%, 100% { transform: scale(0.7); }
+  40% { transform: scale(1.25); }
+}
+.vow-breath-words { position: relative; height: 24px; margin: 2px 0 8px; font-size: 18px; font-style: italic; }
+.vow-breath-words span { position: absolute; left: 0; right: 0; animation: 10s ease-in-out infinite; }
+.vow-breath-words .in { animation-name: breath-in; }
+.vow-breath-words .out { animation-name: breath-out; }
+@keyframes breath-in { 0%, 34% { opacity: 1; } 42%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes breath-out { 0%, 34% { opacity: 0; } 42%, 94% { opacity: 1; } 100% { opacity: 0; } }
+.vow-hint { margin: 6px 0; font-size: 15px; color: var(--ink); }
+.vow-plans-now { margin: 8px 0; font-size: 15px; }
+.vow-plans-now p { margin: 2px 0; font-style: italic; }
+
+/* a slip looked at */
+.vow-slip { border-left: 3px solid var(--gold); }
+.vow-stands { font-size: 16px; margin: 0 0 6px; }
+
+/* folded away until asked for */
+.vow-fold { border-top: 1px solid var(--parchment-edge); }
+.vow-fold:last-of-type { border-bottom: 1px solid var(--parchment-edge); }
+.vow-fold summary { padding: 7px 2px; font-variant: small-caps; letter-spacing: 1.2px; font-size: 17px; cursor: var(--cursor-quill); }
+.vow-fold summary:hover { color: var(--wax); }
+.vow-fold summary .sub { font-variant: normal; letter-spacing: 0; font-size: 13px; font-style: italic; color: var(--ink-faded); }
+.vow-fold-body { padding: 0 2px 10px; font-size: 15px; }
+.vow-sub { font-size: 15px; font-variant: small-caps; letter-spacing: 1px; margin: 12px 0 4px; }
+.vow-plan { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--parchment-edge); font-style: italic; }
+.vow-plan-make { margin-top: 8px; }
+.vow-owns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.vow-own { font-size: 14px; border: 1px solid var(--parchment-edge); padding: 1px 2px 1px 8px; border-radius: 3px; }
+.vow-own button, .vow-plan button { padding: 0 7px; font-size: 13px; }
+.vow-pattern-words { font-size: 16px; font-style: italic; margin: 4px 0 6px; }
+
+/* the Tome's Scribe: put the vow in the copy, or leave it out */
+.scribe-vow { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 4px 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vow-breath-flame, .candle-icon::before { animation: none; }
+  .vow-breath-words span { animation: none; position: static; }
+  .vow-breath-words { height: auto; }
+  .vow-breath-words .out::before { content: ' '; }
+}

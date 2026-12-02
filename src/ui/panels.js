@@ -38,6 +38,7 @@ import {
   heroName,
   setHeroName,
   folkMet,
+  getVow,
 } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
@@ -49,12 +50,13 @@ import { splitPlan, composePlan, sameWords, chipLabel, calendarUrl } from '../st
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
+import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
 import { judgeDeed, sageEnabled, setSageKey } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, guidePanel, chestPanel, rackPanel, mapPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, guideBody, chestBody, rackBody, mapBody;
+let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, guidePanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, guideBody, chestBody, rackBody, mapBody, vowBody;
 let open = null;
 let onOpenChange = () => {};
 let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null }; // wired by main.js
@@ -70,6 +72,7 @@ let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dism
 let editingEpic = false;
 let editingName = false; // the Tome's name is being rewritten
 let pendingImport = null; // { name, text } awaiting the player's confirmation
+let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 // a deed left undone, being settled: its reason ticked, and whether it is being
 // made smaller (and the smaller words typed so far) — keyed by `from|text`
 const settling = new Map();
@@ -771,6 +774,12 @@ function renderTome() {
       <h2>The Scribe</h2>
       <p class="muted">Thy chronicle lives only in this browser. Keep a copy against misfortune.</p>
       ${
+        getVow() && !pendingImport
+          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put thy vow in the copy too</label>
+            <p class="muted">Left out unless ticked. A copy restored without it leaves thy vow as it is.</p>`
+          : ''
+      }
+      ${
         pendingImport
           ? `<p>Replace thy current chronicle with “${esc(pendingImport.name)}”? All present progress yields to the copy.</p>
             <div class="row">
@@ -854,13 +863,17 @@ function renderTome() {
     nameInput.select();
   }
   tomeBody.querySelector('[data-export]')?.addEventListener('click', () => {
-    const blob = new Blob([exportSave()], { type: 'application/json' });
+    const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `crownbound-save-${todayStr()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
     toast('The scribe copies thy chronicle.', 'gold');
+  });
+
+  tomeBody.querySelector('[data-export-vow]')?.addEventListener('change', (e) => {
+    copyVow = e.target.checked;
   });
 
   const fileInput = tomeBody.querySelector('[data-import-file]');
@@ -1192,12 +1205,14 @@ function close() {
   editingEpic = false;
   editingName = false;
   pendingImport = null;
+  copyVow = false;
   settling.clear();
   planFor = null;
   planNote = '';
   planDraft = null;
   openWares.clear();
   resetTreasury();
+  resetVow();
   overlay.classList.add('hidden');
   boardPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
@@ -1208,6 +1223,7 @@ function close() {
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
+  vowPanel.classList.add('hidden');
   onOpenChange(false);
 }
 
@@ -1231,6 +1247,7 @@ export function openPanel(id) {
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
+  vowPanel.classList.toggle('hidden', id !== 'vow');
   if (id === 'board') renderBoard();
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
@@ -1239,6 +1256,7 @@ export function openPanel(id) {
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
+  else if (id === 'vow') renderVow(vowBody);
   else renderTome();
   onOpenChange(true);
 }
@@ -1260,6 +1278,7 @@ export function initPanels(openChangeCallback, shopHooks) {
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
+  vowPanel = document.getElementById('vow-panel');
   boardBody = document.getElementById('quest-body');
   tomeBody = document.getElementById('tome-body');
   ledgerBody = document.getElementById('ledger-body');
@@ -1269,6 +1288,7 @@ export function initPanels(openChangeCallback, shopHooks) {
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
+  vowBody = document.getElementById('vow-body');
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && open) close();

@@ -2,7 +2,7 @@ import { CONFIG } from '../state/config.js';
 
 const el = (id) => document.getElementById(id);
 
-let hpFill, staminaFill, coinCount, nameEl, rankEl, streakCount, flameIcon, prompt, waymark;
+let hpFill, staminaFill, coinCount, nameEl, rankEl, streakCount, flameIcon, prompt, waymark, candleEl, candleText;
 let lastPrompt = null;
 let lastWaymark = null;
 
@@ -16,6 +16,8 @@ export function initHud() {
   flameIcon = el('flame-icon');
   prompt = el('interact-prompt');
   waymark = el('waymark');
+  candleEl = el('hud-candle');
+  candleText = el('candle-left');
   waymark.innerHTML = '<i>◂</i><span></span><i>▸</i>'; // an arrow either side; the stylesheet shows the one that leads
 }
 
@@ -70,6 +72,17 @@ export function setStreak(days) {
     row.classList.add('grew');
   }
   lastStreak = days;
+}
+
+// The vow candle, while it burns: the minutes left, under the streak (it
+// keeps burning wherever he walks). null puts it away. Never the vow's words.
+let lastCandle = null;
+export function setCandleLeft(seconds) {
+  const text = seconds === null || seconds === undefined ? null : `${Math.max(1, Math.ceil(seconds / 60))} min`;
+  if (text === lastCandle) return;
+  lastCandle = text;
+  candleEl.classList.toggle('hidden', !text);
+  if (text) candleText.textContent = text;
 }
 
 export function showPrompt(html) {
