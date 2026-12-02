@@ -161,6 +161,39 @@ export const CONFIG = {
     timeoutMs: 30000, // off the critical path; a later load is the retry
   },
 
+  // The professors of Highstrand University, when he asks them something
+  // (src/ai/teacher.js): under the Sage's key. A question is worth a good
+  // answer, so it goes to Sonnet 5.5 at medium effort (the owner's choice,
+  // 2026-12-02) — about a cent an answer (the cost of each is shown in the
+  // classroom). Sonnet 5.5 thinks before it answers unless told otherwise
+  // (adaptive thinking, its default), and the thinking is paid as output and
+  // counts toward maxTokens. For a fraction of the cost: model
+  // 'claude-haiku-5-5', price { input: 0.1, output: 0.5 }, effort 'low'.
+  teacher: {
+    model: 'claude-sonnet-5-5',
+    effort: 'medium', // how hard it thinks before answering (low · medium · high)
+    fallbacks: true, // a refused question is re-asked on the model the API picks for it
+    price: { input: 2, output: 10 }, // dollars a million tokens — Sonnet 5.5's; change them with the model
+    maxTokens: 4000, // the thinking and the answer together (only what is used is paid); answers are asked to be short
+    timeoutMs: 45000,
+  },
+
+  // The roads of the kingdom (src/ui/journey.js): the places he can go now —
+  // Brackenley, Hollin Cross (the market town to the east, where the horse
+  // dealer is) and Highstrand University on the summit of the Grimfells, by
+  // the road north from Hollin Cross along the west shore of the lake. A
+  // journey is a few seconds on the map, on foot or on horseback; a horse is
+  // the fastest way (the owner, 2026-12-02), bought from the dealer at Hollin
+  // Cross. Coins buy the horse — comfort, never virtue (the sacred rule).
+  travel: {
+    horse: { price: 150 },
+    // seconds the journey takes, each way, on foot and riding
+    seconds: {
+      'village-hollin': { walk: 8, ride: 3.5 },
+      'hollin-campus': { walk: 22, ride: 7 },
+    },
+  },
+
   // Mouse feel: camera radians per counted mouse pixel. The chosen feel is a
   // device preference picked in the Tome, kept OUTSIDE the save (prefs.js) —
   // a chronicle carried to another machine shouldn't drag this mouse along.
@@ -217,6 +250,37 @@ export const CONFIG = {
     sitSeat: 1.45, // where he settles from the fire's middle; nearer than this and he shuffles back
     sitDown: 0.9, // seconds to lower himself to the ground
     sitUp: 0.45, // seconds to get back on his feet
+  },
+
+  // Water (the university's pond under its waterfall, and its stream): how he
+  // wades, swims, ducks under, dives and climbs out (src/player/player.js —
+  // player.waterAt names the surface; the village has none). Swimming costs no
+  // stamina and has no swing in it. Depths are of the water about his feet;
+  // speeds are units a second.
+  swim: {
+    wadeDepth: 0.25, // deeper than this about his feet he is wading: slowed, splashing underfoot, no roll
+    swimDepth: 1.1, // ...and deeper than this he swims
+    standDepth: 0.95, // swimming, he finds his feet once it is this shallow again
+    wadeMult: 0.5, // his pace at the deepest wading, as a share of the land's (shin-deep costs little)
+    float: 1.15, // treading water: his feet this far under the surface, head and shoulders out
+    speed: 1.9, // the breaststroke
+    fastSpeed: 3.0, // the crawl (Shift)
+    accel: 3.2, // how fast a stroke gathers pace (units a second, each second)
+    brake: 1.8, // ...and how slowly the water takes it away again: he glides
+    turn: 2.4, // how fast he comes round in the water (rad a second) — gentler than on land
+    strokeTime: 1.25, // seconds one breaststroke takes
+    crawlTime: 1.0, // seconds both arms of the crawl take
+    treadTime: 1.9, // seconds one sweep of treading water takes
+    surge: 0.3, // how much each breaststroke's kick and pull push him on, and the glide lets him slow
+    underDepth: 1.0, // ducked under (hold C): this much further down than treading water
+    underMax: 6, // seconds he can stay under before he must come up for air
+    hoistReach: 0.9, // Space swimming: a ledge or step this high above the surface, just ahead, is climbed out onto
+    hoistTime: 0.75, // seconds the climb out takes
+    entryDepth: 1.0, // a fall into water shallower than this lands on the bottom (with a splash); deeper, he goes in
+    diveHeight: 2.5, // falling from higher than this above deep water, he turns head first
+    diveFromLedge: 0.6, // ...or leaping (Space) toward water from a ledge this high above it
+    diveDepth: 1.6, // the water must be this deep where he will come down for him to dive into it
+    plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
   },
 
   dummy: {

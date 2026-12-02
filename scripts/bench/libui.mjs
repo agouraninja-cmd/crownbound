@@ -1,0 +1,290 @@
+// Photograph and check the Library under the Falls' sheets (scripts/bench/libui.html):
+//   node scripts/bench/libui.mjs              every scene, wide (1280×800) and narrow (900×700)
+//   node scripts/bench/libui.mjs papers wb-js just the scenes named
+// Served by the dev server on the bench's own port:  npx vite --port 5197 --strictPort
+// Pictures go to scripts/bench/libui-<scene>-<width>.png (git-ignored). Each
+// scene's checks are printed ok/FAIL; any console error fails it too.
+// The keys-* scenes drive each sheet with real key presses. Exits 1 on any
+// failure. (SMOKE_BROWSER picks the browser; BENCH_PORT the port.) The words
+// and the save are checked without a browser by libui.node.mjs.
+import { existsSync } from 'node:fs';
+import puppeteer from 'puppeteer-core';
+
+const executablePath = process.env.SMOKE_BROWSER || '/opt/pw-browsers/chromium';
+if (!existsSync(executablePath)) {
+  console.error(`No browser at ${executablePath} (set SMOKE_BROWSER)`);
+  process.exit(2);
+}
+const port = process.env.BENCH_PORT || 5197;
+const base = `http://localhost:${port}/scripts/bench/libui.html`;
+
+// scene → checks(report)
+const SCENES = {
+  shelf: (r) => [
+    ['the contents list every chapter', r.toc === 6],
+    ['the three heard are marked', r.heardTags === 3],
+    ['the next unheard is marked up next', r.upNext === 'Repeating Work: Loops and Lists'],
+  ],
+  chapter: (r) => [
+    ['a page with the board’s code', r.boardCode && /^Page \d+ of \d+/.test(r.page.sub)],
+    ['a wrong pick says so, the right one is marked', r.wrongShown && r.rightShown],
+    ['Copy to my notebook adds the recap, once', r.copied && r.copiedOnce && /Already in your notebook/.test(r.said)],
+  ],
+  'chapter-try': (r) => [['a Try it box', r.tryBox]],
+  summary: (r) => [
+    ['the summary: recap, words, homework link in a new tab', r.summary.recap >= 3 && r.summary.words >= 3 && r.summary.link === '_blank'],
+    ['the last page turns to the next chapter', /^Chapter 3/.test(r.next)],
+  ],
+  further: (r) => [
+    ['every link opens in a new tab, https, noopener', r.links >= 15 && r.allNewTab],
+    ['his class first', /^CS 102/.test(r.firstGroup ?? '') || /^CS 101/.test(r.firstGroup ?? '')],
+  ],
+  'study-word': (r) => [
+    ['the deck summary shows', /new/.test(r.intro ?? '')],
+    ['a word card turned over', r.flipped === true],
+  ],
+  'study-check': (r) => [
+    ['a check card mid-way', r.onCheck && /^Card \d+ of \d+/.test(r.kicker ?? '')],
+    ['a wrong pick explained', r.wrongFirst],
+    ['the sitting is 8–12 cards', r.pips >= 8 && r.pips <= 12],
+  ],
+  'study-end': (r) => [
+    ['the tally', /right the first time/.test(r.score ?? '')],
+    ['one suggestion', /^Next:/.test(r.suggestion ?? '')],
+    ['progress kept for every card, the sitting counted', r.progress >= 8 && r.sessions === 1],
+  ],
+  'study-none': (r) => [['nothing heard: said kindly', r.none === 'Nothing to study yet']],
+  'wb-js': (r) => [
+    ['the program ran: its lines in the console', r.console?.[0] === 'One empty unit costs $17400 a year.' && r.console.length === 4],
+    ['the drafts are listed', r.list?.length === 2],
+  ],
+  'wb-web': (r) => [
+    ['switched to the web page', /kind-web/.test(r.kind ?? '')],
+    ['its frame runs scripts only (never same-origin)', r.frameSandbox === 'allow-scripts'],
+  ],
+  'wb-print': (r) => [['four things to print', r.choices?.join('|') === 'This draft|A page|My notes|A chapter’s summary']],
+  'wb-page': () => [],
+  'wb-chapter': (r) => [['every chapter offered', r.options === 101 && r.selected === 'cs102-1']],
+  'wb-sent': (r) => [
+    ['the paper sent to onPrint', r.printed?.kind === 'code' && r.printed.title === 'Rent math' && r.printed.author === 'Wat' && r.printed.where === 'Highstrand Library'],
+    ['“collect it from the tray”', /collect it from the tray/.test(r.sentLine ?? '')],
+    ['not his until taken from the tray', r.paperKeptByPrint === 4],
+  ],
+  papers: (r) => [
+    ['the stack lists all four, newest open', r.items === 4 && r.open === 'Rent math'],
+  ],
+  'papers-page': (r) => [['a page he wrote', r.open === 'A letter home']],
+  'papers-chapter': (r) => [['a chapter’s summary', /^CS 101 · Chapter 2/.test(r.open ?? '')]],
+  notebook: (r) => [['the notebook’s Papers tab', r.tabOn && r.items === 4]],
+  'keys-book': () => [],
+  'keys-study': () => [],
+  'keys-wb': () => [],
+  'keys-papers': () => [],
+};
+
+// The keys scenes, driven with real key presses (wide only): each sheet works
+// from the keyboard alone, Esc closes it, and no key reaches the game.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const text = (page, sel) => page.$eval(sel, (el) => el.textContent).catch(() => null);
+// key presses that reached the game: the keyup of the Esc that closed a sheet
+// lands after it is gone, and is no press (the game acts on keydown)
+const leaked = (page) => page.evaluate(() => window.__gameKeys.filter((k) => k.startsWith('keydown')).length);
+const DRIVES = {
+  async shelf(page) {
+    const names = await page.evaluate(() => window.__uiNames());
+    const want = ['openShelf', 'openStudy', 'openWorkbench', 'openPapers', 'librarianTalk', 'talkWithLibrarian', 'paperStack', 'holdClass', 'openNotebook'];
+    return [[`school/ui.js loads and exports the library (${names.length} names)`, want.every((n) => names.includes(n))]];
+  },
+  async 'keys-book'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    await page.evaluate(() => (window.__gameKeys = []));
+    await kb.press('ArrowRight');
+    await sleep(120);
+    out.push(['→ opens the chapter up next', /^Chapter 4 —/.test((await text(page, '[data-title]')) ?? '')]);
+    await kb.press('ArrowRight');
+    await sleep(120);
+    out.push(['→ turns the page', /^Page 2 of/.test((await text(page, '[data-sub]')) ?? '')]);
+    await kb.press('ArrowLeft');
+    await sleep(120);
+    out.push(['← turns it back', /^Page 1 of/.test((await text(page, '[data-sub]')) ?? '')]);
+    await kb.press('Home');
+    await sleep(120);
+    out.push(['Home: the contents', (await text(page, '[data-title]')) === 'Intro to Programming']);
+    await kb.press('KeyW');
+    await kb.press('Escape');
+    await sleep(120);
+    out.push(['Esc closes the book', await page.evaluate(() => window.__bench.closed && !document.querySelector('.lib-overlay'))]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
+  },
+  async 'keys-study'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    await page.evaluate(() => (window.__gameKeys = []));
+    await kb.press('Enter');
+    await sleep(100);
+    out.push(['Enter begins', /^Card 1 of 10/.test((await text(page, '[data-kicker]')) ?? '')]);
+    let words = 0;
+    let checked = false;
+    for (let i = 0; i < 14 && !checked; i++) {
+      if (await page.$('.lib-card.word')) {
+        await kb.press('Space');
+        await sleep(60);
+        if (!words) out.push(['Space turns a word over', await page.$eval('.lib-means', (e) => !e.hidden)]);
+        await kb.press('Digit2');
+        await sleep(60);
+        words++;
+      } else if (await page.$('.lib-card.check')) {
+        // number keys answer: try each until the right one, then Space moves on
+        const n = await page.$$eval('.lib-reply[data-pick]', (b) => b.length);
+        for (let k = 1; k <= n && !(await page.$('.lib-reply.right')); k++) {
+          await kb.press(`Digit${k}`);
+          await sleep(60);
+        }
+        out.push(['number keys answer a question', !!(await page.$('.lib-reply.right'))]);
+        await kb.press('Space');
+        await sleep(80);
+        checked = true;
+      }
+    }
+    out.push(['words, then a question, by the keys alone', words > 0 && checked]);
+    await kb.press('Escape');
+    await sleep(120);
+    const s = await page.evaluate(() => window.__state());
+    out.push(['Esc leaves midway, and what was done is kept', (await page.evaluate(() => window.__bench.closed)) && s.study === words + 1]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
+  },
+  async 'keys-wb'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    const chord = async (mod, key) => {
+      await kb.down(mod);
+      await kb.press(key);
+      await kb.up(mod);
+    };
+    await page.evaluate(() => (window.__gameKeys = []));
+    out.push(['the editor has the keys', await page.evaluate(() => document.activeElement?.classList.contains('sl-ta'))]);
+    await kb.type('console.log(6 * 7);');
+    await chord('Control', 'Enter');
+    await sleep(1200);
+    out.push(['Ctrl+Enter runs it', (await page.$$eval('.wb-root .sl-line', (ls) => ls.map((l) => l.textContent))).includes('42')]);
+    await chord('Control', 'KeyS');
+    await sleep(100);
+    out.push(['Ctrl+S keeps it in the save', await page.evaluate(() => JSON.parse(localStorage.getItem('crownbound_save')).library.drafts.some((d) => d.code.includes('6 * 7')))]);
+    await chord('Control', 'KeyP');
+    await sleep(150);
+    out.push(['Ctrl+P: what to print', (await page.$$('.wb-choice')).length === 4]);
+    await kb.press('Digit2');
+    await sleep(150);
+    out.push(['2: a page to write', await page.evaluate(() => document.activeElement?.dataset.ref === 'pageTitle')]);
+    await kb.type('Notes for Tom');
+    await kb.press('Tab');
+    await kb.type('Bring the ladder.');
+    await kb.press('Escape');
+    await sleep(100);
+    out.push(['Esc goes back to the choices', (await page.$$('.wb-choice')).length === 4]);
+    await kb.press('Digit2');
+    await sleep(150);
+    out.push(['…and the page waits as he left it', await page.evaluate(() => document.querySelector('[data-ref="pageBody"]').value === 'Bring the ladder.')]);
+    await page.click('[data-dlg="print"]');
+    await sleep(150);
+    out.push(['printed: the page goes to onPrint', await page.evaluate(() => window.__bench.printed?.kind === 'page' && window.__bench.printed.title === 'Notes for Tom')]);
+    await kb.press('Escape');
+    await sleep(100);
+    out.push(['Esc shuts the word of it', await page.evaluate(() => document.querySelector('.wb-root .sl-veil').hidden)]);
+    await page.focus('.wb-root .sl-ta');
+    await kb.press('KeyW');
+    await kb.press('Escape');
+    await sleep(80);
+    out.push(['Esc in the editor steps out of it, not away', await page.evaluate(() => !!document.querySelector('.wb-root') && !window.__bench.closed)]);
+    await kb.press('KeyW');
+    await kb.press('Escape');
+    await sleep(250);
+    out.push(['Esc again leaves the computer', await page.evaluate(() => window.__bench.closed && window.__bench.result?.printed === 1)]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
+  },
+  async 'keys-papers'(page) {
+    const kb = page.keyboard;
+    const out = [];
+    await page.evaluate(() => (window.__gameKeys = []));
+    out.push(['Download has the focus', await page.evaluate(() => document.activeElement?.dataset.paperAct === 'download')]);
+    await kb.press('Tab');
+    await kb.press('Enter');
+    await sleep(100);
+    out.push(['Rename opens a box', await page.evaluate(() => document.activeElement?.matches('[data-paper-rename]'))]);
+    await kb.type('Rent math, final');
+    await kb.press('Enter');
+    await sleep(100);
+    out.push(['Enter renames it', (await page.evaluate(() => window.__state().papers)).includes('Rent math, final')]);
+    await kb.press('Escape');
+    await sleep(120);
+    out.push(['Esc closes', await page.evaluate(() => window.__bench.closed)]);
+    out.push(['no key reached the game', (await leaked(page)) === 0]);
+    return out;
+  },
+};
+
+const want = process.argv.slice(2);
+const names = want.length ? want : Object.keys(SCENES);
+const SIZES = [
+  [1280, 800],
+  [900, 700],
+];
+const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none'] });
+let failures = 0;
+const quiet = (t) => /^\[vite\]/.test(t) || /fonts\.(googleapis|gstatic)\.com/.test(t) || /Failed to load resource/.test(t);
+try {
+  for (const name of names) {
+    if (!SCENES[name]) {
+      console.log(`?? no scene ${name}`);
+      failures++;
+      continue;
+    }
+    for (const [w, h] of SIZES) {
+      const page = await browser.newPage();
+      const errors = [];
+      page.on('console', (m) => m.type() === 'error' && !quiet(m.text()) && errors.push(m.text()));
+      page.on('pageerror', (e) => errors.push(String(e)));
+      await page.setViewport({ width: w, height: h });
+      await page.goto(`${base}?scene=${name}`, { waitUntil: 'load', timeout: 40000 });
+      await page.waitForFunction(() => window.__bench?.ready, { timeout: 20000 });
+      await new Promise((r) => setTimeout(r, 350));
+      const r = await page.evaluate(() => window.__bench);
+      const shot = `scripts/bench/libui-${name}-${w}.png`;
+      await page.screenshot({ path: shot });
+      if (w === SIZES[0][0]) {
+        // (the notebook is the classroom's own sheet: it keeps no keys that fall to the bare page,
+        // and main.js takes the keys from the player while it is open — not this bench's to judge)
+        const checks = [...SCENES[name](r), ['no error', !r.error && !errors.length], ...(name === 'notebook' ? [] : [['no key reached the game', r.leaked === 0]])];
+        for (const [label, pass] of checks) {
+          if (!pass) failures++;
+          console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}`);
+        }
+        if (r.error || errors.length) console.log('     ', r.error ?? '', errors.join(' | '));
+        if (checks.some(([, p]) => !p)) console.log('      report:', JSON.stringify(r).slice(0, 600));
+        if (DRIVES[name]) {
+          for (const [label, pass] of await DRIVES[name](page)) {
+            if (!pass) failures++;
+            console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}: ${label}`);
+          }
+          if (errors.length) {
+            failures++;
+            console.log(`FAIL ${name}: ${errors.join(' | ')}`);
+          }
+        }
+      } else if (r.error || errors.length) {
+        failures++;
+        console.log(`FAIL ${name} at ${w}: ${r.error ?? errors.join(' | ')}`);
+      }
+      console.log(`     → ${shot}`);
+      await page.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+console.log(failures ? `\n${failures} failed` : '\nall good');
+process.exit(failures ? 1 : 0);

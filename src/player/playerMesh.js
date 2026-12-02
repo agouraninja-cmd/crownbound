@@ -21,8 +21,8 @@ export const WEAPON_LOOKS = [
   { scale: [1, 1, 1], color: STICK },
   { scale: [1.7, 1.08, 1.7], color: 0x5a4028 },
   { scale: [1.3, 1.55, 1.3], color: 0x9a7a48 },
-  { build: buildSword, top: 0.13, rest: 0.03, lie: [0, Math.PI / 2, Math.PI / 2] },
-  { build: buildMace, top: 0.12, rest: 0.07 },
+  { build: buildSword, top: 0.13, mid: -0.28, rest: 0.03, lie: [0, Math.PI / 2, Math.PI / 2], sling: [0, Math.PI / 2, 0] },
+  { build: buildMace, top: 0.12, mid: -0.25, rest: 0.07 },
 ];
 const EYE = 0x241a12;
 
@@ -33,14 +33,16 @@ const ball = (r) => new THREE.SphereGeometry(r, 6, 4);
 // The weapon of a tier as a Group whose origin is the fist: the grip there,
 // the rest running on down -y to the tip (the stick's own layout). `top` is
 // how far its butt stands above the fist (where it hangs from the rack's
-// pegs), `rest` how far its middle lies above the ground when laid down, and
-// `lie` how it is turned to lie flat (player.js layStick).
+// pegs), `mid` where its middle is (slung on his back, that is what sits
+// there), `rest` how far its middle lies above the ground when laid down (and
+// stands off his back), `lie` how it is turned to lie flat and `sling` how it
+// is turned on his back (player.js stowWeapon).
 export function weaponModel(tier) {
   const look = WEAPON_LOOKS[tier] ?? WEAPON_LOOKS[0];
   const group = new THREE.Group();
   if (look.build) {
     look.build(group);
-    return { group, top: look.top, rest: look.rest, lie: look.lie ?? [Math.PI / 2, 0, 0] };
+    return { group, top: look.top, mid: look.mid, rest: look.rest, lie: look.lie ?? [Math.PI / 2, 0, 0], sling: look.sling ?? [0, 0, 0] };
   }
   // the stick and its two cousins: one shaft, scaled and recoloured, with a
   // leather wrap where the hand goes, showing either side of the fist
@@ -51,7 +53,7 @@ export function weaponModel(tier) {
   shaft.userData.keep = true; // its wrap is a child: bake() would skip it anyway
   group.add(shaft);
   const sy = look.scale[1];
-  return { group, top: 0.375 * sy - RIG.stickDrop, rest: 0.036 * look.scale[0], lie: [Math.PI / 2, 0, 0] };
+  return { group, top: 0.375 * sy - RIG.stickDrop, mid: -RIG.stickDrop, rest: 0.036 * look.scale[0], lie: [Math.PI / 2, 0, 0], sling: [0, 0, 0] };
 }
 
 // An arming sword, the knight's blade of its day: a wheel pommel, a grip
@@ -116,6 +118,12 @@ export const RIG = {
   // wrist straight — a little short of square, as a fist closes on a handle.
   // playerAnim.js cocks the wrist about it, within WRIST.
   hold: 1.3,
+  // The weapon slung across his back (player.js stowWeapon): the middle of the
+  // stick this high above the spine pivot and this far behind it (z, past
+  // the hood's cape — a thicker weapon stands off further by its own girth),
+  // leaned back a little (lean, rad) and laid across him (tilt, rad: the grip
+  // end up toward side 1, the stick hand's shoulder).
+  back: { y: 0.24, z: -0.255, lean: -0.22, tilt: -0.62 },
 };
 
 // The wrist's reach either side of a straight hold (rad, the grip pivot's
@@ -136,7 +144,8 @@ function flat(m, z) {
 //            └ hips (the pelvis: twists and tilts with the stride)
 //               ├ leg ×2: thigh ─ shin ─ foot
 //               └ chest (the spine, at the belt)
-//                  ├ arm ×2: upper ─ fore ( ─ grip ─ hold ─ weapon / hoe, and the sickle, on arm 1)
+//                  ├ arm ×2: upper ─ fore ( ─ grip ─ hold ─ slot ─ weapon / hoe, and the sickle, on arm 1)
+//                  ├ back (the weapon slung across it, where it is not to be swung: player.js)
 //                  └ head
 //
 // Side 0 is the figure's -x, side 1 its +x (the weapon hand). The animator
@@ -293,6 +302,16 @@ export function buildPlayerMesh() {
   seedlip.visible = false;
   chest.add(seedlip);
 
+  // Where the weapon rides when it is not in his hand and not laid down: slung
+  // across his back, the grip up over the stick-hand shoulder (player.js
+  // moves the weapon mesh here — where swinging is not allowed, and in the
+  // water). Nothing of its own: no strap (a straight band across a round
+  // chest reads as a stick through his stomach). RIG.back is its place.
+  const back = new THREE.Group();
+  back.position.set(0, RIG.back.y, RIG.back.z);
+  back.rotation.set(RIG.back.lean, 0, RIG.back.tilt);
+  chest.add(back);
+
   // head: a faceted skull under a thatch of dark hair
   const head = new THREE.Group();
   head.position.y = RIG.neck;
@@ -316,5 +335,5 @@ export function buildPlayerMesh() {
   head.add(mesh(box(0.062, 0.012, 0.02), 0x8a5a44, { y: 0.1, z: 0.153, shadow: false })); // mouth
 
   bake(group);
-  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
 }

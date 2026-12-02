@@ -248,8 +248,13 @@ function press() {
   else settle();
 }
 
+// a box of his own being written in elsewhere (the notebook, a question to a
+// professor): its keys are his words, not the talk's
+const typingElsewhere = (t) => (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) && !root.contains(t);
+
 function onKey(e) {
   if (!live || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (typingElsewhere(e.target) || document.body.classList.contains('talk-held')) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     leave();

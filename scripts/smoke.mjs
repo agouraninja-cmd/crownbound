@@ -36,12 +36,20 @@ const DAY = `${NOON}&intro=0`;
 // Where the software renderer keeps the page busy without a pause (a cloud
 // container at ~3fps), the browser never declares the network idle at all.
 const WAIT = process.env.SMOKE_WAIT || 'networkidle2';
+const WINDOWS = process.platform === 'win32';
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
   shell: true,
   stdio: 'ignore',
+  detached: !WINDOWS, // (elsewhere: its own process group, so the whole of it can be stopped)
 });
-const killServer = () =>
-  spawn('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+const killServer = () => {
+  if (WINDOWS) return spawn('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    // already gone
+  }
+};
 
 async function waitForServer() {
   for (let i = 0; i < 60; i++) {
@@ -7672,6 +7680,481 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'university') {
+    // Highstrand University and the roads to it (2026-12-02): the map's roads,
+    // a journey on foot to Hollin Cross, the dealer's horse, the ride north,
+    // the counselor's three ways in, a whole lesson heard at a desk (the
+    // board, a check answered, the slate opened, a question asked with no key,
+    // the homework onto the board, the lesson logged as a deed of Wisdom), the
+    // stair and the gallery, the bridge over the path, the notebook's export,
+    // a reload at the university, and the ride home.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`university: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    const place = () => g(() => window.__game.places.place());
+    const until = async (test, arg, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await g(test, arg)) return true;
+        await wait(300);
+      }
+      return false;
+    };
+    // a talk pressed through: replies chosen by `pick(shown)` (0-based), lines moved on with Enter;
+    // returns every line said, in order
+    const talkThrough = async (pick = () => 0, max = 400) => {
+      const said = [];
+      for (let i = 0; i < max; i++) {
+        const shown = await g(() => window.__game.folk.talkShown());
+        const live = await g(() => window.__game.folk.talking());
+        if (!live) return said;
+        if (!shown) {
+          // between lines: a question box he opened is answered and closed (with no key: the gentle line)
+          if (await g(() => !!document.getElementById('sc-ask'))) await askOnce();
+          await wait(200);
+          continue;
+        }
+        if (!shown.written) {
+          await wait(200); // (never Enter to hurry it: an Enter as it finishes would choose the first reply)
+          continue;
+        }
+        if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
+        if (shown.asking) {
+          await page.keyboard.type('Bay');
+          await page.keyboard.press('Enter');
+        } else if (shown.replies) {
+          const k = pick(shown);
+          if (k === null) return said; // the caller takes over here
+          await page.keyboard.press(String(k + 1));
+        } else {
+          await page.keyboard.press('Enter');
+        }
+        await wait(380);
+      }
+      return said;
+    };
+
+    // the question box in class: a question typed and sent, the professor's answer (no key here: the gentle line), closed
+    let asked = null;
+    const askOnce = async () => {
+      if (!asked) {
+        await page.type('#sc-ask input', 'What is a statement?');
+        await page.keyboard.press('Enter');
+        await until(() => !document.querySelector('#sc-ask .sc-a.thinking') && !!document.querySelector('#sc-ask .sc-a'), null, 20000);
+        asked = await g(() => document.querySelector('#sc-ask .sc-a')?.textContent ?? '');
+        await page.screenshot({ path: 'scripts/smoke-uni-ask.png' });
+      }
+      await page.click('#sc-ask [data-close]');
+      await wait(300);
+    };
+
+    // a purse for the horse
+    await g(() => {
+      window.__game.getState().coins = 400;
+    });
+
+    // the road begun from INSIDE the hovel, the camera boxed in its room: the room
+    // must not follow him out (it once threw on every frame there and froze the game)
+    await g(() => window.__game.player.respawn(window.__game.wakeSpot.x, window.__game.wakeSpot.z));
+    await wait(1600);
+    const boxedIn = await g(() => window.__game.orbitCam.indoors());
+    want(boxedIn > 0.5, `the camera never went indoors in the hovel (${boxedIn.toFixed(2)}), so the road from inside was not tried`);
+
+    // the map's roads: two places to go, riding refused without a horse
+    await page.keyboard.press('KeyM');
+    await wait(500);
+    const roads = await g(() => ({
+      rows: document.querySelectorAll('#map-body .map-road').length,
+      ride: [...document.querySelectorAll('#map-body [data-how="ride"]')].every((b) => b.disabled),
+      uni: !!document.querySelector('#map-body [data-place="highstrand"]'),
+      here: document.querySelector('#map-body .m-here')?.textContent,
+    }));
+    console.log('roads:', JSON.stringify(roads));
+    want(roads.rows === 2, `the map offers ${roads.rows} roads, not 2`);
+    want(roads.ride, 'riding is offered without a horse');
+    want(roads.uni, 'Highstrand is not on the map');
+    want(roads.here === 'you are here', 'no "you are here" on the map');
+    await page.click('#map-body [data-go="hollin"][data-how="walk"]');
+    want(await until(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), null, 90000), 'never arrived at Hollin Cross');
+    const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
+    console.log('at Hollin Cross:', JSON.stringify(atHollin));
+    want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
+    want(atHollin.where === 'hollin', 'the save does not say Hollin Cross');
+    want(atHollin.indoors < 0.01, `the hovel's room followed him to Hollin Cross (camera indoors ${atHollin.indoors})`);
+    await page.screenshot({ path: 'scripts/smoke-hollin.png' });
+
+    // the dealer: met, the horse bought and named
+    await g(() => {
+      const d = window.__game.places.away().dealer;
+      const p = window.__game.player;
+      p.respawn(d.x + Math.sin(d.facing) * 1.4, d.z + Math.cos(d.facing) * 1.4, 0.5);
+    });
+    await wait(400);
+    const offered = await promptOffered();
+    want(/horse dealer/i.test(offered), `the dealer's prompt said "${offered}"`);
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const dealt = await talkThrough(() => 0);
+    console.log('the dealer said:', dealt.map((l) => l.text).join(' / '));
+    const horse = await g(() => ({ owns: window.__game.school.ownsHorse(), name: window.__game.getState().horse?.name, coins: window.__game.getState().coins }));
+    want(horse.owns && horse.name === 'Bay' && horse.coins === 400 - 150, `the horse was not bought and named as asked (${JSON.stringify(horse)})`);
+
+    // the ride north
+    await g(() => window.__game.places.travelTo('campus', 'ride'));
+    want(await until(() => window.__game.places.place() === 'campus' && !window.__game.places.travelling(), null, 120000), 'never arrived at the university');
+    await wait(1500);
+    const gate = await g(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, toasts: (window.__seen?.toasts ?? []).join(' | '), called: document.body.classList.contains('called') }));
+    console.log('at the gate:', JSON.stringify(gate));
+    want(Math.hypot(gate.x - 0, gate.z - 52.2) < 1.5, 'not set down inside the gate');
+    await page.screenshot({ path: 'scripts/smoke-uni-gate.png' });
+
+    // the counselor: the owner's three ways in — a major in mind, then Computer Science
+    await g(() => {
+      const c = window.__game.places.away().counselor;
+      window.__game.player.respawn(c.x - 1.2, c.z + 1.2, 0.5);
+    });
+    await wait(400);
+    want(/counselor/i.test(await promptOffered()), 'no prompt to talk with the counselor');
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const counsel = await talkThrough((s) => (s.replies.some((r) => /major in mind/.test(r)) ? 0 : s.replies.findIndex((r) => /Computer Science/.test(r))));
+    console.log('the counselor said:', counsel.map((l) => l.text).join(' / '));
+    want(counsel.some((l) => /Congratulations/.test(l.text)), 'the counselor did not congratulate him');
+    want(counsel.some((l) => l.replies?.length === 3 && /major in mind/.test(l.replies[0]) && /pick/.test(l.replies[1]) && /general education/.test(l.replies[2])), 'the three ways in were not offered');
+    const enrolled = await g(() => ({ school: window.__game.getState().school, waymark: window.__game.places.waymark() }));
+    want(enrolled.school?.major === 'cs', `not enrolled in Computer Science (${JSON.stringify(enrolled.school)})`);
+    want(enrolled.waymark === 'hall', 'no waymark to the hall');
+
+    // up the grand stair to the gallery, into the Ivy Room upstairs, and over the bridge
+    const walk = async (pts, ms = 40000) => {
+      await g((p) => new Promise((done) => window.__game.player.walkRoute(p, done)), pts).catch(() => {});
+      return g(() => ({ x: window.__game.player.pos.x, y: window.__game.player.pos.y, z: window.__game.player.pos.z }));
+    };
+    await g(() => window.__game.player.respawn(29.5, -1, 0.5));
+    const top = await walk([{ x: 31, z: -1 }, { x: 37.4, z: -1 }, { x: 40.6, z: -1 }]);
+    console.log('up the stair:', JSON.stringify(top));
+    want(Math.abs(top.y - 4.3) < 0.15 && top.x > 39.5, `not up on the gallery (${JSON.stringify(top)})`);
+    const ivy = await walk([{ x: 40.6, z: -4.5 }, { x: 40.6, z: -9 }, { x: 36, z: -10.5 }]);
+    want(Math.abs(ivy.y - 4.3) < 0.15 && ivy.z < -7, `not in the Ivy Room upstairs (${JSON.stringify(ivy)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-upstairs.png' });
+    await g(() => window.__game.player.respawn(40, 10, 5));
+    const bridge = await walk([{ x: 40, z: 13 }, { x: 40, z: 20 }]);
+    console.log('on the bridge:', JSON.stringify(bridge));
+    want(Math.abs(bridge.y - 4.3) < 0.15 && bridge.z > 18, `not up on the bridge (${JSON.stringify(bridge)})`);
+    await g(() => window.__game.player.respawn(30, 20.5, 0));
+    const under = await walk([{ x: 46, z: 20.5 }]);
+    want(Math.abs(under.y) < 0.15 && under.x > 44, `the path under the bridge was not walked at ground level (${JSON.stringify(under)})`);
+
+    // a lesson: CS 101's first, heard through at a desk in the Lantern Room
+    const lesson = await g(() => window.__game.places.away().classrooms.wren.seats[1]);
+    await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, 0.5), lesson);
+    await wait(500);
+    want(/desk/.test(await promptOffered()), 'no desk offered in the Lantern Room');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.school.inClass(), null, 8000), 'the class never began');
+    const seated = await g(() => ({ mode: window.__game.player.mode, desk01: window.__game.player.desk01 }));
+    want(seated.mode === 'desk', `not seated at the desk (${seated.mode})`);
+    let checks = 0;
+    let slate = false;
+    const heard = await talkThrough((s) => {
+      const r = s.replies;
+      if (r.some((x) => /^CS 101/.test(x))) return r.findIndex((x) => /^CS 101/.test(x));
+      if (r.some((x) => /^Lesson 1:/.test(x))) return r.findIndex((x) => /^Lesson 1:/.test(x));
+      if (r.some((x) => /Open my slate/.test(x))) return slate ? r.findIndex((x) => /Skip/.test(x)) : null;
+      if (r.some((x) => /I have a question/.test(x))) return asked === null ? 0 : r.findIndex((x) => /go on/.test(x));
+      if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
+      if (r.some((x) => /Explain it/.test(x))) return 1;
+      if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
+      if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+      if (r.some((x) => /log this lesson/i.test(x))) return 0;
+      if (r.some((x) => /Start it now/.test(x))) return 1;
+      checks++;
+      return 0;
+    }, 900);
+    // the slate: it opens full screen over the class, runs, and lets him go back
+    if (await g(() => window.__game.folk.talking())) {
+      await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
+      want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
+      await wait(800);
+      await page.screenshot({ path: 'scripts/smoke-uni-slate.png' });
+      // a question asked from the slate, with no key: the gentle line
+      slate = true;
+      // left without passing: Back to class, and yes to its question (the code is kept)
+      await page.click('.slate-root [data-act="leave"]');
+      await wait(800);
+      await page.click('[data-dlg="yes"]');
+      want(await until(() => !document.querySelector('.slate-root'), null, 15000), 'the slate would not let him back to class');
+      heard.push(...(await talkThrough((s) => {
+        const r = s.replies;
+        if (r.some((x) => /Open my slate/.test(x))) return r.findIndex((x) => /Skip/.test(x));
+        if (r.some((x) => /I have a question/.test(x))) return r.findIndex((x) => /go on/.test(x));
+        if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
+        if (r.some((x) => /Explain it/.test(x))) return 1;
+        if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
+        if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+        if (r.some((x) => /log this lesson/i.test(x))) return 0;
+        if (r.some((x) => /Start it now/.test(x))) return 1;
+        checks++;
+        return 0;
+      }, 800)));
+    }
+    console.log(`the lesson: ${heard.length} lines, ${checks} checks answered; first "${heard[0]?.text}"; asked → "${asked}"`);
+    want(asked && /Sage’s key/.test(asked), `the question with no key was answered "${asked}"`);
+    want(heard.some((l) => /Professor Wren/.test(l.who)), 'Professor Wren never spoke');
+    want(checks >= 2, `only ${checks} quick questions were met`);
+    const after = await g(() => {
+      const s = window.__game.getState();
+      const today = s.quests.daily.deeds ?? [];
+      return { done: Object.keys(s.school?.done ?? {}), deeds: today.map((d) => d.text + (d.completed ? ' ✓' : '')), ahead: Object.values(s.quests.ahead ?? {}).flat().map((d) => d.text), wis: s.stats.wis, inClass: window.__game.school.inClass() };
+    });
+    console.log('after the lesson:', JSON.stringify(after));
+    want(after.done.includes('cs101-1'), 'lesson cs101-1 was not marked heard');
+    want(after.deeds.some((d) => /Studied CS 101/.test(d) && d.endsWith('✓')), 'the lesson was not logged as a deed done');
+    want(after.ahead.length >= 1, 'the homework did not go onto tomorrow’s board');
+    want(!after.inClass, 'still in class after the lesson');
+    await page.screenshot({ path: 'scripts/smoke-uni-class.png' });
+
+    // the notebook: the board copied in, and the whole of it downloadable as Markdown
+    const md = await g(() => window.__game.school.notebookMarkdown());
+    if (md) want(/# .*notebook/i.test(md) && /## Words/.test(md) && /## Homework/.test(md), 'the notebook Markdown lacks its parts');
+
+    // ---- the campus built into the mountain (2026-12-02): a place of peace, its views, its water, its library ----
+    const toPlace = async (name, dy = 0.2) => {
+      await g(([n, dy]) => {
+        const p = window.__game.places.away().places[n];
+        window.__game.player.respawn(p.x, p.z, p.y + dy);
+        if (p.facing !== undefined) window.__game.player.faceToward(p.x + Math.sin(p.facing), p.z + Math.cos(p.facing));
+      }, [name, dy]);
+      await wait(500);
+    };
+    const toSpot = async (id, dy = 0.2) => {
+      await g(([id, dy]) => {
+        const s = window.__game.places.away().spots.find((t) => t.id === id);
+        window.__game.player.respawn(s.x, s.z, s.y + dy);
+      }, [id, dy]);
+      await wait(500);
+    };
+    const body = () => g(() => {
+      const p = window.__game.player;
+      return { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), mode: p.mode, swimming: !!p.swimming, wading: !!p.wading, under: !!p.under, diving: !!p.diving, airborne: !!p.airborne };
+    });
+    // face a point and put the eye behind him, so W walks (or swims) straight at it
+    const headTo = (x, z) => g(([x, z]) => {
+      const p = window.__game.player;
+      p.faceToward(x, z);
+      window.__game.orbitCam.setView(Math.atan2(x - p.pos.x, z - p.pos.z) + Math.PI, 0.3, 5);
+    }, [x, z]);
+    // hold a key, watching his body every few frames; stops early once `done(body)` holds
+    const holdWatching = async (key, ms, done = () => false) => {
+      const seen = [];
+      await page.keyboard.down(key);
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const b = await body();
+        seen.push(b);
+        if (done(b)) break;
+        await wait(150);
+      }
+      await page.keyboard.up(key);
+      return seen;
+    };
+    const escUntilGone = async (sel) => {
+      for (let i = 0; i < 4 && (await g((s) => !!document.querySelector(s), sel)); i++) {
+        await page.keyboard.press('Escape');
+        await wait(600);
+      }
+      return !(await g((s) => !!document.querySelector(s), sel));
+    };
+    // count the place's splashes (main.js calls away.splash for each)
+    await g(() => {
+      const a = window.__game.places.away();
+      a.__splashes = [];
+      const s = a.splash;
+      a.splash = (x, y, z, size) => (a.__splashes.push(+size.toFixed(2)), s(x, y, z, size));
+    });
+
+    // a place of peace: no stamina spent walking, running or swinging, and no swing at all
+    await toPlace('lawn');
+    const before = await g(() => ({ st: window.__game.getState().stamina.current, peaceful: !!window.__game.player.peaceful }));
+    await headTo(0, 30);
+    await page.keyboard.down('ShiftLeft');
+    await holdWatching('KeyW', 2500);
+    await page.keyboard.up('ShiftLeft');
+    await page.keyboard.press('KeyF');
+    await wait(900);
+    const peace = await g(() => ({ st: window.__game.getState().stamina.current, attacking: window.__game.player.mode === 'attack' }));
+    console.log('a place of peace:', JSON.stringify({ before, peace }));
+    want(before.peaceful, 'not peaceful at the university');
+    want(peace.st === before.st, `stamina spent at Highstrand (${before.st} → ${peace.st})`);
+    want(!peace.attacking && /No fighting at Highstrand/.test(await seenToasts()), 'a swing was not refused with the peace line');
+
+    // a view: E at the east platform's look-out turns him to the sea and names it
+    await toSpot('view:east');
+    want(/look out/.test(await promptOffered()), 'no look-out offered at the east platform');
+    await page.keyboard.press('KeyE');
+    await wait(2200);
+    want(/Whale’s Road/.test(await seenCaptions()), 'the look-out did not name the view');
+    await page.screenshot({ path: 'scripts/smoke-uni-view.png' });
+
+    // the pond: in from the beach — wading, then swimming; C ducks him under and lets him up
+    await toPlace('beach');
+    await headTo(-20, -32);
+    const wadeIn = await holdWatching('KeyW', 12000, (b) => b.swimming);
+    const waded = wadeIn.some((b) => b.wading);
+    const swam = wadeIn.some((b) => b.swimming);
+    console.log('into the pond:', JSON.stringify(wadeIn.at(-1)), 'waded', waded, 'swam', swam);
+    want(waded && swam, `did not wade and then swim from the beach (${JSON.stringify(wadeIn.at(-1))})`);
+    await holdWatching('KeyW', 1500);
+    await page.screenshot({ path: 'scripts/smoke-uni-swim.png' });
+    const ducked = await holdWatching('KeyC', 2500, (b) => b.under);
+    want(ducked.some((b) => b.under), 'C did not take him under');
+    want(await until(() => !window.__game.player.under, null, 15000), 'he never came back up');
+    want(await g(() => window.__game.player.swimming), 'not swimming after coming up');
+
+    // the Waterfall Trail (the owner: "a secluded area that you have to hike to get to in a dirt path"):
+    // from the trailhead behind the CS hall, along the trail's whole line, down into the glade
+    await toPlace('trailhead');
+    const trail = await g(() => window.__game.places.away().trail);
+    want(Array.isArray(trail) && trail.length > 60, `no trail to walk (${trail?.length})`);
+    const hiked = await walk(trail.slice(1));
+    const end = trail.at(-1);
+    console.log('the hike:', JSON.stringify(hiked), 'points', trail.length);
+    want(Math.hypot(hiked.x - end.x, hiked.z - end.z) < 2.5 && Math.abs(hiked.y) < 0.6, `the trail did not bring him to the glade (${JSON.stringify(hiked)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-glade.png' });
+
+    // off the top of the falls (no diving boards): head first into the deep water
+    await toPlace('falls-top');
+    const lip = await body();
+    want(Math.abs(lip.y - 13.8) < 0.4, `not at the top of the falls (${JSON.stringify(lip)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-fallstop.png' });
+    const splashesBefore = await g(() => window.__game.places.away().__splashes.length);
+    await headTo(-19.5, -38);
+    const fall = await holdWatching('KeyW', 9000, (b) => b.swimming);
+    const dived = fall.some((b) => b.diving);
+    const inPond = await until(() => window.__game.player.swimming, null, 15000);
+    const splash = await g(() => window.__game.places.away().__splashes.slice(-3));
+    console.log('the jump:', JSON.stringify({ dived, splash, end: fall.at(-1) }));
+    want(dived, 'he did not go in head first off the top of the falls');
+    want(inPond, 'he was not swimming after the jump');
+    want(splash.length && (await g(() => window.__game.places.away().__splashes.length)) > splashesBefore && Math.max(...splash) >= 0.6, `no big splash from the top of the falls (${JSON.stringify(splash)})`);
+
+    // through the falls: along the ledge at the cliff's foot, into the grotto, in at the water gate
+    await toPlace('ledge');
+    // (the grotto's pool fills its front, x −22.8..−16, z −46.4..−44: the ledge goes round it, west and behind)
+    const grotto = await walk([{ x: -24.5, z: -43.6 }, { x: -23.4, z: -45.2 }, { x: -23.4, z: -47.3 }, { x: -20, z: -47.3 }]);
+    console.log('through the falls:', JSON.stringify(grotto));
+    want(Math.abs(grotto.y - 0.05) < 0.2 && grotto.z < -46.5, `not on the grotto's ledge behind the falls (${JSON.stringify(grotto)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-grotto.png' });
+    const inGate = await walk([{ x: -20, z: -47.6 }, { x: -20, z: -50.8 }]);
+    want(Math.abs(inGate.y - 0.6) < 0.15 && inGate.z < -50, `not in the library by the water gate (${JSON.stringify(inGate)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-library.png' });
+
+    // the dry door, to the right of the falls
+    await toPlace('door');
+    const dry = await walk([{ x: -11, z: -46 }, { x: -11, z: -50.5 }]);
+    console.log('in at the dry door:', JSON.stringify(dry));
+    want(Math.abs(dry.y - 0.6) < 0.15 && dry.z < -50, `not in the library by the dry door (${JSON.stringify(dry)})`);
+
+    // the library: a book from its shelf
+    await toSpot('shelf:cs101');
+    want(/shelf/.test(await promptOffered()), 'no shelf offered');
+    await page.keyboard.press('KeyE');
+    want(await until(() => /CS 101/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the CS 101 shelf did not open its book');
+    await page.screenshot({ path: 'scripts/smoke-uni-book.png' });
+    want(await escUntilGone('.lib-overlay'), 'the book would not close');
+    // a carrel on the gallery: he sits and studies (the cards of the lesson he heard)
+    await toSpot('carrel:0');
+    want(/study/.test(await promptOffered()), 'no carrel offered on the gallery');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'desk' && !!document.querySelector('.lib-overlay'), null, 15000), 'he did not sit down to study');
+    await page.screenshot({ path: 'scripts/smoke-uni-study.png' });
+    want(await escUntilGone('.lib-overlay'), 'the study would not close');
+    await holdWatching('KeyW', 1200);
+    // a computer: the workbench opens full screen
+    await toSpot('computer:0');
+    want(/computer/.test(await promptOffered()), 'no computer offered');
+    await page.keyboard.press('KeyE');
+    want(await until(() => !!document.querySelector('.wb-root'), null, 15000), 'the computer did not open');
+    await page.screenshot({ path: 'scripts/smoke-uni-computer.png' });
+    want(await escUntilGone('.wb-root'), 'the computer would not let him go');
+    await holdWatching('KeyW', 1200);
+    // a page printed: kept in his papers at once, its sheet out in the printer's tray, collected
+    await g(() => window.__game.places.library.printPaper({ kind: 'page', title: 'A plan for the week', body: 'Study CS 101 every evening after tennis.' }, 0));
+    want(await until(() => window.__game.places.away().library.printers[0].waiting() >= 1, null, 20000), 'no sheet came out of the printer');
+    await toSpot('printer:0');
+    want(/collect your paper/.test(await promptOffered()), 'the printer did not offer the paper');
+    await page.keyboard.press('KeyE');
+    want(await until(() => /A plan for the week/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the paper was not shown');
+    const kept = await g(() => (window.__game.getState().papers ?? []).map((p) => p.title));
+    want(kept.includes('A plan for the week'), `the paper is not in his papers (${JSON.stringify(kept)})`);
+    want(await g(() => window.__game.places.away().library.printers[0].waiting() === 0), 'the sheet is still in the tray');
+    await page.screenshot({ path: 'scripts/smoke-uni-paper.png' });
+    want(await escUntilGone('.lib-overlay'), 'the papers would not close');
+    // the librarian: met, named
+    await toSpot('librarian');
+    want(/librarian/.test(await promptOffered()), 'no librarian offered');
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const lib = await talkThrough((shown) => {
+      const i = shown.replies.findIndex((r) => /look around|goodbye/i.test(r));
+      return i >= 0 ? i : shown.replies.length - 1;
+    });
+    console.log('the librarian said:', lib.map((l) => l.text).join(' / ').slice(0, 300));
+    want(lib.some((l) => /Aldous Penn/.test(l.text)), 'the librarian did not give his name');
+    want(await g(() => !!window.__game.getState().school?.met?.librarian), 'the librarian was not met');
+
+    // ---- English (2026-12-02): the Scriptorium, a class in the Quill Room, the writing desk ----
+    await toPlace('scriptorium');
+    const before_door = await body();
+    want(Math.abs(before_door.y - 3.0) < 0.3, `not before the Scriptorium's door (${JSON.stringify(before_door)})`);
+    const inHall = await walk([{ x: -28.5, z: -1 }]);
+    want(Math.abs(inHall.y - 3.3) < 0.2 && inHall.x < -27, `not in at the Scriptorium's door (${JSON.stringify(inHall)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-scriptorium.png' });
+    await toSpot('desk:marsh:0');
+    want(/desk/.test(await promptOffered()), 'no desk offered in the Quill Room');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.school.inClass(), null, 15000), 'the English class never began');
+    want(await until(() => /Marsh/.test(window.__game.folk.talkShown()?.who ?? ''), null, 30000), 'Professor Marsh never spoke');
+    await page.screenshot({ path: 'scripts/smoke-uni-quill.png' });
+    for (let i = 0; i < 4 && (await g(() => window.__game.school.inClass())); i++) {
+      await page.keyboard.press('Escape');
+      await wait(900);
+      if (await g(() => !!document.querySelector('[data-dlg="yes"]'))) await page.click('[data-dlg="yes"]');
+      await wait(600);
+    }
+    want(!(await g(() => window.__game.school.inClass())), 'could not leave the English class');
+    await holdWatching('KeyW', 1200);
+    // the writing desk on ENG 101's first writing exercise: the model answer ticks every check
+    const ex = await g(() => window.__game.school.lesson('eng101-1')?.steps.find((st) => st.code?.kind === 'write')?.code ?? null);
+    want(!!ex, 'ENG 101 lesson 1 has no writing exercise');
+    if (ex) {
+      await g((x) => { window.__wrote = null; window.__game.school.openSlate(x, {}).then((r) => (window.__wrote = r)); }, ex);
+      want(await until(() => !!document.querySelector('.wr-root textarea'), null, 20000), 'the writing desk never opened');
+      await g((t) => {
+        const ta = document.querySelector('.wr-root textarea');
+        ta.value = t;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      }, ex.solution);
+      want(await until(() => !!document.querySelector('.wr-score.all'), null, 10000), 'the model answer did not tick every check');
+      await page.screenshot({ path: 'scripts/smoke-uni-writer.png' });
+      await page.click('.wr-root [data-act="done"]');
+      want(await until(() => !document.querySelector('.wr-root') && window.__wrote, null, 15000), 'the writing desk would not close');
+      want(await g(() => window.__wrote?.passed === true), `the writing was not judged passed (${JSON.stringify(await g(() => window.__wrote))})`);
+    }
+
+    // a reload at the university begins him there
+    await page.reload({ waitUntil: WAIT });
+    want(await until(() => window.__game?.places?.place() === 'campus' && !window.__game.places.travelling(), null, 60000), 'a reload did not begin him at the university');
+
+    // and the ride home
+    await g(() => window.__game.places.travelTo('village', 'ride'));
+    want(await until(() => window.__game.places.place() === 'village' && !window.__game.places.travelling(), null, 120000), 'never got home');
+    const home = await g(() => ({ z: window.__game.player.pos.z, where: window.__game.school.whereAmI() }));
+    want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));
