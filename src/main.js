@@ -172,6 +172,16 @@ player.onAttackSwing = () => {
 // feet on the ground: a soft thud per step, a heavier one coming down from a leap
 player.onFootstep = (weight) => sfx.step(weight);
 player.onLand = (impact) => sfx.land(Math.min(impact / CONFIG.player.jumpSpeed, 1.3));
+// in the water (Highstrand's pond and stream): a splash going in, wading, ducking
+// under; a ripple and a swish for each stroke — the place draws the spray and rings
+player.onSplash = (x, y, z, size) => {
+  sfx.splash(size);
+  away?.splash?.(x, y, z, size);
+};
+player.onSwimStroke = (x, y, z, strength) => {
+  sfx.stroke(strength);
+  away?.ripple?.(x, y, z, strength);
+};
 
 player.onHurt = () => {
   sfx.hurt();
@@ -1460,6 +1470,7 @@ function finishRidge(row, end) {
 // where the clock says when he comes home). The save keeps where he was, and
 // a load begins him there (state.travel).
 const villageGround = player.groundAt; // the land, with the miller's ridges stood up on it
+const noWater = player.waterAt; // Brackenley has no water to swim in (player.js's own default, kept so the village skips the water checks)
 const VILLAGE_BOUND = { ...player.bound };
 const built = {}; // the places beyond, once built: { hollin, campus }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1507,6 +1518,8 @@ function enterPlace(id, p, from = null) {
   (p ? p.scene : scene).add(player.mesh.group);
   if (p) {
     player.groundAt = p.groundAt;
+    player.waterAt = p.waterAt ?? noWater; // the pond and the stream at Highstrand: he wades, swims, dives (player.js)
+    orbitCam.setWater(p.waterAt ?? null);
     player.bound = p.bound;
     player.ledges = true;
     player.hearth = null;
@@ -1521,6 +1534,8 @@ function enterPlace(id, p, from = null) {
     if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) waymark = 'hall';
   } else {
     player.groundAt = villageGround;
+    player.waterAt = noWater;
+    orbitCam.setWater(null);
     player.bound = { ...VILLAGE_BOUND };
     player.ledges = false;
     player.hearth = LAYOUT.campfire;
@@ -1629,7 +1644,7 @@ function stepAway(dt) {
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), away.colliders);
-    promptFor = player.isEnabled() && !visiting ? nearestAway() : null;
+    promptFor = player.isEnabled() && !visiting && !player.swimming ? nearestAway() : null; // (a man swimming is offered nothing to do but swim)
     showPrompt(promptFor ? `Press <b>E</b> — ${promptFor.label}` : null);
   }
   stepColdFire();
