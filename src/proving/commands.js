@@ -433,6 +433,20 @@ export const COMMANDS = [
     },
   },
   {
+    name: 'stock',
+    group: 'The village',
+    usage: 'stock all | auto',
+    about: 'Have the peddler carry every ware today (all), or only her day’s share (auto). Reloads.',
+    run([word]) {
+      if (!['all', 'auto'].includes(word)) fail('stock all, or stock auto.');
+      const url = new URL(location.href);
+      if (word === 'auto') url.searchParams.delete('stock');
+      else url.searchParams.set('stock', 'all');
+      reloadWith({ all: 'The peddler has brought every ware she owns.', auto: 'The peddler carries her day’s share again.' }[word], url.toString());
+      return 'Sending word to the peddler…';
+    },
+  },
+  {
     name: 'give',
     group: 'The village',
     usage: `give <ware> | all`,

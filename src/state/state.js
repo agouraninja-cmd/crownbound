@@ -1,6 +1,7 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
+import { carriesOn } from './stock.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -972,6 +973,7 @@ export function buyItem(id) {
   const item = CONFIG.shop.items.find((i) => i.id === id);
   if (!item) return { ok: false, why: 'unknown' };
   if (item.once && ownsItem(id)) return { ok: false, why: 'owned' };
+  if (!carriesOn(id, todayStr())) return { ok: false, why: 'stock' }; // not on her cart today
   if (item.minRank && rankIndex(state.rank) < rankIndex(item.minRank)) return { ok: false, why: 'rank' };
   if (id === 'loaf' && state.chest.loaves >= CONFIG.chest.larderCap) return { ok: false, why: 'larder' };
   if (state.coins < item.price) return { ok: false, why: 'coins' };

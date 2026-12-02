@@ -41,6 +41,7 @@ src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
+src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / deedPlan (the calendar's hour and place as words, "at 3 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
@@ -298,7 +299,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (cudgel 300c → damage 2; quarterstaff 1000c → damage 3 + reach, Squire-gated), home upgrades
   (rug 250c, door paint 300c, glass window 400c, garden 600c — pre-built hidden meshes in the
   hovel, shown when owned), comforts (loaf 10c → the chest's larder; rat trophy 60c;
-  lantern 120c). One-time items live in shop.owned; the loaf repeats.
+  lantern 120c). One-time items live in shop.owned; the loaf repeats. Since The Turning Stock
+  (v3, 2026-12-02): an arming sword (2500c → damage 4 + reach, Knight-gated) and a flanged mace
+  (5000c → damage 5, Lord-gated); a feather bolster (350c), a pair of hens (400c) and a painted
+  cloth (500c) for the home; and she carries only a day's share — see "The Turning Stock".
 - The chest by the cot (E inside the hovel → lid up + Chest panel; closing the panel lowers it)
   is the larder (since The Full Rack, 2026-11-28, the weapons hang on the rack — next bullet).
   Loaves bought at the cart land in the larder (cap
@@ -430,7 +434,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The chapman's cart was pulled forward from v3 at the owner's request (2026-07-03), in mute
   form: the chapman and mule are scenery (breath/nod/tail sways via world.cart.update) until v2
   gives them dialogue. Stock rotation from the original pitch is deferred until the catalogue
-  outgrows one cart-load — all nine items show every day. (Market days, fixed per load, are
+  outgrows one cart-load — all nine items show every day. (Since The Turning Stock, 2026-12-02,
+  it has: her stock turns over day by day.) (Market days, fixed per load, are
   gone since The Chapwoman's Hours: the chapman is a chapwoman and keeps daily hours.)
 - The wares have pictures (2026-11-16, the owner: "Add pictures of each item in the chapman's
   cart"). Each shop row shows a 60px ink-and-wash drawing beside its name — the Map's style, an
@@ -2344,6 +2349,50 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     talk with words of the AI's, the AI choosing their greetings, voice (speech), and the Chronicler
     reading these talks.
 
+- The Turning Stock (2026-12-02), the owner: "Start v3". v3 is four things (festival mini-games,
+  rotating cart stock, more gear tiers, home upgrades); Claude began with the three that make the
+  shop — festivals are a build of their own, next. Nothing about the sacred rule changed: every new
+  ware is coin for comfort or swagger, no XP, streak or stamina. What a future session must know:
+  - The stock (src/state/stock.js, pure): bread (`CONFIG.shop.always`) every day; the other wares
+    in rounds of `CONFIG.shop.rotation` (3) days, each round its own seeded shuffle (by the round's
+    number) cut into that many days — so every ware is on the cart once in every round (at most
+    five days between two showings), 4–6 a day, and a day carries the same wares on every load
+    and device. Days are counted by the calendar from 2026-01-01 (`dayNumber`), local date. Nothing
+    is saved. `buyItem` refuses a ware not carried today (`why: 'stock'`). `?stock=all` (main.js
+    `setStockAll`) has her carry everything; the test world's `stock all | auto` sets it.
+  - The shop (panels.js renderShop) shows today's share with OWNED wares left out (with the stock
+    turning, an owned row only took a place); a kind with nothing today says so; "Coming Another
+    Day" lists every ware still to be had with when it comes (`daysUntil`: "tomorrow", "in 3 days")
+    and its price. Her opening toast names up to two of today's new wares (main.js `todaysWares`).
+  - Weapons are built, not scaled, from tier 3 up. playerMesh.js `weaponModel(tier)` makes every
+    tier's weapon as a Group whose origin is the fist (`top`: the butt above it, for the rack's
+    pegs; `rest` and `lie`: how it lies on the ground by the fire). Tiers 0–2 are still the stick's
+    shaft scaled and recoloured (`WEAPON_LOOKS[t].scale/color`), built so they look as before;
+    3 (`buildSword`: wheel pommel, bound grip, cross, a tapering blade with a fuller, its edges
+    toward ±z so the edge leads the chop) and 4 (`buildMace`: brass knob and collar, ash haft, six
+    iron flanges) have a `build`. The hand holds all five, one shown (`m.weaponTiers`,
+    `player.setWeaponTier` — `m.weapon` is now the Group holding them, still what layStick moves).
+    The rack (structures.js) has five slots, 0.1 apart on a wider plank, each built once with
+    `weaponModel`; `setRackWeapons` only shows and hides them. The sword hangs with its cross out
+    from the wall (across, it reached over its neighbours). A sixth tier is one more `WEAPON_LOOKS`
+    row with a `build`, a slot in `HOVEL.rack.slots`, and a ware with that `tier`.
+  - Home: `bolster` (a striped bolster at the cot's head, a woad-blue coverlet), `cloth` (a painted
+    linen hunt — trees, a hart, a huntsman — on the +z wall over the cot's foot), `hens` (two hens
+    by the garden side of the hovel, outside; no colliders; world.js `stepHens` makes them peck and
+    turn while shown). Each is a hidden Group in structures.js, shown by `applyHomeUpgrades`.
+  - Pictures and read-mores (wares.js) for all five; the quarterstaff's rank-gate words are now
+    `gatedUse()`, shared with the sword and mace.
+  - Claude's choices (the owner may revisit any): a sword for a Knight and a mace (the sign of a
+    lord's authority) for a Lord, carried by the peddler "from the smith in town" (The Smith's Town
+    in IDEAS.md is still the owner's to settle); the prices (2500, 5000; 350, 400, 500); a round of
+    three days; owned wares left off the cart; the three home goods.
+  - Charter ("The Peddler's Cart"), CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground
+    (`stock all | auto`) tell of it. `market` smoke scenario: everything bought with `&stock=all`,
+    then the turnover checked over forty rounds, an off-stock ware refused, and the shop's rows
+    and "Coming Another Day" list against `stockOn` (screenshot → scripts/smoke-shop-today.png).
+  - Not done (ask first): festivals (the rest of v3), wares that sell out, prices that change,
+    the smith himself, armour or clothes for the player, more for the home.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -2354,8 +2403,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   day, a door and written words; v2 gives her and the others the AI's. The clerk got a home
   and a day of his own on 2026-11-30, still without words. Since 2026-12-01 every house has
   someone at home — the householders, each with a day, work and a short written talk.)
-- **v3 — Coin & Commerce**: festival mini-games, rotating cart stock, more gear tiers and home
-  upgrades. (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
+- **v3 — Coin & Commerce** — **BEGUN (2026-12-02, "The Turning Stock")**: festival mini-games,
+  rotating cart stock, more gear tiers and home upgrades. (Done: the stock turns, a sword and a
+  mace, three more home goods — see "The Turning Stock" under Noted decisions. To come: festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
 - **v5 — The Ascension Arc**: Squire/Knight/Lord chapters, real enemies (wolves, boar, bandits),
   Wisdom-based alternate solutions, militia, the Coronation ceremony (the trigger already
@@ -3407,12 +3457,13 @@ headlessly; everything else covered by the regression suite below.
   + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
   `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (screenshot of her on the road → scripts/smoke-cart.png) ·
-  `market` cart presence/absence via ?market=1|0 + prompt + every ware's picture and read-more
+  `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
   (the cudgel's unfolds with its config damage and folds again; the chest's three pictures and
   a chest read-more without the buying talk checked later; shop panel →
   scripts/smoke-shop.png) + buy flow (coins, ownership, hovel
   mesh shown, rank gate, cudgel damage, loaves fill the larder to its cap) + the chest (stick ⇄ cudgel
-  damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot ·
+  damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot
+  + the stock turning (bread every day, every other ware once in each of forty rounds, a ware not carried today refused, the day's stock the same on asking again, the shop's rows today's unowned share and "Coming Another Day" the rest, "tomorrow" said → scripts/smoke-shop-today.png) ·
   `crown` v5→current migration (incl. best owned weapon → chest.wielded, str's level
   landing on ath, and int reset to level 1 with the rank recounted)
   + last-level daily completion → King + coronation once-only · `farm` v10→current migration
