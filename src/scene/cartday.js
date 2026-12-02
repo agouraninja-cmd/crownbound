@@ -25,9 +25,10 @@ const IN = [];
 for (let z = 88; z >= 16; z -= 4) IN.push([pathX(z), z]);
 IN.push(parkAt(-4), parkAt(-2.4), parkAt(-1.2), parkAt(0));
 
-// The road on: off the pitch, past the Charter post on its far side (it
-// stands a stride east of the path's middle), back across past the Tome (a
-// stride west of it), and away down the middle to the world's edge.
+// The road on: off the pitch, across to a stride west of the path's middle
+// (round the far side of where the Charter post stood till 2026-12-02 — her
+// road was left as it was walked), on past the Tome (a stride west of it),
+// and away down the middle to the world's edge.
 const OUT = [parkAt(0), parkAt(0.8), parkAt(1.6)]; // straight off the pitch first, as she stood
 for (const [z, off] of [[4, 0.3], [1.5, -0.9], [-1, -0.95], [-3.5, -0.2], [-6, 0.6], [-9, 0.5], [-13, 0.2]]) {
   OUT.push([pathX(z) + off, z]);
@@ -122,7 +123,7 @@ export function secondsOfDay(date) {
   return date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000;
 }
 
-// "8 AM", "5 PM", "8:30 AM" — for the toasts, the Charter and the map
+// "8 AM", "5 PM", "8:30 AM" — for the toasts, the rules and the map
 export function hourWords(h) {
   const whole = Math.floor(h);
   const mins = Math.round((h - whole) * 60);

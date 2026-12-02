@@ -1,6 +1,8 @@
-// The Village Charter: the rules of the realm, posted by the path.
+// How to Play: the rules of the realm, and the keys — read in the settings
+// (Esc). They were the Village Charter, a parchment on a post by the path,
+// until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
-// game can never leave the charter lying. Only the prose is fixed.
+// game can never leave the rules lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 
@@ -44,7 +46,29 @@ function dummyRows() {
   return rows.join('');
 }
 
-export function renderGuide(guideBody) {
+// The keys, one row each
+export function keysHtml() {
+  const ST = CONFIG.stamina;
+  return [
+    ['W A S D', 'walk'],
+    ['Shift', 'sprint'],
+    ['Space', 'jump — the road is ever free'],
+    ['C (held)', 'crouch'],
+    ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
+    ['left click or F', `swing thy stick (${ST.attackCost} stamina)`],
+    ['mouse &amp; wheel', 'turn the eye, draw it near — a touchpad glides and pinches the same'],
+    ['← → ↑ ↓', 'no mouse? the arrows turn the eye and tilt it'],
+    ['− and =', 'draw the eye back, and near'],
+    ['E', 'the one key — the nearest thing in reach answers'],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} upon it`],
+    ['Esc', 'these settings — or close whatever is open'],
+  ]
+    .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
+    .join('');
+}
+
+// The rules of the realm, as sections of the settings' How to Play fold
+export function rulesHtml() {
   const R = CONFIG.rewards;
   const ST = CONFIG.stamina;
   const SL = CONFIG.sleep;
@@ -57,23 +81,6 @@ export function renderGuide(guideBody) {
           i === 0 ? 'where all begin' : `${r.totalLevels} virtue levels`
         }</span></div>`
     )
-    .join('');
-
-  const controls = [
-    ['W A S D', 'walk'],
-    ['Shift', 'sprint'],
-    ['Space', 'jump — the road is ever free'],
-    ['C (held)', 'crouch'],
-    ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
-    ['left click or F', `swing thy stick (${ST.attackCost} stamina)`],
-    ['mouse &amp; wheel', 'turn the eye, draw it near — a touchpad glides and pinches the same'],
-    ['← → ↑ ↓', 'no mouse? the arrows turn the eye and tilt it'],
-    ['− and =', 'draw the eye back, and near'],
-    ['E', 'the one key — the nearest thing in reach answers'],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} upon it`],
-    ['Esc', 'close a panel, free the mouse'],
-  ]
-    .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
     .join('');
 
   // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
@@ -148,7 +155,7 @@ export function renderGuide(guideBody) {
       </div>`
     : '';
 
-  guideBody.innerHTML = `
+  return `
     <div class="sheet-section">
       <p class="quest-text" style="text-align:center">Real life levels thee up;
       the game is where thou feelest it.</p>
@@ -274,10 +281,6 @@ export function renderGuide(guideBody) {
     ${farmSection}
     ${marketSection}
     ${folkSection}
-    <div class="sheet-section">
-      <h2>The Keys</h2>
-      ${controls}
-    </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>
       <p class="muted">Rise before ${SL.wakeByHour} and collect the dawn. Post the daily. Go live —

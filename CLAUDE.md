@@ -74,7 +74,7 @@ src/scene/world.js    assembles scene, exposes interactables + terrainHeight; up
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
 src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep), springs — the only thing that turns the rig
 src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), HP, stamina spend
-src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn)
+src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
 src/combat/rats.js    granary rats: wander/chase/bite AI, bounty, daily respawn
@@ -105,10 +105,11 @@ src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak fla
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag
-src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
+src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings)
 src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
-src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
+src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage's key, the Scribe (save copy), the Proving Ground's door
+src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
@@ -358,7 +359,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Added /src/combat directory beyond the five spec'd folders to keep enemy logic out of /scene.
 - The Tome's Chronicle section lists every recorded deed from history (newest first, scrollable) —
   a plain-prose preview of what the v2 Chronicler will narrate.
-- Tome offers save backup ("The Scribe"): download the save as JSON; restore validates the file,
+- The settings (Esc; the Tome until 2026-12-02) offer save backup ("The Scribe"): download the save as JSON; restore validates the file,
   stashes the replaced save at `crownbound_save_prev`, writes the copy, and reloads the page so the
   standard load/migrate/rollover path vets it like any stored save.
 - Controls: Space jumps (grounded gravity arc, no double-jump, free — stamina blocks combat only);
@@ -366,7 +367,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   hold C to crouch (visual stance + slower walk, no stealth effect — Ctrl was rejected because
   Ctrl+W closes the browser tab); M opens the Map of the Kingdom; E is the one interact key — quest board, tome, cot, and the hovel
   door all use it, nearest target wins (a separate F-for-doors binding was tried and consolidated
-  away). None work while a UI panel is open.
+  away). None work while a UI panel is open. Esc opens the settings (see "The Settings").
 - No mouse needed (2026-11-16, the owner: "Make it easier to play crowbound on a labtop if you
   dont have a mouse"). The keys do everything the mouse does: ← → turn the camera, ↑ ↓ tilt it
   (↑ looks up, as the mouse pushed forward does), − and = zoom, F swings (the mouse's click
@@ -403,10 +404,12 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   Treasury still opens at the counter at any hour. The Tome's Wealth section shows
   coins only. Data model unchanged. (Lived briefly at the hovel's chest before getting its own
   building the same week.)
-- The Village Charter (post by the path at (1.2, 0.4), E → guide panel) is the in-game rule
-  sheet. All numbers on it — rewards, stamina costs, streak tiers, rank ladder, dummy curve,
+- The Village Charter (post by the path at (1.2, 0.4), E → guide panel) was the in-game rule
+  sheet until 2026-12-02; the post is gone and the sheet is How to Play in the settings (Esc,
+  src/ui/rules.js — see "The Settings"). Wherever an older entry here says "the Charter tells of
+  it", read How to Play. All numbers on it — rewards, stamina costs, streak tiers, rank ladder, dummy curve,
   sleep clock — are read from config.js at render time so re-tuning can never leave it stale;
-  only the prose in src/ui/guide.js is fixed. The Chapman section renders only while
+  only the prose in src/ui/rules.js is fixed. The Chapman section renders only while
   CONFIG.shop exists. (Companion out-of-game doc: CROWNBOUND-Guide.docx, built by
   `npm run guide` from the same config — see "The Guide Caught Up" in Build status.)
 - The chapman's cart was pulled forward from v3 at the owner's request (2026-07-03), in mute
@@ -516,7 +519,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   the manual picker is every failure's fallback — no key, network trouble, a timeout
   (CONFIG.sage.timeoutMs), refusal, or an off-list answer all resolve to the picker, so the game
   never blocks on the network. A "Choose thyself" button cancels a pending judgment (stale verdicts are orphaned
-  by a sequence guard, incl. on panel close). The key is granted/dismissed in the Tome, stored in
+  by a sequence guard, incl. on panel close). The key is granted/dismissed in the settings (the Tome until 2026-12-02), stored in
   its own localStorage slot OUTSIDE the save — a Scribe export can never leak it. First Anthropic
   API integration (v2 groundwork pulled forward); browser-direct SDK, no server. The sage smoke
   scenario stubs window.fetch with canned Claude responses — wiring tested without tokens.
@@ -1016,7 +1019,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 
 - The Proving Ground (2026-11-16), asked for by the owner ("Create a Seperate Crown Bound world
   for Testing where I can create my own commands such as reset my stamina to full, Level me up
-  to sage, etc"). A second world on the same page: `?test=1`. The Tome's last section is the
+  to sage, etc"). A second world on the same page: `?test=1`. The settings' last section (the Tome's, until 2026-12-02) is the
   door both ways; the `leave` command goes back. (There was a banner across the top with a Leave button; the owner had it removed, 2026-12-01 — the tab's title still names the world.) What a future session
   must know:
   - The separation is one constant. `SAVE_KEY` (proving.js) is `crownbound_save`, or in the
@@ -2153,6 +2156,48 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
     once, notifications or reminders outside the game, the vow on the Map.
 
+- The Settings (2026-12-02), the owner: "Remove the villege charter and have the butten esc. be
+  settings". The Village Charter's post by the path is gone, and Esc opens a Settings panel. What
+  went into it was left to Claude. What a future session must know:
+  - What is in it (src/ui/settings.js, `openPanel('settings')`, `#settings-panel`): "Return to the
+    game" (shuts it and takes the mouse again — a click is a gesture, so the lock may be asked for at
+    once: main.js `onResume` → `orbitCam.lock()`); the Reins (the camera's feel); the Keys and How to
+    Play, two folds shut on every opening (kept open across a redraw while it stays open); the Sage's
+    key; the Scribe (with the vow's tick box); the Proving Ground's door. The Reins, the Sage, the
+    Scribe and the door were moved out of the Tome, which is now his character only (a line at its
+    foot says where they went); their `data-*` hooks are unchanged. "The realm waits while this is
+    open": it is a panel like any other, so the sim pauses under it. Its title is plain "Settings",
+    not a medieval name: it must be found at a glance.
+  - How to Play is the Charter's sheet, unchanged but for its Keys, which are their own fold
+    (src/ui/rules.js: `rulesHtml()`, `keysHtml()`; was guide.js `renderGuide`). Claude kept it
+    rather than delete the rules outright (the owner asked for the post to go, and the rules are
+    the only place in the game that tells them); the owner may yet want it gone.
+  - Esc (panels.js): whatever panel is open shuts; with none open the settings open — not on a held
+    key's repeat, not where another handler took the Esc (the opening and a talk preventDefault it;
+    the command line, the oath's and a talk's input boxes stop it), and only when main.js's
+    `settingsAllowed()` says the moment is his: not over the opening, across a talk, mid-tuck-in, and
+    only while the keys are his (`player.isEnabled()`) or abed under the rest card (`resting`) — so
+    not on the walk home or in a fall. The map's M asks the same, less the rest card.
+  - With the mouse locked to the scene a browser keeps Esc for itself: it lets go of the mouse and
+    the page hears no key. So camera.js now tells a lock the GAME let go of (`unlock()`, which every
+    panel, talk, nap and the console use) from one it did not (`setOnLockLost`), and main.js opens the
+    settings on the latter — unless the window lost focus (`document.hasFocus()`), which also lets go
+    of the lock. Where a browser does hand on that Esc as well, the settings it opened are not shut
+    by it (panels.js ignores an Esc within 300 ms of the settings opening). Untested headlessly:
+    headless Chrome grants no pointer lock, so the suite only drives the keydown path.
+  - The post: `buildCharter`, `LAYOUT.charter`, its collider, its E-spot ('guide'), its map dot and
+    note, and `tp charter` are gone. Kept on purpose: the bare ground where it stood is still in
+    flora.js `keepClear()` as a literal circle at (1.2, 0.4) — the meadow is one stream of chance and
+    a tuft no longer refused there would move every tuft and flower after it; and the chapwoman's
+    road out still swings round the far side of where it stood (her road was left as it was walked).
+  - `KEYS_LINE` (the first load's keys toast) ends "· Esc settings". The Tome's and the sage's lines
+    that pointed at the Tome for the key now point at the settings, as does the Vow's privacy line.
+    The map's line for the Tome no longer names the Scribe and the Sage.
+  - CROWNBOUND-Guide.docx rebuilt: the tour's Charter row became "Settings (Esc)", and the Sage's
+    key, the Scribe, the camera's feel and the test world's door are found in the settings there.
+  - Not done (ask first): a sound volume or mute (the game has none), a way to show or hide the HUD,
+    rebinding keys, a graphics quality setting.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
@@ -3106,6 +3151,17 @@ headlessly; everything else covered by the regression suite below.
   `setRankProgress`, `#hud-rankup`. No rule or save change. The render and `tome` pass (cloud
   container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen.
 
+- [x] Post-v1 — "The Settings" (2026-12-02), the owner: "Remove the villege charter and have the
+  butten esc. be settings". The Village Charter's post by the path is gone (and off the map), and
+  Esc opens a Settings panel: Return to the game, the camera's feel, the keys, How to Play (the
+  Charter's rules, folded), the Sage's key, the Scribe (save copy) and the door to the Proving
+  Ground — the last four moved out of the Tome. Esc still shuts any open panel first; with the mouse
+  locked, the browser's own Esc (which it keeps) opens them too, through the lock it let go. No rule,
+  reward or save change. New: src/ui/settings.js; src/ui/guide.js → src/ui/rules.js; camera.js
+  `setOnLockLost` / `lock`. CROWNBOUND-Guide.docx rebuilt. The `guide` smoke scenario became
+  `settings`; `keys`, `map`, `farm`, `plough`, `village`, `miller`, `vow`, `sage` and `proving` read
+  the settings where they read the Charter or the Tome. Details: "The Settings" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3180,8 +3236,14 @@ headlessly; everything else covered by the regression suite below.
   last ridge + the wage paid once + one job a day + the field kept across a reload + the rest
   of the crop on a pinned clock (sow/weed/reap, half-done looks, nothing spoils, harvest pay
   and its history deed, back to stubble) + no XP earned + the Charter's section (screenshot →
-  scripts/smoke-farm.png) · `guide` charter prompt + E-open
-  + config-drawn numbers (panel screenshot → scripts/smoke-guide.png) + post screenshot ·
+  scripts/smoke-farm.png) · `settings` the settings (Esc): no Charter post where it stood (no
+  prompt, nothing solid, off the layout), Esc with nothing open opens them (the keys let go), the
+  Reins, Sage, Scribe and test-world door in them, the Keys and How to Play folded, the keys listed
+  (Esc named), How to Play's rules drawn from config (daily reward, stamina caps, the King's levels,
+  the chapwoman's hours) and no word of the Charter, a fold kept open across a redraw, Esc shuts them
+  (keys back) and a second Esc opens them again with the folds shut, "Return to the game" shuts them,
+  Esc over the board shuts only the board, the Tome without them and saying where they went
+  (screenshot → scripts/smoke-settings.png) ·
   `reckoning` v6→current migration (no month closed on an empty ledger) + verdict rules (with and without income/spending) + a day's money through the panel (blank refused, in/out/save with notes, a mistake struck out, the month's sums) + the month closed on a pinned clock (fat from in/out/saved, conquest, 300 Intelligence XP, no coin, log cleared, no second close) & next summit + a v12 save's `laid` migrated and its owed months closed on load (two unreckoned, one held) + a recount and a later month's entry counted apart (bled, then held) + the climb's bars and the seals (months past unfolded → scripts/smoke-reckoning.png) ·
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt

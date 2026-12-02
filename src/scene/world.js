@@ -7,7 +7,7 @@ import { buildScatter } from './scatter.js';
 import { buildFlora } from './flora.js';
 import { windTime } from './wind.js';
 import { buildAmbient } from './ambient.js';
-import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildCharter, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
+import { buildHovel, buildQuestBoard, buildTome, buildGranary, buildDummy, buildExchequer, buildMiller, buildMillerShed, SHED_DOOR, HOVEL } from './structures.js';
 import { createCart } from './cart.js';
 import { buildField } from './field.js';
 import { buildVillage } from './village.js';
@@ -86,7 +86,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
 
   placeAt(buildQuestBoard(), LAYOUT.questBoard, 0.8);
   placeAt(buildTome(), LAYOUT.tome, 0.55);
-  placeAt(buildCharter(), LAYOUT.charter, 0.35);
   placeAt(buildGranary(), LAYOUT.granary, 2.5);
 
   const dummy = buildDummy();
@@ -341,7 +340,6 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   const interactables = [
     { id: 'board', label: 'the Quest Board', x: LAYOUT.questBoard.x, z: LAYOUT.questBoard.z, radius: 2.7 },
     { id: 'tome', label: 'the Tome', x: LAYOUT.tome.x, z: LAYOUT.tome.z, radius: 2.4 },
-    { id: 'guide', label: 'the Village Charter', x: LAYOUT.charter.x, z: LAYOUT.charter.z, radius: 2.2 },
     millerSpot, // follows him on his rounds (moved live by the stroll's onMove)
     // insideOnly: don't offer these through the walls
     { id: 'bed', label: 'your straw cot', x: hx + H.bedReach.x, z: hz + H.bedReach.z, radius: H.bedReach.radius, insideOnly: true },

@@ -353,7 +353,7 @@ function selfFold(v) {
   const inner = editing
     ? setupCard(v)
     : `<p class="muted" data-vow-privacy>Only this panel says its words. It is never sent to the Sage or the Chronicler, and a copy
-        of thy chronicle downloaded at the Tome leaves it out unless thou choosest. Name it in code if thou wouldst rather.</p>
+        of thy chronicle downloaded in the settings (Esc) leaves it out unless thou choosest. Name it in code if thou wouldst rather.</p>
       ${
         letGo
           ? `<p>Strike the vow, and every day of it, from thy save?</p>

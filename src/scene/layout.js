@@ -6,9 +6,9 @@ export function pathX(z) {
   return Math.sin(z * 0.045) * 5;
 }
 
-// Which way north lies: the world's +x axis, turned this far toward +z. The
-// Charter puts the miller's strip to the north-east; this turn does that. The
-// map is drawn by it, and the sun rises and sets by it.
+// Which way north lies: the world's +x axis, turned this far toward +z. It
+// puts the miller's strip to the north-east, as the rules say. The map is
+// drawn by it, and the sun rises and sets by it.
 export const NORTH = 0.45;
 
 export const LAYOUT = {
@@ -18,7 +18,6 @@ export const LAYOUT = {
   campfire: { x: -4.6, z: 6.2 },
   questBoard: { x: 4, z: -2, rotY: -Math.PI / 2 },
   tome: { x: -3.2, z: -5.5, rotY: Math.PI / 4 },
-  charter: { x: 1.2, z: 0.4, rotY: -0.9 }, // the Village Charter post, parchment toward the westward path
   exchequer: { x: 6.5, z: 3, rotY: Math.PI + 0.15 }, // money-changer's booth, counter toward the path
   cart: { x: 3.2, z: 8.5, rotY: Math.PI / 2 + 0.15 }, // the chapwoman's pitch, 8 to 5 every day, mule toward the village (she came up the east road)
   dummy: { x: -8.5, z: 9.5 },

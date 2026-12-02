@@ -396,7 +396,7 @@ function compassRose(cx, cy, r) {
 // ---------- the village plan ----------
 
 // The plan is drawn north-up: the world is turned by NORTH (layout.js), which
-// puts the miller's strip at a bearing of ~25°, north-east as the Charter says.
+// puts the miller's strip at a bearing of ~25°, north-east as the rules say.
 const SIN_N = Math.sin(NORTH);
 const COS_N = Math.cos(NORTH);
 
@@ -418,8 +418,7 @@ function siteNotes() {
     hovel: 'Thy hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and thine own.',
     campfire: 'The campfire — it burns as long as thy streak does.',
     board: 'The Quest Board — where deeds are posted and claimed.',
-    tome: 'The Tome — thy chronicle and thy virtues, the Scribe and the Sage.',
-    charter: 'The Village Charter — the rules of the realm, posted by the path.',
+    tome: 'The Tome — thy chronicle, thy virtues and the pattern of thy days.',
     exchequer: 'The Exchequer — the clerk keeps the Treasury and hears the monthly Reckoning.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
     shed: `The miller’s shed — he sleeps in it from ${hourWords(CONFIG.miller.abed)} till ${hourWords(CONFIG.miller.up)}, his door shut.`,
@@ -548,7 +547,6 @@ function drawPlan(view, info) {
     site('exchequer', `<path d="${rect(L.exchequer.x, L.exchequer.z, 0.95, 1.3, L.exchequer.rotY)}" class="m-roof"/>`),
     site('board', `<path d="${rect(L.questBoard.x, L.questBoard.z, 0.9, 0.18, L.questBoard.rotY)}" fill="#7a5a34" stroke="${INK}" stroke-width="0.8"/>`),
     site('tome', dot(L.tome.x, L.tome.z, Math.max(0.5 * k, 2.2), '#7a5a34')),
-    site('charter', dot(L.charter.x, L.charter.z, Math.max(0.35 * k, 1.8), PAPER)),
     site('campfire', dot(L.campfire.x, L.campfire.z, Math.max(0.6 * k, 2.4), '#d9822b')),
     site('dummy', (() => {
       const [px, py] = P(L.dummy.x, L.dummy.z);
@@ -573,7 +571,6 @@ function drawPlan(view, info) {
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
       label('board', L.questBoard.x, L.questBoard.z, 'Quest Board', -6, -12) +
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
-      label('charter', L.charter.x, L.charter.z, 'Charter', 30, 14) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
       label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22) +

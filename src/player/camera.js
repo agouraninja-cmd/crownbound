@@ -37,6 +37,9 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   let dragging = false;
   let dragDist = 0;
   let onTap = null;
+  let onLockLost = null; // the mouse let go by the player (Esc), not by the game: main.js opens the settings
+  let locked = false; // the pointer is held to the scene
+  let lettingGo = false; // the game itself asked to let go of it (unlock)
   const TAP_SLOP = 5; // px of travel under which a press counts as a click
 
   // The camera orbits a smoothed pivot, not the player directly: walking
@@ -95,8 +98,20 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   }
 
   canvas.addEventListener('click', tryLock);
+  // A lock lost that the game did not let go of is the player's Esc (a browser
+  // keeps that Esc for itself and hands the page no keydown) — or the window
+  // losing focus, which document.hasFocus() tells apart for main.js.
   document.addEventListener('pointerlockchange', () => {
-    if (document.pointerLockElement === canvas) lockDenied = false;
+    if (document.pointerLockElement === canvas) {
+      lockDenied = false;
+      locked = true;
+      lettingGo = false;
+      return;
+    }
+    const was = locked;
+    locked = false;
+    if (lettingGo) lettingGo = false;
+    else if (was && onLockLost) onLockLost();
   });
 
   // Some hosts refuse pointer lock outright (embedded browser panes). There the
@@ -155,7 +170,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     }
     taken = true;
     glide = null; // the hand on the mouse outranks a move the eye was making by itself
-    const sens = mouseSens(); // live — a Tome change takes hold mid-stride
+    const sens = mouseSens(); // live — a change in the settings takes hold mid-stride
     yaw -= e.movementX * sens;
     pitch += e.movementY * sens;
     pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch));
@@ -330,9 +345,18 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     setOnTap(fn) {
       onTap = fn;
     },
+    // the player let go of the mouse himself (Esc) — not the game's unlock()
+    setOnLockLost(fn) {
+      onLockLost = fn;
+    },
     isLocked: () => document.pointerLockElement === canvas,
+    // take the mouse (only from a click or a key: a browser wants a gesture)
+    lock: tryLock,
     unlock: () => {
-      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      if (document.pointerLockElement === canvas) {
+        lettingGo = true;
+        document.exitPointerLock();
+      }
     },
     shake: (amount) => {
       shakeAmt = Math.min(shakeAmt + amount, 0.5);
