@@ -125,8 +125,11 @@ const ARCH_TOP = 3.6; // the arches' crowns
 // which class's shelf stands behind which arch: the basic classes along the west
 // wall (south to north), the intermediate north-west and the advanced north-east;
 // Further Reading upstairs, at the head of the stair
+// (the shelves here are the CS classes'; the English ones are placed by the Scriptorium's work — this
+// guard keeps the library building while the catalogue holds more classes than it has bays for)
+const SHELF_CLASSES = CLASSES.filter((c) => c.id.startsWith('cs'));
 const BAY_OF = (() => {
-  const ids = CLASSES.map((c) => c.id);
+  const ids = SHELF_CLASSES.map((c) => c.id);
   const out = {};
   const west = [...SIDE].reverse(); // south → north
   for (let i = 0; i < 4; i++) out[ids[i]] = { wall: 'west', mid: west[i].mid, w: west[i].w };
@@ -870,7 +873,7 @@ export function buildLibrary({ floors } = {}) {
   const levelColour = { basic: CLOTH_TEAL, intermediate: CLOTH_GOLD, advanced: 0x7a2f3a };
   const shelfPlaques = []; // { cell, x, y, z, facing, w, h } — drawn from the plaque atlas
   const caseH = L.deck - F - 0.18;
-  CLASSES.forEach((c, i) => {
+  SHELF_CLASSES.forEach((c, i) => {
     const b = BAY_OF[c.id];
     const w = Math.min(2.3, b.w - 0.25);
     let x;
@@ -1913,7 +1916,7 @@ function plaqueAtlas() {
   for (let i = 0; i < 12; i++) cells.push({ x: (i % 2) * 512, y: Math.floor(i / 2) * ROW, w: 512, h: ROW });
   cells.push({ x: 0, y: 6 * ROW, w: PX, h: ROW }, { x: 0, y: 7 * ROW, w: PX, h: ROW });
   const words = [
-    ...CLASSES.map((k) => [k.code, k.title]),
+    ...SHELF_CLASSES.map((k) => [k.code, k.title]),
     ['Further Reading', 'Beyond the classes'],
     ['', ''],
     ['Computers & Printers', 'Write, look things up, print what you need'],

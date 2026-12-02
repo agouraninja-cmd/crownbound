@@ -546,7 +546,7 @@ const WAYMARKS = {
 };
 // which hall the waymark leads to: 'cs' | 'en' (his major's; the counselor sets it as she points the way)
 let hallWay = 'cs';
-const hallOfMajor = () => (school()?.major === 'english' ? 'en' : 'cs');
+const hallOfMajor = () => schoolUi?.hallFor?.(school()) ?? (school()?.major === 'english' ? 'en' : 'cs');
 let fireCold = introParam !== '0' && noDeedYet(); // still waiting on its first deed
 let waymark = null; // 'door' | 'board' | null — what the waymark hangs on
 
@@ -1735,7 +1735,7 @@ function actAway(a) {
   else if (a.kind === 'teacher') talkWithProfessor(a.room);
   else if (a.kind === 'desk') sitForClass(a);
   else if (a.id === 'desk-again') runClass(seatedRoom);
-  else if (a.id === 'catalogue') overlay(() => schoolUi.openCatalogue());
+  else if (a.id === 'catalogue') overlay(() => schoolUi.openCatalogue(a.hall ? { hall: a.hall } : {})); // a hall's own catalogue opens on its hall; the library's on his
   else if (a.id === 'reading-desk') overlay(() => schoolUi.openNotebook());
   else if (a.id === 'campus-map') {
     orbitCam.unlock();
@@ -1880,12 +1880,13 @@ async function talkTo(npc, script) {
 }
 
 async function talkWithCounselor() {
-  const point = await talkTo(away.counselor, () => schoolUi.counsel({ onVoice: (who, on) => (counselorSpeaking = on) }));
+  let toHall = null;
+  const point = await talkTo(away.counselor, () => schoolUi.counsel({ onVoice: (who, on) => (counselorSpeaking = on), onHall: (h) => (toHall = h) }));
   counselorSpeaking = false;
   // she points the way to his major's hall: 'hall' (older), or { point: 'hall', hall: 'cs' | 'en' }
   const pointed = point === 'hall' || point?.point === 'hall';
   if (pointed) {
-    hallWay = point?.hall ?? hallOfMajor();
+    hallWay = toHall ?? point?.hall ?? hallOfMajor();
     waymark = 'hall';
     const H = CATALOGUE.HALLS?.[hallWay];
     const line = H ? `${WAYMARKS.hall.label}: ${H.where}.` : 'The Hall of Computer Science: east across the Great Lawn, under the copper dome.';

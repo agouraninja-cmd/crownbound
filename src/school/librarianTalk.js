@@ -1,5 +1,5 @@
 import { runTalk } from '../ui/talk.js';
-import { classById } from './catalogue.js';
+import { classById, ROOMS, HALLS } from './catalogue.js';
 import { compileBook, currentClass, nextChapter, furtherFor } from './books.js';
 import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
@@ -38,7 +38,8 @@ export function readNext({ done = lessonsDone(), book = school() } = {}) {
   const lines = [];
   if (!done.length) {
     lines.push(`Start with the ${b.code} book, chapter 1: “${ch.title}”. A few pages, and you’ll know your way in.`);
-    lines.push(`Then hear it in class too — ${b.author} teaches it in ${b.room}, in the Hall of Computer Science.`);
+    const hall = HALLS[ROOMS[classById(cid)?.room]?.hall]?.name ?? 'the Hall of Computer Science';
+    lines.push(`Then hear it in class too — ${b.author} teaches it in ${b.room}, in ${hall}.`);
   } else {
     lines.push(`Chapter ${ch.n} of the ${b.code} book: “${ch.title}”.`);
     lines.push(`Read it before ${b.author.replace(/^Professor \S+ /, 'Professor ')} teaches it, and the lesson will feel easy.`);

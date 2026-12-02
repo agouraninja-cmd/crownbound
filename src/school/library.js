@@ -320,13 +320,14 @@ function extraHtml(x, key, lesson) {
   }
   if (x.kind === 'try') {
     const web = x.lang === 'web';
+    const write = x.lang === 'write'; // an English writing exercise: prose, not code
     return `<div class="lib-box lib-try">
-      <div class="lib-box-head">Try it · ${web ? 'a web page' : 'JavaScript'}</div>
+      <div class="lib-box-head">Try it · ${write ? 'writing' : web ? 'a web page' : 'JavaScript'}</div>
       <h4>${esc(x.title)}</h4>
       <div class="lib-prompt">${rich(x.prompt)}</div>
       ${x.starter.trim() ? `<p class="lib-small">Start from this:</p>${codeBlock(x.starter, x.lang)}` : ''}
-      ${x.solution ? `<details><summary>Show a solution</summary>${codeBlock(x.solution, x.lang)}<p class="lib-small">There is more than one right answer.</p></details>` : ''}
-      <p class="lib-tip">${web ? 'Try it at a library computer — or save it as a .html file and open it in your browser.' : 'Try it at a library computer — or in your own browser’s console (Ctrl+Shift+J).'}</p>
+      ${x.solution ? `<details><summary>${write ? 'Show a model answer' : 'Show a solution'}</summary>${codeBlock(x.solution, x.lang)}<p class="lib-small">There is more than one right answer.</p></details>` : ''}
+      <p class="lib-tip">${write ? 'Try it at your writing desk in class — or on paper, or in any document.' : web ? 'Try it at a library computer — or save it as a .html file and open it in your browser.' : 'Try it at a library computer — or in your own browser’s console (Ctrl+Shift+J).'}</p>
     </div>`;
   }
   if (x.kind === 'think' || x.kind === 'explain') {

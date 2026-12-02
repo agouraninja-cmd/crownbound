@@ -751,7 +751,7 @@ export const COMMANDS = [
       }
       if (word === 'pass') {
         const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
-        if (!/^cs\d{3}$/.test(id)) fail('school pass cs101 (or cs102, cs201 …).');
+        if (!/^(cs|eng)\d{3}$/.test(id)) fail('school pass cs101 (or cs201, eng101, eng303 …).');
         s.school ??= { enrolled: todayStr(), major: null, track: null };
         s.school.done ??= {};
         const c = classById(id);
