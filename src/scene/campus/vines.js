@@ -40,13 +40,13 @@ export function drape(from, to, y, out, { every = 0.55, len = [1.2, 3.4], rng = 
 export function buildVines(strands, { seed = 7 } = {}) {
   const rng = makeRng(seed);
   const batch = makeBatch({ sway: true });
-  const leaf = new THREE.OctahedronGeometry(1, 0);
+  const leaf = new THREE.TetrahedronGeometry(1.15, 0); // four faces a leaf: there are many thousands of them
   for (const s of strands) {
     const [nx, nz] = s.out;
     // the along-the-wall way, for the curtain's breadth
     const ax = -nz;
     const az = nx;
-    const clusters = Math.max(3, Math.round(s.len / 0.16));
+    const clusters = Math.max(3, Math.round(s.len / (s.liana ? 0.24 : 0.19)));
     const colour = LEAVES[Math.floor(rng() * LEAVES.length)];
     for (let i = 0; i < clusters; i++) {
       const k = i / clusters;
@@ -77,7 +77,7 @@ export function buildVines(strands, { seed = 7 } = {}) {
     }
   }
   const mat = withWind(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.16);
-  const mesh = batch.build(mat, { cast: true, receive: true });
+  const mesh = batch.build(mat, { cast: false, receive: true }); // (ivy's shadow is lost in the wall's own)
   mesh.name = 'vines';
   return mesh;
 }

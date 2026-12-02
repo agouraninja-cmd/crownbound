@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mesh, hull, roughen, soup, tintFaces } from '../meshUtils.js';
-import { GROTTO, TUNNEL, FALLS, LIBRARY_BOX } from './terrain.js';
+import { GROTTO, TUNNEL, FALLS, FALLS_TOP, LIBRARY_BOX } from './terrain.js';
 import { rockFace } from './walls.js';
 import { wall, doorLeaf, lantern, stoneTone, SAND, SAND_LIGHT, SAND_DARK, PAVING, PAVING_DARK } from './stone.js';
 import { createBoard } from '../../school/board.js';
@@ -9,7 +9,8 @@ import { createBoard } from '../../school/board.js';
 // grotto behind the falls, its ledge, its pool and the steps up out of the
 // water, and the library's water gate in its back wall; the dry door to the
 // right of the falls, carved in the face, and the tunnel behind it to the
-// library's second door; and the diving rock's two lips over the deep water.
+// library's second door; and the top of the falls, where a man who has hiked up the
+// trail may stand at the lip, in the stream where it pours over, and jump.
 //
 //   faceOpenings(run, a, y)   true where the crag's face is left open (the grotto's mouth, the door)
 //   buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) → { lights, rooms, spots }
@@ -156,20 +157,62 @@ export function buildCrag({ g, rock, floors, colliders, boxes, rng, signs }) {
     }
   }
 
-  // ---------- the diving rock's lips ----------
-  // the high one at 7.5 and the low one at 3.5, out from the rock over the deep water;
-  // the shelf along the pond's west side runs on under them both
-  const lipRock = (pts, seed) => {
-    const geo = soup(hull(pts));
-    tintFaces(geo, (x, y, z, ny, c) => c.setHex(ny > 0.9 ? 0xc9b28c : ROCK).multiplyScalar(0.9 + ny * 0.12 + Math.abs((x * 7 + z * 3) % 1) * 0.06));
-    rock.add(geo);
-  };
-  floors.slab({ minX: -33, maxX: -27, minZ: -39, maxZ: -35, y: 7.5 });
-  lipRock([[-33, 7.5, -39.3], [-33, 7.5, -34.7], [-29, 7.5, -38.9], [-29, 7.5, -35.1], [-27.3, 7.45, -38.2], [-27.3, 7.45, -35.8], [-33, 2.3, -38.6], [-33, 2.3, -35.4], [-30.5, 5.0, -38.2], [-30.5, 5.0, -35.8], [-27.8, 6.8, -37.6], [-27.8, 6.8, -36.4]], 1);
-  g.add(mesh(new THREE.BoxGeometry(1.9, 0.16, 2.6), stoneTone(rng, 0xd9c49c, 0.03), { x: -27.75, y: 7.46, z: -37 }));
-  floors.slab({ minX: -33, maxX: -28.4, minZ: -33, maxZ: -31, y: 3.5 });
-  lipRock([[-33, 3.5, -33.2], [-33, 3.5, -30.8], [-28.6, 3.5, -32.9], [-28.6, 3.5, -31.1], [-33, 1.75, -32.9], [-33, 1.75, -31.1], [-29.1, 2.75, -32.5], [-29.1, 2.75, -31.5]], 2);
-  g.add(mesh(new THREE.BoxGeometry(1.3, 0.14, 1.7), stoneTone(rng, 0xd9c49c, 0.03), { x: -29.0, y: 3.45, z: -32 }));
+  // ---------- the top of the falls ----------
+  // Flat rocks either side of the stream where it pours over, the stream itself a hand deep
+  // (wade it, or stand at the lip and jump: there is no rail there), the crag rising behind.
+  {
+    const T = FALLS_TOP;
+    floors.slab({ minX: T.x0, maxX: T.x1, minZ: T.z0, maxZ: T.z1, y: T.y });
+    // the lip rock the water pours over: a man may walk out onto it, to the very edge
+    floors.slab({ minX: -22.2, maxX: -16.8, minZ: FALLS.face, maxZ: FALLS.face + 0.62, y: T.y + 0.1 });
+    // what keeps him on it: over the grotto and the tunnel, and north where the cleft goes on
+    // over the library, the ground under him is cut away, and the land makes no edge there —
+    // so these stand in for it (the rail itself is drawn with the rest: walls.js)
+    const rail = (minX, maxX, minZ, maxZ) => colliders.push({ minX, maxX, minZ, maxZ, y0: T.y - 0.6, y1: T.y + 1.6 });
+    rail(T.x0, -22.2, FALLS.face - 0.1, FALLS.face + 0.1); // west of the lip
+    rail(-16.8, T.x1, FALLS.face - 0.1, FALLS.face + 0.1); // east of it, over the dry door
+    rail(T.x0, T.x1, T.z0 - 0.12, T.z0 + 0.08); // north, where the cleft runs on over the library
+    // slabs of pale rock, worn flat, on either side of the stream
+    const flat = (x, z, w, d, ry, seed) => {
+      const geo = rockBox(w, 0.34, d, seed);
+      tintFaces(geo, (cx, cy, cz, ny, c) => c.setHex(ny > 0.8 ? 0xd2bc94 : ROCK).multiplyScalar(0.88 + ny * 0.12 + Math.abs(Math.sin(cx * 3.1 + cz * 2.3)) * 0.06));
+      rock.add(geo, { x, y: T.y + 0.02, z, ry });
+    };
+    flat(-25.4, -45.2, 2.6, 2.2, 0.2, 31);
+    flat(-25.8, -47.2, 1.9, 1.4, -0.3, 32);
+    flat(-14.6, -45.0, 2.4, 1.9, -0.15, 33);
+    flat(-11.8, -46.6, 2.8, 2.0, 0.35, 34);
+    flat(-9.4, -45.1, 1.8, 1.6, 0.1, 35);
+    // stepping stones across the stream, for a man who would keep his feet dry
+    for (const [x, z] of [[-22.6, -46.6], [-21.0, -46.9], [-19.3, -46.5], [-17.6, -46.8]]) {
+      const geo = soup(new THREE.CylinderGeometry(0.42, 0.5, 0.3, 7));
+      roughen(geo, 0.05, Math.round(x * 10));
+      tintFaces(geo, (cx, cy, cz, ny, c) => c.setHex(ny > 0.8 ? 0xb9a27e : ROCK_DARK).multiplyScalar(0.92 + ny * 0.1));
+      rock.add(geo, { x, y: T.y + 0.12, z, ry: x });
+    }
+    // boulders against the crag behind, moss on their backs
+    for (const [x, z, s, seed] of [[-26.3, -47.6, 0.9, 41], [-15.2, -47.6, 0.8, 42], [-9.0, -47.5, 1.0, 43], [-12.6, -47.8, 0.6, 44]]) {
+      const b = soup(new THREE.DodecahedronGeometry(s, 0));
+      roughen(b, 0.14, seed);
+      tintFaces(b, (cx, cy, cz, ny, c) => c.setHex(ny > 0.6 ? 0x6f8a45 : ROCK).multiplyScalar(0.82 + ny * 0.2));
+      rock.add(b, { x, y: T.y + s * 0.45, z });
+      colliders.push({ x, z, r: s * 0.85, y0: T.y - 0.5, y1: T.y + 2 });
+    }
+  }
+
+  // the library's light-well where it opens in the cleft: a ring of iron round its curb, so
+  // no one goes down it
+  {
+    const W = LIBRARY_BOX.well;
+    const top = FALLS.lip - 0.2;
+    const R = W.r + 0.78;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      g.add(mesh(new THREE.BoxGeometry(0.07, 1.0, 0.07), 0x3c3934, { x: W.x + Math.sin(a) * R, y: top + 1.0, z: W.z + Math.cos(a) * R }));
+    }
+    g.add(mesh(new THREE.TorusGeometry(R, 0.035, 4, 20), 0x3c3934, { x: W.x, y: top + 1.48, z: W.z, rx: Math.PI / 2 }));
+    colliders.push({ x: W.x, z: W.z, r: R + 0.1, y0: top - 1, y1: top + 2.5 });
+  }
 
   const rooms = [
     { id: 'grotto', minX: G.x0, maxX: G.x1, minZ: G.z0, maxZ: G.z1, minY: -3, maxY: G.ceil, ceilY: G.ceil - 0.35, dist: 2.6 },
