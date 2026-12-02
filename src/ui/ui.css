@@ -208,6 +208,23 @@ body.abed #vignette {
   font-variant: small-caps;
 }
 
+/* the road to the next rank, under the rank's title */
+#hud-rankup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin: -2px 0 2px;
+}
+.rank-bar { width: 150px; height: 9px; border-width: 1px; }
+.rank-bar .bar-fill { background: linear-gradient(#f0d068, #a8841c); }
+#rankup-text {
+  font-size: 13px;
+  font-style: italic;
+  color: #e8d9b4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
 #hud-coins, #hud-streak, #hud-candle {
   display: flex;
   align-items: center;

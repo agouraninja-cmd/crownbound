@@ -2,7 +2,7 @@ import { CONFIG } from '../state/config.js';
 
 const el = (id) => document.getElementById(id);
 
-let hpFill, staminaFill, coinCount, nameEl, rankEl, streakCount, flameIcon, prompt, waymark, candleEl, candleText;
+let rankupFill, rankupText, rankupRow, hpFill, staminaFill, coinCount, nameEl, rankEl, streakCount, flameIcon, prompt, waymark, candleEl, candleText;
 let lastPrompt = null;
 let lastWaymark = null;
 
@@ -12,6 +12,9 @@ export function initHud() {
   coinCount = el('coin-count');
   nameEl = el('hud-name');
   rankEl = el('hud-rank');
+  rankupRow = el('hud-rankup');
+  rankupFill = el('rankup-fill');
+  rankupText = el('rankup-text');
   streakCount = el('streak-count');
   flameIcon = el('flame-icon');
   prompt = el('interact-prompt');
@@ -53,6 +56,15 @@ export function setCoins(n) {
 
 export function setRank(title) {
   rankEl.textContent = title;
+}
+
+// The bar under his rank: how near the next one is (config.js rankProgress).
+// Once crowned there is no next rank, and the bar is put away.
+export function setRankProgress(p) {
+  rankupRow.classList.toggle('hidden', !p.next);
+  if (!p.next) return;
+  rankupFill.style.width = `${Math.round(p.frac * 1000) / 10}%`;
+  rankupText.textContent = `${p.need} ${p.need === 1 ? 'level' : 'levels'} to ${p.next} · ${p.total} of ${p.to}`;
 }
 
 // his name over his rank, once he has given it to a neighbour ('' until then)
