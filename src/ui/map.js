@@ -646,7 +646,7 @@ function defaultCaption() {
 // "you are here", over whichever place he is in
 function hereMark(at) {
   const [x, y] = PLACE_AT[at] ?? PLACE_AT.village;
-  const ly = at === 'village' ? 37 : at === 'hollin' ? 34 : 33;
+  const ly = at === 'village' ? 37 : at === 'hollin' ? 34 : -34; // (at Highstrand above the castle: the fells' name runs under it)
   const ring = at === 'village' ? '' : `<circle cx="${x}" cy="${y - 4}" r="17" fill="none" stroke="${WAX}" stroke-width="2.2" class="m-home-ring"/>`;
   return `${ring}<text x="${x}" y="${y + ly}" class="m-here">you are here</text></svg>`;
 }

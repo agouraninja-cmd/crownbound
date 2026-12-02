@@ -2371,6 +2371,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     save and the key live in localStorage.
   - **The notebook** is his to take out of the game: "Download my notes" writes it all (notes,
     words, questions and answers, homework) as Markdown.
+  - The Proving Ground (?test=1) has `go village|hollin|campus` (there at once, no journey),
+    `at <spot>` (about the campus: gate, lawn, hall, stair, lantern, tide, ivy, tower, gallery,
+    bridge, keep, terrace), `horse give [name] | take`, and `school | school forget | school pass
+    <class>`. `tp` refuses away from Brackenley.
   - Only the Hall of Computer Science is built. The other halls stand as plots with scaffolding,
     a treadwheel crane and a sign each (Commerce, General Studies, the Observatory, the
     Greenhouse); the counselor offers every major and says which hall is still being built.

@@ -178,6 +178,8 @@ for (const id of ids) {
     bad.push(`${id}: the file must export ${id.toUpperCase()} as a non-empty array of lessons`);
     continue;
   }
+  const meant = CLASSES.find((c) => c.id === id)?.lessons;
+  if (meant !== undefined && meant !== list.length) bad.push(`${id}: the catalogue says ${meant} lessons, the file has ${list.length}`);
   list.forEach((l, i) => {
     const kinds = checkLesson(l, id, i + 1, bad);
     lessons++;

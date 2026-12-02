@@ -1565,6 +1565,24 @@ async function travelTo(to, how = 'walk') {
   if (place === 'village' && from !== 'village') toast(`Home to ${CONFIG.realm.village}.`, '');
 }
 
+// the test world's "go": the same as the road, but with no journey told on the map
+async function goAtOnce(to) {
+  if (travelling || to === place) return;
+  travelling = true;
+  player.setEnabled(false);
+  fadeEl.classList.add('show');
+  const from = place;
+  try {
+    const p = to === 'village' ? null : await buildPlace(to);
+    enterPlace(to, p, from);
+  } finally {
+    fadeEl.classList.remove('show');
+    travelling = false;
+    player.setEnabled(!isPanelOpen() && !keysWithheld());
+  }
+  if (to === 'campus') arriveAtCampus();
+}
+
 function arriveAtCampus() {
   if (!metProfessor('counselor')) {
     setTimeout(() => {
@@ -1900,10 +1918,10 @@ if (PROVING) {
     stranger() {
       for (const n of NEIGHBOURS) n.hailed = n.beckoned = false;
     },
-    // set him down somewhere else, on his feet and no healthier than he was
-    moveTo(x, z) {
+    // set him down somewhere else, on his feet and no healthier than he was (y: the floor to be felt for, where there are floors)
+    moveTo(x, z, y) {
       const hp = player.hp;
-      player.respawn(x, z);
+      player.respawn(x, z, y);
       player.hp = hp;
       player.onHpChange(hp, player.maxHp);
     },
@@ -1913,7 +1931,11 @@ if (PROVING) {
       player.setEnabled(!on && !isPanelOpen() && !keysWithheld());
       if (on) orbitCam.unlock();
     },
-    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting, // no command line under a panel, mid-nap, over the opening or across a talk
+    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || inClass(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road or in class
+    // the roads and Highstrand
+    place: () => place,
+    go: (to) => goAtOnce(to),
+    horseChanged: () => away?.setHorse?.(ownsHorse()),
   });
 }
 

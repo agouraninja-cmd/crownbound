@@ -11,6 +11,7 @@
 //
 // A class:
 //   id        'cs101' — the key everything else uses (the save, the lessons file)
+//   lessons   how many lessons it has (./lessons/; lessons-check.mjs holds the two to each other)
 //   code      'CS 101' — as the board and the catalogue print it
 //   title     its name
 //   level     'basic' | 'intermediate' | 'advanced'
@@ -73,61 +74,61 @@ export const ROOMS = {
 
 export const CLASSES = [
   {
-    id: 'cs101', code: 'CS 101', title: 'Intro to Programming', level: 'basic', room: 'wren', needs: [],
+    id: 'cs101', lessons: 6, code: 'CS 101', title: 'Intro to Programming', level: 'basic', room: 'wren', needs: [],
     blurb: 'Your first programming class. You learn to write real JavaScript: storing values, making decisions, repeating work and building functions.',
     learn: ['Write and run a JavaScript program', 'Store information in variables', 'Make decisions with if / else', 'Repeat work with loops and package it in functions'],
     world: 'JavaScript runs in every web browser on Earth. Everything you write here also runs on your own computer, today.',
   },
   {
-    id: 'cs102', code: 'CS 102', title: 'How the Web Works', level: 'basic', room: 'hale', needs: [],
+    id: 'cs102', lessons: 5, code: 'CS 102', title: 'How the Web Works', level: 'basic', room: 'hale', needs: [],
     blurb: 'What really happens when you open a website, and how pages are built: HTML for the structure, CSS for the look, and HTTP carrying it all.',
     learn: ['Explain what happens between typing an address and seeing a page', 'Build a page with HTML', 'Style it with CSS', 'Read a request and a response'],
     world: 'Every website you use — and every one you will build — is made of exactly these parts.',
   },
   {
-    id: 'cs103', code: 'CS 103', title: 'Thinking Like a Programmer', level: 'basic', room: 'wren', needs: [],
+    id: 'cs103', lessons: 5, code: 'CS 103', title: 'Thinking Like a Programmer', level: 'basic', room: 'wren', needs: [],
     blurb: 'Programming is mostly thinking. Break big problems into small ones, plan in plain English before you code, and find bugs calmly.',
     learn: ['Break a problem into steps', 'Write pseudocode before code', 'Trace a program by hand', 'Debug without panicking'],
     world: 'The way of thinking taught here works on business problems and school problems as well as code.',
   },
   {
-    id: 'cs104', code: 'CS 104', title: 'Tools of the Trade', level: 'basic', room: 'hale', needs: [],
+    id: 'cs104', lessons: 5, code: 'CS 104', title: 'Tools of the Trade', level: 'basic', room: 'hale', needs: [],
     blurb: 'The tools every working programmer uses: the terminal, a code editor, git for saving your history, and GitHub for sharing it.',
     learn: ['Move around your computer from the terminal', 'Set up a code editor', 'Save your work with git', 'Share a project on GitHub'],
     world: 'These are the exact tools used at every software company — and the ones Claude Code uses on your own projects.',
   },
   {
-    id: 'cs201', code: 'CS 201', title: 'Data Structures', level: 'intermediate', room: 'calder', needs: ['cs101'],
+    id: 'cs201', lessons: 5, code: 'CS 201', title: 'Data Structures', level: 'intermediate', room: 'calder', needs: ['cs101'],
     blurb: 'How to organize information so programs can use it well: arrays, objects, maps and sets, stacks and queues.',
     learn: ['Choose the right structure for the data', 'Work with arrays and objects fluently', 'Use maps and sets', 'Build a stack and a queue'],
     world: 'Every app keeps its data in these shapes. Choosing well makes code short, fast and easy to read.',
   },
   {
-    id: 'cs202', code: 'CS 202', title: 'Databases & SQL', level: 'intermediate', room: 'calder', needs: ['cs101'],
+    id: 'cs202', lessons: 5, code: 'CS 202', title: 'Databases & SQL', level: 'intermediate', room: 'calder', needs: ['cs101'],
     blurb: 'Where apps keep their data for good. Tables, rows and keys, and SQL — the language for asking a database questions.',
     learn: ['Design a table', 'Ask questions with SELECT and WHERE', 'Sort, count and group', 'Join two tables'],
     world: 'SQL is one of the most-used languages in business. Real estate data, sales, customers — it all lives in tables.',
   },
   {
-    id: 'cs203', code: 'CS 203', title: 'Building Web Apps', level: 'intermediate', room: 'calder', needs: ['cs101', 'cs102'],
+    id: 'cs203', lessons: 5, code: 'CS 203', title: 'Building Web Apps', level: 'intermediate', room: 'calder', needs: ['cs101', 'cs102'],
     blurb: 'Put it together: a page that reacts to the user, a server that answers it, and data passed between them as JSON.',
     learn: ['Change a page with JavaScript', 'Respond to clicks and typing', 'Fetch data from a server', 'Understand how a Node server answers requests'],
     world: 'This is how real products are built — the same shape as CompNinja and almost every site you use.',
   },
   {
-    id: 'cs301', code: 'CS 301', title: 'Algorithms', level: 'advanced', room: 'okafor', needs: ['cs201'],
+    id: 'cs301', lessons: 5, code: 'CS 301', title: 'Algorithms', level: 'advanced', room: 'okafor', needs: ['cs201'],
     blurb: 'Step-by-step methods for solving problems, and how to tell a fast one from a slow one: searching, sorting, recursion and Big-O.',
     learn: ['Measure how an algorithm grows (Big-O)', 'Search and sort', 'Think recursively', 'Pick the faster of two solutions'],
     world: 'The thinking behind fast software, and the core of most programming job interviews.',
   },
   {
-    id: 'cs302', code: 'CS 302', title: 'Building with AI', level: 'advanced', room: 'okafor', needs: ['cs203'],
+    id: 'cs302', lessons: 5, code: 'CS 302', title: 'Building with AI', level: 'advanced', room: 'okafor', needs: ['cs203'],
     blurb: 'How to put AI to work in your own programs: calling an AI model from code, writing good prompts, giving it tools, and checking its work.',
     learn: ['Call an AI model from code', 'Write prompts that get reliable answers', 'Give an AI tools to use', 'Check and test what AI produces'],
     world: 'AI is now part of how software is built and what it does. This is how to use it well — and safely.',
   },
   {
-    id: 'cs303', code: 'CS 303', title: 'Capstone: Ship a Real Product', level: 'advanced', room: 'okafor', needs: ['cs202', 'cs203'],
+    id: 'cs303', lessons: 5, code: 'CS 303', title: 'Capstone: Ship a Real Product', level: 'advanced', room: 'okafor', needs: ['cs202', 'cs203'],
     blurb: 'Plan, build, test and launch something real, from an idea to a link you can send people.',
     learn: ['Turn an idea into a plan', 'Build it in small working steps', 'Test it and fix what breaks', 'Launch it and get feedback'],
     world: 'You leave with something real you built and launched — the best proof of skill there is.',
