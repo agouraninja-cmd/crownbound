@@ -74,7 +74,7 @@ async function settle(say, m) {
   enroll({ major: m.id });
   if (m.open) {
     await say(`${m.name} — wonderful. ${m.about}`);
-    await say('Its hall is open: east across the Great Lawn, the one with the copper dome and the bridge to the library.');
+    await say('Its hall is open: east across the Great Lawn, the one with the copper dome. The library is behind the waterfall.');
     await say(`Start with ${classById('cs101').code}, ${classById('cs101').title}, in the Lantern Room downstairs. Professor Wren will look after you.`);
   } else {
     await say(`${m.name} — a fine choice. ${m.about}`);

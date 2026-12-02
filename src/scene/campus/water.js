@@ -245,7 +245,9 @@ export function buildWater() {
   // ---------- the still water: pond, grotto pool, the cleft's feeding stream ----------
   const bump = rippleTexture(5);
   bump.repeat.set(0.12, 0.12);
-  const stillMat = new THREE.MeshPhongMaterial({ color: 0x2e8d96, specular: 0x9fd3d8, shininess: 70, transparent: true, opacity: 0.8, bumpMap: bump, bumpScale: 0.5, depthWrite: false, side: THREE.DoubleSide });
+  // (the shine is kept tight and dim: broad, it laid the sun's reflection across the pond as a pale
+  // column over a swimmer facing the sun — a sparkle is what the water should give back)
+  const stillMat = new THREE.MeshPhongMaterial({ color: 0x2e8d96, specular: 0x3d6f74, shininess: 180, transparent: true, opacity: 0.8, bumpMap: bump, bumpScale: 0.35, depthWrite: false, side: THREE.DoubleSide });
   const pondShape = new THREE.Shape(POND.map(([x, z]) => new THREE.Vector2(x, -z)));
   const pondGeo = new THREE.ShapeGeometry(pondShape);
   pondGeo.rotateX(-Math.PI / 2);
@@ -263,7 +265,7 @@ export function buildWater() {
   // the stream: a ribbon over its bed, flowing west (its ripples drift along it)
   const flow = rippleTexture(9);
   flow.repeat.set(0.5, 0.25);
-  const flowMat = new THREE.MeshPhongMaterial({ color: 0x3a96a0, specular: 0xb0e0e4, shininess: 60, transparent: true, opacity: 0.82, bumpMap: flow, bumpScale: 0.7, depthWrite: false, side: THREE.DoubleSide });
+  const flowMat = new THREE.MeshPhongMaterial({ color: 0x3a96a0, specular: 0x4a7f84, shininess: 160, transparent: true, opacity: 0.82, bumpMap: flow, bumpScale: 0.5, depthWrite: false, side: THREE.DoubleSide });
   {
     const P = STREAM.pts;
     const pts = [];

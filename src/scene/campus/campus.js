@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createSky } from '../sky.js';
+import { NORTH } from '../layout.js';
 import { windTime } from '../wind.js';
 import { mesh, bakeDeep, makeRng, makeBatch, tone } from '../meshUtils.js';
 import { createFloors, boxSight } from '../floors.js';
@@ -224,7 +225,10 @@ function viewpoints() {
 export function buildCampus({ clock, horse = null } = {}) {
   const rng = makeRng(1250);
   const scene = new THREE.Scene();
-  const sky = createSky(scene, clock);
+  // the campus is laid out with north along −z (the crag and its falls to the north, the lake to
+  // the south-east): its sky is turned to agree, so the sun stands in the south over the lawn
+  // and lights the falls' face, as the view's lines and the Map have it
+  const sky = createSky(scene, clock, { turn: NORTH + Math.PI / 2 });
   // the air is clearer up here: the far fells and the sea stay in sight
   scene.fog.near = 90;
   scene.fog.far = 1150;
