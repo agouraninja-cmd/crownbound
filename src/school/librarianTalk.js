@@ -3,22 +3,23 @@ import { classById } from './catalogue.js';
 import { compileBook, currentClass, nextChapter, furtherFor } from './books.js';
 import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
-// The librarian of the Library under the Falls: Ysolde Penn. The first time
-// he speaks with her she introduces herself and says what the library is for
+// The librarian of the Library under the Falls: Aldous Penn, an old scholar
+// in spectacles with the keys at his belt (scholars.js LOOKS.librarian). The
+// first time the player speaks with him he introduces himself and says what the library is for
 // (the shelves, the carrels, the computers and printers, the further-reading
-// shelf). After that she asks what he is looking for: where to find a thing,
+// shelf). After that he asks what the player is looking for: where to find a thing,
 // what to read next (by how far he has got), how the printers work — and
 // answers until he says goodbye. Plain, warm and brief; every line within
 // the speech box's two rows (about 118 letters).
 //
 //   librarianTalk(t) → Promise<point | null>   the script itself, for runTalk (talk.js)
 //   talkWithLibrarian({ onVoice }) → Promise<point | null>   the same, run in the speech box
-//   point: where she sent him — a shelf id ('cs101' … 'cs303', 'further'),
+//   point: where he sent the player — a shelf id ('cs101' … 'cs303', 'further'),
 //          'carrel', 'computer' — or null (main.js may waymark it)
-//   librarianLines(state) → the lines she would say, for the suite to measure
+//   librarianLines(state) → the lines he would say, for the suite to measure
 
 export const LIBRARY = { name: 'the Library under the Falls', short: 'the Library' };
-export const LIBRARIAN = { name: 'Ysolde Penn', short: 'Ysolde', title: 'the librarian' };
+export const LIBRARIAN = { name: 'Aldous Penn', short: 'Aldous', title: 'the librarian' };
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -126,7 +127,7 @@ export function talkWithLibrarian({ onVoice } = {}) {
   ).then(() => point);
 }
 
-// every fixed line she can say, and the ones she would say now (for a check of their lengths)
+// every fixed line he can say, and the ones he would say now (for a check of their lengths)
 export function librarianLines() {
   const lines = [...PRINTERS, ...GOODBYES];
   lines.push(...readNext().lines);

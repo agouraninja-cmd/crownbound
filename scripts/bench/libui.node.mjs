@@ -224,7 +224,7 @@ const tooLong = (said) => said.filter((s) => s.text.length > MAX || s.replies?.s
 S.setHeroName('Bartholomew Ashgrove'); // a long name (20 letters)
 const t1 = stubT([1]);
 const p1 = await L.librarianTalk(t1);
-ok('first time: she introduces herself, names the library, and is met', S.metProfessor('librarian') && t1.said.some((s) => /Ysolde Penn/.test(s.text)) && t1.said.some((s) => /Library under the Falls/.test(s.text)), `${t1.said.length} lines`);
+ok('first time: he introduces himself, names the library, and is met', S.metProfessor('librarian') && t1.said.some((s) => /Aldous Penn/.test(s.text)) && t1.said.some((s) => /Library under the Falls/.test(s.text)), `${t1.said.length} lines`);
 ok('…says what the library is for (shelves, carrels, computers, further reading)', ['shelf', 'carrels', 'computers', 'further-reading'].every((w) => t1.said.some((s) => s.text.includes(w))));
 ok('…and where to start (CS 101)', p1 === 'cs101' && t1.said.some((s) => /CS 101 book, chapter 1/.test(s.text)));
 ok(`first-time lines fit the box (longest ${longest(t1.said)})`, !tooLong(t1.said).length, tooLong(t1.said).map((s) => s.text).join(' | '));
@@ -247,7 +247,7 @@ ok('every "read next" line, at every point of every class, fits', !longLines.len
 const allDone = L.readNext({ done: everything, book: {} });
 ok('every class heard: the further shelf', allDone.point === 'further' && allDone.lines.every((l) => l.length <= MAX));
 const fixed = L.librarianLines();
-ok(`her fixed lines fit (${fixed.length})`, fixed.every((l) => l.length <= MAX), fixed.filter((l) => l.length > MAX).join(' | '));
+ok(`his fixed lines fit (${fixed.length})`, fixed.every((l) => l.length <= MAX), fixed.filter((l) => l.length > MAX).join(' | '));
 const plain = [...t1.said, ...t2.said].map((s) => s.text).join(' ');
 ok('plain modern English (no thee/thou/thy)', !/\b(thee|thou|thy|thine|hast|dost|art thou)\b/i.test(plain));
 
