@@ -184,11 +184,11 @@ function viewpoints() {
   return [
     { id: 'east', label: 'look out over the sea', x: 58.4, y: 0, z: -6, bench: [56.2, -6.6], finder: [59.0, -4.4], at: [900, -205, -60], pitch: 0.1, line: 'The Whale’s Road, the gray sea, running out to the edge of the sky.' },
     { id: 'belvedere', label: 'look out from the Belvedere', x: 42.8, y: 10.0, z: 31.4, bench: [40.4, 35.6], finder: [43.9, 30.4], at: [250, -205, 250], pitch: 0.24, line: `${R.lake} far below to the south-east, and on its far shore the walls of Kingsholt.` },
-    { id: 'falls', label: 'look out from the top of the falls', x: -11.4, y: FALLS_TOP.y, z: -45.0, bench: [-13.4, -46.9], finder: [-10.0, -44.7], at: [180, -205, 240], pitch: 0.2, line: `The pond far below you, the roofs of Highstrand in the trees, and ${R.lake} shining past it all.` },
+    { id: 'falls', label: 'look out from the top of the falls', x: -25.4, y: FALLS_TOP.y, z: -45.0, bench: [-26.0, -47.1], finder: [-24.3, -44.6], at: [180, -205, 240], pitch: 0.3, line: `The pond far below you, the roofs of Highstrand in the trees, and ${R.lake} shining past it all.` },
     { id: 'gate', label: 'look down the road', x: 11.6, y: GATE_Y, z: 61.6, bench: [12.4, 58.2], finder: [13.9, 62.2], at: [30, -205, 420], pitch: 0.26, line: 'The road winding down the fells and away south along the lake toward Hollin Cross.' },
     { id: 'west', label: 'look down the river', x: -58.2, y: 0, z: -20.4, bench: [-55.4, -19.1], finder: [-59.5, -20.6], at: [-190, -205, 120], pitch: 0.3, line: `The stream leaps off the edge and comes down the mountain as a river, winding south to ${R.lake}.` },
     { id: 'observatory', label: 'look out to the north-east', x: 45.2, y: 8, z: -44.6, bench: [41.6, -45.6], finder: [46.4, -45.8], at: [330, -120, -520], pitch: 0.06, line: 'The Grimfells running away to the north-east, bare and high, toward the Northern Wilds.' },
-    { id: 'commerce', label: 'look out to the south-west', x: -58.4, y: 3, z: 12.4, bench: [-54.6, 12.7], finder: [-59.0, 13.2], at: [-205, -205, 480], pitch: 0.18, line: `Far to the south-west, the dark edge of the Brackenwood. ${R.village} is somewhere inside it.` },
+    { id: 'commerce', label: 'look out to the south-west', x: -58.4, y: 3, z: 13.4, bench: [-55.2, 14.6], finder: [-59.2, 14.4], at: [-420, -205, 420], pitch: 0.18, line: `Far to the south-west, the dark edge of the Brackenwood. ${R.village} is somewhere inside it.` },
     { id: 'greenhouse', label: `look out over ${R.lake}`, x: 25.6, y: -3, z: 41.4, bench: [21.4, 41.6], finder: [27.2, 41.6], at: [150, -205, 240], pitch: 0.3, line: `${R.lake} below, and the road running down its western shore.` },
   ];
 }
@@ -446,7 +446,7 @@ export function buildCampus({ clock, horse = null } = {}) {
     }
     lampPost(g, -22.8, -7.6, 3);
     lampPost(g, -22.8, 5.6, 3);
-    for (const [x, z] of [[-23.6, -15.6], [-23.6, 13.6], [-50.2, -15.8], [-50.2, 14.0]]) padPalm(x, z, 3, 1.1);
+    for (const [x, z] of [[-22.9, -17.1], [-22.9, 15.1], [-51.1, -17.1], [-51.1, 15.1]]) padPalm(x, z, 3, 1.1);
     for (const [x, z] of [[-37, -17.3], [-37, 15.3]]) flowerBed(g, garden, colliders, { x, z, w: 6, d: 0.8, y: 3, rng });
     cypress(g, -54.6, 4.4, rng, 3);
     colliders.push({ x: -54.6, z: 4.4, r: 0.7, y0: 2.5, y1: 9 });
@@ -495,7 +495,7 @@ export function buildCampus({ clock, horse = null } = {}) {
   scene.add(trail.mesh);
   const paces = Math.round(trail.length / 10) * 10;
   sign({ x: 29.4, y: 0, z: -19.55, ry: 0, width: 2.6, title: 'The Waterfall Trail', lines: ['To the pond, the falls and the Library', `About ${paces} paces through the jungle`, 'Uphill at first. Stay on the path.'] });
-  sign({ x: FORK.x1 - 0.7, y: FORK.y, z: -45.0, ry: Math.PI / 2, width: 1.6, title: 'The Fork', lines: ['Up the steps: the top of the falls', 'Down: the pond and the Library'] });
+  sign({ x: FORK.x0 + 0.9, y: FORK.y, z: -47.25, ry: Math.PI / 2, width: 1.5, title: 'The Fork', lines: ['Up the steps: the top of the falls', 'Down: the pond and the Library'] });
   {
     // the trailhead: a pair of carved posts, a lantern on each
     for (const x of [30.7, 33.3]) {
@@ -541,7 +541,7 @@ export function buildCampus({ clock, horse = null } = {}) {
   scene.add(water.group);
 
   // ---------- the jungle ----------
-  const jungle = buildJungle({ hedges, rng: makeRng(4242) });
+  const jungle = buildJungle({ hedges, views: viewpoints(), rng: makeRng(4242) });
   for (const m of jungle.meshes) scene.add(m);
   vineStrands.push(...jungle.strands);
 

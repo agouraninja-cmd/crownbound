@@ -109,9 +109,9 @@ export const PADS = [
   // the halls on the lower level, off the landing halfway down the grand stair
   P('landing', [-8, 8, 33, 37], { y: -3, rail: 'balustrade', sink: 1.6, ground: 'paving' }),
   P('studies-walk', [-20, -8, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
-  P('studies', [-40, -20, 24, 40], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'site' }),
+  P('studies', [-40, -20, 24, 40], { y: -3, sink: 2.0, ground: 'site' }),
   P('commerce-walk', [-44, -40, 29, 33], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
-  P('commerce', [-58, -44, 22, 38], { y: -3, rail: 'balustrade', sink: 2.2, ground: 'site' }),
+  P('commerce', [-58, -44, 22, 38], { y: -3, sink: 2.2, ground: 'site' }),
   P('greenhouse-walk', [8, 14, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
   P('greenhouse', [14, 30, 28, 43], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'garden' }),
   // the gate's terrace, at the head of the road
@@ -135,7 +135,7 @@ export const STAIRS = [
   S('scriptorium', [-22, -16, -3, 1], 'x', 3, 0, { steps: 8, landing: true }), // the lawn up to the Scriptorium
   S('belvedere', [27, 32, 35, 39], 'x', -3, 0, { steps: 7 }), // the Belvedere's own way down to the Greenhouse
   S('observatory', [37, 41, -33, -20], 'z', 8, 0, { steps: 19, viaduct: true, landing: true }), // over the gorge, up to the knob
-  S('falls-climb', [-8, 2, -47, -45], 'x', FALLS_TOP.y, FORK.y, { steps: 15, rock: true, landing: true }), // cut up the crag from the fork
+  S('falls-climb', [-8, 2, -46, -44], 'x', FALLS_TOP.y, FORK.y, { steps: 15, rock: true, landing: true }), // cut up the crag's face from the fork
 ];
 
 // Pieces cut out of the crag for the walker only (the drawn crag stays whole over them)

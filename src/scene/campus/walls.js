@@ -159,7 +159,7 @@ function balustradeAlong(g, run, a0, a1, top, rng) {
   boxAlong(g, run, a0, a1, 0.3, 0.08, top, top + 0.16, SAND_DARK);
   boxAlong(g, run, a0 - 0.02, a1 + 0.02, 0.32, 0.1, top + 0.9, top + 1.04, SAND_LIGHT);
   const len = a1 - a0;
-  const n = Math.max(2, Math.round(len / 0.46));
+  const n = Math.max(2, Math.round(len / 0.56));
   for (let i = 0; i <= n; i++) {
     const c = a0 + (len * i) / n;
     const p = onRun(run, c, -0.11, top + 0.53);
@@ -413,9 +413,18 @@ export function buildStair(g, rock, st, { floors, colliders, boxes, rng }) {
         // a pier every other piece, an arch's spandrel between
         if (k % 2 === 0) boxAt(b0, b1, c0 - 0.1, c1 + 0.1, foot, hi - 0.4, stoneTone(rng, SAND_DARK, 0.04));
         else boxAt(b0, b1, c0, c1, hi - 1.6, hi - 0.4, stoneTone(rng, SAND, 0.04));
-      } else {
-        boxAt(b0, b1, c0, c1, foot, top, stoneTone(rng, st.rock ? 0xa48c6c : SAND, 0.04));
+      } else if (!st.rock) {
+        boxAt(b0, b1, c0, c1, foot, top, stoneTone(rng, SAND, 0.04));
       }
+    }
+    // a stair cut in the rock: its sides are the rock itself — below the steps a face
+    // looking out (where the ground beside falls away), above them one looking in at the
+    // steps (where the rock rises over them)
+    if (st.rock) {
+      const ground = (a) => landInfo(...place(a, w + out * 0.6), false).y;
+      const line = { axis: axis === 'x' ? 'x' : 'z', at: w, a0, a1 };
+      rockFace(rock, { ...line, side: out }, false, null, (a) => [Math.min(ground(a), at(a) - 0.6) - 0.5, at(a) - 0.02], 'sand');
+      rockFace(rock, { ...line, side: -out }, false, null, (a) => [at(a) - 0.3, Math.max(at(a) + 0.4, ground(a))], 'sand');
     }
     // The rail along the top, following the slope, and the collider under it —
     // except where the steps come level with a terrace they lead onto, beside

@@ -185,7 +185,7 @@ function palm(batch, rng, place, { tall = 1 } = {}) {
   let py = 0;
   for (let i = 0; i < segs; i++) {
     const h = H / segs;
-    const g = stick(0.17 - i * 0.008, 0.155 - i * 0.008, h + 0.04, 6, 1);
+    const g = stick(0.17 - i * 0.008, 0.155 - i * 0.008, h + 0.04, 5, 1);
     paint(g, PALM_BARK, 0.1, i * 7 + Math.round(place.x * 3));
     tintFaces(g, (x, y, z, ny, c) => c.copy(PALM_BARK).multiplyScalar(i % 2 ? 0.92 : 1.06));
     const ang = lean * ((i + 0.5) / segs) ** 1.5;
@@ -200,7 +200,7 @@ function palm(batch, rng, place, { tall = 1 } = {}) {
   const green = pick(rng, PALM);
   for (let i = 0; i < fronds; i++) {
     const a = (i / fronds) * Math.PI * 2 + rng() * 0.4;
-    const g = ribbon({ len: 2.4 + rng() * 0.9, width: 0.42, rise: 0.5, droop: 1.05 + rng() * 0.35, segs: 4, fold: 0.55, w: (t) => Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.9)) * (1 - t * 0.35) });
+    const g = ribbon({ len: 2.4 + rng() * 0.9, width: 0.42, rise: 0.5, droop: 1.05 + rng() * 0.35, segs: 3, fold: 0.55, w: (t) => Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.9)) * (1 - t * 0.35) });
     paint(g, green, 0.18, i * 11);
     tintVerts(g, (x, y, z, c) => c.copy(green).multiplyScalar(0.8 + Math.min(0.35, x * 0.12)));
     g.rotateY(a);
@@ -209,7 +209,7 @@ function palm(batch, rng, place, { tall = 1 } = {}) {
     batch.add(g, place);
   }
   for (let i = 0; i < 3; i++) {
-    const g = soup(new THREE.IcosahedronGeometry(0.13, 0));
+    const g = soup(new THREE.TetrahedronGeometry(0.15, 0));
     paint(g, col(0x6b5a2a), 0.1, i);
     setSway(g, sway);
     put(batch, g, place, { x: px + Math.cos(i * 2.1) * 0.18, y: py - 0.15, z: Math.sin(i * 2.1) * 0.18 });
@@ -340,7 +340,7 @@ function shrub(batch, rng, place, { bloom = null, size = 1 } = {}) {
 
 // A fern on the floor: a rosette of arching fronds
 function fern(batch, rng, place, { size = 1 } = {}) {
-  const n = 4 + Math.floor(rng() * 3);
+  const n = 4 + Math.floor(rng() * 2);
   const green = pick(rng, FERN);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + rng() * 0.5;
@@ -401,7 +401,20 @@ function inPadOrBox(x, z) {
   return false;
 }
 
-export function buildJungle({ hedges = [], rng = makeRng(4242) } = {}) {
+export function buildJungle({ hedges = [], views = [], rng = makeRng(4242) } = {}) {
+  // in front of every look-out the view is kept clear of anything tall
+  const cones = views.map((v) => {
+    const dx = v.at[0] - v.x;
+    const dz = v.at[2] - v.z;
+    const L = Math.hypot(dx, dz) || 1;
+    return { x: v.x, z: v.z, dx: dx / L, dz: dz / L };
+  });
+  const inView = (x, z) => cones.some((c) => {
+    const along = (x - c.x) * c.dx + (z - c.z) * c.dz;
+    if (along < -1.5 || along > 60) return false;
+    const across = Math.abs((x - c.x) * c.dz - (z - c.z) * c.dx);
+    return across < 3 + Math.max(0, along) * 0.62;
+  });
   const cast = makeBatch({ sway: true });
   const plain = makeBatch({ sway: true });
   const strands = [];
@@ -440,7 +453,7 @@ export function buildJungle({ hedges = [], rng = makeRng(4242) } = {}) {
 
   // the great trees: on the summit's floor, clear of the paths (their crowns may overhang them)
   scatter(7.2, 11, (x, z, r2) => {
-    if (!floorAt(x, z, 2.6, TRAIL_HW + 1.6)) return;
+    if (!floorAt(x, z, 2.6, TRAIL_HW + 1.6) || inView(x, z)) return;
     const on = summit(x, z);
     if (!on && (Math.hypot(x, z - 4) > 82 || r2() < 0.45)) return;
     if (r2() > dense(x, z) + 0.15) return;
@@ -448,13 +461,13 @@ export function buildJungle({ hedges = [], rng = makeRng(4242) } = {}) {
   });
   // the crag's top and the fells below the summit: the jungle running on over the rock and down the mountainside,
   // simpler trees (no one comes near them), thinning as they go down into the haze
-  scatter(6.0, 16, (x, z, r2) => {
+  scatter(7.0, 16, (x, z, r2) => {
     const info = landInfo(x, z, true);
     const onCrag = info.pad.tag === 'crag' && Math.hypot(x + 20, z + 50) > 9 && !(x > -30 && x < -2 && z > -56);
     const onFlank = info.pad.id === 'flank' && !inSummit(x, z);
     if (!onCrag && !onFlank) return;
     const r = Math.hypot(x, z - 4);
-    if (r > 96 || r2() > (onCrag ? 0.7 : 0.85 - (r - 60) * 0.02)) return;
+    if (r > 96 || r2() > (onCrag ? 0.7 : 0.85 - (r - 60) * 0.02) || inView(x, z)) return;
     if (inPadOrBox(x, z) && !onCrag) return;
     if (clearOf(x, z) < 3) return;
     const y = info.y - 0.1;
@@ -465,19 +478,19 @@ export function buildJungle({ hedges = [], rng = makeRng(4242) } = {}) {
   });
   // palms, in their own scatter: the edges of things, the open ground
   scatter(6.4, 12, (x, z, r2) => {
-    if (!floorAt(x, z, 1.4, TRAIL_HW + 1.0) || !summit(x, z)) return;
+    if (!floorAt(x, z, 1.4, TRAIL_HW + 1.0) || !summit(x, z) || inView(x, z)) return;
     if (r2() > 0.62) return;
     grow(cast, 'palm', x, z, { tall: 1 + r2() * 0.5 });
   });
   // tree ferns and bamboo, in the damp hollows
   scatter(4.6, 13, (x, z, r2) => {
-    if (!floorAt(x, z, 1.2, TRAIL_HW + 0.9) || !summit(x, z)) return;
+    if (!floorAt(x, z, 1.2, TRAIL_HW + 0.9) || !summit(x, z) || inView(x, z)) return;
     const k = r2();
     if (k < 0.34) grow(cast, 'treefern', x, z, { s: 0.85 + r2() * 0.4 });
     else if (k < 0.41 && fbm2(x * 0.08, z * 0.08) > 0.5) grow(cast, 'bamboo', x, z, { s: 0.9 + r2() * 0.3 });
   });
   // the understory: bananas, elephant ears, shrubs in flower
-  scatter(3.1, 14, (x, z, r2) => {
+  scatter(3.4, 14, (x, z, r2) => {
     if (!floorAt(x, z, 0.5, TRAIL_HW + 0.4)) return;
     if (!summit(x, z) && r2() < 0.75) return;
     const k = r2();
@@ -489,7 +502,7 @@ export function buildJungle({ hedges = [], rng = makeRng(4242) } = {}) {
     else grow(plain, 'rock', x, z, { size: 0.35 + r2() * 0.5 });
   });
   // ferns over the whole floor
-  scatter(2.6, 15, (x, z, r2) => {
+  scatter(2.9, 15, (x, z, r2) => {
     if (!floorAt(x, z, 0.25, TRAIL_HW + 0.15) || !summit(x, z)) return;
     if (r2() > 0.6 * dense(x, z)) return;
     grow(plain, 'fern', x, z, { size: 0.8 + r2() * 0.6 });

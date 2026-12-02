@@ -125,6 +125,6 @@ export function buildTrail({ colliders, rng = makeRng(321) }) {
   const down = thin(TRAIL.down, 1.0);
   const forkMid = { x: (FORK.x0 + FORK.x1) / 2 + 0.4, z: (FORK.z0 + FORK.z1) / 2 + 0.6 };
   const line = [...up, forkMid, ...down];
-  const branch = [forkMid, { x: FORK.x0 + 0.2, z: -46 }, { x: FALLS_TOP.x1 - 0.2, z: -46 }, { x: -12, z: -45.4 }, { x: -19.5, z: -44.6 }];
+  const branch = [forkMid, { x: FORK.x0 + 0.2, z: -45 }, { x: FALLS_TOP.x1 - 0.2, z: -45 }, { x: -12, z: -45.4 }, { x: -19.5, z: -44.6 }];
   return { mesh, line, branch, length: TRAIL.length };
 }
