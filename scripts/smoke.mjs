@@ -5282,7 +5282,7 @@ try {
     await page.screenshot({ path: 'scripts/smoke-neighbour-name.png' });
     await page.type('[data-talk-input]', 'wat');
     await page.keyboard.press('Enter');
-    const glad = await line('Well met');
+    const glad = await line('Good to meet you');
     const met = await see();
     console.log('met:', JSON.stringify({ name: met.name, folk: met.folk, deed: met.deed, hud: met.hud, talk: glad?.text }));
     want(met.name === 'Wat', `his name was kept as ${JSON.stringify(met.name)}`);
@@ -6090,7 +6090,7 @@ try {
     const asks = await line('call you');
     want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
     await answer('wat');
-    want(await line('Well met, Wat'), 'she did not take his name');
+    want(await line('Good to meet you, Wat'), 'she did not take his name');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');
@@ -6102,7 +6102,7 @@ try {
     await page.keyboard.press('KeyE');
     const menu = await line('Anything to tell me');
     console.log('her menu:', JSON.stringify(menu?.replies));
-    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some by'), `her menu ${JSON.stringify(menu?.replies)}`);
+    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some aside'), `her menu ${JSON.stringify(menu?.replies)}`);
 
     // 5) coin went out: an empty sum and a wordless one refused; a sum taken, the note left empty
     await page.keyboard.press('Digit2');
@@ -6129,7 +6129,7 @@ try {
     const again = await line('Anything else');
     want(again && /so far/.test(again.text), `the month's sums were not told (${again?.text})`);
     await page.keyboard.press('Digit3');
-    await line('put by');
+    await line('put aside');
     const before = (await see()).current;
     await answer('40');
     await line('what for');
@@ -6784,8 +6784,8 @@ try {
     await page.screenshot({ path: 'scripts/smoke-households-talk.png' });
     await reply(1);
     want(await talkOver(), 'the keys did not come back after the meeting');
-    await until(() => window.__toastLog.some((t) => t.includes('Thou art known to Adam')), null, 6000);
-    want((await toastsSeen()).includes('Thou art known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
+    await until(() => window.__toastLog.some((t) => t.includes('You are known to Adam')), null, 6000);
+    want((await toastsSeen()).includes('You are known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
     s = await one('wright');
     want(s.purse === before.purse && s.stamina <= before.stamina, `a meeting paid something: ${before.purse} → ${s.purse}`);
     tag = await promptOffered();
@@ -6803,7 +6803,7 @@ try {
     await page.keyboard.press('KeyE');
     l = await line();
     want(l?.who === 'Adam' && l.text === W.hello[0].replace('{You}', 'Neighbor'), `his greeting: ${JSON.stringify(l)}`);
-    want(l?.replies?.length === 4 && l.replies[0] === 'What are you about?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
+    want(l?.replies?.length === 4 && l.replies[0] === 'What are you up to?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
     await reply(1);
     l = await line();
     want(l?.text === W.work[0] && l.replies?.length === 3, `what he is about: ${JSON.stringify(l)}`);
@@ -6822,7 +6822,7 @@ try {
     want(s.deeds === before.deeds + 1 && s.purse === before.purse, `a visit wrote a deed or paid (${before.deeds} → ${s.deeds} deeds)`);
 
     // 4) a neighbour who knows him looks up as he comes by — told once, not at every pass
-    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)).length);
+    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)).length);
     const comeBy = async () => {
       await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh…
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); // …once the world has taken a step with him there)
@@ -6831,7 +6831,7 @@ try {
       await wait(1500);
     };
     await comeBy();
-    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
+    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
     await wait(3000); // (past the toasts' own refusal to say one line twice in a breath: it is the villagers' rule that is tried)
     await comeBy();
     want((await nods()) === 1, `his nod was told ${await nods()} times in a breath`);
@@ -7219,7 +7219,7 @@ try {
       return { first, second: [...said], last: g.getState().treasury.log.at(-1), putBy: g.getState().vow.putBy };
     }, today);
     console.log('agnes:', JSON.stringify(agnes));
-    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put by') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
+    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put aside') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
     want(!agnes.second[0]?.includes('vow') && !JSON.stringify(agnes).includes('old habit'), `Agnes asked twice in a day, or said its words ${JSON.stringify(agnes.second)}`);
 
     // 12) cut down instead: rewritten to no more than 3 a week — its days kept, the stepper

@@ -98,13 +98,13 @@ export function householdWords(spec) {
   // station they were found at (main.js).
   async function visit(t, { at, now }) {
     // (their evening's greeting only of an evening: a few of them take their ease over a nooning too)
-    let line = at === 'afoot' ? `${cap(you())}. You’ve caught me between one job and the next — say on.` : fill(W.hello[at === 'rest' && now.hour >= 16 ? 1 : 0], you());
+    let line = at === 'afoot' ? `${cap(you())}. You’ve caught me between one job and the next — go on.` : fill(W.hello[at === 'rest' && now.hour >= 16 ? 1 : 0], you());
     const asked = new Set();
     for (;;) {
       const asks = [
-        !asked.has('work') && { id: 'work', text: 'What are you about?' },
+        !asked.has('work') && { id: 'work', text: 'What are you up to?' },
         !asked.has('ask') && { id: 'ask', text: W.ask },
-        !asked.has('news') && { id: 'news', text: 'What news in the village?' },
+        !asked.has('news') && { id: 'news', text: 'Any news in the village?' },
         { id: 'bye', text: `Goodbye, ${name}.` },
       ].filter(Boolean);
       const pick = asks[await t.say(name, line, { replies: asks.map((a) => a.text) })];
@@ -122,18 +122,18 @@ export function householdWords(spec) {
     about,
     news,
     parting: () => W.bye, // their word after him as he goes
-    // ---------- the narrator's part (toasts: his voice says thee) ----------
+    // ---------- the narrator's part (toasts: plain modern English since 2026-12-02, the owner's request — no thee or thou) ----------
     // a neighbour who knows him looks up as he comes by (at: 'work' | 'rest' | 'afoot')
     looks: (at) =>
       at === 'rest'
-        ? `${name} nods to thee.`
+        ? `${name} nods to you.`
         : at === 'afoot'
-          ? `${name} lifts a hand to thee in passing.`
-          : [`${name} looks up from ${his} work, and nods to thee.`, `${name} lifts a hand to thee.`, `${name} gives thee good day.`][spec.seed % 3],
+          ? `${name} lifts a hand to you in passing.`
+          : [`${name} looks up from ${his} work, and nods to you.`, `${name} lifts a hand to you.`, `${name} wishes you a good day.`][spec.seed % 3],
     // a knock at their shut door: they come to none — a word through it is all (met: whether he knows whose voice it is)
     within: (hour, met) =>
-      dark(hour) ? `${met ? name : Title} calls through the door: “${W.abed}”` : `${met ? name : Title} calls from within: “Not now, neighbor! Come by in a while.”`,
+      dark(hour) ? `${met ? name : Title} calls through the door: “${W.abed}”` : `${met ? name : Title} calls from inside: “Not now, neighbor! Come by in a while.”`,
     turnsBack: (at) => (at === 'rest' ? `${Title} turns away.` : `${Title} goes back to ${his} work.`), // he left before they had named themselves
-    befriended: () => `Thou art known to ${name}, ${spec.title}.`,
+    befriended: () => `You are known to ${name}, ${spec.title}.`,
   };
 }
