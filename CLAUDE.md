@@ -2166,7 +2166,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     key; the Scribe (with the vow's tick box); the Proving Ground's door. The Reins, the Sage, the
     Scribe and the door were moved out of the Tome, which is now his character only (a line at its
     foot says where they went); their `data-*` hooks are unchanged. "The realm waits while this is
-    open": it is a panel like any other, so the sim pauses under it. Its title is plain "Settings",
+    open": it is a panel like any other, so the sim pauses under it. It fills the whole screen
+    (2026-12-02, the owner: "make the settings full screen" — `#settings-panel` in ui.css), its
+    writing kept to a column ~820 wide down the middle. Its title is plain "Settings",
     not a medieval name: it must be found at a glance.
   - How to Play is the Charter's sheet, unchanged but for its Keys, which are their own fold
     (src/ui/rules.js: `rulesHtml()`, `keysHtml()`; was guide.js `renderGuide`). Claude kept it

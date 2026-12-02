@@ -1817,3 +1817,15 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 /* the rules sit inside their fold: indented, their headings a size down from the settings' own */
 .set-rules { border-left: 2px solid var(--parchment-edge); padding-left: 12px; margin-left: 2px; }
 .set-rules .sheet-section h2 { font-size: 16px; }
+/* the settings fill the whole screen (2026-12-02, the owner: "make the settings full screen");
+   the writing stays in a readable column down the middle */
+#settings-panel {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  box-sizing: border-box;
+  padding: 28px max(30px, calc((100vw - 820px) / 2)) 18px;
+}
