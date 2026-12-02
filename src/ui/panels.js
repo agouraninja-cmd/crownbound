@@ -55,6 +55,7 @@ import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
 import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost, setSageKey } from '../ai/sage.js';
+import { spentToday } from '../ai/voices.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
@@ -972,6 +973,17 @@ function sageCostLine() {
   }</p>`;
 }
 
+// the neighbours' free talk, under the same key: the day's replies against the day's limit, and what they cost
+function voicesLine() {
+  const v = CONFIG.voices;
+  const s = spentToday();
+  return `<p class="muted" data-voices-line>With the key, ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
+    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
+    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
+      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
+    }.</p>`;
+}
+
 function renderTome() {
   const s = getState();
 
@@ -1091,11 +1103,13 @@ function renderTome() {
               on the calendar (its color there), and of each bounty and campaign you complete.
               Whenever he can’t, you choose by hand.</p>
             ${sageCostLine()}
+            ${voicesLine()}
             <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
           : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
               virtue of each deed you set on the calendar — its color there. The key stays in this
               browser, outside your save.</p>
             ${sageCostLine()}
+            ${voicesLine()}
             <div class="row">
               <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
               <button data-sage-set>Use this key</button>

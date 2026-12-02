@@ -95,11 +95,13 @@ src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh
 src/folk/yardpath.js  makeYard(): one yard's static colliders drawn once onto a fine grid; a way across it found by A*, pulled taut, and kept
 src/folk/householdWords.js  what the householders say, one entry a villager (WORDS: first words, his reply, who they are, greetings, a line a station, news…), and ANSWERS — the one question each answers from how his day stands; words only, loads in plain node
 src/folk/householdTalk.js  their scripts for the speech box: householdWords(spec) → introduce / visit / the narrator's toasts; facts() gathers what the answers read
+src/folk/chat.js      free talk on a friend's visit ("Talk about something else…"): the script that asks his words, waits on voices.js, says the reply and remembers it — and each one's written words for when it can't
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
 src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); key and last cost kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
+src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, under the sage's key — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
@@ -195,7 +197,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
   folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
-                                                        //   noticed: the day Mabel last remarked on his deeds
+                                                        //   noticed: the day Mabel last remarked on his deeds;
+                                                        //   talk: [ { date, you, them } ] — a friend's free talks
+                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none
   thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
                                                         //   save's first day, an older save's first load after he came
                                                         //   (set by migrate — no version bump); thatchLaid() counts from it
@@ -2277,9 +2281,74 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     hour (or minutes), past days on the calendar, moving a deed to another day, the Pattern by
     virtue (the data is kept now), and the AI for anything but naming a virtue.
 
+- Their Own Words (2026-12-02), the owner: "Finish V2". The one piece of v2 left was the AI's dialogue
+  (the Chronicler, the API plumbing and the villagers with a day and written words were all here).
+  The three folk — Mabel, Agnes and Roger, the spec's "2–3 NPC villagers" — now talk freely. How was
+  left to Claude. What a future session must know:
+  - The door in: a friend's visit offers **"Talk about something else…"** (before goodbye) while the
+    sage's key is appointed and the day's replies are not spent (`canChat`, chat.js). It opens on a
+    written line and a text box (`ask.optional`): he types anything (≤ `maxSaid` 200 letters), she
+    thinks (talk.js's new `t.wait(who, promise)` step: an ellipsis under her name, Esc still leaves),
+    and answers in one to three of the box's lines, the last carrying the box for his next word.
+    Enter on an empty box goes back to her questions. `turns` (10) words a talk, then a written line
+    sends him on (the menu still offers it again; the day's cap is the real limit). Not in the
+    introduction, and not for the miller or the householders (ask first).
+  - The charge (voices.js `charge(id, { at, now })`), built fresh for every reply: who they are
+    (`PERSONAS`, kept to what CLAUDE.md and their written words already say: Mabel's story, Agnes's
+    tally and Walter, Roger's roof and its courses today), the village (all 21 householders by name
+    and trade, and the gossip the village already tells), his day (the hour, where they stand, his
+    name, rank and levels, today's deeds with done / not and their plans, what waits in Left Undone,
+    the bounty, campaign and Epic, his virtues, whether his fire has caught, a wound, the savings
+    goal), what they remember of him, and the RULES: plain modern American English (Plain Speech),
+    1–3 short sentences under 230 letters, only spoken words, no year / century / country, curious
+    rather than knowing about things beyond the village (his deeds are real-life work and may name a
+    gym or a class), kindly steering him back to his own deeds without scolding or counting days
+    missed, no promises of coins, items or XP (talk changes nothing in the game), a decent
+    neighbour's answer to cruelty — and, if he says something that sounds like real danger to
+    himself, a kind, plain answer that urges him to talk to someone he trusts or call or text 988.
+    That last breaks the setting on purpose: safety before period.
+  - Agnes notches nothing in free talk: the charge tells her to send him to her own choices for
+    that, so the day book is only ever written by `logMoney` (her tally) or the Treasury.
+  - Memory: each exchange (`{ date, you, them }`) is kept in the SAVE (`folk[id].talk`, the last
+    `memory` 12; state.js `talkMemory` / `rememberTalk`, only once met) — it is his life with them,
+    and a Scribe copy carries it. This talk's own exchanges go as real user/assistant turns; older
+    talks go in the charge. A reply that failed, or came after he left, is not kept.
+  - Money (the owner set the Sage's limit at 0.005¢ a judgment; free talk is a different thing and
+    has its own, `CONFIG.voices`): every reply is priced before it is asked, reckoned high from its
+    letters (`estimateCents`, as the sage's), and never asked at `maxCents` (0.1¢) or more; a real
+    reply measured ~0.02–0.03¢ in the stub's terms (~1,200 tokens in, ~40 out at Haiku 5.5's
+    prices). The day's replies and their true cost are counted on the DEVICE
+    (`crownbound_voices_spend`, like the sage's last cost — a key's spend is the device's), capped at
+    `perDay` (60, all three together: at most ~6¢ a day); past it the door is not offered, and a
+    talk that reaches it ends on a written line. Thinking is off (`thinking: disabled`, paid as
+    output). The Tome's Sage section says what they cost and today's count (`[data-voices-line]`).
+  - Every failure falls back to written words, the sage's law: no key (no door), the day spent,
+    too dear, the network, a timeout (`timeoutMs` 15s), an error, an empty answer → each one's `lost`
+    line, back at their questions. A refused key also raises the sage's toast ("check it in the
+    Tome"). The game never waits on it but for the one reply he asked for, and Esc leaves that.
+  - `intoLines()` tidies what comes back — an action in asterisks, a name before the words, quote
+    marks — and cuts it into lines of ≤ 118 letters at sentences (a long one broken at a space, with
+    an ellipsis each side), at most three. Pure; `__game.voices.intoLines` for the suite.
+  - The box: six or more replies now stand in two columns (`.talk-answer.many`; one column under
+    560px wide) — Agnes's menu is six with the key, and six in one column hid her (an older note says
+    so too). Menus of five and fewer are drawn as before, so no other screenshot changed.
+  - In the test world the key is shared (it is the device's), so free talk works and spends there
+    too, as the sage does. `neighbor forget` / `wife forget` / `thatcher forget` forget what they
+    remembered along with the meeting.
+  - Charter ("Your Neighbors"), the Tome and CROWNBOUND-Guide.docx (rebuilt; its road table says v2 is
+    complete) tell of it. Smoke scenario `voices` (the API stubbed at the fetch layer, as `sage`).
+  - Claude's choices (the owner may revisit any): the three folk only; a typed box rather than
+    AI-written reply choices; memory in the save; the 0.1¢ / 60-a-day limits; the 988 line; the
+    persona details beyond what the game already said (Mabel "young"; Roger's ale with Alice).
+  - Not done (ask first): free talk with the householders or the miller, a villager who starts a
+    talk with words of the AI's, the AI choosing their greetings, voice (speech), and the Chronicler
+    reading these talks.
+
 ## Roadmap (do NOT build before its phase)
-- **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
-  The Chronicler writes weekly journal entries in medieval prose from the history log.
+- **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
+  AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
+  prose from the history log. (Mabel, Agnes and Roger talk freely — see "Their Own Words" under
+  Noted decisions. What was here before it:)
   (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.
   The first of the folk arrived early too, 2026-11-29 — the woman of the flax garth, with a
   day, a door and written words; v2 gives her and the others the AI's. The clerk got a home
@@ -3260,6 +3329,22 @@ headlessly; everything else covered by the regression suite below.
   (Plain Speech): merged, and the calendar's words put into plain modern English with the rest
   (no thee/thy; "color" as the player reads it). Details: "The Calendar" under Noted decisions.
 
+- [x] **v2 COMPLETE** — "Their Own Words" (2026-12-02), the owner: "Finish V2". Mabel, Agnes and Roger
+  talk freely: on a friend's visit, "Talk about something else…" opens a box, he types anything, and
+  they answer in their own voice through the Anthropic API under the Sage's key — knowing his day
+  (today's deeds and their plans, what was left undone, bounty, campaign, Epic, his rank), the
+  village, and what he has told them before (the last 12 exchanges each, kept in the save). Plain
+  modern English, 1–3 short lines in the speech box, no promises of anything in the game, and a
+  kind pointer to real help (988) if he sounds in danger. Every reply priced before it is asked
+  (never at 0.1¢ or more; ~0.03¢ each) and at most 60 a day on the device; every failure falls back
+  to their written words. Pays nothing. New: src/ai/voices.js, src/folk/chat.js, talk.js `t.wait`,
+  `CONFIG.voices`, `folk[id].talk` (no saveVersion bump), six or more replies in two columns.
+  Charter, Tome and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `voices`; it passes
+  first time (cloud container, headless Chromium, `SMOKE_WAIT=load`). Never tried against the real
+  Anthropic API (no key in this container — the stub answers as Haiku 5.5 would), so what they
+  actually say has not been read; not yet seen on the owner's screen. Details: "Their Own Words"
+  under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3480,6 +3565,7 @@ headlessly; everything else covered by the regression suite below.
   save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
   -evening.png) ·
   `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
+  `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

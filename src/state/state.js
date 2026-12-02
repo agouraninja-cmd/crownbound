@@ -1705,6 +1705,20 @@ export function markNoticed(id) {
   save();
 }
 
+// What a friend remembers of their free talks with him (src/ai/voices.js):
+// state.folk[id].talk = [ { date, you, them } ], oldest first, kept to the
+// last CONFIG.voices.memory exchanges. Absent = nothing yet (no saveVersion
+// bump). Only a neighbour he has met remembers.
+export function talkMemory(id) {
+  return state.folk?.[id]?.talk ?? [];
+}
+export function rememberTalk(id, you, them) {
+  if (!folkMet(id)) return;
+  const talk = [...talkMemory(id), { date: todayStr(), you, them }].slice(-CONFIG.voices.memory);
+  state.folk[id] = { ...state.folk[id], talk };
+  save();
+}
+
 // ---------- the thatcher's roof ----------
 
 // He new-lays the front slope of his own roof a course a day (CONFIG.folk.
