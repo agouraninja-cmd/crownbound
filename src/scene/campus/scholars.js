@@ -7,9 +7,10 @@ import { skinFigure } from '../../folk/skin.js';
 // The people of Highstrand who stand in one place and talk: the counselor at
 // the gate, the four professors of the Hall of Computer Science and the four of
 // the Scriptorium (enghall.js), each at the front of their own classroom, and
-// the librarian behind his counter in the Library under the Falls (library.js). They are the village's own figures
-// (figure.js, man.js) in academic dress: scholars' gowns in deep colours, the
-// men in a scholar's felt cap and a hood of the university's teal or gold.
+// the librarian behind his counter in the Library under the Falls (library.js).
+// They are the village's own figures (figure.js, man.js) in academic dress:
+// scholars' gowns in deep colours, the men in a scholar's felt cap and a hood
+// of the university's teal or gold.
 //
 //   createScholar({ scene, look, woman, x, y, z, facing, seed }) → scholar
 //   scholar.update(dt, { gaze, speak })   gaze: a point in the world to look at, or null
