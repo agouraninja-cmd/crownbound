@@ -30,6 +30,7 @@ import {
 import { vowTally, shiftDay } from '../state/vow.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
+import { CLASSES, classById } from '../school/catalogue.js';
 
 // a command refused: the line is shown to the player, nothing else happens
 export class Refusal extends Error {}
@@ -409,6 +410,7 @@ export const COMMANDS = [
     usage: 'tp <place>',
     about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
+      if (game.place?.() && game.place() !== 'village') fail('“tp” goes about Brackenley. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
       const spot = all[place === 'neighbour' ? 'neighbor' : place]; // (either spelling)
@@ -676,6 +678,89 @@ export const COMMANDS = [
       }
       if (!setHeroName(args.join(' '))) fail('That isn’t a name.');
       return `He is called ${heroName()}.`;
+    },
+  },
+
+  // ----- the roads and Highstrand -----
+  {
+    name: 'go',
+    group: 'The roads & Highstrand',
+    usage: 'go village | hollin | campus',
+    about: 'Be somewhere else at once — Brackenley, Hollin Cross, or Highstrand University — with no journey on the map. (The Map’s roads, M, are the real way.)',
+    run([word], game) {
+      const to = { village: 'village', home: 'village', brackenley: 'village', hollin: 'hollin', town: 'hollin', campus: 'campus', university: 'campus', highstrand: 'campus' }[(word ?? '').toLowerCase()];
+      if (!to) fail('go village, go hollin, or go campus.');
+      if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
+      if (game.place() === to) fail('He is already there.');
+      game.go(to);
+      return { village: 'Home to Brackenley.', hollin: 'To Hollin Cross.', campus: 'Up to Highstrand University.' }[to];
+    },
+  },
+  {
+    name: 'at',
+    group: 'The roads & Highstrand',
+    usage: 'at <spot>',
+    about: 'At the university, stand somewhere: the gate, the lawn, the hall and its rooms (lantern, tide downstairs; ivy, tower upstairs), the gallery, the bridge, the Belvedere, the pond, the falls, the grotto, the library, the trailhead, the top of the falls… “at” alone lists them all.',
+    run([word], game) {
+      if (game.place() !== 'campus') fail('That’s for the university. “go campus” first.');
+      // the campus names its own places (campus.js `places`: { x, y, z, facing })
+      const SPOTS = game.places();
+      const names = Object.keys(SPOTS);
+      if (!word) return `Places: ${names.join(', ')}.`;
+      const at = SPOTS[word.toLowerCase()];
+      if (!at) fail(`Where? ${names.join(', ')}.`);
+      game.moveTo(at.x, at.z, at.y + 0.2);
+      if (at.facing !== undefined) game.face(at.x + Math.sin(at.facing), at.z + Math.cos(at.facing));
+      return `He stands at the ${word.toLowerCase()}.`;
+    },
+  },
+  {
+    name: 'horse',
+    group: 'The roads & Highstrand',
+    usage: 'horse | horse give [name] | horse take',
+    about: 'Give him a horse without buying it from Hugh at Hollin Cross, or take his away (so it can be bought again).',
+    run([word, ...rest], game) {
+      const s = getState();
+      if (!word) return s.horse ? `He has a horse${s.horse.name ? `, ${s.horse.name}` : ''}.` : 'He has no horse.';
+      if (word === 'give') {
+        const name = rest.join(' ').trim().slice(0, 20);
+        s.horse = { bought: todayStr(), ...(name ? { name } : {}) };
+      } else if (word === 'take') delete s.horse;
+      else fail('horse give [name], or horse take.');
+      commit('shop');
+      game.horseChanged();
+      return s.horse ? `He has a horse${s.horse.name ? `, ${s.horse.name}` : ''}.` : 'The horse is back with Hugh.';
+    },
+  },
+  {
+    name: 'school',
+    group: 'The roads & Highstrand',
+    usage: 'school | school forget | school pass <class>',
+    about: 'What he has done at the university; forget all of it (the counselor and the professors meet him afresh, the notebook is emptied); or mark every lesson of a class heard (e.g. school pass cs101), to open what comes after it.',
+    run([word, cls]) {
+      const s = getState();
+      if (!word) {
+        const b = s.school;
+        if (!b) return 'He has not enrolled.';
+        return `Major: ${b.major ?? (b.track === 'gened' ? 'general education' : 'none')}. Lessons heard: ${Object.keys(b.done ?? {}).length}. Notes: ${(b.notes ?? []).length}.`;
+      }
+      if (word === 'forget') {
+        delete s.school;
+        commit('school');
+        return 'Highstrand has forgotten him: no major, no lessons, an empty notebook.';
+      }
+      if (word === 'pass') {
+        const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
+        if (!/^(cs|eng)\d{3}$/.test(id)) fail('school pass cs101 (or cs201, eng101, eng303 …).');
+        s.school ??= { enrolled: todayStr(), major: null, track: null };
+        s.school.done ??= {};
+        const c = classById(id);
+        if (!c) fail(`No such class. The classes are ${CLASSES.map((k) => k.id).join(', ')}.`);
+        for (let i = 1; i <= c.lessons; i++) s.school.done[`${id}-${i}`] = todayStr();
+        commit('school');
+        return `Every lesson of ${id.toUpperCase().replace('CS', 'CS ')} is marked heard.`;
+      }
+      fail('school, school forget, or school pass <class>.');
     },
   },
 

@@ -122,6 +122,14 @@ const GLYPHS = {
   },
 };
 GLYPHS.port = GLYPHS.town;
+// Highstrand: a hall with a dome and two capped towers on a crag of the fells
+GLYPHS.university = (x, y) => {
+  let s = `<path d="M${x - 14},${y}v-9h28v9Z" class="m-bldg"/>`;
+  s += `<path d="M${x - 5},${y - 9}q5,-9 10,0Z" class="m-bldg"/>`; // the dome
+  for (const tx of [-14, 14]) s += `<path d="M${x + tx - 3},${y}v-15h6v15Z" class="m-bldg"/><path d="M${x + tx - 3.6},${y - 15}l3.6,-7l3.6,7Z" class="m-bldg"/>`;
+  s += `<path d="M${x},${y - 18}v-6" class="m-line"/><path d="M${x},${y - 24}l7,2l-7,2Z" fill="#2f7f7a"/>`;
+  return s;
+};
 
 // ---------- the realm ----------
 
@@ -131,11 +139,13 @@ function realmPlaces() {
   const R = CONFIG.realm;
   return [
     { id: 'home', name: R.village, kind: 'village', x: 330, y: 442, lx: 0, ly: 22, home: true,
-      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip. For now, you can’t travel beyond it.` },
+      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip.` },
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
       note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'hollin', name: 'Hollin Cross', kind: 'town', x: 470, y: 402, lx: 0, ly: 19,
-      note: 'Hollin Cross — the nearest market town, where the peddler stocks her cart.' },
+      note: 'Hollin Cross — the nearest market town, named for its old cross and the holly beside it. The peddler stocks her cart here, and a horse dealer keeps his yard at the north edge of town.' },
+    { id: 'highstrand', name: 'Highstrand', kind: 'university', x: 452, y: 116, lx: 0, ly: 18,
+      note: 'Highstrand University — sandstone halls on the summit of the Grimfells. The road north from Hollin Cross runs up the west shore of the lake and climbs to its gate. A horse is the fastest way.' },
     { id: 'saltmouth', name: 'Saltmouth', kind: 'port', x: 818, y: 455, lx: -6, ly: 19,
       note: 'Saltmouth — a port at the mouth of the Wend: salt fish, wool bales, ships bound for far shores.' },
     { id: 'edricminster', name: 'Edricminster', kind: 'town', x: 582, y: 598, lx: 0, ly: 19,
@@ -188,6 +198,13 @@ const WOODS = [
 ];
 const MERE = [540, 215, 58, 27];
 
+// The roads a journey follows (src/ui/journey.js): Brackenley east to Hollin
+// Cross, and from Hollin Cross north up the west shore of the lake and into
+// the Grimfells to Highstrand's gate.
+export const ROAD_EAST = [[330, 442], [400, 428], [470, 402]];
+export const ROAD_NORTH = [[470, 402], [463, 346], [468, 290], [474, 240], [470, 196], [460, 156], [452, 128]];
+export const PLACE_AT = { village: [330, 442], hollin: [470, 402], campus: [452, 116] };
+
 const ROADS = [
   [[330, 442], [400, 428], [470, 402]],
   [[470, 402], [560, 352], [662, 292]],
@@ -199,6 +216,7 @@ const ROADS = [
   [[330, 442], [262, 456], [160, 470], [66, 484]],
   [[262, 456], [240, 400], [228, 330]],
   [[228, 330], [300, 252], [360, 200], [420, 172]],
+  ROAD_NORTH,
 ];
 
 const RIVERS = [
@@ -326,7 +344,6 @@ function drawRealm() {
     }
     g += GLYPHS[p.kind](p.x, p.y);
     g += `<text x="${p.x + p.lx}" y="${p.y + p.ly}" class="m-name${p.big ? ' m-big' : ''}${p.home ? ' m-home' : ''}">${p.name}</text>`;
-    if (p.home) g += `<text x="${p.x}" y="${p.y + p.ly + 15}" class="m-here">you are here</text>`;
     out.push(g + '</g>');
   }
 
@@ -623,7 +640,28 @@ function drawPlan(view, info) {
 // ---------- the panel ----------
 
 function defaultCaption() {
-  return `Only ${CONFIG.realm.village} is within your reach — the roads beyond are waiting. Hover over a place to read about it.`;
+  return 'Hover over a place to read about it. The roads below take you to Hollin Cross and up to Highstrand University.';
+}
+
+// "you are here", over whichever place he is in
+function hereMark(at) {
+  const [x, y] = PLACE_AT[at] ?? PLACE_AT.village;
+  const ly = at === 'village' ? 37 : at === 'hollin' ? 34 : -34; // (at Highstrand above the castle: the fells' name runs under it)
+  const ring = at === 'village' ? '' : `<circle cx="${x}" cy="${y - 4}" r="17" fill="none" stroke="${WAX}" stroke-width="2.2" class="m-home-ring"/>`;
+  return `${ring}<text x="${x}" y="${y + ly}" class="m-here">you are here</text></svg>`;
+}
+
+// the roads row: where he can go from here, on foot or (with a horse) riding
+function roadsHtml(travel) {
+  if (!travel) return '';
+  const rows = travel.destinations
+    .map((d) => `<div class="map-road"><span class="map-road-to">${d.name}</span>
+      <button data-go="${d.id}" data-how="walk">Walk · ${d.walk}s</button>
+      <button data-go="${d.id}" data-how="ride"${travel.horse ? '' : ' disabled title="Buy a horse from the dealer at Hollin Cross"'}>Ride · ${d.ride}s</button></div>`)
+    .join('');
+  const name = travel.horseName ? String(travel.horseName).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : '';
+  const hint = travel.horse ? `Your horse${name ? `, ${name},` : ''} is the fastest way.` : 'A horse is the fastest way — the dealer at Hollin Cross sells them.';
+  return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p></div>`;
 }
 
 function notesById() {
@@ -643,19 +681,32 @@ export function renderMap(body, info) {
   }
 
   const notes = notesById();
+  const at = info.travel?.at ?? 'village';
+  // away from home there is no village plan to show: where he is, and the roads, instead
+  const AWAY = {
+    hollin: ['Hollin Cross', 'The horse dealer’s yard, at the north edge of the market town. The road north to the Grimfells leaves past the signpost.'],
+    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science stands east of the Great Lawn; the Library is behind the waterfall.'],
+  };
   const paint = () => {
-    body.innerHTML = `
-      <div class="map-wrap">
-        <div class="map-realm">${realmCache}</div>
-        <div class="map-side">
-          <h2>${CONFIG.realm.village}</h2>
+    const side = at === 'village'
+      ? `<h2>${CONFIG.realm.village}</h2>
           <div class="map-views">${Object.entries(VIEWS)
             .map(([id, v]) => `<button data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
             .join('')}</div>
-          ${drawPlan(planView, info)}
+          ${drawPlan(planView, info)}`
+      : `<h2>${AWAY[at][0]}</h2><p class="map-away">${AWAY[at][1]}</p>`;
+    body.innerHTML = `
+      <div class="map-wrap">
+        <div class="map-realm">${realmCache.replace('</svg>', hereMark(at))}</div>
+        <div class="map-side">
+          ${side}
+          ${roadsHtml(info.travel)}
         </div>
       </div>
       <div class="map-caption" id="map-caption">${defaultCaption()}</div>`;
+    body.querySelectorAll('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => info.travel.go(b.dataset.go, b.dataset.how))
+    );
     const caption = body.querySelector('#map-caption');
     body.querySelectorAll('[data-place]').forEach((el) => {
       const id = el.closest('[data-place]').dataset.place;
@@ -674,4 +725,10 @@ export function renderMap(body, info) {
     );
   };
   paint();
+}
+
+// the realm sheet itself, for the journey card (src/ui/journey.js)
+export function realmSvg() {
+  if (!realmCache) realmCache = drawRealm();
+  return realmCache;
 }

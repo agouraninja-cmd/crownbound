@@ -1758,6 +1758,346 @@ export function recordRatKill() {
   return CONFIG.rewards.ratCoins;
 }
 
+// ---------- the roads, and Highstrand University ----------
+//
+// All of it optional (absent = none — no saveVersion bump), as the folk's are:
+//   travel   { at: 'hollin' | 'campus' } — where he was when the game was left;
+//            absent: at home in Brackenley. A load begins him where he was.
+//   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
+//   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
+//              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
+//              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
+//              checks: { [lesson id]: { right, tries } } }
+
+export function whereAmI() {
+  return state.travel?.at ?? 'village';
+}
+
+export function setWhereAmI(at) {
+  if (at === 'village') delete state.travel;
+  else state.travel = { at };
+  save();
+  emit('travel');
+}
+
+export function ownsHorse() {
+  return !!state.horse;
+}
+
+export function horseName() {
+  const n = state.horse?.name;
+  return typeof n === 'string' && n ? n.slice(0, 20) : null;
+}
+
+// Bought from the dealer at Hollin Cross: coins only, and once. Lands in the
+// history as a purchase, as the chapwoman's wares do.
+export function buyHorse(name = '') {
+  if (state.horse) return { ok: false, why: 'owned' };
+  const price = CONFIG.travel.horse.price;
+  if (state.coins < price) return { ok: false, why: 'coins' };
+  state.coins -= price;
+  const n = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  state.horse = { bought: todayStr(), ...(n ? { name: n } : {}) };
+  state.history.push({ date: todayStr(), questText: `Bought a horse${n ? `, ${n},` : ''} at Hollin Cross`, statTrained: null, type: 'purchase' });
+  save();
+  emit('coins');
+  emit('shop');
+  return { ok: true };
+}
+
+export function school() {
+  return state.school ?? null;
+}
+
+function schoolBook() {
+  state.school ??= { enrolled: todayStr(), major: null, track: null };
+  return state.school;
+}
+
+// The counselor's register: a major chosen (an id from the catalogue), general
+// education, or not yet decided. Said again, it changes his choice.
+export function enroll({ major = null, track = major ? 'major' : 'gened' } = {}) {
+  const book = schoolBook();
+  book.major = major;
+  book.track = track;
+  save();
+  emit('school');
+}
+
+// the professors he has been introduced to (school.met: { [room id]: date })
+export function metProfessor(id) {
+  return !!state.school?.met?.[id];
+}
+
+export function meetProfessor(id) {
+  const book = schoolBook();
+  book.met ??= {};
+  if (book.met[id]) return false;
+  book.met[id] = todayStr();
+  save();
+  return true;
+}
+
+export function lessonDone(id) {
+  return !!state.school?.done?.[id];
+}
+
+export function lessonsDone() {
+  return Object.keys(state.school?.done ?? {});
+}
+
+// A lesson heard to its end. Returns true the first time.
+export function finishLesson(id) {
+  const book = schoolBook();
+  book.done ??= {};
+  const first = !book.done[id];
+  if (first) book.done[id] = todayStr();
+  if (book.resume?.lesson === id) delete book.resume;
+  save();
+  emit('school');
+  return first;
+}
+
+// where he left a lesson, to pick it up again (one at a time)
+export function resumeAt(id) {
+  const r = state.school?.resume;
+  return r && r.lesson === id ? r.step : 0;
+}
+
+export function keepPlace(id, step) {
+  const book = schoolBook();
+  book.resume = { lesson: id, step };
+  save();
+}
+
+// his code on the slate, kept as he types (and whether it passed)
+export function savedCode(id, step) {
+  return state.school?.code?.[id]?.[step] ?? null;
+}
+
+export function keepCode(id, step, code, passed = false) {
+  const book = schoolBook();
+  book.code ??= {};
+  book.code[id] ??= {};
+  const was = book.code[id][step];
+  book.code[id][step] = { code: String(code).slice(0, 20000), passed: passed || !!was?.passed };
+  save();
+}
+
+// a quick question's tally for the lesson: right first time, and how many asked
+export function tallyCheck(id, rightFirst) {
+  const book = schoolBook();
+  book.checks ??= {};
+  const t = (book.checks[id] ??= { right: 0, tries: 0 });
+  t.tries += 1;
+  if (rightFirst) t.right += 1;
+  save();
+}
+
+// ---------- the notebook ----------
+
+export function notes() {
+  return state.school?.notes ?? [];
+}
+
+export function addNote({ lesson = null, prompt = '', text }) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  const book = schoolBook();
+  book.notes ??= [];
+  const note = { id: `n${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, lesson, at: new Date().toISOString(), text: t.slice(0, 4000), ...(prompt ? { prompt } : {}) };
+  book.notes.push(note);
+  save();
+  emit('notes');
+  return note;
+}
+
+export function editNote(id, text) {
+  const n = notes().find((x) => x.id === id);
+  if (!n) return false;
+  const t = String(text ?? '').trim();
+  if (!t) return removeNote(id);
+  n.text = t.slice(0, 4000);
+  save();
+  emit('notes');
+  return true;
+}
+
+export function removeNote(id) {
+  const book = state.school;
+  if (!book?.notes) return false;
+  const i = book.notes.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  book.notes.splice(i, 1);
+  save();
+  emit('notes');
+  return true;
+}
+
+// the questions he asked and the answers given, kept for the notebook (the last hundred)
+export function keepQuestion({ lesson = null, q, a }) {
+  const book = schoolBook();
+  book.asked ??= [];
+  book.asked.push({ lesson, q: String(q).slice(0, 1000), a: String(a).slice(0, 4000), at: new Date().toISOString() });
+  if (book.asked.length > 100) book.asked.splice(0, book.asked.length - 100);
+  save();
+  emit('notes');
+}
+
+export function askedQuestions() {
+  return state.school?.asked ?? [];
+}
+
+// ---------- the library (papers, the computers' drafts, the study carrels) ----------
+//
+// The Library under the Falls at Highstrand (src/school/library.js). All of it
+// optional (absent = none — no saveVersion bump):
+//   papers   [PAPER, …]  what he has printed and taken from the printers' tray, oldest
+//            first, the newest PAPERS_KEPT kept. A PAPER is plain data that stands alone
+//            (src/school/papers.js has its shape and why): { id, kind: 'code' | 'page' |
+//            'notes' | 'chapter', title, body, lang?: 'js' | 'web', author, printedAt, where }
+//   library  { drafts: [{ id, name, lang: 'js' | 'web', code, at }],   the computers' drafts
+//              open: draft id,                                         the one last worked on
+//              study: { cards: { [card id]: { box, due, seen, right, miss } },  the carrels'
+//                       sessions, last } }                             spaced review (study.js)
+
+const PAPERS_KEPT = 60;
+const DRAFTS_KEPT = 20;
+const DRAFT_CODE_MAX = 20000;
+// ⚠ the same as src/school/papers.js: PAPER_KINDS, PAPER_TITLE_MAX, PAPER_BODY_MAX
+const PAPER_SHAPE = { kinds: ['code', 'page', 'notes', 'chapter'], titleMax: 80, bodyMax: 40000 };
+
+export function papers() {
+  return state.papers ?? [];
+}
+
+// A paper taken from the tray (or, one day, handed to him by another player):
+// its shape checked and tidied, an id and a time given if it has none (or an
+// id already in his papers), kept, and the oldest let go past PAPERS_KEPT.
+// Returns the paper as kept, or null if it is no paper at all.
+export function addPaper(p) {
+  if (!p || typeof p !== 'object' || !PAPER_SHAPE.kinds.includes(p.kind)) return null;
+  const list = (state.papers ??= []);
+  const taken = (id) => list.some((x) => x.id === id);
+  const at = new Date(p.printedAt);
+  const paper = {
+    id: typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) && !taken(p.id) ? p.id : `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+    kind: p.kind,
+    title: String(p.title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax) || 'A paper',
+    body: String(p.body ?? '').slice(0, PAPER_SHAPE.bodyMax),
+    ...(p.kind === 'code' ? { lang: p.lang === 'web' ? 'web' : 'js' } : {}),
+    author: typeof p.author === 'string' && p.author.trim() ? p.author.trim().slice(0, 40) : null,
+    printedAt: Number.isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(),
+    where: typeof p.where === 'string' && p.where.trim() ? p.where.trim().slice(0, 60) : 'Highstrand Library',
+  };
+  list.push(paper);
+  if (list.length > PAPERS_KEPT) list.splice(0, list.length - PAPERS_KEPT);
+  save();
+  emit('papers');
+  return paper;
+}
+
+export function removePaper(id) {
+  const list = state.papers;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  save();
+  emit('papers');
+  return true;
+}
+
+export function renamePaper(id, title) {
+  const p = papers().find((x) => x.id === id);
+  const t = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax);
+  if (!p || !t) return false;
+  p.title = t;
+  save();
+  emit('papers');
+  return true;
+}
+
+function libraryBook() {
+  state.library ??= {};
+  return state.library;
+}
+
+// the computers' drafts, as he left them
+export function drafts() {
+  return state.library?.drafts ?? [];
+}
+
+// A draft written or changed: a new one when it has no id (or an id not kept),
+// else that one. Returns the draft as kept (null when the drafts are full).
+export function keepDraft({ id = null, name, lang, code }) {
+  const book = libraryBook();
+  const list = (book.drafts ??= []);
+  let d = id ? list.find((x) => x.id === id) : null;
+  if (!d) {
+    if (list.length >= DRAFTS_KEPT) return null;
+    d = { id: `d${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}` };
+    list.push(d);
+  }
+  if (name !== undefined) d.name = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || d.name || 'Untitled';
+  d.name ??= 'Untitled';
+  if (lang !== undefined || !d.lang) d.lang = lang === 'web' ? 'web' : 'js';
+  if (code !== undefined || d.code === undefined) d.code = String(code ?? '').slice(0, DRAFT_CODE_MAX);
+  d.at = new Date().toISOString();
+  save();
+  return d;
+}
+
+export function removeDraft(id) {
+  const list = state.library?.drafts;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  if (state.library.open === id) delete state.library.open;
+  save();
+  return true;
+}
+
+export const draftsFull = () => drafts().length >= DRAFTS_KEPT;
+
+// the draft last worked on (the computer opens on it)
+export function openDraftId() {
+  return state.library?.open ?? null;
+}
+
+export function setOpenDraft(id) {
+  const book = libraryBook();
+  if (id) book.open = id;
+  else delete book.open;
+  save();
+}
+
+// the carrels' spaced review: each card's box and when it is due again
+export function studyProgress() {
+  return state.library?.study?.cards ?? {};
+}
+
+export function keepCard(id, entry) {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.cards ??= {};
+  book.study.cards[id] = entry;
+  save();
+}
+
+// a sitting finished (counted, for the carrel's word on how it goes)
+export function studySessionDone() {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.sessions = (book.study.sessions ?? 0) + 1;
+  book.study.last = todayStr();
+  save();
+  emit('library');
+}
+
+export function studySessions() {
+  return state.library?.study?.sessions ?? 0;
+}
+
 // ---------- the Proving Ground (the test world, ?test=1) ----------
 // Its console sets things no rule of the game does — a level, a streak, a
 // full purse. A command edits getState() by hand, then calls commit() to save

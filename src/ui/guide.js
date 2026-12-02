@@ -70,7 +70,9 @@ export function renderGuide(guideBody) {
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it`],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
+    ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
+    ['N · B', 'in class: your notebook · the board, written out'],
     ['Esc', 'close a panel, free the mouse'],
   ]
     .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
@@ -286,6 +288,18 @@ export function renderGuide(guideBody) {
     ${farmSection}
     ${marketSection}
     ${folkSection}
+    <div class="sheet-section">
+      <h2>The Roads &amp; Highstrand University</h2>
+      <p class="muted">The Map (M) shows the roads: east to Hollin Cross, the market town, and from there north
+      up the west shore of ${CONFIG.realm.lake} to Highstrand University on the summit of the Grimfells. You can walk
+      every road — home to the university takes ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds
+      on foot — but a horse is the fastest way: Hugh, the horse dealer at Hollin Cross, sells one for
+      ${CONFIG.travel.horse.price} coins. Coins buy the horse; they never buy virtue.</p>
+      <p class="muted">At the university the counselor at the gate helps you choose a major. The Hall of Computer
+      Science is open: sit at any desk and your professor teaches — real programming, done on the slate on your desk,
+      with homework for your own computer. Write notes in your notebook; ask anything, any time. A lesson heard
+      through can be logged on the Quest Board as a deed of Wisdom, the same as any other.</p>
+    </div>
     <div class="sheet-section">
       <h2>The Keys</h2>
       ${controls}

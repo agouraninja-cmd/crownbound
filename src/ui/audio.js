@@ -147,6 +147,26 @@ export const sfx = {
     noise({ dur: 0.08, gain: 0.14 * vol, freq: 480 + Math.random() * 120 });
   },
   reap: () => noise({ dur: 0.11, gain: 0.15, freq: 1700 + Math.random() * 300 }),
+  // water thrown up. size 0..1: a slap (a foot wading, a head breaking the
+  // surface) … a plunge (in off the rock): the bigger, the longer, lower and
+  // louder, with a gulp under it and drops falling back after
+  splash: (size = 0.5) => {
+    const s = Math.min(1, Math.max(0.05, size));
+    noise({ dur: 0.08 + 0.45 * s, gain: 0.12 + 0.3 * s, freq: 900 - 300 * s }); // the water's body thrown up
+    noise({ dur: 0.05 + 0.3 * s, gain: 0.06 + 0.14 * s, freq: 2600 + Math.random() * 400, when: 0.02 }); // the spray
+    if (s > 0.35) {
+      tone({ freq: 150, to: 45, dur: 0.18 + 0.2 * s, gain: 0.25 * s }); // the plunge's gulp
+      const drops = Math.round(3 + 5 * s);
+      for (let i = 0; i < drops; i++) {
+        tone({ freq: 900 + Math.random() * 900, to: 1500 + Math.random() * 700, dur: 0.04, gain: 0.05 * s, when: 0.25 + Math.random() * 0.5 * s });
+      }
+    }
+  },
+  // one stroke through the water: a soft swish (strength 0..1: treading … the crawl)
+  stroke: (strength = 0.6) => {
+    noise({ dur: 0.22, gain: 0.03 + 0.06 * strength, freq: 700 + Math.random() * 250 });
+    noise({ dur: 0.12, gain: 0.02 + 0.03 * strength, freq: 1600, when: 0.08 });
+  },
   // The bells of a crowning, rung in the opening's dream. They ring on a bus
   // of their own so the waking can cut them off mid-peal: the hush is returned.
   bells: () => {
