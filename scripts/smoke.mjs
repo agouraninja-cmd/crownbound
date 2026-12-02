@@ -7617,9 +7617,10 @@ try {
       await page.screenshot({ path: 'scripts/smoke-uni-slate.png' });
       // a question asked from the slate, with no key: the gentle line
       slate = true;
-      await page.evaluate(() => [...document.querySelectorAll('.slate-root button')].find((b) => /back to class|Done/i.test(b.textContent))?.click());
-      await wait(600);
-      await page.evaluate(() => [...document.querySelectorAll('.slate-root button, .sl-dialog button')].find((b) => /leave|back to class|yes/i.test(b.textContent))?.click());
+      // left without passing: Back to class, and yes to its question (the code is kept)
+      await page.click('.slate-root [data-act="leave"]');
+      await wait(800);
+      await page.click('[data-dlg="yes"]');
       want(await until(() => !document.querySelector('.slate-root'), null, 15000), 'the slate would not let him back to class');
       heard.push(...(await talkThrough((s) => {
         const r = s.replies;

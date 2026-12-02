@@ -84,7 +84,7 @@ function showBar(title, sub) {
       <div class="sc-bar-track"><div class="sc-bar-fill"></div></div>
     </div>
     <div class="sc-bar-tools">
-      <button class="sc-btn" data-act="ask" title="Ask your professor anything">Ask <kbd>Q</kbd> · hold <kbd>V</kbd></button>
+      <button class="sc-btn" data-act="ask" title="Ask your professor anything — Q, or hold V and speak">Ask <kbd>Q</kbd><kbd>V</kbd></button>
       <button class="sc-btn" data-act="notes" title="Your notebook">Notebook <kbd>N</kbd></button>
       <button class="sc-btn${prefs.board ? ' on' : ''}" data-act="board" title="The board, written out">Board <kbd>B</kbd></button>
       ${canSpeak() ? `<button class="sc-btn${prefs.readAloud ? ' on' : ''}" data-act="voice" title="The professor reads her lines aloud">Read aloud</button>` : ''}
@@ -178,10 +178,10 @@ async function answer(question, code = null) {
   return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
 }
 
-function askNow(first = '') {
+function askNow(first = '', { byV = false } = {}) {
   if (!live) return Promise.resolve();
   const T = teacherOf(live.room);
-  return openAsk({ teacher: T.short, onAsk: (q) => answer(q), first, log: live.asked.slice(-4) });
+  return openAsk({ teacher: T.short, onAsk: (q) => answer(q), first, log: live.asked.slice(-4), byV });
 }
 
 // Q, N, B and V while the class is in session (not while he is writing somewhere)
@@ -192,9 +192,8 @@ function onKey(e) {
   if (e.code === 'KeyV' && !e.repeat) {
     e.preventDefault();
     vHeld = true;
-    if (!askOpen()) askNow();
-    // the box is open now: talking goes straight into it
-    setTimeout(() => vHeld && holdV(true), 30);
+    if (!askOpen()) askNow('', { byV: true });
+    holdV(true); // the box is open now: talking goes straight into it
   } else if (e.code === 'KeyQ' && !e.repeat) {
     e.preventDefault();
     askNow();
@@ -254,7 +253,7 @@ async function teach(t, lesson, from = 0) {
   live.asked = [];
   const c = classById(lesson.id.split('-')[0]);
   const n = lessonsOf(c.id).indexOf(lesson) + 1;
-  showBar(`Lesson ${n}: ${lesson.title}`, `${c.code} · ${c.title} · ${T.short}`);
+  showBar(`Lesson ${n}: ${lesson.title}`, `${c.code} · ${T.short}`);
 
   // picking up where he left off: the last board is put back up first
   if (from > 0) {

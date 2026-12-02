@@ -79,11 +79,11 @@
   align-items: center;
   gap: 12px;
   padding: 8px 14px;
-  width: min(860px, calc(100vw - 500px)); /* clear of the HUD's bars at the left and the rank at the right */
+  width: min(940px, calc(100vw - 480px)); /* clear of the HUD's bars at the left and the rank at the right */
   min-width: min(560px, calc(100vw - 24px));
 }
 #sc-bar .sc-bar-title { flex: 1; min-width: 0; }
-#sc-bar .sc-bar-class { font-size: 13px; letter-spacing: 1.5px; font-variant: small-caps; color: var(--sc-teal-dark); }
+#sc-bar .sc-bar-class { font-size: 13px; letter-spacing: 1.5px; font-variant: small-caps; color: var(--sc-teal-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sc-bar .sc-bar-lesson { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sc-bar .sc-bar-track { height: 6px; margin-top: 5px; background: rgba(43, 32, 20, 0.15); border-radius: 3px; overflow: hidden; }
 #sc-bar .sc-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--sc-teal), var(--sc-gold)); transition: width 0.4s ease; }

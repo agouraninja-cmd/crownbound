@@ -17,7 +17,7 @@ let box = null; // { root, close, send, listenStart, listenStop }
 
 export const askOpen = () => box !== null;
 
-export function openAsk({ teacher = 'the professor', onAsk, first = '', log = [] }) {
+export function openAsk({ teacher = 'the professor', onAsk, first = '', log = [], byV: byVOpening = false }) {
   if (box) {
     if (first) box.send(first);
     return box.done;
@@ -90,6 +90,7 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
 
   // holding to talk: the words heard go straight to her as a question
   let live = null;
+  let byV = false; // the listening was begun by V held down (let go of V, it stops — wherever the focus is)
   function listenStart() {
     if (live || !voiceSupported()) return;
     root.querySelector('[data-mic]')?.classList.add('listening');
@@ -103,11 +104,16 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
         if (t) {
           heard.textContent = '';
           send(t);
-        } else if (heard.textContent === 'Listening…') heard.textContent = 'I didn’t catch that — hold V and try again, or type it.';
+          if (document.activeElement !== input) input.focus({ preventScroll: true });
+        } else {
+          if (heard.textContent === 'Listening…') heard.textContent = 'I didn’t catch that — hold V and try again, or type it.';
+          input.focus({ preventScroll: true }); // nothing heard: the box is his to type in
+        }
       },
     });
   }
   function listenStop() {
+    byV = false;
     live?.stop();
   }
   const mic = root.querySelector('[data-mic]');
@@ -133,26 +139,39 @@ export function openAsk({ teacher = 'the professor', onAsk, first = '', log = []
   root.querySelector('[data-close]').addEventListener('click', close);
   root.addEventListener('keydown', (e) => {
     e.stopPropagation(); // his words reach nothing else
+    // V held to talk: its repeats are not written into the box
+    if (e.code === 'KeyV' && byV) {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Enter' && e.target === input) send();
     if (e.key === 'Escape') close();
     // V held while not writing: talk
-    if (e.code === 'KeyV' && e.target !== input && !e.repeat) listenStart();
+    if (e.code === 'KeyV' && e.target !== input && !e.repeat) {
+      byV = true;
+      listenStart();
+    }
   });
   root.addEventListener('keyup', (e) => {
     e.stopPropagation();
-    if (e.code === 'KeyV' && e.target !== input) listenStop();
+    if (e.code === 'KeyV' && byV) listenStop();
   });
 
-  box = { root, close, send, listenStart, listenStop, done };
+  // begun by V from the game's keys: the box listens at once, and the focus waits till he lets go
+  const listenV = () => {
+    byV = true;
+    listenStart();
+  };
+  box = { root, close, send, listenStart, listenStop, listenV, done };
   if (first) send(first);
-  else setTimeout(() => input.focus(), 60);
+  else if (!byVOpening) setTimeout(() => input.focus(), 60);
   return done;
 }
 
 // V from the game's own keys while the box is open but not focused
 export function holdV(on) {
   if (!box) return;
-  if (on) box.listenStart();
+  if (on) box.listenV();
   else box.listenStop();
 }
 
