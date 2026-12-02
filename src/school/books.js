@@ -10,7 +10,7 @@
 //   compileBook(classId) → BOOK | null        (cached)
 //   chapterOf(lessonId)  → { book, chapter } | null
 //   chapterMarkdown(book, chapter) → text      the chapter's summary as Markdown (printed, downloaded)
-//   currentClass({ done, resume, track })      the class he is on, or should take next
+//   currentClass({ done, resume, track, major })  the class he is on, or should take next
 //   nextChapter(classId, done) → chapter index  the first chapter he has not heard (or null)
 //   FURTHER                                    the shelf of real books and courses beyond the game
 //
@@ -22,20 +22,20 @@
 //   { kind: 'summary' }                                     the chapter's last page (recap, words, homework)
 // EXTRA, one of:
 //   { kind: 'check', ask, replies, right, why }
-//   { kind: 'try', title, lang, prompt, starter, solution }
+//   { kind: 'try', title, lang, prompt, starter, solution }   lang 'js' | 'web' | 'write' (the writing desk's: prose)
 //   { kind: 'think', prompt, example }
 //   { kind: 'explain', ask, model }
 
-import { CLASSES, ROOMS, GEN_ED, classById } from './catalogue.js';
+import { CLASSES, ROOMS, GEN_ED, classById, majorById, classesOfHall } from './catalogue.js';
 import { lessonsOf, lessonById } from './lessons/index.js';
 
 // every shelf in the library: one a class, and the further-reading shelf
 export const SHELVES = [...CLASSES.map((c) => c.id), 'further'];
 
 // What the professor says that only makes sense in the room (her welcome, the
-// desk, the slate in front of him, tonight's homework, next time): left out of
-// the book, which is read anywhere, any time.
-const CLASSROOM = /\bslate\b|\b(?:your|any|grab a) desk\b|\bwelcome\b|\bnext time\b|\bsee you\b|\bhomework\b|\btonight\b|\b(?:lantern|tide|ivy|tower) room\b|questions so far/i;
+// desk, the slate or the writing desk in front of him, tonight's homework,
+// next time): left out of the book, which is read anywhere, any time.
+const CLASSROOM = /\bslate\b|\b(?:your|any|grab a) desk\b|\bwriting desk\b|\bwelcome\b|\bnext time\b|\bsee you\b|\bhomework\b|\btonight\b|\b(?:lantern|tide|ivy|tower|quill|hearth|rose|bell) room\b|questions so far/i;
 
 export const forTheBook = (line) => !CLASSROOM.test(String(line ?? ''));
 
@@ -45,8 +45,11 @@ function extraOf(step) {
     return { kind: 'check', ask: c.ask, replies: [...c.replies], right: c.right, why: c.why };
   }
   if (step.code) {
+    // (a writing exercise is a "Try it" too: lang 'write' — its starter and
+    // model answer are prose, never coloured as code)
     const x = step.code;
-    return { kind: 'try', title: x.title, lang: x.kind === 'web' ? 'web' : 'js', prompt: x.prompt, starter: x.starter ?? '', solution: x.solution ?? '' };
+    const lang = x.kind === 'web' ? 'web' : x.kind === 'write' ? 'write' : 'js';
+    return { kind: 'try', title: x.title, lang, prompt: x.prompt, starter: x.starter ?? '', solution: x.solution ?? '' };
   }
   if (step.note) return { kind: 'think', prompt: step.note.prompt, example: step.note.example ?? '' };
   if (step.explain) return { kind: 'explain', ask: step.explain.ask, model: step.explain.model ?? '' };
@@ -145,8 +148,10 @@ const finished = (classId, heard) => {
 
 // The class he is on: the one he left a lesson of; else one begun and not
 // finished; else the first he has not finished whose classes-to-take-first he
-// has (general education begins with its own two). null: every class heard.
-export function currentClass({ done = [], resume = null, track = null } = {}) {
+// has (general education begins with its own two; a major in an open hall —
+// `major`, as the save keeps it — with its own hall's classes). null: every
+// class heard.
+export function currentClass({ done = [], resume = null, track = null, major = null } = {}) {
   const heard = new Set(done);
   const left = resume?.lesson ? String(resume.lesson).split('-')[0] : null;
   if (left && classById(left)) return left;
@@ -154,10 +159,13 @@ export function currentClass({ done = [], resume = null, track = null } = {}) {
     const n = lessonsOf(c.id).filter((l) => heard.has(l.id)).length;
     if (n > 0 && !finished(c.id, heard)) return c.id;
   }
-  const order = track === 'gened' ? [...GEN_ED.start, ...CLASSES.map((c) => c.id)] : CLASSES.map((c) => c.id);
+  const all = CLASSES.map((c) => c.id);
+  const hall = majorById(major)?.open ? majorById(major).hallId : null;
+  const order = hall ? [...classesOfHall(hall).map((c) => c.id), ...all] : track === 'gened' ? [...GEN_ED.start, ...all] : all;
   for (const id of order) {
     const c = classById(id);
-    if (c && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
+    // (a class whose lessons are not on the shelf yet is nobody's class now)
+    if (c && lessonsOf(id).length && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
   }
   return null;
 }
@@ -286,6 +294,108 @@ export const FURTHER = [
     id: 'github-pages', goes: 'cs303', kind: 'Guide', title: 'GitHub Pages', author: 'GitHub',
     why: 'Put your site on the internet for free, straight from a GitHub repository.',
     url: 'https://docs.github.com/en/pages',
+  },
+
+  // the Scriptorium's classes
+  {
+    id: 'elements-of-style', goes: 'eng101', kind: 'Book', title: 'The Elements of Style', author: 'William Strunk Jr. (Project Gutenberg)',
+    why: 'The famous little rulebook — omit needless words, use the active voice. Free, short, and still right.',
+    url: 'https://www.gutenberg.org/ebooks/37134',
+  },
+  {
+    id: 'orwell-politics', goes: 'eng101', kind: 'Essay', title: 'Politics and the English Language', author: 'George Orwell (The Orwell Foundation)',
+    why: 'Orwell’s six rules for clear English, in a short essay writers still quote today.',
+    url: 'https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/',
+  },
+  {
+    id: 'hemingway-editor', goes: 'eng101', kind: 'Tool', title: 'Hemingway Editor', author: 'Hemingway App',
+    why: 'Paste in your writing: it marks long sentences, the passive voice and words you can cut.',
+    url: 'https://hemingwayapp.com/',
+  },
+  {
+    id: 'unc-writing-center', goes: 'eng102', kind: 'Guide', title: 'Tips & Tools', author: 'The Writing Center, UNC Chapel Hill',
+    why: 'Short, clear handouts on every part of an essay: the thesis, the argument, introductions, conclusions.',
+    url: 'https://writingcenter.unc.edu/tips-and-tools/',
+  },
+  {
+    id: 'paul-graham-essays', goes: 'eng102', kind: 'Essays', title: 'Essays', author: 'Paul Graham',
+    why: 'Plain, sharp essays on startups and thinking by a company founder — each one argues one thing.',
+    url: 'https://paulgraham.com/articles.html',
+  },
+  {
+    id: 'poetry-glossary', goes: 'eng103', kind: 'Guide', title: 'Glossary of Poetic Terms', author: 'Poetry Foundation',
+    why: 'Metaphor, tone, imagery, theme — every term a close reader needs, each with examples.',
+    url: 'https://www.poetryfoundation.org/learn/glossary-terms',
+  },
+  {
+    id: 'gutenberg', goes: 'eng103', kind: 'Library', title: 'Project Gutenberg', author: 'Project Gutenberg volunteers',
+    why: 'Over seventy thousand classic books, free to read and download. Practice close reading on any of them.',
+    url: 'https://www.gutenberg.org/',
+  },
+  {
+    id: 'khan-grammar', goes: 'eng104', kind: 'Course', title: 'Grammar', author: 'Khan Academy',
+    why: 'Short videos and practice on every grammar point, from punctuation to agreement.',
+    url: 'https://www.khanacademy.org/humanities/grammar',
+  },
+  {
+    id: 'purdue-owl', goes: 'eng104', kind: 'Guide', title: 'Purdue Online Writing Lab (OWL)', author: 'Purdue University',
+    why: 'The guide college students use: grammar, punctuation, and how to write almost anything.',
+    url: 'https://owl.purdue.edu/',
+  },
+  {
+    id: 'owl-mla', goes: 'eng201', kind: 'Guide', title: 'MLA Formatting and Style Guide', author: 'Purdue Online Writing Lab',
+    why: 'How to format a paper and cite almost any source in MLA, with examples. APA is there too.',
+    url: 'https://owl.purdue.edu/owl/research_and_citation/mla_style/mla_formatting_and_style_guide/mla_formatting_and_style_guide.html',
+  },
+  {
+    id: 'google-scholar', goes: 'eng201', kind: 'Tool', title: 'Google Scholar', author: 'Google',
+    why: 'Search scholarly articles and books. Its “Cite” button gives you the citation in MLA or APA.',
+    url: 'https://scholar.google.com/',
+  },
+  {
+    id: 'mailchimp-style', goes: 'eng202', kind: 'Guide', title: 'Content Style Guide', author: 'Mailchimp',
+    why: 'A real company’s free guide to writing for customers: voice and tone, email, and plain words.',
+    url: 'https://styleguide.mailchimp.com/',
+  },
+  {
+    id: 'indeed-career', goes: 'eng202', kind: 'Guide', title: 'Career Guide', author: 'Indeed',
+    why: 'Free, practical guides and samples for résumés, cover letters and interviews.',
+    url: 'https://www.indeed.com/career-advice',
+  },
+  {
+    id: 'writing-excuses', goes: 'eng203', kind: 'Podcast', title: 'Writing Excuses', author: 'Brandon Sanderson, Mary Robinette Kowal and friends',
+    why: 'Short episodes on the craft of story — character, scene, dialogue, revision — by working novelists.',
+    url: 'https://writingexcuses.com/',
+  },
+  {
+    id: 'logical-fallacies', goes: 'eng301', kind: 'Guide', title: 'Your Logical Fallacy Is', author: 'School of Thought',
+    why: 'The common fallacies, each on one card with an example — learn to spot them and answer them.',
+    url: 'https://yourlogicalfallacyis.com/',
+  },
+  {
+    id: 'ted-talks', goes: 'eng301', kind: 'Talks', title: 'TED Talks', author: 'TED',
+    why: 'Thousands of short talks to study: how great speakers open, build an argument, and land the end.',
+    url: 'https://www.ted.com/talks',
+  },
+  {
+    id: 'shakespeare', goes: 'eng302', kind: 'Book', title: 'The Complete Works of William Shakespeare', author: 'Project Gutenberg',
+    why: 'Every play and poem, free. Read a scene out loud — it was written to be heard.',
+    url: 'https://www.gutenberg.org/ebooks/100',
+  },
+  {
+    id: 'dubliners', goes: 'eng302', kind: 'Book', title: 'Dubliners', author: 'James Joyce (Project Gutenberg)',
+    why: 'Fifteen short stories, free to read: a master class in showing instead of telling.',
+    url: 'https://www.gutenberg.org/ebooks/2814',
+  },
+  {
+    id: 'oped-project', goes: 'eng303', kind: 'Guide', title: 'The OpEd Project', author: 'The OpEd Project',
+    why: 'Guides to writing an op-ed and pitching it to an editor, from people who train new voices.',
+    url: 'https://www.theopedproject.org/',
+  },
+  {
+    id: 'write-usefully', goes: 'eng303', kind: 'Essay', title: 'How to Write Usefully', author: 'Paul Graham',
+    why: 'A short essay on what makes writing worth reading: true, important, and as clear as you can make it.',
+    url: 'https://paulgraham.com/useful.html',
   },
 ];
 

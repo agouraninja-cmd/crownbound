@@ -9,7 +9,7 @@ import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
 import { speak, hush, canSpeak } from './voice.js';
 import { SCHOOL } from './session.js';
-import { askTeacher, reviewExplanation, teacherReady, NO_ANSWER } from '../ai/teacher.js';
+import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
 import {
   school, lessonDone, finishLesson, resumeAt, keepPlace, savedCode, keepCode, tallyCheck,
   keepQuestion, metProfessor, meetProfessor, heroName, postDaily, calendarDays,
@@ -22,7 +22,10 @@ import {
 // front written up as she goes (and copied, readable, onto the board card at
 // the side of the screen), quick questions to answer, notes to write in his
 // own words, an idea to explain back, problems worked on the slate on his
-// desk (computer.js, full screen), and pauses for his questions. At the end:
+// desk (computer.js, full screen) — or, in an English class, pieces written at
+// his writing desk (writer.js, opened through the same openSlate, where the
+// professor reads his draft: teacher.js reviewWriting) — and pauses for his
+// questions. At the end:
 // what to remember, the homework — onto the Quest Board if he likes — and,
 // the first time through, the lesson itself logged as a deed of Wisdom.
 //
@@ -34,7 +37,7 @@ import {
 //   holdClass({ room, classroom, scholar, openSlate, logDeed }) → Promise<boolean>
 //       room: the room's id ('wren', …) · classroom: campus.classrooms[room] (its board)
 //       scholar: the professor's figure (turned to the board as she writes)
-//       openSlate(exercise, opts) → Promise<{ passed, code }> (computer.js)
+//       openSlate(exercise, opts) → Promise<{ passed, code }> (computer.js; a 'write' exercise opens the writing desk)
 //       logDeed(text) → { ok, why? }: today's deed posted and done (main.js knows the board)
 //   speakingNow()   the room whose professor is mid-line (her lips, main.js)
 //   inClass()
@@ -343,31 +346,48 @@ async function explain(say, lesson, x, T) {
   await say(`Here’s how I’d put it: ${x.model}`);
 }
 
+// A problem worked at his desk: the slate for code, the writing desk for a
+// writing exercise (kind 'write') — the same door (openSlate) for both.
 async function exercise(say, lesson, i, x, c, n) {
+  const write = x.kind === 'write';
+  const desk = write ? 'my writing desk' : 'my slate';
   const was = savedCode(lesson.id, i);
-  const r = await say(`${was?.passed ? 'You solved this one before' : 'Time for your slate'}: “${x.title}”.`, { replies: [was?.passed ? 'Open my slate again' : 'Open my slate', 'Skip it for now'] });
+  const r = await say(`${was?.passed ? (write ? 'You finished this one before' : 'You solved this one before') : write ? 'Time to write, at your writing desk' : 'Time for your slate'}: “${x.title}”.`, { replies: [was?.passed ? `Open ${desk} again` : `Open ${desk}`, 'Skip it for now'] });
   if (r === 1) {
     await say('All right. It will be waiting in this lesson when you come back.');
     return;
   }
+  const T = teacherOf(live.room);
   const res = await live.openSlate(x, {
     heading: `${c.code} · Lesson ${n} — ${lesson.title}`,
     saved: was?.code ?? null,
-    teacher: ROOMS[live.room].teacher.short,
+    teacher: T.short,
     onSave: (code) => keepCode(lesson.id, i, code, false),
     onAsk: async (q, code) => {
       const a = await answer(q, code);
       return a.text ?? a.said;
     },
+    // the writing desk's "Ask the professor": a reading of his draft
+    onReview: write ? (text) => readDraft(T, lesson, x, text) : undefined,
     onNotebook: () => openNotebook(),
   });
   keepCode(lesson.id, i, res?.code ?? was?.code ?? '', !!res?.passed);
   if (res?.passed) {
     sfx.levelUp();
-    await say(x.after ?? 'Well done. That’s real code, and you wrote it.');
+    await say(x.after ?? (write ? 'Well done. That’s real writing, and it’s yours.' : 'Well done. That’s real code, and you wrote it.'));
   } else {
-    await say('That’s all right — your code is kept. Come back to it whenever you like.');
+    await say(`That’s all right — your ${write ? 'draft' : 'code'} is kept. Come back to it whenever you like.`);
   }
+}
+
+// the professor reads what he wrote (teacher.js reviewWriting); kept in the notebook's questions
+async function readDraft(T, lesson, x, text) {
+  const r = await reviewWriting({ teacher: T, lesson: lessonFacts(), exercise: x, text });
+  if (r.why === 'nokey') return { text: null, said: 'I can read your drafts once the Sage’s key is set in the Tome. Until then, the checks and the model answer will guide you.' };
+  if (!r.text) return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
+  keepQuestion({ lesson: lesson.id, q: `Please read my draft of “${x.title}”.`, a: r.text });
+  if (prefs.readAloud) speak(r.text, { woman: T.woman });
+  return r;
 }
 
 async function finish(say, lesson, c, n) {
@@ -383,7 +403,8 @@ async function finish(say, lesson, c, n) {
   showCard({ title: 'Homework', html: `<p><b>${esc(hw.deed)}</b></p>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener" style="color:#e6c06a">${esc(hw.link)}</a></p>` : ''}` });
   const first = finishLesson(lesson.id);
   setProgress(1);
-  const hr = await say(`Your homework, on your own computer: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
+  const where = /english/i.test(teacherOf(live.room).subject ?? '') ? 'for real, outside the game' : 'on your own computer';
+  const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
   if (hr < 2) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
@@ -454,6 +475,12 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
           if (r === 1) continue;
         }
         const all = lessonsOf(cls.id);
+        if (!all.length) {
+          // (a class in the catalogue whose lessons are not on the shelf yet)
+          const r = await say(`${cls.code}’s lessons are still being written. Come back to it soon.`, { replies: classes.length > 1 ? ['Choose another class', 'Nothing today — I’ll get up'] : ['Nothing today — I’ll get up'] });
+          if (r === 0 && classes.length > 1) continue;
+          return;
+        }
         const resume = school()?.resume;
         const inProgress = resume && all.find((l) => l.id === resume.lesson);
         const next = all.find((l) => !lessonDone(l.id)) ?? all[0];

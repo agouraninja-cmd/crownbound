@@ -15,7 +15,7 @@
 //   code      'CS 101' — as the board and the catalogue print it
 //   title     its name
 //   level     'basic' | 'intermediate' | 'advanced'
-//   room      the classroom it is taught in (ROOMS, below)
+//   room      the classroom it is taught in (ROOMS, below; the room says which hall)
 //   needs     class ids to finish first (the counselor and the board both say so)
 //   blurb     one or two sentences: what it is
 //   learn     what you can do at the end of it, three or four of them
@@ -38,37 +38,91 @@ export const LEVELS = [
   { id: 'advanced', name: 'Advanced', floor: 'upstairs' },
 ];
 
-// The Hall of Computer Science's four classrooms, and who teaches in each.
-// `floor` 0 is the ground floor, 1 upstairs. The teachers' looks are in
-// src/scene/campus/ (their figures); this is only who they are.
+// The halls that teach: their names as the counselor, the catalogue and the
+// waymark say them. A major's hall is MAJORS[].hallId; a class's is its room's.
+//   name    'the Hall of Computer Science' — in a sentence
+//   also    another name it goes by (the Scriptorium is the Hall of English)
+//   short   the name to use the second time
+//   where   how to find it from the Great Lawn, in a sentence
+//   mark    optional: how to know it when you see it
+//   catalogue  optional: where its course catalogue hangs
+export const HALLS = {
+  cs: { name: 'the Hall of Computer Science', short: 'the CS hall', where: 'east across the Great Lawn', subject: 'Computer Science',
+    mark: 'the one with the copper dome', catalogue: 'on the back wall of its entrance hall, under the gallery' },
+  en: { name: 'the Scriptorium', also: 'the Hall of English', short: 'the Scriptorium', where: 'west of the Great Lawn, up the stone steps', subject: 'English' },
+};
+
+// The classrooms, four a hall, and who teaches in each. `hall` is HALLS' key;
+// `floor` 0 is the ground floor, 1 upstairs; `subject` is what the professor
+// teaches (the AI professor's charge follows it: src/ai/teacher.js). The
+// teachers' looks are in src/scene/campus/ (their figures); this is only who
+// they are.
 export const ROOMS = {
   wren: {
     name: 'the Lantern Room',
+    hall: 'cs',
     floor: 0,
-    teacher: { name: 'Professor Ada Wren', short: 'Professor Wren', woman: true,
+    teacher: { name: 'Professor Ada Wren', short: 'Professor Wren', woman: true, subject: 'Computer Science',
       about: 'Teaches the first programming classes. Patient, quick to laugh, and fond of saying that every expert was once a beginner who kept going.',
       hello: 'I teach the first programming classes. Every expert you will ever meet was once a beginner who kept going — remember that on the hard days.' },
   },
   hale: {
     name: 'the Tide Room',
+    hall: 'cs',
     floor: 0,
-    teacher: { name: 'Professor Tomas Hale', short: 'Professor Hale', woman: false,
+    teacher: { name: 'Professor Tomas Hale', short: 'Professor Hale', woman: false, subject: 'Computer Science',
       about: 'Teaches how the web works and the tools programmers use every day. Built websites for twenty years before he came up the mountain.',
       hello: 'I built websites for twenty years before I came up the mountain. Now I teach how the web works, and the tools every programmer uses.' },
   },
   calder: {
     name: 'the Ivy Room',
+    hall: 'cs',
     floor: 1,
-    teacher: { name: 'Professor Iris Calder', short: 'Professor Calder', woman: true,
+    teacher: { name: 'Professor Iris Calder', short: 'Professor Calder', woman: true, subject: 'Computer Science',
       about: 'Teaches data, databases and building real web apps. Believes the best way to understand a thing is to build a small one.',
       hello: 'I teach data, databases and building real web apps. The best way to understand a thing is to build a small one — so we build a lot.' },
   },
   okafor: {
     name: 'the Tower Room',
+    hall: 'cs',
     floor: 1,
-    teacher: { name: 'Professor Bram Okafor', short: 'Professor Okafor', woman: false,
+    teacher: { name: 'Professor Bram Okafor', short: 'Professor Okafor', woman: false, subject: 'Computer Science',
       about: 'Teaches the advanced classes: algorithms, building with AI, and the capstone. Asks “why?” more than any other teacher on the mountain.',
       hello: 'I teach the advanced classes: algorithms, building with AI, and the capstone. Fair warning — I will ask you “why?” a great deal.' },
+  },
+
+  // the Scriptorium (the Hall of English)
+  marsh: {
+    name: 'the Quill Room',
+    hall: 'en',
+    floor: 0,
+    teacher: { name: 'Professor Elena Marsh', short: 'Professor Marsh', woman: true, subject: 'English',
+      about: 'Teaches the first writing and reading classes. Warm, and exacting about clarity: she says clear writing is clear thinking, and she means it.',
+      hello: 'I teach the first writing classes. My one rule: clear writing is clear thinking. By the end, people will understand you the first time.' },
+  },
+  abara: {
+    name: 'the Hearth Room',
+    hall: 'en',
+    floor: 0,
+    teacher: { name: 'Professor Desmond Abara', short: 'Professor Abara', woman: false, subject: 'English',
+      about: 'Teaches the essay and the grammar that matters. Was a newspaper editor for twenty years, and still cuts every word that is not working.',
+      hello: 'I edited a newspaper for twenty years. Now I teach the essay and the grammar that matters — and I still cut every word that isn’t working.' },
+  },
+  vale: {
+    name: 'the Rose Room',
+    hall: 'en',
+    floor: 1,
+    teacher: { name: 'Professor Iris Vale', short: 'Professor Vale', woman: true, subject: 'English',
+      about: 'Teaches research, writing for work and creative writing. Wrote for magazines and for businesses before she came up the mountain.',
+      hello: 'I wrote for magazines and businesses before I came up here. I teach research, writing for work, and stories — the writing that gets read.' },
+  },
+  thorne: {
+    name: 'the Bell Room',
+    hall: 'en',
+    floor: 1,
+    teacher: { name: 'Professor Julian Thorne', short: 'Professor Thorne', woman: false, subject: 'English',
+      about: 'Teaches rhetoric, the great works and the capstone. Was once a speechwriter, and listens to how a sentence sounds as much as what it says.',
+      hello: 'I was a speechwriter once. I teach persuasion, the great works, and the capstone — and I will ask you to read your sentences out loud.' },
   },
 };
 
@@ -133,13 +187,76 @@ export const CLASSES = [
     learn: ['Turn an idea into a plan', 'Build it in small working steps', 'Test it and fix what breaks', 'Launch it and get feedback'],
     world: 'You leave with something real you built and launched — the best proof of skill there is.',
   },
+
+  // the Scriptorium (the Hall of English): writing that gets read, and reading that goes deep
+  {
+    id: 'eng101', lessons: 5, code: 'ENG 101', title: 'Writing Clearly', level: 'basic', room: 'marsh', needs: [],
+    blurb: 'Your first writing class. Sentences that say one thing well: one idea at a time, active voice, strong verbs, no clutter, and paragraphs with a point.',
+    learn: ['Write sentences that carry one idea each', 'Choose the active voice and strong verbs', 'Cut the words that add nothing', 'Build a paragraph around one point'],
+    world: 'Every email, report and text message you send is read by someone busy. Clear writing gets read, believed and answered.',
+  },
+  {
+    id: 'eng102', lessons: 5, code: 'ENG 102', title: 'The Essay', level: 'basic', room: 'abara', needs: [],
+    blurb: 'How an essay is built: a thesis worth arguing, a plan, topic sentences, evidence explained, a strong start and finish — and revising.',
+    learn: ['Write a thesis you can defend', 'Plan an essay before you draft it', 'Back each point with evidence and explain it', 'Revise a draft into a better one'],
+    world: 'Every class paper, scholarship essay and business case is an essay underneath. Learn the shape once and use it everywhere.',
+  },
+  {
+    id: 'eng103', lessons: 5, code: 'ENG 103', title: 'Reading Closely', level: 'basic', room: 'marsh', needs: [],
+    blurb: 'Read like a writer: annotate as you go, tell a summary from an analysis, find the theme, and notice what figurative language is doing.',
+    learn: ['Read actively, with a pen in hand', 'Summarize a text fairly and briefly', 'Analyze how a text makes its point', 'Spot theme, metaphor and tone'],
+    world: 'Contracts, reports, news and textbooks all reward the reader who reads closely — and punish the one who skims.',
+  },
+  {
+    id: 'eng104', lessons: 5, code: 'ENG 104', title: 'Grammar That Matters', level: 'basic', room: 'abara', needs: [],
+    blurb: 'Only the rules that actually trip people up: fragments, run-ons and comma splices, agreement, commas, apostrophes, and the words everyone mixes up.',
+    learn: ['Fix fragments, run-ons and comma splices', 'Make subjects and verbs agree', 'Use commas and apostrophes correctly', 'Tell its from it’s, affect from effect, and the rest'],
+    world: 'One grammar slip in a cover letter or a client email costs trust. These few rules cover most of the mistakes people notice.',
+  },
+  {
+    id: 'eng201', lessons: 5, code: 'ENG 201', title: 'Research & Argument', level: 'intermediate', room: 'vale', needs: ['eng102'],
+    blurb: 'Find good sources and judge them, quote and paraphrase fairly, cite in MLA or APA, and build an argument that answers the other side.',
+    learn: ['Find and judge sources', 'Quote, paraphrase and summarize without plagiarizing', 'Cite in MLA and APA', 'Build an argument and answer a counterargument'],
+    world: 'Research papers, market research and any decision worth defending all run on the same skill: evidence, fairly used.',
+  },
+  {
+    id: 'eng202', lessons: 5, code: 'ENG 202', title: 'Writing for Work', level: 'intermediate', room: 'vale', needs: ['eng101'],
+    blurb: 'The writing that runs a business: professional email, memos and reports, proposals, a résumé and cover letter, and copy that persuades.',
+    learn: ['Write an email that gets a fast reply', 'Write a memo or short report', 'Pitch a proposal', 'Write a résumé and a cover letter'],
+    world: 'This is the writing you will do every working day — in an internship, a job, or a company of your own.',
+  },
+  {
+    id: 'eng203', lessons: 5, code: 'ENG 203', title: 'Creative Writing', level: 'intermediate', room: 'vale', needs: ['eng101'],
+    blurb: 'How stories work: shape, character, scene and dialogue, showing instead of telling, and revising a story until it lands.',
+    learn: ['Shape a story with a beginning, middle and end', 'Build a character people believe', 'Write a scene with dialogue', 'Show instead of tell'],
+    world: 'Stories sell products, win interviews and hold a room. The craft of a story works in a pitch as well as on a page.',
+  },
+  {
+    id: 'eng301', lessons: 5, code: 'ENG 301', title: 'Rhetoric & Persuasion', level: 'advanced', room: 'thorne', needs: ['eng102'],
+    blurb: 'The art of persuading: ethos, pathos and logos, audience and purpose, structuring a speech, the pitch, spotting fallacies, and delivery.',
+    learn: ['Persuade with ethos, pathos and logos', 'Shape a message for its audience', 'Structure and deliver a short speech or pitch', 'Spot a fallacy and answer it'],
+    world: 'Every pitch to an investor, a buyer or a boss is rhetoric. So is every ad you see — this teaches you to use it and to see through it.',
+  },
+  {
+    id: 'eng302', lessons: 5, code: 'ENG 302', title: 'Great Works', level: 'advanced', room: 'thorne', needs: ['eng103'],
+    blurb: 'Read the great works with confidence: how to read a poem, a Shakespeare scene, a short story and a novel — and write a short analysis of one.',
+    learn: ['Read a poem line by line', 'Follow a Shakespeare scene', 'Analyze a short story and a novel', 'Write a short literary analysis'],
+    world: 'The great works are where people have thought hardest about people. Reading them makes you a sharper reader of everyone.',
+  },
+  {
+    id: 'eng303', lessons: 5, code: 'ENG 303', title: 'Capstone: Your Portfolio', level: 'advanced', room: 'thorne', needs: ['eng201', 'eng202'],
+    blurb: 'Plan a portfolio of your best writing, write a personal essay and an op-ed, workshop and revise them, and publish.',
+    learn: ['Plan a portfolio', 'Write a personal essay', 'Write an op-ed that argues one thing', 'Workshop, revise and publish your work'],
+    world: 'You leave with a portfolio of real, published writing — proof of skill for any job, application or client.',
+  },
 ];
 
 // The majors the counselor offers: the real subjects, each with the hall it
-// will be taught in. Only Computer Science's hall is open; the rest are
-// being built (their plots on the campus have scaffolding and a sign).
+// will be taught in. Computer Science and English are open (`hallId`: HALLS'
+// key); the rest are being built (their plots on the campus have scaffolding
+// and a sign).
 export const MAJORS = [
-  { id: 'cs', name: 'Computer Science', hall: 'the Hall of Computer Science', open: true,
+  { id: 'cs', name: 'Computer Science', hall: 'the Hall of Computer Science', hallId: 'cs', open: true,
     about: 'How to make computers do useful things: programming, data, the web, algorithms and AI.',
     likes: ['build', 'puzzle', 'tech'] },
   { id: 'business', name: 'Business Administration', hall: 'the Hall of Commerce', open: false,
@@ -160,21 +277,21 @@ export const MAJORS = [
   { id: 'psychology', name: 'Psychology', hall: 'the Hall of Minds', open: false,
     about: 'Why people think, feel and act the way they do.',
     likes: ['people', 'why'] },
-  { id: 'english', name: 'English & Writing', hall: 'the Scriptorium', open: false,
-    about: 'Reading closely and writing clearly — stories, essays and arguments.',
+  { id: 'english', name: 'English & Writing', hall: 'the Scriptorium', hallId: 'en', open: true,
+    about: 'Reading closely and writing clearly — essays, research, writing for work, stories and persuasion.',
     likes: ['create', 'people'] },
   { id: 'art', name: 'Art & Design', hall: 'the Painted Hall', open: false,
     about: 'Making things that look and work beautifully: drawing, design and visual craft.',
     likes: ['create', 'build'] },
 ];
 
-// General education: a taste of many subjects before choosing. Until the other
-// halls open, its first courses are the two open to every first-year in the
-// Hall of Computer Science.
+// General education: a taste of many subjects before choosing. Its first
+// courses are one from each open hall: writing first (every major writes),
+// then programming.
 export const GEN_ED = {
   name: 'General Education',
-  about: 'A taste of many subjects before you choose one. Most students take a few general education classes whatever their major.',
-  start: ['cs101', 'cs103'],
+  about: 'A taste of many subjects before you choose one. Most students take some general education, whatever their major.',
+  start: ['eng101', 'cs101'],
 };
 
 // The counselor's help in choosing: a few questions, each reply adding to the
@@ -211,3 +328,20 @@ export const PICKING = [
 
 export const classById = (id) => CLASSES.find((c) => c.id === id) ?? null;
 export const majorById = (id) => MAJORS.find((m) => m.id === id) ?? null;
+
+// which hall a class is taught in ('cs' | 'en'), a hall's classes and its rooms
+export const hallOfClass = (id) => ROOMS[classById(id)?.room]?.hall ?? null;
+export const classesOfHall = (hall) => CLASSES.filter((c) => ROOMS[c.room]?.hall === hall);
+export const roomsOfHall = (hall) => Object.keys(ROOMS).filter((r) => ROOMS[r].hall === hall);
+
+// The first class for a student: an open major's own first class (the first
+// of its hall's), else general education's first. { major } as the save keeps
+// it (state.js school()).
+export function firstClassFor({ major = null } = {}) {
+  const m = majorById(major);
+  if (m?.open && m.hallId) return classesOfHall(m.hallId)[0]?.id ?? GEN_ED.start[0];
+  return GEN_ED.start[0];
+}
+
+// The hall a student is pointed to ('cs' | 'en'): the hall of his first class.
+export const hallFor = (book) => hallOfClass(firstClassFor(book ?? {})) ?? 'cs';

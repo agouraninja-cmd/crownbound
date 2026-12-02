@@ -5,14 +5,21 @@
 //   node scripts/lessons-check.mjs cs101 cs201
 // Exits 1 on any problem, listing each. Web exercises' tests need a page to
 // run in: here only their shape is checked (the slate itself runs them).
+// Writing exercises (kind 'write', the writing desk) are judged by the desk's
+// own file, src/school/writecheck.js: each test's shape is checked, the
+// model answer must pass every test, and the starter must not pass them all.
 //
 // runJs() below is the same judgment the slate makes (src/school/runner.js):
 // the code is run once with console.log caught, then each `run` expression is
 // evaluated in the code's own scope. Keep the two in step.
-import { existsSync } from 'node:fs';
+//
+// Imported (the slate's bench does, for runJs; the writer's for
+// checkExercise), it checks nothing by itself: only run as a script.
+import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { CLASSES } from '../src/school/catalogue.js';
+import { judgeWriting, writeTestProblems } from '../src/school/writecheck.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const wanted = process.argv.slice(2);
@@ -98,12 +105,31 @@ function checkBoard(b, where, bad) {
   }
 }
 
-function checkExercise(x, where, bad) {
+// a writing exercise (the writing desk): the tests' shapes, then the model
+// answer judged by the desk's own judgment, and the starter
+function checkWriting(x, where, bad) {
+  if (typeof x.solution !== 'string' || !x.solution.trim()) bad.push(`${where}: a writing exercise needs a model answer (solution)`);
+  if (x.review !== undefined && (typeof x.review !== 'string' || !x.review.trim())) bad.push(`${where}: review, if given, is a line of words`);
+  let shapes = 0;
+  for (const t of x.tests) {
+    const p = writeTestProblems(t);
+    shapes += p.length;
+    for (const w of p) bad.push(`${where}: ${w}`);
+  }
+  if (shapes || typeof x.solution !== 'string') return;
+  const good = judgeWriting(x.solution, x.tests);
+  for (const r of good.results) if (!r.pass) bad.push(`${where}: the model answer fails "${r.name}" — ${r.why}`);
+  const start = judgeWriting(x.starter ?? '', x.tests);
+  if (start.results.every((r) => r.pass)) bad.push(`${where}: the starter already passes every test`);
+}
+
+export function checkExercise(x, where, bad) {
   for (const k of ['title', 'kind', 'prompt', 'tests', 'hints', 'solution']) if (x[k] === undefined) bad.push(`${where}: exercise lacks ${k}`);
-  if (!['js', 'web'].includes(x.kind)) bad.push(`${where}: kind must be js or web`);
+  if (!['js', 'web', 'write'].includes(x.kind)) bad.push(`${where}: kind must be js, web or write`);
   if (typeof x.starter !== 'string') bad.push(`${where}: starter must be a string`);
   if (!Array.isArray(x.tests) || !x.tests.length) return bad.push(`${where}: no tests`);
   if (!Array.isArray(x.hints) || x.hints.length < 2) bad.push(`${where}: give at least two hints`);
+  if (x.kind === 'write') return checkWriting(x, where, bad);
   for (const t of x.tests) {
     if (!t.name) bad.push(`${where}: a test has no name`);
     const kinds = x.kind === 'js' ? ['logs', 'run', 'uses'] : ['query', 'uses'];
@@ -163,34 +189,48 @@ function checkLesson(l, classId, n, bad) {
   return kinds;
 }
 
-const bad = [];
-let lessons = 0;
-let exercises = 0;
-for (const id of ids) {
-  const file = `${root}src/school/lessons/${id}.js`;
-  if (!existsSync(file)) {
-    if (wanted.length) bad.push(`${id}: no file ${file}`);
-    continue;
+async function main() {
+  const bad = [];
+  let lessons = 0;
+  let exercises = 0;
+  let writing = 0;
+  for (const id of ids) {
+    const file = `${root}src/school/lessons/${id}.js`;
+    if (!existsSync(file)) {
+      if (wanted.length) bad.push(`${id}: no file ${file}`);
+      continue;
+    }
+    const mod = await import(pathToFileURL(file).href);
+    const list = mod[id.toUpperCase()];
+    if (!Array.isArray(list) || !list.length) {
+      bad.push(`${id}: the file must export ${id.toUpperCase()} as a non-empty array of lessons`);
+      continue;
+    }
+    const meant = CLASSES.find((c) => c.id === id)?.lessons;
+    if (meant !== undefined && meant !== list.length) bad.push(`${id}: the catalogue says ${meant} lessons, the file has ${list.length}`);
+    list.forEach((l, i) => {
+      const kinds = checkLesson(l, id, i + 1, bad);
+      lessons++;
+      exercises += kinds.code ?? 0;
+      writing += (l.steps ?? []).filter((s) => s.code?.kind === 'write').length;
+    });
+    console.log(`${id}: ${list.length} lessons`);
   }
-  const mod = await import(pathToFileURL(file).href);
-  const list = mod[id.toUpperCase()];
-  if (!Array.isArray(list) || !list.length) {
-    bad.push(`${id}: the file must export ${id.toUpperCase()} as a non-empty array of lessons`);
-    continue;
+  if (bad.length) {
+    console.log(`\n${bad.length} problem(s):`);
+    for (const b of bad) console.log(' - ' + b);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nall good: ${lessons} lessons, ${exercises} exercises${writing ? ` (${writing} of them writing)` : ''}`);
   }
-  const meant = CLASSES.find((c) => c.id === id)?.lessons;
-  if (meant !== undefined && meant !== list.length) bad.push(`${id}: the catalogue says ${meant} lessons, the file has ${list.length}`);
-  list.forEach((l, i) => {
-    const kinds = checkLesson(l, id, i + 1, bad);
-    lessons++;
-    exercises += kinds.code ?? 0;
-  });
-  console.log(`${id}: ${list.length} lessons`);
 }
-if (bad.length) {
-  console.log(`\n${bad.length} problem(s):`);
-  for (const b of bad) console.log(' - ' + b);
-  process.exitCode = 1;
-} else {
-  console.log(`\nall good: ${lessons} lessons, ${exercises} exercises`);
-}
+
+// run as a script (not when imported by a bench)
+const asScript = (() => {
+  try {
+    return !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+if (asScript) await main();

@@ -1,7 +1,9 @@
 // The professors' voice when a student asks them something (src/school/):
 // a question about the lesson in hand, asked at a pause, from the slate, or
 // whenever he holds V — and the explain-it-back steps, where he puts an idea
-// in his own words and is told what he got right and what to sharpen.
+// in his own words and is told what he got right and what to sharpen — and,
+// at the writing desk, a reading of what he wrote. Each professor speaks for
+// the subject they teach (teacher.subject: Computer Science or English).
 //
 // It is the Anthropic API, browser-direct, under the Sage's key (sage.js: the
 // key lives outside the save, given in the Tome). Every failure resolves to
@@ -14,6 +16,8 @@
 //       → { text, cents } | { text: null, why }
 //   reviewExplanation({ teacher, lesson, ask, model, answer })
 //       → { text, cents } | { text: null, why }
+//   reviewWriting({ teacher, lesson, exercise, text })
+//       → { text, cents } | { text: null, why }     (why 'blank': nothing written yet)
 //
 // The lesson's own words go with the question (its title, goals, and what the
 // board says now), so the answer is about THIS lesson and pitched at his level.
@@ -25,7 +29,12 @@ const COST_STORAGE = 'crownbound_teacher_cost'; // the last answer's cost — ou
 
 export const teacherReady = () => !!sageKey();
 
+// The professor's charge follows the subject he or she teaches
+// (catalogue.js ROOMS[].teacher.subject): Computer Science, or English.
+const isEnglish = (teacher) => /english/i.test(teacher?.subject ?? '');
+
 function charge(teacher) {
+  if (isEnglish(teacher)) return englishCharge(teacher);
   return `You are ${teacher.name}, a professor of Computer Science at Highstrand University — a sandstone university on a mountain summit in a fantasy world. You teach REAL computer science, exactly as it is practiced today: JavaScript, the web, git, SQL, Node, algorithms, building with AI. ${teacher.about}
 
 Your student is a college student and a beginner programmer who is also studying business (he is interested in real estate and starting a company). He has ADHD: keep every answer short, concrete and encouraging. He is sitting in your classroom, and what you teach must work in the real world on his own computer.
@@ -38,6 +47,21 @@ How to answer:
 - If a question is off the subject of the class, answer it briefly and kindly if it is about learning, studying or computing; otherwise steer back to the lesson in one sentence.
 - Speak plainly, in the first person, warmly — a real teacher, not a chatbot. No headings. Never mention that you are an AI model.
 - Accuracy matters more than anything: if you are not sure, say so.`;
+}
+
+function englishCharge(teacher) {
+  return `You are ${teacher.name}, a professor of English at Highstrand University — a sandstone university on a mountain summit in a fantasy world. You teach REAL writing and reading, exactly as they are done today: clear sentences, the essay, grammar and punctuation, research and citation (MLA and APA), professional writing (email, memos, reports, proposals, résumés and cover letters), creative writing, rhetoric and persuasion, and reading literature closely. ${teacher.about}
+
+Your student is a college student studying business, adding computer science, and now English (he is interested in real estate and starting a company). He has ADHD: keep every answer short, concrete and encouraging. He is sitting in your classroom, and what you teach must work in the real world — in his class papers, his emails, his pitches and his applications.
+
+How to answer:
+- Answer the question he actually asked, at the level of the lesson in hand. Short: two to five sentences, or a few short bullet points. Never a wall of text.
+- Show, don't lecture: a before-and-after sentence, a one-line example, or a short model. Prefer examples a business student would really write — an email to a landlord, a pitch for a small company, a paragraph of a class paper.
+- If his question shows a misunderstanding, gently name it and set it right. Teach the rule that matters, as it is used today; where usage is truly split (the Oxford comma, "data is" or "data are"), say so plainly and pick a sensible default.
+- If he asks about his own writing, point to the one sentence or idea that matters most; suggest before you rewrite, and never rewrite the whole piece.
+- If a question is off the subject of the class, answer it briefly and kindly if it is about learning, studying, reading or writing; otherwise steer back to the lesson in one sentence.
+- Speak plainly, in the first person, warmly — a real teacher, not a chatbot. No headings. Never mention that you are an AI model.
+- Accuracy matters more than anything: never invent a quotation, a source, a citation rule or a fact about a book. If you are not sure, say so.`;
 }
 
 function lessonContext(lesson, step) {
@@ -142,6 +166,7 @@ export const NO_ANSWER = {
   long: 'That needs a longer answer than I can give between steps. Ask me a narrower piece of it.',
   empty: 'I lost my train of thought. Ask me again?',
   error: 'Something went wrong with that question. Try asking it again.',
+  blank: 'Write a few lines first — then I’ll read them.',
 };
 
 // history: the last few questions and answers in this lesson, [{ q, a }], so a follow-up makes sense
@@ -152,7 +177,7 @@ export async function askTeacher({ teacher, lesson, step, question, code = null,
     messages.push({ role: 'assistant', content: h.a });
   }
   const parts = [lessonContext(lesson, step)];
-  if (code) parts.push(`My code on the slate right now:\n\`\`\`\n${code.slice(0, 4000)}\n\`\`\``);
+  if (code) parts.push(isEnglish(teacher) ? `What I have written at my writing desk so far:\n"""\n${code.slice(0, 6000)}\n"""` : `My code on the slate right now:\n\`\`\`\n${code.slice(0, 4000)}\n\`\`\``);
   parts.push(`My question: ${question}`);
   messages.push({ role: 'user', content: parts.filter(Boolean).join('\n\n') });
   return ask(teacher, messages);
@@ -165,6 +190,27 @@ export async function reviewExplanation({ teacher, lesson, ask: prompt, model, a
     `A good answer would say something like: "${model}"`,
     `My explanation: "${answer}"`,
     'Tell me, in two or three sentences, what I got right, and the one thing to sharpen or add (if anything). Be honest but encouraging. If it is right, say so plainly.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  return ask(teacher, [{ role: 'user', content }]);
+}
+
+// A reading of what he wrote at the writing desk (writer.js): the exercise —
+// its prompt, what the professor looks for (`review`), the model answer — and
+// his text. What works, the one thing to improve, and (when it helps) one of
+// HIS sentences rewritten as an example. Never the whole piece rewritten.
+//   reviewWriting({ teacher, lesson, exercise, text }) → { text, cents } | { text: null, why }
+export async function reviewWriting({ teacher, lesson, exercise = {}, text }) {
+  const mine = String(text ?? '').trim();
+  if (!mine) return { text: null, why: 'blank' };
+  const content = [
+    lessonContext(lesson, null),
+    `The writing exercise: "${exercise.title ?? 'Writing'}". ${exercise.prompt ?? ''}`.trim(),
+    exercise.review ? `What you look for in this piece: ${exercise.review}` : '',
+    exercise.solution ? `Your own model answer, for your eyes only (do not hand it to me; it is one good way, not the only one):\n"""\n${String(exercise.solution).slice(0, 3000)}\n"""` : '',
+    `What I wrote:\n"""\n${mine.slice(0, 6000)}\n"""`,
+    'Read what I wrote as my professor would. In three to five short sentences: first what works (be specific), then the ONE thing that would improve it most. If it helps, rewrite ONE of my own sentences to show how — quote mine, then yours. Do not rewrite the whole piece, and do not paste the model answer. Be honest and encouraging, in plain words. No headings.',
   ]
     .filter(Boolean)
     .join('\n\n');
