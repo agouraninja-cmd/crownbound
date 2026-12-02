@@ -51,6 +51,12 @@ export const RIG = {
   // wrist straight — a little short of square, as a fist closes on a handle.
   // playerAnim.js cocks the wrist about it, within WRIST.
   hold: 1.3,
+  // The weapon slung across his back (player.js stowWeapon): the middle of the
+  // stick this high above the spine pivot and this far behind it (z, past
+  // the hood's cape — a thicker weapon stands off further by its own girth),
+  // leaned back a little (lean, rad) and laid across him (tilt, rad: the grip
+  // end up toward side 1, the stick hand's shoulder).
+  back: { y: 0.24, z: -0.255, lean: -0.22, tilt: -0.62 },
 };
 
 // The wrist's reach either side of a straight hold (rad, the grip pivot's
@@ -71,7 +77,8 @@ function flat(m, z) {
 //            └ hips (the pelvis: twists and tilts with the stride)
 //               ├ leg ×2: thigh ─ shin ─ foot
 //               └ chest (the spine, at the belt)
-//                  ├ arm ×2: upper ─ fore ( ─ grip ─ hold ─ weapon / hoe, and the sickle, on arm 1)
+//                  ├ arm ×2: upper ─ fore ( ─ grip ─ hold ─ slot ─ weapon / hoe, and the sickle, on arm 1)
+//                  ├ back (the weapon slung across it, where it is not to be swung: player.js)
 //                  └ head
 //
 // Side 0 is the figure's -x, side 1 its +x (the weapon hand). The animator
@@ -223,6 +230,16 @@ export function buildPlayerMesh() {
   seedlip.visible = false;
   chest.add(seedlip);
 
+  // Where the weapon rides when it is not in his hand and not laid down: slung
+  // across his back, the grip up over the stick-hand shoulder (player.js
+  // moves the weapon mesh here — where swinging is not allowed, and in the
+  // water). Nothing of its own: no strap (a straight band across a round
+  // chest reads as a stick through his stomach). RIG.back is its place.
+  const back = new THREE.Group();
+  back.position.set(0, RIG.back.y, RIG.back.z);
+  back.rotation.set(RIG.back.lean, 0, RIG.back.tilt);
+  chest.add(back);
+
   // head: a faceted skull under a thatch of dark hair
   const head = new THREE.Group();
   head.position.y = RIG.neck;
@@ -246,5 +263,5 @@ export function buildPlayerMesh() {
   head.add(mesh(box(0.062, 0.012, 0.02), 0x8a5a44, { y: 0.1, z: 0.153, shadow: false })); // mouth
 
   bake(group);
-  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, weapon, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, back, weapon, tools: { hoe, sickle, seedlip } };
 }
