@@ -2497,6 +2497,16 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     every 0.36, y-limited), so the only way along it is the way it goes. The glade (−33..−6 ×
     −44..−21) holds the pond, its beach, the ledge to the grotto and the stream's meadow; the
     library's three ways in are unchanged.
+  - **Out of sight** (jungle.js "the screen", its own random stream `makeRng(5150)`, so the rest
+    of the jungle is planted as it was): the falls were still seen from the lawn through the
+    look-out's clear cone. A belt of lower canopy trees, bamboo and palms with an understory of
+    bananas and tree ferns runs along the ridge between the lawn and the glade (about ten above the
+    lawn: the look-out at the top of the falls sees the halls' roofs and the sea over it), and a
+    hedge stands at the foot of the Scriptorium's north wall in the stream's meadow — walkable
+    ground, so it is solid: `buildJungle` returns `colliders` (29 circles) and campus.js adds
+    them. The campus bench's `tofalls`, `tofallseast`, `tofallsavenue` and `tofallsscriptorium`
+    views look from those places straight at the falls; move a hall or a pad near the glade and
+    look again.
   - **The jump** replaces the diving rock (its two lips are gone): from the fork a stair cut in the
     crag climbs to the top of the falls (`FALLS_TOP`, y 13.8), flat rock either side of the stream
     where it pours over, with no rail at the lip. He walks out and goes in head first, ~14 into the
@@ -2529,7 +2539,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     are six kinds (words / sentences / paragraphs ranges, `uses`, `lacks`, `count`), and the
     counting rules in writecheck.js's header are what every English exercise was written against —
     change them and re-run lessons-check, which judges every writing exercise with that same file
-    (its solution passes, its starter does not). The professors' AI now gets a charge by subject.
+    (its solution passes, its starter does not). A sentence does not end at the dot of a title
+    before a name (Mr. Ms. Mrs. Dr. Prof. St. Jr. Sr.) or of e.g. / i.e. / vs. (`SENTENCE_END`,
+    changed the same night — "Hi Ms. Reyes, …" was two sentences; all 82 re-judged). A quoted
+    "Stop!" inside a sentence still ends one. The professors' AI now gets a charge by subject.
   - **The library** has an English bay: ten shelves `shelf:eng101` … `shelf:eng303`, each a
     book compiled from its class's lessons, as the CS shelves are. The atlas of the library is
     laid out by fixed position, so twenty classes fit.
@@ -3572,6 +3585,28 @@ headlessly; everything else covered by the regression suite below.
   owner's screen; the splash and stroke sounds untested by ear; 19 of the 22 further-reading links
   could not be fetched from the container (its network allows few hosts). Details: "The Mountain
   Campus and the Library under the Falls" under Noted decisions.
+
+- [x] Post-v1 — "The Jungle Campus and the Scriptorium" (2026-12-02, the owner's third message of
+  the day): the halls apart on pads of their own with jungle between (great trees and lianas, palms,
+  bamboo, bananas, ferns, flowers — two swaying meshes); signs at the stairs, the landing, the fork
+  and each hall's door, read from the catalogue; the falls hidden in a glade at the end of the
+  Waterfall Trail, a dirt path of ~150 paces and five switchbacks from behind the Hall of Computer
+  Science, screened from the lawn and the Scriptorium by a belt of jungle; the diving rock gone, the
+  jump made from the top of the falls (a stair from the trail's fork). English, the second major:
+  ten classes (ENG 101–104, 201–203, 301–303), 50 lessons, 82 writing exercises, four professors in
+  the Scriptorium (a hall of its own on a platform west of the lawn: a cloister garden and its banyan,
+  a rose window, a bell tower), the writing desk (writer.js, writecheck.js; the professor's reading
+  of a draft), an English bay in the library; the counselor offers it and general education starts
+  with ENG 101 and CS 101. Built by agents in worktrees (the jungle; the Scriptorium; the writing desk
+  and the catalogue; three on the lessons) and merged. No save change. Verified (cloud container,
+  headless Chromium, `SMOKE_WAIT=load`): the `university` scenario end to end with the trail, the
+  jump, the Scriptorium, Professor Marsh's class and the writing desk (passed on the merge, before the
+  screen and the hedge); lessons-check (101 lessons, 172 exercises, 82 of them writing);
+  campus-node.mjs (2,134 places, 0 faults, the trail and every route); enghall-node.mjs; libui.node.mjs;
+  the campus bench's views toward the falls. Not yet seen on the owner's screen; never tried against
+  the real API (the professor's reading of a draft); 39 of the 42 further-reading links (all 20 new
+  English ones among them) could not be reached from the container. Details: "The Jungle Campus and
+  the Scriptorium" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
