@@ -3600,8 +3600,8 @@ headlessly; everything else covered by the regression suite below.
   with ENG 101 and CS 101. Built by agents in worktrees (the jungle; the Scriptorium; the writing desk
   and the catalogue; three on the lessons) and merged. No save change. Verified (cloud container,
   headless Chromium, `SMOKE_WAIT=load`): the `university` scenario end to end with the trail, the
-  jump, the Scriptorium, Professor Marsh's class and the writing desk (passed on the merge, before the
-  screen and the hedge); lessons-check (101 lessons, 172 exercises, 82 of them writing);
+  jump, the Scriptorium, Professor Marsh's class and the writing desk (passed on the merge, and again
+  after the screen and the hedge); lessons-check (101 lessons, 172 exercises, 82 of them writing);
   campus-node.mjs (2,134 places, 0 faults, the trail and every route); enghall-node.mjs; libui.node.mjs;
   the campus bench's views toward the falls. Not yet seen on the owner's screen; never tried against
   the real API (the professor's reading of a draft); 39 of the 42 further-reading links (all 20 new
