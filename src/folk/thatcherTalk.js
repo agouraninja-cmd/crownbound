@@ -1,4 +1,5 @@
 import { CONFIG } from '../state/config.js';
+import { chat, canChat } from './chat.js';
 import { getState, heroName, meetFolk, folkMet, dailyDeeds, unfinishedDeeds, farmJob, thatchLaid } from '../state/state.js';
 
 // What the thatcher says: the introduction, and a friend's visit after. Each
@@ -136,10 +137,15 @@ export async function visit(t, { at, now }) {
       !asked.has('roof') && { id: 'roof', text: 'How’s the roof coming along?' },
       !asked.has('help') && { id: 'help', text: 'Any advice for me?' },
       !asked.has('work') && { id: 'work', text: 'What is all this straw?' },
+      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, with the Sage's key)
       { id: 'bye', text: `Goodbye, ${name}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(name, line, { replies: asks.map((a) => a.text) })];
     if (pick.id === 'bye') return;
+    if (pick.id === 'chat') {
+      line = await chat(t, ID, { at, now });
+      continue;
+    }
     asked.add(pick.id);
     const said = pick.id === 'roof' ? roofReport() : pick.id === 'work' ? HIS_WORK : [advice(now)];
     for (const s of said.slice(0, -1)) await t.say(name, s);

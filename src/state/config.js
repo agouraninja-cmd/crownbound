@@ -117,6 +117,24 @@ export const CONFIG = {
     timeoutMs: 8000, // past this the player chooses
   },
 
+  // The neighbours' own words (src/ai/voices.js): Mabel, Agnes and Roger talk
+  // freely with him — he types, they answer in character — under the sage's
+  // key. Every reply is priced before it is asked (as the sage's judgments
+  // are) and the day's replies are counted on the device, so a talk can never
+  // run up a bill: at Haiku's prices a reply is about 0.03¢.
+  voices: {
+    model: 'claude-haiku-5-5',
+    price: { input: 0.1, output: 0.5 }, // dollars a million tokens — change them with the model
+    thinking: { type: 'disabled' }, // a reply of a sentence or three needs no thinking (paid as output)
+    maxTokens: 160, // a reply is 1–3 short sentences; this is its ceiling
+    maxCents: 0.1, // a reply that would cost this much or more ($0.001) is never asked
+    perDay: 60, // replies a day, all the neighbours together (the device's count) — at most ~6¢ a day
+    turns: 10, // things he may say in one talk before they get back to their work
+    memory: 12, // exchanges each one remembers of earlier talks (kept in the save)
+    maxSaid: 200, // letters he may type in one go
+    timeoutMs: 15000, // past this they lose the thread, and the written words carry on
+  },
+
   // The Chronicler: one short weekly entry of medieval prose from the ledgers
   // (src/ai/chronicler.js). He serves under the sage's key and writes quietly
   // after boot — prose gets more room and more patience than a verdict.

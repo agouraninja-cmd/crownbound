@@ -1,4 +1,5 @@
 import { CONFIG } from '../state/config.js';
+import { chat, canChat } from './chat.js';
 import { getState, heroName, setHeroName, cleanName, meetFolk, dailyDeeds, unfinishedDeeds, farmJob, noticedToday, markNoticed } from '../state/state.js';
 
 // What the woman of the flax garth says: the introduction, and what a friend
@@ -157,10 +158,15 @@ export async function visit(t, { at, now }) {
       !asked.has('work') && { id: 'work', text: 'What are you making?' },
       !asked.has('help') && { id: 'help', text: 'I could use some advice.' },
       !asked.has('story') && { id: 'story', text: 'How did you come by this house?' },
+      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, with the Sage's key)
       { id: 'bye', text: `Goodbye, ${her}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(her, line, { replies: asks.map((a) => a.text) })];
     if (pick.id === 'bye') return;
+    if (pick.id === 'chat') {
+      line = await chat(t, ID, { at, now });
+      continue;
+    }
     asked.add(pick.id);
     if (pick.id === 'work') {
       for (const said of HER_WORK.slice(0, -1)) await t.say(her, said);

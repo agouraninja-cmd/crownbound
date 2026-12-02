@@ -230,12 +230,14 @@ set_text(P[33], f"at least **{SL['minHours']} hours** have passed since the reco
 set_text(P[34], f"you open the game by **{SL['wakeByHour']}:00 AM** local time.")
 
 # ---- new sections before Saving ----
-sh = para_after(P[37], H2, "The Sage & the Chronicler")
-g1 = para_after(sh, BODY, "Two helpers run on the Anthropic API and need an API key, which you grant in the Tome. The key is kept in this browser, outside your save, so a Scribe copy never carries it. Without a key the game plays exactly as before.")
+sh = para_after(P[37], H2, "The Sage, the Chronicler & Your Friends’ Own Words")
+g1 = para_after(sh, BODY, "Three things run on the Anthropic API and need an API key, which you grant in the Tome. The key is kept in this browser, outside your save, so a Scribe copy never carries it. Without a key the game plays exactly as before.")
 g2 = para_after(g1, BULLET, f"**The Sage** (Claude Haiku 5.5) names the virtue of each daily deed as you set it on the calendar — its color there — or two, when a deed plainly trains both; and of a weekly bounty or monthly campaign when you complete it. He is asked **only while a judgment costs under {C['sage']['maxCents']}¢** (a hundredth of a cent is 0.01¢): each one is priced before he is asked, and what it truly cost is shown in the Tome. A deed you name yourself is never sent to him. If he cannot be reached, is slow, answers nonsense, or would cost too much, you choose instead; you can always change the color he gave.")
 g3 = para_after(g2, BULLET, "**The Chronicler** writes one short entry of medieval prose for each finished week, from your deeds and your sleep. He writes at most one entry each time you open the game, and they are read in the Tome under Weekly Chronicle.")
+VO = C['voices']
+g4 = para_after(g3, BULLET, f"**Your friends talk back.** With the key, {FOLK['name']}, {C['folk']['clerkwife']['name']} and {C['folk']['thatcher']['name']} will talk about anything: on a visit, choose **Talk about something else…** and type what you like; each answers in their own voice. They know how your day stands — today’s deeds and where you planned them, what was left undone, your bounty, campaign and great work — and they remember the last {VO['memory']} things you told each of them. Leave the box empty to go back to their questions. A reply is priced before it is asked and never asked if it would cost {VO['maxCents']}¢ or more (one is about 0.03¢), and they answer at most **{VO['perDay']} times a day**, all three together; the Tome shows today’s count. If a reply cannot be had, they fall back on their own written words. Talking earns no XP and no coins.")
 VW = C['vow']
-vh = para_after(g3, H2, "The Vow")
+vh = para_after(g4, H2, "The Vow")
 v1 = para_after(vh, BODY, "For a habit you want to quit or cut down — drink, nicotine, betting, the phone, anything. At the end of the pot shelf in your hovel stands a candle: **E** there (or **The Vow** on the rest card, in bed) to swear a vow. Name it however you like — in code if you would rather (“the old habit”); only you read it. Choose **Not at all**, or **No more than…** so many times a week. If you have already kept it some days, say how many and they count. If it is drink or pills, do not stop all at once without a doctor — stopping suddenly can be dangerous; choose “No more than…” and cut down instead.")
 v2 = para_after(v1, BULLET, "**Mark each day.** The last seven days show as seals: tap one and mark it kept or slipped (or, cutting down, how many times). The days kept are counted — this month, and in all since it began — and are **never counted back down**: there is no streak to lose. A day of none is always kept; a day over the limit is a slip.")
 v3 = para_after(v2, BULLET, "**A slip, not a fall.** The morning after a slip, the panel asks what came before it — one tap: tired, lonely, bored, stressed, with friends, hungry — gives one thing to try for that, and says plainly that the days kept are still kept and the vow still stands.")
@@ -260,7 +262,7 @@ t3 = para_after(t2, BODY, "You can make commands of your own. Type **make fresh 
 # ---- the road ahead ----
 fill(road, [
     ["Version", "What comes"],
-    ["v2 — The Living Village", "Villagers with AI-driven dialogue. Already here: the Sage, the Chronicler’s weekly entries, and neighbors to be met and talked with — the woman of the flax garth, the clerk’s wife, the thatcher, and someone at home in every other house (their words are written, not yet the AI’s)"],
+    ["v2 — The Living Village", "**Complete.** The Sage, the Chronicler’s weekly entries, someone at home in every house, and three friends — the woman of the flax garth, the clerk’s wife and the thatcher — who talk freely, with the AI, about anything you like"],
     ["v3 — Coin & Commerce", "Festival mini-games, rotating cart stock, more gear and home upgrades. Already here: the peddler’s cart"],
     ["v4 — Bonds & Bloodline", "Relationships, courtship, marriage, family — gated by sustained streaks"],
     ["v5 — The Ascension Arc", "Squire, Knight, and Lord chapters, real enemies, the militia, and the Coronation ceremony (the crowning itself already happens at King)"],

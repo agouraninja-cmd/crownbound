@@ -1,6 +1,7 @@
 import { CONFIG } from '../state/config.js';
 import { getState, heroName, setHeroName, cleanName, meetFolk, folkMet, noticedToday, markNoticed, logMoney, monthTally, loggedToday, vowCoinUnbanked, putVowCoinBy } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
+import { chat, canChat } from './chat.js';
 
 // What the clerk's wife says. Agnes keeps the household's purse as her husband
 // keeps the Exchequer's, and her part in the game is to make the day book easy
@@ -200,11 +201,14 @@ export async function visit(t, { at, now, line = null }) {
     const asks = [
       ...Object.entries(KINDS).map(([id, k]) => ({ id, text: k.ask })),
       !explained && { id: 'tally', text: `What does ${F.husband} do with it?` },
+      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, with the Sage's key)
       { id: 'bye', text: cuts || notchesToday() ? `That’s all. Goodbye, ${her}.` : `Nothing today. Goodbye, ${her}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(her, line, { replies: asks.map((a) => a.text) })];
     if (pick.id === 'bye') return;
-    if (KINDS[pick.id]) {
+    if (pick.id === 'chat') {
+      line = await chat(t, ID, { at, now });
+    } else if (KINDS[pick.id]) {
       await t.say(her, await cut(t, pick.id, now));
       cuts += 1;
       line = `${monthSoFar()} Anything else?`;
