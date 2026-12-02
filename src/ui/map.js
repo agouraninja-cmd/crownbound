@@ -685,7 +685,7 @@ export function renderMap(body, info) {
   // away from home there is no village plan to show: where he is, and the roads, instead
   const AWAY = {
     hollin: ['Hollin Cross', 'The horse dealer’s yard, at the north edge of the market town. The road north to the Grimfells leaves past the signpost.'],
-    campus: ['Highstrand University', 'The summit of the Grimfells. The Hall of Computer Science stands east of the Great Lawn; the Library Keep behind it, over the ivy bridge.'],
+    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science stands east of the Great Lawn; the Library is behind the waterfall.'],
   };
   const paint = () => {
     const side = at === 'village'

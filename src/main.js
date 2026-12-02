@@ -1798,8 +1798,10 @@ function lookOut(spot) {
   if (x === undefined) return;
   const facing = Math.atan2(x - player.pos.x, z - player.pos.z);
   player.faceToward(x, z);
+  // the eye's tilt: the viewpoint's own (campus.js sets one for each view), else worked out from how far below the view lies
   const down = Math.atan2(player.pos.y + 1.6 - y, Math.hypot(x - player.pos.x, z - player.pos.z));
-  orbitCam.glideTo(facing + Math.PI, Math.min(0.42, Math.max(0.04, down * 0.6)), 1.4);
+  const pitch = spot.view.pitch ?? Math.min(0.42, Math.max(0.04, down * 0.6));
+  orbitCam.glideTo(facing + Math.PI, pitch, 1.4);
   orbitCam.zoomTo(4.4);
   if (spot.view.line) caption(spot.view.line, 7);
 }
