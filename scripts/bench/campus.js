@@ -73,7 +73,7 @@ const VIEWS = {
   bridgetop: [40, 6.2, 16, 40, 5, 27, { x: 40, z: 19, y: 4.3, facing: 0 }],
   belvedere: [22, 9, 50, 40, 6, 31, { x: 33, z: 37, facing: 2.5 }],
   roof: [37.6, 11.2, 29, 44, 9.6, 36, at(P['belvedere-roof'])],
-  reading: [36.5, 6.6, 29, 42, 5, 33, { x: 39, z: 30.5, y: 4.3, facing: 0.5 }],
+  reading: [43.6, 6.6, 28.6, 36.4, 6.2, 34.6, { x: 39, z: 30.5, y: 4.3, facing: -0.6 }],
   atrium: [25.5, 2.2, -1, 38, 4.2, -1, { x: 29.5, z: -1, facing: Math.PI / 2 }],
   stair: [35, 7.0, 3.0, 30, 2, -2, { x: 36, z: -1, y: 3.5, facing: Math.PI / 2 }],
   lantern: [26.0, 2.6, -10.8, 43, 2.0, -10.8, { ...seat, desk: true }],
@@ -85,6 +85,7 @@ const VIEWS = {
   airwest: [-120, 90, 40, -20, 0, -20, null],
   airnorth: [20, 70, -130, -10, 0, -20, null],
   well: [-13, 19, -49, -20, 13.6, -54.5, null],
+  library: [-20, 2.6, -49.6, -20, 3.2, -62, { x: -20, z: -51, y: 0.6, facing: Math.PI }],
 };
 let v = VIEWS[view];
 if (!v && view.startsWith('view:')) {

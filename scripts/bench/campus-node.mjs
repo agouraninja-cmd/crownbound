@@ -26,6 +26,7 @@ campus.scene.traverse((o) => {
   }
 });
 console.log(`meshes ${meshes}, triangles ${Math.round(tris)}`);
+const RADIUS = 0.35; // a man's girth (player.js)
 const problems = [];
 const say = (ok, what) => {
   if (!ok) problems.push(what);
@@ -45,6 +46,24 @@ for (const s of campus.spots) {
   say(Math.abs(y - (s.y ?? 0)) < 0.5 || s.kind === 'teacher', `spot ${s.id}: ground ${y.toFixed(2)}, y ${s.y}`);
   say(Math.hypot(s.x - campus.bound.x, s.z - campus.bound.z) < campus.bound.r, `spot ${s.id} outside the bound`);
 }
+// every spot can be stood at: some place within its reach is clear of every collider
+for (const s of campus.spots) {
+  let ok = false;
+  for (let k = 0; k < 24 && !ok; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    for (const d of [0, 0.4, 0.8, 1.2]) {
+      if (d > s.radius * 0.9) break;
+      const p = { x: s.x + Math.sin(a) * d, z: s.z + Math.cos(a) * d, y: s.y ?? 0 };
+      const q = { ...p };
+      for (let i = 0; i < 3; i++) push(q, campus.colliders);
+      if (Math.hypot(q.x - p.x, q.z - p.z) < 1e-6) {
+        ok = true;
+        break;
+      }
+    }
+  }
+  say(ok, `spot ${s.id} cannot be stood at`);
+}
 // the library's box: the land inside it is its floor
 for (let x = LIBRARY_BOX.x0 + 0.5; x < LIBRARY_BOX.x1; x += 3) {
   for (let z = LIBRARY_BOX.z0 + 0.5; z < LIBRARY_BOX.z1; z += 3) say(campus.floors && (() => { const save = campus.floors.surfaces.slice(); campus.floors.surfaces.length = 0; const y = G(x, z, 0.6); campus.floors.surfaces.push(...save); return y <= 0.05 + 1e-6; })(), `library box land at ${x},${z} is above 0.05`);
@@ -62,7 +81,6 @@ for (const [x, z, deep] of [[-27, -37, 3.5], [-28.6, -32, 3.5], [-20, -42, 4]]) 
 // a man of radius 0.35 put out of every collider his body reaches, stepping 0.08
 // at a time toward each point; his feet set on the ground found from where he stood.
 // A rise of more than a step without a jump is a fault; so is not getting there.
-const RADIUS = 0.35;
 function push(p, colliders) {
   for (const c of colliders) {
     if (!reaches(c, p.y)) continue;
@@ -199,5 +217,47 @@ for (const [name, from, to] of tries) {
   if (!stuck) kept.push(`cliff: "${name}" let him through to (${to.x}, ${to.z})`);
 }
 void through;
-console.log(kept.length ? `PROBLEMS (${kept.length}):\n  ${kept.join('\n  ')}` : 'all good');
+
+// ---------- everywhere: no climbing a cliff, no stepping off the terraces ----------
+// From every walkable spot on a grid, walk a few paces each of eight ways: no single
+// step may lift him more than a stair's tread, and he may not end up on the open
+// mountainside or the crag (a floor over it — a bridge, the platform — is fine).
+{
+  const { landInfo, STAIRS } = await import('../../src/scene/campus/terrain.js');
+  const t1 = Date.now();
+  const bad = new Map();
+  let starts = 0;
+  const B = campus.bound;
+  for (let x = B.x - B.r; x <= B.x + B.r; x += 1.5) {
+    for (let z = B.z - B.r; z <= B.z + B.r; z += 1.5) {
+      const info = landInfo(x, z);
+      if (!info.pad.walk || campus.waterAt(x, z) !== null || info.pad.carve || STAIRS.some((s) => x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1)) continue; // (a man on a stair stands on its steps, not under them)
+      const y0 = info.y;
+      const near = campus.colliders.filter((c) => (c.r !== undefined ? Math.hypot(c.x - x, c.z - z) < c.r + 4 : x > c.minX - 4 && x < c.maxX + 4 && z > c.minZ - 4 && z < c.maxZ + 4));
+      const p0 = { x, z, y: y0 };
+      push(p0, near);
+      if (Math.hypot(p0.x - x, p0.z - z) > 1e-6) continue; // inside something: not a place to stand
+      starts++;
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const p = { x, z, y: y0 };
+        for (let s = 0; s < 32; s++) {
+          p.x += Math.sin(a) * 0.08;
+          p.z += Math.cos(a) * 0.08;
+          push(p, near);
+          const y = G(p.x, p.z, p.y);
+          const wet = campus.waterAt(p.x, p.z) !== null;
+          if (y - p.y > 0.46 && !wet) bad.set(`rise ${p.x.toFixed(0)},${p.z.toFixed(0)}`, `a rise of ${(y - p.y).toFixed(2)} at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}) to y ${y.toFixed(1)}, walking from (${x}, ${z})`);
+          p.y = y;
+        }
+        const end = landInfo(p.x, p.z);
+        const onFloor = G(p.x, p.z, p.y) > end.y + 0.01;
+        if (!end.pad.walk && !onFloor) bad.set(`off ${p.x.toFixed(0)},${p.z.toFixed(0)}`, `off the terraces onto the ${end.pad.id} at (${p.x.toFixed(1)}, ${p.z.toFixed(1)}), walking from (${x}, ${z})`);
+      }
+    }
+  }
+  console.log(`everywhere: ${starts} places stood on, walked eight ways each, in ${Date.now() - t1} ms: ${bad.size} faults`);
+  for (const v of bad.values()) kept.push(v);
+}
+console.log(kept.length ? `PROBLEMS (${kept.length}):\n  ${kept.slice(0, 60).join('\n  ')}` : 'all good');
 process.exitCode = kept.length ? 1 : 0;
