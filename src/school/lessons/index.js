@@ -37,7 +37,8 @@
 //                                   AI key the teacher reads it and answers; without one his words
 //                                   are kept in the notebook and `model` is shown beside them
 //                                   (`look`: words a good answer usually contains)
-//   { code: EXERCISE }              the slate on his desk opens full screen to work a problem
+//   { code: EXERCISE }              the slate on his desk opens full screen to work a problem —
+//                                   or, for a writing exercise (kind 'write'), his writing desk
 //   { pause: '…' }                  she stops and invites questions ("Any questions so far?")
 //
 //   BOARD = { title: '…', lines?: ['…', …], code?: '…' }
@@ -72,12 +73,44 @@
 //     { name: '…', query: 'p', style: { color: 'rgb(0, 0, 255)' } }   …and its computed style
 //     { name: '…', uses: 'regex source' }                   the source must match
 //
+// THE WRITING EXERCISE (the writing desk — src/school/writer.js; the step key
+// is still `code`): he writes prose, and the checks tick as he writes.
+//
+//   {
+//     title: '…',
+//     kind: 'write',
+//     prompt: '…',                  what to write, one or two sentences
+//     starter: '…',                 the text the desk opens with: a flawed sentence to fix, a scaffold, or ''
+//     tests: [ TEST, … ],           all must pass (judged by src/school/writecheck.js)
+//     hints: ['…', '…'],            at least two, shown one at a time
+//     solution: '…',                a model answer that passes every test (shown on asking)
+//     review: '…',                  optional: what the professor looks for — the AI's reading uses it
+//     after: '…',                   optional: what the professor says once every check passes
+//   }
+//
+//   TEST, for kind 'write' — each has a `name` (the line beside its tick) and exactly one of:
+//     { name, words: [min, max] }               the word count; either bound may be null
+//     { name, sentences: [min, max] }           the sentence count
+//     { name, paragraphs: [min, max] }          the paragraph count (paragraphs are split by a blank line)
+//     { name, uses: 'regex source', flags?: 'i' }          the text must match
+//     { name, lacks: 'regex source', flags?: 'i' }         the text must NOT match
+//     { name, count: 'regex source', min?, max?, flags? }  how many matches ('g' is added; min or max given)
+//   Counted exactly so:
+//     words      = text.trim().split(/\s+/).filter(Boolean).length
+//     sentences  = text.trim().split(/(?<=[.!?]['"”’)\]]*)\s+/).filter((s) => /[A-Za-z]/.test(s)).length
+//     paragraphs = text.trim().split(/\n\s*\n/).filter((p) => p.trim()).length
+//   lessons-check.mjs judges the model answer (it must pass every test) and the
+//   starter (it must not pass them all) with writecheck.js itself.
+//
 // THE VOICE — plain modern English, warm and direct, short sentences. Real
 // computer science as it is done today (JavaScript, the browser console, VS
 // Code, git and GitHub, SQL, Node), dressed lightly in the university's
 // fantasy: the computer on his desk is "your slate", the hall's halls are
 // sandstone. Nothing here pretends the subject is magic — it is real, and the
-// homework is done on his own computer.
+// homework is done on his own computer. English is the same: real writing and
+// reading as they are done today (essays, email, research and citation,
+// résumés, speeches, literature), at "your writing desk" in the Scriptorium,
+// with homework done for real — on paper, in a document, or sent to a person.
 
 import { CS101 } from './cs101.js';
 import { CS102 } from './cs102.js';

@@ -7,7 +7,10 @@
 // works, and his code is kept as he types.
 //
 //   openSlate(exercise, opts) → Promise<{ passed, code, hintsUsed, solutionSeen, runs }>
-//     exercise: the EXERCISE of src/school/lessons/index.js
+//     exercise: the EXERCISE of src/school/lessons/index.js. A writing
+//     exercise (kind 'write') opens the writing desk instead (writer.js,
+//     loaded on first use): the same promise, `code` being his text; it
+//     also takes opts.onReview(text) → Promise<string | { text, cents } | { text: null, said } | null>.
 //     opts: {
 //       heading: 'CS 101 · Lesson 2 — Variables',   the bar across the top
 //       saved: string|null,        code to restore instead of the starter
@@ -376,7 +379,8 @@ function hlHtml(src) {
   return out;
 }
 
-export const highlightCode = (code, kind = 'js') => (kind === 'web' ? hlHtml : hlJs)(String(code ?? ''));
+// (kind 'write' is prose from the writing desk: escaped, never coloured as code)
+export const highlightCode = (code, kind = 'js') => (kind === 'write' ? esc(String(code ?? '')) : (kind === 'web' ? hlHtml : hlJs)(String(code ?? '')));
 
 // ---------- icons (stroke drawings in currentColor) ----------
 
@@ -718,6 +722,9 @@ export function closeSlate() {
 }
 
 export function openSlate(exercise, opts = {}) {
+  // a writing exercise opens the writing desk instead (writer.js, the English
+  // slate): one door for every exercise, so the classroom and main.js need not know
+  if (exercise?.kind === 'write') return openWritingDesk(exercise, opts);
   current?.close();
   return new Promise((resolve) => {
     current = buildSlate(exercise, opts, (result) => {
@@ -725,6 +732,17 @@ export function openSlate(exercise, opts = {}) {
       resolve(result);
     });
   });
+}
+
+async function openWritingDesk(exercise, opts) {
+  let open;
+  try {
+    ({ openWriter: open } = await import('./writer.js'));
+  } catch (e) {
+    console.error('[writer] could not be loaded:', e);
+    return { passed: false, code: typeof opts?.saved === 'string' ? opts.saved : String(exercise.starter ?? '') };
+  }
+  return open(exercise, opts);
 }
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);

@@ -242,6 +242,15 @@
 .sc-class .sc-progress i { display: block; height: 100%; background: var(--sc-teal); }
 .sc-level { margin: 14px 0 0; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-faded); }
 
+/* the catalogue, a hall at a time: its name, the way there, its rooms */
+.sc-hall-head { padding: 2px 2px 10px; border-bottom: 2px solid var(--parchment-edge); }
+.sc-hall-head h3 { margin: 2px 0 2px; font-size: 24px; font-weight: normal; }
+.sc-hall-also { font-size: 18px; font-style: italic; color: var(--ink-faded); }
+.sc-hall-where { margin: 0 0 6px; font-style: italic; color: var(--ink-faded); font-size: 15.5px; }
+.sc-hall-rooms { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.sc-hall-rooms b { font-weight: normal; font-variant: small-caps; letter-spacing: 1px; color: var(--sc-teal-dark); }
+.sc-hall-rooms i { color: var(--ink-faded); }
+
 /* ---------- the Library under the Falls (library.js) ---------- */
 
 .sc-btn.danger { background: linear-gradient(#b4513a, #8f3a27); color: #fff3ec; border-color: #4e1b10; }

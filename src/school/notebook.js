@@ -1,7 +1,7 @@
 import './school.css';
 import { esc, rich } from './rich.js';
-import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName } from '../state/state.js';
-import { CLASSES, classById } from './catalogue.js';
+import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school } from '../state/state.js';
+import { HALLS, ROOMS, UNIVERSITY, classById, classesOfHall, roomsOfHall, hallFor } from './catalogue.js';
 import { lessonById, lessonsOf } from './lessons/index.js';
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
@@ -18,6 +18,7 @@ import { paperStack } from './library.js';
 //       ruled page; saved to the notebook on "Save" (null: skipped)
 //   openNotebook({ tab }) → Promise                    the whole notebook, until it is closed
 //       tab: 'notes' | 'words' | 'asked' | 'homework' | 'papers' (the papers printed at the library)
+//   openCatalogue({ hall }) → Promise                  the course catalogue, a hall at a time (below)
 //   notebookOpen()
 //
 // While a sheet is open the speech box keeps its keys to itself (body.talk-held).
@@ -324,15 +325,32 @@ export function openNotebook({ tab = 'notes' } = {}) {
   });
 }
 
-// ---------- the course catalogue (the board in the entrance hall) ----------
+// ---------- the course catalogue (the board in a hall's entrance) ----------
+//
+//   openCatalogue({ hall }) → Promise    the catalogue, one hall at a time: a tab
+//       each (the Hall of Computer Science, the Scriptorium — the Hall of
+//       English), each hall's rooms and professors, then its classes by level.
+//       hall: 'cs' | 'en' — the tab it opens on (the hall whose board he is
+//       reading); by default the hall of his own studies (catalogue.js hallFor).
 
-export function openCatalogue() {
-  if (open) open.close();
-  const LEVEL = { basic: 'Basic — downstairs', intermediate: 'Intermediate — upstairs', advanced: 'Advanced — upstairs' };
-  const done = new Set(lessonsDone());
-  let html = '';
+const LEVEL = { basic: 'Basic — downstairs', intermediate: 'Intermediate — upstairs', advanced: 'Advanced — upstairs' };
+
+// "Downstairs: the Quill Room (Professor Marsh), the Hearth Room (Professor Abara) · Upstairs: …"
+function hallRooms(h) {
+  const floors = [0, 1].map((f) => roomsOfHall(h).filter((r) => ROOMS[r].floor === f));
+  return floors
+    .map((rooms, f) => (rooms.length ? `<span class="sc-floor"><b>${f ? 'Upstairs' : 'Downstairs'}:</b> ${rooms.map((r) => `${esc(ROOMS[r].name)} <i>(${esc(ROOMS[r].teacher.short)})</i>`).join(', ')}</span>` : ''))
+    .filter(Boolean)
+    .join('');
+}
+
+function hallHtml(h, done) {
+  const H = HALLS[h];
+  let html = `<div class="sc-hall-head"><h3>${esc(cap(H.name))}${H.also ? ` <span class="sc-hall-also">— ${esc(H.also)}</span>` : ''}</h3>
+    <p class="sc-hall-where">${esc(cap(H.where))}${H.mark ? `, ${esc(H.mark)}` : ''}.</p>
+    <p class="sc-hall-rooms">${hallRooms(h)}</p></div>`;
   let level = null;
-  for (const c of CLASSES) {
+  for (const c of classesOfHall(h)) {
     if (c.level !== level) {
       level = c.level;
       html += `<p class="sc-level">${esc(LEVEL[level])}</p>`;
@@ -345,29 +363,66 @@ export function openCatalogue() {
       <span class="sc-title">${esc(c.title)}</span>
       <span class="sc-where">${esc(roomName(c.room))}</span>
       <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${list.length ? (100 * heard) / list.length : 0}%"></i></span>${needs.length ? ` · take ${esc(needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
     </div>`;
   }
+  return html;
+}
+
+const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+
+export function openCatalogue({ hall = null } = {}) {
+  if (open) open.close();
+  const done = new Set(lessonsDone());
+  const halls = Object.keys(HALLS).filter((h) => classesOfHall(h).length);
+  let current = halls.includes(hall) ? hall : halls.includes(hallFor(school())) ? hallFor(school()) : halls[0];
   return new Promise((resolve) => {
     const root = mount(`
       <h2>Course Catalogue</h2>
-      <p class="sc-sub">The Hall of Computer Science — sit at any desk in a classroom to begin. Classes build on each other, but you may sit in on any of them.</p>
-      <div class="sc-body">${html}</div>
+      <p class="sc-sub">${esc(UNIVERSITY.name)} — sit at any desk in a classroom to begin. Classes build on each other, but you may sit in on any of them.</p>
+      <div class="sc-tabs" role="tablist">${halls.map((h) => `<button data-hall="${h}" role="tab" title="${esc(cap(HALLS[h].name))}">${esc(HALLS[h].subject ?? cap(HALLS[h].short))}</button>`).join('')}</div>
+      <div class="sc-body" data-body></div>
       <div class="sc-foot"><button class="sc-btn primary" data-close>Close</button></div>`);
+    const body = root.querySelector('[data-body]');
+    const show = (h) => {
+      current = h;
+      root.querySelectorAll('[data-hall]').forEach((b) => {
+        b.classList.toggle('on', b.dataset.hall === h);
+        b.setAttribute('aria-selected', String(b.dataset.hall === h));
+      });
+      body.innerHTML = hallHtml(h, done);
+      body.scrollTop = 0;
+    };
+    show(current);
     const close = () => {
       unmount(root);
       open = null;
       resolve();
     };
+    root.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-hall]');
+      if (t) show(t.dataset.hall);
+    });
     root.querySelector('[data-close]').addEventListener('click', close);
-    root.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+      // ← → between the halls
+      else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && halls.length > 1) {
+        const i = halls.indexOf(current);
+        show(halls[(i + (e.key === 'ArrowRight' ? 1 : halls.length - 1)) % halls.length]);
+      }
+    });
     open = { root, close };
     root.querySelector('[data-close]').focus();
   });
 }
 
-let roomName = () => '';
-// the catalogue names where each class is taught (catalogue.js ROOMS, given by classroom.js to keep this file light)
+// where each class is taught: "the Quill Room, downstairs · Professor Marsh"
+// (classroom.js may set its own way of saying it, as it always has)
+let roomName = (id) => {
+  const r = ROOMS[id];
+  return r ? `${r.name}, ${r.floor ? 'upstairs' : 'downstairs'} · ${r.teacher.short}` : '';
+};
 export function setRoomNames(fn) {
   roomName = fn;
 }
