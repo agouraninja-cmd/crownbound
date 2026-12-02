@@ -12,8 +12,8 @@ import { RIG, WRIST } from './playerMesh.js';
 //     it must to put it there, so crouching, landing and hills all fold the
 //     legs for free;
 //   · the pose is the standing/striding body with the leap, the roll, the
-//     swing, field work and sleep laid over it by eased weights, so nothing
-//     ever snaps;
+//     swing, field work, sleep and the water (wading, swimming, the dive, the
+//     climb out) laid over it by eased weights, so nothing ever snaps;
 //   · a few springs give him weight: he leans into a start and back from a
 //     stop, banks through a turn, sinks on landing, and his arms and head
 //     arrive a beat late.
@@ -243,6 +243,56 @@ const DESK = {
   feet: [{ x: -0.1, z: 0.27, pitch: 0 }, { x: 0.1, z: 0.27, pitch: 0 }],
 };
 
+// ---------- in the water ----------
+// player.js lays the body in the water — pl.tilt, its pitch about the waist,
+// and pl.lift, how high the waist rides, by pl.float01 — as it lays him on
+// the cot; these are the limbs. The feet, as in the leap, are measured from
+// each hip in the pelvis's frame: side 0's x negative is out, side 1's
+// positive, z ahead of him (which, pitched forward in the water, is down).
+
+// Treading water: upright, the hands sculling out and in just under the
+// surface, the legs cycling under him (worked out each step: tread()).
+const TREAD = { hipYaw: 0, hipRoll: 0, chestPitch: 0.08, chestYaw: 0, chestRoll: 0, headPitch: -0.12, headYaw: 0,
+  swing0: -0.62, spread0: -0.62, elbow0: -0.85, swing1: -0.62, spread1: 0.62, elbow1: -0.85, grip: 0.2, twist: 0 };
+
+// The breaststroke: from the glide — arms long ahead past his head — they
+// sweep out wide, come in under his chin as his head comes up to breathe, and
+// shoot ahead again as the legs kick; then the glide.
+const BR_GLIDE = { hipYaw: 0, hipRoll: 0, chestPitch: 0.04, chestYaw: 0, chestRoll: 0, headPitch: -0.45, headYaw: 0,
+  swing0: -2.78, spread0: 0.32, elbow0: -0.1, swing1: -2.78, spread1: -0.32, elbow1: -0.1, grip: 0.3, twist: 0 };
+const BR_OUT = { hipYaw: 0, hipRoll: 0, chestPitch: -0.04, chestYaw: 0, chestRoll: 0, headPitch: -0.7, headYaw: 0,
+  swing0: -2.4, spread0: -0.9, elbow0: -0.4, swing1: -2.4, spread1: 0.9, elbow1: -0.4, grip: 0.3, twist: 0 };
+const BR_IN = { hipYaw: 0, hipRoll: 0, chestPitch: -0.18, chestYaw: 0, chestRoll: 0, headPitch: -1.0, headYaw: 0,
+  swing0: -1.3, spread0: 0.35, elbow0: -1.85, swing1: -1.3, spread1: -0.35, elbow1: -1.85, grip: 0.3, twist: 0 };
+// ...and the frog kick: legs long and together, heels drawn up toward the seat
+// with the knees down and apart, swept out wide, and squeezed together again
+const BR_LONG = [{ x: 0.02, y: -0.505, z: -0.04, pitch: 1.3 }, { x: -0.02, y: -0.505, z: -0.04, pitch: 1.3 }];
+const BR_DRAWN = [{ x: -0.15, y: -0.27, z: -0.19, pitch: -0.25 }, { x: 0.15, y: -0.27, z: -0.19, pitch: -0.25 }];
+const BR_WIDE = [{ x: -0.3, y: -0.4, z: -0.1, pitch: 0.15 }, { x: 0.3, y: -0.4, z: -0.1, pitch: 0.15 }];
+
+// The crawl (Shift): nearly flat, the face in the water and turned out to
+// breathe every other stroke, a flutter of the legs, and the arms over and
+// over — those are turned by crawlArms(), after the springs.
+const CRAWL = { hipYaw: 0, hipRoll: 0, chestPitch: 0, chestYaw: 0, chestRoll: 0, headPitch: -0.3, headYaw: 0,
+  swing0: -2.6, spread0: 0.1, elbow0: -0.3, swing1: -2.6, spread1: -0.1, elbow1: -0.3, grip: 0.3, twist: 0 };
+
+// Head first off a height: arms straight up over his head, the hands together
+// above it, legs straight and together, toes pointed.
+const DIVE = {
+  pose: { hipYaw: 0, hipRoll: 0, chestPitch: 0.02, chestYaw: 0, chestRoll: 0, headPitch: 0.04, headYaw: 0,
+    swing0: -3.08, spread0: 0.5, elbow0: -0.04, swing1: -3.08, spread1: -0.5, elbow1: -0.04, grip: 0.3, twist: 0 },
+  feet: [{ x: 0.035, y: -0.515, z: 0, pitch: 1.35 }, { x: -0.035, y: -0.515, z: 0, pitch: 1.35 }],
+};
+
+// Climbing out onto a ledge: his hands on its edge (solved onto it:
+// plantHands), leaning over them as he presses up; one knee comes up and over.
+const HOIST = { hipYaw: 0, hipRoll: 0, chestPitch: 0.4, chestYaw: 0, chestRoll: 0, headPitch: -0.35, headYaw: 0,
+  swing0: -1.4, spread0: -0.2, elbow0: -1.2, swing1: -1.4, spread1: 0.2, elbow1: -1.2, grip: 0.3, twist: 0 };
+const HOIST_HANG = [{ x: 0.02, y: -0.5, z: 0.02, pitch: 1.0 }, { x: -0.02, y: -0.5, z: 0.02, pitch: 1.0 }];
+const HOIST_KNEE = [{ x: -0.04, y: -0.24, z: 0.24, pitch: 0.1 }, { x: -0.02, y: -0.46, z: -0.08, pitch: 0.8 }];
+// ...where an elbow goes with the hand pressing down on a ledge: back and a little out (side 1; side 0 its mirror)
+const PRESS_POLE = new THREE.Vector3(0.45, -0.15, -1).normalize();
+
 // where the off elbow hangs when that hand takes the hoe: down, out and a little back
 const ELBOW_POLE = new THREE.Vector3(-0.6, -1, -0.25).normalize();
 
@@ -273,6 +323,18 @@ export function createPlayerAnimator(m) {
   const rapping = { ...KNOCK_UP }; // scratch: a knock, blended
   const step = { along: 0, up: 0, pitch: 0 }; // scratch: one foot's place in the stride
   const seat = [foot(), foot()]; // scratch: the seated feet, laid to the ground's tilt
+  const swimPose = { ...TREAD }; // scratch: the body in the water, blended
+  const swimFeet = [foot(), foot()]; // ...and its feet
+  const stroke = { ...BR_GLIDE }; // scratch: one moment of a stroke (the breaststroke's, the crawl's)
+  const strokeFeet = [foot(), foot()]; // ...and its feet
+  const hoistFeet = [foot(), foot()]; // scratch: the feet climbing out
+  let wSwim = 0; // eased weight of the body afloat
+  let wDive = 0; // ...of the dive, head first
+  let wHoist = 0; // ...of climbing out onto a ledge
+  let wUnder = 0; // ...of the head down under the water
+  let wWade = 0; // ...of wading: the knees lifted high, the arms held out over the water
+  let ledge = null; // where his hands go on the ledge he climbs out onto (kept while they let go)
+  const rise = { x: 0, v: 0 }; // the waist come up out of the water onto his feet, eased (settle)
 
   let clock = 0;
   let phase = 0; // the stride, 0..1: foot 0 lands at 0, foot 1 at 0.5
@@ -421,6 +483,90 @@ export function createPlayerAnimator(m) {
     }
   }
 
+  // His hands down on the ledge he climbs out onto: the two spots on its edge
+  // (pl.hoist.hands, in the world) carried into the chest's frame and each arm
+  // solved, the elbows back — as his fists are put on the plough's handles.
+  function plantHands(points, w) {
+    m.chest.updateWorldMatrix(true, false);
+    toChest.copy(m.chest.matrixWorld).invert();
+    for (let i = 0; i < 2; i++) {
+      const side = i ? 1 : -1;
+      v3.set(points[i].x, points[i].y, points[i].z).applyMatrix4(toChest);
+      target.set(v3.x - side * RIG.shoulderX, v3.y - RIG.shoulderY, v3.z);
+      elbowPole.set(side * PRESS_POLE.x, PRESS_POLE.y, PRESS_POLE.z);
+      solveArm(i, elbowPole, w);
+    }
+  }
+
+  // The crawl's arms, over and over: each goes round once a cycle, half a
+  // cycle behind the other — reached long ahead, pulled down under him to his
+  // hip, then lifted out of the water and swung round out at his side, the
+  // elbow high and the hand hanging from it, and reached ahead again. A whole
+  // turn of the shoulder is no pose channel's to make (a spring would take
+  // the long way back round), so it is laid on after the springs, as the
+  // hands on a hoe or a plough are.
+  const crawlQ = new THREE.Quaternion();
+  const crawlE = new THREE.Euler(0, 0, 0, 'XZY'); // the swing, then out from the side, then turned about the arm's own length
+  function crawlArms(ph, w) {
+    for (let i = 0; i < 2; i++) {
+      const side = i ? 1 : -1;
+      const s = -Math.PI + TAU * ((ph + i * 0.5) % 1); // -π ahead, -π/2 under him, 0 at his hip, then round over the water
+      const over = s > 0; // out of the water, coming round
+      const k = Math.sin(Math.abs(s)); // 0 at either end of each half, 1 in its middle — so nothing jumps between them
+      const elbow = over ? -1.5 * k : -0.5 * k; // high and bent coming over; nearly long pulling through
+      const spread = side * (over ? 1.25 : 0.12) * k; // coming over, the arm swings round out at his side
+      // ...turned about its length, so the bent elbow lets the hand hang down toward the water, a little ahead
+      const twist = over ? side * (Math.PI / 2 + 0.3) * k : 0;
+      crawlE.set(s, twist, spread);
+      crawlQ.setFromEuler(crawlE);
+      const arm = m.arms[i];
+      arm.upper.quaternion.slerp(crawlQ, w);
+      arm.fore.rotation.x = lerp(arm.fore.rotation.x, elbow, w);
+    }
+  }
+
+  // one moment of the breaststroke: the arms' and the legs' keyframes, laid into `stroke` / `strokeFeet`
+  function breaststroke(ph) {
+    if (ph < 0.3) {
+      mix(stroke, BR_GLIDE, 1);
+      mix(stroke, BR_OUT, smooth(ph, 0, 0.3)); // out wide
+    } else if (ph < 0.45) {
+      mix(stroke, BR_OUT, 1);
+      mix(stroke, BR_IN, smooth(ph, 0.3, 0.45)); // in under the chin, the head up to breathe
+    } else {
+      mix(stroke, BR_IN, 1);
+      mix(stroke, BR_GLIDE, smooth(ph, 0.45, 0.6)); // shot ahead, and the glide
+    }
+    mixFeet(strokeFeet, BR_LONG, 1);
+    if (ph >= 0.35 && ph < 0.5) {
+      mixFeet(strokeFeet, BR_DRAWN, smooth(ph, 0.35, 0.5)); // heels drawn up
+    } else if (ph >= 0.5 && ph < 0.62) {
+      mixFeet(strokeFeet, BR_DRAWN, 1);
+      mixFeet(strokeFeet, BR_WIDE, smooth(ph, 0.5, 0.62)); // swept out
+    } else if (ph >= 0.62 && ph < 0.76) {
+      mixFeet(strokeFeet, BR_WIDE, 1);
+      mixFeet(strokeFeet, BR_LONG, smooth(ph, 0.62, 0.76)); // and squeezed together
+    }
+  }
+
+  // one moment of the crawl (all but the arms): the head turned out to breathe
+  // to side 1 as side 0 pulls, every other stroke; the legs fluttering, three
+  // kicks each to a cycle
+  function crawlBody(ph) {
+    mix(stroke, CRAWL, 1);
+    stroke.headYaw = 1.0 * smooth(ph, 0.08, 0.22) * (1 - smooth(ph, 0.36, 0.5));
+    stroke.headPitch -= 0.25 * stroke.headYaw;
+    for (let i = 0; i < 2; i++) {
+      const side = i ? 1 : -1;
+      const a = TAU * 3 * ph + i * Math.PI;
+      const f = strokeFeet[i];
+      f.x = -side * 0.02;
+      f.y = -0.505;
+      f.z = 0.1 * Math.sin(a);
+      f.pitch = 1.3 + 0.15 * Math.sin(a);
+    }
+  }
+
   function update(dt, pl) {
     if (!(dt > 0)) return; // a zero-length step moves nothing
     clock += dt;
@@ -445,13 +591,14 @@ export function createPlayerAnimator(m) {
     const aS = ax * cos - az * sin;
     lastVx = pl.vel.x;
     lastVz = pl.vel.y;
-    const onFeet = pl.airborne || pl.mode === 'roll' ? 0 : 1;
+    const onFeet = pl.airborne || pl.mode === 'roll' || pl.mode === 'swim' ? 0 : 1;
     chase(leanF, clamp(aF * 0.011, -0.3, 0.3) * onFeet, 11, 0.7, dt);
     chase(leanS, clamp(-aS * 0.009, -0.28, 0.28) * onFeet, 11, 0.7, dt);
     chase(bounce, 0, 15, 0.7, dt);
     if (bounce.x < -0.26) bounce.x = -0.26; // the knees only fold so far
     chase(reelF, 0, 14, 0.45, dt);
     chase(reelS, 0, 14, 0.45, dt);
+    if (rise.x !== 0 || rise.v !== 0) chase(rise, 0, 9, 1, dt);
 
     // ---- the layers' weights ----
     wAir = ease(wAir, pl.airborne ? 1 : 0, pl.airborne ? 16 : 26, dt);
@@ -475,6 +622,14 @@ export function createPlayerAnimator(m) {
     wPlough = ease(wPlough, pl.haul?.working ? 1 : 0, 6, dt);
     // he bends until the handles are in easy reach, and straightens as they come up
     stoop = pl.haul ? clamp(stoop + (stretch - EASY_REACH) * 10 * dt, 0, 1) : ease(stoop, 0, 8, dt);
+    // the water (none of it in the village: these all stay at nought there)
+    const afloat = pl.mode === 'swim' && !pl.hoist;
+    wSwim = ease(wSwim, afloat ? 1 : 0, afloat ? 7 : 6, dt);
+    wDive = ease(wDive, pl.diving ? 1 : 0, pl.diving ? 9 : 3, dt);
+    wHoist = ease(wHoist, pl.hoist ? 1 : 0, pl.hoist ? 16 : 5, dt);
+    wUnder = ease(wUnder, pl.under ? 1 : 0, 4, dt);
+    wWade = ease(wWade, pl.wading ? clamp((pl.depth - 0.1) / 0.8, 0.25, 1) : 0, 5, dt);
+    if (pl.hoist) ledge = pl.hoist.hands;
 
     // ---- the stride ----
     const g = smooth(speed, 0.15, 1.1); // 0 standing … 1 in stride
@@ -485,15 +640,23 @@ export function createPlayerAnimator(m) {
     const lead = lerp(0.5, 0.36, run); // a runner lands nearly under himself and pushes off far behind
     const stepWas = Math.floor(phase * 2); // foot 0 lands as the phase comes round, foot 1 at the half
     phase = (phase + dt / cycle) % 1;
-    // a foot has just come down: tell whoever is listening how hard (0 a creep … 1 a sprint)
-    if (Math.floor(phase * 2) !== stepWas && g > 0.6 && !pl.airborne && pl.mode !== 'roll' && lie < 0.01) {
-      pl.onFootstep(clamp(0.35 + 0.35 * run + 0.3 * sprint - 0.2 * crouch, 0.1, 1));
+    // a foot has just come down: tell whoever is listening how hard (0 a creep … 1 a sprint) —
+    // or, wading, where it splashed down
+    if (Math.floor(phase * 2) !== stepWas && g > 0.6 && !pl.airborne && pl.mode !== 'roll' && pl.mode !== 'swim' && lie < 0.01) {
+      const weight = clamp(0.35 + 0.35 * run + 0.3 * sprint - 0.2 * crouch, 0.1, 1);
+      if (pl.wading) {
+        const side = stepWas ? -1 : 1; // the foot just down: 0 as the phase comes round, 1 at the half
+        pl.onSplash(pl.pos.x + cos * side * RIG.hipX + sin * 0.15, pl.waterY, pl.pos.z - sin * side * RIG.hipX + cos * 0.15,
+          clamp(0.08 + 0.2 * weight * wWade, 0.08, 0.35));
+      } else {
+        pl.onFootstep(weight);
+      }
     }
 
     const ahead = Math.max(dirF, 0); // toes only roll when the stride goes forward
     const toeOff = g * ahead * lerp(0.5, 0.85, run);
     const heelStrike = g * ahead * lerp(0.3, 0.08, run);
-    const lift = g * (lerp(0.07, 0.2, run) + 0.05 * sprint - 0.02 * crouch);
+    const lift = g * (lerp(0.07, 0.2, run) + 0.05 * sprint - 0.02 * crouch + 0.1 * wWade); // wading, the knees come high out of the water
     const width = lerp(0.125, 0.075, run) + 0.03 * crouch; // a runner's feet fall nearly in one line
 
     const slopeDrop = Math.min(0.1, Math.abs(slopeF) * 0.22 + Math.abs(slopeS) * 0.15); // knees soften on a hill
@@ -558,6 +721,17 @@ export function createPlayerAnimator(m) {
     const stickLine = lerp(-1.0, -1.5, run);
     pose.grip = clamp(stickLine - (pose.swing1 + pose.elbow1) + RIG.hold, WRIST.back, WRIST.snap);
     pose.twist = 0;
+
+    // ---- wading: leaned into the water, the arms held out and up over it ----
+    if (wWade > 0.001) {
+      pose.chestPitch += 0.07 * wWade;
+      pose.swing0 += (-0.35 - 0.6 * pose.swing0) * wWade; // the swing kept short: hands don't plough the water
+      pose.swing1 += (-0.35 - 0.6 * pose.swing1) * wWade;
+      pose.spread0 -= 0.38 * wWade;
+      pose.spread1 += 0.38 * wWade;
+      pose.elbow0 -= 0.55 * wWade;
+      pose.elbow1 -= 0.35 * wWade;
+    }
 
     // ---- the swing: wound up, landed, carried through ----
     if (wBlow > 0.001) {
@@ -690,6 +864,86 @@ export function createPlayerAnimator(m) {
       bodyFeet = 1 - (1 - bodyFeet) * (1 - wRoll);
     }
 
+    // ---- in the water: the body laid as player.js has it (tilt, lift) ----
+    const float = pl.float01 ?? 0;
+    if (float > 0.001) {
+      pose.pitch += (pl.tilt - pose.pitch) * float;
+      pose.drop += (-pl.lift - pose.drop) * float;
+    }
+
+    // ---- afloat: treading water, the breaststroke, the crawl, ducked under ----
+    let swimRoll = 0; // the crawl rolls him from side to side about his own length
+    let crawlW = 0; // how far the crawl's arms are laid on after the springs
+    if (wSwim > 0.001) {
+      const ph = pl.strokePhase;
+      const st = pl.stroke01;
+      const cr = pl.crawl01;
+      // treading: the hands sculling out and in, the legs cycling, a look about
+      mix(swimPose, TREAD, 1);
+      const scull = Math.sin(TAU * ph);
+      swimPose.spread0 += 0.32 * scull;
+      swimPose.spread1 -= 0.32 * scull;
+      swimPose.swing0 += 0.1 * Math.cos(TAU * ph);
+      swimPose.swing1 += 0.1 * Math.cos(TAU * ph);
+      swimPose.headYaw = Math.sin(clock * 0.3) * 0.25;
+      for (let i = 0; i < 2; i++) {
+        const side = i ? 1 : -1;
+        const a = TAU * ph + i * Math.PI;
+        const f = swimFeet[i];
+        f.x = side * 0.07;
+        f.y = -0.4 + 0.07 * Math.sin(a);
+        f.z = 0.13 * Math.cos(a);
+        f.pitch = 0.75 + 0.3 * Math.sin(a);
+      }
+      // swimming along: the breaststroke, or the crawl
+      if (st > 0.001) {
+        if (cr < 0.999) {
+          breaststroke(ph);
+          mix(swimPose, stroke, st * (1 - cr));
+          mixFeet(swimFeet, strokeFeet, st * (1 - cr));
+          // the shoulders come up out of the water as he breathes, and he lies out flatter in the glide
+          const breast = st * (1 - cr) * wSwim;
+          const breathe = smooth(ph, 0.2, 0.38) * (1 - smooth(ph, 0.45, 0.6));
+          const glide = smooth(ph, 0.55, 0.7) * (1 - smooth(ph, 0.9, 1));
+          pose.drop -= 0.06 * breathe * breast;
+          pose.pitch += (0.14 * glide - 0.1 * breathe) * breast;
+        }
+        if (cr > 0.001) {
+          crawlBody(ph);
+          mix(swimPose, stroke, st * cr);
+          mixFeet(swimFeet, strokeFeet, st * cr);
+          swimRoll = 0.45 * Math.sin(TAU * ph) * st * cr * wSwim;
+          crawlW = st * cr * wSwim;
+        }
+      }
+      // ducked under: the head down in line with him, not lifted to breathe
+      if (wUnder > 0.001) {
+        swimPose.headPitch += (-0.15 - swimPose.headPitch) * wUnder;
+        swimPose.headYaw *= 1 - wUnder;
+      }
+      mix(pose, swimPose, wSwim);
+      pose.shift *= 1 - wSwim;
+      mixFeet(body, swimFeet, wSwim / Math.max(wSwim + bodyFeet, 1e-3));
+      bodyFeet = 1 - (1 - bodyFeet) * (1 - wSwim);
+    }
+
+    // ---- head first into the water, and on down under it ----
+    if (wDive > 0.001) {
+      mix(pose, DIVE.pose, wDive);
+      mixFeet(body, DIVE.feet, wDive / Math.max(wDive + bodyFeet, 1e-3));
+      bodyFeet = 1 - (1 - bodyFeet) * (1 - wDive);
+    }
+
+    // ---- climbing out onto a ledge: hands on it, a press, a knee up ----
+    if (wHoist > 0.001) {
+      const k = pl.hoist ? pl.hoist.t : 1;
+      mix(pose, HOIST, wHoist);
+      mixFeet(hoistFeet, HOIST_HANG, 1);
+      mixFeet(hoistFeet, HOIST_KNEE, smooth(k, 0.4, 0.8));
+      mixFeet(body, hoistFeet, wHoist / Math.max(wHoist + bodyFeet, 1e-3));
+      bodyFeet = 1 - (1 - bodyFeet) * (1 - wHoist);
+    }
+
     // ---- asleep ----
     if (lie > 0.001) {
       mix(pose, ABED.pose, lie);
@@ -709,10 +963,10 @@ export function createPlayerAnimator(m) {
     for (const k of SPRUNG) pose[k] = chase(sprung[k], pose[k], stiff, 0.75, dt);
 
     // ---- lay the pose on the rig ----
-    const standY = RIG.waist - pose.drop + bounce.x;
+    const standY = RIG.waist - pose.drop + bounce.x + rise.x;
     const leanX = pose.pitch * (1 - lie) - (Math.PI / 2) * lie; // lying back onto the pillow
     m.roller.position.set(pose.shift, lerp(standY, pl.restY + breath * 0.012, lie), 0);
-    m.roller.rotation.set(leanX + turn, 0, pose.bank);
+    m.roller.rotation.set(leanX + turn, swimRoll, pose.bank);
     m.hips.rotation.set(0, pose.hipYaw, pose.hipRoll);
     m.chest.rotation.set(pose.chestPitch, pose.chestYaw, pose.chestRoll);
     m.head.rotation.set(pose.headPitch, pose.headYaw, 0);
@@ -722,10 +976,12 @@ export function createPlayerAnimator(m) {
     m.arms[1].fore.rotation.x = pose.elbow1;
     // the springs can carry the wrist a hair past its reach; the stick and
     // the hoe never go there (the sickle keeps its own line down the arm)
-    const held = (m.weapon.visible && m.slot.visible) || m.tools.hoe.visible;
+    const held = (m.weapon.visible && m.slot.visible && m.weapon.parent !== m.back) || m.tools.hoe.visible;
     m.grip.rotation.set(held ? clamp(pose.grip, WRIST.back, WRIST.snap) : pose.grip, pose.twist, 0);
     if (wGrasp > 0.001) graspShaft(wGrasp);
     if (wHaul > 0.001 && handles) reachHandles(wHaul);
+    if (crawlW > 0.001) crawlArms(pl.strokePhase, crawlW);
+    if (wHoist > 0.001 && ledge) plantHands(ledge, wHoist * (1 - smooth(pl.hoist ? pl.hoist.t : 1, 0.85, 1)));
 
     // feet: the ground's targets carried into the pelvis's frame, the body's
     // own targets already there — and the knees solved to reach the blend
@@ -762,12 +1018,18 @@ export function createPlayerAnimator(m) {
       lastVx = vel.x; // the shove itself is not his own push — keep it out of the lean
       lastVz = vel.y;
     },
+    // stood up out of the water: his frame has come up `dy` onto the ground
+    // in one step, so the waist is let follow it up over a moment
+    settle(dy) {
+      rise.x -= dy;
+    },
     // stand him up fresh (respawn): no leftover lean, sink or half-blended layer
     reset() {
       wAir = wRoll = wBlow = wWork = wGrasp = wKnock = wHaul = wPlough = stoop = load = 0;
+      wSwim = wDive = wHoist = wUnder = wWade = 0;
       blowT = 1;
       lastVx = lastVz = 0;
-      for (const s of [bounce, leanF, leanS, reelF, reelS]) s.x = s.v = 0;
+      for (const s of [bounce, leanF, leanS, reelF, reelS, rise]) s.x = s.v = 0;
       for (const k of SPRUNG) sprung[k].x = sprung[k].v = 0;
     },
   };

@@ -216,6 +216,37 @@ export const CONFIG = {
     sitUp: 0.45, // seconds to get back on his feet
   },
 
+  // Water (the university's pond under its waterfall, and its stream): how he
+  // wades, swims, ducks under, dives and climbs out (src/player/player.js —
+  // player.waterAt names the surface; the village has none). Swimming costs no
+  // stamina and has no swing in it. Depths are of the water about his feet;
+  // speeds are units a second.
+  swim: {
+    wadeDepth: 0.25, // deeper than this about his feet he is wading: slowed, splashing underfoot, no roll
+    swimDepth: 1.1, // ...and deeper than this he swims
+    standDepth: 0.95, // swimming, he finds his feet once it is this shallow again
+    wadeMult: 0.5, // his pace at the deepest wading, as a share of the land's (shin-deep costs little)
+    float: 1.15, // treading water: his feet this far under the surface, head and shoulders out
+    speed: 1.9, // the breaststroke
+    fastSpeed: 3.0, // the crawl (Shift)
+    accel: 3.2, // how fast a stroke gathers pace (units a second, each second)
+    brake: 1.8, // ...and how slowly the water takes it away again: he glides
+    turn: 2.4, // how fast he comes round in the water (rad a second) — gentler than on land
+    strokeTime: 1.25, // seconds one breaststroke takes
+    crawlTime: 1.0, // seconds both arms of the crawl take
+    treadTime: 1.9, // seconds one sweep of treading water takes
+    surge: 0.3, // how much each breaststroke's kick and pull push him on, and the glide lets him slow
+    underDepth: 1.0, // ducked under (hold C): this much further down than treading water
+    underMax: 6, // seconds he can stay under before he must come up for air
+    hoistReach: 0.9, // Space swimming: a ledge or step this high above the surface, just ahead, is climbed out onto
+    hoistTime: 0.75, // seconds the climb out takes
+    entryDepth: 1.0, // a fall into water shallower than this lands on the bottom (with a splash); deeper, he goes in
+    diveHeight: 2.5, // falling from higher than this above deep water, he turns head first
+    diveFromLedge: 0.6, // ...or leaping (Space) toward water from a ledge this high above it
+    diveDepth: 1.6, // the water must be this deep where he will come down for him to dive into it
+    plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
+  },
+
   dummy: {
     // Athleticism XP per hit by hits-so-far-today: heavily diminishing, hard cap
     xpForHit(hitsToday) {

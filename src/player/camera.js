@@ -63,6 +63,8 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   let interior = null; // { minX, maxX, minZ, maxZ, ceilY } — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
   let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
   let ground = terrainHeight; // (x, z, fromY) the floor the eye may not sink below (setGround)
+  let water = null; // (x, z) → the water's surface there, or null: the eye is kept above it (setWater)
+  const WATER_GAP = 0.3; // ...by this much, so the view is never from under the surface
   let indoor01 = 0;
   const INDOOR_DIST = 1.8;
 
@@ -255,6 +257,10 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     desired.set(pivot.x + ox * d, pivot.y + 1.4 + oy * d, pivot.z + oz * d);
     const floor = ground(desired.x, desired.z, pivot.y + 0.5) + 0.35;
     if (desired.y < floor) desired.y = floor;
+    if (water) {
+      const surface = water(desired.x, desired.z);
+      if (surface !== null && surface !== undefined && desired.y < surface + WATER_GAP) desired.y = surface + WATER_GAP;
+    }
     if (indoor01 > 0.001 && room) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
@@ -305,6 +311,11 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     // the ground the eye keeps above: (x, z, fromY) → height (floors.js groundAt; the land by default)
     setGround(fn) {
       ground = fn ?? terrainHeight;
+    },
+    // the water the eye keeps above: (x, z) → the surface's height there, or
+    // null where there is none (player.waterAt; none by default — the village)
+    setWater(fn) {
+      water = fn ?? null;
     },
     // fn(x, y, z, dx, dy, dz, length): how much of the line from (x, y, z)
     // along the unit way (dx, dy, dz) is clear of what the eye must not pass

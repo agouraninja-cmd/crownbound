@@ -7,11 +7,26 @@ import { flash } from '../scene/meshUtils.js';
 import { reaches } from '../scene/floors.js';
 
 const P = CONFIG.player;
+const S = CONFIG.swim;
 const RADIUS = 0.35; // the player's own girth
 const WORLD_RADIUS = 78;
 const SLOPE_PROBE = 0.25; // how far each way the ground is felt for its tilt
+const TAU = Math.PI * 2;
+const NO_WATER = () => null; // the village: dry land everywhere
+
+// The body laid in the water, measured along it from the waist pivot (his
+// attitude there is player.tilt about the waist, player.lift above it):
+const HEAD_END = 0.99; // the fingertips with the arms up over his head (a dive's leading edge)
+const FEET_END = 0.72; // the toes, legs straight and pointed
+const GIRTH = 0.5; // how far below its line the body reaches lying flat: the chest, and the arms and knees sweeping under it
+const HEAD_UP = 0.74; // the middle of his head, upright
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const smooth = (x, a, b) => {
+  const t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const toward = (now, target, rate, dt) => now + (target - now) * (1 - Math.exp(-rate * dt));
 
 // the way round from angle a to angle b, the short way: -π..π
 function turnBetween(a, b) {
@@ -32,35 +47,40 @@ export function createPlayer(scene, spawn) {
   m.group.rotation.y = Math.PI / 3;
   scene.add(m.group);
 
-  // Sat by the fire, the stick is laid on the ground beside him rather than
-  // kept in the fist: the weapon mesh itself moves from his hand into this
-  // group and back, so the cudgel or quarterstaff lies there as it is.
-  // (Empty-handed — the weapon on the rack at home — there is nothing to lay.)
+  // Where the weapon is: in his fist ('hand'); laid on the ground beside him
+  // while he sits by the fire ('laid'); or slung across his back ('back') —
+  // in a place where no one fights (player.peaceful) and in the water. The
+  // weapon mesh itself moves between the three, so a cudgel or a quarterstaff
+  // goes as it is. (Empty-handed — the weapon on the rack at home — the hand
+  // and the back both stay empty.)
   const laid = new THREE.Group();
   laid.visible = false;
   scene.add(laid);
-  let stickLaid = false;
-  function layStick(down) {
-    if (down === stickLaid) return;
-    stickLaid = down;
+  let stowed = 'hand';
+  function stowWeapon(where) {
+    if (where === stowed) return;
+    stowed = where;
     const w = m.weapon;
-    if (down) {
+    laid.visible = where === 'laid';
+    if (where === 'laid') {
       // to his stick-hand side, as he will sit facing the flames
       const h = player.hearth;
       const f = h ? Math.atan2(h.x - player.pos.x, h.z - player.pos.z) : player.facing;
       const x = player.pos.x + Math.cos(f) * 0.42 + Math.sin(f) * 0.08;
       const z = player.pos.z - Math.sin(f) * 0.42 + Math.cos(f) * 0.08;
-      laid.position.set(x, terrainHeight(x, z), z);
+      laid.position.set(x, player.groundAt(x, z, player.pos.y), z);
       laid.rotation.set(0, f + 0.25, 0); // along his side, angled a touch out
       laid.add(w);
       w.position.set(0, 0.036 * w.scale.x, 0); // resting on the ground, not in it
       w.rotation.set(Math.PI / 2, 0, 0);
-      laid.visible = true;
+    } else if (where === 'back') {
+      m.back.add(w);
+      w.position.set(0, 0, -0.036 * w.scale.x); // a thicker weapon stands off his back by its own girth
+      w.rotation.set(0, 0, 0);
     } else {
       m.slot.add(w);
       w.position.set(0, -RIG.stickDrop, 0);
       w.rotation.set(0, 0, 0);
-      laid.visible = false;
     }
   }
 
@@ -90,7 +110,7 @@ export function createPlayer(scene, spawn) {
     pos: m.group.position,
     vel: new THREE.Vector2(0, 0), // xz
     facing: m.group.rotation.y,
-    mode: 'normal', // normal | roll | attack | sleep | work | sit
+    mode: 'normal', // normal | roll | attack | sleep | work | sit | desk | swim
     work: null, // while a ridge is being worked: { kind, ax, az, dx, dz, len, facing, strokes, plough, backing }
     haul: null, // the plough, while his hands are on its handles (field.js plough): it goes where he goes
     modeT: 0,
@@ -141,6 +161,32 @@ export function createPlayer(scene, spawn) {
     // chair's place, the floor's height and the way the desk faces (sitAtDesk)
     desk: null,
     desk01: 0, // eased: 0 standing → 1 sat on the chair
+    // ---- water (CONFIG.swim): the university's pond under its falls, and its stream ----
+    // (x, z) → the height of the water's surface there, or null where there is
+    // none. main.js sets it from the place he is in; the village has none.
+    waterAt: NO_WATER,
+    waterY: null, // the surface where he is now (null: no water here)
+    depth: 0, // how deep that water is about his feet: the surface less the ground under it (0: none)
+    wading: false, // on his feet in water past his ankles: slowed, splashing, no roll
+    swimming: false, // afloat (mode 'swim')
+    under: false, // his head is under the surface: ducked (hold C), or gone in from a fall
+    diving: false, // head first: in the air coming down into deep water, and the plunge after it
+    // a place where no one fights (the university): no swing — the weapon rides
+    // slung across his back instead (main.js sets it with the place)
+    peaceful: false,
+    // His body in the water, for playerAnim.js (as lie01 and restY are on the
+    // cot): float01 how far the water (or a dive) holds him, 0 on his feet … 1;
+    // tilt the body's pitch about the waist (rad: 0 upright, π/2 flat, π head
+    // down); lift how far the waist rides above where it stands upright.
+    float01: 0,
+    tilt: 0,
+    lift: 0,
+    stroke01: 0, // swimming: 0 treading water … 1 stroking along
+    crawl01: 0, // ...the crawl (Shift), rather than the breaststroke
+    strokePhase: 0, // 0..1 through the stroke he is in (or the sweep of treading water)
+    hoist: null, // climbing out onto a ledge (Space, swimming): { t 0..1, x0, y0, z0, x1, y1, z1, hands: [{x, y, z} ×2] }
+    onSplash: () => {}, // (x, y, z, size 0..1) he went in, came down in water, broke the surface, waded a step
+    onSwimStroke: () => {}, // (x, y, z, strength 0..1) each stroke stirring the surface: where, and how hard
     // wired up by later systems (stamina M5, combat M6)
     trySpend: () => true,
     tire: () => {}, // (whole points) the legs' toll on the stamina pool
@@ -165,6 +211,7 @@ export function createPlayer(scene, spawn) {
     setUnarmed(v) {
       player.unarmed = v;
       m.slot.visible = !v;
+      m.back.visible = !v;
     },
     setEnabled(v) {
       enabled = v;
@@ -195,14 +242,18 @@ export function createPlayer(scene, spawn) {
       standUp(); // a click by the fire only gets him to his feet
       return;
     }
-    if (player.mode !== 'normal' || player.sit01 > 0) return; // not while still getting up
+    if (player.mode !== 'normal' || player.sit01 > 0) return; // not while still getting up (nor swimming)
     if (player.haul) return; // both hands are on the plough
+    if (player.peaceful) {
+      player.onActionBlocked('peace'); // no one fights here: the weapon stays on his back
+      return;
+    }
     if (player.unarmed) {
       player.onUnarmed();
       return;
     }
     if (!player.trySpend(CONFIG.stamina.attackCost)) {
-      player.onActionBlocked();
+      player.onActionBlocked('stamina');
       return;
     }
     // swings thrown in quick succession chain: chop, backhand, sweep, and
@@ -225,6 +276,7 @@ export function createPlayer(scene, spawn) {
   function startSleep(bed) {
     if (player.mode === 'sleep') return;
     dropHaul();
+    clearWater();
     player.route = null;
     player.sleepTarget = bed; // { x, z, y: mattress top (world), facing }
     player.mode = 'sleep';
@@ -434,8 +486,9 @@ export function createPlayer(scene, spawn) {
 
   function startRoll(dirX, dirZ) {
     if (player.mode !== 'normal' || player.airborne || player.sit01 > 0 || player.haul) return;
+    if (player.wading) return; // no tumbling through water
     if (!player.trySpend(CONFIG.stamina.dodgeCost)) {
-      player.onActionBlocked();
+      player.onActionBlocked('stamina');
       return;
     }
     player.mode = 'roll';
@@ -576,6 +629,395 @@ export function createPlayer(scene, spawn) {
     }
   }
 
+  // ---------- water (CONFIG.swim) ----------
+  // player.waterAt names the surface wherever there is water (the university's
+  // pond and its stream; the village has none, and none of this runs there).
+  // On his feet in it past his ankles he wades — slower the deeper, splashing,
+  // no roll. Out of his depth he swims (mode 'swim'): afloat, head and
+  // shoulders out, steering as on land but turning slowly and gliding on;
+  // the breaststroke, or the crawl with Shift; treading water when still.
+  // Hold C and he ducks under, for as long as his breath lasts. Space climbs
+  // out onto a ledge just ahead of him. Coming down into deep water is no
+  // landing: he goes in with a splash, plunges under (the further he fell, the
+  // deeper), and bobs up. From high enough, or leaping off a ledge toward it,
+  // he goes in head first. No stamina is spent in the water and nothing is
+  // swung there.
+  let plunging = false; // gone in from a fall and still going down: the water slowing him
+  let plungeK = 0; // ...how fast it slows him (per second): his speed going in over how deep he will go
+  let duck01 = 0; // eased: 0 afloat … 1 ducked under
+  let underT = 0; // seconds his head has been under this time
+  let mustBreathe = false; // under too long: up he comes, and C must be let go before he can duck again
+  const headProbe = { x: 0, y: 0, z: 0 }; // where his head end reaches, lying along the water (updateSwim)
+  let airFrom = 0; // the height his feet left the ground from (a leap or a step off an edge)
+  let leapt = false; // ...and whether it was a leap (Space) rather than a step
+
+  // forget the water: on his feet, dry (respawn, the cot)
+  function clearWater() {
+    player.swimming = player.wading = player.under = player.diving = false;
+    player.float01 = player.tilt = player.lift = player.stroke01 = player.crawl01 = 0;
+    player.hoist = null;
+    player.waterY = null;
+    player.depth = 0;
+    plunging = mustBreathe = leapt = false;
+    duck01 = underT = 0;
+  }
+
+  // How far above his frame (pos.y) the lowest of him reaches as he lies in
+  // the water now (negative: below it) — the soles upright, the fingertips
+  // head first, the body's own depth lying flat. Nothing of him goes through
+  // the bottom, and a dive goes in when this touches the surface.
+  function lowestAbove() {
+    const c = Math.cos(player.tilt);
+    return RIG.waist + player.lift + Math.min(HEAD_END * c, -FEET_END * c) - GIRTH * Math.abs(Math.sin(player.tilt));
+  }
+
+  // Where his fall will bring him down, followed along its arc: into water
+  // (how deep there), or onto the ground.
+  function comingDownIn() {
+    let x = player.pos.x;
+    let y = player.pos.y;
+    let z = player.pos.z;
+    let vy = player.vy;
+    const STEP = 0.04;
+    for (let i = 0; i < 75; i++) {
+      vy -= P.gravity * STEP;
+      x += player.vel.x * STEP;
+      y += vy * STEP;
+      z += player.vel.y * STEP;
+      const ground = player.groundAt(x, z, y);
+      const s = player.waterAt(x, z);
+      if (s !== null && s !== undefined && s > ground && y <= s) return { water: true, surf: s, depth: s - ground };
+      if (y <= ground) return { water: false };
+    }
+    return { water: false };
+  }
+
+  // In the air with water about: head first if it is deep where he will come
+  // down and he fell from high enough (or leapt off a ledge toward it) — his
+  // body turned along the way he is falling — else feet first, upright.
+  function airOverWater(dt) {
+    const land = comingDownIn();
+    const drop = land.water ? airFrom - land.surf : 0;
+    player.diving = land.water && land.depth >= S.diveDepth && (drop >= S.diveHeight || (leapt && drop >= S.diveFromLedge));
+    if (player.diving) {
+      const ahead = Math.max(0, player.vel.x * Math.sin(player.facing) + player.vel.y * Math.cos(player.facing));
+      const along = Math.atan2(ahead, player.vy); // 0 rising straight up … π falling straight down
+      player.tilt = toward(player.tilt, clamp(along, 0.35, 2.95), 5.5, dt);
+      player.float01 = toward(player.float01, 1, 10, dt);
+    } else {
+      player.tilt = toward(player.tilt, 0, 6, dt);
+      player.float01 = toward(player.float01, 0, 6, dt);
+    }
+    player.lift = toward(player.lift, 0, 6, dt);
+  }
+
+  // Down into deep water from a fall: a splash as big as he came in fast, and
+  // a plunge under that the water slows to nothing (never through the bottom).
+  function goIn(surf) {
+    const speed = Math.hypot(player.vy, player.vel.x, player.vel.y);
+    player.onSplash(player.pos.x, surf, player.pos.z, clamp(speed / 20, 0.12, 1));
+    player.mode = 'swim';
+    player.modeT = 0;
+    player.swimming = true;
+    player.wading = false;
+    player.airborne = false;
+    player.jumpIn = 0;
+    player.crouching = false;
+    leapt = false;
+    const reach = Math.min(S.plunge.base + S.plunge.perSpeed * -player.vy, S.plunge.max);
+    plunging = player.vy < -0.8;
+    plungeK = -player.vy / Math.max(reach, 0.2);
+    if (!plunging) player.diving = false;
+    player.vel.multiplyScalar(0.5); // the water takes most of his way
+    underT = 0;
+    mustBreathe = false;
+  }
+
+  // Out of his depth on foot (walked in, or stepped off an edge under the water): afloat
+  function startSwim() {
+    player.mode = 'swim';
+    player.modeT = 0;
+    player.swimming = true;
+    player.wading = false;
+    player.crouching = false;
+    player.jumpIn = 0;
+    player.vy = 0;
+    plunging = false;
+    underT = 0;
+  }
+
+  // On his feet again where the bottom has come up under him (or climbed out
+  // onto a ledge): his frame set on the ground, and the body eased up onto it
+  function standFromWater(groundY) {
+    player.mode = 'normal';
+    player.modeT = 0;
+    player.swimming = player.under = player.diving = false;
+    plunging = false;
+    player.hoist = null;
+    if (groundY > player.pos.y) anim.settle(groundY - player.pos.y);
+    player.pos.y = groundY;
+    player.vy = 0;
+    player.airborne = false;
+  }
+
+  // Swum beyond the water's edge (the water has no surface here): on his feet,
+  // or falling to whatever is under him
+  function leaveWater() {
+    player.mode = 'normal';
+    player.modeT = 0;
+    player.swimming = player.under = player.diving = false;
+    plunging = false;
+    player.hoist = null;
+    player.waterY = null;
+    player.depth = 0;
+    player.vy = Math.min(player.vy, 0);
+  }
+
+  // is a man standing at (x, z) on footing y stood inside a wall?
+  function blockedAt(x, z, y, colliders) {
+    const r = RADIUS * 0.8;
+    for (const c of colliders) {
+      if (!reaches(c, y)) continue;
+      if (c.r !== undefined) {
+        if (Math.hypot(x - c.x, z - c.z) < c.r + r) return true;
+      } else if (c.cos !== undefined) {
+        const dx = x - c.x;
+        const dz = z - c.z;
+        if (Math.abs(dx * c.cos - dz * c.sin) < c.halfX + r && Math.abs(dx * c.sin + dz * c.cos) < c.halfZ + r) return true;
+      } else if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // Space, swimming: out onto a ledge or a step just ahead whose top is near
+  // the surface (no higher than CONFIG.swim.hoistReach above it) — his hands
+  // on its edge, a press, a knee up — or, with none there, a kick up.
+  function swimSpace(colliders) {
+    if (player.hoist || plunging) return;
+    const surf = player.waterY;
+    if (surf === null) return;
+    if (!player.under) {
+      const sin = Math.sin(player.facing);
+      const cos = Math.cos(player.facing);
+      for (const d of [0.45, 0.7, 0.95, 1.2]) { // (stroking up to a wall, his head keeps him a body's reach off it)
+        const ex = player.pos.x + sin * d;
+        const ez = player.pos.z + cos * d;
+        const top = player.groundAt(ex, ez, surf + S.hoistReach - 0.45);
+        if (top < surf - 0.3 || top > surf + S.hoistReach) continue;
+        const wet = player.waterAt(ex, ez);
+        if (wet !== null && wet !== undefined && wet - top > S.wadeDepth) continue; // still water there, not a ledge
+        // where he will stand: a little further on, on the same footing
+        let tx = ex + sin * 0.4;
+        let tz = ez + cos * 0.4;
+        let ty = player.groundAt(tx, tz, top);
+        if (Math.abs(ty - top) > 0.3) {
+          tx = ex;
+          tz = ez;
+          ty = top;
+        }
+        if (blockedAt(tx, tz, ty, colliders)) continue;
+        // his hands on the edge, a shoulder's width apart (side 0 is his -x, to his left)
+        const hx = player.pos.x + sin * (d - 0.05);
+        const hz = player.pos.z + cos * (d - 0.05);
+        const hands = [
+          { x: hx - cos * 0.24, y: top + 0.04, z: hz + sin * 0.24 },
+          { x: hx + cos * 0.24, y: top + 0.04, z: hz - sin * 0.24 },
+        ];
+        player.hoist = { t: 0, x0: player.pos.x, y0: player.pos.y, z0: player.pos.z, x1: tx, y1: ty, z1: tz, hands };
+        player.vel.set(0, 0);
+        player.vy = 0;
+        player.onSplash(player.pos.x, surf, player.pos.z, 0.25);
+        return;
+      }
+    }
+    player.vy += 1.6; // nothing to climb onto: a kick up, and down he settles again
+  }
+
+  // Climbing out: up on his hands first, then a knee over onto the ledge
+  function updateHoist(dt) {
+    const h = player.hoist;
+    h.t = Math.min(1, h.t + dt / S.hoistTime);
+    const up = smooth(h.t, 0, 0.7);
+    const over = smooth(h.t, 0.4, 1);
+    player.pos.x = h.x0 + (h.x1 - h.x0) * over;
+    player.pos.z = h.z0 + (h.z1 - h.z0) * over;
+    player.pos.y = h.y0 + (h.y1 - h.y0) * up + 0.12 * Math.sin(Math.PI * over); // over the edge, not through it
+    player.vel.set(0, 0);
+    player.vy = 0;
+    player.tilt = toward(player.tilt, h.t < 0.6 ? 0.45 : 0, 8, dt);
+    player.lift = toward(player.lift, 0, 8, dt);
+    player.stroke01 = toward(player.stroke01, 0, 8, dt);
+    player.crawl01 = toward(player.crawl01, 0, 8, dt);
+    player.under = false;
+    player.turnRate = 0;
+    m.group.rotation.y = player.facing;
+    if (h.t >= 1) {
+      standFromWater(h.y1);
+      player.waterY = null;
+      player.depth = 0;
+    }
+  }
+
+  // Afloat: steered as on land but slowly round, gliding on; the stroke's
+  // rhythm; held up at the surface, or under it while C is held; finding his
+  // feet where it shallows.
+  function updateSwim(dt, dirX, dirZ, len, fast, ducking, colliders) {
+    stowWeapon('back');
+    player.swimming = true;
+    player.wading = false;
+    player.slope.x = player.slope.z = 0;
+    if (player.hoist) {
+      updateHoist(dt);
+      return;
+    }
+    // a walk he was set on ends here: no turning on the spot to face a way in the water
+    if (player.route?.turning) {
+      const r = player.route;
+      player.route = null;
+      r.onArrive();
+    }
+    const facingWas = player.facing;
+
+    // turning: toward where he is steered, no faster than the water lets him
+    const off = len > 0 ? angleTo(Math.atan2(dirX, dirZ)) : 0;
+    player.facing += clamp(off * (1 - Math.exp(-dt * 5)), -S.turn * dt, S.turn * dt);
+    const stroking = len > 0 && !plunging;
+    player.stroke01 = toward(player.stroke01, stroking ? 1 : 0, stroking ? 4 : 2, dt);
+    player.crawl01 = toward(player.crawl01, stroking && fast && duck01 < 0.5 ? 1 : 0, 4, dt); // under the water it is the breaststroke
+    const crawling = player.crawl01 > 0.5;
+
+    // the stroke's rhythm: each breaststroke, each arm of the crawl, each sweep treading water
+    const period = stroking ? (crawling ? S.crawlTime : S.strokeTime) : S.treadTime;
+    const beats = stroking && crawling ? 2 : 1;
+    const ph = player.strokePhase + dt / period;
+    const stroked = Math.floor(ph * beats) !== Math.floor(player.strokePhase * beats);
+    player.strokePhase = ph % 1;
+
+    // he swims the way he faces: turned far from where he is steered, he mostly turns
+    const fx = Math.sin(player.facing);
+    const fz = Math.cos(player.facing);
+    if (plunging) {
+      player.vel.multiplyScalar(Math.exp(-3 * dt));
+    } else {
+      const ahead = clamp((Math.cos(off) + 0.35) / 1.35, 0, 1);
+      // a breaststroke pushes him on at its kick and lets him slow at its recovery; the crawl is steady
+      const surge = crawling ? 1 : 1 + S.surge * Math.cos(TAU * (player.strokePhase - 0.7));
+      const pace = stroking ? (crawling ? S.fastSpeed : S.speed) * ahead * surge : 0;
+      const along = player.vel.x * fx + player.vel.y * fz;
+      steer(fx * pace, fz * pace, pace > along ? S.accel : S.brake, dt);
+    }
+    player.pos.x += player.vel.x * dt;
+    player.pos.z += player.vel.y * dt;
+    resolveCollisions(colliders);
+    // lying along the water his head reaches out ahead of where he floats: it
+    // is stopped by a wall too, and he with it (as the plough is, resolveHaul)
+    const reach = HEAD_END * 0.85 * Math.sin(player.tilt);
+    if (reach > 0.2) {
+      headProbe.x = player.pos.x + fx * reach;
+      headProbe.z = player.pos.z + fz * reach;
+      headProbe.y = player.pos.y;
+      const x0 = headProbe.x;
+      const z0 = headProbe.z;
+      resolveCollisions(colliders, headProbe, 0.25);
+      player.pos.x += headProbe.x - x0;
+      player.pos.z += headProbe.z - z0;
+    }
+    const px = player.pos.x;
+    const pz = player.pos.z;
+    const surf = player.waterAt(px, pz);
+    if (surf === null || surf === undefined) {
+      leaveWater();
+      return;
+    }
+    // the bottom under him (a step just under the surface counts: he can stand on it)
+    const ground = player.groundAt(px, pz, surf - 0.5);
+    player.waterY = surf;
+    player.depth = Math.max(0, surf - ground);
+
+    // ducked under while C is held, until his breath runs out (counted from when his head went under)
+    if (!ducking) mustBreathe = false;
+    if (player.under) {
+      underT += dt;
+      if (underT >= S.underMax - 0.9) mustBreathe = true; // (rising takes a moment: his head is up by underMax)
+    } else {
+      underT = 0;
+    }
+    const goUnder = ducking && !mustBreathe && !plunging;
+    duck01 = toward(duck01, goUnder ? 1 : 0, goUnder ? 3 : 2.5, dt);
+
+    // how he lies in the water: upright treading, the breaststroke's long
+    // slant, the crawl nearly flat, and flat under the surface ducked
+    let tiltTo = 0.12 + (1.2 + 0.22 * player.crawl01 - 0.12) * player.stroke01;
+    let liftTo = (0.35 + 0.08 * player.crawl01) * player.stroke01;
+    tiltTo += (1.35 - tiltTo) * duck01;
+    liftTo += (0.3 - liftTo) * duck01;
+    player.tilt = toward(player.tilt, tiltTo, plunging ? 1.2 : 3, dt); // the plunge keeps the way he went in
+    player.lift = toward(player.lift, liftTo, 3, dt);
+    player.float01 = toward(player.float01, 1, 8, dt);
+
+    // up and down: the plunge slowed by the water, then borne up to float (and
+    // a bob as he treads); under, held down there
+    if (plunging) {
+      player.vy *= Math.exp(-plungeK * dt);
+      if (player.vy > -0.8) {
+        plunging = false;
+        player.diving = false;
+      }
+    } else {
+      const bob = 0.03 * Math.sin(TAU * player.strokePhase) * (1 - player.stroke01);
+      const floatY = surf - S.float - S.underDepth * duck01 + bob;
+      const W = 3.2;
+      player.vy += (W * W * (floatY - player.pos.y) - 2 * 0.62 * W * player.vy) * dt;
+      player.vy = clamp(player.vy, -3, 3.5);
+    }
+    player.pos.y += player.vy * dt;
+    // the bottom under all of him: where he lies along the water his head end
+    // and his feet are a body's length apart, and a shelving bank rises under
+    // one before the other
+    const c = Math.cos(player.tilt);
+    const s = Math.sin(player.tilt);
+    const waist = RIG.waist + player.lift;
+    const headAt = (HEAD_END + 0.15) * s; // (a stroke reaches a little past where the fingertips lie in a dive)
+    const feetAt = FEET_END * s;
+    const handsAt = 0.75 * s; // ...and his hands sweep out wide either side, ahead of his shoulders
+    const handsUp = waist + 0.75 * c - GIRTH * Math.abs(s);
+    const bottom = (x, z) => player.groundAt(x, z, surf - 0.5);
+    const floor = Math.max(
+      ground + 0.1 - lowestAbove(),
+      bottom(px + fx * headAt, pz + fz * headAt) + 0.25 - (waist + HEAD_END * c),
+      bottom(px - fx * feetAt, pz - fz * feetAt) + 0.25 - (waist - FEET_END * c),
+      bottom(px + fx * handsAt + fz * 0.6, pz + fz * handsAt - fx * 0.6) + 0.2 - handsUp,
+      bottom(px + fx * handsAt - fz * 0.6, pz + fz * handsAt + fx * 0.6) + 0.2 - handsUp
+    );
+    if (player.pos.y < floor) {
+      player.pos.y = floor; // the bottom: nothing of him goes through it
+      if (player.vy < 0) player.vy = 0;
+      if (plunging) {
+        plunging = false;
+        player.diving = false;
+      }
+    }
+
+    // his head under the water, or back up out of it (a little splash as it breaks the surface)
+    const headY = player.pos.y + RIG.waist + player.lift + HEAD_UP * Math.cos(player.tilt);
+    const under = headY < surf - 0.12;
+    if (under !== player.under && !plunging) player.onSplash(px + fx * 0.4, surf, pz + fz * 0.4, 0.18);
+    player.under = under;
+    if (stroked && !under) {
+      const speed = Math.hypot(player.vel.x, player.vel.y);
+      const strength = stroking ? clamp(0.45 + 0.4 * speed / S.speed, 0.3, 1) : 0.25;
+      player.onSwimStroke(px + fx * 0.55, surf, pz + fz * 0.55, strength);
+    }
+
+    // where it shallows under him he finds his feet
+    if (!plunging && duck01 < 0.3 && surf - ground < S.standDepth && player.vy > -1) standFromWater(ground);
+
+    player.turnRate = dt > 1e-4 ? (player.facing - facingWas) / dt : 0;
+    m.group.rotation.y = player.facing;
+  }
+
   player.takeDamage = function takeDamage(amount, srcX, srcZ) {
     if (player.invulnerable || player.hp <= 0) return;
     player.hp = Math.max(0, player.hp - amount);
@@ -615,6 +1057,7 @@ export function createPlayer(scene, spawn) {
     player.sitK = player.sit01 = player.stillFor = 0;
     player.knocking = -1;
     player.route = null;
+    clearWater(); // out of any water, dry, on his feet
     dropHaul();
     stopWork(); // the stick back in hand — after a nap, or a death in the field
     anim.reset(); // on his feet, no leftover lean or half-finished pose
@@ -670,8 +1113,8 @@ export function createPlayer(scene, spawn) {
     let dirZ = fwdZ * iz + rightZ * ix;
     // a walk he was only asked to take (to the head of a ridge) gives way to the keys
     if (player.route?.yields && Math.hypot(dirX, dirZ) > 0) player.route = null;
-    // walking himself somewhere: the route steers in place of the keys
-    if (player.route && player.mode === 'normal') {
+    // walking himself somewhere: the route steers in place of the keys (swimming too)
+    if (player.route && (player.mode === 'normal' || player.mode === 'swim')) {
       const r = player.route;
       let t = r.points[r.i];
       const last = r.i === r.points.length - 1;
@@ -719,13 +1162,21 @@ export function createPlayer(scene, spawn) {
 
     if (keys.has('Space') && enabled) {
       keys.delete('Space');
-      startJump();
+      if (player.mode === 'swim') swimSpace(colliders);
+      else startJump();
     }
 
     if (pendingRollKey) {
       const [tx, tz] = TAP_AXES[pendingRollKey];
       pendingRollKey = null;
       startRoll(fwdX * tz + rightX * tx, fwdZ * tz + rightZ * tx);
+    }
+
+    // afloat: the water has him (no stamina is spent here, nothing is swung)
+    if (player.mode === 'swim') {
+      updateSwim(dt, dirX, dirZ, len, sprinting, keys.has('KeyC') && enabled, colliders);
+      anim.update(dt, player);
+      return;
     }
 
     // the leap leaves the ground once the knees have loaded; a roll or a
@@ -737,6 +1188,8 @@ export function createPlayer(scene, spawn) {
         player.jumpIn = 0;
         player.vy = P.jumpSpeed;
         player.airborne = true;
+        airFrom = player.pos.y;
+        leapt = true;
       }
     }
 
@@ -902,7 +1355,9 @@ export function createPlayer(scene, spawn) {
       // getting up from the fire, he finds his feet before he finds his pace;
       // the walk home (spent for the day) is a weary walk, never a run
       const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
-      const pace = P.walkSpeed * gait * (1 - player.sit01);
+      // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
+      const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
+      const pace = P.walkSpeed * gait * (1 - player.sit01) * wade;
       if (player.airborne) {
         // nothing to push against: momentum carries the leap, the keys only nudge it
         if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel, dt);
@@ -933,25 +1388,60 @@ export function createPlayer(scene, spawn) {
     const px = player.pos.x;
     const pz = player.pos.z;
     const groundY = player.groundAt(px, pz, player.pos.y);
+    // water here, over the ground? (never in the village)
+    let surf = null;
+    if (player.waterAt !== NO_WATER) {
+      const s = player.waterAt(px, pz);
+      if (s !== null && s !== undefined && s > groundY) surf = s;
+    }
+    const depth = surf === null ? 0 : surf - groundY;
+    player.waterY = surf;
+    player.depth = depth;
+    // walked out of his depth (or stepped off an edge under the water): he swims
+    if (player.mode === 'normal' && !player.airborne && depth > S.swimDepth && player.pos.y < surf - 0.3) startSwim();
     // off a ledge: the ground has gone further than a step down — he falls to it
     if (player.ledges && !player.airborne && groundY < player.pos.y - 0.45 && player.mode === 'normal') {
       player.airborne = true;
       player.vy = 0;
+      airFrom = player.pos.y;
+      leapt = false;
     }
-    if (player.airborne) {
+    if (player.mode === 'swim') {
+      // just gone in off his feet: the water has him from the next step
+    } else if (player.airborne) {
       player.vy -= P.gravity * dt;
       player.pos.y += player.vy * dt;
-      // down onto the ground — or the ground, on a climb, up into the feet
-      if (player.pos.y < groundY || (player.vy <= 0 && player.pos.y <= groundY)) {
-        anim.land(Math.max(-player.vy, 0)); // the knees take the fall...
-        player.onLand(Math.max(-player.vy, 0));
+      if (player.waterAt !== NO_WATER) airOverWater(dt);
+      if (surf !== null && depth >= S.entryDepth && player.vy < 0 && player.pos.y + lowestAbove() <= surf) {
+        goIn(surf); // deep water: no landing — in he goes
+      } else if (player.pos.y < groundY || (player.vy <= 0 && player.pos.y <= groundY)) {
+        // down onto the ground — or the ground, on a climb, up into the feet
+        const fall = Math.max(-player.vy, 0);
+        anim.land(fall); // the knees take the fall...
+        if (depth > 0.05) player.onSplash(px, surf, pz, clamp(fall / 14, 0.15, 0.8)); // ...in shallow water, with a splash
+        if (depth < S.wadeDepth) player.onLand(fall);
         player.vel.multiplyScalar(P.landKeep); // ...and some of the pace goes with it
         player.pos.y = groundY;
         player.vy = 0;
         player.airborne = false;
+        player.diving = false;
+        leapt = false;
       }
     } else {
+      if (player.float01 > 0 && groundY > player.pos.y) anim.settle(groundY - player.pos.y); // just up out of the water: eased onto his feet
       player.pos.y = groundY;
+    }
+    // on his feet in water past his ankles
+    player.wading = player.mode === 'normal' && !player.airborne && depth > S.wadeDepth;
+    player.swimming = player.mode === 'swim';
+    // out of the water and on his feet: the body comes upright again
+    if (player.float01 > 0 && !player.airborne && player.mode !== 'swim') {
+      player.float01 = toward(player.float01, 0, 6, dt);
+      player.tilt = toward(player.tilt, 0, 6, dt);
+      player.lift = toward(player.lift, 0, 6, dt);
+      player.stroke01 = toward(player.stroke01, 0, 6, dt);
+      player.crawl01 = toward(player.crawl01, 0, 6, dt);
+      if (player.float01 < 1e-3) player.float01 = player.tilt = player.lift = player.stroke01 = player.crawl01 = 0;
     }
 
     // stood still by the fire long enough, he sits down to warm himself
@@ -960,8 +1450,12 @@ export function createPlayer(scene, spawn) {
     player.stillFor = still && hearthDist() < P.sitNear ? player.stillFor + dt : 0;
     if (player.stillFor >= P.sitDelay) startSit();
     // the stick is laid on the ground beside him while he sits, and taken up
-    // again as he rises (the field's tools manage their own)
-    if (player.mode !== 'work' && !player.haul) layStick(player.sit01 >= 0.5 && !player.unarmed);
+    // again as he rises; where no one fights, and in the water, it rides on his
+    // back (the field's tools manage their own)
+    if (player.mode !== 'work' && !player.haul) {
+      const wet = player.mode === 'swim' || player.diving;
+      stowWeapon(player.sit01 >= 0.5 && !player.unarmed ? 'laid' : player.peaceful || wet ? 'back' : 'hand');
+    }
 
     // feel the ground's tilt: it slows a climb and lays the soles to the slope
     const feet = player.pos.y;
