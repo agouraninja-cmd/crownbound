@@ -31,6 +31,7 @@ export const CONFIG = {
 
   quests: {
     dailyMax: 5, // deeds the board will take in one day; each pays the daily reward in full
+    calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
   },
 
   stamina: {
@@ -99,13 +100,21 @@ export const CONFIG = {
     stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let you down. It has never impressed anyone either.' },
   },
 
-  // The Sage: AI judgment of which virtue a completed deed trained (the
-  // Anthropic API — his key is granted in the Tome and lives OUTSIDE the save).
-  // Every failure path falls back to the manual virtue picker.
+  // The Sage: AI judgment of which virtue a deed trains (the Anthropic API —
+  // his key is granted in the Tome and lives OUTSIDE the save). He names a
+  // daily deed's virtue when it is set on the calendar (its colour), and a
+  // bounty's or a campaign's when it is completed. Every failure path falls
+  // back to the player's own choice.
   sage: {
-    model: 'claude-haiku-5-5', // any Claude model id works; haiku is the thrifty choice — a one-word verdict needs no Opus
-    maxTokens: 16,
-    timeoutMs: 8000, // past this the manual picker takes over
+    model: 'claude-haiku-5-5', // haiku is the thrifty choice — a one-word verdict needs no Opus
+    // The owner's limit (2026-12-02): a judgment is asked only while it costs
+    // under this many CENTS ($0.00005). Priced before asking, reckoned high
+    // (src/ai/sage.js estimateCents): at most ~0.003¢ for a deed of 120 letters.
+    maxCents: 0.005,
+    price: { input: 0.1, output: 0.5 }, // dollars a million tokens — Haiku 5.5's; change them with the model
+    thinking: { type: 'disabled' }, // thinking is paid as output; a sort needs none (null for a model that refuses 'disabled')
+    maxTokens: 8, // "ath inf" is three or four tokens
+    timeoutMs: 8000, // past this the player chooses
   },
 
   // The Chronicler: one short weekly entry of medieval prose from the ledgers
@@ -113,6 +122,7 @@ export const CONFIG = {
   // after boot — prose gets more room and more patience than a verdict.
   chronicler: {
     model: 'claude-haiku-5-5',
+    thinking: { type: 'disabled' }, // Haiku 5.5 thinks unless told not to, and would spend the 400 on it
     maxTokens: 400,
     timeoutMs: 30000, // off the critical path; a later load is the retry
   },

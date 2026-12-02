@@ -41,7 +41,7 @@ src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
-src/state/plans.js    a deed's when & where read and made quick (pure): splitPlan / composePlan, the chips learned and shown, planStart (an hour guessed from the words) and calendarUrl (Google Calendar's new-event link)
+src/state/plans.js    a deed's when & where (pure): hourLabel / deedPlan (the calendar's hour and place as words, "at 3 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
@@ -98,14 +98,14 @@ src/folk/householdTalk.js  their scripts for the speech box: householdWords(spec
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
-src/ai/sage.js        the Sage: Anthropic API names a completed deed's virtue; key kept outside the save
+src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); key and last cost kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag
-src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
+src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel
 src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
@@ -144,18 +144,26 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, virtues?, missed?, plan? } ] },  // today's deeds (≤ quests.dailyMax),
-                                                 //   each paid on its own; the list empties each local day.
-                                                 //   missed = days a carried deed had already gone undone;
-                                                 //   plan = its when & where ("after class, at the library")
-    unfinished: [ { text, from, days, plan? } ], // deeds left undone, waiting to be settled at the board
+    daily:  { date, deeds: [ { text, completed, hour?, where?, plan?, virtues?, missed? } ] },  // today's deeds
+                                                 //   (≤ quests.dailyMax), each paid on its own, set on the
+                                                 //   board's calendar; the list turns over each local day.
+                                                 //   hour = 0–23 on the calendar (absent: not yet given one);
+                                                 //   where = the place, shown under it; plan = the two as words
+                                                 //   ("at 3 PM, at the library" — older saves: free text);
+                                                 //   virtues = named when it is SET (the Sage or the player:
+                                                 //   its colour), and what it trains when done;
+                                                 //   missed = days a carried deed had already gone undone
+    ahead: { 'YYYY-MM-DD': [ deed ] },           // deeds set on the calendar's later days (≤ calendarDays − 1
+                                                 //   ahead), moved onto the board when their day comes; a day
+                                                 //   gone by unopened leaves its deeds undone; absent = none
+    unfinished: [ { text, from, days, plan?, virtues? } ], // deeds left undone, waiting to be settled at the board
                                                  //   (carry / make smaller / let go); absent = none
     weekly: { text, completed, weekStart },      // resets each Monday (local)
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
   history: [ { date, questText, statTrained, virtues?, type, planned? } ],  // append-only; the Chronicler reads this.
-                                                 //   planned: a daily done that had a when & where
+                                                 //   planned: a daily done that had a when & where (an hour)
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
@@ -194,11 +202,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
-  planChips: { when: [], where: [] },                   // the board's quick chips, learned from the plans he sets: his own
-                                                        //   times and places, newest first, ≤ 8 each; absent = none (no version bump)
+  planChips: { when: [], where: [] },                   // quick chips learned from what he writes: his own places (the
+                                                        //   calendar teaches `where`; `when` was taught by the old when &
+                                                        //   where box and is still read by the vow), newest first, ≤ 8
+                                                        //   each; absent = none (no version bump)
   misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
               reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
-              planned? } ],                             //   planned = it had a when & where);
+              planned?, virtues? } ],                   //   planned = it had a when & where; virtues = what it would train);
                                                         //   append-only, absent = none (no version bump)
   vow: { text, limit, begun, days: { 'YYYY-MM-DD': uses }, // the vow (the candle on the shelf): his words for it, times a week
          cost?, putBy?, slips: [ { date, before?, seen? } ], //   allowed (0 = not at all), the day it began, the days marked (0 = kept clean,
@@ -228,7 +238,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +25 XP and +10 coins in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
-  only. See "Many Deeds, Many Virtues" under Noted decisions.
+  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
+  calendar — at an hour of today or one of the next six days, with a place — and each wears the
+  colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
+  purple), named as it is set by the Sage (if appointed, and only under 0.005¢ a judgment) or the
+  player. See "The Calendar" under Noted decisions.
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
 - Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
@@ -512,7 +526,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Charter ("Arms & the Yard") and CROWNBOUND-Guide.docx (rebuilt) give his hours. Smoke
     scenario `shed`.
 - The Sage (2026-07-04): AI names the virtue of a completed deed, replacing the manual
-  four-button pick when appointed. His verdict is FINAL (auto-completes the quest with a toast);
+  four-button pick when appointed. (Since The Calendar, 2026-12-02, a DAILY deed is named when it
+  is set, not when it is done, and every judgment is held to the owner's cost limit — see there.
+  What follows still holds for the weekly bounty and the monthly campaign.) His verdict is FINAL (auto-completes the quest with a toast);
   the manual picker is every failure's fallback — no key, network trouble, a timeout
   (CONFIG.sage.timeoutMs), refusal, or an off-list answer all resolve to the picker, so the game
   never blocks on the network. A "Choose thyself" button cancels a pending judgment (stale verdicts are orphaned
@@ -1728,6 +1744,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
+  - (Since The Calendar, 2026-12-02, the two notes below are history: the when & where box and its
+    chips are gone — a deed is set at an HOUR of the board's calendar with a place, and its `plan`
+    is written from the two. What reads a plan reads it as before. See "The Calendar".)
   - When & where (2026-12-01, the owner: "add the time and place idea to the board" — the
     third idea of the list he was first given, an implementation intention). Any undone deed
     on today's list has a quiet "When & where?" button; it opens a box (`PLAN_MAX` 40 letters,
@@ -2186,6 +2205,77 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     118 letters with a 20-letter name; the `households` scenario still reads every householder
     line. CROWNBOUND-Guide.docx rebuilt (it was already in plain "you"; its quotes of the game's
     buttons and verdicts follow the new words).
+- The Calendar (2026-12-02), the owner: "create a calender system in crowbound, and instead of the
+  when and where and have the user create the tasks and in the hour of the calender instead of just
+  saying it in general. The AI uses haiku 5.5 to determine what type of task it is but only if that
+  costs less then 0.005 cents per use of determining a task. Each type of task will show up as a
+  different color strength red. Wisdom yellow, intellegence blue, influence purple. on the calender.
+  you will also say the where part and it will format it in the same box you as the task under it."
+  No rule, reward or number changed; `quests.ahead`, and `hour` / `where` / `virtues` on an undone
+  deed, are new optional fields (no saveVersion bump). What a future session must know:
+  - The board's Daily Quests block IS the calendar (panels.js `calendarBlock` / `bindCalendar`): a
+    strip of days (today and the next six, `CONFIG.quests.calendarDays` 7), the day's name and the
+    colours' key, a tray of deeds with no hour yet, and the 24 hours in a scroll of their own (kept
+    across a re-drawing; brought round to the hour that matters — one just set, an open deed's, the
+    hour now). An hour's "+" opens the form: the deed, the place (with his places as chips), the
+    four virtues, "Set at 3 PM". A deed's box shows its words, the place under them, its virtue in
+    small letters; it opens to move it (an hour select and the place), change its virtue, take it
+    down, send it to Google Calendar (`calendarUrl` with its exact hour), and — on its day only —
+    Mark Complete (disabled until a virtue is named). A done deed's box is struck through.
+  - The colours are the owner's: Athleticism red (he said "strength": its old name), Intelligence
+    blue, Wisdom yellow, Influence purple — ui.css `.v-ath` … `--vc` (the box) and `--vt` (the
+    ink that reads on it); a second virtue is a band down the box's right edge (`.v2-*`, `--vc2`).
+    An unnamed deed is a dashed parchment box ("no virtue named"). The virtue's name is written on
+    every box too, so the colour is never the only sign.
+  - The virtue is named when a deed is SET, not when it is done (it is its colour). With the Sage
+    appointed and under the limit, a deed set without a virtue ticked is sent to him
+    (`askSage`, once a sitting a deed): "the sage is reading…" until his verdict colours it ("The
+    sage names it …"); a silence, a refusal or a garble leaves it for the player. A virtue ticked by hand
+    is never sent. Any undone deed of the shown day with no virtue (the opening's oath, the test
+    console's, one carried from before the calendar) is sent once when the board is drawn. Done,
+    a daily pays the virtues it was set with (`completeDaily(null, i)`); the picker at completion is
+    the weekly's and the monthly's alone now.
+  - The owner's cost limit: "only if that costs less than 0.005 cents per use" — read literally,
+    0.005¢ = $0.00005 (`CONFIG.sage.maxCents`). Haiku 5.5 is $0.10 / $0.50 a million tokens
+    (`CONFIG.sage.price`, to be changed with the model), so a judgment of ~200 tokens in and ~4 out
+    is ~0.002¢. sage.js prices every judgment BEFORE asking (`estimateCents`: the prompt and deed
+    at three letters a token — English runs about four — plus framing, or the last judgment's
+    measured tokens if higher, and the reply at its ceiling, `maxTokens` 8): at most ~0.003¢ for a
+    120-letter deed. At or past the limit he is not asked (`tooDear`): the form says so and the
+    player names it. After a call the reply's `usage` is priced and kept in localStorage
+    `crownbound_sage_cost` (the device's, beside the key; `lastJudgmentCost`), shown in the Tome
+    ("his last cost 0.0019¢ (182 + 3 tokens)"). The prompt was cut short for it (`JUDGMENT`), and
+    thinking is turned off (`CONFIG.sage.thinking`): Haiku 5.5 thinks unless told not to, and
+    thinking is paid as output. Should the owner have meant HALF A CENT ($0.005), raise `maxCents`
+    to 0.5 — nothing else changes.
+  - Found on the way and fixed: since the switch to Haiku 5.5 (2026-11-16) both the Sage and the
+    Chronicler read `content[0]` as their answer, and a thinking block can stand first — the Sage's
+    16 tokens could be spent thinking before a word was written. Both now take the first TEXT block
+    and send `thinking: { type: 'disabled' }` (the Chronicler's `CONFIG.chronicler.thinking`). Not
+    tried against the real API here (no key in the container): the suite's stub returns a thinking
+    block before the text, and the Haiku 5.5 documentation allows `disabled` at its default effort.
+  - The state (state.js "the calendar"): `postDaily(text, { date, hour, where, virtues })` returns
+    the deed (or null: blank, a day off the calendar, a day full); `deedsOn(date)`,
+    `calendarDays()`, `scheduleDeed(date, i|deed, { hour, where })`, `nameDeedVirtues(date, i|deed,
+    keys)` (an empty list unnames it), `removeDeed(date, i)`. A deed's `plan` is rewritten from its
+    hour and place whenever either is set (`deedPlan`: "at 3 PM, at the library" — a place without
+    its own little word gets "at"), so Mabel's notice, the wright's answer, the Left Undone row
+    and the Pattern's `planned` read it as they did. `turnDailyList` now also brings the day's
+    `ahead` deeds onto the board and leaves undone any day ahead that went by unopened; undone and
+    carried deeds keep their `virtues` (a carried or smaller deed keeps its colour, and comes back
+    without an hour: the board opens its box and asks for one). `misses` keep `virtues` too, for
+    the day a pattern by virtue is wanted (the Pattern still splits only the deeds DONE by virtue).
+  - The places learned: `whereChips()` — his own places first, then `DEFAULT_WHERE`, "the courts"
+    and "at the courts" counted once. The when chips are gone from the board; `planChips.when`
+    stays in older saves and the vow's if-then chips still read it.
+  - Claude's choices (the owner may revisit): a week of days (today and six ahead) rather than today
+    alone — most sittings are evening ones, when tomorrow is what wants planning; whole hours, not
+    half hours; 24 hours shown, scrolled to the hour now; a deed with no sage must have its virtue
+    named before it is set (the colour is the point); the Sage asked for unnamed deeds as the board
+    is drawn; "Add to Google Calendar" kept from Quick Plans; the virtue's name written on the box.
+  - Not done (ask first): a reminder when a deed's hour comes in the game, deeds of more than an
+    hour (or minutes), past days on the calendar, moving a deed to another day, the Pattern by
+    virtue (the data is kept now), and the AI for anything but naming a virtue.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
@@ -3148,6 +3238,27 @@ headlessly; everything else covered by the regression suite below.
   reward, id or save key changed. CROWNBOUND-Guide.docx rebuilt. The whole suite, 37 runs, passes
   (cloud container, headless Chromium, `SMOKE_WAIT=load`; `intro` on a re-run after its oath check
   was taught the new words). Details: "Plain Speech" under Noted decisions.
+- [x] Post-v1 — "The Calendar" (2026-12-02): the Quest Board's daily deeds live on a calendar.
+  Today and the next six days, hour by hour: choose an hour, write the deed and where — the place
+  is written under it in the same box — and the box takes the colour of the virtue it trains
+  (Athleticism red, Intelligence blue, Wisdom yellow, Influence purple; a second virtue as a band).
+  The Sage (Claude Haiku 5.5) names the virtue as a deed is set — only while a judgment costs under
+  0.005¢, priced before every call (~0.002¢ each) — or the player does. Open a deed to move it,
+  change its virtue, take it down, send it to Google Calendar, or mark it done on its day. A deed
+  set ahead comes onto the board on its day. The when & where box and its chips are gone; a carried
+  deed is asked its hour on the calendar. Fixed on the way: the Sage and the Chronicler read a
+  reply's first block, which on Haiku 5.5 can be a thinking block. `quests.ahead` and a deed's
+  `hour` / `where` / `virtues` are new optional fields (no saveVersion bump). Charter, Tome and
+  CROWNBOUND-Guide.docx (rebuilt) say so. `quests`, `undone` and `sage` rewritten; `rollover`,
+  `crown`, `spent` and `intro` set and complete their deeds on the calendar (the suite's `setDeed`
+  / `completeDeed`, words put in whole — typed, a deed took over a minute at ~3 frames a second).
+  `quests`, `undone`, `sage` (on its second run, after a fix to the scenario: its day was full),
+  `rollover`, `crown`, `spent`, the render, `tome`, `guide`, `chronicle`, `proving`, `intro` and
+  `households` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen
+  in the suite's stills and a bench look, not yet on the owner's screen; never tried against the
+  real Anthropic API (no key here — the stub answers as Haiku 5.5 would). `main` moved under it
+  (Plain Speech): merged, and the calendar's words put into plain modern English with the rest
+  (no thee/thy; "color" as the player reads it). Details: "The Calendar" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -3190,8 +3301,8 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the quick chips — learned times and places first, then the defaults, no twice, ink marks on places only, two taps making a plan and a tap again taking its half out, the place's mark and the calendar link (Google's new-event address, the deed, the place, the dates, a new tab) on the plan shown, the chips learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
-  `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
   `walk` movement · `keys` no mouse, the camera stepped by hand: F swings (5 stamina), ← held 1s turns 2.2 rad and stops dead on letting go, → turns back, a tap nudges (even one let go before any frame saw it), − known by its character alone, ↑ ↓ to the pitch bounds, − = to the zoom bounds, a touchpad glide zooms by how far and a pinch zooms the eye not the page, W + → walks a curve, a panel opened mid-turn stops the eye and the arrows do nothing under it, the Charter lists F and the arrows · `body` the player's weight and limbs, stepped by hand at a fixed rate:
@@ -3229,8 +3340,7 @@ headlessly; everything else covered by the regression suite below.
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
   follows (stood beyond him, out of his post's reach) (screenshot → scripts/smoke-alive.png) ·
-  `sage` fetch-stubbed verdict auto-completes the daily + nonsense verdict falls back to the
-  picker + Tome dismissal clears the key & restores manual (screenshot → scripts/smoke-sage.png) ·
+  `sage` fetch-stubbed (a thinking block before the text, 200 + 4 tokens of usage): a deed set unnamed is named Athleticism and coloured red, the request (claude-haiku-5-5, max_tokens 8, thinking disabled), the word of his verdict, done with no picker and no second call; two virtues named and shared 13 + 12; a deed named by hand never sent; the Tome's cost line (under 0.005¢, 0.0022¢, 200 + 4 tokens); a judgment that came back dear (600 tokens) raises the next estimate past the limit — the form asks the player, no call is made — and a fresh estimate is back under it; a nonsense verdict at a bounty's completion falls back to the picker, and on the calendar leaves the deed unnamed; Tome dismissal clears the key and the form asks the player (screenshot → scripts/smoke-sage.png) ·
   `chronicle` v7→current migration (old str/agi deeds re-tagged ath) + fetch-stubbed weekly entries: a failing call writes nothing,
   the next load retries, one written entry per load, the empty week left blank for free, week
   order kept, Tome journal newest-first (screenshot → scripts/smoke-chronicle.png) ·

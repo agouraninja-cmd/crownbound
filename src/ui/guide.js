@@ -160,9 +160,18 @@ export function renderGuide(guideBody) {
     <div class="sheet-section">
       <h2>The Law of the Land</h2>
       <p class="muted">Post a quest at the board in your own words. Do the real deed under the
-      real sky. Come back, mark it complete, and name the virtue it trained — that is where the reward goes.
+      real sky. Come back, mark it complete, and the reward goes to the virtue it trained.
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
+      <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
+      ${CONFIG.quests.calendarDays - 1} days after it, hour by hour. Pick an hour, write the deed and
+      where you will do it — the place is written under the deed, in the same box. Each box is the
+      color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
+      Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
+      Sage, if appointed, names the virtue as the deed is set (he is asked only while a judgment costs
+      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to move it to another hour,
+      change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
+      A deed set for a later day comes onto the board when that day arrives.</p>
       <p class="muted">The board holds up to ${CONFIG.quests.dailyMax} daily deeds a day, each done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
       stamina; the rest pay their XP and coins and nothing more.</p>
@@ -170,14 +179,10 @@ export function renderGuide(guideBody) {
       at the top of the board under <i>Left Undone</i>. Carry it over to today, make it smaller (a first
       step you could start in two minutes), or let it go — none of these costs anything. Say why it
       didn&#8217;t happen, if you like, and the board shows what most often stops you.</p>
-      <p class="muted">Any deed waiting on today&#8217;s list can be given a <i>when &amp; where</i> —
-      &#8220;after class, at the library&#8221;. A set time and place make a deed far more likely to get done;
-      a deed carried over asks for one right away. Tap one of your times and one of your places
-      (the board learns them from what you write), or type it in. Once it&#8217;s set, <i>Add to my
-      calendar</i> opens Google Calendar with the deed filled in, so a reminder can find you —
-      nothing is sent or saved until you press Save there. It pays nothing and costs nothing.</p>
+      <p class="muted">A deed carried over, or made smaller, comes back without an hour and asks for one
+      right away: a set hour and place make a deed far more likely to get done.</p>
       <p class="muted">The Tome keeps <i>The Pattern</i> of your last thirty days: how many deeds
-      were done compared with those left undone, whether a when &amp; where helps you, which virtues
+      were done compared with those left undone, whether setting them at an hour helps you, which virtues
       your deeds trained and which they missed, and why the rest slipped.</p>
     </div>
     <div class="sheet-section">

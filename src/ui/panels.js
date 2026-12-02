@@ -4,7 +4,6 @@ import {
   getState,
   postDaily,
   completeDaily,
-  removeDaily,
   removeWeekly,
   removeMonthly,
   dailyDeeds,
@@ -13,9 +12,12 @@ import {
   missReasons,
   dailyPattern,
   MISS_REASONS,
-  planDaily,
-  planChips,
-  PLAN_MAX,
+  calendarDays,
+  deedsOn,
+  scheduleDeed,
+  nameDeedVirtues,
+  removeDeed,
+  whereChips,
   shareXp,
   deedVirtues,
   postWeekly,
@@ -46,13 +48,13 @@ import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { renderGuide } from './guide.js';
-import { splitPlan, composePlan, sameWords, chipLabel, calendarUrl } from '../state/plans.js';
+import { sameWords, chipLabel, calendarUrl, hourLabel, WHERE_MAX } from '../state/plans.js';
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
-import { judgeDeed, sageEnabled, setSageKey } from '../ai/sage.js';
+import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost, setSageKey } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
@@ -60,12 +62,9 @@ let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, guide
 let open = null;
 let onOpenChange = () => {};
 let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null }; // wired by main.js
-// A quest on the board is known by its slot: 'weekly', 'monthly', or one of
-// today's deeds — 'daily:0', 'daily:1' …
+// The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
+// (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
-let planFor = null; // the daily slot whose when-and-where is being written
-let planNote = ''; // why the board asks for it (a carried deed is asked outright)
-let planDraft = null; // its words so far, typed or tapped (null = the deed's own plan)
 let picked = []; // the virtues ticked for it so far, in the order ticked
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
@@ -86,11 +85,9 @@ const QUEST_DONE_LINES = {
 const POST_FNS = { daily: postDaily, weekly: postWeekly, monthly: postMonthly };
 
 const slotKind = (slot) => slot.split(':')[0];
-const slotIndex = (slot) => Number(slot.split(':')[1]); // a daily deed's place in today's list
-const slotQuest = (slot) => (slotKind(slot) === 'daily' ? dailyDeeds()[slotIndex(slot)] : getState().quests[slot]);
+const slotQuest = (slot) => getState().quests[slot];
 
 function completeSlot(slot, virtues) {
-  if (slotKind(slot) === 'daily') return completeDaily(virtues, slotIndex(slot));
   return (slot === 'weekly' ? completeWeekly : completeMonthly)(virtues);
 }
 
@@ -116,10 +113,9 @@ function crownText() {
 
 // ---------- Quest Board ----------
 
-// A posted quest not yet done, in whichever state it stands: before the sage,
-// its virtues being chosen, or waiting to be marked. `strike` lets one of
-// today's deeds, the week's bounty or the month's campaign, posted in error,
-// be taken down.
+// The week's bounty or the month's campaign, posted and not yet done, in
+// whichever state it stands: before the sage, its virtues being chosen, or
+// waiting to be marked. `strike` lets one posted in error be taken down.
 function waitingBody(slot, q, strike = false) {
   const text = `<div class="quest-text">“${esc(q.text)}”</div>`;
   if (judgingFor === slot) {
@@ -146,53 +142,11 @@ function waitingBody(slot, q, strike = false) {
         <button class="primary" data-pick-done ${picked.length ? '' : 'disabled'}>Claim</button>
       </div>`;
   }
-  // today's deeds may carry a when-and-where
-  const daily = slot.startsWith('daily:');
-  if (daily && planFor === slot) {
-    const draft = planDraft ?? q.plan ?? '';
-    return `${text}
-      <p class="muted">${planNote || 'When and where will you do it? Tap one of each, or type it in — a set time and place make a deed far more likely to get done.'}</p>
-      ${planChipRows(draft)}
-      <div class="row">
-        <input type="text" class="grow" data-plan-input maxlength="${PLAN_MAX}" value="${esc(draft)}"
-          placeholder="e.g. after class, at the library" />
-        <button class="primary" data-plan-save>Set</button>
-      </div>
-      <div class="row right"><button class="tr-quiet" data-plan-cancel>Not now</button></div>`;
-  }
-  const plan =
-    daily && q.plan
-      ? `<p class="deed-plan" data-plan-shown>${placeIcon(splitPlan(q.plan).where)}<span class="plan-mark">When &amp; where:</span> ${esc(q.plan)}
-          <button class="tr-quiet" data-plan-open>Change</button>
-          <a class="tr-quiet tr-link" data-plan-calendar href="${esc(calendarUrl(q.text, q.plan))}" target="_blank" rel="noopener noreferrer"
-            title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to my calendar</a></p>`
-      : '';
   return `${text}
-    ${plan}
     <div class="row right">
-      ${strike ? `<button class="tr-quiet" data-strike title="Take this ${daily ? 'deed' : slot === 'weekly' ? 'bounty' : 'campaign'} down">Take down</button>` : ''}
-      ${daily && !q.plan ? '<button class="tr-quiet" data-plan-open title="Say when and where you will do it">When &amp; where?</button>' : ''}
+      ${strike ? `<button class="tr-quiet" data-strike title="Take this ${slot === 'weekly' ? 'bounty' : 'campaign'} down">Take down</button>` : ''}
       <button class="primary" data-complete>Mark Complete</button>
     </div>`;
-}
-
-// The when & where box's quick chips: his own times and places first (learned
-// from the plans he has set), then a few to begin with. Tapping one puts it in
-// as that half of the plan; tapping it again takes it out.
-function planChipRows(draft) {
-  const now = splitPlan(draft);
-  const chips = planChips();
-  const row = (kind, words, icon) =>
-    `<div class="plan-chips" data-plan-chips="${kind}">
-      <span class="plan-chips-label">${kind === 'when' ? 'When' : 'Where'}</span>
-      ${words
-        .map((w) => {
-          const on = sameWords(now[kind], w);
-          return `<button class="plan-chip${on ? ' chosen' : ''}" aria-pressed="${on}" data-plan-chip="${kind}" data-words="${esc(w)}">${icon ? placeIcon(w) : ''}${esc(chipLabel(w))}</button>`;
-        })
-        .join('')}
-    </div>`;
-  return row('when', chips.when, false) + row('where', chips.where, true);
 }
 
 // the weekly bounty and the monthly campaign: one quest each
@@ -225,37 +179,391 @@ function questSlot({ kind, q, sub, placeholder }) {
     </div>`;
 }
 
-// Today's deeds: as many as the board will take in a day, each done and paid
-// on its own. The first one done claims the day (the fire, the stamina).
-function dailyBlock(sub) {
-  const deeds = dailyDeeds();
-  const max = CONFIG.quests.dailyMax;
-  const rows = deeds
-    .map((q, i) =>
-      q.completed
-        ? `<div class="deed-slot done">
-            <div class="quest-text">“${esc(q.text)}”</div>
-            <span class="deed-done">Done${q.virtues?.length ? ` · ${q.virtues.map((k) => STAT_NAMES[k]).join(' · ')}` : ''}</span>
-          </div>`
-        : `<div class="deed-slot" data-slot="daily:${i}">${waitingBody(`daily:${i}`, q, true)}</div>`
-    )
-    .join('');
-  const post =
-    deeds.length >= max
-      ? `<p class="muted">The board holds ${max} deeds a day, and no more. Tomorrow it starts empty again.</p>`
-      : `${deeds.length ? '' : '<p class="muted">What real deeds will you do today? Lift, learn, build, reach out...</p>'}
-        <div class="row">
-          <input type="text" class="grow" data-input maxlength="120"
-            placeholder="${deeds.length ? `Another deed for today (${deeds.length} of ${max} posted)...` : 'Write it in your own words...'}" />
-          <button class="primary" data-post>Post</button>
-        </div>`;
-  return `
-    <div class="quest-block" data-kind="daily">
-      <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
-      ${rows}
-      ${deeds.some((q) => q.completed) ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
-      ${post}
+// ---------- the calendar (the day's deeds, hour by hour) ----------
+//
+// The Calendar (2026-12-02), the owner: "create a calendar system … have the
+// user create the tasks in the hour of the calendar instead of just saying it in
+// general". Today's deeds — and the next six days' — are set at an hour, with a
+// place said under them in the same box, and each box wears the colour of the
+// virtue it trains: Athleticism red, Intelligence blue, Wisdom yellow, Influence
+// purple. The Sage names the virtue as a deed is set (src/ai/sage.js, under the
+// owner's cost limit); without him, or past the limit, the player names it.
+
+const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf'];
+const BLANK_DRAFT = () => ({ text: '', where: '', virtues: [] });
+let calDay = null; // the day shown (null = today)
+let calAdd = null; // the hour whose form for a new deed is open (on calDay), or null
+let calDraft = BLANK_DRAFT(); // that form's words so far, and any virtue ticked
+let calOpen = null; // the deed whose box is open (the deed itself)
+let calMove = null; // the open deed's hour and place as they are being changed: { hour, where }
+let calNote = ''; // a word over the open deed (a carried deed is asked its hour outright)
+let calFocus = null; // an hour to bring into view at the next drawing
+const calJudging = new Set(); // deeds the sage is reading
+const calAsked = new WeakSet(); // deeds he has been asked about this sitting (once each)
+
+const hasHour = (q) => Number.isInteger(q.hour);
+const shownDay = () => (calDay && calendarDays().includes(calDay) ? calDay : todayStr());
+
+function dayLabel(ymd, i) {
+  if (i === 0) return 'Today';
+  if (i === 1) return 'Tomorrow';
+  const [y, m, d] = ymd.split('-').map(Number);
+  return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]} ${d}`;
+}
+const LONG_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function dayTitle(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return `${LONG_DAYS[new Date(y, m - 1, d).getDay()]}, ${d} ${LONG_MONTHS[m - 1]}`;
+}
+// the moment a deed set at `hour` on `ymd` begins (for Google Calendar)
+function hourOn(ymd, hour) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d, hour);
+}
+// the hour a deed is first offered: the next whole hour today, else the morning
+const firstHour = (ymd) => (ymd === todayStr() ? Math.min(23, new Date().getHours() + 1) : 9);
+
+// The virtue toggles: one button a virtue, its colour beside its name.
+function virtueToggles(keys, attr) {
+  return VIRTUE_ORDER.map((k) => {
+    const on = keys.includes(k);
+    return `<button class="cal-vbtn v-${k}${on ? ' chosen' : ''}" ${attr}="${k}" aria-pressed="${on}">${STAT_NAMES[k]}</button>`;
+  }).join('');
+}
+
+// how a daily's XP would fall among the virtues named
+const shareLine = (keys) =>
+  shareXp(CONFIG.rewards.daily.xp, keys)
+    .map((g) => `${STAT_NAMES[g.stat]} +${g.xp}`)
+    .join(' · ');
+
+// One deed's box: its words, the place under them, its virtue's colour (a second
+// virtue as a band down its right edge) and the virtue named in small letters.
+function deedBox(q, i) {
+  const keys = q.virtues ?? [];
+  const cls = ['cal-deed', keys[0] ? `v-${keys[0]}` : 'v-none', keys[1] ? `v2-${keys[1]}` : '', q.completed ? 'done' : '', calOpen === q ? 'open' : '']
+    .filter(Boolean)
+    .join(' ');
+  const tag = calJudging.has(q) ? 'the sage is reading…' : keys.length ? keys.map((k) => STAT_NAMES[k]).join(' · ') : 'no virtue named';
+  const where = q.where
+    ? `<span class="cal-deed-where">${placeIcon(q.where)}${esc(q.where)}</span>`
+    : !hasHour(q) && q.plan
+      ? `<span class="cal-deed-where">You had said: ${esc(q.plan)}</span>`
+      : '';
+  const inner = `<span class="cal-deed-tag">${q.completed ? 'Done · ' : ''}${tag}</span>
+      <span class="cal-deed-text">${esc(q.text)}</span>${where}`;
+  return q.completed
+    ? `<div class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}">${inner}</div>`
+    : `<button class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}" aria-expanded="${calOpen === q}">${inner}</button>`;
+}
+
+// An open deed: its hour and place (to set or change), the virtues it trains,
+// and what may be done with it — done (on its day), taken down, sent to Google.
+function deedDetail(q, i, date) {
+  const keys = q.virtues ?? [];
+  const mv = calMove ?? { hour: hasHour(q) ? q.hour : firstHour(date), where: q.where ?? '' };
+  const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === mv.hour ? ' selected' : ''}>${hourLabel(h)}</option>`).join('');
+  const today = date === todayStr();
+  const link = hasHour(q)
+    ? `<a class="tr-quiet tr-link" data-deed-calendar href="${esc(calendarUrl(q.text, { start: hourOn(date, q.hour), where: q.where }))}" target="_blank" rel="noopener noreferrer"
+        title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to Google Calendar</a>`
+    : '';
+  return `<div class="cal-detail" data-deed-detail="${i}">
+      ${calNote ? `<p class="cal-note">${calNote}</p>` : ''}
+      <div class="row cal-move">
+        <select data-move-hour aria-label="The hour">${hours}</select>
+        <input type="text" class="grow" data-move-where maxlength="${WHERE_MAX}" value="${esc(mv.where)}" placeholder="Where? (optional)" />
+        <button data-move-save>${hasHour(q) ? 'Move' : 'Set the hour'}</button>
+      </div>
+      <div class="cal-virtues"><span class="cal-label">Trains</span>${virtueToggles(keys, 'data-deed-virtue')}</div>
+      <p class="muted cal-share" data-pick-share>${
+        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
+      }</p>
+      <div class="row right cal-acts">
+        <button class="tr-quiet" data-strike title="Take this deed down">Take down</button>
+        ${link}
+        ${today ? `<button class="primary" data-complete ${keys.length ? '' : 'disabled'}>Mark Complete</button>` : '<span class="muted">Marked done on its day.</span>'}
+      </div>
     </div>`;
+}
+
+// The form for a new deed at an hour: what, where, and — unless the sage will
+// name it — which virtue.
+function addForm(h) {
+  const judged = sageWillJudge(calDraft.text || '·');
+  const ask = judged
+    ? 'The sage will name its virtue — its color here. Or name it yourself:'
+    : sageEnabled()
+      ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
+      : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for you.)';
+  const places = whereChips()
+    .map((w) => {
+      const on = sameWords(calDraft.where, w);
+      return `<button class="plan-chip${on ? ' chosen' : ''}" aria-pressed="${on}" data-cal-place="${esc(w)}">${placeIcon(w)}${esc(chipLabel(w))}</button>`;
+    })
+    .join('');
+  return `<div class="cal-form" data-cal-form>
+      <input type="text" data-cal-text maxlength="120" value="${esc(calDraft.text)}" placeholder="What will you do at ${hourLabel(h)}?" />
+      <input type="text" data-cal-where maxlength="${WHERE_MAX}" value="${esc(calDraft.where)}" placeholder="Where? (optional) — it is written under the deed" />
+      <div class="plan-chips" data-cal-places><span class="plan-chips-label">Where</span>${places}</div>
+      <p class="muted cal-ask">${ask}</p>
+      <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
+      <div class="row right">
+        <button class="tr-quiet" data-cal-cancel>Cancel</button>
+        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set at ${hourLabel(h)}</button>
+      </div>
+    </div>`;
+}
+
+// Ask the sage, once a sitting, to name a deed's virtue. His verdict colours it;
+// a silence leaves it for the player. A choice made meanwhile wins.
+function askSage(date, q) {
+  if (calJudging.has(q) || calAsked.has(q)) return;
+  calAsked.add(q);
+  calJudging.add(q);
+  judgeDeed(q.text).then(({ virtues, keyTrouble, tooDear }) => {
+    if (!calJudging.has(q)) return; // named by hand, or taken down, while he read
+    calJudging.delete(q);
+    if (virtues) {
+      nameDeedVirtues(date, q, virtues);
+      toast(`The sage names it ${virtueNames(virtues)}.`, '');
+    } else
+      toast(
+        keyTrouble
+          ? 'The sage rejected your key — check it in the Tome.'
+          : tooDear
+            ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
+            : 'The sage is silent. Name its virtue yourself.',
+        'grim'
+      );
+    if (open === 'board') renderBoard();
+  });
+}
+
+// The Daily Quests block: a strip of days, the colours' key, the deeds with no
+// hour yet, and the day's hours, each a row of its deeds and room for another.
+function calendarBlock(sub) {
+  const date = shownDay();
+  const today = todayStr();
+  const days = calendarDays();
+  const list = deedsOn(date);
+  if (calOpen && !list.includes(calOpen)) calOpen = calMove = null;
+  // any deed with no virtue yet goes to the sage, if he may be asked
+  for (const q of list) if (!q.completed && !q.virtues?.length && sageWillJudge(q.text)) askSage(date, q);
+  const max = CONFIG.quests.dailyMax;
+  const full = list.length >= max;
+  if (full) calAdd = null;
+  const strip = days
+    .map((d, i) => {
+      const n = deedsOn(d).length;
+      return `<button class="cal-day${d === date ? ' chosen' : ''}" data-cal-day="${d}" aria-pressed="${d === date}">${dayLabel(d, i)}${n ? `<span class="cal-count">${n}</span>` : ''}</button>`;
+    })
+    .join('');
+  const legend = VIRTUE_ORDER.map((k) => `<span class="v-${k}">${STAT_NAMES[k]}</span>`).join('');
+  const boxesAt = (pick) =>
+    list
+      .map((q, i) => [q, i])
+      .filter(([q]) => pick(q))
+      .map(([q, i]) => deedBox(q, i) + (calOpen === q ? deedDetail(q, i, date) : ''))
+      .join('');
+  const loose = list.some((q) => !hasHour(q))
+    ? `<div class="cal-tray" data-cal-tray><span class="cal-label">Not yet given an hour</span>${boxesAt((q) => !hasHour(q))}</div>`
+    : '';
+  const now = new Date();
+  let hours = '';
+  for (let h = 0; h < 24; h++) {
+    const isNow = date === today && h === now.getHours();
+    const past = date === today && h < now.getHours();
+    const add =
+      calAdd === h
+        ? addForm(h)
+        : full
+          ? ''
+          : `<button class="cal-add" data-cal-add="${h}" title="Set a deed at ${hourLabel(h)}"><span class="cal-add-plus">+</span><span class="cal-add-label">Set a deed at ${hourLabel(h)}</span></button>`;
+    hours += `<div class="cal-hour${past ? ' past' : ''}${isNow ? ' now' : ''}" data-cal-hour="${h}">
+        <span class="cal-time">${hourLabel(h)}</span>
+        <div class="cal-slot">${isNow ? `<div class="cal-now" style="top:${((now.getMinutes() / 60) * 100).toFixed(1)}%"></div>` : ''}${boxesAt((q) => q.hour === h)}${add}</div>
+      </div>`;
+  }
+  const done = date === today && list.some((q) => q.completed);
+  return `
+    <div class="quest-block cal-block" data-kind="daily" data-cal="${date}">
+      <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
+      <div class="cal-days" data-cal-days>${strip}</div>
+      <div class="cal-head"><span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
+      ${list.length ? '' : `<p class="muted">${date === today ? 'What real deeds will you do today? Choose an hour and set one — lift, learn, build, reach out...' : 'Nothing set for this day yet. Choose an hour and set a deed.'}</p>`}
+      ${loose}
+      <div class="cal-hours" data-cal-hours data-day="${date}">${hours}</div>
+      ${full ? `<p class="muted">The board holds ${max} deeds a day — this day is full.</p>` : ''}
+      ${done ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
+    </div>`;
+}
+
+function bindCalendar() {
+  const block = boardBody.querySelector('[data-cal]');
+  if (!block) return;
+  const date = block.dataset.cal;
+  const list = deedsOn(date);
+  const typing = (input, onEnter) => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') onEnter();
+      if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the board)
+    });
+  };
+  for (const btn of block.querySelectorAll('[data-cal-day]')) {
+    btn.addEventListener('click', () => {
+      calDay = btn.dataset.calDay;
+      calAdd = calOpen = calMove = null;
+      calNote = '';
+      calDraft = BLANK_DRAFT();
+      renderBoard();
+    });
+  }
+  // a new deed at an hour
+  for (const btn of block.querySelectorAll('[data-cal-add]')) {
+    btn.addEventListener('click', () => {
+      calAdd = Number(btn.dataset.calAdd);
+      calOpen = calMove = null;
+      calNote = '';
+      calDraft = BLANK_DRAFT();
+      renderBoard();
+      boardBody.querySelector('[data-cal-text]')?.focus();
+    });
+  }
+  const text = block.querySelector('[data-cal-text]');
+  if (text) {
+    const where = block.querySelector('[data-cal-where]');
+    const setDeed = () => {
+      const words = text.value.trim();
+      if (!words) {
+        text.focus();
+        return;
+      }
+      const ask = !calDraft.virtues.length && sageWillJudge(words);
+      if (!calDraft.virtues.length && !ask) {
+        toast('Name the virtue it trains.', 'grim');
+        renderBoard();
+        return;
+      }
+      const q = postDaily(words, { date, hour: calAdd, where: where.value, virtues: calDraft.virtues });
+      if (!q) {
+        toast('That day is full.', 'grim');
+        return;
+      }
+      sfx.page();
+      toast(`Set at ${hourLabel(q.hour)}${q.where ? `, ${q.where}` : ''}.`, 'gold');
+      calFocus = q.hour;
+      calAdd = null;
+      calDraft = BLANK_DRAFT();
+      if (ask) askSage(date, q);
+      renderBoard();
+    };
+    text.addEventListener('input', () => (calDraft.text = text.value));
+    where.addEventListener('input', () => (calDraft.where = where.value));
+    typing(text, setDeed);
+    typing(where, setDeed);
+    block.querySelector('[data-cal-set]').addEventListener('click', setDeed);
+    block.querySelector('[data-cal-cancel]').addEventListener('click', () => {
+      calAdd = null;
+      calDraft = BLANK_DRAFT();
+      renderBoard();
+    });
+    for (const chip of block.querySelectorAll('[data-cal-place]')) {
+      chip.addEventListener('click', () => {
+        calDraft.where = sameWords(calDraft.where, chip.dataset.calPlace) ? '' : chip.dataset.calPlace;
+        renderBoard();
+      });
+    }
+    for (const btn of block.querySelectorAll('[data-cal-pick]')) {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.calPick;
+        calDraft.virtues = calDraft.virtues.includes(k) ? calDraft.virtues.filter((x) => x !== k) : [...calDraft.virtues, k];
+        renderBoard();
+      });
+    }
+  }
+  // a deed's box opens (and shuts) its detail
+  for (const box of block.querySelectorAll('button[data-deed]')) {
+    box.addEventListener('click', () => {
+      const q = list[Number(box.dataset.deed)];
+      calOpen = calOpen === q ? null : q;
+      calMove = null;
+      calNote = '';
+      calAdd = null;
+      renderBoard();
+    });
+  }
+  const detail = block.querySelector('[data-deed-detail]');
+  if (!detail) return;
+  const i = Number(detail.dataset.deedDetail);
+  const q = list[i];
+  const hourSel = detail.querySelector('[data-move-hour]');
+  const whereIn = detail.querySelector('[data-move-where]');
+  const keepMove = () => (calMove = { hour: Number(hourSel.value), where: whereIn.value });
+  hourSel.addEventListener('change', keepMove);
+  hourSel.addEventListener('keydown', (e) => e.stopPropagation());
+  whereIn.addEventListener('input', keepMove);
+  const move = () => {
+    keepMove();
+    scheduleDeed(date, i, calMove);
+    toast(`Set at ${hourLabel(calMove.hour)}${q.where ? `, ${q.where}` : ''}. When the hour comes, go.`, 'gold');
+    calFocus = calMove.hour;
+    calOpen = calMove = null;
+    calNote = '';
+    renderBoard();
+  };
+  typing(whereIn, move);
+  detail.querySelector('[data-move-save]').addEventListener('click', move);
+  for (const btn of detail.querySelectorAll('[data-deed-virtue]')) {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.deedVirtue;
+      const keys = q.virtues ?? [];
+      calJudging.delete(q); // his own choice wins over a verdict on its way
+      nameDeedVirtues(date, i, keys.includes(k) ? keys.filter((x) => x !== k) : [...keys, k]);
+      renderBoard();
+    });
+  }
+  detail.querySelector('[data-complete]')?.addEventListener('click', () => {
+    const res = completeDaily(null, i);
+    calOpen = calMove = null;
+    calNote = '';
+    if (res) rewardToast(res);
+    renderBoard();
+  });
+  detail.querySelector('[data-strike]').addEventListener('click', () => {
+    calJudging.delete(q);
+    removeDeed(date, i);
+    calOpen = calMove = null;
+    calNote = '';
+    renderBoard();
+  });
+}
+
+// After a drawing: the hours keep their scroll, or are brought round to the
+// hour that matters — one just set, the open deed's, the form's, the hour now.
+function settleCalendarScroll(prev) {
+  const box = boardBody.querySelector('[data-cal-hours]');
+  if (!box) return;
+  const want = calFocus ?? (calOpen && hasHour(calOpen) ? calOpen.hour : calAdd);
+  calFocus = null;
+  const row = (h) => box.querySelector(`[data-cal-hour="${h}"]`);
+  if (want !== null && want !== undefined && row(want)) {
+    const r = row(want);
+    if (prev && prev.day === box.dataset.day && r.offsetTop >= prev.top && r.offsetTop + Math.min(r.offsetHeight, box.clientHeight - 20) <= prev.top + box.clientHeight) {
+      box.scrollTop = prev.top; // already in sight: leave the view be
+    } else box.scrollTop = Math.max(0, r.offsetTop - 34);
+    return;
+  }
+  if (prev && prev.day === box.dataset.day) {
+    box.scrollTop = prev.top;
+    return;
+  }
+  // a fresh look at a day: today from the hour now, another day from its first deed (or the morning)
+  const list = deedsOn(box.dataset.day);
+  const hours = list.filter(hasHour).map((q) => q.hour);
+  const h = box.dataset.day === todayStr() ? Math.max(0, new Date().getHours() - 1) : hours.length ? Math.min(...hours) : 8;
+  if (row(h)) box.scrollTop = Math.max(0, row(h).offsetTop - 4);
 }
 
 // ---------- left undone ----------
@@ -263,7 +571,7 @@ function dailyBlock(sub) {
 // what each reason, when it is the commonest of late, suggests trying
 const REASON_HINTS = {
   big: 'make them smaller from the start — a first step, not the whole climb.',
-  forgot: 'tie each to a time and a place: “after class, at the library.”',
+  forgot: 'set each at an hour on the calendar, with its place — “3 PM, at the library.”',
   time: 'post fewer, or smaller — two done beat five begun.',
   want: 'ask whether each one is really your own goal, or one you think you should have.',
 };
@@ -302,7 +610,7 @@ function unfinishedBlock() {
           </div>`;
       return `<div class="deed-slot undone" data-undone="${i}">
           <div class="quest-text">“${esc(u.text)}” ${when}</div>
-          ${u.plan ? `<p class="muted undone-plan">You had planned to do it: ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
+          ${u.plan ? `<p class="muted undone-plan">You had planned to do it ${esc(u.plan)}. Was that the right time and place?</p>` : ''}
           ${nudge}
           <div class="undone-why"><span class="muted">Why didn’t it happen? <span class="opt">(optional)</span></span>
             <div class="stat-pick reason-pick">${reasons}</div></div>
@@ -349,12 +657,13 @@ function bindUnfinished() {
       settling.delete(key);
       sfx.page();
       if (fate !== 'let') {
-        // it slipped once: the board asks outright when and where it will be done today
-        planFor = `daily:${dailyDeeds().length - 1}`;
-        planDraft = null;
-        planNote = u.plan
-          ? 'The last time and place didn’t hold. When and where today, then?'
-          : 'It slipped once. When and where will you do it today?';
+        // it slipped once: the calendar asks outright which hour today it will be done
+        calDay = null;
+        calAdd = calMove = null;
+        calOpen = dailyDeeds().at(-1);
+        calNote = u.plan
+          ? 'The last time and place didn’t hold. Which hour today, and where?'
+          : 'It slipped once. Give it an hour today — and a place.';
       }
       toast(
         fate === 'carry' ? 'Carried to today’s board.' : fate === 'shrink' ? 'A smaller deed is posted. Start there.' : 'Let go. No harm done — choose what matters today.',
@@ -409,9 +718,11 @@ function renderBoard() {
           <button data-epic-edit>Rewrite</button>
         </div>`;
 
+  const hoursBox = boardBody.querySelector('[data-cal-hours]');
+  const prevScroll = hoursBox ? { day: hoursBox.dataset.day, top: hoursBox.scrollTop } : null;
   boardBody.innerHTML = `
     ${unfinishedBlock()}
-    ${dailyBlock(`+${r.daily.xp} XP · +${r.daily.coins} coins each · the first refills stamina`)}
+    ${calendarBlock(`+${r.daily.xp} XP · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
       kind: 'weekly',
       q: s.quests.weekly,
@@ -431,6 +742,7 @@ function renderBoard() {
     </div>`;
 
   bindBoard();
+  settleCalendarScroll(prevScroll);
 }
 
 function rewardToast(res) {
@@ -453,6 +765,7 @@ function openPicker(slot) {
 
 function bindBoard() {
   bindUnfinished();
+  bindCalendar();
   // posting: one box per kind (the daily's adds another deed to today's list)
   for (const block of boardBody.querySelectorAll('.quest-block[data-kind]')) {
     const kind = block.dataset.kind;
@@ -485,7 +798,7 @@ function bindBoard() {
       pickFor = null;
       const seq = ++judgeSeq;
       renderBoard();
-      judgeDeed(slotQuest(slot).text).then(({ virtues, keyTrouble }) => {
+      judgeDeed(slotQuest(slot).text).then(({ virtues, keyTrouble, tooDear }) => {
         if (seq !== judgeSeq || judgingFor !== slot) return; // cancelled, closed, or superseded
         judgingFor = null;
         if (virtues) {
@@ -498,7 +811,9 @@ function bindBoard() {
           toast(
             keyTrouble
               ? 'The sage rejected your key — check it in the Tome.'
-              : 'The sage is silent. Choose yourself.',
+              : tooDear
+                ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
+                : 'The sage is silent. Choose yourself.',
             'grim'
           );
           openPicker(slot);
@@ -527,56 +842,11 @@ function bindBoard() {
       if (res) rewardToast(res);
       renderBoard();
     });
-    el.querySelector('[data-plan-open]')?.addEventListener('click', () => {
-      planFor = slot;
-      planNote = '';
-      planDraft = null;
-      renderBoard();
-      boardBody.querySelector(`[data-slot="${slot}"] [data-plan-input]`)?.focus();
-    });
-    const planInput = el.querySelector('[data-plan-input]');
-    if (planInput) {
-      const setPlan = () => {
-        planDaily(slotIndex(slot), planInput.value);
-        const set = planInput.value.trim();
-        planFor = null;
-        planNote = '';
-        planDraft = null;
-        if (set) toast('Set. When the hour comes, go.', 'gold');
-        renderBoard();
-      };
-      planInput.addEventListener('input', () => {
-        planDraft = planInput.value;
-      });
-      planInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') setPlan();
-        e.stopPropagation(); // typing must not move the player
-      });
-      el.querySelector('[data-plan-save]').addEventListener('click', setPlan);
-      el.querySelector('[data-plan-cancel]').addEventListener('click', () => {
-        planFor = null;
-        planNote = '';
-        planDraft = null;
-        renderBoard();
-      });
-      // a chip fills its half of the plan (or, tapped again, empties it)
-      for (const chip of el.querySelectorAll('[data-plan-chip]')) {
-        chip.addEventListener('click', () => {
-          const kind = chip.dataset.planChip;
-          const parts = splitPlan(planInput.value);
-          parts[kind] = sameWords(parts[kind], chip.dataset.words) ? '' : chip.dataset.words;
-          planDraft = composePlan(parts);
-          renderBoard();
-        });
-      }
-    }
     el.querySelector('[data-strike]')?.addEventListener('click', () => {
-      // the deeds below it move up a place: nothing may be left pointing at the old one
       judgeSeq += 1;
-      judgingFor = pickFor = planFor = planDraft = null;
+      judgingFor = pickFor = null;
       if (slot === 'weekly') removeWeekly();
-      else if (slot === 'monthly') removeMonthly();
-      else removeDaily(slotIndex(slot));
+      else removeMonthly();
       renderBoard();
     });
   }
@@ -645,7 +915,7 @@ function journalEntries(chronicle) {
 }
 
 // The Pattern: where his days actually go, read from the last 30 days of the
-// board — done against left undone, whether a when & where helps, what his deeds
+// board — done against left undone, whether setting a deed at an hour helps, what his deeds
 // trained, and why the rest slipped. Only shows; nothing here is paid or taken.
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
 function patternSection() {
@@ -658,19 +928,19 @@ function patternSection() {
     `<div class="kv" data-pattern-done><span>Daily deeds done</span><span class="v">${p.done} of ${posted} · ${pct(p.done, posted)}%</span></div>
      <div class="xpbar" title="${pct(p.done, posted)}%"><div style="width:${pct(p.done, posted)}%"></div></div>`,
   ];
-  // does a when & where help him? shown once any deed has had one
+  // does setting a deed at an hour (its when & where) help him? shown once any deed has had one
   const pl = p.planned, un = p.unplanned;
   const plN = pl.done + pl.undone, unN = un.done + un.undone;
   if (plN) {
     let verdict = '';
     if (plN >= 3 && unN >= 3) {
       const gap = pct(pl.done, plN) - pct(un.done, unN);
-      if (gap >= 10) verdict = 'Your times and places are working — give every deed one.';
-      else if (gap <= -10) verdict = 'Your times and places aren’t holding — choose ones you can really keep.';
+      if (gap >= 10) verdict = 'Deeds set at an hour get done — give every deed its hour.';
+      else if (gap <= -10) verdict = 'Your hours aren’t holding — choose ones you can really keep.';
     }
     rows.push(`<div data-pattern-plans>
-      <div class="kv"><span>With a when &amp; where</span><span class="v">${pl.done} of ${plN} done · ${pct(pl.done, plN)}%</span></div>
-      <div class="kv"><span>Without one</span><span class="v">${un.done} of ${unN} done · ${pct(un.done, unN)}%</span></div>
+      <div class="kv"><span>Set at an hour</span><span class="v">${pl.done} of ${plN} done · ${pct(pl.done, plN)}%</span></div>
+      <div class="kv"><span>Without an hour</span><span class="v">${un.done} of ${unN} done · ${pct(un.done, unN)}%</span></div>
       ${verdict ? `<p class="muted">${verdict}</p>` : ''}
     </div>`);
   }
@@ -692,6 +962,14 @@ function patternSection() {
     rows.push(`<p class="muted" data-pattern-why>When a deed goes undone, say why at the board — this will show you what stops you most often.</p>`);
   }
   return `<div data-pattern>${rows.join('')}</div>`;
+}
+
+// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
+function sageCostLine() {
+  const last = lastJudgmentCost();
+  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
+    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
+  }</p>`;
 }
 
 function renderTome() {
@@ -809,11 +1087,15 @@ function renderTome() {
       <h2>The Sage</h2>
       ${
         sageEnabled()
-          ? `<p class="muted">The sage is working for you — he names the virtue of each completed
-              deed himself. Whenever he can’t, you choose by hand as before.</p>
+          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
+              on the calendar (its color there), and of each bounty and campaign you complete.
+              Whenever he can’t, you choose by hand.</p>
+            ${sageCostLine()}
             <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
           : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
-              virtue of each completed deed. The key stays in this browser, outside your save.</p>
+              virtue of each deed you set on the calendar — its color there. The key stays in this
+              browser, outside your save.</p>
+            ${sageCostLine()}
             <div class="row">
               <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
               <button data-sage-set>Use this key</button>
@@ -1207,9 +1489,9 @@ function close() {
   pendingImport = null;
   copyVow = false;
   settling.clear();
-  planFor = null;
-  planNote = '';
-  planDraft = null;
+  calDay = calAdd = calOpen = calMove = calFocus = null;
+  calNote = '';
+  calDraft = BLANK_DRAFT();
   openWares.clear();
   resetTreasury();
   resetVow();

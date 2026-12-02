@@ -571,7 +571,7 @@ export const ANSWERS = {
   wright: (f) => {
     const planned = f.waiting.find((d) => d.plan);
     if (planned) return [`I mark a line first. So have you — “${brief(planned.text, 26)}”: ${brief(planned.plan, 34)}.`, 'That’s your line scribed — marked out. Now cut to it, and don’t look up till it’s done.'];
-    if (f.waiting.length) return ['I scribe a line — mark where to cut — before I lift the axe. A cut with no line wanders.', 'That deed of yours on the board — give it a when and a where. Then it’s scribed.'];
+    if (f.waiting.length) return ['I scribe a line — mark where to cut — before I lift the axe. A cut with no line wanders.', 'That deed of yours on the board — give it an hour and a place. Then it’s scribed.'];
     return ['Mark the line, then cut to it. No line, no cut.', 'You’ve nothing waiting on the board today, so I won’t preach. Post something worth the oak.'];
   },
   turfhut: (f) => {

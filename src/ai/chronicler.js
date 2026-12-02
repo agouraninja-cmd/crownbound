@@ -78,11 +78,13 @@ async function writeProse(material) {
     const response = await client.messages.create({
       model: CONFIG.chronicler.model,
       max_tokens: CONFIG.chronicler.maxTokens,
+      ...(CONFIG.chronicler.thinking ? { thinking: CONFIG.chronicler.thinking } : {}),
       system: chronicleCharge(),
       messages: [{ role: 'user', content: ledgerText(material) }],
     });
-    const block = response.content?.[0];
-    const text = block?.type === 'text' ? block.text.trim() : '';
+    // the first TEXT block: a thinking block may stand before it
+    const block = response.content?.find((b) => b.type === 'text');
+    const text = block ? block.text.trim() : '';
     return text || null;
   } catch (err) {
     console.warn('[chronicler] the pen faltered:', err); // full detail for the console
