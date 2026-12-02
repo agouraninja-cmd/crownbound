@@ -81,3 +81,6 @@ scripts/smoke-uni-slate.png
 scripts/smoke-uni-class.png
 scripts/bench/*.png
 scripts/smoke-uni-ask.png
+
+# agents' working copies of the repo (git worktrees made by Claude Code) — never part of the game
+.claude/worktrees/
