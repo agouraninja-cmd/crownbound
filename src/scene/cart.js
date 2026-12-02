@@ -256,7 +256,7 @@ export function createCart({ terrainHeight, clock, always = false }) {
   const park = ROAD_IN.at(ROAD_IN.length);
   const spot = {
     id: 'shop',
-    label: 'the chapwoman’s cart',
+    label: 'the peddler’s cart',
     x: park.x + STALL.x * Math.cos(park.rotY) + STALL.z * Math.sin(park.rotY),
     z: park.z - STALL.x * Math.sin(park.rotY) + STALL.z * Math.cos(park.rotY),
     radius: 2.4,

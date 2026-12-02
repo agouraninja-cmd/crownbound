@@ -35,7 +35,7 @@ function bowl(g, x, y, z) {
 export default {
   id: 'alewife',
   name: 'The alewife’s house',
-  note: 'The alewife’s house — a green bush on a pole over the door says a fresh brew is ready; jugs and bowls wait on the board outside.',
+  note: 'The alewife’s house — a green bush on a pole over the door means fresh ale is ready; jugs and bowls wait on the board outside.',
   build(c) {
     const front = c.hz; // the front wall's face, and the back's: the yard is set out from them
     const back = -c.hz;

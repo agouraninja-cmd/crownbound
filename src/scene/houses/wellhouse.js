@@ -213,7 +213,7 @@ function yoke(w) {
 export default {
   id: 'wellhouse',
   name: 'The stone house by the well',
-  note: 'The stone house by the well — rubble walls under mossy thatch; before it a bare kerb, a rope and a bucket, and the mud of every pail ever filled.',
+  note: 'The stone house by the well — rough stone under mossy thatch; in front, the well’s bare rim, a rope, a bucket, and the mud of every pail ever filled.',
   build(c) {
     const { rng } = c;
     const front = c.hz;

@@ -85,7 +85,7 @@ function recountRank() {
   const s = getState();
   if (rankForTotalLevels(totalLevels()) !== 'King') s.coronationAt = null;
   addXp('ath', 0);
-  return `${s.rank}, ${totalLevels()} virtue levels in all`;
+  return `${s.rank}, ${totalLevels()} virtue levels in total`;
 }
 
 const POST = { daily: postDaily, weekly: postWeekly, monthly: postMonthly };
@@ -202,7 +202,7 @@ export const COMMANDS = [
       const n = word === 'full' ? staminaCap() : wholeNumber(word, 'Stamina', 0, 999999);
       if (n === 0) {
         drainStamina(s.stamina.current); // the game's own emptying — spent for the day
-        return 'Stamina is spent. He walks himself home.';
+        return 'Stamina is empty. He walks home to bed.';
       }
       s.stamina = { current: n, date: todayStr() }; // a fresh pool carries no `spent` mark
       commit('stamina');
@@ -245,7 +245,7 @@ export const COMMANDS = [
     name: 'rank',
     group: 'Virtues and rank',
     usage: `rank ${CONFIG.ranks.map((r) => r.title.toLowerCase()).join(' | ')}`,
-    about: 'Set the four virtues level so they add up to that rank. King holds the Coronation.',
+    about: 'Set the four virtues’ levels so they add up to that rank. King sets off the Coronation.',
     run([word]) {
       const title = (word ?? '').toLowerCase();
       const rank = CONFIG.ranks.find((r) => r.title.toLowerCase() === title);
@@ -258,7 +258,7 @@ export const COMMANDS = [
         const level = Math.floor(rank.totalLevels / keys.length) + (i < rank.totalLevels % keys.length ? 1 : 0);
         s.stats[key] = { level, xp: 0 };
       });
-      return `Thou art ${recountRank()}.`;
+      return `You are ${recountRank()}.`;
     },
   },
   {
@@ -397,7 +397,7 @@ export const COMMANDS = [
     run(_args, game) {
       setHour(12, 0);
       game.world.sky.refresh();
-      return `The sun stands high. It is ${clockText()}.`;
+      return `The sun is high. It is ${clockText()}.`;
     },
   },
 
@@ -407,13 +407,13 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Stand somewhere else: spawn, fire, home, bed, candle, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or before any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
       const all = places(game.world);
       const place = (word ?? '').toLowerCase();
       const spot = all[place === 'neighbour' ? 'neighbor' : place]; // (either spelling)
       if (!spot) fail(`Where? ${Object.keys(all).join(', ')}.`);
-      if (game.abed()) fail('He is abed, spent. “stamina full” gets him up first.');
+      if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
       game.moveTo(spot.x, spot.z);
       return `He stands at the ${word.toLowerCase()}.`;
     },
@@ -422,35 +422,35 @@ export const COMMANDS = [
     name: 'market',
     group: 'The village',
     usage: 'market on | off | auto',
-    about: 'Keep the chapwoman’s cart by the path at every hour, keep her away, or leave her to her hours (auto). Reloads. To watch her come or go: time 7:58 or time 16:59.',
+    about: 'Keep the peddler’s cart by the path at every hour, keep her away, or let her keep her own hours (auto). Reloads. To watch her come or go: time 7:58 or time 16:59.',
     run([word]) {
       if (!['on', 'off', 'auto'].includes(word)) fail('market on, market off, or market auto.');
       const url = new URL(location.href);
       if (word === 'auto') url.searchParams.delete('market');
       else url.searchParams.set('market', word === 'on' ? '1' : '0');
-      reloadWith({ on: 'The chapwoman stays by the path at every hour.', off: 'The chapwoman is sent on her way.', auto: 'The chapwoman keeps her own hours again.' }[word], url.toString());
-      return 'Word is sent to the chapwoman…';
+      reloadWith({ on: 'The peddler stays by the path at every hour.', off: 'The peddler is sent on her way.', auto: 'The peddler keeps her own hours again.' }[word], url.toString());
+      return 'Sending word to the peddler…';
     },
   },
   {
     name: 'give',
     group: 'The village',
     usage: `give <ware> | all`,
-    about: `Own one of the chapwoman’s wares without paying: ${itemIds().join(', ')}.`,
+    about: `Own one of the peddler’s wares without paying: ${itemIds().join(', ')}.`,
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
       ids.forEach(giveItem);
       commit('shop', 'chest');
       game.applyPurchases();
-      return word === 'all' ? 'Every ware on the cart is thine.' : `Thou hast ${item(word).name}.`;
+      return word === 'all' ? 'Every ware on the cart is yours.' : `You have ${item(word).name}.`;
     },
   },
   {
     name: 'take',
     group: 'The village',
     usage: 'take <ware> | all',
-    about: 'Un-own a ware, so it can be bought again.',
+    about: 'Take a ware back, so it can be bought again.',
     run([word], game) {
       const ids = word === 'all' ? itemIds() : [word];
       if (!ids.every(item)) fail(`No such ware. The wares are: ${itemIds().join(', ')}.`);
@@ -465,13 +465,13 @@ export const COMMANDS = [
     name: 'farm',
     group: 'The village',
     usage: `farm ${FARM_JOBS.join(' | ')} | grow | finish`,
-    about: 'Set the job the miller’s strip is owed; “grow” lets a night pass on it; “finish” works every ridge left today.',
+    about: 'Set the next job on the miller’s strip; “grow” lets a night pass on it; “finish” works every ridge left today.',
     run([word]) {
       const s = getState();
       if (word === 'grow') {
         s.farm.workedOn = null;
         commit('farm');
-        return `A night passes on the strip. The job owed: ${farmJob()}.`;
+        return `A night passes on the strip. Next job: ${farmJob()}.`;
       }
       if (word === 'finish') {
         if (!farmJob()) fail('Today’s job is done. “farm grow” lets the night pass on the strip.');
@@ -483,7 +483,7 @@ export const COMMANDS = [
       if (stage < 0) fail(`farm ${FARM_JOBS.join(', ')}, grow or finish.`);
       s.farm = { stage, done: [], workedOn: null, part: {} };
       commit('farm');
-      return `The strip waits to be worked: ${word}.`;
+      return `The strip’s next job: ${word}.`;
     },
   },
 
@@ -492,22 +492,22 @@ export const COMMANDS = [
     also: ['neighbour', 'flaxwife'],
     group: 'The village',
     usage: 'neighbor out | in | free | forget',
-    about: 'The woman of the flax garth: sat on her bench, kept indoors, or given back to the clock — or made a stranger again, to be met afresh.',
+    about: `The woman of the flax garth (${CONFIG.folk.flaxwife.name}): kept on her bench, kept indoors, or back on her own hours — or made a stranger again, so you can meet her again.`,
     run([word], game) {
       const her = game.world.flaxwife;
       if (word === 'out' || word === 'in') {
         her.pin(word);
-        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes in and shuts her door, and stays within.';
+        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes inside and shuts her door, and stays there.';
       }
       if (word === 'free') {
         her.pin(null);
         return 'She keeps her own hours again.';
       }
       if (word === 'forget') {
-        if (!folkMet('flaxwife')) fail('She does not know thee yet.');
+        if (!folkMet('flaxwife')) fail('She doesn’t know you yet.');
         forgetFolk('flaxwife');
         game.stranger();
-        return `She has never set eyes on thee.${heroName() ? ` (Thy name is kept — “name none” takes it away.)` : ''}`;
+        return `She no longer knows you.${heroName() ? ` (Your name is kept — “name none” removes it.)` : ''}`;
       }
       fail('neighbor out, neighbor in, neighbor free, or neighbor forget.');
     },
@@ -517,26 +517,26 @@ export const COMMANDS = [
     also: ['roger'],
     group: 'The village',
     usage: 'thatcher roof | stool | in | free | fetch | forget',
-    about: 'The thatcher: kept up his roof, on his stool, or within — or given back to the clock; sent down for a yealm; or made a stranger again.',
+    about: `The thatcher (${CONFIG.folk.thatcher.name}): kept up on his roof, on his stool, or inside — or back on his own hours; sent down for a yealm (a bundle of straw); or made a stranger again.`,
     run([word], game) {
       const him = game.world.thatcher;
       if (word === 'roof' || word === 'stool' || word === 'in') {
         if (word === 'roof' && him.done) fail('His roof is done: there is nothing up there for him. (“roof new” starts it again.)');
         him.pin(word);
-        return { roof: 'He goes up his ladders, and stays at his work.', stool: 'He sits down at his spars, and stays there.', in: 'He goes in and shuts his door, and stays within.' }[word];
+        return { roof: 'He climbs his ladders, and stays at his work.', stool: 'He sits on his stool whittling spars (the pegs that pin thatch), and stays there.', in: 'He goes inside and shuts his door, and stays there.' }[word];
       }
       if (word === 'free') {
         him.pin(null);
         return 'He keeps his own hours again.';
       }
       if (word === 'fetch') {
-        if (!him.fetch()) fail('He is not up at his work.');
-        return 'Down he comes for another yealm.';
+        if (!him.fetch()) fail('He isn’t up on the roof working.');
+        return 'He climbs down for another yealm (a bundle of straw).';
       }
       if (word === 'forget') {
-        if (!folkMet('thatcher')) fail('He does not know thee yet.');
+        if (!folkMet('thatcher')) fail('He doesn’t know you yet.');
         forgetFolk('thatcher');
-        return 'He has never set eyes on thee.';
+        return 'He no longer knows you.';
       }
       fail('thatcher roof, thatcher stool, thatcher in, thatcher free, thatcher fetch, or thatcher forget.');
     },
@@ -545,14 +545,14 @@ export const COMMANDS = [
     name: 'roof',
     group: 'The village',
     usage: 'roof <courses> | done | new',
-    about: `How far the thatcher's roof has got: ${CONFIG.folk.thatcher.roof.first} courses as it began, ${CONFIG.folk.thatcher.roof.courses} done. The game reloads to build it.`,
+    about: `How far along the thatcher's roof is, in courses (rows of straw): ${CONFIG.folk.thatcher.roof.first} at the start, ${CONFIG.folk.thatcher.roof.courses} when it is done. The game reloads to build it.`,
     run([word]) {
       const R = CONFIG.folk.thatcher.roof;
-      if (!word) return `${thatchLaid()} of ${R.courses} courses are down.`;
+      if (!word) return `${thatchLaid()} of ${R.courses} courses are laid.`;
       const n = word === 'done' ? R.courses : word === 'new' ? R.first : Number(word);
       if (!Number.isInteger(n) || n < R.first || n > R.courses) fail(`roof ${R.first}…${R.courses}, done or new.`);
       setThatchLaid(n);
-      reloadWith(n >= R.courses ? 'The thatcher’s roof is done.' : `${n} of ${R.courses} courses of the thatcher’s roof are down.`);
+      reloadWith(n >= R.courses ? 'The thatcher’s roof is done.' : `${n} of ${R.courses} courses of the thatcher’s roof are laid.`);
     },
   },
   {
@@ -560,21 +560,21 @@ export const COMMANDS = [
     also: ['clerkwife', 'agnes'],
     group: 'The village',
     usage: 'wife out | in | free | forget',
-    about: 'The clerk’s wife, Agnes: sat on her bench shelling peas, kept indoors, or given back to the clock — or made a stranger again. tp wife stands thee before her.',
+    about: `The clerk’s wife, ${CONFIG.folk.clerkwife.name}: kept on her bench shelling peas, kept indoors, or back on her own hours — or made a stranger again. tp wife takes you to her.`,
     run([word], game) {
       const her = game.world.clerkwife;
       if (word === 'out' || word === 'in') {
         her.pin(word);
-        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes in and shuts her door, and stays within.';
+        return word === 'out' ? 'She comes out to her bench, and stays there.' : 'She goes inside and shuts her door, and stays there.';
       }
       if (word === 'free') {
         her.pin(null);
         return 'She keeps her own hours again.';
       }
       if (word === 'forget') {
-        if (!folkMet('clerkwife')) fail('She does not know thee yet.');
+        if (!folkMet('clerkwife')) fail('She doesn’t know you yet.');
         forgetFolk('clerkwife');
-        return 'She has never set eyes on thee. (What she cut in her tally stays in the day book.)';
+        return 'She no longer knows you. (What she marked on her tally stays in the day book.)';
       }
       fail('wife out, wife in, wife free, or wife forget.');
     },
@@ -584,26 +584,27 @@ export const COMMANDS = [
     also: ['villager', 'householders', 'village'],
     group: 'The village',
     usage: 'villagers out | rest | in | free | forget  [house]',
-    about: `The folk of the other houses, all of them or the one named by house or by name (${HOUSEHOLDS.map((h) => h.id).join(', ')}): kept out at their work, at their ease by the door, or indoors — or given back to the clock; or made strangers again. tp <house> stands thee before a door.`,
+    about: `The villagers of the other houses — all of them, or one named by house or by name (${HOUSEHOLDS.map((h) => h.id).join(', ')}): kept out at work, resting by the door, or indoors — or back on their own hours; or made strangers again. tp <house> takes you to a door.`,
     run([word, whom], game) {
       const all = game.world.householders;
       const one = whom ? householder(game.world, whom.toLowerCase()) : null;
       if (whom && !one) fail(`Whose house? ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`);
       const those = one ? [one] : all;
-      const who = one ? `${one.spec.name}, ${one.spec.title},` : 'The village';
+      const who = one ? `${one.spec.name}, ${one.spec.title},` : 'Everyone';
+      const their = one ? (one.spec.sex === 'f' ? 'her' : 'his') : 'their';
       if (word === 'out' || word === 'rest' || word === 'in') {
         for (const h of those) h.pin(word === 'in' ? 'in' : 'out', { at: word === 'rest' ? 'rest' : null });
-        return { out: `${who} ${one ? 'is' : 'is all'} out at work, whatever the hour.`, rest: `${who} ${one ? 'takes' : 'takes its'} ease by the door, whatever the hour.`, in: `${who} ${one ? 'goes' : 'goes'} in and shuts the door.` }[word];
+        return { out: `${who} is out at work, at any hour.`, rest: `${who} rests by ${their} door, at any hour.`, in: `${who} goes inside and shuts ${their} door.` }[word];
       }
       if (word === 'free') {
         for (const h of those) h.pin(null);
-        return `${who} ${one ? 'keeps' : 'keeps its'} own hours again.`;
+        return `${who} keeps ${their} own hours again.`;
       }
       if (word === 'forget') {
         const known = those.filter((h) => folkMet(h.spec.id));
-        if (!known.length) fail(one ? `${one.spec.name} does not know thee yet.` : 'None of them knows thee yet.');
+        if (!known.length) fail(one ? `${one.spec.name} doesn’t know you yet.` : 'None of them knows you yet.');
         for (const h of known) forgetFolk(h.spec.id);
-        return one ? `${one.spec.name} has never set eyes on thee.` : `${known.length} of the village have never set eyes on thee.`;
+        return one ? `${one.spec.name} no longer knows you.` : `${plural(known.length, 'villager')} no longer ${known.length === 1 ? 'knows' : 'know'} you.`;
       }
       fail('villagers out, villagers rest, villagers in, villagers free, or villagers forget — and a house after it, for one of them.');
     },
@@ -613,7 +614,7 @@ export const COMMANDS = [
     also: ['candle'],
     group: 'The village',
     usage: 'vow | vow swear <words> | vow kept <days> | vow slip | vow burn | vow forget',
-    about: 'The vow at the candle on the shelf: how it stands; swear one; the last days marked kept; yesterday a slip (to look at in the panel); the candle burned down now; or let it go. tp candle stands thee before it.',
+    about: 'The vow at the candle on the shelf: show how it stands; swear one; mark the last few days kept; mark yesterday a slip (to look at in the panel); burn the candle down now; or drop the vow. tp candle takes you to it.',
     run([word, ...rest]) {
       const v = getVow();
       const today = todayStr();
@@ -622,10 +623,10 @@ export const COMMANDS = [
         if (date < v.begun) v.begun = date;
       };
       if (word === 'swear') {
-        if (!swearVow({ text: rest.join(' ') || 'the old habit' })) fail('That is no words.');
-        return `Sworn: “${getVow().text}” — not at all.`;
+        if (!swearVow({ text: rest.join(' ') || 'the old habit' })) fail('The vow needs some words.');
+        return `Vow sworn: “${getVow().text}” — not at all.`;
       }
-      if (!v) fail('No vow is sworn. “vow swear <words>”, or E at the candle on the hovel’s shelf.');
+      if (!v) fail('No vow has been sworn. Type “vow swear <words>”, or press E at the candle on the hovel’s shelf.');
       if (!word) {
         const t = vowTally(v);
         const left = candleLeft();
@@ -645,7 +646,7 @@ export const COMMANDS = [
         const y = yesterdayStr();
         reach(y);
         markVowDay(y, (v.limit ?? 0) + 1);
-        return 'Yesterday is marked a slip. It waits to be looked at in the panel.';
+        return 'Yesterday is marked as a slip. You can look at it in the panel.';
       }
       if (word === 'burn') {
         if (!v.candle) fail('No candle is lit.');
@@ -655,7 +656,7 @@ export const COMMANDS = [
       }
       if (word === 'forget') {
         forgetVow();
-        return 'The vow is let go — struck from the test save.';
+        return 'The vow is dropped — removed from the test save.';
       }
       fail('vow, vow swear <words>, vow kept <days>, vow slip, vow burn, or vow forget.');
     },
@@ -664,7 +665,7 @@ export const COMMANDS = [
     name: 'name',
     group: 'The village',
     usage: 'name <a name> | none',
-    about: 'Name the character, or take his name away (a neighbor asks it of him the first time they meet).',
+    about: 'Name the character, or remove his name (a neighbor asks for his name the first time they meet).',
     run(args) {
       const s = getState();
       if (!args.length) return heroName() ? `He is called ${heroName()}.` : 'He has no name yet.';
@@ -673,7 +674,7 @@ export const COMMANDS = [
         commit('name');
         return 'He has no name.';
       }
-      if (!setHeroName(args.join(' '))) fail('That is no name.');
+      if (!setHeroName(args.join(' '))) fail('That isn’t a name.');
       return `He is called ${heroName()}.`;
     },
   },
@@ -683,7 +684,7 @@ export const COMMANDS = [
     name: 'reset',
     group: 'Starting over',
     usage: 'reset stamina | hp | daily | weekly | monthly | quests | dummy | rats | farm | miller | world',
-    about: 'Put one thing back as it began. “reset miller” makes him a stranger again, to hear his introduction over. “reset world” starts the whole test world over.',
+    about: 'Put one thing back the way it started. “reset miller” makes him a stranger again, so you hear his introduction again. “reset world” starts the whole test world over.',
     run([word], game) {
       const s = getState();
       switch (word) {
@@ -695,14 +696,14 @@ export const COMMANDS = [
         case 'weekly':
         case 'monthly':
           resetQuests([word]);
-          return word === 'daily' ? 'Today’s deeds are taken down — the board is bare.' : `The ${word} slot is empty again.`;
+          return word === 'daily' ? 'Today’s deeds are taken down — the board is empty.' : `The ${word} slot is empty again.`;
         case 'quests':
           resetQuests(['daily', 'weekly', 'monthly']);
           return 'The daily, weekly and monthly slots are empty again.';
         case 'dummy':
           s.counters.dummyHits = 0;
           commit();
-          return 'The training dummy pays its XP afresh.';
+          return 'The training dummy’s XP for today starts over.';
         case 'rats':
           s.counters.ratsKilled = 0;
           commit();
@@ -715,12 +716,12 @@ export const COMMANDS = [
         case 'miller':
           delete s.met;
           commit();
-          return 'The miller has never set eyes on thee. Go near him to be introduced.';
+          return 'The miller no longer knows you. Go near him to be introduced.';
         case 'world':
           wipeSave();
           realClock();
-          reloadWith('The test world begins anew. (Thy own commands are kept.)');
-          return 'The test world is begun again…';
+          reloadWith('The test world starts over. (Your own commands are kept.)');
+          return 'Starting the test world over…';
         default:
           return fail('Reset what? stamina, hp, daily, weekly, monthly, quests, dummy, rats, farm, miller or world.');
       }
@@ -730,11 +731,11 @@ export const COMMANDS = [
     name: 'copy',
     group: 'Starting over',
     usage: 'copy',
-    about: 'Replace this test world with a copy of thy true save. The true save itself is not touched.',
+    about: 'Replace this test world with a copy of your true save. The true save itself is not touched.',
     run() {
       if (!copyTrueSave()) fail('There is no true save in this browser to copy.');
       realClock(); // a copy of real days belongs on the real clock
-      reloadWith('A copy of thy true save. The original is untouched.');
+      reloadWith('A copy of your true save. The original is untouched.');
       return 'Copying the true save…';
     },
   },
@@ -743,13 +744,13 @@ export const COMMANDS = [
     also: ['beginning', 'start'],
     group: 'Starting over',
     usage: 'newgame',
-    about: 'Begin the game from nothing, as a newcomer does: a blank test save, the real clock, and the opening from its title. Thy own commands are kept.',
+    about: 'Start the game from scratch, as a newcomer does: a blank test save, the real clock, and the opening from its title screen. Your own commands are kept.',
     run() {
       wipeSave();
       realClock();
       const url = new URL(location.href);
       url.searchParams.set('intro', '1'); // the opening, which the test world never owes by itself
-      reloadWith('A new game, begun from nothing.', url.toString());
+      reloadWith('A new game, started from scratch.', url.toString());
       return 'Back to the very beginning…';
     },
   },
@@ -760,7 +761,7 @@ export const COMMANDS = [
     usage: 'intro',
     about: 'Play the opening a newcomer is shown — the dream, the waking, the oath. Reloads; nothing is lost.',
     run(args, game) {
-      if (game.abed()) fail('He is abed, spent. “stamina full” gets him up first.');
+      if (game.abed()) fail('He is in bed, out of stamina. “stamina full” gets him up first.');
       const url = new URL(location.href);
       url.searchParams.set('intro', '1'); // main.js plays it once and takes the word off the address
       reloadWith('The opening has been played.', url.toString());
@@ -771,10 +772,10 @@ export const COMMANDS = [
     name: 'leave',
     group: 'Starting over',
     usage: 'leave',
-    about: 'Return to the true realm.',
+    about: 'Go back to the true world, on your real save.',
     run() {
       location.href = worldUrl(false);
-      return 'Returning to the true realm…';
+      return 'Going back to the true world…';
     },
   },
 ];

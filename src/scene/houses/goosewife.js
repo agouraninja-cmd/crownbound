@@ -94,7 +94,7 @@ function digPond(c, cu, cv) {
 export default {
   id: 'goosewife',
   name: 'The goose-wife’s cottage',
-  note: 'The goose-wife’s cottage — a muddy pond, a gaggle that hisses at every stranger, and her washing spread on the hedge.',
+  note: 'The goose-wife’s cottage — a muddy pond, a flock of geese that hisses at every stranger, and her washing spread on the hedge.',
   build(c) {
     c.shell({ eave: 1.5, pitch: 50, walls: 'daub', wash: WASH.limeOld, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'straw' });
     c.door(...c.plot.door, { open: 0.55, live: true });

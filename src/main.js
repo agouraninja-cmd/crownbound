@@ -125,9 +125,9 @@ player.trySpend = (cost) => spendStamina(cost);
 // walking and running draw on it too; emptied, he is done for the day (see "spent")
 player.tire = (n) => drainStamina(n);
 player.onUnarmed = () =>
-  toast(`Thy hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, 'grim');
+  toast(`Your hands are empty — ${wieldedWeapon().name} hangs on the rack at home.`, 'grim');
 player.onActionBlocked = () =>
-  toast('Your arms are spent. Earn your strength — the board awaits.', 'grim');
+  toast('Your arms are worn out. Earn your strength back — the Quest Board is waiting.', 'grim');
 
 initAudio();
 const dummy = createDummy(world.dummy);
@@ -172,7 +172,7 @@ player.onDeath = () => {
   setTimeout(() => {
     player.respawn(world.wakeSpot.x, world.wakeSpot.z);
     fadeEl.classList.remove('show');
-    toast('You wake on your straw cot, aching. The rats remain.', 'grim');
+    toast('You wake up on your straw cot, aching. The rats are still there.', 'grim');
     if (!isPanelOpen() && !keysWithheld()) player.setEnabled(true);
   }, 1100);
 };
@@ -197,8 +197,8 @@ function sleepAtCot() {
     fadeEl.classList.remove('show');
     toast(
       wounded
-        ? 'Sleep knits your wounds. The night is marked.'
-        : 'You rest your eyes a while. The night is marked.',
+        ? 'Sleep heals your wounds. Your bedtime is noted.'
+        : 'You rest your eyes for a while. Your bedtime is noted.',
       ''
     );
     if (!isPanelOpen() && !keysWithheld()) player.setEnabled(true);
@@ -235,7 +235,7 @@ function beginHomeward() {
   watch.t = 0;
   watch.x = player.pos.x;
   watch.z = player.pos.z;
-  toast('Your strength is spent. Home to your cot. (E — hurry home)', 'grim');
+  toast('You’re out of strength. Time to go home to bed. (E — hurry home)', 'grim');
   const D = world.door;
   const inDoor = { x: D.x - 0.7, z: D.z }; // just over the threshold
   const toBed = [inDoor, world.wakeSpot];
@@ -300,7 +300,7 @@ function retireForTheNight() {
   recordBedtime();
   bedtimeIso = getState().sleep.retiredAt;
   sfx.page();
-  toast('The night is marked. Sleep well.', '');
+  toast('Your bedtime is noted. Sleep well.', '');
   drawRest();
 }
 
@@ -310,7 +310,7 @@ function wakeFromRest() {
   document.body.classList.remove('abed');
   setRestVisible(false);
   player.respawn(world.wakeSpot.x, world.wakeSpot.z); // on his feet beside the cot
-  toast('The deed is done — strength floods back. Up, and onward!', 'gold');
+  toast('The deed is done — your strength comes flooding back. Up you get!', 'gold');
   if (!isPanelOpen()) player.setEnabled(true); // else when the board closes
 }
 
@@ -446,7 +446,7 @@ onChange((reason) => {
   if (reason !== 'coronation') return;
   sfx.levelUp();
   toast('The bells ring out across the realm.', 'gold');
-  toast('THE CORONATION — thou art King.', 'gold');
+  toast('THE CORONATION — you are King.', 'gold');
 });
 
 // ---------- the opening, and the cold fire ----------
@@ -481,9 +481,9 @@ function greet() {
 // Quest Board (and, straight out of the opening, on his own door first), and
 // the one line is said as he comes out under the sky. Looking at the board
 // puts the waymark away for the sitting; the first deed logged ends it for good.
-const COLD_FIRE = 'The fire is cold. Only a deed done will light it.';
+const COLD_FIRE = 'The fire is cold. Only a finished deed will light it.';
 const WAYMARKS = {
-  door: { label: 'Thy door', at: () => world.door, raise: 2.25 },
+  door: { label: 'Your door', at: () => world.door, raise: 2.25 },
   board: { label: 'The Quest Board', at: () => LAYOUT.questBoard, raise: 3.1 },
 };
 let fireCold = introParam !== '0' && noDeedYet(); // still waiting on its first deed
@@ -502,7 +502,7 @@ onChange((reason) => {
   fireCold = false;
   waymark = null;
   // a breath after the deed's own reward is told
-  setTimeout(() => toast('The fire catches. Thy first deed feeds it — tend it daily, and it grows.', 'gold'), 900);
+  setTimeout(() => toast('The fire catches. Your first deed feeds it — tend it every day, and it grows.', 'gold'), 900);
 });
 
 // Where the eye sits for the waking — side on to the cot: the orbit's yaw and
@@ -556,7 +556,7 @@ if (opening) {
 // the chronicler catches up on finished weeks, quietly and off the critical
 // path — he swallows his own failures, and a later load is the retry
 keepChronicle().then((wrote) => {
-  if (wrote.prose) toast('The chronicler has set down the week past — read it in the Tome.');
+  if (wrote.prose) toast('The Chronicler has written up last week — read it in the Tome.');
 });
 
 function insideHovel() {
@@ -691,10 +691,10 @@ function waymarkPlace() {
 world.exchequer.onGreet = () => {
   const clerk = world.exchequer.clerk;
   if (clerk.walking()) {
-    toast(clerk.where() === 'home' ? 'The clerk nods to thee on his way home.' : 'The clerk bids thee good morrow on his way to the booth.', '');
+    toast(clerk.where() === 'home' ? 'The clerk nods to you on his way home.' : 'The clerk wishes you good morning on his way to the booth.', '');
     return;
   }
-  toast(loggedToday() ? 'The clerk inclines his head.' : 'The clerk looks up. Any coin come or gone today?', '');
+  toast(loggedToday() ? 'The clerk nods to you.' : 'The clerk looks up. Any coin come in or go out today?', '');
 };
 // The clerk keeps the day's hours (src/scene/clerk.js): he will not leave his
 // counter while the player is at the ledger, and what he does is told only to
@@ -704,8 +704,8 @@ world.exchequer.clerk.onSound = (kind, vol) => sfx[kind](vol);
 world.exchequer.clerk.onEvent = (kind, near) => {
   const line = {
     leaves: 'The clerk shuts his ledger and sets off home for the night.',
-    home: 'The clerk goes in at his door and shuts it behind him.',
-    abed: `The clerk is abed. A light still shows within — ${CONFIG.folk.clerkwife.name} sits up a while yet.`,
+    home: 'The clerk goes inside and shuts the door behind him.',
+    abed: `The clerk has gone to bed. A light still shows inside — ${CONFIG.folk.clerkwife.name} is staying up a while longer.`,
     comes: 'The clerk is at his counter.',
   }[kind];
   if (line && near < (kind === 'abed' ? 18 : 12)) toast(line, '');
@@ -722,13 +722,13 @@ world.miller.onGreet = () => {
 };
 if (world.cart) {
   world.cart.chapman.onGreet = () =>
-    toast(world.cart.walking() ? 'The chapwoman nods to thee as she leads her mule by.' : 'The chapwoman looks up from her wares.', '');
+    toast(world.cart.walking() ? 'The peddler nods to you as she leads her mule past.' : 'The peddler looks up from her wares.', '');
   // her day, as it happens while he is about: the cart on the road, the stall
   // opened, the stall packed up (a load in the middle of her day says nothing)
   world.cart.onEvent = (what) => {
-    if (what === 'coming') toast('A cart creaks up the east road — the chapwoman is coming.', '');
-    if (what === 'opened') toast(`The chapwoman has come — her cart stands by the path till ${hourWords(CONFIG.shop.closes)}.`, 'gold');
-    if (what === 'packing') toast(`The chapwoman packs up her wares. She comes again at ${hourWords(CONFIG.shop.opens)}.`, '');
+    if (what === 'coming') toast('A cart creaks up the east road — the peddler is coming.', '');
+    if (what === 'opened') toast(`The peddler has arrived — her cart stands by the path until ${hourWords(CONFIG.shop.closes)}.`, 'gold');
+    if (what === 'packing') toast(`The peddler packs up her wares. She’ll be back at ${hourWords(CONFIG.shop.opens)}.`, '');
   };
 }
 
@@ -816,16 +816,16 @@ async function meetMiller() {
 // after that, E at the miller is just a word on the day's tally for the rat-catcher
 function millerGreeting() {
   if (world.miller.abed()) {
-    toast('A slow snore comes through the planks. The miller is abed till morning.', '');
+    toast('A slow snore comes through the planks. The miller is asleep until morning.', '');
     return;
   }
   const n = getState().counters.ratsKilled;
   if (n === 0) {
     toast('Rats in my grain again, friend. Two coins a tail — the offer stands.', '');
   } else if (n < CONFIG.rats.count) {
-    toast(`${n === 1 ? 'One tail' : `${n} tails`} this day. The grain breathes easier.`, 'gold');
+    toast(`${n === 1 ? 'One tail' : `${n} tails`} today. The grain breathes easier.`, 'gold');
   } else {
-    toast('The granary is quiet at last. Till the morrow, anyway.', 'gold');
+    toast('The granary is quiet at last. Until tomorrow, anyway.', 'gold');
   }
 }
 
@@ -859,7 +859,7 @@ function stepAgnesAsleep() {
   const now = agnes.asleep();
   if (agnesAsleep === false && now) {
     const door = world.village.doors.wayside;
-    if (Math.hypot(player.pos.x - door.x, player.pos.z - door.z) < 18) toast(`The last light goes out in the clerk’s house. ${CONFIG.folk.clerkwife.name} has gone to her bed.`, '');
+    if (Math.hypot(player.pos.x - door.x, player.pos.z - door.z) < 18) toast(`The last light goes out in the clerk’s house. ${CONFIG.folk.clerkwife.name} has gone to bed.`, '');
   }
   agnesAsleep = now;
 }
@@ -872,7 +872,7 @@ const NEIGHBOURS = [
     cfg: CONFIG.folk.flaxwife,
     words: flaxwifeWords,
     pronoun: 'her',
-    stranger: 'greet thy neighbor', // what E does at a stranger who has not called
+    stranger: 'greet your neighbor', // what E does at a stranger who has not called
     talksAt: ['bench', 'afoot', 'door'], // the stances a talk may begin from
     seated: (at) => at === 'bench',
     seen: () => her.where() === 'bench', // where a newcomer is told of her at a load
@@ -911,7 +911,7 @@ const NEIGHBOURS = [
     pronoun: 'her',
     calls: false,
     stranger: 'greet the clerk’s wife',
-    metLabel: (name) => `tell ${name} the day’s coin`,
+    metLabel: (name) => `tell ${name} about today’s coin`,
     talksAt: ['bench', 'afoot', 'door'],
     seated: (at) => at === 'bench',
     seen: () => false,
@@ -1108,7 +1108,7 @@ async function visit(n, how) {
     } else if (at === 'roof') {
       // called up to on his roof: he answers from up there, and comes down to the foot of his ladders
       if (!b.comeDown()) return;
-      callOut(knew ? n.cfg.name : n.words.firstWords('roof').who, 'Hold there — I’ll come down to you.', { aside: 'He sets down his leggett.', seconds: 0 });
+      callOut(knew ? n.cfg.name : n.words.firstWords('roof').who, 'Wait there — I’ll come down to you.', { aside: 'He sets down his leggett, the wooden paddle he beats the straw with.', seconds: 0 });
       calledDown = true;
       at = 'ground';
     } else if (!n.talksAt.includes(at)) {
@@ -1218,15 +1218,15 @@ const PLOUGH_PROMPT = 'plough this ridge <span class="muted">(<b>C</b> sets the 
 const FIELD_PAID = {
   till: (c) => `The strip is tilled. The miller pays a day’s wage. (+${c}c)`,
   sow: (c) => `The seed is in the ground. The miller pays a day’s wage. (+${c}c)`,
-  tend: (c) => `The shoots stand clean of weeds. The miller pays a day’s wage. (+${c}c)`,
+  tend: (c) => `The shoots are clear of weeds. The miller pays a day’s wage. (+${c}c)`,
   reap: (c) => `The wheat is in. The miller pays for the harvest. (+${c}c)`,
 };
 // once today's job is done: what the strip is waiting on, by the job that comes next
 const FIELD_WAITS = {
-  till: 'The sheaves stand drying. The strip rests till the morrow.',
-  sow: 'The turned earth must settle. Sow it on the morrow.',
-  tend: 'The seed lies sleeping. Come back on the morrow.',
-  reap: 'The shoots stand clean. Wheat will not be hurried — come back on the morrow.',
+  till: 'The sheaves are drying. The strip rests until tomorrow.',
+  sow: 'The turned earth needs to settle. Sow it tomorrow.',
+  tend: 'The seed is resting in the ground. Come back tomorrow.',
+  reap: 'The shoots are clean of weeds. Wheat can’t be hurried — come back tomorrow.',
 };
 
 // The strip's prompt hangs on the nearest ridge that still wants today's job
@@ -1328,9 +1328,9 @@ function takeThePlough() {
     sfx.creak();
     if (ploughTold) return;
     ploughTold = true;
-    toast('The plough is in thy hands: W walks it on, A and D bring it round, S draws it back. C sets it down.', '');
-    if (farmJob() === 'till') toast('The strip wants tilling — E at a ridge ploughs it.', 'gold');
-    else toast('The strip wants no ploughing this day.', '');
+    toast('The plough is in your hands: W pushes it forward, A and D turn it, S pulls it back. C sets it down.', '');
+    if (farmJob() === 'till') toast('The strip needs tilling — press E at a ridge to plough it.', 'gold');
+    else toast('The strip doesn’t need ploughing today.', '');
   };
   // round behind the handles, turned the way it points
   player.walkRoute([{ x: st.x, z: st.z }], take, { yields: true, facing: st.facing });

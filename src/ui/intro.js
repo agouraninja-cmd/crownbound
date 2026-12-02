@@ -2,7 +2,7 @@
 //
 //   the title    black; the game's name and what it is; "Press Enter to begin"
 //                (that key press is also what lets the browser play the bells)
-//   the dream    bells, a crown in gold light, "Thou art King." — then it is
+//   the dream    bells, a crown in gold light, "You are King." — then it is
 //                snatched away: "Not yet."
 //   the waking   the dark lifts on him abed in his hovel; two lines of ink
 //                over the scene; he gets up off the cot
@@ -75,7 +75,7 @@ const BEATS = {
     stage.innerHTML = `
       <div class="intro-title">
         <h1>Crownbound</h1>
-        <p class="intro-premise">Do real deeds in thy own life — and rise here, from peasant to King.</p>
+        <p class="intro-premise">Do real deeds in your own life — and rise here, from peasant to King.</p>
         <p class="intro-begin">Press <b>Enter</b> to begin</p>
       </div>`;
   },
@@ -86,7 +86,7 @@ const BEATS = {
       <div class="intro-dream">
         <div class="dream-light"></div>
         <div class="dream-crown">${CROWN}</div>
-        <p class="dream-line">Thou art King.</p>
+        <p class="dream-line">You are King.</p>
         <p class="dream-not">Not yet.</p>
       </div>`;
     const dream = stage.firstElementChild;
@@ -103,7 +103,7 @@ const BEATS = {
     stage.innerHTML = `
       <div class="intro-caption">
         <p>${esc(wakingLine())}</p>
-        <p>Nothing changes unless thou dost.</p>
+        <p>Nothing changes unless you do.</p>
       </div>`;
     const [first, second] = stage.querySelectorAll('p');
     later(1500, () => first.classList.add('on'));
@@ -140,22 +140,22 @@ function drawOath() {
 
   const asked =
     oathStep === 'epic'
-      ? `<h2>What great work wilt thou do this year?</h2>
-         <p class="muted">Thy Epic Quest — the one thing this year is for. It can be rewritten at the Quest Board.</p>
+      ? `<h2>What great work will you do this year?</h2>
+         <p class="muted">Your Epic Quest — the one thing this year is for. You can change it at the Quest Board.</p>
          <div class="row">
            <input type="text" class="grow" data-oath-input maxlength="160" value="${esc(s.quests.epic.text)}"
              placeholder="The one great deed of this year..." />
            <button class="primary" data-oath-swear>Swear it</button>
          </div>`
       : posted
-        ? `<h2>And what wilt thou do this day?</h2>
+        ? `<h2>And what will you do today?</h2>
            <div class="quest-text">“${esc(daily.text)}”</div>
-           <p class="muted">${daily.completed ? 'Today’s deed is done already.' : 'Today’s deed is posted already. Do it, then mark it done at the Quest Board.'}</p>
-           <div class="row right"><button class="primary" data-oath-later>Onward</button></div>`
-        : `<h2>And what wilt thou do this day?</h2>
-           <p class="muted">Thy first Daily Quest — one real deed, small enough to finish today. Do it out in the world,
-             then mark it done at the Quest Board: +${r.xp} XP, +${r.coins} coins, and thy fire is lit.
-             The board takes more deeds than one, when the day holds them.</p>
+           <p class="muted">${daily.completed ? 'Today’s deed is already done.' : 'Today’s deed is already posted. Do it, then mark it done at the Quest Board.'}</p>
+           <div class="row right"><button class="primary" data-oath-later>Continue</button></div>`
+        : `<h2>And what will you do today?</h2>
+           <p class="muted">Your first Daily Quest — one real deed, small enough to finish today. Do it out in the real world,
+             then mark it done at the Quest Board: +${r.xp} XP, +${r.coins} coins, and your fire is lit.
+             The board takes more than one deed when your day has room for them.</p>
            <div class="row">
              <input type="text" class="grow" data-oath-input maxlength="120"
                placeholder="Lift, learn, build, reach out..." />
@@ -165,7 +165,7 @@ function drawOath() {
   stage.innerHTML = `
     <div class="panel intro-oath" data-oath="${oathStep}">
       <h1>The Oath</h1>
-      <p class="oath-lead">This is no idle game. Every real deed thou dost in thy own life makes this peasant
+      <p class="oath-lead">This is no idle game. Every real deed you do in your own life makes this peasant
         stronger — and ${crown} levels of virtue make him King.</p>
       <div class="quest-block">
         ${asked}

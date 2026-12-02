@@ -16,7 +16,7 @@
 //
 // E, Enter, Space or a click on the box moves a line on (the first press only
 // finishes the writing of it). Replies: 1–9, or ↑ ↓ and Enter, or a click.
-// Esc, or the box's own "take thy leave", ends the talk from anywhere: the
+// Esc, or the box's own "Leave" button, ends the talk from anywhere: the
 // step being waited on is refused with LEFT, the script stops where it stood,
 // and runTalk() answers false.
 //
@@ -159,7 +159,7 @@ function ready() {
     // question up is not written into it
     s.focus = setTimeout(() => input.focus(), 350);
   } else {
-    hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — onward';
+    hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — continue';
   }
 }
 
@@ -200,7 +200,7 @@ function answerAsk() {
     // nothing written: the question stands, and says so
     input.value = '';
     input.focus();
-    hintEl.textContent = s.ask.empty ?? 'A word is wanted.';
+    hintEl.textContent = s.ask.empty ?? 'Write something first.';
     input.classList.remove('wanted');
     void input.offsetWidth; // so the pulse runs again
     input.classList.add('wanted');
@@ -360,7 +360,7 @@ export function initTalk() {
     <p class="talk-line" data-talk-line></p>
     <div class="talk-answer" data-talk-answer></div>
     <div class="talk-foot">
-      <button class="tr-quiet" data-talk-leave>Take thy leave · Esc</button>
+      <button class="tr-quiet" data-talk-leave>Leave · Esc</button>
       <span class="talk-hint" data-talk-hint></span>
     </div>`;
   whoEl = root.querySelector('.talk-who');

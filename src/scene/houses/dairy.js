@@ -27,7 +27,7 @@ const JAMB = 0.53; // half a doorway, jambs and all
 export default {
   id: 'dairy',
   name: 'The dairy house',
-  note: 'The dairy house — new limewash, the brush not yet put away; cheeses drying under the eaves and a red cow at her stake.',
+  note: 'The dairy house — new limewash, the brush not yet put away; cheeses drying under the eaves and a red cow tied to her stake.',
   build(c) {
     c.shell({ eave: 1.7, pitch: 49, walls: 'daub', wash: WASH.lime, frame: 'box', timber: TIMBER.grey, roof: 'hip', thatch: 'straw' });
     const door = c.plot.door[1];

@@ -242,7 +242,7 @@ function logPile(c, u, v, ry) {
 export default {
   id: 'wright',
   name: 'The wright’s house',
-  note: 'The wright’s house — a beam half hewn on its trestles, a cart wheel short of two felloes, and pale chips trodden into every path.',
+  note: 'The wright’s house — a beam half shaped on its trestles, a cart wheel missing two rim pieces, and pale wood chips trodden into every path.',
   build(c) {
     c.shell({ eave: 1.75, pitch: 50, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.new, roof: 'halfhip', thatch: 'reed', barge: true });
     c.door(...c.plot.door, { open: 0.35, colour: 0xa98f62, live: true }); // a new door of his own making

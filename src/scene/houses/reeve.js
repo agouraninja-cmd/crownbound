@@ -61,7 +61,7 @@ function tallies(wall, y) {
 export default {
   id: 'reeve',
   name: 'The reeve’s house',
-  note: 'The reeve’s house — the best-kept in the village, with a barn of its own; by the door hang the tally sticks, lest any forget what is owed.',
+  note: 'The reeve’s house — the best-kept in the village, with a barn of its own; the tally sticks hang by the door, so no one forgets what is owed.',
   build(c) {
     c.shell({ eave: 1.9, pitch: 49, walls: 'daub', wash: WASH.lime, frame: 'box', timber: TIMBER.grey, roof: 'halfhip', thatch: 'straw', barge: true });
     // opposed doors, a passage between them; the hall and its hearth lie to the right of it

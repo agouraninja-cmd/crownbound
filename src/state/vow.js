@@ -51,9 +51,9 @@ export const TRIGGER_PHRASE = {
 export const TRIGGER_HINTS = {
   tired: 'tiredness wears the will thin. On a long day, plan the evening before it comes — or simply go to bed early.',
   lonely: 'loneliness pulls hard. Reach for a person first: one message to a friend before anything else.',
-  bored: 'boredom wants filling. Keep one thing to hand that takes thy hands and head — a walk, a book, a chore.',
+  bored: 'boredom wants filling. Keep one thing close by that keeps your hands and head busy — a walk, a book, a chore.',
   stressed: 'stress wants relief. Find one that costs nothing: ten slow breaths, a walk round the block, a hot shower.',
-  friends: 'among friends the pull is the room’s. Decide before thou goest, and have thy answer ready to say.',
+  friends: 'among friends, the pull comes from the whole room. Decide before you go, and have your answer ready.',
   hungry: 'hunger can feel like craving. Eat something first, then see whether the pull is still there.',
 };
 
@@ -193,12 +193,12 @@ export function urgePattern(vow, days = 30, now = new Date()) {
 export function patternWords(p) {
   if (p.told < 3) return '';
   const parts = [];
-  if (p.band && p.urges >= 2) parts.push(`come most ${p.band[0]} (${p.band[1]} of ${p.urges})`);
+  if (p.band && p.urges >= 2) parts.push(`mostly ${p.band[0]} (${p.band[1]} of ${p.urges})`);
   if (p.tags.length) parts.push(`most often ${TRIGGER_PHRASE[p.tags[0][0]]}`);
-  if (p.where && p.where[1] >= 2) parts.push(`mostly “${p.where[0]}”`);
+  if (p.where && p.where[1] >= 2) parts.push(`usually “${p.where[0]}”`);
   if (!parts.length) return '';
   const last = parts.length > 1 ? `, and ${parts.pop()}` : '';
-  return `Thy pulls ${parts.join(', ')}${last}.`;
+  return `The pull comes ${parts.join(', ')}${last}.`;
 }
 
 // ---------- sleep and coin, side by side ----------

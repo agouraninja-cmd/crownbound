@@ -98,7 +98,7 @@ function rose(c, wall, at) {
 export default {
   id: 'wayside',
   name: 'The clerk’s house',
-  note: 'The clerk’s house — he keeps the Exchequer by day and comes home at dusk: beans in the garth, a rose climbing by the door.',
+  note: 'The clerk’s house — he works at the Exchequer by day and comes home at dusk: beans in the garden, a rose climbing by the door.',
   build(c) {
     const [, doorAt] = c.plot.door;
     c.shell({ eave: 1.6, pitch: 50, walls: 'daub', frame: 'box', roof: 'gable', thatch: 'straw', moss: 1 }); // the common wash and the common grey oak
