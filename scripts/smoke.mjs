@@ -467,6 +467,39 @@ try {
     }, old);
   }
 
+  if (scenario === 'voices') {
+    // the neighbours' free talk (src/ai/voices.js): the sage's key appointed and
+    // the Anthropic API stubbed at the fetch layer, as the sage scenario does —
+    // what he says picks the answer: 'fail' (the server errs), 'badkey' (the key
+    // refused), 'slow' (three seconds' thought), else a reply written with the
+    // faults a model may make (an action in asterisks, her name in front, quotes)
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      const realFetch = window.fetch.bind(window);
+      window.__voiceReqs = [];
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        const req = JSON.parse(init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '{}'));
+        const headers = { 'content-type': 'application/json' };
+        const sort = String(req.system ?? '').startsWith('Sort a real-world task');
+        if (!sort) window.__voiceReqs.push(req);
+        const said = String(req.messages?.at(-1)?.content ?? '');
+        if (said.includes('fail')) return new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'smoke' } }), { status: 500, headers });
+        if (said.includes('badkey')) return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers });
+        if (said.includes('slow')) await new Promise((r) => setTimeout(r, 3000));
+        const who = (String(req.system).match(/^You are (\w+)/) ?? [])[1] ?? 'Someone';
+        const text = sort
+          ? 'wis'
+          : `${who}: *smiles* "A test, you say? Study tonight and sleep early. Then come and tell me how it went — I want to hear every bit of it, mind you, the good parts and the hard ones too!"`;
+        return new Response(
+          JSON.stringify({ id: 'msg_smoke', type: 'message', role: 'assistant', model: req.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1200, output_tokens: 40 } }),
+          { status: 200, headers }
+        );
+      };
+    });
+  }
+
   await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}`, {
     waitUntil: WAIT,
     timeout: 40000,
@@ -7126,6 +7159,168 @@ try {
     want(!(await cmd('villagers free')).bad, '"villagers free" was refused');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  } else if (scenario === 'voices') {
+    // v2's last piece: the folk talk freely. A friend's visit offers "Talk
+    // about something else…" while the sage's key is appointed; what he types
+    // is answered in character from a charge that knows his day and what he
+    // said before; the answer is tidied into the box's lines and remembered;
+    // every failure falls back to written words; it pays nothing; the day's
+    // replies are counted and capped; no key, no free talk.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`voices: ${what}`);
+    };
+    const line = async (has = '', ms = 20000) => {
+      const ok = await page.waitForFunction((w) => { const t = window.__game.folk.talkShown(); return !!t && !t.call && t.written && t.text.includes(w); }, { timeout: ms, polling: 100 }, has).then(() => true, () => false);
+      await wait(420);
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    const say = async (text) => {
+      await page.waitForSelector('[data-talk-input]', { timeout: 8000 }).catch(() => {});
+      await wait(450); // the quill is put in his hand a moment late
+      await page.$eval('[data-talk-input]', (el, v) => (el.value = v), text);
+      await page.keyboard.press('Enter');
+    };
+    const ended = () => page.waitForFunction(() => !window.__game.folk.visiting(), { timeout: 15000 }).then(() => true, () => false);
+    const reqs = () => page.evaluate(() => window.__voiceReqs);
+    const purse = () => page.evaluate(() => { const s = window.__game.getState(); return JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]); });
+    const ymd = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+
+    // a save where all three are friends, a name given, and a deed on today's board with its hour and place
+    await page.evaluate((ymd) => {
+      const s = JSON.parse(localStorage.getItem('crownbound_save'));
+      s.name = 'Wat';
+      s.folk = { flaxwife: { met: ymd, noticed: ymd }, clerkwife: { met: ymd, noticed: ymd }, thatcher: { met: ymd } };
+      s.quests.daily = { date: ymd, deeds: [{ text: 'Study for the econ test', completed: false, virtues: ['wis'], plan: 'after class, at the library' }] };
+      localStorage.setItem('crownbound_save', JSON.stringify(s));
+    }, ymd);
+    await page.reload({ waitUntil: WAIT });
+    await page.waitForFunction(() => !!window.__game, { timeout: 30000 });
+    await wait(2500);
+    const before = await purse();
+
+    // 1) Mabel's menu offers free talk
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await wait(1000);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const menu = await line('Wat');
+    console.log('her menu:', JSON.stringify(menu?.replies));
+    want(menu?.replies?.length === 5 && menu.replies[3] === 'Talk about something else…', `her menu ${JSON.stringify(menu?.replies)}`);
+
+    // 2) the talk opens on a question with a box; what he says is answered from a charge that knows his day
+    await page.keyboard.press('Digit4');
+    const opens = await line('on your mind');
+    want(opens?.asking, `the free talk did not open on a question ${JSON.stringify(opens)}`);
+    await say('I have a test tomorrow');
+    const first = await line('A test, you say?');
+    console.log('her reply:', JSON.stringify(first));
+    want(first && !/[*"“”]/.test(first.text) && !first.text.startsWith('Mabel') && first.text.length <= 118 && first.who === 'Mabel', `her reply was not tidied for the box ${JSON.stringify(first)}`);
+    let r = (await reqs()).at(-1);
+    const sys = String(r?.system ?? '');
+    want(sys.startsWith('You are Mabel') && sys.includes('Wat') && sys.includes('Study for the econ test') && sys.includes('after class, at the library') && sys.includes('Brackenley'), 'the charge does not know who she is, his name or his day');
+    want(/plain, modern/.test(sys) && sys.includes('988'), 'the charge lacks its rules (plain speech, the help line)');
+    want(r?.model === (await page.evaluate(() => window.__game.CONFIG.voices.model)) && r?.thinking?.type === 'disabled' && r?.max_tokens <= 200, `the request ${JSON.stringify({ model: r?.model, thinking: r?.thinking, max: r?.max_tokens })}`);
+    want(r?.messages?.length === 1 && r.messages[0].content === 'I have a test tomorrow', 'what he said was not sent as said');
+    await page.keyboard.press('Enter');
+    const last = await line('tell me how it went');
+    want(last?.asking, 'her last line does not carry the box for his next word');
+    let st = await page.evaluate(() => window.__game.getState().folk.flaxwife);
+    want(st.talk?.length === 1 && st.talk[0].you === 'I have a test tomorrow' && st.talk[0].them.includes('Study tonight') && st.talk[0].date === ymd, `the talk was not remembered ${JSON.stringify(st.talk)}`);
+    await page.screenshot({ path: 'scripts/smoke-voices.png' });
+
+    // 3) a second word: this talk's history sent along, and the remembered talk in her charge
+    await say('Thanks, Mabel');
+    await line('A test, you say?');
+    r = (await reqs()).at(-1);
+    want(r?.messages?.length === 3 && r.messages[1].role === 'assistant' && String(r.system).includes('he said "I have a test tomorrow"'), 'the talk so far was not carried into the next reply');
+    await page.keyboard.press('Enter');
+    await line('tell me how it went');
+
+    // 4) the server errs: her written words carry on, and she is back at her questions
+    await say('please fail now');
+    const lost = await line('lost my thread');
+    want(lost?.replies?.length === 5, `a failed reply did not fall back to her questions ${JSON.stringify(lost)}`);
+    want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2, 'a failed reply was remembered');
+
+    // 5) an empty word ends the free talk; the menu again; goodbye
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await say('');
+    const back = await line('Anything else I can do');
+    want(back?.replies?.length === 5, `an empty word did not take him back to her questions ${JSON.stringify(back)}`);
+
+    // 6) Esc while she is thinking: the talk ends cleanly, and her late answer is neither said nor kept
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await say('slow down a little');
+    const thinking = await page.waitForFunction(() => window.__game.folk.talkShown()?.waiting, { timeout: 8000 }).then(() => true, () => false);
+    want(thinking, 'no sign of her thinking while the reply was on its way');
+    await page.keyboard.press('Escape');
+    want(await ended(), 'Esc while she was thinking did not end the talk');
+    await wait(4000);
+    want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2 && !(await page.evaluate(() => window.__game.folk.talking())), 'her late answer was kept, or opened the box again');
+    want((await purse()) === before, 'talking paid or cost something');
+
+    // 7) the day's replies counted on the device, and told in the Tome
+    const spent = await page.evaluate(() => window.__game.voices.spentToday());
+    console.log('spent today:', JSON.stringify(spent));
+    want(spent.replies === 3 && spent.cents > 0, `the day's replies ${JSON.stringify(spent)}`);
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    const tomeLine = await page.evaluate(() => document.querySelector('[data-voices-line]')?.textContent ?? '');
+    want(/Talk about something else/.test(tomeLine) && /3 so far today/.test(tomeLine), `the Tome's line "${tomeLine.replace(/\s+/g, ' ')}"`);
+    await page.keyboard.press('Escape');
+    await wait(500);
+
+    // 8) Agnes and Roger talk too, each as themself
+    await page.evaluate(() => window.__game.clerkwife.pin('out', { atOnce: true }));
+    await wait(1200);
+    await page.evaluate(() => { window.__game.folk.visitFolk('clerkwife'); });
+    const hers = await line('Wat');
+    console.log('Agnes’s menu:', JSON.stringify(hers?.replies));
+    want(hers?.replies?.length === 6 && hers.replies.includes('Talk about something else…'), `Agnes's menu ${JSON.stringify(hers?.replies)}`);
+    await page.screenshot({ path: 'scripts/smoke-voices-agnes.png' });
+    await page.keyboard.press('Digit5');
+    await line('on your mind');
+    await say('How is Walter?');
+    await line('A test, you say?');
+    want(String((await reqs()).at(-1)?.system).startsWith('You are Agnes') && String((await reqs()).at(-1)?.system).includes('notch nothing'), 'Agnes was not charged as herself');
+    await page.keyboard.press('Escape');
+    await ended();
+    await page.evaluate(() => window.__game.thatcher.pin('stool', { atOnce: true }));
+    await wait(1500);
+    const roger = await page.evaluate(() => window.__game.voices.charge('thatcher', { at: 'stool', now: { hour: 19 } }));
+    want(roger.startsWith('You are Roger') && /courses/.test(roger) && roger.includes('never ask a man his name'), 'Roger is not charged as himself');
+    await page.evaluate(() => { window.__game.folk.visitThatcher(); });
+    const his = await line('Wat');
+    want(his?.replies?.includes('Talk about something else…'), `Roger's menu ${JSON.stringify(his?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
+
+    // 9) the key refused: a word about the key, and her written words
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    await line('Wat');
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await page.evaluate(() => (window.__toastSeen = []) && new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) window.__toastSeen.push(n.textContent); }).observe(document.getElementById('toasts'), { childList: true }));
+    await say('badkey');
+    await line('lost my thread');
+    want((await page.evaluate(() => window.__toastSeen.join(' | '))).includes('key was rejected'), 'a refused key was not told of');
+    await page.keyboard.press('Escape');
+    await ended();
+
+    // 10) the day's replies spent, then no key at all: free talk is not offered
+    await page.evaluate((n) => localStorage.setItem('crownbound_voices_spend', JSON.stringify({ date: window.__game.voices.spentToday().date, replies: n, cents: 1 })), await page.evaluate(() => window.__game.CONFIG.voices.perDay));
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const capped = await line('Wat');
+    want(capped?.replies?.length === 4 && !capped.replies.includes('Talk about something else…'), `offered past the day's limit ${JSON.stringify(capped?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
+    await page.evaluate(() => { localStorage.removeItem('crownbound_voices_spend'); localStorage.removeItem('crownbound_sage_key'); });
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const keyless = await line('Wat');
+    want(keyless?.replies?.length === 4, `offered with no key ${JSON.stringify(keyless?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
   } else if (scenario === 'vow') {
     // The Vow (the candle on the hovel's shelf): offered at the candle, sworn
     // (no words refused; days already kept counted), the days marked, a slip

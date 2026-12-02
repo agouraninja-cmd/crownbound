@@ -1783,6 +1783,7 @@ body.opening #hud { opacity: 0; }
 
 #talk .talk-answer { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
 #talk .talk-answer:empty { display: none; }
+#talk .talk-answer.many { display: grid; grid-template-columns: 1fr 1fr; }
 
 /* his own lines, to choose between: said as written, so not in small capitals */
 #talk [data-reply] {
@@ -1865,6 +1866,9 @@ body.talking #caption, body.called #caption { display: none; }
   #talk .talk-line { font-size: 20px; min-height: 2.6em; margin-bottom: 6px; }
   #talk [data-reply] { font-size: 16px; padding: 5px 12px; }
   #talk .talk-aside { font-size: 14px; }
+}
+@media (max-width: 560px) {
+  #talk .talk-answer.many { display: flex; }
 }
 
 /* the Tome's Pattern: its bar sits under the line it measures */
@@ -2007,3 +2011,7 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 #journey .jn-how { margin: 0; text-align: center; font-size: 14px; font-style: italic; color: var(--ink-faded); }
 @keyframes jn-in { from { opacity: 0; transform: translateY(6px); } }
 @keyframes sc-fade { from { opacity: 0; } }
+/* a neighbour thinking what to say (src/ai/voices.js): the ellipsis breathes */
+#talk .talk-thinking { display: inline-block; animation: talk-think 1.2s ease-in-out infinite; }
+@keyframes talk-think { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }

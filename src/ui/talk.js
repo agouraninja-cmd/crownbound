@@ -129,6 +129,7 @@ function ready() {
     hintEl.textContent = 'E / Enter — say it';
   } else if (s.replies) {
     answerEl.innerHTML = s.replies.map((r, i) => `<button data-reply="${i}"${i === s.on ? ' class="on"' : ''}><kbd>${i + 1}</kbd><span>${esc(r)}</span></button>`).join('');
+    answerEl.classList.toggle('many', s.replies.length >= 6); // (six and more stand in two columns, so the box does not hide the one he talks with)
     hintEl.textContent = `1–${s.replies.length}, or ↑ ↓ and Enter`;
   } else if (s.ask) {
     answerEl.innerHTML = `
@@ -165,6 +166,23 @@ function ready() {
 
 function begin(step) {
   live.step = step;
+  answerEl.classList.remove('many');
+  if (step.kind === 'wait') {
+    // they are thinking what to say: the box stands with an ellipsis until the answer comes
+    hush();
+    cancelAnimationFrame(raf);
+    pen = null;
+    head(step.who, step.aside);
+    lineEl.innerHTML = '<span class="talk-thinking">…</span>';
+    answerEl.innerHTML = '';
+    hintEl.textContent = step.hint;
+    showBox('waiting');
+    step.promise.then(
+      (value) => live?.step === step && settle(value),
+      () => live?.step === step && settle(null)
+    );
+    return;
+  }
   if (step.kind === 'pause') {
     step.timer = setTimeout(() => {
       if (live?.step === step) settle();
@@ -304,6 +322,10 @@ const box = {
   say: (who, text, { aside = '', replies = null, ask = null } = {}) => step({ kind: 'say', who, text, aside, replies, ask, on: 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
+  // they think before they speak: the box shows an ellipsis under `who` until
+  // `promise` settles, and answers what it resolved to (null if it failed).
+  // Leaving the talk meanwhile ends it, as at any step.
+  wait: (who, promise, { aside = '', hint = '' } = {}) => step({ kind: 'wait', who, promise, aside, hint }),
   // has he left? (for a script that waits on something of its own between lines)
   left: () => !live || live.left,
 };
@@ -353,6 +375,7 @@ export const talking = () => live !== null;
 export const talkShown = () => {
   const s = live?.step;
   if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false };
+  if (s?.kind === 'wait') return { who: s.who, text: '', written: false, replies: null, asking: false, call: false, waiting: true };
   if (called && pen) return { who: called.who, text: pen.text, written: written(), replies: null, asking: false, call: true };
   return null;
 };

@@ -99,6 +99,12 @@ export function renderGuide(guideBody) {
         climbs down his ladders. In the evening he sits at his door sharpening spars (the wooden pins that hold
         thatch down), and at night a knock brings him to the door. He has sayings, not rewards — talking with him
         earns nothing either.</p>` : ''}
+        ${CONFIG.voices ? `<p class="muted">Give the Sage a key in the Tome and these three friends —
+        ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'} and
+        ${CONFIG.folk.thatcher?.name ?? 'the thatcher'} — will talk about anything: on a visit, choose
+        &#8220;Talk about something else&#8230;&#8221; and type what you like. They know how your day is going,
+        and they remember what you told them before. Leave the box empty to stop. At most
+        ${CONFIG.voices.perDay} replies a day, all three together, and still no XP or coins.</p>` : ''}
         <p class="muted">The rest of the village lives in the other houses, twenty-one of them: the reeve and
         the alewife, the potter and the wright (a woodworker), a ploughman, a dairymaid, a baker, a shepherd, a
         collier (a charcoal burner) up at the edge of the woods, and more. By day each is out working around
