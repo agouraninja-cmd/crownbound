@@ -3098,6 +3098,14 @@ headlessly; everything else covered by the regression suite below.
   owner's screen; the candle on the shelf and the panel's breathing judged from stills.
   Details: "The Vow" under Noted decisions.
 
+- [x] Post-v1 — "The Road to the Next Rank" (2026-12-02), the owner: "add a bar to indicate how
+  close you are to the next level up for example how close I am to becoming a squire." Under the
+  rank's title in the HUD, a thin gold bar fills from the current rank's threshold to the next
+  ("4 levels to Squire · 8 of 12"); each virtue's XP counts as a fraction of a level, so it moves
+  with every deed. Hidden once crowned. config.js `rankProgress(stats)` (pure), hud.js
+  `setRankProgress`, `#hud-rankup`. No rule or save change. The render and `tome` pass (cloud
+  container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured

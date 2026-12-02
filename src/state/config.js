@@ -379,3 +379,25 @@ export function rankForTotalLevels(total) {
   for (const r of CONFIG.ranks) if (total >= r.totalLevels) current = r.title;
   return current;
 }
+
+// The road to the next rank, for the HUD's bar. `stats` is the save's
+// { key: { level, xp } }. Each level's XP counts as a fraction of a level, so
+// the bar moves with every deed, not only on a level-up. At the top rank,
+// next is null.
+export function rankProgress(stats) {
+  const all = Object.values(stats);
+  const total = all.reduce((a, s) => a + s.level, 0);
+  const exact = all.reduce((a, s) => a + s.level + Math.min(1, s.xp / (CONFIG.xpPerLevel * s.level)), 0);
+  const ranks = CONFIG.ranks;
+  const i = ranks.findIndex((r) => total < r.totalLevels);
+  if (i === -1) return { next: null, total, need: 0, frac: 1 };
+  const from = i === 0 ? 0 : ranks[i - 1].totalLevels;
+  const to = ranks[i].totalLevels;
+  return {
+    next: ranks[i].title,
+    total,
+    to,
+    need: to - total,
+    frac: Math.max(0, Math.min(1, (exact - from) / (to - from))),
+  };
+}
