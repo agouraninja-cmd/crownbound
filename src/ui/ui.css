@@ -1967,3 +1967,43 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
   .vow-breath-words { height: auto; }
   .vow-breath-words .out::before { content: ' '; }
 }
+
+/* ---------- the roads (the map's travel row: src/ui/journey.js) ---------- */
+.map-roads { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--parchment-edge); }
+.map-roads h3 { margin: 0 0 6px; font-size: 19px; }
+.map-road { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
+.map-road-to { flex: 1; min-width: 120px; font-size: 17px; }
+.map-road button { font: inherit; font-size: 14px; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 3px; background: linear-gradient(var(--parchment), var(--parchment-dark)); cursor: pointer; }
+.map-road button:hover:not([disabled]) { background: linear-gradient(#f2e4c0, var(--parchment)); }
+.map-road button[disabled] { opacity: 0.45; cursor: default; }
+.map-road-hint { margin: 6px 0 0; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+.map-away { font-size: 16px; line-height: 1.4; }
+
+/* ---------- a journey (src/ui/journey.js): the map laid over the screen, the mark travelling the road ---------- */
+#journey {
+  position: fixed;
+  inset: 0;
+  z-index: 16; /* over the fade: the road is what he sees between places */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 8, 5, 0.82);
+  animation: sc-fade 0.4s ease-out;
+}
+#journey .jn-card {
+  width: min(960px, calc(100vw - 32px));
+  padding: 16px 18px 12px;
+  background: linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+#journey .jn-map svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 220px); }
+#journey .jn-road { fill: none; stroke: var(--wax); stroke-width: 3; stroke-dasharray: 8 6; opacity: 0.75; }
+#journey .jn-mark { fill: var(--wax); stroke: #f3e6c4; stroke-width: 2; }
+#journey .jn-halo { fill: none; stroke: var(--wax); stroke-width: 1.5; opacity: 0.5; }
+#journey .jn-words { margin: 10px 0 2px; min-height: 1.4em; font-size: 22px; text-align: center; }
+#journey .jn-words.jn-in { animation: jn-in 0.6s ease-out; }
+#journey .jn-how { margin: 0; text-align: center; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+@keyframes jn-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sc-fade { from { opacity: 0; } }

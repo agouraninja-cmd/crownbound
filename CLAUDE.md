@@ -115,8 +115,17 @@ src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + 
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap)
+src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand)
+src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a jointed low-poly palfrey with idle life — breathing, head, ears, tail, a weight shift; HORSE, its measurements (Hollin Cross's yard, his horse at Highstrand's rail)
+src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
+src/scene/campus/     Highstrand University on the summit of the Grimfells, a scene of its own: campus.js (buildCampus — the summit and the view, the gatehouse, the avenue, the Great Lawn and its fountain, the halls still being built, the gardens, the counselor and the professors; CAMPUS, campusLand), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge and the Library Keep; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor and the professors: the village's figures in academic dress, LOOKS)
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, ROOMS — the four classrooms and their professors —, CLASSES — the ten classes —, MAJORS, GEN_ED, PICKING; words only, plain node), lessons/ (one file a class, 51 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask), rich.js (escape, then `code` and fenced blocks), school.css
+src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), under the Sage's key; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
+src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
+src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
+scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise: its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
-scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village (see Session notes)
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse (see Session notes)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -217,9 +226,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
          chips?: { when, where } },                     //   things to do instead and if-then plans. Absent = none sworn (no version bump).
                                                         //   NEVER in the history (the Sage and Chronicler never hear of it); left out of
                                                         //   the Scribe's copy unless ticked (exportSave({ vow }))
-  introOwed                                             // true on a save begun from nothing, until the opening has
+  introOwed,                                            // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
+  // Highstrand University and the roads (2026-12-02) — all optional, absent = none (no version bump):
+  travel: { at: 'hollin' | 'campus' },                  // where he was when the game was left; absent = Brackenley.
+                                                        //   A load begins him there (not abed, not in the opening)
+  horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross
+  school: {                                             // the university's register
+    enrolled, major: id | null, track: 'major'|'gened', //   the counselor's choice (catalogue.js MAJORS)
+    met: { counselor|<room id>: date },                 //   who has introduced themselves
+    done: { <lesson id>: date },                        //   lessons heard to the end
+    resume: { lesson, step },                           //   where a lesson was left
+    code: { <lesson id>: { <step>: { code, passed } } },//   his work on the slate
+    checks: { <lesson id>: { right, tries } },          //   the quick questions
+    notes: [ { id, lesson, at, prompt?, text } ],       //   his notebook
+    asked: [ { lesson, q, a, at } ]                     //   the questions he asked and the answers (the last 100)
+  }
 }
 ```
 
@@ -2277,6 +2300,85 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     hour (or minutes), past days on the calendar, moving a deed to another day, the Pattern by
     virtue (the data is kept now), and the AI for anything but naming a virtue.
 
+- Highstrand University (2026-12-02), asked for by the owner: "Aldermere is going to be the map of
+  the swordsmen. I want you to make a fantasy themed university that is nice, has green vines
+  hanging from bridges, is built with castle architecture with kind of a tan beachy look to make it
+  look relaxing and like a cool nice place to study, and has different buildings for different
+  majors … at least 2 floors … spread out … Just start with the Computer Science building … The
+  teaching will be in classroom format … 10 different computer science classes with basic,
+  intermediate and advanced … a counselor standing at an entrance congratulating you on your
+  journey there. Then she asks you if you already have a major in mind or want help picking one,
+  or want to enroll in gen ed." And, the same night: "the university will be located on the top of
+  the Grimfells mountains, you will most likely have to buy a horse in Hollin Cross and then from
+  there go north to the left side of the lake to the mountains as the fastest way there … all
+  majors will be how they are in real life with fantasy dress up … lesson outlines pre written but
+  a teacher is teaching it in a classroom; you can ask the teacher questions and the teacher uses
+  AI to answer them; for CS you have a virtual computer that goes full screen when you need to work
+  on something. Make the learning as engaging as possible: encourage note taking, question asking,
+  and problem solving, and they can actually take the information they learn from the game into
+  the real world. Make the question asking press to talk … or you can type it." What a future
+  session must know:
+  - **The setting rule bends here, and only here.** The university teaches real subjects as they
+    are studied today (JavaScript, git, SQL, AI), in fantasy dress: sandstone halls, "the slate"
+    on each desk (a real code editor). Everywhere else the 1250 rule stands. No year or country is
+    named in it either.
+  - **Places.** Brackenley is no longer the only walkable place: Hollin Cross (the horse dealer's
+    yard) and Highstrand are scenes of their own (each its own THREE.Scene and createSky), built
+    the first time he goes there (main.js buildPlace, a dynamic import — the campus is heavy) and
+    rendered instead of the village while he is there (`place`, `away`). enterPlace() moves the
+    player's mesh into the scene and swaps what he walks on: player.groundAt, player.bound (no
+    longer a fixed 78 about the origin), player.ledges, and the camera's setGround / setInterior
+    (now a room or a function naming the room a point is in) / setGuard. While he is away the
+    village is not stepped at all — the folk keep their days by the clock and are where the clock
+    says when he comes home. The save keeps where he was (`travel.at`) and a load begins him there.
+    Spent away from home, he is carried home in a fade and wakes abed (beginHomeward → hurryHome).
+  - **The roads.** Travel is from the Map's new roads row (M), at Hollin Cross's signposts, at the
+    campus gate, or at his horse. A journey is told on the map itself (ui/journey.js): the road
+    north leaves Hollin Cross up the west shore of Lake Laney to Highstrand, on the realm sheet
+    (map.js ROAD_NORTH, PLACE_AT; Highstrand a new place, its glyph a domed hall). Seconds a road
+    takes are CONFIG.travel.seconds, walking and riding; home to the university walks 30s and
+    rides 10.5s. **A horse is the fastest way, not the only way** — walking is never refused, so
+    the classes are never behind a purse. The horse is 150 coins (CONFIG.travel.horse.price) from
+    Hugh at Hollin Cross: comfort and speed, never virtue (the sacred rule).
+  - **Floors.** The Hall has two storeys, a stair and a bridge over a path: the ground is asked
+    from where he stands (floors.js groundAt(x, z, fromY)), colliders may carry a height (y0/y1:
+    a lintel stops no one, the ground floor's walls do not stop a man upstairs), and he may step
+    off a ledge and fall (player.ledges). The village passes no fromY and has no heights: it is
+    exactly as it was.
+  - **Sitting at a desk** is a new player mode, 'desk' (player.sitAtDesk / leaveDesk; playerAnim
+    DESK — on a chair, forearms on the desk). A movement key stands him up.
+  - **The classroom** (school/classroom.js) runs a lesson's script in the speech box: says (and the
+    board written up, mirrored on the readable board card), quick checks (a wrong pick hears why
+    and tries again), notes in his own words (the notebook), an explain-it-back (read by the AI
+    when a key is set; else the model answer beside his), the slate (school/computer.js, full
+    screen; its runner judges exactly as scripts/lessons-check.mjs does — keep the two in step),
+    and pauses for questions. Q opens the question box, holding V asks aloud (voice.js, the
+    browser's own speech recognition — Chrome and Edge), N the notebook, B the board card. Esc
+    leaves; his place is kept. The end: the recap, the homework (onto tomorrow's or today's Quest
+    Board, in Wisdom's yellow), and, the first time, the lesson itself logged as today's deed of
+    Wisdom (posted at this hour and done: +25 XP, +10 coins, the streak — a lesson heard is real
+    study). The talk box now ignores keys typed in another box (notebook, question) and while
+    body.talk-held is set.
+  - **The professors' AI** (ai/teacher.js) is Claude Opus 5.5 at low effort, under the Sage's
+    key, with the server-side refusal fallback on; about a cent or two an answer, the cost shown
+    under each. The model and its price are CONFIG.teacher — Haiku 5.5 is the cheap alternative
+    written beside it. Without a key the class runs in full: only the answers are missing (a
+    plain line says so, and the question is kept for the notebook).
+  - **The lessons** are written, not generated: 10 classes, 51 lessons, 90 exercises
+    (school/lessons/, the format in lessons/index.js). Every exercise is RUN by
+    scripts/lessons-check.mjs: its solution passes every test and its starter does not. A web
+    exercise's page runs in a frame with `sandbox="allow-scripts"` only — never same-origin: the
+    save and the key live in localStorage.
+  - **The notebook** is his to take out of the game: "Download my notes" writes it all (notes,
+    words, questions and answers, homework) as Markdown.
+  - Only the Hall of Computer Science is built. The other halls stand as plots with scaffolding,
+    a treadwheel crane and a sign each (Commerce, General Studies, the Observatory, the
+    Greenhouse); the counselor offers every major and says which hall is still being built.
+  - Open questions for the owner: walking about the campus still drains stamina as anywhere (the
+    rule is the game's; classes cost none); the teacher's model and its cost; whether the other
+    halls' majors should get lessons next, and which first; Aldermere as "the map of the
+    swordsmen" is noted in IDEAS.md (The Four Paths) — nothing else about the swordsman changed.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
   The Chronicler writes weekly journal entries in medieval prose from the history log.
@@ -3260,6 +3362,30 @@ headlessly; everything else covered by the regression suite below.
   (Plain Speech): merged, and the calendar's words put into plain modern English with the rest
   (no thee/thy; "color" as the player reads it). Details: "The Calendar" under Noted decisions.
 
+- [x] Post-v1 — "Highstrand University" (2026-12-02): the owner's university on the summit of the
+  Grimfells, and the roads to it. Brackenley is no longer the only place: the Map's roads (M) lead
+  east to Hollin Cross — the horse dealer's yard, a scene of its own, where Hugh sells a horse for
+  150 coins — and north from there up the west shore of Lake Laney to Highstrand, told on the map
+  as the journey goes (on foot or, faster, riding). Highstrand: a level summit ringed by a parapet,
+  the gatehouse where Counselor Maren congratulates him and asks the owner's question (a major in
+  mind · help picking one · general education), an avenue of cypresses to the Great Lawn and its
+  fountain, tan sandstone castle architecture with copper-capped towers and ivy, the halls still to
+  come in scaffolding, and the Hall of Computer Science — two storeys, a grand stair to a gallery,
+  four classrooms with four professors, a copper dome, and an ivy-hung bridge from the upstairs
+  north room over the path to the Library Keep's reading room. Ten classes (CS 101–104, 201–203,
+  301–303), 51 written lessons, 90 exercises: taught in the classroom at a desk (board, checks,
+  notes, explain-it-back, the slate — a full-screen editor that really runs the code —, pauses for
+  questions, homework onto the Quest Board, the lesson logged as a deed of Wisdom). Questions to the
+  professor typed or spoken (hold V), answered by Claude under the Sage's key. A notebook to take
+  out of the game (Markdown). New: floors and stairs (floors.js), colliders with heights, sitting at
+  a desk, places beyond the village (main.js enterPlace / travelTo), the horse (horse.js). No
+  saveVersion bump: `travel`, `horse`, `school` are optional. Details: "Highstrand University" under
+  Noted decisions. Verified headlessly: `node scripts/lessons-check.mjs` (all good: 51 lessons, 90
+  exercises), the slate's bench (14 scenes, the runner in parity with lessons-check), the campus,
+  Hollin Cross and horse benches, and the `university` smoke scenario (see Session notes). Not yet on
+  the owner's screen; never tried against the real Anthropic API or a real microphone (no key, no
+  microphone in the container).
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3270,6 +3396,12 @@ headlessly; everything else covered by the regression suite below.
   `npm run build`, copy dist/ to a temp folder, add an empty `.nojekyll`, `git init -b gh-pages`
   there, commit, and force-push that folder to the repo's `gh-pages` branch. Pages rebuilds in
   about a minute. Pushing `main` alone does NOT update the live site.
+- The university's own checks, besides the `university` scenario: `node scripts/lessons-check.mjs`
+  (every lesson's shape, and every JS exercise run: solution passes, starter fails — run it after
+  touching a lesson); the slate's bench (`npx vite --port 5181 --strictPort`, then
+  `node scripts/bench/slate.mjs`); the campus bench (port 5183, `node scripts/bench/campus.mjs
+  [view…]` → scripts/bench/campus-<view>.png); Hollin Cross's (port 5182, `node
+  scripts/bench/hollin.mjs`). In a cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
 - Headless verification: `npm run smoke` (or `node scripts/smoke.mjs <scenario>` after a build) serves dist,
   loads it in headless Edge via puppeteer-core (devDependency only), fails on console errors, writes
   scripts/smoke.png. `?smoke=` URL param exposes window.__game (camera setView etc.) for screenshots.
@@ -3480,6 +3612,18 @@ headlessly; everything else covered by the regression suite below.
   save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
   -evening.png) ·
   `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
+  `university` Highstrand University and the roads (2026-12-02): the map's roads row (two places,
+  riding refused without a horse, Highstrand on the sheet, "you are here"), the walk to Hollin
+  Cross (the keys handed back, the save saying so), Hugh met and the horse bought for 150 and named
+  through his talk, the ride north, set down inside the gate, the counselor's congratulation and
+  the owner's three ways in, enrolled in Computer Science with the waymark to the hall; up the grand
+  stair to the gallery (y 4.3), into the Ivy Room upstairs, onto the bridge (y 4.3) and along the
+  path under it (y 0); a desk in the Lantern Room, seated, CS 101's first lesson heard through
+  (Professor Wren's lines, the checks answered, the slate opened full screen and left, the notes and
+  the explain skipped), the lesson marked heard, logged as today's deed done and its homework on
+  tomorrow's board; the notebook's Markdown; a reload begun at the university; the ride home to the
+  east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
+  -uni-slate.png, -uni-class.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

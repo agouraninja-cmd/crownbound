@@ -233,6 +233,16 @@ const SEAT = {
   feet: [{ x: -0.085, z: 0.36, pitch: -0.2 }, { x: 0.085, z: 0.36, pitch: -0.2 }],
 };
 
+// ---------- at a desk: on a chair, upright, forearms on the desk ----------
+// (the university's classrooms: player.js sitAtDesk). The pelvis comes down
+// onto a chair seat ~0.27 high; the thighs lie level, the shins stand, the
+// feet flat on the floor a thigh's length ahead.
+const DESK = {
+  pose: { drop: 0.29, pitch: -0.04, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.16, chestYaw: 0, chestRoll: 0,
+    headPitch: -0.14, headYaw: 0, swing0: -0.55, spread0: 0.16, elbow0: -1.25, swing1: -0.55, spread1: -0.16, elbow1: -1.25, grip: 0 },
+  feet: [{ x: -0.1, z: 0.27, pitch: 0 }, { x: 0.1, z: 0.27, pitch: 0 }],
+};
+
 // where the off elbow hangs when that hand takes the hoe: down, out and a little back
 const ELBOW_POLE = new THREE.Vector3(-0.6, -1, -0.25).normalize();
 
@@ -627,6 +637,23 @@ export function createPlayerAnimator(m) {
         s0.pitch = f.pitch - Math.atan(slopeF);
       }
       mixFeet(ground, seat, sit);
+    }
+
+    // ---- sat at a desk: listening, breathing, now and then a look about the room ----
+    const desk = pl.desk01 ?? 0;
+    if (desk > 0.001) {
+      mix(pose, DESK.pose, desk);
+      pose.chestPitch += breath * 0.015 * desk;
+      pose.headYaw += Math.sin(clock * 0.21) * 0.1 * smooth(Math.sin(clock * 0.07), 0.3, 0.9) * desk;
+      for (let i = 0; i < 2; i++) {
+        const f = DESK.feet[i];
+        const s0 = seat[i];
+        s0.x = f.x;
+        s0.z = f.z;
+        s0.y = RIG.ankle;
+        s0.pitch = f.pitch;
+      }
+      mixFeet(ground, seat, desk);
     }
 
     // ---- the leap ----

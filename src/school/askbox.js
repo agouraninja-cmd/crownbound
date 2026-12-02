@@ -1,0 +1,159 @@
+import './school.css';
+import { esc, rich } from './rich.js';
+import { voiceSupported, listen } from './voice.js';
+
+// A question for the professor: a box at the side of the classroom where he
+// writes it — or holds V, or the microphone, and says it — and her answer is
+// written under it. The questions and answers of the lesson stay in the box
+// while it is open (and are kept in the notebook, by whoever asks: classroom.js).
+//
+//   openAsk({ teacher, onAsk, first }) → Promise   closed when he goes back to the lesson
+//      teacher: her short name · onAsk(question) → Promise<{ text, cents } | { text: null, said }>
+//      first: a question to send at once (what he said holding V)
+//   askOpen(), askListening()
+//   holdV(on): V held / let go, from the game's keys (classroom.js) — talking while the box is open
+
+let box = null; // { root, close, send, listenStart, listenStop }
+
+export const askOpen = () => box !== null;
+
+export function openAsk({ teacher = 'the professor', onAsk, first = '', log = [] }) {
+  if (box) {
+    if (first) box.send(first);
+    return box.done;
+  }
+  let resolveDone;
+  const done = new Promise((r) => (resolveDone = r));
+  const root = document.createElement('div');
+  root.id = 'sc-ask';
+  root.className = 'sc-card';
+  root.innerHTML = `
+    <h3>Ask ${esc(teacher)}</h3>
+    <p class="sc-ask-hint">Anything about the lesson — no question is too small. ${voiceSupported() ? 'Hold <b>V</b> (or the button) and speak, or type.' : 'Type it below.'}</p>
+    <div class="sc-ask-log" data-log aria-live="polite"></div>
+    <div class="sc-heard" data-heard></div>
+    <div class="sc-ask-row">
+      <input type="text" data-q maxlength="600" placeholder="Type your question…" aria-label="Your question" />
+      <button class="sc-btn primary" data-send>Ask</button>
+    </div>
+    <div class="sc-ask-foot">
+      ${voiceSupported() ? '<button class="sc-btn sc-mic" data-mic>Hold to talk <kbd>V</kbd></button>' : '<span></span>'}
+      <button class="sc-btn quiet" data-close>Back to the lesson <kbd>Esc</kbd></button>
+    </div>`;
+  document.body.appendChild(root);
+  document.body.classList.add('talk-held');
+  const logEl = root.querySelector('[data-log]');
+  const input = root.querySelector('[data-q]');
+  const heard = root.querySelector('[data-heard]');
+  let busy = false;
+
+  for (const h of log) addPair(h.q, h.a);
+
+  function addPair(q, a, cents) {
+    const qEl = document.createElement('p');
+    qEl.className = 'sc-q';
+    qEl.textContent = q;
+    const aEl = document.createElement('div');
+    aEl.className = 'sc-a';
+    aEl.innerHTML = `<span class="sc-who">${esc(teacher)}</span>${rich(a)}${cents ? `<span class="sc-cost">${cents < 0.1 ? 'under a tenth of a cent' : `${cents.toFixed(2)}¢`}</span>` : ''}`;
+    logEl.append(qEl, aEl);
+    logEl.scrollTop = logEl.scrollHeight;
+    return aEl;
+  }
+
+  async function send(text) {
+    const q = String(text ?? input.value).trim();
+    if (!q || busy) return;
+    busy = true;
+    input.value = '';
+    const qEl = document.createElement('p');
+    qEl.className = 'sc-q';
+    qEl.textContent = q;
+    const aEl = document.createElement('div');
+    aEl.className = 'sc-a thinking';
+    aEl.innerHTML = `<span class="sc-who">${esc(teacher)}</span>${esc(teacher)} thinks for a moment…`;
+    logEl.append(qEl, aEl);
+    logEl.scrollTop = logEl.scrollHeight;
+    try {
+      const r = await onAsk(q);
+      aEl.classList.remove('thinking');
+      aEl.innerHTML = `<span class="sc-who">${esc(teacher)}</span>${rich(r.text ?? r.said)}${r.cents ? `<span class="sc-cost">${r.cents < 0.1 ? 'under a tenth of a cent' : `${r.cents.toFixed(2)}¢`}</span>` : ''}`;
+    } catch (e) {
+      aEl.classList.remove('thinking');
+      aEl.textContent = 'Something went wrong with that question. Try again.';
+      console.warn('[ask]', e);
+    }
+    logEl.scrollTop = logEl.scrollHeight;
+    busy = false;
+    input.focus();
+  }
+
+  // holding to talk: the words heard go straight to her as a question
+  let live = null;
+  function listenStart() {
+    if (live || !voiceSupported()) return;
+    root.querySelector('[data-mic]')?.classList.add('listening');
+    heard.textContent = 'Listening…';
+    live = listen({
+      onInterim: (t) => (heard.textContent = t || 'Listening…'),
+      onError: (w) => (heard.textContent = w),
+      onFinal: (t) => {
+        root.querySelector('[data-mic]')?.classList.remove('listening');
+        live = null;
+        if (t) {
+          heard.textContent = '';
+          send(t);
+        } else if (heard.textContent === 'Listening…') heard.textContent = 'I didn’t catch that — hold V and try again, or type it.';
+      },
+    });
+  }
+  function listenStop() {
+    live?.stop();
+  }
+  const mic = root.querySelector('[data-mic]');
+  if (mic) {
+    mic.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      listenStart();
+    });
+    mic.addEventListener('pointerup', listenStop);
+    mic.addEventListener('pointerleave', listenStop);
+  }
+
+  function close() {
+    if (!box) return;
+    listenStop();
+    root.remove();
+    box = null;
+    if (!document.querySelector('.sc-overlay')) document.body.classList.remove('talk-held');
+    resolveDone();
+  }
+
+  root.querySelector('[data-send]').addEventListener('click', () => send());
+  root.querySelector('[data-close]').addEventListener('click', close);
+  root.addEventListener('keydown', (e) => {
+    e.stopPropagation(); // his words reach nothing else
+    if (e.key === 'Enter' && e.target === input) send();
+    if (e.key === 'Escape') close();
+    // V held while not writing: talk
+    if (e.code === 'KeyV' && e.target !== input && !e.repeat) listenStart();
+  });
+  root.addEventListener('keyup', (e) => {
+    e.stopPropagation();
+    if (e.code === 'KeyV' && e.target !== input) listenStop();
+  });
+
+  box = { root, close, send, listenStart, listenStop, done };
+  if (first) send(first);
+  else setTimeout(() => input.focus(), 60);
+  return done;
+}
+
+// V from the game's own keys while the box is open but not focused
+export function holdV(on) {
+  if (!box) return;
+  if (on) box.listenStart();
+  else box.listenStop();
+}
+
+export const closeAsk = () => box?.close();

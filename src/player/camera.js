@@ -60,7 +60,9 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
   // one move the eye makes by itself (glideTo): round to a new yaw and pitch
   let glide = null; // { yaw0, pitch0, turn, tilt, t, seconds }
 
-  let interior = null; // { minX, maxX, minZ, maxZ, ceilY }
+  let interior = null; // { minX, maxX, minZ, maxZ, ceilY } — or (x, y, z) => such a room, or null (the rooms of a hall: setInterior)
+  let room = null; // the room the eye is being kept in (the last one he stood in, while the easing lets go)
+  let ground = terrainHeight; // (x, z, fromY) the floor the eye may not sink below (setGround)
   let indoor01 = 0;
   const INDOOR_DIST = 1.8;
 
@@ -220,13 +222,11 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
       if (k >= 1) glide = null;
     }
 
-    const inside =
-      interior &&
-      target.x > interior.minX &&
-      target.x < interior.maxX &&
-      target.z > interior.minZ &&
-      target.z < interior.maxZ;
-    indoor01 += ((inside ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
+    let here = null; // the room he stands in, if any
+    if (typeof interior === 'function') here = interior(target.x, target.y, target.z);
+    else if (interior && target.x > interior.minX && target.x < interior.maxX && target.z > interior.minZ && target.z < interior.maxZ) here = interior;
+    if (here) room = here;
+    indoor01 += ((here ? 1 : 0) - indoor01) * (1 - Math.exp(-dt * 6));
 
     if (!pivotSnapped) {
       pivot.copy(target);
@@ -236,7 +236,7 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     }
     smoothDist += (dist - smoothDist) * (1 - Math.exp(-dt * 9)); // wheel zoom eases, rotation doesn't
 
-    let d = smoothDist + (Math.min(smoothDist, INDOOR_DIST) - smoothDist) * indoor01;
+    let d = smoothDist + (Math.min(smoothDist, room?.dist ?? INDOOR_DIST) - smoothDist) * indoor01;
     const cp = Math.cos(pitch);
     const ox = Math.sin(yaw) * cp; // the way from his head to the eye
     const oy = Math.sin(pitch);
@@ -253,14 +253,14 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     }
     crowded = d < CROWDED;
     desired.set(pivot.x + ox * d, pivot.y + 1.4 + oy * d, pivot.z + oz * d);
-    const floor = terrainHeight(desired.x, desired.z) + 0.35;
+    const floor = ground(desired.x, desired.z, pivot.y + 0.5) + 0.35;
     if (desired.y < floor) desired.y = floor;
     if (indoor01 > 0.001) {
       // box the camera inside the room: a short orbit alone still pokes
       // through a wall whenever the player stands right next to it
-      const capped = Math.min(desired.y, interior.ceilY);
-      const cx = Math.min(Math.max(desired.x, interior.minX + 0.25), interior.maxX - 0.25);
-      const cz = Math.min(Math.max(desired.z, interior.minZ + 0.25), interior.maxZ - 0.25);
+      const capped = Math.min(desired.y, room.ceilY);
+      const cx = Math.min(Math.max(desired.x, room.minX + 0.25), room.maxX - 0.25);
+      const cz = Math.min(Math.max(desired.z, room.minZ + 0.25), room.maxZ - 0.25);
       desired.y += (capped - desired.y) * indoor01;
       desired.x += (cx - desired.x) * indoor01;
       desired.z += (cz - desired.z) * indoor01;
@@ -287,8 +287,16 @@ export function createOrbitCamera(camera, canvas, isUiOpen) {
     getYaw: () => yaw,
     // the guard has the eye hard up behind his head: he is better left undrawn
     crowded: () => crowded,
+    // a room the eye pulls in close for and is boxed inside: { minX, maxX, minZ,
+    // maxZ, ceilY, dist? } — or a function (x, y, z) naming the room a point is
+    // in (a hall of many rooms on more than one floor), or null for none
     setInterior(zone) {
       interior = zone;
+      room = typeof zone === 'function' ? null : zone;
+    },
+    // the ground the eye keeps above: (x, z, fromY) → height (floors.js groundAt; the land by default)
+    setGround(fn) {
+      ground = fn ?? terrainHeight;
     },
     // fn(x, y, z, dx, dy, dz, length): how much of the line from (x, y, z)
     // along the unit way (dx, dy, dz) is clear of what the eye must not pass

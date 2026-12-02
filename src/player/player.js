@@ -4,6 +4,7 @@ import { terrainHeight } from '../scene/terrain.js';
 import { buildPlayerMesh, RIG, WEAPON_LOOKS } from './playerMesh.js';
 import { createPlayerAnimator } from './playerAnim.js';
 import { flash } from '../scene/meshUtils.js';
+import { reaches } from '../scene/floors.js';
 
 const P = CONFIG.player;
 const RADIUS = 0.35; // the player's own girth
@@ -125,8 +126,21 @@ export function createPlayer(scene, spawn) {
     onWorkDone: () => {}, // (kind) when the ridge is finished
     onWorkStopped: () => {}, // (kind) when a movement key calls him off a ridge before its end
     // the ground underfoot: the land, unless main.js lays something over it
-    // (the miller's strip stands its ridges up off the ground)
+    // (the miller's strip stands its ridges up off the ground). (x, z, fromY):
+    // where there are floors one above another (floors.js — the university's
+    // halls and bridges), fromY is the height he is felt for from — his feet
     groundAt: terrainHeight,
+    // the walkable land: a circle he is kept inside (the village's, unless
+    // main.js has taken him somewhere else)
+    bound: { x: 0, z: 0, r: WORLD_RADIUS },
+    // ledges: true where the ground can fall away from under him (a stair's
+    // side, a landing's edge) — he drops off it instead of being set straight
+    // down onto whatever is below. The village has none.
+    ledges: false,
+    // sat at a desk (the university's classrooms): { x, z, y, facing } — the
+    // chair's place, the floor's height and the way the desk faces (sitAtDesk)
+    desk: null,
+    desk01: 0, // eased: 0 standing → 1 sat on the chair
     // wired up by later systems (stamina M5, combat M6)
     trySpend: () => true,
     tire: () => {}, // (whole points) the legs' toll on the stamina pool
@@ -375,6 +389,49 @@ export function createPlayer(scene, spawn) {
     takeUp(player.haul ? 'plough' : null);
   }
 
+  // A chair at a desk (the university's classrooms): he steps round to it and
+  // sits — upright, forearms on the desk, eyes to the front. `seat` is
+  // { x, z, y: the floor's height, facing }. Nothing moves him from it but a
+  // movement key or leaveDesk(); main.js withholds the keys through a lesson.
+  const DESK_DOWN = 0.55; // seconds onto the chair
+  const DESK_UP = 0.35; // ...and up off it
+  player.sitAtDesk = function sitAtDesk(seat) {
+    if (player.mode !== 'normal' || player.airborne || player.haul) return false;
+    player.route = null;
+    player.desk = seat;
+    player.mode = 'desk';
+    player.modeT = 0;
+    player.vel.set(0, 0);
+    player.jumpIn = 0;
+    player.crouching = false;
+    return true;
+  };
+  player.leaveDesk = function leaveDesk() {
+    if (player.mode !== 'desk') return;
+    player.mode = 'normal';
+    player.modeT = 0;
+    player.desk = null;
+    m.weapon.visible = true;
+  };
+  function updateDesk(dt) {
+    const d = player.desk;
+    const k = 1 - Math.exp(-dt * 7);
+    const dx = (d.x - player.pos.x) * k;
+    const dz = (d.z - player.pos.z) * k;
+    player.pos.x += dx;
+    player.pos.z += dz;
+    player.pos.y = d.y;
+    player.vy = 0;
+    player.airborne = false;
+    if (dt > 1e-4) player.vel.set(dx / dt, dz / dt).clampLength(0, 1.4); // the last steps shuffle
+    if (player.modeT > 0.3) player.vel.set(0, 0);
+    player.facing = lerpAngle(player.facing, d.facing, k);
+    player.turnRate = 0;
+    m.group.rotation.y = player.facing;
+    player.desk01 = Math.min(1, player.desk01 + dt / DESK_DOWN);
+    m.weapon.visible = player.desk01 < 0.5; // the stick is set down by the chair
+  }
+
   function startRoll(dirX, dirZ) {
     if (player.mode !== 'normal' || player.airborne || player.sit01 > 0 || player.haul) return;
     if (!player.trySpend(CONFIG.stamina.dodgeCost)) {
@@ -397,6 +454,7 @@ export function createPlayer(scene, spawn) {
   function resolveCollisions(colliders, p = player.pos, radius = RADIUS) {
     const v = player.vel; // Vector2: y holds z
     for (const c of colliders) {
+      if (!reaches(c, p.y)) continue; // a wall below his floor or above his head (floors.js)
       if (c.r !== undefined) {
         const dx = p.x - c.x;
         const dz = p.z - c.z;
@@ -468,14 +526,17 @@ export function createPlayer(scene, spawn) {
         }
       }
     }
-    const r = Math.hypot(p.x, p.z);
-    if (r > WORLD_RADIUS) {
-      p.x *= WORLD_RADIUS / r;
-      p.z *= WORLD_RADIUS / r;
-      const out = (v.x * p.x + v.y * p.z) / WORLD_RADIUS;
+    const B = player.bound;
+    const bx = p.x - B.x;
+    const bz = p.z - B.z;
+    const r = Math.hypot(bx, bz);
+    if (r > B.r) {
+      p.x = B.x + (bx * B.r) / r;
+      p.z = B.z + (bz * B.r) / r;
+      const out = (v.x * bx + v.y * bz) / r;
       if (out > 0) {
-        v.x -= (p.x / WORLD_RADIUS) * out;
-        v.y -= (p.z / WORLD_RADIUS) * out;
+        v.x -= (bx / r) * out;
+        v.y -= (bz / r) * out;
       }
     }
   }
@@ -536,8 +597,12 @@ export function createPlayer(scene, spawn) {
     }
   };
 
-  player.respawn = function respawn(x, z) {
-    player.pos.set(x, player.groundAt(x, z), z);
+  // (y: the height to be felt for from, where floors stand one over another —
+  // omitted, the topmost there is)
+  player.respawn = function respawn(x, z, y = Infinity) {
+    player.pos.set(x, player.groundAt(x, z, y), z);
+    player.desk = null;
+    player.desk01 = 0;
     player.vel.set(0, 0);
     player.vy = 0;
     player.airborne = false;
@@ -565,6 +630,17 @@ export function createPlayer(scene, spawn) {
       updateSleep(dt);
       anim.update(dt, player);
       return;
+    }
+
+    // sat at a desk: he keeps his chair until a movement key (or main.js) gets him up
+    if (player.mode === 'desk') {
+      const moving = ['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((k) => keys.has(k));
+      if (!(enabled && moving)) {
+        updateDesk(dt);
+        anim.update(dt, player);
+        return;
+      }
+      player.leaveDesk();
     }
 
     // a peasant mends: slow regen once out of danger
@@ -763,6 +839,8 @@ export function createPlayer(scene, spawn) {
     }
 
     if (player.mode === 'sit') updateSit(dt);
+    // up off a chair: the sitting eases out as he stands (sitAtDesk eases it in)
+    if (player.desk01 > 0) player.desk01 = Math.max(0, player.desk01 - dt / DESK_UP);
 
     // down onto the ground and back up again, at their own paces
     player.sitK = player.mode === 'sit'
@@ -854,7 +932,12 @@ export function createPlayer(scene, spawn) {
     if (player.haul && player.mode === 'normal') resolveHaul(colliders); // at work its line is clear by the laying-out
     const px = player.pos.x;
     const pz = player.pos.z;
-    const groundY = player.groundAt(px, pz);
+    const groundY = player.groundAt(px, pz, player.pos.y);
+    // off a ledge: the ground has gone further than a step down — he falls to it
+    if (player.ledges && !player.airborne && groundY < player.pos.y - 0.45 && player.mode === 'normal') {
+      player.airborne = true;
+      player.vy = 0;
+    }
     if (player.airborne) {
       player.vy -= P.gravity * dt;
       player.pos.y += player.vy * dt;
@@ -881,8 +964,12 @@ export function createPlayer(scene, spawn) {
     if (player.mode !== 'work' && !player.haul) layStick(player.sit01 >= 0.5 && !player.unarmed);
 
     // feel the ground's tilt: it slows a climb and lays the soles to the slope
-    player.slope.x = (player.groundAt(px + SLOPE_PROBE, pz) - player.groundAt(px - SLOPE_PROBE, pz)) / (SLOPE_PROBE * 2);
-    player.slope.z = (player.groundAt(px, pz + SLOPE_PROBE) - player.groundAt(px, pz - SLOPE_PROBE)) / (SLOPE_PROBE * 2);
+    const feet = player.pos.y;
+    player.slope.x = (player.groundAt(px + SLOPE_PROBE, pz, feet) - player.groundAt(px - SLOPE_PROBE, pz, feet)) / (SLOPE_PROBE * 2);
+    player.slope.z = (player.groundAt(px, pz + SLOPE_PROBE, feet) - player.groundAt(px, pz - SLOPE_PROBE, feet)) / (SLOPE_PROBE * 2);
+    // a step off a ledge's edge reads as a cliff to the probe: no slope is felt there
+    if (Math.abs(player.slope.x) > 1.2) player.slope.x = 0;
+    if (Math.abs(player.slope.z) > 1.2) player.slope.z = 0;
 
     // the body turns toward where it is being steered. A shove steers
     // nothing, so a bitten peasant staggers back still facing his rat.

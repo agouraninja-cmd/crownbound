@@ -1,0 +1,361 @@
+import './school.css';
+import { esc, rich } from './rich.js';
+import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName } from '../state/state.js';
+import { CLASSES, classById } from './catalogue.js';
+import { lessonById, lessonsOf } from './lessons/index.js';
+import { voiceSupported, holdToTalk } from './voice.js';
+import { SCHOOL } from './session.js';
+
+// The notebook: what he has written in his own words, lesson by lesson; the
+// words he has met (a glossary from every lesson heard); the questions he
+// asked and what he was told; and the homework. It is his to carry out of the
+// game — "Download my notes" writes the whole of it as a Markdown file he can
+// open anywhere, and "Copy" puts it on the clipboard.
+//
+//   writeNote({ prompt, example, lesson, title, voice }) → Promise<text | null>
+//       the professor has asked for a note: a sheet with her prompt and a
+//       ruled page; saved to the notebook on "Save" (null: skipped)
+//   openNotebook({ tab }) → Promise                    the whole notebook, until it is closed
+//   notebookOpen()
+//
+// While a sheet is open the speech box keeps its keys to itself (body.talk-held).
+
+let open = null; // the sheet showing: { root, close }
+
+export const notebookOpen = () => open !== null;
+
+function mount(html, { narrow = false } = {}) {
+  const root = document.createElement('div');
+  root.className = 'sc-overlay';
+  root.innerHTML = `<div class="sc-card sc-sheet${narrow ? ' narrow' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  // what is typed here is his, and goes nowhere else in the game
+  root.addEventListener('keydown', (e) => e.stopPropagation());
+  root.addEventListener('keyup', (e) => e.stopPropagation());
+  document.body.appendChild(root);
+  document.body.classList.add('talk-held');
+  SCHOOL.sheet = true;
+  return root;
+}
+
+function unmount(root) {
+  root.remove();
+  if (!document.querySelector('.sc-overlay')) {
+    document.body.classList.remove('talk-held');
+    SCHOOL.sheet = false;
+  }
+}
+
+// a mic that writes into a textarea (hold to talk), if this browser can hear
+function wireMic(root, textarea) {
+  const btn = root.querySelector('[data-mic]');
+  const heard = root.querySelector('[data-heard]');
+  if (!btn) return () => {};
+  if (!voiceSupported()) {
+    btn.remove();
+    return () => {};
+  }
+  return holdToTalk(btn, {
+    onInterim: (t) => (heard.textContent = t),
+    onError: (w) => (heard.textContent = w),
+    onFinal: (t) => {
+      heard.textContent = '';
+      if (!t) return;
+      const v = textarea.value;
+      textarea.value = v + (v && !/\s$/.test(v) ? ' ' : '') + t;
+      textarea.focus();
+    },
+  });
+}
+
+export function writeNote({ prompt, example = '', lesson = null, title = 'Your notebook', voice = true, button = 'Save to my notebook', keep = true } = {}) {
+  return new Promise((resolve) => {
+    const root = mount(
+      `<h2>${esc(title)}</h2>
+       <p class="sc-sub">In your own words — writing it is how it sticks.</p>
+       <div class="sc-body">
+         <p class="sc-prompt">${rich(prompt)}</p>
+         ${example ? `<p class="sc-example">For example: ${esc(example)}</p>` : ''}
+         <textarea data-text placeholder="Write here…" aria-label="Your note"></textarea>
+         <div class="sc-heard" data-heard></div>
+       </div>
+       <div class="sc-foot">
+         ${voice ? '<button class="sc-btn sc-mic" data-mic title="Hold to talk, let go to stop">Hold to talk</button>' : ''}
+         <span class="sc-left">Ctrl + Enter saves</span>
+         <button class="sc-btn quiet" data-skip>Skip for now</button>
+         <button class="sc-btn primary" data-save>${esc(button)}</button>
+       </div>`,
+      { narrow: true }
+    );
+    const ta = root.querySelector('[data-text]');
+    const detach = wireMic(root, ta);
+    const done = (text) => {
+      detach();
+      unmount(root);
+      open = null;
+      resolve(text);
+    };
+    const saveIt = () => {
+      const t = ta.value.trim();
+      if (!t) {
+        ta.focus();
+        ta.placeholder = 'Write a line first — or skip it for now.';
+        return;
+      }
+      if (keep) addNote({ lesson, prompt, text: t });
+      done(t);
+    };
+    root.querySelector('[data-save]').addEventListener('click', saveIt);
+    root.querySelector('[data-skip]').addEventListener('click', () => done(null));
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveIt();
+      if (e.key === 'Escape') done(null);
+    });
+    open = { root, close: () => done(null) };
+    setTimeout(() => ta.focus(), 60);
+  });
+}
+
+// ---------- the whole notebook ----------
+
+const lessonName = (id) => {
+  const l = id ? lessonById(id) : null;
+  if (!l) return 'Loose notes';
+  const c = classById(id.split('-')[0]);
+  return `${c?.code ?? ''} · ${l.title}`;
+};
+
+function notesHtml() {
+  const all = notes();
+  if (!all.length) return '<p class="sc-empty">Nothing written yet. When a professor asks you to write something down, it lands here — and you can write your own notes below any time.</p>';
+  const groups = new Map();
+  for (const n of all) {
+    const k = n.lesson ?? '';
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(n);
+  }
+  return [...groups.entries()]
+    .map(([lesson, list]) => `<div class="sc-lesson-notes"><h4>${esc(lessonName(lesson))}</h4>${list
+      .map((n) => `<div class="sc-note" data-note="${esc(n.id)}">${n.prompt ? `<span class="sc-note-prompt">${esc(n.prompt)}</span>` : ''}<span class="sc-note-text">${esc(n.text)}</span><span class="sc-note-tools"><button data-edit="${esc(n.id)}">Edit</button><button data-del="${esc(n.id)}">Remove</button></span></div>`)
+      .join('')}</div>`)
+    .join('');
+}
+
+// every word from every lesson he has heard, once each (the first meaning met)
+function glossary() {
+  const seen = new Map();
+  for (const id of lessonsDone()) {
+    const l = lessonById(id);
+    for (const w of l?.words ?? []) {
+      const k = w.term.toLowerCase();
+      if (!seen.has(k)) seen.set(k, w);
+    }
+  }
+  return [...seen.values()].sort((a, b) => a.term.localeCompare(b.term));
+}
+
+function glossaryHtml() {
+  const words = glossary();
+  if (!words.length) return '<p class="sc-empty">The words you learn in class collect here as you finish lessons.</p>';
+  return `<dl class="sc-gloss">${words.map((w) => `<dt>${rich(w.term).replace(/^<p>|<\/p>$/g, '')}</dt><dd>${esc(w.means)}</dd>`).join('')}</dl>`;
+}
+
+function askedHtml() {
+  const qs = askedQuestions();
+  if (!qs.length) return '<p class="sc-empty">Questions you ask your professors — and their answers — are kept here. Ask often: hold V in class.</p>';
+  return [...qs]
+    .reverse()
+    .map((q) => `<div class="sc-note"><span class="sc-note-prompt">${esc(lessonName(q.lesson))}</span><span class="sc-note-text"><b>${esc(q.q)}</b></span>${rich(q.a)}</div>`)
+    .join('');
+}
+
+function homeworkHtml() {
+  const done = lessonsDone();
+  if (!done.length) return '<p class="sc-empty">Each lesson ends with homework you do on your own computer. It collects here.</p>';
+  return done
+    .map((id) => lessonById(id))
+    .filter(Boolean)
+    .map((l) => `<div class="sc-hw"><b>${esc(lessonName(l.id))} — ${esc(l.homework.deed)}</b>${rich(l.homework.how)}${l.homework.link ? `<p><a href="${esc(l.homework.link)}" target="_blank" rel="noopener">${esc(l.homework.link)}</a></p>` : ''}</div>`)
+    .join('');
+}
+
+// the whole notebook as Markdown, to take anywhere
+export function notebookMarkdown() {
+  const out = [`# ${heroName() ? `${heroName()}'s` : 'My'} notebook — Highstrand University`, ''];
+  const all = notes();
+  const by = new Map();
+  for (const n of all) {
+    const k = n.lesson ?? '';
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(n);
+  }
+  out.push('## Notes', '');
+  if (!all.length) out.push('_None yet._', '');
+  for (const [lesson, list] of by) {
+    out.push(`### ${lessonName(lesson)}`, '');
+    for (const n of list) {
+      if (n.prompt) out.push(`> ${n.prompt.replace(/\n/g, ' ')}`, '');
+      out.push(n.text, '');
+    }
+  }
+  const words = glossary();
+  if (words.length) {
+    out.push('## Words', '');
+    for (const w of words) out.push(`- **${w.term}** — ${w.means}`);
+    out.push('');
+  }
+  const qs = askedQuestions();
+  if (qs.length) {
+    out.push('## Questions I asked', '');
+    for (const q of qs) out.push(`**Q (${lessonName(q.lesson)}):** ${q.q}`, '', q.a, '');
+  }
+  const done = lessonsDone().map(lessonById).filter(Boolean);
+  if (done.length) {
+    out.push('## Homework', '');
+    for (const l of done) out.push(`### ${lessonName(l.id)} — ${l.homework.deed}`, '', l.homework.how, ...(l.homework.link ? ['', l.homework.link] : []), '');
+  }
+  return out.join('\n');
+}
+
+export function openNotebook({ tab = 'notes' } = {}) {
+  if (open) open.close();
+  return new Promise((resolve) => {
+    const root = mount(`
+      <h2>Your notebook</h2>
+      <p class="sc-sub">Highstrand University — ${lessonsDone().length} lesson${lessonsDone().length === 1 ? '' : 's'} heard, ${notes().length} note${notes().length === 1 ? '' : 's'} written</p>
+      <div class="sc-tabs" role="tablist">
+        <button data-tab="notes">Notes</button><button data-tab="words">Words</button><button data-tab="asked">Questions</button><button data-tab="homework">Homework</button>
+      </div>
+      <div class="sc-body" data-body></div>
+      <div class="sc-write hidden" data-write>
+        <textarea data-text placeholder="A note of your own…" aria-label="A new note" style="min-height:90px"></textarea>
+      </div>
+      <div class="sc-foot">
+        <span class="sc-left" data-said></span>
+        <button class="sc-btn" data-copy>Copy all</button>
+        <button class="sc-btn" data-download>Download my notes (.md)</button>
+        <button class="sc-btn" data-new>Write a note</button>
+        <button class="sc-btn primary" data-close>Close</button>
+      </div>`);
+    const body = root.querySelector('[data-body]');
+    const write = root.querySelector('[data-write]');
+    const ta = root.querySelector('[data-text]');
+    const said = root.querySelector('[data-said]');
+    let current = tab;
+    const show = (t) => {
+      current = t;
+      root.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+      body.innerHTML = t === 'words' ? glossaryHtml() : t === 'asked' ? askedHtml() : t === 'homework' ? homeworkHtml() : notesHtml();
+    };
+    show(tab);
+    const close = () => {
+      unmount(root);
+      open = null;
+      resolve();
+    };
+    root.addEventListener('click', async (e) => {
+      const t = e.target.closest('[data-tab]');
+      if (t) return show(t.dataset.tab);
+      if (e.target.closest('[data-close]')) return close();
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        if (confirm('Remove this note?')) removeNote(del.dataset.del);
+        return show(current);
+      }
+      const ed = e.target.closest('[data-edit]');
+      if (ed) {
+        const n = notes().find((x) => x.id === ed.dataset.edit);
+        const text = await writeNote({ prompt: n?.prompt || 'Your note', lesson: n?.lesson, title: 'Edit a note', keep: false, button: 'Save' });
+        if (text !== null) editNote(ed.dataset.edit, text);
+        // the editor was its own sheet: this one is still here underneath
+        document.body.classList.add('talk-held');
+        return show(current);
+      }
+      if (e.target.closest('[data-new]')) {
+        if (write.classList.contains('hidden')) {
+          write.classList.remove('hidden');
+          ta.focus();
+          e.target.textContent = 'Save the note';
+        } else {
+          if (ta.value.trim()) addNote({ lesson: null, text: ta.value });
+          ta.value = '';
+          write.classList.add('hidden');
+          e.target.textContent = 'Write a note';
+          show('notes');
+        }
+        return;
+      }
+      if (e.target.closest('[data-copy]')) {
+        try {
+          await navigator.clipboard.writeText(notebookMarkdown());
+          said.textContent = 'Copied — paste it anywhere.';
+        } catch {
+          said.textContent = 'This browser would not copy. Use Download instead.';
+        }
+        return;
+      }
+      if (e.target.closest('[data-download]')) {
+        const blob = new Blob([notebookMarkdown()], { type: 'text/markdown' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'highstrand-notebook.md';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        said.textContent = 'Saved as highstrand-notebook.md';
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.target.closest('textarea')) close();
+    });
+    open = { root, close };
+  });
+}
+
+// ---------- the course catalogue (the board in the entrance hall) ----------
+
+export function openCatalogue() {
+  if (open) open.close();
+  const LEVEL = { basic: 'Basic — downstairs', intermediate: 'Intermediate — upstairs', advanced: 'Advanced — upstairs' };
+  const done = new Set(lessonsDone());
+  let html = '';
+  let level = null;
+  for (const c of CLASSES) {
+    if (c.level !== level) {
+      level = c.level;
+      html += `<p class="sc-level">${esc(LEVEL[level])}</p>`;
+    }
+    const list = lessonsOf(c.id);
+    const heard = list.filter((l) => done.has(l.id)).length;
+    const needs = c.needs.map((n) => classById(n)?.code).filter(Boolean);
+    html += `<div class="sc-class">
+      <span class="sc-code-tag">${esc(c.code)}</span>
+      <span class="sc-title">${esc(c.title)}</span>
+      <span class="sc-where">${esc(roomName(c.room))}</span>
+      <p class="sc-blurb">${esc(c.blurb)}</p>
+      <span class="sc-meta">${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${list.length ? (100 * heard) / list.length : 0}%"></i></span>${needs.length ? ` · take ${esc(needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+    </div>`;
+  }
+  return new Promise((resolve) => {
+    const root = mount(`
+      <h2>Course Catalogue</h2>
+      <p class="sc-sub">The Hall of Computer Science — sit at any desk in a classroom to begin. Classes build on each other, but you may sit in on any of them.</p>
+      <div class="sc-body">${html}</div>
+      <div class="sc-foot"><button class="sc-btn primary" data-close>Close</button></div>`);
+    const close = () => {
+      unmount(root);
+      open = null;
+      resolve();
+    };
+    root.querySelector('[data-close]').addEventListener('click', close);
+    root.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+    open = { root, close };
+    root.querySelector('[data-close]').focus();
+  });
+}
+
+let roomName = () => '';
+// the catalogue names where each class is taught (catalogue.js ROOMS, given by classroom.js to keep this file light)
+export function setRoomNames(fn) {
+  roomName = fn;
+}

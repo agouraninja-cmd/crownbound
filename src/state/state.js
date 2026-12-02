@@ -1744,6 +1744,195 @@ export function recordRatKill() {
   return CONFIG.rewards.ratCoins;
 }
 
+// ---------- the roads, and Highstrand University ----------
+//
+// All of it optional (absent = none — no saveVersion bump), as the folk's are:
+//   travel   { at: 'hollin' | 'campus' } — where he was when the game was left;
+//            absent: at home in Brackenley. A load begins him where he was.
+//   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
+//   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
+//              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
+//              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
+//              checks: { [lesson id]: { right, tries } } }
+
+export function whereAmI() {
+  return state.travel?.at ?? 'village';
+}
+
+export function setWhereAmI(at) {
+  if (at === 'village') delete state.travel;
+  else state.travel = { at };
+  save();
+  emit('travel');
+}
+
+export function ownsHorse() {
+  return !!state.horse;
+}
+
+export function horseName() {
+  return state.horse?.name ?? null;
+}
+
+// Bought from the dealer at Hollin Cross: coins only, and once. Lands in the
+// history as a purchase, as the chapwoman's wares do.
+export function buyHorse(name = '') {
+  if (state.horse) return { ok: false, why: 'owned' };
+  const price = CONFIG.travel.horse.price;
+  if (state.coins < price) return { ok: false, why: 'coins' };
+  state.coins -= price;
+  const n = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  state.horse = { bought: todayStr(), ...(n ? { name: n } : {}) };
+  state.history.push({ date: todayStr(), questText: `Bought a horse${n ? `, ${n},` : ''} at Hollin Cross`, statTrained: null, type: 'purchase' });
+  save();
+  emit('coins');
+  emit('shop');
+  return { ok: true };
+}
+
+export function school() {
+  return state.school ?? null;
+}
+
+function schoolBook() {
+  state.school ??= { enrolled: todayStr(), major: null, track: null };
+  return state.school;
+}
+
+// The counselor's register: a major chosen (an id from the catalogue), general
+// education, or not yet decided. Said again, it changes his choice.
+export function enroll({ major = null, track = major ? 'major' : 'gened' } = {}) {
+  const book = schoolBook();
+  book.major = major;
+  book.track = track;
+  save();
+  emit('school');
+}
+
+// the professors he has been introduced to (school.met: { [room id]: date })
+export function metProfessor(id) {
+  return !!state.school?.met?.[id];
+}
+
+export function meetProfessor(id) {
+  const book = schoolBook();
+  book.met ??= {};
+  if (book.met[id]) return false;
+  book.met[id] = todayStr();
+  save();
+  return true;
+}
+
+export function lessonDone(id) {
+  return !!state.school?.done?.[id];
+}
+
+export function lessonsDone() {
+  return Object.keys(state.school?.done ?? {});
+}
+
+// A lesson heard to its end. Returns true the first time.
+export function finishLesson(id) {
+  const book = schoolBook();
+  book.done ??= {};
+  const first = !book.done[id];
+  if (first) book.done[id] = todayStr();
+  if (book.resume?.lesson === id) delete book.resume;
+  save();
+  emit('school');
+  return first;
+}
+
+// where he left a lesson, to pick it up again (one at a time)
+export function resumeAt(id) {
+  const r = state.school?.resume;
+  return r && r.lesson === id ? r.step : 0;
+}
+
+export function keepPlace(id, step) {
+  const book = schoolBook();
+  book.resume = { lesson: id, step };
+  save();
+}
+
+// his code on the slate, kept as he types (and whether it passed)
+export function savedCode(id, step) {
+  return state.school?.code?.[id]?.[step] ?? null;
+}
+
+export function keepCode(id, step, code, passed = false) {
+  const book = schoolBook();
+  book.code ??= {};
+  book.code[id] ??= {};
+  const was = book.code[id][step];
+  book.code[id][step] = { code: String(code).slice(0, 20000), passed: passed || !!was?.passed };
+  save();
+}
+
+// a quick question's tally for the lesson: right first time, and how many asked
+export function tallyCheck(id, rightFirst) {
+  const book = schoolBook();
+  book.checks ??= {};
+  const t = (book.checks[id] ??= { right: 0, tries: 0 });
+  t.tries += 1;
+  if (rightFirst) t.right += 1;
+  save();
+}
+
+// ---------- the notebook ----------
+
+export function notes() {
+  return state.school?.notes ?? [];
+}
+
+export function addNote({ lesson = null, prompt = '', text }) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  const book = schoolBook();
+  book.notes ??= [];
+  const note = { id: `n${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, lesson, at: new Date().toISOString(), text: t.slice(0, 4000), ...(prompt ? { prompt } : {}) };
+  book.notes.push(note);
+  save();
+  emit('notes');
+  return note;
+}
+
+export function editNote(id, text) {
+  const n = notes().find((x) => x.id === id);
+  if (!n) return false;
+  const t = String(text ?? '').trim();
+  if (!t) return removeNote(id);
+  n.text = t.slice(0, 4000);
+  save();
+  emit('notes');
+  return true;
+}
+
+export function removeNote(id) {
+  const book = state.school;
+  if (!book?.notes) return false;
+  const i = book.notes.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  book.notes.splice(i, 1);
+  save();
+  emit('notes');
+  return true;
+}
+
+// the questions he asked and the answers given, kept for the notebook (the last hundred)
+export function keepQuestion({ lesson = null, q, a }) {
+  const book = schoolBook();
+  book.asked ??= [];
+  book.asked.push({ lesson, q: String(q).slice(0, 1000), a: String(a).slice(0, 4000), at: new Date().toISOString() });
+  if (book.asked.length > 100) book.asked.splice(0, book.asked.length - 100);
+  save();
+  emit('notes');
+}
+
+export function askedQuestions() {
+  return state.school?.asked ?? [];
+}
+
 // ---------- the Proving Ground (the test world, ?test=1) ----------
 // Its console sets things no rule of the game does — a level, a streak, a
 // full purse. A command edits getState() by hand, then calls commit() to save

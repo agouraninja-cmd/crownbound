@@ -40,6 +40,11 @@ import { createRats } from './combat/rats.js';
 import { CONFIG, rankProgress } from './state/config.js';
 import { initConsole } from './proving/console.js';
 import { millerAbed } from './scene/millerday.js';
+import { journey, secondsFor } from './ui/journey.js';
+import { inClass, speakingNow, notebookOpen } from './school/session.js';
+import { COUNSELOR } from './school/catalogue.js';
+import { dealerTalk, DEALER } from './folk/dealerTalk.js';
+import { whereAmI, setWhereAmI, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES } from './state/state.js';
 
 const { messages: bootMessages } = loadState();
 initMirror(); // dev-only: shadow the save to saves/crownbound-save.json (adopts it on an empty boot; never in the test world)
@@ -218,9 +223,12 @@ let spentPending = false; // spent, waiting for a swing or a leap to finish firs
 let bedtimeIso = null; // a bedtime marked from the rest card since he lay down
 let restTimer = null; // the last moments before the rest card: the tuck-in, or the hurry's fade
 let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
+let travelling = false; // on the road between places (see "beyond the village", below)
+let place = 'village'; // where he is: 'village' (Brackenley), 'hollin' (Hollin Cross) or 'campus' (Highstrand)
+let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
 const abed = () => resting || homeward || spentPending;
-// the keys are not his: abed for the day, the opening is still playing, or he is in talk with a neighbour
-const keysWithheld = () => abed() || introPlaying() || visiting;
+// the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road, or in class
+const keysWithheld = () => abed() || introPlaying() || visiting || travelling || inClass();
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
@@ -235,6 +243,12 @@ function beginHomeward() {
   watch.t = 0;
   watch.x = player.pos.x;
   watch.z = player.pos.z;
+  if (place !== 'village') {
+    // far from home: the long road back is told in a fade, and he wakes in his own bed
+    toast('You’re out of strength. You make the long way home to bed.', 'grim');
+    hurryHome();
+    return;
+  }
   toast('You’re out of strength. Time to go home to bed. (E — hurry home)', 'grim');
   const D = world.door;
   const inDoor = { x: D.x - 0.7, z: D.z }; // just over the threshold
@@ -276,6 +290,7 @@ function hurryHome() {
   player.route = null;
   fadeEl.classList.add('show');
   restTimer = setTimeout(() => {
+    if (place !== 'village') enterPlace('village', null); // (spent at Hollin Cross or the university: home first)
     player.lieDownAt(world.bedRest);
     fadeEl.classList.remove('show');
     goToRest();
@@ -359,7 +374,7 @@ function stepSpent(dt) {
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = isPanelOpen;
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting);
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || inClass() || notebookOpen());
 orbitCam.setInterior(world.hovelInterior);
 orbitCam.setGuard(world.village.sight); // the eye stops at a neighbour's wall rather than pass behind it
 // where pointer lock is refused, a plain click on the scene is the swing
@@ -402,6 +417,7 @@ initPanels(
       rocks: world.mapMarks.rocks,
       market: !!world.cart?.present(), // her cart standing on its pitch
       looks: farmRowLooks(),
+      travel: roadsFromHere(),
     }),
   }
 );
@@ -483,8 +499,10 @@ function greet() {
 // puts the waymark away for the sitting; the first deed logged ends it for good.
 const COLD_FIRE = 'The fire is cold. Only a finished deed will light it.';
 const WAYMARKS = {
-  door: { label: 'Your door', at: () => world.door, raise: 2.25 },
-  board: { label: 'The Quest Board', at: () => LAYOUT.questBoard, raise: 3.1 },
+  door: { label: 'Your door', at: () => world.door, raise: 2.25, where: 'village' },
+  board: { label: 'The Quest Board', at: () => LAYOUT.questBoard, raise: 3.1, where: 'village' },
+  // at Highstrand: the way to the Hall of Computer Science, once the counselor has pointed it out
+  hall: { label: 'The Hall of Computer Science', at: () => ({ x: 21.4, z: -1, y: 0 }), raise: 3.2, where: 'campus' },
 };
 let fireCold = introParam !== '0' && noDeedYet(); // still waiting on its first deed
 let waymark = null; // 'door' | 'board' | null — what the waymark hangs on
@@ -653,7 +671,7 @@ function promptScreenPos(a) {
   // projecting through last frame's leaves the tag swimming while the
   // camera moves (updateMatrixWorld also refreshes matrixWorldInverse)
   camera.updateMatrixWorld();
-  promptV.set(a.x, terrainHeight(a.x, a.z) + (a.raise ?? PROMPT_RAISE), a.z).project(camera);
+  promptV.set(a.x, (a.y ?? groundHere(a.x, a.z)) + (a.raise ?? PROMPT_RAISE), a.z).project(camera);
   if (promptV.z > 1) return null;
   const px = (promptV.x * 0.5 + 0.5) * window.innerWidth;
   const py = (-promptV.y * 0.5 + 0.5) * window.innerHeight;
@@ -670,9 +688,9 @@ function promptScreenPos(a) {
 // keys are not his.
 function waymarkPlace() {
   const w = WAYMARKS[waymark];
-  if (!w || !player.isEnabled() || promptFor?.id === waymark) return null;
+  if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === waymark) return null;
   const at = w.at();
-  const y = terrainHeight(at.x, at.z) + w.raise;
+  const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
   promptV.set(at.x, y, at.z).project(camera);
   const paces = Math.round(Math.hypot(at.x - player.pos.x, at.z - player.pos.z));
@@ -1410,8 +1428,419 @@ function finishRidge(row, end) {
   }
 }
 
+// ---------- beyond the village: the roads, Hollin Cross and Highstrand ----------
+// Two places besides Brackenley, each a scene of its own with its own sky:
+// Hollin Cross (the horse dealer's yard at the north edge of the market town)
+// and Highstrand University on the summit of the Grimfells (its Hall of
+// Computer Science, its classes). He goes between them by the Map's roads
+// (M), on foot or — once he has bought one at Hollin Cross — on his horse,
+// the fastest way; the road is told on the map itself (ui/journey.js). Each
+// place is built the first time he goes there. While he is away the village's
+// own life is not stepped (the folk keep their days by the clock, and are
+// where the clock says when he comes home). The save keeps where he was, and
+// a load begins him there (state.travel).
+const villageGround = player.groundAt; // the land, with the miller's ridges stood up on it
+const VILLAGE_BOUND = { ...player.bound };
+const built = {}; // the places beyond, once built: { hollin, campus }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let counselorSpeaking = false;
+let dealerSpeaking = false;
+let seatedRoom = null; // the classroom whose desk he sits at
+
+// the ground under (x, z) in the place he is in
+function groundHere(x, z) {
+  return away ? away.groundAt(x, z, player.pos.y + 0.5) : terrainHeight(x, z);
+}
+
+// the school itself (classroom, notebook, counselor, the lessons): loaded with the campus
+let schoolUi = null;
+const loadSchool = async () => (schoolUi ??= await import('./school/ui.js'));
+
+async function buildPlace(id) {
+  if (built[id]) return built[id];
+  if (id === 'campus') await loadSchool();
+  if (id === 'campus') {
+    const [{ buildCampus }, horseMod] = await Promise.all([import('./scene/campus/campus.js'), import('./scene/horse.js').catch(() => null)]);
+    built.campus = buildCampus({ clock: skyClock, horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null });
+  } else if (id === 'hollin') {
+    const { buildHollin } = await import('./scene/hollin.js');
+    built.hollin = buildHollin({ clock: skyClock });
+    built.hollin.id = 'hollin';
+  }
+  renderer.compile(built[id].scene, camera); // the shaders made now, behind the fade, not on the first frame there
+  return built[id];
+}
+
+// Set him down in a place: its scene, its ground, its walls, its camera's rooms.
+// from: where he has come from (the village takes him in at the east road from Hollin Cross)
+function enterPlace(id, p, from = null) {
+  const hp = player.hp;
+  place = id;
+  away = p;
+  seatedRoom = null;
+  (p ? p.scene : scene).add(player.mesh.group);
+  if (p) {
+    player.groundAt = p.groundAt;
+    player.bound = p.bound;
+    player.ledges = true;
+    player.hearth = null;
+    orbitCam.setGround(p.groundAt);
+    orbitCam.setInterior(p.rooms ?? null);
+    orbitCam.setGuard(p.sight ?? null);
+    const s = p.spawn;
+    player.respawn(s.x, s.z, 0.5);
+    player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
+    p.setHorse?.(ownsHorse());
+    if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) waymark = 'hall';
+  } else {
+    player.groundAt = villageGround;
+    player.bound = { ...VILLAGE_BOUND };
+    player.ledges = false;
+    player.hearth = LAYOUT.campfire;
+    orbitCam.setGround(null);
+    orbitCam.setInterior(world.hovelInterior);
+    orbitCam.setGuard(world.village.sight);
+    if (from) {
+      // in from the east road, as the peddler comes
+      const z = 70;
+      player.respawn(pathX(z), z);
+      player.faceToward(pathX(z - 6), z - 6);
+    }
+    if (waymark === 'hall') waymark = null;
+  }
+  player.hp = hp;
+  player.onHpChange(hp, player.maxHp);
+  orbitCam.setView(player.facing + Math.PI, 0.3, p ? 4.6 : 6);
+  setWhereAmI(id);
+}
+
+// Where he may go from here, for the map's roads row
+function roadsFromHere() {
+  const NAMES = { village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' };
+  return {
+    at: place,
+    horse: ownsHorse(),
+    horseName: horseName(),
+    destinations: ['village', 'hollin', 'campus']
+      .filter((id) => id !== place)
+      .map((id) => ({ id, name: NAMES[id], walk: Math.round(secondsFor(place, id, 'walk')), ride: Math.round(secondsFor(place, id, 'ride')) })),
+    go: (to, how) => travelTo(to, how),
+  };
+}
+
+// The road: the screen fades, the place ahead is built behind it, the journey is
+// told on the map, and he is set down there.
+async function travelTo(to, how = 'walk') {
+  if (travelling || to === place || abed() || sleeping || introPlaying()) return;
+  if (how === 'ride' && !ownsHorse()) how = 'walk';
+  travelling = true;
+  if (isPanelOpen()) closePanel();
+  leaveTalk();
+  hush();
+  player.setEnabled(false);
+  player.route = null;
+  player.leaveDesk?.();
+  showPrompt(null);
+  orbitCam.unlock();
+  fadeEl.classList.add('show');
+  const from = place;
+  try {
+    await wait(750);
+    const p = to === 'village' ? null : await buildPlace(to);
+    await journey(from, to, how);
+    enterPlace(to, p, from);
+    await wait(120);
+  } catch (e) {
+    console.error('[travel] the road failed:', e);
+    toast('The road is closed for now. Try again in a moment.', 'grim');
+  } finally {
+    fadeEl.classList.remove('show');
+    travelling = false;
+    player.setEnabled(!isPanelOpen() && !keysWithheld());
+  }
+  if (place === 'campus' && from !== 'campus') arriveAtCampus();
+  if (place === 'hollin' && from !== 'hollin') toast(ownsHorse() ? 'Hollin Cross. The road north to the Grimfells leaves past the signpost.' : 'Hollin Cross. The horse dealer keeps his yard here — a horse is the fastest way up to the university.', '');
+  if (place === 'village' && from !== 'village') toast(`Home to ${CONFIG.realm.village}.`, '');
+}
+
+function arriveAtCampus() {
+  if (!metProfessor('counselor')) {
+    setTimeout(() => {
+      if (place === 'campus' && !visiting) callOut(COUNSELOR.name, 'Welcome! Come and say hello — I’ll help you get started.', { hint: 'Walk up to her, then E', seconds: 10 });
+    }, 900);
+  } else {
+    toast('Highstrand University. The Hall of Computer Science is east of the Great Lawn.', '');
+  }
+}
+
+// ---------- in a place beyond ----------
+
+function stepAway(dt) {
+  if (waymark === 'hall' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15) waymark = null; // in at the door: found
+  if (!isUiOpen()) {
+    stepSpent(dt);
+    player.update(dt, orbitCam.getYaw(), away.colliders);
+    promptFor = player.isEnabled() && !visiting ? nearestAway() : null;
+    showPrompt(promptFor ? `Press <b>E</b> — ${promptFor.label}` : null);
+  }
+  stepColdFire();
+  stepCandle(dt);
+  stepWaits(dt);
+  orbitCam.update(dt, talkFocus ?? player.pos);
+  player.mesh.group.visible = !orbitCam.crowded();
+  away.update(dt, player.pos, camera);
+  if (place === 'campus') stepScholars(dt);
+}
+
+// the counselor and the professors: breathing, turned to him when he is near, their lips moving as they speak
+const headAt = { x: 0, y: 0, z: 0 };
+function stepScholars(dt) {
+  headAt.x = player.pos.x;
+  headAt.y = player.pos.y + 1.15;
+  headAt.z = player.pos.z;
+  const near = (s, r) => Math.hypot(s.x - player.pos.x, s.z - player.pos.z) < r && Math.abs(s.y - player.pos.y) < 2;
+  const C = away.counselor;
+  C.update(dt, { gaze: near(C, 8) ? headAt : null, speak: counselorSpeaking });
+  for (const [room, t] of Object.entries(away.teachers)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
+}
+
+// the nearest thing E would do here, on his own floor
+function nearestAway() {
+  if (player.mode === 'desk' && seatedRoom) return { id: 'desk-again', label: 'another lesson <span class="muted">(W A S D — stand up)</span>', x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
+  let best = null;
+  let bestD = Infinity;
+  for (const s of away.spots) {
+    if (s.off) continue;
+    if (s.y !== undefined && Math.abs(player.pos.y - s.y) > 1.3) continue;
+    if (s.id === 'horse' && !ownsHorse()) continue;
+    const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
+    if (d < s.radius && d < bestD) {
+      bestD = d;
+      best = s;
+    }
+  }
+  if (!best) return null;
+  return { ...best, label: spotLabel(best) };
+}
+
+function spotLabel(s) {
+  if (s.id === 'counselor') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
+  if (s.kind === 'teacher') return `talk with ${ROOM_TEACHERS[s.room]}`;
+  if (s.id === 'dealer') return 'talk with the horse dealer';
+  if (s.id === 'horse') return `your horse${horseName() ? `, ${horseName()}` : ''} — ride`;
+  return s.label;
+}
+const ROOM_TEACHERS = { wren: 'Professor Wren', hale: 'Professor Hale', calder: 'Professor Calder', okafor: 'Professor Okafor' };
+
+function actAway(a) {
+  if (a.id === 'counselor') talkWithCounselor();
+  else if (a.kind === 'teacher') talkWithProfessor(a.room);
+  else if (a.kind === 'desk') sitForClass(a);
+  else if (a.id === 'desk-again') runClass(seatedRoom);
+  else if (a.id === 'catalogue') overlay(() => schoolUi.openCatalogue());
+  else if (a.id === 'reading-desk') overlay(() => schoolUi.openNotebook());
+  else if (a.id === 'campus-map') {
+    orbitCam.unlock();
+    openPanel('map');
+  } else if (a.id === 'horse' || a.id === 'gate' || a.id === 'north-road' || a.id === 'south-road') chooseRoad(a.id);
+  else if (a.id === 'dealer') talkWithDealer();
+}
+
+// a sheet of the school's (the notebook, the catalogue): the keys let go of him while it is open
+async function overlay(open) {
+  visiting = true;
+  player.setEnabled(false);
+  showPrompt(null);
+  orbitCam.unlock();
+  try {
+    await open();
+  } finally {
+    visiting = false;
+    player.setEnabled(!isPanelOpen() && !keysWithheld());
+  }
+}
+
+// A talk with someone who stands where they are (the counselor, a professor,
+// the horse dealer): he turns to them, the eye comes round, the speech box
+// runs the script, and all is put back.
+async function talkTo(npc, script) {
+  if (visiting) return null;
+  visiting = true;
+  hush();
+  player.setEnabled(false);
+  player.route = null;
+  showPrompt(null);
+  orbitCam.unlock();
+  const view = orbitCam.getView();
+  player.attend = { x: npc.x, z: npc.z };
+  npc.turnTo?.(player.pos.x, player.pos.z);
+  talkFocus = { x: npc.x + (player.pos.x - npc.x) * 0.55, y: player.pos.y, z: npc.z + (player.pos.z - npc.z) * 0.55 };
+  const line = Math.atan2(player.pos.x - npc.x, player.pos.z - npc.z);
+  orbitCam.glideTo(line + 0.75, 0.16, 0.8);
+  orbitCam.zoomTo(3.2);
+  orbitCam.setGaze(0.8);
+  try {
+    return await script();
+  } finally {
+    player.attend = null;
+    talkFocus = null;
+    npc.turnBack?.();
+    npc.nod?.();
+    orbitCam.glideTo(view.yaw, view.pitch, 0.5);
+    orbitCam.zoomTo(view.dist);
+    orbitCam.setGaze(null);
+    setTimeout(() => {
+      visiting = false;
+      player.setEnabled(!isPanelOpen() && !keysWithheld());
+    }, 280);
+  }
+}
+
+async function talkWithCounselor() {
+  const point = await talkTo(away.counselor, () => schoolUi.counsel({ onVoice: (who, on) => (counselorSpeaking = on) }));
+  counselorSpeaking = false;
+  if (point === 'hall') {
+    waymark = 'hall';
+    setTimeout(() => toast('The Hall of Computer Science: east across the Great Lawn, under the copper dome.', 'gold'), 400);
+  }
+}
+
+async function talkWithProfessor(room) {
+  const T = ROOM_TEACHERS[room];
+  await talkTo(away.teachers[room], () =>
+    runTalk(async (t) => {
+      await t.say(T, metProfessor(room) ? 'Take any desk and we’ll begin. Ask me anything, any time.' : 'Welcome! Take a seat at any desk — we’ll start as soon as you’re sitting down.');
+    }, { you: () => heroName() || 'You' })
+  );
+}
+
+// At a desk: he sits, the eye comes round behind him to the board, and the class begins.
+async function sitForClass(spot) {
+  const c = away.classrooms[spot.room];
+  const seat = c.seats[spot.seat];
+  if (!player.sitAtDesk({ ...seat })) return;
+  seatedRoom = spot.room;
+  if (waymark === 'hall') waymark = null;
+  showPrompt(null);
+  orbitCam.glideTo(-Math.PI / 2, 0.12, 0.8);
+  orbitCam.zoomTo(3);
+  orbitCam.setGaze(0.95);
+  await wait(750);
+  if (player.mode === 'desk') runClass(spot.room);
+}
+
+async function runClass(room) {
+  if (inClass() || !away?.classrooms?.[room]) return;
+  showPrompt(null);
+  orbitCam.unlock();
+  player.setEnabled(false);
+  await schoolUi.holdClass({ room, classroom: away.classrooms[room], scholar: away.teachers[room], openSlate, logDeed: logLessonDeed });
+  player.setEnabled(!isPanelOpen() && !keysWithheld());
+  orbitCam.setGaze(player.mode === 'desk' ? 0.95 : null);
+}
+
+// the slate on the desk (school/computer.js): loaded the first time it is wanted
+async function openSlate(exercise, opts) {
+  const { openSlate: open } = await import('./school/computer.js');
+  return open(exercise, opts);
+}
+
+// A lesson heard through is real study: logged, if he likes, as today's deed of
+// Wisdom on the Quest Board — posted at this hour and done, paid as any deed is.
+function logLessonDeed(text) {
+  const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'] });
+  if (!q) return { ok: false, why: `Your Quest Board is full today — ${CONFIG.quests.dailyMax} deeds is the most a day holds. That’s a good day.` };
+  const res = completeDaily(['wis'], dailyDeeds().indexOf(q));
+  if (!res) return { ok: false, why: 'The board would not take it just now.' };
+  const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
+  toast(`${xp} · +${res.coins} coins`, 'gold');
+  sfx.questDone();
+  for (const g of res.gains) for (const lvl of g.levelUps) {
+    toast(`${STAT_NAMES[g.stat]} rises to level ${lvl}!`, 'gold');
+    sfx.levelUp();
+  }
+  return { ok: true };
+}
+
+// the roads out of a place, asked at the signpost, at the gate, or at his horse
+async function chooseRoad(where) {
+  const horse = ownsHorse();
+  const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(place, to, how))}s`;
+  const options = [];
+  const dests = place === 'hollin' ? (where === 'north-road' ? ['campus'] : ['village']) : place === 'campus' ? ['village', 'hollin'] : [];
+  for (const to of dests) {
+    if (horse) options.push({ to, how: 'ride' });
+    options.push({ to, how: 'walk' });
+  }
+  const say = {
+    'north-road': 'The road north: up the west shore of Lake Laney, and into the Grimfells to Highstrand’s gate.',
+    'south-road': `The road home: west through the Brackenwood to ${CONFIG.realm.village}.`,
+    gate: 'The road down the mountain, past the lake to Hollin Cross — and home beyond it.',
+    horse: `${horseName() ?? 'Your horse'} lifts her head from the trough, ready for the road.`,
+  }[where];
+  let pick = -1;
+  await talkTo({ x: player.pos.x + Math.sin(player.facing), z: player.pos.z + Math.cos(player.facing) }, () =>
+    runTalk(async (t) => {
+      pick = await t.say('', say, { replies: [...options.map((o) => R(o.to, o.how)), 'Not yet'] });
+    })
+  );
+  const o = options[pick];
+  if (o) setTimeout(() => travelTo(o.to, o.how), 320);
+}
+
+async function talkWithDealer() {
+  const d = away.dealer;
+  await talkTo(d, () =>
+    dealerTalk({
+      onVoice: (who, on) => {
+        dealerSpeaking = on;
+        d.speaking?.(on);
+      },
+      buy: (name) => buyHorse(name),
+    })
+  );
+  dealerSpeaking = false;
+  away.setHorse?.(ownsHorse());
+}
+
+// a load begins him where he was (not abed for the day, not in the opening)
+if (whereAmI() !== 'village') {
+  const at = whereAmI();
+  if (staminaSpent() || opening) setWhereAmI('village');
+  else {
+    travelling = true;
+    player.setEnabled(false);
+    fadeEl.classList.add('show');
+    buildPlace(at)
+      .then((p) => enterPlace(at, p))
+      .catch((e) => {
+        console.error('[travel] could not rebuild', at, e);
+        setWhereAmI('village');
+      })
+      .finally(() => {
+        travelling = false;
+        fadeEl.classList.remove('show');
+        player.setEnabled(!isPanelOpen() && !keysWithheld());
+      });
+  }
+}
+
+// once, the first time the game is opened after the roads were made: where they are
+try {
+  if (!localStorage.getItem('crownbound_roads_told') && !opening) {
+    localStorage.setItem('crownbound_roads_told', '1');
+    setTimeout(() => toast('New roads: open the Map (M) to travel to Hollin Cross and up to Highstrand University.', 'gold'), 2500);
+  }
+} catch {
+  // the word is only lost
+}
+
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyE' || e.repeat || !player.isEnabled() || isPanelOpen()) return; // (a key held down is one press)
+  if (place !== 'village') {
+    if (promptFor) actAway(promptFor);
+    return;
+  }
   const a = nearestAction();
   if (!a) return;
   if (a.id === 'door') {
@@ -1488,6 +1917,12 @@ if (new URLSearchParams(location.search).has('smoke')) {
   window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } } };
 }
 
+// …and the roads and the university, for the `university` scenario
+if (window.__game) {
+  window.__game.places = { place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom };
+  window.__game.school = { inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI };
+}
+
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
@@ -1504,6 +1939,10 @@ const MAX_CATCHUP = 0.5; // a tab stalled longer than this simply loses the time
 // One slice of the world's clock: the sim (paused under a panel), then the
 // ambient scenery and the camera, which never pause.
 function step(dt) {
+  if (place !== 'village') {
+    stepAway(dt);
+    return;
+  }
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), world.colliders);
@@ -1595,7 +2034,7 @@ function tick() {
   if (mark) placeWaymark(mark.pos, mark.edge);
   updateDamage(Math.min(frameDt, MAX_CATCHUP), camera);
 
-  renderer.render(scene, camera);
+  renderer.render(away ? away.scene : scene, camera);
   requestAnimationFrame(tick);
 }
 

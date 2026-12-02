@@ -225,7 +225,10 @@ Open questions:
 
 ## The Schoolhouse — tutoring centres and schools
 
-*Noted 2026-11-16.*
+*Noted 2026-11-16. Begun 2026-12-02 as **Highstrand University** (built, not an idea any more —
+see "Highstrand University" under Noted decisions in CLAUDE.md): the Hall of Computer Science, ten
+classes taught in a classroom, a professor who answers questions by AI. The rest of this entry —
+other subjects, real-person teachers — is still only an idea.*
 
 - A **tutoring centre or school** in Crowbound where players who want to work on their
   schoolwork can go to study.
@@ -523,6 +526,10 @@ Open questions:
 ### The Four Paths — four classes, found in the campaign
 
 *Noted 2026-12-02. Ties The Campaign to The Four Crowns.*
+
+- The owner, later the same day: **"Aldermere is going to be the map of the swordsmen."** — the
+  kingdom the game is played in now is the swordsman's realm (The Four Realms). Nothing was built
+  from this yet.
 
 - The owner: today the only specialty is the swordsman (the stick). For The Four Crowns there
   could be **four classes**: a **swordsman**, a **wizard**, a **sorcerer**, and **someone who

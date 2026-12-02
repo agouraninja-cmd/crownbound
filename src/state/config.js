@@ -127,6 +127,37 @@ export const CONFIG = {
     timeoutMs: 30000, // off the critical path; a later load is the retry
   },
 
+  // The professors of Highstrand University, when he asks them something
+  // (src/ai/teacher.js): under the Sage's key. A question is worth a good
+  // answer, so it goes to Opus 5.5 at low effort — about a cent or two an
+  // answer (the cost of each is shown in the classroom). For a fraction of
+  // that, model 'claude-haiku-5-5' with price { input: 0.1, output: 0.5 }
+  // and effort null.
+  teacher: {
+    model: 'claude-opus-5-5',
+    effort: 'low', // Opus 5.5 always thinks; low keeps it short
+    fallbacks: true, // a refused question is re-asked on the model the API picks for it
+    price: { input: 4, output: 20 }, // dollars a million tokens — Opus 5.5's; change them with the model
+    maxTokens: 2000, // the thinking and the answer together; answers are asked to be short
+    timeoutMs: 45000,
+  },
+
+  // The roads of the kingdom (src/ui/journey.js): the places he can go now —
+  // Brackenley, Hollin Cross (the market town to the east, where the horse
+  // dealer is) and Highstrand University on the summit of the Grimfells, by
+  // the road north from Hollin Cross along the west shore of the lake. A
+  // journey is a few seconds on the map, on foot or on horseback; a horse is
+  // the fastest way (the owner, 2026-12-02), bought from the dealer at Hollin
+  // Cross. Coins buy the horse — comfort, never virtue (the sacred rule).
+  travel: {
+    horse: { price: 150 },
+    // seconds the journey takes, each way, on foot and riding
+    seconds: {
+      'village-hollin': { walk: 8, ride: 3.5 },
+      'hollin-campus': { walk: 22, ride: 7 },
+    },
+  },
+
   // Mouse feel: camera radians per counted mouse pixel. The chosen feel is a
   // device preference picked in the Tome, kept OUTSIDE the save (prefs.js) —
   // a chronicle carried to another machine shouldn't drag this mouse along.
