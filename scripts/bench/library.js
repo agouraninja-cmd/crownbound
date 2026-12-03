@@ -107,6 +107,8 @@ const VIEWS = {
   north: [-16, 2.1, -55.0, -26, 2.4, -64, { x: -25.98, z: -62.0, facing: Math.PI }],
   carrel: [-30.9, 6.4, -51.8, -33.0, 5.0, -55.2, { x: -32.17, z: -54.07, y: 4.6, facing: -Math.PI / 2 }],
   gallery: [-20, 6.5, -64.2, -20, 2.2, -50, { x: -21.2, z: -63.2, y: 4.6, facing: 0 }],
+  sebay: [-24.5, 7.4, -55.5, -26.8, 5.9, -65, { x: -25.6, z: -63.6, y: 4.6, facing: 0 }], // the Software Engineering bay, from over the nave
+  sealong: [-19.6, 6.5, -63.0, -31.5, 5.6, -64.6, { x: -27.3, z: -63.6, y: 4.6, facing: 0 }], // …and along the north gallery
   computers: [-9.1, 2.1, -49.5, -7.3, 0.85, -59.5, { x: -8.75, z: -55.5, facing: Math.PI / 2 }],
   printer: [-9.3, 1.75, -50.6, -7.2, 0.95, -52.4, { x: -8.4, z: -53.6, facing: Math.PI / 2 }],
   stair: [-20, 1.9, -50.8, -20, 6.4, -62.4, { x: -20, z: -59.2, y: 2.6, facing: Math.PI }],

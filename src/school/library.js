@@ -400,7 +400,7 @@ function summaryPage(book, c) {
 function openFurther() {
   return new Promise((resolve) => {
     const book = school();
-    const now = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null });
+    const now = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
     const order = [...CLASSES].sort((a, b) => (a.id === now ? -1 : b.id === now ? 1 : 0));
     const groups = order
       .map((c) => {

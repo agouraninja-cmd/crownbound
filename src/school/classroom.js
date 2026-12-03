@@ -403,7 +403,8 @@ async function finish(say, lesson, c, n) {
   showCard({ title: 'Homework', html: `<p><b>${esc(hw.deed)}</b></p>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener" style="color:#e6c06a">${esc(hw.link)}</a></p>` : ''}` });
   const first = finishLesson(lesson.id);
   setProgress(1);
-  const where = /english/i.test(teacherOf(live.room).subject ?? '') ? 'for real, outside the game' : 'on your own computer';
+  // (Software Engineering's homework is as often a person, a sketch or a team as a computer)
+  const where = /english/i.test(teacherOf(live.room).subject ?? '') ? 'for real, outside the game' : /^SE\b/.test(c.code) ? 'for real' : 'on your own computer';
   const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
   if (hr < 2) {
     const days = calendarDays();

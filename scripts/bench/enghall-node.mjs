@@ -216,6 +216,7 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
   const want = [
     'cs101', 'cs102', 'cs103', 'cs104', 'cs201', 'cs202', 'cs203', 'cs301', 'cs302', 'cs303',
     'eng101', 'eng102', 'eng103', 'eng104', 'eng201', 'eng202', 'eng203', 'eng301', 'eng302', 'eng303', 'further',
+    'se201', 'se202', 'se203', 'se301', 'se302', 'se303', // the Software Engineering bay (2026-12-03), on the north gallery
   ];
   say(JSON.stringify(shelves.map((s) => s.shelf).sort()) === JSON.stringify([...want].sort()), `the library's shelves: ${shelves.map((s) => s.shelf).join(' ')}`);
   say(new Set(lib.spots.map((s) => s.id)).size === lib.spots.length, 'two library spots share an id');
@@ -224,6 +225,10 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
     say(s.id === `shelf:${s.shelf}` && s.kind === 'shelf' && typeof s.label === 'string' && s.radius > 0, `shelf spot ${s.id} shape`);
     if (TITLES[s.shelf]) {
       say(s.label === `browse the shelf — ENG ${s.shelf.slice(3)}: ${TITLES[s.shelf]}`, `${s.id}'s label: ${s.label}`);
+      say(s.y === L.gallery && Math.abs(lf.groundAt(s.x, s.z, s.y + 0.3) - L.gallery) < 0.01, `${s.id} does not stand on the gallery`);
+    }
+    if (/^se\d/.test(s.shelf)) {
+      say(/^browse the shelf — SE \d{3}: /.test(s.label), `${s.id}'s label: ${s.label}`);
       say(s.y === L.gallery && Math.abs(lf.groundAt(s.x, s.z, s.y + 0.3) - L.gallery) < 0.01, `${s.id} does not stand on the gallery`);
     }
   }
@@ -239,7 +244,8 @@ for (const [id, p] of Object.entries(hall.places)) say(Math.abs(at(p.x, p.z, p.y
     }
     say(!far.length, `from ${door} he cannot reach: ${far.join(', ')}`);
     const eng = shelves.filter((s) => TITLES[s.shelf]).map((s) => `${s.shelf} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`);
-    console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${eng.join(' · ')}`);
+    const se = shelves.filter((s) => /^se\d/.test(s.shelf)).map((s) => `${s.shelf} ${walk.nearest(s.x, s.z, s.y).toFixed(2)}`);
+    console.log(`  from ${door}: ${walk.cells.length} cells, worst rise ${walk.worstRise.toFixed(3)}; the English bay ${eng.join(' · ')}; the SE bay ${se.join(' · ')}`);
   }
 }
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mesh } from '../meshUtils.js';
 import { createBoard } from '../../school/board.js';
-import { ROOMS, CLASSES } from '../../school/catalogue.js';
+import { ROOMS, CLASSES, GEN_ED, codeRange } from '../../school/catalogue.js';
 import { OAK_DARK, BRASS } from './stone.js';
 
 // The signs of Highstrand: at the foot and the landings of the stairs and where
@@ -15,15 +15,19 @@ import { OAK_DARK, BRASS } from './stone.js';
 // there was a second hall).
 //
 //   HALLS                       { cs, en }: each hall's name for a sign
+//   GEN_ED_LINE                 'General Education: ENG 101–104' (the classes every major takes)
 //   roomsOf(hall)               [{ id, name, floor, codes: 'CS 101, CS 103' }], ground floor first
 //   hallLines(hall)             the lines of a hall's sign: its rooms and their classes
 //   signpost(g, signs, colliders, { x, y, z, ry, title, lines, width })   a board on two oak posts
 //     ry turns it as Object3D.rotation.y does: 0 faces +z (south), PI/2 faces +x (east)
 
 export const HALLS = {
-  cs: { name: 'Hall of Computer Science', short: 'Computer Science' },
+  cs: { name: 'Hall of Computer Science', short: 'Computer Science', sub: 'Computer Science · Software Engineering' },
   en: { name: 'The Scriptorium', short: 'English', sub: 'Hall of English' },
 };
+
+// general education: taught downstairs in the Scriptorium, taken by every major
+export const GEN_ED_LINE = `${GEN_ED.name}: ${codeRange(GEN_ED.classes)}`;
 
 const hallOf = (room) => room.hall ?? 'cs';
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -54,11 +58,21 @@ export function roomsOf(hall) {
 }
 
 // a hall's rooms, ground floor first, then upstairs: "The Lantern Room: CS 101, CS 103",
-// "Upstairs, the Ivy Room: CS 201–203" (only: one floor's rooms, with no "Upstairs")
+// "Upstairs, the Ivy Room: CS 201–203" (only: one floor's rooms, with no "Upstairs").
+// A line that would run past a sign's width (about 40 letters) is said shorter:
+// "Ivy Room (up): CS 201–203, SE 201–203".
+const SIGN_LINE = 40;
 export function hallLines(hall, { only = null } = {}) {
   const rooms = roomsOf(hall).filter((r) => only === null || r.floor === only);
   if (!rooms.length) return ['Classes opening soon'];
-  return rooms.map((r) => `${r.floor && only === null ? `Upstairs, ${r.name}` : cap(r.name)}${r.codes ? `: ${r.codes}` : ''}`);
+  const line = (r, short) => {
+    const codes = r.codes ? `: ${r.codes}` : '';
+    if (!short) return `${r.floor && only === null ? `Upstairs, ${r.name}` : cap(r.name)}${codes}`;
+    return `${cap(r.name.replace(/^the /, ''))}${r.floor && only === null ? ' (up)' : ''}${codes}`;
+  };
+  // the whole sign in one form or the other, so its lines read alike
+  const short = rooms.some((r) => line(r, false).length > SIGN_LINE);
+  return rooms.map((r) => line(r, short));
 }
 
 // A board on two oak posts, its top capped. The lines are kept short (about 40 letters).

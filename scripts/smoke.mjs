@@ -8222,6 +8222,37 @@ try {
     const enrolled = await g(() => ({ school: window.__game.getState().school, waymark: window.__game.places.waymark() }));
     want(enrolled.school?.major === 'cs', `not enrolled in Computer Science (${JSON.stringify(enrolled.school)})`);
     want(enrolled.waymark === 'hall', 'no waymark to the hall');
+    // (2026-12-03) Software Engineering is offered as an open major, and every major is told of general education
+    want(counsel.some((l) => l.replies?.some((r) => r === 'Software Engineering')), 'Software Engineering was not offered as an open major');
+    want(counsel.some((l) => /general education: ENG 101–104, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
+    // the course catalogue: its Degrees tab (general education and the three open degrees), the CS hall's two
+    // subjects, and general education's tag on the Scriptorium's tab
+    await g(() => { window.__game.school.openCatalogue({ hall: 'degrees' }); });
+    await page.waitForSelector('.sc-degree', { timeout: 15000 }).catch(() => {});
+    const degrees = await g(() => ({
+      tabs: [...document.querySelectorAll('.sc-tabs [data-hall]')].map((b) => b.textContent),
+      heads: [...document.querySelectorAll('.sc-degree .sc-dept')].map((h) => h.textContent.trim()),
+      mine: document.querySelector('.sc-degree.mine .sc-dept')?.textContent ?? '',
+      seChips: [...document.querySelectorAll('.sc-degree')].find((d) => /Software Engineering/.test(d.textContent))?.querySelectorAll('.sc-chip').length ?? 0,
+      shares: [...document.querySelectorAll('.sc-degree')].find((d) => /^Software Engineering/.test(d.querySelector('.sc-dept')?.textContent ?? ''))?.textContent ?? '',
+    }));
+    console.log('the Degrees tab:', JSON.stringify(degrees));
+    want(degrees.tabs.length === 3 && degrees.tabs[2] === 'Degrees', `the catalogue's tabs (${degrees.tabs.join(' | ')})`);
+    want(/^General Education/.test(degrees.heads[0] ?? '') && ['Computer Science', 'Software Engineering', 'English & Writing'].every((n) => degrees.heads.some((h) => h.startsWith(n))), `the Degrees tab lists general education and the three open degrees (${degrees.heads.join(' | ')})`);
+    want(/Computer Science/.test(degrees.mine), `his major is not marked (${degrees.mine})`);
+    want(degrees.seChips === 13 && /Shares CS 101–104, CS 201–203 with Computer Science/.test(degrees.shares), `Software Engineering's thirteen classes and what it shares (${degrees.seChips})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-degrees.png' });
+    await page.click('.sc-tabs [data-hall="cs"]');
+    await wait(300);
+    const csTab = await g(() => ({ depts: [...document.querySelectorAll('.sc-dept')].map((h) => h.textContent), se: [...document.querySelectorAll('.sc-code-tag')].filter((t) => /^SE /.test(t.textContent)).length }));
+    want(csTab.depts.join('|') === 'Computer Science|Software Engineering' && csTab.se === 6, `the CS hall's tab: its two subjects and six SE classes (${JSON.stringify(csTab)})`);
+    await page.click('.sc-tabs [data-hall="en"]');
+    await wait(300);
+    const geTags = await g(() => [...document.querySelectorAll('.sc-class')].filter((c) => c.querySelector('.sc-gened')).map((c) => c.querySelector('.sc-code-tag').textContent));
+    want(geTags.join(',') === 'ENG 101,ENG 102,ENG 103,ENG 104', `general education tagged in the Scriptorium's tab (${geTags.join(',')})`);
+    await page.click('.sc-overlay [data-close]');
+    await wait(300);
+    want(await g(() => !document.querySelector('.sc-overlay')), 'the catalogue did not close');
 
     // up the grand stair to the gallery, into the Ivy Room upstairs, and over the bridge
     const walk = async (pts, ms = 40000) => {

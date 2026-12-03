@@ -1,5 +1,5 @@
 import { runTalk } from '../ui/talk.js';
-import { MAJORS, PICKING, GEN_ED, UNIVERSITY, COUNSELOR, HALLS, ROOMS, majorById, classById, hallFor, firstClassFor } from './catalogue.js';
+import { MAJORS, PICKING, GEN_ED, UNIVERSITY, COUNSELOR, HALLS, ROOMS, majorById, classById, hallFor, firstClassFor, codeRange } from './catalogue.js';
 import { school, enroll, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
 // The counselor at the gate of Highstrand University: the first person he
@@ -7,10 +7,13 @@ import { school, enroll, heroName, metProfessor, meetProfessor } from '../state/
 // journey, then asks the owner's question (2026-12-02): does he already have a
 // major in mind, would he like help picking one, or would he rather enroll in
 // general education? Each way ends with where to go: the hall of his first
-// class — the Hall of Computer Science, east across the Great Lawn, or the
-// Scriptorium (the Hall of English), west of it. After that, a visit is a
-// word of welcome, directions, or a change of major. Every hall, room, class
-// and professor she names is read from the catalogue (catalogue.js).
+// class — the Hall of Computer Science, east across the Great Lawn (Computer
+// Science and Software Engineering), or the Scriptorium (the Hall of English),
+// west of it. General education — ENG 101 to 104, which every major takes — is
+// downstairs in the Scriptorium, and she says so to everyone (2026-12-03).
+// After that, a visit is a word of welcome, directions, or a change of major.
+// Every hall, room, class and professor she names is read from the catalogue
+// (catalogue.js).
 //
 //   counsel({ onVoice, onHall }) → Promise<'hall' | null>   'hall': show him the way to a hall
 //       onHall(hall): which hall she pointed him to ('cs' | 'en'), told just
@@ -107,10 +110,21 @@ async function directions(say, book) {
     await say(withTail(wayTo(m.hallId), 'Basic classes downstairs, the rest upstairs.'));
     const H = HALLS[m.hallId];
     if (H.catalogue) await say(`The course catalogue is ${H.catalogue}.`);
+    await genEdNote(say, m);
     return;
   }
-  await say('Your first classes are general education — one in each open hall.');
+  await say(`Your first classes are general education: ${codeRange(GEN_ED.classes)}, ${GEN_ED.where}.`);
   await genEdWhere(say);
+}
+
+// every major takes general education: where it is, and what it is to this major
+async function genEdNote(say, m) {
+  const range = codeRange(GEN_ED.classes);
+  if (m.hallId === ROOMS[classById(GEN_ED.classes[0]).room].hall) {
+    await say(`${range} are your general education too — every student takes them, whatever the major.`);
+    return;
+  }
+  await say(withTail(`Every major also takes general education: ${range}, ${GEN_ED.where}.`, 'Fit them in alongside.'));
 }
 
 // the owner's three ways in
@@ -137,11 +151,11 @@ async function settle(say, m) {
     await sayFit(say, `${m.name} — wonderful.`, m.about);
     await say(withTail(`Its hall is open: ${wayTo(m.hallId).replace(/^The /, 'the ')}`, 'The library is behind the waterfall.'));
     await say(`Start with ${first.code}, ${first.title}, in ${ROOMS[first.room].name} ${floorWord(first.room)}. ${teacher.short} will look after you.`);
+    await genEdNote(say, m);
   } else {
     await sayFit(say, `${m.name} — a fine choice.`, m.about);
     await say(`${cap(m.hall)} is still being built — you’ll see its scaffolding on the way in.`);
-    const [c1, c2] = GEN_ED.start.map(classById);
-    await say(`Until it opens, start with general education: ${c1.code} and ${c2.code} count toward every major.`);
+    await say(`Until it opens, start with general education: ${codeRange(GEN_ED.classes)} count toward every major.`);
     await genEdWhere(say);
   }
 }

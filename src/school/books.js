@@ -26,7 +26,7 @@
 //   { kind: 'think', prompt, example }
 //   { kind: 'explain', ask, model }
 
-import { CLASSES, ROOMS, GEN_ED, classById, majorById, classesOfHall } from './catalogue.js';
+import { CLASSES, ROOMS, classById, programOf } from './catalogue.js';
 import { lessonsOf, lessonById } from './lessons/index.js';
 
 // every shelf in the library: one a class, and the further-reading shelf
@@ -148,9 +148,9 @@ const finished = (classId, heard) => {
 
 // The class he is on: the one he left a lesson of; else one begun and not
 // finished; else the first he has not finished whose classes-to-take-first he
-// has (general education begins with its own two; a major in an open hall —
-// `major`, as the save keeps it — with its own hall's classes). null: every
-// class heard.
+// has, in the order of his program: an open major's degree (catalogue.js
+// MAJORS[].degree — `major`, as the save keeps it), then general education;
+// with no open major, general education first. null: every class heard.
 export function currentClass({ done = [], resume = null, track = null, major = null } = {}) {
   const heard = new Set(done);
   const left = resume?.lesson ? String(resume.lesson).split('-')[0] : null;
@@ -160,8 +160,8 @@ export function currentClass({ done = [], resume = null, track = null, major = n
     if (n > 0 && !finished(c.id, heard)) return c.id;
   }
   const all = CLASSES.map((c) => c.id);
-  const hall = majorById(major)?.open ? majorById(major).hallId : null;
-  const order = hall ? [...classesOfHall(hall).map((c) => c.id), ...all] : track === 'gened' ? [...GEN_ED.start, ...all] : all;
+  // his major's degree and then general education; with no major yet, general education
+  const order = major || track === 'gened' ? [...programOf(major), ...all] : all;
   for (const id of order) {
     const c = classById(id);
     // (a class whose lessons are not on the shelf yet is nobody's class now)
@@ -294,6 +294,68 @@ export const FURTHER = [
     id: 'github-pages', goes: 'cs303', kind: 'Guide', title: 'GitHub Pages', author: 'GitHub',
     why: 'Put your site on the internet for free, straight from a GitHub repository.',
     url: 'https://docs.github.com/en/pages',
+  },
+
+  // Software Engineering's classes (taught in the Hall of Computer Science)
+  {
+    id: 'refactoring-guru', goes: 'se201', kind: 'Guide', title: 'Refactoring.Guru', author: 'Alexander Shvets',
+    why: 'Every common refactoring and design pattern, each explained with pictures and a before-and-after.',
+    url: 'https://refactoring.guru/',
+  },
+  {
+    id: 'clean-code-js', goes: 'se201', kind: 'Guide', title: 'Clean Code JavaScript', author: 'Ryan McDermott',
+    why: 'Good names, small functions and simple design, shown in JavaScript — bad example, then good.',
+    url: 'https://github.com/ryanmcdermott/clean-code-javascript',
+  },
+  {
+    id: 'jest', goes: 'se202', kind: 'Guide', title: 'Jest: Getting Started', author: 'The Jest project',
+    why: 'The testing tool used by a great many JavaScript teams. Your first real test file in ten minutes.',
+    url: 'https://jestjs.io/docs/getting-started',
+  },
+  {
+    id: 'google-review', goes: 'se202', kind: 'Guide', title: 'Code Review Developer Guide', author: 'Google',
+    why: 'How Google’s engineers review code, and how to write a review comment people are glad to get.',
+    url: 'https://google.github.io/eng-practices/review/',
+  },
+  {
+    id: 'nng-heuristics', goes: 'se203', kind: 'Article', title: '10 Usability Heuristics for User Interface Design', author: 'Jakob Nielsen (Nielsen Norman Group)',
+    why: 'Ten rules of thumb for screens people can use without a manual. Check any app you build against them.',
+    url: 'https://www.nngroup.com/articles/ten-usability-heuristics/',
+  },
+  {
+    id: 'wai-intro', goes: 'se203', kind: 'Guide', title: 'Introduction to Web Accessibility', author: 'W3C Web Accessibility Initiative',
+    why: 'Why accessibility matters and what it asks of a page, from the people who write the standards.',
+    url: 'https://www.w3.org/WAI/fundamentals/accessibility-intro/',
+  },
+  {
+    id: 'scrum-guide', goes: 'se301', kind: 'Guide', title: 'The Scrum Guide', author: 'Ken Schwaber and Jeff Sutherland',
+    why: 'Scrum in its makers’ own words, short enough to read in one sitting.',
+    url: 'https://scrumguides.org/',
+  },
+  {
+    id: 'github-prs', goes: 'se301', kind: 'Guide', title: 'Pull Requests', author: 'GitHub Docs',
+    why: 'Branches, pull requests, reviews and merging, step by step, on the site most teams use.',
+    url: 'https://docs.github.com/en/pull-requests',
+  },
+  {
+    id: 'twelve-factor', goes: 'se302', kind: 'Guide', title: 'The Twelve-Factor App', author: 'Adam Wiggins',
+    why: 'Twelve short rules for building apps that deploy cleanly — config and secrets kept out of the code among them.',
+    url: 'https://12factor.net/',
+  },
+  {
+    id: 'github-actions', goes: 'se302', kind: 'Guide', title: 'GitHub Actions', author: 'GitHub Docs',
+    why: 'Run your tests on every push and deploy when they pass — continuous integration, free for public projects.',
+    url: 'https://docs.github.com/en/actions',
+  },
+  {
+    id: 'swe-at-google', goes: 'se303', kind: 'Book', title: 'Software Engineering at Google', author: 'Titus Winters, Tom Manshreck and Hyrum Wright',
+    why: 'How one of the biggest engineering teams works — testing, review, teamwork, releases. Free to read online.',
+    url: 'https://abseil.io/resources/swe-book',
+  },
+  {
+    id: 'keep-a-changelog', goes: 'se303', kind: 'Guide', title: 'Keep a Changelog', author: 'Olivier Lacan',
+    why: 'How to write release notes people actually read: what was added, changed and fixed, version by version.',
+    url: 'https://keepachangelog.com/',
   },
 
   // the Scriptorium's classes

@@ -135,10 +135,11 @@ src/scene/floors.js   ground of more than one storey: createFloors(land) — sla
 src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a jointed low-poly palfrey with idle life — breathing, head, ears, tail, a weight shift; HORSE, its measurements (Hollin Cross's yard, his horse at Highstrand's rail)
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
 src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
-src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty classes, CS and ENG —, MAJORS, GEN_ED, PICKING, hallFor; words only, plain node), lessons/ (one file a class, 101 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, and the way to the major's hall), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101–104, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
+scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
 scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
@@ -2909,6 +2910,76 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): accounts or sign-in for players (the budget is by IP), the budget kept
     across restarts, the game itself served from the server.
 
+- General Education and Software Engineering (2026-12-03), the owner: "Move English to the Gen Ed
+  area. Add a software engineering degree." Asked what he meant, he chose: English stays a major
+  AND its four basic classes become the general education every student takes, as at a real
+  college — the Scriptorium is not moved ("expand the college if you need to": nothing needed
+  expanding); Software Engineering is taught in the Hall of Computer Science; and it shares the CS
+  core and adds six classes of its own. No rule, reward or save change (`school.major` may now be
+  'software'; no saveVersion bump). What a future session must know:
+  - The catalogue (src/school/catalogue.js) now says what a degree IS: each open major has
+    `degree`, its classes in the order best taken — Computer Science CS 101–303; Software
+    Engineering CS 101–104, CS 201–203 and SE 201–303 (thirteen); English & Writing ENG 101–303.
+    `GEN_ED` is `{ name, short: 'Gen Ed', about, classes: ['eng101' … 'eng104'], start: ['eng101',
+    'eng102'], where: 'downstairs in the Scriptorium' }` — ENG 101–104, which are still the
+    English major's first four. CS 101 is no longer in general education's start (a student with
+    no major begins ENG 101, then ENG 102). New: `isGenEd`, `degreeOf`, `programOf` (the degree,
+    then the general education it does not already hold), `majorsOfClass`, `codeRange` ('ENG
+    101–104'; 'CS 101–104, CS 201–203'). `firstClassFor` reads the degree; books.js
+    `currentClass` orders by `programOf(major)` — and the librarian and the library's study deck
+    now pass `major` to it (they never did: a major's student was sent along the catalogue's whole
+    order). A major's hall is still `hallId`; a class's is its room's.
+  - The six (Software Engineering, in the CS hall; lessons by three agents, one a pair of classes):
+    SE 201 Software Design, SE 202 Testing & Quality, SE 203 Requirements & User Experience — the
+    Ivy Room upstairs, Professor Calder; SE 301 Teamwork & Agile, SE 302 Architecture & DevOps,
+    SE 303 Capstone: Build It as a Team — the Tower Room upstairs, Professor Okafor. Both now say
+    so in `about` / `hello`. All six are intermediate or advanced, so the floor rule (basic
+    downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
+    goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 102; 301 CS 104; 302 CS 203
+    and SE 201; 303 SE 201, 202 and 301. The professors' AI charge (teacher.js) names software
+    engineering among what a CS professor teaches; the classroom's homework line says "for real"
+    for an SE class (its homework is as often a person, a sketch or a team as a computer).
+  - The counselor offers Software Engineering (open) after Computer Science — ten majors now — and
+    tells EVERY student of general education: an open major after its first class ("Every major also
+    takes general education: ENG 101–104, downstairs in the Scriptorium."; to an English major,
+    that they are its general education too), a major still being built and general education
+    itself "start with general education: ENG 101–104 count toward every major", then ENG 101 and
+    ENG 102 and where. Her directions add the same line. `scripts/bench/counselor.node.mjs` runs
+    every way through her talk (192 ways of helping pick) and checks every line within 118 letters.
+  - The course catalogue (notebook.js openCatalogue): a tab a hall — "Computer Science & Software
+    Engineering" and "English & General Education" (`HALLS[].tab`) — and a last tab, **Degrees**:
+    General Education first, then each open degree (its classes as chips, done ones filled, "N of
+    M finished", what it shares with another degree, his own marked "your major"), then the majors
+    still being built. A hall that teaches two subjects lists them under their own headings; the
+    general education classes wear a "Gen Ed" tag. `openCatalogue({ hall: 'degrees' })` opens on
+    it; `__game.school.openCatalogue` for the suite.
+  - Signs: the grand stair's sign reads "The Great Lawn and its halls: / Computer Science ·
+    Software Engineering / English · General Education / …"; the lawn's sign for the Scriptorium
+    adds "General Education: ENG 101–104, downstairs"; the lawn's own says "West: the Scriptorium ·
+    Gen Ed"; inside the Scriptorium the door's board is "This floor · General Education" and the
+    plaque over the door "Hall of English · General Education". signs.js `hallLines` says a whole
+    sign in a shorter form ("Ivy Room (up): CS 201–203, SE 201–203") when a line would pass 40
+    letters; `GEN_ED_LINE`.
+  - The library: a Software Engineering bay on the north gallery, west of Further Reading (where
+    plain bookcases stood): six shelves, a brass cog on each crown, plaque cells 25–30 and the
+    bay's sign (31) over the north arcade, clear of the great lantern. enghall-node.mjs checks all
+    six are reached from both doors; the library bench has `sebay` and `sealong` views. FURTHER
+    gained twelve real books and guides, two a class (Refactoring.Guru, Clean Code JavaScript, Jest,
+    Google's code review guide, Nielsen's heuristics, the W3C's accessibility introduction, the
+    Scrum Guide, GitHub's pull requests, the Twelve-Factor App, GitHub Actions, Software
+    Engineering at Google, Keep a Changelog) — not fetched from here (no network), all long-lived
+    addresses.
+  - How to Play (rules.js) names the open majors and general education from the catalogue; the
+    map's note on Highstrand names both halls' subjects.
+  - Claude's choices (the owner may revisit): the six classes and their names; CS 301–303 left out
+    of the SE degree (algorithms is in many real SE degrees — one line in `degree` adds it); the SE
+    classes in the CS professors' rooms rather than new professors; general education as ENG
+    101–104 only (math, history and science would come with the General Studies hall); "Software
+    Engineering" placed second in her list; no graduation — a degree is a list to work through, not
+    an event (ask first).
+  - Not done (ask first): a hall or professors of Software Engineering's own; a ceremony or reward for
+    finishing a degree; general education beyond English; a minor or a double major.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4083,7 +4154,10 @@ headlessly; everything else covered by the regression suite below.
   campus in plain node — run it after moving anything on the campus); Hollin Cross's (port 5182,
   `node scripts/bench/hollin.mjs`); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
   the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
-  scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node). In a
+  scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node); the
+  counselor's talk (`node scripts/bench/counselor.node.mjs`, plain node — run it after touching the
+  catalogue's majors or general education); the library's shelves and every spot reached from its
+  doors (`node scripts/bench/enghall-node.mjs`, plain node). In a
   cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
 - Headless verification: `npm run smoke` (or `node scripts/smoke.mjs <scenario>` after a build) serves dist,
   loads it in headless Edge via puppeteer-core (devDependency only), fails on console errors, writes

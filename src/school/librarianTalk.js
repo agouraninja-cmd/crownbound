@@ -25,7 +25,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // what to read next, by how far he has got: { lines, point }
 export function readNext({ done = lessonsDone(), book = school() } = {}) {
-  const cid = currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null });
+  const cid = currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
   if (!cid) {
     return {
       lines: ['You’ve heard every class there is! Re-read the books you liked best — they read differently the second time.', 'Then try the further-reading shelf. Those books are free online, and they never run out.'],
@@ -52,7 +52,7 @@ export function readNext({ done = lessonsDone(), book = school() } = {}) {
 // where to find a thing: { replies, answers: [{ lines, point }] }
 function whereTo() {
   const book = school();
-  const cid = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null });
+  const cid = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
   const c = cid ? classById(cid) : null;
   return {
     replies: [c ? `The book for ${c.code}` : 'The class books', 'Real books to read at home', 'A quiet place to study', 'A computer and a printer'],

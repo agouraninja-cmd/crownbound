@@ -46,10 +46,13 @@ export const LEVELS = [
 //   where   how to find it from the Great Lawn, in a sentence
 //   mark    optional: how to know it when you see it
 //   catalogue  optional: where its course catalogue hangs
+//   tab     optional: its tab in the course catalogue (else `subject`)
 export const HALLS = {
   cs: { name: 'the Hall of Computer Science', short: 'the CS hall', where: 'east across the Great Lawn', subject: 'Computer Science',
+    tab: 'Computer Science & Software Engineering',
     mark: 'the one with the copper dome', catalogue: 'on the back wall of its entrance hall, under the gallery' },
-  en: { name: 'the Scriptorium', also: 'the Hall of English', short: 'the Scriptorium', where: 'west of the Great Lawn, up the stone steps', subject: 'English' },
+  en: { name: 'the Scriptorium', also: 'the Hall of English', short: 'the Scriptorium', where: 'west of the Great Lawn, up the stone steps', subject: 'English',
+    tab: 'English & General Education' },
 };
 
 // The classrooms, four a hall, and who teaches in each. `hall` is HALLS' key;
@@ -79,16 +82,16 @@ export const ROOMS = {
     hall: 'cs',
     floor: 1,
     teacher: { name: 'Professor Iris Calder', short: 'Professor Calder', woman: true, subject: 'Computer Science',
-      about: 'Teaches data, databases and building real web apps. Believes the best way to understand a thing is to build a small one.',
-      hello: 'I teach data, databases and building real web apps. The best way to understand a thing is to build a small one — so we build a lot.' },
+      about: 'Teaches data, databases and building real web apps — and, for Software Engineering, how to design, test and plan software well. Believes the best way to understand a thing is to build a small one.',
+      hello: 'I teach data, web apps, and how to design and test software well. The best way to understand a thing is to build a small one.' },
   },
   okafor: {
     name: 'the Tower Room',
     hall: 'cs',
     floor: 1,
     teacher: { name: 'Professor Bram Okafor', short: 'Professor Okafor', woman: false, subject: 'Computer Science',
-      about: 'Teaches the advanced classes: algorithms, building with AI, and the capstone. Asks “why?” more than any other teacher on the mountain.',
-      hello: 'I teach the advanced classes: algorithms, building with AI, and the capstone. Fair warning — I will ask you “why?” a great deal.' },
+      about: 'Teaches the advanced classes: algorithms, building with AI, software architecture, teamwork, and both capstones. Asks “why?” more than any other teacher on the mountain.',
+      hello: 'I teach the advanced classes: algorithms, AI, architecture, teamwork and the capstones. Fair warning — I will ask you “why?” a lot.' },
   },
 
   // the Scriptorium (the Hall of English)
@@ -188,6 +191,46 @@ export const CLASSES = [
     world: 'You leave with something real you built and launched — the best proof of skill there is.',
   },
 
+  // Software Engineering (2026-12-03): taught in the Hall of Computer Science by its own
+  // professors. The degree shares CS 101–104 and CS 201–203 with Computer Science (as real
+  // universities do) and adds these six: how software is built well, by teams, for people.
+  {
+    id: 'se201', lessons: 5, code: 'SE 201', title: 'Software Design', level: 'intermediate', room: 'calder', needs: ['cs101'],
+    blurb: 'How to write code that people — and future you — can read and change: clear names, small functions, modules, and refactoring without breaking things.',
+    learn: ['Name things so the code explains itself', 'Split a big function into small ones that each do one job', 'Organize code into modules with clear boundaries', 'Refactor safely, one small step at a time'],
+    world: 'Most of a programmer’s time goes to reading and changing code that already exists. Well-designed code is cheaper to change — that is why companies care.',
+  },
+  {
+    id: 'se202', lessons: 5, code: 'SE 202', title: 'Testing & Quality', level: 'intermediate', room: 'calder', needs: ['cs101'],
+    blurb: 'How professionals know their code works: unit tests, edge cases, writing the test first, debugging with tests, and reviewing code.',
+    learn: ['Write unit tests for a function', 'Find the edge cases that break code', 'Work test-first (TDD)', 'Review someone else’s code kindly and usefully'],
+    world: 'Every serious software team tests before it ships. Tests let you change code without fear, and catch bugs before customers do.',
+  },
+  {
+    id: 'se203', lessons: 5, code: 'SE 203', title: 'Requirements & User Experience', level: 'intermediate', room: 'calder', needs: ['cs102'],
+    blurb: 'Building the right thing, not just building the thing right: talking to users, user stories and acceptance criteria, sketching screens, and testing them with real people.',
+    learn: ['Interview a user to find the real problem', 'Write user stories and acceptance criteria', 'Sketch a screen and a flow before building it', 'Run a simple usability test, and make it accessible'],
+    world: 'Most failed software works fine — it just solves the wrong problem. This is how to find the right one, for your own business or anyone’s.',
+  },
+  {
+    id: 'se301', lessons: 5, code: 'SE 301', title: 'Teamwork & Agile', level: 'advanced', room: 'okafor', needs: ['cs104'],
+    blurb: 'How software teams work together: branches and pull requests, code review, agile and Scrum, estimating, and running a sprint.',
+    learn: ['Work on a branch and open a pull request', 'Plan a sprint and run a standup', 'Estimate work and break it into small tasks', 'Hold a retrospective that actually changes something'],
+    world: 'Almost all real software is built by teams. These are the habits every company, from a startup to a giant, expects on day one.',
+  },
+  {
+    id: 'se302', lessons: 5, code: 'SE 302', title: 'Architecture & DevOps', level: 'advanced', room: 'okafor', needs: ['cs203', 'se201'],
+    blurb: 'How bigger systems are put together and kept running: layers and APIs, settings and secrets kept out of code, continuous integration, deploying, and watching it live.',
+    learn: ['Split a system into layers with clear APIs', 'Keep settings and secrets out of the code', 'Set up continuous integration and deployment', 'Log and monitor an app so you know when it breaks'],
+    world: 'This is how real products stay up while they keep changing — the same shape as the small server behind this very game.',
+  },
+  {
+    id: 'se303', lessons: 5, code: 'SE 303', title: 'Capstone: Build It as a Team', level: 'advanced', room: 'okafor', needs: ['se201', 'se202', 'se301'],
+    blurb: 'Take a product from idea to launch the way a software team does: a spec, a backlog, tested code in small slices, reviews, a release, and a retrospective.',
+    learn: ['Write a one-page spec and a backlog', 'Build in small, tested, reviewed slices', 'Release it with notes and a way to roll back', 'Look back honestly and plan the next version'],
+    world: 'You leave with a shipped product and the whole paper trail of how it was built — exactly what employers and co-founders want to see.',
+  },
+
   // the Scriptorium (the Hall of English): writing that gets read, and reading that goes deep
   {
     id: 'eng101', lessons: 5, code: 'ENG 101', title: 'Writing Clearly', level: 'basic', room: 'marsh', needs: [],
@@ -252,13 +295,21 @@ export const CLASSES = [
 ];
 
 // The majors the counselor offers: the real subjects, each with the hall it
-// will be taught in. Computer Science and English are open (`hallId`: HALLS'
-// key); the rest are being built (their plots on the campus have scaffolding
-// and a sign).
+// will be taught in. Computer Science, Software Engineering and English are
+// open (`hallId`: HALLS' key); the rest are being built (their plots on the
+// campus have scaffolding and a sign). An open major's `degree` is the classes
+// it is made of, in the order they are best taken; general education (GEN_ED,
+// below) is taken alongside, whatever the major. Software Engineering shares
+// its first seven with Computer Science, as it does at real universities.
 export const MAJORS = [
   { id: 'cs', name: 'Computer Science', hall: 'the Hall of Computer Science', hallId: 'cs', open: true,
     about: 'How to make computers do useful things: programming, data, the web, algorithms and AI.',
-    likes: ['build', 'puzzle', 'tech'] },
+    likes: ['build', 'puzzle', 'tech'],
+    degree: ['cs101', 'cs102', 'cs103', 'cs104', 'cs201', 'cs202', 'cs203', 'cs301', 'cs302', 'cs303'] },
+  { id: 'software', name: 'Software Engineering', hall: 'the Hall of Computer Science', hallId: 'cs', open: true,
+    about: 'How real software gets built, by teams, for real people: design, testing, requirements, teamwork and shipping.',
+    likes: ['build', 'tech', 'lead'],
+    degree: ['cs101', 'cs102', 'cs103', 'cs104', 'cs201', 'cs202', 'cs203', 'se201', 'se202', 'se203', 'se301', 'se302', 'se303'] },
   { id: 'business', name: 'Business Administration', hall: 'the Hall of Commerce', open: false,
     about: 'How organizations work: management, marketing, finance, and starting a company of your own.',
     likes: ['people', 'money', 'lead'] },
@@ -279,19 +330,26 @@ export const MAJORS = [
     likes: ['people', 'why'] },
   { id: 'english', name: 'English & Writing', hall: 'the Scriptorium', hallId: 'en', open: true,
     about: 'Reading closely and writing clearly — essays, research, writing for work, stories and persuasion.',
-    likes: ['create', 'people'] },
+    likes: ['create', 'people'],
+    degree: ['eng101', 'eng102', 'eng103', 'eng104', 'eng201', 'eng202', 'eng203', 'eng301', 'eng302', 'eng303'] },
   { id: 'art', name: 'Art & Design', hall: 'the Painted Hall', open: false,
     about: 'Making things that look and work beautifully: drawing, design and visual craft.',
     likes: ['create', 'build'] },
 ];
 
-// General education: a taste of many subjects before choosing. Its first
-// courses are one from each open hall: writing first (every major writes),
-// then programming.
+// General education (the owner, 2026-12-03: "Move English to the Gen Ed area" —
+// English a major AND general education, as at a real college): the four basic
+// English classes, which every student takes whatever the major, taught
+// downstairs in the Scriptorium. They are still the English major's first four.
+// `start`: where a student with no major yet begins.
 export const GEN_ED = {
   name: 'General Education',
-  about: 'A taste of many subjects before you choose one. Most students take some general education, whatever their major.',
-  start: ['eng101', 'cs101'],
+  short: 'Gen Ed',
+  about: 'Four classes every student takes, whatever the major: writing clearly, the essay, reading closely, and grammar.',
+  classes: ['eng101', 'eng102', 'eng103', 'eng104'],
+  start: ['eng101', 'eng102'],
+  // where they are taught, in a sentence's middle
+  where: 'downstairs in the Scriptorium',
 };
 
 // The counselor's help in choosing: a few questions, each reply adding to the
@@ -329,18 +387,50 @@ export const PICKING = [
 export const classById = (id) => CLASSES.find((c) => c.id === id) ?? null;
 export const majorById = (id) => MAJORS.find((m) => m.id === id) ?? null;
 
+// is this class general education?
+export const isGenEd = (id) => GEN_ED.classes.includes(id);
+// an open major's own classes (its degree), in order; [] for one still being built
+export const degreeOf = (majorId) => {
+  const m = majorById(majorId);
+  return m?.open ? [...(m.degree ?? [])] : [];
+};
+// everything a major asks of a student: its degree, then the general education it does not
+// already hold; with no open major, general education alone
+export const programOf = (majorId) => {
+  const own = degreeOf(majorId);
+  return [...own, ...GEN_ED.classes.filter((id) => !own.includes(id))];
+};
+// the open majors a class counts toward (general education counts toward every one)
+export const majorsOfClass = (id) => MAJORS.filter((m) => m.open && (isGenEd(id) || (m.degree ?? []).includes(id)));
+// classes as a line of codes, runs of three or more shortened:
+// ['eng101' … 'eng104'] → 'ENG 101–104'; CS 101–104 and 201–203 → 'CS 101–104, CS 201–203'
+// (signs.js codeList does the same for the signs, from codes)
+export function codeRange(ids) {
+  const parsed = ids.map((id) => classById(id)?.code).filter(Boolean).map((c) => {
+    const m = /^(.*?)(\d+)$/.exec(c);
+    return m ? { pre: m[1], n: +m[2], c } : { pre: c, n: NaN, c };
+  });
+  const out = [];
+  for (let i = 0; i < parsed.length; ) {
+    let j = i;
+    while (j + 1 < parsed.length && parsed[j + 1].pre === parsed[i].pre && parsed[j + 1].n === parsed[j].n + 1) j++;
+    if (j - i >= 2) out.push(`${parsed[i].c}–${parsed[j].n}`);
+    else for (let k = i; k <= j; k++) out.push(parsed[k].c);
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+
 // which hall a class is taught in ('cs' | 'en'), a hall's classes and its rooms
 export const hallOfClass = (id) => ROOMS[classById(id)?.room]?.hall ?? null;
 export const classesOfHall = (hall) => CLASSES.filter((c) => ROOMS[c.room]?.hall === hall);
 export const roomsOfHall = (hall) => Object.keys(ROOMS).filter((r) => ROOMS[r].hall === hall);
 
-// The first class for a student: an open major's own first class (the first
-// of its hall's), else general education's first. { major } as the save keeps
+// The first class for a student: an open major's own first class (its
+// degree's first), else general education's first. { major } as the save keeps
 // it (state.js school()).
 export function firstClassFor({ major = null } = {}) {
-  const m = majorById(major);
-  if (m?.open && m.hallId) return classesOfHall(m.hallId)[0]?.id ?? GEN_ED.start[0];
-  return GEN_ED.start[0];
+  return degreeOf(major)[0] ?? GEN_ED.start[0];
 }
 
 // The hall a student is pointed to ('cs' | 'en'): the hall of his first class.

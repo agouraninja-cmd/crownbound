@@ -852,7 +852,7 @@ export function buildEnglishHall({ floors } = {}) {
   const doorSign = createBoard({ width: 2.3, height: 1.25, frame: 0x8a6a3a });
   doorSign.group.position.set(LANDING + 0.03, F0 + 1.95, (STAIR.z0 - 0.3 + STAIR.z1) / 2);
   doorSign.group.rotation.y = Math.PI / 2;
-  doorSign.write({ title: 'This floor', lines: [`→ ${roomName('marsh')}: ${codesOf('marsh')}`, `← ${roomName('abara')}: ${codesOf('abara')}`, 'Upstairs: take the stairs at the back'] }, { atOnce: true });
+  doorSign.write({ title: 'This floor · General Education', lines: [`→ ${roomName('marsh')}: ${codesOf('marsh')}`, `← ${roomName('abara')}: ${codesOf('abara')}`, 'Upstairs: take the stairs at the back'] }, { atOnce: true });
   // at the foot of the stair, on the wall beside its first step (clear of its balustrade)
   const stairSign = createBoard({ width: 1.42, height: 1.05, frame: 0x8a6a3a });
   stairSign.group.position.set((HX0 + STAIR.x0) / 2 - 0.05, F0 + 1.75, HZ1 - 0.03);
@@ -862,7 +862,7 @@ export function buildEnglishHall({ floors } = {}) {
 
   // ---------- plaques: the hall's name over the door, each room's over its door, the garden's ----------
   const atlas = plaqueAtlas([
-    ['The Scriptorium', 'Highstrand’s Hall of English'],
+    ['The Scriptorium', 'Hall of English · General Education'],
     ...['marsh', 'abara', 'vale', 'thorne'].map((id) => [roomName(id).replace(/^the /, 'The '), `${codesOf(id)} · ${teacherName(id)}`]),
     ['The Cloister Garden', 'Sit a while. Read something.'],
     ['Paper, Ink & Quills', 'Help yourself — and write something'],
