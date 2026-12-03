@@ -3152,10 +3152,24 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     180 days, renewed as it is used; a password change or a recovery ends every other session), and a
     **recovery code** — four groups of five letters, shown ONCE at sign-up and again whenever it is used
     (a new one each time). THE SERVER SENDS NO EMAIL: there is no reset link, the code is the only way
-    back in, and the email is only a sign-in name. Limits are kept in memory a visitor (sign-ups an
-    hour, sign-ins ten minutes, writes and reads a minute); the allowed origins are the AI's own
+    back in, and the email is only a sign-in name. The allowed origins are the AI's own
     (`ALLOWED_ORIGINS`), plus `capacitor://localhost` for the iPhone app. Every refusal is
     `{ error: { code, message } }`; src/account/api.js `wordsFor` says each in the player's words.
+  - Its limits (`LIMITS`, in memory): sign-ups an address an hour and from everywhere together;
+    sign-ins and recoveries an address, an email-from-an-address, and — far looser, on purpose — an
+    email from everywhere (were that one tight, a stranger's wrong guesses would lock a player out of
+    his own account); a signed-in player's own count for changing his password or deleting; tokens
+    looked up in the store an address a minute (a made-up token is refused as "slow down", NEVER "sign
+    in again" — a player at that address must not be signed out by it — and the same one is not looked
+    up twice); a player's writes and reads a minute; and no more than two of one player's saves in
+    hand at once (twelve of everyone's). An address is the visitor whole for IPv4 and its /64 for IPv6
+    (`netOf`). A security review of the server (an agent, read-only, before this was published) found
+    six faults — the store spent by made-up tokens, memory spent by many saves at once, the lock-out
+    above, a deletion cut short leaving an account that could not write, a write whose answer was lost
+    leaving the remembered revision wrong, and limits dodged inside one IPv6 network — all put right,
+    each with its check in scripts/accounts-check.mjs. It found the things that matter most sound:
+    no way for one account to read, write or delete another's, tokens and codes kept only as hashes,
+    nothing secret in the logs.
   - **Where they are kept.** Render's free plan has no disk that stays, so the accounts are kept in an
     Upstash Redis database over its REST API (plain `fetch`: still no npm package on the server) — set
     `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the Render service's Environment.
@@ -4464,6 +4478,11 @@ headlessly; everything else covered by the regression suite below.
   at the next restart. If `ALLOWED_ORIGINS` is ever set on Render, it must include
   `capacitor://localhost` or the native iPhone app cannot reach the server. `npm run accounts-check`
   before deploying the server; it has never been run against a real Upstash database.
+  NOT YET CONFIRMED on the live service: which entry of `x-forwarded-for` is the visitor on Render.
+  The server takes the LAST (aiproxy.js `visitorOf`, CompNinja's rule on the same host). If the last
+  entry were a proxy of Render's own, every visitor would share one address and the per-address
+  limits (five sign-ups an hour, ten sign-ins in ten minutes) would be everyone's together — sign-ups
+  failing with "Too many tries" for no reason is the sign. Log one real request's header to settle it.
 - The phone's board deploys with the game: `npm run build` puts it in dist/app/, so the Pages recipe
   above publishes it at https://agouraninja-cmd.github.io/crownbound/app/ with no extra step. Its
   icons are committed PNGs (public/app/); `npm run icons` redraws them (and the iOS ones) from

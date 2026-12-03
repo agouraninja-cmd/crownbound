@@ -143,13 +143,14 @@ export function fileStore(dir, { now = Date.now } = {}) {
 
 // Upstash's REST API: the Redis command as a JSON list, POSTed to the
 // database's own address under its token; the answer is { result } or { error }.
-export function upstashStore({ url, token, fetchImpl = (...a) => fetch(...a) }) {
+export function upstashStore({ url, token, fetchImpl = (...a) => fetch(...a), timeoutMs = 10_000 }) {
   const base = String(url).replace(/\/+$/, '');
   async function command(...parts) {
     const res = await fetchImpl(base, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify(parts),
+      signal: AbortSignal.timeout(timeoutMs), // (a call that hangs would hold that player's every later write behind it)
     });
     let json = null;
     try {

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { createAccounts, MAX_SAVE, LOG_KEPT } from '../server/accounts.js';
+import { createAccounts, netOf, MAX_SAVE, LOG_KEPT } from '../server/accounts.js';
 import { memoryStore, fileStore, upstashStore, storeFromEnv } from '../server/store.js';
 
 const problems = [];
@@ -140,6 +140,7 @@ want((await ask('GET', '/api/account/login')).status === 405, 'a route asked the
 // ---------- the save, by its revision ----------
 want((await ask('GET', '/api/account/save?since=0', { token })).body?.rev === 0, 'no save yet → { rev: 0 }');
 const s1 = saveOf({ coins: 10 });
+const s2 = saveOf({ coins: 20 }); // (another, to tell the two apart)
 const put1 = await ask('PUT', '/api/account/save', { token, body: { base: 0, save: s1, device: 'laptop' } });
 want(put1.status === 200 && put1.body.ok === true && put1.body.rev === 1 && !!put1.body.at, 'the first save, on base 0 → rev 1');
 const get1 = await ask('GET', '/api/account/save?since=0', { token });
@@ -406,6 +407,123 @@ want(reborn.status === 201 && reborn.body.user.id !== uid && (await ask('GET', '
   want(commands.some((c) => /^SET s:[0-9a-f]{64} EX 15552000$/.test(c)) && commands.some((c) => /^SET e:cloud@example\.com NX$/.test(c)), 'a session is kept 180 days under its hash; the email is claimed with NX');
   // what the environment asks for
   want(storeFromEnv({ UPSTASH_REDIS_REST_URL: url, UPSTASH_REDIS_REST_TOKEN: 'x' }).kind === 'upstash' && storeFromEnv({ ACCOUNT_DATA_DIR: os.tmpdir() }).kind === 'file' && storeFromEnv({}).kind === 'memory' && storeFromEnv({ UPSTASH_REDIS_REST_URL: url }).kind === 'memory', 'the store by the environment: upstash with both its words, else a folder, else memory');
+}
+
+// ---------- what a stranger must not be able to do (a security review's findings, 2026-12-03) ----------
+// one visitor, for the limits: an IPv6 address counts as its network
+want(netOf('1.2.3.4') === '1.2.3.4' && netOf('::ffff:1.2.3.4') === '1.2.3.4' && netOf('2001:db8:1:2:3:4:5:6') === netOf('2001:db8:1:2::9') && netOf('2001:db8:1:2::9') !== netOf('2001:db8:1:3::9') && netOf('[2001:0db8::1]') === netOf('2001:db8::2') && netOf('') === 'unknown', 'an IPv4 address is a visitor whole; an IPv6 address is its /64');
+{
+  // made-up tokens are not a free way to spend the store
+  let t = Date.parse('2026-12-03T12:00:00Z');
+  const inner = memoryStore();
+  let gets = 0;
+  const counted = { kind: 'memory', get: (k) => (gets++, inner.get(k)), set: (k, v, o) => inner.set(k, v, o), setnx: (k, v) => inner.setnx(k, v), del: (k) => inner.del(k) };
+  const { ask: q } = await boot(counted, { now: () => t, limits: { lookup: { max: 5, windowMs: 60_000 } } });
+  const mine = (await q('POST', '/api/account/signup', { ip: '5.5.5.5', body: { email: 'home@example.com', password: 'long enough' } })).body.token;
+  want((await q('GET', '/api/account/me', { token: mine, ip: '5.5.5.5' })).status === 200, 'a real token is looked up once…');
+  const junk = () => crypto.randomBytes(32).toString('base64url');
+  const same = junk();
+  gets = 0;
+  const first = [];
+  for (let i = 0; i < 4; i++) first.push((await q('GET', '/api/account/me', { token: junk(), ip: '5.5.5.5' })).status);
+  const before = gets;
+  const again = [];
+  for (let i = 0; i < 3; i++) again.push((await q('GET', '/api/account/me', { token: same, ip: '6.6.6.1' })).status);
+  want(first.join() === '401,401,401,401' && again.join() === '401,401,401' && gets - before === 1, `a made-up token is refused, and the same one is not looked up twice (${gets - before} lookup for three asks)`);
+  gets = 0;
+  const flood = [];
+  for (let i = 0; i < 6; i++) flood.push(await q('GET', '/api/account/me', { token: junk(), ip: '5.5.5.5' }));
+  want(flood.every((r) => r.status === 429 && r.body.error.code === 'slow_down') && gets === 0, `past its lookups a minute an address’s made-up tokens are turned away unread — as “slow down”, never “sign in again” (${flood.map((r) => r.status).join(' ')}; ${gets} lookups)`);
+  want((await q('GET', '/api/account/me', { token: mine, ip: '5.5.5.5' })).status === 200, '…while the player at that address, lately seen, is still heard');
+  want((await q('GET', '/api/account/me', { token: junk(), ip: '5.5.5.6' })).status === 401, 'and another address is unaffected');
+}
+{
+  // a stranger's wrong guesses do not lock a player out of his own account
+  let t = Date.parse('2026-12-03T12:00:00Z');
+  const { ask: q } = await boot(memoryStore(), { now: () => t });
+  const mine = (await q('POST', '/api/account/signup', { ip: '4.4.4.4', body: { email: 'victim@example.com', password: 'the real password' } })).body.token;
+  const guesses = [];
+  for (let i = 0; i < 10; i++) guesses.push((await q('POST', '/api/account/login', { ip: '6.6.6.6', body: { email: 'victim@example.com', password: `guess ${i}` } })).status);
+  want(guesses.slice(0, 8).every((x) => x === 401) && guesses[8] === 429 && guesses[9] === 429, `the ninth guess at one email from one address → 429 (${guesses.join(' ')})`);
+  want((await q('POST', '/api/account/login', { ip: '4.4.4.4', body: { email: 'victim@example.com', password: 'the real password' } })).status === 200, 'its owner, at his own address, still signs in');
+  const pw = await q('POST', '/api/account/password', { ip: '4.4.4.4', token: mine, body: { current: 'the real password', password: 'a newer password' } });
+  want(pw.status === 200, `…and still changes his password (${pw.status})`);
+  want((await q('POST', '/api/account/delete', { ip: '4.4.4.4', token: pw.body.token, body: { password: 'a newer password' } })).status === 200, '…and still deletes his account');
+  // sign-ups from everywhere together have a ceiling of their own
+  const { ask: q2 } = await boot(memoryStore(), { now: () => t, limits: { signupAll: { max: 2, windowMs: 3600_000 } } });
+  const made = [];
+  for (let i = 0; i < 3; i++) made.push((await q2('POST', '/api/account/signup', { ip: `3.3.3.${i}`, body: { email: `all${i}@example.com`, password: 'long enough' } })).status);
+  want(made.join() === '201,201,429', 'sign-ups from everywhere together are counted too');
+  // two addresses in one IPv6 network are one visitor
+  const { ask: q3 } = await boot(memoryStore(), { now: () => t, limits: { signup: { max: 1, windowMs: 3600_000 } } });
+  const six = [];
+  for (const ip of ['2001:db8:7:7::1', '2001:db8:7:7:aaaa::2', '2001:db8:7:8::1']) six.push((await q3('POST', '/api/account/signup', { ip, body: { email: `six${six.length}@example.com`, password: 'long enough' } })).status);
+  want(six.join() === '201,429,201', `a second address in the same IPv6 network meets the first’s limit (${six.join(' ')})`);
+}
+{
+  // the store failing in the middle of a deletion, or of a write
+  const inner = memoryStore();
+  let failDel = null; // a key's prefix whose next delete fails
+  let failSetAfter = null; // a key's prefix whose next write lands and THEN is said to have failed
+  const flaky = {
+    kind: 'memory',
+    get: (k) => inner.get(k),
+    async set(k, v, o) {
+      await inner.set(k, v, o);
+      if (failSetAfter && k.startsWith(failSetAfter)) {
+        failSetAfter = null;
+        throw new Error('the answer was lost');
+      }
+    },
+    setnx: (k, v) => inner.setnx(k, v),
+    del(k) {
+      if (failDel && k.startsWith(failDel)) {
+        failDel = null;
+        return Promise.reject(new Error('down'));
+      }
+      return inner.del(k);
+    },
+  };
+  const { ask: q } = await boot(flaky, { sessionCacheMs: 0 });
+  const made = await q('POST', '/api/account/signup', { body: { email: 'half@example.com', password: 'long enough' } });
+  const t = made.body.token;
+  const id = made.body.user.id;
+  want((await q('PUT', '/api/account/save', { token: t, body: { base: 0, save: s1 } })).body.rev === 1, '(a save to delete)');
+  // a write that landed but whose answer was lost: what is remembered is let go, and the truth read afresh
+  failSetAfter = 'sv:';
+  const lost = await q('PUT', '/api/account/save', { token: t, body: { base: 1, save: s2 } });
+  const after = await q('GET', '/api/account/save?since=0', { token: t });
+  const me = await q('GET', '/api/account/me', { token: t });
+  const next = await q('PUT', '/api/account/save', { token: t, body: { base: after.body.rev, save: s1 } });
+  want(lost.status === 503 && after.body.rev === 2 && after.body.save === s2 && me.body.save.rev === 2 && next.status === 200 && next.body.rev === 3, `a write whose answer was lost: the next asks agree with the store (503, then rev ${after.body.rev} everywhere, then ${next.body.rev})`);
+  // a deletion cut short leaves an account that works, and can be deleted again
+  failDel = 'u:';
+  const cut = await q('POST', '/api/account/delete', { token: t, body: { password: 'long enough' } });
+  const still = await q('PUT', '/api/account/save', { token: t, body: { base: 0, save: s1 } });
+  want(cut.status === 503 && (await inner.get(`u:${id}`)) !== null && (await inner.get(`sv:${id}`)) !== null && still.status === 200 && still.body.rev === 1, `a deletion cut short: the account is still there and still writes (${cut.status}, then ${still.status})`);
+  failDel = 'e:';
+  const gone = await q('POST', '/api/account/delete', { token: t, body: { password: 'long enough' } });
+  want(gone.status === 200 && (await inner.get(`u:${id}`)) === null && (await inner.get(`sv:${id}`)) === null && (await inner.get(`ch:${id}`)) === null, 'deleted again: gone, its save with it — though the tidying after failed');
+  want((await q('GET', '/api/account/me', { token: t })).status === 401, 'its session is over');
+  const back = await q('POST', '/api/account/signup', { body: { email: 'half@example.com', password: 'long enough' } });
+  want(back.status === 201 && back.body.user.id !== id, 'the email its deletion left held is free to the next who asks');
+}
+{
+  // saves in hand: no more than two of one player's at once
+  const inner = memoryStore();
+  const slow = { kind: 'memory', get: (k) => inner.get(k), set: (k, v, o) => new Promise((r) => setTimeout(r, k.startsWith('sv:') ? 250 : 0)).then(() => inner.set(k, v, o)), setnx: (k, v) => inner.setnx(k, v), del: (k) => inner.del(k) };
+  const { ask: q } = await boot(slow);
+  const t = (await q('POST', '/api/account/signup', { body: { email: 'many@example.com', password: 'long enough' } })).body.token;
+  await q('GET', '/api/account/me', { token: t });
+  const all = await Promise.all(Array.from({ length: 6 }, () => q('PUT', '/api/account/save', { token: t, body: { base: 0, save: s1 } })));
+  const codes = all.map((r) => r.status).sort().join(' ');
+  want(all.filter((r) => r.status === 200).length === 1 && all.filter((r) => r.status === 429).length >= 3 && all.every((r) => [200, 409, 429].includes(r.status)), `six of one player’s saves at once: one is kept, most are told to wait (${codes})`);
+  want((await q('PUT', '/api/account/save', { token: t, body: { base: 1, save: s2 } })).status === 200, 'and the next, alone, is taken');
+  // a save's size is its bytes, not its letters
+  const { ask: q2 } = await boot(memoryStore(), { maxSave: 600 });
+  const t2 = (await q2('POST', '/api/account/signup', { body: { email: 'wide@example.com', password: 'long enough' } })).body.token;
+  const wide = saveOf({ name: 'é'.repeat(250) });
+  want(wide.length <= 600 && Buffer.byteLength(wide) > 600 && (await q2('PUT', '/api/account/save', { token: t2, body: { base: 0, save: wide } })).status === 413 && (await q2('PUT', '/api/account/save', { token: t2, body: { base: 0, save: saveOf({ name: 'e'.repeat(250) }) } })).status === 200, 'a save is measured in bytes, not letters');
 }
 
 for (const s of servers) s.close();

@@ -66,15 +66,41 @@ export const SCRYPT = { N: 32768, r: 8, p: 1 };
 
 export const LIMITS = {
   signup: { max: 5, windowMs: 3600_000 }, // accounts made from one address, an hour
+  signupAll: { max: 100, windowMs: 3600_000 }, // …and from everywhere together (each costs the server two long hashes)
   authIp: { max: 10, windowMs: 600_000 }, // sign-ins and recoveries from one address, ten minutes
-  authEmail: { max: 8, windowMs: 600_000 }, // …and for one email, wherever from
+  authPair: { max: 8, windowMs: 600_000 }, // …for one email from one address
+  // …and for one email from everywhere. Far looser than the two above, on purpose: were it tight, a
+  // stranger's wrong guesses at an email would lock its owner out of his own account.
+  authEmail: { max: 40, windowMs: 600_000 },
+  authUser: { max: 8, windowMs: 600_000 }, // a signed-in player asked his password again (to change it, to delete)
+  lookup: { max: 60, windowMs: 60_000 }, // tokens one address may have looked up in the store, a minute
   put: { max: 120, windowMs: 60_000 }, // one player's writes, a minute
   get: { max: 240, windowMs: 60_000 }, // one player's reads, a minute
 };
+// Saves in hand at one moment (a body being read, a save being unpacked): each
+// is megabytes, and the counts a minute above do not bound how many at once.
+const HEAVY_EACH = 2; // one player's
+const HEAVY_ALL = 12; // everyone's
+const HITS_KEPT = 5000; // the limits' own memory: so many visitors' late doings, and the oldest go
 
 // no 0 or O, no 1, I or L: a code read off a slip of paper is not misread
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+// One visitor, for the limits: an IPv4 address whole; of an IPv6 address only
+// its network (the first 64 bits). A home is handed that whole range, and a
+// visitor free to pick any address in it would otherwise never meet a limit.
+export function netOf(address) {
+  const a = String(address ?? '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/%.*$/, '');
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(a);
+  if (mapped) return mapped[1];
+  if (!a.includes(':')) return a || 'unknown';
+  const [head, tail] = a.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const groups = a.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
 
 export function newRecoveryCode() {
   let s = '';
@@ -159,6 +185,7 @@ export function createAccounts({
 
   // ---------- how often ----------
   const hits = new Map(); // 'bucket|who' → the moments of late
+  let prunedAt = 0;
   // → 0 if this one may pass, else the seconds until one may
   function tooSoon(bucket, who) {
     const { max, windowMs } = L[bucket];
@@ -170,17 +197,30 @@ export function createAccounts({
       return Math.max(1, Math.ceil((recent[0] + windowMs - t) / 1000));
     }
     recent.push(t);
-    hits.set(key, recent);
-    if (hits.size > 5000) {
+    hits.delete(key);
+    hits.set(key, recent); // (the latest to act stands last: the first in the map is the longest quiet)
+    if (hits.size > HITS_KEPT && t - prunedAt >= 10_000) {
+      prunedAt = t;
       for (const [k, v] of hits) if (!v.some((x) => t - x < L[k.split('|')[0]].windowMs)) hits.delete(k);
     }
+    while (hits.size > HITS_KEPT * 2) hits.delete(hits.keys().next().value); // never without bound
     return 0;
   }
+  const visitor = (req) => netOf(visitorOf(req));
 
   // ---------- sessions ----------
   const sessions = new Map(); // sha256(token) → { uid, email, createdAt, until }: checked a moment ago
+  const unknown = new Map(); // sha256(token) → until: tokens the store does not know (never good again: a token is not reused)
+  const ended = new Map(); // uid → how many times all its sessions were ended while this server has been up
   const forget = (uid) => {
+    ended.set(uid, (ended.get(uid) ?? 0) + 1);
     for (const [h, s] of sessions) if (s.uid === uid) sessions.delete(h);
+  };
+  // a map of things remembered a while, kept to a size: the stale go, then the oldest
+  const trim = (map, max, stale) => {
+    if (map.size <= max) return;
+    for (const [k, v] of map) if (stale(v)) map.delete(k);
+    while (map.size > max) map.delete(map.keys().next().value);
   };
 
   async function openSession(user) {
@@ -197,22 +237,34 @@ export function createAccounts({
     const known = sessions.get(hash);
     if (known && known.until > now()) return { ...known, hash };
     sessions.delete(hash);
+    if ((unknown.get(hash) ?? 0) > now()) return null;
+    // A token not seen lately is looked up in the store — so many a minute from
+    // one address and no more: made-up tokens would otherwise be a free way to
+    // spend the store's every command. (Refused as "slow down", never as "sign
+    // in again": a player at that address must not be signed out by it.)
+    const wait = tooSoon('lookup', visitor(req));
+    if (wait) throw Object.assign(new Error('too many tokens tried'), { slow: wait });
     const s = await getJson(`s:${hash}`);
-    if (!s?.uid) return null;
-    const user = await getJson(`u:${s.uid}`);
+    const before = s?.uid ? ended.get(s.uid) ?? 0 : 0;
+    const user = s?.uid ? await getJson(`u:${s.uid}`) : null;
     // a session is good only while the account's epoch is the one it was opened
     // under: a changed password, a recovery or a deletion ends every older one
-    if (!user || user.epoch !== s.epoch) return null;
+    if (!user || user.epoch !== s.epoch) {
+      unknown.set(hash, now() + 3600_000);
+      trim(unknown, 5000, (until) => until <= now());
+      return null;
+    }
     // an account in use never finds itself signed out: its days are counted afresh now and then
     if (now() - (s.at ?? 0) > 7 * 86400_000) {
       await db.set(`s:${hash}`, JSON.stringify({ uid: s.uid, epoch: s.epoch, at: now() }), { ttl: SESSION_DAYS * 86400 });
     }
     const entry = { uid: user.id, email: user.email, createdAt: user.createdAt, until: now() + sessionCacheMs };
-    sessions.set(hash, entry);
-    if (sessions.size > 5000) {
-      for (const [h, e] of sessions) if (e.until <= now()) sessions.delete(h);
-      if (sessions.size > 5000) sessions.delete(sessions.keys().next().value);
+    // (its sessions ended while it was being read — a password changed that very moment: good for this once, not remembered)
+    if ((ended.get(user.id) ?? 0) === before) {
+      sessions.set(hash, entry);
+      trim(sessions, 5000, (e) => e.until <= now());
     }
+    trim(ended, 5000, () => false);
     return { ...entry, hash };
   }
 
@@ -253,6 +305,24 @@ export function createAccounts({
     const stored = String(rec.save ?? '');
     const text = stored.startsWith(GZ) ? (await gunzip(Buffer.from(stored.slice(GZ.length), 'base64'))).toString('utf8') : stored;
     return { rev: rec.rev, at: rec.at, device: rec.device ?? '', save: text };
+  }
+
+  // A save in hand (HEAVY_EACH, HEAVY_ALL): past either count the asker is told
+  // to come back in a moment, and nothing of his is read.
+  const inHand = new Map(); // uid → how many
+  let inHandAll = 0;
+  async function heavy(uid, res, fn) {
+    const mine = inHand.get(uid) ?? 0;
+    if (mine >= HEAVY_EACH || inHandAll >= HEAVY_ALL) return slowDown(res, 2);
+    inHand.set(uid, mine + 1);
+    inHandAll += 1;
+    try {
+      return await fn();
+    } finally {
+      inHandAll -= 1;
+      if (inHand.get(uid) > 1) inHand.set(uid, inHand.get(uid) - 1);
+      else inHand.delete(uid);
+    }
   }
 
   // one player's writes, one at a time (see ONE SERVER INSTANCE above)
@@ -331,7 +401,7 @@ export function createAccounts({
   // ---------- the routes ----------
   const routes = {
     'POST signup': async (req, res) => {
-      const wait = tooSoon('signup', visitorOf(req));
+      const wait = tooSoon('signup', visitor(req)) || tooSoon('signupAll', 'all');
       if (wait) return slowDown(res, wait);
       const body = await bodyOf(req, res);
       if (!body) return;
@@ -370,7 +440,8 @@ export function createAccounts({
       const body = await bodyOf(req, res);
       if (!body) return;
       const email = tidyEmail(body.email).slice(0, 254);
-      const wait = tooSoon('authIp', visitorOf(req)) || tooSoon('authEmail', email);
+      const from = visitor(req);
+      const wait = tooSoon('authIp', from) || tooSoon('authPair', `${email}|${from}`) || tooSoon('authEmail', email);
       if (wait) return slowDown(res, wait);
       const password = typeof body.password === 'string' ? tidyPassword(body.password.slice(0, 200)) : '';
       const uid = await db.get(`e:${email}`);
@@ -405,7 +476,8 @@ export function createAccounts({
       const body = await bodyOf(req, res);
       if (!body) return;
       const email = tidyEmail(body.email).slice(0, 254);
-      const wait = tooSoon('authIp', visitorOf(req)) || tooSoon('authEmail', email);
+      const from = visitor(req);
+      const wait = tooSoon('authIp', from) || tooSoon('authPair', `${email}|${from}`) || tooSoon('authEmail', email);
       if (wait) return slowDown(res, wait);
       if (!passwordOk(body.password)) return fail(res, 400, 'weak_password', 'A password needs at least 8 characters.');
       const code = tidyCode(body.recovery).slice(0, 64);
@@ -430,7 +502,7 @@ export function createAccounts({
     'POST password': async (req, res) => {
       const me = await whoAsks(req);
       if (!me) return noAuth(res);
-      const wait = tooSoon('authEmail', me.email);
+      const wait = tooSoon('authUser', me.uid); // (his own count: no stranger's guesses at his email can use it up)
       if (wait) return slowDown(res, wait);
       const body = await bodyOf(req, res);
       if (!body) return;
@@ -451,7 +523,7 @@ export function createAccounts({
     'POST delete': async (req, res) => {
       const me = await whoAsks(req);
       if (!me) return noAuth(res);
-      const wait = tooSoon('authEmail', me.email);
+      const wait = tooSoon('authUser', me.uid); // (his own count: no stranger's guesses at his email can use it up)
       if (wait) return slowDown(res, wait);
       const body = await bodyOf(req, res);
       if (!body) return;
@@ -461,15 +533,25 @@ export function createAccounts({
       if (!(await verifySecret(user.pass, password))) return fail(res, 401, 'bad_login', 'That is not your password.');
       // in the save's own queue, so a write on its way is not set down after the account is gone
       await inTurn(me.uid, async () => {
-        gone.add(me.uid);
-        await db.del(`u:${me.uid}`); // first: with no account, no session of its is good
-        await db.del(`sv:${me.uid}`);
-        await db.del(`ch:${me.uid}`);
-        await db.del(`s:${me.hash}`);
-        await db.del(`e:${user.email}`); // last: the email is free only once the rest is gone
+        try {
+          // The save goes first and the account after it: should the store fail
+          // part-way, what is left is an account that can ask again — never a
+          // save with no account left to delete it.
+          await db.del(`sv:${me.uid}`);
+          await db.del(`ch:${me.uid}`);
+          await db.del(`u:${me.uid}`); // with no account, no session of its is good
+        } finally {
+          saves.delete(me.uid); // (what the store holds of the save is no longer what was remembered)
+        }
+        gone.add(me.uid); // only now: an account still there must still be let to write
+        forget(me.uid);
+        // The account is gone. What is left only tidies up after it, and a failure
+        // here is not his to be told of: a session with no account is good for
+        // nothing, and an email held for an account that is gone is freed at the
+        // next sign-up that asks for it.
+        await db.del(`s:${me.hash}`).catch(() => {});
+        await db.del(`e:${user.email}`).catch(() => {});
       });
-      forget(me.uid);
-      saves.delete(me.uid);
       log('deleted', me.uid);
       send(res, 200, { ok: true });
     },
@@ -484,10 +566,12 @@ export function createAccounts({
       const meta = await metaOf(me.uid);
       if (!meta.rev) return send(res, 200, { rev: 0 });
       if (meta.rev === since) return send(res, 200, { rev: meta.rev, unchanged: true });
-      const rec = await saveText(me.uid);
-      if (!rec) return send(res, 200, { rev: 0 });
-      const changes = (await logOf(me.uid)).filter((e) => e.rev > since && e.rev <= rec.rev);
-      send(res, 200, { rev: rec.rev, at: rec.at, device: rec.device, save: rec.save, changes });
+      await heavy(me.uid, res, async () => {
+        const rec = await saveText(me.uid);
+        if (!rec) return send(res, 200, { rev: 0 });
+        const changes = (await logOf(me.uid)).filter((e) => e.rev > since && e.rev <= rec.rev);
+        send(res, 200, { rev: rec.rev, at: rec.at, device: rec.device, save: rec.save, changes });
+      });
     },
 
     'PUT save': async (req, res) => {
@@ -495,49 +579,59 @@ export function createAccounts({
       if (!me) return noAuth(res);
       const wait = tooSoon('put', me.uid);
       if (wait) return slowDown(res, wait);
-      // (a save's text inside a JSON body is longer than the text: every quote in it is escaped)
-      const body = await bodyOf(req, res, maxSave * 2 + 64 * 1024);
-      if (!body) return;
-      const { base, save, device = '', tx = null, ops = null } = body;
-      if (typeof save !== 'string') return fail(res, 400, 'bad_save', 'That is not a Crownbound save.');
-      if (save.length > maxSave) return fail(res, 413, 'too_large', 'That save is too large to keep.');
-      if (!Number.isInteger(base) || base < 0) return fail(res, 400, 'bad_request', 'A save is sent with the revision it stands on.');
-      if (typeof device !== 'string' || device.length > 40) return fail(res, 400, 'bad_request', 'The device’s name is too long.');
-      if (tx !== null && (typeof tx !== 'string' || !tx || tx.length > 80)) return fail(res, 400, 'bad_request', 'That request could not be read.');
-      if (ops !== null) {
-        const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o) && JSON.stringify(o).length <= MAX_OP_BYTES;
-        if (!Array.isArray(ops) || ops.length < 1 || ops.length > MAX_OPS || !ops.every(plain)) return fail(res, 400, 'bad_ops', 'That list of changes could not be read.');
-      }
-      if (!looksLikeSave(save)) return fail(res, 400, 'bad_save', 'That is not a Crownbound save.');
-      const packed = GZ + (await gzip(Buffer.from(save, 'utf8'))).toString('base64');
-
-      await inTurn(me.uid, async () => {
-        if (gone.has(me.uid)) return noAuth(res);
-        const meta = await metaOf(me.uid);
-        const entries = tx !== null || ops !== null ? await logOf(me.uid) : null;
-        // the same change sent twice (its answer was lost on the way) is done once
-        if (tx !== null && entries.some((e) => e.tx === tx)) return send(res, 200, { ok: true, rev: meta.rev, duplicate: true });
-        if (base !== meta.rev) {
-          return fail(res, 409, 'conflict', 'This save was changed somewhere else since you last had it.', { rev: meta.rev });
-        }
-        const rev = meta.rev + 1;
-        const at = new Date(now()).toISOString();
-        await db.set(`sv:${me.uid}`, JSON.stringify({ rev, at, device, save: packed }));
-        const entry = remember(me.uid, { meta: { rev, at, device }, log: entries ?? saves.get(me.uid)?.log });
+      await heavy(me.uid, res, async () => {
+        // (a save's text inside a JSON body is longer than the text: every quote in it is escaped)
+        const body = await bodyOf(req, res, maxSave * 2 + 64 * 1024);
+        if (!body) return;
+        const { base, save, device = '', tx = null, ops = null } = body;
+        if (typeof save !== 'string') return fail(res, 400, 'bad_save', 'That is not a Crownbound save.');
+        if (Buffer.byteLength(save, 'utf8') > maxSave) return fail(res, 413, 'too_large', 'That save is too large to keep.');
+        if (!Number.isInteger(base) || base < 0) return fail(res, 400, 'bad_request', 'A save is sent with the revision it stands on.');
+        if (typeof device !== 'string' || device.length > 40) return fail(res, 400, 'bad_request', 'The device’s name is too long.');
+        if (tx !== null && (typeof tx !== 'string' || !tx || tx.length > 80)) return fail(res, 400, 'bad_request', 'That request could not be read.');
         if (ops !== null) {
-          // The save is written first: were the log to fail now, this revision
-          // would only read as a whole save (which it also is) — never the
-          // other way about, a change on the log that no save holds.
-          let next = [...entries, { rev, at, device, tx, ops }].slice(-LOG_KEPT);
-          while (next.length > 1 && JSON.stringify(next).length > LOG_BYTES) next = next.slice(1);
-          try {
-            await db.set(`ch:${me.uid}`, JSON.stringify(next));
-            entry.log = next;
-          } catch (err) {
-            log('the change log could not be written for', me.uid, '-', err?.cause?.message ?? err?.message ?? err);
-          }
+          const plain = (o) => !!o && typeof o === 'object' && !Array.isArray(o) && JSON.stringify(o).length <= MAX_OP_BYTES;
+          if (!Array.isArray(ops) || ops.length < 1 || ops.length > MAX_OPS || !ops.every(plain)) return fail(res, 400, 'bad_ops', 'That list of changes could not be read.');
         }
-        send(res, 200, { ok: true, rev, at });
+        if (!looksLikeSave(save)) return fail(res, 400, 'bad_save', 'That is not a Crownbound save.');
+        const packed = GZ + (await gzip(Buffer.from(save, 'utf8'))).toString('base64');
+
+        await inTurn(me.uid, async () => {
+          if (gone.has(me.uid)) return noAuth(res);
+          try {
+            const meta = await metaOf(me.uid);
+            const entries = tx !== null || ops !== null ? await logOf(me.uid) : null;
+            // the same change sent twice (its answer was lost on the way) is done once
+            if (tx !== null && entries.some((e) => e.tx === tx)) return send(res, 200, { ok: true, rev: meta.rev, duplicate: true });
+            if (base !== meta.rev) {
+              return fail(res, 409, 'conflict', 'This save was changed somewhere else since you last had it.', { rev: meta.rev });
+            }
+            const rev = meta.rev + 1;
+            const at = new Date(now()).toISOString();
+            await db.set(`sv:${me.uid}`, JSON.stringify({ rev, at, device, save: packed }));
+            const entry = remember(me.uid, { meta: { rev, at, device }, log: entries ?? saves.get(me.uid)?.log });
+            if (ops !== null) {
+              // The save is written first: were the log to fail now, this revision
+              // would only read as a whole save (which it also is) — never the
+              // other way about, a change on the log that no save holds.
+              let next = [...entries, { rev, at, device, tx, ops }].slice(-LOG_KEPT);
+              while (next.length > 1 && JSON.stringify(next).length > LOG_BYTES) next = next.slice(1);
+              try {
+                await db.set(`ch:${me.uid}`, JSON.stringify(next));
+                entry.log = next;
+              } catch (err) {
+                log('the change log could not be written for', me.uid, '-', err?.cause?.message ?? err?.message ?? err);
+              }
+            }
+            send(res, 200, { ok: true, rev, at });
+          } catch (err) {
+            // The store failed somewhere in the writing — and a write that "failed"
+            // may yet have landed. What is remembered of this save is let go, to be
+            // read afresh from the store the next time anyone asks.
+            saves.delete(me.uid);
+            throw err;
+          }
+        });
       });
     },
   };
@@ -577,6 +671,8 @@ export function createAccounts({
     } catch (err) {
       if (res.headersSent) {
         res.end();
+      } else if (err?.slow) {
+        slowDown(res, err.slow);
       } else if (err?.store) {
         log('the store failed:', err.cause?.message ?? err.cause ?? err.message);
         fail(res, 503, 'store', 'Accounts cannot be reached just now. Try again in a minute.');
