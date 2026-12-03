@@ -61,7 +61,7 @@ export const ROOMS = {
       hello: 'I teach philosophy and the first class on world religions. I started in physics and kept asking why, until I landed here. Questions welcome.' },
     exhibits: [
       { name: 'the trolley model', text: 'Philippa Foot posed it in 1967: a runaway trolley will kill five people unless you divert it to a track where it kills one. Most say divert, yet most say do not push a man off a bridge to stop it. That gap is where ethics begins.' },
-      { name: 'the ship of Theseus', text: 'If you replace every plank of a ship one by one, is it still the same ship? Plutarch told the puzzle, and philosophers still use it to ask what keeps a person or a thing the same over time.' },
+      { name: 'the ship puzzle', text: 'If you replace every plank of a ship one by one, is it still the same ship? Plutarch told the puzzle, and philosophers still use it to ask what keeps a person or a thing the same over time.' },
     ],
     people: [
       { name: 'Jun', title: 'the graduate assistant', woman: false, at: 1,
@@ -75,7 +75,7 @@ export const ROOMS = {
     labNote: 'Glass cases of primary sources (letters, a ship’s ledger, a census page), a map chest, and a reading desk with cotton gloves; an archive intern is sorting boxes.',
     stations: ['the demonstration table', 'the source cases'],
     teacher: { name: 'Professor Dov Pakulski', short: 'Professor Pakulski', woman: false, subject: 'History',
-      about: 'Teaches the ancient, medieval and modern European courses and the research classes. Spent a decade in archives, and still gets a little thrill when a dusty box holds a surprise.',
+      about: 'Teaches the medieval and modern European courses and the research classes. Spent a decade in archives, and still gets a little thrill when a dusty box holds a surprise.',
       hello: 'I teach European history and research. I spent ten years in archives. Nothing beats a dusty box holding something nobody has read in ages.' },
     exhibits: [
       { name: 'the source cases', text: 'Historians call original records primary sources: letters, diaries, laws, photographs, receipts. These cases show a ship’s ledger, a census page and a private letter, each telling a different part of one town’s story.' },
@@ -92,7 +92,7 @@ export const ROOMS = {
     labNote: 'A circular room with a shelf of sacred texts, a case of prayer beads and lamps from many traditions, and a great calendar wheel; replicas only, each labeled; a curator’s assistant tends them.',
     stations: ['the demonstration table', 'the sacred shelf', 'the prayer case'],
     teacher: { name: 'Professor Anand Kolhatkar', short: 'Professor Kolhatkar', woman: false, subject: 'Religious Studies',
-      about: 'Teaches the study of religion as a scholar, not a believer for or against: texts, history, practice and how people actually live their faith. Has visited temples, mosques, synagogues and churches on four continents.',
+      about: 'Teaches religion as a scholar studies it, with no side taken: texts, history, practice and how people actually live their faith. Has visited temples, mosques, synagogues and churches on four continents.',
       hello: 'I study religion as a historian would: carefully, fairly, curious about every tradition. You need not believe anything to take this class.' },
     exhibits: [
       { name: 'the sacred shelf', text: 'Each text shown here is treated as its tradition treats it: a Torah scroll is read with a pointer and not touched, a Qur’an is kept raised, and the Guru Granth Sahib is given a seat of honor. These are study replicas.' },
@@ -111,7 +111,7 @@ export const ROOMS = {
     labNote: 'Easels in a circle under a skylight, a model’s stand with a draped chair, a pigment cabinet, a potter’s wheel and a kiln; a model sits for drawing, a technician tends the kiln.',
     stations: ['the demonstration table', 'the model’s stand', 'the kiln'],
     teacher: { name: 'Professor Nilufar Barzegar', short: 'Professor Barzegar', woman: true, subject: 'Visual Arts',
-      about: 'Teaches drawing, painting, sculpture, ceramics and digital art. A painter who came to teaching after her work sold and she realized she liked helping others see more than selling her own.',
+      about: 'Teaches drawing, painting, sculpture, ceramics and digital art. A painter who found she liked helping other people learn to see even more than selling her own work.',
       hello: 'I teach drawing, painting, clay and digital art. Nobody is born able to draw: seeing is a skill, and I can teach it. Bring patience.' },
     exhibits: [
       { name: 'the still-life table', text: 'Artists have arranged bowls, fruit and cloth to study light for centuries. A still life holds still, so you can take an hour to see exactly how light falls and where shadows turn cool or warm.' },
@@ -132,7 +132,7 @@ export const ROOMS = {
     labNote: 'A grand piano with its lid open to show the strings, a tuning fork stand, a corner of hand drums and a rack of student instruments; an accompanist is at the piano.',
     stations: ['the demonstration table', 'the piano', 'the drum corner'],
     teacher: { name: 'Professor Callum Fairbrother', short: 'Professor Fairbrother', woman: false, subject: 'Music',
-      about: 'Teaches theory, ear training, history and composition, and how to practice and perform. A cellist and a songwriter who plays in a Friday-night band in the village.',
+      about: 'Teaches theory, ear training, history and composition, and how to practice and perform. A cellist and songwriter who also plays guitar in a Friday-night band at a local café.',
       hello: 'I teach how music works and how to make it. I play cello by day and guitar in a band on Fridays. Everybody can learn to hear more than they do now.' },
     exhibits: [
       { name: 'the tuning fork', text: 'A tuning fork rings at one pitch. The standard orchestral A is 440 vibrations every second. Strike it and touch its stem to a tabletop: the whole table sings, because vibration travels through wood.' },
@@ -295,7 +295,7 @@ export const CLASSES = [
     id: 'rel203', code: 'REL 203', title: 'Religions of Asia', level: 'intermediate', room: 'kolhatkar', needs: ['rel101'],
     blurb: 'Hindu, Buddhist, Confucian, Daoist, Shinto, Sikh and Jain traditions: their stories, practices and how they have lived together and changed.',
     learn: ['Explain key ideas such as dharma, karma and nirvana', 'Describe how Buddhism spread across Asia', 'Compare Confucian and Daoist outlooks', 'Describe Asian religions in America'],
-    world: 'Yoga, meditation and festivals like Diwali and Lunar New Year come from these traditions, and are part of life in many U.S. towns.',
+    world: 'Yoga, meditation and festivals like Diwali and Vesak come from these traditions, and are part of life in many U.S. towns.',
     outline: ['Hindu traditions: gods, texts, yoga and devotion', 'The Buddha and the spread of Buddhism', 'Confucianism, Daoism and Shinto in East Asia', 'Sikhism, Jainism and Asian religions in America'],
   },
   {
@@ -366,7 +366,7 @@ export const CLASSES = [
   {
     id: 'thea101', code: 'THEA 101', title: 'Intro to Theater', level: 'basic', room: 'ibarguen', needs: [],
     blurb: 'How theater works and where it came from: the stage and the audience, great plays, and everyone who makes a show happen.',
-    learn: ['Describe the stages of theater history', 'Name the jobs behind a production', 'Read a play script', 'Write a short review of a performance'],
+    learn: ['Describe the main periods of theater history', 'Name the jobs behind a production', 'Read a play script', 'Write a short review of a performance'],
     world: 'Theater skills such as speaking, teamwork and staying calm under pressure serve in any career.',
     outline: ['What theater is: stage, audience and play', 'From Greek tragedy to the modern musical', 'Who makes a show: actor, director, designer, crew', 'Reading and reviewing a play'],
   },
@@ -504,7 +504,7 @@ export const PATHS = [
       'Show locally first: open calls, group shows, markets, co-ops, open mics and community theaters. Each credit builds your list.',
       'Apply for grants, residencies and fellowships. Real ones rarely charge more than a small fee, so be wary of any that ask for a lot.',
       'Treat it as a business. Keep records, price work to cover time and costs, and set aside tax: artists are usually self-employed and pay estimated tax quarterly.',
-      'Learn the basics of contracts and copyright. You own your work from the moment you make it; check your state’s rules on sales tax.',
+      'Learn contracts and copyright: you own your work once made, but registering it with the U.S. Copyright Office is what lets you sue. Check state sales tax.',
       'Keep a steady income too: teaching, commissions or part-time work. Many colleges ask for an MFA to teach, so check requirements.',
     ] },
   { id: 'curator', title: 'How to become a museum curator',

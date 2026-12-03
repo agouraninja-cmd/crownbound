@@ -50,7 +50,7 @@ import { CONFIG, rankProgress } from './state/config.js';
 import { initConsole } from './proving/console.js';
 import { millerAbed } from './scene/millerday.js';
 import { journey, secondsFor } from './ui/journey.js';
-import { inClass, speakingNow, notebookOpen } from './school/session.js';
+import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, classLab, classRoom, testing } from './school/session.js';
 import * as CATALOGUE from './school/catalogue.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
@@ -260,9 +260,11 @@ let travelling = false; // on the road between places (see "beyond the village",
 let place = 'village'; // where he is: 'village' (Brackenley, the east road and Hollin Cross — one world since 2026-12-03) or 'campus' (Highstrand)
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
 const abed = () => resting || homeward || spentPending;
-// the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road, or in class
+// the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road,
+// or the class has them (a test, or his hands on a note, the question box, the slate: classHoldsKeys — in class
+// otherwise he is free to stand, walk the room and look about while the lesson goes on)
 let deedLock = null; // a deed's time in force — the game covered (see "a deed's time", below)
-const keysWithheld = () => abed() || introPlaying() || visiting || travelling || inClass() || !!deedLock;
+const keysWithheld = () => abed() || introPlaying() || visiting || travelling || classHoldsKeys() || !!deedLock;
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
@@ -410,7 +412,14 @@ function stepSpent(dt) {
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
 const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || inClass() || notebookOpen() || !!deedLock);
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || classHoldsKeys() || notebookOpen() || !!deedLock);
+// In class the mouse is never locked to the scene: the speech box's replies want a pointer, and Esc must
+// leave the lesson (a lock would spend it). The eye is still his — hold the button and drag, or the arrows.
+{
+  const canvas = renderer.domElement;
+  const ask = canvas.requestPointerLock.bind(canvas);
+  canvas.requestPointerLock = (...a) => (inClass() ? Promise.resolve() : ask(...a));
+}
 orbitCam.setInterior(world.hovelInterior);
 // the eye stops at a neighbour's wall rather than pass behind it — or at a wall of Hollin Cross's
 const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.hollin.sight(x, y, z, dx, dy, dz, length));
@@ -572,6 +581,16 @@ const WAYMARKS = {
     },
     at: () => away?.halls?.[hallWay]?.door ?? { x: 21.4, z: -1, y: 0 },
     raise: 3.2,
+    where: 'campus',
+  },
+  // in class: the station a lab waits for him at (school/steps.js runLab → session.js classLab)
+  station: {
+    get label() {
+      const l = classLab()?.station?.label ?? 'the demonstration table';
+      return l.charAt(0).toUpperCase() + l.slice(1);
+    },
+    at: () => classLab()?.station ?? player.pos,
+    raise: 2.2,
     where: 'campus',
   },
 };
@@ -772,8 +791,10 @@ function promptScreenPos(a) {
 // the E prompt is on the very same thing, under a panel, and whenever the
 // keys are not his.
 function waymarkPlace() {
-  const w = WAYMARKS[waymark];
-  if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === waymark) return null;
+  // a lab waiting for him at a station of the room outranks every other waymark while it waits
+  const id = classLab()?.waiting && classLab().station ? 'station' : waymark;
+  const w = WAYMARKS[id];
+  if (!w || w.where !== place || !player.isEnabled() || promptFor?.id === id) return null;
   const at = w.at();
   const y = (at.y ?? groundHere(at.x, at.z)) + w.raise;
   camera.updateMatrixWorld();
@@ -1948,6 +1969,7 @@ function stepAway(dt) {
     const inCs = hallWay === 'cs' && player.pos.x > 24.2 && player.pos.x < 44 && Math.abs(player.pos.z + 1) < 15;
     if (atDoor || inCs) waymark = null;
   }
+  stepClass();
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), away.colliders);
@@ -1964,6 +1986,31 @@ function stepAway(dt) {
   if (place === 'campus') stepScholars(dt);
 }
 
+// A class in session (school/classroom.js): the keys are his whenever the class
+// does not hold them (session.js classHoldsKeys), so he may stand, walk the
+// room and look about while the lesson goes on; walking out of the room's box
+// pauses the lesson (his place kept). Through a test he stays in his chair.
+let classWasOn = false;
+function stepClass() {
+  const on = inClass();
+  if (!on) {
+    classWasOn = false;
+    return;
+  }
+  if (!classWasOn) classWasOn = true;
+  player.setEnabled(!isPanelOpen() && !keysWithheld());
+  if (testing() && player.mode !== 'desk' && player.desk === null) {
+    // (never: a test is begun only seated, and the keys are held through it)
+  }
+  const c = away?.classrooms?.[classRoom()];
+  const b = c?.box;
+  if (!b || testing()) return;
+  const p = player.pos;
+  const M = 0.3;
+  const out = p.x < b.minX - M || p.x > b.maxX + M || p.z < b.minZ - M || p.z > b.maxZ + M || p.y < (b.minY ?? -Infinity) - 1 || p.y > (b.maxY ?? Infinity) + 0.5;
+  if (out) schoolUi?.pauseClass?.();
+}
+
 // the counselor and the professors: breathing, turned to him when he is near, their lips moving as they speak
 const headAt = { x: 0, y: 0, z: 0 };
 function stepScholars(dt) {
@@ -1976,10 +2023,27 @@ function stepScholars(dt) {
   for (const [room, t] of Object.entries(away.teachers)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
   const L = away.library?.librarian;
   if (L) L.update(dt, { gaze: near(L, 8) ? headAt : null, speak: librarianSpeaking });
+  // in a lab, the room's own people turn to watch him at the station (a peak's hall: place.people)
+  const lab = classLab();
+  if (lab?.station && !lab.waiting && Array.isArray(away.people)) {
+    labGaze.x = lab.station.x;
+    labGaze.y = (lab.station.y ?? player.pos.y) + 1.0;
+    labGaze.z = lab.station.z;
+    for (const p of away.people) if (p.room === lab.room) p.watch = labGaze;
+  } else if (Array.isArray(away.people)) for (const p of away.people) if (p.watch) p.watch = null;
 }
+const labGaze = { x: 0, y: 0, z: 0 };
 
 // the nearest thing E would do here, on his own floor
 function nearestAway() {
+  const cls = classRoom(); // the room a class is in session in, or null
+  // a lab waiting at a station: E walks him there (from his chair too)
+  const lab = classLab();
+  if (lab?.waiting && lab.station && !testing()) {
+    const st = lab.station;
+    if (Math.hypot(player.pos.x - st.x, player.pos.z - st.z) > (st.radius ?? 1.3)) return { id: 'lab-go', label: `go to ${st.label}`, x: st.x, z: st.z, y: st.y ?? player.pos.y, raise: 1.8 };
+  }
+  if (cls && player.mode === 'desk') return null; // seated in class: E is the speech box's
   if (player.mode === 'desk' && seatedRoom) return { id: 'desk-again', label: 'another lesson <span class="muted">(W A S D — stand up)</span>', x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
   if (player.mode === 'desk' && seatedAt) return { id: 'seat-again', label: `${seatedAt.kind === 'carrel' ? 'study' : 'use the computer'} <span class="muted">(W A S D — stand up)</span>`, x: player.pos.x, z: player.pos.z, y: player.pos.y, raise: 1.6 };
   let best = null;
@@ -1988,6 +2052,9 @@ function nearestAway() {
     if (s.off) continue;
     if (s.y !== undefined && Math.abs(player.pos.y - s.y) > 1.3) continue;
     if (s.id === 'horse' && !ownsHorse()) continue;
+    // in class: the professor is asked with Q (she is teaching); a desk of another room is not his to take
+    if (cls && s.kind === 'teacher' && s.room === cls) continue;
+    if (cls && s.kind === 'desk' && s.room !== cls) continue;
     // the road he came in by is not offered back to him till he has walked away from where he was set down
     if (s.id === 'gate' && arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) < 3) continue;
     const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
@@ -2001,6 +2068,7 @@ function nearestAway() {
 }
 
 function spotLabel(s) {
+  if (s.kind === 'desk' && classRoom() === s.room) return 'sit back down';
   if (s.id === 'counselor') return metProfessor('counselor') ? `talk with ${COUNSELOR.name}` : 'talk with the counselor';
   if (s.kind === 'teacher') return `talk with ${teacherName(s.room)}`;
   if (s.id === 'dealer') return 'talk with the horse dealer';
@@ -2034,6 +2102,54 @@ function actAway(a) {
   else if (a.id === 'seat-again') useLibrarySeat();
   else if (a.kind === 'printer') collectPaper(a.index);
   else if (a.id === 'librarian') talkWithLibrarian();
+  else if (a.id === 'lab-go') walkToStation();
+  else if (a.kind === 'exhibit') readExhibit(a);
+  else if (a.kind === 'person') talkWithPerson(a);
+}
+
+// ---------- in class: the station, the room's displays and people ----------
+
+// E at a lab's call: he is walked to the station (up from his chair first), by a way round the room's
+// desks on his own floor; a movement key takes the walk back from him
+function walkToStation() {
+  const st = classLab()?.station;
+  if (!st) return;
+  player.leaveDesk?.();
+  showPrompt(null);
+  const floorY = st.y ?? player.pos.y;
+  const solid = away.colliders.filter((c) => c.y0 === undefined || (c.y0 < floorY + 1.6 && c.y1 > floorY + 0.1));
+  let points = null;
+  try {
+    points = planPath(solid, { x: player.pos.x, z: player.pos.z }, { x: st.x, z: st.z });
+  } catch {
+    points = null;
+  }
+  walkRoute(points?.length ? points : [{ x: st.x, z: st.z }], () => player.faceToward(st.x + Math.sin(st.facing ?? 0), st.z + Math.cos(st.facing ?? 0)), { yields: true });
+}
+
+// a display he walks up to (an orrery, a model, a plaque): its words on a small card. In class the
+// lesson goes on behind it; out of class the keys wait while it is read.
+function readExhibit(a) {
+  const card = { title: a.title ?? a.label, text: a.text ?? '' };
+  if (inClass()) schoolUi?.roomCard?.(card);
+  else overlay(() => schoolUi.roomCard(card));
+}
+
+// someone in a room (an assistant at a station, a lab keeper): a few words. In class, on a card, the
+// lesson going on; out of class, a talk in the speech box, turned to them.
+function talkWithPerson(a) {
+  const who = a.name ?? a.title ?? a.label ?? 'Someone';
+  const lines = a.lines?.length ? a.lines : ['Hello.'];
+  if (inClass()) {
+    schoolUi?.roomCard?.({ title: who, sub: a.name && a.title ? a.title : '', lines });
+    return;
+  }
+  const face = a.person ?? { x: a.x, z: a.z };
+  talkTo(face, () =>
+    runTalk(async (t) => {
+      for (const line of lines) await t.say(who, line);
+    }, { you: () => heroName() || 'You' })
+  );
 }
 
 // ---------- the Library under the Falls ----------
@@ -2195,6 +2311,13 @@ async function sitForClass(spot) {
   const seat = c.seats[spot.seat];
   if (!player.sitAtDesk({ ...seat })) return;
   seatedRoom = spot.room;
+  seatedAt = null;
+  if (inClass()) {
+    // back in his chair in the class in session: the lesson simply goes on
+    orbitCam.glideTo((seat.facing ?? Math.PI / 2) + Math.PI, 0.12, 0.8);
+    orbitCam.setGaze(0.95);
+    return;
+  }
   if (waymark === 'hall') waymark = null;
   showPrompt(null);
   orbitCam.glideTo((seat.facing ?? Math.PI / 2) + Math.PI, 0.12, 0.8); // the eye behind him, toward the board (the desk's own facing)
@@ -2205,13 +2328,65 @@ async function sitForClass(spot) {
   if (player.mode === 'desk' && !isPanelOpen() && !visiting && !travelling) runClass(spot.room);
 }
 
-async function runClass(room) {
+// the eye brought round behind him at his desk, to the board (a test begins; he sits back down)
+function deskView() {
+  const f = player.desk?.facing ?? Math.PI / 2;
+  orbitCam.glideTo(f + Math.PI, 0.12, 0.6);
+  orbitCam.zoomTo(3);
+  orbitCam.setGaze(0.95);
+}
+
+// a desk of the room nearest him, walked to and sat at (the final test, asked for standing)
+function seatInRoom(room) {
+  const c = away?.classrooms?.[room];
+  if (!c?.seats?.length) return Promise.resolve(false);
+  if (player.mode === 'desk' && seatedRoom === room) return Promise.resolve(true);
+  const i = c.seats.map((s, k) => [Math.hypot(s.x - player.pos.x, s.z - player.pos.z), k]).sort((a, b) => a[0] - b[0])[0][1];
+  const seat = c.seats[i];
+  return new Promise((resolve) => {
+    player.leaveDesk?.();
+    const floorY = c.y ?? player.pos.y;
+    const solid = away.colliders.filter((k) => k.y0 === undefined || (k.y0 < floorY + 1.6 && k.y1 > floorY + 0.1));
+    let points = null;
+    try {
+      points = planPath(solid, { x: player.pos.x, z: player.pos.z }, { x: seat.x, z: seat.z });
+    } catch {
+      points = null;
+    }
+    walkRoute(points?.length ? points : [{ x: seat.x, z: seat.z }], () => {
+      const ok = player.sitAtDesk({ ...seat });
+      if (ok) {
+        seatedRoom = room;
+        deskView();
+      }
+      resolve(ok);
+    }, { yields: true });
+    // (a movement key takes the walk back: then no seat)
+    setTimeout(() => resolve(player.mode === 'desk'), 20000);
+  });
+}
+
+async function runClass(room, begin = null) {
   if (inClass() || !away?.classrooms?.[room]) return;
   showPrompt(null);
   orbitCam.unlock();
-  player.setEnabled(false);
   try {
-    await schoolUi.holdClass({ room, classroom: away.classrooms[room], scholar: away.teachers[room], openSlate, logDeed: logLessonDeed });
+    const run = schoolUi.holdClass({
+      room,
+      classroom: away.classrooms[room],
+      scholar: away.teachers[room],
+      openSlate,
+      logDeed: logLessonDeed,
+      where: () => player.pos,
+      seated: () => player.mode === 'desk' && seatedRoom === room,
+      seat: () => seatInRoom(room),
+      deskView,
+      // the speech box has E unless the game has something at hand for it (a desk to sit back down at, a display)
+      takesE: () => !promptFor,
+      begin,
+    });
+    player.setEnabled(!isPanelOpen() && !keysWithheld()); // (the class in hand: his keys, unless it holds them)
+    await run;
   } catch (e) {
     console.error('[class] the lesson stopped:', e);
     toast('The lesson stopped short. Your place is kept — sit down again to go on.', 'grim');

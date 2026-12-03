@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mesh, makeRng, tone, roughen, setSway, paint, bake } from '../meshUtils.js';
-import { glowSprite, softDotTexture } from '../sprites.js';
+import { glowSprite } from '../sprites.js';
 
 // @@CATALOGUE@@
 
@@ -379,8 +379,9 @@ export function shelf(o = {}) {
       } else if (kind === 'jars') {
         const r = 0.05 + rng() * 0.025;
         const tall = Math.min(gap - 0.1, 0.14 + rng() * 0.1);
-        put(g, cyl(r * 0.9, r, tall, 5), pick(rng, JAR_COLOURS), { x: x + r, y: top + tall / 2, z: 0.03, ry: rng() * 3, shadow: false });
-        put(g, cyl(r * 0.62, r * 0.62, 0.03, 5), rng() < 0.5 ? C.linen : 0x8a6a4a, { x: x + r, y: top + tall + 0.015, z: 0.03, shadow: false });
+        // (open-ended: the shelf hides its foot and the lid its mouth — a shelf of jars was a thousand triangles)
+        put(g, cyl(r * 0.9, r, tall, 5, true), pick(rng, JAR_COLOURS), { x: x + r, y: top + tall / 2, z: 0.03, ry: rng() * 3, shadow: false });
+        put(g, box(r * 1.3, 0.03, r * 1.3), rng() < 0.5 ? C.linen : 0x8a6a4a, { x: x + r, y: top + tall + 0.015, z: 0.03, ry: rng(), shadow: false });
         x += r * 2 + 0.05 + rng() * 0.07;
       } else if (kind === 'boxes') {
         const run = Math.min(end - x, 0.18 + rng() * 0.2);
@@ -389,9 +390,10 @@ export function shelf(o = {}) {
         x += run + 0.04 + rng() * 0.08;
       } else {
         // scrolls: laid on their sides, their ends toward the room, in a heap of three
-        const r = 0.035;
-        for (const [dx, dy] of [[0, 0], [r * 2.1, 0], [r * 1.05, r * 1.8]]) put(g, cyl(r, r, 0.26, 5), jitter(rng, C.parchment, 0.06), { x: x + r + dx, y: top + r + dy, z: 0.02, rx: HALF, shadow: false });
-        x += r * 4.2 + 0.06 + rng() * 0.1;
+        const r = 0.04;
+        const heap = rng() < 0.5 ? [[0, 0], [r * 2.1, 0], [r * 1.05, r * 1.8]] : [[0, 0], [r * 2.1, 0]];
+        for (const [dx, dy] of heap) put(g, cyl(r, r, 0.26, 4), jitter(rng, C.parchment, 0.06), { x: x + r + dx, y: top + r + dy, z: 0.02, rx: HALF, ry: Math.PI / 4, shadow: false });
+        x += r * 4.2 + 0.14 + rng() * 0.14;
       }
     }
   }
@@ -900,9 +902,6 @@ export function lanternString(o = {}) {
   const lit = [];
   const glows = [];
   const bodies = [];
-  const haloAt = [];
-  const haloHue = [];
-  const c = new THREE.Color();
   for (let i = 1; i <= n; i++) {
     const [x, y] = pts[i];
     const hue = shades[(i - 1) % shades.length];
@@ -917,33 +916,30 @@ export function lanternString(o = {}) {
     if (glow) bodies.push(paint(body.toNonIndexed(), hue));
     else put(g, body, hue, { shadow: false });
     glows.push({ x, y: cy, z: 0, color: hue, size: 1.1 });
-    haloAt.push(x, cy, 0);
-    c.set(hue);
-    haloHue.push(c.r, c.g, c.b);
   }
   if (glow) {
+    // every lantern's body in one unlit mesh; a halo each (the kit folds a peak's halos into one cloud of points)
     const merged = new THREE.BufferGeometry();
     for (const name of ['position', 'normal', 'color']) {
-      const size = 3;
-      const all = new Float32Array(bodies.reduce((sum, b) => sum + b.attributes[name].count * size, 0));
+      const all = new Float32Array(bodies.reduce((sum, b) => sum + b.attributes[name].count * 3, 0));
       let at = 0;
       for (const b of bodies) {
         all.set(b.attributes[name].array, at);
-        at += b.attributes[name].count * size;
+        at += b.attributes[name].count * 3;
       }
-      merged.setAttribute(name, new THREE.BufferAttribute(all, size));
+      merged.setAttribute(name, new THREE.BufferAttribute(all, 3));
     }
     const lamps = new THREE.Mesh(merged, UNLIT);
     lamps.userData.glow = true;
     g.add(lamps);
-    const dots = new THREE.BufferGeometry();
-    dots.setAttribute('position', new THREE.Float32BufferAttribute(haloAt, 3));
-    dots.setAttribute('color', new THREE.Float32BufferAttribute(haloHue, 3));
-    const halos = new THREE.Points(dots, new THREE.PointsMaterial({ map: softDotTexture(), size: 1.5, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    halos.name = 'halo';
-    halos.userData.opacity = 0.5;
-    g.add(halos);
-    lit.push(halos);
+    for (const f of glows) {
+      const sprite = glowSprite(f.color, f.size, 0.5);
+      sprite.position.set(f.x, f.y, f.z);
+      sprite.name = 'halo';
+      sprite.userData.opacity = 0.5;
+      g.add(sprite);
+      lit.push(sprite);
+    }
   }
   return done(g, o, { h: h + 0.3, lit, glows, solids: posts ? [{ x: -len / 2, z: 0, r: 0.1 }, { x: len / 2, z: 0, r: 0.1 }] : [] });
 }

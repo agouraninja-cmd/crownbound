@@ -113,3 +113,42 @@ export function rightTranslation(typed, translate) {
   const mine = read(typed);
   return !!mine && accept.some((a) => read(a) === mine);
 }
+
+// ---------- a phrase said aloud ----------
+//
+// heardClose(heard, text) — what the browser's speech recognition made of his
+// words, against the phrase he was asked to say. Read as a translation is
+// (plainSentence: no case, sentence marks or accents — and, in a script
+// written without spaces, no spaces either), it passes when it is the phrase,
+// holds the phrase whole, or is close to it: at least three quarters of its
+// letters the same, by the edit distance. A recognizer mishears a learner's
+// accent, and the point is that he said it, not that a machine was sure.
+
+// how many single letters must change to turn a into b (Levenshtein)
+export function editDistance(a, b) {
+  const s = [...String(a)];
+  const t = [...String(b)];
+  let prev = Array.from({ length: t.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= s.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= t.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[t.length];
+}
+
+export const CLOSE_ENOUGH = 0.75;
+
+export function heardClose(heard, text) {
+  const spaced = !otherScript(text) || /[\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Hangul}\p{Script=Hebrew}\p{Script=Greek}]/u.test(text);
+  const read = (s) => {
+    const plain = plainSentence(s, true);
+    return spaced ? plain : plain.replace(/\s+/g, '');
+  };
+  const mine = read(heard);
+  const want = read(text);
+  if (!mine || !want) return false;
+  if (mine === want || (` ${mine} `).includes(` ${want} `) || (!spaced && mine.includes(want))) return true;
+  const longest = Math.max([...mine].length, [...want].length);
+  return 1 - editDistance(mine, want) / longest >= CLOSE_ENOUGH;
+}

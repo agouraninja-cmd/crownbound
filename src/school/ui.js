@@ -3,7 +3,11 @@
 // are most of the school's weight — a file a class, each fetched when it is
 // wanted (lessonLoader.js: await loadLessons / loadLesson, then lessonsOf /
 // lessonById answer at once; lessonCount / lessonIds never wait).
-export { holdClass } from './classroom.js';
+export { holdClass, pauseClass, jumpToLab, classInSession } from './classroom.js';
+// the classroom's runtime (RUNTIME §2): an exhibit's or a person's card while a class goes on, a problem's
+// sheet open, how far he is through a class (one reckoning: finished = every lesson heard + its test passed)
+export { roomCard, solveOpen } from './steps.js';
+export { finishedClass, classProgress, passMarkFor, drawTest } from './progress.js';
 export { loadLessons, loadLesson, loadAll, lessonById, lessonsOf, examOf, lessonCount, lessonIds, classOfLesson } from './lessons/index.js';
 export { counsel, counselorTalk } from './counselorTalk.js';
 export { openNotebook, openCatalogue, notebookMarkdown, loadNotebook } from './notebook.js';

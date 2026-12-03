@@ -9,6 +9,10 @@
 // display that a student can walk up to and read, and its `people` are who else
 // is in the room, at which station.
 //
+// Basic classes are all downstairs: with two rooms a floor and four subjects in the
+// Agora, the psychology lab also teaches the first sociology class and the crime
+// scene room the first class on government.
+//
 // Hosts the shared classes psy101, soc101, comm101, pols101, cj101, jour101.
 // Borrows (by id, from other files): math103, law101, law202.
 //
@@ -36,8 +40,8 @@ export const ROOMS = {
     labNote: 'A bright testing room with a table and two chairs, and a one-way glass wall with a dim observation booth behind it, shelves of cards and a brain model.',
     stations: ['the demonstration table', 'the one-way glass', 'the testing table'],
     teacher: { name: 'Professor Anneliese Sjoberg', short: 'Professor Sjoberg', woman: true, subject: 'Psychology',
-      about: 'Runs the Commons’ observation lab and teaches psychology from the first class to the last. She studied how toddlers learn to share, and still keeps a jar of stickers on her desk.',
-      hello: 'I study how children learn to share. Here you will watch people, test ideas and see that psychology is a science. Bring good questions.' },
+      about: 'Runs the Commons’ observation lab and teaches psychology, plus the first sociology class, since the two sciences share methods. She studied how toddlers learn to share, and keeps a jar of stickers on her desk.',
+      hello: 'I study how children learn to share. Here you watch people and test ideas. I teach intro sociology too. Bring good questions.' },
     exhibits: [
       { name: 'the one-way glass', text: 'A one-way mirror only works when one side is bright and the other dark. Labs use it so children and adults behave naturally while researchers watch and take notes.' },
       { name: 'the stroop cards', text: 'Name the ink color of each word, not the word. When the word RED is printed in blue ink, most people slow down. John Ridley Stroop described this clash of automatic and deliberate thinking in 1935.' },
@@ -53,11 +57,11 @@ export const ROOMS = {
     labNote: 'A staged room with a tipped chair, chalk marks and numbered evidence markers, a bench of fingerprint cards, bags and casts, and a technician at work.',
     stations: ['the demonstration table', 'the staged scene', 'the evidence bench'],
     teacher: { name: 'Professor Renata Ostrowski', short: 'Professor Ostrowski', woman: true, subject: 'Criminal Justice',
-      about: 'Spent twenty years as a detective and a crime scene supervisor before teaching. She is calm, careful and quick to say that the evidence decides, not a hunch.',
-      hello: 'I was a detective for twenty years. In here we work a scene the way it is really done: slowly, in order, and writing everything down.' },
+      about: 'Spent twenty years as a detective and a crime scene supervisor before teaching. She also teaches the first class on government, since police and courts are government at work, and she is quick to say that the evidence decides, not a hunch.',
+      hello: 'I was a detective for twenty years. Here we work a scene slowly and in order. I teach intro government too: police and courts are part of it.' },
     exhibits: [
-      { name: 'the fingerprint cards', text: 'Every fingerprint falls into one of three broad patterns: loops, whorls or arches. About two thirds are loops. Examiners compare small details inside the pattern, not just its shape.' },
-      { name: 'the evidence bags', text: 'Evidence goes into sealed bags, each signed and dated. Damp items go in paper, not plastic, since plastic traps moisture and breaks down DNA. Every handoff is logged as a chain of custody.' },
+      { name: 'the fingerprint cards', text: 'Every fingerprint falls into one of three broad patterns: loops, whorls or arches. Roughly 60 to 65 percent are loops. Examiners compare small details inside the pattern, not just its shape.' },
+      { name: 'the evidence bags', text: 'Evidence goes into sealed bags, each signed and dated. Damp items go in paper, not plastic, since plastic traps moisture, which lets mold grow and breaks down DNA. Every handoff is logged as a chain of custody.' },
       { name: 'the shoe-print cast', text: 'A shoe print in soft earth is poured with dental stone, which hardens into a copy. It can show the size, the sole pattern and the wear, which may tie one shoe to a scene.' },
     ],
     people: [
@@ -70,11 +74,11 @@ export const ROOMS = {
     labNote: 'A horseshoe of benches around a central lectern, a ballot table with a locked box, a wall map of voting districts and a student at the lectern rehearsing.',
     stations: ['the demonstration table', 'the lectern', 'the ballot table'],
     teacher: { name: 'Professor Ilhan Barutcu', short: 'Professor Barutcu', woman: false, subject: 'Political Science',
-      about: 'Worked on a city council campaign and later a legislature’s staff before teaching. He likes to run a mock vote at the end of a hard debate and then make everyone argue the other side.',
-      hello: 'I once worked for a city council. Here we debate, vote and study how power really works. I will make you argue the side you dislike.' },
+      about: 'Worked on a city council campaign and later a legislature’s staff before teaching. He also teaches the ethics of public service, and likes to end a hard debate with a mock vote and then make everyone argue the other side.',
+      hello: 'I once worked for a city council. Here we debate, vote and study power, and I teach public service ethics. You will argue the side you dislike.' },
     exhibits: [
       { name: 'the ballot box', text: 'The secret ballot, where nobody can see how you voted, came from Australia in the 1850s. The United States adopted it widely in the late 1880s to stop buying and pressuring votes.' },
-      { name: 'the district map', text: 'Drawing district lines to help one party is called gerrymandering. It is named for Elbridge Gerry, whose 1812 Massachusetts district was said to look like a salamander.' },
+      { name: 'the district map', text: 'Drawing district lines to help one party is called gerrymandering. The word dates from 1812, when a district drawn under Massachusetts governor Elbridge Gerry was said to look like a salamander.' },
       { name: 'the federalist papers', text: 'Eighty-five essays signed Publius, written by Hamilton, Madison and Jay in 1787 and 1788, urged New York to ratify the Constitution. They are still used to explain what its authors meant.' },
     ],
     people: [
@@ -85,8 +89,8 @@ export const ROOMS = {
     name: 'the Community Room', hall: 'agora', floor: 1,
     stations: ['the demonstration table', 'the survey wall'],
     teacher: { name: 'Professor Luz Echeverri', short: 'Professor Echeverri', woman: true, subject: 'Sociology',
-      about: 'A sociologist who also trained as a community psychologist, and who spent years running neighborhood surveys. She asks students to notice a pattern in their own street before every class.',
-      hello: 'I ran neighborhood surveys for years. Sociology starts with noticing patterns in ordinary life. Look at your own street, then we will ask why.' },
+      about: 'A sociologist who also trained as a community psychologist, so she teaches the community side of psychology too. She ran neighborhood surveys for years and asks students to notice a pattern in their own street before every class.',
+      hello: 'I ran neighborhood surveys for years. Sociology starts with noticing patterns in ordinary life. Look at your own street, then we ask why.' },
     exhibits: [
       { name: 'the neighborhood map', text: 'In the 1920s Chicago sociologists mapped the city in rings around its center and found that crime, income and housing followed a pattern. It started a long study of how place shapes lives.' },
       { name: 'the survey wall', text: 'A random sample of about a thousand people gives a margin of error near three percentage points. Size is not the point; picking people at random is what makes a survey honest.' },
@@ -148,7 +152,7 @@ export const ROOMS = {
 };
 
 export const CLASSES = [
-  // ---- Psychology (the Observation Lab; psy304 in the Community Room) ----
+  // ---- Psychology (the Observation Lab; PSY 301 and 304 in the Community Room) ----
   { id: 'psy101', code: 'PSY 101', title: 'Intro to Psychology', level: 'basic', room: 'sjoberg', needs: [],
     outline: ['How psychologists know what they know', 'The brain, the senses and behavior', 'Learning, memory and thinking', 'Emotion, motivation and mental health'],
     blurb: 'A first look at the science of mind and behavior: how we study people, how the brain works, and how we learn, remember, feel and change.',
@@ -169,7 +173,7 @@ export const CLASSES = [
     blurb: 'How to design, run and report a psychology study: hypotheses, experiments versus correlations, measures, samples, ethics and results.',
     learn: ['Turn an idea into a testable hypothesis', 'Pick between an experiment and a survey', 'Explain consent, ethics and bias', 'Read a results section and spot weak evidence'],
     world: 'Marketing, health, schools and tech teams all test ideas. People who can judge evidence are the ones trusted with decisions.' },
-  { id: 'psy301', code: 'PSY 301', title: 'Abnormal Psychology', level: 'advanced', room: 'sjoberg', needs: ['psy101'],
+  { id: 'psy301', code: 'PSY 301', title: 'Abnormal Psychology', level: 'advanced', room: 'echeverri', needs: ['psy101'],
     outline: ['What counts as a disorder, and who decides', 'Anxiety, mood and trauma disorders', 'Psychosis, personality and other conditions', 'Treatments and how they are tested'],
     blurb: 'How mental disorders are defined, diagnosed and treated: anxiety, depression, trauma, psychosis and personality conditions, with respect for the people who live with them.',
     learn: ['Explain how disorders are defined and diagnosed', 'Describe the main anxiety and mood disorders', 'Compare therapy, medication and combined care', 'Talk about mental illness without stigma'],
@@ -190,7 +194,7 @@ export const CLASSES = [
     learn: ['Practice reflective listening', 'Compare cognitive-behavioral and person-centered therapy', 'Explain confidentiality and its limits', 'Plan a small prevention program'],
     world: 'Counselors, social workers, teachers, and many managers use these skills. It is also the first step toward graduate training in therapy.' },
 
-  // ---- Criminal Justice (the Crime Scene Room) ----
+  // ---- Criminal Justice (the Crime Scene Room; CJ 303 in the Council Chamber) ----
   { id: 'cj101', code: 'CJ 101', title: 'Intro to Criminal Justice', level: 'basic', room: 'ostrowski', needs: [],
     outline: ['The three parts: police, courts, corrections', 'How a case moves from arrest to trial', 'Crime, victims and the numbers', 'Fairness, rights and reform'],
     blurb: 'An overview of the American justice system: how police, courts and corrections work, how a case moves through them, and the debates about fairness.',
@@ -221,14 +225,14 @@ export const CLASSES = [
     blurb: 'How an investigation is really done: scene work, evidence and chain of custody, forensic tests, witness interviews and building a case that holds up.',
     learn: ['Secure, photograph and sketch a scene', 'Collect and package evidence properly', 'Explain what forensic tests can and cannot show', 'Plan a lawful witness interview'],
     world: 'Detectives, crime scene technicians and lab analysts do this work, and it is why real cases look less like television.' },
-  { id: 'cj303', code: 'CJ 303', title: 'Ethics & Professional Practice in CJ', level: 'advanced', room: 'ostrowski', needs: ['cj101'],
+  { id: 'cj303', code: 'CJ 303', title: 'Ethics & Professional Practice in CJ', level: 'advanced', room: 'barutcu', needs: ['cj101'],
     outline: ['Ethics, duty and the oath', 'Corruption, bias and speaking up', 'Report writing and testifying', 'Stress, wellness and a lasting career'],
     blurb: 'The habits of a good justice professional: honesty, restraint, writing a clear report, testifying and staying healthy in a hard job.',
     learn: ['Apply an ethical framework to a hard case', 'Recognize and report misconduct', 'Write a clear, factual incident report', 'Plan for stress and long-term wellness'],
     world: 'Careers in justice depend on trust, and trust is lost in one bad report or one shortcut. This class builds the habits that last.' },
 
-  // ---- Political Science (the Council Chamber) ----
-  { id: 'pols101', code: 'POLS 101', title: 'Intro to Government & Politics', level: 'basic', room: 'barutcu', needs: [],
+  // ---- Political Science (the Council Chamber; POLS 101 downstairs in the Crime Scene Room) ----
+  { id: 'pols101', code: 'POLS 101', title: 'Intro to Government & Politics', level: 'basic', room: 'ostrowski', needs: [],
     outline: ['Power, states and governments', 'Constitutions, rights and the rule of law', 'Elections, parties and interest groups', 'How a bill really becomes a law'],
     blurb: 'A first look at how governments work: power and legitimacy, constitutions and rights, elections, parties and how a bill becomes a law.',
     learn: ['Explain what a state is and why people obey it', 'Compare democracies and other systems', 'Describe how elections and parties work', 'Trace a bill through a legislature'],
@@ -264,8 +268,8 @@ export const CLASSES = [
     learn: ['Turn a political hunch into a testable question', 'Judge a poll by its sample and wording', 'Read a table or chart of political data', 'Write a short research paper'],
     world: 'Campaigns, newsrooms and policy shops hire people who can read the numbers and say what they really show.' },
 
-  // ---- Sociology (the Community Room) ----
-  { id: 'soc101', code: 'SOC 101', title: 'Intro to Sociology', level: 'basic', room: 'echeverri', needs: [],
+  // ---- Sociology (the Community Room; SOC 101 downstairs in the Observation Lab) ----
+  { id: 'soc101', code: 'SOC 101', title: 'Intro to Sociology', level: 'basic', room: 'sjoberg', needs: [],
     outline: ['Seeing the social world: the sociological eye', 'Culture, groups and socialization', 'Inequality: class, race and gender', 'Institutions: family, school, work'],
     blurb: 'A first look at how society shapes people: culture, groups, inequality and the institutions of family, school, work and government.',
     learn: ['Explain how social forces shape personal choices', 'Describe culture and socialization', 'Name major forms of inequality', 'Spot patterns in everyday social life'],
@@ -365,25 +369,25 @@ export const MAJORS = [
   { id: 'psychology', name: 'Psychology', hallId: 'agora', open: true,
     about: 'The science of the mind and behavior, from the brain to the group, with a research base for graduate work.',
     likes: ['why', 'people', 'care', 'puzzle'],
-    degree: ['psy101', 'math103', 'psy203', 'psy201', 'psy202', 'psy301', 'psy302', 'psy303', 'psy304'],
+    degree: ['psy101', 'math103', 'psy201', 'psy202', 'psy203', 'psy301', 'psy302', 'psy303', 'psy304'],
     minor: ['psy101', 'psy201', 'psy202', 'psy301', 'psy302'],
     careers: ['Case manager', 'Human resources specialist', 'Market researcher', 'Behavioral technician', 'Counselor (after a master’s)'] },
   { id: 'sociology', name: 'Sociology', hallId: 'agora', open: true,
     about: 'How groups, inequality and institutions shape lives, and how to study them with evidence.',
     likes: ['why', 'people', 'justice', 'numbers'],
-    degree: ['soc101', 'psy101', 'soc201', 'soc202', 'soc203', 'math103', 'soc301', 'soc302'],
+    degree: ['soc101', 'psy101', 'soc201', 'soc202', 'math103', 'soc203', 'soc301', 'soc302'],
     minor: ['soc101', 'soc201', 'soc202', 'soc301', 'soc302'],
     careers: ['Social services case worker', 'Community organizer', 'Survey researcher', 'Policy analyst', 'Nonprofit program coordinator'] },
   { id: 'polisci', name: 'Political Science', hallId: 'agora', open: true,
     about: 'Government, power and policy at home and abroad: how decisions are made and how to argue about them.',
     likes: ['lead', 'words', 'justice', 'why'],
-    degree: ['pols101', 'math103', 'pols201', 'pols202', 'pols203', 'pols303', 'pols301', 'pols302', 'law101'],
+    degree: ['pols101', 'law101', 'pols201', 'pols202', 'pols203', 'math103', 'pols303', 'pols301', 'pols302'],
     minor: ['pols101', 'pols201', 'pols202', 'pols203', 'pols301'],
-    careers: ['Legislative aide', 'Policy analyst', 'Campaign manager', 'Foreign service officer', 'Paralegal or law student'] },
+    careers: ['Legislative aide', 'Policy analyst', 'Campaign manager', 'Foreign service officer', 'Paralegal'] },
   { id: 'criminaljustice', name: 'Criminal Justice', hallId: 'agora', open: true,
     about: 'Police, courts and corrections: how the justice system works, why crime happens and how cases are built.',
     likes: ['justice', 'people', 'puzzle', 'care'],
-    degree: ['cj101', 'soc101', 'cj201', 'cj202', 'cj203', 'law202', 'cj301', 'math103', 'cj302', 'cj303'],
+    degree: ['cj101', 'soc101', 'cj201', 'cj202', 'cj203', 'law101', 'law202', 'math103', 'cj301', 'cj302', 'cj303'],
     minor: ['cj101', 'cj201', 'cj202', 'cj203', 'cj301'],
     careers: ['Police officer', 'Probation officer', 'Crime scene technician', 'Federal agent', 'Victim advocate'] },
   { id: 'communication', name: 'Communication & Public Speaking', hallId: 'herald', open: true,
@@ -405,20 +409,20 @@ export const PATHS = [
     'Earn a bachelor’s degree, usually in psychology, with classes in statistics and research methods. It takes about four years.',
     'Choose a route. A licensed psychologist needs a doctorate; a therapist can practice with a master’s degree. Each route has its own license.',
     'Doctoral route: a PhD (research) or PsyD (practice), usually five to seven years. Choose a program accredited by the American Psychological Association.',
-    'Complete a full-time supervised internship, about a year, during or at the end of the doctorate, then supervised postdoctoral hours. Check your state’s total.',
-    'Pass the national Examination for Professional Practice in Psychology (EPPP), plus any state exam, and apply to your state board for a license.',
+    'Complete a full-time supervised internship, about a year, near the end of the doctorate, then supervised postdoctoral hours. Check your state’s total.',
+    'Pass the national Examination for Professional Practice in Psychology (EPPP), plus any exam your state adds, and apply to your state board for a license.',
     'Master’s route: a two-to-three-year master’s in counseling, family therapy or social work, then about two to three years of supervised hours.',
     'Pass the exam for your license (for example the NCE for a counselor or the ASWB exam for a social worker) and apply to your state board.',
     'The title “psychologist” is protected in nearly every state and means a doctorate. Rules differ by state, so check your state’s licensing board early.',
   ] },
   { id: 'officer', title: 'How to become a police officer or federal agent', steps: [
-    'Meet the basics: a U.S. citizen, usually 21 or older (a few agencies hire at 18 to 20), a high school diploma or GED, a valid license and no felony.',
+    'Meet the basics: a U.S. citizen, usually 21 or older (a few agencies hire at 18 to 20), a high school diploma or GED, a valid driver’s license, no felony.',
     'Choose an agency: local police, sheriff, state patrol or a federal agency. Many large and federal agencies prefer or require a bachelor’s degree.',
     'Apply and pass the written exam and a physical fitness test. Hiring can take six months to a year.',
     'Pass a deep background check, a medical exam, a psychological screening, an interview and often a polygraph. Honesty on every form matters most.',
     'Attend a police academy, usually several months, to earn state certification. Your state sets the training and the exam.',
     'Complete a probationary period of field training with a senior officer, often about a year, before working on your own.',
-    'For the FBI: a bachelor’s degree, about two to three years of professional work, age 23 to 36 at appointment, tests, and an academy at Quantico, Virginia.',
-    'Other federal agents (DEA, ATF, Secret Service, U.S. Marshals) follow a similar path and train at the Federal Law Enforcement Training Centers.',
+    'For the FBI: a bachelor’s degree, at least two years of professional work (one with a graduate degree), age 23 to 36, tests, and the FBI Academy at Quantico.',
+    'Other federal agents follow a similar path: usually a bachelor’s degree, hired before 37. The DEA trains at Quantico; ATF, Secret Service, Marshals at FLETC.',
   ] },
 ];

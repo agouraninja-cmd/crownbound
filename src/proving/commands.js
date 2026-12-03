@@ -32,7 +32,8 @@ import { vowTally, shiftDay } from '../state/vow.js';
 import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
-import { CLASSES, classById } from '../school/catalogue.js';
+import { CLASSES, classById, lessonCount } from '../school/catalogue.js';
+import { passMarkFor } from '../school/progress.js';
 
 // a command refused: the line is shown to the player, nothing else happens
 export class Refusal extends Error {}
@@ -786,32 +787,57 @@ export const COMMANDS = [
   {
     name: 'school',
     group: 'The roads & Highstrand',
-    usage: 'school | school forget | school pass <class>',
-    about: 'What he has done at the university; forget all of it (the counselor and the professors meet him afresh, the notebook is emptied); or mark every lesson of a class heard (e.g. school pass cs101), to open what comes after it.',
-    run([word, cls]) {
+    usage: 'school | school forget | school pass <class> | school test <class> | school lab',
+    about: 'What he has done at the university; forget all of it (the counselor and the professors meet him afresh, the notebook is emptied); mark every lesson of a class heard AND its final test passed (e.g. school pass cs101), so the class is finished and what comes after it opens; open a class’s final test (seated at a desk of its room, e.g. school test cs101); or, in a lesson, go straight on to its next lab.',
+    run([word, cls], game) {
       const s = getState();
       if (!word) {
         const b = s.school;
         if (!b) return 'He has not enrolled.';
-        return `Major: ${b.major ?? (b.track === 'gened' ? 'general education' : 'none')}. Lessons heard: ${Object.keys(b.done ?? {}).length}. Notes: ${(b.notes ?? []).length}.`;
+        const passed = Object.entries(b.tests ?? {}).filter(([, t]) => t.passed).map(([id]) => id);
+        return `Major: ${b.major ?? (b.track === 'gened' ? 'general education' : 'none')}. Lessons heard: ${Object.keys(b.done ?? {}).length}. Tests passed: ${passed.length ? passed.join(', ') : 'none'}. Notes: ${(b.notes ?? []).length}.`;
       }
       if (word === 'forget') {
         delete s.school;
         commit('school');
-        return 'Highstrand has forgotten him: no major, no lessons, an empty notebook.';
+        return 'Highstrand has forgotten him: no major, no lessons, no tests, an empty notebook.';
       }
+      const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
       if (word === 'pass') {
-        const id = (cls ?? '').toLowerCase().replace(/\s+/g, '');
-        if (!/^(cs|eng)\d{3}$/.test(id)) fail('school pass cs101 (or cs201, eng101, eng303 …).');
+        if (!id) fail('school pass cs101 (any class id of the catalogue).');
+        const c = classById(id);
+        if (!c) fail(`No such class: “${id}”. Try cs101, eng101, or any id in the catalogue.`);
+        const n = lessonCount(id);
         s.school ??= { enrolled: todayStr(), major: null, track: null };
         s.school.done ??= {};
-        const c = classById(id);
-        if (!c) fail(`No such class. The classes are ${CLASSES.map((k) => k.id).join(', ')}.`);
-        for (let i = 1; i <= c.lessons; i++) s.school.done[`${id}-${i}`] = todayStr();
+        for (let i = 1; i <= n; i++) s.school.done[`${id}-${i}`] = todayStr();
+        // its final test, passed with full marks (the test world's word for it: no tries are counted)
+        const of = CONFIG.school?.test?.questions ?? 8;
+        s.school.tests ??= {};
+        const t = (s.school.tests[id] ??= { best: 0, of, tries: 0 });
+        t.best = Math.max(t.best ?? 0, of);
+        t.of = of;
+        t.passed ??= todayStr();
+        t.last = todayStr();
         commit('school');
-        return `Every lesson of ${id.toUpperCase().replace('CS', 'CS ')} is marked heard.`;
+        return n
+          ? `Every lesson of ${c.code} (${n}) is marked heard, and its final test passed (${of} of ${of}; ${passMarkFor(of)} pass). The class is finished.`
+          : `${c.code} has no lessons on the shelf yet; its test is marked passed, but a class with no lessons is never finished.`;
       }
-      fail('school, school forget, or school pass <class>.');
+      if (word === 'test') {
+        if (!id) fail('school test cs101 — sit at a desk of its room first.');
+        const c = classById(id);
+        if (!c) fail(`No such class: “${id}”.`);
+        const r = game.classroom?.test?.(id);
+        if (r !== true) fail(r || 'The test can’t be opened just now.');
+        return `The final test of ${c.code} is open.`;
+      }
+      if (word === 'lab') {
+        const r = game.classroom?.lab?.();
+        if (!r) fail('Not in a lesson.');
+        return r;
+      }
+      fail('school, school forget, school pass <class>, school test <class>, or school lab.');
     },
   },
 

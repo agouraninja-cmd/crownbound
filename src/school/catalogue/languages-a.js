@@ -724,7 +724,7 @@ export const PATHS = [
     'Earn a bachelor’s degree in the language or in a field you want to work in, such as law, health or engineering, and spend real time living in the language.',
     'Train for the craft itself: a certificate or master’s program in translation or interpreting. Medical interpreters need at least 40 hours of training.',
     'Translators: pass the American Translators Association (ATA) exam — three hours, one language pair, one direction. Fewer than one in five pass.',
-    'Medical interpreters: earn CCHI’s CHI (oral exam in Spanish, Arabic or Mandarin) or the CMI from NBCMI. In other languages CCHI’s written CoreCHI is the credential.',
+    'Medical interpreters: earn CCHI’s CHI (oral exam in Spanish, Arabic or Mandarin) or NBCMI’s CMI. In other languages CCHI’s written CoreCHI is the credential.',
     'Court interpreters: pass your state’s written and oral exams. Most states use the National Center for State Courts’ tests, but rules differ: check your state.',
     'For Spanish in federal court, pass the two-part Federal Court Interpreter Certification Examination. Most credentials are then kept up by continuing education.',
   ] },

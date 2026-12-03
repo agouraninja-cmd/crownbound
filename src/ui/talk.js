@@ -23,18 +23,34 @@
 // The box has a quiet form too — callOut(): a line said TO him while the keys
 // are still his (her hail to a stranger across the green, a word at parting).
 // It takes no key and no click, and goes away by itself.
+//
+// A talk may ROAM (runTalk's `roam`: a class at Highstrand, where he walks the
+// room while the professor teaches): while roam.on() the movement keys are the
+// game's, not the box's — W and S no longer move a reply menu (↑ ↓ and the
+// digits still do), Space is left to the game, and E moves the talk on only
+// while roam.takesE() says the game has nothing of its own for it (a desk to
+// sit at, a display to read, a station to go to).
+//
+// A line may wait on the world (`until`: a promise): it is said, and stands
+// until the promise settles (his walk to a station, a sheet he is working
+// on) — a press does not move it on. With `replies` beside it he may answer
+// instead: say() then answers the reply's index, or else whatever `until`
+// resolved to. A narrator's line (`narrate: true`) has no name over it and is
+// set in italics: what he sees, not what anyone says.
 import { sfx } from './audio.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export const LEFT = Symbol('the talk was left');
+// the step in hand called off from outside (jump(): the test world's way to skip ahead in a lesson)
+export const JUMPED = Symbol('the step was jumped');
 
 const PACE = 60; // letters a second, as a line writes itself out
 const SETTLE = 300; // ms a fresh line is deaf to the keys: the press that brought it up is not also its answer
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 let root, whoEl, asideEl, lineEl, answerEl, hintEl;
-let live = null; // the talk in hand: { step, left, onVoice, you } — step is what the script is waiting on
+let live = null; // the talk in hand: { step, left, onVoice, you, roam } — step is what the script is waiting on
 let called = null; // a line called out to him, the keys still his: { who, timer }
 let pen = null; // the line being written out: { text, t0, shown, done }
 let raf = 0;
@@ -136,7 +152,7 @@ function ready() {
       <div class="talk-ask">
         <span>${esc(s.ask.lead ?? '')}</span>
         <input type="text" data-talk-input maxlength="${s.ask.max ?? 24}" placeholder="${esc(s.ask.placeholder ?? '')}" value="${esc(s.ask.value ?? '')}"
-          autocomplete="off" autocapitalize="${s.ask.number ? 'off' : 'words'}"${s.ask.number ? ' inputmode="decimal"' : ''} enterkeyhint="done" spellcheck="false" />
+          autocomplete="off" autocapitalize="${s.ask.number || s.ask.plain ? 'off' : 'words'}"${s.ask.number ? ' inputmode="decimal"' : ''} enterkeyhint="done" spellcheck="false" />
         <button class="primary" data-talk-say>${esc(s.ask.button ?? 'Say it')}</button>
       </div>`;
     hintEl.textContent = s.ask.optional ? 'Enter — say it, or leave it empty' : 'Enter — say it';
@@ -159,9 +175,12 @@ function ready() {
     // the quill is put in his hand a moment late, so the key that brought the
     // question up is not written into it
     s.focus = setTimeout(() => input.focus(), 350);
+  } else if (s.until) {
+    hintEl.textContent = s.hint ?? '';
   } else {
     hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — continue';
   }
+  if (s.hint && (s.replies || s.ask)) hintEl.textContent = s.hint;
 }
 
 function begin(step) {
@@ -191,11 +210,19 @@ function begin(step) {
   }
   hush();
   head(step.who, step.aside);
+  lineEl.classList.toggle('talk-narrate', !!step.narrate);
   answerEl.innerHTML = '';
   hintEl.textContent = '';
   showBox('writing');
   step.t0 = performance.now();
-  live.onVoice?.(step.who, true);
+  if (!step.narrate) live.onVoice?.(step.who, true);
+  if (step.until) {
+    // the line stands until the world answers: his walk, his sheet
+    Promise.resolve(step.until).then(
+      (value) => live?.step === step && settle(value),
+      () => live?.step === step && settle(null)
+    );
+  }
   takeUpPen(step.text, ready);
 }
 
@@ -245,7 +272,7 @@ function press() {
   if (now - s.ready < SETTLE) return;
   if (s.replies) settle(s.on);
   else if (s.ask) answerEl.querySelector('input').focus();
-  else settle();
+  else if (!s.until) settle();
 }
 
 // a box of his own being written in elsewhere (the notebook, a question to a
@@ -262,6 +289,9 @@ function onKey(e) {
   }
   const s = live.step;
   if (!s || s.kind !== 'say' || e.repeat) return;
+  const roaming = !!live.roam?.on?.();
+  // roaming: Space is the game's (a leap), and E is the game's while it has something at hand
+  if (roaming && (e.code === 'Space' || (e.code === 'KeyE' && !live.roam.takesE?.()))) return;
   if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyE') {
     // Enter or Space on a button of the box he has tabbed to presses THAT button (its own click: onClick)
     if (e.code !== 'KeyE' && e.target instanceof HTMLButtonElement && root.contains(e.target)) return;
@@ -271,9 +301,9 @@ function onKey(e) {
     if (e.key >= '1' && e.key <= '9' && Number(e.key) <= s.replies.length) {
       highlight(Number(e.key) - 1);
       settle(s.on);
-    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    } else if (e.code === 'ArrowDown' || (e.code === 'KeyS' && !roaming)) {
       highlight(s.on + 1);
-    } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+    } else if (e.code === 'ArrowUp' || (e.code === 'KeyW' && !roaming)) {
       highlight(s.on - 1);
     }
   }
@@ -317,9 +347,15 @@ const box = {
   // `ask` ({ lead, max, placeholder, value, button, empty: what the box says
   // of an empty answer, clean(text) → the answer, or '' to refuse it,
   // optional: an empty answer will do (it answers ''), number: a phone's keys
-  // for figures }) with what he wrote. `aside` is a line of telling above it ("She looks up from
+  // for figures, plain: no capital put in for him — a translation }) with what he wrote. `aside` is a line of telling above it ("She looks up from
   // her sewing.").
-  say: (who, text, { aside = '', replies = null, ask = null } = {}) => step({ kind: 'say', who, text, aside, replies, ask, on: 0, ready: 0 }),
+  //
+  // `until` (a promise): the line stands until it settles, and say() answers
+  // what it resolved to — unless he chooses one of `replies` first. `hint`:
+  // the words under the line in place of the usual ones. `narrate`: a
+  // narrator's line, no name over it, in italics (what he sees).
+  say: (who, text, { aside = '', replies = null, ask = null, until = null, hint = null, narrate = false } = {}) =>
+    step({ kind: 'say', who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
   // they think before they speak: the box shows an ellipsis under `who` until
@@ -329,6 +365,19 @@ const box = {
   // has he left? (for a script that waits on something of its own between lines)
   left: () => !live || live.left,
 };
+
+// The step in hand refused with JUMPED, the talk going on (the test world's
+// "school lab": a lesson skipped forward). The script must catch JUMPED itself.
+export function jump() {
+  const s = live?.step;
+  if (!s || live.left) return false;
+  live.step = null;
+  answerEl.innerHTML = '';
+  clearTimeout(s.focus);
+  clearTimeout(s.timer);
+  s.reject(JUMPED);
+  return true;
+}
 
 // Esc, or the game calling the talk off: the script stops at the step it was
 // waiting on.
@@ -348,11 +397,12 @@ export function leave() {
 // Run a talk. script(box) is the conversation. onVoice(who, speaking) is told
 // as each line begins to be said and when it has been (her lips, as it were);
 // you() is what his own lines are headed with (his name, once he has one).
+// roam: { on(), takesE() } — see "A talk may ROAM" at the top.
 // The box comes up with the first line said. Answers true if the script ran to
 // its end, false if the talk was left.
-export async function runTalk(script, { onVoice = null, you = () => 'You' } = {}) {
+export async function runTalk(script, { onVoice = null, you = () => 'You', roam = null } = {}) {
   if (live) return false;
-  live = { step: null, left: false, onVoice, you };
+  live = { step: null, left: false, onVoice, you, roam };
   document.body.classList.add('talking');
   sfx.page();
   try {
@@ -364,6 +414,7 @@ export async function runTalk(script, { onVoice = null, you = () => 'You' } = {}
   } finally {
     live = null;
     answerEl.innerHTML = '';
+    lineEl.classList.remove('talk-narrate');
     document.body.classList.remove('talking');
     if (!called) hideBox();
   }
@@ -374,7 +425,7 @@ export const talking = () => live !== null;
 // what the box shows, for the smoke suite
 export const talkShown = () => {
   const s = live?.step;
-  if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false };
+  if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false, until: !!s.until, narrate: !!s.narrate };
   if (s?.kind === 'wait') return { who: s.who, text: '', written: false, replies: null, asking: false, call: false, waiting: true };
   if (called && pen) return { who: called.who, text: pen.text, written: written(), replies: null, asking: false, call: true };
   return null;

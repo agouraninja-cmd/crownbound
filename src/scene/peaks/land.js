@@ -299,6 +299,14 @@ export function createLand({ palette, seed = 1 }) {
     const yLow = lowest();
     const B = bounds();
 
+    // a stair must lie OUTSIDE the pads it joins (between them): under a pad it is never walked
+    for (const s of stairs) {
+      const mx = (s.x0 + s.x1) / 2;
+      const mz = (s.z0 + s.z1) / 2;
+      const over = topPad(mx, mz);
+      if (over && over.y > stairY(s, mx, mz) + 0.05) throw new Error(`peak land: stair "${s.id}" lies under pad "${over.id}" — a stair goes in the gap BETWEEN the pads it joins (end the pad where the stair begins)`);
+    }
+
     // ---------- 1. the plan cut into cells ----------
     const xs = [];
     const zs = [];

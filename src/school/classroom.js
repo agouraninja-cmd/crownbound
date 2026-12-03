@@ -1,14 +1,17 @@
 import './school.css';
-import { runTalk, leave as leaveTalk } from '../ui/talk.js';
+import { runTalk, leave as leaveTalk, jump as jumpTalk, JUMPED } from '../ui/talk.js';
 import { toast } from '../ui/toasts.js';
 import { sfx } from '../ui/audio.js';
 import { esc, rich } from './rich.js';
-import { CLASSES, ROOMS, classById } from './catalogue.js';
-import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll } from './lessons/index.js';
+import { CLASSES, ROOMS, classById, stationsOf } from './catalogue.js';
+import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll, examOf } from './lessons/index.js';
+import { classProgress, finishedClass } from './progress.js';
+import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSteps, languageName } from './steps.js';
+import { runTest } from './exam.js';
 import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.js';
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
 import { speak, hush, canSpeak } from './voice.js';
-import { SCHOOL } from './session.js';
+import { SCHOOL, classRoaming } from './session.js';
 import { askTeacher, reviewExplanation, reviewWriting, teacherReady, NO_ANSWER } from '../ai/teacher.js';
 import {
   school, lessonDone, finishLesson, resumeAt, keepPlace, savedCode, keepCode, tallyCheck,
@@ -36,11 +39,31 @@ import {
 // Esc (or Leave) walks out of the lesson; his place is kept, and the next
 // time he sits down in that room the lesson begins where he left it.
 //
-//   holdClass({ room, classroom, scholar, openSlate, logDeed }) → Promise<boolean>
-//       room: the room's id ('wren', …) · classroom: campus.classrooms[room] (its board)
-//       scholar: the professor's figure (turned to the board as she writes)
+// He is FREE TO MOVE while the lesson goes on (RUNTIME §2.1): a movement key
+// stands him up, and he may walk the room and look about, the lesson going on
+// in the speech box (which then leaves him his movement keys: talk.js `roam`).
+// The keys are the class's only while his hands are on something — a note,
+// the question box, the slate, a problem's sheet, a word to type — and through
+// a final test, which he takes seated and stays seated for (session.js
+// classHoldsKeys: main.js reads it). Walking out of the room pauses the lesson,
+// his place kept, as Esc does (main.js watches the room's box: pauseClass()).
+// The new kinds of step — a lab at a station, a problem, a language's four —
+// are run by ./steps.js; the final test by ./exam.js.
+//
+//   holdClass({ room, classroom, scholar, openSlate, logDeed, where, seated, seat, deskView, takesE, begin })
+//       → Promise<boolean>
+//       room: the room's id ('wren', …) · classroom: the place's classrooms[room] (its board, its
+//         stations, its box) · scholar: the professor's figure (turned to the board as she writes)
 //       openSlate(exercise, opts) → Promise<{ passed, code }> (computer.js; a 'write' exercise opens the writing desk)
 //       logDeed(text) → { ok, why? }: today's deed posted and done (main.js knows the board)
+//       where() → {x, y, z}: where he stands · seated() → is he at a desk
+//       seat() → Promise<boolean>: walk him to a desk of the room and sit him (for a test)
+//       deskView(): the eye brought round behind him to the board (a test begins)
+//       takesE() → may the speech box have E (the game has nothing of its own at hand for it)
+//       begin: { test: classId } — straight to that class's final test (the test world's "school test")
+//   pauseClass()    walked out of the room: the lesson paused, his place kept (main.js)
+//   jumpToLab()     the test world's "school lab": on to the next lab step of the lesson in hand
+//   classInSession() → { room, lesson, step } | null
 //   speakingNow()   the room whose professor is mid-line (her lips, main.js)
 //   inClass()
 
@@ -71,7 +94,48 @@ export const speakingNow = () => speakingRoom;
 const mirror = () => {
   SCHOOL.inClass = live !== null;
   SCHOOL.speaking = speakingRoom;
+  SCHOOL.room = live?.room ?? null;
+  if (!live) {
+    SCHOOL.lab = null;
+    SCHOOL.test = false;
+    SCHOOL.hands = 0;
+  }
 };
+
+// his hands on something (a note, the question box, the slate, a problem, a word to type): the keys are the
+// class's while fn's promise runs — he stands still, the eye stays — and his again after (main.js reads it)
+async function hands(fn) {
+  SCHOOL.hands++;
+  try {
+    return await fn();
+  } finally {
+    SCHOOL.hands = Math.max(0, SCHOOL.hands - 1);
+  }
+}
+
+export const classInSession = () => (live ? { room: live.room, lesson: live.lesson?.id ?? null, step: live.step, testing: SCHOOL.test } : null);
+
+// walked out of the room (main.js, the room's box): the lesson paused, his place kept, as Esc does
+export function pauseClass() {
+  if (!live || SCHOOL.test) return false;
+  live.walkedOut = true;
+  leaveTalk();
+  return true;
+}
+
+// The test world's "school lab": the step in hand is called off and the lesson
+// goes on at its next lab. Answers what was done, in words.
+export function jumpToLab() {
+  if (!live?.lesson) return 'Sit at a desk and begin a lesson first.';
+  if (SCHOOL.test) return 'Not during a test.';
+  const steps = live.lesson.steps;
+  const at = steps.findIndex((s, i) => i > live.step && s.lab);
+  const back = at < 0 ? steps.findIndex((s, i) => i >= live.step && s.lab) : at;
+  if (back < 0) return `There is no lab left in “${live.lesson.title}”.`;
+  live.jumpTo = back;
+  if (!jumpTalk()) live.jumpTo = null;
+  return live.jumpTo === null ? 'Wait for the line to finish, then try again.' : `On to the lab: “${steps[back].lab.title}”.`;
+}
 
 // ---------- the lesson bar and the board card ----------
 
@@ -134,13 +198,16 @@ function hideScreens() {
   bar?.remove();
   card?.remove();
   closeAsk();
+  closeSteps();
 }
 
 function tool(act) {
   if (!live) return;
+  // in a test: no notebook, no questions, no board card — only Leave
+  if (SCHOOL.test && act !== 'leave' && act !== 'voice') return;
   if (act === 'ask') askNow();
   else if (act === 'notes') {
-    if (!notebookOpen()) openNotebook();
+    if (!notebookOpen()) hands(() => openNotebook());
   } else if (act === 'board') {
     prefs.board = !prefs.board;
     keepPrefs();
@@ -160,7 +227,7 @@ function tool(act) {
 
 function teacherOf(room) {
   const r = ROOMS[room];
-  return { ...r.teacher, room };
+  return { ...r.teacher, room, lang: r.lang ?? null, language: r.lang ? languageName(r.lang) : null };
 }
 
 // what the professor knows of where the lesson stands, for the AI
@@ -184,16 +251,17 @@ async function answer(question, code = null) {
 }
 
 function askNow(first = '', { byV = false } = {}) {
-  if (!live) return Promise.resolve();
+  if (!live || SCHOOL.test) return Promise.resolve();
   const T = teacherOf(live.room);
-  return openAsk({ teacher: T.short, onAsk: (q) => answer(q), first, log: live.asked.slice(-4), byV });
+  if (askOpen()) return openAsk({ teacher: T.short, onAsk: (q) => answer(q), first, log: live.asked.slice(-4), byV });
+  return hands(() => openAsk({ teacher: T.short, onAsk: (q) => answer(q), first, log: live.asked.slice(-4), byV }));
 }
 
 // Q, N, B and V while the class is in session (not while he is writing somewhere)
 const typing = (t) => t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable;
 let vHeld = false;
 function onKey(e) {
-  if (!live || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || notebookOpen() || document.querySelector('#slate-root, .slate-root, [data-slate-root]')) return;
+  if (!live || SCHOOL.test || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || notebookOpen() || document.querySelector('#slate-root, .slate-root, [data-slate-root], #sc-solve, #sc-roomcard')) return;
   if (e.code === 'KeyV' && !e.repeat) {
     e.preventDefault();
     vHeld = true;
@@ -204,7 +272,7 @@ function onKey(e) {
     askNow();
   } else if (e.code === 'KeyN' && !e.repeat) {
     e.preventDefault();
-    openNotebook();
+    hands(() => openNotebook());
   } else if (e.code === 'KeyB' && !e.repeat) {
     e.preventDefault();
     tool('board');
@@ -267,39 +335,113 @@ async function teach(t, lesson, from = 0) {
     await say(`Welcome back. We were in the middle of “${lesson.title}”. Let’s pick it up.`);
   }
 
+  // what the new kinds of step (steps.js) are handed
+  const ctx = {
+    t,
+    say,
+    T,
+    lesson,
+    hands,
+    scholar: live.scholar,
+    station: (i) => stationAt(i),
+    near: (st) => near(st),
+    arrive: (st) => arrival(st),
+    setLab: (lab) => (SCHOOL.lab = lab ? { room: live.room, ...lab } : null),
+  };
+
   for (let i = from; i < steps.length; i++) {
     const s = steps[i];
     live.step = i;
     keepPlace(lesson.id, i);
     setProgress(i / (steps.length + 4));
-
-    if (s.say !== undefined) {
-      if (s.board) writeBoard(s.board);
-      await say(s.say);
-    } else if (s.pause !== undefined) {
-      const r = await say(s.pause, { replies: ['I have a question', 'No questions — let’s go on'] });
-      if (r === 0) {
-        await askNow();
-        await say(pick(['Good question.', 'Keep asking like that.', 'I like that question.']) + ' On we go.');
-      }
-    } else if (s.note) {
-      const r = await say(s.note.prompt, { replies: ['Write it in my notebook', 'Skip it for now'] });
-      if (r === 0) {
-        const text = await writeNote({ prompt: s.note.prompt, example: s.note.example ?? '', lesson: lesson.id });
-        if (text) await say(pick(KEEP));
-      }
-    } else if (s.check) {
-      await check(say, lesson, s.check);
-    } else if (s.explain) {
-      await explain(say, lesson, s.explain, T);
-    } else if (s.code) {
-      await exercise(say, lesson, i, s.code, c, n);
-    } else {
-      // a kind of step this classroom does not run (yet): passed over, never a stop
-      console.warn(`${lesson.id}, step ${i + 1}: the classroom does not know this kind of step (${Object.keys(s).join(', ') || 'empty'}) — passed over`);
+    try {
+      await runStep(ctx, s, i, c, n);
+    } catch (err) {
+      if (err !== JUMPED) throw err;
+    }
+    // the test world's "school lab": on to the lab
+    if (live.jumpTo != null) {
+      i = live.jumpTo - 1;
+      live.jumpTo = null;
     }
   }
-  await finish(say, lesson, c, n);
+  // (the next lesson, if he wants it now: holdClass teaches it straight on)
+  return finish(say, lesson, c, n);
+}
+
+async function runStep(ctx, s, i, c, n) {
+  const { say, lesson, T } = ctx;
+  if (s.say !== undefined) {
+    if (s.board) writeBoard(s.board);
+    await say(s.say);
+  } else if (s.pause !== undefined) {
+    const r = await say(s.pause, { replies: ['I have a question', 'No questions — let’s go on'] });
+    if (r === 0) {
+      await askNow();
+      await say(pick(['Good question.', 'Keep asking like that.', 'I like that question.']) + ' On we go.');
+    }
+  } else if (s.note) {
+    const r = await say(s.note.prompt, { replies: ['Write it in my notebook', 'Skip it for now'] });
+    if (r === 0) {
+      const text = await hands(() => writeNote({ prompt: s.note.prompt, example: s.note.example ?? '', lesson: lesson.id }));
+      if (text) await say(pick(KEEP));
+    }
+  } else if (s.check) {
+    await check(say, lesson, s.check);
+  } else if (s.explain) {
+    await explain(say, lesson, s.explain, T);
+  } else if (s.code) {
+    await exercise(say, lesson, i, s.code, c, n);
+  } else if (s.lab) {
+    await runLab(ctx, s.lab);
+  } else if (s.solve) {
+    await runSolve(ctx, s.solve);
+  } else if (s.phrase) {
+    await runPhrase(ctx, s.phrase);
+  } else if (s.speak) {
+    await runSpeak(ctx, s.speak);
+  } else if (s.translate) {
+    await runTranslate(ctx, s.translate);
+  } else if (s.listen) {
+    await runListen(ctx, s.listen);
+  } else {
+    // a kind of step this classroom does not run (yet): passed over, never a stop
+    console.warn(`${lesson.id}, step ${i + 1}: the classroom does not know this kind of step (${Object.keys(s).join(', ') || 'empty'}) — passed over`);
+  }
+}
+
+// ---------- the room's stations ----------
+
+// Station i of the room, in the world: the place's own (a peak's kit puts one at
+// each catalogue station), named as the catalogue names it. A lab whose station
+// the room has not got is held at its first; a room with none at all, where he stands.
+function stationAt(i) {
+  const list = live?.classroom?.stations;
+  if (!Array.isArray(list) || !list.length) return null;
+  const st = list[i] ?? list[0];
+  const names = stationsOf(live.room);
+  return { radius: 1.3, ...st, label: st.label ?? names[i] ?? names[0] ?? 'the demonstration table' };
+}
+
+function near(st) {
+  const p = live?.where?.();
+  if (!p || !st) return true;
+  return Math.hypot(p.x - st.x, p.z - st.z) <= (st.radius ?? 1.3) && Math.abs((p.y ?? 0) - (st.y ?? p.y ?? 0)) < 1.5;
+}
+
+// settles when he comes to the station (walking, or E: main.js walks him there)
+function arrival(st) {
+  let timer = 0;
+  const promise = new Promise((resolve) => {
+    timer = setInterval(() => {
+      if (!live) return clearInterval(timer);
+      if (near(st)) {
+        clearInterval(timer);
+        resolve('arrived');
+      }
+    }, 150);
+  });
+  return { promise, cancel: () => clearInterval(timer) };
 }
 
 async function check(say, lesson, c) {
@@ -329,7 +471,7 @@ async function explain(say, lesson, x, T) {
     const r2 = await say('Now try it in your own words — it’s how it sticks.', { replies: ['All right, I’ll try', 'Skip it for now'] });
     if (r2 === 1) return;
   }
-  const answerText = await writeNote({ prompt: x.ask, lesson: lesson.id, title: 'Explain it back', button: 'Hand it in' });
+  const answerText = await hands(() => writeNote({ prompt: x.ask, lesson: lesson.id, title: 'Explain it back', button: 'Hand it in' }));
   if (!answerText) {
     await say('That’s all right. Try it later — your notebook will remind you.');
     return;
@@ -363,7 +505,7 @@ async function exercise(say, lesson, i, x, c, n) {
     return;
   }
   const T = teacherOf(live.room);
-  const res = await live.openSlate(x, {
+  const res = await hands(() => live.openSlate(x, {
     heading: `${c.code} · Lesson ${n} — ${lesson.title}`,
     saved: was?.code ?? null,
     teacher: T.short,
@@ -375,7 +517,7 @@ async function exercise(say, lesson, i, x, c, n) {
     // the writing desk's "Ask the professor": a reading of his draft
     onReview: write ? (text) => readDraft(T, lesson, x, text) : undefined,
     onNotebook: () => openNotebook(),
-  });
+  }));
   keepCode(lesson.id, i, res?.code ?? was?.code ?? '', !!res?.passed);
   if (res?.passed) {
     sfx.levelUp();
@@ -400,7 +542,11 @@ async function finish(say, lesson, c, n) {
   writeBoard({ title: 'What to remember', lines: lesson.recap.slice(0, 5) });
   await say('Let’s sum up what we did today.');
   for (const r of lesson.recap) await say(r);
-  if (lesson.words?.length) await say(`The new words — ${lesson.words.map((w) => w.term).slice(0, 6).join(', ')} — are in your notebook now.`);
+  if (lesson.words?.length) {
+    // a language lesson's words are its vocabulary: on the board card with how each is said
+    if (lesson.words.some((w) => w.say)) showCard({ title: 'New words', lines: lesson.words.map((w) => `${w.term}${w.say ? ` (${w.say})` : ''} — ${w.means}`) });
+    await say(`The new words — ${lesson.words.map((w) => w.term).slice(0, 6).join(', ')} — are in your notebook now.`);
+  }
 
   // the homework, with its steps on the board card
   const hw = lesson.homework;
@@ -409,7 +555,9 @@ async function finish(say, lesson, c, n) {
   const first = finishLesson(lesson.id);
   setProgress(1);
   // (Software Engineering's homework is as often a person, a sketch or a team as a computer)
-  const where = /english/i.test(teacherOf(live.room).subject ?? '') ? 'for real, outside the game' : /^SE\b/.test(c.code) ? 'for real' : 'on your own computer';
+  // (code is done on his own computer; everything else — an essay, a lab at the sink, a word in Spanish, a talk with
+  // a banker — is done for real, out in the world)
+  const where = /^CS\b/.test(c.code) ? 'on your own computer' : /english/i.test(teacherOf(live.room).subject ?? '') ? 'for real, outside the game' : 'for real';
   const hr = await say(`Your homework, ${where}: ${hw.deed}. The steps are on your board card.`, { replies: ['Put it on my Quest Board for tomorrow', 'Put it on today’s board', 'Not now'] });
   if (hr < 2) {
     const days = calendarDays();
@@ -427,11 +575,81 @@ async function finish(say, lesson, c, n) {
   const all = lessonsOf(c.id);
   const next = all[n] ?? null;
   if (!next) {
-    await say(`That was the last lesson of ${c.code}. You finished the class, ${heroName() || 'friend'}. Be proud of that.`);
+    const book = school();
+    if (finishedClass(book, c.id)) {
+      await say(`That was the last lesson of ${c.code}, and you have passed its test. You finished the class, ${heroName() || 'friend'}. Be proud of that.`);
+      return null;
+    }
+    const heardAll = lessonIds(c.id).every((id) => lessonDone(id));
+    if (!heardAll) {
+      await say(`That was the last lesson of ${c.code}. A few earlier ones are still to hear — then its final test.`);
+      return null;
+    }
+    const r = await say(`That was the last lesson of ${c.code}, ${heroName() || 'friend'}. All that’s left is its final test — whenever you’re ready.`, { replies: ['Take the final test now', 'Another day'] });
+    if (r === 0) await finalTest(say, c);
     return null;
   }
   const r = await say(`Next time: “${next.title}”.`, { replies: ['Start it now', 'That’s enough for today'] });
   return r === 0 ? next : null;
+}
+
+// ---------- the final test ----------
+
+// He takes it seated at a desk of the room, and stays seated (session.js
+// testing(): main.js keeps the keys and the eye). Not seated: asked to take a
+// seat — E at any desk of the room, or "Sit me down" walks him to one.
+async function finalTest(say, c) {
+  if (!live.seated?.()) {
+    const r = await say('Take a seat first — the test is taken at a desk.', { replies: ['Sit me down', 'Not now'], until: live.seated ? waitSeated() : undefined, hint: 'Sit at any desk — or choose' });
+    if (r === 1) return null;
+    if (r === 0 && !live.seated?.()) {
+      const sat = await live.seat?.();
+      if (!sat) {
+        await say('There’s no free desk I can find you. Sit down at one, then ask me for the test again.');
+        return null;
+      }
+    }
+  }
+  live.deskView?.();
+  const T = teacherOf(live.room);
+  const pool = examOf(c.id) ?? [];
+  card?.classList.add('hidden');
+  showBar(`Final test`, `${c.code} · ${T.short}`);
+  setProgress(0);
+  try {
+    return await runTest(
+      {
+        say,
+        scholar: live.scholar,
+        seats: live.classroom?.seats ?? [],
+        setTest: (on) => {
+          SCHOOL.test = !!on;
+          if (on) {
+            closeAsk();
+            hush();
+          }
+        },
+      },
+      c,
+      pool
+    );
+  } finally {
+    SCHOOL.test = false;
+    card?.classList.toggle('hidden', !prefs.board);
+  }
+}
+
+// settles when he sits down at a desk of the room (polled: main.js knows the desks)
+function waitSeated() {
+  return new Promise((resolve) => {
+    const timer = setInterval(() => {
+      if (!live) return clearInterval(timer);
+      if (live.seated?.()) {
+        clearInterval(timer);
+        resolve('seated');
+      }
+    }, 150);
+  });
 }
 
 // ---------- the class: greeting, choosing, teaching ----------
@@ -440,16 +658,12 @@ function classMenuItems(room) {
   return CLASSES.filter((c) => c.room === room);
 }
 
-// how far he is through a class, from the manifest: no lesson is fetched to say it
-function progressWord(c) {
-  const all = lessonIds(c.id);
-  const done = all.filter((id) => lessonDone(id)).length;
-  return done === all.length && all.length ? 'finished ✓' : `${done}/${all.length}`;
-}
+// how far he is through a class, from the manifest and his tests: no lesson is fetched to say it
+const progressWord = (c) => classProgress(school(), c.id).word;
 
-export async function holdClass({ room, classroom, scholar, openSlate, logDeed }) {
+export async function holdClass({ room, classroom, scholar, openSlate, logDeed, where, seated, seat, deskView, takesE, begin }) {
   if (live) return false;
-  live = { room, classroom, scholar, openSlate, logDeed, lesson: null, step: 0, asked: [], board: null, said: '' };
+  live = { room, classroom, scholar, openSlate, logDeed, where, seated, seat, deskView, takesE, lesson: null, step: 0, asked: [], board: null, said: '', walkedOut: false, jumpTo: null };
   mirror();
   const T = teacherOf(room);
   const name = heroName();
@@ -461,27 +675,47 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   ok = await runTalk(
     async (t) => {
       const say = sayer(t, T.short);
+      // the test world's "school test <class>": straight to it
+      if (begin?.test) {
+        const c = classById(begin.test);
+        if (!lessonsOf(c.id).length && lessonCount(c.id)) await t.wait(T.short, loadLessons(c.id));
+        if (!(examOf(c.id) ?? []).length) {
+          await say(`${c.code} has no lessons or test on the shelf yet.`);
+          return;
+        }
+        await finalTest(say, c);
+        ended = true;
+        return;
+      }
       if (meetProfessor(room)) {
         await say(`Welcome to ${ROOMS[room].name}. I’m ${T.name}.`);
         await say(T.hello ?? T.about);
         if (!metProfessor('counselor')) await say('You haven’t seen the counselor at the gate yet? No matter — anyone may sit in.');
-        await say('Here’s how my class works: I teach, you answer, you write things down, and you ask me anything — any time. Hold V and just ask.');
+        await say('Here’s how my class works: I teach, you answer, you write things down, and you ask me anything — any time. Hold V and just ask. You’re free to stand up and look around while I talk; sit back down whenever you like.');
       } else {
         await say(`${pick(['Welcome back', 'Good to see you', 'Ah, there you are'])}${name ? `, ${name}` : ''}.`);
       }
       // which class, and which lesson
       for (;;) {
         const classes = classMenuItems(room);
+        if (!classes.length) {
+          await say('No classes are taught in this room yet.');
+          return;
+        }
         let cls = classes[0];
         if (classes.length > 1) {
           const r = await say('Which class today?', { replies: [...classes.map((c) => `${c.code} — ${c.title} (${progressWord(c)})`), 'Nothing today — I’ll get up'] });
           if (r === classes.length) return;
           cls = classes[r];
         }
-        const missing = cls.needs.filter((id) => !lessonIds(id).every((l) => lessonDone(l)));
+        // what it builds on: a suggestion, never a gate
+        const missing = (cls.needs ?? []).filter((id) => classById(id) && !finishedClass(school(), id));
         if (missing.length) {
-          const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You may sit in — it will just make more sense after.`, { replies: ['Sit in anyway', 'Choose another class'] });
-          if (r === 1) continue;
+          const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You may take it anyway — it will just make more sense after.`, { replies: ['Take it anyway', 'Choose another class'] });
+          if (r === 1) {
+            if (classes.length > 1) continue;
+            return;
+          }
         }
         // its lessons: here already, most times — else she thinks a moment while they come
         const written = lessonCount(cls.id) > 0;
@@ -496,13 +730,28 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
         }
         const resume = school()?.resume;
         const inProgress = resume && all.find((l) => l.id === resume.lesson);
+        const heardAll = all.every((l) => lessonDone(l.id));
         const next = all.find((l) => !lessonDone(l.id)) ?? all[0];
         const order = inProgress ? [inProgress, ...all.filter((l) => l !== inProgress)] : [next, ...all.filter((l) => l !== next)];
-        const r = await say(inProgress ? `We were partway through “${inProgress.title}”. Pick it up?` : `Lesson ${all.indexOf(next) + 1}, “${next.title}”, is next. Or choose another.`, {
-          replies: [...order.slice(0, 7).map((l) => `Lesson ${all.indexOf(l) + 1}: ${l.title}${lessonDone(l.id) ? ' ✓' : l === inProgress ? ' (continue)' : ''}`), 'Back'],
-        });
-        if (r === Math.min(7, order.length)) continue;
-        let lesson = order[r];
+        const shown = order.slice(0, heardAll ? 6 : 7);
+        // the final test: offered once every lesson has been heard
+        const prog = classProgress(school(), cls.id);
+        const testItem = heardAll ? (prog.test?.passed ? 'Test passed ✓ — take it again' : 'Take the final test') : null;
+        const items = [...(testItem ? [testItem] : []), ...shown.map((l) => `Lesson ${all.indexOf(l) + 1}: ${l.title}${lessonDone(l.id) ? ' ✓' : l === inProgress ? ' (continue)' : ''}`), 'Back'];
+        const lead = inProgress
+          ? `We were partway through “${inProgress.title}”. Pick it up?`
+          : heardAll
+            ? prog.test?.passed
+              ? `You’ve heard every lesson of ${cls.code} and passed its test. Hear one again?`
+              : `You’ve heard every lesson of ${cls.code}. Its final test is waiting — or hear a lesson again.`
+            : `Lesson ${all.indexOf(next) + 1}, “${next.title}”, is next. Or choose another.`;
+        const r = await say(lead, { replies: items });
+        if (r === items.length - 1) continue;
+        if (testItem && r === 0) {
+          await finalTest(say, cls);
+          continue;
+        }
+        let lesson = shown[r - (testItem ? 1 : 0)];
         // lesson after lesson, while he wants another
         while (lesson) {
           const from = lesson === inProgress ? resumeAt(lesson.id) : 0;
@@ -517,8 +766,10 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
       onVoice: (who, speaking) => {
         speakingRoom = speaking && who === T.short ? room : null;
         mirror();
-        if (speaking && prefs.readAloud && who === T.short && live?.said) speak(live.said, { woman: T.woman });
+        if (speaking && prefs.readAloud && who === T.short && live?.said) speak(live.said, { woman: T.woman, lang: T.lang ?? undefined });
       },
+      // free to move: the speech box leaves him his movement keys (and E, when the game has something at hand)
+      roam: { on: () => classRoaming(), takesE: () => live?.takesE?.() ?? true },
     }
   );
   } finally {
@@ -531,7 +782,11 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   const was = live;
   live = null;
   mirror();
-  if (!ok && was?.lesson) toast(`Your place in “${was.lesson.title}” is kept — sit down in ${ROOMS[room].name} to go on.`);
+  if (!ok && was?.lesson) {
+    toast(was.walkedOut
+      ? `You walked out of ${ROOMS[room].name}. Your place in “${was.lesson.title}” is kept — sit down there to go on.`
+      : `Your place in “${was.lesson.title}” is kept — sit down in ${ROOMS[room].name} to go on.`);
+  }
   if (ended) toast('Class is over. Your notebook has everything — press N anywhere at the university.');
   }
   return ok;

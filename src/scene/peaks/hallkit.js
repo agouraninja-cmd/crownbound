@@ -67,6 +67,7 @@ export const STYLES = {
 };
 
 const T = HALL.t;
+const BOARD_SEEN = 9; // a room's board is drawn within this of the room
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -461,6 +462,13 @@ export function raiseHall(P, hall, placement, style = {}) {
       solidBox(b.minX, b.maxX, b.minZ, b.maxZ, b.minY, b.maxY);
       sightBox(b.minX, b.maxX, b.minZ, b.maxZ, b.minY, b.maxY);
     }
+    // a window is shut to a man (not to the eye): a leap's feet clear its sill, and upstairs that is a fall
+    const t = opts.t ?? T;
+    for (const o of opts.openings ?? []) {
+      if (!o.pane) continue; // a doorway, an arcade's arch
+      if (opts.axis === 'x') solidBox(o.a0, o.a1, opts.at - t / 2, opts.at + t / 2, opts.y0, opts.y1);
+      else solidBox(opts.at - t / 2, opts.at + t / 2, o.a0, o.a1, opts.y0, opts.y1);
+    }
   };
   const slab = (x0, x1, z0, z1, y) => P.floors.slab({ ...F.rect(x0, x1, z0, z1), y: Y + y });
   const band = (axis, at, from, to, y, h, t, color) => shell.add(axis === 'x' ? mesh(box(to - from, h, t), color, { x: (from + to) / 2, y, z: at }) : mesh(box(t, h, to - from), color, { x: at, y, z: (from + to) / 2 }));
@@ -490,8 +498,8 @@ export function raiseHall(P, hall, placement, style = {}) {
 
   // ---------- the walls, a storey at a time ----------
   const winAt = (lx, fy) => (windows === 'square'
-    ? { a0: lx - 0.65, a1: lx + 0.65, b0: fy + 1.0, b1: fy + 2.85 }
-    : { a0: lx - 0.65, a1: lx + 0.65, b0: fy + 1.0, b1: fy + 3.05, arch: true, ring: false });
+    ? { a0: lx - 0.65, a1: lx + 0.65, b0: fy + 1.0, b1: fy + 2.85, pane: true }
+    : { a0: lx - 0.65, a1: lx + 0.65, b0: fy + 1.0, b1: fy + 3.05, arch: true, ring: false, pane: true });
   const doorAt = (lx, fy) => ({ a0: lx - 0.65, a1: lx + 0.65, b0: fy, b1: fy + 2.55, arch: windows !== 'square' });
   // a round window is not cut: a dark eye outside, a pale one within, ringed in dressed stone
   const roundEye = (axis, at, a, y, outward) => {
@@ -896,7 +904,7 @@ export function raiseHall(P, hall, placement, style = {}) {
       live.add(board.group);
       return board;
     };
-    boards.push({ ensure: ensureBoard, get: () => board });
+    boards.push({ ensure: ensureBoard, get: () => board, box: R.box });
 
     const c = { id: def.id, name: R.name, floor: r.floor, y, seats, teacher, stations, box: R.box, hall: hall.id, lamp: { ...at(W / 2, D / 2), y: y + 2.9 } };
     Object.defineProperty(c, 'board', { get: ensureBoard, enumerable: true });
@@ -980,7 +988,18 @@ export function raiseHall(P, hall, placement, style = {}) {
       seen = seen || nearNow;
       furn.visible = nearNow;
       live.visible = nearNow;
-      if (nearNow) for (const b of boards) b.get()?.update(dt);
+      if (nearNow) {
+        // a room's board is drawn only from about the room itself (in it, at its door or windows): a hall of
+        // eight rooms would otherwise draw eight boards from the yard, where none can be read
+        for (const b of boards) {
+          const board = b.get();
+          if (!board) continue;
+          const bx = Math.max(b.box.minX - playerPos.x, 0, playerPos.x - b.box.maxX);
+          const bz = Math.max(b.box.minZ - playerPos.z, 0, playerPos.z - b.box.maxZ);
+          board.group.visible = bx * bx + bz * bz < BOARD_SEEN * BOARD_SEEN && Math.abs((playerPos.y ?? b.box.minY) - b.box.minY) < 3.5;
+          if (board.group.visible) board.update(dt);
+        }
+      }
       return nearNow;
     },
     dispose() {

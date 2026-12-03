@@ -153,7 +153,7 @@ const SHARED = {
     engr204: 'Mechanics of Materials',
     engr205: 'Fluid Mechanics',
     engr206: 'Materials Science',
-    engr301: 'Engineering Economics, Ethics & Project Management',
+    engr301: 'Engineering Economics, Ethics & Projects',
   },
   // Coppercrown — Computer Science and Software Engineering, as they were before the Ten Peaks
   tech: {
@@ -271,14 +271,20 @@ const MAX = {
   reply: 60, // a reply's button in the speech box
   jobStep: 160,
   jobDeed: 80, // the Quest Board's own limit for a deed
+  outline: 60, // a lesson's title, as the class menu and the signs show it
+  exhibitName: 28,
+  exhibitText: 260, // the card over the scene
+  personName: 20,
+  personTitle: 28,
+  personLine: 140, // one line in the speech box, under their name
 };
 
 // the fields the catalogue knows: one it does not know is most often a slip of the pen
 const KNOWN = {
   hall: ['name', 'short', 'subject', 'also', 'look', 'where', 'mark', 'tab', 'catalogue'],
-  room: ['name', 'hall', 'floor', 'lab', 'labNote', 'stations', 'teacher', 'lang'],
+  room: ['name', 'hall', 'floor', 'lab', 'labNote', 'stations', 'teacher', 'lang', 'exhibits', 'people'],
   teacher: ['name', 'short', 'woman', 'subject', 'about', 'hello'],
-  class: ['id', 'code', 'title', 'level', 'room', 'needs', 'blurb', 'learn', 'world'],
+  class: ['id', 'code', 'title', 'level', 'room', 'needs', 'blurb', 'learn', 'world', 'outline'],
   major: ['id', 'name', 'hallId', 'open', 'about', 'likes', 'degree', 'minor', 'careers', 'kind', 'also', 'hall'],
   path: ['id', 'title', 'steps'],
 };
@@ -475,6 +481,41 @@ export async function checkCatalogue(wanted = [], { school = new URL('../src/sch
         if (room.stations[0] !== 'the demonstration table') warn(file, `${at}: its first station is not “the demonstration table” — a lesson's plain demonstration goes to the first one`);
       }
     }
+    // what stands in the room to be walked up to and read, and who is in it besides the professor
+    if (room.exhibits !== undefined) {
+      if (!Array.isArray(room.exhibits) || room.exhibits.length > 3) problem(file, `${at}: exhibits are at most three things to walk up to and read`);
+      else {
+        room.exhibits.forEach((x, i) => {
+          const ex = `${at}: exhibit ${i + 1}`;
+          if (!x || typeof x !== 'object') return problem(file, `${ex} is not an object`);
+          words(file, `${ex}: name`, x.name, MAX.exhibitName);
+          if (isText(x.name) && !x.name.startsWith('the ')) problem(file, `${ex}: an exhibit's name begins “the ” (a proper name in it keeps its capital): “${x.name}”`);
+          words(file, `${ex}: text`, x.text, MAX.exhibitText);
+          return undefined;
+        });
+        const names = room.exhibits.map((x) => x?.name);
+        if (new Set(names).size !== names.length) problem(file, `${at}: an exhibit is named twice`);
+      }
+    }
+    if (room.people !== undefined) {
+      if (!Array.isArray(room.people) || room.people.length > 3) problem(file, `${at}: people are at most three (assistants, a patient, a witness …)`);
+      else {
+        const places = Array.isArray(room.stations) ? room.stations.length : 1;
+        room.people.forEach((who, i) => {
+          const pe = `${at}: person ${i + 1}`;
+          if (!who || typeof who !== 'object') return problem(file, `${pe} is not an object`);
+          words(file, `${pe}: name`, who.name, MAX.personName);
+          words(file, `${pe}: title`, who.title, MAX.personTitle);
+          if (isText(who.title) && !who.title.startsWith('the ')) problem(file, `${pe}: a title begins “the ”: “${who.title}”`);
+          if (typeof who.woman !== 'boolean') problem(file, `${pe}: woman is true or false`);
+          if (!Number.isInteger(who.at) || who.at < 0 || who.at >= places) problem(file, `${pe}: at is the station they stand by (0…${places - 1}), not ${JSON.stringify(who.at)}`);
+          if (!isList(who.lines) || who.lines.length < 2 || who.lines.length > 3) problem(file, `${pe}: lines are two or three things they say`);
+          else who.lines.forEach((l, k) => words(file, `${pe}: line ${k + 1}`, l, MAX.personLine));
+          return undefined;
+        });
+      }
+    }
+    if (room.lab !== undefined && !AS_THEY_WERE.has(file) && !(Array.isArray(room.people) && room.people.length)) warn(file, `${at} is a lab with nobody in it but the professor`);
     if (room.lang !== undefined && !(isText(room.lang) && /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(room.lang))) problem(file, `${at}: lang is a language code like 'es-ES' or 'ja-JP', not ${JSON.stringify(room.lang)}`);
     if (files[file].campus === 'languages' && room.lang === undefined) problem(file, `${at}: a language room says the language it speaks (lang: 'es-ES')`);
     strangers(file, at, room, 'room');
@@ -510,6 +551,14 @@ export async function checkCatalogue(wanted = [], { school = new URL('../src/sch
     words(file, `${at}: world`, c.world, MAX.world);
     if (!isList(c.learn) || c.learn.length < 3 || c.learn.length > 4) problem(file, `${at}: learn is three or four things you can do at the end of it`);
     else c.learn.forEach((l, i) => words(file, `${at}: learn ${i + 1}`, l, MAX.learn));
+    // the four lessons the class is taught in, by title: what its writers write to
+    if (c.outline !== undefined) {
+      if (!isList(c.outline) || c.outline.length !== 4) problem(file, `${at}: outline is the titles of its four lessons`);
+      else {
+        c.outline.forEach((t, i) => words(file, `${at}: outline ${i + 1}`, t, MAX.outline));
+        if (new Set(c.outline).size !== 4) problem(file, `${at}: its outline names a lesson twice`);
+      }
+    } else if (!AS_THEY_WERE.has(file)) warn(file, `${at} has no outline (the titles of its four lessons)`);
     if ('lessons' in c) problem(file, `${at}: how many lessons a class has is not written in the data files — it is read from what is on the shelf (lessons/manifest.js)`);
     strangers(file, at, c, 'class');
     return undefined;

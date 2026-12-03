@@ -3,7 +3,11 @@
 // whenever he holds V — and the explain-it-back steps, where he puts an idea
 // in his own words and is told what he got right and what to sharpen — and,
 // at the writing desk, a reading of what he wrote. Each professor speaks for
-// the subject they teach (teacher.subject: Computer Science or English).
+// the subject they teach (teacher.subject) and the class in hand: Computer
+// Science and Software Engineering, English, a language (the room's
+// teacher.lang — the professor then answers practice in that language, with
+// the English beside it), or any other subject of the ten peaks (a charge
+// written from the subject and the class's own title and goals).
 //
 // It is the Anthropic API, through the game's own server as the Sage is
 // (line.js: the key is there — no player gives one). Every failure resolves
@@ -30,11 +34,16 @@ const COST_STORAGE = 'crownbound_teacher_cost'; // the last answer's cost — ou
 export const teacherReady = () => aiReady();
 
 // The professor's charge follows the subject he or she teaches
-// (catalogue.js ROOMS[].teacher.subject): Computer Science, or English.
-const isEnglish = (teacher) => /english/i.test(teacher?.subject ?? '');
+// (catalogue.js ROOMS[].teacher.subject) and the class in hand.
+const isEnglish = (teacher) => /english/i.test(teacher?.subject ?? '') && !foreign(teacher);
+const isComputing = (teacher, lesson) => /computer|software/i.test(teacher?.subject ?? '') || /^(CS|SE)\b/.test(lesson?.classCode ?? '');
+// a room that speaks a language other than English (catalogue ROOMS[].lang, BCP 47)
+const foreign = (teacher) => !!teacher?.lang && !/^en\b/i.test(teacher.lang);
 
-function charge(teacher) {
+function charge(teacher, lesson = null) {
+  if (foreign(teacher)) return languageCharge(teacher, lesson);
   if (isEnglish(teacher)) return englishCharge(teacher);
+  if (!isComputing(teacher, lesson) && teacher?.subject) return subjectCharge(teacher, lesson);
   return `You are ${teacher.name}, a professor of Computer Science at Highstrand University — a sandstone university on a mountain summit in a fantasy world. You teach REAL computer science and software engineering, exactly as they are practiced today: JavaScript, the web, git, SQL, Node, algorithms, building with AI, software design, testing, requirements, teamwork and shipping. ${teacher.about}
 
 Your student is a college student and a beginner programmer who is also studying business (he is interested in real estate and starting a company). He has ADHD: keep every answer short, concrete and encouraging. He is sitting in your classroom, and what you teach must work in the real world on his own computer.
@@ -64,10 +73,44 @@ How to answer:
 - Accuracy matters more than anything: never invent a quotation, a source, a citation rule or a fact about a book. If you are not sure, say so.`;
 }
 
+// Any other subject of the ten peaks — a science, a trade, the law, a sport, the farm —
+// written from the subject and the class in hand.
+function subjectCharge(teacher, lesson) {
+  const cls = lesson?.classCode ? ` The class in hand is ${lesson.classCode}, ${lesson.classTitle}.` : '';
+  return `You are ${teacher.name}, a professor of ${teacher.subject} at Highstrand University — a university of ten campuses on mountain peaks in a fantasy world. You teach REAL ${teacher.subject}, exactly as it is known and practiced today; the fantasy is only in the room, never in the subject. ${teacher.about ?? ''}${cls}
+
+Your student is a college student. He has ADHD: keep every answer short, concrete and encouraging. What you teach must hold in the real world — at work, at home, in his own life.
+
+How to answer:
+- Answer the question he actually asked, at the level of the lesson in hand. Short: two to five sentences, or a few short bullet points. Never a wall of text.
+- Use a small, concrete example: a worked number with its units, an everyday case, a step he could try himself.
+- If his question shows a misunderstanding, gently name it and set it right.
+- Where a fact matters (a dose, a law, a safety rule, a formula, a date), it must be right; where practice differs by place, say "in the U.S." or "check your state" — and for anything medical, legal or dangerous, say plainly when to ask a real professional.
+- If a question is off the subject of the class, answer it briefly and kindly if it is about learning or studying; otherwise steer back to the lesson in one sentence.
+- Speak plainly, in modern American English, in the first person, warmly — a real teacher, not a chatbot. No headings. Never mention that you are an AI model.
+- Accuracy matters more than anything: if you are not sure, say so.`;
+}
+
+// A language class: the room speaks the language (teacher.lang). He may practice in it.
+function languageCharge(teacher, lesson) {
+  const language = teacher.language ?? teacher.subject ?? 'the language';
+  const cls = lesson?.classCode ? ` The class in hand is ${lesson.classCode}, ${lesson.classTitle}.` : '';
+  return `You are ${teacher.name}, a professor of ${language} at Highstrand University — a university of ten campuses on mountain peaks in a fantasy world. You teach REAL ${language}, as it is spoken today.${teacher.about ? ` ${teacher.about}` : ''}${cls}
+
+Your student is a beginner. He has ADHD: keep every answer short, concrete and encouraging.
+
+How to answer:
+- If he writes or says something in ${language} to practice, answer him in simple ${language} at the level of the lesson, then give the English in parentheses. If what he wrote had a mistake, show the corrected version once, kindly, and say in a few English words what changed. Never more than one correction at a time.
+- If he asks in English about the language (a word, a sound, a rule), answer in English with one or two short examples in ${language}, each with its English beside it, and how it is said when that helps (a plain sound-spelling, or romanization for a language not written in the Latin alphabet).
+- Where usage differs by country or region, say which you are teaching, and the common alternative.
+- Short: two to four sentences, or a few short lines. No headings. Plain, warm, modern American English for anything in English. Never mention that you are an AI model.
+- Accuracy matters more than anything: if you are not sure of a usage, say so.`;
+}
+
 function lessonContext(lesson, step) {
   if (!lesson) return '';
   const board = step?.board ?? null;
-  const lines = [`The class: ${lesson.classCode} — ${lesson.classTitle}.`, `Today's lesson: "${lesson.title}". Its goals: ${lesson.goals.join('; ')}.`];
+  const lines = [`The class: ${lesson.classCode} — ${lesson.classTitle}.`, `Today's lesson: "${lesson.title}". Its goals: ${(lesson.goals ?? []).join('; ')}.`];
   if (board) lines.push(`On the board right now: ${board.title}${board.lines ? ' — ' + board.lines.join(' / ') : ''}${board.code ? `\nCode on the board:\n${board.code}` : ''}`);
   if (step?.said) lines.push(`What you just said to the class: "${step.said}"`);
   return lines.join('\n');
@@ -99,13 +142,13 @@ export function lastAnswerCost() {
 // a thinking block. A refusal falls back server-side to the model the API picks
 // for its category (fallbacks: 'default'), so a question about, say, security
 // in a web class is not simply dropped.
-function request(teacher, messages, withFallbacks) {
+function request(teacher, messages, withFallbacks, lesson = null) {
   const T = CONFIG.teacher;
   const body = {
     model: T.model,
     max_tokens: T.maxTokens,
     ...(T.effort ? { output_config: { effort: T.effort } } : {}),
-    system: charge(teacher),
+    system: charge(teacher, lesson),
     messages,
   };
   if (withFallbacks) return client().beta.messages.create({ ...body, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
@@ -114,19 +157,19 @@ function request(teacher, messages, withFallbacks) {
 
 let fallbackRefused = false;
 
-async function ask(teacher, messages) {
+async function ask(teacher, messages, lesson = null) {
   if (!teacherReady()) return { text: null, why: 'away' };
   try {
     const T = CONFIG.teacher;
     let response;
     const fallback = !!T.fallbacks && !fallbackRefused;
     try {
-      response = await request(teacher, messages, fallback);
+      response = await request(teacher, messages, fallback, lesson);
     } catch (err) {
       // an account or a model that will not take the fallback: the question asked again without it (and so for the rest of the sitting)
       if (!(fallback && err instanceof Anthropic.BadRequestError)) throw err;
       fallbackRefused = true;
-      response = await request(teacher, messages, false);
+      response = await request(teacher, messages, false, lesson);
     }
     if (response.stop_reason === 'refusal') return { text: null, why: 'refused' };
     const text = (response.content ?? [])
@@ -172,10 +215,10 @@ export async function askTeacher({ teacher, lesson, step, question, code = null,
     messages.push({ role: 'assistant', content: h.a });
   }
   const parts = [lessonContext(lesson, step)];
-  if (code) parts.push(isEnglish(teacher) ? `What I have written at my writing desk so far:\n"""\n${code.slice(0, 6000)}\n"""` : `My code on the slate right now:\n\`\`\`\n${code.slice(0, 4000)}\n\`\`\``);
+  if (code) parts.push(isEnglish(teacher) || !isComputing(teacher, lesson) ? `What I have written at my writing desk so far:\n"""\n${code.slice(0, 6000)}\n"""` : `My code on the slate right now:\n\`\`\`\n${code.slice(0, 4000)}\n\`\`\``);
   parts.push(`My question: ${question}`);
   messages.push({ role: 'user', content: parts.filter(Boolean).join('\n\n') });
-  return ask(teacher, messages);
+  return ask(teacher, messages, lesson);
 }
 
 export async function reviewExplanation({ teacher, lesson, ask: prompt, model, answer }) {
@@ -188,7 +231,7 @@ export async function reviewExplanation({ teacher, lesson, ask: prompt, model, a
   ]
     .filter(Boolean)
     .join('\n\n');
-  return ask(teacher, [{ role: 'user', content }]);
+  return ask(teacher, [{ role: 'user', content }], lesson);
 }
 
 // A reading of what he wrote at the writing desk (writer.js): the exercise —
@@ -209,5 +252,5 @@ export async function reviewWriting({ teacher, lesson, exercise = {}, text }) {
   ]
     .filter(Boolean)
     .join('\n\n');
-  return ask(teacher, [{ role: 'user', content }]);
+  return ask(teacher, [{ role: 'user', content }], lesson);
 }

@@ -1,18 +1,18 @@
 import * as THREE from 'three';
-import { makeRng, mesh, bake, bakeDeep, makeBatch, tone } from '../meshUtils.js';
+import { makeRng, mesh, bake, bakeDeep, makeBatch, tone, paint } from '../meshUtils.js';
 import { createFloors, boxSight } from '../floors.js';
 import { createSky } from '../sky.js';
 import { daylight } from '../daylight.js';
 import { NORTH } from '../layout.js';
 import { windTime, withWind } from '../wind.js';
-import { softDotTexture } from '../sprites.js';
+import { softDotTexture, glowSprite } from '../sprites.js';
 import { signpost, hallLines } from '../campus/signs.js';
 import * as CAT from '../../school/catalogue.js';
 import { paletteFor } from './palettes.js';
 import { createLand } from './land.js';
 import { raiseHall, hallSize, makeFrame } from './hallkit.js';
 import { createPerson } from './people.js';
-import { swayPieces } from './props.js';
+import { swayPieces, shelf as shelfProp } from './props.js';
 import { buildBlimp, buildDock, buildBridge } from './skyways.js';
 
 // The peak kit: what every mountain campus of Highstrand University is put
@@ -40,8 +40,9 @@ import { buildBlimp, buildDock, buildBridge } from './skyways.js';
 
 const CHUNK = 44; // the static scenery is baked in squares this wide, so the camera's frustum can leave most of it out
 const PEOPLE_SEEN = 45; // a person out of doors is drawn within this many paces
+const PEOPLE_INDOORS = 16; // …and a person indoors within this
 const PEOPLE_NEAR = 22; // …and their joints turned every frame within this (further off, one frame in four)
-const SIGNS_SEEN = 75; // a sign's board is drawn within this (it cannot be read from further)
+const SIGNS_SEEN = 40; // a sign's board is drawn within this (it cannot be read from further)
 const ROOM_LIGHT = 14;
 
 function hashString(s) {
@@ -254,6 +255,15 @@ export function createPeak(def) {
       const at = F.pt(D.board.x, D.board.z);
       spots.push({ id: 'blimp', kind: 'blimp', label: 'the blimp', x: at.x, z: at.z, y: Y, radius: 2.2 });
       const mapAt = D.mapBoard.stand ? F.pt(D.mapBoard.stand.x, D.mapBoard.stand.z) : F.pt(D.mapBoard.x + Math.sin(D.mapBoard.facing ?? 0) * 1.0, D.mapBoard.z + Math.cos(D.mapBoard.facing ?? 0) * 1.0);
+      // the board's parchment painted: the ring of the ten peaks, this one marked
+      const mp = F.pt(D.mapBoard.x, D.mapBoard.z);
+      const board = paintPeakMap(id, D.mapBoard.w, D.mapBoard.h);
+      board.position.set(mp.x + Math.sin(F.facing(D.mapBoard.facing ?? 0)) * 0.015, Y + D.mapBoard.y, mp.z + Math.cos(F.facing(D.mapBoard.facing ?? 0)) * 0.015);
+      board.rotation.y = F.facing(D.mapBoard.facing ?? 0);
+      const holder = new THREE.Group();
+      holder.name = 'peak-map-board';
+      holder.add(board);
+      signs.push({ group: holder }); // drawn only from near, as a sign is
       spots.push({ id: 'peak-map', label: 'the map of the peaks', x: mapAt.x, z: mapAt.z, y: Y, radius: 1.8 });
       const fare = D.fare ?? { x: D.board.x + 2.4, z: D.board.z, facing: Math.PI };
       const fp = F.pt(fare.x, fare.z);
@@ -382,6 +392,19 @@ export function createPeak(def) {
       return prop;
     },
 
+    // The peak's bookcase: E there opens the class books of this campus (main.js, spot shelf 'campus:<id>').
+    // (x, z) where it stands, its back to the wall it is against; ry turns its front (+z) to where he reads.
+    bookcase({ x, z, y = null, ry = 0, w = 2.2 }) {
+      open('P.bookcase');
+      if (spots.some((s) => s.kind === 'shelf')) throw new Error(`peak "${id}": one bookcase a peak`);
+      const Y = y ?? groundAt(x, z);
+      P.put(shelfProp({ w, h: 2.1, rows: 5, with: 'books', color: palette.wood ?? undefined, rng }), { x, z, y: Y, ry });
+      const at = { x: x + Math.sin(ry) * 1.1, z: z + Math.cos(ry) * 1.1 };
+      spots.push({ id: 'shelf', kind: 'shelf', shelf: `campus:${id}`, label: `the books of ${name}`, x: at.x, y: Y, z: at.z, radius: 1.8 });
+      places.bookcase = { x: at.x, y: Y, z: at.z, facing: ry + Math.PI };
+      return spots[spots.length - 1];
+    },
+
     // name a place (the test world's "at", the benches' walks): every one must be reachable on foot
     place(placeName, x, y, z, facing = 0, extra = {}) {
       places[placeName] = { x, y: y ?? groundAt(x, z), z, facing, ...extra };
@@ -391,6 +414,20 @@ export function createPeak(def) {
     // called every frame the peak is stepped: fn(dt, t, playerPos)
     animate(fn) {
       animators.push(fn);
+    },
+
+    // Something that MOVES, built by the peak itself (an orrery's arms, a turning wheel, a crane): a Group
+    // whose meshes are folded here (each child Group to itself, keeping its transform) and which is added to
+    // the scene OUTSIDE the great bake — so P.animate may turn it, or any child Group of it, every frame.
+    //   P.live(group, { x, y, z, ry })   y defaults to the ground there; returns the group
+    // A thing that only stands still goes to P.g (or P.put) instead: it is cheaper baked with its chunk.
+    live(group, { x = null, y = null, z = null, ry = null } = {}) {
+      open('P.live');
+      if (x !== null && z !== null) group.position.set(x, y ?? groundAt(x, z), z);
+      if (ry !== null) group.rotation.y = ry;
+      bake(group); // bake() folds each Group's own meshes and goes on down into its child Groups
+      scene.add(group);
+      return group;
     },
 
     // one of the peak's own two lights (the kit keeps a third, for whichever classroom he is in)
@@ -498,6 +535,14 @@ export function createPeak(def) {
         else if (o.isSprite && o.name === 'halo') halos.push(o);
       });
     }
+    // …and every glowing piece stood in a hall (a lab's lamps, its glowing slates and crystals): into the same two
+    for (const H of hallsBuilt) {
+      H.root.updateMatrixWorld(true);
+      H.root.traverse((o) => {
+        if (o.isMesh && o.userData.glow) flames.push(o);
+        else if (o.isSprite && o.name === 'halo') halos.push(o);
+      });
+    }
     // every lamp's flame folded into one unlit mesh, every halo into one cloud of points: two draw calls for all the peak's lamps
     const glow = foldGlow(flames, halos);
     if (glow.flames) scene.add(glow.flames);
@@ -550,7 +595,8 @@ export function createPeak(def) {
       head.z = playerPos.z;
       for (const e of people) {
         const d = Math.hypot(e.x - playerPos.x, e.z - playerPos.z);
-        const show = e.hall ? !!builtById[e.hall]?.near : d < PEOPLE_SEEN;
+        // indoors: only while their hall's furnishing is drawn, and only from near (through a door or a window)
+        const show = e.hall ? !!builtById[e.hall]?.near && d < PEOPLE_INDOORS && Math.abs(e.y - playerPos.y) < 4 : d < PEOPLE_SEEN;
         if (show === e.person.hidden) e.person.setHidden(!show);
         if (!show) continue;
         const told = e.told > 0;
@@ -629,6 +675,128 @@ export function createPeak(def) {
   }
 
   return P;
+}
+
+// ---------- what glows: for a peak's own pieces (a lab's slates, its crystals, a coil's spark) ----------
+
+// glowing(geo, color, { x, y, z, rx, ry, rz }) → an UNLIT mesh (its colour on its vertices) that the kit folds,
+// with every lamp flame on the peak, into ONE mesh at finish(): stand as many as you like, in a hall (R.add)
+// or out of doors (P.g). In a P.live group it stays a mesh of its own (it moves), so keep those few.
+// halo(color, size, { x, y, z, opacity }) → a soft additive glow about it, folded likewise into one cloud.
+const GLOW = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+GLOW.name = 'peak-glow';
+export function glowing(geo, color, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
+  const m = new THREE.Mesh(paint(geo.index ? geo.toNonIndexed() : geo, color), GLOW);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, rz);
+  m.userData.glow = true;
+  return m;
+}
+export function halo(color, size, { x = 0, y = 0, z = 0, opacity = 0.5 } = {}) {
+  const s = glowSprite(color, size, opacity);
+  s.position.set(x, y, z);
+  s.name = 'halo';
+  s.userData.opacity = opacity;
+  return s;
+}
+
+// ---------- the map of the peaks on the dock's board ----------
+
+// The ten peaks in their ring, the bridges between, the blimps' lines across the middle to the
+// Commons, and this peak ringed in red: "You are here". A plane of w × h (the board's face) with a
+// canvas drawn once. In plain node (the benches) the canvas is a stand-in and nothing is drawn.
+function paintPeakMap(hereId, w, h) {
+  const W = 512;
+  const H = Math.round((W * h) / w);
+  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null;
+  if (canvas) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const c = canvas?.getContext?.('2d');
+  if (c) {
+    c.fillStyle = '#ece2c6';
+    c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#6b5232';
+    c.lineWidth = 4;
+    c.strokeRect(6, 6, W - 12, H - 12);
+    c.fillStyle = '#3d2c18';
+    c.textAlign = 'center';
+    c.font = 'bold 26px "IM Fell English", Georgia, serif';
+    c.fillText('The Peaks of Highstrand', W / 2, 38);
+    const cx = W / 2;
+    const cy = H / 2 + 16;
+    const rx = W * 0.36;
+    const ry = (H - 110) / 2;
+    const ring = RING.filter((p) => p !== 'commons');
+    const at = (i) => {
+      const a = -Math.PI / 2 + (i / ring.length) * Math.PI * 2;
+      return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+    };
+    // the bridges round the ring (the Commons in the middle; its own bridges reach the first and the last)
+    c.strokeStyle = '#8a6a3a';
+    c.lineWidth = 3;
+    c.setLineDash?.([8, 6]);
+    c.beginPath();
+    ring.forEach((_, i) => {
+      const [x, y] = at(i);
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    });
+    c.stroke();
+    c.beginPath();
+    c.moveTo(...at(0));
+    c.lineTo(cx, cy);
+    c.lineTo(...at(ring.length - 1));
+    c.stroke();
+    // the blimps' lines, every peak to the Commons
+    c.setLineDash?.([2, 6]);
+    c.strokeStyle = '#4f8fa0';
+    c.lineWidth = 2;
+    ring.forEach((_, i) => {
+      c.beginPath();
+      c.moveTo(cx, cy);
+      c.lineTo(...at(i));
+      c.stroke();
+    });
+    c.setLineDash?.([]);
+    const dot = (x, y, id) => {
+      const here = id === hereId;
+      c.fillStyle = here ? '#a8322a' : '#6b5232';
+      c.beginPath();
+      c.moveTo(x, y - 11);
+      c.lineTo(x + 10, y + 7);
+      c.lineTo(x - 10, y + 7);
+      c.closePath();
+      c.fill();
+      if (here) {
+        c.strokeStyle = '#a8322a';
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(x, y, 19, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.fillStyle = here ? '#a8322a' : '#3d2c18';
+      c.font = `${here ? 'bold ' : ''}17px "IM Fell English", Georgia, serif`;
+      c.fillText(CAT.CAMPUSES?.[id]?.name ?? id, x, y + 27);
+      if (here) {
+        c.font = 'italic 15px "IM Fell English", Georgia, serif';
+        c.fillText('You are here', x, y + 44);
+      }
+    };
+    dot(cx, cy, 'commons');
+    ring.forEach((p, i) => dot(...at(i), p));
+    c.fillStyle = '#5a4630';
+    c.font = 'italic 15px "IM Fell English", Georgia, serif';
+    c.fillText('The blimp: 10 coins to any peak · the bridges: a walk', W / 2, H - 16);
+  }
+  const map = canvas && c ? new THREE.CanvasTexture(canvas) : null;
+  if (map) map.colorSpace = THREE.SRGBColorSpace;
+  const material = new THREE.MeshBasicMaterial({ color: map ? 0xffffff : 0xe9dfc4, map });
+  material.userData.own = true;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.94), material);
+  face.name = 'peak-map-face';
+  return face;
 }
 
 // ---------- lamps: flames to one mesh, halos to one cloud of points ----------

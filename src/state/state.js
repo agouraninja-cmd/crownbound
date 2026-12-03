@@ -2,6 +2,7 @@ import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { carriesOn } from './stock.js';
+import { passMarkFor } from '../school/progress.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -1859,7 +1860,8 @@ export function recordRatKill() {
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
 //              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
-//              checks: { [lesson id]: { right, tries } } }
+//              checks: { [lesson id]: { right, tries } },
+//              tests: { [class id]: { passed?: date, best, of, tries, last? } } }   (the final tests)
 
 export function whereAmI() {
   return state.travel?.at ?? 'village';
@@ -1974,6 +1976,39 @@ export function keepCode(id, step, code, passed = false) {
   const was = book.code[id][step];
   book.code[id][step] = { code: String(code).slice(0, 20000), passed: passed || !!was?.passed };
   save();
+}
+
+// The final tests (src/school/exam.js — RUNTIME §2.5): school.tests[classId] =
+// { passed?: 'YYYY-MM-DD' (the first day it was passed), best, of, tries, last? }.
+// Optional (absent = none taken); no saveVersion bump. A class is finished when
+// its lessons are heard and its test passed (src/school/progress.js).
+export function testOf(classId) {
+  return state.school?.tests?.[classId] ?? null;
+}
+
+// A test taken: `right` of `of` questions. `left`: walked out of (Esc) — it
+// counts as a try, and never as a pass. Returns { passed, first, best, pass }:
+// passed this time, passed for the first time ever, his best, the pass mark.
+// Pays nothing (the sacred rule: a lesson heard is the only deed of a class).
+export function recordTest(classId, { right = 0, of = 0, left = false } = {}) {
+  const book = schoolBook();
+  book.tests ??= {};
+  const t = (book.tests[classId] ??= { best: 0, of, tries: 0 });
+  const pass = passMarkFor(of);
+  const passed = !left && of > 0 && right >= pass;
+  const first = passed && !t.passed;
+  t.tries = (t.tries ?? 0) + 1;
+  if (!left) {
+    if (right >= (t.best ?? 0)) {
+      t.best = right;
+      t.of = of;
+    }
+    t.last = todayStr();
+  }
+  if (first) t.passed = todayStr();
+  save();
+  emit('school');
+  return { passed, first, best: t.best, pass };
 }
 
 // a quick question's tally for the lesson: right first time, and how many asked

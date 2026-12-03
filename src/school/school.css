@@ -550,3 +550,81 @@
 @media (prefers-reduced-motion: reduce) {
   .lib-page.turn-next, .lib-page.turn-prev, .lib-means { animation: none; }
 }
+
+/* ---------- the new kinds of step (steps.js) ---------- */
+
+/* a narrator's line in the speech box (a lab's "you see …"): no name, set in italics */
+#talk .talk-line.talk-narrate { font-style: italic; color: var(--ink-faded); }
+
+/* a problem worked on paper: the sheet over the scene, the speech box under it */
+#sc-solve {
+  position: fixed;
+  left: 50%;
+  top: 12vh;
+  transform: translateX(-50%);
+  z-index: 14;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 24vh);
+  overflow-y: auto;
+  padding: 16px 18px 12px;
+}
+#sc-solve h3 { margin: 0 0 6px; font-size: 21px; }
+#sc-solve .sc-solve-prompt { font-size: 17px; line-height: 1.4; }
+#sc-solve .sc-solve-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
+#sc-solve input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  padding: 6px 9px;
+  border: 1px solid var(--ink-faded);
+  border-radius: 3px;
+  background: rgba(255, 250, 235, 0.85);
+  color: var(--ink);
+}
+#sc-solve .sc-solve-unit { font-style: italic; color: var(--ink-faded); }
+#sc-solve .sc-solve-said { margin: 6px 0; min-height: 1.3em; font-style: italic; color: var(--ink-faded); }
+#sc-solve .sc-solve-said.right { color: #2f6b2f; font-style: normal; }
+#sc-solve .sc-solve-said.wrong { color: #8a2a1f; }
+#sc-solve .sc-solve-hints { margin: 4px 0; padding-left: 20px; font-size: 15px; }
+#sc-solve .sc-solve-how { margin: 6px 0; padding: 8px 10px; background: rgba(47, 127, 122, 0.1); border-left: 3px solid var(--sc-teal); font-size: 15px; }
+#sc-solve .sc-solve-foot { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+#sc-solve .sc-left, #sc-roomcard .sc-left { flex: 1; }
+.hidden#sc-solve, #sc-solve .hidden { display: none; }
+
+/* a phrase of a language: the words large, how they are said, what they mean */
+#sc-phrase {
+  position: fixed;
+  left: 50%;
+  top: 9vh;
+  transform: translateX(-50%);
+  z-index: 13;
+  width: min(520px, calc(100vw - 32px));
+  padding: 12px 18px 12px;
+  text-align: center;
+  animation: panel-in 0.25s ease-out;
+}
+#sc-phrase .sc-phrase-head { font-size: 13px; letter-spacing: 1.5px; font-variant: small-caps; color: var(--sc-teal-dark); }
+#sc-phrase .sc-phrase-text { font-size: 30px; line-height: 1.25; margin: 4px 0; }
+#sc-phrase .sc-phrase-ear { font-style: italic; color: var(--ink-faded); font-size: 22px; }
+#sc-phrase .sc-phrase-say { font-size: 16px; color: var(--ink-faded); }
+#sc-phrase .sc-phrase-means { font-size: 17px; font-style: italic; margin-top: 2px; }
+#sc-phrase .sc-phrase-heard { font-size: 15px; margin: 4px 0; min-height: 0; }
+#sc-phrase .sc-btn { margin-top: 6px; font-size: 14px; }
+
+/* an exhibit's words, or someone in the room, while a class goes on */
+#sc-roomcard {
+  position: fixed;
+  right: 16px;
+  top: 92px;
+  z-index: 14;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 14px 16px 10px;
+  animation: panel-in 0.25s ease-out;
+}
+#sc-roomcard h3 { margin: 0 0 2px; font-size: 21px; }
+#sc-roomcard .sc-roomcard-sub { font-size: 13px; letter-spacing: 1.2px; font-variant: small-caps; color: var(--sc-teal-dark); margin-bottom: 6px; }
+#sc-roomcard .sc-roomcard-text { font-size: 16px; line-height: 1.4; }
+#sc-roomcard .sc-roomcard-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
