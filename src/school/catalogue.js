@@ -210,6 +210,20 @@ export const programOf = (majorId) => {
   const own = degreeOf(majorId);
   return [...own, ...GEN_ED.classes.filter((id) => !own.includes(id))];
 };
+// Everything a student has taken on (RUNTIME §4): his major's program (programOf), then
+// his minor's classes and his doctorate's, each class once, in that order. `book` is the
+// save's `school` ({ major, minor, phd: { field } }); a minor or a field the catalogue
+// does not hold adds nothing. (Added by the advising work, 2026-12-03: programOf knows
+// only the major.)
+export function planOf(book = null) {
+  const out = programOf(book?.major ?? null);
+  const add = (ids) => {
+    for (const id of ids) if (!out.includes(id)) out.push(id);
+  };
+  if (book?.minor) add(minorOf(book.minor));
+  if (book?.phd?.field) add(doctorateOf(book.phd.field));
+  return out;
+}
 // the open majors a class counts toward (general education counts toward every one)
 export const majorsOfClass = (id) => MAJORS.filter((m) => m.open && (isGenEd(id) || (m.degree ?? []).includes(id)));
 // classes as a line of codes, runs of three or more shortened:

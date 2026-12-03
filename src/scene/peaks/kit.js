@@ -25,7 +25,9 @@ import { buildBlimp, buildDock, buildBridge } from './skyways.js';
 //   P.stair('up', [x0, x1, z0, z1], 'z', yAtLowEnd, yAtHighEnd)     …joined by stairs
 //   P.hall('cs', { x, z, face }, { roof, arcade, windows })         a hall of the catalogue (hallkit.js)
 //   P.dock({ x, z, face })   P.bridge('west', { z })   P.bridge('east', { z })   P.advisor({ x, z })
-//   P.put(prop, { x, z, ry })   P.sign({...})   P.view({...})   P.place(name, x, y, z)   P.animate(fn)   P.light(l)
+//   P.put(prop, { x, z, ry })   P.sign({...})   P.view({...})   P.exhibit({...})   P.bookcase({ x, z, ry })
+//   P.live(group, { x, y, z, ry })  P.animate(fn)  P.place(name, x, y, z)  P.solid / P.block  P.person({...})  P.light(l)
+//   glowing(geo, color, at) / halo(color, size, at)                 what glows (folded into one mesh, one cloud)
 //   return P.finish()                                               → the place
 //
 // x runs east, z south (north is −z), y up; everything is square to x and z.

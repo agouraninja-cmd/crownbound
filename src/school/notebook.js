@@ -6,6 +6,7 @@ import { lessonById, lessonsOf, lessonIds, lessonCount, loadAll, classOfLesson }
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
 import { paperStack } from './library.js';
+import { finishedClass, classProgress } from './progress.js'; // (finished = every lesson heard AND its final test passed)
 
 // The notebook: what he has written in his own words, lesson by lesson; the
 // words he has met (a glossary from every lesson heard); the questions he
@@ -389,7 +390,7 @@ function classHtml(c, done) {
       <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}</span>
       <span class="sc-where">${esc(roomName(c.room))}</span>
       <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : 'Its lessons are still being written'}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${esc(classProgress(school(), c.id).word)} <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : 'Its lessons are still being written'}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
     </div>`;
 }
 
@@ -422,15 +423,12 @@ function programRow(ids, done) {
       if (!c) return ''; // (a degree may name a class the catalogue does not hold yet)
       const list = lessonIds(id);
       const heard = list.filter((l) => done.has(l)).length;
-      const state = list.length && heard === list.length ? 'done' : heard ? 'begun' : '';
-      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${list.length ? `${heard}/${list.length} heard` : 'its lessons are still being written'}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
+      const state = finishedClass(school(), id) ? 'done' : heard ? 'begun' : '';
+      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${list.length ? esc(classProgress(school(), id).word) : 'its lessons are still being written'}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
     })
     .join('');
 }
-const finishedOf = (ids, done) => ids.filter((id) => {
-  const list = lessonIds(id);
-  return list.length && list.every((l) => done.has(l));
-}).length;
+const finishedOf = (ids) => ids.filter((id) => finishedClass(school(), id)).length;
 
 // the Degrees tab: general education, then every open degree
 function degreesHtml(done) {

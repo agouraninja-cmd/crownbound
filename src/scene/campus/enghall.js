@@ -626,9 +626,9 @@ export function buildEnglishHall({ floors } = {}) {
     seats.forEach((s, i) => spots.push({ id: `desk:${id}:${i}`, kind: 'desk', room: id, seat: i, label: 'sit at a desk', x: s.x, z: s.z, y, radius: 0.75 }));
     // for the class runtime (school/classroom.js, main.js): the room's box — walking out of it pauses a
     // lesson — and its one station, the open floor before the board, where a lab is done (nothing drawn)
-    const box = { minX: IX0, maxX: IX1, minZ: z0, maxZ: z1, minY: y - 0.1, maxY: ceil };
+    const roomBox = { minX: IX0, maxX: IX1, minZ: z0, maxZ: z1, minY: y - 0.1, maxY: ceil };
     const stations = [{ index: 0, x: IX1 - 2.4, z: mid, y, radius: 1.3, facing: Math.PI / 2, teacherAt: { ...teacher } }];
-    classrooms[id] = { id, name: roomName(id), floor: at.floor, y, z0, z1, mid, board, seats, teacher, light, box, stations };
+    classrooms[id] = { id, name: roomName(id), floor: at.floor, y, z0, z1, mid, board, seats, teacher, light, box: roomBox, stations };
     // ---- each room's own ----
     const back = { y, z0, z1, mid, out, inner, south };
     if (id === 'marsh') quillRoom(back);

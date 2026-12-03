@@ -1,208 +1,805 @@
 import { runTalk } from '../ui/talk.js';
-import { MAJORS, PICKING, GEN_ED, UNIVERSITY, COUNSELOR, HALLS, ROOMS, majorById, classById, hallFor, firstClassFor, genEdCodes } from './catalogue.js';
-import { school, enroll, heroName, metProfessor, meetProfessor } from '../state/state.js';
+import { CONFIG } from '../state/config.js';
+import {
+  UNIVERSITY, COUNSELOR, CAMPUSES, RING, MAJORS, PICKING, GEN_ED, DOCTORAL, JOB_HUNT, HALLS, ROOMS,
+  majorById, classById, majorsOfCampus, minorOf, degreeOf, pathsOfCampus, careersOf, codeRange, genEdCodes,
+  hallsOfCampus, roomsOfHall, planOf, lessonCount,
+} from './catalogue.js';
+import {
+  school, enroll, heroName, meetProfessor, setMajor, setMinor, dropMinor, beginPhd, leavePhd,
+  tickPath, pathTicks, postDaily, calendarDays, deedsOn,
+} from '../state/state.js';
+import { finishedClass } from './progress.js';
 
-// The counselor at the gate of Highstrand University: the first person he
-// meets on the summit. The first time, she congratulates him on making the
-// journey, then asks the owner's question (2026-12-02): does he already have a
-// major in mind, would he like help picking one, or would he rather enroll in
-// general education? Each way ends with where to go: the hall of his first
-// class — the Hall of Computer Science, east across the Great Lawn (Computer
-// Science and Software Engineering), or the Scriptorium (the Hall of English),
-// west of it. General education — ENG 101 to 104, which every major takes — is
-// downstairs in the Scriptorium, and she says so to everyone (2026-12-03).
-// After that, a visit is a word of welcome, directions, or a change of major.
-// Every hall, room, class and professor she names is read from the catalogue
-// (catalogue.js).
+// The counselors of Highstrand University (RUNTIME §4). Every peak has one —
+// Maren at the Commons' gate, where the road from the village arrives, and
+// each of the other nine its own (CAMPUSES[id].advisor) — and they all share
+// this one talk, read from the catalogue:
 //
-//   counsel({ onVoice, onHall }) → Promise<'hall' | null>   'hall': show him the way to a hall
-//       onHall(hall): which hall she pointed him to ('cs' | 'en'), told just
-//       before the promise resolves with 'hall' — always hallFor(school()),
-//       the hall of the first class he should take
-//   counselorTalk(t) → Promise<'hall' | null>   her script alone, for any speech box (or a stub)
+//   Maren, the first time: she congratulates him on making the journey and
+//   asks the owner's question (2026-12-02) — a major in mind, help picking one,
+//   or general education? — then where to go.
+//   A peak's counselor, the first time: who she is, what her peak teaches.
+//   After that, on every peak, six things (the owner, 2026-12-03: "have the
+//   counselor show you how to become a doctor or a lawyer and help you find an
+//   internship or job"; "Create a PhD and a minor option as well"):
+//     1 choose or change his major — this peak's majors (another peak's too),
+//       or "help me pick", which scores every open major in the university;
+//       general education told to every student
+//     2 a minor — any major's five classes; or drop it
+//     3 a doctorate — in any field: its degree (finished, or attested on his
+//       honor) and then the Graduate College's four; the J.D. at Gavelrock
+//     4 "How do I become a …?" — this peak's roads to a profession (PATHS), step
+//       by step, each step his to tick off, the next one onto his Quest Board
+//     5 an internship or a job — JOB_HUNT's steps, his major's careers, the real
+//       places to look on a card he can click, a deed onto his Quest Board
+//     6 where things are — his next class, a hall here, or another peak (by
+//       bridge, by blimp)
+//   A menu of more than six goes in pages ("More…"): a list is never a wall.
 //
-// Her name is Maren. She speaks plainly, warmly, and briefly.
+// Nothing here pays anything. A deed he posts pays as any deed does, when DONE.
+//
+//   counsel({ campus, onVoice, onHall }) → Promise<point | null>
+//       the talk run in the speech box (main.js stages it: talkTo). `campus`:
+//       the peak he is on (CAMPUSES' key; absent: the Commons). onHall(hall,
+//       campus) is told just before a 'hall' point resolves.
+//   counselorTalk(t, { campus, card }) → Promise<point | null>
+//       the script alone, for any speech box (or a stub, in plain node).
+//       card(links | null): show the places to look for work (JOB_HUNT.links)
+//       as a card he can click, or take it down; counsel() draws it in the DOM.
+//   point: where she pointed him last —
+//       { point: 'hall', campus, hall }   a hall (HALLS' key) on a peak: the hall
+//                                         of his next class, or one he asked for
+//       { point: 'peak', campus }         another peak he asked the way to
+//       null                              nowhere
+//
+// Every line she says fits the speech box (MAX letters, whatever his name):
+// a long sentence from the catalogue is said in two, never cut short (fit).
 
 export { COUNSELOR };
 
-export function counsel({ onVoice, onHall } = {}) {
+export const MAX = 118; // the speech box's two rows
+export const REPLY_MAX = 60; // a reply button's words
+const PAGE = 6; // replies a page of a long menu
+
+export function counsel({ campus = 'commons', onVoice, onHall } = {}) {
   let point = null;
+  const card = linksCard();
   return runTalk(
     async (t) => {
-      point = await counselorTalk(t);
+      point = await counselorTalk(t, { campus, card: card.show });
     },
-    { onVoice }
-  ).then(() => {
-    if (point) onHall?.(hallFor(school()));
-    return point;
-  });
+    { onVoice, you: () => heroName() || 'You' }
+  )
+    .then(() => {
+      if (point?.point === 'hall') onHall?.(point.hall, point.campus);
+      return point;
+    })
+    .finally(() => card.show(null));
 }
 
-// Her script, for the speech box (runTalk's `t`): → 'hall' | null. Exported so
-// it can be run against a stub box in plain node (every way in, every line's length).
-export async function counselorTalk(t) {
-  const say = (text, opts) => t.say(COUNSELOR.short, text, opts);
+// ---------- words ----------
+
+const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+const lower = (s) => String(s).charAt(0).toLowerCase() + String(s).slice(1);
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+// 'a, b and c'
+const andList = (xs, and = 'and') => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${and} ${xs[xs.length - 1]}`);
+// the first label that fits a reply button
+const fitLabel = (...tries) => tries.find((s) => s.length <= REPLY_MAX) ?? tries[tries.length - 1].slice(0, REPLY_MAX);
+
+// Where a long line may be broken: a sentence's end (not an abbreviation's dot:
+// "U.S.", "e.g.", "Dr."), else a clause's (", " "; " ": " " — "), else a space.
+const ABBREV = /(?:\b[A-Z]\.[A-Z]\.|\be\.g\.|\bi\.e\.|\b(?:Dr|Mr|Ms|Mrs|St|Jr|Sr|vs|No|Prof)\.)$/;
+function sentencesOf(text) {
+  const parts = String(text).trim().split(/(?<=[.!?…][”’)]?)\s+(?=[“"‘(A-Z0-9])/);
+  const out = [];
+  for (const p of parts) {
+    if (out.length && ABBREV.test(out[out.length - 1])) out[out.length - 1] += ` ${p}`;
+    else out.push(p);
+  }
+  return out;
+}
+
+// a sentence too long for the box, broken where it reads best: at the clause
+// nearest its middle that leaves both halves within `max`; else at a space
+function breakSentence(s, max) {
+  if (s.length <= max) return [s];
+  const mid = s.length / 2;
+  const at = [];
+  for (const m of s.matchAll(/[,;:] |\s[—–] /g)) at.push(m.index + m[0].length - 1);
+  const fits = (i) => s.slice(0, i).trim().length <= max && s.slice(i).trim().length <= max;
+  let cut = at.filter(fits).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  if (cut === undefined) {
+    // no clause will do: the clause nearest the middle, then each half again
+    cut = at.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+    if (cut === undefined || Math.min(cut, s.length - cut) < 12) {
+      const spaces = [...s.matchAll(/ /g)].map((m) => m.index);
+      cut = spaces.filter(fits).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? spaces.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+    }
+  }
+  if (cut === undefined) return [s]; // one unbroken word: nothing to do
+  return [...breakSentence(s.slice(0, cut).trim(), max), ...breakSentence(s.slice(cut).trim(), max)];
+}
+
+// A text as the lines the box will take, each within `max`: whole sentences
+// packed together while they fit, a sentence too long broken at a clause. No
+// word of it is left out.
+export function fit(text, max = MAX) {
+  const s = String(text ?? '').trim();
+  if (s.length <= max) return [s];
+  const lines = [];
+  let cur = '';
+  for (const sen of sentencesOf(s)) {
+    if (!cur) cur = sen;
+    else if (`${cur} ${sen}`.length <= max) cur = `${cur} ${sen}`;
+    else {
+      lines.push(cur);
+      cur = sen;
+    }
+    if (cur.length > max) {
+      const parts = breakSentence(cur, max);
+      lines.push(...parts.slice(0, -1));
+      cur = parts[parts.length - 1];
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// a line and a short sentence after it, only if the two still fit
+const withTail = (line, tail) => (`${line} ${tail}`.length <= MAX ? `${line} ${tail}` : null);
+
+// what the box says: every line of `text` in turn, `opts` (replies, aside) with the last
+async function sayAll(say, text, opts = {}) {
+  const lines = fit(text);
+  const { replies, ...rest } = opts;
+  for (let i = 0; i < lines.length - 1; i++) await say(lines[i], rest);
+  return say(lines[lines.length - 1], opts);
+}
+
+// A head and a list said as few lines as will hold them: "With Accounting, people
+// start as: Staff accountant, Auditor, Tax preparer or Controller."
+async function sayList(say, head, items, { and = 'or' } = {}) {
+  const whole = `${head} ${andList(items, and)}.`;
+  if (whole.length <= MAX) return say(whole);
+  // the head, then the items packed a line at a time
+  await say(head);
+  let cur = [];
+  const line = (xs, last) => `${xs.join(', ')}${last ? '.' : ','}`;
+  for (let i = 0; i < items.length; i++) {
+    const tryIt = [...cur, items[i]];
+    if (line(tryIt, true).length > MAX && cur.length) {
+      await say(line(cur, false));
+      cur = [items[i]];
+    } else cur = tryIt;
+  }
+  if (cur.length) await say(`${cur.length > 1 ? andList(cur, and) : cur[0]}.`);
+}
+
+// ---------- a long menu, a page at a time ----------
+
+// entries: [{ label, value }] — a page of PAGE at a time, "More…" between the
+// pages; tails ([{ label, value }]: "Never mind", "Another campus…") on every page
+async function menu(say, ask, entries, tails = []) {
+  const pages = [];
+  for (let i = 0; i < entries.length; i += PAGE) pages.push(entries.slice(i, i + PAGE));
+  if (!pages.length) pages.push([]);
+  let p = 0;
+  for (;;) {
+    const list = pages[p];
+    const replies = list.map((e) => e.label);
+    const paging = pages.length > 1;
+    if (paging) replies.push(p < pages.length - 1 ? `More… (page ${p + 2} of ${pages.length})` : 'Back to the first page');
+    replies.push(...tails.map((e) => e.label));
+    const paged = `${ask} (page ${p + 1} of ${pages.length})`;
+    const r = await say(p > 0 && paged.length <= MAX ? paged : ask, { replies });
+    if (r < list.length) return list[r].value;
+    if (paging && r === list.length) {
+      p = (p + 1) % pages.length;
+      continue;
+    }
+    return tails[r - list.length - (paging ? 1 : 0)].value;
+  }
+}
+
+// ---------- the catalogue, in words ----------
+
+const peakName = (c) => CAMPUSES[c]?.name ?? UNIVERSITY.short;
+// "Goldmark, the Business Campus"
+const peakFull = (c) => `${CAMPUSES[c].name}, ${CAMPUSES[c].plain}`;
+const advisorOf = (c) => (c === 'commons' ? COUNSELOR : CAMPUSES[c]?.advisor ?? COUNSELOR);
+// where a hall's way is written for its own peak ("east across the Great Lawn"): on another peak, the peak's name
+const onPeak = (campus, here) => (campus === here ? '' : ` on ${peakName(campus)}`);
+
+// is a hall two storeys? (a one-storey hall has no "downstairs")
+const twoFloors = (hall) => roomsOfHall(hall).some((r) => ROOMS[r].floor === 1);
+
+// where a class is taught, in a sentence's middle:
+// "in the Balance Room, downstairs in the Counting House on Goldmark"
+function placeOf(classId, here) {
+  const c = classById(classId);
+  const room = ROOMS[c?.room];
+  if (!room) return `on ${peakName(c?.campus)}`;
+  const hall = HALLS[room.hall];
+  const floor = twoFloors(room.hall) ? (room.floor ? ' upstairs' : ' downstairs') : '';
+  return `in ${room.name},${floor} in ${hall?.name ?? 'its hall'}${onPeak(c.campus, here)}`;
+}
+
+// the way to a hall: "The Hall of Computer Science: east across the Great Lawn, the one with the copper dome."
+function wayTo(hall) {
+  const H = HALLS[hall];
+  return `${cap(H.name)}${H.also ? ` (${H.also})` : ''}: ${H.where}${H.mark ? `, ${H.mark}` : ''}.`;
+}
+
+// how far another peak is: "Ironhold is two bridges away, by way of Keystone — or one blimp ride, 10 coins."
+function wayToPeak(there, here) {
+  const i = RING.indexOf(here);
+  const j = RING.indexOf(there);
+  const n = RING.length;
+  const fwd = (j - i + n) % n;
+  const steps = Math.min(fwd, n - fwd);
+  const via = CAMPUSES[RING[(i + (fwd <= n - fwd ? 1 : n - 1)) % n]].name;
+  const fare = CONFIG.travel?.blimp?.fare ?? 10;
+  const blimp = `one blimp ride from the dock, ${fare} coins`;
+  if (steps === 1) return `${peakName(there)} is the next peak over: one bridge, free to walk — or ${blimp}.`;
+  return `${peakName(there)} is ${NUMBER[steps] ?? steps} bridges away, by way of ${via} — or ${blimp}.`;
+}
+
+// the classes of a list he has finished (lessons heard and test passed)
+const finishedOf = (book, ids) => ids.filter((id) => finishedClass(book, id));
+
+// The class he should go to next: the first of everything he has taken on that
+// he has not finished. A doctorate's degree attested on his word is done already.
+function nextClassOf(book) {
+  const attested = book?.phd?.attested ? new Set(degreeOf(book.phd.field)) : null;
+  const plan = planOf(book).filter((id) => !attested?.has(id) || degreeOf(book?.major).includes(id) || minorOf(book?.minor).includes(id));
+  return plan.find((id) => classById(id) && !finishedClass(book, id)) ?? null;
+}
+
+// point him at a class's hall
+function pointAt(ctx, classId) {
+  const c = classById(classId);
+  const hall = ROOMS[c?.room]?.hall;
+  if (hall) ctx.point = { point: 'hall', campus: c.campus, hall };
+}
+
+// "Start with ACCT 101, Financial Accounting, in the Balance Room, downstairs in the Counting House."
+async function sayClass(ctx, head, classId) {
+  const c = classById(classId);
+  const line = `${head} ${c.code}, ${c.title}, ${placeOf(classId, ctx.here)}.`;
+  const teacher = ROOMS[c.room]?.teacher;
+  const written = lessonCount(classId) > 0;
+  const tail = written ? (teacher ? `${teacher.short} will look after you.` : null) : 'Its lessons are still being written.';
+  const both = tail && withTail(line, tail);
+  if (both) return ctx.say(both);
+  await sayAll(ctx.say, line);
+  if (!written) await ctx.say(tail);
+}
+
+// ---------- the talk ----------
+
+export async function counselorTalk(t, { campus = 'commons', card = () => {} } = {}) {
+  const here = CAMPUSES[campus] ? campus : 'commons';
+  const A = advisorOf(here);
+  const say = (text, opts) => t.say(A.short, text, opts);
+  const ctx = { t, say, here, card, point: null };
   const you = heroName();
-  if (meetProfessor('counselor')) {
+
+  if (here === 'commons' && meetProfessor('counselor')) {
+    // Maren, the first time: the congratulation, and the owner's three ways in
     await say(`Welcome to ${UNIVERSITY.name}${you ? `, ${you}` : ''}! You made it all the way up the Grimfells.`);
     await say('Congratulations on starting this. Most people only talk about learning something new. You came.');
     await say('I’m Maren, the counselor here. Part of my job is making sure nobody gets lost — on the campus or in their studies.');
-    await choose(say);
+    await choose(ctx, false);
     await say('Sit at any desk in a classroom and your professor will begin. Ask questions any time — just hold V and speak.');
     await say('Write things down, too. Your notebook goes with you — even out of here, into the real world.');
-    return 'hall';
+    await say(`${UNIVERSITY.short} is ten campuses on ten peaks, joined by bridges, with a blimp between them. Every one has a counselor.`);
+    await say('Come back any time: for a minor, a PhD, the road to a career, or help finding an internship or a job.');
+    if (!ctx.point) pointAt(ctx, nextClassOf(school()));
+    return ctx.point;
   }
+
+  if (here !== 'commons' && meetProfessor(`advisor:${here}`)) {
+    // a peak's counselor, the first time: who she is, and what her peak teaches
+    await say(`Welcome to ${peakFull(here)}${you ? `, ${you}` : ''}!`);
+    await say(`I’m ${A.short}, the counselor for the ${CAMPUSES[here].college}.`);
+    await sayAll(say, CAMPUSES[here].about);
+    await say('I can help you choose a major or a minor, plan a PhD, map the road to a career, or find an internship or a job.');
+    return visit(ctx, 'What can I do for you?');
+  }
+
+  const hello = here === 'commons' ? `${you ? `${you}! ` : ''}Good to see you again. How are the studies going?` : `${you ? `${you}! ` : ''}Good to see you on ${peakName(here)} again. How can I help?`;
+  return visit(ctx, hello);
+}
+
+// the six things, offered until he has what he came for
+async function visit(ctx, opening) {
+  const { say, here } = ctx;
+  let ask = opening;
+  for (let turn = 0; turn < 24; turn++) {
+    const book = school();
+    const m = majorById(book?.major);
+    const minor = majorById(book?.minor);
+    const paths = pathsOfCampus(here);
+    const roles = paths.map((p) => roleOf(p));
+    const items = [
+      { label: m ? fitLabel(`Change my major (now ${m.name})`, 'Change my major') : 'I’d like to choose a major', go: () => choose(ctx, true) },
+      { label: minor ? fitLabel(`My minor (${minor.name})`, 'My minor') : 'I’d like to add a minor', go: () => minorTalk(ctx) },
+      { label: book?.phd ? 'My doctorate (PhD)' : 'Tell me about a doctorate (PhD)', go: () => phdTalk(ctx) },
+      ...(paths.length ? [{ label: fitLabel(`How do I become ${andList(roles.slice(0, 2), 'or')}${roles.length > 2 ? '…' : ''}?`, `How do I become ${roles[0]}…?`, 'How do I become a …?'), go: () => pathTalk(ctx) }] : []),
+      { label: 'Help me find an internship or a job', go: () => jobTalk(ctx) },
+      { label: 'Where do I find…?', go: () => whereTalk(ctx) },
+    ];
+    const bye = here === 'commons' ? 'Just saying hello' : 'That’s all for now — thank you';
+    const r = await say(ask, { replies: [...items.map((x) => x.label), bye] });
+    if (r >= items.length) {
+      await say(pickOne(['Keep going — a little every day beats a lot once in a while.', 'Proud of you for coming back. That’s the hard part.', 'Don’t forget your notebook. Future you will thank you.']));
+      return ctx.point;
+    }
+    await items[r].go();
+    ask = 'Anything else I can help with?';
+  }
+  return ctx.point;
+}
+
+// "How to become a doctor" → "a doctor"
+const roleOf = (p) => String(p.title).replace(/^How to become\s+/i, '');
+
+// ---------- 1 · a major ----------
+
+// the owner's three ways in (changing: a major already chosen, or general education)
+async function choose(ctx, changing) {
+  const { say } = ctx;
+  for (;;) {
+    const r = await say(changing ? 'Of course. Do you know what you’d like, or shall we work it out together?' : 'So tell me: do you have a major in mind, would you like help picking one, or shall we start with general education?', {
+      replies: ['I already have a major in mind', 'Help me pick one', changing ? 'General education for now' : 'Enroll me in general education', ...(changing ? ['Never mind'] : [])],
+    });
+    if (r === 0) {
+      const m = await findMajor(ctx);
+      if (!m) continue;
+      return settle(ctx, m, changing);
+    }
+    if (r === 1) {
+      const m = await helpPick(ctx, changing && !!school()?.major);
+      if (m === 'gened') return genEd(ctx);
+      if (!m) continue;
+      return settle(ctx, m, changing);
+    }
+    if (r === 2) return genEd(ctx);
+    return undefined;
+  }
+}
+
+// a peak chosen from the ten (or nine: not `exclude`): its id, or null
+async function pickPeak(ctx, ask, { exclude = null, first = null } = {}) {
+  const order = first ? [first, ...RING.filter((c) => c !== first)] : RING;
+  const entries = order
+    .filter((c) => c !== exclude)
+    .map((c) => ({ label: fitLabel(`${CAMPUSES[c].name}${c === ctx.here ? ' (here)' : ''} — ${CAMPUSES[c].plain}`, `${CAMPUSES[c].name} — ${CAMPUSES[c].plain}`, CAMPUSES[c].name), value: c }));
+  return menu(ctx.say, ask, entries, [{ label: 'Never mind', value: null }]);
+}
+
+// a major's label in a list: "Mechanical Engineering (Coppercrown)" when another peak teaches it
+const majorLabel = (m, campus) => fitLabel(`${m.name}${m.campus !== campus ? ` (${peakName(m.campus)})` : ''}`, m.name);
+
+// a major chosen from a peak's list (its cross-listed ones too), or from another peak's:
+// { major } | null. kinds: which may be chosen ('minor' leaves out the J.D. and his own major)
+async function majorFromPeak(ctx, campus, ask, { minor = false } = {}) {
+  let peak = campus;
+  for (;;) {
+    const book = school();
+    const list = majorsOfCampus(peak).filter((m) => m.open && (!minor || (m.kind !== 'professional' && m.id !== majorById(book?.major)?.id && minorOf(m.id).length)));
+    const there = `Which one? These are taught on ${peakName(peak)}.`;
+    const v = await menu(ctx.say, peak === campus ? ask : there, list.map((m) => ({ label: majorLabel(m, peak), value: m })), [
+      { label: minor ? 'A minor from another campus…' : 'A major on another campus…', value: 'other' },
+      { label: 'Never mind', value: null },
+    ]);
+    if (v !== 'other') return v;
+    const p = await pickPeak(ctx, 'Which campus teaches it?', { exclude: peak });
+    if (!p) return null;
+    peak = p;
+  }
+}
+
+// "I already have a major in mind": at the Commons (where everyone arrives), which campus
+// first; on another peak, its own majors first
+async function findMajor(ctx) {
+  for (;;) {
+    let m;
+    if (ctx.here === 'commons') {
+      const p = await pickPeak(ctx, 'Wonderful. Which campus teaches it? Every peak has its own subjects.', { first: 'commons' });
+      if (!p) return null;
+      m = await majorFromPeak(ctx, p, `Which one? These are taught on ${peakName(p)}.`);
+    } else {
+      m = await majorFromPeak(ctx, ctx.here, 'Which one?');
+    }
+    if (!m) return null;
+    if (await describe(ctx, m)) return m;
+  }
+}
+
+// a major described (its about, where, its first class): does he choose it?
+async function describe(ctx, m) {
+  const { say, here } = ctx;
+  await sayAll(say, `${m.name}: ${lower(m.about)}`);
+  const first = classById(degreeOf(m.id)[0]);
+  if (m.campus !== here) await say(`It’s taught on ${peakFull(m.campus)}.`);
+  if (first) await sayAll(say, `It starts with ${first.code}, ${first.title}. ${degreeOf(m.id).length} classes in all, plus general education.`);
+  const r = await say('What do you think?', { replies: [fitLabel(`Make ${m.name} my major`, 'Make it my major'), 'Show me the others'] });
+  return r === 0;
+}
+
+// a major chosen: enrolled (every class finished kept), and told where to begin
+async function settle(ctx, m, changing) {
+  const { say } = ctx;
+  const was = majorById(school()?.major);
+  setMajor(m.id);
   const book = school();
-  const major = book?.major ? majorById(book.major) : null;
-  const r = await say(`${you ? `${you}! ` : ''}Good to see you again. How are the studies going?`, {
-    replies: ['Where do I go for class?', major ? `I’d like to change my major (now ${major.name})` : 'I’d like to choose a major', 'Just saying hello'],
-  });
-  if (r === 0) {
-    await directions(say, book);
-    return 'hall';
-  }
-  if (r === 1) {
-    await choose(say, true);
-    return 'hall';
-  }
-  await say(pickOne(['Keep going — a little every day beats a lot once in a while.', 'Proud of you for coming back. That’s the hard part.', 'Don’t forget your notebook. Future you will thank you.']));
-  return null;
+  await say(`${m.name} it is${was && was.id !== m.id ? ` — and ${was.name} behind you` : ''}. Wonderful.`);
+  const plan = planOf({ major: m.id });
+  const kept = finishedOf(book, plan).length;
+  if (changing && was && was.id !== m.id) await sayAll(say, `Changing majors keeps every class you’ve finished. ${kept ? `${cap(NUMBER[kept] ?? String(kept))} of them count toward ${m.name} already.` : 'None of them are in this degree yet — but they stay yours.'}`);
+  const next = nextClassOf(book);
+  if (next) {
+    await sayClass(ctx, finishedOf(book, plan).length ? 'Your next class is' : 'Start with', next);
+    pointAt(ctx, next);
+  } else await say('You’ve finished every class it asks for. Remarkable.');
+  await genEdNote(ctx, m);
 }
 
-const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
-
-// "the Scriptorium — the Hall of English —" / "the Hall of Computer Science"
-const hallName = (h) => (HALLS[h].also ? `${HALLS[h].name} — ${lower(HALLS[h].also)} —` : HALLS[h].name);
-const floorWord = (room) => (ROOMS[room].floor ? 'upstairs' : 'downstairs');
-
-// where a class is taught, in a sentence's middle: "in the Quill Room, downstairs in the Scriptorium"
-// (short: "in the Quill Room of the Scriptorium")
-function placeOf(classId, short = false) {
-  const c = classById(classId);
-  const room = ROOMS[c.room];
-  return short ? `in ${room.name} of ${HALLS[room.hall].name}` : `in ${room.name}, ${floorWord(c.room)} in ${HALLS[room.hall].name}`;
-}
-
-// the way to a hall: "The Hall of Computer Science, east across the Great Lawn, the one with the copper dome."
-// or "The Scriptorium — the Hall of English — west of the Great Lawn, up the stone steps."
-function wayTo(h) {
-  const H = HALLS[h];
-  return `${cap(hallName(h))}${H.also ? ' ' : ', '}${H.where}${H.mark ? `, ${H.mark}` : ''}.`;
-}
-
-// Her box holds about 118 letters (two rows, whatever his name).
-const MAX = 118;
-// a line, and a short sentence after it only if the two still fit her box
-const withTail = (line, tail) => (`${line} ${tail}`.length <= MAX ? `${line} ${tail}` : line);
-// two sentences said as one line when they fit, else one after the other
-async function sayFit(say, a, b) {
-  if (`${a} ${b}`.length <= MAX) return say(`${a} ${b}`);
-  await say(a);
-  return say(b);
-}
-
-// "Where do I go for class?" — the hall of his major, or general education's two
-async function directions(say, book) {
-  const m = majorById(book?.major);
-  if (m?.open && m.hallId) {
-    await say(withTail(wayTo(m.hallId), 'Basic classes downstairs, the rest upstairs.'));
-    const H = HALLS[m.hallId];
-    if (H.catalogue) await say(`The course catalogue is ${H.catalogue}.`);
-    await genEdNote(say, m);
-    return;
-  }
-  await say(`Your first classes are general education: ${genEdCodes()}, ${GEN_ED.where}.`);
-  await genEdWhere(say);
-}
-
-// every major takes general education: where it is, and what it is to this major
-async function genEdNote(say, m) {
+// every major takes general education: what it is to this one
+async function genEdNote(ctx, m) {
   const range = genEdCodes();
-  if (m.hallId === ROOMS[classById(GEN_ED.classes[0]).room].hall) {
-    await say(`${range} are your general education too — every student takes them, whatever the major.`);
+  if (GEN_ED.classes.every((id) => degreeOf(m.id).includes(id))) {
+    await say2(ctx, `${range} are your general education too — every student takes them, whatever the major.`);
     return;
   }
-  await say(withTail(`Every major also takes general education: ${range}, ${GEN_ED.where}.`, 'Fit them in alongside.'));
+  await sayAll(ctx.say, `Every major also takes general education: ${range}, ${GEN_ED.where}${onPeak('commons', ctx.here)}.`);
 }
+const say2 = (ctx, text) => sayAll(ctx.say, text);
 
-// the owner's three ways in
-async function choose(say, changing = false) {
-  const r = await say(changing ? 'Of course. Do you know what you’d like, or shall we work it out together?' : 'So tell me: do you have a major in mind, would you like help picking one, or shall we start with general education?', {
-    replies: ['I already have a major in mind', 'Help me pick one', 'Enroll me in general education'],
+// "Help me pick": four questions, and every open major in the university scored by
+// the marks his answers add (MAJORS[].likes) → the best three, each with its peak.
+// Returns the major he chose, 'gened', or null.
+export function rankMajors(marks, here = 'commons') {
+  const count = new Map();
+  for (const k of marks) count.set(k, (count.get(k) ?? 0) + 1);
+  const scored = MAJORS.filter((m) => m.open && m.kind !== 'professional').map((m, i) => {
+    const hits = m.likes.reduce((n, k) => n + (count.get(k) ?? 0), 0);
+    return { m, i, hits, share: m.likes.length ? hits / m.likes.length : 0, home: m.campus === here ? 1 : 0 };
   });
-  if (r === 0) return pickMajor(say);
-  if (r === 1) return helpPick(say);
-  return genEd(say);
+  scored.sort((a, b) => b.hits - a.hits || b.share - a.share || b.home - a.home || a.i - b.i);
+  return scored.map((x) => x.m);
 }
 
-async function pickMajor(say) {
-  const r = await say('Which one?', { replies: MAJORS.map((m) => `${m.name}${m.open ? '' : ' (hall being built)'}`) });
-  await settle(say, MAJORS[r]);
-}
-
-// a major chosen: enrolled, and told where it is taught
-async function settle(say, m) {
-  enroll({ major: m.id });
-  if (m.open && m.hallId) {
-    const first = classById(firstClassFor({ major: m.id }));
-    const teacher = ROOMS[first.room].teacher;
-    await sayFit(say, `${m.name} — wonderful.`, m.about);
-    await say(withTail(`Its hall is open: ${wayTo(m.hallId).replace(/^The /, 'the ')}`, 'The library is behind the waterfall.'));
-    await say(`Start with ${first.code}, ${first.title}, in ${ROOMS[first.room].name} ${floorWord(first.room)}. ${teacher.short} will look after you.`);
-    await genEdNote(say, m);
-  } else {
-    await sayFit(say, `${m.name} — a fine choice.`, m.about);
-    await say(`${cap(m.hall)} is still being built — you’ll see its scaffolding on the way in.`);
-    await say(`Until it opens, start with general education: ${genEdCodes()} count toward every major.`);
-    await genEdWhere(say);
-  }
-}
-
-async function helpPick(say) {
+async function helpPick(ctx, keeping = false) {
+  const { say } = ctx;
   await say('Happily. A few quick questions — there are no wrong answers.');
-  const score = Object.fromEntries(MAJORS.map((m) => [m.id, 0]));
+  const marks = [];
   for (const q of PICKING) {
     const r = await say(q.ask, { replies: q.replies.map((x) => x.say) });
-    for (const mark of q.replies[r].marks) for (const m of MAJORS) if (m.likes.includes(mark)) score[m.id] += 1;
+    marks.push(...q.replies[r].marks);
   }
-  const ranked = [...MAJORS].sort((a, b) => score[b.id] - score[a.id] || (b.open ? 1 : 0) - (a.open ? 1 : 0));
-  const [a, b] = ranked;
-  const first = `From what you’ve told me, I’d look first at ${a.name}: ${lower(a.about)}`;
-  if (first.length <= MAX) await say(first);
-  else await sayFit(say, `From what you’ve told me, I’d look first at ${a.name}.`, a.about);
-  const second = `${b.name} could suit you too: ${lower(b.about)}`;
-  if (second.length <= MAX) await say(second);
-  else await sayFit(say, `${b.name} could suit you too.`, b.about);
-  const r = await say('What do you think?', { replies: [`${a.name} sounds right`, `${b.name} sounds right`, 'I’ll think about it — general education for now'] });
-  if (r === 2) return genEd(say);
-  await settle(say, r === 0 ? a : b);
+  const best = rankMajors(marks, ctx.here).slice(0, 3);
+  await say(`From what you’ve told me, I’d look at these three — out of all ${MAJORS.filter((m) => m.open).length} majors at ${UNIVERSITY.short}.`);
+  for (const [i, m] of best.entries()) {
+    await sayAll(say, `${['First', 'Second', 'Third'][i]}, ${m.name}, on ${peakName(m.campus)}: ${lower(m.about)}`);
+  }
+  const r = await say('Do any of them feel right?', {
+    replies: [...best.map((m) => majorLabel(m, '')), keeping ? 'None of these — let me think' : 'None yet — general education for now'],
+  });
+  if (r >= best.length) return keeping ? null : 'gened';
+  return best[r];
 }
 
-async function genEd(say) {
+async function genEd(ctx) {
+  const { say } = ctx;
   enroll({ major: null, track: 'gened' });
-  await sayFit(say, 'General education it is.', GEN_ED.about);
-  await genEdWhere(say);
+  await sayAll(say, `General education it is. ${GEN_ED.about}`);
+  const [c1, c2] = GEN_ED.start.map(classById);
+  await sayClass(ctx, 'Start with', c1.id);
+  if (c2) await sayClass(ctx, 'Then', c2.id);
+  pointAt(ctx, nextClassOf(school()) ?? c1.id);
   await say('Whenever a subject catches you, come and tell me. Choosing a major later is perfectly normal.');
 }
 
-// general education's first two classes, and where each is taught
-async function genEdWhere(say) {
-  const [c1, c2] = GEN_ED.start.map(classById);
-  const h1 = ROOMS[c1.room].hall;
-  const h2 = ROOMS[c2.room].hall;
-  await sayClass(say, `Start with ${c1.code}, ${c1.title},`, c1.id);
-  if (h2 === h1) await say(`Then ${c2.code}, ${c2.title}, in ${ROOMS[c2.room].name}, ${floorWord(c2.room)} in the same hall.`);
-  else await sayClass(say, `Then ${c2.code}, ${c2.title},`, c2.id);
+// ---------- 2 · a minor ----------
+
+async function minorTalk(ctx) {
+  const { say, here } = ctx;
+  const book = school();
+  const has = majorById(book?.minor);
+  if (has) {
+    const ids = minorOf(has.id);
+    await sayAll(say, `Your minor is ${has.name}: ${codeRange(ids)}. You’ve finished ${finishedOf(book, ids).length} of ${ids.length}.`);
+    const r = await say('What would you like to do?', { replies: ['Change my minor', 'Drop my minor', 'Keep it as it is'] });
+    if (r === 1) {
+      dropMinor();
+      await say('Done — no minor. Every class you finished stays yours, and counts wherever it belongs.');
+      return;
+    }
+    if (r === 2) return;
+  } else {
+    await say('A minor is a second subject beside your major: the five classes at the heart of it.');
+  }
+  for (;;) {
+    const m = await majorFromPeak(ctx, here, here === 'commons' ? 'Which subject? Here are the Commons’ — any campus’s will do.' : `Which subject? Here are ${peakName(here)}’s — any campus’s will do.`, { minor: true });
+    if (!m) return;
+    const ids = minorOf(m.id);
+    await sayAll(say, `A minor in ${m.name}: ${codeRange(ids)}.${m.campus !== here ? ` Taught on ${peakName(m.campus)}.` : ''}`);
+    const done = finishedOf(school(), ids).length;
+    if (done) await say(`You’ve finished ${NUMBER[done] ?? done} of them already.`);
+    const r = await say('Shall I add it?', { replies: [fitLabel(`Add ${m.name} as my minor`, 'Add it as my minor'), 'Show me the others', 'Never mind'] });
+    if (r === 2) return;
+    if (r === 1) continue;
+    setMinor(m.id);
+    await say(`${m.name} is your minor now. Its classes are on your plan, in the catalogue’s Degrees tab.`);
+    return;
+  }
 }
 
-// "Start with ENG 101, Writing Clearly," + where it is taught and the way there, in one line or two
-async function sayClass(say, head, classId) {
-  const where = HALLS[ROOMS[classById(classId).room].hall].where;
-  const long = `${head} ${placeOf(classId)} — ${where}.`;
-  const short = `${head} ${placeOf(classId, true)} — ${where}.`;
-  if (long.length <= MAX) return say(long);
-  if (short.length <= MAX) return say(short);
-  return sayFit(say, `${head} ${placeOf(classId, true)}.`, `It’s ${where}.`);
+// ---------- 3 · a doctorate ----------
+
+// "at the Graduate College on Highstrand Commons"
+const graduateAt = (here) => {
+  const c = classById(DOCTORAL.classes[0]);
+  return `at ${DOCTORAL.college}${c ? onPeak(c.campus, here) : ''}`;
+};
+// the field's name without its note ('Physical Therapy (Pre-PT)' → 'Physical Therapy')
+const fieldName = (m) => String(m.name).replace(/\s*\([^)]*\)\s*$/, '');
+
+async function phdTalk(ctx) {
+  const { say, here } = ctx;
+  const book = school();
+  if (book?.phd && majorById(book.phd.field)) {
+    const f = majorById(book.phd.field);
+    const degree = degreeOf(f.id);
+    const grad = DOCTORAL.classes;
+    await sayAll(say, `You’re working toward a ${DOCTORAL.title(fieldName(f))}.`);
+    if (book.phd.attested) await say(`Your degree in ${fieldName(f)} is done — on your word, which is good enough for me.`);
+    else await say(`Its degree first: you’ve finished ${finishedOf(book, degree).length} of its ${degree.length} classes.`);
+    await sayAll(say, `Then the Graduate College’s four, ${codeRange(grad)}: you’ve finished ${finishedOf(book, grad).length}. The last is your dissertation.`);
+    const r = await say('Anything you’d like to change?', { replies: ['How does a PhD work again?', 'Leave the doctorate', 'No — keep going'] });
+    if (r === 0) await explainPhd(ctx);
+    else if (r === 1) {
+      leavePhd();
+      await say('Done. Every class you finished stays yours — and the door stays open if you ever want to come back to it.');
+    }
+    return;
+  }
+  await explainPhd(ctx);
+  const m = majorById(book?.major);
+  const ownOk = m?.open && m.kind !== 'professional';
+  for (;;) {
+    const replies = [...(ownOk ? [fitLabel(`In my major, ${fieldName(m)}`, 'In my major')] : []), 'In another field', 'What about law — the J.D.?', 'Not now'];
+    const r = await say('In what field would you take it?', { replies });
+    const k = ownOk ? r : r + 1;
+    if (k === 3) return;
+    if (k === 2) {
+      if (await explainJd(ctx)) return;
+      continue;
+    }
+    const field = k === 0 ? m : await majorFromPeak(ctx, here, 'In which field? Any major can lead to a PhD.', { minor: false });
+    if (!field || field.kind === 'professional') {
+      if (field) await say('The J.D. is a doctorate already — the law’s own. A PhD is the research degree of the other fields.');
+      continue;
+    }
+    return startPhd(ctx, field);
+  }
+}
+
+async function explainPhd(ctx) {
+  const { say, here } = ctx;
+  await sayAll(say, `A PhD — a ${DOCTORAL.name} — is the highest degree there is.`);
+  await sayAll(say, DOCTORAL.about);
+  await sayAll(say, `The four are ${codeRange(DOCTORAL.classes)}, taught ${graduateAt(here)}, whatever your field.`);
+}
+
+async function startPhd(ctx, f) {
+  const { say } = ctx;
+  const book = school();
+  const degree = degreeOf(f.id);
+  const done = finishedOf(book, degree).length;
+  const first = classById(DOCTORAL.classes[0]);
+  if (degree.length && done === degree.length) {
+    beginPhd({ field: f.id });
+    await sayAll(say, `You’ve finished the ${fieldName(f)} degree here already, so you begin at once: ${first.code}, ${first.title}, ${graduateAt(ctx.here)}.`);
+    pointAt(ctx, first.id);
+    return;
+  }
+  const r = await say(`Have you finished a degree in ${fieldName(f)} already — here or anywhere else?`, { replies: ['Yes, I have', 'Not yet'] });
+  if (r === 0) {
+    beginPhd({ field: f.id, attested: true });
+    await sayAll(say, `On your word, then — that’s how we do things here. Your doctorate begins with ${first.code}, ${first.title}, ${graduateAt(ctx.here)}.`);
+    pointAt(ctx, first.id);
+  } else {
+    beginPhd({ field: f.id });
+    await sayAll(say, `Then the degree comes first: ${degree.length} classes, and you’ve finished ${done}. The Graduate College’s four come after.`);
+    const next = nextClassOf(school());
+    if (next) pointAt(ctx, next);
+  }
+  await sayAll(say, `You’re on the road to a ${DOCTORAL.title(fieldName(f))}. I’m proud of you for aiming that high.`);
+}
+
+// the J.D.: explained in full at Gavelrock (and made his major, if he likes); elsewhere, where to ask
+async function explainJd(ctx) {
+  const { say, here } = ctx;
+  const jd = MAJORS.find((m) => m.kind === 'professional');
+  if (!jd) {
+    await say('Law has a doctorate of its own, the J.D. Ask on the Law Campus.');
+    return false;
+  }
+  if (here !== jd.campus) {
+    await sayAll(say, `The J.D. is the law’s own doctorate — the degree a lawyer needs. It’s taught on ${peakFull(jd.campus)}.`);
+    await say(`${CAMPUSES[jd.campus].advisor.short}, the counselor there, can tell you all about it — and how to become a lawyer.`);
+    return false;
+  }
+  await sayAll(say, `The J.D. is the law’s own doctorate: a professional degree, not a research one. It’s what a lawyer needs before the bar exam.`);
+  await sayAll(say, `Here it’s a major of its own, ${jd.name}: ${degreeOf(jd.id).length} classes, ${codeRange(degreeOf(jd.id))}.`);
+  await say('After it, the bar exam. Ask me “How do I become a lawyer?” and I’ll walk you through every step.');
+  const r = await say('Would you like it as your major?', { replies: ['Make the J.D. my major', 'Not now'] });
+  if (r === 0) {
+    await settle(ctx, jd, !!school()?.major);
+    return true;
+  }
+  return false;
+}
+
+// ---------- 4 · how do I become a …? ----------
+
+// a step of a road as a deed for his Quest Board (the board takes 120 letters): its
+// first sentence, or its first clause, said plainly
+export function stepDeed(path, i) {
+  const s = path.steps[i];
+  const first = sentencesOf(s)[0];
+  let text = first.length <= 110 ? first : null;
+  if (!text) {
+    const clause = first.match(/^(.{20,108}?)[,;:—]/);
+    text = clause ? clause[1].trim() : first.slice(0, first.lastIndexOf(' ', 105)) + '…';
+  }
+  return text.replace(/[.,;:]$/, '');
+}
+
+async function pathTalk(ctx) {
+  const { say, here } = ctx;
+  const paths = pathsOfCampus(here);
+  if (!paths.length) return;
+  let p = paths[0];
+  if (paths.length > 1) {
+    p = await menu(say, 'Which one? Each is the real road, as it’s done today.', paths.map((x) => ({ label: fitLabel(cap(roleOf(x)), x.title), value: x })), [{ label: 'Never mind', value: null }]);
+    if (!p) return;
+  }
+  const n = p.steps.length;
+  const ticked = () => new Set(pathTicks(p.id));
+  await say(`${p.title}: ${NUMBER[n] ?? n} steps. Tick off each one you’ve done — I’ll keep track.`);
+  let from = 0;
+  const firstOpen = () => [...Array(n).keys()].find((i) => !ticked().has(i));
+  if (ticked().size) {
+    const k = firstOpen();
+    if (k === undefined) {
+      await say(`You’ve ticked off every step of it already. ${pickOne(['Remarkable.', 'Well done — truly.'])}`);
+      const r = await say('Go through them again?', { replies: ['Yes, from the first step', 'No, thank you'] });
+      if (r === 1) return;
+    } else {
+      const r = await say(`You’ve done ${ticked().size} of the ${n}. Where shall we start?`, { replies: [`At step ${k + 1}, the next one`, 'From the first step'] });
+      from = r === 0 ? k : 0;
+    }
+  }
+  for (let i = from; i < n; i++) {
+    const done = ticked().has(i);
+    const last = i === n - 1;
+    const r = await sayAll(say, p.steps[i], {
+      aside: `Step ${i + 1} of ${n}${done ? ' · done ✓' : ''}`,
+      replies: [last ? 'That’s the last one' : 'Next step', done ? 'I haven’t done this one after all' : 'I’ve done this one', 'Stop here'],
+    });
+    if (r === 1) tickPath(p.id, i, !done);
+    if (r === 2) break;
+  }
+  const k = firstOpen();
+  if (k === undefined) {
+    await say('Every step ticked off. Whatever you set out for, you got there. Congratulations.');
+    return;
+  }
+  const r = await say(`Your next step is step ${k + 1}. Shall I put it on your Quest Board?`, { replies: ['Put the next step on my Quest Board', 'Not now'] });
+  if (r === 0) await postDeed(ctx, stepDeed(p, k), 'wis');
+}
+
+// a deed onto his Quest Board for tomorrow (the board's own rules: its cap, its day)
+async function postDeed(ctx, text, virtue) {
+  const days = calendarDays();
+  const date = days[1] ?? days[0];
+  const colour = { wis: 'Wisdom’s yellow', inf: 'Influence’s purple', int: 'Intelligence’s blue', ath: 'Athleticism’s red' }[virtue] ?? '';
+  if (deedsOn(date).some((d) => d.text === text)) {
+    await say2(ctx, 'It’s on your board for tomorrow already. Do it for real, then mark it done.');
+    return false;
+  }
+  const q = postDaily(text, { date, virtues: [virtue] });
+  await sayAll(ctx.say, q ? `It’s on your Quest Board for tomorrow${colour ? `, in ${colour}` : ''}. Do it for real, then mark it done.` : 'Your board is full tomorrow. Write it in yourself when there’s room.');
+  return !!q;
+}
+
+// ---------- 5 · an internship or a job ----------
+
+async function jobTalk(ctx) {
+  const { say } = ctx;
+  const r = await say('Gladly. Which are you after?', { replies: ['An internship', 'A job', 'Never mind'] });
+  if (r === 2) return;
+  const kind = r === 0 ? 'internship' : 'job';
+  const hunt = JOB_HUNT[kind];
+  await say(`Here’s how ${kind === 'internship' ? 'an internship' : 'a job'} is found today, in ${NUMBER[hunt.steps.length] ?? hunt.steps.length} steps.`);
+  for (const [i, step] of hunt.steps.entries()) await sayAll(say, step, { aside: `Step ${i + 1} of ${hunt.steps.length}` });
+  const book = school();
+  const m = majorById(book?.major);
+  const careers = m ? careersOf(m.id) : [];
+  if (careers.length) await sayList(say, `With ${m.name}, people start as:`, careers);
+  else await say('Once you choose a major, I can name the jobs it leads to.');
+  const minor = majorById(book?.minor);
+  if (minor && careersOf(minor.id).length) await sayList(say, `Your minor in ${minor.name} opens doors too:`, careersOf(minor.id).slice(0, 3));
+  ctx.card(JOB_HUNT.links);
+  await say('I’ve put the best places to look on a card for you. Click any of them — it opens in a new tab.');
+  const d = await say('Shall I put one of these on your Quest Board?', { replies: [...hunt.deeds, 'Not now'] });
+  if (d < hunt.deeds.length) await postDeed(ctx, hunt.deeds[d], 'inf');
+}
+
+// ---------- 6 · where do I find …? ----------
+
+async function whereTalk(ctx) {
+  const { say, here } = ctx;
+  const r = await say('What are you looking for?', { replies: ['My next class', `A hall here on ${peakName(here)}`, 'Another campus', 'Never mind'] });
+  if (r === 3) return;
+  if (r === 0) {
+    const book = school();
+    const next = nextClassOf(book);
+    if (!next) {
+      await say('You’ve finished every class you signed up for! Come and choose what’s next.');
+      return;
+    }
+    await sayClass(ctx, 'Your next class is', next);
+    const c = classById(next);
+    if (c.campus !== here) await sayAll(say, wayToPeak(c.campus, here));
+    pointAt(ctx, next);
+    return;
+  }
+  if (r === 1) {
+    const halls = hallsOfCampus(here);
+    const h = await menu(say, 'Which hall?', halls.map((id) => ({ label: fitLabel(`${cap(HALLS[id].name)} — ${HALLS[id].subject}`, cap(HALLS[id].name)), value: id })), [{ label: 'Never mind', value: null }]);
+    if (!h) return;
+    await sayAll(say, wayTo(h));
+    await sayAll(say, `It teaches ${HALLS[h].subject}.`);
+    ctx.point = { point: 'hall', campus: here, hall: h };
+    return;
+  }
+  const p = await pickPeak(ctx, 'Which campus?', { exclude: here });
+  if (!p) return;
+  await sayAll(say, `${peakFull(p)}: ${lower(CAMPUSES[p].about)}`);
+  await sayAll(say, wayToPeak(p, here));
+  ctx.point = { point: 'peak', campus: p };
+}
+
+// ---------- the card of places to look ----------
+
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// The real places to look for work, as a small card he can click (each opens in a
+// new tab), beside the speech box while the talk goes on. show(null) takes it down.
+function linksCard() {
+  let el = null;
+  const show = (links) => {
+    el?.remove();
+    el = null;
+    if (!links?.length || typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+    el = document.createElement('div');
+    el.id = 'sc-links';
+    el.className = 'sc-card';
+    el.innerHTML = `<h3>Where to look</h3><ul>${links
+      .map((l) => `<li><a href="${escHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escHtml(l.name)} ↗</a><span>${escHtml(l.what)}</span></li>`)
+      .join('')}</ul><div class="sc-links-foot"><button type="button" data-close>Close</button></div>`;
+    // a click here is the card's, not the world's
+    for (const ev of ['pointerdown', 'mousedown', 'mouseup', 'click', 'wheel']) el.addEventListener(ev, (e) => e.stopPropagation());
+    el.querySelector('[data-close]').addEventListener('click', () => show(null));
+    document.body.appendChild(el);
+  };
+  return { show };
 }

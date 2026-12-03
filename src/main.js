@@ -1990,17 +1990,17 @@ function stepAway(dt) {
 // does not hold them (session.js classHoldsKeys), so he may stand, walk the
 // room and look about while the lesson goes on; walking out of the room's box
 // pauses the lesson (his place kept). Through a test he stays in his chair.
-let classWasOn = false;
+let classSeat = null; // was he in his chair at the last step (the eye's gaze follows: lower at the desk)
 function stepClass() {
-  const on = inClass();
-  if (!on) {
-    classWasOn = false;
+  if (!inClass()) {
+    classSeat = null;
     return;
   }
-  if (!classWasOn) classWasOn = true;
   player.setEnabled(!isPanelOpen() && !keysWithheld());
-  if (testing() && player.mode !== 'desk' && player.desk === null) {
-    // (never: a test is begun only seated, and the keys are held through it)
+  const seatedNow = player.mode === 'desk';
+  if (seatedNow !== classSeat) {
+    if (classSeat !== null) orbitCam.setGaze(seatedNow ? 0.95 : null);
+    classSeat = seatedNow;
   }
   const c = away?.classrooms?.[classRoom()];
   const b = c?.box;
@@ -2023,14 +2023,18 @@ function stepScholars(dt) {
   for (const [room, t] of Object.entries(away.teachers)) t.update(dt, { gaze: near(t, 11) ? headAt : null, speak: speakingNow() === room });
   const L = away.library?.librarian;
   if (L) L.update(dt, { gaze: near(L, 8) ? headAt : null, speak: librarianSpeaking });
-  // in a lab, the room's own people turn to watch him at the station (a peak's hall: place.people)
+  // in a lab, the room's own people (a peak's hall: place.people, each { x, y, z, update }) turn to watch
+  // him at the station — told each frame through their update, which on a peak only says where to look
   const lab = classLab();
-  if (lab?.station && !lab.waiting && Array.isArray(away.people)) {
-    labGaze.x = lab.station.x;
-    labGaze.y = (lab.station.y ?? player.pos.y) + 1.0;
-    labGaze.z = lab.station.z;
-    for (const p of away.people) if (p.room === lab.room) p.watch = labGaze;
-  } else if (Array.isArray(away.people)) for (const p of away.people) if (p.watch) p.watch = null;
+  const box = lab?.station && !lab.waiting ? away.classrooms?.[lab.room]?.box : null;
+  if (box && Array.isArray(away.people)) {
+    labGaze.x = player.pos.x;
+    labGaze.y = player.pos.y + 1.0;
+    labGaze.z = player.pos.z;
+    for (const f of away.people) {
+      if (f && f.x >= box.minX && f.x <= box.maxX && f.z >= box.minZ && f.z <= box.maxZ && Math.abs((f.y ?? 0) - (lab.station.y ?? f.y ?? 0)) < 2) f.update?.(dt, { gaze: labGaze });
+    }
+  }
 }
 const labGaze = { x: 0, y: 0, z: 0 };
 
@@ -2124,7 +2128,7 @@ function walkToStation() {
   } catch {
     points = null;
   }
-  walkRoute(points?.length ? points : [{ x: st.x, z: st.z }], () => player.faceToward(st.x + Math.sin(st.facing ?? 0), st.z + Math.cos(st.facing ?? 0)), { yields: true });
+  player.walkRoute(points?.length ? points : [{ x: st.x, z: st.z }], () => {}, { yields: true, facing: st.facing });
 }
 
 // a display he walks up to (an orrery, a model, a plaque): its words on a small card. In class the
@@ -2163,6 +2167,7 @@ async function sitInLibrary(spot) {
   const seat = list?.[spot.seat];
   if (!seat || !player.sitAtDesk({ ...seat })) return;
   seatedAt = { kind: spot.kind, index: spot.seat, printer: spot.printer ?? 0 };
+  seatedRoom = null; // (not a classroom's desk: E is the carrel's or the computer's, not "another lesson")
   showPrompt(null);
   orbitCam.glideTo(seat.facing + Math.PI, 0.14, 0.8);
   orbitCam.zoomTo(3);
@@ -2353,7 +2358,7 @@ function seatInRoom(room) {
     } catch {
       points = null;
     }
-    walkRoute(points?.length ? points : [{ x: seat.x, z: seat.z }], () => {
+    player.walkRoute(points?.length ? points : [{ x: seat.x, z: seat.z }], () => {
       const ok = player.sitAtDesk({ ...seat });
       if (ok) {
         seatedRoom = room;
@@ -2613,7 +2618,20 @@ if (PROVING) {
       player.setEnabled(!on && !isPanelOpen() && !keysWithheld());
       if (on) orbitCam.unlock();
     },
-    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || inClass(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road or in class
+    busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || classHoldsKeys(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road, or while the class holds the keys (a test, a note)
+    // the classroom's: "school test <class>" (seated at a desk of its room) and "school lab"
+    classroom: {
+      test(id) {
+        if (place !== 'campus' || !schoolUi) return 'Go up to Highstrand first.';
+        const room = CATALOGUE.classById(id)?.room;
+        if (!away?.classrooms?.[room]) return `${CATALOGUE.classById(id)?.code ?? id}’s room is not built on this campus yet.`;
+        if (inClass()) return 'A class is in session — leave it first (Esc), then ask again.';
+        if (!(player.mode === 'desk' && seatedRoom === room)) return `Sit at a desk of ${CATALOGUE.ROOMS?.[room]?.name ?? 'its room'} first.`;
+        runClass(room, { test: id });
+        return true;
+      },
+      lab: () => (inClass() ? schoolUi?.jumpToLab?.() ?? null : null),
+    },
     // the roads and Highstrand
     place: () => regionHere(), // 'village' | 'hollin' (the same world, at its far end) | 'campus'
     steed: () => steed, // his horse in the world, if he has one (tp horse)
@@ -2637,7 +2655,7 @@ if (window.__game) {
   window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
   window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
   window.__game.places = { region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
-  window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI };
+  window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, loadLesson: (id) => loadSchool().then((ui) => ui.loadLesson(id)), inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), openCatalogue: (o) => schoolUi?.openCatalogue(o ?? {}), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI, classInSession: () => schoolUi?.classInSession?.() ?? null, classLab, classRoaming, testing, pauseClass: () => schoolUi?.pauseClass?.(), jumpToLab: () => schoolUi?.jumpToLab?.(), walkToStation, seatInRoom, goAtOnce };
 }
 
 window.addEventListener('resize', () => {

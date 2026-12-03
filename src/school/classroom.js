@@ -126,7 +126,7 @@ export function pauseClass() {
 // The test world's "school lab": the step in hand is called off and the lesson
 // goes on at its next lab. Answers what was done, in words.
 export function jumpToLab() {
-  if (!live?.lesson) return 'Sit at a desk and begin a lesson first.';
+  if (!live?.lesson || live.finishing) return 'Sit at a desk and begin a lesson first.';
   if (SCHOOL.test) return 'Not during a test.';
   const steps = live.lesson.steps;
   const at = steps.findIndex((s, i) => i > live.step && s.lab);
@@ -324,6 +324,7 @@ async function teach(t, lesson, from = 0) {
   const steps = lesson.steps;
   live.lesson = lesson;
   live.asked = [];
+  live.finishing = false;
   const c = classById(lesson.id.split('-')[0]);
   const n = lessonsOf(c.id).indexOf(lesson) + 1;
   showBar(`Lesson ${n}: ${lesson.title}`, `${c.code} · ${T.short}`);
@@ -418,9 +419,10 @@ async function runStep(ctx, s, i, c, n) {
 function stationAt(i) {
   const list = live?.classroom?.stations;
   if (!Array.isArray(list) || !list.length) return null;
-  const st = list[i] ?? list[0];
+  const used = list[i] ? i : 0;
+  const st = list[used];
   const names = stationsOf(live.room);
-  return { radius: 1.3, ...st, label: st.label ?? names[i] ?? names[0] ?? 'the demonstration table' };
+  return { radius: 1.3, ...st, label: st.label ?? names[used] ?? names[0] ?? 'the demonstration table' };
 }
 
 function near(st) {
@@ -538,6 +540,7 @@ async function readDraft(T, lesson, x, text) {
 }
 
 async function finish(say, lesson, c, n) {
+  live.finishing = true;
   setProgress(0.92);
   writeBoard({ title: 'What to remember', lines: lesson.recap.slice(0, 5) });
   await say('Let’s sum up what we did today.');
@@ -659,7 +662,12 @@ function classMenuItems(room) {
 }
 
 // how far he is through a class, from the manifest and his tests: no lesson is fetched to say it
-const progressWord = (c) => classProgress(school(), c.id).word;
+// (and what it builds on that he has not finished: a suggestion, "needs CS 101")
+const unmet = (c) => (c.needs ?? []).filter((id) => classById(id) && !finishedClass(school(), id));
+const progressWord = (c) => {
+  const need = unmet(c);
+  return `${classProgress(school(), c.id).word}${need.length ? ` · needs ${need.map((id) => classById(id).code).join(', ')}` : ''}`;
+};
 
 export async function holdClass({ room, classroom, scholar, openSlate, logDeed, where, seated, seat, deskView, takesE, begin }) {
   if (live) return false;
@@ -709,7 +717,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
           cls = classes[r];
         }
         // what it builds on: a suggestion, never a gate
-        const missing = (cls.needs ?? []).filter((id) => classById(id) && !finishedClass(school(), id));
+        const missing = unmet(cls);
         if (missing.length) {
           const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You may take it anyway — it will just make more sense after.`, { replies: ['Take it anyway', 'Choose another class'] });
           if (r === 1) {

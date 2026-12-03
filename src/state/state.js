@@ -3,6 +3,7 @@ import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
 import { carriesOn } from './stock.js';
 import { passMarkFor } from '../school/progress.js';
+import { majorById, minorOf, pathById, planOf } from '../school/catalogue.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -1861,7 +1862,8 @@ export function recordRatKill() {
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
 //              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
 //              checks: { [lesson id]: { right, tries } },
-//              tests: { [class id]: { passed?: date, best, of, tries, last? } } }   (the final tests)
+//              tests: { [class id]: { passed?: date, best, of, tries, last? } },   (the final tests)
+//              minor?, phd?: { field, attested?, begun }, paths?: { [path id]: [step, …] } }   (advising, below)
 
 export function whereAmI() {
   return state.travel?.at ?? 'village';
@@ -1930,6 +1932,98 @@ export function meetProfessor(id) {
   book.met[id] = todayStr();
   save();
   return true;
+}
+
+// ---------- advising: his major, a minor, a doctorate, the roads to a profession ----------
+//
+// The counselors' register (src/school/counselorTalk.js; RUNTIME §1, §4). All of it
+// optional in the save (absent = none; no saveVersion bump):
+//   school.major   any open major's id — one an older save names by an old id is
+//                  followed to the new one (catalogue.js MAJOR_ALIASES) when it is set
+//   school.minor   a major's id, taken as a minor (its five classes: minorOf)
+//   school.phd     { field: a major's id, attested?: true, begun: 'YYYY-MM-DD' } —
+//                  attested: he said, on his honor, that he has finished that field's
+//                  degree already (here or elsewhere)
+//   school.paths   { [path id]: [step index, …] } — the steps of a road to a licensed
+//                  profession he has ticked off (catalogue.js PATHS)
+// None of it pays anything: a deed he posts from a counselor's talk pays as any deed
+// does, when it is DONE.
+
+// a major chosen (or changed): any open major; false for one the catalogue does not hold
+// open. Every class he has finished is kept — a change of major takes nothing away.
+export function setMajor(id) {
+  const m = majorById(id);
+  if (!m?.open) return false;
+  enroll({ major: m.id, track: 'major' });
+  return true;
+}
+
+export function setMinor(id) {
+  const m = majorById(id);
+  if (!m || !minorOf(m.id).length) return false;
+  const book = schoolBook();
+  book.minor = m.id;
+  save();
+  emit('school');
+  return true;
+}
+
+export function dropMinor() {
+  if (!state.school?.minor) return false;
+  delete state.school.minor;
+  save();
+  emit('school');
+  return true;
+}
+
+// a doctorate begun in a field (a major's id): `attested` — he has finished its degree
+// already, on his honor. Begun again in another field, it is that field's from today.
+export function beginPhd({ field, attested = false } = {}) {
+  const m = majorById(field);
+  if (!m) return false;
+  const book = schoolBook();
+  const was = book.phd?.field === m.id ? book.phd : null;
+  book.phd = { field: m.id, begun: was?.begun ?? todayStr(), ...(attested || was?.attested ? { attested: true } : {}) };
+  save();
+  emit('school');
+  return true;
+}
+
+export function leavePhd() {
+  if (!state.school?.phd) return false;
+  delete state.school.phd;
+  save();
+  emit('school');
+  return true;
+}
+
+// the steps of a road he has ticked off (indices, in order)
+export function pathTicks(pathId) {
+  const list = state.school?.paths?.[pathId];
+  return Array.isArray(list) ? list : [];
+}
+
+// a step ticked off (on = true) or unticked; false for a road or step that is not there
+export function tickPath(pathId, step, on = true) {
+  const p = pathById(pathId);
+  if (!p || !Number.isInteger(step) || step < 0 || step >= p.steps.length) return false;
+  const book = schoolBook();
+  book.paths ??= {};
+  const set = new Set(pathTicks(pathId));
+  if (on) set.add(step);
+  else set.delete(step);
+  if (set.size) book.paths[pathId] = [...set].sort((a, b) => a - b);
+  else delete book.paths[pathId];
+  if (!Object.keys(book.paths).length) delete book.paths;
+  save();
+  emit('school');
+  return true;
+}
+
+// everything he has taken on, in order: his major's program (general education with it),
+// his minor's classes, his doctorate's (catalogue.js planOf)
+export function myProgram() {
+  return planOf(state.school);
 }
 
 export function lessonDone(id) {

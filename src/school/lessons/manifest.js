@@ -5,6 +5,8 @@
 // from it which classes can be fetched — neither loads a lesson to know. A
 // class that is not listed has no lessons yet.
 export const MANIFEST = {
+  acct101: 4,
+  chem101: 4,
   cs101: 6,
   cs102: 5,
   cs103: 5,
@@ -25,10 +27,14 @@ export const MANIFEST = {
   eng301: 5,
   eng302: 5,
   eng303: 5,
+  jpn101: 4,
+  law101: 4,
+  math101: 4,
   se201: 5,
   se202: 5,
   se203: 5,
   se301: 5,
   se302: 5,
   se303: 5,
+  span101: 4,
 };

@@ -320,9 +320,9 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     seats.forEach((s, i) => spots.push({ id: `desk:${id}:${i}`, kind: 'desk', room: id, seat: i, label: 'sit at a desk', x: s.x, z: s.z, y, radius: 0.75 }));
     // for the class runtime (school/classroom.js, main.js): the room's box — walking out of it pauses a
     // lesson — and its one station, the open floor before the board, where a lab is done (nothing drawn)
-    const box = { minX: inX0, maxX: inX1, minZ: at.z0, maxZ: at.z1, minY: y - 0.1, maxY: (at.floor ? H.ceil1 : H.ceil0) };
+    const roomBox = { minX: inX0, maxX: inX1, minZ: at.z0, maxZ: at.z1, minY: y - 0.1, maxY: (at.floor ? H.ceil1 : H.ceil0) };
     const stations = [{ index: 0, x: inX1 - 2.6, z: mid, y, radius: 1.3, facing: Math.PI / 2, teacherAt: { ...teacher } }];
-    classrooms[id] = { id, name: at.name, floor: at.floor, y, z0: at.z0, z1: at.z1, mid, board, seats, teacher, light, box, stations };
+    classrooms[id] = { id, name: at.name, floor: at.floor, y, z0: at.z0, z1: at.z1, mid, board, seats, teacher, light, box: roomBox, stations };
   }
 
   // the entrance hall's own lamps: a great lantern under the dome, and one on the gallery

@@ -2,7 +2,115 @@ import * as THREE from 'three';
 import { mesh, makeRng, tone, roughen, setSway, paint, bake } from '../meshUtils.js';
 import { glowSprite } from '../sprites.js';
 
-// @@CATALOGUE@@
+// The peaks' props: the things that stand about a mountain campus, each made in code (KIT-SEAM.md's seam).
+//
+// Every factory takes one options object and returns an UN-BAKED THREE.Group — front toward +z, its foot on y = 0
+// — for the caller (the kit) to stand, turn and bake. Every one also takes: `colors` { primary, accent } (a
+// college's cloth; the commons' teal and gold when none), `rng` or `seed` (its run of chance: the same call makes
+// the same prop), `s` (a scale; userData grows with it) and, where something moves, `live` (that part kept a Group
+// of its own, named in userData.parts). Stone, wood and metal come in by `color` (and `wood`, `stone`…).
+// userData says what it is: `prop` (its name), `solid` { r } or { hx, hz } (about its origin) or `solids` [ … ]
+// (each with x, z), `h` (its height), `sway` (the wind may move it: swayPieces(prop) finds the pieces), `parts`,
+// and where it has them: `seats` [ { x, z, y, facing } ], `tops`, `glows` (what shines: meshes with userData.glow
+// are UNLIT vertex colour; halos are sprites named 'halo' — the kit folds both), `water`, `board`, `opening`.
+//
+// The catalogue — each factory, its options (defaults), its size (w × h × d at the defaults) and its triangles:
+// furniture
+//   bench      len 1.6, back, stone                                     1.6×0.3×0.3    48 (back 84)
+//   table      w 1.4, d 0.8, h 0.74, round, cloth (a colour)            1.4×0.7×0.8    72 (round + cloth 144)
+//   stool      h 0.3, r 0.17                                            0.4×0.3×0.4    68
+//   chair      color                                                    0.4×0.8×0.4    96   seats[0] at 0.29
+//   cabinet    w 1.0, h 1.7, d 0.45                                     1.1×1.7×0.5   108
+//   shelf      w 1.4, h 1.8, d 0.34, rows 4, with books|jars|boxes|scrolls|mixed   1.5×1.8×0.4   250–620
+//   crate      w 0.6, h 0.5, d 0.6, open, full (a colour)               0.7×0.5×0.7    96
+//   barrel     r 0.3, h 0.8, hoops                                      0.6×0.8×0.6   112
+//   sack       n 1, r 0.26                                              0.5×0.5×0.6    30 a sack
+//   chest      w 0.9, d 0.5, h 0.5, open (0–1)                          0.9×0.5×0.5   112
+//   lectern    h 1.05, book                                             0.6×1.2×0.4    84
+//   workbench  w 1.8, d 0.7, h 0.76, tools                              1.8×0.9×0.9   182
+//   easel      h 1.7, canvas, picture (a colour)                        0.7×1.7×0.7    60
+//   ladder     h 3, w 0.44, lean 0.26                                   0.5×3.0×0.8    84
+//   cart       w 1.7, d 1.0, load crates|sacks|hay|barrels, live (wheels)   1.4×1.0×3.0   476 (crates 764)
+//   handcart   w 1.1, d 0.7, load, live (wheels)                        0.9×0.6×1.7   428
+//   rack       w 1.4, h 1.6, with tools|coats|staves|ropes              1.4×1.6×0.2   192
+//   displayCase w 1.1, d 0.6, h 0.9, item crystal|book|skull|gear|crown|model, cushion 1.2×1.3×0.7   156
+//   bed        w 0.9, len 1.95, h 0.42, sleeper, color (the cover)      1.0×0.8×2.0   156
+//   screen     panels 3, w 0.7, h 1.7                                   1.9×1.7×0.3   180
+//   rug        w 2.2, d 1.4, round                                      2.3×0.0×1.4    72
+//   bookPile   n 5                                                      0.3×0.3×0.3   120
+// lamps (lit by glow and halo, never a light)
+//   lampPost   h 3.2, arms 1|2, light, glow                             1.3×3.3×0.9   196 (2 arms 324)
+//   brazier    r 0.38, h 0.85, lit                                      0.8×0.9×0.8   262
+//   wallLamp   at 2.1 (its height; its back to -z)                      0.5×1.1×0.5   128
+//   lantern    h 0 (on the ground) or its height, size 1, hung          0.3×0.5×0.3    80
+//   candleStand h 1.5, n 5                                             0.5×1.5×0.5   238
+//   lanternString len 6, n (one a pace), h 3, sag 0.45, posts           6.1×3.3×0.2   554 (grows with len)
+//   crystal    h 1.0, n 5, color                                        0.6×1.0×0.6    60
+// green (all sway)
+//   tree       kind oak|pine|cypress|birch|cherry|orange|olive|palm|maple|apple|willow|bamboo, h, flowers   90–264
+//   bush       r 0.6, flowers                                           1.6×0.9×1.5    80
+//   hedge      len 4, h 1.1, w 0.6, clipped                             4.1×1.2×0.7    88
+//   planter    w 1.0, d 0.6, h 0.45, round, plant flowers|herbs|shrub|sapling, bloom   1.1×0.9×0.7  108–136
+//   flowerBed  w 2, d 1, blooms [colours], edge                         2.2×0.5×1.2   256
+//   cropRow    len 4, kind wheat|maize|cabbage|beans|pumpkin|herb|sunflower|vine, ridge   4.1×1.3×0.5  ~140–400
+//   vinePot    h 1.7, r 0.3, bloom                                      0.7×1.7×0.8   274
+//   lawnStones n 5, kind stepping|zen                                   1.1×0.1×3.8   120 (zen 252)
+//   haystack   r 1.3, h 2.6                                             2.7×3.0×2.7   148
+//   scarecrow  h 2.0                                                    1.7×2.0×0.6   198
+//   skep       n 3 (straw hives on a bench)                             2.1×0.8×0.6   360
+//   trough     len 1.8, w 0.6, h 0.5, wood                              1.8×0.6×0.7    96
+// cloth (in the college's colours; live: the cloth a Group of its own)
+//   flagPole   h 6, w 1.5, pattern band|stripes|pales|quarters|pennant|cross|disc                 1.8×6.2×0.5   188
+//   bannerPole h 4.2, w 0.75, drop 2.0, device disc|stripe|chevron              0.9×4.4×0.4   160
+//   bunting    len 6, h 2.8, sag 0.4, posts                            6.0×0.7×0.0   150
+//   awning     w 2.4, d 1.4, h 2.1, rise 0.45, posts                   2.4×2.6×1.4   192
+//   parasol    r 1.3, h 2.3, gores 8, table                             2.6×2.5×2.6   110
+// civic
+//   fountain   r 2, tiers 0–3                                           4.5×2.8×4.5   108–470
+//   statue     kind scholar|scales|athlete|globe|book|gear|leaf, base   1.1×3.4×1.1   108–548
+//   well       r 0.8, roof                                              2.3×2.5×1.7   176
+//   sundial    h 1.0                                                    0.7×1.3×0.7   194
+//   noticeBoard w 2.0, h 1.2, notes 7, roof                             2.5×2.4×0.5   192
+//   marketStall w 2.4, d 1.3, wares produce|cloth|books                 2.6×2.4×1.6   ~400
+//   archway    w 3, h 4, d 0.8, style round|pointed|square, pier 0.6    4.3×4.6×0.9    96–204
+//   obelisk    h 5, tip                                                 1.4×5.0×1.4    48
+//   pedestal   w 0.6, h 1.1, top urn|bust|ball|book|null                0.8×1.1×0.8    36–186
+//   column     h 4, r 0.3, broken                                       0.8×4.0×0.8   136 (broken 120)
+//   podium     w 0.9                                                    0.9×1.1×0.8    72
+// fences & works
+//   fence      len 4, kind rail|iron|rope|hurdle                        4.1×1.1×0.1    84–192
+//   bollard    h 0.8, kind stone|iron|wood                              0.2×0.9×0.3    68
+//   chainPosts len 4, h 0.8                                             4.2×0.8×0.3   192
+//   gearWheel  r 0.6, teeth 12, stand, live (it turns)                  1.2×1.2×0.2   288 (stand 344)
+//   pipeRun    len 4, r 0.09, h 1.4, valve, drop                        4.1×1.8×0.3   344
+//   tank       r 0.8, h 2, lying                                        1.6×2.9×1.8   230
+//   anvil      hammer                                                   0.8×0.9×0.6   112
+//   wheel      r 0.5, spokes 8, lean 0.22, stand                        1.0×1.0×0.3   172 (stand 228)
+//   pulley     h 3.2, arm 1.3, load crate|sack|null                     0.9×3.2×2.1   268
+//   scaffold   w 3, h 4, d 1.2, lift 2, ladder                          3.9×5.0×1.4   340
+//   glassJar   kind jar|flask|bottle, r 0.09, h 0.24, fill 0.6          0.2×0.3×0.2    70
+//   glassware  w 1.0, n 6                                               1.0×0.3×0.3   440
+//   instrumentStand kind theodolite|scale|retort|microscope|armillary|level   0.9×1.6×0.8  64–306
+//   globe      r 0.3, stand                                             0.6×1.4×0.7   230
+//   telescope  len 1.5, h 1.45, tilt 0.55                               1.0×2.1×1.5   220
+//   chalkEasel w 1.3, h 1.9, marks                                      1.3×1.9×1.0   356
+//   brickStack w 1.0, d 0.7, h 0.7                                      1.0×0.8×0.7   204
+//   timberStack len 3, n 3, rows 2, round                               3.0×0.5×0.9    96 (round 384)
+//   sawhorse   w 1.2, h 0.7, work                                       1.2×0.7×0.7    60
+//   skeleton   h 1.75 (on its stand)                                    0.6×2.0×0.6   418
+// sport
+//   weights    kind barbell|stones|rack                                 2.0×1.4×0.6   276–584
+//   net        len 8, h 1.0                                             8.2×1.2×0.1   304 (len 5: 232)
+//   target     r 0.6, h 1.25                                            1.2×1.9×1.1   324
+//   goal       w 3.6, h 2.2, d 1.1                                      3.7×2.3×1.2   280
+//
+// Also exported: PROPS (name → factory), TREE_KINDS, STATUE_KINDS, INSTRUMENT_KINDS, swayPieces(prop),
+// propTriangles(prop), and three of the tools for skyways.js — beam(g, a, b, t, color, { seg, d, taper, shadow,
+// open }) (a bar from a to b), slung(g, a, b, sag, n, t, color) (a rope hung between two points) and
+// ring(r0, r1, depth, seg) (a flat ring's geometry).
+// DEVIATIONS from KIT-SEAM.md: `lantern` is a prop of its own (a lantern on the ground, at a height, or hung),
+// beside lampPost / wallLamp; `beam`, `slung` and `ring` are exported for skyways.js. Over a prop's few hundred
+// triangles: a cart laden with crates (764), a shelf of scrolls (~620), a long lanternString (~90 a lantern).
 
 // ---------- the tools every prop is made with ----------
 
