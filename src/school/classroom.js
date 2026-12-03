@@ -408,7 +408,7 @@ async function finish(say, lesson, c, n) {
   if (hr < 2) {
     const days = calendarDays();
     const date = hr === 0 ? days[1] ?? days[0] : days[0];
-    const q = postDaily(hw.deed, { date, virtues: ['wis'] });
+    const q = postDaily(hw.deed, { date, virtues: ['wis'], subs: { lore: 50, craft: 50 } }); // homework: study and practice
     await say(q ? `It’s on your board for ${hr === 0 ? 'tomorrow' : 'today'}, in Wisdom’s yellow. Do it for real, then mark it done.` : 'Your board is full that day — write it in yourself when there’s room.');
   }
   if (first) {

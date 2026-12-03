@@ -27,7 +27,7 @@ export function createDummy(worldDummy) {
 
       const xp = dummyHitXp();
       if (xp > 0) {
-        const ups = addXp('ath', xp);
+        const ups = addXp('ath', xp, 'strength'); // blows on the dummy build Strength
         for (const lvl of ups) {
           toast(`Athleticism rises to level ${lvl}!`, 'gold');
           sfx.levelUp();

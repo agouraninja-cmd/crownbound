@@ -12,6 +12,58 @@ export const CONFIG = {
 
   xpPerLevel: 100, // next level costs 100 × current level
 
+  // The Finer Virtues (2026-12-03): three substats under each virtue. The kind
+  // of deed decides which grow — a runner's Athleticism is Speed, a tennis
+  // player's is Agility — and each changes what he can do in the game. A
+  // deed's XP goes to its virtues as ever and, the same points again, to the
+  // substats named for it (the Sage names them as the deed is set; by hand,
+  // ticked; none named, the virtue's three share it evenly). Every substat
+  // begins at level 1; its next level costs `xpPerLevel` × its level.
+  // src/state/substats.js reads all of this; the Charter shows it.
+  substats: {
+    xpPerLevel: 50,
+    list: {
+      ath: [
+        { id: 'speed', name: 'Speed', grows: 'running, cardio, cycling, swimming' },
+        { id: 'agility', name: 'Agility', grows: 'tennis and quick sports, dance, martial arts' },
+        { id: 'strength', name: 'Strength', grows: 'lifting, the gym, hard physical work' },
+      ],
+      int: [
+        { id: 'strategy', name: 'Strategy', grows: 'planning, chess, a decision thought through, a hard problem solved' },
+        { id: 'discipline', name: 'Discipline', grows: 'keeping to a routine: up on time, the diet held, the hard task first' },
+        { id: 'thrift', name: 'Thrift', grows: 'budgeting, saving, tracking spending' },
+      ],
+      wis: [
+        { id: 'lore', name: 'Lore', grows: 'classes, coursework, reading, research, a language studied' },
+        { id: 'craft', name: 'Craft', grows: 'practicing a skill: coding a project, music, art, cooking, building' },
+        { id: 'clarity', name: 'Clarity', grows: 'sleep, meditation, journaling, time with the phone put away' },
+      ],
+      inf: [
+        { id: 'charisma', name: 'Charisma', grows: 'talking to new people, presenting, pitching, a hard conversation handled well' },
+        { id: 'leadership', name: 'Leadership', grows: 'leading a team, a club or an event, managing, mentoring' },
+        { id: 'enterprise', name: 'Enterprise', grows: 'business: a sale, a client, a product shipped, money earned by your own work' },
+      ],
+    },
+    // What each does, counted in levels above the first, and its ceiling.
+    speed: { pace: 0.015, max: 0.15 }, // walking and sprinting pace
+    agility: { quick: 0.04, max: 0.4 }, // how fast speed is gathered and shed, and how fast he turns
+    strength: { every: 3, max: 5 }, // +1 damage a blow at Strength 4, 7, 10 …
+    strategy: { read: 0.04, maxRead: 0.3, healthAt: 2, rollBlowAt: [3, 7], rollWindow: 0.6 }, // a rat's bite read and stepped aside; a rat's health shown; a blow straight out of a roll lands harder
+    discipline: { drain: 0.04, maxDrain: 0.4, combo: 0.05, maxCombo: 0.4, work: 0.03, maxWork: 0.3 }, // stamina the legs spend; the blows' chain; the field worked faster
+    thrift: { price: 0.02, maxPrice: 0.2, larderEvery: 3, maxLarder: 6 }, // the peddler's prices; loaves the larder holds
+    lore: { newsAt: 3 }, // the neighbours tell him all their news, not a piece a day
+    craft: { bake: 2, salve: 3, mend: 5 }, // the level each trade is taught at: Lettice's loaf, Sibyl's salve, Adam's mending
+    clarity: { regen: 0.15, maxRegen: 2, sight: 0.05, maxSight: 0.4, glintAt: 3, glint: [3, 6] }, // health mended; the night seen; a dropped coin found (its coins)
+    charisma: { wareAt: [3, 6] }, // the peddler brings a ware more for him at each of these
+    leadership: { every: 3, max: 3 }, // a neighbour works a ridge of the day's job for him at Leadership 4, 7, 10
+    enterprise: { wage: 1, maxWage: 10, harvest: 5, maxHarvest: 50, tailEvery: 4, maxTail: 3 }, // what his work earns
+    // ...and what each virtue's own level does
+    ath: { leap: 0.015, maxLeap: 0.25, roll: 0.01, maxRoll: 0.15 }, // his vert and his flexibility
+    int: { ratsAt: 3, jobAt: 5 }, // the Map shows the rats, then the strip's next job
+    wis: { steady: 0.04, maxSteady: 0.5 }, // a bite shoves him less
+    inf: { renownAt: 3 }, // word of him has got round the village
+  },
+
   ranks: [
     { title: 'Peasant', totalLevels: 4 },
     { title: 'Squire', totalLevels: 12 },
@@ -129,7 +181,7 @@ export const CONFIG = {
     maxCents: 0.005,
     price: { input: 0.1, output: 0.5 }, // dollars a million tokens — Haiku 5.5's; change them with the model
     thinking: { type: 'disabled' }, // thinking is paid as output; a sort needs none (null for a model that refuses 'disabled')
-    maxTokens: 8, // "ath inf" is three or four tokens
+    maxTokens: 16, // "agility 70 speed 30" is about ten tokens
     timeoutMs: 8000, // past this the player chooses
   },
 

@@ -14,7 +14,11 @@ import { createOrbitCamera } from './player/camera.js';
 import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.js';
 import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setName, setRank, setRankProgress, setStreak, setCandleLeft } from './ui/hud.js';
 import { terrainHeight } from './scene/terrain.js';
-import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, perks, takeSubLevelUps, mendedToday, subStat, coinFoundToday, findCoin, waresSetAside } from './state/state.js';
+import { subName, parseVerdict, deedShares, describe as describeSub } from './state/substats.js';
+import { recordRatKill, helpOnStrip, bakeLoaf, priceOf, larderCap, carriedForHim, craftedToday } from './state/state.js';
+import { glowSprite } from './scene/sprites.js';
+import { todayStr as dayToday } from './state/dates.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
@@ -117,7 +121,8 @@ player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himsel
 // the chapwoman, applied on load, on purchase, and when a weapon is taken up
 function applyPurchases() {
   const w = wieldedWeapon(); // the stick carries no damage/reach/tier of its own
-  player.attackDamage = w.damage ?? CONFIG.player.attackDamage;
+  // Strength adds to every blow; a weapon mended with the wright today (Craft), one more
+  player.attackDamage = (w.damage ?? CONFIG.player.attackDamage) + perks().damage + (mendedToday() ? 1 : 0);
   player.attackReach = CONFIG.player.attackRange + (w.reach ?? 0);
   player.setWeaponTier(w.tier ?? 0);
   // the rack by the door holds every weapon not in hand (all of them, hands empty)
@@ -130,6 +135,25 @@ function applyPurchases() {
   world.applyHomeUpgrades(getState().shop.owned);
 }
 applyPurchases();
+
+// What his substats and virtues do to his body (The Finer Virtues): the player's
+// perks, read again whenever a level is won (and on load). At level 1 nothing moves.
+function applyPerks() {
+  const pk = perks();
+  player.perks = { pace: pk.pace, quick: pk.quick, leap: pk.leap, roll: pk.roll, drain: pk.drain, combo: pk.combo, work: pk.work, regen: pk.regen, steady: pk.steady };
+  world.sky.setSight?.(pk.sight); // Clarity: the night less dark to him
+}
+applyPerks();
+onChange((reason) => {
+  if (reason === 'chest') applyPurchases(); // a weapon mended with the wright today (Craft)
+  if (reason !== 'stats') return;
+  applyPerks();
+  applyPurchases(); // Strength's blows
+  // a substat risen, whatever raised it — a deed, the dummy, a night's sleep, a goal won
+  for (const up of takeSubLevelUps()) {
+    toast(`${subName(up.id)} rises to level ${up.level}!`, 'gold');
+  }
+});
 
 // combat actions draw from the daily stamina pool; walking and running draw on
 // it too (emptied, he is done for the day — see "spent"). Not at Highstrand
@@ -162,7 +186,14 @@ player.onAttackSwing = () => {
   if (away) return; // the rats and the dummy are Brackenley's: a swing elsewhere hits nothing of theirs
   const P = CONFIG.player;
   const halfArc = (P.attackArcDeg * Math.PI) / 360;
-  rats.tryHit(player.pos.x, player.pos.z, player.facing, player.attackReach, halfArc, player.attackDamage);
+  const pk = perks();
+  // Strategy: a blow struck straight out of a roll lands harder
+  const outOfRoll = pk.rollBlow && player.time - player.rollEndedAt < pk.rollWindow ? pk.rollBlow : 0;
+  const damage = player.attackDamage + outOfRoll;
+  rats.tryHit(player.pos.x, player.pos.z, player.facing, player.attackReach, halfArc, damage, (rat) => {
+    // Strategy: he reads a rat's health as he strikes it
+    if (pk.ratHealth) showDamage(rat.x, terrainHeight(rat.x, rat.z) + 0.9, rat.z, damage, { left: Math.max(0, rat.hp) });
+  });
 
   const ddx = dummy.x - player.pos.x;
   const ddz = dummy.z - player.pos.z;
@@ -170,7 +201,7 @@ player.onAttackSwing = () => {
     if (angleDiff(Math.atan2(ddx, ddz), player.facing) < halfArc) {
       dummy.hit(player.pos.x, player.pos.z);
       // the blow's weight, thrown up over the dummy's head
-      showDamage(dummy.x, terrainHeight(dummy.x, dummy.z) + 2.2, dummy.z, player.attackDamage);
+      showDamage(dummy.x, terrainHeight(dummy.x, dummy.z) + 2.2, dummy.z, damage);
     }
   }
 };
@@ -443,9 +474,46 @@ initPanels(
       market: !!world.cart?.present(), // her cart standing on its pitch
       looks: farmRowLooks(),
       travel: roadsFromHere(),
+      // Intelligence (The Finer Virtues): the rats, and what the strip wants next
+      rats: perks().mapRats ? rats.list.filter((r) => r.alive).map((r) => ({ x: r.x, z: r.z })) : [],
+      nextJob: perks().mapJob ? stripNext() : null,
     }),
   }
 );
+
+// ---------- the coin that glints (Clarity, The Finer Virtues) ----------
+// A clear-eyed man notices what others walk past: from Clarity's level a dropped
+// coin glints beside one of the village lanes — a different spot each day, by
+// the day's own count — and E picks it up, once a day. Only he sees it shine.
+const GLINT = (() => {
+  const pts = LAYOUT.lanes.flat();
+  const [y, m, d] = dayToday().split('-').map(Number);
+  const [x, z] = pts[(y * 13 + m * 37 + d * 101) % pts.length];
+  const spot = { id: 'glint', label: 'pick up the coin', x, z, radius: 1.4, off: true };
+  const shine = glowSprite(0xffd76a, 0.9, 0.9);
+  shine.position.set(x, terrainHeight(x, z) + 0.12, z);
+  shine.visible = false;
+  scene.add(shine);
+  world.interactables.push(spot);
+  return { spot, shine, t: 0 };
+})();
+function stepGlint(dt) {
+  const on = perks().glint && !coinFoundToday();
+  GLINT.spot.off = !on;
+  GLINT.shine.visible = on;
+  if (!on) return;
+  GLINT.t += dt;
+  const k = 0.75 + 0.35 * Math.max(0, Math.sin(GLINT.t * 2.3)) ** 6; // a wink of light now and then
+  GLINT.shine.scale.set(0.55 * k, 0.55 * k, 1);
+}
+
+// what the strip wants next, in words (Intelligence's line on the Map)
+const JOB_WORDS = { till: 'tilling', sow: 'sowing', tend: 'weeding', reap: 'the harvest' };
+function stripNext() {
+  const today = farmJob();
+  if (today) return `today: ${JOB_WORDS[today]} (${getState().farm.done.length} of ${CONFIG.farm.rows} ridges done)`;
+  return `next: ${JOB_WORDS[FARM_JOBS[getState().farm.stage]]}, tomorrow`;
+}
 
 // M unrolls the map of the kingdom, and rolls it up again. Like E, it does
 // nothing while asleep, dead or under another panel.
@@ -792,10 +860,13 @@ function todaysWares() {
   const names = stockOn()
     .filter((id) => !(CONFIG.shop.always ?? []).includes(id) && !owned.includes(id))
     .map((id) => CONFIG.shop.items.find((i) => i.id === id).name);
-  if (!names.length) return '';
-  if (names.length === 1) return ` Today she has ${names[0]}.`;
-  if (names.length === 2) return ` Today she has ${names[0]} and ${names[1]}.`;
-  return ` Today she has ${names[0]}, ${names[1]} and more.`;
+  // Charisma: a ware she has set aside for him, beyond her day's stock
+  const aside = waresSetAside().map((id) => CONFIG.shop.items.find((i) => i.id === id).name);
+  const kept = aside.length ? ` She has kept ${aside[0]} back for you.` : '';
+  if (!names.length) return kept;
+  if (names.length === 1) return ` Today she has ${names[0]}.${kept}`;
+  if (names.length === 2) return ` Today she has ${names[0]} and ${names[1]}.${kept}`;
+  return ` Today she has ${names[0]}, ${names[1]} and more.${kept}`;
 }
 if (world.cart) {
   world.cart.chapman.onGreet = () =>
@@ -1025,7 +1096,14 @@ for (const b of world.householders) {
     // what their answers want to know of the world (householdTalk.js facts)
     now: () => {
       const sky = skyAt(skyClock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset);
-      return { station: b.state().station, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open() };
+      return {
+        station: b.state().station, night: sky.sunAlt < -4, moonLit: sky.moonLit, waxing: sky.phase < 0.5, cartOpen: !!world.cart?.open(),
+        heal: () => {
+          // Sibyl's salve (Craft): every wound mended
+          player.hp = player.maxHp;
+          player.onHpChange(player.hp, player.maxHp);
+        },
+      };
     },
     parting: () => words.parting(),
   });
@@ -1039,9 +1117,11 @@ for (const n of NEIGHBOURS) {
     if (n.light) {
       // a householder who knows him: a word of it, now and then (a stranger's glance is seen, not told)
       const t = performance.now() / 1000;
-      if (!folkMet(n.id) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
+      // (Influence's renown: one he has not met nods to him too — word of him has got round)
+      const known = folkMet(n.id);
+      if ((!known && !(perks().renown && n.words.knownBy)) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
       lastNod = t;
-      toast(n.looks(), '');
+      toast(known ? n.looks() : n.words.knownBy(), '');
     } else if (folkMet(n.id)) toast(n.looks(), '');
     else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
@@ -2007,12 +2087,15 @@ async function openSlate(exercise, opts) {
   return open(exercise, opts);
 }
 
+// a lesson heard is mostly Lore, and the practice in it some Craft (The Finer Virtues)
+const LESSON_SUBS = { lore: 70, craft: 30 };
+
 // A lesson heard through is real study: logged, if he likes, as today's deed of
 // Wisdom on the Quest Board — posted at this hour and done, paid as any deed is.
 function logLessonDeed(text) {
-  const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'] });
+  const q = postDaily(text, { hour: new Date().getHours(), virtues: ['wis'], subs: LESSON_SUBS });
   if (!q) return { ok: false, why: `Your Quest Board is full today — ${CONFIG.quests.dailyMax} deeds is the most a day holds. That’s a good day.` };
-  const res = completeDaily(['wis'], dailyDeeds().indexOf(q));
+  const res = completeDaily(null, dailyDeeds().indexOf(q)); // as it was set: Wisdom — Lore, with some Craft
   if (!res) return { ok: false, why: 'The board would not take it just now.' };
   const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
   toast(`${xp} · +${res.coins} coins`, 'gold');
@@ -2110,6 +2193,12 @@ window.addEventListener('keydown', (e) => {
     sfx.creak();
   } else if (a.id === 'bed') {
     sleepAtCot();
+  } else if (a.id === 'glint') {
+    const n = findCoin();
+    if (n) {
+      toast(`A coin glints in the grass — you pick it up. (+${n}c)`, 'gold');
+      sfx.coin();
+    }
   } else if (a.id === 'chest') {
     world.chest.setOpen(true);
     sfx.creak();
@@ -2187,6 +2276,8 @@ if (new URLSearchParams(location.search).has('smoke')) {
 
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
+  // the substats and what they change, for the `substats` scenario
+  window.__game.substats = { perks, applyPerks, subStat, parseVerdict, deedShares, describe: describeSub, priceOf, larderCap, carriedForHim, waresSetAside, recordRatKill, helpOnStrip, bakeLoaf, craftedToday, findCoin, coinFoundToday, applyPurchases, glint: () => GLINT };
   window.__game.places = { place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
   window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI };
 }
@@ -2215,7 +2306,15 @@ function step(dt) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), world.colliders);
     stepEdge(dt);
-    rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
+    stepGlint(dt);
+    rats.update(dt, player, (dmg, x, z) => {
+      // Strategy: he reads the lunge a beat early and steps aside
+      if (!player.invulnerable && player.hp > 0 && Math.random() < perks().read) {
+        showDamage(player.pos.x, player.pos.y + 2.1, player.pos.z, 0, { word: 'read it' });
+        return;
+      }
+      player.takeDamage(dmg, x, z);
+    });
     dummy.update(dt);
     aimFieldSpot();
     stepHail(dt);

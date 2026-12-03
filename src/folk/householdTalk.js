@@ -1,5 +1,5 @@
 import { CONFIG } from '../state/config.js';
-import { getState, heroName, meetFolk, folkMet, xpToNext, dailyDeeds, unfinishedDeeds, farmJob, monthTally } from '../state/state.js';
+import { getState, heroName, meetFolk, folkMet, xpToNext, dailyDeeds, unfinishedDeeds, farmJob, monthTally, perks, craftedToday, markCrafted, bakeLoaf, weaponHungUp } from '../state/state.js';
 import { todayStr, monthKey } from '../state/dates.js';
 import { HOUSEHOLDS } from './households.js';
 import { WORDS, ANSWERS, ELDER_PLACES } from './householdWords.js';
@@ -22,6 +22,40 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const fill = (line, you) => line.replaceAll('{you}', () => you).replaceAll('{You}', () => cap(you)); // (as functions: a name is not a pattern)
 const dark = (hour) => hour >= 19 || hour < 5;
 const EVERYONE = [...Object.keys(ELDER_PLACES), ...HOUSEHOLDS.map((h) => h.id)]; // all of the village who may be met
+
+// Craft (The Finer Virtues): three of them teach him their trade, once a day
+// each, once his Craft is high enough (CONFIG.substats.craft). What comes of it
+// is comfort, never virtue: a loaf for the larder, a wound mended, a weapon that
+// hits a little harder till the day turns. `now` (main.js) carries the hurt and the heal.
+const TRADES = {
+  ovenwife: {
+    kind: 'bake',
+    ask: 'Will you show me how to bake a loaf?',
+    teach(now) {
+      if (!bakeLoaf()) return ['Your larder is full — eat what you have first, then come and bake.'];
+      return ['Flour, water, salt, and a scrap of yesterday’s dough to raise it. Knead till it fights back.', 'There — one for your larder. Bread you made yourself tastes better. It just does.'];
+    },
+  },
+  widow: {
+    kind: 'salve',
+    ask: 'Will you show me how to mix a salve?',
+    teach(now) {
+      if (!now.wounded) return ['You’re whole. I won’t waste a salve on a body with nothing wrong. Come back when you’re hurt.'];
+      markCrafted('salve');
+      now.heal?.();
+      return ['Comfrey for the bruise, yarrow for the cut, beeswax to bind it. Rub it in where it hurts.', 'There. Feel that? You’ll mend. Remember what goes in it.'];
+    },
+  },
+  wright: {
+    kind: 'mend',
+    ask: 'Will you help me mend my weapon?',
+    teach() {
+      if (weaponHungUp()) return ['You’ve come with empty hands. Bring your weapon by and we’ll look at it together.'];
+      markCrafted('mend');
+      return ['Let’s see it. A split in the grain here — glue, a tight wrap of sinew, and it’s truer than new.', 'It’ll hit a little harder today. Look after it and it’ll look after you.'];
+    },
+  },
+};
 
 // how many days the save has seen: what turns each villager's news over (a save with no day of its making counts from nought)
 const dayCount = () => {
@@ -82,7 +116,9 @@ export function householdWords(spec) {
 
   // The first meeting. at: how they were found — 'work', 'rest', or 'afoot' (stopped on a way across the yard).
   async function introduce(t, { at }) {
-    const aside = at === 'afoot' ? `${cap(he)} stops, and looks you over.` : at === 'rest' ? `${cap(he)} looks you over.` : `${cap(he)} looks up from ${his} work.`;
+    let aside = at === 'afoot' ? `${cap(he)} stops, and looks you over.` : at === 'rest' ? `${cap(he)} looks you over.` : `${cap(he)} looks up from ${his} work.`;
+    // Influence (renown): word of him has got round, and they know his name before he gives it
+    if (perks().renown && heroName()) aside += ` Word of you has got round — ${he} knows you’re ${heroName()}.`;
     await t.say(Title, W.first, { aside, replies: [W.reply] });
     meetFolk(spec.id, `Met ${name}, ${spec.title}`); // met as they name themselves: a talk left before that keeps nothing
     await t.say(name, fill(W.self[0], you()));
@@ -100,17 +136,25 @@ export function householdWords(spec) {
     // (their evening's greeting only of an evening: a few of them take their ease over a nooning too)
     let line = at === 'afoot' ? `${cap(you())}. You’ve caught me between one job and the next — go on.` : fill(W.hello[at === 'rest' && now.hour >= 16 ? 1 : 0], you());
     const asked = new Set();
+    // Lore: a well-read man hears all they have, not a piece a day — the day's piece first, then the rest
+    const first = (dayCount() + spec.seed) % W.news.length;
+    const pieces = perks().allNews ? W.news.map((_, i) => W.news[(first + i) % W.news.length]) : [news()];
+    let told = 0;
+    const trade = TRADES[spec.id];
     for (;;) {
       const asks = [
         !asked.has('work') && { id: 'work', text: 'What are you up to?' },
         !asked.has('ask') && { id: 'ask', text: W.ask },
-        !asked.has('news') && { id: 'news', text: 'Any news in the village?' },
+        told < pieces.length && { id: 'news', text: told ? 'Any more news?' : 'Any news in the village?' },
+        trade && perks().craft[trade.kind] && !craftedToday(trade.kind) && !asked.has('trade') && { id: 'trade', text: trade.ask },
         { id: 'bye', text: `Goodbye, ${name}.` },
       ].filter(Boolean);
       const pick = asks[await t.say(name, line, { replies: asks.map((a) => a.text) })];
       if (pick.id === 'bye') return;
       asked.add(pick.id);
-      const said = [].concat(pick.id === 'work' ? about(at, now.station) : pick.id === 'ask' ? ANSWERS[spec.id](facts(spec, now)) : news());
+      const said = [].concat(
+        pick.id === 'work' ? about(at, now.station) : pick.id === 'ask' ? ANSWERS[spec.id](facts(spec, now)) : pick.id === 'trade' ? trade.teach(now) : pieces[told++]
+      );
       for (const s of said.slice(0, -1)) await t.say(name, s);
       line = said.at(-1);
     }
@@ -130,6 +174,8 @@ export function householdWords(spec) {
         : at === 'afoot'
           ? `${name} lifts a hand to you in passing.`
           : [`${name} looks up from ${his} work, and nods to you.`, `${name} lifts a hand to you.`, `${name} wishes you a good day.`][spec.seed % 3],
+    // Influence (renown): one he has not met nods to him all the same — word of him has got round
+    knownBy: () => `${Title} nods to you — word of you has got round.`,
     // a knock at their shut door: they come to none — a word through it is all (met: whether he knows whose voice it is)
     within: (hour, met) =>
       dark(hour) ? `${met ? name : Title} calls through the door: “${W.abed}”` : `${met ? name : Title} calls from inside: “Not now, neighbor! Come by in a while.”`,

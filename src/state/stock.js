@@ -62,6 +62,22 @@ export function stockOn(date = todayStr(), { all = carryAll } = {}) {
 
 export const carriesOn = (id, date) => stockOn(date).includes(id);
 
+// The wares set aside for a man she has taken to (Charisma, The Finer
+// Virtues): `n` of those she is NOT carrying on `date` and he does not own
+// already, in an order of the day's own — the same all day. Not the always-
+// carried bread, and nothing when she carries everything.
+export function setAsideOn(date = todayStr(), n = 0, owned = []) {
+  if (n <= 0) return [];
+  const carried = new Set(stockOn(date));
+  const left = CONFIG.shop.items.filter((i) => !carried.has(i.id) && !(i.once && owned.includes(i.id))).map((i) => i.id);
+  const r = rng(dayNumber(date) * 40503 + 11);
+  for (let i = left.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [left[i], left[j]] = [left[j], left[i]];
+  }
+  return left.slice(0, n);
+}
+
 // the day after a 'YYYY-MM-DD'
 export function nextDay(date = todayStr()) {
   const [y, m, d] = date.split('-').map(Number);

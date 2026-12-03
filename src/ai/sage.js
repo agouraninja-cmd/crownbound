@@ -1,6 +1,8 @@
 // The Sage: the game's first Anthropic API thread — v2's talking villagers
 // will reuse this plumbing. Given a deed's words, he names the virtue it
-// trains — or the two, seldom more, when a deed truly trains several. Since
+// trains — or the two, seldom more, when a deed truly trains several — and,
+// since The Finer Virtues (2026-12-03), which of its substats, weighed:
+// "agility 70 speed 30" (tennis), the virtues following from them. Since
 // The Calendar (2026-12-02) he is asked when a daily deed is SET on the
 // calendar (its colour is his verdict), and still when a weekly bounty or a
 // monthly campaign is completed. His key lives OUTSIDE the save (a Scribe
@@ -17,19 +19,29 @@
 // and for the next estimate.
 import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
+import { parseVerdict } from '../state/substats.js';
 
 const KEY_STORAGE = 'crownbound_sage_key';
 const COST_STORAGE = 'crownbound_sage_cost'; // the last judgment's true cost (the device's, like the key)
 export const VIRTUES = ['ath', 'int', 'wis', 'inf'];
 
-// Kept short on purpose: the prompt is most of what a judgment costs.
-const JUDGMENT = `Sort a real-world task from a life-RPG by the virtue it trains:
-ath — Athleticism: gym, lifting, sport, running, physical labor
-int — Intelligence: planning, strategy, discipline, habits, judgment, personal finance
-wis — Wisdom: learning, studying, coursework, reading, writing, coding
-inf — Influence: business, clients, outreach, networking, leadership, family and friends
-Most tasks train one. Add a second only when the task plainly trains it too (tennis with a client: ath inf), the most-trained first.
-Reply with only the keys, separated by spaces.`;
+// Kept short on purpose: the prompt is most of what a judgment costs. Each
+// word is a substat (CONFIG.substats); its virtue follows from it.
+const JUDGMENT = `Sort a real-world task from a life-RPG by what it trains, using only these words:
+speed: running, cardio, cycling, swimming
+agility: tennis, ball sports, dance, martial arts
+strength: lifting, gym, physical labor
+strategy: planning, chess, decisions, problem solving
+discipline: routines, habits, chores, diet, waking early
+thrift: budgeting, saving, personal finance
+lore: classes, homework, studying, reading, research
+craft: practicing a skill: coding, music, art, cooking, building, writing
+clarity: sleep, meditation, journaling, rest
+charisma: talking, presenting, networking, friends and family
+leadership: leading, organizing, mentoring, coaching
+enterprise: business, sales, clients, a job, earning
+Name one to three, the most-trained first, each with its percent (summing to 100).
+Reply with only that, e.g. "agility 70 speed 30".`;
 
 // Tokens a text will take, reckoned HIGH: English runs about four letters a
 // token, so three never undercounts it by much. The message framing (roles,
@@ -98,18 +110,19 @@ export function sageWillJudge(text) {
   return sageEnabled() && estimateCents(text) < CONFIG.sage.maxCents;
 }
 
-// { virtues: ['ath', …] | null, keyTrouble, tooDear, cents } — the virtues
-// named, most-trained first, each once. virtues null = the player chooses;
+// { virtues: ['ath', …] | null, subs: { id: weight } | null, keyTrouble, tooDear,
+// cents } — the virtues named, most-trained first, each once, and the substats
+// under them, weighed. virtues null = the player chooses;
 // keyTrouble true = the key itself was refused (invalid, or an API account
 // without credits) so the player should be told to fix the key, not blame the
 // weather; tooDear true = it was never asked, the judgment being dearer than
 // the limit; cents = what it cost (or, too dear, would have).
 export async function judgeDeed(text) {
   const key = localStorage.getItem(KEY_STORAGE);
-  if (!key) return { virtues: null, keyTrouble: false, tooDear: false, cents: 0 };
+  if (!key) return { virtues: null, subs: null, keyTrouble: false, tooDear: false, cents: 0 };
   const words = String(text ?? '');
   const estimate = estimateCents(words);
-  if (estimate >= CONFIG.sage.maxCents) return { virtues: null, keyTrouble: false, tooDear: true, cents: estimate };
+  if (estimate >= CONFIG.sage.maxCents) return { virtues: null, subs: null, keyTrouble: false, tooDear: true, cents: estimate };
   try {
     const client = new Anthropic({
       apiKey: key,
@@ -129,17 +142,15 @@ export async function judgeDeed(text) {
     const cents = keepCost(response.usage, words.length);
     // the first TEXT block: a thinking block may stand before it
     const block = response.content?.find((b) => b.type === 'text');
-    const verdict = block ? block.text.trim().toLowerCase() : '';
-    const named = [...new Set(verdict.split(/[\s,]+/).filter(Boolean))];
-    // one word off the list and the whole answer is not trusted
-    const sound = named.length > 0 && named.every((k) => VIRTUES.includes(k));
-    return { virtues: sound ? named : null, keyTrouble: false, tooDear: false, cents };
+    // one word off the list and the whole answer is not trusted (a virtue's key, taken whole, still is)
+    const named = parseVerdict((block ? block.text : '').trim().replace(/^["'“]|["'”.]$/g, ''));
+    return { virtues: named?.virtues ?? null, subs: named?.subs ?? null, keyTrouble: false, tooDear: false, cents };
   } catch (err) {
     console.warn('[sage] judgment failed:', err); // full detail for the console
     const keyTrouble =
       err instanceof Anthropic.AuthenticationError ||
       err instanceof Anthropic.PermissionDeniedError ||
       (err instanceof Anthropic.BadRequestError && /credit|billing/i.test(err.message));
-    return { virtues: null, keyTrouble, tooDear: false, cents: 0 };
+    return { virtues: null, subs: null, keyTrouble, tooDear: false, cents: 0 };
   }
 }

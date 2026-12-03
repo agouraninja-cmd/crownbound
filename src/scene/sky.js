@@ -390,7 +390,16 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
   const state = {};
   let pinned = null;
   let sinceRefresh = 0;
-  const api = { update, setClock, refresh, state, onLook: null };
+  // Clarity (The Finer Virtues): the night is this much less dark to him — the
+  // fill light raised by it at night (and the key by half as much). 0 = as ever.
+  let sight = 0;
+  const setSight = (k) => {
+    const v = Math.max(0, Number(k) || 0);
+    if (v === sight) return;
+    sight = v;
+    refresh();
+  };
+  const api = { update, setClock, refresh, setSight, state, onLook: null };
 
   // Repaint everything for the present moment.
   function refresh() {
@@ -451,10 +460,10 @@ export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
     }
     aimKey(dir);
     key.color.copy(look.key);
-    key.intensity = look.keyPower * (moonlit ? 0.6 + 0.4 * moonShine : 1);
+    key.intensity = look.keyPower * (moonlit ? 0.6 + 0.4 * moonShine : 1) * (1 + 0.5 * sight * night);
     hemi.color.copy(look.hemiSky);
     hemi.groundColor.copy(look.hemiGround);
-    hemi.intensity = look.hemi * (1 + 0.12 * night * moonShine);
+    hemi.intensity = look.hemi * (1 + 0.12 * night * moonShine) * (1 + sight * night);
     scene.fog.color.copy(look.haze);
 
     // clouds take the true sun even when it is low (lit from beneath at dusk)

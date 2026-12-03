@@ -8,7 +8,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 
 | Name | What it is |
 | --- | --- |
-| **The Finer Virtues** | Substats under the four main virtues |
+| **The Finer Virtues** | Substats under the four main virtues — **built 2026-12-03** (see CLAUDE.md) |
 | **Kingdoms** | Multiplayer as a whole — the throne, won by vote or duel |
 | **The Homelands** | Kingdoms shape A: kingdoms are real-life places |
 | **The Four Crowns** | Kingdoms shape B: four kingdoms you choose between, for good |
@@ -37,7 +37,13 @@ kingdom *is*. They are alternatives; the owner has not picked one.
 
 ## The Finer Virtues — substats under the four virtues
 
-*Noted 2026-11-15; grown 2026-11-27.*
+*Noted 2026-11-15; grown 2026-11-27 and 2026-12-03.*
+
+**Built 2026-12-03**, at the owner's word ("Add all of the subset categories and mechanics into
+the game"): the twelve substats below — Speed, Agility, Strength; Strategy, Discipline, Thrift;
+Lore, Craft, Clarity; Charisma, Leadership, Enterprise — each with a mechanic, the Sage naming
+them as a deed is set. What was chosen, and what is still open, is in CLAUDE.md under
+"The Finer Virtues". The notes below are kept as they were written.
 
 Each main virtue (Athleticism, Intelligence, Wisdom, Influence) gets substats beneath it.
 Substats affect what the player can do in the game: they change his ability to do certain
@@ -55,7 +61,7 @@ athletes: a runner is fast, a tennis player is nimble.
 | --- | --- | --- |
 | **Speed** | Running, above all | He moves faster |
 | **Agility** | Tennis and the like — quick, changing play | He changes direction quickly |
-| **Strength** | Lifting (the owner named the substat, not yet what it does) | — |
+| **Strength** | Lifting | His blows hit harder — damage added on top of the weapon's own (the owner, 2026-12-03) |
 
 - One deed can feed more than one substat, unevenly: **running is mostly Speed; tennis gives
   less Speed XP and more Agility.**
@@ -90,10 +96,64 @@ three:
   purses; it only bends the game's own prices. And Discipline stretches stamina, which is
   what ends a day's play — so its ceiling decides how long a session can run.
 
+### Wisdom — suggestions, nothing chosen
+
+*The owner asked for three (2026-12-03). These are Claude's, not the owner's — strike or
+change freely.* In this game Wisdom is learning: study, coursework, reading, coding — and the
+night's sleep (the Well-Rested bonus already pays Wisdom XP). Three substats:
+
+| Substat | Grows from (real life) | Could change in the game |
+| --- | --- | --- |
+| **Lore** | Classes and coursework, reading, a lecture or a documentary, a book finished, a language studied | He knows things: books, signs and the folk tell him more. In v5 a foe's weakness is named and a riddle answered — the roadmap's "Wisdom-based alternate solutions" open by Lore |
+| **Craft** | Practising a skill — coding a project, an instrument, drawing, cooking, building or fixing something | Skilled hands: at Craft levels a villager teaches him their trade — Adam the wright to mend a weapon, Sibyl the herb-wife a salve that heals, Lettice the baker a loaf of his own, Roger to thatch the hovel's roof |
+| **Clarity** | Sleep (the Well-Rested bonus's Wisdom XP would land here), meditation, journaling, prayer, an hour with the phone put away | A clear head: his health mends faster after a fight, the night is less dark to him, and things hidden in the world catch his eye — herbs in the meadow, a dropped coin, a foe's tracks |
+
+- **As Wisdom itself levels up, his mind is steadier** (its answer to vert and flexibility):
+  fear and tricks work on him less — in v5, a wolf's howl or a bandit's feint — and, if The
+  Four Paths is built, the wizard's spells open by it.
+- Unevenly shared: *a lesson at Highstrand* is mostly Lore with some Craft; *an hour on a
+  coding project* is mostly Craft with some Lore; *a night's sleep* is all Clarity.
+- Weighed and left out: **Insight** (reading people — sits on Influence's side), **Memory**,
+  **Tongues** (languages — folded into Lore).
+- Cautions. What Craft makes is comfort, like the peddler's wares: a salve or a loaf mends HP,
+  a mended weapon is the same weapon — nothing made buys XP, streak or stamina (the sacred
+  rule). Craft is also where The Craft (real-world know-how taught in the game) could pay in.
+  And sleep already pays Wisdom only through the Well-Rested bonus (to bed in time, up by 8):
+  Clarity should take that XP, not add a second reward for sleeping.
+
+### Influence — suggestions, nothing chosen
+
+*Asked for the same day; Claude's, nothing chosen.* Influence is business and people. Three
+substats:
+
+| Substat | Grows from (real life) | Could change in the game |
+| --- | --- | --- |
+| **Charisma** | Talking to new people, a presentation or a speech, a pitch, a hard conversation handled well | People take to him: the householders open up (another reply, more news), in v5 a fight can be talked out of, in Kingdoms the vote leans his way |
+| **Leadership** | Leading others — captaining a side, running a club, a meeting or an event, managing people, teaching or mentoring | Others follow him: at Leadership levels a neighbour lends a hand on the strip (a ridge worked beside him), v5's militia is larger and holds longer, a group in The Trials gathers to him |
+| **Enterprise** | Business — a sale made, a client won, a product shipped, a deal struck, money earned by his own work | New ways to earn coin: his harvest's grain sold at the cart, a stall of his own on festival days (festivals are v3's next build), later a hired hand or a share in a village trade |
+
+- **As Influence itself levels up, his name travels** (Renown): villagers who have not met him
+  know his name, Hugh at Hollin Cross and the scholars at Highstrand have heard of him, and, if
+  The Four Paths is built, the sorcerer's power opens by it.
+- Unevenly shared: *a sales call* is mostly Enterprise with some Charisma; *captaining a match*
+  is mostly Leadership with some Charisma (the match itself is Athleticism — two virtues); *a
+  presentation in class* is all Charisma. *A business plan written* stays mostly Strategy
+  (Intelligence); *the plan acted on* is Enterprise.
+- Weighed: **Bonds** — friends and family: time with them, a call home, a kindness done. It
+  could be what opens v4 (courtship, marriage, family) in place of the "sustained streaks" the
+  roadmap names, since the owner has said streaks are not healthy. If Bonds takes a place,
+  Leadership is the one to fold into Charisma.
+- Cautions. Enterprise earns game coins from game sources only — never real money (the two
+  purses), and coins still buy no virtue. Enterprise (earning more) and Thrift (paying less)
+  work on the same purse: keep the two from stacking into a flood of coin. A neighbour's hand
+  on the strip is coin work only — no one else's deed ever earns him virtue.
+
 Open questions:
-- What Strength changes in play — the weight of a blow, what he can carry, how fast he works
-  the field?
-- Which substats sit under Wisdom and Influence?
+- How much damage Strength adds — a point at certain levels, or a share of the weapon's own?
+  A blow is a whole number today (stick 1 … mace 5) and a rat has 3 HP, so one point is a
+  big step. Does Strength change anything else (what he can carry, how fast he works the
+  field)?
+- Wisdom and Influence: which of Claude's suggestions to keep — and Bonds or Leadership?
 - How a substat grows — the deed's XP split among the substats it trained (a new, *uneven*
   share: today's `shareXp` splits evenly between whole virtues), or XP of its own on top?
 - Who decides the split for a deed — the Sage (naming "tennis: agility 70, speed 30"), or the

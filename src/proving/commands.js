@@ -25,8 +25,9 @@ import {
   staminaCap, drainStamina, dailyDoneToday, dailyDeeds,
   postDaily, completeDaily, postWeekly, completeWeekly, postMonthly, completeMonthly,
   FARM_JOBS, farmJob, workFarmRow, heroName, setHeroName, folkMet, thatchLaid, setThatchLaid,
-  getVow, swearVow, markVowDay, forgetVow, candleLeft,
+  getVow, swearVow, markVowDay, forgetVow, candleLeft, subStat, setSubLevel,
 } from '../state/state.js';
+import { SUBSTATS, SUB_IDS, subName, describe } from '../state/substats.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
@@ -285,6 +286,21 @@ export const COMMANDS = [
       addXp(key, n);
       const st = getState().stats[key];
       return `+${n} ${STAT_NAMES[key]} XP: level ${st.level}, ${st.xp} XP toward the next.`;
+    },
+  },
+  {
+    name: 'sub',
+    also: ['substat'],
+    group: 'Virtues and rank',
+    usage: 'sub | sub <substat> <number>',
+    about: 'List the substats and their levels, or set one (speed, agility, strength, strategy, discipline, thrift, lore, craft, clarity, charisma, leadership, enterprise).',
+    run([id, word]) {
+      if (!id) return SUBSTATS.map((x) => `${x.name} ${subStat(x.id).level} — ${describe(x.id, subStat(x.id).level).now}`).join('\n');
+      const key = String(id).toLowerCase();
+      if (!SUB_IDS.includes(key)) fail(`Which substat? ${SUB_IDS.join(', ')}.`);
+      const level = wholeNumber(word, 'A level', 1, 99);
+      setSubLevel(key, level);
+      return `${subName(key)} is level ${level}: ${describe(key, level).now}.`;
     },
   },
 

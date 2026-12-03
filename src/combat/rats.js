@@ -181,7 +181,8 @@ export function createRats(scene) {
     },
 
     // returns true if something was struck
-    tryHit(fromX, fromZ, dirAngle, range, arcRad, damage) {
+    // onStrike(rat): each rat struck, after the blow is counted (main.js: its health shown, by Strategy)
+    tryHit(fromX, fromZ, dirAngle, range, arcRad, damage, onStrike = null) {
       let struck = false;
       for (const rat of rats) {
         if (!rat.alive) continue;
@@ -202,6 +203,7 @@ export function createRats(scene) {
         flash(rat.group);
         sfx.squeak();
         struck = true;
+        onStrike?.(rat);
         if (rat.hp <= 0) killRat(rat);
       }
       return struck;

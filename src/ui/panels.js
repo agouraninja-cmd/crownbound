@@ -18,7 +18,6 @@ import {
   nameDeedVirtues,
   removeDeed,
   whereChips,
-  shareXp,
   deedVirtues,
   postWeekly,
   completeWeekly,
@@ -41,7 +40,13 @@ import {
   setHeroName,
   folkMet,
   getVow,
+  subStat,
+  subXpToNext,
+  priceOf,
+  larderCap,
+  waresSetAside,
 } from '../state/state.js';
+import { subsOfVirtue, subName, subsWords, deedShares, describe, naming } from '../state/substats.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
@@ -68,6 +73,7 @@ let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
 let picked = []; // the virtues ticked for it so far, in the order ticked
+let pickedSubs = null; // ...and the substats under them ({ id: weight }), or none
 let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
 let editingEpic = false;
@@ -87,16 +93,11 @@ const QUEST_DONE_LINES = {
 const POST_FNS = { daily: postDaily, weekly: postWeekly, monthly: postMonthly };
 
 const slotKind = (slot) => slot.split(':')[0];
+const virtueOf = (id) => Object.keys(STAT_NAMES).find((k) => subsOfVirtue(k).includes(id));
 const slotQuest = (slot) => getState().quests[slot];
 
-function completeSlot(slot, virtues) {
-  return (slot === 'weekly' ? completeWeekly : completeMonthly)(virtues);
-}
-
-// 'Athleticism', 'Athleticism and Influence', 'Athleticism, Wisdom and Influence'
-function virtueNames(keys) {
-  const names = keys.map((k) => STAT_NAMES[k]);
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+function completeSlot(slot, virtues, subs = null) {
+  return (slot === 'weekly' ? completeWeekly : completeMonthly)(virtues, subs);
 }
 
 const esc = (s) =>
@@ -134,11 +135,14 @@ function waitingBody(slot, q, strike = false) {
       .join('');
     // how the XP would fall, as it is chosen
     const share = picked.length
-      ? shareXp(CONFIG.rewards[slotKind(slot)].xp, picked).map((g) => `${STAT_NAMES[g.stat]} +${g.xp}`).join(' · ')
+      ? deedShares(CONFIG.rewards[slotKind(slot)].xp, picked, pickedSubs)
+          .map((g) => `${STAT_NAMES[g.stat]} +${g.xp}${g.subs ? ` (${Object.entries(g.subs).map(([id, x]) => `${subName(id)} ${x}`).join(', ')})` : ''}`)
+          .join(' · ')
       : 'Choose at least one.';
     return `${text}
-      <p class="muted">Which virtue did this deed train? Choose one — or every one it really trained, and the XP is shared among them.</p>
+      <p class="muted">Which virtue did this deed train? Choose one — or every one it really trained, and the XP is shared among them. Then, if you like, its substats.</p>
       <div class="stat-pick">${picks}</div>
+      ${subToggles(picked, pickedSubs, 'data-pick-sub')}
       <div class="row">
         <span class="grow muted" data-pick-share>${share}</span>
         <button class="primary" data-pick-done ${picked.length ? '' : 'disabled'}>Claim</button>
@@ -192,7 +196,7 @@ function questSlot({ kind, q, sub, placeholder }) {
 // owner's cost limit); without him, or past the limit, the player names it.
 
 const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf'];
-const BLANK_DRAFT = () => ({ text: '', where: '', virtues: [] });
+const BLANK_DRAFT = () => ({ text: '', where: '', virtues: [], subs: null });
 let calDay = null; // the day shown (null = today)
 let calAdd = null; // the hour whose form for a new deed is open (on calDay), or null
 let calDraft = BLANK_DRAFT(); // that form's words so far, and any virtue ticked
@@ -234,10 +238,46 @@ function virtueToggles(keys, attr) {
   }).join('');
 }
 
-// how a daily's XP would fall among the virtues named
-const shareLine = (keys) =>
-  shareXp(CONFIG.rewards.daily.xp, keys)
-    .map((g) => `${STAT_NAMES[g.stat]} +${g.xp}`)
+// The substat toggles under each virtue named: three a virtue, those named lit.
+// (The Finer Virtues: the Sage names them with the virtue; by hand, tick them —
+// none ticked, the virtue's three share its XP evenly.)
+function subToggles(keys, subs, attr) {
+  if (!keys.length) return '';
+  const on = subs ?? {};
+  return `<div class="cal-subs">${keys
+    .map(
+      (k) => `<span class="cal-subrow v-${k}"><span class="cal-label">${STAT_NAMES[k]}</span>${subsOfVirtue(k)
+        .map((id) => `<button class="cal-sbtn${id in on ? ' chosen' : ''}" ${attr}="${id}" aria-pressed="${id in on}">${subName(id)}</button>`)
+        .join('')}</span>`
+    )
+    .join('')}</div>`;
+}
+
+// a substat ticked or unticked by hand: one added weighs as the others under its virtue do (or 1)
+function toggleSub(subs, id, virtueOf) {
+  const out = { ...(subs ?? {}) };
+  if (id in out) delete out[id];
+  else {
+    const kin = Object.entries(out).filter(([k]) => virtueOf(k) === virtueOf(id)).map(([, w]) => w);
+    out[id] = kin.length ? kin.reduce((a, w) => a + w, 0) / kin.length : 1;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// "Athleticism: Agility 70% · Speed 30%" — a deed's training, in words
+function trainedWords(keys, subs) {
+  return keys
+    .map((k) => {
+      const mine = Object.fromEntries(Object.entries(subs ?? {}).filter(([id]) => subsOfVirtue(k).includes(id)));
+      return Object.keys(mine).length ? `${STAT_NAMES[k]}: ${subsWords(mine)}` : STAT_NAMES[k];
+    })
+    .join(' · ');
+}
+
+// how a daily's XP would fall among the virtues named (and the substats under them)
+const shareLine = (keys, subs = null) =>
+  deedShares(CONFIG.rewards.daily.xp, keys, subs)
+    .map((g) => `${STAT_NAMES[g.stat]} +${g.xp}${g.subs ? ` (${Object.entries(g.subs).map(([id, x]) => `${subName(id)} ${x}`).join(', ')})` : ''}`)
     .join(' · ');
 
 // One deed's box: its words, the place under them, its virtue's colour (a second
@@ -247,7 +287,7 @@ function deedBox(q, i) {
   const cls = ['cal-deed', keys[0] ? `v-${keys[0]}` : 'v-none', keys[1] ? `v2-${keys[1]}` : '', q.completed ? 'done' : '', calOpen === q ? 'open' : '']
     .filter(Boolean)
     .join(' ');
-  const tag = calJudging.has(q) ? 'the sage is reading…' : keys.length ? keys.map((k) => STAT_NAMES[k]).join(' · ') : 'no virtue named';
+  const tag = calJudging.has(q) ? 'the sage is reading…' : keys.length ? trainedWords(keys, q.subs) : 'no virtue named';
   const where = q.where
     ? `<span class="cal-deed-where">${placeIcon(q.where)}${esc(q.where)}</span>`
     : !hasHour(q) && q.plan
@@ -256,8 +296,8 @@ function deedBox(q, i) {
   const inner = `<span class="cal-deed-tag">${q.completed ? 'Done · ' : ''}${tag}</span>
       <span class="cal-deed-text">${esc(q.text)}</span>${where}`;
   return q.completed
-    ? `<div class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}">${inner}</div>`
-    : `<button class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}" aria-expanded="${calOpen === q}">${inner}</button>`;
+    ? `<div class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}" data-subs="${Object.keys(q.subs ?? {}).join(' ')}">${inner}</div>`
+    : `<button class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}" data-subs="${Object.keys(q.subs ?? {}).join(' ')}" aria-expanded="${calOpen === q}">${inner}</button>`;
 }
 
 // An open deed: its hour and place (to set or change), the virtues it trains,
@@ -279,8 +319,9 @@ function deedDetail(q, i, date) {
         <button data-move-save>${hasHour(q) ? 'Move' : 'Set the hour'}</button>
       </div>
       <div class="cal-virtues"><span class="cal-label">Trains</span>${virtueToggles(keys, 'data-deed-virtue')}</div>
+      ${subToggles(keys, q.subs, 'data-deed-sub')}
       <p class="muted cal-share" data-pick-share>${
-        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
+        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys, q.subs) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
       }</p>
       <div class="row right cal-acts">
         <button class="tr-quiet" data-strike title="Take this deed down">Take down</button>
@@ -295,7 +336,7 @@ function deedDetail(q, i, date) {
 function addForm(h) {
   const judged = sageWillJudge(calDraft.text || '·');
   const ask = judged
-    ? 'The sage will name its virtue — its color here. Or name it yourself:'
+    ? 'The sage will name its virtue and substats — its color here. Or name them yourself:'
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
       : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for you.)';
@@ -311,6 +352,7 @@ function addForm(h) {
       <div class="plan-chips" data-cal-places><span class="plan-chips-label">Where</span>${places}</div>
       <p class="muted cal-ask">${ask}</p>
       <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
+      ${subToggles(calDraft.virtues, calDraft.subs, 'data-cal-sub')}
       <div class="row right">
         <button class="tr-quiet" data-cal-cancel>Cancel</button>
         <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set at ${hourLabel(h)}</button>
@@ -324,12 +366,21 @@ function askSage(date, q) {
   if (calJudging.has(q) || calAsked.has(q)) return;
   calAsked.add(q);
   calJudging.add(q);
-  judgeDeed(q.text).then(({ virtues, keyTrouble, tooDear }) => {
+  const had = q.virtues?.length ? [...q.virtues] : null; // named already (by hand): he only fills in its substats
+  judgeDeed(q.text).then(({ virtues, subs, keyTrouble, tooDear }) => {
     if (!calJudging.has(q)) return; // named by hand, or taken down, while he read
     calJudging.delete(q);
-    if (virtues) {
-      nameDeedVirtues(date, q, virtues);
-      toast(`The sage names it ${virtueNames(virtues)}.`, '');
+    if (virtues && had) {
+      const fit = Object.fromEntries(Object.entries(subs ?? {}).filter(([id]) => had.some((k) => subsOfVirtue(k).includes(id))));
+      if (Object.keys(fit).length) {
+        nameDeedVirtues(date, q, had, fit);
+        toast(`The sage names its substats: ${subsWords(fit)}.`, '');
+      }
+    } else if (virtues) {
+      nameDeedVirtues(date, q, virtues, subs);
+      toast(`The sage names it ${trainedWords(virtues, subs)}.`, '');
+    } else if (had) {
+      // a deed already named needs nothing more: his silence goes unremarked
     } else
       toast(
         keyTrouble
@@ -351,8 +402,8 @@ function calendarBlock(sub) {
   const days = calendarDays();
   const list = deedsOn(date);
   if (calOpen && !list.includes(calOpen)) calOpen = calMove = null;
-  // any deed with no virtue yet goes to the sage, if he may be asked
-  for (const q of list) if (!q.completed && !q.virtues?.length && sageWillJudge(q.text)) askSage(date, q);
+  // any deed with no virtue — or no substat — yet goes to the sage, if he may be asked
+  for (const q of list) if (!q.completed && !q.subs && sageWillJudge(q.text)) askSage(date, q);
   const max = CONFIG.quests.dailyMax;
   const full = list.length >= max;
   if (full) calAdd = null;
@@ -448,7 +499,7 @@ function bindCalendar() {
         renderBoard();
         return;
       }
-      const q = postDaily(words, { date, hour: calAdd, where: where.value, virtues: calDraft.virtues });
+      const q = postDaily(words, { date, hour: calAdd, where: where.value, virtues: calDraft.virtues, subs: calDraft.subs });
       if (!q) {
         toast('That day is full.', 'grim');
         return;
@@ -458,7 +509,7 @@ function bindCalendar() {
       calFocus = q.hour;
       calAdd = null;
       calDraft = BLANK_DRAFT();
-      if (ask) askSage(date, q);
+      if (ask || (!q.subs && sageWillJudge(words))) askSage(date, q); // unnamed, or named without its substats
       renderBoard();
     };
     text.addEventListener('input', () => (calDraft.text = text.value));
@@ -481,6 +532,13 @@ function bindCalendar() {
       btn.addEventListener('click', () => {
         const k = btn.dataset.calPick;
         calDraft.virtues = calDraft.virtues.includes(k) ? calDraft.virtues.filter((x) => x !== k) : [...calDraft.virtues, k];
+        calDraft.subs = naming(calDraft.virtues, calDraft.subs).subs; // a virtue let go takes its substats with it
+        renderBoard();
+      });
+    }
+    for (const btn of block.querySelectorAll('[data-cal-sub]')) {
+      btn.addEventListener('click', () => {
+        calDraft.subs = toggleSub(calDraft.subs, btn.dataset.calSub, virtueOf);
         renderBoard();
       });
     }
@@ -523,6 +581,13 @@ function bindCalendar() {
       const keys = q.virtues ?? [];
       calJudging.delete(q); // his own choice wins over a verdict on its way
       nameDeedVirtues(date, i, keys.includes(k) ? keys.filter((x) => x !== k) : [...keys, k]);
+      renderBoard();
+    });
+  }
+  for (const btn of detail.querySelectorAll('[data-deed-sub]')) {
+    btn.addEventListener('click', () => {
+      calJudging.delete(q); // his own choice wins
+      nameDeedVirtues(date, i, q.virtues ?? [], toggleSub(q.subs, btn.dataset.deedSub, virtueOf));
       renderBoard();
     });
   }
@@ -748,7 +813,9 @@ function renderBoard() {
 }
 
 function rewardToast(res) {
-  const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
+  const xp = res.gains
+    .map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP${g.subs ? ` (${Object.entries(g.subs).map(([id, x]) => `${subName(id)} ${x}`).join(', ')})` : ''}`)
+    .join(' · ');
   toast(`${xp} · +${res.coins} coins`, 'gold');
   sfx.questDone();
   for (const g of res.gains) {
@@ -763,6 +830,7 @@ function rewardToast(res) {
 function openPicker(slot) {
   pickFor = slot;
   picked = [];
+  pickedSubs = null;
 }
 
 function bindBoard() {
@@ -800,13 +868,13 @@ function bindBoard() {
       pickFor = null;
       const seq = ++judgeSeq;
       renderBoard();
-      judgeDeed(slotQuest(slot).text).then(({ virtues, keyTrouble, tooDear }) => {
+      judgeDeed(slotQuest(slot).text).then(({ virtues, subs, keyTrouble, tooDear }) => {
         if (seq !== judgeSeq || judgingFor !== slot) return; // cancelled, closed, or superseded
         judgingFor = null;
         if (virtues) {
-          const res = completeSlot(slot, virtues);
+          const res = completeSlot(slot, virtues, subs);
           if (res) {
-            toast(`The sage judges this deed ${virtueNames(virtues)}.`, '');
+            toast(`The sage judges this deed ${trainedWords(virtues, subs)}.`, '');
             rewardToast(res);
           }
         } else {
@@ -833,14 +901,22 @@ function bindBoard() {
       btn.addEventListener('click', () => {
         const stat = btn.dataset.pick;
         picked = picked.includes(stat) ? picked.filter((k) => k !== stat) : [...picked, stat];
+        pickedSubs = naming(picked, pickedSubs).subs;
+        renderBoard();
+      });
+    }
+    for (const btn of el.querySelectorAll('[data-pick-sub]')) {
+      btn.addEventListener('click', () => {
+        pickedSubs = toggleSub(pickedSubs, btn.dataset.pickSub, virtueOf);
         renderBoard();
       });
     }
     el.querySelector('[data-pick-done]')?.addEventListener('click', () => {
       if (!picked.length) return;
-      const res = completeSlot(slot, picked);
+      const res = completeSlot(slot, picked, pickedSubs);
       pickFor = null;
       picked = [];
+      pickedSubs = null;
       if (res) rewardToast(res);
       renderBoard();
     });
@@ -894,7 +970,7 @@ function deedRows(history) {
       const tag =
         h.type === 'epic'
           ? `the great work · ${h.progressPct}%`
-          : `${deedVirtues(h).map((k) => STAT_NAMES[k]).join(' + ') || '—'} · ${h.type}`;
+          : `${(h.subs ? trainedWords(deedVirtues(h), h.subs) : deedVirtues(h).map((k) => STAT_NAMES[k]).join(' + ')) || '—'} · ${h.type}`;
       return `<div class="deed">
         <span class="deed-date">${deedDate(h.date)}</span>
         <span class="deed-text">“${esc(h.questText)}”</span>
@@ -994,15 +1070,31 @@ function renderTome() {
     )
     .join('');
 
+  // each virtue, and under it its three substats — their levels, and what each does for him now
   const statRows = Object.entries(STAT_NAMES)
     .map(([k, name]) => {
       const st = s.stats[k];
       const next = xpToNext(k);
-      return `
+      const subs = subsOfVirtue(k)
+        .map((id) => {
+          const ss = subStat(id);
+          const sn = subXpToNext(id);
+          const d = describe(id, ss.level);
+          return `<div class="stat-row sub-row" data-substat="${id}" data-level="${ss.level}">
+              <span>${subName(id)}</span><span class="lvl">Lv ${ss.level}</span>
+              <div class="xpbar" title="${ss.xp} / ${sn} XP"><div style="width:${(ss.xp / sn) * 100}%"></div></div>
+              <span class="sub-now" title="${esc(d.rule)}">${esc(d.now)}</span>
+            </div>`;
+        })
+        .join('');
+      return `<div class="virtue-group v-${k}" data-virtue-group="${k}">
         <div class="stat-row">
           <span>${name}</span><span class="lvl">Lv ${st.level}</span>
           <div class="xpbar" title="${st.xp} / ${next} XP"><div style="width:${(st.xp / next) * 100}%"></div></div>
-        </div>`;
+          <span class="sub-now" title="${esc(describe(k, st.level).rule)}">${esc(describe(k, st.level).now)}</span>
+        </div>
+        ${subs}
+      </div>`;
     })
     .join('');
 
@@ -1029,7 +1121,8 @@ function renderTome() {
       <p class="countdown"><span class="big">${crownText()}</span></p>
     </div>
     <div class="sheet-section">
-      <h2>Virtues</h2>
+      <h2>Virtues <span class="sub">and their substats</span></h2>
+      <p class="muted">The kind of deed decides which substats grow — the sage names them as you set a deed, or tick them yourself. Hover a line to read all a substat does; the Charter lists them.</p>
       ${statRows}
     </div>
     <div class="sheet-section">
@@ -1100,15 +1193,15 @@ function renderTome() {
       <h2>The Sage</h2>
       ${
         sageEnabled()
-          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
-              on the calendar (its color there), and of each bounty and campaign you complete.
+          ? `<p class="muted">The sage is working for you — he names the virtue and the substats of each deed
+              you set on the calendar (its color there), and of each bounty and campaign you complete.
               Whenever he can’t, you choose by hand.</p>
             ${sageCostLine()}
             ${voicesLine()}
             <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
           : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
-              virtue of each deed you set on the calendar — its color there. The key stays in this
-              browser, outside your save.</p>
+              virtue and substats of each deed you set on the calendar — its color there. Paste it once:
+              the key stays in this browser, outside your save, and is used from then on by itself.</p>
             ${sageCostLine()}
             ${voicesLine()}
             <div class="row">
@@ -1343,7 +1436,8 @@ function renderShop() {
   const s = getState();
   const rankIdx = (title) => CONFIG.ranks.findIndex((r) => r.title === title);
   const today = todayStr();
-  const carried = stockOn(today);
+  const aside = waresSetAside(today); // Charisma: set aside for him, beyond her day's stock
+  const carried = [...stockOn(today), ...aside];
   const owned = (item) => item.once && s.shop.owned.includes(item.id);
   // the wares still to be had that are not on her cart today, soonest first
   const later = CONFIG.shop.items
@@ -1358,14 +1452,17 @@ function renderShop() {
       .filter((i) => i.category === cat && carried.includes(i.id) && !owned(i))
       .map((item) => {
         const locked = item.minRank && rankIdx(s.rank) < rankIdx(item.minRank);
-        const larderFull = item.id === 'loaf' && s.chest.loaves >= CONFIG.chest.larderCap;
+        const larderFull = item.id === 'loaf' && s.chest.loaves >= larderCap();
+        const price = priceOf(item); // Thrift brings her prices down
+        const cut = price < item.price ? ` title="${item.price}c, less your Thrift"` : '';
         const action = locked
           ? `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`
-          : `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
-            title="${larderFull ? 'The larder in your chest is full.' : ''}">${item.price}c</button>`;
+          : `<button data-buy="${item.id}" ${s.coins < price || larderFull ? 'disabled' : ''}
+            ${larderFull ? 'title="The larder in your chest is full."' : cut} data-price="${price}">${price}c</button>`;
+        const kept = aside.includes(item.id) ? `<span class="deed-tag" data-set-aside>set aside for you</span> ` : '';
         return `<div class="deed ware${locked ? ' locked' : ''}">
           ${warePic(item)}
-          <span class="deed-text"><b>${item.name}</b> — <span class="muted">${item.flavor}</span>
+          <span class="deed-text">${kept}<b>${item.name}</b> — <span class="muted">${item.flavor}</span>
             ${wareMoreLink(item)}</span>
           ${action}
           ${wareMore(item)}
@@ -1379,7 +1476,7 @@ function renderShop() {
   const laterRows = later
     .map(
       ({ item, days }) =>
-        `<li data-stock-later="${item.id}"><b>${item.name}</b> <span class="muted">— ${whenWords(days)}, ${item.price}c</span></li>`
+        `<li data-stock-later="${item.id}"><b>${item.name}</b> <span class="muted">— ${whenWords(days)}, ${priceOf(item)}c</span></li>`
     )
     .join('');
   const laterSection = later.length
@@ -1488,7 +1585,7 @@ function renderChest() {
       <div class="deed ware${loaves ? '' : ' locked'}">
         ${warePic(loaf)}
         <div class="deed-text">
-          <div class="kv"><span>Loaves</span><span class="v">${loaves} of ${CONFIG.chest.larderCap}</span></div>
+          <div class="kv"><span>Loaves</span><span class="v">${loaves} of ${larderCap()}</span></div>
           <span class="muted">${
             loaves
               ? 'A loaf heals every wound at once. Bread keeps; eat it when you’re hurt.'

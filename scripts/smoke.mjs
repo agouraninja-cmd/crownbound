@@ -132,11 +132,12 @@ try {
       el.value = v;
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, text);
-  const setDeed = async (text, { hour = 9, virtues = ['ath'], where = '' } = {}) => {
+  const setDeed = async (text, { hour = 9, virtues = ['ath'], where = '', subs = [] } = {}) => {
     await page.click(`[data-cal-add="${hour}"]`);
     await fill('[data-cal-text]', text);
     if (where) await fill('[data-cal-where]', where);
     for (const k of virtues) await page.click(`[data-cal-pick="${k}"]`);
+    for (const id of subs) await page.click(`[data-cal-sub="${id}"]`);
     await page.click('[data-cal-set]');
   };
   const completeDeed = async (i, virtues = []) => {
@@ -348,10 +349,11 @@ try {
     }, landless);
   }
 
-  if (scenario === 'sage') {
+  if (scenario === 'sage' || scenario === 'substats') {
     // appoint the sage and stub the Anthropic API at the fetch layer: the
     // verdict comes from the quest text, so the wiring is tested end-to-end
-    // without network or tokens ('tennis' → ath; 'garble' → nonsense)
+    // without network or tokens ('tennis' → agility 70 speed 30; 'garble' →
+    // nonsense; a bare virtue's key is still an answer he may give)
     await page.evaluateOnNewDocument(() => {
       localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
       const realFetch = window.fetch.bind(window);
@@ -364,7 +366,8 @@ try {
         window.__sageReq = req;
         const deed = String(req.messages?.[0]?.content ?? '');
         let verdict = 'wis';
-        if (deed.includes('tennis')) verdict = 'ath';
+        if (deed.includes('tennis')) verdict = 'agility 70 speed 30';
+        if (deed.includes('budget')) verdict = 'thrift 100';
         if (deed.includes('client')) verdict = 'ath inf';
         if (deed.includes('garble')) verdict = 'the moon knows no virtue';
         // what a judgment truly costs is read from the usage: 200 + 4 tokens is
@@ -2917,7 +2920,7 @@ try {
     const req = await page.evaluate(() => window.__sageReq);
     console.log('sage names a deed:', JSON.stringify({ virtues: one?.deed?.virtues, tag: one?.tag, bg: one?.bg, model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking }));
     if (one?.deed?.virtues?.join() !== 'ath' || one.bg !== 'rgb(184, 56, 42)' || !one.tag.includes('Athleticism')) errors.push(`sage: the deed not named Athleticism and coloured red (${JSON.stringify(one)})`);
-    if (req?.model !== 'claude-haiku-5-5' || req.max_tokens !== 8 || req.thinking?.type !== 'disabled' || !/Reply with only the keys/.test(req.system ?? ''))
+    if (req?.model !== 'claude-haiku-5-5' || req.max_tokens !== 16 || req.thinking?.type !== 'disabled' || !/Reply with only that/.test(req.system ?? '') || !/agility/.test(req.system ?? ''))
       errors.push(`sage: the request ${JSON.stringify({ model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking })}`);
     if (!one?.toast.includes('The sage names it Athleticism')) errors.push(`sage: no word of his verdict ("${one?.toast}")`);
     // done with the virtue he named: no picker, no second judgment
@@ -2937,11 +2940,11 @@ try {
     console.log('sage, two virtues:', JSON.stringify(two));
     if (two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf') errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
 
-    // 1c) a virtue named by hand: the sage is not asked at all
+    // 1c) a virtue and its substat named by hand: the sage is not asked at all
     const handBefore = await calls();
-    await setDeed('Read for half an hour', { hour: 12, virtues: ['wis'] });
+    await setDeed('Read for half an hour', { hour: 12, virtues: ['wis'], subs: ['lore'] });
     await new Promise((r) => setTimeout(r, 600));
-    if ((await calls()) !== handBefore) errors.push('sage: asked though the virtue was named by hand');
+    if ((await calls()) !== handBefore) errors.push('sage: asked though the virtue and substat were named by hand');
     await page.click('[data-deed="2"]'); // taken down: the day holds five
     await page.click('[data-deed-detail="2"] [data-strike]');
 
@@ -7680,6 +7683,194 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'substats') {
+    // The Finer Virtues (2026-12-03): twelve substats under the four virtues. The
+    // verdict read; the Sage naming a deed's virtue and substats on the calendar
+    // (the API stubbed: 'tennis' → "agility 70 speed 30"), the XP falling to them;
+    // substats ticked by hand; a virtue named by hand and its substat filled in;
+    // the Tome and the Charter; then what each one changes in play.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`substats: ${what}`);
+    };
+    const S = () => page.evaluate(() => window.__game.getState());
+    // 1) the verdict, read
+    const read = await page.evaluate(() => {
+      const g = window.__game.substats;
+      return {
+        tennis: g.parseVerdict('agility 70 speed 30'),
+        mixed: g.parseVerdict('speed 60 lore'),
+        bare: g.parseVerdict('ath'),
+        garble: g.parseVerdict('the moon knows no virtue'),
+        shares: g.deedShares(25, ['ath'], { agility: 70, speed: 30 }),
+        even: g.deedShares(25, ['ath'], null),
+      };
+    });
+    console.log('substats, the verdict:', JSON.stringify(read));
+    want(read.tennis?.virtues?.join() === 'ath' && read.tennis.subs?.agility === 70 && read.tennis.subs?.speed === 30, `"agility 70 speed 30" read as ${JSON.stringify(read.tennis)}`);
+    want(read.mixed?.virtues?.join() === 'ath,wis' && read.mixed.subs?.lore === 40, `"speed 60 lore" read as ${JSON.stringify(read.mixed)}`);
+    want(read.bare?.virtues?.join() === 'ath' && !read.bare.subs, `a bare virtue read as ${JSON.stringify(read.bare)}`);
+    want(read.garble === null, 'a garbled verdict was trusted');
+    want(read.shares[0]?.xp === 25 && read.shares[0].subs?.agility === 18 && read.shares[0].subs?.speed === 7, `25 XP shared ${JSON.stringify(read.shares)}`);
+    want(read.even[0]?.xp === 25 && !read.even[0].subs, `25 XP with no substat named ${JSON.stringify(read.even)}`);
+
+    // 2) a deed set with nothing named: the Sage names its virtue and substats
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await page.click('[data-cal-add="10"]');
+    await fill('[data-cal-text]', 'Play tennis for an hour');
+    const ask = await page.evaluate(() => document.querySelector('.cal-ask')?.textContent ?? '');
+    want(/virtue and substats/.test(ask), `the form does not say the sage names the substats ("${ask}")`);
+    await page.click('[data-cal-set]');
+    let one = null;
+    for (let k = 0; k < 30 && !one?.subs; k++) {
+      await new Promise((r) => setTimeout(r, 200));
+      one = await page.evaluate(() => {
+        const q = window.__game.getState().quests.daily.deeds[0];
+        const b = document.querySelector('[data-deed="0"]');
+        return { virtues: q?.virtues, subs: q?.subs, tag: b?.querySelector('.cal-deed-tag')?.textContent ?? '', toast: document.getElementById('toasts').textContent };
+      });
+    }
+    const req = await page.evaluate(() => window.__sageReq);
+    console.log('substats, the sage names a deed:', JSON.stringify(one));
+    want(one?.virtues?.join() === 'ath' && one.subs?.agility === 70 && one.subs?.speed === 30, `the deed not named Agility 70, Speed 30 (${JSON.stringify(one)})`);
+    want(/Agility/.test(one?.tag) && /Speed/.test(one?.tag), `the box does not name its substats ("${one?.tag}")`);
+    want(/The sage names it Athleticism/.test(one?.toast ?? ''), 'no word of his verdict');
+    want(req?.max_tokens === 16 && /speed/.test(req?.system ?? '') && /enterprise/.test(req?.system ?? ''), `the request ${JSON.stringify({ max: req?.max_tokens })}`);
+    await completeDeed(0);
+    const paid = await S();
+    console.log('substats, paid:', JSON.stringify({ ath: paid.stats.ath, agility: paid.substats?.agility, speed: paid.substats?.speed, strength: paid.substats?.strength, deed: paid.history.at(-1) }));
+    want(paid.stats.ath.xp === 25 && paid.substats?.agility?.xp === 18 && paid.substats?.speed?.xp === 7 && !(paid.substats?.strength?.xp > 0), 'the XP did not fall 18 to Agility and 7 to Speed');
+    want(paid.history.at(-1)?.subs?.agility === 70 && paid.history.at(-1).subs.speed === 30, `the history deed does not keep its substats (${JSON.stringify(paid.history.at(-1))})`);
+
+    // 3) a substat ticked by hand: not sent, and all of Wisdom's XP goes to Lore
+    const calls0 = await page.evaluate(() => window.__sageCalls ?? 0);
+    await setDeed('Read a chapter for class', { hour: 11, virtues: ['wis'], subs: ['lore'] });
+    await new Promise((r) => setTimeout(r, 600));
+    want((await page.evaluate(() => window.__sageCalls ?? 0)) === calls0, 'the sage was asked about a deed named in full by hand');
+    await completeDeed(1);
+    const lore = await S();
+    want(lore.stats.wis.xp === 25 && lore.substats?.lore?.xp === 25, `Lore did not take Wisdom's 25 (${JSON.stringify(lore.substats?.lore)})`);
+
+    // 4) a virtue named by hand, no substat: he fills in only the substat (the virtue kept)
+    await setDeed('Make a budget for the month', { hour: 12, virtues: ['int'] });
+    let filled = null;
+    for (let k = 0; k < 30 && !filled?.subs; k++) {
+      await new Promise((r) => setTimeout(r, 200));
+      filled = await page.evaluate(() => window.__game.getState().quests.daily.deeds[2]);
+    }
+    want(filled?.virtues?.join() === 'int' && filled.subs?.thrift === 100, `the hand-named deed's substat not filled in (${JSON.stringify(filled)})`);
+    // a substat chip on an open deed changes it
+    await page.click('[data-deed="2"]');
+    await page.click('[data-deed-detail="2"] [data-deed-sub="strategy"]');
+    const two = await page.evaluate(() => window.__game.getState().quests.daily.deeds[2].subs);
+    want(two?.thrift > 0 && two?.strategy > 0, `ticking Strategy on the deed did not add it (${JSON.stringify(two)})`);
+    await page.screenshot({ path: 'scripts/smoke-substats-board.png' });
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+
+    // 5) the Tome's sheet and the Charter
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    const tome = await page.evaluate(() => ({
+      rows: document.querySelectorAll('[data-substat]').length,
+      agility: (document.querySelector('[data-substat="agility"]')?.textContent.replace(/\s+/g, ' ') ?? '') + (document.querySelector('[data-substat="agility"] .xpbar')?.title ?? ''),
+      sage: [...document.querySelectorAll('.sheet-section')].find((e) => /The Sage/.test(e.textContent))?.textContent.replace(/\s+/g, ' ') ?? '',
+    }));
+    console.log('substats, the Tome:', JSON.stringify({ rows: tome.rows, agility: tome.agility }));
+    want(tome.rows === 12, `the Tome lists ${tome.rows} substats, not 12`);
+    want(/Agility/.test(tome.agility) && /18 \/ 50 XP/.test(tome.agility), `Agility's row ("${tome.agility}")`);
+    want(/substats/.test(tome.sage), 'the Tome does not say the sage names substats');
+    await page.screenshot({ path: 'scripts/smoke-substats-tome.png' });
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+    await page.evaluate(() => window.__game.openPanel('guide'));
+    const charter = await page.evaluate(() => ({ subs: document.querySelectorAll('[data-charter-sub]').length, virtues: document.querySelectorAll('[data-charter-virtue]').length, text: document.querySelector('[data-charter-substats]')?.textContent.replace(/\s+/g, ' ') ?? '' }));
+    want(charter.subs === 12 && charter.virtues === 4, `the Charter's Finer Virtues (${charter.subs} substats, ${charter.virtues} virtues)`);
+    const cfg = await page.evaluate(() => window.__game.CONFIG.substats.xpPerLevel);
+    want(charter.text.includes(`${cfg} ×`), "the Charter's substat level cost is not read from config");
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+
+    // 6) what they change in play: every perk neutral at level 1 …
+    const flat = await page.evaluate(() => {
+      const g = window.__game;
+      const pk = g.substats.perks();
+      return { pace: pk.pace, quick: pk.quick, damage: pk.damage, priceCut: pk.priceCut, wares: pk.wares, tail: pk.tail, help: pk.helpRidges, glint: pk.glint, larder: g.substats.larderCap(), hit: g.player.attackDamage };
+    });
+    want(flat.pace === 1 && flat.quick === 1 && flat.damage === 0 && flat.priceCut === 0 && flat.wares === 0 && flat.tail === 0 && flat.help === 0 && !flat.glint, `a perk not neutral at level 1 (${JSON.stringify(flat)})`);
+    // … and raised: Speed 11, Agility 6, Strength 4, Thrift 6, Charisma 3, Enterprise 5, Leadership 4, Clarity 3, Craft 2; Intelligence 3
+    const raised = await page.evaluate(() => {
+      const g = window.__game;
+      const st = g.getState();
+      const set = { speed: 11, agility: 6, strength: 4, thrift: 6, charisma: 3, enterprise: 5, leadership: 4, clarity: 3, craft: 2 };
+      st.substats ??= {};
+      for (const [id, level] of Object.entries(set)) st.substats[id] = { level, xp: 0 };
+      st.stats.int.level = 3;
+      g.substats.applyPerks();
+      g.substats.applyPurchases();
+      const pk = g.substats.perks();
+      const cudgel = g.CONFIG.shop.items.find((i) => i.id === 'cudgel');
+      const coins0 = st.coins;
+      const tail = g.substats.recordRatKill() - g.CONFIG.rewards.ratCoins;
+      st.coins = 100000;
+      const aside = g.substats.waresSetAside();
+      const carried = aside.map((id) => g.substats.carriedForHim(id));
+      st.chest.loaves = 0;
+      const baked = g.substats.bakeLoaf();
+      const bakedAgain = g.substats.bakeLoaf();
+      const c0 = st.coins;
+      const found = g.substats.findCoin();
+      const foundAgain = g.substats.findCoin();
+      return {
+        pace: pk.pace, quick: pk.quick, playerPace: g.player.perks.pace, playerQuick: g.player.perks.quick,
+        hit: g.player.attackDamage, priceCut: pk.priceCut, cudgel: cudgel.price, cudgelNow: g.substats.priceOf(cudgel),
+        larder: g.substats.larderCap(), tail, aside, carried, baked, bakedAgain, loaves: st.chest.loaves,
+        found, foundAgain, coinsUp: st.coins - c0, glint: pk.glint, mapRats: pk.mapRats, help: pk.helpRidges, coins0,
+      };
+    });
+    console.log('substats, raised:', JSON.stringify(raised));
+    want(raised.pace > 1.14 && raised.playerPace === raised.pace, `Speed 11 does not quicken his pace (${raised.pace}, the player ${raised.playerPace})`);
+    want(raised.quick > 1 && raised.playerQuick === raised.quick, `Agility does not quicken his feet (${raised.quick})`);
+    want(raised.hit === flat.hit + 1, `Strength 4 does not add a point to his blow (${flat.hit} → ${raised.hit})`);
+    want(raised.priceCut > 0 && raised.cudgelNow < raised.cudgel, `Thrift takes nothing off a price (${raised.cudgel} → ${raised.cudgelNow})`);
+    want(raised.larder > flat.larder, `Thrift does not widen the larder (${flat.larder} → ${raised.larder})`);
+    want(raised.tail === 1, `Enterprise 5 does not add a coin a tail (${raised.tail})`);
+    want(raised.aside.length === 1 && raised.carried.every(Boolean), `Charisma 3 sets no ware aside that she will sell him (${JSON.stringify(raised.aside)})`);
+    want(raised.baked === true && raised.bakedAgain === false && raised.loaves === 1, 'Craft 2: a loaf not baked with Lettice, or baked twice in a day');
+    want(raised.glint && raised.found > 0 && raised.foundAgain === 0 && raised.coinsUp === raised.found, `Clarity 3: the coin not found once (${raised.found}, ${raised.foundAgain})`);
+    want(raised.mapRats, 'Intelligence 3 does not mark the rats on the Map');
+    // the Map draws the rats for him
+    await page.evaluate(() => window.__game.openPanel('map'));
+    await new Promise((r) => setTimeout(r, 400));
+    const rats = await page.evaluate(() => document.querySelectorAll('[data-place="rat"]').length);
+    want(rats > 0, 'the Map shows no rats at Intelligence 3');
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+    // Leadership 4: the ploughman works a ridge of today's job, once a day, never the last
+    const help = await page.evaluate(() => {
+      const g = window.__game;
+      const f = g.getState().farm;
+      const before = f.done.length;
+      const k = g.substats.helpOnStrip();
+      const again = g.substats.helpOnStrip();
+      return { before, k, again, after: f.done.length, helpedOn: f.helpedOn, job: g.farmJob() };
+    });
+    console.log('substats, the strip:', JSON.stringify(help));
+    want(help.k === 1 && help.again === 0 && help.after === help.before + 1 && help.job, `Leadership 4: the ploughman's ridge (${JSON.stringify(help)})`);
+    // nothing of it is virtue: no XP came from any of it
+    const xp = await S();
+    want(xp.stats.ath.xp === 25 && xp.stats.wis.xp === 25 && xp.stats.inf.xp === 0, 'a perk paid XP');
+    // the substats survive a reload
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.substats.recordRatKill(); // a save, with the levels set above in it
+    });
+    await page.reload({ waitUntil: WAIT });
+    await page.waitForFunction(() => window.__game?.getState, { timeout: 60000 });
+    await new Promise((r) => setTimeout(r, 1500));
+    const kept = await page.evaluate(() => ({ speed: window.__game.getState().substats?.speed, pace: window.__game.player.perks.pace }));
+    want(kept.speed?.level === 11 && kept.pace > 1.14, `the substats not kept across a reload (${JSON.stringify(kept)})`);
+    console.log(`substats check: verdict read, deed named and paid 18/7, by hand, filled in, Tome ${tome.rows} rows, Charter ${charter.subs}, perks raised, the strip helped, kept across a reload`);
   }
 
   if (scenario === 'edge') {
