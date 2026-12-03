@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mesh } from '../meshUtils.js';
 import { createBoard } from '../../school/board.js';
-import { ROOMS, CLASSES, GEN_ED, codeRange } from '../../school/catalogue.js';
+import { ROOMS, CLASSES, GEN_ED, genEdCodes } from '../../school/catalogue.js';
 import { OAK_DARK, BRASS } from './stone.js';
 
 // The signs of Highstrand: at the foot and the landings of the stairs and where
@@ -15,7 +15,7 @@ import { OAK_DARK, BRASS } from './stone.js';
 // there was a second hall).
 //
 //   HALLS                       { cs, en }: each hall's name for a sign
-//   GEN_ED_LINE                 'General Education: ENG 101–104' (the classes every major takes)
+//   GEN_ED_LINE                 'Gen Ed: ENG 101 and 102' (the classes every major takes)
 //   roomsOf(hall)               [{ id, name, floor, codes: 'CS 101, CS 103' }], ground floor first
 //   hallLines(hall)             the lines of a hall's sign: its rooms and their classes
 //   signpost(g, signs, colliders, { x, y, z, ry, title, lines, width })   a board on two oak posts
@@ -27,7 +27,7 @@ export const HALLS = {
 };
 
 // general education: taught downstairs in the Scriptorium, taken by every major
-export const GEN_ED_LINE = `${GEN_ED.name}: ${codeRange(GEN_ED.classes)}`;
+export const GEN_ED_LINE = `Gen Ed: ${genEdCodes()}`;
 
 const hallOf = (room) => room.hall ?? 'cs';
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);

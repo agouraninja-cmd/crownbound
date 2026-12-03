@@ -8390,7 +8390,7 @@ try {
     want(enrolled.waymark === 'hall', 'no waymark to the hall');
     // (2026-12-03) Software Engineering is offered as an open major, and every major is told of general education
     want(counsel.some((l) => l.replies?.some((r) => r === 'Software Engineering')), 'Software Engineering was not offered as an open major');
-    want(counsel.some((l) => /general education: ENG 101–104, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
+    want(counsel.some((l) => /general education: ENG 101 and 102, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
     // the course catalogue: its Degrees tab (general education and the three open degrees), the CS hall's two
     // subjects, and general education's tag on the Scriptorium's tab
     await g(() => { window.__game.school.openCatalogue({ hall: 'degrees' }); });
@@ -8415,7 +8415,7 @@ try {
     await page.click('.sc-tabs [data-hall="en"]');
     await wait(300);
     const geTags = await g(() => [...document.querySelectorAll('.sc-class')].filter((c) => c.querySelector('.sc-gened')).map((c) => c.querySelector('.sc-code-tag').textContent));
-    want(geTags.join(',') === 'ENG 101,ENG 102,ENG 103,ENG 104', `general education tagged in the Scriptorium's tab (${geTags.join(',')})`);
+    want(geTags.join(',') === 'ENG 101,ENG 102', `general education tagged in the Scriptorium's tab (${geTags.join(',')})`);
     await page.click('.sc-overlay [data-close]');
     await wait(300);
     want(await g(() => !document.querySelector('.sc-overlay')), 'the catalogue did not close');

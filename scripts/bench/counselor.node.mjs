@@ -4,7 +4,7 @@
 // and a second visit's directions for each kind of student — with every line
 // within her box (118 letters). And what the catalogue promises: every open
 // major sends him to its own hall and first class, every major hears of
-// general education (ENG 101–104, downstairs in the Scriptorium), a major still
+// general education (ENG 101 and 102, downstairs in the Scriptorium), a major still
 // being built is sent to general education, and each open degree's classes
 // exist. (2026-12-03: Software Engineering added; English made general
 // education as well as a major.)
@@ -54,13 +54,13 @@ async function talk(choices, label, { fresh = true } = {}) {
   return { point, said, book: S.school() };
 }
 const has = (said, re) => said.some((s) => re.test(s.text));
-const GE = new RegExp(`${C.codeRange(C.GEN_ED.classes)}`);
+const GE = new RegExp(C.genEdCodes());
 
 // the catalogue itself
 const missing = C.MAJORS.flatMap((m) => (m.degree ?? []).filter((id) => !C.classById(id)).map((id) => `${m.id}:${id}`));
 ok('every open degree is made of classes that exist', !missing.length, missing.join(', '));
 ok('every open major has a degree', C.MAJORS.filter((m) => m.open).every((m) => m.degree?.length));
-ok('general education is ENG 101–104', C.codeRange(C.GEN_ED.classes) === 'ENG 101–104' && C.GEN_ED.classes.every((id) => C.classById(id)));
+ok('general education is ENG 101 and 102', C.genEdCodes() === 'ENG 101 and 102' && C.GEN_ED.classes.every((id) => C.classById(id)));
 const se = C.majorById('software');
 ok('Software Engineering is open, in the Hall of Computer Science, CS 101–104 and 201–203 and six SE classes', se?.open && se.hallId === 'cs' && C.codeRange(se.degree) === 'CS 101–104, CS 201–203, SE 201–203, SE 301–303', C.codeRange(se?.degree ?? []));
 ok('every SE class is taught in the Hall of Computer Science', C.CLASSES.filter((c) => c.id.startsWith('se')).every((c) => C.hallOfClass(c.id) === 'cs'));

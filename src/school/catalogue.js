@@ -338,15 +338,16 @@ export const MAJORS = [
 ];
 
 // General education (the owner, 2026-12-03: "Move English to the Gen Ed area" —
-// English a major AND general education, as at a real college): the four basic
-// English classes, which every student takes whatever the major, taught
-// downstairs in the Scriptorium. They are still the English major's first four.
+// English a major AND general education, as at a real college; then "for all
+// majors only make english 101 and 102 required"): ENG 101 and 102, which every
+// student takes whatever the major, taught downstairs in the Scriptorium. They
+// are still the English major's first two; ENG 103 and 104 are the major's alone.
 // `start`: where a student with no major yet begins.
 export const GEN_ED = {
   name: 'General Education',
   short: 'Gen Ed',
-  about: 'Four classes every student takes, whatever the major: writing clearly, the essay, reading closely, and grammar.',
-  classes: ['eng101', 'eng102', 'eng103', 'eng104'],
+  about: 'Two classes every student takes, whatever the major: writing clearly and the essay.',
+  classes: ['eng101', 'eng102'],
   start: ['eng101', 'eng102'],
   // where they are taught, in a sentence's middle
   where: 'downstairs in the Scriptorium',
@@ -419,6 +420,15 @@ export function codeRange(ids) {
     i = j + 1;
   }
   return out.join(', ');
+}
+
+// general education's classes as words: 'ENG 101 and 102' (a pair reads badly
+// with a comma in a sentence's middle)
+export function genEdCodes() {
+  const codes = GEN_ED.classes.map((id) => classById(id)?.code).filter(Boolean);
+  if (codes.length !== 2) return codeRange(GEN_ED.classes);
+  const [a, b] = codes.map((c) => /^(.*?)(\d+)$/.exec(c));
+  return a && b && a[1] === b[1] ? `${codes[0]} and ${b[2]}` : `${codes[0]} and ${codes[1]}`;
 }
 
 // which hall a class is taught in ('cs' | 'en'), a hall's classes and its rooms
