@@ -207,13 +207,13 @@ export const CLASSES = [
     world: 'Every serious software team tests before it ships. Tests let you change code without fear, and catch bugs before customers do.',
   },
   {
-    id: 'se203', lessons: 5, code: 'SE 203', title: 'Requirements & User Experience', level: 'intermediate', room: 'calder', needs: ['cs102'],
+    id: 'se203', lessons: 5, code: 'SE 203', title: 'Requirements & User Experience', level: 'intermediate', room: 'calder', needs: ['cs101', 'cs102'],
     blurb: 'Building the right thing, not just building the thing right: talking to users, user stories and acceptance criteria, sketching screens, and testing them with real people.',
     learn: ['Interview a user to find the real problem', 'Write user stories and acceptance criteria', 'Sketch a screen and a flow before building it', 'Run a simple usability test, and make it accessible'],
     world: 'Most failed software works fine — it just solves the wrong problem. This is how to find the right one, for your own business or anyone’s.',
   },
   {
-    id: 'se301', lessons: 5, code: 'SE 301', title: 'Teamwork & Agile', level: 'advanced', room: 'okafor', needs: ['cs104'],
+    id: 'se301', lessons: 5, code: 'SE 301', title: 'Teamwork & Agile', level: 'advanced', room: 'okafor', needs: ['cs101', 'cs104'],
     blurb: 'How software teams work together: branches and pull requests, code review, agile and Scrum, estimating, and running a sprint.',
     learn: ['Work on a branch and open a pull request', 'Plan a sprint and run a standup', 'Estimate work and break it into small tasks', 'Hold a retrospective that actually changes something'],
     world: 'Almost all real software is built by teams. These are the habits every company, from a startup to a giant, expects on day one.',

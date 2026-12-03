@@ -2935,7 +2935,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     SE 303 Capstone: Build It as a Team — the Tower Room upstairs, Professor Okafor. Both now say
     so in `about` / `hello`. All six are intermediate or advanced, so the floor rule (basic
     downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
-    goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 102; 301 CS 104; 302 CS 203
+    goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 101 and 102; 301 CS 101 and 104; 302 CS 203
     and SE 201; 303 SE 202, 301 and 302 (302 needing 201). The professors' AI charge (teacher.js) names software
     engineering among what a CS professor teaches; the classroom's homework line says "for real"
     for an SE class (its homework is as often a person, a sketch or a team as a computer).

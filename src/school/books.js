@@ -318,7 +318,7 @@ export const FURTHER = [
     url: 'https://google.github.io/eng-practices/review/',
   },
   {
-    id: 'nng-heuristics', goes: 'se203', kind: 'Article', title: '10 Usability Heuristics for User Interface Design', author: 'Jakob Nielsen (Nielsen Norman Group)',
+    id: 'nng-heuristics', goes: 'se203', kind: 'Article', title: '10 Usability Heuristics', author: 'Jakob Nielsen (Nielsen Norman Group)',
     why: 'Ten rules of thumb for screens people can use without a manual. Check any app you build against them.',
     url: 'https://www.nngroup.com/articles/ten-usability-heuristics/',
   },

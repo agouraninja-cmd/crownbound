@@ -113,6 +113,10 @@
 // reading as they are done today (essays, email, research and citation,
 // résumés, speeches, literature), at "your writing desk" in the Scriptorium,
 // with homework done for real — on paper, in a document, or sent to a person.
+// Software Engineering (SE 201–303, taught in the Hall of Computer Science) is
+// the same again: real practice as teams do it today (design, tests, user
+// stories, pull requests, sprints, CI, releases), its homework as often a talk
+// with a real person or a page of a plan as code on his own computer.
 
 import { CS101 } from './cs101.js';
 import { CS102 } from './cs102.js';
@@ -126,6 +130,8 @@ import { CS302 } from './cs302.js';
 import { CS303 } from './cs303.js';
 import { SE201 } from './se201.js';
 import { SE202 } from './se202.js';
+import { SE203 } from './se203.js';
+import { SE301 } from './se301.js';
 import { SE302 } from './se302.js';
 import { SE303 } from './se303.js';
 import { ENG101 } from './eng101.js';
@@ -152,6 +158,8 @@ export const LESSONS = {
   cs303: CS303,
   se201: SE201,
   se202: SE202,
+  se203: SE203,
+  se301: SE301,
   se302: SE302,
   se303: SE303,
   eng101: ENG101,
