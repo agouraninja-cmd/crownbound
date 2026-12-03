@@ -14,6 +14,8 @@ import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
 import { ROAD, HOLLIN, walkGap, toWorld } from '../scene/realm.js';
+import { peaksSvg, peakNote, peakFull } from './peaksmap.js';
+import { CAMPUSES } from '../school/catalogue.js';
 
 const INK = '#2b2014';
 const FADED = '#5a4a33';
@@ -679,7 +681,7 @@ function drawPlan(view, info) {
 // ---------- the panel ----------
 
 function defaultCaption() {
-  return 'Hover over a place to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
+  return 'Hover over a place — or a peak of Highstrand — to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
 }
 
 // "you are here", over whichever place he is in
@@ -693,6 +695,8 @@ function hereMark(at) {
 // the roads row: where he can go from here, on foot or (with a horse) riding
 function roadsHtml(travel) {
   if (!travel) return '';
+  // on a peak of Highstrand other than the Commons: no road down from here (the bridges and the blimp are the ways)
+  if (!travel.destinations.length) return travel.note ? `<div class="map-roads"><h3>The roads</h3><p class="map-road-hint">${travel.note}</p></div>` : '';
   const rows = travel.destinations
     .map((d) => `<div class="map-road"><span class="map-road-to">${d.name}</span>
       <button data-go="${d.id}" data-how="walk">Walk · ${d.walk}s</button>
@@ -700,7 +704,7 @@ function roadsHtml(travel) {
     .join('');
   const name = travel.horseName ? String(travel.horseName).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : '';
   const hint = travel.horse ? `Your horse${name ? `, ${name},` : ''} is the fastest way.` : 'A horse is the fastest way — the dealer at Hollin Cross sells them.';
-  return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p></div>`;
+  return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p>${travel.note ? `<p class="map-road-hint">${travel.note}</p>` : ''}</div>`;
 }
 
 function notesById() {
@@ -710,7 +714,7 @@ function notesById() {
   return notes;
 }
 
-// info: { x, z, facing, trees, rocks, market, looks } — from main.js
+// info: { x, z, facing, trees, rocks, market, looks, travel: { at, peak, horse, horseName, destinations, note, go } } — from main.js
 export function renderMap(body, info) {
   if (!realmCache) realmCache = drawRealm();
   if (!planView) {
@@ -724,9 +728,11 @@ export function renderMap(body, info) {
   // at the university there is no plan of home to show: where he is, and the roads, instead
   // (at Hollin Cross, out at the east road's end, the plan opens on the road)
   if (at === 'hollin' && !planViewChosen) planView = 'road';
-  const AWAY = {
-    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science (and Software Engineering) stands east of the Great Lawn, the Scriptorium (English and general education) west of it; the Library is behind the waterfall.'],
-  };
+  // at the university: the Peaks of Highstrand beside the realm (src/ui/peaksmap.js), the peak he is on marked
+  const peak = at === 'campus' ? info.travel?.peak ?? 'commons' : null;
+  const uniSide = () => `<h2>The Peaks of Highstrand</h2>
+          ${peaksSvg(peak, { id: 'pk-map' })}
+          <p class="map-away">You are on ${peakFull(peak)}. ${CAMPUSES[peak]?.about ?? ''}</p>`;
   const paint = () => {
     const side = at !== 'campus'
       ? `<h2>${planView === 'road' ? 'The East Road' : CONFIG.realm.village}</h2>
@@ -734,9 +740,9 @@ export function renderMap(body, info) {
             .map(([id, v]) => `<button data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
             .join('')}</div>
           ${drawPlan(planView, info)}`
-      : `<h2>${AWAY[at][0]}</h2><p class="map-away">${AWAY[at][1]}</p>`;
+      : uniSide();
     body.innerHTML = `
-      <div class="map-wrap">
+      <div class="map-wrap${peak ? ' uni' : ''}">
         <div class="map-realm">${realmCache.replace('</svg>', hereMark(at))}</div>
         <div class="map-side">
           ${side}
@@ -756,6 +762,13 @@ export function renderMap(body, info) {
       el.addEventListener('mouseleave', () => {
         caption.textContent = defaultCaption();
       });
+    });
+    // a peak on the sheet: what is taught there, on hover or focus
+    body.querySelectorAll('[data-peak]').forEach((el) => {
+      const say = () => (caption.textContent = peakNote(el.dataset.peak));
+      el.addEventListener('mouseenter', say);
+      el.addEventListener('focus', say);
+      el.addEventListener('mouseleave', () => (caption.textContent = defaultCaption()));
     });
     body.querySelectorAll('[data-view]').forEach((b) =>
       b.addEventListener('click', () => {

@@ -73,6 +73,17 @@ export function studyCards(done = []) {
 // the same, the heard lessons' classes fetched first: what the carrel deals from
 export const loadStudyCards = (done = []) => loadAll(done.map(classOfLesson)).then(() => studyCards(done));
 
+// The deck in the order of his studies: the cards of the classes in his plan
+// (catalogue.js planOf — his major, general education, his minor, his
+// doctorate) first, in the plan's order, then the rest as they were heard.
+// Within a class the cards keep the order he heard them in. New cards are
+// dealt in this order, so a sitting starts with what his degree needs.
+export function byPlan(cards, plan = []) {
+  const rank = new Map(plan.map((id, i) => [id, i]));
+  const at = (c) => rank.get(classOfLesson(c.lesson)) ?? plan.length;
+  return cards.map((c, i) => [c, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(([c]) => c);
+}
+
 const shuffle = (list, rand) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {

@@ -196,7 +196,11 @@ export function openSolve(solve, { teacher = 'the professor' } = {}) {
     root.querySelector('[data-check]').onclick = check;
     root.querySelector('[data-back]').onclick = done;
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') check();
+      if (e.key !== 'Enter') return;
+      // (no default: the right answer moves the quill to "Back to the lesson", and the same Enter's
+      // keypress would press it — the sheet gone before "Right" was read)
+      e.preventDefault();
+      check();
     });
     root.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') done();

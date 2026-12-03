@@ -6,6 +6,13 @@
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { MAJORS, GEN_ED, genEdCodes } from '../school/catalogue.js';
+import { CAMPUSES, RING } from '../school/catalogue.js';
+
+// the ten peaks round the ring, named with what each is: "Highstrand Commons (the Gen Ed & Liberal Arts Campus), …"
+function peaksList() {
+  const ids = (RING?.length ? RING : Object.keys(CAMPUSES ?? {})).filter((id) => CAMPUSES?.[id]);
+  return ids.map((id) => `${CAMPUSES[id].name} (${CAMPUSES[id].plain})`).join(', ');
+}
 
 // the open majors, as a sentence: "Three majors are open: Computer Science and Software Engineering, in the
 // Hall of Computer Science, and English & Writing, in the Scriptorium." (read from the catalogue)
@@ -344,6 +351,12 @@ export function rulesHtml() {
       Grimfells. Take the road north at the signpost past Hollin Cross's yard, walk off the north edge of
       ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
+      <p class="muted">The university stands on <b>ten peaks</b> in a ring, each a campus of its own: ${peaksList()}.
+      The road from below arrives at the Commons, and the road down the mountain leaves from there too. Long
+      bridges join each peak to the next round the ring — walk to the gate at a bridge's far end and you cross,
+      for free. Or take the <b>blimp</b> from any peak's dock to any other: ${CONFIG.travel.blimp.fare} coins a ride,
+      paid when you choose where to go. Like the horse, it buys time, never virtue. Press M on a peak for the map
+      of the peaks; every peak has a counselor by its dock.</p>
       <p class="muted">At the university the counselor at the gate helps you choose a major. ${openMajors()}
       Every major also takes <b>general education</b>: ${genEdCodes()}, ${GEN_ED.where}. Sit at any desk
       and your professor teaches — real programming on the slate on your desk, real writing at your writing desk,

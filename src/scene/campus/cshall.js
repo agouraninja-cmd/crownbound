@@ -6,6 +6,7 @@ import {
 } from './stone.js';
 import { drape } from './vines.js';
 import { createBoard } from '../../school/board.js';
+import { ROOMS, roomsOfHall } from '../../school/catalogue.js';
 
 // The Hall of Computer Science: the first hall of Highstrand University to
 // open. Two storeys of sandstone round a double-height entrance hall, a
@@ -48,13 +49,26 @@ export const HALL = {
 // (the roof sits 0.4 under the walls' top, and the battlements are low: a parapet to look out over)
 export const BELVEDERE = { stair: { x0: 35.6, x1: 37.1, z0: 28.4, z1: 35.6 }, hole: { z0: 33.0 }, roof: 10.0 };
 
-// which professor teaches in which room, and where the room is
-const ROOM_AT = {
-  wren: { floor: 0, z0: HALL.z0 + HALL.t, z1: HALL.south - HALL.part / 2, name: 'the Lantern Room' },
-  hale: { floor: 0, z0: HALL.north + HALL.part / 2, z1: HALL.z1 - HALL.t, name: 'the Tide Room' },
-  calder: { floor: 1, z0: HALL.z0 + HALL.t, z1: HALL.south - HALL.part / 2, name: 'the Ivy Room' },
-  okafor: { floor: 1, z0: HALL.north + HALL.part / 2, z1: HALL.z1 - HALL.t, name: 'the Tower Room' },
+// Since Highstrand Commons the hall is the Hall of Mathematics & Physics (catalogue hall 'math'):
+// its four rooms keep their names, and each is the catalogue room of that name (ROOM_OF_NAME).
+const ROOM_SHAPE = {
+  'the Lantern Room': { floor: 0, z0: HALL.z0 + HALL.t, z1: HALL.south - HALL.part / 2, south: true },
+  'the Tide Room': { floor: 0, z0: HALL.north + HALL.part / 2, z1: HALL.z1 - HALL.t, south: false },
+  'the Ivy Room': { floor: 1, z0: HALL.z0 + HALL.t, z1: HALL.south - HALL.part / 2, south: true },
+  'the Tower Room': { floor: 1, z0: HALL.north + HALL.part / 2, z1: HALL.z1 - HALL.t, south: false },
 };
+export const HALL_ID = 'math';
+const ROOM_AT = (() => {
+  const out = {};
+  for (const id of roomsOfHall(HALL_ID)) {
+    const r = ROOMS[id];
+    const shape = ROOM_SHAPE[r.name];
+    if (shape) out[id] = { ...shape, name: r.name, stations: r.stations?.length ? r.stations : ['the demonstration table'], exhibits: r.exhibits ?? [], people: r.people ?? [] };
+  }
+  return out;
+})();
+// the Belvedere's reading room, made over as the Graduate College's seminar room
+export const SEMINAR_ID = roomsOfHall('grad')[0] ?? 'eszterhazy';
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const PLASTER = 0xe8dcc0; // the ceilings: lime plaster between the beams
@@ -256,7 +270,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
   catalogue.group.position.set(inX1 - 0.05, H.floor0 + 1.75, -1);
   catalogue.group.rotation.y = -Math.PI / 2;
   catalogue.write({ title: 'Course Catalogue', lines: ['Basic — downstairs', 'Intermediate & Advanced — upstairs', 'Press E to read it'] }, { atOnce: true });
-  spots.push({ id: 'catalogue', hall: 'cs', label: 'the course catalogue', x: inX1 - 1.2, z: -1, y: H.floor0, radius: 2.0 });
+  spots.push({ id: 'catalogue', hall: HALL_ID, label: 'the course catalogue', x: inX1 - 1.2, z: -1, y: H.floor0, radius: 2.0 });
   banner(g, { x: inX1, z: -4.4, y: H.floor0 + 3.5, face: 'nx', h: 2.2 });
   banner(g, { x: inX1, z: 2.4, y: H.floor0 + 3.5, face: 'nx', h: 2.2 });
   // benches and palms in the entrance hall
@@ -299,8 +313,8 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     solid(lx - 0.3, lx + 0.3, lz - 0.35, lz + 0.35, y - 0.2, y + 1.2);
     colliders.push({ x: teacher.x, z: teacher.z, r: 0.35, y0: y - 0.2, y1: y + 1.6 });
     // bookcases against the partition, banners either side of the board, a lantern over each row
-    const inner = id === 'wren' || id === 'calder' ? at.z1 : at.z0; // the partition's face, toward the room
-    const face = id === 'wren' || id === 'calder' ? 'nz' : 'pz';
+    const inner = at.south ? at.z1 : at.z0; // the partition's face, toward the room
+    const face = at.south ? 'nz' : 'pz';
     for (const x of [31.4, 34.0]) {
       bookcase(g, { x, z: inner + (face === 'nz' ? -0.03 : 0.03), y, w: 2.3, h: 2.6, face, rng });
       solid(x - 1.2, x + 1.2, Math.min(inner, inner + (face === 'nz' ? -0.5 : 0.5)), Math.max(inner, inner + (face === 'nz' ? -0.5 : 0.5)), y - 0.2, y + 2.7);
@@ -312,17 +326,35 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     // a rug under the desks, in the university's teal with a gold border
     g.add(mesh(box(8.6, 0.02, 7.0), CLOTH_GOLD, { x: 33.6, y: y + 0.01, z: mid }));
     g.add(mesh(box(8.2, 0.025, 6.6), CLOTH_TEAL, { x: 33.6, y: y + 0.015, z: mid }));
-    // the room's own light: two lamps' worth, warm
-    const light = new THREE.PointLight(0xffdcae, 14, 20, 1.0);
-    light.position.set(34, y + 2.9, mid);
-    lights.push(light);
+    // (the room's light is the campus's one room light, moved to the room he is in: campus.js)
+    const lamp = { x: 34, y: y + 2.9, z: mid };
     // the desks are E spots; the professor's spot is added by campus.js (he is a person)
     seats.forEach((s, i) => spots.push({ id: `desk:${id}:${i}`, kind: 'desk', room: id, seat: i, label: 'sit at a desk', x: s.x, z: s.z, y, radius: 0.75 }));
     // for the class runtime (school/classroom.js, main.js): the room's box — walking out of it pauses a
-    // lesson — and its one station, the open floor before the board, where a lab is done (nothing drawn)
+    // lesson — and its stations, as the catalogue names them: the open floor before the board, then a table
+    // each against the windows' wall (the lab's end of the room), with a place for whoever keeps it
     const roomBox = { minX: inX0, maxX: inX1, minZ: at.z0, maxZ: at.z1, minY: y - 0.1, maxY: (at.floor ? H.ceil1 : H.ceil0) };
-    const stations = [{ index: 0, x: inX1 - 2.6, z: mid, y, radius: 1.3, facing: Math.PI / 2, teacherAt: { ...teacher } }];
-    classrooms[id] = { id, name: at.name, floor: at.floor, y, z0: at.z0, z1: at.z1, mid, board, seats, teacher, light, box: roomBox, stations };
+    const stations = at.stations.map((label, i) => {
+      if (i === 0) return { index: 0, label, x: inX1 - 2.6, z: mid, y, radius: 1.3, facing: Math.PI / 2, teacherAt: { ...teacher }, keeper: { x: inX1 - 2.2, z: mid - 1.4, y, facing: Math.PI / 2 } };
+      const tz = mid + (i === 1 ? -2.4 : 2.4) * (at.south ? 1 : -1);
+      const tx = 26.6;
+      g.add(mesh(box(0.8, 0.07, 1.5), OAK, { x: tx, y: y + 0.86, z: tz }));
+      for (const dz of [-0.65, 0.65]) g.add(mesh(box(0.7, 0.84, 0.07), OAK_DARK, { x: tx, y: y + 0.42, z: tz + dz }));
+      // something on it: a brass instrument, a stack of papers, a slate of figures
+      g.add(mesh(i === 1 ? new THREE.CylinderGeometry(0.18, 0.22, 0.3, 8) : box(0.5, 0.04, 0.4), i === 1 ? BRASS : 0xf1e9d2, { x: tx, y: y + 0.95 + (i === 1 ? 0.12 : 0), z: tz }));
+      solid(tx - 0.42, tx + 0.42, tz - 0.77, tz + 0.77, y - 0.2, y + 1.0);
+      return { index: i, label, x: tx + 1.1, z: tz, y, radius: 1.3, facing: -Math.PI / 2, teacherAt: { x: tx + 1.7, z: tz - 1.0, y, facing: -Math.PI / 2 }, keeper: { x: 25.4, z: tz, y, facing: Math.PI / 2 } };
+    });
+    // what is shown in the room (ROOMS[id].exhibits): a plinth apiece under the windows, and a spot before it
+    at.exhibits.slice(0, 3).forEach((ex, i) => {
+      const ez = mid + (i - (Math.min(3, at.exhibits.length) - 1) / 2) * 1.0;
+      const ex0 = inX0 + 0.45;
+      g.add(mesh(box(0.5, 0.95, 0.7), SAND_LIGHT, { x: ex0, y: y + 0.475, z: ez }));
+      g.add(mesh(box(0.42, 0.3, 0.3), i % 2 ? BRASS : CLOTH_TEAL, { x: ex0, y: y + 1.1, z: ez }));
+      solid(ex0 - 0.3, ex0 + 0.3, ez - 0.36, ez + 0.36, y - 0.2, y + 1.3);
+      spots.push({ id: `exhibit:${id}:${i}`, kind: 'exhibit', room: id, label: ex.name, title: ex.name, text: ex.text ?? '', x: ex0 + 1.15, y, z: ez, radius: 0.9 });
+    });
+    classrooms[id] = { id, name: at.name, floor: at.floor, y, z0: at.z0, z1: at.z1, mid, board, seats, teacher, lamp, box: roomBox, stations, hall: HALL_ID, people: at.people };
   }
 
   // the entrance hall's own lamps: a great lantern under the dome, and one on the gallery

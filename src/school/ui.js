@@ -9,19 +9,21 @@ export { holdClass, pauseClass, jumpToLab, classInSession } from './classroom.js
 export { roomCard, solveOpen } from './steps.js';
 export { finishedClass, classProgress, passMarkFor, drawTest } from './progress.js';
 export { loadLessons, loadLesson, loadAll, lessonById, lessonsOf, examOf, lessonCount, lessonIds, classOfLesson } from './lessons/index.js';
-export { counsel, counselorTalk } from './counselorTalk.js';
-export { openNotebook, openCatalogue, notebookMarkdown, loadNotebook } from './notebook.js';
+// the counselors (RUNTIME §4): counsel({ campus, onVoice, onHall }) → { point: 'hall', campus, hall } | { point: 'peak', campus } | null
+export { counsel, counselorTalk, placeOf, rankMajors } from './counselorTalk.js';
+export { openNotebook, openCatalogue, notebookMarkdown, loadNotebook, catalogueHtml } from './notebook.js';
 // the halls and their rooms, for the waymark and the prompts: HALLS[id].name,
 // ROOMS[room].teacher.short, hallFor(school()) → 'cs' | 'en' (the hall of the
 // first class he should take — where the counselor points him)
-export { HALLS, ROOMS, hallFor, hallOfClass, classesOfHall, roomsOfHall } from './catalogue.js';
+export { HALLS, ROOMS, hallFor, hallOfClass, classesOfHall, roomsOfHall, planOf, campusOfHall, campusOfClass } from './catalogue.js';
 
 // The Library under the Falls: its shelves and carrels (library.js), its
 // computers (workbench.js), what is printed there (papers.js) and its
 // librarian (librarianTalk.js).
-export { openShelf, openStudy, openPapers, paperStack, paperHtml, librarySheetOpen } from './library.js';
+// (openShelf('campus:<peak>'): that peak's bookcase — its classes' books, hall by hall)
+export { openShelf, openStudy, openPapers, paperStack, paperHtml, librarySheetOpen, campusShelfHtml } from './library.js';
 export { openWorkbench, workbenchOpen } from './workbench.js';
-export { librarianTalk, talkWithLibrarian, readNext, LIBRARIAN, LIBRARY } from './librarianTalk.js';
+export { librarianTalk, talkWithLibrarian, readNext, onOurShelves, LIBRARIAN, LIBRARY } from './librarianTalk.js';
 export { loadBook, compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
-export { loadStudyCards, studyCards, drawSession } from './study.js';
+export { loadStudyCards, studyCards, drawSession, byPlan } from './study.js';
 export { makePaper, paperFile, PAPER_KINDS } from './papers.js';

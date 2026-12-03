@@ -465,6 +465,18 @@ export function addCoins(n) {
   emit('coins');
 }
 
+// Coins paid for something that is not a ware (the blimp's fare): taken only
+// if the purse holds them, never below nothing. No history entry — a fare is a
+// ride, not a purchase. → { ok: true } | { ok: false, why: 'coins', have }
+export function spendCoins(n) {
+  const price = Math.max(0, Math.round(n));
+  if (state.coins < price) return { ok: false, why: 'coins', have: state.coins };
+  state.coins -= price;
+  save();
+  emit('coins');
+  return { ok: true };
+}
+
 // ---------- stamina ----------
 
 // today's deeds on the board (none, once the day has turned under an open game)
@@ -1855,8 +1867,9 @@ export function recordRatKill() {
 // ---------- the roads, and Highstrand University ----------
 //
 // All of it optional (absent = none — no saveVersion bump), as the folk's are:
-//   travel   { at: 'hollin' | 'campus' } — where he was when the game was left;
+//   travel   { at: 'hollin' | 'campus', peak? } — where he was when the game was left;
 //            absent: at home in Brackenley. A load begins him where he was.
+//            peak: at the university, which summit (a CAMPUSES id; absent = 'commons')
 //   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
 //   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
 //              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
@@ -1869,11 +1882,18 @@ export function whereAmI() {
   return state.travel?.at ?? 'village';
 }
 
-export function setWhereAmI(at) {
+// peak: at the university, which of its ten summits (CAMPUSES' key) — kept only
+// for a peak other than the Commons, so an older save (no `peak`) is the Commons
+export function setWhereAmI(at, peak = null) {
   if (at === 'village') delete state.travel;
-  else state.travel = { at };
+  else state.travel = at === 'campus' && peak && peak !== 'commons' ? { at, peak } : { at };
   save();
   emit('travel');
+}
+
+// the peak he was on at the university ('commons' when the save names none)
+export function wherePeak() {
+  return state.travel?.at === 'campus' ? state.travel.peak ?? 'commons' : null;
 }
 
 export function ownsHorse() {
@@ -1954,13 +1974,16 @@ export function meetProfessor(id) {
 export function setMajor(id) {
   const m = majorById(id);
   if (!m?.open) return false;
+  // his minor made his major is a minor no longer (a subject is one or the other)
+  if (state.school?.minor && majorById(state.school.minor)?.id === m.id) delete state.school.minor;
   enroll({ major: m.id, track: 'major' });
   return true;
 }
 
+// a minor: never his own major, nor the J.D. (a professional doctorate is no one's minor)
 export function setMinor(id) {
   const m = majorById(id);
-  if (!m || !minorOf(m.id).length) return false;
+  if (!m || m.kind === 'professional' || !minorOf(m.id).length || majorById(state.school?.major)?.id === m.id) return false;
   const book = schoolBook();
   book.minor = m.id;
   save();
@@ -1980,7 +2003,7 @@ export function dropMinor() {
 // already, on his honor. Begun again in another field, it is that field's from today.
 export function beginPhd({ field, attested = false } = {}) {
   const m = majorById(field);
-  if (!m) return false;
+  if (!m || m.kind === 'professional') return false; // (the J.D. is a doctorate of its own: a major)
   const book = schoolBook();
   const was = book.phd?.field === m.id ? book.phd : null;
   book.phd = { field: m.id, begun: was?.begun ?? todayStr(), ...(attested || was?.attested ? { attested: true } : {}) };
@@ -2000,7 +2023,9 @@ export function leavePhd() {
 // the steps of a road he has ticked off (indices, in order)
 export function pathTicks(pathId) {
   const list = state.school?.paths?.[pathId];
-  return Array.isArray(list) ? list : [];
+  const n = pathById(pathId)?.steps.length ?? 0;
+  // (only steps the road has: a save written by hand may hold anything)
+  return Array.isArray(list) ? [...new Set(list)].filter((i) => Number.isInteger(i) && i >= 0 && i < n).sort((a, b) => a - b) : [];
 }
 
 // a step ticked off (on = true) or unticked; false for a road or step that is not there

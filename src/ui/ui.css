@@ -2175,3 +2175,78 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 .lock-small { margin: 4px 0 0; font-size: 12px; color: var(--ink-faded); }
 /* the test world's command line stays usable over it */
 body.deed-locked #proving-console { z-index: 26; }
+
+/* ---------- the Peaks of Highstrand (src/ui/peaksmap.js): the sheet, the blimp's chooser, the flight, a bridge crossed ---------- */
+.pk-svg { display: block; width: 100%; height: auto; }
+.pk-svg text { font-family: 'IM Fell English', Georgia, serif; fill: var(--ink); text-anchor: middle; }
+.pk-svg .pk-title { font-size: 30px; font-variant: small-caps; letter-spacing: 2px; }
+.pk-svg .pk-mid { font-size: 15px; font-style: italic; fill: var(--ink-faded); }
+.pk-svg .pk-name { font-size: 18px; font-weight: bold; }
+.pk-svg .pk-plain { font-size: 13px; font-style: italic; fill: var(--ink-faded); }
+.pk-svg .pk-num { font-size: 13px; fill: var(--ink-faded); }
+.pk-svg .pk-small { font-size: 12px; }
+.pk-svg .pk-here { font-size: 15px; fill: var(--wax); font-style: italic; }
+.pk-svg .pk-hit { fill: transparent; stroke: none; }
+.pk-svg .pk-peak { outline: none; }
+.pk-svg .pk-peak:focus .pk-hit, .pk-svg .pk-peak:hover .pk-hit { fill: rgba(138, 36, 24, 0.08); }
+.pk-svg .pk-line { fill: none; stroke: var(--wax); stroke-width: 1.2; stroke-dasharray: 3 6; opacity: 0.35; }
+.pk-svg .pk-line.on { stroke-width: 2.4; opacity: 0.9; stroke-dasharray: 8 6; }
+.pk-svg .pk-route { fill: none; stroke: var(--wax); stroke-width: 2.4; stroke-dasharray: 8 6; opacity: 0.75; }
+#pk-choose .pk-peak:not(.here) { cursor: pointer; }
+#pk-choose .pk-peak.on .pk-hit { fill: rgba(138, 36, 24, 0.14); stroke: var(--wax); stroke-width: 1.5; stroke-dasharray: 4 3; }
+#pk-choose .pk-peak.here { opacity: 0.85; }
+.map-wrap.uni .map-realm, .map-wrap.uni .map-side { flex: 1 1 440px; }
+.map-side .pk-svg { background: none; }
+.map-side .pk-svg .pk-peak { cursor: help; }
+
+#peaks-chooser, #peaks-flight, #peaks-crossing {
+  position: fixed;
+  inset: 0;
+  z-index: 16; /* over the fade, as the journey is */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 8, 5, 0.82);
+  animation: sc-fade 0.4s ease-out;
+}
+#peaks-chooser .pk-card, #peaks-flight .pk-card {
+  width: min(1060px, calc(100vw - 32px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 14px 18px 12px;
+  background: linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  color: var(--ink);
+}
+#peaks-flight .pk-card { width: min(820px, calc(100vw - 32px)); }
+.pk-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; }
+.pk-head h2 { margin: 0; font-size: 26px; font-variant: small-caps; letter-spacing: 2px; }
+.pk-fare { margin: 0; font-style: italic; color: var(--ink-faded); }
+.pk-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin-top: 8px; }
+.pk-body .pk-map { flex: 1 1 560px; min-width: 0; }
+.pk-body .pk-map svg { max-height: calc(100vh - 150px); }
+.pk-side { flex: 0 1 300px; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
+.pk-side h3 { margin: 4px 0 0; font-size: 21px; }
+.pk-about { margin: 0; font-size: 15px; line-height: 1.4; }
+.pk-side button { font: inherit; font-size: 16px; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 3px; background: linear-gradient(var(--parchment), var(--parchment-dark)); cursor: pointer; color: var(--ink); }
+.pk-side button.pk-fly { background: linear-gradient(#a33424, var(--wax)); color: #f3e6c4; }
+.pk-side button:hover, .pk-side button:focus-visible { outline: 2px solid var(--wax); outline-offset: 1px; }
+.pk-keys { margin: 2px 0 0; font-size: 13px; font-style: italic; color: var(--ink-faded); }
+#peaks-flight .pk-map svg { max-height: calc(100vh - 170px); }
+#peaks-flight .pk-words { margin: 10px 0 2px; min-height: 1.4em; font-size: 22px; text-align: center; }
+#peaks-flight .pk-words.pk-in { animation: jn-in 0.6s ease-out; }
+#peaks-flight .pk-how { margin: 0; text-align: center; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+#peaks-crossing { background: transparent; pointer-events: none; }
+#peaks-crossing p {
+  max-width: 900px;
+  margin: 0 20px;
+  text-align: center;
+  font-size: clamp(21px, 2.9vw, 32px);
+  font-style: italic;
+  color: #f6ecd2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95), 0 0 24px rgba(0, 0, 0, 0.8);
+  animation: jn-in 0.8s ease-out;
+}
+#peaks-crossing.out { opacity: 0; transition: opacity 0.5s ease; }

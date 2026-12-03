@@ -37,7 +37,10 @@ const DAY = `${NOON}&intro=0`;
 // container at ~3fps), the browser never declares the network idle at all.
 const WAIT = process.env.SMOKE_WAIT || 'networkidle2';
 const WINDOWS = process.platform === 'win32';
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+// SMOKE_OUT=<dir> serves that build instead of dist (`npx vite build --outDir <dir>`): an agent sharing the
+// folder can test its own build while another builds into dist
+const OUT = process.env.SMOKE_OUT ? ['--outDir', process.env.SMOKE_OUT] : [];
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort', ...OUT], {
   shell: true,
   stdio: 'ignore',
   detached: !WINDOWS, // (elsewhere: its own process group, so the whole of it can be stopped)
@@ -8746,6 +8749,247 @@ try {
     want(await until(() => window.__game.places.place() === 'village' && !window.__game.places.travelling(), null, 120000), 'never got home');
     const home = await g(() => ({ z: window.__game.player.pos.z, where: window.__game.school.whereAmI() }));
     want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
+  }
+
+  if (scenario === 'peaks') {
+    // The ten peaks of Highstrand (RUNTIME §3): set down on Coppercrown (the Tech Campus) at its
+    // dock, the map of the peaks (M), the blimp's chooser opened and left, the fare refused when
+    // short, a ride by blimp to Manytongues (the fare taken, no history), the advisor's welcome,
+    // the bridge east to a peak not yet built (it fails, he stays, the gate held), the bridge west
+    // walked to the Commons, back to Coppercrown, a desk there and a final test begun seated (W does
+    // not move him), and a reload that begins him on the peak he left.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`peaks: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    const until = async (test, arg, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await g(test, arg)) return true;
+        await wait(300);
+      }
+      return false;
+    };
+    const settled = (id, ms = 120000) => until((id) => window.__game.places.peak() === id && !window.__game.places.travelling(), id, ms);
+    const coins = () => g(() => window.__game.getState().coins);
+    const t0 = Date.now();
+
+    // Coppercrown, at once (the test world's way): set down at its dock
+    await g(() => {
+      window.__game.getState().coins = 25;
+    });
+    await g(() => window.__game.places.enter('tech'));
+    want(await settled('tech'), 'never set down on Coppercrown');
+    const atTech = await g(() => {
+      const a = window.__game.places.away();
+      const d = a.arrivals.dock;
+      const p = window.__game.player.pos;
+      return { peak: a.peak, off: Math.hypot(p.x - d.x, p.z - d.z), travel: window.__game.getState().travel, edge: window.__game.places.edgeRoad(), roads: window.__game.places.roads(), peaceful: window.__game.player.peaceful };
+    });
+    console.log('on Coppercrown:', JSON.stringify({ ...atTech, roads: { ...atTech.roads, destinations: atTech.roads.destinations.length } }));
+    want(atTech.peak === 'tech' && atTech.off < 1, `not set down at Coppercrown's dock (${JSON.stringify(atTech)})`);
+    want(atTech.travel?.at === 'campus' && atTech.travel?.peak === 'tech', `the save does not say Coppercrown (${JSON.stringify(atTech.travel)})`);
+    want(atTech.edge === null, `an edge of Coppercrown is a road (${atTech.edge})`);
+    want(atTech.roads.destinations.length === 0 && /leaves from the Commons/.test(atTech.roads.note) && /10 coins/.test(atTech.roads.note), `the roads off Coppercrown: ${JSON.stringify(atTech.roads)}`);
+    want(atTech.peaceful, 'a peak is not a place of peace');
+    want(/Coppercrown — the Tech Campus/.test(await seenToasts()), 'no word naming Coppercrown on arrival');
+
+    // the map of the peaks (M), Coppercrown marked, the roads row's word
+    await page.keyboard.press('KeyM');
+    await wait(600);
+    const sheet = await g(() => ({
+      svg: !!document.querySelector('#map-body #pk-map'),
+      here: document.querySelector('#map-body .pk-peak.here')?.dataset.peak ?? null,
+      peaks: document.querySelectorAll('#map-body .pk-peak').length,
+      hint: [...document.querySelectorAll('#map-body .map-road-hint')].map((p) => p.textContent).join(' '),
+    }));
+    console.log('the map:', JSON.stringify(sheet));
+    want(sheet.svg && sheet.here === 'tech' && sheet.peaks === 10, `the map of the peaks is not as it should be (${JSON.stringify(sheet)})`);
+    want(/Commons/.test(sheet.hint), `the map's roads row says nothing of the Commons (${sheet.hint})`);
+    await page.keyboard.press('KeyM');
+    await wait(400);
+
+    // the blimp: E at its boarding spot opens the chooser; Esc leaves it, nothing taken
+    const stand = async (kind) =>
+      g((kind) => {
+        const s = window.__game.places.away().spots.find((s) => s.kind === kind || s.id === kind);
+        if (!s) return false;
+        window.__game.player.respawn(s.x, s.z, (s.y ?? 0) + 0.5);
+        return true;
+      }, kind);
+    want(await stand('blimp'), 'Coppercrown has no blimp spot');
+    await wait(500);
+    const boardWords = await promptOffered();
+    want(/board the blimp/i.test(boardWords) && /10 coins/.test(boardWords), `the blimp's prompt said "${boardWords}"`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => !!document.getElementById('peaks-chooser'), null, 8000), 'E at the blimp opened no chooser');
+    const chooser = await g(() => ({ fare: document.querySelector('#peaks-chooser .pk-fare')?.textContent, peaks: document.querySelectorAll('#peaks-chooser .pk-peak').length }));
+    want(/10 coins a ride/.test(chooser.fare ?? '') && chooser.peaks === 10, `the chooser: ${JSON.stringify(chooser)}`);
+    await page.keyboard.press('Escape');
+    want(await until(() => !document.getElementById('peaks-chooser') && window.__game.player.isEnabled(), null, 5000), 'Esc did not shut the chooser and give back the keys');
+    want((await coins()) === 25 && (await g(() => window.__game.places.peak())) === 'tech', 'leaving the chooser took coins or moved him');
+
+    // short of the fare: refused, nothing taken, he stays
+    await g(() => {
+      window.__game.getState().coins = 4;
+    });
+    await g(() => window.__game.places.blimp('languages'));
+    await wait(600);
+    want((await coins()) === 4 && (await g(() => window.__game.places.peak())) === 'tech', 'the blimp flew (or took coins) with the purse short');
+    want(/The blimp is 10 coins a ride\. You have 4\. The bridges are free/.test(await seenToasts()), 'no word when the purse is short');
+
+    // the ride: the chooser, 2 (Manytongues, the second round the ring), Enter
+    await g(() => {
+      window.__game.getState().coins = 25;
+    });
+    const histBefore = await g(() => window.__game.getState().history.length);
+    await page.keyboard.press('KeyE');
+    want(await until(() => !!document.getElementById('peaks-chooser'), null, 8000), 'the chooser did not open the second time');
+    await page.keyboard.press('Digit2');
+    await wait(200);
+    const picked = await g(() => document.querySelector('#peaks-chooser .pk-to')?.textContent);
+    want(/Manytongues/.test(picked ?? ''), `2 did not pick Manytongues (${picked})`);
+    await page.keyboard.press('Enter');
+    want(await until(() => !!document.getElementById('peaks-flight'), null, 10000), 'no flight shown');
+    await page.screenshot({ path: 'scripts/smoke-peaks-flight.png' });
+    want(await settled('languages', 150000), 'the blimp never landed on Manytongues');
+    const landed = await g(() => {
+      const a = window.__game.places.away();
+      const d = a.arrivals.dock;
+      const p = window.__game.player.pos;
+      return { off: Math.hypot(p.x - d.x, p.z - d.z), coins: window.__game.getState().coins, hist: window.__game.getState().history.length, built: window.__game.places.builtPeaks(), flight: !!document.getElementById('peaks-flight'), enabled: window.__game.player.isEnabled() };
+    });
+    console.log('landed on Manytongues:', JSON.stringify(landed));
+    want(landed.off < 1, `not set down at Manytongues' dock (${landed.off})`);
+    want(landed.coins === 15, `the fare was not 10 coins (${landed.coins} left of 25)`);
+    want(landed.hist === histBefore, 'the blimp ride was written into the history');
+    want(landed.built.includes('tech') && landed.built.includes('languages'), `both peaks are not kept built (${landed.built})`);
+    want(!landed.flight && landed.enabled, 'the flight card stayed, or the keys were not given back');
+    await page.screenshot({ path: 'scripts/smoke-peaks-dock.png' });
+
+    // the advisor: she calls from the dock the first time; E at her begins her talk
+    await until(() => window.__game.folk.talkShown()?.who != null, null, 6000);
+    const call = await g(() => window.__game.folk.talkShown());
+    want(/Amara/.test(call?.who ?? '') && /Manytongues/.test(call?.text ?? ''), `no welcome from Manytongues' counselor (${JSON.stringify(call)})`);
+    await g(() => {
+      const a = window.__game.places.away().places.advisor;
+      window.__game.player.respawn(a.x, a.z, a.y + 0.5);
+      window.__game.player.faceToward(a.x + Math.sin(a.facing), a.z + Math.cos(a.facing));
+    });
+    await wait(500);
+    const advWords = await promptOffered();
+    want(/talk with the counselor/.test(advWords), `the advisor's prompt said "${advWords}"`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.folk.talking() && !!window.__game.folk.talkShown()?.written, null, 10000), 'E at the advisor began no talk');
+    const first = await g(() => window.__game.folk.talkShown());
+    console.log('the advisor:', JSON.stringify({ who: first?.who, text: first?.text }));
+    want(/Amara/.test(first?.who ?? ''), `the talk was not the advisor's (${first?.who})`);
+    await g(() => window.__game.folk.leaveTalk());
+    want(await until(() => !window.__game.folk.talking() && window.__game.player.isEnabled(), null, 8000), 'the advisor\'s talk did not end');
+    want(await g(() => !!window.__game.getState().school?.met?.['advisor:languages']), 'meeting the advisor was not kept (school.met[advisor:languages])');
+
+    // the bridge east, to Gavelrock — a peak not built yet: the crossing fails, he stays, coins and all
+    const walkTo = async (to, ms = 15000) => {
+      // stood on the bridge's deck five paces short of its gate (its own arrival), turned to the gate,
+      // the eye behind him, W held till the crossing begins (or the time runs out)
+      const ok = await g((to) => {
+        const A = window.__game.places.away();
+        const b = A.bridges.find((b) => b.to === to);
+        const a = A.arrivals[`bridge:${to}`];
+        if (!b || !a) return false;
+        const P = window.__game.player;
+        P.respawn(a.x, a.z, a.y + 0.5);
+        P.faceToward(b.gate.x, b.gate.z);
+        window.__game.orbitCam.setView(P.facing + Math.PI, 0.3, 4.6);
+        return true;
+      }, to);
+      if (!ok) return false;
+      await wait(400);
+      await page.keyboard.down('KeyW');
+      const went = await until(() => window.__game.places.travelling(), null, ms);
+      await page.keyboard.up('KeyW');
+      return went;
+    };
+    // (the far peak's file is not written: its failure is logged — expected here, so taken back off the list)
+    const errorsBefore = errors.length;
+    const crossedLaw = await walkTo('law');
+    want(crossedLaw, 'walking to the gate of the bridge to Gavelrock began no crossing');
+    await until(() => !window.__game.places.travelling(), null, 60000);
+    for (let i = errors.length - 1; i >= errorsBefore; i--) if (/\[peaks\]|law/.test(errors[i])) errors.splice(i, 1);
+    const stayed = await g(() => ({ peak: window.__game.places.peak(), held: window.__game.places.gatesHeld(), enabled: window.__game.player.isEnabled() }));
+    console.log('the bridge to Gavelrock:', JSON.stringify(stayed));
+    want(stayed.peak === 'languages' && stayed.enabled, `a failed crossing did not leave him on Manytongues with the keys (${JSON.stringify(stayed)})`);
+    want(stayed.held.includes('law'), 'the gate he failed at is not held (he would be crossed again at once)');
+    want(/closed for now/.test(await seenToasts()), 'no word when the far end of the bridge failed');
+    await wait(1500);
+    want((await g(() => window.__game.places.peak())) === 'languages' && !(await g(() => window.__game.places.travelling())), 'standing on at the held gate crossed him again');
+
+    // the bridge west, walked, to the Commons
+    const crossedHome = await walkTo('commons');
+    want(crossedHome, 'walking to the gate of the bridge to the Commons began no crossing');
+    want(await until(() => !!document.getElementById('peaks-crossing'), null, 8000), 'no crossing card');
+    const card = await g(() => document.getElementById('peaks-crossing')?.textContent ?? '');
+    want(/You cross the long bridge to Highstrand Commons — the Gen Ed & Liberal Arts Campus\./.test(card), `the crossing card said "${card}"`);
+    want(await settled('commons', 180000), 'the bridge never set him down on the Commons');
+    const onCommons = await g(() => ({ built: window.__game.places.builtPeaks(), edge: window.__game.places.edgeRoad(), roads: window.__game.places.roads().destinations.map((d) => d.id) }));
+    console.log('on the Commons:', JSON.stringify(onCommons));
+    want(onCommons.edge === 'village' && onCommons.roads.join() === 'village,hollin', `the road down does not leave from the Commons (${JSON.stringify(onCommons)})`);
+
+    // back to Coppercrown, a desk in the Lantern Room, and CS 101's final test begun seated
+    await g(() => window.__game.places.enter('tech'));
+    want(await settled('tech'), 'never back on Coppercrown');
+    const desk = await g(() => {
+      const a = window.__game.places.away();
+      const s = a.spots.find((s) => s.kind === 'desk' && s.room === 'wren');
+      if (!s) return null;
+      window.__game.player.respawn(s.x, s.z, (s.y ?? 0) + 0.5);
+      return { room: s.room };
+    });
+    want(!!desk, 'no desk of the Lantern Room (wren) on Coppercrown');
+    if (desk) {
+      await wait(500);
+      const deskWords = await promptOffered();
+      want(/sit|desk|class/i.test(deskWords), `the desk's prompt said "${deskWords}"`);
+      await page.keyboard.press('KeyE');
+      want(await until(() => window.__game.player.mode === 'desk' && window.__game.places.seatedRoom() === 'wren', null, 10000), 'E at the desk did not seat him');
+      // the lesson the desk began is left (Esc), and the test asked for from the chair
+      await until(() => window.__game.folk.talking(), null, 10000);
+      await g(() => window.__game.folk.leaveTalk());
+      await until(() => !window.__game.school.inClass(), null, 10000);
+      await g(() => window.__game.school.runClass('wren', { test: 'cs101' }));
+      let begun = false;
+      for (let i = 0; i < 40 && !begun; i++) {
+        const shown = await g(() => window.__game.folk.talkShown());
+        if (shown?.written && shown.replies?.some((r) => /Begin the test/.test(r))) {
+          await page.keyboard.press('Digit1');
+          begun = true;
+        } else if (shown?.written && !shown.replies) await page.keyboard.press('Enter');
+        await wait(400);
+      }
+      want(begun, 'CS 101’s final test never offered to begin');
+      want(await until(() => window.__game.school.testing(), null, 10000), 'the test did not begin');
+      const before = await g(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+      await page.keyboard.down('KeyW');
+      await wait(1200);
+      await page.keyboard.up('KeyW');
+      const after = await g(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, mode: window.__game.player.mode }));
+      want(Math.hypot(after.x - before.x, after.z - before.z) < 0.05 && after.mode === 'desk', `W moved him in the test (${JSON.stringify({ before, after })})`);
+      await g(() => window.__game.folk.leaveTalk());
+      await until(() => !window.__game.school.inClass(), null, 10000);
+    }
+
+    // a reload begins him on the peak he left, at its dock
+    await page.reload({ waitUntil: 'load' });
+    await wait(2000);
+    want(await until(() => window.__game?.places?.peak() === 'tech' && !window.__game.places.travelling(), null, 150000), 'a reload did not begin him on Coppercrown');
+    const reloaded = await g(() => {
+      const d = window.__game.places.away().arrivals.dock;
+      const p = window.__game.player.pos;
+      return Math.hypot(p.x - d.x, p.z - d.z);
+    });
+    want(reloaded < 1, `the reload did not set him down at Coppercrown's dock (${reloaded})`);
+    console.log(`peaks: ${Math.round((Date.now() - t0) / 1000)} s`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));

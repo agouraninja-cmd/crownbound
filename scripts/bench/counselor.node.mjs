@@ -13,6 +13,10 @@
 //     Quest Board; an internship and a job, a deed posted each, the links' card
 //     shown; where things are — his next class, every hall of the peak, every other peak
 //   the board full; older saves (cs / software / english / the old "engineering").
+//   And what the review found broken once: a major chosen on another peak kept at
+//     Maren's first meeting; a minor made the major dropped as a minor; a PhD
+//     attested in his own major sending him to GRAD 601 next; every major's careers
+//     (and a minor's) said within the box; a road's ticks as a hand-written save holds them.
 //   node scripts/bench/counselor.node.mjs        exits 1 on any failure
 import { fileURLToPath } from 'node:url';
 
@@ -336,6 +340,62 @@ for (const major of ['cs', 'software', 'english', 'engineering', 'business', 'ps
   const r2 = await talk('tech', [], `old ${major} tech`);
   ok(`an older save with major "${major}" (${m?.name}) talks and points to its next class`, m && r.point?.point === 'hall' && r2.said.some((s) => s.replies?.[0]?.includes(m.name) || s.replies?.[0] === 'Change my major'));
 }
+// ---- found by the review (2026-12-03): each once broken, kept here so it stays mended ----
+// a stranger who chose a major on another peak before he met Maren keeps it at her first meeting
+{
+  fresh();
+  await talk('business', [/^I’d like to choose/, 'I already have a major in mind', /^Accounting$/, /^Make /], 'stranger first');
+  const r = await talk('commons', [/^Keep /], 'stranger then Maren');
+  ok('a major chosen on another peak before meeting Maren: she asks, and keeps it', r.book?.major === 'accounting' && has(r.said, /I see you’ve chosen Accounting already/) && S.metProfessor('counselor') && r.point?.point === 'hall');
+  fresh();
+  await talk('health', [/^I’d like to choose/, 'General education for now'], 'stranger gened');
+  const g = await talk('commons', [], 'stranger gened then Maren');
+  ok('…and general education begun elsewhere is kept too (leaving her question keeps it)', g.book?.track === 'gened' && has(g.said, /started with general education already/));
+  fresh();
+  await talk('tech', [/^I’d like to choose/, 'I already have a major in mind', /^Computer Science$/, /^Make /], 'stranger change');
+  const c = await talk('commons', ['Let’s look at it again', 'I already have a major in mind', /^Highstrand Commons/, /^English/, /^Make /], 'stranger changes at Maren');
+  ok('…or changed there, if he likes', c.book?.major === 'english');
+}
+// his minor taken as his major is a minor no longer; and his major is never offered, or set, as his minor
+{
+  fresh({ met: ['counselor', 'advisor:business'] });
+  S.setMajor('accounting');
+  S.setMinor('finance');
+  const r = await talk('business', [/^Change my major/, 'I already have a major in mind', /^Finance$/, /^Make /], 'minor to major');
+  ok('his minor made his major: dropped as a minor, and he is told', r.book?.major === 'finance' && !r.book.minor && has(r.said, /taken it off as a minor/));
+  ok('…setMinor refuses his own major', S.setMinor('finance') === false && !S.school().minor);
+}
+// a doctorate attested in his own major: the Graduate College is next, as she said
+{
+  fresh({ met: ['counselor', 'advisor:business'] });
+  S.setMajor('accounting');
+  const a = await talk('business', [/doctorate/, /^In my major/, 'Yes, I have'], 'attest own');
+  const r = await talk('business', ['Where do I find', 'My next class'], 'attest own next');
+  ok('attested in his own major: "my next class" is GRAD 601, where she pointed him', a.point?.hall === hallOf('grad601') && r.point?.hall === hallOf('grad601') && has(r.said, /GRAD 601/));
+  S.setMajor('finance');
+  const f = await talk('business', ['Where do I find', 'My next class'], 'attest other next');
+  ok('…attested in another field: his own major’s classes are still asked of him', f.point?.hall === hallOf(C.degreeOf('finance')[0]));
+}
+// every major's careers, and every minor's, said within the box
+{
+  const long = [];
+  for (const m of C.MAJORS) {
+    fresh({ met: ['counselor'] });
+    S.setMajor(m.id);
+    S.setMinor(C.MAJORS.find((x) => x.id !== m.id).id);
+    const r = await talk('commons', ['Help me find', 'A job', 'Not now'], `careers ${m.id}`);
+    if (!C.careersOf(m.id).every((c) => has(r.said, new RegExp(esc(c))))) long.push(m.id);
+  }
+  ok(`the careers of every one of the ${C.MAJORS.length} majors named (each line checked against the box below)`, !long.length, long.join(','));
+}
+// a road's ticks as a hand-written save may hold them
+{
+  fresh();
+  S.tickPath('doctor', 1);
+  S.school().paths.doctor.push(99, 'x', 1, -2);
+  ok('pathTicks keeps only the road’s own steps, once each', S.pathTicks('doctor').join(',') === '1');
+}
+
 // a save with none of the new fields: nothing breaks
 {
   fresh({ met: ['counselor'] });

@@ -628,3 +628,72 @@
 #sc-roomcard .sc-roomcard-sub { font-size: 13px; letter-spacing: 1.2px; font-variant: small-caps; color: var(--sc-teal-dark); margin-bottom: 6px; }
 #sc-roomcard .sc-roomcard-text { font-size: 16px; line-height: 1.4; }
 #sc-roomcard .sc-roomcard-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* ---------- the course catalogue across the ten peaks (notebook.js openCatalogue) ---------- */
+
+.sc-peaks { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 6px; }
+.sc-peaks button { font: inherit; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 3px 9px 4px; border: 1px solid var(--parchment-edge); border-radius: 3px; background: var(--parchment-dark); cursor: pointer; line-height: 1.15; text-align: left; }
+.sc-peaks button b { font-size: 15px; }
+.sc-peaks button span { font-size: 11px; color: var(--ink-faded); letter-spacing: 0.3px; }
+.sc-peaks button.on { background: var(--sc-teal); border-color: var(--sc-teal-dark); color: var(--parchment); }
+.sc-peaks button.on span { color: rgba(246, 239, 220, 0.85); }
+.sc-peaks .sc-peak-degrees { border-style: dashed; }
+.sc-peaks button:focus-visible, .sc-tabs button:focus-visible { outline: 2px solid var(--sc-teal); outline-offset: 1px; }
+.sc-sheet .sc-tabs { flex-wrap: wrap; row-gap: 2px; }
+.sc-find { margin: 0 0 8px; }
+.sc-find input { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 5px 10px; border: 1px solid var(--parchment-edge); border-radius: 3px; background: rgba(255, 250, 235, 0.7); }
+.sc-find input:focus { outline: 2px solid var(--sc-teal); }
+.sc-find.hidden { display: none; }
+.sc-class.finished .sc-code-tag::after { content: ' ✓'; }
+.sc-degree .sc-careers { display: block; margin-top: 2px; font-style: italic; }
+@media (max-width: 640px), (max-height: 560px) {
+  /* a phone: the peaks and the halls each one line that scrolls sideways, so the list keeps the sheet */
+  .sc-peaks, .sc-sheet .sc-peaks + .sc-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; flex-shrink: 0; scrollbar-width: thin; }
+  .sc-peaks button, .sc-sheet .sc-peaks + .sc-tabs button { flex: none; white-space: nowrap; }
+  .sc-peaks button { padding: 2px 6px; }
+  .sc-peaks button span { display: none; }
+  .sc-sheet:has(.sc-peaks) .sc-sub { display: none; }
+}
+@media (max-width: 640px) {
+  /* a class on a phone: its code over its title, where it is taught under them */
+  .sc-class { grid-template-columns: minmax(0, 1fr); }
+  .sc-class .sc-where { text-align: left; }
+  .sc-class .sc-blurb, .sc-class .sc-meta { grid-column: 1; }
+}
+
+/* ---------- the counselor's card: the real places to look for work (counselorTalk.js) ---------- */
+
+#sc-links {
+  position: fixed;
+  right: 16px;
+  top: 92px;
+  z-index: 14;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100vh - 360px);
+  overflow-y: auto;
+  padding: 12px 16px 8px;
+  animation: panel-in 0.25s ease-out;
+  user-select: text;
+}
+#sc-links h3 { margin: 0 0 6px; font-size: 21px; }
+#sc-links ul { list-style: none; margin: 0; padding: 0; }
+#sc-links li { margin: 0 0 8px; }
+#sc-links a { font-weight: bold; color: var(--sc-teal-dark); }
+#sc-links li span { display: block; font-size: 14px; line-height: 1.3; color: var(--ink-faded); }
+#sc-links .sc-links-foot { display: flex; justify-content: flex-end; }
+#sc-links .sc-links-foot button { font: inherit; font-size: 13px; background: none; border: 1px solid var(--parchment-edge); border-radius: 3px; padding: 2px 10px; cursor: pointer; }
+
+/* a peak's bookcase (library.js openCampusShelf): its classes' books, hall by hall */
+.lib-case + .lib-case { margin-top: 18px; }
+.lib-case .lib-ch-n { min-width: 5.5em; }
+
+/* a book's pages from the ten peaks' lessons (books.js / library.js): a lab written up, a problem,
+   a language class's phrasebook, a translation, a listening */
+.lib-box.lib-lab, .lib-box.lib-solve { border-left-color: var(--sc-gold); }
+.lib-lab .lib-box-head, .lib-solve .lib-box-head { color: #7a5a14; }
+.lib-lab-steps { margin: 6px 0; padding-left: 22px; }
+.lib-lab-steps li { margin: 0 0 8px; }
+.lib-lab-steps .lib-check { margin-top: 4px; }
+.lib-lab .lib-think { margin-left: 0; }
+.lib-say { font-size: 0.85em; color: var(--ink-faded); font-weight: normal; }
+.lib-said { margin: 4px 0; font-size: 18px; font-style: italic; }

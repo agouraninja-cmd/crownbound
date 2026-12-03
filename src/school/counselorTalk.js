@@ -3,7 +3,7 @@ import { CONFIG } from '../state/config.js';
 import {
   UNIVERSITY, COUNSELOR, CAMPUSES, RING, MAJORS, PICKING, GEN_ED, DOCTORAL, JOB_HUNT, HALLS, ROOMS,
   majorById, classById, majorsOfCampus, minorOf, degreeOf, pathsOfCampus, careersOf, codeRange, genEdCodes,
-  hallsOfCampus, roomsOfHall, planOf, lessonCount,
+  hallsOfCampus, roomsOfHall, planOf, programOf, lessonCount,
 } from './catalogue.js';
 import {
   school, enroll, heroName, meetProfessor, setMajor, setMinor, dropMinor, beginPhd, leavePhd,
@@ -178,14 +178,16 @@ async function sayList(say, head, items, { and = 'or' } = {}) {
   await say(head);
   let cur = [];
   const line = (xs, last) => `${xs.join(', ')}${last ? '.' : ','}`;
+  // (measured as the last line is said: "a, b or c." — longer than "a, b, c.")
+  const last = (xs) => `${xs.length > 1 ? andList(xs, and) : xs[0]}.`;
   for (let i = 0; i < items.length; i++) {
     const tryIt = [...cur, items[i]];
-    if (line(tryIt, true).length > MAX && cur.length) {
+    if (Math.max(line(tryIt, true).length, last(tryIt).length) > MAX && cur.length) {
       await say(line(cur, false));
       cur = [items[i]];
     } else cur = tryIt;
   }
-  if (cur.length) await say(`${cur.length > 1 ? andList(cur, and) : cur[0]}.`);
+  if (cur.length) await say(last(cur));
 }
 
 // ---------- a long menu, a page at a time ----------
@@ -228,7 +230,8 @@ const twoFloors = (hall) => roomsOfHall(hall).some((r) => ROOMS[r].floor === 1);
 
 // where a class is taught, in a sentence's middle:
 // "in the Balance Room, downstairs in the Counting House on Goldmark"
-function placeOf(classId, here) {
+// (the library's sheets and the librarian say it too)
+export function placeOf(classId, here) {
   const c = classById(classId);
   const room = ROOMS[c?.room];
   if (!room) return `on ${peakName(c?.campus)}`;
@@ -261,10 +264,16 @@ function wayToPeak(there, here) {
 const finishedOf = (book, ids) => ids.filter((id) => finishedClass(book, id));
 
 // The class he should go to next: the first of everything he has taken on that
-// he has not finished. A doctorate's degree attested on his word is done already.
+// he has not finished. A doctorate's degree attested on his word is done already
+// (its general education with it): only what his own major here — a different
+// one — and his minor still ask of him is left. (Attested in his own major, the
+// Graduate College is next, as she told him when he began.)
 function nextClassOf(book) {
-  const attested = book?.phd?.attested ? new Set(degreeOf(book.phd.field)) : null;
-  const plan = planOf(book).filter((id) => !attested?.has(id) || degreeOf(book?.major).includes(id) || minorOf(book?.minor).includes(id));
+  const field = majorById(book?.phd?.field)?.id ?? null;
+  const major = majorById(book?.major)?.id ?? null;
+  const attested = book?.phd?.attested && field ? new Set(programOf(field)) : null;
+  const still = new Set([...(major && major !== field ? programOf(major) : []), ...minorOf(book?.minor)]);
+  const plan = planOf(book).filter((id) => !attested?.has(id) || still.has(id));
   return plan.find((id) => classById(id) && !finishedClass(book, id)) ?? null;
 }
 
@@ -302,7 +311,13 @@ export async function counselorTalk(t, { campus = 'commons', card = () => {} } =
     await say(`Welcome to ${UNIVERSITY.name}${you ? `, ${you}` : ''}! You made it all the way up the Grimfells.`);
     await say('Congratulations on starting this. Most people only talk about learning something new. You came.');
     await say('I’m Maren, the counselor here. Part of my job is making sure nobody gets lost — on the campus or in their studies.');
-    await choose(ctx, false);
+    // a choice he made with another peak's counselor before he met her is his: she asks, never undoes it
+    const had = majorById(school()?.major);
+    if (had || school()?.track === 'gened') {
+      await say(had ? `I see you’ve chosen ${had.name} already. A fine choice.` : 'I see you’ve started with general education already. A fine way to begin.');
+      const r = await say('Would you like to look at it again, or keep it as it is?', { replies: ['Let’s look at it again', had ? fitLabel(`Keep ${had.name}`, 'Keep my major') : 'Keep general education'] });
+      if (r === 0) await choose(ctx, true);
+    } else await choose(ctx, false);
     await say('Sit at any desk in a classroom and your professor will begin. Ask questions any time — just hold V and speak.');
     await say('Write things down, too. Your notebook goes with you — even out of here, into the real world.');
     await say(`${UNIVERSITY.short} is ten campuses on ten peaks, joined by bridges, with a blimp between them. Every one has a counselor.`);
@@ -337,7 +352,7 @@ async function visit(ctx, opening) {
     const items = [
       { label: m ? fitLabel(`Change my major (now ${m.name})`, 'Change my major') : 'I’d like to choose a major', go: () => choose(ctx, true) },
       { label: minor ? fitLabel(`My minor (${minor.name})`, 'My minor') : 'I’d like to add a minor', go: () => minorTalk(ctx) },
-      { label: book?.phd ? 'My doctorate (PhD)' : 'Tell me about a doctorate (PhD)', go: () => phdTalk(ctx) },
+      { label: majorById(book?.phd?.field) ? 'My doctorate (PhD)' : 'Tell me about a doctorate (PhD)', go: () => phdTalk(ctx) },
       ...(paths.length ? [{ label: fitLabel(`How do I become ${andList(roles.slice(0, 2), 'or')}${roles.length > 2 ? '…' : ''}?`, `How do I become ${roles[0]}…?`, 'How do I become a …?'), go: () => pathTalk(ctx) }] : []),
       { label: 'Help me find an internship or a job', go: () => jobTalk(ctx) },
       { label: 'Where do I find…?', go: () => whereTalk(ctx) },
@@ -445,9 +460,11 @@ async function describe(ctx, m) {
 async function settle(ctx, m, changing) {
   const { say } = ctx;
   const was = majorById(school()?.major);
+  const wasMinor = majorById(school()?.minor);
   setMajor(m.id);
   const book = school();
   await say(`${m.name} it is. Wonderful.`);
+  if (wasMinor?.id === m.id) await say('It was your minor, so I’ve taken it off as a minor. A subject is one or the other.');
   const plan = planOf({ major: m.id });
   const kept = finishedOf(book, plan).length;
   if (changing && was && was.id !== m.id) await sayAll(say, `Changing majors keeps every class you’ve finished. ${kept ? `${cap(NUMBER[kept] ?? String(kept))} of them count toward ${m.name} already.` : 'None of them are in this degree yet — but they stay yours.'}`);
@@ -545,7 +562,7 @@ async function minorTalk(ctx) {
     if (r === 2) return;
     if (r === 1) continue;
     setMinor(m.id);
-    await say(`${m.name} is your minor now. Its classes are on your plan, in the catalogue’s Degrees tab.`);
+    await sayAll(say, `${m.name} is your minor now. Its classes are on your plan, in the catalogue’s Degrees tab.`);
     return;
   }
 }
@@ -568,7 +585,7 @@ async function phdTalk(ctx) {
     const degree = degreeOf(f.id);
     const grad = DOCTORAL.classes;
     await sayAll(say, `You’re working toward a ${DOCTORAL.title(fieldName(f))}.`);
-    if (book.phd.attested) await say(`Your degree in ${fieldName(f)} is done — on your word, which is good enough for me.`);
+    if (book.phd.attested) await sayAll(say, `Your degree in ${fieldName(f)} is done — on your word, which is good enough for me.`);
     else await say(`Its degree first: you’ve finished ${finishedOf(book, degree).length} of its ${degree.length} classes.`);
     await sayAll(say, `Then the Graduate College’s four, ${codeRange(grad)}: you’ve finished ${finishedOf(book, grad).length}. The last is your dissertation.`);
     const r = await say('Anything you’d like to change?', { replies: ['How does a PhD work again?', 'Leave the doctorate', 'No — keep going'] });
@@ -619,7 +636,7 @@ async function startPhd(ctx, f) {
     pointAt(ctx, first.id);
     return;
   }
-  const r = await say(`Have you finished a degree in ${fieldName(f)} already — here or anywhere else?`, { replies: ['Yes, I have', 'Not yet'] });
+  const r = await sayAll(say, `Have you finished a degree in ${fieldName(f)} already — here or anywhere else?`, { replies: ['Yes, I have', 'Not yet'] });
   if (r === 0) {
     beginPhd({ field: f.id, attested: true });
     await sayAll(say, `On your word, then — that’s how we do things here. Your doctorate begins with ${first.code}, ${first.title}, ${graduateAt(ctx.here)}.`);
@@ -650,6 +667,10 @@ async function explainJd(ctx) {
   const jdc = degreeOf(jd.id).map(classById).filter(Boolean);
   await sayAll(say, `Here it’s a major of its own, ${jdc.length} classes. They run from ${jdc[0]?.code}, ${jdc[0]?.title}, to ${jdc[jdc.length - 1]?.code}, ${jdc[jdc.length - 1]?.title}.`);
   await say('After it, the bar exam. Ask me “How do I become a lawyer?” and I’ll walk you through every step.');
+  if (majorById(school()?.major)?.id === jd.id) {
+    await say('And it’s your major already, so you’re well on your way.');
+    return true;
+  }
   const r = await say('Would you like it as your major?', { replies: ['Make the J.D. my major', 'Not now'] });
   if (r === 0) {
     await settle(ctx, jd, !!school()?.major);

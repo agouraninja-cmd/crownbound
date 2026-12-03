@@ -127,6 +127,7 @@ try {
       }
       if (typeof k === 'number') await page.keyboard.press(String(k + 1));
       else if (s.asking && typeof k === 'string' && k !== 'enter') {
+        await until(() => document.activeElement?.matches?.('[data-talk-input]'), null, 5000); // (the box takes the quill a moment late)
         await page.keyboard.type(k);
         await page.keyboard.press('Enter');
       } else await page.keyboard.press('Enter');
@@ -174,12 +175,13 @@ try {
   await drive((s) => (/^Welcome to Spanish/.test(s.text) ? 'stop' : usual(s)));
   const before = await body();
   const lineBefore = (await shown())?.text;
-  await page.keyboard.down('KeyW');
-  await wait(1600);
-  await page.keyboard.up('KeyW');
+  // (S: back from the desk — W would walk him into it)
+  await page.keyboard.down('KeyS');
+  await wait(2200);
+  await page.keyboard.up('KeyS');
   await wait(600);
   const after = await body();
-  check(before.mode === 'desk' && after.mode === 'normal', `W stood him up from the desk (${before.mode} → ${after.mode})`);
+  check(before.mode === 'desk' && after.mode === 'normal', `a movement key stood him up from the desk (${before.mode} → ${after.mode})`);
   check(Math.hypot(after.x - before.x, after.z - before.z) > 0.4, `and he walked (${Math.hypot(after.x - before.x, after.z - before.z).toFixed(2)})`);
   check((await talking()) && (await shown())?.text === lineBefore, 'the lesson went on, the same line still before him');
   check(await g(() => window.__game.school.classRoaming()), 'roaming: the keys his (session.js classRoaming)');
@@ -226,6 +228,7 @@ try {
 
   // ---------- 4. translate (right), listen (no voice: shown), translate (wrong, then right) ----------
   check(await g(() => !window.__game.school.classRoaming()), 'typing an answer: the keys are the class’s');
+  await until(() => document.activeElement?.matches?.('[data-talk-input]'), null, 5000);
   await page.keyboard.type('buenos dias');
   await page.keyboard.press('Enter');
   await wait(1200);
@@ -239,7 +242,7 @@ try {
   });
   check(said.some((t) => /^(Right|Exactly right|Yes — well done|That’s it|Good)\. “buenos días”/.test(t)), 'a translation typed without its accent was right');
   check(listenShown === '¿Cómo estás?', `no voice: the sentence to hear is shown instead (${listenShown})`);
-  check(said.some((t) => /^Not quite\. A hint: gra/.test(t)), 'a wrong translation answered with its hint, then tried again');
+  check(said.some((t) => /^Not quite\. A hint: gra/.test(t)), `a wrong translation answered with its hint, then tried again (${said.filter((t) => /Thank you|Not quite|gracias/.test(t)).join(' / ')})`);
   // the rest of lesson 1, and on to lesson 2
   await drive((s) => {
     if (s.replies?.some((x) => /^Start it now/.test(x))) return s.replies.findIndex((x) => /^Start it now/.test(x));
@@ -270,7 +273,11 @@ try {
   check(/Not quite/.test(wrong), `8 is wrong (${wrong})`);
   await page.click('#sc-solve [data-hint]');
   check((await g(() => document.querySelectorAll('#sc-solve [data-hints] li').length)) === 1, 'one hint at a time');
-  await page.click('#sc-solve [data-answer]', { clickCount: 3 });
+  await g(() => {
+    const i = document.querySelector('#sc-solve [data-answer]');
+    i.value = '';
+    i.focus();
+  });
   await page.keyboard.type('7 dollars');
   await page.keyboard.press('Enter');
   await wait(500);
@@ -282,7 +289,10 @@ try {
 
   // ---------- 6. out of the room: the lesson paused, its place kept ----------
   await drive((s) => (/^Now the question you will use/.test(s.text) ? 'stop' : usual(s)));
-  const room = await g(() => window.__game.places.away().classrooms.wren);
+  const room = await g(() => {
+    const c = window.__game.places.away().classrooms.wren;
+    return { box: c.box, y: c.y };
+  });
   const door = { x: room.box.minX + 2.6, z: room.box.maxZ + 1.4 };
   await g(([d, y]) => {
     window.__game.player.leaveDesk?.();

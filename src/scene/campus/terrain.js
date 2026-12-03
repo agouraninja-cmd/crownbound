@@ -108,19 +108,21 @@ export const PADS = [
   P('belvedere', [32, 48, 26, 41], { y: 0, sink: 2.6, ground: 'paving' }),
   // the halls on the lower level, off the landing halfway down the grand stair
   P('landing', [-8, 8, 33, 37], { y: -3, rail: 'balustrade', sink: 1.6, ground: 'paving' }),
-  P('studies-walk', [-20, -8, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
-  P('studies', [-40, -20, 24, 40], { y: -3, sink: 2.0, ground: 'site' }),
-  P('commerce-walk', [-44, -40, 29, 33], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
-  P('commerce', [-58, -44, 22, 38], { y: -3, sink: 2.2, ground: 'site' }),
+  // the west terrace (Highstrand Commons): the Agora and, at its west end, the Herald House
+  P('west', [-61, -8, 16, 39], { y: -3, sink: 2.0, ground: 'paving' }),
+  P('herald-south', [-61, -46, 39, 48], { y: -3, sink: 2.2, ground: 'paving' }), // the Herald House's stair and its foot
   P('greenhouse-walk', [8, 14, 33, 37], { y: -3, face: 'bank', rail: 'growth', sink: 1.3, ground: 'paving' }),
-  P('greenhouse', [14, 30, 28, 43], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'garden' }),
-  // the gate's terrace, at the head of the road
+  // the south-east terrace: the Hall of Natural Sciences, its glasshouse, and the sky dock
+  P('greenhouse', [14, 32, 28, 43], { y: -3, rail: 'balustrade', sink: 2.0, ground: 'garden' }),
+  P('greenhouse-south', [15, 48, 43, 60], { y: -3, rail: 'balustrade', sink: 2.4, ground: 'paving' }),
+  // the theater's terrace: one level with the gate's plaza
+  P('theater', [-46, -15, 39, 63], { y: -6, sink: 2.4, ground: 'paving' }),
   P('gate', [-15, 15, 43, 63], { y: -6, sink: 2.4, ground: 'paving' }),
   // the Scriptorium — the Hall of English — on its platform west of the lawn, and the terrace off its west end
   P('scriptorium', [-52, -22, -18, 16], { y: 3, sink: 3.4, ground: 'court' }),
   P('scriptorium-west', [-60, -52, 2, 16], { y: 3, sink: 3.4, ground: 'court' }),
   // the Observatory's knob of rock, north of the Hall
-  P('knob', [30, 48, -47, -33], { y: 8, face: 'rock', sink: 4.5, ground: 'site' }),
+  P('knob', [30, 61, -51, -33], { y: 8, face: 'rock', sink: 4.5, ground: 'paving' }), // the Atheneum's knob
 ];
 
 // The stairs, each a ramp (floors.js) with steps drawn on it. The ground under
@@ -133,7 +135,7 @@ export const STAIRS = [
   S('grand-lower', [-4, 4, 37, 43], 'z', -3, -6, { steps: 8, grand: true, landing: true }), // the gate up to the landing
   S('grand-upper', [-4, 4, 27, 33], 'z', 0, -3, { steps: 8, grand: true, landing: true }), // the landing up to the avenue
   S('scriptorium', [-22, -16, -3, 1], 'x', 3, 0, { steps: 8, landing: true }), // the lawn up to the Scriptorium
-  S('belvedere', [27, 32, 35, 39], 'x', -3, 0, { steps: 7 }), // the Belvedere's own way down to the Greenhouse
+  S('belvedere', [34, 38, 41, 46], 'z', 0, -3, { steps: 7 }), // the Belvedere's own way down to the dock's terrace
   S('observatory', [37, 41, -33, -20], 'z', 8, 0, { steps: 19, viaduct: true, landing: true }), // over the gorge, up to the knob
   S('falls-climb', [-8, 2, -46, -44], 'x', FALLS_TOP.y, FORK.y, { steps: 15, rock: true, landing: true }), // cut up the crag's face from the fork
 ];
@@ -150,7 +152,8 @@ const STAIR_PADS = STAIRS.filter((s) => !s.viaduct).map((s) => ({ id: `stair:${s
 // pads on one level that are one piece of ground, whatever pads they are laid out in
 const TAGS = {
   main: ['lawn', 'avenue', 'east-walk', 'hall', 'bridge-walk', 'belvedere'],
-  lower: ['landing', 'studies-walk', 'studies', 'commerce-walk', 'commerce', 'greenhouse-walk', 'greenhouse'],
+  lower: ['landing', 'west', 'herald-south', 'greenhouse-walk', 'greenhouse', 'greenhouse-south'],
+  gate: ['gate', 'theater'],
   scriptorium: ['scriptorium', 'scriptorium-west'],
 };
 for (const [tag, ids] of Object.entries(TAGS)) for (const p of PADS) if (ids.includes(p.id)) p.tag = tag;

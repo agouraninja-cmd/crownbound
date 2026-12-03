@@ -251,6 +251,19 @@ export const CONFIG = {
       'village-hollin': { walk: 8, ride: 3.5 },
       'hollin-campus': { walk: 22, ride: 7 },
     },
+    // Between the ten peaks of Highstrand (the owner, 2026-12-03: "you will take a
+    // blimp to get to each one of them … Kind of like a bus, you have to pay 10
+    // coin to use the blimp. So create bridges or walkways to go from campus to
+    // campus"). The blimp flies from any peak's dock to any other for a fare —
+    // speed and comfort, never virtue (the sacred rule); the flight is told on the
+    // peaks map for `seconds`. The bridges join each peak to its two neighbours
+    // round the ring, and are free: walking to the sky gate at a bridge's middle
+    // crosses it (a short fade of `crossing` seconds).
+    blimp: { fare: 10, seconds: 6 },
+    bridge: { crossing: 1.6 },
+    // how many peaks are kept built at once (the one he is on and the most recent others):
+    // a peak is heavy, so the rest are let go (dispose()) and built again when next wanted
+    keepPeaks: 3,
   },
 
   // Mouse feel: camera radians per counted mouse pixel. The chosen feel is a

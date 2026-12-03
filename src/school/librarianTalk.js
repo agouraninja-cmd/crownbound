@@ -1,5 +1,6 @@
 import { runTalk } from '../ui/talk.js';
-import { classById, ROOMS, HALLS } from './catalogue.js';
+import { classById, CAMPUSES, campusOfClass } from './catalogue.js';
+import { fit, placeOf } from './counselorTalk.js';
 import { loadBook, currentClass, nextChapter, furtherFor } from './books.js';
 import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
@@ -15,7 +16,15 @@ import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../s
 //   librarianTalk(t) → Promise<point | null>   the script itself, for runTalk (talk.js)
 //   talkWithLibrarian({ onVoice }) → Promise<point | null>   the same, run in the speech box
 //   point: where he sent the player — a shelf id ('cs101' … 'cs303', 'further'),
-//          'carrel', 'computer' — or null (main.js may waymark it)
+//          'carrel', 'computer', or 'campus:<peak>' for a book kept in another
+//          peak's bookcase — or null (main.js may waymark it)
+//
+// What to read next follows his whole plan — his major, general education,
+// his minor and his doctorate (books.js currentClass). This library shelves the
+// books of Computer Science, Software Engineering and English (the classes the
+// building was raised with: campus/library.js); every other class's book
+// stands in the bookcase of its own peak (peaks/kit.js, shelf 'campus:<id>'),
+// and he says so.
 //   librarianLines() → Promise: the lines he would say, for the suite to measure
 //
 // What he should read next names a chapter, and a class's lessons are fetched
@@ -27,9 +36,27 @@ export const LIBRARIAN = { name: 'Aldous Penn', short: 'Aldous', title: 'the lib
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
+// the classes whose shelves stand in this library (campus/library.js: CS's ten, SE's six, English's ten)
+export const onOurShelves = (id) => /^(cs|se|eng)\d/.test(String(id ?? '')) && !!classById(id);
+// the class he is on, by his major, minor and doctorate
+const classNow = (done, book) =>
+  currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null, minor: book?.minor ?? null, phd: book?.phd ?? null });
+// every line said within the speech box (a long title is said over two)
+const fitted = (lines) => lines.flatMap((l) => fit(l));
+// where a class's book is: here, or in its peak's bookcase
+function shelfOf(cid) {
+  const c = classById(cid);
+  if (onOurShelves(cid)) return { lines: [`The ${c.code} shelf — every class here has its own, marked with its number. Its book is “${c.title}”.`], point: cid };
+  const peak = campusOfClass(cid);
+  return {
+    lines: [`The ${c.code} book, “${c.title}”, isn’t kept here. It stands in the bookcase on ${CAMPUSES[peak]?.name ?? 'its own peak'}.`, 'Each peak keeps the books of the classes taught there. This library holds Computer Science, Software Engineering and English.'],
+    point: `campus:${peak}`,
+  };
+}
+
 // what to read next, by how far he has got: { lines, point } — once that class's book is in
 export async function readNext({ done = lessonsDone(), book = school() } = {}) {
-  const cid = currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
+  const cid = classNow(done, book);
   if (!cid) {
     return {
       lines: ['You’ve heard every class there is! Re-read the books you liked best — they read differently the second time.', 'Then try the further-reading shelf. Those books are free online, and they never run out.'],
@@ -39,36 +66,48 @@ export async function readNext({ done = lessonsDone(), book = school() } = {}) {
   const b = await loadBook(cid);
   const i = nextChapter(cid, done);
   const ch = b?.chapters[i ?? 0];
+  const where = shelfOf(cid);
   if (!ch) {
     // (its book would not come just now: he can still say which shelf)
     const c = classById(cid);
-    return { lines: [`The ${c.code} shelf has your next book, “${c.title}”. Start where you left off.`], point: cid };
+    if (!onOurShelves(cid)) return { lines: fitted(where.lines), point: where.point };
+    return { lines: fitted([`The ${c.code} shelf has your next book, “${c.title}”. Start where you left off.`]), point: cid };
   }
   const lines = [];
   if (!done.length) {
     lines.push(`Start with the ${b.code} book, chapter 1: “${ch.title}”. A few pages, and you’ll know your way in.`);
-    const hall = HALLS[ROOMS[classById(cid)?.room]?.hall]?.name ?? 'the Hall of Computer Science';
-    lines.push(`Then hear it in class too — ${b.author} teaches it in ${b.room}, in ${hall}.`);
+    if (!onOurShelves(cid)) lines.push(where.lines[0]);
+    const taught = `${b.author} teaches it ${placeOf(cid, 'commons')}.`;
+    lines.push(taught.length <= 91 ? `Then hear it in class too. ${taught}` : taught);
   } else {
     lines.push(`Chapter ${ch.n} of the ${b.code} book: “${ch.title}”.`);
     lines.push(`Read it before ${b.author.replace(/^Professor \S+ /, 'Professor ')} teaches it, and the lesson will feel easy.`);
+    if (!onOurShelves(cid)) lines.push(where.lines[0]);
     const f = furtherFor(cid)[0];
     if (f) lines.push(`And for home: ${f.title}, on the further-reading shelf. It goes well with ${b.code}.`);
   }
-  return { lines, point: cid };
+  return { lines: fitted(lines), point: where.point };
 }
 
 // where to find a thing: { replies, answers: [{ lines, point }] }
 function whereTo() {
   const book = school();
-  const cid = currentClass({ done: lessonsDone(), resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
+  const cid = classNow(lessonsDone(), book);
   const c = cid ? classById(cid) : null;
+  const here = c ? shelfOf(cid) : null;
   return {
-    replies: [c ? `The book for ${c.code}` : 'The class books', 'Real books to read at home', 'A quiet place to study', 'A computer and a printer'],
+    replies: [c ? `The book for ${c.code}` : 'The class books', 'Another peak’s books', 'Real books to read at home', 'A quiet place to study', 'A computer and a printer'],
     answers: [
       c
-        ? { lines: [`The ${c.code} shelf — every class has its own, marked with its number. Its book is “${c.title}”.`], point: cid }
-        : { lines: ['Every class has its own shelf, marked with its number. You’ve heard them all — read any you like.'], point: 'further' },
+        ? { lines: fitted(here.lines), point: here.point }
+        : { lines: ['Every class here has its own shelf, marked with its number. You’ve heard them all — read any you like.'], point: 'further' },
+      {
+        lines: [
+          'This library shelves Computer Science, Software Engineering and English. Each peak keeps its own classes’ books.',
+          'Look for the bookcase in a hall on any peak. Every book is the class itself: a chapter a lesson.',
+        ],
+        point: null,
+      },
       { lines: ['The further-reading shelf. Every book on it is free online — open one and it goes home with you.'], point: 'further' },
       { lines: ['The carrels — the little desks with lamps. Sit at one and I’ll quiz you on what you’ve heard in class.'], point: 'carrel' },
       { lines: ['The computers are along the wall, with the printers beside them. Write, run, print — then take it from the tray.'], point: 'computer' },
@@ -98,7 +137,9 @@ export async function librarianTalk(t) {
   if (meetProfessor('librarian')) {
     await t.say('The librarian', `Welcome to ${LIBRARY.name}${you ? `, ${you}` : ''}! Mind the mist on the steps — the falls never stop.`);
     await say(`I’m ${LIBRARIAN.name}, the librarian. If it’s written down anywhere, I can help you find it.`);
-    await say('Every class has a shelf here. Its book is the class itself — each lesson a chapter, to read before or after.');
+    await say('Every class has a book: the class itself, each lesson a chapter, to read before or after.');
+    await say('Computer Science, Software Engineering and English are shelved here.');
+    await say('Each of the other peaks keeps its books in a bookcase of its own.');
     await say('The carrels are for studying. Sit at one and I’ll quiz you on what you’ve heard in class — a few quick cards.');
     await say('The computers are yours to use: write code, build a page, write a letter. Press Print, collect it from the tray.');
     await say('And the further-reading shelf holds real books and courses, free online — to take into the real world.');

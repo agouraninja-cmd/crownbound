@@ -289,7 +289,8 @@ export function buildCampus({ clock, horse = null } = {}) {
   buildPlatform(g, {
     x0: 48, x1: 60, z0: -20, z1: 18, floors, colliders, boxes, rng,
     rails: [
-      { axis: 'z', at: 60, a0: -20, a1: 18, side: 1 },
+      { axis: 'z', at: 60, a0: -20, a1: -2.75, side: 1 }, // (the east bridge leaves between these two: commons.js)
+      { axis: 'z', at: 60, a0: 0.75, a1: 18, side: 1 },
       { axis: 'x', at: -20, a0: 48, a1: 60, side: -1 },
       { axis: 'x', at: 18, a0: 48, a1: 60, side: 1 },
     ],
@@ -311,7 +312,8 @@ export function buildCampus({ clock, horse = null } = {}) {
     vineStrands.push(...drape([px - 1.6, pz + 2.7], [px + 1.6, pz + 2.7], 3.0, [0, 1], { every: 0.3, len: [0.5, 1.8], rng, gaps: 0.1 }));
     bench(g, colliders, px + 0.8, pz, Math.PI / 2);
     // and ivy down the platform's outer parapet, over the drop
-    vineStrands.push(...drape([60.3, -19], [60.3, 17], 0.9, [1, 0], { every: 0.6, len: [1.5, 5], rng, gaps: 0.45 }));
+    vineStrands.push(...drape([60.3, -19], [60.3, -3.2], 0.9, [1, 0], { every: 0.6, len: [1.5, 5], rng, gaps: 0.45 }));
+    vineStrands.push(...drape([60.3, 1.2], [60.3, 17], 0.9, [1, 0], { every: 0.6, len: [1.5, 5], rng, gaps: 0.45 }));
   }
 
   // ---------- the gate: the gatehouse on its terrace at the head of the road ----------
