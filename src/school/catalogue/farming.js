@@ -1,43 +1,436 @@
 // Greenmantle, the Farming & Agriculture Campus — the College of Agriculture.
 //
-// STILL TO BE WRITTEN: an empty stub until its designer fills it in. What
-// belongs in this file, by the Ten Peaks' plan (2026-12-03):
+// Terraced fields, a great barn, a glasshouse, a windmill and machine shed.
+// Three halls: the Great Barn (animals, and the big picture upstairs), the
+// Glasshouse (soil, crops, horticulture and sustainable growing) and the Mill
+// and Machine Shed (engineering and technology, the test kitchen, and the
+// counting loft for agribusiness). Seven rooms, thirty-six classes, eight
+// degrees and two roads: the veterinarian's and the farmer's.
 //
-// THE CORE is the five shared AG classes below.
+// The five shared AG classes (ag101–ag104, ag201) are hosted here for the other
+// peaks. Every class carries `outline` (its four lessons' titles); every room
+// carries `exhibits` and `people` for the builders and the lesson writers.
 //
-// MAJORS (id · name · code prefix · its own classes)
-//   agscience      Agricultural Science                                  AGSC   3
-//   animalscience  Animal Science & Livestock Production                 ANSC   4
-//   cropscience    Crop Science & Agronomy                               CROP   4
-//   agribusiness   Agribusiness & Agricultural Economics                 AGBU   4
-//   ageng          Agricultural Engineering & Technology                 AGEN   4 — an engineering
-//                                                                               degree taught here:
-//                                                                               `also: ['engineering']`
-//   horticulture   Horticulture                                          HORT   4
-//   sustainableag  Sustainable Agriculture & Environmental Management    SUST   4
-//   foodscience    Food Science & Technology                             FOOD   4
-//
-// SHARED CLASSES whose home is this file. Other peaks' degrees may name them by id, so each
-// is written here with exactly this id, code and title (scripts/catalogue-check.mjs holds the
-// list, REGISTRY, and checks it):
-//   ag101 Intro to Agriculture · ag102 Soil Science · ag103 Plant Science ·
-//   ag104 Animal Science · ag201 Agricultural Economics
-//
-// PATHS: the roads to a licensed profession that begin on this peak, if any (one to three).
-//
-// BUDGET: about 36 classes, 6–7 rooms.
-//
-// The shape of a data file, and the rules every one keeps to, are written at the top of
-// ../catalogue.js; `node scripts/catalogue-check.mjs farming` checks this file.
+// The shape of a data file is written at the top of ../catalogue.js;
+// `node scripts/catalogue-check.mjs farming` checks this one.
 
 export const CAMPUS = 'farming';
 
-export const HALLS = {};
+export const HALLS = {
+  barn: { name: 'the Great Barn', short: 'the Great Barn', subject: 'Animal Science & Agriculture',
+    look: 'A vast timber barn with a deep hayloft door, a stone silo and whitewashed paddock fences stepping down the terraces.' },
+  glass: { name: 'the Glasshouse', also: 'the Hall of Growing', short: 'the Glasshouse', subject: 'Soil, Crops & Horticulture',
+    look: 'A long glass house on a stone footing: iron ribs, a vented roof, climbing vines inside and seed beds visible through every pane.' },
+  mill: { name: 'the Mill & Machine Shed', short: 'the Mill', subject: 'Engineering, Food & Agribusiness',
+    look: 'A stone windmill with turning sails beside a high machine shed, a copper-roofed test kitchen and a counting loft under the mill’s eaves.' },
+};
 
-export const ROOMS = {};
+export const ROOMS = {
+  brannock: {
+    name: 'the Calving Stalls', hall: 'barn', floor: 0, lab: 'livestock',
+    labNote: 'Straw-bedded stalls with a calf and two ewes, a milking stand with a steel pail, a feed bench of hay, grain and minerals, and a stable hand at work.',
+    stations: ['the demonstration table', 'the stalls', 'the feed bench'],
+    teacher: { name: 'Professor Tobias Brannock', short: 'Professor Brannock', woman: false, subject: 'Agriculture & Animal Science',
+      about: 'Teaches the first look at agriculture and all of animal science. Grew up on a family dairy and worked as a herd technician before he taught.',
+      hello: 'I grew up on a dairy, so I still check on a calf before my email. Here you will learn how animals eat, breed, stay well and earn their keep.' },
+    exhibits: [
+      { name: 'the feed bench', text: 'A cow has four stomach compartments, and the first, the rumen, is a fermenting vat of microbes. They turn grass and hay, which people cannot digest, into energy the cow can use.' },
+      { name: 'the milking stand', text: 'A modern dairy cow gives roughly seven or eight gallons a day. She only makes milk after having a calf, so a dairy herd is really a herd of mothers.' },
+      { name: 'the calf hutch', text: 'A newborn calf is born with almost no antibodies. Colostrum, the mother’s first milk, supplies them, and it works best in the first few hours of the calf’s life.' },
+    ],
+    people: [
+      { name: 'Dessa', title: 'the stable hand', woman: true, at: 1,
+        lines: ['I check this calf every few hours. A calf that stops nursing is telling you something is wrong, and you want to hear it early.',
+          'Slow and quiet is the whole trick. Animals can feel a rushed person, and a calm one makes everyone safer.'] },
+      { name: 'Marcus', title: 'the herd technician', woman: false, at: 2,
+        lines: ['I weigh this feed by the scoop and write it down. Too little and she loses weight. Too much is money wasted and can make her sick.',
+          'Good herds are run on numbers: weights, feed, milk, dates. The records tell me who needs help before she shows it.'] },
+    ],
+  },
+  obiora: {
+    name: 'the Soil & Seed Room', hall: 'glass', floor: 0, lab: 'soil',
+    labNote: 'A glass-walled bench room with a soil pit cut open to show its layers, jars and sieves for sorting soil, seed trays under grow lights, and an assistant at a microscope.',
+    stations: ['the demonstration table', 'the soil pit', 'the seed trays'],
+    teacher: { name: 'Professor Adaeze Obiora', short: 'Professor Obiora', woman: true, subject: 'Soil & Crop Science',
+      about: 'Teaches soil science, plant science and crop production. Spent years digging and mapping farm soils for a conservation district.',
+      hello: 'I used to dig soil pits for a living. I teach soil, plants and crops, and I will make you get your hands dirty. Everything grows from here.' },
+    exhibits: [
+      { name: 'the soil profile', text: 'Dig down and soil comes in layers called horizons. The dark top layer is rich in organic matter, and nature can take hundreds of years to build a single inch of it.' },
+      { name: 'the sieve set', text: 'Soil is sorted by particle size: sand is the coarsest, silt is in the middle and clay is finer than flour. A mix of all three, called loam, is what most crops like best.' },
+      { name: 'the seed trays', text: 'A seed holds a tiny plant and a packed lunch. It needs only water, air and the right warmth to wake up, which is why a seed can sit in a packet for years.' },
+    ],
+    people: [
+      { name: 'Tomas', title: 'the soil technician', woman: false, at: 1,
+        lines: ['Squeeze a damp handful and roll it. If it makes a ribbon, there is clay in it. That feel test tells a farmer a lot in ten seconds.',
+          'I take soil samples from a whole field and mix them. One scoop could lie about the field. Fifteen scoops tell the truth.'] },
+      { name: 'Imani', title: 'the graduate assistant', woman: true, at: 2,
+        lines: ['I am timing how fast these seeds sprout at different temperatures. Farmers use that to choose a planting date.',
+          'Tiny details matter. A seed planted too deep may never reach the light, and one planted too shallow may dry out.'] },
+    ],
+  },
+  valdivieso: {
+    name: 'the Potting Gallery', hall: 'glass', floor: 1, lab: 'greenhouse',
+    labNote: 'A glass loft of benches: a grafting bench with knives and tape, a misting bed of cuttings, racks of tomato and pepper seedlings, and a nursery assistant at work.',
+    stations: ['the demonstration table', 'the grafting bench', 'the mist bed'],
+    teacher: { name: 'Professor Lucia Valdivieso', short: 'Professor Valdivieso', woman: true, subject: 'Horticulture & Sustainable Growing',
+      about: 'Teaches horticulture and the ecology of the farm. Ran a plant nursery for twenty years and still cannot walk past a sick plant without checking it.',
+      hello: 'I ran a plant nursery for twenty years. I teach how to grow plants well and how to farm so the land stays alive. I notice every drooping leaf.' },
+    exhibits: [
+      { name: 'the grafting bench', text: 'Grafting joins a cutting, the scion, onto a rooted plant, the rootstock. The thin green cambium layers must touch. Nearly every apple tree is grafted, because apple seeds do not grow true.' },
+      { name: 'the mist bed', text: 'A cutting has no roots, yet its leaves lose water. Fine mist keeps it from drying out until roots form. A rooted cutting is a clone: an exact copy of its parent plant.' },
+      { name: 'the seedling rack', text: 'Seedlings grown indoors are tender. Growers harden them off, putting them outside a little longer each day for a week or so, so wind and sun do not shock them.' },
+    ],
+    people: [
+      { name: 'Odalys', title: 'the nursery assistant', woman: true, at: 1,
+        lines: ['I cut at a slant and bind the join tight with tape. A sloppy cut means the two halves never knit, and a month of work dies.',
+          'Grafted trees are how you get the exact apple you love. Plant the seed instead and you get a surprise, usually a sour one.'] },
+      { name: 'Finn', title: 'the greenhouse tech', woman: false, at: 2,
+        lines: ['I check the mist timers and the vents every morning. A glasshouse can go from perfect to cooked in an hour on a sunny day.',
+          'Water on the leaves at night invites mold. Most of growing under glass is controlling light, heat and humidity.'] },
+    ],
+  },
+  eidsvaag: {
+    name: 'the Machine Shed', hall: 'mill', floor: 0, lab: 'workshop',
+    labNote: 'A high shed with a cutaway diesel engine on a frame, a tractor’s hydraulic hitch on stands, a tabletop irrigation model with a pump, and a mechanic at the workbench.',
+    stations: ['the demonstration table', 'the engine frame', 'the irrigation model'],
+    teacher: { name: 'Professor Henrik Eidsvaag', short: 'Professor Eidsvaag', woman: false, subject: 'Agricultural Engineering',
+      about: 'Teaches farm machines, water and the new technology of farming. Ran the service department at an equipment dealer, and is still happiest with grease on his hands.',
+      hello: 'I ran a farm equipment shop for years. I teach machines, water and the technology of modern farming. Wear your boots, we get dirty here.' },
+    exhibits: [
+      { name: 'the cutaway engine', text: 'A four-stroke engine repeats intake, compression, power and exhaust. A diesel has no spark plug: it squeezes the air until it is hot enough to ignite the fuel by itself.' },
+      { name: 'the three-point hitch', text: 'A tractor’s hitch has two lower arms and a top link. Hydraulics raise the tool, and the pull of a plow shifts weight onto the rear wheels, which gives the tractor more grip.' },
+      { name: 'the irrigation model', text: 'Drip irrigation puts water slowly at the roots through small emitters. Compared with spraying the whole field, it often uses far less water and keeps leaves dry.' },
+    ],
+    people: [
+      { name: 'Ruth', title: 'the shop mechanic', woman: true, at: 1,
+        lines: ['I read an engine by sound first. A new knock or a change in the exhaust tells me where to look before I pick up a wrench.',
+          'On a farm a breakdown in planting season costs a day of work you cannot get back. Maintenance is cheaper than a repair.'] },
+      { name: 'Dev', title: 'the irrigation technician', woman: false, at: 2,
+        lines: ['I am matching the pump to the pipes. Pumps push water, pipes fight back with friction, and the design lives where the two balance.',
+          'Soil moisture sensors tell the system when to water. Watering by the calendar wastes water on rainy weeks.'] },
+    ],
+  },
+  nagarajan: {
+    name: 'the Test Kitchen', hall: 'mill', floor: 0, lab: 'kitchen',
+    labNote: 'A bright steel kitchen with ovens, a pressure canner and rack of jars, a pH meter and probe thermometers, and a tasting table with score sheets and a lab technician.',
+    stations: ['the demonstration table', 'the canning bench', 'the tasting table'],
+    teacher: { name: 'Professor Priya Nagarajan', short: 'Professor Nagarajan', woman: true, subject: 'Food Science',
+      about: 'Teaches how food is made, kept and kept safe. Developed snack products for a food company before turning to teaching, and tastes everything twice.',
+      hello: 'I developed snack foods for a living, and I taste everything twice. I teach how food is made, kept safe and made delicious. Aprons on.' },
+    exhibits: [
+      { name: 'the pressure canner', text: 'Low-acid foods like beans and meat must be canned under pressure, at about 240°F. Plain boiling water cannot kill botulism spores, and a sealed jar is the perfect place for them to grow.' },
+      { name: 'the pH meter', text: 'Acidity decides how a food is preserved. Below a pH of about 4.6, the botulism germ cannot grow, which is why pickles and fruit can be safely canned in a simple boiling-water bath.' },
+      { name: 'the tasting table', text: 'Food companies run blind tastings. Samples carry random three-digit codes so a label or a brand cannot sway the taster, and results are scored on paper before anyone talks.' },
+    ],
+    people: [
+      { name: 'Joon', title: 'the lab technician', woman: false, at: 1,
+        lines: ['I log the temperature of every jar. If a canner does not hold its temperature for the full time, the batch is not safe, no matter how it looks.',
+          'The scary germs do not smell bad or change the look of food. That is why we measure instead of trusting our noses.'] },
+      { name: 'Beatriz', title: 'the pastry student', woman: true, at: 2,
+        lines: ['I am testing three versions of the same cookie with less sugar. Sugar does more than sweeten: it changes browning, spread and shelf life.',
+          'Every change has a trade-off. Food science is learning what each ingredient is really doing.'] },
+    ],
+  },
+  dunmore: {
+    name: 'the Counting Loft', hall: 'mill', floor: 1,
+    stations: ['the demonstration table', 'the price board'],
+    teacher: { name: 'Professor Walter Dunmore', short: 'Professor Dunmore', woman: false, subject: 'Agricultural Economics & Business',
+      about: 'Teaches the money side of farming. Grew up on a grain farm and spent years as a farm lender, so he has seen what good books can save.',
+      hello: 'I grew up on a grain farm and then lent money to farmers. I teach the business side, because most farms fail on paper before they fail in the field.' },
+    exhibits: [
+      { name: 'the price board', text: 'Farm prices are set by supply and demand at markets and exchanges. A futures contract lets a farmer lock in a price months before harvest, which protects against a fall.' },
+      { name: 'the farm ledger', text: 'A farm can be rich on paper and poor in cash. Land and equipment may be worth millions, but the bills for seed, fuel and wages still have to be paid in money.' },
+    ],
+    people: [
+      { name: 'Nell', title: 'the farm loan officer', woman: true, at: 1,
+        lines: ['When a farmer asks for a loan I want the records first. Cash flow, not just land value, tells me if the loan can be paid back.',
+          'The best borrowers know their cost of production to the penny. They know what a bushel really costs them to grow.'] },
+    ],
+  },
+  alapai: {
+    name: 'the Hayloft', hall: 'barn', floor: 1,
+    stations: ['the demonstration table', 'the farm map', 'the watershed model'],
+    teacher: { name: 'Professor Kekoa Alapai', short: 'Professor Alapai', woman: false, subject: 'Agricultural Systems & Sustainability',
+      about: 'Teaches how the whole farm fits together: research, policy, water, and the food system. Grew up on a small family farm and then worked as a county extension agent.',
+      hello: 'I was a county extension agent, the person farmers call with their problems. I teach how it all fits together: land, water, policy and people.' },
+    exhibits: [
+      { name: 'the farm map', text: 'A conservation plan starts with a map: fields, soil types, slopes, streams and roads. Where the water runs and where the soil is thin decide what can be planted where.' },
+      { name: 'the watershed model', text: 'Rain falls on every field in a watershed and runs downhill to one stream. Strips of grass and trees along the water, called buffers, slow runoff and catch soil before it washes away.' },
+    ],
+    people: [
+      { name: 'Hana', title: 'the extension educator', woman: true, at: 1,
+        lines: ['I work with farmers on small changes: a buffer strip here, a cover crop there. The little ones add up across a whole watershed.',
+          'Good conservation is practical. If it does not pay or fit a farmer’s life, it will not last, however good the idea.'] },
+    ],
+  },
+};
 
-export const CLASSES = [];
+export const CLASSES = [
+  // —— the Calving Stalls (brannock)
+  { id: 'ag101', code: 'AG 101', title: 'Intro to Agriculture', level: 'basic', room: 'brannock', needs: [],
+    outline: ['Where food comes from: the farm-to-plate chain', 'Crops, livestock and the many kinds of farm', 'Weather, land and water: what limits a farm', 'Careers and paths in agriculture'],
+    blurb: 'A first tour of how food, fiber and fuel are really made: the crops, the animals, the people and machines, the money, and the many ways to work in agriculture.',
+    learn: ['Name the main kinds of farming and what each produces', 'Follow one food from the field to your plate', 'Explain what limits a farm: weather, land, water, money', 'Find the careers and paths that fit you'],
+    world: 'Everyone eats. Knowing how farms work makes you a smarter shopper, a better voter, and gives you a way into a field with many jobs.' },
+  { id: 'ag104', code: 'AG 104', title: 'Animal Science', level: 'basic', room: 'brannock', needs: [],
+    outline: ['The main livestock species and their products', 'Anatomy: how a cow, a pig and a hen differ', 'Breeds and traits: choosing the right animal', 'Handling animals safely and humanely'],
+    blurb: 'The farm animals as animals: cattle, sheep, pigs, poultry and horses. What each is raised for, how their bodies differ, and how to work around them safely.',
+    learn: ['Name the main livestock species and what each provides', 'Compare the bodies and diets of ruminants and others', 'Choose a breed for a purpose', 'Handle animals calmly and safely'],
+    world: 'Animal products feed billions. These basics serve anyone who raises animals, works for a vet, or cares for a pet.' },
+  { id: 'ansc201', code: 'ANSC 201', title: 'Animal Nutrition & Feeding', level: 'intermediate', room: 'brannock', needs: ['ag104'],
+    outline: ['Nutrients and what animals need', 'Ruminant digestion: feeding cattle and sheep', 'Pigs and poultry: feed and efficiency', 'Balancing a ration step by step'],
+    blurb: 'Feed is the biggest cost of raising animals. Learn what animals need, how different species digest, and how to build a ration that is complete and affordable.',
+    learn: ['List the six classes of nutrients and what each does', 'Explain how a rumen differs from a simple stomach', 'Read a feed tag and a feed analysis', 'Balance a simple ration for a cow or a pig'],
+    world: 'A well-fed animal grows, breeds and stays healthy. Feed decisions decide whether a livestock farm makes or loses money.' },
+  { id: 'ansc202', code: 'ANSC 202', title: 'Animal Breeding & Reproduction', level: 'intermediate', room: 'brannock', needs: ['ag104'],
+    outline: ['Genetics for breeders: traits and heritability', 'Heat cycles, breeding and artificial insemination', 'Pregnancy, birth and the newborn', 'Selection and building a breeding plan'],
+    blurb: 'How animals pass on their traits and how herds are managed to reproduce. Learn cycles, breeding methods, birth and care of newborns, and how to plan which animals to breed.',
+    learn: ['Explain heritability and why some traits improve faster', 'Describe a heat cycle and when to breed', 'Plan for birth and the care of newborns', 'Choose parents using records, not just looks'],
+    world: 'Every farm animal begins with a breeding decision. Better choices mean healthier, more productive animals for generations.' },
+  { id: 'ansc301', code: 'ANSC 301', title: 'Animal Health & Welfare', level: 'advanced', room: 'brannock', needs: ['ag104'],
+    outline: ['Signs of a healthy animal and a sick one', 'Vaccines, parasites and herd health programs', 'Biosecurity and disease outbreaks', 'Welfare science and animal ethics'],
+    blurb: 'Keeping animals well before they get sick. Learn to spot illness early, plan vaccines and parasite control, protect a herd from disease, and think about welfare with evidence.',
+    learn: ['Check an animal’s vital signs and body condition', 'Plan a basic vaccination and parasite program', 'Set up simple biosecurity for a farm', 'Judge welfare using science, not just feelings'],
+    world: 'Healthy animals produce more and suffer less. These skills are used by farmers, vet techs and anyone aiming for veterinary school.' },
+  { id: 'ansc302', code: 'ANSC 302', title: 'Livestock Production Systems', level: 'advanced', room: 'brannock', needs: ['ag104'],
+    outline: ['Beef: cow-calf, stocker and feedlot', 'Dairy: housing, milking and milk quality', 'Pork, poultry and egg production', 'Pasture, manure and livestock sustainability'],
+    blurb: 'How whole livestock businesses run: beef, dairy, pigs, poultry and eggs. Compare their systems, costs and risks, and how pasture and manure are managed.',
+    learn: ['Describe the stages of beef and dairy production', 'Compare housing and feeding systems for each species', 'Estimate costs and returns for an enterprise', 'Plan pasture and manure management'],
+    world: 'Animal agriculture is a large part of the food economy. These systems are the jobs and decisions behind the meat, milk and eggs on the shelf.' },
 
-export const MAJORS = [];
+  // —— the Soil & Seed Room (obiora)
+  { id: 'ag102', code: 'AG 102', title: 'Soil Science', level: 'basic', room: 'obiora', needs: [],
+    outline: ['What soil is made of: sand, silt, clay, air, water', 'Reading a soil profile and finding its texture', 'Soil pH, nutrients and organic matter', 'Erosion, compaction and keeping soil alive'],
+    blurb: 'Soil is a living mixture, not just dirt. Learn what it is made of, how to read it, why pH and organic matter matter, and how it is lost or kept.',
+    learn: ['Name the parts of soil and its main layers', 'Find soil texture with the feel test and the jar', 'Explain pH and organic matter', 'Describe erosion and how to prevent it'],
+    world: 'Every crop, lawn and garden depends on soil. Farmers, builders and gardeners all make better decisions when they can read it.' },
+  { id: 'ag103', code: 'AG 103', title: 'Plant Science', level: 'basic', room: 'obiora', needs: [],
+    outline: ['How a plant works: roots, stems, leaves, seeds', 'Photosynthesis, growth and what plants need', 'Seeds, germination and the life cycle', 'Plant families and how to identify them'],
+    blurb: 'How plants live and grow. Learn the parts of a plant and what each does, how photosynthesis feeds them, how seeds sprout, and how crops are grouped and identified.',
+    learn: ['Name the plant parts and what each does', 'Explain photosynthesis in plain words', 'Describe germination and the plant life cycle', 'Tell the main crop families apart'],
+    world: 'Almost all food starts with a plant. This is the base for crop science, gardening, landscaping and food work.' },
+  { id: 'crop201', code: 'CROP 201', title: 'Field Crop Production', level: 'intermediate', room: 'obiora', needs: ['ag103'],
+    outline: ['Corn, soybeans and wheat: how each one grows', 'Planting dates, seeding rates and depth', 'Crop rotation and cover crops', 'Harvest, drying, storage and yield'],
+    blurb: 'How the big field crops are grown, step by step: when and how to plant, rotate and protect them, and how they are harvested, dried and stored.',
+    learn: ['Describe the growth stages of corn, soybeans and wheat', 'Choose a planting date and seeding rate', 'Plan a simple crop rotation', 'Estimate yield and storage needs'],
+    world: 'Grain feeds people and animals worldwide. This is the working knowledge of a farmer or crop adviser.' },
+  { id: 'crop202', code: 'CROP 202', title: 'Soil Fertility & Plant Nutrition', level: 'intermediate', room: 'obiora', needs: ['ag102'],
+    outline: ['The essential plant nutrients and deficiency signs', 'Soil tests and reading a lab report', 'Fertilizer, manure and compost: rates and timing', 'Nutrient plans that protect water'],
+    blurb: 'What plants take from the soil and how to put it back. Learn the nutrients, soil testing, fertilizer math and how to apply just enough without polluting water.',
+    learn: ['Name the main plant nutrients and deficiency signs', 'Read a soil test report', 'Calculate a fertilizer rate from a recommendation', 'Plan nutrients to protect water quality'],
+    world: 'Fertilizer is one of a farm’s biggest costs. Using the right amount saves money and keeps streams and lakes clean.' },
+  { id: 'crop301', code: 'CROP 301', title: 'Integrated Pest Management', level: 'advanced', room: 'obiora', needs: ['ag103'],
+    outline: ['Weeds, insects and diseases: telling them apart', 'Scouting fields and economic thresholds', 'Cultural, biological and chemical controls', 'Pesticide safety, labels and resistance'],
+    blurb: 'Pests cost farmers billions each year. Learn to identify weeds, insects and diseases, scout fields, and combine many controls so chemicals are a last step, not a first.',
+    learn: ['Identify common weeds, insect pests and diseases', 'Scout a field and use an action threshold', 'Combine cultural, biological and chemical controls', 'Read a pesticide label and prevent resistance'],
+    world: 'Crop advisers use IPM every day. It protects yields, cuts costs and keeps farm workers and neighbors safe.' },
+  { id: 'crop302', code: 'CROP 302', title: 'Plant Breeding & Biotechnology', level: 'advanced', room: 'obiora', needs: ['ag103'],
+    outline: ['Heredity and how breeders improve crops', 'Hybrids, selection and field trials', 'Genetic engineering and gene editing, explained', 'Seed business, patents and choosing traits'],
+    blurb: 'How crops are improved. Learn how breeders cross and select plants, run field trials, and how genetic engineering and gene editing work, with the benefits and the debates.',
+    learn: ['Explain how dominant and recessive traits are inherited', 'Describe how a hybrid and a new variety are made', 'Explain genetic engineering and gene editing fairly', 'Weigh a seed choice for traits and cost'],
+    world: 'Better varieties have raised yields for a century. Breeders and seed companies decide what the future’s crops will look like.' },
 
-export const PATHS = [];
+  // —— the Potting Gallery (valdivieso)
+  { id: 'hort201', code: 'HORT 201', title: 'Greenhouse & Nursery Production', level: 'intermediate', room: 'valdivieso', needs: ['ag103'],
+    outline: ['Greenhouse structures: light, heat and ventilation', 'Growing media, water and fertilizer', 'Bedding plants, pots and the nursery calendar', 'Production planning and plant sales'],
+    blurb: 'Growing plants under glass and in containers. Learn how greenhouses control light, heat and water, how potting mixes work, and how a nursery plans a year of crops to sell.',
+    learn: ['Compare greenhouse types and how they are heated and vented', 'Mix and test a growing medium', 'Schedule a bedding plant crop', 'Plan a production calendar for a nursery'],
+    world: 'Greenhouses grow much of the produce and flowers people buy. A small nursery is one of the most approachable ways to start a plant business.' },
+  { id: 'hort202', code: 'HORT 202', title: 'Plant Propagation', level: 'intermediate', room: 'valdivieso', needs: ['ag103'],
+    outline: ['Seed propagation and dormancy', 'Cuttings and rooting hormones', 'Grafting and budding', 'Layering, division and tissue culture'],
+    blurb: 'How to make new plants: from seeds, cuttings, grafts, layers and divisions, and even from a few cells in a lab. Learn which method suits which plant, and practice them.',
+    learn: ['Break seed dormancy and sow seeds correctly', 'Take and root a stem cutting', 'Make a simple graft with a clean cut', 'Choose the right method for a given plant'],
+    world: 'Orchards, nurseries and plant breeders all depend on propagation. It is also a skill any gardener can use right away.' },
+  { id: 'hort301', code: 'HORT 301', title: 'Fruit & Vegetable Production', level: 'advanced', room: 'valdivieso', needs: ['hort201'],
+    outline: ['Market vegetable production, bed by bed', 'Orchard basics: sites, pruning and pollination', 'Berries, vines and small fruits', 'Harvest, postharvest handling and storage'],
+    blurb: 'Growing food for sale. Learn market vegetables, orchard and berry basics, and how harvesting, cooling and storage decide whether a crop is worth money.',
+    learn: ['Plan a market garden with beds and a planting schedule', 'Prune and train a young fruit tree', 'Pick the right crop for a site and climate', 'Cool and store produce to keep it fresh'],
+    world: 'Fresh fruit and vegetables are among the most profitable small-farm crops. Handling after the harvest often matters as much as growing.' },
+  { id: 'hort302', code: 'HORT 302', title: 'Landscape & Turf Management', level: 'advanced', room: 'valdivieso', needs: ['ag103'],
+    outline: ['Turfgrass types and lawn care', 'Landscape design principles and plant choice', 'Planting, pruning and tree care', 'Irrigation, drainage and landscape budgets'],
+    blurb: 'Caring for gardens, lawns and parks. Learn turfgrasses, how to design a landscape, plant and prune well, and how to water and budget for a landscape job.',
+    learn: ['Choose a turfgrass for a climate and a use', 'Sketch a simple landscape plan', 'Plant and prune a tree properly', 'Price a basic landscape maintenance job'],
+    world: 'Landscaping and turf management are large industries. Parks, golf courses, schools and homes all need people who understand plants.' },
+  { id: 'sust201', code: 'SUST 201', title: 'Agroecology & Farm Ecosystems', level: 'intermediate', room: 'valdivieso', needs: ['ag103'],
+    outline: ['Farms as ecosystems: energy and nutrient cycles', 'Biodiversity, pollinators and beneficial insects', 'Soil life: microbes, fungi and worms', 'Designing a diversified farm'],
+    blurb: 'A farm is an ecosystem as well as a business. Learn how energy and nutrients move through it, how living things help or harm crops, and how to design a farm that works with them.',
+    learn: ['Trace nutrient and energy flows on a farm', 'Name beneficial insects and pollinators and what they need', 'Explain how soil life feeds plants', 'Sketch a more diverse farm design'],
+    world: 'Farmers and land managers use ecology to cut costs and protect land. It shapes how much of tomorrow’s food will be grown.' },
+  { id: 'sust202', code: 'SUST 202', title: 'Organic & Regenerative Production', level: 'intermediate', room: 'valdivieso', needs: ['sust201'],
+    outline: ['What organic certification requires', 'Regenerative practices: no-till, cover crops, grazing', 'Composting and building fertility', 'Yields, costs and trade-offs compared'],
+    blurb: 'Growing food in ways that build soil and use fewer inputs. Learn what organic certification requires, how regenerative practices work, and what they cost and return.',
+    learn: ['List the main requirements of organic certification', 'Explain no-till, cover crops and rotational grazing', 'Make and use compost', 'Compare the costs and yields of two systems honestly'],
+    world: 'Organic and regenerative farming are growing markets and ways of life. Knowing the real trade-offs helps you choose well.' },
+
+  // —— the Machine Shed (eidsvaag)
+  { id: 'agen201', code: 'AGEN 201', title: 'Ag Machinery & Power Systems', level: 'intermediate', room: 'eidsvaag', needs: [],
+    outline: ['Engines: gasoline, diesel and how they make power', 'Tractors, drivetrains and hydraulics', 'Tillage, planting and harvesting machines', 'Maintenance, safety and machine costs'],
+    blurb: 'The machines that do the work of a farm. Learn how engines and tractors turn fuel into power, how hydraulics and implements work, and what a machine truly costs to own and run.',
+    learn: ['Explain how a four-stroke diesel engine works', 'Trace power from the engine to the wheels and the hitch', 'Describe how planters and combines do their jobs', 'Estimate an hourly machine cost'],
+    world: 'Modern farms run on machines. Mechanics, dealers and farm managers all need to know how they work and what they cost.' },
+  { id: 'agen202', code: 'AGEN 202', title: 'Soil & Water Engineering', level: 'intermediate', room: 'eidsvaag', needs: ['ag102'],
+    outline: ['Water movement in soil and how to measure it', 'Irrigation systems: sprinkler, drip and pivot', 'Drainage design and erosion control', 'Pumps, pipes and an irrigation schedule'],
+    blurb: 'Getting water to crops, and away from them. Learn how water moves in soil, how irrigation systems are chosen and sized, and how drainage and erosion control are designed.',
+    learn: ['Measure soil moisture and infiltration', 'Compare sprinkler, drip and pivot irrigation', 'Size a pump and pipe for a simple system', 'Make an irrigation schedule from crop needs'],
+    world: 'Irrigation uses most of the fresh water people withdraw worldwide. Efficient designs save water, money and crops in dry years.' },
+  { id: 'agen301', code: 'AGEN 301', title: 'Precision Agriculture Technology', level: 'advanced', room: 'eidsvaag', needs: ['agen201'],
+    outline: ['GPS, guidance and auto-steer', 'Sensors, drones and field maps', 'Variable-rate seeding and fertilizer', 'Farm data, privacy and the cost of technology'],
+    blurb: 'Farming with data. Learn how GPS steers machines, how sensors and drones map a field, how rates of seed and fertilizer vary across it, and when the technology pays for itself.',
+    learn: ['Explain how GPS guidance and auto-steer work', 'Read a yield map or a drone image', 'Plan a variable-rate fertilizer application', 'Judge whether a technology will pay off'],
+    world: 'Precision farming is one of the fastest-growing technology jobs in agriculture, and it can cut waste and protect water.' },
+  { id: 'agen302', code: 'AGEN 302', title: 'Farm Structures & Energy', level: 'advanced', room: 'eidsvaag', needs: [],
+    outline: ['Barns, shops and storage: loads and layouts', 'Ventilation, heating and grain bin management', 'Solar, wind and biogas on the farm', 'Electrical safety and farm energy budgets'],
+    blurb: 'The buildings and energy of a farm. Learn how barns and bins are laid out and ventilated, how grain is stored safely, and how farms use sun, wind and biogas.',
+    learn: ['Lay out a simple barn or shop with sensible loads', 'Plan ventilation for animals or stored grain', 'Compare farm solar, wind and biogas', 'Spot basic electrical hazards on a farm'],
+    world: 'A farm’s buildings and power are major investments. Good design keeps animals comfortable, grain from spoiling and workers safe.' },
+
+  // —— the Test Kitchen (nagarajan)
+  { id: 'food201', code: 'FOOD 201', title: 'Food Processing & Preservation', level: 'intermediate', room: 'nagarajan', needs: [],
+    outline: ['Why food spoils and how to slow it', 'Heat: pasteurizing, canning and cooking', 'Cold and drying: freezing, chilling, dehydrating', 'Fermenting, curing and packaging'],
+    blurb: 'How raw crops and animal products become safe food that keeps. Learn why food spoils and the main ways to stop it: heat, cold, drying, fermenting, curing and packaging.',
+    learn: ['Explain the main causes of food spoilage', 'Choose between water-bath and pressure canning', 'Dry, freeze or ferment a food correctly', 'Match packaging to a food'],
+    world: 'Most of what people eat is processed in some way. The food industry employs millions, and home preservers use the same science.' },
+  { id: 'food202', code: 'FOOD 202', title: 'Food Chemistry & Analysis', level: 'intermediate', room: 'nagarajan', needs: [],
+    outline: ['Water, carbohydrates and sugars in food', 'Proteins, enzymes and what heat does', 'Fats, emulsions and oxidation', 'Measuring pH, moisture and sugar in the lab'],
+    blurb: 'The chemistry inside food. Learn what water, sugars, starches, proteins and fats do when food is mixed, heated and stored, and how to measure them in a lab.',
+    learn: ['Explain why bread rises, sugar browns and eggs set', 'Describe how fats make emulsions and go rancid', 'Measure pH, moisture and sugar content', 'Predict how a change in a recipe changes the result'],
+    world: 'Product developers, bakers and quality labs use food chemistry every day to make food consistent, tasty and stable.' },
+  { id: 'food301', code: 'FOOD 301', title: 'Food Safety & Quality', level: 'advanced', room: 'nagarajan', needs: ['food201'],
+    outline: ['Foodborne illness: the main germs and sources', 'HACCP: the seven principles', 'Sanitation, cleaning and allergen control', 'Food law, recalls and inspections'],
+    blurb: 'Keeping food from making people sick. Learn the main foodborne germs, how HACCP finds and controls hazards, how plants stay clean, and how recalls and inspections work.',
+    learn: ['Name the major foodborne germs and how they spread', 'Write a simple HACCP plan for a food', 'Plan cleaning and allergen control', 'Explain how a recall works'],
+    world: 'Food safety jobs are in steady demand. Every food business needs people who can prevent illness and pass an inspection.' },
+  { id: 'food302', code: 'FOOD 302', title: 'Product Development & Sensory Science', level: 'advanced', room: 'nagarajan', needs: ['food202'],
+    outline: ['From idea to prototype to scale-up', 'Sensory tests: triangle, ranking and preference', 'Labels, nutrition facts and claims', 'Costing, shelf life and launching a product'],
+    blurb: 'How a new food gets to the store. Learn to turn an idea into a recipe, test it with real tasters, write a legal label, set a cost, and prove how long it keeps.',
+    learn: ['Develop a recipe and scale it up', 'Run a triangle test and a preference test', 'Build a basic nutrition label', 'Cost a product and plan its shelf-life test'],
+    world: 'Thousands of new foods launch each year. Developers and sensory scientists decide which ones become the things you buy.' },
+
+  // —— the Counting Loft (dunmore)
+  { id: 'ag201', code: 'AG 201', title: 'Agricultural Economics', level: 'intermediate', room: 'dunmore', needs: [],
+    outline: ['Supply and demand for farm products', 'Costs, returns and breakeven prices', 'Why farm prices swing: weather, trade, storage', 'Risk and the farmer as a price taker'],
+    blurb: 'Economics as it applies to farms. Learn how supply and demand set farm prices, how to find costs and breakeven, and why farmers face so much risk they cannot control.',
+    learn: ['Read supply and demand for a farm product', 'Calculate a cost of production and a breakeven price', 'Explain what makes farm prices swing', 'Describe how farmers manage price and yield risk'],
+    world: 'Farmers, lenders and food companies all make decisions based on these ideas. It is also the base for any agribusiness job.' },
+  { id: 'agbu301', code: 'AGBU 301', title: 'Farm & Ranch Management', level: 'advanced', room: 'dunmore', needs: ['ag201'],
+    outline: ['Goals, resources and a farm business plan', 'Enterprise budgets and gross margin', 'Labor, records and whole-farm analysis', 'Succession and passing on the farm'],
+    blurb: 'Running a farm as a business. Learn to set goals, budget each enterprise, manage labor and records, analyze the whole farm, and plan for passing it to the next generation.',
+    learn: ['Write a farm business plan with goals and resources', 'Build an enterprise budget and find gross margin', 'Keep records that answer real questions', 'Outline a succession plan'],
+    world: 'Most farms are small businesses run by one family. Strong management is usually the difference between the farms that last and those that do not.' },
+  { id: 'agbu302', code: 'AGBU 302', title: 'Commodity Markets & Marketing', level: 'advanced', room: 'dunmore', needs: ['ag201'],
+    outline: ['Cash markets, basis and the futures idea', 'Hedging with futures and options', 'Marketing plans and contracts', 'Direct sales, pricing and building a brand'],
+    blurb: 'How farm products are sold. Learn cash prices and basis, how futures and options can lock in a price, how to write a marketing plan, and how direct sales and brands add value.',
+    learn: ['Explain cash price, basis and a futures contract', 'Work out a simple hedge with a futures contract', 'Write a marketing plan with price targets', 'Price a product for direct sale'],
+    world: 'When and how a farmer sells can matter as much as how much is grown. Merchandisers and brokers work on this every day.' },
+  { id: 'agbu303', code: 'AGBU 303', title: 'Agricultural Finance & Credit', level: 'advanced', room: 'dunmore', needs: ['acct101'],
+    outline: ['Farm financial statements: balance sheet and cash flow', 'Loans, interest and how lenders decide', 'Government and cooperative credit programs', 'Leasing versus buying, and debt limits'],
+    blurb: 'Money for farms. Learn the farm balance sheet and cash flow, how lenders decide on loans, the credit programs open to farmers, and when leasing beats buying.',
+    learn: ['Build a farm balance sheet and cash flow plan', 'Calculate loan payments and interest', 'Explain how a lender judges a farm loan', 'Compare leasing and buying equipment or land'],
+    world: 'Farming takes a lot of money up front. Ag lenders and farm accountants help farms get it and stay out of trouble.' },
+  { id: 'agbu304', code: 'AGBU 304', title: 'Agricultural Law, Land & Leases', level: 'advanced', room: 'dunmore', needs: [],
+    outline: ['Land ownership, easements and water rights', 'Farm leases: cash, share and flexible', 'Business structures and liability', 'Estate planning, zoning and regulations'],
+    blurb: 'The legal side of farming. Learn how land and water rights work, how to read a farm lease, how business structures limit risk, and why estate planning matters.',
+    learn: ['Explain ownership, easements and water rights', 'Compare cash, share and flexible leases', 'Choose a business structure for a farm', 'List what an estate plan for a farm should cover'],
+    world: 'Land is a farm’s biggest asset and a common source of disputes. Knowing the law up front prevents costly mistakes. Check your state’s rules.' },
+
+  // —— the Hayloft (alapai)
+  { id: 'agsc301', code: 'AGSC 301', title: 'Agricultural Research Methods', level: 'advanced', room: 'alapai', needs: ['ag101'],
+    outline: ['Asking a question a field trial can answer', 'Experiments: treatments, replication, randomization', 'Measuring, recording and analyzing results', 'Reading and reporting agricultural research'],
+    blurb: 'How we know what works in agriculture. Learn to design a fair field trial, collect and analyze data, and read research from universities and extension services critically.',
+    learn: ['Turn a farm question into a testable experiment', 'Use replication and randomization', 'Compare treatment averages and judge the difference', 'Read a research summary critically'],
+    world: 'Every new seed, feed or method was tested somewhere. Extension agents and company researchers run these trials daily.' },
+  { id: 'agsc302', code: 'AGSC 302', title: 'Agricultural Policy & Programs', level: 'advanced', room: 'alapai', needs: ['ag201'],
+    outline: ['The Farm Bill: what it is and what it funds', 'Crop insurance and commodity programs', 'Trade, subsidies and food prices', 'Nutrition, conservation and rural programs'],
+    blurb: 'How government shapes farming. Learn what the Farm Bill is and funds, how crop insurance and safety-net programs work, and how trade and subsidies affect food prices.',
+    learn: ['Describe the main titles of the Farm Bill', 'Explain how crop insurance works', 'Weigh arguments about subsidies and trade', 'Find the program that fits a real farm situation'],
+    world: 'Policy affects what is grown, what food costs and how rural towns survive. Citizens and farmers alike can understand it.' },
+  { id: 'agsc303', code: 'AGSC 303', title: 'Agricultural Systems Capstone', level: 'advanced', room: 'alapai', needs: ['agsc301'],
+    outline: ['Choosing a farm case and gathering data', 'Soil, crop and animal plans for the case', 'Economics and risk of the plan', 'Presenting the plan to a panel'],
+    blurb: 'Bring it all together. Take one real or realistic farm, study its soil, crops, animals and money, and build and defend a plan to improve it.',
+    learn: ['Gather and organize data on a farm case', 'Combine soil, crop and animal decisions in one plan', 'Test the plan’s costs and risks', 'Present and defend the plan'],
+    world: 'Farm advisers, managers and extension agents do exactly this: look at a whole farm and say what to change first.' },
+  { id: 'sust301', code: 'SUST 301', title: 'Water, Climate & Conservation', level: 'advanced', room: 'alapai', needs: ['ag102'],
+    outline: ['Watersheds, runoff and water quality', 'Conservation practices: buffers, terraces, waterways', 'Agriculture and climate: emissions and carbon', 'Conservation planning for a real farm'],
+    blurb: 'How farming affects water and climate, and what farmers can do about it. Learn runoff and water quality, conservation practices, emissions and carbon, and how to plan.',
+    learn: ['Explain how a watershed carries nutrients and soil', 'Choose practices such as buffers and terraces', 'Describe farming’s emissions and carbon storage', 'Draft a conservation plan for a farm'],
+    world: 'Conservation planners, government agencies and farmers work together on this. Clean water and a stable climate depend on land use.' },
+  { id: 'sust302', code: 'SUST 302', title: 'Local Food Systems & Certification', level: 'advanced', room: 'alapai', needs: ['ag201'],
+    outline: ['Short supply chains: markets, CSAs and co-ops', 'Food hubs, institutions and farm to school', 'Certifications and labels explained', 'Food access, waste and community food security'],
+    blurb: 'How food gets from nearby farms to nearby people. Learn farmers markets, CSAs and co-ops, food hubs and schools, what the labels mean, and how to fight hunger and waste.',
+    learn: ['Compare short supply chains with long ones', 'Explain how a CSA or a food hub works', 'Decode common food labels and certifications', 'Identify ways a community can improve food access'],
+    world: 'Local food is a growing part of farm income and community life. Jobs run from market manager to farm-to-school coordinator.' },
+];
+
+export const MAJORS = [
+  { id: 'agscience', name: 'Agricultural Science', hallId: 'barn', open: true,
+    about: 'The broad degree: soil, plants, animals, machines and money, plus research and policy. Good for the future farm manager or extension agent.',
+    likes: ['nature', 'why', 'hands'],
+    degree: ['ag101', 'ag102', 'ag103', 'ag104', 'ag201', 'ansc201', 'crop201', 'hort201', 'agen201', 'agsc301', 'agsc302', 'agsc303'],
+    minor: ['ag101', 'ag102', 'ag103', 'ag104', 'ag201'],
+    careers: ['Extension agent', 'Farm manager', 'Agricultural inspector', 'Conservation technician', 'Agricultural educator'] },
+  { id: 'animalscience', name: 'Animal Science & Livestock Production', hallId: 'barn', open: true,
+    about: 'How livestock are fed, bred, kept healthy and raised. A common path toward veterinary school.',
+    likes: ['nature', 'care', 'hands'],
+    degree: ['ag101', 'ag104', 'bio101', 'chem101', 'ag102', 'ansc201', 'bio201', 'ansc202', 'ansc301', 'ag201', 'ansc302'],
+    minor: ['ag104', 'ansc201', 'ansc202', 'ansc301', 'ansc302'],
+    careers: ['Livestock producer', 'Herd manager', 'Feed nutritionist', 'Breeding technician', 'Animal health sales rep'] },
+  { id: 'cropscience', name: 'Crop Science & Agronomy', hallId: 'glass', open: true,
+    about: 'The science of growing field crops: soil, fertility, pests and plant breeding. For future agronomists and crop advisers.',
+    likes: ['nature', 'earth', 'why', 'puzzle'],
+    degree: ['ag101', 'ag102', 'ag103', 'bio101', 'chem101', 'crop201', 'crop202', 'bio201', 'crop301', 'crop302', 'ag201'],
+    minor: ['ag103', 'crop201', 'crop202', 'crop301', 'crop302'],
+    careers: ['Agronomist', 'Crop consultant', 'Certified crop adviser', 'Seed company agronomist', 'Research technician'] },
+  { id: 'agribusiness', name: 'Agribusiness & Agricultural Economics', hallId: 'mill', open: true,
+    about: 'The business and money of farming: markets, finance, management and law, with a core in accounting and economics.',
+    likes: ['money', 'numbers', 'lead'],
+    degree: ['ag101', 'econ101', 'acct101', 'ag201', 'mkt201', 'agbu301', 'agbu303', 'agbu302', 'agbu304'],
+    minor: ['ag201', 'agbu301', 'agbu302', 'agbu303', 'agbu304'],
+    careers: ['Agricultural loan officer', 'Farm manager', 'Commodity merchandiser', 'Ag sales representative', 'Crop insurance agent'] },
+  { id: 'ageng', name: 'Agricultural Engineering & Technology', hallId: 'mill', open: true, also: ['engineering'],
+    about: 'Machines, irrigation, buildings and farm technology, built on engineering math and physics. Also listed with the Engineering Campus.',
+    likes: ['build', 'tech', 'design'],
+    degree: ['ag101', 'math201', 'phys101', 'engr101', 'ag102', 'agen201', 'agen202', 'agen301', 'agen302'],
+    minor: ['agen201', 'agen202', 'agen301', 'agen302', 'ag102'],
+    careers: ['Agricultural engineer', 'Irrigation designer', 'Precision ag specialist', 'Equipment engineer', 'Farm systems technician'] },
+  { id: 'horticulture', name: 'Horticulture', hallId: 'glass', open: true,
+    about: 'Growing plants well: greenhouses, nurseries, fruit, vegetables and landscapes.',
+    likes: ['nature', 'create', 'hands'],
+    degree: ['ag101', 'bio101', 'chem101', 'ag102', 'ag103', 'hort201', 'hort202', 'hort301', 'hort302', 'ag201'],
+    minor: ['ag103', 'hort201', 'hort202', 'hort301', 'hort302'],
+    careers: ['Greenhouse grower', 'Nursery manager', 'Landscape designer', 'Orchard manager', 'Horticulture educator'] },
+  { id: 'sustainableag', name: 'Sustainable Agriculture & Environmental Management', hallId: 'glass', open: true,
+    about: 'Farming that protects soil, water and climate: agroecology, organic and regenerative methods, conservation and local food.',
+    likes: ['earth', 'nature', 'why'],
+    degree: ['ag101', 'envs101', 'ag102', 'ag103', 'bio102', 'sust201', 'sust202', 'sust301', 'ag201', 'sust302'],
+    minor: ['sust201', 'sust202', 'sust301', 'sust302', 'envs101'],
+    careers: ['Conservation technician', 'Sustainability coordinator', 'Organic inspector', 'Farm-to-school coordinator', 'Regenerative farmer'] },
+  { id: 'foodscience', name: 'Food Science & Technology', hallId: 'mill', open: true,
+    about: 'How food is made, kept safe and improved: chemistry, microbiology, processing and product development.',
+    likes: ['puzzle', 'create', 'why', 'hands'],
+    degree: ['ag101', 'chem101', 'bio101', 'chem102', 'bio202', 'food201', 'food202', 'food301', 'food302'],
+    minor: ['food201', 'food202', 'food301', 'food302', 'bio202'],
+    careers: ['Food scientist', 'Quality assurance technician', 'Product developer', 'Food safety auditor', 'Sensory analyst'] },
+];
+
+export const PATHS = [
+  { id: 'vet', title: 'How to become a veterinarian', steps: [
+    'Take the pre-vet courses: biology, general and organic chemistry, biochemistry, physics, genetics and math. Each vet school sets its own list, so check them.',
+    'Earn a bachelor’s degree. Any major works if you finish the pre-vet courses, and animal science is a common choice. Keep your grades strong.',
+    'Collect real animal hours: work with a veterinarian, on a farm, at a shelter or in research. Schools want a variety of hours and experience.',
+    'Gather letters of recommendation, including at least one from a veterinarian. Take the GRE only if a school you apply to still asks for it.',
+    'Apply through VMCAS, the Veterinary Medical College Application Service, usually in the fall about a year before you start. Check each school’s deadlines.',
+    'Complete the D.V.M., the Doctor of Veterinary Medicine: four years of classes and labs, then clinical work with real patients in the last year.',
+    'Pass the NAVLE, the North American Veterinary Licensing Examination, normally taken in your final year of vet school.',
+    'Get a license in the state where you will work. Most states add their own requirements, so check your state. Some graduates then do a one-year internship.',
+  ] },
+  { id: 'farmer', title: 'How to become a farm owner and operator', steps: [
+    'Work on a real farm first, as a hired hand or apprentice, for at least a season. Learn what a full year costs in hours and money.',
+    'Start with one small enterprise, such as vegetables, eggs, hay or beef, small enough that a mistake will not end the farm.',
+    'Write a business plan: what you will sell, to whom, at what price, what it costs, and how much cash you need to last a year.',
+    'Find land and lease before you buy. Read the lease for water, access and length, and ask your local Extension office about land-link programs.',
+    'Visit your local USDA Farm Service Agency office. The FSA makes beginning-farmer loans, including microloans, for people who have farmed ten years or less.',
+    'Get a farm number from the FSA and register the business: your state’s business filing, a federal tax ID, and any licenses or insurance. Check your state.',
+    'Line up markets before you plant: farmers markets, CSA shares, restaurants, co-ops or wholesale buyers. Check food safety rules for what you sell.',
+    'Keep records from day one: receipts, hours, yields and cost per unit. Farm income is taxed on Schedule F, so find an accountant who knows farms.',
+  ] },
+];

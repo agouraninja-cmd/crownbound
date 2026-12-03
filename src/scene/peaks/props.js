@@ -771,7 +771,7 @@ export function screen(o = {}) {
 // ======================================================================================================
 
 // a four-sided lantern about (x, y, z): a little roof, corner bars, a foot, and the flame's glow within
-function lantern(g, lit, glows, { x = 0, y = 0, z = 0, color = C.iron, light = C.flame, size = 1, glow = true, bars = true }) {
+function lanternOn(g, lit, glows, { x = 0, y = 0, z = 0, color = C.iron, light = C.flame, size = 1, glow = true, bars = true }) {
   const k = size;
   put(g, cone(0.15 * k, 0.13 * k, 4), color, { x, y: y + 0.2 * k, z, ry: Math.PI / 4 });
   put(g, box(0.21 * k, 0.03 * k, 0.21 * k), color, { x, y: y - 0.135 * k, z });
@@ -797,7 +797,7 @@ export function lampPost(o = {}) {
     beam(g, [ax * reach * 0.6, h - 0.08, az * reach * 0.6], [ax * reach, h - 0.12, az * reach], 0.035, color);
     beam(g, [0, h - 0.02, 0], [ax * reach * 0.6, h - 0.08, az * reach * 0.6], 0.025, color, { shadow: false });
     put(g, box(0.014, 0.1, 0.014), color, { x: ax * reach, y: h - 0.17, z: az * reach, shadow: false });
-    lantern(g, lit, glows, { x: ax * reach, y: h - 0.48, z: az * reach, color, light, glow });
+    lanternOn(g, lit, glows, { x: ax * reach, y: h - 0.48, z: az * reach, color, light, glow });
   }
   return done(g, o, { solid: { r: 0.2 }, h: h + 0.12, lit, glows });
 }
@@ -839,8 +839,21 @@ export function wallLamp(o = {}) {
   beam(g, [0, at + 0.1, 0.02], [0, at + 0.2, 0.34], 0.03, color);
   beam(g, [0, at - 0.12, 0.02], [0, at + 0.16, 0.26], 0.022, color, { shadow: false });
   put(g, box(0.014, 0.08, 0.014), color, { y: at + 0.15, z: 0.34, shadow: false });
-  lantern(g, lit, glows, { y: at - 0.13, z: 0.34, color, light, size: 0.85, glow });
+  lanternOn(g, lit, glows, { y: at - 0.13, z: 0.34, color, light, size: 0.85, glow });
   return done(g, o, { h: at + 0.3, lit, glows });
+}
+
+// A lantern by itself — hung from a hook (its ring's top at y = h), or stood on a wall's top or a table (h: its
+// foot's height, 0 on the ground). size scales it. The piece every lamp here is made of.
+export function lantern(o = {}) {
+  const { h = 0, size = 1, hung = false, color = C.iron, light = C.flame, glow = true } = o;
+  const { g } = begin('lantern', o);
+  const lit = [];
+  const glows = [];
+  const y = hung ? h - 0.32 * size : h + 0.15 * size;
+  if (hung) put(g, box(0.014, 0.1 * size, 0.014), color, { y: h - 0.05 * size, shadow: false });
+  lanternOn(g, lit, glows, { y, color, light, size, glow });
+  return done(g, o, { h: y + 0.3 * size, lit, glows });
 }
 
 // A candle stand: an iron stem on three feet, a ring of candles at its head.
@@ -3043,7 +3056,7 @@ export const PROPS = {
   bench, table, stool, chair, cabinet, shelf, crate, barrel, sack, chest, lectern, workbench, easel, ladder,
   cart, handcart, rack, displayCase, bed, screen, rug, bookPile,
   // lamps
-  lampPost, brazier, wallLamp, candleStand, lanternString, crystal,
+  lampPost, brazier, wallLamp, lantern, candleStand, lanternString, crystal,
   // green
   tree, bush, hedge, planter, flowerBed, cropRow, vinePot, lawnStones, haystack, scarecrow, skep, trough,
   // cloth
@@ -3058,3 +3071,6 @@ export const PROPS = {
   // sport
   weights, net, target, goal,
 };
+
+// The few tools skyways.js builds with too (a bar between two points, a line slung between two, a flat ring).
+export { beam, slung, ring };

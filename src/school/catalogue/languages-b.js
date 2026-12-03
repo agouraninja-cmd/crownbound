@@ -34,16 +34,16 @@
 // then a romanization, then the English in parentheses. The first room's
 // partners speak as a beginner can follow (Japanese in hiragana with spaces,
 // Arabic with every vowel mark); the second room's speak as people do.
-// Romanizations: Hepburn (ō, ū); pinyin with tone marks, tone changes written
-// as they are said (bú, yì); Revised Romanization, as pronounced; Hindi with
+// Romanizations: Hepburn (ō, ū); pinyin with tone marks, the changes of bù and yī
+// written as they are said (bú, yì) and the third-tone change left unmarked; Revised Romanization, as pronounced; Hindi with
 // long vowels marked (ā ī ū), ṭ ḍ ṛ for the tongue-curled sounds and ṅ after a
 // nasal vowel; Arabic with ḥ ṣ ḍ ṭ ẓ, ʿ for ʿayn and ’ for hamza; Russian in
 // plain letters (zh, kh, shch, ’ for the soft sign).
 //
 // ARABIC RUNS RIGHT TO LEFT. Where an Arabic sentence ends in "." or "!" and
-// English follows it, a right-to-left mark (‏) is written after the
+// English follows it, a right-to-left mark (\u200f) is written after the
 // punctuation so that it is drawn at the sentence's end and not at its start;
-// one left-to-right mark (‎) keeps an arrow between two Arabic words
+// one left-to-right mark (\u200e) keeps an arrow between two Arabic words
 // pointing the way it is meant. Both are written as escapes, never as
 // invisible characters. A row of Arabic words between commas reads from the
 // right, as Arabic does.
@@ -104,7 +104,7 @@ export const ROOMS = {
     exhibits: [
       { name: 'the kana chart', text: 'Hiragana and katakana are two sets of 46 basic letters for the very same sounds. Both grew out of Chinese characters more than a thousand years ago: hiragana from whole characters written fast, katakana from single pieces of them.' },
       { name: 'the stroke order scroll', text: 'Every letter is written in a fixed order of strokes, mostly top to bottom and left to right. It is not fussiness: the order makes handwriting quick and even, and lets people read a letter even when it is scribbled.' },
-      { name: 'the food models', text: 'Many restaurants in Japan show a lifelike model of every dish in the window. The models were first made of wax about a century ago and are still shaped by hand. To order, you can simply point and say “Kore o kudasai” — “This one, please.”' },
+      { name: 'the food models', text: 'Many restaurants in Japan show a lifelike model of every dish in the window. The models were first made of wax about a century ago, and are still made by hand. To order, you can simply point and say “Kore o kudasai” — “This one, please.”' },
     ],
     people: [
       { name: 'Haruka', title: 'the calligraphy assistant', woman: true, at: 1, lines: [
@@ -282,7 +282,7 @@ export const ROOMS = {
       hello: 'I teach your first Hindi, letter by letter. My grandmother taught me to write in a tray of rice flour. There is a tray by the slates. Try it.' },
     lang: 'hi-IN',
     exhibits: [
-      { name: 'the garland of letters', text: 'The Hindi alphabet is called the varnamala, the “garland of letters,” and it is strung in a scientific order: the consonants run from sounds made at the back of the mouth to sounds made at the lips. Grammarians set that order more than 2,000 years ago.' },
+      { name: 'the garland of letters', text: 'The Hindi alphabet is called the varnamala, the “garland of letters,” and it is strung in a logical order: the consonants run from sounds made at the back of the mouth to sounds made at the lips. Grammarians set that order more than 2,000 years ago.' },
       { name: 'the hanging line', text: 'Devanagari letters hang from a line along the top, like washing on a rope. You write the letters of a word first and draw the line across them last. There are no capital letters at all.' },
       { name: 'the clay cups', text: 'Tea at Indian stalls and railway platforms was long served in a kulhar, a small cup of unglazed clay that is used once and then returned to the earth. Many people say the clay gives the chai its taste.' },
     ],
@@ -311,9 +311,9 @@ export const ROOMS = {
       hello: 'I teach stories, opinions, real reading and respect in Hindi. I grew up on film songs, and I warn you: there is a song for every grammar rule.' },
     lang: 'hi-IN',
     exhibits: [
-      { name: 'the twin languages', text: 'In the street, Hindi and Urdu are one language: the grammar and the everyday words are the same. They part in writing — Hindi in Devanagari, Urdu in a script that came from Arabic — and in formal words, which Hindi takes from Sanskrit and Urdu from Persian and Arabic.' },
+      { name: 'the twin languages', text: 'In everyday speech, Hindi and Urdu are very close: the grammar and the common words are the same. They part in writing — Devanagari for Hindi, an Arabic-based script for Urdu — and in formal words, from Sanskrit or from Persian and Arabic.' },
       { name: 'the peacock', text: 'The peacock is India’s national bird, and it dances when the monsoon clouds gather. In Hindi poems and film songs the rainy month of sāvan is the season of swings, of singing, and of missing someone far away.' },
-      { name: 'the hand-painted poster', text: 'Hindi films are famous for their songs: a film usually stops for several, and for decades the songs were radio hits before the film even opened. Many learners pick up their first Hindi phrases by singing along.' },
+      { name: 'the hand-painted poster', text: 'For decades, Hindi film posters were painted by hand on huge canvases. The films are famous for their songs: a film usually stops for several, and many were radio hits before it opened. Learners often pick up first phrases by singing along.' },
     ],
     people: [
       { name: 'Sarla Aunty', title: 'the aunt on the swing', woman: true, at: 1, lines: [
@@ -348,14 +348,14 @@ export const ROOMS = {
     ],
     people: [
       { name: 'Yasmin', title: 'the young calligrapher', woman: true, at: 1, lines: [
-        'مَرْحَبًا! هَيَّا نَكْتُب.‏ Marḥaban! Hayyā naktub. (Hello! Let’s write.)',
-        'مِنَ اليَمِينِ إِلَى اليَسَار.‏ Mina l-yamīni ilā l-yasār. (From the right to the left.)',
-        'مُمْتَاز! خَطُّكَ جَمِيل.‏ Mumtāz! Khaṭṭuka jamīl. (Excellent! Your handwriting is beautiful.)',
+        'مَرْحَبًا! هَيَّا نَكْتُب.\u200f Marḥaban! Hayyā naktub. (Hello! Let’s write.)',
+        'مِنَ اليَمِينِ إِلَى اليَسَار.\u200f Mina l-yamīni ilā l-yasār. (From the right to the left.)',
+        'مُمْتَاز! خَطُّكَ جَمِيل.\u200f Mumtāz! Khaṭṭuka jamīl. (Excellent! Your handwriting is beautiful.)',
       ] },
       { name: 'Abu Karim', title: 'the spice merchant', woman: false, at: 2, lines: [
-        'أَهْلًا وَسَهْلًا! تَفَضَّلْ.‏ Ahlan wa-sahlan! Tafaḍḍal. (Welcome! Please, come in.)',
-        'هَذَا زَعْفَرَان، وَهَذِهِ قَهْوَة.‏ Hādhā zaʿfarān, wa-hādhihi qahwa. (This is saffron, and this is coffee.)',
-        'بِكَمْ؟ بِخَمْسَةِ دَنَانِير فَقَط!‏ Bikam? Bi-khamsati danānīr faqaṭ! (How much? Only five dinars!)',
+        'أَهْلًا وَسَهْلًا! تَفَضَّلْ.\u200f Ahlan wa-sahlan! Tafaḍḍal. (Welcome! Please, come in.)',
+        'هَذَا زَعْفَرَان، وَهَذِهِ قَهْوَة.\u200f Hādhā zaʿfarān, wa-hādhihi qahwa. (This is saffron, and this is coffee.)',
+        'بِكَمْ؟ بِخَمْسَةِ دَنَانِير فَقَط!\u200f Bikam? Bi-khamsati danānīr faqaṭ! (How much? Only five dinars!)',
       ] },
     ],
   },
@@ -377,14 +377,14 @@ export const ROOMS = {
     ],
     people: [
       { name: 'Umm Khalil', title: 'the coffee host', woman: true, at: 1, lines: [
-        'تفضّل، اشرب قهوة. البيت بيتك.‏ Tafaḍḍal, ishrab qahwa. Al-bayt baytak. (Please, have some coffee. Our home is your home.)',
+        'تفضّل، اشرب قهوة. البيت بيتك.\u200f Tafaḍḍal, ishrab qahwa. Al-bayt baytak. (Please, have some coffee. Our home is your home.)',
         'من أين أنت؟ وكيف وجدت مدينتنا؟ Min ayna anta? Wa-kayfa wajadta madīnatanā? (Where are you from? And how do you find our city?)',
-        'ما شاء الله! لغتك العربية ممتازة.‏ Mā shā’a llāh! Lughatuka l-ʿarabiyya mumtāza. (How wonderful! Your Arabic is excellent.)',
+        'ما شاء الله! لغتك العربية ممتازة.\u200f Mā shā’a llāh! Lughatuka l-ʿarabiyya mumtāza. (How wonderful! Your Arabic is excellent.)',
       ] },
       { name: 'Samir', title: 'the news seller', woman: false, at: 2, lines: [
         'هل قرأت جريدة اليوم؟ Hal qara’ta jarīdat al-yawm? (Have you read today’s paper?)',
-        'في رأيي، هذا المقال هو الأفضل.‏ Fī ra’yī, hādhā l-maqāl huwa l-afḍal. (In my opinion, this article is the best one.)',
-        'سأحفظ لك نسخة غدًا، إن شاء الله.‏ Sa-aḥfaẓu laka nuskha ghadan, in shā’a llāh. (I will keep you a copy tomorrow, God willing.)',
+        'في رأيي، هذا المقال هو الأفضل.\u200f Fī ra’yī, hādhā l-maqāl huwa l-afḍal. (In my opinion, this article is the best one.)',
+        'سأحفظ لك نسخة غدًا، إن شاء الله.\u200f Sa-aḥfaẓu laka nuskha ghadan, in shā’a llāh. (I will keep you a copy tomorrow, God willing.)',
       ] },
     ],
   },
@@ -431,7 +431,7 @@ export const ROOMS = {
       hello: 'I teach stories, opinions, real reading and conversation. I translate poetry, so expect a poem now and then, and tea. There is always tea.' },
     lang: 'ru-RU',
     exhibits: [
-      { name: 'the samovar', text: 'A samovar, or “self-boiler,” is a metal urn that heats water with a pipe of hot coals through its middle. A small pot of very strong tea sits on top: you pour a little into your glass and thin it with hot water from the tap.' },
+      { name: 'the samovar', text: 'A samovar, or “self-boiler,” is a metal urn that heats water with a pipe of hot coals through its middle. A small pot of very strong tea sits on top: you pour a little into your glass and thin it with hot water from the samovar’s tap.' },
       { name: 'the name card', text: 'A full Russian name has three parts: a given name, a patronymic made from the father’s name, and a family name. Anna, daughter of Sergei, is Anna Sergeyevna — and that pair of names, not “Mrs.,” is the polite way to address her.' },
       { name: 'the tea glass holder', text: 'On Russian long-distance trains, tea comes in a glass set in a metal holder with a handle: a podstakannik, literally an “under-the-glass.” It has ridden the rails for well over a hundred years, and conductors still bring tea in it today.' },
     ],
@@ -691,7 +691,7 @@ export const CLASSES = [
     blurb: 'Your first Arabic class. You learn the 28 letters and their sounds, written right to left, the three long vowels, and the greetings and replies that open every conversation in the Arab world.',
     learn: ['Recognize and write all 28 letters in their stand-alone shapes', 'Say the sounds English lacks, such as ح, خ, ع, غ and ق', 'Read simple words using the long vowels ا, و and ي', 'Greet people, answer greetings and say your name'],
     world: 'The same greetings work from Morocco to Iraq, and the same alphabet, with a few added letters, also writes Persian and Urdu.',
-    outline: ['Greetings and replies: السلام عليكم, مرحبًا, شكرًا', 'Right to left: the letter families ب ت ث, ج ح خ, د ذ, ر ز', 'The rest of the 28, and sounds from deep in the throat', 'Long vowels ا و ي, and “اسمي …‏” (My name is …)'],
+    outline: ['Greetings and replies: السلام عليكم, مرحبًا, شكرًا', 'Right to left: the letter families ب ت ث, ج ح خ, د ذ, ر ز', 'The rest of the 28, and sounds from deep in the throat', 'Long vowels ا و ي, and “اسمي …\u200f” (My name is …)'],
   },
   {
     id: 'arab102', code: 'ARAB 102', title: 'Everyday Life & Reading Arabic Script', level: 'basic', room: 'sabbagh', needs: ['arab101'],
@@ -717,9 +717,9 @@ export const CLASSES = [
   {
     id: 'arab201', code: 'ARAB 201', title: 'Telling Stories in Arabic (the past)', level: 'intermediate', room: 'zaytoun', needs: ['arab104'],
     blurb: 'The past tense, and the secret of Arabic vocabulary: three-letter roots that grow whole families of words. You learn to say what happened, what did not, how things were, and in what order.',
-    learn: ['See the three-letter root inside a word and guess at its meaning', 'Use the past tense for I, you, he, she and we', 'Say “was” with كان and “did not” with ما or لم', 'Tell a story in order with ثم, بعد ذلك, عندما and لأنّ'],
+    learn: ['See the three-letter root inside a word and guess at its meaning', 'Use the past tense for I, you, he, she and we', 'Say “was” with كان and “did not” with لم', 'Tell a story in order with ثم, بعد ذلك, عندما and لأنّ'],
     world: 'Roots are the key to the whole language: after this class, every new word you meet is a cousin of one you already know.',
-    outline: ['Three-letter roots: ك ت ب gives كتب, كتاب, كاتب, مكتبة', 'The past tense: كتبتُ, كتبتَ, كتبَ, كتبتْ, كتبنا', 'Was and did not: كان, and “ما” or “لم”', 'Telling it in order: ثم, بعد ذلك, عندما, لأنّ'],
+    outline: ['Three-letter roots: ك ت ب gives كتب, كتاب, كاتب, مكتبة', 'The past tense: كتبتُ, كتبتَ, كتبَ, كتبتْ, كتبنا', 'Was and did not: كان, and لم with the present verb', 'Telling it in order: ثم, بعد ذلك, عندما, لأنّ'],
   },
   {
     id: 'arab202', code: 'ARAB 202', title: 'Opinions & Plans in Arabic', level: 'intermediate', room: 'zaytoun', needs: ['arab201'],
@@ -733,7 +733,7 @@ export const CLASSES = [
     blurb: 'Real Arabic is printed without its short vowels. You learn to read it anyway — by roots, patterns and context — and to handle “broken” plurals, the verb patterns, and a dictionary organized by root.',
     learn: ['Read unvoweled text by recognizing roots and word patterns', 'Recognize broken plurals and the dual', 'Tell related verb patterns apart: درس / درّس, علم / تعلّم', 'Read headlines, signs and menus, and look a word up by its root'],
     world: 'News sites, street signs, menus and official forms in more than twenty countries are written in this one formal Arabic.',
-    outline: ['Reading without vowel marks: roots, patterns, context', 'Plurals that break: كتاب‎ → كتب, and the dual ـان', 'Verb patterns: درس / درّس, علم / تعلّم / استعلم', 'Headlines, signs, menus, and a dictionary sorted by root'],
+    outline: ['Reading without vowel marks: roots, patterns, context', 'Plurals that break: كتاب\u200e → كتب, and the dual ـان', 'Verb patterns: درس / درّس, علم / تعلّم / استعلم', 'Headlines, signs, menus, and a dictionary sorted by root'],
   },
   {
     id: 'arab302', code: 'ARAB 302', title: 'Arabic Conversation & Culture', level: 'advanced', room: 'zaytoun', needs: ['arab301'],
@@ -747,9 +747,9 @@ export const CLASSES = [
   {
     id: 'russ101', code: 'RUSS 101', title: 'First Words & Cyrillic', level: 'basic', room: 'ryabinina', needs: [],
     blurb: 'Your first Russian class. You learn the 33 letters of the Cyrillic alphabet — the friendly ones, the false friends and the new shapes — how stress changes a vowel’s sound, and how to greet people and say your name.',
-    learn: ['Read any Russian word aloud from its Cyrillic letters', 'Avoid the false friends: В, Н, Р, С, У and Х', 'Put the stress in the right place, and soften unstressed “о”', 'Greet people formally and casually, and introduce yourself'],
+    learn: ['Read any Russian word aloud from its Cyrillic letters', 'Avoid the false friends: В, Н, Р, С, У and Х', 'Put the stress in the right place, and read unstressed “о” as “a”', 'Greet people formally and casually, and introduce yourself'],
     world: 'Cyrillic takes days, not months. It also opens the door to Ukrainian, Bulgarian, Serbian, Mongolian and other languages written in it.',
-    outline: ['Friends and false friends: А К М О Т, then В Н Р С У Х', 'New shapes: Б Г Д Ж З И Л П Ф Ц Ч Ш Щ Э Ю Я and ы, ь, ъ', 'Stress, and how unstressed “о” turns to “a”: молоко', 'Greetings and names: Здравствуйте, Привет, Меня зовут …'],
+    outline: ['Friends and false friends: А К М О Т Е, then В Н Р С У Х', 'New shapes: Б Г Д Ж З И Й Л П Ф Ц Ч Ш Щ Э Ю Я Ё ы ь ъ', 'Stress, and how unstressed “о” turns to “a”: молоко', 'Greetings and names: Здравствуйте, Привет, Меня зовут …'],
   },
   {
     id: 'russ102', code: 'RUSS 102', title: 'Everyday Life in Russian', level: 'basic', room: 'ryabinina', needs: ['russ101'],
@@ -775,9 +775,9 @@ export const CLASSES = [
   {
     id: 'russ201', code: 'RUSS 201', title: 'Telling Stories in Russian (the past)', level: 'intermediate', room: 'skvortsov', needs: ['russ104'],
     blurb: 'The past tense is easy to form. The art is in choosing between Russian’s two kinds of verb — one for doing, one for getting done — which is what gives a Russian story its shape.',
-    learn: ['Form the past tense and make it agree: был, была, было, были', 'Choose the “doing” verb or the “done” verb: читал or прочитал', 'Tell about trips with ходил, пошёл, пришёл and приехал', 'Tell a story in order with сначала, потом, когда and потому что'],
+    learn: ['Form the past tense and make it agree: был, была, было, были', 'Choose the “doing” verb or the “done” verb: читал or прочитал', 'Tell about trips with ходил, пошёл, пришёл and приехал, and say who with: с другом', 'Tell a story in order with сначала, потом, когда and потому что'],
     world: 'Aspect, the doing-or-done choice, runs through every Russian sentence about the past or the future. Master it here and the rest of the grammar gets lighter.',
-    outline: ['The past tense: был, была, было, были; читал, читала', 'Doing or done? Verb pairs: читал / прочитал', 'Went, came, arrived: ходил, пошёл, пришёл, приехал', 'Telling it in order: сначала, потом, когда, потому что'],
+    outline: ['The past tense: был, была, было, были; читал, читала', 'Doing or done? Verb pairs: читал / прочитал', 'Went, came, arrived: пошёл, пришёл, приехал; с другом', 'Telling it in order: сначала, потом, когда, потому что'],
   },
   {
     id: 'russ202', code: 'RUSS 202', title: 'Opinions & Plans in Russian', level: 'intermediate', room: 'skvortsov', needs: ['russ201'],
@@ -846,20 +846,20 @@ export const MAJORS = [
 
 // No license is needed to speak a language — but there are official exams that
 // prove how well you do, and schools, employers and visa offices ask for them
-// by name. (As of December 2026: the JLPT is given in the United States once a
-// year, in December; the HSK's new version — nine levels, a speaking test from
-// level 3 up — replaces the old six-level test from that month; TOPIK scores
-// count for two years.)
+// by name. (Exam details change: the JLPT is offered in the United States
+// mostly in December; the HSK is moving from six levels to nine, with the
+// speaking test, HSKK, kept apart; TOPIK scores count for two years. The steps
+// say "check" where a rule differs by state or year.)
 export const PATHS = [
   { id: 'proficiency', title: 'How to become certified in a language',
     steps: [
       'Know the clock: the U.S. Foreign Service Institute plans about 1,100 class hours for Russian or Hindi, and about 2,200 for Japanese, Chinese, Korean or Arabic.',
-      'Japanese: the JLPT has five levels, N5 (easiest) to N1, and tests reading and listening only. Employers in Japan often ask for N2. In the U.S. it is given each December.',
-      'Chinese: the HSK has nine levels, and in the version new in late 2026 a speaking test comes with levels 3 and up. Universities in China often ask for level 4 or 5.',
-      'Korean: TOPIK I covers levels 1 and 2, TOPIK II levels 3 to 6; your score sets your level. Korean universities usually ask for level 3 or more. Scores last two years.',
-      'Russian: the TORFL has six levels and tests speaking and writing too. Its First Level is the usual bar for entering a Russian university.',
+      'Japanese: the JLPT has five levels, N5 (easiest) to N1, and tests reading and listening. Employers in Japan often ask for N2. It is mostly given in December.',
+      'Chinese: the HSK is moving from six levels to nine, and a separate test, the HSKK, covers speaking. Universities in China often ask for level 4 or 5.',
+      'Korean: TOPIK I covers levels 1 and 2, TOPIK II levels 3 to 6, set by your score. Korean universities usually ask for level 3 or more. Scores last two years.',
+      'Russian: the TORFL has six levels and tests speaking and writing too. Its First Level (B1) is the usual bar for entering a Russian university.',
       'Arabic and Hindi have no one exam that everyone accepts. In the U.S. the standard proof is an ACTFL rating, earned in a live speaking interview called the OPI.',
-      'ACTFL ratings climb Novice, Intermediate, Advanced, Superior. Many states ask new teachers of these languages for Intermediate High or Advanced Low: check your state.',
-      'Sign up months ahead on the exam’s official site, since seats fill, and practice with its free sample tests. Federal employers test you on their own 0-to-5 ILR scale.',
+      'ACTFL ratings climb Novice, Intermediate, Advanced, Superior. Many states ask new teachers for Intermediate High or Advanced Low: check your state.',
+      'Register months ahead on the exam’s official site, since seats fill, and use its free sample tests. Federal employers use their own 0-to-5 ILR scale.',
     ] },
 ];

@@ -31,7 +31,7 @@ export const HALLS = {
 // they are.
 export const ROOMS = {
   wren: {
-    name: 'the Lantern Room',
+    name: 'the Copper Room',
     hall: 'cs',
     floor: 0,
     teacher: { name: 'Professor Ada Wren', short: 'Professor Wren', woman: true, subject: 'Computer Science',
@@ -39,7 +39,7 @@ export const ROOMS = {
       hello: 'I teach the first programming classes. Every expert you will ever meet was once a beginner who kept going — remember that on the hard days.' },
   },
   hale: {
-    name: 'the Tide Room',
+    name: 'the Glass Room',
     hall: 'cs',
     floor: 0,
     teacher: { name: 'Professor Tomas Hale', short: 'Professor Hale', woman: false, subject: 'Computer Science',
@@ -47,7 +47,7 @@ export const ROOMS = {
       hello: 'I built websites for twenty years before I came up the mountain. Now I teach how the web works, and the tools every programmer uses.' },
   },
   calder: {
-    name: 'the Ivy Room',
+    name: 'the Brass Room',
     hall: 'cs',
     floor: 1,
     teacher: { name: 'Professor Iris Calder', short: 'Professor Calder', woman: true, subject: 'Computer Science',
@@ -55,7 +55,7 @@ export const ROOMS = {
       hello: 'I teach data, web apps, and how to design and test software well. The best way to understand a thing is to build a small one.' },
   },
   okafor: {
-    name: 'the Tower Room',
+    name: 'the Crown Room',
     hall: 'cs',
     floor: 1,
     teacher: { name: 'Professor Bram Okafor', short: 'Professor Okafor', woman: false, subject: 'Computer Science',

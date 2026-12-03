@@ -1,44 +1,424 @@
 // Highstrand Commons, the Gen Ed & Liberal Arts Campus — the social sciences,
 // communication and journalism (the College of Arts & Sciences).
 //
-// STILL TO BE WRITTEN: an empty stub until its designer fills it in. What
-// belongs in this file, by the Ten Peaks' plan (2026-12-03):
+// Two two-storey halls on the Commons' small plots: the Agora (the social
+// sciences: psychology, sociology, political science, criminal justice — four
+// rooms, two down and two up) and the Herald House (communication and
+// journalism — three rooms, two down and one up). Each class is planned at four
+// lessons; its `outline` names them. Each room's `exhibits` are things on
+// display that a student can walk up to and read, and its `people` are who else
+// is in the room, at which station.
 //
-// HALLS (the Commons' builders have a place ready for each)
-//   a hall of the social sciences: four rooms, two on each floor
-//   a hall of communication and journalism: three rooms, two downstairs and one up
+// Hosts the shared classes psy101, soc101, comm101, pols101, cj101, jour101.
+// Borrows (by id, from other files): math103, law101, law202.
 //
-// MAJORS (id · name · code prefix · classes)
-//   psychology       Psychology                         PSY    8
-//   sociology        Sociology                          SOC    6
-//   polisci          Political Science                  POLS   7
-//   criminaljustice  Criminal Justice                   CJ     7
-//   communication    Communication & Public Speaking    COMM   6
-//   journalism       Journalism                         JOUR   6
-//
-// SHARED CLASSES whose home is this file. Other peaks' degrees name them by id, so each is
-// written here with exactly this id, code and title (scripts/catalogue-check.mjs holds the
-// list, REGISTRY, and checks it):
-//   psy101 Intro to Psychology · soc101 Intro to Sociology · comm101 Public Speaking ·
-//   pols101 Intro to Government & Politics · cj101 Intro to Criminal Justice ·
-//   jour101 News Writing & Reporting
-//
-// PATHS: the roads to a licensed profession that begin among these majors, if any (one to
-// three for the whole peak; the Commons' other files bring theirs).
-//
-// BUDGET: 40 classes, 7 rooms.
-//
-// The shape of a data file, and the rules every one keeps to, are written at the top of
-// ../catalogue.js; `node scripts/catalogue-check.mjs commons-social` checks this file.
+// The shape of a data file is written at the top of ../catalogue.js;
+// `node scripts/catalogue-check.mjs commons-social` checks this file.
 
 export const CAMPUS = 'commons';
 
-export const HALLS = {};
+export const HALLS = {
+  agora: {
+    name: 'the Agora', short: 'the Agora', also: 'the Hall of the Social Sciences',
+    subject: 'Psychology, Sociology, Politics & Criminal Justice', tab: 'Social Sciences',
+    look: 'A sandstone hall about an open colonnade, two floors of arched windows, a dish of green copper on its roof and banners for each of its four subjects.',
+  },
+  herald: {
+    name: 'the Herald House', short: 'the Herald House', also: 'the Hall of Communication',
+    subject: 'Communication & Journalism', tab: 'Communication & Journalism',
+    look: 'A narrow, tall sandstone house with a bell on its gable, a big arched door to the speaking hall and a row of long windows lit like a newsroom at night.',
+  },
+};
 
-export const ROOMS = {};
+export const ROOMS = {
+  sjoberg: {
+    name: 'the Observation Lab', hall: 'agora', floor: 0, lab: 'psychology',
+    labNote: 'A bright testing room with a table and two chairs, and a one-way glass wall with a dim observation booth behind it, shelves of cards and a brain model.',
+    stations: ['the demonstration table', 'the one-way glass', 'the testing table'],
+    teacher: { name: 'Professor Anneliese Sjoberg', short: 'Professor Sjoberg', woman: true, subject: 'Psychology',
+      about: 'Runs the Commons’ observation lab and teaches psychology from the first class to the last. She studied how toddlers learn to share, and still keeps a jar of stickers on her desk.',
+      hello: 'I study how children learn to share. Here you will watch people, test ideas and see that psychology is a science. Bring good questions.' },
+    exhibits: [
+      { name: 'the one-way glass', text: 'A one-way mirror only works when one side is bright and the other dark. Labs use it so children and adults behave naturally while researchers watch and take notes.' },
+      { name: 'the stroop cards', text: 'Name the ink color of each word, not the word. When the word RED is printed in blue ink, most people slow down. John Ridley Stroop described this clash of automatic and deliberate thinking in 1935.' },
+      { name: 'the brain model', text: 'The human brain has roughly 86 billion neurons. It is about two percent of your body weight but uses around twenty percent of your energy at rest.' },
+    ],
+    people: [
+      { name: 'Dana', title: 'the volunteer participant', woman: true, at: 2, lines: ['I signed up for the memory study. They gave me a list of words, and I already forgot half. That is the point, apparently.', 'I got a consent form first. Every study has to tell you what you are doing and let you leave whenever you want.'] },
+      { name: 'Tomas', title: 'the lab assistant', woman: false, at: 1, lines: ['I watch from behind the glass and tick a box every time the child shares. Two of us count, then we compare.', 'If two observers get different counts, the measure is shaky. Agreement between watchers is called reliability.'] },
+    ],
+  },
+  ostrowski: {
+    name: 'the Crime Scene Room', hall: 'agora', floor: 0, lab: 'forensics',
+    labNote: 'A staged room with a tipped chair, chalk marks and numbered evidence markers, a bench of fingerprint cards, bags and casts, and a technician at work.',
+    stations: ['the demonstration table', 'the staged scene', 'the evidence bench'],
+    teacher: { name: 'Professor Renata Ostrowski', short: 'Professor Ostrowski', woman: true, subject: 'Criminal Justice',
+      about: 'Spent twenty years as a detective and a crime scene supervisor before teaching. She is calm, careful and quick to say that the evidence decides, not a hunch.',
+      hello: 'I was a detective for twenty years. In here we work a scene the way it is really done: slowly, in order, and writing everything down.' },
+    exhibits: [
+      { name: 'the fingerprint cards', text: 'Every fingerprint falls into one of three broad patterns: loops, whorls or arches. About two thirds are loops. Examiners compare small details inside the pattern, not just its shape.' },
+      { name: 'the evidence bags', text: 'Evidence goes into sealed bags, each signed and dated. Damp items go in paper, not plastic, since plastic traps moisture and breaks down DNA. Every handoff is logged as a chain of custody.' },
+      { name: 'the shoe-print cast', text: 'A shoe print in soft earth is poured with dental stone, which hardens into a copy. It can show the size, the sole pattern and the wear, which may tie one shoe to a scene.' },
+    ],
+    people: [
+      { name: 'Dale', title: 'the crime scene technician', woman: false, at: 1, lines: ['First rule: do not touch anything. We photograph the whole scene, then each item, before a single thing moves.', 'I number every marker and sketch the room. A good scene record lets a stranger rebuild the room years later.'] },
+      { name: 'Imani', title: 'the evidence clerk', woman: true, at: 2, lines: ['I sign every bag in and out. If the log has a gap, a defense lawyer will say the evidence could have been changed.', 'Most of my job is paperwork. A cold case solved by a stored sample years later is why we do it carefully.'] },
+    ],
+  },
+  barutcu: {
+    name: 'the Council Chamber', hall: 'agora', floor: 1, lab: 'chamber',
+    labNote: 'A horseshoe of benches around a central lectern, a ballot table with a locked box, a wall map of voting districts and a student at the lectern rehearsing.',
+    stations: ['the demonstration table', 'the lectern', 'the ballot table'],
+    teacher: { name: 'Professor Ilhan Barutcu', short: 'Professor Barutcu', woman: false, subject: 'Political Science',
+      about: 'Worked on a city council campaign and later a legislature’s staff before teaching. He likes to run a mock vote at the end of a hard debate and then make everyone argue the other side.',
+      hello: 'I once worked for a city council. Here we debate, vote and study how power really works. I will make you argue the side you dislike.' },
+    exhibits: [
+      { name: 'the ballot box', text: 'The secret ballot, where nobody can see how you voted, came from Australia in the 1850s. The United States adopted it widely in the late 1880s to stop buying and pressuring votes.' },
+      { name: 'the district map', text: 'Drawing district lines to help one party is called gerrymandering. It is named for Elbridge Gerry, whose 1812 Massachusetts district was said to look like a salamander.' },
+      { name: 'the federalist papers', text: 'Eighty-five essays signed Publius, written by Hamilton, Madison and Jay in 1787 and 1788, urged New York to ratify the Constitution. They are still used to explain what its authors meant.' },
+    ],
+    people: [
+      { name: 'Odalys', title: 'the debate student', woman: true, at: 1, lines: ['I have four minutes to argue a side I disagree with. It is the best way I know to understand the other side.', 'Judges score the argument, not whether they agree. I have won debates against my own beliefs.'] },
+    ],
+  },
+  echeverri: {
+    name: 'the Community Room', hall: 'agora', floor: 1,
+    stations: ['the demonstration table', 'the survey wall'],
+    teacher: { name: 'Professor Luz Echeverri', short: 'Professor Echeverri', woman: true, subject: 'Sociology',
+      about: 'A sociologist who also trained as a community psychologist, and who spent years running neighborhood surveys. She asks students to notice a pattern in their own street before every class.',
+      hello: 'I ran neighborhood surveys for years. Sociology starts with noticing patterns in ordinary life. Look at your own street, then we will ask why.' },
+    exhibits: [
+      { name: 'the neighborhood map', text: 'In the 1920s Chicago sociologists mapped the city in rings around its center and found that crime, income and housing followed a pattern. It started a long study of how place shapes lives.' },
+      { name: 'the survey wall', text: 'A random sample of about a thousand people gives a margin of error near three percentage points. Size is not the point; picking people at random is what makes a survey honest.' },
+    ],
+    people: [
+      { name: 'Priyanka', title: 'the graduate assistant', woman: true, at: 1, lines: ['I am coding interviews: reading each one and tagging themes. Two of us tag them separately and compare.', 'A pattern only counts if someone else would find it too. That is how we keep our own hopes out of it.'] },
+    ],
+  },
+  venkataraman: {
+    name: 'the Speaking Hall', hall: 'herald', floor: 0, lab: 'speaking',
+    labNote: 'A small hall with a wooden lectern on a low stage, a row of listeners’ seats, a speaker’s clock with green, yellow and red lamps, and a mirror along the back wall.',
+    stations: ['the demonstration table', 'the lectern', 'the listeners’ seats'],
+    teacher: { name: 'Professor Priya Venkataraman', short: 'Professor Venkataraman', woman: true, subject: 'Communication',
+      about: 'A former corporate trainer who coaches speakers of every kind. She was terrified of speaking until she was twenty-five and says that makes her a better coach.',
+      hello: 'I was terrified of speaking until I was twenty-five. Now I coach speakers. Nerves never vanish, but you can learn to use them.' },
+    exhibits: [
+      { name: 'the speaker’s clock', text: 'Green means keep going, yellow means wrap up, red means stop. Speakers who respect the clock are invited back, and a tight six-minute talk beats a rambling twenty.' },
+      { name: 'the gettysburg address', text: 'Lincoln’s 1863 speech is about 270 words and took roughly two minutes. The main speaker that day talked for two hours, and it is Lincoln’s short speech that people remember.' },
+    ],
+    people: [
+      { name: 'Wen', title: 'the nervous first speaker', woman: false, at: 1, lines: ['My hands shake and my voice goes high. Professor Venkataraman says to slow down and breathe before the first word.', 'I practiced out loud twice. Reading it in my head did not help at all. Saying it did.'] },
+      { name: 'Fatima', title: 'the timekeeper', woman: true, at: 2, lines: ['I flash the lights as the speaker nears the limit. Most people run long, almost never short.', 'I also count the filler words, the ums and likes. Speakers are shocked by their own total.'] },
+    ],
+  },
+  szymanski: {
+    name: 'the Newsroom', hall: 'herald', floor: 0, lab: 'newsroom',
+    labNote: 'A busy room of long desks with slates for computers and a clattering noticeboard, a copy desk with red pencils, and an old iron hand press in the corner with trays of type.',
+    stations: ['the demonstration table', 'the copy desk', 'the hand press'],
+    teacher: { name: 'Professor Walter Szymanski', short: 'Professor Szymanski', woman: false, subject: 'Journalism',
+      about: 'Covered city hall and courts for a daily paper for thirty years and ran its night desk. He keeps a notebook in every pocket and a red pencil behind his ear.',
+      hello: 'I covered city hall and the courts for thirty years. In my newsroom we check, we cut and we meet deadlines. Facts first, always.' },
+    exhibits: [
+      { name: 'the hand press', text: 'On a hand press every letter is a small block of metal type set backward in a tray, inked and pressed to paper. Setting a page by hand teaches why every word has to earn its place.' },
+      { name: 'the inverted pyramid', text: 'News stories put the most important facts first and the least important last. Editors can then cut from the bottom to fit a page, and a busy reader gets the point in the first paragraph.' },
+      { name: 'the style book', text: 'Newsrooms follow a style book so that names, numbers and abbreviations look the same everywhere. The Associated Press Stylebook, first published in 1953, is the standard in American news.' },
+    ],
+    people: [
+      { name: 'Rosalind', title: 'the copy editor', woman: true, at: 1, lines: ['I read every story last. I fix errors, check the facts and trim, and I write the headline too.', 'A wrong name in the paper stays wrong for years. That is why I check each one against two sources.'] },
+      { name: 'Jun', title: 'the cub reporter', woman: false, at: 0, lines: ['I am on my first big story: a school board vote at seven. I have two hours to get quotes and write.', 'My editor says to get the name and the number right before anything else. Both, every time.'] },
+    ],
+  },
+  mthembu: {
+    name: 'the Media Studio', hall: 'herald', floor: 1, lab: 'studio',
+    labNote: 'A bright upper studio with a padded microphone booth, a wall of charts and records on a data wall, an editing desk and a table of press kits.',
+    stations: ['the demonstration table', 'the microphone booth', 'the data wall'],
+    teacher: { name: 'Professor Naledi Mthembu', short: 'Professor Mthembu', woman: true, subject: 'Media & Communication',
+      about: 'Worked in radio, then ran communications for a hospital and a nonprofit. She teaches students to tell the truth well, in sound, in numbers and in public.',
+      hello: 'I started in radio and later ran communications for a hospital. I teach how a true story reaches people through sound, data and the press.' },
+    exhibits: [
+      { name: 'the microphone', text: 'Speak about a hand’s width from a microphone and use a pop filter to soften hard P and B sounds. Good audio matters more than good video: listeners forgive pictures, not noise.' },
+      { name: 'the data wall', text: 'The Freedom of Information Act, signed in 1966, lets anyone request records from federal agencies. Reporters use it, and state laws like it, to turn a hunch into documents.' },
+      { name: 'the press kit', text: 'A press kit gives a reporter what they need: a short release, facts, a quote and a contact. It works best when the news is in the first two lines, because reporters skim.' },
+    ],
+    people: [
+      { name: 'Kofi', title: 'the audio producer', woman: false, at: 1, lines: ['I edit out the breaths and the false starts, but never the meaning. Cutting is part of telling the truth.', 'Interview tape is long. Finding the best twenty seconds takes longer than the interview did.'] },
+      { name: 'Elise', title: 'the data reporter', woman: true, at: 2, lines: ['I am looking for a pattern in a city’s spending records. The numbers point somewhere. Then I have to call and ask.', 'Data gives you the question. A person gives you the answer, so you always make the call.'] },
+    ],
+  },
+};
 
-export const CLASSES = [];
+export const CLASSES = [
+  // ---- Psychology (the Observation Lab; psy304 in the Community Room) ----
+  { id: 'psy101', code: 'PSY 101', title: 'Intro to Psychology', level: 'basic', room: 'sjoberg', needs: [],
+    outline: ['How psychologists know what they know', 'The brain, the senses and behavior', 'Learning, memory and thinking', 'Emotion, motivation and mental health'],
+    blurb: 'A first look at the science of mind and behavior: how we study people, how the brain works, and how we learn, remember, feel and change.',
+    learn: ['Explain how a psychology study is designed', 'Describe how the brain shapes behavior', 'Tell classical from operant learning', 'Name the main parts of memory and how they fail'],
+    world: 'Understanding why people act as they do helps in every job and relationship, and in judging claims about the mind that you read online.' },
+  { id: 'psy201', code: 'PSY 201', title: 'Lifespan Development', level: 'intermediate', room: 'sjoberg', needs: ['psy101'],
+    outline: ['Before birth and the first years', 'Childhood: attachment and learning', 'Adolescence and identity', 'Adulthood, aging and loss'],
+    blurb: 'How people change from before birth to old age: bodies, minds, relationships and identity, and what shapes each stage.',
+    learn: ['Describe key stages from infancy to old age', 'Explain attachment and why it matters', 'Compare major theories of development', 'Connect research to parenting and caregiving'],
+    world: 'Parents, teachers, nurses and managers all work with people at some stage of life. Knowing the stage helps you help them.' },
+  { id: 'psy202', code: 'PSY 202', title: 'Social Psychology', level: 'intermediate', room: 'sjoberg', needs: ['psy101'],
+    outline: ['How we see others and ourselves', 'Attitudes and persuasion', 'Conformity, obedience and groups', 'Helping, harm and getting along'],
+    blurb: 'How other people shape what we think, feel and do: first impressions, attitudes, group pressure, prejudice and why people help or do not.',
+    learn: ['Explain common errors in judging other people', 'Describe classic conformity and obedience studies', 'Spot persuasion techniques in ads and speeches', 'Say what reduces prejudice and bystander inaction'],
+    world: 'Every team, market and election runs on social influence. Seeing it at work makes you harder to fool and better at leading.' },
+  { id: 'psy203', code: 'PSY 203', title: 'Research Methods in Psychology', level: 'intermediate', room: 'sjoberg', needs: ['psy101', 'math103'],
+    outline: ['Asking a question you can test', 'Experiments, surveys and observation', 'Measuring and sampling honestly', 'Reading results and writing them up'],
+    blurb: 'How to design, run and report a psychology study: hypotheses, experiments versus correlations, measures, samples, ethics and results.',
+    learn: ['Turn an idea into a testable hypothesis', 'Pick between an experiment and a survey', 'Explain consent, ethics and bias', 'Read a results section and spot weak evidence'],
+    world: 'Marketing, health, schools and tech teams all test ideas. People who can judge evidence are the ones trusted with decisions.' },
+  { id: 'psy301', code: 'PSY 301', title: 'Abnormal Psychology', level: 'advanced', room: 'sjoberg', needs: ['psy101'],
+    outline: ['What counts as a disorder, and who decides', 'Anxiety, mood and trauma disorders', 'Psychosis, personality and other conditions', 'Treatments and how they are tested'],
+    blurb: 'How mental disorders are defined, diagnosed and treated: anxiety, depression, trauma, psychosis and personality conditions, with respect for the people who live with them.',
+    learn: ['Explain how disorders are defined and diagnosed', 'Describe the main anxiety and mood disorders', 'Compare therapy, medication and combined care', 'Talk about mental illness without stigma'],
+    world: 'Nearly everyone knows someone with a mental health condition. This class prepares counselors, nurses, teachers and good friends alike.' },
+  { id: 'psy302', code: 'PSY 302', title: 'Cognitive Psychology', level: 'advanced', room: 'sjoberg', needs: ['psy101'],
+    outline: ['Attention and perception', 'How memory is stored and lost', 'Language, reasoning and decisions', 'Biases, mistakes and better thinking'],
+    blurb: 'How the mind takes in, stores and uses information: attention, memory, language, problem solving and the predictable mistakes in judgment.',
+    learn: ['Explain how attention filters what we notice', 'Describe how memories are built and distorted', 'Name common biases in judgment', 'Design a study of a thinking task'],
+    world: 'Design, teaching, advertising and artificial intelligence all depend on how people notice, remember and decide.' },
+  { id: 'psy303', code: 'PSY 303', title: 'Biological Psychology', level: 'advanced', room: 'sjoberg', needs: ['psy101'],
+    outline: ['Neurons and how they signal', 'Brain structures and what they do', 'Hormones, sleep and stress', 'Drugs, injury and the changing brain'],
+    blurb: 'How the nervous system and body produce thought, feeling and action: neurons, brain regions, hormones, sleep, stress, drugs and recovery from injury.',
+    learn: ['Describe how a neuron sends a signal', 'Match major brain regions to their functions', 'Explain how sleep and stress change the brain', 'Say how drugs act on the nervous system'],
+    world: 'Medicine, neuroscience and mental health care are built on this knowledge, and so is what you do to protect your own sleep and mind.' },
+  { id: 'psy304', code: 'PSY 304', title: 'Counseling & Community Psychology', level: 'advanced', room: 'echeverri', needs: ['psy101'],
+    outline: ['Listening skills and the helping relationship', 'Major approaches to therapy', 'Ethics, boundaries and confidentiality', 'Prevention and community mental health'],
+    blurb: 'The basics of helping people one on one and in a community: listening, the main therapy approaches, ethics and keeping a community well.',
+    learn: ['Practice reflective listening', 'Compare cognitive-behavioral and person-centered therapy', 'Explain confidentiality and its limits', 'Plan a small prevention program'],
+    world: 'Counselors, social workers, teachers, and many managers use these skills. It is also the first step toward graduate training in therapy.' },
 
-export const MAJORS = [];
+  // ---- Criminal Justice (the Crime Scene Room) ----
+  { id: 'cj101', code: 'CJ 101', title: 'Intro to Criminal Justice', level: 'basic', room: 'ostrowski', needs: [],
+    outline: ['The three parts: police, courts, corrections', 'How a case moves from arrest to trial', 'Crime, victims and the numbers', 'Fairness, rights and reform'],
+    blurb: 'An overview of the American justice system: how police, courts and corrections work, how a case moves through them, and the debates about fairness.',
+    learn: ['Name the three parts of the system and what each does', 'Trace a case from arrest to sentence', 'Read basic crime statistics', 'Explain rights of the accused'],
+    world: 'Whether you become an officer, a lawyer, a juror or only a voter, you live under this system and help decide how it works.' },
+  { id: 'cj201', code: 'CJ 201', title: 'Policing in America', level: 'intermediate', room: 'ostrowski', needs: ['cj101'],
+    outline: ['A short history of American policing', 'Patrol, discretion and community trust', 'Use of force and accountability', 'Careers and the daily work of an officer'],
+    blurb: 'How American policing grew, what officers actually do, and the hard questions of discretion, force, bias and trust between police and the public.',
+    learn: ['Describe how police agencies are organized', 'Explain discretion and how it is checked', 'Compare approaches such as community policing', 'Describe daily work and training'],
+    world: 'Officers make fast, high-stakes choices. Understanding the job helps future officers do it well and citizens judge it fairly.' },
+  { id: 'cj202', code: 'CJ 202', title: 'Courts & Sentencing', level: 'intermediate', room: 'ostrowski', needs: ['cj101'],
+    outline: ['The court system and who works in it', 'Charges, bail and plea bargains', 'Trials, juries and evidence', 'Sentencing and appeals'],
+    blurb: 'How criminal courts work: judges, prosecutors, defenders, bail, plea bargains, trials and juries, sentencing and appeals.',
+    learn: ['Name the roles in a criminal courtroom', 'Explain why most cases end in plea bargains', 'Describe a jury trial step by step', 'Compare sentencing options'],
+    world: 'Jury duty, paralegal work and law school all start here. Most people meet the courts as a juror or a witness at least once.' },
+  { id: 'cj203', code: 'CJ 203', title: 'Corrections & Rehabilitation', level: 'intermediate', room: 'ostrowski', needs: ['cj101'],
+    outline: ['Why we punish: four purposes', 'Jails, prisons and daily life inside', 'Probation, parole and release', 'What works to reduce reoffending'],
+    blurb: 'What happens after a sentence: jails and prisons, probation and parole, and the research on what actually helps people stop reoffending.',
+    learn: ['Explain the four purposes of punishment', 'Compare jails, prisons, probation and parole', 'Describe programs shown to reduce reoffending', 'Weigh costs and benefits of corrections policy'],
+    world: 'Probation officers, counselors and policymakers shape lives here, and most people in custody eventually come home to your town.' },
+  { id: 'cj301', code: 'CJ 301', title: 'Criminology', level: 'advanced', room: 'ostrowski', needs: ['cj101'],
+    outline: ['Measuring crime: reports and surveys', 'Theories of why crime happens', 'Patterns by place, age and opportunity', 'Prevention that works'],
+    blurb: 'The science of crime: how it is counted, the main theories of why it happens, who commits and suffers it, and what prevention research shows.',
+    learn: ['Compare police reports with victim surveys', 'Explain strain, control and learning theories', 'Describe crime patterns by place and time', 'Judge a prevention program by its evidence'],
+    world: 'Cities, police chiefs and schools plan safety from this evidence. It is also the base for graduate study and crime analysis.' },
+  { id: 'cj302', code: 'CJ 302', title: 'Criminal Investigation & Forensics', level: 'advanced', room: 'ostrowski', needs: ['cj101', 'cj201'],
+    outline: ['Securing and recording a scene', 'Collecting and keeping physical evidence', 'Fingerprints, DNA and other forensic tests', 'Interviews, interrogation and the case file'],
+    blurb: 'How an investigation is really done: scene work, evidence and chain of custody, forensic tests, witness interviews and building a case that holds up.',
+    learn: ['Secure, photograph and sketch a scene', 'Collect and package evidence properly', 'Explain what forensic tests can and cannot show', 'Plan a lawful witness interview'],
+    world: 'Detectives, crime scene technicians and lab analysts do this work, and it is why real cases look less like television.' },
+  { id: 'cj303', code: 'CJ 303', title: 'Ethics & Professional Practice in CJ', level: 'advanced', room: 'ostrowski', needs: ['cj101'],
+    outline: ['Ethics, duty and the oath', 'Corruption, bias and speaking up', 'Report writing and testifying', 'Stress, wellness and a lasting career'],
+    blurb: 'The habits of a good justice professional: honesty, restraint, writing a clear report, testifying and staying healthy in a hard job.',
+    learn: ['Apply an ethical framework to a hard case', 'Recognize and report misconduct', 'Write a clear, factual incident report', 'Plan for stress and long-term wellness'],
+    world: 'Careers in justice depend on trust, and trust is lost in one bad report or one shortcut. This class builds the habits that last.' },
 
-export const PATHS = [];
+  // ---- Political Science (the Council Chamber) ----
+  { id: 'pols101', code: 'POLS 101', title: 'Intro to Government & Politics', level: 'basic', room: 'barutcu', needs: [],
+    outline: ['Power, states and governments', 'Constitutions, rights and the rule of law', 'Elections, parties and interest groups', 'How a bill really becomes a law'],
+    blurb: 'A first look at how governments work: power and legitimacy, constitutions and rights, elections, parties and how a bill becomes a law.',
+    learn: ['Explain what a state is and why people obey it', 'Compare democracies and other systems', 'Describe how elections and parties work', 'Trace a bill through a legislature'],
+    world: 'Taxes, schools, roads and rights all come out of politics. Knowing how it works makes you a better voter and a harder person to mislead.' },
+  { id: 'pols201', code: 'POLS 201', title: 'American Politics & Institutions', level: 'intermediate', room: 'barutcu', needs: ['pols101'],
+    outline: ['The Constitution and federalism', 'Congress, the President and the courts', 'Parties, campaigns and voting behavior', 'Media, money and public opinion'],
+    blurb: 'How American government is built and how it behaves: federalism, Congress, the presidency, the courts, parties, voters, money and the media.',
+    learn: ['Explain separation of powers and federalism', 'Describe what Congress and the presidency can do', 'Say how and why people vote as they do', 'Judge a claim about money in politics'],
+    world: 'City hall, state capitols and Washington all follow these rules. Staffers, campaigners and active citizens use them daily.' },
+  { id: 'pols202', code: 'POLS 202', title: 'Comparative Politics', level: 'intermediate', room: 'barutcu', needs: ['pols101'],
+    outline: ['How to compare countries', 'Democracies, parliaments and presidents', 'Authoritarian rule and its limits', 'Why states succeed, fail or change'],
+    blurb: 'How to compare the political systems of different countries: parliaments and presidents, dictatorships, revolutions and why some states fail.',
+    learn: ['Compare parliamentary and presidential systems', 'Describe how authoritarian regimes survive', 'Explain why democracies rise and fall', 'Use cases to test an argument'],
+    world: 'Global business, aid work and diplomacy all depend on understanding how other countries are governed, not just ours.' },
+  { id: 'pols203', code: 'POLS 203', title: 'International Relations', level: 'intermediate', room: 'barutcu', needs: ['pols101'],
+    outline: ['States, power and the main theories', 'War, peace and security', 'Trade, aid and international law', 'Global problems: climate, migration, health'],
+    blurb: 'How countries deal with one another: the main theories, war and peace, trade and aid, international law and shared global problems.',
+    learn: ['Compare realist and liberal views', 'Explain why wars start and how they end', 'Describe how trade and treaties work', 'Analyze a current international crisis'],
+    world: 'Diplomats, intelligence analysts, aid workers and global companies all start with these ideas, and so does reading the news well.' },
+  { id: 'pols301', code: 'POLS 301', title: 'Political Theory', level: 'advanced', room: 'barutcu', needs: ['pols101'],
+    outline: ['Why have government at all: Hobbes and Locke', 'Liberty, equality and justice', 'Democracy, rights and their critics', 'Using theory to argue about today'],
+    blurb: 'The big questions of politics read in the great texts: why have government, what is justice, how free should we be, and how to argue about it.',
+    learn: ['Summarize the core ideas of major thinkers', 'Compare theories of liberty and equality', 'Defend a view against its best objection', 'Apply a theory to a current dispute'],
+    world: 'Lawyers, writers and leaders all argue about what is fair. Practice with the best arguments makes you far harder to beat.' },
+  { id: 'pols302', code: 'POLS 302', title: 'Public Policy & Administration', level: 'advanced', room: 'barutcu', needs: ['pols201'],
+    outline: ['Defining a problem and setting an agenda', 'Writing and passing a policy', 'Budgets and running a public agency', 'Measuring whether a policy worked'],
+    blurb: 'How governments turn problems into policies and run them: agendas, budgets, agencies, and how to tell if a policy actually worked.',
+    learn: ['Define a public problem clearly', 'Write a one-page policy memo', 'Explain how a public budget is made', 'Evaluate a program with simple evidence'],
+    world: 'City managers, analysts and nonprofit leaders do this work, and every public program you use came from it.' },
+  { id: 'pols303', code: 'POLS 303', title: 'Political Research & Analysis', level: 'advanced', room: 'barutcu', needs: ['pols101', 'math103'],
+    outline: ['Posing a researchable political question', 'Polls, surveys and sampling', 'Data on votes, countries and policies', 'Writing a research paper with evidence'],
+    blurb: 'How political scientists test claims: polls, election and country data, simple statistics and writing up a research paper.',
+    learn: ['Turn a political hunch into a testable question', 'Judge a poll by its sample and wording', 'Read a table or chart of political data', 'Write a short research paper'],
+    world: 'Campaigns, newsrooms and policy shops hire people who can read the numbers and say what they really show.' },
+
+  // ---- Sociology (the Community Room) ----
+  { id: 'soc101', code: 'SOC 101', title: 'Intro to Sociology', level: 'basic', room: 'echeverri', needs: [],
+    outline: ['Seeing the social world: the sociological eye', 'Culture, groups and socialization', 'Inequality: class, race and gender', 'Institutions: family, school, work'],
+    blurb: 'A first look at how society shapes people: culture, groups, inequality and the institutions of family, school, work and government.',
+    learn: ['Explain how social forces shape personal choices', 'Describe culture and socialization', 'Name major forms of inequality', 'Spot patterns in everyday social life'],
+    world: 'Understanding groups, neighborhoods and social change helps anyone who manages, teaches, serves or votes.' },
+  { id: 'soc201', code: 'SOC 201', title: 'Social Problems', level: 'intermediate', room: 'echeverri', needs: ['soc101'],
+    outline: ['How a condition becomes a social problem', 'Poverty, work and housing', 'Health, education and the family', 'Solutions: what works and what does not'],
+    blurb: 'How societies define and respond to problems like poverty, housing, health and schooling, with evidence about what actually helps.',
+    learn: ['Explain how a problem gets public attention', 'Describe causes of poverty and housing stress', 'Compare policy responses using evidence', 'Argue about a social problem fairly'],
+    world: 'Nonprofits, city agencies and voters all deal with these problems. Evidence beats slogans every time.' },
+  { id: 'soc202', code: 'SOC 202', title: 'Race, Ethnicity & Gender', level: 'intermediate', room: 'echeverri', needs: ['soc101'],
+    outline: ['Race, ethnicity and identity as social ideas', 'Prejudice, discrimination and structure', 'Gender, work and family', 'Immigration and a changing society'],
+    blurb: 'How race, ethnicity and gender are formed by society, and how they shape work, income, family and everyday life, from the research up.',
+    learn: ['Tell prejudice from discrimination from structure', 'Describe how identities are socially formed', 'Read data on gaps in income and work', 'Discuss hard topics with evidence and respect'],
+    world: 'Teams, schools and customers are diverse. Understanding how these differences matter helps you work and lead well.' },
+  { id: 'soc203', code: 'SOC 203', title: 'Social Research Methods', level: 'intermediate', room: 'echeverri', needs: ['soc101'],
+    outline: ['Questions, theories and hypotheses', 'Surveys: writing and sampling', 'Interviews, observation and field notes', 'Analyzing and reporting what you found'],
+    blurb: 'How sociologists collect and judge evidence: surveys, interviews, observation, sampling, and reporting findings honestly.',
+    learn: ['Write a clear survey question', 'Draw a sample that is not biased', 'Take and code field notes and interviews', 'Report results with honest limits'],
+    world: 'Every company, school and nonprofit surveys people. You will be the person who knows how to do it right.' },
+  { id: 'soc301', code: 'SOC 301', title: 'Sociological Theory', level: 'advanced', room: 'echeverri', needs: ['soc101'],
+    outline: ['Marx, Weber and Durkheim', 'Conflict, function and symbols', 'Modern and critical theories', 'Applying theory to a real case'],
+    blurb: 'The main ways sociologists explain society: the classical founders, the three big perspectives, and how to use theory on a real case.',
+    learn: ['Summarize Marx, Weber and Durkheim', 'Compare conflict, functional and symbolic views', 'Use a theory to explain a real event', 'Choose the theory that fits a question'],
+    world: 'Theory is a toolbox for seeing a workplace, a community or a movement more clearly than anyone else in the room.' },
+  { id: 'soc302', code: 'SOC 302', title: 'Social Movements & Change', level: 'advanced', room: 'echeverri', needs: ['soc101'],
+    outline: ['Why people join movements', 'Organizing, resources and strategy', 'Famous movements and their results', 'Social media, protest and the future'],
+    blurb: 'How groups of ordinary people change society: why they join, how they organize, what makes some succeed, and how media changes the game.',
+    learn: ['Explain why people join a movement', 'Describe what resources a movement needs', 'Compare cases that won and lost', 'Assess how social media changes organizing'],
+    world: 'Organizers, campaigners and community leaders use this. It is also how you judge whether a cause is likely to win.' },
+
+  // ---- Communication (the Speaking Hall; advanced ones in the Media Studio) ----
+  { id: 'comm101', code: 'COMM 101', title: 'Public Speaking', level: 'basic', room: 'venkataraman', needs: [],
+    outline: ['Calming nerves and finding your voice', 'Knowing your listeners and your point', 'Structure: opening, body and close', 'Delivery: voice, body and slides'],
+    blurb: 'How to give a clear, confident talk: manage nerves, choose one main point, organize a talk and deliver it with voice and presence.',
+    learn: ['Use breathing and practice to steady your nerves', 'Build a talk around one point', 'Open and close a speech strongly', 'Use voice, gesture and slides well'],
+    world: 'Interviews, meetings, pitches and weddings all call for speaking. It is the skill employers rate highest and teach least.' },
+  { id: 'comm201', code: 'COMM 201', title: 'Interpersonal Communication', level: 'intermediate', room: 'venkataraman', needs: ['comm101'],
+    outline: ['Listening and feedback', 'Verbal and nonverbal messages', 'Conflict and difficult conversations', 'Close relationships and trust'],
+    blurb: 'How people talk one to one: listening, nonverbal signals, feedback, handling conflict and building trust in work and close relationships.',
+    learn: ['Listen so that the other person feels heard', 'Read and use nonverbal signals', 'Give feedback without blame', 'Handle a hard conversation calmly'],
+    world: 'Most of life and work is conversation. These skills make bosses, partners and friends easier to trust.' },
+  { id: 'comm202', code: 'COMM 202', title: 'Small Group & Team Communication', level: 'intermediate', room: 'venkataraman', needs: ['comm101'],
+    outline: ['How groups form and work', 'Running a meeting that gets results', 'Decision making and disagreement', 'Leading and joining a team'],
+    blurb: 'How teams talk and decide: roles, norms, running meetings, handling disagreement and leading without bossing.',
+    learn: ['Name common team roles and problems', 'Run a short, useful meeting', 'Make a group decision fairly', 'Lead and follow well in a project'],
+    world: 'Almost every job is a team job. People who run a good meeting and help a team decide get noticed fast.' },
+  { id: 'comm203', code: 'COMM 203', title: 'Persuasion & Rhetoric', level: 'intermediate', room: 'venkataraman', needs: ['comm101'],
+    outline: ['Ethos, pathos and logos', 'Building a persuasive argument', 'Spotting fallacies and spin', 'A persuasive speech, start to finish'],
+    blurb: 'How speakers and writers move people, from Aristotle to advertising: credibility, emotion and logic, fallacies and a full persuasive talk.',
+    learn: ['Explain ethos, pathos and logos', 'Build a clear, honest argument', 'Spot common fallacies', 'Deliver a short persuasive speech'],
+    world: 'Sales, advocacy, law and leadership run on persuasion. Learning it also makes you harder to be fooled by it.' },
+  { id: 'comm301', code: 'COMM 301', title: 'Organizational Communication', level: 'advanced', room: 'mthembu', needs: ['comm201'],
+    outline: ['How information flows in an organization', 'Culture, change and internal messages', 'Communicating with customers and the public', 'Crisis communication'],
+    blurb: 'How companies, schools and agencies communicate inside and out: the flow of information, culture, change and handling a crisis.',
+    learn: ['Map how information moves in a workplace', 'Write a clear message about a change', 'Plan communication for a project', 'Respond to a crisis honestly and fast'],
+    world: 'Every organization needs people who can explain decisions clearly, and they are among its best-paid employees.' },
+  { id: 'comm302', code: 'COMM 302', title: 'Public Relations & Strategic Communication', level: 'advanced', room: 'mthembu', needs: ['comm101'],
+    outline: ['Audiences, goals and a message plan', 'Writing a news release and a pitch', 'Social media and brand voice', 'Measuring a campaign'],
+    blurb: 'How to plan and run communication for a cause or business: audience research, the release and the pitch, social media and measuring results.',
+    learn: ['Write a communication plan with a goal', 'Draft a news release and a pitch', 'Set a brand voice for social media', 'Measure whether a campaign worked'],
+    world: 'Nonprofits, companies and campaigns hire people to tell their story honestly and be heard.' },
+
+  // ---- Journalism (the Newsroom; advanced ones in the Media Studio) ----
+  { id: 'jour101', code: 'JOUR 101', title: 'News Writing & Reporting', level: 'basic', room: 'szymanski', needs: [],
+    outline: ['What is news, and the inverted pyramid', 'Leads, quotes and attribution', 'Getting it right: facts and checking', 'Writing a story on deadline'],
+    blurb: 'How to find, check and write a news story: the lead, the inverted pyramid, quotes and attribution, accuracy and meeting a deadline.',
+    learn: ['Pick the news in an event', 'Write a clear lead and organize a story', 'Quote and attribute accurately', 'Check facts and finish on deadline'],
+    world: 'Clear, accurate, fast writing is useful far beyond newsrooms, in business, law, nonprofits and any job that explains.' },
+  { id: 'jour201', code: 'JOUR 201', title: 'Interviewing & Feature Writing', level: 'intermediate', room: 'szymanski', needs: ['jour101'],
+    outline: ['Preparing and conducting an interview', 'Finding stories and sources', 'Structure and voice in a feature', 'Profiles and long-form writing'],
+    blurb: 'How to get people to tell you the truth and turn it into a story: interview prep, sources, structure, voice and the profile.',
+    learn: ['Prepare questions and run an interview', 'Find and cultivate sources', 'Structure a feature around a scene or a person', 'Write a short profile'],
+    world: 'Magazines, podcasts, marketing and nonprofits all need people who can draw out a story and tell it well.' },
+  { id: 'jour202', code: 'JOUR 202', title: 'Media Law & Ethics', level: 'intermediate', room: 'szymanski', needs: ['jour101'],
+    outline: ['The First Amendment and a free press', 'Libel, privacy and copyright', 'Ethics codes and hard calls', 'Sources, anonymity and corrections'],
+    blurb: 'The rules and the judgment of a working journalist: free speech, libel, privacy, copyright, ethics codes and when to use an anonymous source.',
+    learn: ['Explain what the First Amendment protects', 'Spot a possible libel or privacy problem', 'Apply a code of ethics to a hard call', 'Handle anonymous sources and corrections'],
+    world: 'Anyone who publishes, even a blogger or a company, needs to know where the legal and ethical lines are.' },
+  { id: 'jour203', code: 'JOUR 203', title: 'Editing & Copy Desk', level: 'intermediate', room: 'szymanski', needs: ['jour101'],
+    outline: ['Editing for clarity and tightness', 'Style, grammar and numbers', 'Headlines, captions and layout', 'Fact-checking and the final read'],
+    blurb: 'The craft of the editor: tightening a story, using a style book, writing headlines and captions, and fact-checking before it runs.',
+    learn: ['Cut a story without losing meaning', 'Apply a style book to names and numbers', 'Write a headline and a caption', 'Check every fact before it runs'],
+    world: 'Editors are in short supply in every business that publishes, and the skill makes everything you write better.' },
+  { id: 'jour301', code: 'JOUR 301', title: 'Digital & Multimedia Journalism', level: 'advanced', room: 'mthembu', needs: ['jour201'],
+    outline: ['Writing for the web and mobile readers', 'Audio: recording and editing a story', 'Photo and video basics', 'Audience, social media and newsletters'],
+    blurb: 'How news is told online and in sound and pictures: the web story, audio, photo and video, and reaching an audience on social media.',
+    learn: ['Write and structure a web story', 'Record and edit a short audio piece', 'Shoot basic photo and video for news', 'Plan how a story reaches its audience'],
+    world: 'Most readers now meet news on a screen or in earbuds. Newsrooms and companies hire people who can tell a story in more than words.' },
+  { id: 'jour302', code: 'JOUR 302', title: 'Investigative & Data Journalism', level: 'advanced', room: 'mthembu', needs: ['jour201'],
+    outline: ['From a tip to a story plan', 'Public records and open-records requests', 'Spreadsheets and finding patterns', 'Verifying, writing and publishing the hard story'],
+    blurb: 'How reporters dig: tips, public records, spreadsheets and data, verification, and writing a hard story that stands up to challenge.',
+    learn: ['Turn a tip into a reporting plan', 'File a public records request', 'Sort and filter a spreadsheet for patterns', 'Verify a claim with two independent sources'],
+    world: 'Accountability reporting, research analysis and compliance work all use the same skills: records, data and proof.' },
+];
+
+export const MAJORS = [
+  { id: 'psychology', name: 'Psychology', hallId: 'agora', open: true,
+    about: 'The science of the mind and behavior, from the brain to the group, with a research base for graduate work.',
+    likes: ['why', 'people', 'care', 'puzzle'],
+    degree: ['psy101', 'math103', 'psy203', 'psy201', 'psy202', 'psy301', 'psy302', 'psy303', 'psy304'],
+    minor: ['psy101', 'psy201', 'psy202', 'psy301', 'psy302'],
+    careers: ['Case manager', 'Human resources specialist', 'Market researcher', 'Behavioral technician', 'Counselor (after a master’s)'] },
+  { id: 'sociology', name: 'Sociology', hallId: 'agora', open: true,
+    about: 'How groups, inequality and institutions shape lives, and how to study them with evidence.',
+    likes: ['why', 'people', 'justice', 'numbers'],
+    degree: ['soc101', 'psy101', 'soc201', 'soc202', 'soc203', 'math103', 'soc301', 'soc302'],
+    minor: ['soc101', 'soc201', 'soc202', 'soc301', 'soc302'],
+    careers: ['Social services case worker', 'Community organizer', 'Survey researcher', 'Policy analyst', 'Nonprofit program coordinator'] },
+  { id: 'polisci', name: 'Political Science', hallId: 'agora', open: true,
+    about: 'Government, power and policy at home and abroad: how decisions are made and how to argue about them.',
+    likes: ['lead', 'words', 'justice', 'why'],
+    degree: ['pols101', 'math103', 'pols201', 'pols202', 'pols203', 'pols303', 'pols301', 'pols302', 'law101'],
+    minor: ['pols101', 'pols201', 'pols202', 'pols203', 'pols301'],
+    careers: ['Legislative aide', 'Policy analyst', 'Campaign manager', 'Foreign service officer', 'Paralegal or law student'] },
+  { id: 'criminaljustice', name: 'Criminal Justice', hallId: 'agora', open: true,
+    about: 'Police, courts and corrections: how the justice system works, why crime happens and how cases are built.',
+    likes: ['justice', 'people', 'puzzle', 'care'],
+    degree: ['cj101', 'soc101', 'cj201', 'cj202', 'cj203', 'law202', 'cj301', 'math103', 'cj302', 'cj303'],
+    minor: ['cj101', 'cj201', 'cj202', 'cj203', 'cj301'],
+    careers: ['Police officer', 'Probation officer', 'Crime scene technician', 'Federal agent', 'Victim advocate'] },
+  { id: 'communication', name: 'Communication & Public Speaking', hallId: 'herald', open: true,
+    about: 'Speaking, listening and writing in teams and in public: the skill every employer asks for.',
+    likes: ['words', 'people', 'perform', 'lead'],
+    degree: ['comm101', 'jour101', 'psy101', 'comm201', 'comm202', 'comm203', 'comm301', 'comm302'],
+    minor: ['comm101', 'comm201', 'comm202', 'comm203', 'comm301'],
+    careers: ['Public relations specialist', 'Communications manager', 'Corporate trainer', 'Sales representative', 'Event or social media coordinator'] },
+  { id: 'journalism', name: 'Journalism', hallId: 'herald', open: true,
+    about: 'Finding the facts and telling them clearly in print, sound and online, under a deadline.',
+    likes: ['words', 'justice', 'why', 'create'],
+    degree: ['jour101', 'comm101', 'pols101', 'jour201', 'jour202', 'jour203', 'jour301', 'jour302'],
+    minor: ['jour101', 'jour201', 'jour202', 'jour203', 'jour301'],
+    careers: ['Reporter', 'Editor', 'Podcast or audio producer', 'Data journalist', 'Content writer'] },
+];
+
+export const PATHS = [
+  { id: 'psychologist', title: 'How to become a psychologist or therapist', steps: [
+    'Earn a bachelor’s degree, usually in psychology, with classes in statistics and research methods. It takes about four years.',
+    'Choose a route. A licensed psychologist needs a doctorate; a therapist can practice with a master’s degree. Each route has its own license.',
+    'Doctoral route: a PhD (research) or PsyD (practice), usually five to seven years. Choose a program accredited by the American Psychological Association.',
+    'Complete a full-time supervised internship, about a year, during or at the end of the doctorate, then supervised postdoctoral hours. Check your state’s total.',
+    'Pass the national Examination for Professional Practice in Psychology (EPPP), plus any state exam, and apply to your state board for a license.',
+    'Master’s route: a two-to-three-year master’s in counseling, family therapy or social work, then about two to three years of supervised hours.',
+    'Pass the exam for your license (for example the NCE for a counselor or the ASWB exam for a social worker) and apply to your state board.',
+    'The title “psychologist” is protected in nearly every state and means a doctorate. Rules differ by state, so check your state’s licensing board early.',
+  ] },
+  { id: 'officer', title: 'How to become a police officer or federal agent', steps: [
+    'Meet the basics: a U.S. citizen, usually 21 or older (a few agencies hire at 18 to 20), a high school diploma or GED, a valid license and no felony.',
+    'Choose an agency: local police, sheriff, state patrol or a federal agency. Many large and federal agencies prefer or require a bachelor’s degree.',
+    'Apply and pass the written exam and a physical fitness test. Hiring can take six months to a year.',
+    'Pass a deep background check, a medical exam, a psychological screening, an interview and often a polygraph. Honesty on every form matters most.',
+    'Attend a police academy, usually several months, to earn state certification. Your state sets the training and the exam.',
+    'Complete a probationary period of field training with a senior officer, often about a year, before working on your own.',
+    'For the FBI: a bachelor’s degree, about two to three years of professional work, age 23 to 36 at appointment, tests, and an academy at Quantico, Virginia.',
+    'Other federal agents (DEA, ATF, Secret Service, U.S. Marshals) follow a similar path and train at the Federal Law Enforcement Training Centers.',
+  ] },
+];

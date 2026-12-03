@@ -347,6 +347,66 @@ function deskAt(g, x, z, y, pal, rng) {
   return { lx: cx + 0.02, lz: z };
 }
 
+// ---------- the exhibits: what a room shows along its back wall ----------
+
+// where a room's exhibits stand: between the back wall's windows first (tall pieces), then under them (low)
+export function exhibitSlots(W) {
+  const n = W > 10 ? 5 : 3; // the back wall's windows (storeyWalls)
+  const ok = (u) => u >= 2.2 && u <= W - 1.4; // clear of the professor's corner and the far station's table
+  const gaps = [];
+  for (let k = 1; k < n; k++) if (ok((W * k) / n)) gaps.push((W * k) / n);
+  const under = [];
+  for (let k = 0; k < n; k++) if (ok((W * (k + 0.5)) / n)) under.push((W * (k + 0.5)) / n);
+  return [...gaps.map((u, i) => ({ u, kind: i % 2 ? 'board' : 'case' })), ...under.map((u) => ({ u, kind: 'plinth' }))];
+}
+
+// the plain pieces an exhibit is shown on, built about the origin with their front toward +z (into the room)
+function buildExhibit(g, kind, pal, rng, lab) {
+  const wood = tone(pal.wood, 0.95 + rng() * 0.1);
+  const bright = [pal.cloth.primary, pal.cloth.accent, pal.metal, tone(pal.glass, 0.8)];
+  if (kind === 'case') {
+    // a glass case on a cabinet: three things inside on little stands
+    g.add(mesh(box(1.0, 0.82, 0.66), wood, { y: 0.41 }));
+    g.add(mesh(box(1.04, 0.06, 0.7), pal.woodDark, { y: 0.85 }));
+    g.add(mesh(box(0.96, 0.66, 0.6), tone(pal.glass, 1.12), { y: 1.21, shadow: false }));
+    g.add(mesh(box(1.04, 0.06, 0.7), pal.metal, { y: 1.57, shadow: false }));
+    for (const [x, c] of [[-0.3, 0], [0, 1], [0.3, 2]]) {
+      g.add(mesh(box(0.16, 0.12, 0.16), pal.woodDark, { x, y: 0.94, z: 0.02, shadow: false }));
+      g.add(mesh(new THREE.IcosahedronGeometry(0.09, 0), bright[(c + Math.floor(rng() * 4)) % 4], { x, y: 1.09, z: 0.02, shadow: false }));
+    }
+  } else if (kind === 'board') {
+    // a framed board on two feet: a picture and lines of writing
+    for (const x of [-0.5, 0.5]) {
+      g.add(mesh(box(0.08, 1.85, 0.08), pal.woodDark, { x, y: 0.92 }));
+      g.add(mesh(box(0.1, 0.06, 0.5), pal.woodDark, { x, y: 0.03 }));
+    }
+    g.add(mesh(box(1.06, 1.06, 0.06), pal.woodDark, { y: 1.3 }));
+    g.add(mesh(box(0.94, 0.94, 0.02), 0xeadfc2, { y: 1.3, z: 0.035, shadow: false }));
+    g.add(mesh(box(0.5, 0.36, 0.01), tone(pal.cloth.primary, 1.05), { x: -0.16, y: 1.52, z: 0.05, shadow: false }));
+    g.add(mesh(box(0.22, 0.22, 0.01), pal.cloth.accent, { x: 0.28, y: 1.56, z: 0.05, shadow: false }));
+    for (let k = 0; k < 4; k++) g.add(mesh(box(0.72 - (k % 2) * 0.18, 0.03, 0.01), 0x5a4a3a, { x: -0.04 - (k % 2) * 0.09, y: 1.22 - k * 0.1, z: 0.05, shadow: false }));
+  } else {
+    // a low plinth of the hall's stone with a model on it
+    g.add(mesh(box(0.66, 0.08, 0.6), pal.wallDark, { y: 0.04 }));
+    g.add(mesh(box(0.54, 0.84, 0.5), pal.wallLight, { y: 0.48 }));
+    g.add(mesh(box(0.64, 0.07, 0.58), pal.wallDark, { y: 0.93 }));
+    const model = /chem|bio|lab|crystal|cleanroom|ai/.test(lab ?? '') ? new THREE.OctahedronGeometry(0.2, 0) : new THREE.DodecahedronGeometry(0.18, 0);
+    g.add(mesh(model, rng() < 0.5 ? pal.metal : tone(pal.glass, 0.85), { y: 1.16, ry: rng() * 3, shadow: false }));
+  }
+}
+
+// what an assistant's hands are at, by the kind of room (folk/chores.js names)
+const CHORES = {
+  chem: 'stir', kitchen: 'stir', food: 'stir', pharmacy: 'pour', apothecary: 'pour', bio: 'tend', anatomy: 'tend',
+  workshop: 'tinker', circuits: 'tinker', logic: 'tinker', servers: 'tinker', network: 'tinker', robotics: 'tinker', engine: 'tinker',
+  data: 'tally', counting: 'tally', ledger: 'tally', office: 'tally', registry: 'tally',
+  court: null, theater: null, stage: null, studio: 'tend', drafting: 'tend', site: 'hammer', farm: 'sweep', barn: 'sweep',
+};
+export function choreFor(lab, stationIndex) {
+  if (lab && lab in CHORES) return CHORES[lab];
+  return stationIndex === 0 ? 'setdown' : 'tend';
+}
+
 // ====================================================================
 
 export function raiseHall(P, hall, placement, style = {}) {
@@ -562,8 +622,9 @@ export function raiseHall(P, hall, placement, style = {}) {
       const a = from + ((to - from) * (i + 0.5)) / n;
       shell.add(mesh(box(0.11, 0.8, 0.11), tone(pal.wallLight, 0.95 + rng() * 0.06), { x: axis === 'x' ? a : at, y: y + 0.5, z: axis === 'x' ? at : a, shadow: false }));
     }
-    if (axis === 'x') solidBox(from, to, at - 0.15, at + 0.15, y - 0.3, y + 1.1);
-    else solidBox(at - 0.15, at + 0.15, from, to, y - 0.3, y + 1.1);
+    // (its collider stands well above the rail: a leap's feet rise 0.83, and a collider is passed over within 0.3 of its top)
+    if (axis === 'x') solidBox(from, to, at - 0.15, at + 0.15, y - 0.3, y + 1.7);
+    else solidBox(at - 0.15, at + 0.15, from, to, y - 0.3, y + 1.7);
   };
   if (up) {
     const ux0 = up[0] - T / 2;
@@ -608,8 +669,8 @@ export function raiseHall(P, hall, placement, style = {}) {
         }
       }
     }
-    solidBox(a0, a1, st.z0 - 0.3, st.z0, -0.3, F1 + 1.1);
-    solidBox(a0, a1, st.z1, st.z1 + 0.3, -0.3, F1 + 1.1);
+    solidBox(a0, a1, st.z0 - 0.3, st.z0, -0.3, F1 + 1.7);
+    solidBox(a0, a1, st.z1, st.z1 + 0.3, -0.3, F1 + 1.7);
     sightBox(a0 + (sx > 0 ? 0 : 3), a1 - (sx > 0 ? 3 : 0), st.z0 - 0.3, st.z1 + 0.3, 0, 2.4);
     // newels at its foot
     for (const z of [st.z0 - 0.15, st.z1 + 0.15]) {
@@ -682,11 +743,24 @@ export function raiseHall(P, hall, placement, style = {}) {
         solids.push(c);
         return c;
       },
+      // someone in the room: R.person('assistant', u, v, 'far' | { u, v }, { woman, chore, seat, name, title, lines, … }).
+      // With `lines` they are someone to talk with: a spot { kind: 'person' } E offers. Standing, they are solid.
       person(role, u, v, facingTo = 'front', opts = {}) {
+        const { name: who = null, title = null, lines = null, solid = true, ...rest } = opts;
         const p = at(u, v);
-        const n = (R.people = (R.people ?? 0) + 1);
-        return P.person({ role, id: opts.id ?? `${role}:${def.id}:${n}`, x: p.x, y, z: p.z, facing: R.facing(facingTo, { u, v }), room: def.id, hall: hall.id, ...opts });
+        const n = R.people.length;
+        const id = rest.id ?? `${role}:${def.id}:${n}`;
+        const face = P.person({ role, id, x: p.x, y, z: p.z, facing: R.facing(facingTo, { u, v }), room: def.id, hall: hall.id, ...rest });
+        if (solid && !rest.seat && !rest.lie) solidPost(lxOf(u), lzOf(v), 0.3, fy - 0.2, fy + 1.7);
+        let spot = null;
+        if (lines?.length) {
+          spot = { id: `person:${def.id}:${n}`, kind: 'person', room: def.id, label: title ?? who ?? role, name: who, title, lines: [...lines], x: p.x, y, z: p.z, radius: 1.6, person: face };
+          P.spots.push(spot);
+        }
+        R.people.push({ person: face, spot, u, v });
+        return face;
       },
+      people: [],
       box: { ...F.rect(r.a0 + T / 2, r.a1 - T / 2, zBack + T / 2, zFront - T / 2), minY: y - 0.1, maxY: y + (r.floor ? C1 - F1 : C0 - F0) },
     };
 
@@ -717,11 +791,16 @@ export function raiseHall(P, hall, placement, style = {}) {
     const ts = at(1.85, 7.9);
     P.spots.push({ id: `teacher:${def.id}`, kind: 'teacher', room: def.id, label: 'the professor', x: ts.x, z: ts.z, y, radius: 1.8 });
 
-    // the stations: the demonstration table by the board, the rest along the far wall — the lab third
+    // the stations: the demonstration table by the board, the rest along the far wall — the lab third.
+    // Each has a place for the player (stand), one for whoever works there (keeper) and one the professor
+    // may come to when a lab is held there (teacherAt).
     const names = def.stations?.length ? def.stations : ['the demonstration table'];
     const stations = names.map((label, i) => {
       const table = i === 0 ? { u: 1.45, v: 1.55 } : { u: W - 0.85, v: 4.6 + (i - 1) * 2.7 };
       const stand = i === 0 ? { u: 2.45, v: 1.55 } : { u: W - 1.95, v: table.v };
+      const keeper = i === 0 ? { u: 1.45, v: 2.75 } : { u: W - 0.7, v: table.v - 1.2 };
+      const keeper2 = i === 0 ? { u: 0.8, v: 2.6 } : { u: W - 2.0, v: table.v + 1.1 }; // a second at the same station
+      const tAt = i === 0 ? { u: 3.2, v: 1.0 } : { u: W - 2.6, v: table.v - 1.05 };
       const g = new THREE.Group();
       g.add(mesh(box(0.8, 0.07, 1.5), tone(pal.wood, 1.02), { y: 0.86 }));
       for (const dz of [-0.65, 0.65]) g.add(mesh(box(0.7, 0.84, 0.07), pal.woodDark, { y: 0.42, z: dz, shadow: false }));
@@ -729,10 +808,14 @@ export function raiseHall(P, hall, placement, style = {}) {
       furn.add(g);
       const collider = solidBox(lxOf(table.u) - 0.42, lxOf(table.u) + 0.42, lzOf(table.v) - 0.77, lzOf(table.v) + 0.77, fy - 0.2, fy + 1.0);
       const w = at(stand.u, stand.v);
+      const tw = at(tAt.u, tAt.v);
       const st = {
         index: i, label, u: stand.u, v: stand.v, x: w.x, z: w.z, y, radius: 1.3,
         facing: R.facing(i === 0 ? 'board' : 'far'),
+        teacherAt: { x: tw.x, z: tw.z, y, facing: R.facing(table, tAt) },
         table: { ...table, top: 0.9 },
+        keeper,
+        keepers: [keeper, keeper2],
         // take the plain table away (a lab stands its own apparatus there, with R.add and R.solid)
         clear() {
           furn.remove(g);
@@ -748,6 +831,52 @@ export function raiseHall(P, hall, placement, style = {}) {
       if (!stations[i]) throw new Error(`peak hall: room "${def.id}" has ${stations.length} station(s); there is no station ${i}`);
       return stations[i];
     };
+
+    // the exhibits: things shown in the room that he walks up to and reads (ROOMS[id].exhibits). Each has a
+    // place along the back wall — between the windows a tall glass case or a framed board, under a window a
+    // low plinth — and a spot before it. R.exhibit(i) hands its frame to a peak that would stand its own piece there.
+    const exhibits = (def.exhibits ?? []).map((ex, i) => {
+      const slot = exhibitSlots(W)[i] ?? { u: 2.6 + i * 1.6, kind: 'plinth' };
+      const v = D - T / 2 - 0.42;
+      const g = new THREE.Group();
+      buildExhibit(g, slot.kind, pal, rng, def.lab);
+      g.position.set(lxOf(slot.u), fy, lzOf(v));
+      g.rotation.y = localFacing('front');
+      furn.add(g);
+      const collider = solidBox(lxOf(slot.u) - 0.5, lxOf(slot.u) + 0.5, lzOf(v) - 0.38, lzOf(v) + 0.38, fy - 0.2, fy + 1.9);
+      const sp = at(slot.u, v - 1.25);
+      const spot = { id: `exhibit:${def.id}:${i}`, kind: 'exhibit', room: def.id, label: ex.name, title: ex.name, text: ex.text ?? '', x: sp.x, y, z: sp.z, radius: 1.25 };
+      P.spots.push(spot);
+      const e = {
+        index: i, kind: slot.kind, u: slot.u, v, x: at(slot.u, v).x, z: at(slot.u, v).z, y, facing: R.facing('front'), spot, group: g,
+        // take the plain case away: the peak stands its own piece here (R.add at e.u, e.v) and keeps the spot
+        clear() {
+          furn.remove(g);
+          const k = P.colliders.indexOf(collider);
+          if (k >= 0) P.colliders.splice(k, 1);
+          return e;
+        },
+      };
+      return e;
+    });
+    R.exhibits = exhibits;
+    R.exhibit = (i) => {
+      if (!exhibits[i]) throw new Error(`peak hall: room "${def.id}" has ${exhibits.length} exhibit(s); there is no exhibit ${i}`);
+      return exhibits[i];
+    };
+
+    // the room's own people (ROOMS[id].people): each at the station the catalogue names, working at it
+    // until spoken to. style.people === false leaves them for the peak to stand itself (R.person).
+    if (style.people !== false) {
+      const taken = stations.map(() => 0);
+      for (const who of def.people ?? []) {
+        const st = stations[Math.min(who.at ?? 0, stations.length - 1)];
+        const k = st.keepers[Math.min(taken[st.index]++, 1)];
+        R.person(who.role ?? 'assistant', k.u, k.v, st.table, {
+          woman: who.woman ?? null, chore: who.chore ?? choreFor(def.lab, st.index), name: who.name, title: who.title, lines: who.lines,
+        });
+      }
+    }
 
     // a rug in the college's colours under the desks, two lanterns over them, a banner by the board
     furn.add(mesh(box(4.6, 0.02, 5.2), pal.cloth.accent, { x: lxOf(4.2), y: fy + 0.012, z: lzOf(5.0), shadow: false }));

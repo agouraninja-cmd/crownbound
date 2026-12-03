@@ -35,7 +35,7 @@ import { makeRng, hash2, fbm2, tone, mesh } from '../meshUtils.js';
 // scripts/bench/peaks-node.mjs walks every peak to prove none is missing.
 
 export const STEP_OK = 0.4; // two levels this close are joined, not walled: a man simply steps up
-const RAIL_TOP = 1.1; // how far above the upper ground an edge's collider stands
+const RAIL_TOP = 1.7; // how far above the upper ground an edge's collider stands: past a leap's 0.83 (player.js passes over a collider whose top is within 0.3 of his feet)
 const FREEBOARD = 0.22; // a pool's surface below its rim
 const CLOUD_DROP = 34; // the sea of cloud lies this far below the lowest pad
 const ROCK_CELL = 3.2; // the mountain's own facets, across

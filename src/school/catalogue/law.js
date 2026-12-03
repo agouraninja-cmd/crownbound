@@ -49,14 +49,14 @@ export const HALLS = {
 //
 // The Moot Court is the one room with no demonstration table: its first
 // station is the bench, and that is where a lesson's plain demonstration goes.
-// Its clerk and its witness speak; the bailiff by the door only keeps order.
+// Its clerk, its witness and its bailiff (at the jury box) speak.
 export const ROOMS = {
   zamudio: {
     name: 'the Moot Court',
     hall: 'courthouse',
     floor: 0,
     lab: 'court',
-    labNote: 'A full courtroom in dark oak: the judge’s bench under a carved seal, a witness stand, a jury box of twelve chairs, two counsel tables and the bar; a clerk below the bench, a witness, a bailiff by the door.',
+    labNote: 'A full courtroom in dark oak: the judge’s bench under a carved seal, a witness stand, a jury box of twelve chairs, two counsel tables and the bar; a clerk, a witness and a bailiff.',
     stations: ['the bench', 'the witness stand', 'the jury box'],
     exhibits: [
       { name: 'the bar', text: 'The low railing between the public seats and the front of the courtroom. For centuries only lawyers and the parties could pass it — which is why joining the profession is still called being admitted to the bar.' },
@@ -68,6 +68,11 @@ export const ROOMS = {
         'Every paper filed in this court gets my stamp: the date and the time. Miss a deadline by one day and a good case can be over.',
         'I swear in each witness and look after the exhibits. Once one is marked and admitted, it stays with me until the trial ends.',
         'I can’t give legal advice — no clerk can. But be kind to the clerk’s office: we know how everything in a courthouse really works.',
+      ] },
+      { name: 'Dutch', title: 'the bailiff', woman: false, at: 2, lines: [
+        'When the judge comes in, I call “All rise.” Keeping the room orderly and everyone in it safe is my whole job.',
+        'I walk the jury in and out, and nobody speaks to them in between. Jurors decide on what they hear in this room — nothing else.',
+        'Phones off, please, and no talking while court is in session. The judge is the only one who gets to say when the day is over.',
       ] },
       { name: 'Walt', title: 'the witness', woman: false, at: 1, lines: [
         'I’m the witness in today’s practice trial. I saw a delivery van run a red light on Mill Street, and I’ll swear to it.',
@@ -86,7 +91,7 @@ export const ROOMS = {
     stations: ['the demonstration table', 'the judge’s desk'],
     exhibits: [
       { name: 'the constitution', text: 'About 4,500 words as first written, and changed only 27 times since. The latest amendment, on pay raises for Congress, was proposed in 1789 and not approved by enough states until 1992 — 202 years later.' },
-      { name: 'the gavel', text: 'A small wooden mallet that stands for the court’s authority. American judges keep one on the bench but seldom strike it; a firm word usually does. Judges in England have never used gavels at all.' },
+      { name: 'the gavel', text: 'A small wooden mallet that stands for the court’s authority. American judges keep one on the bench but seldom strike it; a firm word usually does. Judges in England do not use gavels at all.' },
       { name: 'the miranda card', text: 'Police read a card like this to a suspect in custody before questioning: you may stay silent, what you say can be used against you, and you may have a lawyer, free if you cannot pay. It comes from Miranda v. Arizona, 1966.' },
     ],
     people: [
@@ -98,7 +103,7 @@ export const ROOMS = {
     ],
     teacher: { name: 'Professor Harlan Benally', short: 'Professor Benally', woman: false, subject: 'Constitutional & Criminal Law',
       about: 'Teaches constitutional law, criminal law, professional responsibility and the bar course. Sat as a trial judge for eighteen years, and wrote every ruling so that the side that lost could understand why.',
-      hello: 'I teach the Constitution, criminal law, a lawyer’s ethics and the bar course. I was a trial judge for eighteen years. I still carry a pocket Constitution.' },
+      hello: 'I teach constitutional and criminal law, a lawyer’s ethics and the bar course. I was a trial judge for eighteen years. I carry a pocket Constitution.' },
   },
   szeto: {
     name: 'the Reading Room',
@@ -147,7 +152,7 @@ export const ROOMS = {
     ],
     teacher: { name: 'Professor Gideon Vanterpool', short: 'Professor Vanterpool', woman: false, subject: 'Contracts, Property & Business Law',
       about: 'Teaches contracts, torts, property, business associations, and family law, wills and estates. Kept a two-lawyer office on a small-town main street for twenty-five years, and says most of law is helping ordinary people on important days.',
-      hello: 'I teach contracts, torts, property, business and family law. I was a small-town lawyer for twenty-five years: most of law is helping people on big days.' },
+      hello: 'I teach contracts, torts, property, business and family law. Twenty-five years in a small-town practice taught me law is mostly helping people.' },
   },
 };
 
@@ -284,9 +289,9 @@ export const CLASSES = [
 // All three begin with LAW 101 in the Moot Court, so the courthouse is the
 // hall each is sent to. Legal Studies is the ten LAW classes of a pre-law
 // bachelor's. Paralegal Studies is its own three on the law's foundations,
-// with the three fields a paralegal most often works in besides lawsuits:
-// real estate (LAW 302), companies (LAW 401), and families and estates
-// (LAW 403). The J.D. is held to thirteen: the ten, then Business
+// with Evidence (LAW 303) for the courtroom and the three fields a paralegal
+// most often works in besides lawsuits: real estate (LAW 302), companies
+// (LAW 401), and families and estates (LAW 403). The J.D. is held to thirteen: the ten, then Business
 // Associations, Trial Advocacy and the bar course — LAW 403, the elective most
 // law students add, is the one left out. A minor is five classes that can be
 // taken on their own: each one's classes-to-take-first are in the minor too.
@@ -301,7 +306,7 @@ export const MAJORS = [
   { id: 'paralegal', name: 'Paralegal Studies', hallId: 'courthouse', open: true,
     about: 'The skilled work behind every lawyer — research, drafting, deadlines, e-discovery and running a case file — and a legal career with no law school needed.',
     likes: ['justice', 'words', 'people'],
-    degree: ['law101', 'law102', 'para201', 'para202', 'law203', 'law204', 'law301', 'law302', 'law304', 'para301', 'law401', 'law403'],
+    degree: ['law101', 'law102', 'para201', 'law203', 'law204', 'law301', 'para202', 'law302', 'law304', 'law303', 'para301', 'law401', 'law403'],
     minor: ['law101', 'law102', 'para201', 'para202', 'law301'],
     careers: ['Litigation paralegal', 'Corporate paralegal', 'Probate & family law paralegal', 'E-discovery specialist', 'Legal assistant'] },
   { id: 'jd', name: 'Law — Juris Doctor (J.D.)', hallId: 'courthouse', open: true, kind: 'professional',
@@ -321,8 +326,8 @@ export const PATHS = [
     'Take the LSAT, scored 120 to 180 (many schools also accept the GRE), and apply through LSAC with transcripts, letters and a personal statement.',
     'Earn a Juris Doctor (J.D.) at a law school accredited by the American Bar Association: three years full time, about four part time.',
     'Pass the MPRE, a two-hour, 60-question exam on legal ethics, usually taken during law school. Nearly every state requires it and sets its own passing score.',
-    'Pass the bar exam where you will practice. Most states use the Uniform Bar Exam (UBE), now moving to its NextGen version; some write their own. Check your state.',
-    'Pass the character and fitness review: bar examiners check your record, your debts and your honesty. Disclose everything; hiding a problem is worse than having one.',
+    'Pass the bar exam where you will practice. Most states use the Uniform Bar Exam (UBE), now moving to NextGen; some write their own. Check your state.',
+    'Pass the character and fitness review: examiners check your record, debts and honesty. Disclose everything; hiding a problem is worse than having one.',
     'Take the lawyer’s oath and be admitted to that state’s bar. Your license covers that state; practicing in another takes a further admission.',
     'Keep the license: pay bar dues and, in most states, complete continuing legal education (CLE) every one to three years, with ethics hours.',
   ] },

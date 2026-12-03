@@ -1,53 +1,676 @@
 // Goldmark, the Business Campus — the College of Business.
 //
-// STILL TO BE WRITTEN: an empty stub until its designer fills it in. What
-// belongs in this file, by the Ten Peaks' plan (2026-12-03):
+// Four halls on the golden peak: the Counting House (accounting), the Exchange
+// (finance, economics and analytics), the Guild Hall (management, human
+// resources, supply chain, international business and healthcare
+// administration's business core) and the Launch Yard (entrepreneurship and
+// marketing). Nine rooms, fifty-three classes, twelve majors.
 //
-// THE CORE is the ten shared classes below. Each major is the core + its own classes.
-// (A degree is 8–13 classes: where the core's ten and a major's own come to more, its degree
-// takes the part of the core that major needs most.)
+// THE CORE is the ten shared classes of the registry (bus101 acct101 acct102
+// econ101 econ102 bus201 bus202 fin201 mkt201 mgt201): hosted here, named by id
+// in other peaks' degrees. Each major is the part of the core it needs, plus its
+// own classes. Healthcare Administration's own four classes (hca301–304) are
+// taught on Heartsease (health-b.js); math201 / math202 are the Commons'.
 //
-// MAJORS (id · name · code prefix · its own classes)
-//   accounting        Accounting                   ACCT   acct201, acct202, acct301, acct302
-//   finance           Finance                      FIN    fin301–304
-//   marketing         Marketing                    MKT    mkt301–304
-//   business          Business Management          MGT    mgt301–304
-//   hr                Human Resources              HR     hr301–304
-//   supplychain       Supply Chain Management      SCM    scm301–304
-//   entrepreneurship  Entrepreneurship             ENT    ent301–304
-//   analytics         Business Analytics           BA     ba301–304
-//   intlbusiness      International Business       IB     ib301–304
-//   healthadmin       Healthcare Administration    —      the core + hca301–304, which are taught
-//                                                         on Heartsease (health-b.js)
-//   economics         Economics                    ECON   econ201, econ202, econ301, econ302, econ303
-//   quantecon         Quantitative Economics       —      math201, math202, math103 or bus201,
-//                                                         econ201, econ202, econ301 +
-//                                                         qecon301 Mathematical Economics,
-//                                                         qecon302 Game Theory
+// Beyond the catalogue's usual fields, each class carries `outline` (the titles
+// of its four lessons), each room `exhibits` (things to read about in the room)
+// and `people` (who else is there, at which station).
 //
-// SHARED CLASSES whose home is this file. Other peaks' degrees name them by id, so each is
-// written here with exactly this id, code and title (scripts/catalogue-check.mjs holds the
-// list, REGISTRY, and checks it):
-//   bus101 Intro to Business · acct101 Financial Accounting · acct102 Managerial Accounting ·
-//   econ101 Microeconomics · econ102 Macroeconomics · bus201 Business Statistics ·
-//   bus202 Business Law & Ethics · fin201 Principles of Finance ·
-//   mkt201 Principles of Marketing · mgt201 Principles of Management
-//
-// PATHS: one to three road maps to a licensed profession that begins here — the CPA, for one.
-//
-// BUDGET: about 53 classes, 9 rooms.
-//
-// The shape of a data file, and the rules every one keeps to, are written at the top of
-// ../catalogue.js; `node scripts/catalogue-check.mjs business` checks this file.
+// The shape of a data file, and the rules every one keeps to, are written at the
+// top of ../catalogue.js; `node scripts/catalogue-check.mjs business` checks it.
 
 export const CAMPUS = 'business';
 
-export const HALLS = {};
+export const HALLS = {
+  countinghouse: {
+    name: 'the Counting House', short: 'the Counting House', subject: 'Accounting',
+    look: 'A squat sandstone house with gold shutters, a frieze of abacus beads over the door and a round vault tower at its back.',
+  },
+  exchange: {
+    name: 'the Goldmark Exchange', short: 'the Exchange', subject: 'Finance, Economics & Analytics',
+    look: 'A columned hall under a gilded dome, with a great clock, steps worn by traders and a brass price board glowing in its window.',
+  },
+  guildhall: {
+    name: 'the Guild Hall', short: 'the Guild Hall', subject: 'Management, HR & Global Business',
+    look: 'A timbered hall of oak and gold leaf with a long upper gallery, a crane for hauling crates at one end and the flags of many lands.',
+  },
+  launchyard: {
+    name: 'the Launch Yard', short: 'the Launch Yard', subject: 'Entrepreneurship & Marketing',
+    look: 'An open yard of striped awnings and market stalls round a small stage, with a workshop on one side and a studio loft above.',
+  },
+};
 
-export const ROOMS = {};
+export const ROOMS = {
+  strzelecki: {
+    name: 'the Balance Room',
+    hall: 'countinghouse',
+    floor: 0,
+    lab: 'counting',
+    labNote: 'A counting house of brass and oak: a bead-wall for adding, great ledgers on slanted desks, a vault door, and a bookkeeper and a junior auditor at work.',
+    stations: ['the demonstration table', 'the great ledgers', 'the vault door'],
+    teacher: { name: 'Professor Imelda Strzelecki', short: 'Professor Strzelecki', woman: true, subject: 'Accounting',
+      about: 'Kept the books for a family bakery chain for fifteen years before she taught. She believes every number tells a story and every error teaches something.',
+      hello: 'I kept the books for a bakery chain for fifteen years. Accounting is just honest scorekeeping, and I will show you how to read it like a story.' },
+    exhibits: [
+      { name: 'the abacus wall', text: 'Merchants have counted on beads for over two thousand years, and some shops still do. In practiced hands an abacus adds long columns as fast as a keypad, because every bead is a digit you can see.' },
+      { name: 'the double-entry ledger', text: 'A friar named Luca Pacioli explained double-entry bookkeeping in print in 1494, though merchants had used it for generations. Every deal is written twice, as a debit and a credit, so the books must balance and a slip shows itself.' },
+      { name: 'the audit trail board', text: 'Auditors follow one sale from the customer’s order to the invoice, the shipment and the bank deposit. When every paper matches, the number can be trusted. When one is missing, that is where they dig.' },
+    ],
+    people: [
+      { name: 'Tomas', title: 'the bookkeeping assistant', woman: false, at: 1, lines: [
+        'I post the day’s sales to the ledger. Each one goes in twice, a debit and a credit, and if the totals match at closing, I go home happy.',
+        'Most mistakes are two digits swapped, like 54 for 45. That difference is always divisible by nine, so I check for it first.',
+      ] },
+      { name: 'Beatrix', title: 'the junior auditor', woman: true, at: 2, lines: [
+        'I test a sample of invoices against the bank’s record. I am not hunting for crooks; I am checking that the numbers can be believed.',
+        'An audit gives reasonable assurance, not a guarantee. Honest firms welcome it, because trusted books get better terms on a loan.',
+      ] },
+    ],
+  },
 
-export const CLASSES = [];
+  asamoah: {
+    name: 'the Trading Floor',
+    hall: 'exchange',
+    floor: 0,
+    lab: 'trading',
+    labNote: 'A trading floor of brass and glass: a tall clacking price board, order desks with slates, a ticker machine curling paper tape, and a market-maker and a clerk at work.',
+    stations: ['the demonstration table', 'the price board', 'the order desk'],
+    teacher: { name: 'Professor Kwabena Asamoah', short: 'Professor Asamoah', woman: false, subject: 'Finance',
+      about: 'Traded bonds for a bank and later planned retirements for families. He teaches that risk is something to understand and price, not something to fear.',
+      hello: 'I traded bonds, then planned retirements for families. Both taught me one thing: understand the risk, price it, and never bet what you cannot lose.' },
+    exhibits: [
+      { name: 'the price board', text: 'A price board shows what buyers will pay, the bid, and what sellers want, the ask. The gap between them, the spread, is a market-maker’s small pay for always being ready to trade.' },
+      { name: 'the ticker tape', text: 'The first stock ticker appeared in 1867 and printed prices on a paper strip as they changed. Strips of it were later thrown from office windows to cheer parades in New York.' },
+      { name: 'the yield curve chart', text: 'The yield curve plots what governments pay to borrow for different lengths of time. Normally longer loans pay more. When short rates rise above long ones the curve inverts, and that has often come before a recession.' },
+    ],
+    people: [
+      { name: 'Odalys', title: 'the market-maker', woman: true, at: 1, lines: [
+        'I quote a price to buy and a price to sell, all day long. The gap between them is my pay for always being willing to trade.',
+        'When news breaks, prices jump in seconds. My job is to stay calm and never trade on a hunch.',
+      ] },
+      { name: 'Winston', title: 'the floor clerk', woman: false, at: 2, lines: [
+        'I carry the orders. A market order trades right now at the going price; a limit order waits until the price is the one you named.',
+        'New investors forget fees and taxes. A trade that earns two percent can leave you with less than you think.',
+      ] },
+    ],
+  },
 
-export const MAJORS = [];
+  selvaratnam: {
+    name: 'the Curve Room',
+    hall: 'exchange',
+    floor: 0,
+    stations: ['the demonstration table', 'the supply and demand board'],
+    teacher: { name: 'Professor Priya Selvaratnam', short: 'Professor Selvaratnam', woman: true, subject: 'Economics',
+      about: 'Began by studying how market stalls set their prices. She uses everyday puzzles, from the price of coffee to the rent, to make the curves feel real.',
+      hello: 'I started out studying how market stalls set prices. Economics is the science of choices, and I will show you it hides in every coffee you buy.' },
+    exhibits: [
+      { name: 'the supply and demand board', text: 'Two lines cross at the price where the amount buyers want equals the amount sellers offer. Move either line, with a frost that kills a crop or a craze that doubles demand, and the price must move.' },
+      { name: 'the invisible hand', text: 'Adam Smith used the phrase “invisible hand” only once in The Wealth of Nations, in 1776. His point was that people chasing their own gain through trade often serve one another without meaning to.' },
+      { name: 'the price basket', text: 'To measure inflation, government workers price a basket of goods and services: rent, eggs, haircuts, gasoline. Each month they record tens of thousands of prices to see how the cost of living moves.' },
+    ],
+    people: [
+      { name: 'Lena', title: 'the graduate assistant', woman: true, at: 1, lines: [
+        'Today I am plotting the price of eggs against how many people buy them. When the price doubles, people buy fewer. The slope is the lesson.',
+        'Economists argue a lot, but most agree on this: when something costs more, people use less of it and look for a substitute.',
+      ] },
+    ],
+  },
 
-export const PATHS = [];
+  kellerhals: {
+    name: 'the Data Room',
+    hall: 'exchange',
+    floor: 1,
+    lab: 'dataroom',
+    labNote: 'A data room: a wall of glowing charts, a long table of slates showing spreadsheets, a whiteboard of models, and an analyst and a student studying a dashboard.',
+    stations: ['the demonstration table', 'the data wall', 'the model whiteboard'],
+    teacher: { name: 'Professor Dmitri Kellerhals', short: 'Professor Kellerhals', woman: false, subject: 'Statistics & Analytics',
+      about: 'A former baseball statistician and retail forecaster. He says the best chart is the one that changes someone’s mind, and the best analyst is the one who doubts herself.',
+      hello: 'I counted pitches for a baseball team, then forecasts for a retailer. I teach you to ask good questions of data, and not to fool yourself.' },
+    exhibits: [
+      { name: 'the bell curve', text: 'Measurements like heights and test errors pile up in a bell shape. About 68 percent land within one standard deviation of the average and about 95 percent within two, so a far-out value is a real surprise.' },
+      { name: 'the Anscombe quartet', text: 'In 1973 the statistician Francis Anscombe made four small data sets with nearly the same averages and the same regression line. Graphed, they look completely different. Always plot your data.' },
+      { name: 'the bomber map', text: 'In World War II, Abraham Wald studied where returning bombers had bullet holes. He said the armor belonged where there were none, because planes hit there never came back. Missing data can mislead you.' },
+    ],
+    people: [
+      { name: 'Corinne', title: 'the business analyst', woman: true, at: 1, lines: [
+        'I work out why customers cancel. The answer is rarely in the first chart. It is usually in the third question I ask.',
+        'A number alone means little. Is four percent good? Compared with last month, last year, a rival? Always ask, compared with what?',
+      ] },
+      { name: 'Bao', title: 'the dashboard student', woman: false, at: 2, lines: [
+        'I am checking my survey for bias. Only unhappy customers answered, so my average looks worse than the truth.',
+        'The software does the arithmetic. My job is to decide whether the answer makes sense.',
+      ] },
+    ],
+  },
+
+  zubiaurre: {
+    name: 'the Stall Workshop',
+    hall: 'launchyard',
+    floor: 0,
+    lab: 'workshop',
+    labNote: 'A workshop of student market stalls under striped awnings, each with a cashbox, and a small pitch stage; a student sells her goods and a mentor stands by.',
+    stations: ['the demonstration table', 'the market stalls', 'the pitch stage'],
+    teacher: { name: 'Professor Rafaela Zubiaurre', short: 'Professor Zubiaurre', woman: true, subject: 'Entrepreneurship',
+      about: 'Started three companies; two failed and one, a print shop, she still runs. She teaches that the fastest way to learn is to try something small and sell it.',
+      hello: 'I have started three businesses; two failed and one still runs. I will teach you to test an idea cheaply and learn faster than you spend.' },
+    exhibits: [
+      { name: 'the business model canvas', text: 'Alexander Osterwalder drew this one-page map of nine boxes: customers, value, channels, money in, money out and more. Founders fill it with guesses, then test each guess against real customers.' },
+      { name: 'the failure shelf', text: 'Government data suggest about one in five new US businesses closes within a year and about half within five. Most run out of cash or build something customers did not want.' },
+      { name: 'the first-sale frame', text: 'Many founders frame the first dollar a customer ever paid them. A first sale proves what no survey can: a stranger valued the product enough to hand over money.' },
+    ],
+    people: [
+      { name: 'Sunniva', title: 'the stall student', woman: true, at: 1, lines: [
+        'I sell hand-dyed scarves. Nobody bought the blue ones, so I asked why. They wanted warmer colors. Now I sell out.',
+        'My first lesson: I am not my customer. I listen, write down what they say, then change one small thing.',
+      ] },
+      { name: 'Alderic', title: 'the stall mentor', woman: false, at: 2, lines: [
+        'Before any pitch I ask one question: who has already paid you? Real money beats a clever slide.',
+        'A good pitch is short: the problem, your answer, why you, what you need. Ten minutes is plenty.',
+      ] },
+    ],
+  },
+
+  okpabi: {
+    name: 'the Brand Studio',
+    hall: 'launchyard',
+    floor: 1,
+    lab: 'studio',
+    labNote: 'A brand studio hung with packaging mock-ups and logos, a focus-group table with a one-way window, and a designer and a market researcher at work.',
+    stations: ['the demonstration table', 'the mock-up wall', 'the focus-group table'],
+    teacher: { name: 'Professor Seraphina Okpabi', short: 'Professor Okpabi', woman: true, subject: 'Marketing',
+      about: 'Led campaigns for a shoe company and a tiny coffee roaster. She believes marketing is mostly listening, and that honest stories sell longer than clever tricks.',
+      hello: 'I ran campaigns for a shoe company and a tiny coffee roaster. Marketing starts with listening, so bring your curiosity about people.' },
+    exhibits: [
+      { name: 'the logo wall', text: 'In 1971 a design student named Carolyn Davidson was paid $35 for the swoosh that became Nike’s logo. A good mark is simple enough to draw from memory and flexible enough to fit on anything.' },
+      { name: 'the four Ps wheel', text: 'In 1960 E. Jerome McCarthy boiled marketing down to four Ps: product, price, place and promotion. The wheel still works as a checklist: change one, then check what it does to the other three.' },
+    ],
+    people: [
+      { name: 'Imogen', title: 'the brand designer', woman: true, at: 1, lines: [
+        'I design packaging. A shopper decides in seconds, so the name, the color and the one promise must read at a glance.',
+        'A brand is a promise kept. A fancy logo on a poor product only advertises the disappointment faster.',
+      ] },
+      { name: 'Kofi', title: 'the market researcher', woman: false, at: 2, lines: [
+        'I run focus groups. What people say they will buy and what they buy often differ, so I also watch what they pick up.',
+        'I never ask “would you buy this?” I ask what they did the last time they had the problem. Past behavior beats guesses.',
+      ] },
+    ],
+  },
+
+  stavnsbo: {
+    name: 'the Boardroom',
+    hall: 'guildhall',
+    floor: 0,
+    lab: 'boardroom',
+    labNote: 'A boardroom with a long oak table, a wall of project cards and a brass org chart, a window onto a valley of clouds, and a project coordinator and a team lead at work.',
+    stations: ['the demonstration table', 'the boardroom table', 'the project wall'],
+    teacher: { name: 'Professor Gunnar Stavnsbo', short: 'Professor Stavnsbo', woman: false, subject: 'Management',
+      about: 'A factory manager turned consultant who fixed struggling teams for twenty years. He is known for ending every meeting on time and with an owner named for every task.',
+      hello: 'I ran a factory floor, then fixed struggling teams as a consultant. My rule: every meeting has an end time and every task has one owner.' },
+    exhibits: [
+      { name: 'the first org chart', text: 'About 1855 the railroad manager Daniel McCallum drew what is thought to be the first organization chart, showing who ran each part of a rail line. Boxes and lines still answer one question: who decides what?' },
+      { name: 'the Gantt chart', text: 'Henry Gantt, an engineer, popularized bars on a timeline in the 1910s to plan factory work. Each bar is a task; the longest chain of dependent tasks is the critical path, and it sets the earliest finish.' },
+      { name: 'the SWOT board', text: 'Strengths, weaknesses, opportunities, threats: four boxes often credited to Albert Humphrey’s work at Stanford in the 1960s. The inside of the firm fills the first two; the outside world fills the last two.' },
+    ],
+    people: [
+      { name: 'Rashid', title: 'the team lead', woman: false, at: 1, lines: [
+        'Good meetings end with decisions. I write them down before anyone leaves and send them out the same day.',
+        'My team knows I take bad news calmly. That is how I find problems while they are still small.',
+      ] },
+      { name: 'Delphine', title: 'the project coordinator', woman: true, at: 2, lines: [
+        'Every task on this wall has an owner and a date. When one slips, I ask what is blocking it, not who to blame.',
+        'The critical path is the chain that decides the end date. Speed up anything else and the finish does not move.',
+      ] },
+    ],
+  },
+
+  kasozi: {
+    name: 'the Talent Room',
+    hall: 'guildhall',
+    floor: 1,
+    stations: ['the demonstration table', 'the interview table'],
+    teacher: { name: 'Professor Mirembe Kasozi', short: 'Professor Kasozi', woman: true, subject: 'Human Resources',
+      about: 'Spent years in HR for a hospital and a software firm: hiring, coaching and sometimes letting people go. She teaches that how a company treats its people is its most honest strategy.',
+      hello: 'I did HR at a hospital and a software firm: hiring, coaching, the hard talks. People are the strategy; I will show you how to treat them well.' },
+    exhibits: [
+      { name: 'the Hawthorne lamp', text: 'In the 1920s researchers at Western Electric’s Hawthorne Works changed the lighting for workers and output rose, even when the light grew dimmer. Being noticed and cared about can matter as much as the change itself.' },
+      { name: 'the pyramid of needs', text: 'Abraham Maslow described a hierarchy of needs in 1943, from food and safety up to belonging and growth. He never drew a pyramid; later writers did. It is still a handy way to ask what a job should give a person.' },
+    ],
+    people: [
+      { name: 'Odette', title: 'the recruiting assistant', woman: true, at: 1, lines: [
+        'I am drafting a job ad. The best ones state the real duties and the pay range plainly. Vague ads attract the wrong people.',
+        'Hiring mistakes often come from gut feeling. We ask every candidate the same questions and score them, so the fair choice wins.',
+      ] },
+    ],
+  },
+
+  mwangangi: {
+    name: 'the Warehouse',
+    hall: 'guildhall',
+    floor: 1,
+    lab: 'warehouse',
+    labNote: 'A warehouse of stacked crates and pallets with a rolling ladder, a model shipping container, a manifest desk with a brass scanner, and a dock clerk and a customs broker at work.',
+    stations: ['the demonstration table', 'the crates and pallets', 'the manifest desk'],
+    teacher: { name: 'Professor Ezekiel Mwangangi', short: 'Professor Mwangangi', woman: false, subject: 'Supply Chain & Global Business',
+      about: 'Ran logistics for an importer and watched freight move through ports on four continents. He likes to say that nobody notices a supply chain until it breaks.',
+      hello: 'I ran logistics for an importer and watched freight move through ports worldwide. Nobody notices a supply chain until it breaks. Let us learn why.' },
+    exhibits: [
+      { name: 'the shipping container', text: 'In 1956 the trucker Malcom McLean sent the first container ship out of Newark with 58 truck bodies on deck. Standard boxes that move from ship to train to truck unopened made world trade far cheaper.' },
+      { name: 'the first barcode scan', text: 'On June 26, 1974, a cashier in Troy, Ohio, scanned a pack of Wrigley’s gum, the first retail item sold with a barcode. Scanning is how a store knows what is on its shelves.' },
+      { name: 'the bullwhip crate', text: 'A small rise in shoppers’ orders can grow into huge swings further back in the chain, because each link adds a safety cushion. It is called the bullwhip effect. Sharing sales data along the chain tames it.' },
+    ],
+    people: [
+      { name: 'Hadiza', title: 'the dock clerk', woman: true, at: 1, lines: [
+        'I check each shipment against the manifest before the truck leaves. A count that is off by one box starts a chain of phone calls.',
+        'Pallets go heavy at the bottom and labeled outward. Forklift drivers read the label, not your mind.',
+      ] },
+      { name: 'Marcus', title: 'the customs broker', woman: false, at: 2, lines: [
+        'A customs broker files the paperwork that lets goods cross a border: what it is, where made, what it is worth. The code sets the duty.',
+        'Harmonized codes classify products worldwide. Picking the right one can change the tax on a shipment a great deal.',
+      ] },
+    ],
+  },
+};
+
+// code and level follow from the id: 'acct201' → 'ACCT 201', intermediate
+const cls = (id, title, room, needs, blurb, learn, world, outline) => {
+  const [, prefix, number] = id.match(/^([a-z]+)(\d+)$/);
+  const n = Number(number);
+  return { id, code: `${prefix.toUpperCase()} ${number}`, title, level: n < 200 ? 'basic' : n < 300 ? 'intermediate' : 'advanced',
+    room, needs, blurb, learn, world, outline };
+};
+
+export const CLASSES = [
+  // ── the core ─────────────────────────────────────────────────────────────────
+  cls('bus101', 'Intro to Business', 'zubiaurre', [],
+    'What a business is and how it works: who owns it, how it earns money and what each department does. You run a small market stall and see every idea at work.',
+    ['Explain how a business turns inputs into profit', 'Compare sole proprietors, partnerships, LLCs and corporations', 'Read a simple income statement', 'Say what marketing, operations, finance and HR each do'],
+    'Whatever your job, you work in or with businesses. Knowing how they earn, spend and decide makes you a better employee, customer and owner.',
+    ['How a business makes money', 'Owners, partners and corporations', 'The business functions and how they fit', 'Running a market stall for a day']),
+  cls('acct101', 'Financial Accounting', 'strzelecki', [],
+    'The language of business. Record transactions, build the three financial statements and learn to read what a company’s numbers say about its health.',
+    ['Record transactions as debits and credits', 'Prepare an income statement and a balance sheet', 'Read a statement of cash flows', 'Explain how the three statements connect'],
+    'Loans, investments, taxes and raises all rest on accounting. If you can read the statements, you can see where money really went.',
+    ['Debits, credits and the accounting equation', 'Recording transactions and the trial balance', 'Adjusting entries and the income statement', 'Reading a balance sheet and cash flow']),
+  cls('acct102', 'Managerial Accounting', 'strzelecki', ['acct101'],
+    'Accounting for decisions inside a company: what things cost, how to budget, and how managers use numbers to set prices, plan and judge performance.',
+    ['Sort costs into fixed, variable and mixed', 'Find a break-even point', 'Build a budget and explain a variance', 'Decide whether to make or buy a part'],
+    'Every manager, from a restaurant owner to a hospital director, decides with cost numbers. This is the class where those numbers get useful.',
+    ['Fixed, variable and mixed costs', 'Break-even and cost-volume-profit analysis', 'Budgets and variance analysis', 'Product costing and make-or-buy decisions']),
+  cls('econ101', 'Microeconomics', 'selvaratnam', [],
+    'How people and firms choose when resources are limited: supply and demand, prices, costs, competition, and the cases where markets fail.',
+    ['Weigh a choice by its opportunity cost', 'Shift supply and demand curves and predict the price', 'Calculate elasticity and who bears a tax', 'Compare competition with monopoly'],
+    'Prices, wages, rent and taxes all come from the choices of people and firms. This class gives you the tools to see why.',
+    ['Scarcity, trade-offs and opportunity cost', 'Supply, demand and how prices settle', 'Elasticity and who really pays a tax', 'Costs, competition and monopoly']),
+  cls('econ102', 'Macroeconomics', 'selvaratnam', [],
+    'The economy as a whole: output, jobs, inflation, money, interest rates and what governments and central banks can and cannot do.',
+    ['Read GDP and unemployment figures', 'Explain what causes inflation', 'Describe how the Federal Reserve moves interest rates', 'Tell a deficit from the national debt'],
+    'The news is full of rates, jobs reports and budgets. This class turns them into things you can follow and plan around.',
+    ['GDP, jobs and measuring the economy', 'Inflation and how prices rise', 'The Federal Reserve, interest rates and money', 'Budgets, debt and the business cycle']),
+  cls('bus201', 'Business Statistics', 'kellerhals', [],
+    'Statistics for decisions: describe data, understand chance, test claims and predict with regression, using real business data on slates.',
+    ['Summarize data with averages, spread and charts', 'Use the normal curve to judge how likely something is', 'Build a confidence interval and test a claim', 'Fit a line and predict from it'],
+    'Every job now comes with numbers: sales, surveys, tests. Statistics tells you which differences are real and which are luck.',
+    ['Describing data: averages, spread and charts', 'Probability and the normal curve', 'Confidence intervals and hypothesis tests', 'Regression: predicting from data']),
+  cls('bus202', 'Business Law & Ethics', 'stavnsbo', [],
+    'The legal ground every business stands on: contracts, business structures, employment, property and consumer law, with the ethics of choosing between what is legal and what is right.',
+    ['Say what makes a contract enforceable', 'Explain limited liability and agency', 'Spot the basics of employment and IP law', 'Work through an ethical dilemma step by step'],
+    'Whether you start a company or work in one, you will sign contracts and face choices where the law and your conscience both speak.',
+    ['Contracts: what makes a promise enforceable', 'Business structures, agency and liability', 'Employment law, IP and consumer protection', 'Ethics at work: decisions under pressure']),
+  cls('fin201', 'Principles of Finance', 'asamoah', ['acct101'],
+    'How money is valued over time and across risk: interest, bonds, stocks, diversification and the way a company decides which projects to fund.',
+    ['Move a sum of money forward and back in time', 'Value a bond and a stock', 'Explain risk, return and diversification', 'Judge a project by its net present value'],
+    'A mortgage, a retirement account and a company’s new factory all use the same few ideas. Learn them once and use them for life.',
+    ['The time value of money', 'Valuing bonds and stocks', 'Risk, return and diversification', 'Capital budgeting: NPV and IRR']),
+  cls('mkt201', 'Principles of Marketing', 'okpabi', [],
+    'How a business finds customers and keeps them: understanding needs, choosing a market, shaping the offer, setting a price and getting the word out.',
+    ['Split a market into segments and pick one', 'Write a positioning statement', 'Set a price using cost, value and competitors', 'Judge a campaign by what it achieved'],
+    'Every product, from a bakery loaf to a software app, needs someone to want it. Marketing is how you find out who and why.',
+    ['Customers, needs and market segments', 'Positioning and the four Ps', 'Pricing, promotion and channels', 'Measuring a campaign']),
+  cls('mgt201', 'Principles of Management', 'stavnsbo', [],
+    'What managers do: plan, organize, lead and control. Set goals, decide well, motivate people, design work and guide change.',
+    ['Set a clear, measurable goal', 'Make a decision with a simple method', 'Choose a style for motivating a team', 'Organize work so each task has an owner'],
+    'You will manage something sooner than you expect: a project, a shift, a club. These are the habits that make people want to work with you.',
+    ['Planning, organizing, leading and controlling', 'Setting goals and making decisions', 'Motivating and leading a team', 'Organizing work and managing change']),
+
+  // ── accounting ───────────────────────────────────────────────────────────────
+  cls('acct201', 'Intermediate Accounting I', 'strzelecki', ['acct101'],
+    'The rules behind the numbers: when revenue counts, how cash, receivables, inventory and long-lived assets are measured, and why the choices matter.',
+    ['Decide when revenue is recognized', 'Account for receivables and bad debts', 'Compare FIFO, LIFO and average cost for inventory', 'Depreciate an asset with different methods'],
+    'Two honest companies can report different profits by following different rules. This class teaches you which rule is in play.',
+    ['Revenue recognition and the income statement', 'Cash, receivables and inventory', 'Property, plant and equipment', 'Time value of money in accounting']),
+  cls('acct202', 'Intermediate Accounting II', 'strzelecki', ['acct201'],
+    'The financing side of accounting: debt, leases, income taxes, stockholders’ equity, earnings per share and the cash flow statement.',
+    ['Record a bond issue and its interest', 'Account for a lease on the books', 'Explain deferred taxes in plain words', 'Build a statement of cash flows'],
+    'Analysts, lenders and auditors read these statements closely. You will be able to see where a company’s money came from and where it is going.',
+    ['Bonds, notes and long-term debt', 'Leases and income taxes', 'Stockholders’ equity and earnings per share', 'The statement of cash flows']),
+  cls('acct301', 'Taxation', 'strzelecki', ['acct101'],
+    'How the federal income tax works for people and businesses: income, deductions, credits and how each kind of business entity is taxed.',
+    ['Work out an individual’s taxable income', 'Tell a deduction from a credit', 'Compare how a sole proprietor, LLC and corporation are taxed', 'Plan a legal way to pay less'],
+    'Tax is the biggest cost most people and companies pay. Knowing the rules saves real money and keeps you out of trouble.',
+    ['How the federal income tax is built', 'Income, deductions and credits for individuals', 'Business entities and how each is taxed', 'Tax planning and the ethics of avoidance']),
+  cls('acct302', 'Auditing', 'strzelecki', ['acct201'],
+    'How an independent auditor decides whether financial statements can be trusted: risk, internal controls, evidence, sampling and the audit report.',
+    ['Explain what an audit gives and what it does not', 'Assess risk and set materiality', 'Test internal controls', 'Read an audit opinion'],
+    'Investors and lenders rely on audited numbers. Auditors, accountants, and anyone running a company use these ideas to keep the numbers honest.',
+    ['What an audit is and who relies on it', 'Risk, materiality and internal controls', 'Evidence, sampling and testing', 'Audit reports and professional ethics']),
+
+  // ── finance ──────────────────────────────────────────────────────────────────
+  cls('fin301', 'Investments', 'asamoah', ['fin201', 'bus201'],
+    'How investments are chosen and valued: stocks, bonds and funds, how markets trade them, portfolio building, and why investors behave as they do.',
+    ['Compare stocks, bonds and index funds', 'Build a diversified portfolio', 'Value a stock with a discounted cash flow', 'Name three common investor biases'],
+    'Retirement, savings goals and a career in money all rest on investing well. You will know what you own, and why.',
+    ['Stocks, bonds, funds and how markets trade them', 'Portfolio theory and diversification', 'Valuing a stock: DCF and multiples', 'Efficient markets and investor behavior']),
+  cls('fin302', 'Corporate Finance', 'asamoah', ['fin201', 'acct102'],
+    'How companies raise and spend money: the cost of capital, funding with debt or equity, dividends and buybacks, mergers, and financial planning.',
+    ['Estimate a company’s cost of capital', 'Choose between debt and equity funding', 'Analyze a project with risk', 'Explain why firms pay dividends or buy back stock'],
+    'Every company, from a family firm to a giant, answers the same question: where does the money come from and where should it go?',
+    ['Cost of capital and capital structure', 'Capital budgeting under risk', 'Dividends, buybacks and payout choices', 'Mergers, valuation and financial planning']),
+  cls('fin303', 'Financial Markets & Institutions', 'asamoah', ['fin201', 'econ102'],
+    'The system that moves money: banks, credit, the bond and stock markets, interest rates, derivatives and the rules that try to keep it all from breaking.',
+    ['Explain how a bank makes money and takes risk', 'Read a yield curve', 'Describe a futures contract and an option', 'Say what caused a financial crisis'],
+    'Mortgages, savings rates and the nightly news all run through this system. You will see how it holds together, and how it fails.',
+    ['Banks, credit and how money moves', 'Interest rates and the yield curve', 'Derivatives and managing risk', 'Regulation, crises and the Fed’s tools']),
+  cls('fin304', 'Personal Finance & Wealth', 'asamoah', ['fin201'],
+    'Money for your own life: budgets, credit and debt, saving, investing for retirement, insurance, taxes, and the basics of passing wealth on.',
+    ['Build a budget that fits real income', 'Compare loans and credit cards by their true cost', 'Choose between a 401(k), a Roth IRA and a taxable account', 'Plan insurance and estate basics'],
+    'These are the decisions that shape the next fifty years of your life. Make them once, carefully, and then let time do the work.',
+    ['Budgets, cash flow and emergency savings', 'Credit, debt and loans', 'Investing for retirement: 401(k)s and IRAs', 'Insurance, taxes and estate basics']),
+
+  // ── marketing ────────────────────────────────────────────────────────────────
+  cls('mkt301', 'Consumer Behavior', 'okpabi', ['mkt201'],
+    'Why people buy what they buy: needs and habits, memory and attention, how choices are made, and how culture and friends push them.',
+    ['Describe the stages of a purchase decision', 'Explain how attention and memory shape choices', 'Spot common mental shortcuts and biases', 'Judge when persuasion crosses an ethical line'],
+    'Every sale, ad and website succeeds or fails on how people really decide. You will also see how you are being persuaded.',
+    ['Why people buy: needs, motives and habits', 'Perception, memory and attitudes', 'Decision-making and persuasion', 'Culture, groups and ethical marketing']),
+  cls('mkt302', 'Marketing Research', 'okpabi', ['mkt201', 'bus201'],
+    'How to find out what customers think and do: asking good questions, surveys, interviews, sampling, and turning results into a clear recommendation.',
+    ['Write a research question a study can answer', 'Draft a short unbiased survey', 'Run a small interview or focus group', 'Report findings with one clear recommendation'],
+    'Firms spend fortunes on guesses. A cheap, well-run study often saves the launch, and tells you what not to build.',
+    ['Designing a study and asking good questions', 'Surveys, interviews and focus groups', 'Sampling and reading results', 'Turning findings into a recommendation']),
+  cls('mkt303', 'Digital Marketing & Analytics', 'okpabi', ['mkt201'],
+    'Marketing online: search, social media and email, websites that convert visitors to buyers, and the numbers that show what is working.',
+    ['Choose channels for a given audience', 'Map a customer funnel and find its leaks', 'Calculate cost per customer and return', 'Run a simple A/B test'],
+    'Almost every business now sells or is found online. You will be able to run a small campaign and know whether it paid for itself.',
+    ['Search, social and email channels', 'Websites, funnels and conversion', 'Measuring: CAC, ROI and A/B tests', 'Content that earns attention']),
+  cls('mkt304', 'Brand Strategy & Sales', 'okpabi', ['mkt201'],
+    'Building a brand people trust and selling to them: positioning, brand identity, the sales conversation, and running a campaign from brief to launch.',
+    ['Write a brand promise and test it', 'Position a brand against competitors', 'Run a discovery call and handle objections', 'Plan a campaign with a budget and a goal'],
+    'Companies are won or lost on trust. Whether you build a brand or sell for one, this is the craft behind it.',
+    ['What a brand is and how it is built', 'Positioning and brand architecture', 'Selling: from first call to close', 'Managing a campaign from brief to launch']),
+
+  // ── management ───────────────────────────────────────────────────────────────
+  cls('mgt301', 'Organizational Behavior', 'stavnsbo', ['mgt201'],
+    'How people act at work: personality, motivation, teams and conflict, power and culture, and how to lead people through change.',
+    ['Apply two theories of motivation', 'Diagnose why a team is stuck', 'Handle a workplace conflict constructively', 'Give feedback that people can use'],
+    'Most work problems are people problems. Understanding why people act as they do makes you a calmer, more useful colleague.',
+    ['Personality, perception and motivation', 'Groups, teams and conflict', 'Power, influence and culture', 'Leading change and giving feedback']),
+  cls('mgt302', 'Operations Management', 'stavnsbo', ['mgt201', 'bus201'],
+    'How goods and services get made well: processes, capacity, bottlenecks, quality, lean methods, inventory and scheduling.',
+    ['Map a process and find its bottleneck', 'Explain Lean and Six Sigma in plain terms', 'Schedule work against limited capacity', 'Measure quality with a control chart'],
+    'Hospitals, restaurants and factories all run on processes. Improve one and you serve people faster at lower cost.',
+    ['Processes, capacity and bottlenecks', 'Quality: Lean and Six Sigma', 'Inventory and scheduling basics', 'Improving a process end to end']),
+  cls('mgt303', 'Project Management', 'stavnsbo', ['mgt201'],
+    'How to run a project from start to finish: scope, schedule, budget, risk, communication, and the difference between traditional and agile methods.',
+    ['Write a project scope and work breakdown', 'Draw a Gantt chart and find the critical path', 'List and rank project risks', 'Run a short agile cycle'],
+    'Weddings, product launches and building sites are all projects. The skill to finish one on time is rare and well paid.',
+    ['Scope, schedule and budget', 'Work breakdown, Gantt charts and critical path', 'Risk, communication and stakeholders', 'Agile and running a project to close']),
+  cls('mgt304', 'Strategic Management', 'stavnsbo', ['mgt201', 'fin201'],
+    'How a firm wins over time: what gives an advantage, how to read an industry, where to compete, and how to carry out a plan and measure it.',
+    ['Analyze an industry with the five forces', 'Name a firm’s competitive advantage', 'Choose a strategy and defend it', 'Set measures that show if it works'],
+    'Strategy is choosing what not to do. This is the capstone of a management degree and the way senior leaders think.',
+    ['What strategy is: advantage and competition', 'Analyzing industries and firms', 'Choosing where to compete', 'Executing strategy and measuring results']),
+
+  // ── human resources ──────────────────────────────────────────────────────────
+  cls('hr301', 'Human Resource Management', 'kasozi', ['mgt201'],
+    'What an HR department does: planning a workforce, recruiting and selecting, onboarding, managing performance and handling exits.',
+    ['Plan staffing from a company’s goals', 'Write a job description and a fair interview guide', 'Run an onboarding plan', 'Conduct a performance review'],
+    'Every organization with employees needs HR. You will see the whole life of an employee, from the first ad to the farewell.',
+    ['What HR does: roles and the employee life cycle', 'Job analysis and workforce planning', 'Recruiting and selection', 'Onboarding, performance and exits']),
+  cls('hr302', 'Employment Law & Compliance', 'kasozi', ['bus202'],
+    'The laws that govern work: discrimination and harassment, wages and hours, leave, safety, privacy, and how to investigate and end employment fairly.',
+    ['Spot a possible discrimination claim', 'Tell exempt from non-exempt pay', 'Explain basic leave and safety rules', 'Run a fair workplace investigation'],
+    'One bad hiring or firing decision can cost a company its savings. HR professionals are the ones who know the rules before trouble starts.',
+    ['Discrimination, harassment and the EEOC', 'Wages, hours, leave and the FLSA', 'Workplace safety, privacy and records', 'Investigations, discipline and termination']),
+  cls('hr303', 'Compensation & Benefits', 'kasozi', ['hr301'],
+    'How people are paid and rewarded: pay structures, job evaluation, bonuses and incentives, health and retirement benefits, and fair pay.',
+    ['Build a simple pay structure', 'Compare incentive plans', 'Explain common benefits and what they cost', 'Test a pay system for fairness'],
+    'Pay is the largest cost of most firms and the biggest worry of most workers. You will know how it is set and how to set it fairly.',
+    ['Pay structures and job evaluation', 'Pay for performance and incentives', 'Health, retirement and other benefits', 'Pay equity, transparency and total rewards']),
+  cls('hr304', 'Talent Development & Labor Relations', 'kasozi', ['hr301'],
+    'Helping people grow and keeping peace at work: training, coaching, careers, succession, unions, collective bargaining and settling disputes.',
+    ['Find a training need and design a response', 'Plan a coaching conversation', 'Explain how a union contract is bargained', 'Use mediation to settle a dispute'],
+    'The best employers grow their people and treat conflict as a thing to solve. These are the skills of an HR leader.',
+    ['Training needs and designing learning', 'Careers, coaching and succession', 'Unions and collective bargaining', 'Employee engagement and resolving disputes']),
+
+  // ── supply chain ─────────────────────────────────────────────────────────────
+  cls('scm301', 'Supply Chain Fundamentals', 'mwangangi', ['mgt201'],
+    'How goods travel from raw materials to your hands: suppliers, factories, warehouses, transport and stores, and how to measure how well they work.',
+    ['Map a product’s supply chain end to end', 'Name the main flows: goods, money, information', 'Measure cost, speed and service', 'Explain where a chain is fragile'],
+    'Everything you buy came through a chain. When one breaks, the shelves go empty; those who understand it are in demand.',
+    ['What a supply chain is, end to end', 'Suppliers, buyers and the flow of goods', 'Metrics: cost, speed and service', 'Risk and resilience']),
+  cls('scm302', 'Procurement & Supplier Management', 'mwangangi', ['scm301'],
+    'How companies buy: choosing suppliers, negotiating, writing contracts, counting the total cost and managing supplier performance and ethics.',
+    ['Compare suppliers with a scorecard', 'Prepare for a negotiation', 'Calculate the total cost of ownership', 'Check a supplier’s ethical practices'],
+    'A company often spends more than half its income on what it buys. A good buyer can improve profit more than a good seller.',
+    ['Sourcing: make, buy and choose suppliers', 'Negotiation and contracts', 'Total cost of ownership', 'Supplier performance and ethics']),
+  cls('scm303', 'Logistics & Inventory', 'mwangangi', ['scm301'],
+    'Moving and holding goods: transport modes and costs, warehouses and fulfillment, inventory models, and forecasting demand.',
+    ['Pick the right transport mode for a shipment', 'Lay out a small warehouse flow', 'Find an order quantity and a safety stock', 'Make a simple demand forecast'],
+    'Next-day delivery is a logistics miracle that someone planned. You will learn how to move more, faster, for less.',
+    ['Transportation modes and costs', 'Warehousing and fulfillment', 'Inventory models: order size and safety stock', 'Forecasting demand']),
+  cls('scm304', 'Supply Chain Analytics & Strategy', 'mwangangi', ['scm301', 'bus201'],
+    'Using data to run a supply chain: demand planning, where to place plants and warehouses, the bullwhip effect, and building chains that last.',
+    ['Plan demand with forecasts and error measures', 'Choose a warehouse location with costs', 'Explain and reduce the bullwhip effect', 'Design a chain for resilience and sustainability'],
+    'Pandemics, storms and strikes have shown how much depends on chain design. Analysts who can plan for surprise are in high demand.',
+    ['Forecasting and demand planning', 'Network design and where to build', 'The bullwhip effect and coordination', 'Sustainable and resilient supply chains']),
+
+  // ── entrepreneurship ─────────────────────────────────────────────────────────
+  cls('ent301', 'Finding & Validating an Idea', 'zubiaurre', ['bus101'],
+    'Where good businesses begin: spotting a problem people will pay to solve, talking to customers, testing demand before you build, and sizing the market.',
+    ['Pick a problem worth solving', 'Run ten customer interviews without leading them', 'Test demand with a cheap experiment', 'Estimate a market’s size honestly'],
+    'Most failed businesses solved a problem nobody had. An afternoon with ten customers can save a year of work and your savings.',
+    ['Spotting problems worth solving', 'Customer discovery interviews', 'Testing demand before you build', 'Sizing the market and the competition']),
+  cls('ent302', 'Business Models & Lean Startup', 'zubiaurre', ['ent301'],
+    'Turning an idea into a business: how it makes money, what each customer costs and earns, and how to learn fast with a minimum viable product.',
+    ['Fill in a business model canvas', 'Work out the profit on one customer', 'Build the smallest test that teaches you something', 'Decide to pivot, persevere or stop'],
+    'The model is the difference between a busy business and a profitable one. You will know your numbers before you spend.',
+    ['The business model canvas', 'Revenue, pricing and unit economics', 'Minimum viable product and fast tests', 'Pivot, persevere or stop']),
+  cls('ent303', 'Funding & Financing a Venture', 'zubiaurre', ['acct101', 'ent302'],
+    'Where the money comes from: bootstrapping, loans and the SBA, angels and venture capital, valuation and equity, and how to pitch.',
+    ['Compare ways to fund a new business', 'Explain equity, dilution and a term sheet', 'Estimate what a company might be worth', 'Give a ten-minute pitch with a clear ask'],
+    'Choosing how to fund a company shapes who owns it and how free you are. Many founders learn this too late.',
+    ['Bootstrapping, loans and the SBA', 'Angels, venture capital and what they want', 'Valuation, equity and term sheets', 'Pitching: the deck and the ask']),
+  cls('ent304', 'Launching & Running a Small Company', 'zubiaurre', ['ent302'],
+    'The practical class: pick a legal structure and register, get an EIN and a bank account, keep books, pay taxes, hire, insure and win your first customers.',
+    ['Choose an LLC or other structure and register it', 'Get an EIN, a bank account and the right permits', 'Keep simple books and plan for quarterly taxes', 'Win and keep your first ten customers'],
+    'This is the checklist of a real launch. Finish it and you will have the paperwork, the habits and the first sales to start for real.',
+    ['Choosing a structure and registering legally', 'Bookkeeping, taxes and cash flow', 'Hiring, contracts and insurance', 'Winning customers and growing the first year']),
+
+  // ── business analytics ───────────────────────────────────────────────────────
+  cls('ba301', 'Business Analytics Foundations', 'kellerhals', ['bus201'],
+    'From question to answer with data: framing a business problem, working in spreadsheets, cleaning and combining data and building reports.',
+    ['Turn a vague problem into a question data can answer', 'Use pivot tables and lookups', 'Clean messy data and combine tables', 'Build a simple report that answers the question'],
+    'Most analysis time goes to cleaning data, not clever math. This class gets you fast at the part that matters.',
+    ['From question to data: framing a problem', 'Spreadsheets for analysis: pivots and lookups', 'Cleaning and combining data', 'Descriptive analytics and dashboards']),
+  cls('ba302', 'Data Visualization & Storytelling', 'kellerhals', ['ba301'],
+    'Showing data so people act on it: choosing the right chart, designing clearly and honestly, building a dashboard and presenting findings.',
+    ['Pick the best chart for a question', 'Fix a cluttered or misleading chart', 'Build a dashboard for a manager', 'Present three findings in five minutes'],
+    'A discovery nobody understands changes nothing. People who can show data clearly are the ones leaders listen to.',
+    ['Choosing the right chart', 'Design: clarity, color and honesty', 'Building a dashboard', 'Presenting findings to decision makers']),
+  cls('ba303', 'Predictive Analytics', 'kellerhals', ['ba301', 'bus201'],
+    'Using data to predict: regression, classification, time series, and how to test a model so you do not fool yourself.',
+    ['Forecast sales with regression', 'Predict which customers will leave', 'Handle trend and seasonality', 'Test a model on data it has not seen'],
+    'Firms use predictions to stock shelves, price tickets and spot fraud. You will know how they are made and when to doubt them.',
+    ['Regression for forecasting', 'Classification and customer churn', 'Time series and seasonality', 'Testing models and avoiding overfitting']),
+  cls('ba304', 'Applied Business Analytics', 'kellerhals', ['ba303'],
+    'Analytics at work: customers, pricing, operations and risk. The class ends with a data project for a real decision, start to finish.',
+    ['Group customers into useful segments', 'Test a price change with data', 'Find waste in an operations data set', 'Finish a project from question to recommendation'],
+    'Employers hire analysts who can finish a project, not just run a model. This is the work sample you can show them.',
+    ['Customer analytics and segmentation', 'Pricing and revenue analytics', 'Operations and risk analytics', 'Capstone: a data project for a real decision']),
+
+  // ── international business ───────────────────────────────────────────────────
+  cls('ib301', 'The Global Business Environment', 'mwangangi', ['bus101'],
+    'Why and how firms go global: trade and investment, institutions and politics, legal and cultural differences, and how multinational firms are organized.',
+    ['Explain why firms trade and invest abroad', 'Weigh a country’s political and economic risk', 'Compare legal and economic systems', 'Describe how a multinational is structured'],
+    'Almost every company now buys, sells or competes across borders. You will know what to expect before you go.',
+    ['Why firms go global: trade and investment', 'Institutions, politics and political risk', 'Culture and legal systems abroad', 'Global firms: forms and organization']),
+  cls('ib302', 'Global Finance & Currency Risk', 'mwangangi', ['fin201', 'econ102'],
+    'Money across borders: how exchange rates are set and move, hedging currency risk, paying and financing in other countries, and political risk.',
+    ['Read an exchange rate and a forward contract', 'Hedge a foreign payment', 'Compare ways to pay across a border', 'Weigh risk in a foreign investment'],
+    'A sale in euros is only worth what the euro is worth when you are paid. Exchange rates can turn a profit into a loss.',
+    ['How exchange rates are set and move', 'Hedging currency risk', 'Paying and financing across borders', 'Political risk and international investment']),
+  cls('ib303', 'Cross-Cultural Management', 'kasozi', ['mgt201'],
+    'Working across cultures: frameworks for understanding differences and their limits, communicating across languages, negotiating abroad and leading global teams.',
+    ['Use culture frameworks without stereotyping', 'Adjust your writing and speech for a global audience', 'Prepare for a negotiation abroad', 'Lead a team across time zones'],
+    'The best-paid roles often work with people far away. Respect for how others work is the skill that makes it work.',
+    ['Culture frameworks and their limits', 'Communicating across languages', 'Negotiating abroad', 'Leading global and remote teams']),
+  cls('ib304', 'Global Strategy & Market Entry', 'kasozi', ['ib301', 'mkt201'],
+    'Taking a business to a new country: choosing a market, deciding how to enter, adapting the product, and the capstone case on a global plan.',
+    ['Rank countries as possible markets', 'Compare exporting, licensing and joint ventures', 'Decide what to adapt and what to keep the same', 'Present a market-entry plan'],
+    'Going abroad is the biggest bet many companies make. This capstone is how you plan it carefully.',
+    ['Choosing which markets to enter', 'Entry modes: exporting, licensing, joint ventures', 'Localizing product, price and promotion', 'Global strategy: capstone case']),
+
+  // ── economics ────────────────────────────────────────────────────────────────
+  cls('econ201', 'Intermediate Microeconomics', 'selvaratnam', ['econ101', 'math201'],
+    'The theory of choice with calculus: how consumers choose, how firms produce and price, how market power works, and what externalities and public goods do.',
+    ['Solve a consumer’s choice problem', 'Derive a firm’s cost and supply', 'Compare monopoly and competition with numbers', 'Measure welfare and the cost of a distortion'],
+    'This is the engine under every pricing, tax and regulation question. It is the base for graduate study and policy work.',
+    ['Consumer choice and demand', 'Production, costs and firm supply', 'Monopoly, oligopoly and pricing', 'Externalities, public goods and welfare']),
+  cls('econ202', 'Intermediate Macroeconomics', 'selvaratnam', ['econ102', 'math201'],
+    'Models of the whole economy: growth, the classical and Keynesian views, money and inflation, and how economies handle shocks.',
+    ['Explain what drives long-run growth', 'Compare classical and Keynesian answers', 'Use a model of money and inflation', 'Trace a shock through an open economy'],
+    'Central banks, treasuries and investors argue in these models. You will follow the arguments and judge them.',
+    ['Growth: why some economies get rich', 'The classical and Keynesian models', 'Money, inflation and monetary policy', 'Open economy, exchange rates and shocks']),
+  cls('econ301', 'Econometrics', 'kellerhals', ['bus201', 'econ201'],
+    'The statistics of economics: regression on real data, testing models, why correlation is not cause, and how to measure the effect of a policy.',
+    ['Run and read a regression with economic data', 'Test whether a coefficient matters', 'Explain omitted-variable bias', 'Evaluate a policy with before-and-after data'],
+    'Economists, analysts and policy staff use these tools to tell what works from what merely coincides.',
+    ['Regression with economic data', 'Hypothesis tests and model fit', 'Omitted variables and causal claims', 'Panel data and policy evaluation']),
+  cls('econ302', 'International Trade & Policy', 'selvaratnam', ['econ201'],
+    'Why nations trade and what happens when they limit it: comparative advantage, tariffs and quotas, trade agreements and trade balances.',
+    ['Show gains from trade with comparative advantage', 'Measure who wins and loses from a tariff', 'Explain how trade agreements work', 'Say what a trade deficit does and does not mean'],
+    'Trade policy is in the news every week. You will be able to follow it, and spot the arguments that skip the evidence.',
+    ['Comparative advantage and gains from trade', 'Tariffs, quotas and trade wars', 'Trade agreements and the WTO', 'Trade balances and what they mean']),
+  cls('econ303', 'Public Economics', 'selvaratnam', ['econ201'],
+    'What governments do with the economy: public goods and externalities, taxes and who really pays them, cost-benefit analysis and social insurance.',
+    ['Explain when a market needs a government', 'Work out who bears a tax', 'Do a basic cost-benefit analysis', 'Compare ways to help people in need'],
+    'Budgets, taxes and benefits touch every household. This class is the base for a career in policy or public service.',
+    ['Why governments act: public goods and externalities', 'Taxation: who bears the burden', 'Cost-benefit analysis', 'Social insurance and redistribution']),
+
+  // ── quantitative economics ───────────────────────────────────────────────────
+  cls('qecon301', 'Mathematical Economics', 'selvaratnam', ['math202', 'econ201'],
+    'Economics written in mathematics: optimizing with constraints, Lagrange multipliers, comparative statics and models that change over time.',
+    ['Solve a constrained optimization problem', 'Use Lagrange multipliers for consumers and firms', 'Find how an answer changes when a parameter does', 'Set up a simple growth model over time'],
+    'Graduate economics and quantitative finance are written in this language. It is the bridge from the textbook to research.',
+    ['Optimization with constraints', 'Lagrange multipliers: consumers and firms', 'Comparative statics', 'Dynamic models and growth']),
+  cls('qecon302', 'Game Theory', 'asamoah', ['econ201', 'math201'],
+    'How people decide when each choice depends on the others: games, equilibrium, repeated and sequential play, auctions and bargaining.',
+    ['Write a game with players, strategies and payoffs', 'Find a Nash equilibrium', 'Solve a sequential game by working backward', 'Design a simple auction'],
+    'Pricing wars, negotiations and auctions are games. You will see why smart people end up somewhere none of them would choose.',
+    ['Games, strategies and payoffs', 'Nash equilibrium and the prisoner’s dilemma', 'Sequential games and credibility', 'Auctions, bargaining and incentives']),
+];
+
+export const MAJORS = [
+  { id: 'accounting', name: 'Accounting', hallId: 'countinghouse', open: true,
+    about: 'Keep the score for businesses and families: statements, taxes, audits, and the path to the CPA.',
+    likes: ['numbers', 'puzzle', 'money'],
+    degree: ['bus101', 'acct101', 'econ101', 'acct102', 'econ102', 'bus201', 'bus202', 'fin201', 'acct201', 'acct202', 'acct301', 'acct302'],
+    minor: ['acct101', 'acct102', 'acct201', 'acct202', 'acct301'],
+    careers: ['Staff accountant', 'Auditor', 'Tax preparer', 'Controller', 'Forensic accountant'] },
+  { id: 'finance', name: 'Finance', hallId: 'exchange', open: true,
+    about: 'Understand how money is valued, raised, invested and protected, for companies and for people.',
+    likes: ['money', 'numbers', 'why'],
+    degree: ['bus101', 'acct101', 'acct102', 'econ101', 'econ102', 'bus201', 'bus202', 'fin201', 'fin301', 'fin302', 'fin303', 'fin304'],
+    minor: ['fin201', 'fin301', 'fin302', 'fin303', 'fin304'],
+    careers: ['Financial analyst', 'Financial planner', 'Banker', 'Portfolio manager', 'Corporate treasurer'] },
+  { id: 'marketing', name: 'Marketing', hallId: 'launchyard', open: true,
+    about: 'Learn what people want and how to reach them: research, brands, digital campaigns and selling.',
+    likes: ['people', 'create', 'words'],
+    degree: ['bus101', 'acct101', 'econ101', 'econ102', 'bus201', 'bus202', 'mgt201', 'mkt201', 'mkt301', 'mkt302', 'mkt303', 'mkt304'],
+    minor: ['mkt201', 'mkt301', 'mkt302', 'mkt303', 'mkt304'],
+    careers: ['Marketing coordinator', 'Brand manager', 'Market researcher', 'Digital marketer', 'Sales representative'] },
+  { id: 'business', name: 'Business Management', hallId: 'guildhall', open: true,
+    about: 'Learn to lead people, run operations and set strategy, with a sound grounding in every business function.',
+    likes: ['lead', 'people', 'build'],
+    degree: ['bus101', 'acct101', 'acct102', 'econ101', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'mgt301', 'mgt302', 'mgt303', 'mgt304'],
+    minor: ['mgt201', 'mgt301', 'mgt302', 'mgt303', 'mgt304'],
+    careers: ['Operations manager', 'Project manager', 'Management analyst', 'Store or branch manager', 'Business consultant'] },
+  { id: 'hr', name: 'Human Resources', hallId: 'guildhall', open: true,
+    about: 'Hire, pay, train and protect the people who make an organization run, and know the law that governs it.',
+    likes: ['people', 'care', 'lead'],
+    degree: ['bus101', 'acct101', 'econ101', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'hr301', 'hr302', 'hr303', 'hr304'],
+    minor: ['mgt201', 'hr301', 'hr302', 'hr303', 'hr304'],
+    careers: ['HR generalist', 'Recruiter', 'Compensation analyst', 'Training and development specialist', 'Labor relations specialist'] },
+  { id: 'supplychain', name: 'Supply Chain Management', hallId: 'guildhall', open: true,
+    about: 'Move goods from where they are made to where they are needed: sourcing, logistics, inventory and planning.',
+    likes: ['puzzle', 'build', 'numbers'],
+    degree: ['bus101', 'acct101', 'acct102', 'econ101', 'bus201', 'bus202', 'mgt201', 'mkt201', 'scm301', 'scm302', 'scm303', 'scm304'],
+    minor: ['mgt201', 'scm301', 'scm302', 'scm303', 'scm304'],
+    careers: ['Logistics analyst', 'Buyer or procurement specialist', 'Supply chain planner', 'Warehouse operations manager', 'Transportation manager'] },
+  { id: 'entrepreneurship', name: 'Entrepreneurship', hallId: 'launchyard', open: true,
+    about: 'Start and run a business for real: find the idea, test it, fund it, register it and win your first customers.',
+    likes: ['create', 'lead', 'money'],
+    degree: ['bus101', 'acct101', 'acct102', 'econ101', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'ent301', 'ent302', 'ent303', 'ent304'],
+    minor: ['bus101', 'ent301', 'ent302', 'ent303', 'ent304'],
+    careers: ['Founder or small-business owner', 'Startup operator', 'Product manager', 'Franchise owner', 'Business development manager'] },
+  { id: 'analytics', name: 'Business Analytics', hallId: 'exchange', open: true,
+    about: 'Turn business data into decisions: analysis, visualization, prediction and telling the story.',
+    likes: ['numbers', 'puzzle', 'tech'],
+    degree: ['bus101', 'acct101', 'econ101', 'econ102', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'ba301', 'ba302', 'ba303', 'ba304'],
+    minor: ['bus201', 'ba301', 'ba302', 'ba303', 'ba304'],
+    careers: ['Business analyst', 'Data analyst', 'Marketing analyst', 'Operations analyst', 'Analytics consultant'] },
+  { id: 'intlbusiness', name: 'International Business', hallId: 'guildhall', open: true,
+    about: 'Do business across borders: trade, currency, culture and the strategy of taking a company global.',
+    likes: ['people', 'why', 'lead'],
+    degree: ['bus101', 'acct101', 'econ101', 'econ102', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'ib301', 'ib302', 'ib303', 'ib304'],
+    minor: ['econ102', 'ib301', 'ib302', 'ib303', 'ib304'],
+    careers: ['Import-export specialist', 'International marketing manager', 'Global trade analyst', 'Foreign-market analyst', 'Customs or trade compliance specialist'] },
+  { id: 'healthadmin', name: 'Healthcare Administration', hallId: 'guildhall', open: true,
+    about: 'Run the business side of health care: finance, law, operations and quality, in clinics and hospitals.',
+    likes: ['care', 'lead', 'numbers'],
+    degree: ['bus101', 'acct101', 'acct102', 'econ101', 'bus201', 'bus202', 'fin201', 'mkt201', 'mgt201', 'hca301', 'hca302', 'hca303', 'hca304'],
+    minor: ['mgt201', 'hca301', 'hca302', 'hca303', 'hca304'],
+    careers: ['Health services manager', 'Clinic administrator', 'Hospital operations analyst', 'Practice manager', 'Healthcare financial analyst'] },
+  { id: 'economics', name: 'Economics', hallId: 'exchange', open: true,
+    about: 'Study how people, firms and nations choose, and how policy changes what they choose.',
+    likes: ['why', 'numbers', 'puzzle'],
+    degree: ['econ101', 'econ102', 'bus201', 'math201', 'econ201', 'econ202', 'acct101', 'fin201', 'econ301', 'econ302', 'econ303'],
+    minor: ['econ101', 'econ102', 'econ201', 'econ202', 'econ302'],
+    careers: ['Economist', 'Policy analyst', 'Market analyst', 'Research associate', 'Economic consultant'] },
+  { id: 'quantecon', name: 'Quantitative Economics', hallId: 'exchange', open: true,
+    about: 'Economics with its mathematics in full: calculus, optimization, econometrics and game theory.',
+    likes: ['numbers', 'puzzle', 'why'],
+    degree: ['math201', 'math202', 'bus201', 'econ101', 'econ102', 'econ201', 'econ202', 'econ301', 'qecon301', 'qecon302'],
+    minor: ['econ101', 'econ201', 'econ301', 'qecon301', 'qecon302'],
+    careers: ['Quantitative analyst', 'Economic researcher', 'Data scientist', 'Risk analyst', 'Graduate student in economics'] },
+];
+
+export const PATHS = [
+  { id: 'cpa', title: 'How to become a CPA', steps: [
+    'Earn a bachelor’s degree with the accounting and business classes your state board requires. Accounting majors usually meet them.',
+    'Reach 150 semester hours of college credit for a license. Some states allow the exam sooner or offer another route; check your state.',
+    'Apply to your state board for approval to sit the exam, then schedule each section at a testing center.',
+    'Pass the three core sections: Auditing and Attestation (AUD), Financial Accounting and Reporting (FAR), and Regulation (REG).',
+    'Pass one discipline section: Business Analysis and Reporting (BAR), Information Systems and Controls (ISC), or Tax Compliance and Planning (TCP).',
+    'Score 75 or higher on each four-hour section, and pass all four within the window your state sets, often 18 months. Check your state.',
+    'Finish the work experience, usually about a year supervised by a licensed CPA, and any ethics exam your state requires.',
+    'Apply for your license, then complete continuing education each year to keep it. Rules vary, so check your state.',
+  ] },
+  { id: 'founder', title: 'How to become a business founder', steps: [
+    'Validate first: talk to ten likely customers about the problem, and try to get a few to pay or pre-order before you build.',
+    'Pick a legal structure: sole proprietorship, partnership, LLC or corporation. An LLC usually separates your home from business debts; ask a CPA.',
+    'Check that your name is free in your state and register the business, usually with the Secretary of State. File a DBA if you use another name.',
+    'Get an Employer Identification Number (EIN) free from the IRS at irs.gov. You need it to open a bank account and to hire.',
+    'Open a business bank account and keep business money apart from your own from day one. It protects an LLC and makes taxes easy.',
+    'Get the licenses and permits your city, county and state require, plus a sales tax permit if you sell taxable goods. Check your state and town.',
+    'Set up bookkeeping, learn quarterly estimated taxes, and buy general liability insurance. Add workers’ comp when you hire.',
+    'Win your first customers: one group, one offer, one place to reach them. Ask each buyer what nearly stopped them, then improve.',
+  ] },
+  { id: 'cfp', title: 'How to become a Certified Financial Planner', steps: [
+    'Earn a bachelor’s degree in any field; finance helps. Complete financial planning coursework from a CFP Board registered program.',
+    'Pass the CFP exam, a long computer-based test on the whole of financial planning.',
+    'Gain experience: 6,000 hours of planning work, or a 4,000-hour supervised apprenticeship.',
+    'Pass the CFP Board’s ethics and background review, and agree to put clients’ interests first as a fiduciary.',
+    'Apply for certification, then complete continuing education every two years to keep it.',
+  ] },
+];

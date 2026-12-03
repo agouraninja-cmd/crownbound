@@ -183,9 +183,9 @@ export const ROOMS = {
       about: 'Teaches the past tenses, the subjunctive, real reading and conversation. Comes from a long line of storytellers, and holds that French belongs to everyone who tells a good story in it.',
       hello: 'I teach the past, the subjunctive and conversation. My family has told stories for generations, so in here you will tell me yours. En français.' },
     exhibits: [
-      { name: 'the forty immortals', text: 'The Académie française has watched over the French language since 1635. Its forty members are called les immortels, and their great task is a dictionary: they finished its ninth edition in 2024, nearly ninety years after the eighth.' },
+      { name: 'the forty immortals', text: 'The Académie française has watched over the French language since 1635. Its forty members are called les immortels, and their great task is a dictionary, first published in 1694 and revised edition after edition ever since.' },
       { name: 'the little prince', text: 'Le Petit Prince by Antoine de Saint-Exupéry, first printed in 1943, is among the most translated books ever written, in more than 500 languages and dialects. Its short, clear sentences make it a favorite first real book for learners.' },
-      { name: 'the green book boxes', text: 'About 900 dark-green boxes of secondhand books line the banks of the Seine in Paris, a trade more than four hundred years old. Parisians like to say the Seine is the only river in the world that runs between two bookshelves.' },
+      { name: 'the green book boxes', text: 'About 900 dark-green boxes of secondhand books line the banks of the Seine in Paris, a trade more than four hundred years old. Each box is fastened to the river wall, and every evening its lid is shut and locked.' },
     ],
     people: [
       { name: 'Monsieur Lucien', title: 'the bookseller', woman: false, at: 1, lines: [
@@ -537,7 +537,7 @@ export const CLASSES = [
   {
     id: 'ital202', code: 'ITAL 202', title: 'Opinions, Plans & Feelings', level: 'intermediate', room: 'quattrocchi', needs: ['ital201'],
     blurb: 'Say what you think and what you hope: opinions with secondo me, the future and the conditional, and the present subjunctive that follows penso che, spero che and voglio che.',
-    learn: ['Give an opinion, agree and disagree politely', 'Talk about the future, and guess with it, in the futuro', 'Make polite requests and say what you would do', 'Use the subjunctive after penso che and spero che'],
+    learn: ['Give an opinion, agree and disagree politely', 'Talk about the future and make guesses with the futuro', 'Make polite requests and say what you would do', 'Use the subjunctive after penso che and spero che'],
     world: 'Italians love a good argument about food, soccer and politics. The subjunctive follows every “I think” — and it is how careful Italian sounds.',
     outline: ['Secondo me…: opinions, agreeing and disagreeing', 'The futuro: plans, predictions and guesses', 'Vorrei, potrei: the conditional and being polite', 'Penso che sia…: the subjunctive after che'],
   },
@@ -724,7 +724,7 @@ export const PATHS = [
     'Earn a bachelor’s degree in the language or in a field you want to work in, such as law, health or engineering, and spend real time living in the language.',
     'Train for the craft itself: a certificate or master’s program in translation or interpreting. Medical interpreters need at least 40 hours of training.',
     'Translators: pass the American Translators Association (ATA) exam — three hours, one language pair, one direction. Fewer than one in five pass.',
-    'Medical interpreters: earn the CHI from CCHI or the CMI from the National Board (NBCMI) — a written exam, then an oral one in languages such as Spanish.',
+    'Medical interpreters: earn CCHI’s CHI (oral exam in Spanish, Arabic or Mandarin) or the CMI from NBCMI. In other languages CCHI’s written CoreCHI is the credential.',
     'Court interpreters: pass your state’s written and oral exams. Most states use the National Center for State Courts’ tests, but rules differ: check your state.',
     'For Spanish in federal court, pass the two-part Federal Court Interpreter Certification Examination. Most credentials are then kept up by continuing education.',
   ] },

@@ -1,51 +1,446 @@
-// Heartsease, the Health Campus — the College of Health Sciences: the health
-// core, nursing, and the roads to therapy, the operating room, the dental
-// chair and medicine. (health-b.js holds the rest.)
+// Heartsease, the Health Campus — the College of Health Sciences, part A: the
+// health core (taught in the Hall of Anatomy and shared by every health degree),
+// and the Teaching Infirmary: nursing, RN to BSN, pre-physical therapy, surgical
+// technology, dental hygiene and pre-med biology & biochemistry. health-b.js
+// holds the rest of the peak.
 //
-// STILL TO BE WRITTEN: an empty stub until its designer fills it in. What
-// belongs in this file, by the Ten Peaks' plan (2026-12-03):
+// Clinical facts are U.S. practice; where it varies, the words say "check your
+// state" or "follow your facility's protocol".
 //
-// THE CORE (8 classes), taught here and SHARED: other peaks' degrees, and health-b.js's, name
-// these by id, so each is written with exactly this id, code and title
-// (scripts/catalogue-check.mjs holds the list, REGISTRY, and checks it):
-//   hsci101 Medical Terminology · hsci102 Health Professions, Ethics & Law ·
-//   anat201 Anatomy & Physiology I · anat202 Anatomy & Physiology II ·
-//   hsci201 Pathophysiology · hsci202 Pharmacology Basics ·
-//   hsci203 Health Research & Statistics · nutr101 Nutrition
-// (A degree is 8–13 classes: where the core's eight and a major's own come to more, its
-// degree takes the part of the core that major needs most.)
-//
-// MAJORS (id · name · code prefix · its own classes)
-//   nursing          Nursing                            NURS   nurs201, nurs202, nurs301, nurs302,
-//                                                               nurs303, nurs304
-//   rnbsn            RN to BSN                           NURS   nurs310–313
-//   physicaltherapy  Physical Therapy (Pre-PT)           PT     4
-//   surgicaltech     Surgical Technology                 ST     4
-//   dentalhygiene    Dental Hygiene                      DH     4
-//   biochem          Biology & Biochemistry (Pre-Med)    BIOC   bio101, bio102, chem101, chem102,
-//                                                               chem201, chem301, phys101 (the
-//                                                               Commons': commons-sciences.js) +
-//                                                               bioc301, bioc302,
-//                                                               bioc303 The Path to Medicine
-//
-// PATHS: the peak MUST have `doctor` — "How to become a doctor", the real road as it is in
-// the United States (the MCAT, medical school, the USMLE, residency …): the counselor shows
-// it to anyone who asks. It belongs here, with Pre-Med. A nurse's road (the NCLEX-RN) is
-// welcome too. One to three road maps in this file; health-b.js may bring its own.
-//
-// BUDGET (both files together): about 60 classes, 10 rooms.
-//
-// The shape of a data file, and the rules every one keeps to, are written at the top of
-// ../catalogue.js; `node scripts/catalogue-check.mjs health-a` checks this file.
+// Beyond catalogue.js's fields: every class has an `outline` (its four lessons'
+// titles), every room `exhibits` (things to walk up to and read) and `people`
+// (who else is in the room, at which station).
 
 export const CAMPUS = 'health';
 
-export const HALLS = {};
+export const HALLS = {
+  anatomy: {
+    name: 'the Hall of Anatomy', short: 'the Anatomy Hall', subject: 'The Health Core',
+    look: 'White stone under a green roof, calm and symmetrical, with a bronze caduceus over the door and skeletons visible through tall windows.',
+  },
+  infirmary: {
+    name: 'the Teaching Infirmary', short: 'the Infirmary', subject: 'Nursing, Therapy, Surgery, Dentistry & Pre-Med',
+    also: 'the Teaching Hospital',
+    look: 'A long white-stone teaching hospital with green copper roofs, a covered ambulance porch, and a viewing gallery glassed in above the operating room.',
+  },
+};
 
-export const ROOMS = {};
+export const ROOMS = {
+  halvorsen: {
+    name: 'the Word Room', hall: 'anatomy', floor: 0,
+    stations: ['the demonstration table', 'the word wall'],
+    teacher: { name: 'Professor Ingrid Halvorsen', short: 'Professor Halvorsen', woman: true, subject: 'Medical Language, Ethics & Research',
+      about: 'Spent twenty years as a hospital ethics consultant and chart auditor. She believes a clear word, correctly spelled, has prevented more harm than most machines.',
+      hello: 'I spent twenty years in hospitals reading charts and ethics cases. Learn the language and the rules well; patients depend on both.' },
+    exhibits: [
+      { name: 'the word wall', text: 'Medical words are built from parts: cardi- is heart, -itis is inflammation, hyper- is over. Pericarditis means inflammation around the heart. Learn the parts and thousands of terms open up.' },
+      { name: 'the do-not-use list', text: 'Some abbreviations kill. A handwritten "U" for units has been read as a zero, giving a tenfold insulin overdose. The Joint Commission bans it: write the whole word "unit".' },
+      { name: 'the four principles', text: 'Most medical ethics rests on four ideas: respect for the patient\'s choices, doing good, avoiding harm, and fairness. Two of them often pull against each other, which is why ethics is hard.' },
+    ],
+    people: [
+      { name: 'Dev', title: 'the first-year student', woman: false, at: 0,
+        lines: ['I keep a notebook of word parts. Last week I read a whole discharge summary without looking anything up.',
+          'Professor Halvorsen says to never guess a term. If you are not sure, look it up. It is a safety habit.'] },
+    ],
+  },
+  adeyemi: {
+    name: 'the Skeleton Room', hall: 'anatomy', floor: 0, lab: 'anatomy',
+    labNote: 'Articulated skeletons and a muscle figure stand among bone sets and torso models; a teaching assistant sits at the demonstration table.',
+    stations: ['the demonstration table', 'the skeleton', 'the organ models'],
+    teacher: { name: 'Professor Folasade Adeyemi', short: 'Professor Adeyemi', woman: true, subject: 'Anatomy, Physiology & Pharmacology',
+      about: 'A former emergency-room physician who left medicine\'s night shifts for teaching. She holds every model in her hands before she lets a student touch it.',
+      hello: 'I worked in an emergency room for ten years before I taught. Anatomy is how you know what is wrong, so learn it as if a life depends on it.' },
+    exhibits: [
+      { name: 'the articulated skeleton', text: 'An adult has 206 bones. A baby is born with about 270 soft ones, and many fuse as the child grows. The femur, the thigh bone, is the longest and strongest.' },
+      { name: 'the heart model', text: 'The heart is about the size of your fist and has four chambers. It beats about 100,000 times a day, pushing blood around a loop of vessels long enough to circle the Earth more than twice.' },
+      { name: 'the muscle figure', text: 'The body has more than 600 skeletal muscles. They can only pull, never push, so they work in opposing pairs: when your biceps bend the elbow, your triceps relax.' },
+    ],
+    people: [
+      { name: 'Odalys', title: 'the teaching assistant', woman: true, at: 0,
+        lines: ['I took this class last year. Now I help set out the models. Touch the bones; feeling the ridges where muscles attach makes them stick.',
+          'Tip: do not memorize a list of muscles. Learn what each one does and the names make sense.'] },
+    ],
+  },
+  tiwari: {
+    name: 'the Nursing Ward', hall: 'infirmary', floor: 0, lab: 'nursing',
+    labNote: 'Four hospital beds with patient mannequins, a medication cart, a hand-washing sink, and a student nurse practicing at the bedside.',
+    stations: ['the demonstration table', 'the patient bed', 'the medication cart'],
+    teacher: { name: 'Professor Meera Tiwari', short: 'Professor Tiwari', woman: true, subject: 'Nursing',
+      about: 'A nurse for twenty-two years, mostly on a busy medical-surgical floor, then a nurse educator. She teaches that nursing is part science, part judgment, and part showing up kindly.',
+      hello: 'I nursed on a busy hospital floor for twenty-two years. I teach the skills, but also how to think clearly when three things go wrong at once.' },
+    exhibits: [
+      { name: 'the hand-washing poster', text: 'Clean hands are the single best defense against infection in a hospital. Wash with soap and water for at least 20 seconds, or use an alcohol-based rub, before and after touching a patient.' },
+      { name: 'the rights of medication', text: 'Before every medication, a nurse checks the right patient, drug, dose, route and time, and documents it. Many hospitals add more checks, because medication errors are among the most common preventable harms.' },
+      { name: 'the patient mannequin', text: 'Simulation mannequins have pulses, heart and lung sounds, and can even "crash". Students practice rare emergencies here so that the first time is never on a real person.' },
+    ],
+    people: [
+      { name: 'Mr. Alder', title: 'the patient mannequin', woman: false, at: 1,
+        lines: ['Hello. I am today\'s patient. My voice is the professor\'s, but my blood pressure is whatever you do to me.',
+          'Please introduce yourself and check my wristband. Real patients are people first, not rooms.'] },
+      { name: 'Caleb', title: 'the student nurse', woman: false, at: 2,
+        lines: ['I am practicing a medication pass. Check the order, check the patient, check the label, then check again. It is slow on purpose.',
+          'The first time I took a pulse I counted my own. Now it is easy. Skills come with repetition.'] },
+    ],
+  },
+  kowalczuk: {
+    name: 'the Operating Room', hall: 'infirmary', floor: 0, lab: 'operating',
+    labNote: 'An operating table under bright lights, instrument trays on draped stands, a scrub sink at the door, and a glassed viewing gallery above.',
+    stations: ['the demonstration table', 'the instrument tray', 'the scrub sink'],
+    teacher: { name: 'Professor Tadeusz Kowalczuk', short: 'Professor Kowalczuk', woman: false, subject: 'Surgical Technology',
+      about: 'Worked as a surgical technologist for nineteen years, in trauma and heart surgery. Calm in a crisis, he keeps a quiet room and expects the same of his students.',
+      hello: 'I spent nineteen years handing instruments in operating rooms. The work is precise and quiet, and everything depends on the whole team.' },
+    exhibits: [
+      { name: 'the scrub sink', text: 'The surgical scrub cleans hands and forearms for a few minutes, working from fingertips toward the elbows. Hands stay raised so water runs down toward the elbows, away from the clean fingers.' },
+      { name: 'the instrument tray', text: 'Every instrument, sponge and needle is counted before surgery and again before the incision is closed. The count must match, or the team searches until it does.' },
+      { name: 'the viewing gallery', text: 'Students watch real surgery from the glassed gallery above the room. The sterile field stays on the other side of the glass, and the observers learn the rhythm of the team.' },
+    ],
+    people: [
+      { name: 'Rosalind', title: 'the circulating nurse', woman: true, at: 2,
+        lines: ['I am the one who is not sterile. I open supplies, fetch what is needed, and watch the room. Someone must see the whole picture.',
+          'Before we start, we all pause: patient, procedure, and site. Every person may speak up. Many errors have been stopped by that pause.'] },
+    ],
+  },
+  ostrander: {
+    name: 'the Rehabilitation Gym', hall: 'infirmary', floor: 0, lab: 'rehab',
+    labNote: 'Parallel bars, a padded treatment table, a balance board, wall pulleys and a patient volunteer working on his walking with an aide beside him.',
+    stations: ['the demonstration table', 'the parallel bars', 'the treatment table'],
+    teacher: { name: 'Professor Wendell Ostrander', short: 'Professor Ostrander', woman: false, subject: 'Physical Therapy',
+      about: 'A physical therapist for twenty-five years, from stroke units to youth sports. He gets down on the mat with students and never asks a patient to do what he has not tried.',
+      hello: 'I have been a physical therapist for twenty-five years. Therapy is movement, patience, and small wins; I will show you how all three work.' },
+    exhibits: [
+      { name: 'the parallel bars', text: 'The bars let a patient practice standing and walking again with support on both sides. A therapist often adds a gait belt around the waist so the patient can be steadied safely.' },
+      { name: 'the goniometer', text: 'A goniometer is a protractor for joints. Therapists measure range of motion in degrees, such as bending the elbow, to see whether a patient is improving from one week to the next.' },
+      { name: 'the balance board', text: 'Falls are a leading cause of injury in older adults. Balance exercises like this wobble board train the small muscles and the nerves that keep you upright.' },
+    ],
+    people: [
+      { name: 'Walt', title: 'the patient volunteer', woman: false, at: 1,
+        lines: ['I had a knee replacement and I am doing my exercises. They said I would walk better, and every week it comes true.',
+          'The hard part is doing the boring exercises every day. That is what actually brings the knee back.'] },
+      { name: 'Priya', title: 'the physical therapy aide', woman: true, at: 2,
+        lines: ['I help patients on and off the table and keep them safe. A good therapist watches both the body and the face.',
+          'I plan to apply for physical therapy school. This job is how I learned I want it.'] },
+    ],
+  },
+  nakagawa: {
+    name: 'the Dental Clinic', hall: 'infirmary', floor: 0, lab: 'dental',
+    labNote: 'Two reclining dental chairs with lamps, a tray of mirrors, probes and scalers, a model of teeth, and a patient actor and an assistant at work.',
+    stations: ['the demonstration table', 'the dental chair', 'the instrument tray'],
+    teacher: { name: 'Professor Hiroko Nakagawa', short: 'Professor Nakagawa', woman: true, subject: 'Dental Hygiene',
+      about: 'A dental hygienist for twenty years who ran a community clinic for children. She teaches gentle hands and honest talk about brushing, flossing and fear of the dentist.',
+      hello: 'I cleaned teeth for twenty years, and half of it was calming nervous people. I will teach you the science and the gentle hands.' },
+    exhibits: [
+      { name: 'the typodont', text: 'A typodont is a model jaw for practice. Adults have 32 teeth including wisdom teeth; children have 20 baby teeth that fall out and are replaced.' },
+      { name: 'the periodontal probe', text: 'A hygienist slides a thin marked probe into the gum pocket beside each tooth. Healthy gums measure about one to three millimeters; deeper pockets are a sign of gum disease.' },
+      { name: 'the fluoride poster', text: 'Fluoride makes enamel more resistant to acid. Community water fluoridation is credited with major drops in cavities; the U.S. recommendation is 0.7 milligrams per liter.' },
+    ],
+    people: [
+      { name: 'Marcus', title: 'the patient actor', woman: false, at: 1,
+        lines: ['I play a nervous patient so you can practice. Tell me what you are about to do before you do it. That helps a lot.',
+          'Real patients often hide that they are afraid. A calm voice and a plan make the difference.'] },
+      { name: 'Linh', title: 'the dental assistant', woman: true, at: 2,
+        lines: ['I set out the tray in the order you will use it: mirror, explorer, probe, scaler. Everything has a place so nothing is missed.',
+          'Every instrument is cleaned and sterilized after each patient. That is why each set comes out of a sealed pouch, opened only at the chair.'] },
+    ],
+  },
+  villaverde: {
+    name: 'the Rounds Room', hall: 'infirmary', floor: 1,
+    stations: ['the demonstration table', 'the evidence board'],
+    teacher: { name: 'Professor Andre Villaverde', short: 'Professor Villaverde', woman: false, subject: 'Nursing for Working RNs',
+      about: 'A nurse manager and public health nurse who earned his own BSN while working nights. He teaches nurses who already know the bedside how to lead, to question, and to change a system.',
+      hello: 'I earned my BSN while working night shifts, so I know how tired you are. I will make every hour count toward the work you already do.' },
+    exhibits: [
+      { name: 'the evidence pyramid', text: 'Not all evidence is equal. Systematic reviews and randomized trials sit near the top; case reports and expert opinion sit near the bottom. Good practice starts at the top and works down.' },
+      { name: 'the community map', text: 'Public health nurses study whole populations. A map of a town\'s clinics, schools and bus lines shows who can reach care easily and who cannot, which is where programs should begin.' },
+    ],
+    people: [
+      { name: 'Carla', title: 'the returning nurse', woman: true, at: 0,
+        lines: ['I have been an RN for nine years and I came back for my BSN. I thought I knew it all, but the research class changed how I chart.',
+          'Our unit changed a routine after we read one good study. That is what this degree is for.'] },
+    ],
+  },
+  iyengar: {
+    name: 'the Pre-Med Lab', hall: 'infirmary', floor: 1, lab: 'biochem',
+    labNote: 'Benches with microscopes, a centrifuge, a large DNA model and a glass case of enzyme models, with a lab assistant and an older pre-med student at work.',
+    stations: ['the demonstration table', 'the microscopes', 'the centrifuge'],
+    teacher: { name: 'Professor Lakshmi Iyengar', short: 'Professor Iyengar', woman: true, subject: 'Biochemistry & Pre-Medicine',
+      about: 'A physician-scientist who treats patients one day a week and runs a research lab the rest. She has advised hundreds of pre-med students through the long road to medical school.',
+      hello: 'I see patients and run a research lab. Medicine is a long road and I will show you each step of it, honestly, including how to rest along the way.' },
+    exhibits: [
+      { name: 'the double helix model', text: 'Each human cell nucleus holds about six billion base pairs of DNA, close to two meters of it if stretched out, packed into a space a few thousandths of a millimeter across.' },
+      { name: 'the enzyme case', text: 'Enzymes are proteins that speed up reactions inside living things, sometimes by millions of times. Amylase in your saliva starts breaking starch into sugar while you chew.' },
+      { name: 'the pre-med exam board', text: 'The MCAT has four sections: chemical and physical foundations, reading and reasoning (CARS), biology and biochemistry, and psychology and sociology. It is scored 472 to 528.' },
+    ],
+    people: [
+      { name: 'Tomasz', title: 'the lab assistant', woman: false, at: 1,
+        lines: ['I prepare the slides and the stains. A good microscope slide is mostly patience and a steady hand.',
+          'Look at the blood smear: the red cells have no nucleus, so they have more room for oxygen-carrying hemoglobin.'] },
+      { name: 'Naomi', title: 'the senior pre-med', woman: true, at: 2,
+        lines: ['I am applying to medical schools this year. My advice: shadow early, and ask the doctors how they really feel about the job.',
+          'Take care of yourself during the MCAT year. Sleep counts as studying.'] },
+    ],
+  },
+};
 
-export const CLASSES = [];
+const LV = (n) => (n >= 300 ? 'advanced' : n >= 200 ? 'intermediate' : 'basic');
+const C = (id, title, room, needs, blurb, learn, world, outline) => {
+  const m = /^([a-z]+)(\d+)$/.exec(id);
+  return { id, code: `${m[1].toUpperCase()} ${m[2]}`, title, level: LV(+m[2]), room, needs, blurb, learn, world, outline };
+};
 
-export const MAJORS = [];
+export const CLASSES = [
+  // ---- the health core ----
+  C('hsci101', 'Medical Terminology', 'halvorsen', [],
+    'Medical language is built from a small set of word parts. You learn to take a term apart, say it, spell it and use it the way clinicians do.',
+    ['Build and break down terms from roots, prefixes and suffixes', 'Use the terms for each body system', 'Read common chart abbreviations safely', 'Avoid dangerous sound-alike terms'],
+    'Every health career runs on this vocabulary, and a misread word can hurt a patient.',
+    ['Prefixes, roots and suffixes', 'Body systems and their terms', 'Reading a chart and its abbreviations', 'Spelling, safety and sound-alikes']),
+  C('hsci102', 'Health Professions, Ethics & Law', 'halvorsen', [],
+    'Who does what on the health care team, how clinicians decide what is right, and the laws that protect patients, including consent and privacy.',
+    ['Name the roles on a care team and what each may do', 'Apply the four principles of medical ethics', 'Explain informed consent and HIPAA', 'Describe scope of practice and licensure'],
+    'Every clinician faces ethical choices and legal limits; this class gives you a way to think them through.',
+    ['The health care team and who does what', 'Four principles of medical ethics', 'Consent, privacy and HIPAA', 'Scope of practice, licensure and liability']),
+  C('hsci203', 'Health Research & Statistics', 'halvorsen', [],
+    'How health evidence is produced and judged. You read studies, understand risk and test results, and decide how far a finding can be trusted.',
+    ['Read the parts of a clinical study', 'Calculate and explain sensitivity, specificity and risk', 'Interpret confidence intervals and p-values', 'Judge whether evidence should change practice'],
+    'Evidence-based practice is the standard in every health field, and headlines about studies are easier to judge once you can read one.',
+    ['Reading a clinical study', 'Sensitivity, specificity and risk', 'Confidence intervals and p-values', 'Appraising evidence for practice']),
+  C('nutr101', 'Nutrition', 'halvorsen', [],
+    'The science of food and the body: what nutrients do, how needs change through life, and how to read the claims and labels that surround eating.',
+    ['Explain what carbohydrates, protein and fat do', 'Name key vitamins and minerals and their sources', 'Plan a balanced day of eating', 'Read a food label and judge a nutrition claim'],
+    'Diet is part of preventing and treating most common diseases, and everyone you care for eats.',
+    ['Macronutrients and energy', 'Vitamins, minerals and hydration', 'Nutrition across the life span', 'Diet, disease and reading food labels']),
+  C('anat201', 'Anatomy & Physiology I', 'adeyemi', [],
+    'The structure and working of the body, first half: tissues, skin, bones, muscles, nerves and hormones, and how the body keeps itself steady.',
+    ['Name the tissues and the layers of the skin', 'Identify major bones, joints and muscles', 'Trace a nerve signal from sense to response', 'Explain homeostasis and feedback'],
+    'Every clinical skill, from a blood draw to a physical exam, depends on knowing what lies where and how it works.',
+    ['Organization, tissues and the skin', 'Bones, joints and muscles', 'Nervous system and the senses', 'Endocrine system and homeostasis']),
+  C('anat202', 'Anatomy & Physiology II', 'adeyemi', ['anat201'],
+    'The second half: the heart and blood, immunity, breathing, the kidneys, digestion and reproduction, and how these systems work together.',
+    ['Follow blood through the heart and vessels', 'Explain how the lungs and kidneys balance the blood', 'Describe the steps of digestion', 'Summarize how the immune system responds'],
+    'You cannot understand a disease or a drug until you know the system it touches.',
+    ['Heart and blood vessels', 'Blood and the immune system', 'Lungs, kidneys and fluid balance', 'Digestion, metabolism and reproduction']),
+  C('hsci201', 'Pathophysiology', 'adeyemi', ['anat202'],
+    'How disease changes normal function. You study what goes wrong in injury, infection, cancer and the common long-term illnesses, and why symptoms appear.',
+    ['Explain inflammation and healing', 'Describe how cancers and genetic disorders arise', 'Connect heart and lung diseases to their signs', 'Explain diabetes, kidney and neurologic disease'],
+    'Clinicians reason from mechanism: knowing why a disease causes a sign tells you what to watch for next.',
+    ['Cell injury, inflammation and healing', 'Cancer and genetic disorders', 'Cardiovascular and respiratory disease', 'Metabolic, kidney and neurologic disease']),
+  C('hsci202', 'Pharmacology Basics', 'adeyemi', ['anat201'],
+    'How medicines work and how to give them safely: how the body handles a drug, the main classes, dose calculation and the habits that prevent errors.',
+    ['Explain absorption, distribution, metabolism and excretion', 'Name the main drug classes and what they do', 'Calculate a dose from an order', 'Apply safe medication practices'],
+    'Medications are the most common treatment in health care, and dosing errors are among the most preventable harms.',
+    ['How drugs move and act', 'Drug classes: pain, heart and infection', 'Dosage calculations', 'Medication safety and the rights']),
 
-export const PATHS = [];
+  // ---- nursing ----
+  C('nurs201', 'Fundamentals of Nursing', 'tiwari', ['hsci101', 'anat201'],
+    'The first skills of the profession: vital signs, infection control, helping a patient move and stay clean, and recording what you did.',
+    ['Take and record vital signs accurately', 'Use hand hygiene and standard precautions', 'Move and position a patient safely', 'Document care using the nursing process'],
+    'Every nurse, in every setting, does these basics all day. Doing them well is the foundation of safe care.',
+    ['Vital signs and hand hygiene', 'Moving, positioning and mobility', 'Hygiene, wounds and skin care', 'Documentation and the nursing process']),
+  C('nurs202', 'Health Assessment', 'tiwari', ['anat201'],
+    'How nurses gather information: a good interview, then a careful head-to-toe exam. You learn what normal looks like, so you can spot what is not.',
+    ['Take a health history with respect and focus', 'Perform a head-to-toe assessment', 'Listen to the heart, lungs and abdomen', 'Report findings clearly using SBAR'],
+    'Catching a change early, before a patient gets sicker, is the most valuable thing a nurse does.',
+    ['The health history interview', 'Head-to-toe physical exam', 'Heart, lung and abdominal assessment', 'Documenting and reporting findings (SBAR)']),
+  C('nurs301', 'Adult Health: Medical-Surgical', 'tiwari', ['nurs201', 'hsci201'],
+    'Nursing care of adults with common illnesses and after surgery: heart failure, breathing problems, diabetes, wounds and the days after an operation.',
+    ['Plan care for heart failure and COPD', 'Prepare and monitor a patient before and after surgery', 'Teach a patient with diabetes', 'Set priorities when several patients need you'],
+    'Medical-surgical floors are where most new nurses start; the ability to prioritize carries into every specialty.',
+    ['Caring for patients with heart failure', 'Respiratory care: COPD and oxygen therapy', 'Diabetes, wounds and the surgical patient', 'Prioritizing care and clinical judgment']),
+  C('nurs302', 'Maternal & Child Health', 'tiwari', ['nurs201'],
+    'Nursing care through pregnancy, birth, the newborn period and childhood, including growth, safety and teaching families.',
+    ['Describe prenatal care and the stages of labor', 'Assess a newborn in the first hours', 'Track growth and development in children', 'Teach families about safety and illness'],
+    'Families are cared for together; this class prepares you for obstetrics, pediatrics and any unit where a family is at the bedside.',
+    ['Pregnancy and prenatal care', 'Labor, birth and the newborn', 'Infants, children and growth', 'Pediatric safety and family teaching']),
+  C('nurs303', 'Mental Health Nursing', 'tiwari', ['nurs201'],
+    'Caring for people with mental illness: talking in a way that helps, recognizing common conditions, and keeping everyone safe in a crisis.',
+    ['Use therapeutic communication', 'Recognize depression, anxiety and bipolar disorder', 'Respond to psychosis, substance use and crisis', 'Ask about suicide and de-escalate safely'],
+    'Mental health is part of every patient\'s care, in every unit, and nurses are often the first to notice.',
+    ['Therapeutic communication', 'Depression, anxiety and bipolar disorder', 'Psychosis, substance use and crisis', 'Suicide risk and safe de-escalation']),
+  C('nurs304', 'Leadership & NCLEX Preparation', 'tiwari', ['nurs301', 'nurs303'],
+    'The last nursing class: how to delegate and lead a team, and how to prepare for the NCLEX-RN, the exam every new nurse must pass to be licensed.',
+    ['Delegate tasks to the right person', 'Lead a team and improve quality', 'Answer NCLEX-style questions with a clear method', 'Build a study plan and prepare for test day'],
+    'Passing the NCLEX-RN is the gate to your license, and leadership is expected of nurses from their first year.',
+    ['Delegation and prioritization', 'Leading a team and quality improvement', 'NCLEX question types and strategy', 'A study plan and test day']),
+
+  // ---- RN to BSN ----
+  C('nurs310', 'Evidence-Based Nursing Practice', 'villaverde', ['hsci203'],
+    'For working nurses: how to ask a clear clinical question, find the best evidence, and carry a change into your unit and keep it going.',
+    ['Write a clinical question in PICO form', 'Search nursing databases and rate the level of evidence', 'Use a model to put evidence into practice', 'Measure a change and keep it going'],
+    'Hospitals expect nurses to question habits with evidence; this is the skill behind many quality projects.',
+    ['Asking a clinical question (PICO)', 'Searching databases and levels of evidence', 'Models for putting evidence into practice', 'Measuring and sustaining a change']),
+  C('nurs311', 'Community & Public Health Nursing', 'villaverde', [],
+    'Nursing beyond the hospital: the health of whole communities, how to assess one, prevent disease and respond to outbreaks.',
+    ['Explain the social determinants of health', 'Assess a community\'s needs', 'Describe screening, prevention and outbreak response', 'Plan a small community program'],
+    'Public health nurses work in schools, clinics and health departments, and every nurse meets patients shaped by their community.',
+    ['Populations and the determinants of health', 'Assessing a community', 'Screening, prevention and outbreaks', 'Planning a community program']),
+  C('nurs312', 'Nursing Informatics', 'villaverde', [],
+    'How information technology shapes nursing: electronic health records, alerts, telehealth and the use of data to improve care safely and privately.',
+    ['Use an electronic health record effectively', 'Judge when a clinical alert helps or distracts', 'Protect privacy and security of health data', 'Use simple data to improve a process'],
+    'Every nurse now works in an electronic record, and units that use their data well make fewer errors.',
+    ['The electronic health record', 'Decision support and safe alerts', 'Privacy, security and telehealth', 'Data to improve care']),
+  C('nurs313', 'Leadership & Capstone Project', 'villaverde', ['nurs310'],
+    'The RN to BSN finale: leading others, patient safety and policy, then your own practice-improvement project from question to proposal.',
+    ['Compare leadership styles and choose one', 'Use quality and safety tools', 'Explain how health policy affects nursing', 'Plan and present a capstone project'],
+    'Charge nurses, managers and advanced-practice nurses all start here, and the capstone is the work you can show an employer.',
+    ['Leadership styles and teamwork', 'Quality and patient safety', 'Healthcare policy and advocacy', 'Your capstone project']),
+
+  // ---- physical therapy ----
+  C('pt101', 'Introduction to Physical Therapy', 'ostrander', [],
+    'What physical therapists do, where they work, and how they think. You see real cases and learn the language of movement.',
+    ['Describe what physical therapists treat', 'Explain the path to becoming a licensed PT', 'Recognize how patients move and why it matters', 'Practice safe handling and communication'],
+    'Therapy careers need hands-on hours; this class shows if the work fits you before you apply to graduate school.',
+    ['What physical therapists do', 'The road to a DPT', 'Observing movement and posture', 'Safe handling and patient communication']),
+  C('pt201', 'Therapeutic Exercise', 'ostrander', ['pt101', 'anat201'],
+    'How exercise heals: stretching, strengthening and balance work, how much to prescribe, and how to progress a patient safely.',
+    ['Measure range of motion and strength', 'Choose stretches and strengthening exercises', 'Design a safe home program', 'Progress an exercise plan over weeks'],
+    'Exercise prescription is the core treatment of physical therapy, and also of coaching and fitness work.',
+    ['Measuring motion and strength', 'Stretching and strengthening', 'Balance and walking training', 'Writing a home exercise program']),
+  C('pt301', 'Orthopedic & Sports Rehabilitation', 'ostrander', ['pt201'],
+    'Treating bones, joints and muscles after injury or surgery: sprains, tendon problems, fractures, and joint replacements.',
+    ['Explain how sprains, strains and tendon injuries heal', 'Plan rehab after a knee or shoulder surgery', 'Use manual therapy and modalities safely', 'Decide when an athlete can return to play'],
+    'Orthopedic rehab is the most common setting for physical therapists, and sports teams hire them for it.',
+    ['Healing: sprains, strains and tendons', 'Rehab after knee and hip surgery', 'Manual therapy and modalities', 'Returning to sport safely']),
+  C('pt302', 'Neurologic & Geriatric Rehabilitation', 'ostrander', ['pt201'],
+    'Helping people regain function after a stroke or spinal injury, and keeping older adults strong, balanced and independent.',
+    ['Describe how a stroke affects movement', 'Train walking and transfers safely', 'Screen older adults for fall risk', 'Adapt exercise to chronic conditions'],
+    'The population is aging, and rehabilitation for stroke and falls is among the fastest-growing areas of therapy.',
+    ['Stroke and brain injury', 'Walking and transfer training', 'Preventing falls in older adults', 'Exercise with chronic conditions']),
+
+  // ---- surgical technology ----
+  C('st201', 'Sterile Technique & Infection Control', 'kowalczuk', ['hsci101'],
+    'The rules that keep a surgical site free of germs: how sterility is made, kept and broken, and how instruments are cleaned and sterilized.',
+    ['Explain how sterilization works', 'Scrub, gown and glove with sterile technique', 'Set up and protect a sterile field', 'Recognize and correct a break in sterility'],
+    'Surgical infections are preventable, and every technologist is trained to stop the one thing that would cause them.',
+    ['Germs, sterility and sterilization', 'Scrubbing, gowning and gloving', 'Setting up the sterile field', 'Breaks in sterility and how to fix them']),
+  C('st202', 'Surgical Instruments & Equipment', 'kowalczuk', ['st201'],
+    'The tools of the operating room: retractors, clamps, scalpels, sutures, lights, tables and electrosurgery, and how to hand each one.',
+    ['Name instruments by family and use', 'Pass instruments to the surgeon correctly', 'Set up common equipment safely', 'Count instruments, sponges and needles'],
+    'Knowing the instrument before it is asked for is the technologist\'s skill, and it saves minutes during surgery.',
+    ['Instrument families and names', 'Passing instruments and anticipating', 'Sutures, needles and electrosurgery', 'Counts, equipment and safety']),
+  C('st301', 'Surgical Procedures', 'kowalczuk', ['st202', 'anat202'],
+    'How common operations go step by step: general, orthopedic, gynecologic and others, the anatomy involved, and what is needed at each stage.',
+    ['Describe the steps of common operations', 'Prepare the right tray for a procedure', 'Position and drape a patient', 'Respond when a procedure changes'],
+    'A technologist who knows the procedure helps the team stay ahead, and certification expects it.',
+    ['General surgery: appendix and gallbladder', 'Orthopedic procedures and positioning', 'Obstetric and gynecologic procedures', 'When a procedure changes']),
+  C('st302', 'The Operating Room Team', 'kowalczuk', ['st201'],
+    'The people and the habits of safe surgery: the roles of surgeon, nurse, anesthesia and technologist, the surgical safety checklist and emergencies.',
+    ['Describe each team member\'s role', 'Use the surgical safety checklist', 'Handle surgical emergencies calmly', 'Prepare for the Certified Surgical Technologist exam'],
+    'Teams that communicate well have fewer complications, and the checklist is used in operating rooms worldwide.',
+    ['Roles on the operating room team', 'The surgical safety checklist', 'Emergencies in the operating room', 'Certification and your first job']),
+
+  // ---- dental hygiene ----
+  C('dh201', 'Head, Neck & Oral Anatomy', 'nakagawa', ['anat201'],
+    'The structure of the mouth and face: teeth, gums, jaw and nerves, how teeth form and erupt, and how to tell healthy from diseased tissue.',
+    ['Name the teeth and their surfaces', 'Describe the parts of a tooth and the gums', 'Identify the muscles and nerves of the head and neck', 'Recognize healthy and diseased oral tissue'],
+    'Everything a hygienist does depends on knowing exactly what is in the mouth and what is normal.',
+    ['Teeth: names, numbers and surfaces', 'The tooth, gums and bone', 'Head and neck muscles and nerves', 'Healthy versus diseased tissue']),
+  C('dh202', 'Periodontology & Preventive Care', 'nakagawa', ['dh201'],
+    'Gum disease and how to stop it: assessing gums, cleaning teeth, fluoride, sealants, and coaching patients to keep their mouths healthy.',
+    ['Measure gum pockets and record findings', 'Explain how plaque causes gum disease', 'Apply fluoride and sealants', 'Coach a patient toward better home care'],
+    'About four in ten adults over 30 have gum disease, and preventing it is the heart of a hygienist\'s job.',
+    ['Plaque, calculus and gum disease', 'Gum assessment and charting', 'Fluoride, sealants and prevention', 'Teaching patients home care']),
+  C('dh301', 'Dental Radiology & Materials', 'nakagawa', ['dh201'],
+    'Taking and reading dental X-rays safely, and the materials used in fillings and impressions.',
+    ['Take dental X-rays with proper technique', 'Protect patients and staff from radiation', 'Recognize decay on a radiograph', 'Handle common dental materials'],
+    'Radiographs reveal what no one can see, and licensed hygienists in most states are trained to take them.',
+    ['How dental X-rays work and stay safe', 'Taking bitewings and full-mouth series', 'Reading radiographs', 'Dental materials and impressions']),
+  C('dh302', 'Clinical Dental Hygiene', 'nakagawa', ['dh202', 'dh301'],
+    'Putting it together on a patient: instruments, scaling and polishing, managing pain and anxiety, medical histories and ethics.',
+    ['Perform a complete hygiene visit', 'Use scalers and ultrasonic instruments correctly', 'Review medical history and manage emergencies', 'Prepare for the national and state board exams'],
+    'Dental hygienists are licensed in every state; this class mirrors the clinical work and the exams to come.',
+    ['Instruments and ergonomic technique', 'Scaling and polishing', 'Medical history and emergencies', 'Boards, licensing and your first practice']),
+
+  // ---- pre-med biology & biochemistry ----
+  C('bioc201', 'Laboratory Methods in Biomedical Science', 'iyengar', ['chem101', 'bio101'],
+    'The working skills of a lab: a proper notebook, solutions and dilutions, exact small volumes, microscopes, gels and spectrophotometers, and honest reporting of data.',
+    ['Keep a lab notebook and follow safety rules', 'Make solutions and dilutions and pipette accurately', 'Use a microscope, a spectrophotometer and a gel box', 'Analyze data and report a result honestly'],
+    'Research labs, hospital labs and biotech companies all hire people who can run an experiment cleanly and record it well.',
+    ['Lab safety and the notebook', 'Solutions, dilutions and pipetting', 'Microscopy, spectrophotometry and gels', 'Analyzing and reporting data']),
+  C('bioc301', 'Human Biochemistry', 'iyengar', ['chem301'],
+    'Biochemistry at the level of the whole person: how organs share fuel between meals, how fats and cholesterol are handled, and how hormones and lab tests reveal a failing pathway.',
+    ['Explain how organs share fuel when fed and when fasting', 'Describe how the body handles fats and cholesterol', 'Link diabetes and other metabolic disorders to their broken step', 'Read a metabolic panel and common liver and kidney tests'],
+    'Doctors, pharmacists and dietitians reason from these pathways at the bedside, and the MCAT tests them heavily.',
+    ['Fed and fasting: sharing fuel between organs', 'Fats, cholesterol and heart disease', 'Hormones, diabetes and metabolic disorders', 'Reading a metabolic panel']),
+  C('bioc302', 'Molecular & Cell Biology', 'iyengar', ['bio101'],
+    'The inside of the cell as a machine: its membranes and organelles, how cells signal and divide, how they die or go wrong, and how stem cells build tissues.',
+    ['Explain how molecules cross a membrane', 'Describe how a cell responds to a signal from outside', 'Explain the cell cycle, cell death and how cancer breaks the rules', 'Describe how stem cells specialize and why it matters for medicine'],
+    'Cancer drugs, vaccines and regenerative medicine build on cell biology; it is also the base for research careers.',
+    ['Membranes, transport and organelles', 'Cell signaling and receptors', 'The cell cycle, cell death and cancer', 'Stem cells, differentiation and tissues']),
+  C('bioc303', 'The Path to Medicine', 'iyengar', [],
+    'The practical road to becoming a doctor: what schools look for, the MCAT, shadowing and clinical experience, the application and the interview.',
+    ['Plan your college years toward medical school', 'Prepare for and schedule the MCAT', 'Find shadowing and clinical experience', 'Write an application and prepare for interviews'],
+    'Admission to medical school is competitive and the process is long; a plan made early makes it manageable.',
+    ['Planning the pre-med years', 'The MCAT: format and study plan', 'Shadowing, volunteering and research', 'Applications and interviews']),
+];
+
+export const MAJORS = [
+  { id: 'nursing', name: 'Nursing (BSN)', hallId: 'infirmary', open: true,
+    about: 'The four-year road to becoming a registered nurse, in the ward with beds, mannequins and a medication cart.',
+    likes: ['care', 'people', 'body', 'puzzle'],
+    degree: ['hsci101', 'anat201', 'anat202', 'nutr101', 'hsci201', 'hsci202', 'nurs201', 'nurs202', 'nurs301', 'nurs302', 'nurs303', 'hsci203', 'nurs304'],
+    minor: ['hsci101', 'anat201', 'hsci202', 'nurs201', 'nurs202'],
+    careers: ['Registered nurse', 'Pediatric nurse', 'Emergency room nurse', 'Public health nurse', 'Nurse practitioner (with more study)'] },
+  { id: 'rnbsn', name: 'RN to BSN', hallId: 'infirmary', open: true,
+    about: 'For working registered nurses: finish a bachelor\'s degree in evidence, community care, informatics and leadership.',
+    likes: ['care', 'lead', 'people', 'why'],
+    degree: ['hsci102', 'anat201', 'anat202', 'hsci201', 'hsci202', 'hsci203', 'nurs310', 'nurs311', 'nurs312', 'nurs313'],
+    minor: ['hsci102', 'hsci203', 'nurs310', 'nurs311', 'nurs312'],
+    careers: ['Charge nurse', 'Nurse manager', 'Public health nurse', 'Nurse informaticist', 'Nurse educator (with more study)'] },
+  { id: 'physicaltherapy', name: 'Physical Therapy (Pre-PT)', hallId: 'infirmary', open: true,
+    about: 'The bachelor\'s degree that prepares you for a Doctor of Physical Therapy program, with science and hands-on therapy.',
+    likes: ['body', 'care', 'people', 'hands'],
+    degree: ['pt101', 'bio101', 'chem101', 'anat201', 'chem102', 'phys101', 'anat202', 'kin201', 'kin202', 'hsci203', 'pt201', 'pt301', 'pt302'],
+    minor: ['anat201', 'kin202', 'pt101', 'pt201', 'pt301'],
+    careers: ['Physical therapist (after a DPT)', 'Physical therapist assistant', 'Rehabilitation aide', 'Athletic trainer (with more study)'] },
+  { id: 'surgicaltech', name: 'Surgical Technology', hallId: 'infirmary', open: true,
+    about: 'Learn to prepare the sterile field, hand instruments and work on the team in an operating room.',
+    likes: ['hands', 'care', 'puzzle', 'tech'],
+    degree: ['hsci101', 'hsci102', 'anat201', 'anat202', 'hsci201', 'hsci202', 'st201', 'st202', 'st301', 'st302'],
+    minor: ['hsci101', 'anat201', 'st201', 'st202', 'st301'],
+    careers: ['Surgical technologist', 'Sterile processing technician', 'Surgical first assistant', 'Operating room educator'] },
+  { id: 'dentalhygiene', name: 'Dental Hygiene', hallId: 'infirmary', open: true,
+    about: 'Prepare to clean teeth, check gums, take X-rays and teach patients how to keep their mouths healthy.',
+    likes: ['care', 'hands', 'people', 'teach'],
+    degree: ['hsci101', 'hsci102', 'anat201', 'anat202', 'nutr101', 'hsci201', 'hsci202', 'dh201', 'dh202', 'dh301', 'dh302'],
+    minor: ['hsci101', 'anat201', 'nutr101', 'dh201', 'dh202'],
+    careers: ['Registered dental hygienist', 'Public health hygienist', 'Dental hygiene educator', 'Dental office manager'] },
+  { id: 'biochem', name: 'Biology & Biochemistry (Pre-Med)', hallId: 'infirmary', open: true,
+    about: 'The science major that most medical students take: chemistry, biology, physics and biochemistry, with a plan for medical school.',
+    likes: ['why', 'puzzle', 'care', 'nature'],
+    degree: ['chem101', 'bio101', 'chem102', 'bio102', 'bioc201', 'phys101', 'chem201', 'chem202', 'hsci203', 'chem301', 'bioc301', 'bioc302', 'bioc303'],
+    minor: ['bio101', 'chem101', 'chem301', 'bioc301', 'bioc303'],
+    careers: ['Physician (after medical school)', 'Medical researcher', 'Laboratory scientist', 'Physician assistant (with more study)', 'Biotechnology scientist'] },
+];
+
+export const PATHS = [
+  { id: 'doctor', title: 'How to become a doctor',
+    steps: [
+      'Earn a bachelor\'s degree in any major, with the pre-med courses: biology, general and organic chemistry, biochemistry, physics, and often statistics.',
+      'Gain clinical experience and shadow physicians; add volunteering and research. Schools want proof you have seen patient care up close.',
+      'Take the MCAT, usually the year before you apply, then apply through AMCAS (M.D.) or AACOMAS (D.O.) and interview.',
+      'Medical school (M.D. or D.O.) lasts 4 years: two years of classes, then clinical rotations. Take USMLE Step 1 and Step 2 CK (D.O. students may take COMLEX).',
+      'In your last year, apply for residency and learn your placement in the March residency Match.',
+      'Residency is paid training, 3 to 7 years depending on specialty. You take Step 3 (or COMLEX Level 3), usually during the first or second year.',
+      'Apply for a state medical license (rules vary: check your state), then earn board certification in your specialty.',
+    ] },
+  { id: 'nurse', title: 'How to become a registered nurse',
+    steps: [
+      'Choose a program: an Associate Degree in Nursing (ADN, about 2 years) or a Bachelor of Science in Nursing (BSN, about 4 years).',
+      'Finish the prerequisites, such as anatomy and physiology, microbiology and chemistry, and apply to a state-approved program.',
+      'Complete classes and supervised clinical hours in hospitals and community settings, then graduate.',
+      'Apply to your state board of nursing for licensure and permission to test. Requirements differ by state, so check yours.',
+      'Pass the NCLEX-RN, the national licensing exam, then receive your RN license.',
+      'Work as an RN. Many ADN nurses finish a BSN later with an RN to BSN program.',
+      'To go further, earn an MSN or DNP; nurse practitioners also pass a national certification exam and meet state rules.',
+    ] },
+  { id: 'pt', title: 'How to become a physical therapist',
+    steps: [
+      'Earn a bachelor\'s degree with the prerequisites: biology, chemistry, physics, anatomy and physiology, and statistics. Pre-PT is a common track.',
+      'Log observation hours with physical therapists; programs expect some, in different settings.',
+      'Apply through PTCAS to Doctor of Physical Therapy (DPT) programs; some still ask for the GRE, so check each school.',
+      'Complete an accredited DPT program, about 3 years, including full-time clinical rotations. You must graduate from one to sit the exam.',
+      'Pass the National Physical Therapy Examination (NPTE).',
+      'Apply for a state license; some states add a law exam, so check your state.',
+      'Optional: a residency or board specialty certification, such as orthopedics or neurology.',
+    ] },
+];

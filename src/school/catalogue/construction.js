@@ -81,14 +81,14 @@ export const ROOMS = {
       hello: 'I’ve sold homes for thirty years, and I teach how a deal really works. I still get a lump in my throat when I hand a family their keys.' },
     exhibits: [
       { name: 'the framed deed', text: 'A deed is the signed paper that passes ownership of land. It takes effect when it is delivered to the new owner and accepted; recording it at the county office then tells the whole world who owns the land.' },
-      { name: 'the township grid', text: 'Most American land west of the first thirteen states was surveyed into a grid before it was sold. A township is six miles square: 36 sections of one square mile, 640 acres each. A “forty” is a quarter of a quarter section.' },
+      { name: 'the township grid', text: 'Much of the land of the American Midwest and West was surveyed into a grid before it was sold. A township is six miles square: 36 sections of one square mile, 640 acres each. A “forty” is a quarter of a quarter section.' },
       { name: 'the bundle of sticks', text: 'Owning land is pictured as a bundle of sticks: the right to use it, to rent it out, to sell it, to keep others off, to leave it to your children. An owner can hand over one stick — a lease, an easement — and keep the rest.' },
     ],
     people: [
       { name: 'Gloria', title: 'the escrow officer', woman: true, at: 1, lines: [
         'I’m the neutral one at this table. I hold the buyer’s money and the seller’s deed, and nothing moves until every condition is met.',
         'A title search hunts for old liens and claims before closing. Title insurance covers what the search could not find.',
-        'By federal law a borrower gets the Closing Disclosure three business days before signing. Use them. Read every line.',
+        'On most home loans, federal law gives the borrower the Closing Disclosure three business days before signing. Read every line.',
       ] },
       { name: 'Dev', title: 'the first-time buyer', woman: false, at: 2, lines: [
         'I got pre-approved for a loan before I looked at a single house. Now I know my ceiling, and sellers take my offer seriously.',
@@ -107,7 +107,7 @@ export const ROOMS = {
       about: 'Teaches property management, investment analysis and development. Started as the night maintenance man in a forty-unit building, and twenty years later he bought it.',
       hello: 'I teach how to run a building and how to buy one. I started out fixing leaks at midnight, so you’ll unclog a drain before you open a spreadsheet.' },
     exhibits: [
-      { name: 'the fair housing poster', text: 'Federal law says this poster must hang wherever homes are sold or rented. The Fair Housing Act bars discrimination by race, color, religion, national origin, sex, disability or family status. Many states protect more groups.' },
+      { name: 'the fair housing poster', text: 'Federal rules call for this poster in the offices of those who sell, rent or finance homes. The Fair Housing Act bars discrimination by race, color, religion, national origin, sex, disability or family status. Many states protect more groups.' },
       { name: 'the water heater', text: 'The brass valve on this tank is its safety: if heat or pressure climbs too high it opens, so the tank cannot burst. Never cap it. A tank heater lasts about ten years, and a slow drip at its base means it is nearly done.' },
       { name: 'the smoke alarm', text: 'A smoke alarm wears out. Test it every month and replace the whole unit ten years after the date on its back. In about three of every five deaths in American home fires, there was no smoke alarm or it did not work.' },
     ],
@@ -194,7 +194,7 @@ export const ROOMS = {
     exhibits: [
       { name: 'the architect’s scale', text: 'This three-sided ruler lets a whole building fit on one sheet. At a quarter inch to the foot, a wall 40 feet long is drawn 10 inches long. Check the scale printed on a drawing before you measure it, and never measure from a photocopy.' },
       { name: 'the blueprint', text: 'Until the middle of the 1900s, drawings were copied by a chemical process that turned the paper deep blue and left the lines white. Prints are black on white now, and most plans live on screens, but builders still call them blueprints.' },
-      { name: 'the motto over the door', text: 'Firmness, commodity, delight: a building should stand up, serve its purpose and please the eye. The Roman architect Vitruvius set down those three tests about two thousand years ago, and architects still argue by them.' },
+      { name: 'the motto over the door', text: 'Strength, usefulness, beauty: a building should stand up, serve its purpose and please the eye. The Roman architect Vitruvius set down those three tests about two thousand years ago, and architects still argue by them.' },
     ],
     people: [
       { name: 'Imani', title: 'the thesis student', woman: true, at: 1, lines: [
@@ -219,7 +219,7 @@ export const ROOMS = {
       hello: 'I teach what’s inside the walls: structure, heat, air, power and light. I can’t enter a room without looking up at the ceiling. Soon you won’t either.' },
     exhibits: [
       { name: 'the heliodon', text: 'A heliodon is a sun machine: set its lamp to any hour, date and latitude, and true shadows fall across a model. North of the tropics the noon sun stands high in summer and low in winter, so one overhang can shade June and welcome December.' },
-      { name: 'the insulation samples', text: 'R-value measures resistance to heat flow: higher is better. An inch of fiberglass batt is about R-3; an inch of wood, about R-1; a single pane of glass, about R-1 in all. Gaps and metal studs can waste much of what the label promises.' },
+      { name: 'the insulation samples', text: 'R-value measures resistance to heat flow: higher is better. An inch of fiberglass batt is about R-3; an inch of wood, about R-1; a single pane of glass, about R-1. Gaps and metal studs can waste much of what the label promises.' },
       { name: 'the breaker panel', text: 'A breaker protects the wire, not the appliance. Ordinary copper house wiring pairs a 15-amp breaker with 14-gauge wire and a 20-amp breaker with thicker 12-gauge. Put a bigger breaker on a thin wire and the wire becomes the fuse.' },
     ],
     people: [

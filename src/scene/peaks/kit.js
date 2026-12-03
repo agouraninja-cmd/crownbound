@@ -59,7 +59,11 @@ export function hallOfCatalogue(hallId) {
   if (!h) throw new Error(`peak kit: the catalogue has no hall "${hallId}"`);
   const rooms = CAT.roomsOfHall(hallId).map((id) => {
     const r = CAT.ROOMS[id];
-    return { id, name: r.name, floor: r.floor ?? 0, lab: r.lab ?? null, labNote: r.labNote ?? null, stations: CAT.stationsOf ? CAT.stationsOf(id) : (r.stations ?? ['the demonstration table']), teacher: r.teacher };
+    return {
+      id, name: r.name, floor: r.floor ?? 0, lab: r.lab ?? null, labNote: r.labNote ?? null,
+      stations: CAT.stationsOf ? CAT.stationsOf(id) : (r.stations ?? ['the demonstration table']),
+      exhibits: r.exhibits ?? [], people: r.people ?? [], teacher: r.teacher, large: r.size === 'large' || r.large === true,
+    };
   });
   if (!rooms.length) throw new Error(`peak kit: hall "${hallId}" has no rooms in the catalogue yet`);
   return { id: hallId, name: h.name, subject: h.subject ?? null, look: h.look ?? null, rooms };
@@ -141,13 +145,21 @@ export function createPeak(def) {
   // professor's or the counselor's own update(dt, { gaze, speak }) as it does at
   // the Commons: here that only SAYS what they should attend to — the kit does
   // the stepping, so nobody is stepped twice.
+  // P.person({ id, role, x, y, z, facing, woman, chore, seat, lie, look, wear, … }) — and, outdoors, with
+  // { name, title, lines } they are someone to talk with (a spot { kind: 'person' }); solid unless solid: false.
   function person(opts) {
     open('P.person');
-    const { room = null, hall = null, notice = 9, ...rest } = opts;
+    const { room = null, hall = null, notice = 9, name: who = null, title = null, lines = null, solid = !room, staff = false, ...rest } = opts;
+    if (rest.y === undefined || rest.y === null) rest.y = groundAt(rest.x, rest.z);
     const p = createPerson({ parent: scene, colors: palette.cloth, ...rest });
     // hall: the id of the hall they are indoors in — they are drawn with its furnishing, not by their own distance
-    const entry = { person: p, x: p.x, y: p.y, z: p.z, hall: typeof hall === 'string' ? hall : hall?.id ?? null, room, notice, told: 0, gaze: null, speak: false };
+    const entry = { person: p, x: p.x, y: p.y, z: p.z, hall: typeof hall === 'string' ? hall : hall?.id ?? null, room, notice, told: 0, gaze: null, speak: false, staff };
     people.push(entry);
+    if (solid && !rest.seat && !rest.lie) colliders.push({ x: p.x, z: p.z, r: 0.3, y0: p.y - 0.3, y1: p.y + 1.7 });
+    if (lines?.length && !room) {
+      const n = spots.filter((s) => s.kind === 'person' && String(s.id).startsWith(`person:${id}:`)).length;
+      spots.push({ id: `person:${id}:${n}`, kind: 'person', label: title ?? who ?? rest.role ?? 'someone', name: who, title, lines: [...lines], x: p.x, y: p.y, z: p.z, radius: 1.6 });
+    }
     const face = Object.create(p);
     face.update = (dt, { gaze = null, speak = false } = {}) => {
       entry.gaze = gaze;
@@ -155,6 +167,8 @@ export function createPeak(def) {
       entry.told = 2; // good for this frame and the next
     };
     entry.face = face;
+    const spot = spots[spots.length - 1];
+    if (spot?.kind === 'person' && spot.x === p.x && spot.z === p.z && !spot.person) spot.person = face;
     return face;
   }
 
@@ -209,7 +223,7 @@ export function createPeak(def) {
       for (const room of hall.rooms) {
         const c = H.classrooms[room.id];
         classrooms[room.id] = c;
-        teachers[room.id] = person({ id: room.id, role: 'professor', woman: room.teacher?.woman ?? null, x: c.teacher.x, y: c.teacher.y, z: c.teacher.z, facing: c.teacher.facing, hall: hall.id, room: room.id, notice: 11 });
+        teachers[room.id] = person({ id: room.id, role: 'professor', woman: room.teacher?.woman ?? null, x: c.teacher.x, y: c.teacher.y, z: c.teacher.z, facing: c.teacher.facing, hall: hall.id, room: room.id, notice: 11, staff: true });
       }
       return H;
     },
@@ -292,7 +306,7 @@ export function createPeak(def) {
     advisor({ x, z, y = null, facing = 0 }) {
       open('P.advisor');
       const Y = y ?? groundAt(x, z);
-      counselor = person({ id: `advisor:${id}`, role: 'advisor', woman: campus?.advisor?.woman ?? null, x, y: Y, z, facing, notice: 8 });
+      counselor = person({ id: `advisor:${id}`, role: 'advisor', woman: campus?.advisor?.woman ?? null, x, y: Y, z, facing, notice: 8, solid: false, staff: true });
       colliders.push({ x, z, r: 0.38, y0: Y - 0.5, y1: Y + 2 });
       spots.push({ id: 'counselor', kind: 'person', label: 'the counselor', x, z, y: Y, radius: 2.2 });
       places.advisor = { x: x + Math.sin(facing) * 1.4, y: Y, z: z + Math.cos(facing) * 1.4, facing: facing + Math.PI };
@@ -321,6 +335,15 @@ export function createPeak(def) {
         colliders.push({ x: fx, z: fz, r: 0.3, y0: Y - 0.5, y1: Y + 1.6 });
       }
       places[`view:${viewId}`] = { x, y: Y, z, facing: Math.atan2(at[0] - x, at[2] - z) };
+    },
+
+    // a thing out of doors he walks up to and reads (an orrery, a statue, a plaque): a spot { kind: 'exhibit' }
+    exhibit({ x, z, y = null, label, title = label, text = '', radius = 1.8 }) {
+      open('P.exhibit');
+      const n = spots.filter((s) => s.kind === 'exhibit' && String(s.id).startsWith(`exhibit:${id}:`)).length;
+      const spot = { id: `exhibit:${id}:${n}`, kind: 'exhibit', label, title, text, x, y: y ?? groundAt(x, z), z, radius };
+      spots.push(spot);
+      return spot;
     },
 
     // something round he cannot walk through: P.solid(x, z, r, { y0, y1 }) — heights default to a man's about the ground there
@@ -393,7 +416,7 @@ export function createPeak(def) {
   function railsOf(rails, F, Y) {
     for (const r of rails ?? []) {
       const c = F.rect(Math.min(r.x0, r.x1) - 0.14, Math.max(r.x0, r.x1) + 0.14, Math.min(r.z0, r.z1) - 0.14, Math.max(r.z0, r.z1) + 0.14);
-      colliders.push({ ...c, y0: Y + (r.y0 ?? -0.3), y1: Y + (r.y1 ?? 1.2) });
+      colliders.push({ ...c, y0: Y + (r.y0 ?? -0.3), y1: Y + Math.max(r.y1 ?? 1.7, 1.7) }); // never lower than a leap clears
     }
   }
 
@@ -591,6 +614,8 @@ export function createPeak(def) {
       teachers,
       counselor,
       halls,
+      // everyone else on the peak (the rooms' assistants, students, passers-by): scholar-shaped, as the teachers
+      people: people.filter((e) => !e.staff).map((e) => e.face),
       dock,
       bridges: bridges.map(({ to, gate, radius }) => ({ to, gate, radius })),
       places,

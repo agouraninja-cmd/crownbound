@@ -1,69 +1,464 @@
 // Highstrand Commons, the Gen Ed & Liberal Arts Campus — the sciences, and the
 // Graduate College (the College of Arts & Sciences).
 //
-// STILL TO BE WRITTEN: an empty stub until its designer fills it in. What
-// belongs in this file, by the Ten Peaks' plan (2026-12-03):
+// Three halls: the Hall of Mathematics & Physics (the domed hall east of the
+// Great Lawn that Computer Science left for Coppercrown), the Alembic (chemistry,
+// biology and environmental science, with a glasshouse beside it) and the
+// Graduate College in the Belvedere's round reading room (the PhD's four classes,
+// whatever the field).
 //
-// HALLS
-//   math     the EXISTING domed two-storey hall east of the Great Lawn. It was the Hall of
-//            Computer Science; CS has moved to Coppercrown (tech.js). Its four physical
-//            rooms keep their names — on the ground floor "the Lantern Room" and "the Tide
-//            Room", upstairs "the Ivy Room" and "the Tower Room" — with FOUR NEW professors
-//            (new room ids) who teach Mathematics and Physics. The builders know each room
-//            by its NAME, so the four names must be written exactly so.
-//   a new hall for Biology, Chemistry and Environmental Science: four lab rooms, two on
-//            each floor (a real glasshouse stands beside it)
-//   grad     the Graduate College: one seminar room, where GRAD 601–604 are taught. It is
-//            the Belvedere's round reading room, across the ivy bridge from the math hall's
-//            upper floor: a round table, a hearth, bound dissertations on the shelves.
-//
-// MAJORS (id · name · code prefix · classes)
-//   math       Mathematics              MATH   10: the shared ten below
-//   physics    Physics                  PHYS   6: the shared four + phys301, phys302
-//   chemistry  Chemistry                CHEM   7: the shared five + two
-//   biology    Biology                  BIO    8: the shared four + four
-//   envsci     Environmental Science    ENVS   5
-//   liberal    Liberal Arts & General Studies  —  NO classes of its own: a sampler degree of
-//              about ten first classes from across the Commons, written from the shared
-//              classes of all three Commons files (this one, commons-social.js, commons-arts.js)
-//   The Graduate College's GRAD 601–604 are not a major: they are the PhD's four classes,
-//   whatever the field (DOCTORAL, university.js). GRAD 604's lessons ARE the dissertation's
-//   milestones — question, literature review, method, a chapter, abstract, defense — each
-//   ending in a real piece of writing.
-//
-// SHARED CLASSES whose home is this file. Other peaks' degrees name them by id, so each is
-// written here with exactly this id, code and title (scripts/catalogue-check.mjs holds the
-// list, REGISTRY, and checks it):
-//   math101 College Algebra · math102 Precalculus & Trigonometry · math103 Statistics ·
-//   math201 Calculus I · math202 Calculus II · math203 Calculus III: Many Variables ·
-//   math204 Linear Algebra · math301 Differential Equations · math302 Discrete Math & Proof ·
-//   math303 Probability
-//   phys101 Physics I: Motion & Forces · phys102 Physics II: Electricity & Magnetism ·
-//   phys201 Waves, Light & Heat · phys202 Modern Physics
-//   chem101 General Chemistry I · chem102 General Chemistry II · chem201 Organic Chemistry I ·
-//   chem202 Organic Chemistry II · chem301 Biochemistry
-//   bio101 Biology I: Cells & Genes · bio102 Biology II: Life & Ecosystems · bio201 Genetics ·
-//   bio202 Microbiology
-//   envs101 Environmental Science
-//   grad601 Research Methods · grad602 Scholarly Reading & Writing ·
-//   grad603 Teaching & Presenting Your Work · grad604 The Dissertation
-//
-// PATHS: the roads to a licensed profession that begin among these majors, if any (one to
-// three for the whole peak; the Commons' other files bring theirs).
-//
-// BUDGET: about 40 classes, 9 rooms.
-//
-// The shape of a data file, and the rules every one keeps to, are written at the top of
-// ../catalogue.js; `node scripts/catalogue-check.mjs commons-sciences` checks this file.
+// Besides the fields CATALOGUE.md names, each class carries `outline` (the titles
+// of its four lessons) and each room `exhibits` (things on display) and `people`
+// (who else is there, at which station). The shape of a data file is written at
+// the top of ../catalogue.js; `node scripts/catalogue-check.mjs commons-sciences`
+// checks this one.
 
 export const CAMPUS = 'commons';
 
-export const HALLS = {};
+export const HALLS = {
+  math: {
+    name: 'the Hall of Mathematics & Physics', short: 'the Math hall', also: 'the domed hall',
+    subject: 'Mathematics & Physics', tab: 'Mathematics & Physics',
+    look: 'Two storeys of tan sandstone under a copper dome, east of the Great Lawn, with an ivy-hung bridge from its upper floor to the Belvedere.',
+  },
+  alembic: {
+    name: 'the Hall of Natural Sciences', short: 'the Alembic', also: 'the Alembic Hall',
+    subject: 'Chemistry, Biology & Environmental Science', tab: 'Natural Sciences',
+    look: 'A two-storey sandstone laboratory hall with tall vented windows and a copper still-head on its roof, with a long glass glasshouse of living plants built against its side.',
+  },
+  grad: {
+    name: 'the Graduate College', short: 'the Graduate College', also: 'the Belvedere',
+    subject: 'The Doctorate (any field)', tab: 'Graduate College',
+    look: 'The old lookout tower across the ivy bridge from the Math hall, its round reading room made over as a seminar room above the treetops.',
+  },
+};
 
-export const ROOMS = {};
+export const ROOMS = {
+  tambunan: {
+    name: 'the Lantern Room', hall: 'math', floor: 0,
+    stations: ['the demonstration table', 'the chalk wall', 'the graph table'],
+    teacher: { name: 'Professor Rina Tambunan', short: 'Professor Tambunan', woman: true, subject: 'Mathematics',
+      about: 'Teaches the first mathematics classes, from algebra to the first calculus. She spent years tutoring adults who were sure they were bad at math, and still keeps a tin of chalk from each of them.',
+      hello: 'I teach algebra, statistics and the first calculus. Nobody is bad at math; people are just taught it in a hurry. We will not hurry.' },
+    exhibits: [
+      { name: 'the coordinate lantern', text: 'A hanging lantern whose shade is cut with the graph of a parabola, so its light throws the curve across the floor. Descartes joined algebra and geometry by giving every point a pair of numbers, and every equation a picture.' },
+      { name: 'the slope ladder', text: 'A ladder-shaped rack of rods leaning at steeper and steeper angles, each tagged with its slope. Slope is rise over run, and the derivative is the same idea shrunk to a single point on a curve.' },
+    ],
+    people: [
+      { name: 'Jonah', title: 'the tutoring student', woman: false, at: 1,
+        lines: ['I failed algebra twice. Now I tutor it. Turns out the trick is writing down every step, even the ones that feel obvious.', 'Check by plugging your answer back in. If it makes the equation true, you are done. No one has to tell you.'] },
+    ],
+  },
+  osterhaus: {
+    name: 'the Tide Room', hall: 'math', floor: 0, lab: 'physics',
+    labNote: 'A long demonstration bench with a dynamics track, a pendulum on a high beam, coils and magnets and a ripple tank, with a student and a lab assistant at work.',
+    stations: ['the demonstration table', 'the dynamics track', 'the ripple tank'],
+    teacher: { name: 'Professor Caleb Osterhaus', short: 'Professor Osterhaus', woman: false, subject: 'Physics',
+      about: 'Teaches physics from motion to the quantum. A former sailor who learned his waves on real water before he met the equations, he teaches most things by dropping something.',
+      hello: 'I sailed for ten years before I ever wrote a wave equation. Physics is how the world actually behaves, so we will test it with real things.' },
+    exhibits: [
+      { name: 'the long pendulum', text: 'A heavy brass bob swinging from the dome\'s high beam. A pendulum of this kind takes the same time per swing whether the swing is wide or narrow, which Galileo noticed and clocks later used. The room\'s pendulum also shows the Earth turning, slowly, as its path drifts.' },
+      { name: 'the ripple tank', text: 'A shallow glass tray of water lit from below, where dippers make circular waves that overlap. Where crests meet crests the water rises, and where crest meets trough it stays flat. The same pattern is made by light and by sound.' },
+      { name: 'the horseshoe magnets', text: 'A rack of magnets with iron filings sprinkled on glass above them, showing the shape of the field in curving lines. The field is real even though you cannot see it, and moving it past a coil of wire makes electric current.' },
+    ],
+    people: [
+      { name: 'Ingrid', title: 'the lab assistant', woman: true, at: 1,
+        lines: ['I am timing this cart on the track. Do it ten times and average, because no single measurement is quite right.', 'A good experiment is one where you could be proved wrong. That is what makes it worth believing.'] },
+      { name: 'Dev', title: 'the graduate student', woman: false, at: 2,
+        lines: ['I am measuring wavelength in the tank. The ripples are slow enough to count, which is the whole beauty of it.', 'Physics is mostly estimating. If your answer to a ladder problem says a hundred miles an hour, something is wrong.'] },
+    ],
+  },
+  ogunbanjo: {
+    name: 'the Ivy Room', hall: 'math', floor: 1,
+    stations: ['the demonstration table', 'the chalk wall', 'the model shelf'],
+    teacher: { name: 'Professor Folake Ogunbanjo', short: 'Professor Ogunbanjo', woman: true, subject: 'Mathematics',
+      about: 'Teaches multivariable calculus, linear algebra and differential equations. Once an engineer who modeled bridges, she came to teaching because she loved explaining why the formulas worked.',
+      hello: 'I modeled bridges before I taught. Linear algebra and differential equations are the language bridges, weather and web search all speak.' },
+    exhibits: [
+      { name: 'the saddle surface', text: 'A wooden model of a surface that curves up in one direction and down in another, like a mountain pass. At the middle the slope is flat in every direction, yet it is neither a peak nor a valley. Multivariable calculus is the tool that tells those cases apart.' },
+      { name: 'the vector arrows', text: 'A board of brass arrows pinned at different angles, each pointing the way a river would push a leaf. Arrows like these are a vector field, and linear algebra is how you add, stretch and turn them all at once.' },
+    ],
+    people: [
+      { name: 'Chidi', title: 'the problem-set student', woman: false, at: 1,
+        lines: ['I draw the picture first, always. A graph of the situation saves me from three wrong turns in the algebra.', 'Linear algebra clicked when I saw a matrix as a machine that moves points around, rather than a grid of numbers.'] },
+    ],
+  },
+  mkrtchyan: {
+    name: 'the Tower Room', hall: 'math', floor: 1,
+    stations: ['the demonstration table', 'the proof board', 'the dice table'],
+    teacher: { name: 'Professor Davit Mkrtchyan', short: 'Professor Mkrtchyan', woman: false, subject: 'Mathematics & Physics',
+      about: 'Teaches proof, probability, classical mechanics and quantum mechanics from the top of the tower. A chess teenager turned theorist, he believes a good proof is the closest thing to a perfect argument.',
+      hello: 'I teach proof, chance, and the physics of the very small and very large. I started with chess, so I like arguments that cannot be argued with.' },
+    exhibits: [
+      { name: 'the Galton board', text: 'A tall board of pegs where beads fall and bounce left or right at each peg, then pile up at the bottom. The pile always makes a bell shape, the normal distribution, because many small random pushes add up the same way everywhere.' },
+      { name: 'the double-slit screen', text: 'A dark screen with two thin slits and a lamp behind it, showing bands of light and dark. Particles of light, sent one at a time, still build up the bands. That is quantum mechanics at its strangest: each one behaves like a wave that goes through both.' },
+    ],
+    people: [
+      { name: 'Wen', title: 'the proof student', woman: true, at: 1,
+        lines: ['My proof has a hole and I cannot find it. Explaining it aloud to the board usually shows me where.', 'In math you are allowed to be stuck for an hour. That is not failing; it is how the work feels.'] },
+    ],
+  },
+  lindqvist: {
+    name: 'the Crucible Room', hall: 'alembic', floor: 0, lab: 'chemistry',
+    labNote: 'A bright laboratory with a fume hood, a balance table, a rack of glassware and an eyewash station, a periodic table on the wall, and a lab assistant at the hood.',
+    stations: ['the demonstration table', 'the fume hood', 'the balance table'],
+    teacher: { name: 'Professor Sigrid Lindqvist', short: 'Professor Lindqvist', woman: true, subject: 'Chemistry',
+      about: 'Teaches general and organic chemistry. A former industrial chemist who made flavors and fragrances, she wants students to understand why things smell, burn, dissolve and change color.',
+      hello: 'I made flavors and perfumes for years. Chemistry explains why things smell, burn and dissolve. Goggles on, and we will find out together.' },
+    exhibits: [
+      { name: 'the periodic table', text: 'A big wall chart of every known element, set out so that elements in the same column behave alike. Mendeleev left gaps for elements nobody had found yet, and was proved right when they turned up.' },
+      { name: 'the molecule models', text: 'A shelf of ball-and-stick models of water, methane, caffeine and a sugar. Shape decides everything: water is bent, which is why it holds heat and dissolves salt, and why life depends on it.' },
+      { name: 'the flame test cabinet', text: 'A glass-fronted cabinet of metal salts on wire loops. Held in a flame, sodium burns yellow, copper green and lithium red. Each element gives off its own colors, which is how astronomers can tell what a star is made of.' },
+    ],
+    people: [
+      { name: 'Tobias', title: 'the lab assistant', woman: false, at: 1,
+        lines: ['I am setting up a titration. You add one solution drop by drop until the color just changes, then you know exactly how much was there.', 'Never smell a chemical by sniffing it directly. You waft the air toward you. That is the first rule I teach.'] },
+      { name: 'Amara', title: 'the first-year student', woman: true, at: 2,
+        lines: ['I weigh everything three times. The balance reads to a thousandth of a gram, so even a breath of air changes the number.', 'Real chemistry is mostly careful measuring. The explosions in the films are the boring part, honestly.'] },
+    ],
+  },
+  pickersgill: {
+    name: 'the Fern Room', hall: 'alembic', floor: 0, lab: 'biology',
+    labNote: 'A light-filled biology lab with a bench of microscopes, a rack of preserved specimens and a door opening onto the glasshouse of living plants beside the hall.',
+    stations: ['the demonstration table', 'the microscopes', 'the glasshouse door'],
+    teacher: { name: 'Professor Wendell Pickersgill', short: 'Professor Pickersgill', woman: false, subject: 'Biology',
+      about: 'Teaches the first biology classes, genetics and microbiology, and keeps the glasshouse. A former field botanist who loves a good muddy boot, he starts every term by asking students to name one living thing they have never noticed.',
+      hello: 'I was a field botanist before I came here. Biology is the study of everything alive, and the glasshouse next door has plenty of it.' },
+    exhibits: [
+      { name: 'the cell models', text: 'A set of large cutaway models of an animal cell and a plant cell. Both have a nucleus that holds the DNA and mitochondria that make energy, but only the plant has chloroplasts for photosynthesis and a stiff wall.' },
+      { name: 'the glasshouse collection', text: 'Living plants visible through the glass door: ferns, a carnivorous pitcher plant, orchids and a small dwarf wheat. Each is grown for teaching, so you can see adaptation in action, such as how a pitcher plant digests insects in poor soil.' },
+      { name: 'the double helix model', text: 'A tall model of DNA, two spiral strands joined by pairs of bases: A with T, C with G. The order of the bases is the genetic code, and the pairing rule is how a cell copies it exactly when it divides.' },
+    ],
+    people: [
+      { name: 'Lucia', title: 'the lab assistant', woman: true, at: 1,
+        lines: ['I am preparing onion skin slides. It is the classic first slide, because the cells are big and the walls are easy to see.', 'Start on the lowest power, always. Find your sample first and then zoom in, or you will drive the lens into the glass.'] },
+      { name: 'Hassan', title: 'the glasshouse keeper', woman: false, at: 2,
+        lines: ['The pitcher plants get fed a few flies a month. In poor soil, catching insects is how they get nitrogen.', 'A glasshouse is only warm because glass traps heat. The planet\'s greenhouse effect works on the same principle.'] },
+    ],
+  },
+  akamu: {
+    name: 'the Retort Room', hall: 'alembic', floor: 1, lab: 'biochemistry',
+    labNote: 'An upstairs laboratory of benches with a centrifuge, a gel box with its power supply, spectrometers and a row of flasks, where a technician runs samples.',
+    stations: ['the demonstration table', 'the gel box', 'the spectrometer'],
+    teacher: { name: 'Professor Leilani Akamu', short: 'Professor Akamu', woman: true, subject: 'Biochemistry & Analytical Chemistry',
+      about: 'Teaches biochemistry, analytical chemistry, physical chemistry and cell biology. Raised on a coffee farm, she works out what is in a thing and how it behaves, and treats every sample as a puzzle.',
+      hello: 'I grew up on a coffee farm and became a chemist to understand what was in the cup. Here we learn to measure, and then to explain.' },
+    exhibits: [
+      { name: 'the enzyme models', text: 'Brass models of an enzyme with a pocket the shape of its target molecule, so the right one fits like a key. Enzymes speed up reactions millions of times, and each does one job; a missing or broken enzyme is the cause of many inherited diseases.' },
+      { name: 'the electrophoresis gel', text: 'A glass-framed gel with bands of dyed DNA fragments spread in lanes. Electric current pulls the fragments through the gel, and small pieces travel farther. Forensic labs and genetics clinics read these patterns every day.' },
+    ],
+    people: [
+      { name: 'Priya', title: 'the lab technician', woman: true, at: 1,
+        lines: ['I am running a gel. The DNA is invisible until it is stained, so I always load a ladder of known sizes to read against.', 'Precision is a habit. Pipetting two microliters wrong can ruin a week of work, so I slow down on that step.'] },
+    ],
+  },
+  haverkamp: {
+    name: 'the Compass Room', hall: 'alembic', floor: 1, lab: 'earth',
+    labNote: 'An earth-and-field room with a stream table, trays of rock and soil cores, a weather station readout and wall maps, plus muddy boots by the door and a technician cleaning field gear.',
+    stations: ['the demonstration table', 'the stream table', 'the sample shelf'],
+    teacher: { name: 'Professor Bram Haverkamp', short: 'Professor Haverkamp', woman: false, subject: 'Environmental Science & Ecology',
+      about: 'Teaches environmental science, ecology, evolution and field methods. A wildlife biologist who spent many seasons counting salmon, he teaches with a clipboard and a pair of muddy boots.',
+      hello: 'I counted salmon on cold rivers for years. Environmental science is about people and the living world they depend on. Bring boots.' },
+    exhibits: [
+      { name: 'the stream table', text: 'A long tray of sand with water trickling through it, showing how a river carves bends, drops its sediment and builds a delta. It is a working model of how real rivers shape land over thousands of years.' },
+      { name: 'the soil cores', text: 'A rack of glass tubes holding columns of real soil from different places, each showing layers from dark topsoil to pale rock. Soil takes hundreds of years to form an inch, and it feeds nearly everything we eat.' },
+      { name: 'the carbon wall chart', text: 'A big chart tracing carbon from air to plants to animals to soil and the sea, with arrows for burning fuel. The cycle is balanced in nature; burning coal and oil adds carbon faster than the natural system can absorb it.' },
+    ],
+    people: [
+      { name: 'Marisol', title: 'the field technician', woman: true, at: 2,
+        lines: ['I am labeling soil samples from the north slope. A sample without a location and a date is just dirt.', 'Field work is mostly waiting and writing things down. The data is only as good as the notes you took on a cold morning.'] },
+    ],
+  },
+  eszterhazy: {
+    name: 'the Round Room', hall: 'grad', floor: 1,
+    stations: ['the demonstration table', 'the round table', 'the dissertation shelves'],
+    teacher: { name: 'Professor Margit Eszterhazy', short: 'Professor Eszterhazy', woman: true, subject: 'Graduate Study & Research',
+      about: 'The dean of the Graduate College, who has guided doctoral students through every field. She finished her own dissertation late, learned how much that teaches, and now teaches students to finish theirs on time.',
+      hello: 'I am the dean here. A doctorate is a long walk, not a sprint, and I finished mine late, so I know every excuse. Let us make a plan.' },
+    exhibits: [
+      { name: 'the bound dissertations', text: 'Shelves of dissertations in dark cloth bindings, each the long research report of a person who once sat where you sit. Every one begins as a single question that no one had answered yet.' },
+      { name: 'the defense table', text: 'The round oak table where a doctoral candidate presents their work to a committee. A defense is less an exam than a conversation among experts, and most candidates who reach it pass.' },
+    ],
+    people: [],
+  },
+};
 
-export const CLASSES = [];
+// A class: the room that teaches it, what it follows, what it is, what a student can
+// do after it, how it carries into life, and the titles of its four lessons.
+export const CLASSES = [
+  // ── Mathematics ───────────────────────────────────────────────────────────────
+  { id: 'math101', code: 'MATH 101', title: 'College Algebra', level: 'basic', room: 'tambunan', needs: [],
+    blurb: 'The language of equations: solving, graphing and using functions. This is the foundation almost every other quantitative class stands on.',
+    learn: ['Solve linear, quadratic and rational equations step by step', 'Graph a function and read what its shape says', 'Turn a word problem into an equation and solve it'],
+    world: 'Budgets, loan payments, dosages, recipes at scale and spreadsheets all run on this algebra.',
+    outline: ['Solving equations and inequalities', 'Functions and their graphs', 'Quadratics and polynomials', 'Exponentials, logarithms and word problems'] },
+  { id: 'math102', code: 'MATH 102', title: 'Precalculus & Trigonometry', level: 'basic', room: 'tambunan', needs: ['math101'],
+    blurb: 'The functions calculus is built on: polynomials, exponentials, logarithms and the trigonometry of triangles and circles. It is calculus without the calculus.',
+    learn: ['Work with sine, cosine and tangent on triangles and circles', 'Use the unit circle and identities', 'Describe growth and decay with exponentials and logs'],
+    world: 'Surveying, navigation, sound and light, and anything that repeats in a cycle, from tides to seasons, uses trigonometry.',
+    outline: ['Right triangles and the unit circle', 'Graphs of sine, cosine and tangent', 'Trig identities and equations', 'Exponential growth, logarithms and sequences'] },
+  { id: 'math103', code: 'MATH 103', title: 'Statistics', level: 'basic', room: 'tambunan', needs: [],
+    blurb: 'How to describe data, tell signal from noise and judge a claim made with numbers. This class turns lots of data into an answer you can defend.',
+    learn: ['Summarize data with the mean, median and spread', 'Run and interpret a confidence interval and a hypothesis test', 'Spot misleading graphs and bad samples'],
+    world: 'News stories, medical trials, polls, sports analytics and business decisions all lean on statistics.',
+    outline: ['Describing data: center, spread and graphs', 'Sampling, bias and good study design', 'Confidence intervals and hypothesis tests', 'Correlation, regression and reading the news'] },
+  { id: 'math201', code: 'MATH 201', title: 'Calculus I', level: 'intermediate', room: 'tambunan', needs: ['math102'],
+    blurb: 'The mathematics of change. Limits, derivatives and a first look at integrals let you find the speed of a falling stone or the best shape for a can.',
+    learn: ['Find limits and derivatives of common functions', 'Use derivatives to find maxima, minima and rates of change', 'Compute a simple integral and say what it measures'],
+    world: 'Engineering, economics, medicine and physics all use calculus to model change and find the best choice.',
+    outline: ['Limits and continuity', 'Derivatives and their rules', 'Applications: optimization and related rates', 'The integral and the Fundamental Theorem'] },
+  { id: 'math202', code: 'MATH 202', title: 'Calculus II', level: 'intermediate', room: 'ogunbanjo', needs: ['math201'],
+    blurb: 'Integration in depth, then infinite series. You learn to add up infinitely many tiny pieces and to approximate hard functions with simple ones.',
+    learn: ['Integrate with substitution, parts and partial fractions', 'Find areas, volumes and lengths of curves', 'Test an infinite series for convergence and expand a function as a series'],
+    world: 'Series power your calculator, and integrals compute volumes, work, probabilities and signals.',
+    outline: ['Techniques of integration', 'Areas, volumes and work', 'Sequences and series', 'Power series and Taylor polynomials'] },
+  { id: 'math203', code: 'MATH 203', title: 'Calculus III: Many Variables', level: 'intermediate', room: 'ogunbanjo', needs: ['math202'],
+    blurb: 'Calculus in three dimensions and more. Partial derivatives, multiple integrals and vector fields describe surfaces, heat and flowing water.',
+    learn: ['Take partial derivatives and find the gradient', 'Set up double and triple integrals', 'Use vector fields, line integrals and the big theorems'],
+    world: 'Weather models, machine learning, electromagnetism and 3D graphics all depend on many-variable calculus.',
+    outline: ['Vectors, lines and planes in space', 'Partial derivatives, gradients and optimization', 'Double and triple integrals', 'Vector fields and the theorems of Green and Stokes'] },
+  { id: 'math204', code: 'MATH 204', title: 'Linear Algebra', level: 'intermediate', room: 'ogunbanjo', needs: ['math201'],
+    blurb: 'Vectors, matrices and the spaces they live in. This is the mathematics behind computer graphics, search engines and machine learning.',
+    learn: ['Solve systems of equations with matrices', 'Understand vector spaces, span and dimension', 'Find eigenvalues and eigenvectors and say what they mean'],
+    world: 'Data science, graphics, engineering simulation, economics and quantum physics all run on linear algebra.',
+    outline: ['Systems of equations and matrices', 'Vector spaces, span and independence', 'Linear transformations and determinants', 'Eigenvalues, eigenvectors and diagonalization'] },
+  { id: 'math301', code: 'MATH 301', title: 'Differential Equations', level: 'advanced', room: 'ogunbanjo', needs: ['math202'],
+    blurb: 'Equations that describe how things change, from cooling coffee to swinging bridges and spreading disease. You learn to solve them and to read their behavior.',
+    learn: ['Solve first-order equations by separation and integrating factors', 'Solve second-order linear equations and model oscillation', 'Sketch solution behavior and use Laplace transforms'],
+    world: 'Engineering, biology, finance and epidemiology all model change with differential equations.',
+    outline: ['First-order equations and slope fields', 'Second-order equations and oscillation', 'Systems of equations and stability', 'Laplace transforms and modeling projects'] },
+  { id: 'math302', code: 'MATH 302', title: 'Discrete Math & Proof', level: 'advanced', room: 'mkrtchyan', needs: ['math201'],
+    blurb: 'How to write a correct proof, and the mathematics of counting, logic, sets and graphs. This is where mathematics stops being calculation and becomes argument.',
+    learn: ['Write direct, contrapositive and induction proofs', 'Count arrangements with permutations and combinations', 'Reason about sets, relations and graphs'],
+    world: 'Computer science, cryptography, scheduling and logic puzzles depend on discrete math and clear proof.',
+    outline: ['Logic, sets and truth tables', 'Proof techniques: direct, contradiction, induction', 'Counting, permutations and combinations', 'Graphs, relations and algorithms'] },
+  { id: 'math303', code: 'MATH 303', title: 'Probability', level: 'advanced', room: 'mkrtchyan', needs: ['math202'],
+    blurb: 'The mathematics of chance. Random variables, distributions and the law of large numbers explain why a casino always wins and a poll can still be wrong.',
+    learn: ['Compute probabilities with counting and conditional rules', 'Work with common distributions and expected value', 'Explain the law of large numbers and the central limit theorem'],
+    world: 'Insurance, medicine, finance, AI and game design all rest on probability.',
+    outline: ['Counting, events and conditional probability', 'Random variables and expected value', 'Common distributions: binomial, Poisson, normal', 'The law of large numbers and the central limit theorem'] },
 
-export const MAJORS = [];
+  // ── Physics ───────────────────────────────────────────────────────────────────
+  { id: 'phys101', code: 'PHYS 101', title: 'Physics I: Motion & Forces', level: 'basic', room: 'osterhaus', needs: ['math102'],
+    blurb: 'Why things move the way they do. Newton\'s laws, energy and momentum explain falling balls, car crashes and planets, using nothing but measurements and honest arithmetic.',
+    learn: ['Describe motion with position, velocity and acceleration', 'Apply Newton\'s laws to find forces on an object', 'Use energy and momentum to predict a collision'],
+    world: 'Every engineer, doctor of sports medicine, game designer and pilot uses the physics of motion.',
+    outline: ['Describing motion: velocity and acceleration', 'Forces and Newton\'s three laws', 'Work, energy and power', 'Momentum, collisions and circular motion'] },
+  { id: 'phys102', code: 'PHYS 102', title: 'Physics II: Electricity & Magnetism', level: 'basic', room: 'osterhaus', needs: ['phys101', 'math201'],
+    blurb: 'Charge, current, voltage and magnetic fields, from a spark to a power grid. You learn the rules that run every circuit and every motor.',
+    learn: ['Calculate electric force, field and potential', 'Analyze a simple circuit with Ohm\'s law', 'Explain how a changing magnetic field makes current'],
+    world: 'Electronics, power grids, medical imaging and wireless signals are all applied electricity and magnetism.',
+    outline: ['Electric charge, force and field', 'Voltage, current and simple circuits', 'Magnetic fields and forces on moving charge', 'Induction and the idea of electromagnetic waves'] },
+  { id: 'phys201', code: 'PHYS 201', title: 'Waves, Light & Heat', level: 'intermediate', room: 'osterhaus', needs: ['phys102'],
+    blurb: 'Sound, light and the flow of heat. Waves and thermodynamics explain rainbows, music and why engines can never be perfectly efficient.',
+    learn: ['Describe wave speed, interference and resonance', 'Use lenses and mirrors to predict an image', 'Apply the laws of thermodynamics to heat and work'],
+    world: 'Audio design, optics, medical ultrasound, engines and climate science use waves and heat.',
+    outline: ['Oscillations and waves', 'Sound, interference and resonance', 'Light: reflection, refraction and lenses', 'Heat, temperature and the laws of thermodynamics'] },
+  { id: 'phys202', code: 'PHYS 202', title: 'Modern Physics', level: 'intermediate', room: 'osterhaus', needs: ['phys102', 'math202'],
+    blurb: 'Relativity and quantum physics, the two great revisions of the twentieth century. They explain atoms, lasers and why time runs differently at speed.',
+    learn: ['Use special relativity for time dilation and energy', 'Describe the photon and wave-particle duality', 'Explain the structure of the atom and radioactive decay'],
+    world: 'GPS timing, semiconductors, lasers, MRI machines and nuclear power all depend on modern physics.',
+    outline: ['Special relativity: time, length and E = mc²', 'Light as particles: the photoelectric effect', 'Matter as waves and the structure of the atom', 'Nuclei, radioactivity and particle physics'] },
+  { id: 'phys301', code: 'PHYS 301', title: 'Classical Mechanics', level: 'advanced', room: 'mkrtchyan', needs: ['phys101', 'math203'],
+    blurb: 'Newton\'s mechanics done properly, in the language of calculus. Lagrange\'s elegant method turns messy forces into one clean equation.',
+    learn: ['Solve motion with drag, springs and orbits', 'Use Lagrangian mechanics and generalized coordinates', 'Analyze oscillators, rotation and conservation laws'],
+    world: 'Robotics, spacecraft trajectories, vehicle dynamics and animation physics are classical mechanics at work.',
+    outline: ['Newton\'s laws with calculus: drag and oscillators', 'Orbits and central forces', 'Lagrangian mechanics', 'Rotating bodies and rigid motion'] },
+  { id: 'phys302', code: 'PHYS 302', title: 'Quantum Mechanics', level: 'advanced', room: 'mkrtchyan', needs: ['phys202', 'math204'],
+    blurb: 'The theory of the very small, done in full. The Schrödinger equation and linear algebra predict atoms, chemistry and the odd rules of measurement.',
+    learn: ['Solve the Schrödinger equation for simple potentials', 'Use operators, eigenstates and measurement probabilities', 'Describe the hydrogen atom and spin'],
+    world: 'Quantum mechanics underlies transistors, lasers, MRI, solar cells and the coming quantum computers.',
+    outline: ['Wave functions and the Schrödinger equation', 'Particle in a box and the harmonic oscillator', 'Operators, measurement and uncertainty', 'The hydrogen atom and spin'] },
 
-export const PATHS = [];
+  // ── Chemistry ─────────────────────────────────────────────────────────────────
+  { id: 'chem101', code: 'CHEM 101', title: 'General Chemistry I', level: 'basic', room: 'lindqvist', needs: [],
+    blurb: 'Atoms, molecules and the reactions between them. You learn to count particles with the mole, balance an equation and predict what will happen when two things mix.',
+    learn: ['Balance reactions and calculate amounts with the mole', 'Read the periodic table for trends and bonding', 'Predict gas behavior and energy changes'],
+    world: 'Medicine, cooking, cleaning, materials and the environment all rest on chemistry.',
+    outline: ['Atoms, the mole and chemical equations', 'The periodic table and electron structure', 'Bonding and molecular shape', 'Gases, solutions and energy in reactions'] },
+  { id: 'chem102', code: 'CHEM 102', title: 'General Chemistry II', level: 'basic', room: 'lindqvist', needs: ['chem101'],
+    blurb: 'How fast reactions go and where they stop. Equilibrium, acids and bases, and electrochemistry explain batteries, blood chemistry and rust.',
+    learn: ['Calculate reaction rates and equilibrium constants', 'Work with pH, acids, bases and buffers', 'Explain how a battery produces voltage'],
+    world: 'Medicine, industry, water treatment and energy storage use equilibrium and electrochemistry every day.',
+    outline: ['Reaction rates and how they are measured', 'Chemical equilibrium and Le Chatelier\'s principle', 'Acids, bases and buffers', 'Thermodynamics and electrochemistry'] },
+  { id: 'chem201', code: 'CHEM 201', title: 'Organic Chemistry I', level: 'intermediate', room: 'lindqvist', needs: ['chem102'],
+    blurb: 'The chemistry of carbon, the element of life. You learn to draw molecules, name them and predict how they react.',
+    learn: ['Draw and name organic molecules and their shapes', 'Explain substitution and elimination reactions', 'Use stereochemistry to tell mirror-image molecules apart'],
+    world: 'Medicines, plastics, fuels and fragrances are all organic molecules, and this class teaches how they are made.',
+    outline: ['Structure, bonding and functional groups', 'Alkanes, alkenes and stereochemistry', 'Substitution and elimination reactions', 'Alcohols, ethers and reaction mechanisms'] },
+  { id: 'chem202', code: 'CHEM 202', title: 'Organic Chemistry II', level: 'intermediate', room: 'lindqvist', needs: ['chem201'],
+    blurb: 'Carbonyls, aromatics and spectroscopy. You learn to build bigger molecules in steps and to prove what a sample contains.',
+    learn: ['Predict reactions of aldehydes, ketones and acids', 'Explain aromatic reactions and the benzene ring', 'Read an NMR and infrared spectrum to identify a compound'],
+    world: 'Drug discovery, plastics and food science depend on these reactions and on spectroscopy to check the result.',
+    outline: ['Aromatic compounds and their reactions', 'Aldehydes, ketones and carbonyl chemistry', 'Carboxylic acids, esters and amines', 'Spectroscopy: NMR, IR and mass spectrometry'] },
+  { id: 'chem301', code: 'CHEM 301', title: 'Biochemistry', level: 'advanced', room: 'akamu', needs: ['chem202'],
+    blurb: 'The chemistry of living things. Proteins, enzymes, DNA and metabolism are explained as molecules following the rules you already know.',
+    learn: ['Describe protein structure and enzyme kinetics', 'Trace how a cell breaks down glucose for energy', 'Explain how DNA is copied and read'],
+    world: 'Medicine, nutrition, pharmacology and biotechnology all begin with biochemistry.',
+    outline: ['Amino acids, proteins and their folding', 'Enzymes and how they work', 'Metabolism: glycolysis and cellular respiration', 'DNA, RNA and protein synthesis'] },
+  { id: 'chem302', code: 'CHEM 302', title: 'Analytical Chemistry', level: 'advanced', room: 'akamu', needs: ['chem102'],
+    blurb: 'How to measure what is in a sample and how sure you can be. Titration, chromatography and spectroscopy are the working tools of every lab.',
+    learn: ['Run a titration and calculate the concentration', 'Separate a mixture with chromatography', 'Estimate error and report a measurement honestly'],
+    world: 'Drinking-water testing, drug quality checks, forensics and food safety depend on analytical chemistry.',
+    outline: ['Measurement, error and calibration', 'Titration and equilibrium methods', 'Spectroscopy: how light measures concentration', 'Chromatography and separation'] },
+  { id: 'chem303', code: 'CHEM 303', title: 'Physical Chemistry', level: 'advanced', room: 'akamu', needs: ['chem102', 'math202'],
+    blurb: 'Why reactions happen at all. Thermodynamics, kinetics and a first look at quantum chemistry give the numbers behind everything in general chemistry.',
+    learn: ['Use enthalpy, entropy and free energy to predict a reaction', 'Derive rate laws and activation energy', 'Describe molecular energy levels and spectra'],
+    world: 'Battery design, drug stability, materials science and atmospheric chemistry all use physical chemistry.',
+    outline: ['The first and second laws of thermodynamics', 'Free energy and chemical equilibrium', 'Kinetics: rate laws and activation energy', 'Quantum chemistry and molecular spectra'] },
+
+  // ── Biology ───────────────────────────────────────────────────────────────────
+  { id: 'bio101', code: 'BIO 101', title: 'Biology I: Cells & Genes', level: 'basic', room: 'pickersgill', needs: [],
+    blurb: 'The cell and what it carries. You study how cells work, how they divide and how genes pass on traits, with real slides under a microscope.',
+    learn: ['Describe the parts of a cell and what each does', 'Trace how cells make energy and divide', 'Predict inheritance with Mendel\'s rules and a Punnett square'],
+    world: 'Medicine, farming, forensics and biotechnology all start with the cell and its genes.',
+    outline: ['The cell: structure and function', 'Energy: photosynthesis and respiration', 'Cell division, DNA and the central dogma', 'Inheritance: Mendel and beyond'] },
+  { id: 'bio102', code: 'BIO 102', title: 'Biology II: Life & Ecosystems', level: 'basic', room: 'pickersgill', needs: ['bio101'],
+    blurb: 'From evolution to ecosystems. You see how life diversified, how organisms are built, and how living things depend on each other and their surroundings.',
+    learn: ['Explain natural selection and read an evolutionary tree', 'Compare the body plans of plants and animals', 'Describe food webs and the cycling of matter'],
+    world: 'Conservation, health, agriculture and understanding climate all rely on how life and ecosystems work.',
+    outline: ['Evolution and natural selection', 'The diversity of life: bacteria, plants, animals', 'How organisms are built: tissues and organs', 'Populations, communities and ecosystems'] },
+  { id: 'bio201', code: 'BIO 201', title: 'Genetics', level: 'intermediate', room: 'pickersgill', needs: ['bio101'],
+    blurb: 'How traits are passed on and how DNA works. You learn pedigrees, gene mapping and the modern tools for reading and editing genomes.',
+    learn: ['Solve inheritance problems and read a pedigree', 'Explain mutation and how DNA is repaired', 'Describe PCR, sequencing and gene editing'],
+    world: 'Medicine, crop breeding, ancestry testing and forensics all use genetics.',
+    outline: ['Mendelian and non-Mendelian inheritance', 'Linkage, mapping and pedigrees', 'DNA, mutation and gene expression', 'Genomics: sequencing and gene editing'] },
+  { id: 'bio202', code: 'BIO 202', title: 'Microbiology', level: 'intermediate', room: 'pickersgill', needs: ['bio101'],
+    blurb: 'The world of bacteria, viruses and fungi. You learn to grow, stain and identify microbes and to see how they cause disease and make life possible.',
+    learn: ['Culture bacteria and use a Gram stain', 'Explain how viruses and bacteria cause infection', 'Describe how antibiotics work and why resistance spreads'],
+    world: 'Nursing, public health, food safety and brewing all depend on microbiology.',
+    outline: ['Microscopy, staining and culture', 'Bacteria: structure, growth and control', 'Viruses and fungi', 'Infection, immunity and antibiotic resistance'] },
+  { id: 'bio301', code: 'BIO 301', title: 'Cell & Molecular Biology', level: 'advanced', room: 'akamu', needs: ['bio201'],
+    blurb: 'How the cell really works. Membranes, signals, the cell cycle and the control of genes are studied the way researchers do it, from experiments.',
+    learn: ['Explain how proteins move and signals pass in a cell', 'Describe the cell cycle and what goes wrong in cancer', 'Read an experiment that tests a molecular idea'],
+    world: 'Cancer research, vaccines and drug development all begin with cell and molecular biology.',
+    outline: ['Membranes, transport and the cytoskeleton', 'Cell signaling', 'The cell cycle, death and cancer', 'Controlling genes and reading experiments'] },
+  { id: 'bio302', code: 'BIO 302', title: 'Evolution', level: 'advanced', room: 'haverkamp', needs: ['bio201'],
+    blurb: 'The unifying idea of biology. Selection, drift and speciation explain every living thing, from antibiotic-resistant bacteria to the finches of an island.',
+    learn: ['Calculate how allele frequencies change in a population', 'Explain how new species form', 'Build and read a phylogenetic tree from data'],
+    world: 'Conservation, medicine and agriculture use evolution to fight resistance and manage populations.',
+    outline: ['Natural selection and population genetics', 'Drift, gene flow and adaptation', 'Speciation and the history of life', 'Phylogenetics: reading the tree of life'] },
+  { id: 'bio303', code: 'BIO 303', title: 'Animal Physiology', level: 'advanced', room: 'akamu', needs: ['bio102'],
+    blurb: 'How animal bodies work, from nerves and muscles to the heart, lungs and kidneys. You see how each organ solves a problem of staying alive.',
+    learn: ['Explain how nerves carry a signal and muscles contract', 'Trace blood through the circulatory system', 'Describe how organs regulate temperature and water'],
+    world: 'Medicine, veterinary work and sports science depend on physiology.',
+    outline: ['Nerves, muscles and movement', 'Circulation and breathing', 'Digestion, kidneys and water balance', 'Hormones and keeping the body steady'] },
+  { id: 'bio304', code: 'BIO 304', title: 'Ecology & Field Biology', level: 'advanced', room: 'haverkamp', needs: ['bio102'],
+    blurb: 'How populations and communities live and change. You learn to design a field study, count what you find and test why a species is where it is.',
+    learn: ['Estimate a population size by sampling', 'Explain competition, predation and succession', 'Design and analyze a simple field study'],
+    world: 'Wildlife management, conservation and environmental consulting depend on ecological field methods.',
+    outline: ['Populations: growth and sampling', 'Species interactions and communities', 'Succession and ecosystem change', 'Designing a field study'] },
+
+  // ── Environmental Science ─────────────────────────────────────────────────────
+  { id: 'envs101', code: 'ENVS 101', title: 'Environmental Science', level: 'basic', room: 'pickersgill', needs: [],
+    blurb: 'How the planet\'s air, water, soil and living things work together, and how people change them. A broad first look at energy, climate, pollution and the choices ahead.',
+    learn: ['Explain the carbon, water and nitrogen cycles', 'Compare energy sources by cost, supply and effect', 'Evaluate a claim about pollution or climate'],
+    world: 'Every community faces questions of water, energy and land, and this class helps you weigh them.',
+    outline: ['Earth systems and the cycles of matter', 'Energy sources and their trade-offs', 'Pollution, water and waste', 'Climate change and what can be done'] },
+  { id: 'envs201', code: 'ENVS 201', title: 'Earth Systems & Climate', level: 'intermediate', room: 'haverkamp', needs: ['envs101'],
+    blurb: 'How the atmosphere, oceans, ice and land interact to make weather and climate, and how scientists know the climate is changing.',
+    learn: ['Explain the greenhouse effect and the energy balance of Earth', 'Read climate records from ice cores and tree rings', 'Describe how models project future change'],
+    world: 'Farming, insurance, city planning and energy all plan around climate.',
+    outline: ['The atmosphere and the energy balance', 'Oceans, ice and the carbon cycle', 'Evidence from the past: cores and rings', 'Models, projections and adaptation'] },
+  { id: 'envs202', code: 'ENVS 202', title: 'Field Methods & GIS', level: 'intermediate', room: 'haverkamp', needs: ['envs101', 'math103'],
+    blurb: 'How to collect and map environmental data. You sample water and soil, record it carefully and use geographic information systems to see patterns on a map.',
+    learn: ['Collect a water or soil sample with a documented method', 'Make and read a map layer in GIS software', 'Summarize field data with simple statistics'],
+    world: 'Environmental consultants, city planners and park rangers collect and map data like this every day.',
+    outline: ['Planning a sampling design', 'Measuring water, soil and air in the field', 'Mapping with GIS: layers and coordinates', 'Analyzing and presenting spatial data'] },
+  { id: 'envs301', code: 'ENVS 301', title: 'Environmental Policy & Law', level: 'advanced', room: 'haverkamp', needs: ['envs101'],
+    blurb: 'How societies decide what to protect. You study the major environmental laws, how rules are made and enforced, and how to weigh costs against benefits.',
+    learn: ['Describe the main U.S. environmental laws and what they cover', 'Explain how a rule goes from idea to enforcement', 'Weigh a project\'s costs and benefits fairly'],
+    world: 'Government agencies, consultancies and companies need people who understand environmental rules.',
+    outline: ['Why markets and rules protect the environment', 'The big laws: air, water, endangered species', 'How regulations are made and enforced', 'Cost-benefit analysis and environmental justice'] },
+  { id: 'envs302', code: 'ENVS 302', title: 'Water & Soil Resources', level: 'advanced', room: 'haverkamp', needs: ['envs101', 'chem101'],
+    blurb: 'How water moves through watersheds and soils, how it gets polluted and how it is cleaned. You learn to read a watershed and test its health.',
+    learn: ['Trace water through a watershed and calculate a budget', 'Test water quality and interpret the results', 'Explain how soil erosion and contamination are managed'],
+    world: 'Water utilities, farms and conservation districts depend on people who understand water and soil.',
+    outline: ['Watersheds and the water budget', 'Water quality and treatment', 'Soil structure, erosion and fertility', 'Contamination and cleanup'] },
+
+  // ── The Graduate College ──────────────────────────────────────────────────────
+  { id: 'grad601', code: 'GRAD 601', title: 'Research Methods', level: 'advanced', room: 'eszterhazy', needs: [],
+    blurb: 'How scholars in any field ask a question that can be answered and then answer it. You learn to choose a method, design a study and keep honest records, whatever your subject.',
+    learn: ['Turn a curiosity into a researchable question', 'Choose a method that fits the question', 'Keep records and ethics that stand up to review'],
+    world: 'Research skills carry into every career where a person must find out something no one has told them yet.',
+    outline: ['From a topic to a researchable question', 'Choosing methods: what fits what', 'Evidence, bias and honest records', 'Research ethics and a one-page proposal'] },
+  { id: 'grad602', code: 'GRAD 602', title: 'Scholarly Reading & Writing', level: 'advanced', room: 'eszterhazy', needs: ['grad601'],
+    blurb: 'How to read the literature quickly and well and write for scholars. You learn to find the key papers, take them apart and write clear scholarly prose in any field.',
+    learn: ['Search and read the literature of your field efficiently', 'Summarize and critique a paper in a page', 'Write a clear scholarly paragraph with sources'],
+    world: 'Anyone who writes reports, grants or white papers uses the same skills as a scholar.',
+    outline: ['Finding and sorting the literature', 'Reading a paper critically and fast', 'Citing, note-keeping and avoiding plagiarism', 'Writing a literature review'] },
+  { id: 'grad603', code: 'GRAD 603', title: 'Teaching & Presenting Your Work', level: 'advanced', room: 'eszterhazy', needs: ['grad601'],
+    blurb: 'How to teach a class and present your research to experts and to everyone else. A scholar who cannot explain the work has only half finished it.',
+    learn: ['Design a short lesson with clear goals', 'Give a conference-style talk with good slides', 'Explain your research to a non-specialist'],
+    world: 'Professors, but also managers, consultants and scientists, spend their days explaining things to other people.',
+    outline: ['Learning goals and lesson design', 'Leading a discussion or a lab', 'Giving a conference talk', 'Explaining your work to non-experts'] },
+  { id: 'grad604', code: 'GRAD 604', title: 'The Dissertation', level: 'advanced', room: 'eszterhazy', needs: ['grad601', 'grad602'],
+    blurb: 'The long project at the heart of a doctorate, taken in milestones. Each lesson ends with a real piece of your dissertation, from the question to the defense.',
+    learn: ['Write a dissertation question and a literature review', 'Draft a method and one full chapter', 'Write an abstract and prepare a defense'],
+    world: 'A finished dissertation is proof you can carry a hard project through, which is what employers and committees most want to see.',
+    outline: ['The question and the proposal', 'The literature review and the method', 'Drafting a chapter and revising it', 'The abstract and the defense'] },
+];
+
+export const MAJORS = [
+  { id: 'math', name: 'Mathematics', hallId: 'math', open: true,
+    about: 'The study of pattern and proof, from calculus and linear algebra to probability.',
+    likes: ['puzzle', 'numbers', 'why'],
+    degree: ['math101', 'math102', 'math103', 'math201', 'math202', 'math204', 'math203', 'math302', 'math301', 'math303', 'phys101'],
+    minor: ['math201', 'math202', 'math203', 'math204', 'math302'],
+    careers: ['Actuary', 'Data analyst', 'Statistician', 'Cryptographer', 'Math teacher'] },
+  { id: 'physics', name: 'Physics', hallId: 'math', open: true,
+    about: 'How the universe works, from falling objects to atoms, with the mathematics to prove it.',
+    likes: ['why', 'puzzle', 'numbers', 'tech'],
+    degree: ['math102', 'math201', 'phys101', 'math202', 'phys102', 'phys201', 'math203', 'math204', 'phys202', 'math301', 'phys301', 'phys302'],
+    minor: ['phys101', 'phys102', 'phys201', 'phys202', 'phys301'],
+    careers: ['Research physicist', 'Data scientist', 'Medical physicist', 'Aerospace analyst', 'Physics teacher'] },
+  { id: 'chemistry', name: 'Chemistry', hallId: 'alembic', open: true,
+    about: 'The science of matter, from atoms to medicines, learned in the laboratory.',
+    likes: ['why', 'puzzle', 'hands', 'earth'],
+    degree: ['chem101', 'chem102', 'math201', 'math202', 'phys101', 'phys102', 'chem201', 'chem202', 'chem302', 'chem303', 'chem301'],
+    minor: ['chem101', 'chem102', 'chem201', 'chem202', 'chem301'],
+    careers: ['Chemist', 'Forensic scientist', 'Quality control analyst', 'Pharmaceutical researcher', 'Chemistry teacher'] },
+  { id: 'biology', name: 'Biology', hallId: 'alembic', open: true,
+    about: 'The science of living things, from cells and genes to whole ecosystems.',
+    likes: ['nature', 'why', 'care', 'hands'],
+    degree: ['bio101', 'chem101', 'bio102', 'chem102', 'math103', 'bio201', 'chem201', 'bio202', 'bio301', 'bio302', 'bio303', 'bio304'],
+    minor: ['bio101', 'bio102', 'bio201', 'bio202', 'bio301'],
+    careers: ['Research technician', 'Lab scientist', 'Wildlife biologist', 'Biotech associate', 'Biology teacher'] },
+  { id: 'envsci', name: 'Environmental Science', hallId: 'alembic', open: true,
+    about: 'How the planet works and how people change it, with the science, data and law to protect it.',
+    likes: ['nature', 'earth', 'justice', 'why'],
+    degree: ['envs101', 'bio101', 'bio102', 'chem101', 'math103', 'chem102', 'envs201', 'envs202', 'envs301', 'envs302', 'bio304'],
+    minor: ['envs101', 'envs201', 'envs202', 'envs301', 'envs302'],
+    careers: ['Environmental consultant', 'Conservation scientist', 'Water quality specialist', 'GIS analyst', 'Environmental policy analyst'] },
+  { id: 'liberal', name: 'Liberal Arts & General Studies', hallId: 'math', open: true,
+    about: 'A broad sampler of the Commons: ten first classes from many subjects, for the student who wants to see them all.',
+    likes: ['why', 'words', 'people', 'create'],
+    degree: ['phil101', 'hist101', 'psy101', 'soc101', 'comm101', 'art101', 'math103', 'bio101', 'pols101', 'rel101'],
+    minor: ['phil101', 'hist101', 'psy101', 'soc101', 'comm101'],
+    careers: ['Administrative coordinator', 'Project assistant', 'Writer', 'Public service worker', 'Teacher'] },
+];
+
+export const PATHS = [
+  { id: 'professor', title: 'How to become a professor',
+    steps: [
+      'Earn a bachelor\'s degree in the field you love and keep your grades strong; research experience matters more than anything else.',
+      'Work in a professor\'s lab or research group as an undergraduate, and aim to be a named author on a paper or poster.',
+      'Apply to PhD programs in your field. Many fund their students with a stipend and tuition; the GRE is now optional at many schools.',
+      'In the first two years, take graduate courses and pass qualifying exams, then pick an advisor and a research question.',
+      'Spend three to five years on your dissertation research, publish papers, and give talks at conferences.',
+      'Defend your dissertation to a committee to earn the doctorate, usually five to seven years after the bachelor\'s.',
+      'Many fields add one to three years as a postdoctoral researcher, then apply for tenure-track jobs at colleges and universities.',
+      'As an assistant professor you teach and publish for about six years, then are reviewed for tenure, a permanent position.',
+    ] },
+  { id: 'teacher', title: 'How to become a licensed school teacher',
+    steps: [
+      'Earn a bachelor\'s degree, in the subject you want to teach or in education. Elementary teachers often major in education.',
+      'Complete a state-approved teacher preparation program, which can be part of your degree or taken afterward, with classes on teaching and learning.',
+      'Do supervised student teaching in a real classroom, usually a full semester, working with an experienced mentor teacher.',
+      'Pass the licensing exams your state requires; many states use the Praxis tests, but check your state\'s rules.',
+      'Pass a background check and fingerprinting, which every state requires before you can work with children.',
+      'Apply to your state\'s department of education for a teaching license in your subject and grade levels.',
+      'If you already hold a bachelor\'s degree in another field, ask about alternative routes, which let you teach while you finish your training.',
+      'Expect a mentoring period in your first years, then renew your license every few years with continuing education, as your state requires.',
+    ] },
+];
