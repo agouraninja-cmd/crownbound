@@ -46,12 +46,12 @@ import {
   larderCap,
   waresSetAside,
 } from '../state/state.js';
-import { subsOfVirtue, subName, subsWords, deedShares, describe, naming } from '../state/substats.js';
+import { subsOfVirtue, subName, subsWords, deedShares, describe, naming, onTimeReward } from '../state/substats.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
-import { todayStr, yesterdayStr } from '../state/dates.js';
+import { todayStr, yesterdayStr, hourNow } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
 import { renderGuide } from './guide.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, WHERE_MAX } from '../state/plans.js';
@@ -323,12 +323,22 @@ function deedDetail(q, i, date) {
       <p class="muted cal-share" data-pick-share>${
         calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys, q.subs) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
       }</p>
+      ${today ? onTimeLine(q, keys) : ''}
       <div class="row right cal-acts">
         <button class="tr-quiet" data-strike title="Take this deed down">Take down</button>
         ${link}
         ${today ? `<button class="primary" data-complete ${keys.length ? '' : 'disabled'}>Mark Complete</button>` : '<span class="muted">Marked done on its day.</span>'}
       </div>
     </div>`;
+}
+
+// What being on time pays, under an open deed of today's that can still make it
+// (the virtues' own levels: Intelligence's for any deed, Wisdom's and Influence's for theirs)
+function onTimeLine(q, keys) {
+  if (!hasHour(q) || hourNow() > q.hour) return '';
+  const r = onTimeReward(keys.length ? keys : ['int']);
+  const xp = r.parts.reduce((a, p) => a + p.xp, 0);
+  return `<p class="muted cal-ontime" data-ontime>Done by ${hourLabel((q.hour + 1) % 24)}: +${r.coins} coins and +${xp} XP more for being on time.</p>`;
 }
 
 // The form for a new deed at an hour: what, where, and — unless the sage will
@@ -818,12 +828,28 @@ function rewardToast(res) {
     .join(' · ');
   toast(`${xp} · +${res.coins} coins`, 'gold');
   sfx.questDone();
-  for (const g of res.gains) {
+  if (res.onTime) toast(onTimeWords(res.onTime), 'gold');
+  for (const g of [...res.gains, ...(res.onTime?.gains ?? [])]) {
     for (const lvl of g.levelUps) {
       toast(`${STAT_NAMES[g.stat]} rises to level ${lvl}!`, 'gold');
       sfx.levelUp();
     }
   }
+}
+
+// "On time! +6 coins · +2 Wisdom XP (Lore)" — the on-time pay, the same stat and substat added together
+export function onTimeWords(o) {
+  const sum = new Map();
+  for (const g of o.gains) {
+    const sub = g.subs ? Object.keys(g.subs)[0] : '';
+    const k = `${g.stat}|${sub}`;
+    sum.set(k, (sum.get(k) ?? 0) + g.xp);
+  }
+  const xp = [...sum].map(([k, n]) => {
+    const [stat, sub] = k.split('|');
+    return `+${n} ${STAT_NAMES[stat]} XP${sub ? ` (${subName(sub)})` : ''}`;
+  });
+  return `On time! +${o.coins} coins · ${xp.join(' · ')}`;
 }
 
 // the manual picker, begun afresh for a slot

@@ -202,7 +202,7 @@ export function createPlayer(scene, spawn) {
     // the legs' stamina (Discipline), combo + seconds to chain a swing (Discipline),
     // work × the pace of field work (Discipline), regen × the mending (Clarity),
     // steady × a bite's shove (Wisdom).
-    perks: { pace: 1, quick: 1, leap: 1, roll: 1, drain: 1, combo: 0, work: 1, regen: 1, steady: 1 },
+    perks: { pace: 1, quick: 1, drain: 1, combo: 0, work: 1, regen: 1 },
     rollEndedAt: -99, // when his last roll ended (Strategy: a blow straight out of one lands harder)
     tire: () => {}, // (whole points) the legs' toll on the stamina pool
     fatigue: 0, // the toll gathered so far, paid in whole points
@@ -1039,8 +1039,8 @@ export function createPlayer(scene, spawn) {
     const dx = player.pos.x - srcX;
     const dz = player.pos.z - srcZ;
     const d = Math.hypot(dx, dz) || 1;
-    player.vel.x += (dx / d) * 5 * player.perks.steady; // a steadier man is shoved less (Wisdom)
-    player.vel.y += (dz / d) * 5 * player.perks.steady;
+    player.vel.x += (dx / d) * 5;
+    player.vel.y += (dz / d) * 5;
     anim.reel(dx / d, dz / d, player.facing, player.vel);
     flash(m.group);
     player.onHurt();
@@ -1201,7 +1201,7 @@ export function createPlayer(scene, spawn) {
         player.jumpIn = 0;
       } else if ((player.jumpIn -= dt) <= 0) {
         player.jumpIn = 0;
-        player.vy = P.jumpSpeed * Math.sqrt(player.perks.leap); // Athleticism: the leap's height (height goes as the square of the speed)
+        player.vy = P.jumpSpeed;
         player.airborne = true;
         airFrom = player.pos.y;
         leapt = true;
@@ -1216,7 +1216,7 @@ export function createPlayer(scene, spawn) {
         player.rollEndedAt = player.time;
       } else {
         // dive in fast, bleed speed through the tumble; dodgeSpeed is the average (Athleticism rolls him further)
-        const pace = P.dodgeSpeed * player.perks.roll * (1.35 - 0.7 * t);
+        const pace = P.dodgeSpeed * (1.35 - 0.7 * t);
         player.vel.set(player.rollDir.x * pace, player.rollDir.z * pace);
       }
     }

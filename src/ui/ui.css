@@ -672,6 +672,7 @@ button.cal-deed:hover { background: var(--vc); filter: brightness(1.07); }
 .cal-detail input[type='text'] { min-width: 140px; width: auto; }
 .cal-note { margin: 0 0 4px; font-size: 14px; color: var(--wax); font-style: italic; }
 .cal-share { margin: 2px 0 0; }
+.cal-ontime { margin: 2px 0 0; color: #6b5420; }
 .cal-acts { flex-wrap: wrap; }
 .cal-acts button.tr-quiet { font-size: 13px; padding: 3px 10px; }
 .cal-acts button.primary { padding: 5px 14px; }

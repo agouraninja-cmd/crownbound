@@ -20,7 +20,7 @@ import { recordRatKill, helpOnStrip, bakeLoaf, priceOf, larderCap, carriedForHim
 import { glowSprite } from './scene/sprites.js';
 import { todayStr as dayToday } from './state/dates.js';
 import * as vowRead from './state/vow.js';
-import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
+import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen, onTimeWords } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
@@ -140,7 +140,12 @@ applyPurchases();
 // perks, read again whenever a level is won (and on load). At level 1 nothing moves.
 function applyPerks() {
   const pk = perks();
-  player.perks = { pace: pk.pace, quick: pk.quick, leap: pk.leap, roll: pk.roll, drain: pk.drain, combo: pk.combo, work: pk.work, regen: pk.regen, steady: pk.steady };
+  player.perks = { pace: pk.pace, quick: pk.quick, drain: pk.drain, combo: pk.combo, work: pk.work, regen: pk.regen };
+  // Athleticism's own level: more health (what he has is kept; a full man stays full)
+  const full = player.hp >= player.maxHp - 0.01;
+  player.maxHp = CONFIG.player.maxHp + pk.hp;
+  player.hp = full ? player.maxHp : Math.min(player.hp, player.maxHp);
+  player.onHpChange?.(player.hp, player.maxHp);
   world.sky.setSight?.(pk.sight); // Clarity: the night less dark to him
 }
 applyPerks();
@@ -474,9 +479,6 @@ initPanels(
       market: !!world.cart?.present(), // her cart standing on its pitch
       looks: farmRowLooks(),
       travel: roadsFromHere(),
-      // Intelligence (The Finer Virtues): the rats, and what the strip wants next
-      rats: perks().mapRats ? rats.list.filter((r) => r.alive).map((r) => ({ x: r.x, z: r.z })) : [],
-      nextJob: perks().mapJob ? stripNext() : null,
     }),
   }
 );
@@ -505,14 +507,6 @@ function stepGlint(dt) {
   GLINT.t += dt;
   const k = 0.75 + 0.35 * Math.max(0, Math.sin(GLINT.t * 2.3)) ** 6; // a wink of light now and then
   GLINT.shine.scale.set(0.55 * k, 0.55 * k, 1);
-}
-
-// what the strip wants next, in words (Intelligence's line on the Map)
-const JOB_WORDS = { till: 'tilling', sow: 'sowing', tend: 'weeding', reap: 'the harvest' };
-function stripNext() {
-  const today = farmJob();
-  if (today) return `today: ${JOB_WORDS[today]} (${getState().farm.done.length} of ${CONFIG.farm.rows} ridges done)`;
-  return `next: ${JOB_WORDS[FARM_JOBS[getState().farm.stage]]}, tomorrow`;
 }
 
 // M unrolls the map of the kingdom, and rolls it up again. Like E, it does
@@ -1117,11 +1111,9 @@ for (const n of NEIGHBOURS) {
     if (n.light) {
       // a householder who knows him: a word of it, now and then (a stranger's glance is seen, not told)
       const t = performance.now() / 1000;
-      // (Influence's renown: one he has not met nods to him too — word of him has got round)
-      const known = folkMet(n.id);
-      if ((!known && !(perks().renown && n.words.knownBy)) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
+      if (!folkMet(n.id) || keysWithheld() || t - lastNod < CONFIG.householders.nodEvery) return;
       lastNod = t;
-      toast(known ? n.looks() : n.words.knownBy(), '');
+      toast(n.looks(), '');
     } else if (folkMet(n.id)) toast(n.looks(), '');
     else if (n.strangerNod) toast(n.strangerNod, ''); // (a stranger gets their first words instead — or, from one who calls to no one, a nod)
   };
@@ -2100,7 +2092,8 @@ function logLessonDeed(text) {
   const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
   toast(`${xp} · +${res.coins} coins`, 'gold');
   sfx.questDone();
-  for (const g of res.gains) for (const lvl of g.levelUps) {
+  if (res.onTime) toast(onTimeWords(res.onTime), 'gold'); // done in its own hour: on time
+  for (const g of [...res.gains, ...(res.onTime?.gains ?? [])]) for (const lvl of g.levelUps) {
     toast(`${STAT_NAMES[g.stat]} rises to level ${lvl}!`, 'gold');
     sfx.levelUp();
   }
@@ -2271,7 +2264,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, staminaCap, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } } };
 }
 
 // …and the roads and the university, for the `university` scenario

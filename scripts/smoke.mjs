@@ -537,7 +537,8 @@ try {
     if (s1.monthlyText !== '' || s1.monthlyDone) errors.push('rollover: monthly not reset');
     if (s1.streak !== 0) errors.push(`rollover: streak ${s1.streak} != 0 (fire should die)`);
     if (s1.best !== 9) errors.push(`rollover: best streak ${s1.best} != 9`);
-    if (s1.stamina !== 240) errors.push(`rollover: stamina ${s1.stamina} != 240`);
+    // (Athleticism 2, from the old Strength 2: +5 stamina a level above the first)
+    if (s1.stamina !== 245) errors.push(`rollover: stamina ${s1.stamina} != 245`);
     if (s1.dummyHits !== 0) errors.push('rollover: day counters not reset');
     if (s1.daysPlayed !== 4) errors.push(`rollover: daysPlayed ${s1.daysPlayed} != 4`);
     if (s1.coins !== 42) errors.push('rollover: coins not preserved');
@@ -763,11 +764,18 @@ try {
     let d = await board();
     console.log('two virtues shown:', JSON.stringify({ claim: d.claim, share: d.share }));
     if (d.claim !== false || d.share !== 'Athleticism +13 · Influence +12') errors.push(`deeds: the share shown is "${d.share}"`);
+    // set at 4 PM, done at 1 PM (the suite's held hour): on time — Intelligence's +5 coins and
+    // +1 XP (to Athleticism, named first), Influence's +1 coin and +1 XP. The morning run (7 AM) was not.
+    const onTimeSaid = await page.evaluate(() => document.querySelector('[data-deed-detail="1"] [data-ontime]')?.textContent ?? '');
+    if (!/Done by 5 PM: \+6 coins and \+2 XP more for being on time/.test(onTimeSaid)) errors.push(`on time: the open deed says "${onTimeSaid}"`);
     await page.click('[data-deed-detail="1"] [data-complete]');
     d = await board();
     console.log('second deed:', JSON.stringify({ ...d, text: undefined }));
-    if (d.ath !== 38 || d.inf !== 12) errors.push(`deeds: the XP was not shared 13 + 12 (ath ${d.ath}, inf ${d.inf})`);
-    if (d.coins !== 220) errors.push(`deeds: coins ${d.coins} != 220`);
+    if (d.ath !== 39 || d.inf !== 13) errors.push(`deeds: the XP was not shared 13 + 12, and +1 each on time (ath ${d.ath}, inf ${d.inf})`);
+    if (d.coins !== 226) errors.push(`deeds: coins ${d.coins} != 226 (220 and 6 on time)`);
+    const timely = await page.evaluate(() => ({ h: window.__game.getState().history.filter((x) => x.type === 'daily').map((x) => !!x.onTime), seen: window.__seen?.toasts?.join(' | ') ?? document.getElementById('toasts').textContent }));
+    if (timely.h.join() !== 'false,true') errors.push(`on time: the history marks ${JSON.stringify(timely.h)}`);
+    if (!/On time! \+6 coins · \+1 Athleticism XP · \+1 Influence XP/.test(timely.seen)) errors.push(`on time: no toast of it ("${timely.seen.slice(-200)}")`);
     if (d.streak !== 1) errors.push(`deeds: the second deed moved the streak to ${d.streak}`);
     if (d.stamina !== 450) errors.push(`deeds: the second deed refilled stamina (${d.stamina})`);
     if (d.last.statTrained !== 'ath' || d.last.virtues?.join() !== 'ath,inf' || d.last.type !== 'daily')
@@ -811,7 +819,8 @@ try {
     await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
-    if (d.wis !== 8 || d.inf !== 20 || d.coins !== 230) errors.push(`deeds: three virtues did not share 9 + 8 + 8 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    // (set at 8 PM: on time — +1 each to Intelligence, Wisdom and Influence, +7 coins)
+    if (d.wis !== 9 || d.inf !== 22 || d.coins !== 243) errors.push(`deeds: three virtues did not share 9 + 8 + 8, +1 each on time (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
     await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-hour="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
@@ -4434,7 +4443,8 @@ try {
     });
     const card2 = await restCard();
     console.log('deed from bed:', JSON.stringify(deed));
-    if (!deed.done || deed.streak !== 1 || deed.xp !== 25) errors.push('spent: the daily from bed did not count');
+    // (set at 8 PM and done at the suite's 1 PM: on time, +1 XP)
+    if (!deed.done || deed.streak !== 1 || deed.xp !== 26) errors.push(`spent: the daily from bed did not count (${JSON.stringify(deed)})`);
     if (deed.stamina !== 480 || deed.flag) errors.push(`spent: the daily from bed did not refill the pool (${deed.stamina}, spent ${deed.flag})`);
     if (deed.resting || deed.mode !== 'normal' || !deed.enabled) errors.push(`spent: the daily from bed did not get him up (${JSON.stringify(deed)})`);
     if (card2.shown || deed.abedClass) errors.push('spent: the rest card stayed up after he rose');
@@ -7798,14 +7808,16 @@ try {
       return { pace: pk.pace, quick: pk.quick, damage: pk.damage, priceCut: pk.priceCut, wares: pk.wares, tail: pk.tail, help: pk.helpRidges, glint: pk.glint, larder: g.substats.larderCap(), hit: g.player.attackDamage };
     });
     want(flat.pace === 1 && flat.quick === 1 && flat.damage === 0 && flat.priceCut === 0 && flat.wares === 0 && flat.tail === 0 && flat.help === 0 && !flat.glint, `a perk not neutral at level 1 (${JSON.stringify(flat)})`);
-    // … and raised: Speed 11, Agility 6, Strength 4, Thrift 6, Charisma 3, Enterprise 5, Leadership 4, Clarity 3, Craft 2; Intelligence 3
+    // … and raised: Speed 11, Agility 6, Strength 4, Thrift 6, Charisma 3, Enterprise 5, Leadership 4, Clarity 3, Craft 2; Athleticism 5
     const raised = await page.evaluate(() => {
       const g = window.__game;
       const st = g.getState();
       const set = { speed: 11, agility: 6, strength: 4, thrift: 6, charisma: 3, enterprise: 5, leadership: 4, clarity: 3, craft: 2 };
       st.substats ??= {};
       for (const [id, level] of Object.entries(set)) st.substats[id] = { level, xp: 0 };
-      st.stats.int.level = 3;
+      const cap0 = g.staminaCap();
+      const hp0 = g.player.maxHp;
+      st.stats.ath.level = 5;
       g.substats.applyPerks();
       g.substats.applyPurchases();
       const pk = g.substats.perks();
@@ -7825,7 +7837,8 @@ try {
         pace: pk.pace, quick: pk.quick, playerPace: g.player.perks.pace, playerQuick: g.player.perks.quick,
         hit: g.player.attackDamage, priceCut: pk.priceCut, cudgel: cudgel.price, cudgelNow: g.substats.priceOf(cudgel),
         larder: g.substats.larderCap(), tail, aside, carried, baked, bakedAgain, loaves: st.chest.loaves,
-        found, foundAgain, coinsUp: st.coins - c0, glint: pk.glint, mapRats: pk.mapRats, help: pk.helpRidges, coins0,
+        found, foundAgain, coinsUp: st.coins - c0, glint: pk.glint, help: pk.helpRidges, coins0,
+        hp0, maxHp: g.player.maxHp, cap0, cap: g.staminaCap(),
       };
     });
     console.log('substats, raised:', JSON.stringify(raised));
@@ -7838,14 +7851,8 @@ try {
     want(raised.aside.length === 1 && raised.carried.every(Boolean), `Charisma 3 sets no ware aside that she will sell him (${JSON.stringify(raised.aside)})`);
     want(raised.baked === true && raised.bakedAgain === false && raised.loaves === 1, 'Craft 2: a loaf not baked with Lettice, or baked twice in a day');
     want(raised.glint && raised.found > 0 && raised.foundAgain === 0 && raised.coinsUp === raised.found, `Clarity 3: the coin not found once (${raised.found}, ${raised.foundAgain})`);
-    want(raised.mapRats, 'Intelligence 3 does not mark the rats on the Map');
-    // the Map draws the rats for him
-    await page.evaluate(() => window.__game.openPanel('map'));
-    await new Promise((r) => setTimeout(r, 400));
-    const rats = await page.evaluate(() => document.querySelectorAll('[data-place="rat"]').length);
-    want(rats > 0, 'the Map shows no rats at Intelligence 3');
-    await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 200));
+    // Athleticism's own level: +1 max health and +5 stamina a level above the first
+    want(raised.maxHp === raised.hp0 + 4 && raised.cap === raised.cap0 + 20, `Athleticism 5: health ${raised.hp0} → ${raised.maxHp}, stamina ${raised.cap0} → ${raised.cap}`);
     // Leadership 4: the ploughman works a ridge of today's job, once a day, never the last
     const help = await page.evaluate(() => {
       const g = window.__game;

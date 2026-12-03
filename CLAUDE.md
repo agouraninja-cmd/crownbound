@@ -180,10 +180,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
-  history: [ { date, questText, statTrained, virtues?, subs?, type, planned? } ],  // append-only; the Chronicler reads this.
+  history: [ { date, questText, statTrained, virtues?, subs?, type, planned?, onTime? } ],  // append-only; the Chronicler reads this.
                                                  //   subs: { id: weight } the substats a deed trained, as named
                                                  //   (deeds of quests and bounties too; absent = none named)
                                                  //   planned: a daily done that had a when & where (an hour)
+                                                 //   onTime: a daily done by the end of its hour (it paid the on-time bonus)
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
@@ -2715,22 +2716,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   What a future session must know:
   - The twelve and what each changes (all numbers in `CONFIG.substats`; `describe(id)` says them in
     words, and the Tome and the Charter print those words, so a re-tune can never leave them stale):
-    - Athleticism's own level: the leap a little higher, the roll a little further.
-      Speed: walking and sprinting faster. Agility: up to speed, stopped and turned quicker (accel,
+    - Athleticism's own level: +1 max health and +5 stamina a day a level above the first (up to
+      +20 / +100; `player.maxHp` set by main.js `applyPerks`, `staminaCap()` adds it). Speed: walking and sprinting faster. Agility: up to speed, stopped and turned quicker (accel,
       brake, air control, turning). Strength: +1 damage a blow at 4, 7, 10 … (the owner's "strength
       gives your character a boost in damage").
-    - Intelligence's own level: the Map marks the rats (3) and what the strip wants next (5).
-      Strategy: a rat's bite read and stepped aside (a chance), its health shown as it is struck (2),
+    - Intelligence's own level: any daily deed done ON TIME pays +5 coins and +1 XP more (see
+      "On time" below). Strategy: a rat's bite read and stepped aside (a chance), its health shown as it is struck (2),
       a blow straight out of a roll +1 (3; +2 from 7). Discipline: walking and running cost less
       stamina, the swings chain over a longer pause, the strip worked faster. Thrift: the peddler's
       prices lower (`priceOf`), the larder a loaf bigger at 4, 7, 10 … (`larderCap`). The Treasury is
       real money and NEVER changes with it.
-    - Wisdom's own level: a bite shoves him less. Lore: all of a householder's news at once (3).
+    - Wisdom's own level: a Wisdom deed done on time pays +1 coin and +1 Wisdom XP more. Lore: all of a householder's news at once (3).
       Craft: a trade taught by a neighbor once a day — a loaf baked with Lettice (2), a salve mixed
       with Sibyl that heals him (3), his weapon mended with Adam, +1 damage for the day (5)
       (householdTalk.js `TRADES`). Clarity: health back faster, the night less dark to him
       (sky.js `setSight`), and from 3 a dropped coin glints by a lane once a day (main.js `GLINT`).
-    - Influence's own level: from 3 strangers know his name and nod (`knownBy`). Charisma: the
+    - Influence's own level: an Influence deed done on time pays +1 coin and +1 Influence XP more.
+      Charisma: the
       peddler keeps back a ware she isn't carrying today for him (3, 6: stock.js `setAsideOn`,
       state.js `waresSetAside` / `carriedForHim`; "set aside for you" in the shop, named in her
       arrival toast). Leadership: Stephen the ploughman works a ridge of the day's field job before
@@ -2739,6 +2741,23 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
       rat's tail at 5, 9, 13.
     Every perk is exactly neutral at level 1, so a save without substats plays as before (the suite's
     numbers did not move).
+  - The virtues' own levels, rewritten (2026-12-03, the owner: "I like all the text under the
+    substats and I don't like the text under its own level"). The first draft (a higher leap and a
+    longer roll; rats and the strip's job on the Map; bites shoving less; strangers knowing his name)
+    is gone. What he chose: Athleticism, health and stamina; the other three, a deed done on time.
+    "On time" (state.js `deedOnTime`): a daily deed with an hour on the calendar, marked done no
+    later than the end of that hour (early counts), by `hourNow()` (dates.js — the player's clock,
+    or the hour `?hour=` holds, so the suite's 1 PM decides). `payOnTime` (state.js) pays
+    substats.js `onTimeReward(virtues)`: Intelligence's +5 coins / +1 XP for any deed, its XP to the
+    deed's first-named virtue; Wisdom's and Influence's +1 / +1 over that for a deed that trains
+    them. Each XP goes to the substat the deed weighs most under that virtue (none named: the one
+    with least) and so to the virtue. `completeDaily` returns it as `onTime: { coins, gains }`; the
+    history deed carries `onTime: true`; a toast says "On time! +6 coins · +2 Wisdom XP (Lore)"
+    (panels.js `onTimeWords`), and an open deed of today's that can still make it says what being
+    on time pays (`[data-ontime]`). A lesson logged at Highstrand is set at its hour and so is on
+    time. Later, by the owner's word, each own level opens a class's abilities (IDEAS.md, The Four
+    Paths) — swordsman's moves, weapons and armour; the artificer's making; the wizard's and the
+    sorcerer's spells.
   - How they grow: `rewardQuest` → `deedShares(total, virtues, subs)`: among the virtues as before,
     then within each virtue by the weights of its substats named, else evenly among its three (the odd
     points to whichever has earned least). `addXp(stat, n, toSubs)` takes a substat id or weights. Next
@@ -3884,6 +3903,22 @@ headlessly; everything else covered by the regression suite below.
   of the board and the Tome, not yet on the owner's screen. Details: "The Finer Virtues" under
   Noted decisions.
 
+- [x] Post-v1 — "On Time" (2026-12-03), the owner: "I like all the text under the substats and I
+  don't like the text under its own level". Each virtue's own level now does what he chose:
+  Athleticism +1 max health and +5 stamina a level above the first; Intelligence pays any daily deed
+  marked done by the end of its hour +5 coins and +1 XP (to its substat, and so its virtue); Wisdom and
+  Influence pay +1 coin and +1 XP more for a deed of theirs done on time. The old own-level effects
+  (leap and roll, rats and the strip's job on the Map, bites shoving less, strangers knowing his name)
+  are gone. An open deed says what being on time pays; a toast says "On time!"; the history marks it
+  (`onTime`, no saveVersion bump). The classes' abilities each own level will open later are noted in
+  IDEAS.md (The Four Paths). Tome, Charter and CROWNBOUND-Guide.docx (rebuilt) read the new words from
+  `describe()`. `quests` checks the on-time pay; `substats` checks Athleticism's health and stamina;
+  `spent` and `rollover` were moved to the new numbers (an 8 PM deed done at the suite's 1 PM is on
+  time; an old Strength 2 is Athleticism 2, +5 stamina). `substats`, `quests`, `sage`, `undone`,
+  `crown`, `spent`, `rollover`, `combat`, `body`, `walk`, `market`, `tome`, `guide`, `proving`, `map`,
+  `reckoning`, `house`, `farm`, `households` and the render pass (cloud container, headless Chromium,
+  `SMOKE_WAIT=load`, one at a time). Not yet seen on the owner's screen.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3936,7 +3971,7 @@ headlessly; everything else covered by the regression suite below.
   address without it.
 - Regression scenarios (run all after meaningful changes):
   `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
-  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
+  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete; set at 4 PM and done at 1 PM it is on time — the open deed says +6 coins and +2 XP, it pays them, the toast says so and the history marks it, the 7 AM deed not) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 (and on time, +1 each) + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
   `walk` movement · `keys` no mouse, the camera stepped by hand: F swings (5 stamina), ← held 1s turns 2.2 rad and stops dead on letting go, → turns back, a tap nudges (even one let go before any frame saw it), − known by its character alone, ↑ ↓ to the pitch bounds, − = to the zoom bounds, a touchpad glide zooms by how far and a pinch zooms the eye not the page, W + → walks a curve, a panel opened mid-turn stops the eye and the arrows do nothing under it, the Charter lists F and the arrows · `body` the player's weight and limbs, stepped by hand at a fixed rate:
@@ -4138,7 +4173,7 @@ headlessly; everything else covered by the regression suite below.
   east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
-  `substats` the Finer Virtues (the API stubbed): the verdict read ("agility 70 speed 30", "speed 60 lore" sharing what is left, a bare virtue, a garble refused) and 25 XP shared 18 / 7; a deed set with nothing named — the form saying he names the substats, the Sage's verdict on the deed and its box, his word, the request (16 tokens, the twelve in the prompt) — done: Athleticism 25, Agility 18, Speed 7, the history keeping the weights; a substat ticked by hand not sent and Lore taking all 25; a virtue ticked by hand and its substat filled in (Thrift), Strategy ticked on the open deed; the Tome's 12 rows (Agility 18 / 50 XP) and its Sage line, the Charter's 12 and 4 with config's number; every perk neutral at level 1, then raised — pace, footwork, +1 damage, a price cut, a bigger larder, a coin more a tail, a ware set aside she will sell him, a loaf baked once, the coin found once, the rats on the Map, the ploughman's one ridge once — no XP from any of it, kept across a reload (screenshots → scripts/smoke-substats-board.png, -tome.png) ·
+  `substats` the Finer Virtues (the API stubbed): the verdict read ("agility 70 speed 30", "speed 60 lore" sharing what is left, a bare virtue, a garble refused) and 25 XP shared 18 / 7; a deed set with nothing named — the form saying he names the substats, the Sage's verdict on the deed and its box, his word, the request (16 tokens, the twelve in the prompt) — done: Athleticism 25, Agility 18, Speed 7, the history keeping the weights; a substat ticked by hand not sent and Lore taking all 25; a virtue ticked by hand and its substat filled in (Thrift), Strategy ticked on the open deed; the Tome's 12 rows (Agility 18 / 50 XP) and its Sage line, the Charter's 12 and 4 with config's number; every perk neutral at level 1, then raised — pace, footwork, +1 damage, a price cut, a bigger larder, a coin more a tail, a ware set aside she will sell him, a loaf baked once, the coin found once, Athleticism 5's +4 health and +20 stamina, the ploughman's one ridge once — no XP from any of it, kept across a reload (screenshots → scripts/smoke-substats-board.png, -tome.png) ·
   `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's

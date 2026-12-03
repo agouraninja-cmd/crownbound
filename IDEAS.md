@@ -615,6 +615,12 @@ How it could fit the campaign:
 3. **The class chosen at Squire**: apprenticed to that teacher; chapter 2 is the class's own.
 4. **The class's abilities unlock by its virtue's level** — the swordsman's moves by
    Athleticism, the wizard's spells by Wisdom, and so on.
+   - The owner (2026-12-03), on what each virtue's own level should do once the classes come:
+     **Athleticism** — new moves to learn, and better weapons and armour unlocked, once the
+     swordsman is a thing; **Intelligence** — a better hand at making what he wants, once the
+     artificer comes; **Wisdom** — more advanced spells, once wizardry is made; **Influence** —
+     new spells as a sorcerer. For now (built the same day) Athleticism gives more health and
+     stamina, and the other three pay a deed done on time (see CLAUDE.md, The Finer Virtues).
 5. **The class leads to a crown.** In Kingdoms each of the four kingdoms could be one class's
    home; the campaign is where a player finds which crown is his before choosing it for good.
 

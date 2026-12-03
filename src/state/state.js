@@ -1,8 +1,8 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
-import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
+import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey, hourNow } from './dates.js';
 import { carriesOn, setAsideOn } from './stock.js';
-import { naming, deedShares, subsOfVirtue, SUB_IDS, VIRTUE_KEYS, perksFor, priceWith, apportion } from './substats.js';
+import { naming, deedShares, subsOfVirtue, SUB_IDS, VIRTUE_KEYS, perksFor, priceWith, apportion, onTimeReward, virtueOfSub } from './substats.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -566,7 +566,7 @@ export function dailyDoneToday() {
 export function staminaCap() {
   const base = dailyDoneToday() ? CONFIG.stamina.questCap : CONFIG.stamina.baseCap;
   const rested = state.sleep.wellRestedDate === todayStr() ? CONFIG.sleep.staminaBonus : 0;
-  return base + rested;
+  return base + rested + perks().stamina; // Athleticism's own level: a sturdier body
 }
 
 // Spent for the day: the pool ran dry, he walked home to his cot, and play
@@ -963,7 +963,33 @@ export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.
     state.stamina = { current: staminaCap(), date: today };
   }
   // `planned`: it had a when & where — the Tome's pattern weighs whether plans help
-  return { ...rewardQuest('daily', q.text, named, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
+  const onTime = deedOnTime(q);
+  const res = rewardQuest('daily', q.text, named, CONFIG.rewards.daily, { ...(q.plan ? { planned: true } : {}), ...(onTime ? { onTime: true } : {}) });
+  return { ...res, first, onTime: onTime ? payOnTime(named) : null };
+}
+
+// Done ON TIME: a deed with an hour on the calendar, marked done no later than
+// the end of that hour (early is on time too). Only today's deeds can be done.
+export function deedOnTime(q, now = new Date()) {
+  return Number.isInteger(q?.hour) && hourNow(now) <= q.hour;
+}
+
+// The virtues' own levels (2026-12-03): a deed done on time pays a little more —
+// Intelligence's coins and XP for any deed, Wisdom's and Influence's for a deed
+// that trains them (substats.js onTimeReward). Each part's XP goes to the
+// substat the deed weighs most under its virtue (none named: the one with least),
+// and so to the virtue. Returns { coins, gains } — gains as rewardQuest's.
+function payOnTime(named) {
+  const r = onTimeReward(named.virtues);
+  if (!r.parts.length) return null;
+  state.coins += r.coins;
+  const gains = r.parts.map((p) => {
+    const mine = Object.entries(named.subs ?? {}).filter(([id]) => virtueOfSub(id) === p.stat);
+    const top = mine.length ? mine.reduce((a, b) => (b[1] > a[1] ? b : a))[0] : null;
+    return { stat: p.stat, xp: p.xp, subs: top ? { [top]: p.xp } : null, from: p.from, levelUps: addXp(p.stat, p.xp, top) };
+  });
+  emit('quests');
+  return { coins: r.coins, gains };
 }
 
 export function postWeekly(text) {

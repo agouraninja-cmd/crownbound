@@ -7,6 +7,14 @@ export function todayStr(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+// The hour now, 0–23, by the player's clock — or the hour `?hour=` holds the sky
+// at (a look at another hour, and the smoke suite's fixed afternoon), so that
+// what the hour decides (a deed done on time) agrees with the sky shown.
+export function hourNow(now = new Date()) {
+  const held = typeof location === 'undefined' ? NaN : parseFloat(new URLSearchParams(location.search).get('hour'));
+  return Number.isFinite(held) ? Math.floor(((held % 24) + 24) % 24) : now.getHours();
+}
+
 export function yesterdayStr() {
   const d = new Date();
   d.setDate(d.getDate() - 1);

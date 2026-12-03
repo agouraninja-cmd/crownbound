@@ -57,11 +57,15 @@ export const CONFIG = {
     charisma: { wareAt: [3, 6] }, // the peddler brings a ware more for him at each of these
     leadership: { every: 3, max: 3 }, // a neighbour works a ridge of the day's job for him at Leadership 4, 7, 10
     enterprise: { wage: 1, maxWage: 10, harvest: 5, maxHarvest: 50, tailEvery: 4, maxTail: 3 }, // what his work earns
-    // ...and what each virtue's own level does
-    ath: { leap: 0.015, maxLeap: 0.25, roll: 0.01, maxRoll: 0.15 }, // his vert and his flexibility
-    int: { ratsAt: 3, jobAt: 5 }, // the Map shows the rats, then the strip's next job
-    wis: { steady: 0.04, maxSteady: 0.5 }, // a bite shoves him less
-    inf: { renownAt: 3 }, // word of him has got round the village
+    // ...and what each virtue's own level does (the owner, 2026-12-03). Athleticism:
+    // a sturdier body, more health and more stamina a level. The other three pay a
+    // deed done ON TIME — a daily deed marked done by the end of its hour on the
+    // calendar: Intelligence's for any deed (its XP to the deed's first substat, and
+    // so to its virtue), Wisdom's and Influence's over that for a deed that trains them.
+    ath: { hp: 1, maxHp: 20, stamina: 5, maxStamina: 100 }, // max health and the stamina cap, a level above the first
+    int: { onTime: { coins: 5, xp: 1 } }, // any deed done on time
+    wis: { onTime: { coins: 1, xp: 1 } }, // a Wisdom deed done on time
+    inf: { onTime: { coins: 1, xp: 1 } }, // an Influence deed done on time
   },
 
   ranks: [

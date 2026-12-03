@@ -485,7 +485,7 @@ const LORE = {
       'the peddler won&#8217;t sell bread to a full larder. When you are hurt, go into your hovel, ' +
       'stand at the chest, press E to open it, and choose &#8220;Eat a loaf&#8221;.',
     boon: () =>
-      `A loaf heals every wound at once, back to the full ${CONFIG.player.maxHp} HP. It restores health ` +
+      `A loaf heals every wound at once, back to full health. It restores health ` +
       'and nothing else (no XP, no stamina), and it can&#8217;t be eaten while you are unhurt. Unlike everything ' +
       'else at the cart, loaves can be bought again and again.',
   },

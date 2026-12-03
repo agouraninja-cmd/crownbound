@@ -150,8 +150,8 @@ export function perksFor(levels = {}) {
     pace: 1 + upTo(S.speed.pace, S.speed.max, L('speed')),
     quick: 1 + upTo(S.agility.quick, S.agility.max, L('agility')),
     damage: steps(S.strength.every, S.strength.max, L('strength')),
-    leap: 1 + upTo(S.ath.leap, S.ath.maxLeap, L('ath')), // the leap's HEIGHT
-    roll: 1 + upTo(S.ath.roll, S.ath.maxRoll, L('ath')),
+    hp: upTo(S.ath.hp, S.ath.maxHp, L('ath')), // max health more (Athleticism's own level)
+    stamina: upTo(S.ath.stamina, S.ath.maxStamina, L('ath')), // the stamina cap more
     read: upTo(S.strategy.read, S.strategy.maxRead, L('strategy')), // the chance a rat's bite is read and stepped aside
     ratHealth: L('strategy') >= S.strategy.healthAt,
     rollBlow: reached(S.strategy.rollBlowAt, L('strategy')),
@@ -161,21 +161,35 @@ export function perksFor(levels = {}) {
     work: 1 + upTo(S.discipline.work, S.discipline.maxWork, L('discipline')),
     priceCut: upTo(S.thrift.price, S.thrift.maxPrice, L('thrift')),
     larder: steps(S.thrift.larderEvery, S.thrift.maxLarder, L('thrift')),
-    mapRats: L('int') >= S.int.ratsAt,
-    mapJob: L('int') >= S.int.jobAt,
     allNews: L('lore') >= S.lore.newsAt,
     craft: { bake: L('craft') >= S.craft.bake, salve: L('craft') >= S.craft.salve, mend: L('craft') >= S.craft.mend },
     regen: 1 + upTo(S.clarity.regen, S.clarity.maxRegen, L('clarity')),
     sight: upTo(S.clarity.sight, S.clarity.maxSight, L('clarity')),
     glint: L('clarity') >= S.clarity.glintAt,
-    steady: 1 - upTo(S.wis.steady, S.wis.maxSteady, L('wis')), // how hard a bite still shoves him
     wares: reached(S.charisma.wareAt, L('charisma')),
     helpRidges: steps(S.leadership.every, S.leadership.max, L('leadership')),
     wage: upTo(S.enterprise.wage, S.enterprise.maxWage, L('enterprise')),
     harvest: upTo(S.enterprise.harvest, S.enterprise.maxHarvest, L('enterprise')),
     tail: steps(S.enterprise.tailEvery, S.enterprise.maxTail, L('enterprise')),
-    renown: L('inf') >= S.inf.renownAt,
   };
+}
+
+// What a daily deed done ON TIME (by the end of its hour on the calendar) pays
+// over its reward — the virtues' own levels: Intelligence's for any deed, its XP
+// to the deed's first-named virtue; Wisdom's and Influence's for a deed that
+// trains them. { coins, parts: [{ from, stat, coins, xp }] } — each part's XP
+// goes to its stat's substat the deed weighs most (state.js), and so to the virtue.
+export function onTimeReward(virtues = []) {
+  const keys = [].concat(virtues ?? []).filter((k) => VIRTUE_KEYS.includes(k));
+  if (!keys.length) return { coins: 0, parts: [] };
+  const parts = [];
+  const add = (from, stat) => {
+    const o = C[from]?.onTime;
+    if (o) parts.push({ from, stat, coins: o.coins, xp: o.xp });
+  };
+  add('int', keys[0]);
+  for (const k of ['wis', 'inf']) if (keys.includes(k)) add(k, k);
+  return { coins: parts.reduce((a, x) => a + x.coins, 0), parts };
 }
 
 // a price at the peddler's, Thrift's cut taken (never under a coin)
@@ -245,13 +259,24 @@ export function describe(id, level = 1) {
         now: p.wage ? `+${p.wage} a day's wage · +${p.harvest} at harvest${p.tail ? ` · +${p.tail} a tail` : ''}` : 'no extra pay yet',
       };
     case 'ath':
-      return { rule: `Every Athleticism level: you leap ${pct(S.ath.leap)} higher (up to ${pct(S.ath.maxLeap)}) and roll ${pct(S.ath.roll)} further (up to ${pct(S.ath.maxRoll)}).`, now: p.leap > 1 ? `leaps ${pct(p.leap - 1)} higher · rolls ${pct(p.roll - 1)} further` : 'no change yet' };
+      return {
+        rule: `Every Athleticism level: +${S.ath.hp} max health (up to +${S.ath.maxHp}) and +${S.ath.stamina} stamina a day (up to +${S.ath.maxStamina}).`,
+        now: p.hp || p.stamina ? `+${p.hp} max health · +${p.stamina} stamina` : 'no change yet',
+      };
     case 'int':
-      return { rule: `At Intelligence ${S.int.ratsAt} the Map shows where the rats are; at ${S.int.jobAt}, what the miller's strip wants next.`, now: [p.mapRats && 'rats on the Map', p.mapJob && "the strip's next job on the Map"].filter(Boolean).join(' · ') || `nothing more on the Map yet (rats at level ${S.int.ratsAt})` };
+      return {
+        rule: `Any deed on the Quest Board marked done by the end of its hour pays +${S.int.onTime.coins} coins and +${S.int.onTime.xp} XP more for being on time — the XP to its substat, and so to its virtue.`,
+        now: `+${S.int.onTime.coins} coins and +${S.int.onTime.xp} XP for a deed done on time`,
+      };
     case 'wis':
-      return { rule: `Every Wisdom level: a bite shoves you ${pct(S.wis.steady)} less (up to ${pct(S.wis.maxSteady)} less) — a steadier mind.`, now: p.steady < 1 ? `bites shove you ${pct(1 - p.steady)} less` : 'no change yet' };
-    case 'inf':
-      return { rule: `From Influence ${S.inf.renownAt} word of you has got round: neighbors you haven't met know your name, and nod to you as you pass.`, now: p.renown ? 'the village knows your name' : `not known yet (at level ${S.inf.renownAt})` };
+    case 'inf': {
+      const o = S[id].onTime;
+      const n = { wis: 'Wisdom', inf: 'Influence' }[id];
+      return {
+        rule: `${id === 'inf' ? 'An' : 'A'} ${n} deed marked done by the end of its hour pays +${o.coins} coin and +${o.xp} ${n} XP more, on top of Intelligence's on-time pay.`,
+        now: `+${o.coins} coin and +${o.xp} XP for ${id === 'inf' ? 'an' : 'a'} ${n} deed done on time`,
+      };
+    }
     default:
       return { rule: '', now: '' };
   }

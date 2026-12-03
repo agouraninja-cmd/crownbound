@@ -117,8 +117,6 @@ export function householdWords(spec) {
   // The first meeting. at: how they were found — 'work', 'rest', or 'afoot' (stopped on a way across the yard).
   async function introduce(t, { at }) {
     let aside = at === 'afoot' ? `${cap(he)} stops, and looks you over.` : at === 'rest' ? `${cap(he)} looks you over.` : `${cap(he)} looks up from ${his} work.`;
-    // Influence (renown): word of him has got round, and they know his name before he gives it
-    if (perks().renown && heroName()) aside += ` Word of you has got round — ${he} knows you’re ${heroName()}.`;
     await t.say(Title, W.first, { aside, replies: [W.reply] });
     meetFolk(spec.id, `Met ${name}, ${spec.title}`); // met as they name themselves: a talk left before that keeps nothing
     await t.say(name, fill(W.self[0], you()));
@@ -174,8 +172,6 @@ export function householdWords(spec) {
         : at === 'afoot'
           ? `${name} lifts a hand to you in passing.`
           : [`${name} looks up from ${his} work, and nods to you.`, `${name} lifts a hand to you.`, `${name} wishes you a good day.`][spec.seed % 3],
-    // Influence (renown): one he has not met nods to him all the same — word of him has got round
-    knownBy: () => `${Title} nods to you — word of you has got round.`,
     // a knock at their shut door: they come to none — a word through it is all (met: whether he knows whose voice it is)
     within: (hour, met) =>
       dark(hour) ? `${met ? name : Title} calls through the door: “${W.abed}”` : `${met ? name : Title} calls from inside: “Not now, neighbor! Come by in a while.”`,
