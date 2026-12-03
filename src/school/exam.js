@@ -15,7 +15,8 @@ import { LEFT } from '../ui/talk.js';
 // Questions one at a time, drawn afresh each try (CONFIG.school.test.questions
 // of them, or the whole pool when it holds fewer), the replies shuffled; no
 // second try on a question, the right answer and its `why` told after each.
-// Esc walks out of it: a try, never a pass (recordTest { left: true }). It
+// Esc walks out of it: a try, never a pass (recordTest { left: true }) — once
+// every question is answered, though, it is recorded as it stands. It
 // pays nothing — the sacred rule: a test passed is not a deed.
 
 export async function runTest(ctx, cls, pool) {
@@ -42,13 +43,18 @@ export async function runTest(ctx, cls, pool) {
     : 0;
   let right = 0;
   let asked = 0;
+  let recorded = null; // recordTest's answer, once every question has been answered
   try {
     await say('Eyes on your own paper. Begin.');
     for (const [i, q] of test.items.entries()) {
-      const pickd = await say(q.ask, { replies: q.replies, aside: `Question ${i + 1} of ${test.of}` });
+      // (no reply stands chosen till he picks one: an E or Enter pressed on through the last answer's words must not answer this one)
+      const pickd = await say(q.ask, { replies: q.replies, aside: `Question ${i + 1} of ${test.of}`, deliberate: true });
       asked++;
+      if (pickd === q.right) right++;
+      // every question answered: the test is taken, whatever he does next (an Esc on the last answer's
+      // `why` is not a test walked out of — it is recorded as it stands, once)
+      if (asked === test.of) recorded = recordTest(cls.id, { right, of: test.of });
       if (pickd === q.right) {
-        right++;
         sfx.questDone();
         await say(`Right. ${q.why}`.trim(), { aside: `${right} right so far` });
       } else {
@@ -56,15 +62,14 @@ export async function runTest(ctx, cls, pool) {
       }
     }
   } catch (err) {
-    if (err === LEFT) recordTest(cls.id, { right, of: test.of, left: true });
+    if (err === LEFT && !recorded) recordTest(cls.id, { right, of: test.of, left: true });
     throw err;
   } finally {
     clearInterval(pacing);
     ctx.scholar?.turnBack?.();
     ctx.setTest(false);
   }
-  void asked;
-  const res = recordTest(cls.id, { right, of: test.of });
+  const res = recorded ?? recordTest(cls.id, { right, of: test.of });
   if (res.passed) {
     sfx.levelUp();
     await say(`${right} of ${test.of} — passed.${res.first ? ' Well done. That one is yours for good.' : ' You still have it.'}`);

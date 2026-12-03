@@ -27,7 +27,8 @@
 // A talk may ROAM (runTalk's `roam`: a class at Highstrand, where he walks the
 // room while the professor teaches): while roam.on() the movement keys are the
 // game's, not the box's — W and S no longer move a reply menu (↑ ↓ and the
-// digits still do), Space is left to the game, and E moves the talk on only
+// digits still do), Space is left to the game (unless roam.takesSpace() — he
+// sits at a desk, where it is no leap), and E moves the talk on only
 // while roam.takesE() says the game has nothing of its own for it (a desk to
 // sit at, a display to read, a station to go to).
 //
@@ -152,7 +153,7 @@ function ready() {
       <div class="talk-ask">
         <span>${esc(s.ask.lead ?? '')}</span>
         <input type="text" data-talk-input maxlength="${s.ask.max ?? 24}" placeholder="${esc(s.ask.placeholder ?? '')}" value="${esc(s.ask.value ?? '')}"
-          autocomplete="off" autocapitalize="${s.ask.number || s.ask.plain ? 'off' : 'words'}"${s.ask.number ? ' inputmode="decimal"' : ''} enterkeyhint="done" spellcheck="false" />
+          dir="auto" autocomplete="off" autocapitalize="${s.ask.number || s.ask.plain ? 'off' : 'words'}"${s.ask.number ? ' inputmode="decimal"' : ''} enterkeyhint="done" spellcheck="false" />
         <button class="primary" data-talk-say>${esc(s.ask.button ?? 'Say it')}</button>
       </div>`;
     hintEl.textContent = s.ask.optional ? 'Enter — say it, or leave it empty' : 'Enter — say it';
@@ -257,7 +258,10 @@ function answerAsk() {
 function highlight(i) {
   const s = live.step;
   s.on = (i + s.replies.length) % s.replies.length;
-  answerEl.querySelectorAll('[data-reply]').forEach((b, k) => b.classList.toggle('on', k === s.on));
+  answerEl.querySelectorAll('[data-reply]').forEach((b, k) => {
+    b.classList.toggle('on', k === s.on);
+    if (k === s.on) b.scrollIntoView?.({ block: 'nearest' }); // (a long list scrolls within a small screen's box)
+  });
 }
 
 // E, Enter, Space, or a click on the parchment
@@ -270,8 +274,11 @@ function press() {
     return;
   }
   if (now - s.ready < SETTLE) return;
-  if (s.replies) settle(s.on);
-  else if (s.ask) answerEl.querySelector('input').focus();
+  if (s.replies) {
+    // (a deliberate choice: none is taken till he has picked one — a press on its own only says so)
+    if (s.on < 0) hintEl.textContent = `Choose one: 1–${s.replies.length}, or ↑ ↓ then Enter`;
+    else settle(s.on);
+  } else if (s.ask) answerEl.querySelector('input').focus();
   else if (!s.until) settle();
 }
 
@@ -291,10 +298,13 @@ function onKey(e) {
   if (!s || s.kind !== 'say' || e.repeat) return;
   const roaming = !!live.roam?.on?.();
   // roaming: Space is the game's (a leap), and E is the game's while it has something at hand
-  if (roaming && (e.code === 'Space' || (e.code === 'KeyE' && !live.roam.takesE?.()))) return;
+  // (Space is the talk's again while roam.takesSpace() — in his chair, where it would do nothing for the game)
+  if (roaming && ((e.code === 'Space' && !live.roam.takesSpace?.()) || (e.code === 'KeyE' && !live.roam.takesE?.()))) return;
   if (e.key === 'Enter' || e.code === 'Space' || e.code === 'KeyE') {
-    // Enter or Space on a button of the box he has tabbed to presses THAT button (its own click: onClick)
-    if (e.code !== 'KeyE' && e.target instanceof HTMLButtonElement && root.contains(e.target)) return;
+    // Enter or Space on a button of the box he has tabbed to presses THAT button (its own click: onClick) —
+    // and on any button he has TABBED to (its focus shown: a class's "Read aloud", a card's "Hear it again"),
+    // which the keys could not otherwise press; one merely clicked keeps no claim on them
+    if (e.code !== 'KeyE' && e.target instanceof HTMLButtonElement && (root.contains(e.target) || e.target.matches(':focus-visible'))) return;
     e.preventDefault();
     press();
   } else if (s.replies && s.ready && performance.now() - s.ready >= SETTLE) {
@@ -304,7 +314,7 @@ function onKey(e) {
     } else if (e.code === 'ArrowDown' || (e.code === 'KeyS' && !roaming)) {
       highlight(s.on + 1);
     } else if (e.code === 'ArrowUp' || (e.code === 'KeyW' && !roaming)) {
-      highlight(s.on - 1);
+      highlight(s.on < 0 ? s.replies.length - 1 : s.on - 1);
     }
   }
 }
@@ -353,9 +363,11 @@ const box = {
   // `until` (a promise): the line stands until it settles, and say() answers
   // what it resolved to — unless he chooses one of `replies` first. `hint`:
   // the words under the line in place of the usual ones. `narrate`: a
-  // narrator's line, no name over it, in italics (what he sees).
-  say: (who, text, { aside = '', replies = null, ask = null, until = null, hint = null, narrate = false } = {}) =>
-    step({ kind: 'say', who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: 0, ready: 0 }),
+  // narrator's line, no name over it, in italics (what he sees). `deliberate`: no
+  // reply stands chosen till he picks one (a test's question — a press meant to
+  // move the last line on must not answer it).
+  say: (who, text, { aside = '', replies = null, ask = null, until = null, hint = null, narrate = false, deliberate = false } = {}) =>
+    step({ kind: 'say', who: narrate ? '' : who, text, aside, replies, ask, until, hint, narrate, on: deliberate && replies?.length > 1 ? -1 : 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
   // they think before they speak: the box shows an ellipsis under `who` until
@@ -397,7 +409,7 @@ export function leave() {
 // Run a talk. script(box) is the conversation. onVoice(who, speaking) is told
 // as each line begins to be said and when it has been (her lips, as it were);
 // you() is what his own lines are headed with (his name, once he has one).
-// roam: { on(), takesE() } — see "A talk may ROAM" at the top.
+// roam: { on(), takesE(), takesSpace() } — see "A talk may ROAM" at the top.
 // The box comes up with the first line said. Answers true if the script ran to
 // its end, false if the talk was left.
 export async function runTalk(script, { onVoice = null, you = () => 'You', roam = null } = {}) {

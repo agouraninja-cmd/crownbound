@@ -469,7 +469,7 @@ export function addCoins(n) {
 // if the purse holds them, never below nothing. No history entry — a fare is a
 // ride, not a purchase. → { ok: true } | { ok: false, why: 'coins', have }
 export function spendCoins(n) {
-  const price = Math.max(0, Math.round(n));
+  const price = Math.max(0, Math.round(Number(n) || 0)); // (never NaN: a NaN fare would empty the purse into NaN)
   if (state.coins < price) return { ok: false, why: 'coins', have: state.coins };
   state.coins -= price;
   save();

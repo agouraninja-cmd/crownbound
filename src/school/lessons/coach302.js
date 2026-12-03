@@ -310,7 +310,7 @@ export const LESSONS = [
       },
       { say: 'Replace hazing with real bonding: a ropes course, a team dinner everyone helps cook, a service project. Everyone does it equally and chooses it.' },
       { say: 'As coach you set the policy on day one, watch for signs, stop it, and report it to your athletic director. “I didn’t know” is weak.' },
-      { say: 'Now abuse prevention. A 2018 federal law set up the U.S. Center for SafeSport, which handles abuse and misconduct in Olympic and Paralympic sports.' },
+      { say: 'Now abuse prevention. A 2018 federal law gave the U.S. Center for SafeSport authority over abuse in Olympic and Paralympic sports.' },
       { say: 'Schools and clubs outside that world often copy its rules. They are a good model for any program, so learn them.' },
       {
         say: 'SafeSport’s code lists many kinds of prohibited conduct. Here are the main ones.',
@@ -325,7 +325,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Power is the reason. A coach controls playing time and recommendations. That makes “consent” unreliable, so romance with an athlete you coach is out.' },
+      { say: 'Power is the reason. A coach controls playing time and recommendations. That makes “consent” unreliable, so coach–athlete romance is generally banned.' },
       { say: 'Grooming is how abuse often starts, slowly: praise, gifts, secrets, private chats, time alone. Each step looks harmless. The pattern is the warning.' },
       {
         say: 'The core protection is simple. Keep adult-and-child contact where other people can see it.',

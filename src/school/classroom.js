@@ -6,7 +6,7 @@ import { esc, rich } from './rich.js';
 import { CLASSES, ROOMS, classById, stationsOf } from './catalogue.js';
 import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll, examOf } from './lessons/index.js';
 import { classProgress, finishedClass } from './progress.js';
-import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSteps, languageName } from './steps.js';
+import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSteps, languageName, phraseShown } from './steps.js';
 import { runTest } from './exam.js';
 import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.js';
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
@@ -480,9 +480,9 @@ async function explain(say, lesson, x, T) {
   }
   if (teacherReady()) {
     const reading = reviewExplanation({ teacher: T, lesson: lessonFacts(), ask: x.ask, model: x.model, answer: answerText });
-    await say('Let me read what you wrote…');
-    const fb = await reading;
-    if (fb.text) {
+    // (the line stands while she reads, so the talk has it in hand: Esc leaves at once, and is not also the settings')
+    const fb = await say('Let me read what you wrote…', { until: reading, hint: 'She is reading…' });
+    if (fb?.text) {
       keepQuestion({ lesson: lesson.id, q: `Explain: ${x.ask}\n\nMy answer: ${answerText}`, a: fb.text });
       if (prefs.readAloud) speak(fb.text, { woman: T.woman });
       await say(fb.text);
@@ -606,9 +606,10 @@ async function finalTest(say, c) {
     const r = await say('Take a seat first — the test is taken at a desk.', { replies: ['Sit me down', 'Not now'], until: live.seated ? waitSeated() : undefined, hint: 'Sit at any desk — or choose' });
     if (r === 1) return null;
     if (r === 0 && !live.seated?.()) {
-      const sat = await live.seat?.();
+      // (said while he is walked there, so the talk has a line in hand: Esc, or walking out, ends it at once)
+      const sat = await say('This way — take this desk.', { until: Promise.resolve(live.seat?.() ?? false), hint: 'A movement key stops the walk' });
       if (!sat) {
-        await say('There’s no free desk I can find you. Sit down at one, then ask me for the test again.');
+        await say('Sit down at any desk of the room when you’re ready, then ask me for the test again.');
         return null;
       }
     }
@@ -619,6 +620,10 @@ async function finalTest(say, c) {
   card?.classList.add('hidden');
   showBar(`Final test`, `${c.code} · ${T.short}`);
   setProgress(0);
+  // seated he stays, from the moment the test is put to him ("Ready?") — not only once it has begun: else a
+  // movement key while he decides stands him up, and "Begin the test" has him take it on his feet
+  SCHOOL.test = true;
+  closeAsk();
   try {
     return await runTest(
       {
@@ -774,10 +779,13 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
       onVoice: (who, speaking) => {
         speakingRoom = speaking && who === T.short ? room : null;
         mirror();
-        if (speaking && prefs.readAloud && who === T.short && live?.said) speak(live.said, { woman: T.woman, lang: T.lang ?? undefined });
+        // (her lines are English, so read in an English voice — the room's language's voice reads English badly, or
+        // not at all; and never over a phrase on the screen: speaking cuts off what was being said, and the phrase is the lesson)
+        if (speaking && prefs.readAloud && who === T.short && live?.said && !phraseShown()) speak(live.said, { woman: T.woman });
       },
       // free to move: the speech box leaves him his movement keys (and E, when the game has something at hand)
-      roam: { on: () => classRoaming(), takesE: () => live?.takesE?.() ?? true },
+      // (and Space, while he sits at a desk: there it is no leap, and the spec's "E / Enter / Space" moves the lesson on)
+      roam: { on: () => classRoaming(), takesE: () => live?.takesE?.() ?? true, takesSpace: () => !!live?.seated?.() },
     }
   );
   } finally {

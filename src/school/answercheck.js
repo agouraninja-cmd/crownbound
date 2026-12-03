@@ -11,7 +11,8 @@
 //     · the answer, or one of `accept`, spelled so; or, for a NUMBER answer,
 //     · a number within `tolerance` of it. With no tolerance given: within
 //       half a percent of the answer — but a whole number under 1000 must be
-//       exactly it. A simple fraction is a number ("3/4"), and the unit typed
+//       exactly it. A simple fraction is a number ("3/4"), and so is a mixed
+//       one ("1 1/2", "2-3/4", "1½" — not 11/2), and the unit typed
 //       after the number is taken off first ("12.4 mL", "1000 dollars"); or
 //     · a number equal to one of `accept` that is itself a number.
 //   A string answer is right letter for letter and no other way (it is a
@@ -19,7 +20,8 @@
 //
 // A TRANSLATION — rightTranslation(typed, translate)
 //   Compared with each of `accept` as plainSentence() reads them: without
-//   case, sentence marks (. , ! ? ¿ ¡ ; : … and quotes) or doubled spaces —
+//   case, sentence marks (. , ! ? ¿ ¡ ; : … and quotes), doubled spaces or the
+//   marks no one sees (a right-to-left mark, a zero-width joiner) —
 //   and, unless `lenient: false`, without accents (Latin letters' marks, and
 //   the vowel points of Arabic and Hebrew) and with the letters a keyboard
 //   may lack written out (ß as ss, œ as oe, æ as ae, ё as е). Where `accept`
@@ -62,13 +64,26 @@ function withoutUnit(plain, unit) {
   return plain;
 }
 
+// A mixed number as a recipe or a ruler writes it — "1 1/2", "2-3/4", "1½", "¾" — put
+// as the one number it is, before the spaces are taken out (which would read "1 1/2" as 11/2)
+const VULGAR = /(\d*)\s*([\u00BC-\u00BE\u2150-\u215E])/g;
+const MIXED = /^(\s*[+\-\u2212]?\s*\$?\s*)(\d+)(?:\s+|\s*-\s*)(\d+)\s*\/\s*(\d+)/;
+function unmixed(text) {
+  return String(text ?? '')
+    .replace(VULGAR, (all, whole, f) => {
+      const [n, d] = f.normalize('NFKC').split('\u2044').map(Number);
+      return d ? String(Number(whole || 0) + n / d) : all;
+    })
+    .replace(MIXED, (all, lead, whole, n, d) => (Number(d) ? `${lead}${Number(whole) + Number(n) / Number(d)}` : all));
+}
+
 export function rightAnswer(typed, solve) {
   const mine = plainAnswer(typed);
   if (!mine) return false;
   const spellings = [solve.answer, ...(solve.accept ?? [])].map(plainAnswer);
   if (spellings.includes(mine)) return true;
   if (typeof solve.answer !== 'number') return false;
-  const n = numberOf(withoutUnit(mine, solve.unit));
+  const n = numberOf(withoutUnit(plainAnswer(unmixed(typed)), solve.unit));
   if (n === null) return false;
   // (a hair's allowance: 3.1557 must not miss 3.14 ± 0.0157 by the arithmetic's own error)
   if (Math.abs(n - solve.answer) <= toleranceOf(solve) + 1e-9 * Math.max(1, Math.abs(solve.answer))) return true;
@@ -88,6 +103,7 @@ export function plainSentence(text, lenient = true) {
   let s = String(text ?? '')
     .normalize('NFKC')
     .toLowerCase()
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '') // the marks no one sees: a direction, a joiner (a phone's keyboard may put them in)
     .replace(/[‘’ʼ`´]/g, "'") // one apostrophe, however it was typed
     .replace(SENTENCE_MARKS, ' ');
   if (lenient) {

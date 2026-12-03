@@ -8341,6 +8341,8 @@ try {
       window.__game.player.respawn(s.x, s.z);
     });
     want(await until(() => window.__game.places.region() === 'hollin' && window.__game.school.whereAmI() === 'hollin', null, 15000), 'Hollin Cross is not known as such (region / the save)');
+    // (the eye eases out of a room at 6 a second: give it the frames to, at ~3 a second in software)
+    await until(() => window.__game.orbitCam.indoors() < 0.01, null, 5000);
     const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
     console.log('at Hollin Cross:', JSON.stringify(atHollin));
     want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
@@ -8703,11 +8705,11 @@ try {
     console.log('in at the dry door:', JSON.stringify(dry));
     want(Math.abs(dry.y - 0.6) < 0.15 && dry.z < -50, `not in the library by the dry door (${JSON.stringify(dry)})`);
 
-    // the library: a book from its shelf
-    await toSpot('shelf:cs101');
+    // the library: a hall's shelves (the Commons' library keeps its own halls' books — CS is Coppercrown's now)
+    await toSpot('shelf:en:0');
     want(/shelf/.test(await promptOffered()), 'no shelf offered');
     await page.keyboard.press('KeyE');
-    want(await until(() => /CS 101/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the CS 101 shelf did not open its book');
+    want(await until(() => /ENG 101/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the English shelves did not open on their books');
     await page.screenshot({ path: 'scripts/smoke-uni-book.png' });
     want(await escUntilGone('.lib-overlay'), 'the book would not close');
     // a carrel on the gallery: he sits and studies (the cards of the lesson he heard)
@@ -8907,6 +8909,12 @@ try {
     want(/Manytongues/.test(picked ?? ''), `2 did not pick Manytongues (${picked})`);
     await page.keyboard.press('Enter');
     want(await until(() => !!document.getElementById('peaks-flight'), null, 10000), 'no flight shown');
+    // in mid-air the fare is paid and saved, and so is where he is bound: a reload now sets him down there
+    const aloft = await g(() => {
+      const saved = ['crownbound_test_save', 'crownbound_save'].map((k) => JSON.parse(localStorage.getItem(k) ?? 'null')).find((s) => s?.travel?.at === 'campus') ?? {};
+      return { coins: saved.coins, live: window.__game.getState().coins, travel: saved.travel };
+    });
+    want(aloft.travel?.peak === 'languages' && aloft.coins === aloft.live, `in mid-air the save does not hold the fare paid and the peak he is bound for (${JSON.stringify(aloft)})`);
     await page.screenshot({ path: 'scripts/smoke-peaks-flight.png' });
     want(await settled('languages', 150000), 'the blimp never landed on Manytongues');
     const landed = await g(() => {
@@ -9002,9 +9010,29 @@ try {
     const card = await g(() => document.getElementById('peaks-crossing')?.textContent ?? '');
     want(/You cross the long bridge to Highstrand Commons — the Gen Ed & Liberal Arts Campus\./.test(card), `the crossing card said "${card}"`);
     want(await settled('commons', 180000), 'the bridge never set him down on the Commons');
-    const onCommons = await g(() => ({ built: window.__game.places.builtPeaks(), edge: window.__game.places.edgeRoad(), roads: window.__game.places.roads().destinations.map((d) => d.id) }));
+    // the road down: from the Commons' own edge (on the summit's round, by its gate) — never off the end of
+    // a deck over the drop (the bridge he came in by, the sky dock's gangway)
+    const onCommons = await g(() => {
+      const P = window.__game.places;
+      const a = P.away();
+      const at = (x, z, y) => {
+        window.__game.player.respawn(x, z, y + 0.5);
+        return P.edgeRoad();
+      };
+      const onBridge = P.edgeRoad();
+      const gate = a.arrivals.gate;
+      const edge = at(gate.x, gate.z, gate.y ?? 0);
+      // the sky dock's deck: its edge nearest the boarding spot (the gangway's gap in the rail)
+      const r = a.bound.rects.find((k) => a.dock.x >= k.minX && a.dock.x <= k.maxX && a.dock.z >= k.minZ && a.dock.z <= k.maxZ);
+      const gx = Math.min(r.maxX, Math.max(r.minX, a.dock.x));
+      const ends = [[gx, r.minZ], [gx, r.maxZ], [r.minX, a.dock.z], [r.maxX, a.dock.z]].sort((p, q) => Math.hypot(p[0] - a.dock.x, p[1] - a.dock.z) - Math.hypot(q[0] - a.dock.x, q[1] - a.dock.z))[0];
+      const gangway = at(ends[0], ends[1], a.dock.y ?? 0);
+      window.__game.player.respawn(gate.x, gate.z, (gate.y ?? 0) + 0.5);
+      return { built: P.builtPeaks(), onBridge, edge, gangway, roads: P.roads().destinations.map((d) => d.id) };
+    });
     console.log('on the Commons:', JSON.stringify(onCommons));
     want(onCommons.edge === 'village' && onCommons.roads.join() === 'village,hollin', `the road down does not leave from the Commons (${JSON.stringify(onCommons)})`);
+    want(onCommons.onBridge === null && onCommons.gangway === null, `the end of a deck over the drop is the road home (${JSON.stringify(onCommons)})`);
 
     // back to Coppercrown, a desk in the Lantern Room, and CS 101's final test begun seated
     console.log(`peaks: back to Coppercrown at ${Math.round((Date.now() - t0) / 1000)} s`);

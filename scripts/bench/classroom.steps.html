@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classroom steps bench</title>
+<link rel="stylesheet" href="/src/ui/ui.css" />
+<style>body { background: #556; margin: 0; height: 100vh; }</style>
+</head>
+<body>
+<div id="talk" class="hidden"></div>
+<script type="module">
+// The new kinds of step (src/school/steps.js) and the speech box (src/ui/talk.js) on a bare page — no
+// world, no game: driven by scripts/bench/classroom.steps.mjs with the keys alone, a voice or none, a
+// microphone that fails. ?voice=es gives the page a fake Spanish voice (what it says is kept in
+// window.spoken); ?mic=throw a recognizer whose start() throws.
+const q = new URLSearchParams(location.search);
+window.spoken = [];
+window.cancels = 0;
+if (window.speechSynthesis) {
+  const fake = q.get('voice') ? [{ lang: 'es-ES', name: 'Fake Spanish', default: false }] : [];
+  speechSynthesis.getVoices = () => fake;
+  speechSynthesis.speak = (u) => window.spoken.push(u.text);
+  speechSynthesis.cancel = () => window.cancels++;
+  // (a fake voice is not a SpeechSynthesisVoice, which a real utterance would refuse)
+  window.SpeechSynthesisUtterance = class {
+    constructor(text) {
+      this.text = text;
+    }
+  };
+}
+if (q.get('mic') === 'throw') {
+  window.SpeechRecognition = class {
+    start() { throw new Error('InvalidStateError'); }
+    stop() {}
+  };
+}
+const { initTalk, runTalk, talkShown } = await import('/src/ui/talk.js');
+const steps = await import('/src/school/steps.js');
+initTalk();
+window.hands = 0;
+const ctx = (t) => ({
+  t,
+  say: (text, opts) => t.say('Professor Ruiz', text, opts),
+  T: { short: 'Professor Ruiz', name: 'Professor Ruiz', lang: 'es-ES', woman: true },
+  lesson: { id: 'bench101-1' },
+  hands: async (fn) => {
+    window.hands++;
+    try {
+      return await fn();
+    } finally {
+      window.hands--;
+    }
+  },
+  station: () => null,
+  near: () => true,
+  arrive: () => ({ promise: new Promise(() => {}), cancel() {} }),
+  setLab: () => {},
+  scholar: null,
+});
+window.bench = {
+  talkShown,
+  phraseShown: steps.phraseShown,
+  // run one step; window.result is what came of it ('done' or the error)
+  run(kind, data) {
+    window.result = null;
+    const fn = { phrase: steps.runPhrase, speak: steps.runSpeak, translate: steps.runTranslate, listen: steps.runListen, solve: steps.runSolve, lab: steps.runLab }[kind];
+    runTalk(async (t) => {
+      await fn(ctx(t), data);
+    }).then((ok) => (window.result = ok ? 'done' : 'left'), (e) => (window.result = `error: ${e?.message ?? e}`));
+  },
+  // a question with no reply chosen till he picks one
+  deliberate(replies) {
+    window.result = null;
+    runTalk(async (t) => {
+      window.result = await t.say('Professor Ruiz', 'Question 1 of 8: which one?', { replies, deliberate: true });
+    });
+  },
+};
+window.benchReady = true;
+</script>
+</body>
+</html>

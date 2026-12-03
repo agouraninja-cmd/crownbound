@@ -796,7 +796,9 @@ export const COMMANDS = [
       const to = peakOf(words.join(' ').trim().toLowerCase());
       if (!to) fail(`Which peak? ${Object.keys(CAMPUSES).join(', ')}.`);
       if (to === (game.peak?.() ?? 'commons')) fail('He is on that peak already.');
-      game.blimp(to);
+      const { coins } = getState();
+      game.blimp(to); // (the real ride: short of the fare, the blimp itself refuses him, with its own word)
+      if (coins < CONFIG.travel.blimp.fare) return `Not aboard: the fare is ${CONFIG.travel.blimp.fare} coins and he has ${coins}.`;
       return `Aboard for ${CAMPUSES[to].name}.`;
     },
   },

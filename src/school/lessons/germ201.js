@@ -36,7 +36,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'German has several past tenses. In conversation you use one of them nearly all the time: the Perfekt. Learn it well and you can talk about any yesterday.' },
+      { say: 'German has several past tenses. In conversation you use one of them nearly all the time: the Perfekt. Learn it and you can talk about any yesterday.' },
       {
         say: 'The Perfekt has two parts. A helper verb, here haben, in its normal second place. And the main verb as a participle, kicked to the very end.',
         board: {
@@ -89,6 +89,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Wir haben Kaffee getrunken.', say: 'veer HAH-ben KAH-fay guh-TROONK-en', means: 'We drank coffee.' } },
       { speak: { text: 'Ich habe einen Film gesehen.', say: 'ihh HAH-buh INE-en FILM guh-ZAY-en', means: 'I saw a film.' } },
+      { say: 'Many strong verbs change their vowel: trinken, trank, getrunken. Say each set aloud until it sounds right, and it will stick.' },
       {
         say: 'Two groups play by other rules. Verbs ending in -ieren, and verbs starting with be-, ver-, er- or ent-, take no ge- at all.',
         board: {
@@ -122,6 +123,8 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Ich habe meine Oma angerufen.', say: 'ihh HAH-buh MINE-uh OH-mah AHN-guh-roo-fen', means: 'I called my grandma.' } },
+      { say: 'Whatever the participle looks like, the frame never moves. Haben stays in second place, and the participle waits at the end.' },
+      { say: 'To say you did not do something, put nicht in front of the participle: Ich habe nicht gearbeitet. I did not work.' },
       {
         lab: {
           title: 'Building a Perfekt sentence from cards',
@@ -225,7 +228,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Guten Tag again. Last time every Perfekt used haben. Today the second helper joins the team: sein. About one verb in ten needs it, and they are the busy ones.',
+        say: 'Guten Tag again. Last time every Perfekt used haben. Today a second helper joins: sein. Few verbs need it, but they are the busy ones.',
         board: {
           title: 'GERM 201 · Lesson 2: Ich bin gefahren',
           lines: [
@@ -249,6 +252,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Ich bin nach Berlin gefahren.', say: 'ihh bin nahkh bair-LEEN guh-FAH-ren', means: 'I went (traveled) to Berlin.' } },
+      { say: 'Think of sein as the destination helper. If you can ask “to where?” or “from what to what?”, a sein verb is probably hiding in the sentence.' },
       { say: 'Which verbs? Haben is the default. Use sein for two jobs: movement from one place to another, and a change from one state to another.',
         board: {
           title: 'When to use sein',
@@ -260,6 +264,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The test works almost every time. For the rest, a good dictionary marks the helper: look for (sein) after the verb.' },
       {
         say: 'Here are the participles to know cold. They are all strong, so each one is learned as a set.',
         board: {
@@ -284,8 +289,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now watch two near-twins. Schlafen means to sleep, a state. Einschlafen means to fall asleep, a change of state. So: ich habe geschlafen, but ich bin eingeschlafen.',
+        say: 'Watch two near-twins. Schlafen is to sleep, a state. Einschlafen is to fall asleep, a change. So: ich habe geschlafen, but ich bin eingeschlafen.',
       },
+      { phrase: { text: 'Sie ist zu Hause geblieben.', say: 'zee ist tsoo HOW-zuh guh-BLEE-ben', means: 'She stayed at home.' } },
       { phrase: { text: 'Ich bin eingeschlafen.', say: 'ihh bin INE-guh-shlah-fen', means: 'I fell asleep.' } },
       {
         check: {
@@ -295,21 +301,23 @@ export const LESSONS = [
           why: 'Schlafen is a state (haben). Einschlafen is the change from awake to asleep, so it takes sein. Separable verbs do not always take sein.',
         },
       },
+      { say: 'So the helper belongs to the verb. When the verb changes its meaning, the helper may change with it.' },
       {
-        say: 'A trap. Fahren takes sein when you travel, but haben when you drive something: when it has a direct object. Ich bin gefahren, but ich habe das Auto gefahren.',
+        say: 'A trap. Fahren takes sein when you travel, but haben when you drive something, with a direct object. Ich bin gefahren, but ich habe das Auto gefahren.',
         board: {
           title: 'The trap: an object changes the helper',
           lines: [
             'Ich bin nach Hause gefahren. (I traveled home)',
             'Ich habe das Auto nach Hause gefahren. (I drove the car)',
-            'Dancing and swimming for fun: haben',
+            'Dancing, working, playing: haben',
             'Ich habe zwei Stunden getanzt. (no destination)',
           ],
         },
       },
       {
-        say: 'One more fact for later. In southern Germany, Austria and Switzerland, people say ich bin gesessen and ich bin gestanden. Up north it is ich habe gesessen. Both are real.',
+        say: 'One fact for later. In the south, in Austria and Switzerland, people say ich bin gesessen. In the north it is ich habe gesessen. Both are real.',
       },
+      { say: 'Now hear a real morning told the way people tell it. Pay attention to the helpers: they change inside one story.' },
       {
         lab: {
           title: 'Uwe tells his weekend',
@@ -348,6 +356,7 @@ export const LESSONS = [
           why: 'Sind … geflogen is the Perfekt of fliegen, to fly. They went to Italy by plane.',
         },
       },
+      { speak: { text: 'Ich bin zur Arbeit gelaufen.', say: 'ihh bin tsoor AR-bite guh-LOW-fen', means: 'I walked to work.' } },
       { speak: { text: 'Wo bist du gewesen?', say: 'voh bist doo guh-VAY-zen', means: 'Where have you been?' } },
       {
         check: {
@@ -467,7 +476,9 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'These are the verbs you use most, and the words people use most keep their old, short forms. That is why they skip the Perfekt.' },
       { say: 'Word order is the one you know from GERM 103. The modal is second, and the main verb is an infinitive at the end.' },
+      { say: 'Mögen works the same way: ich mochte. Ich mochte ihn nicht: I did not like him. Do not mix it up with möchte, would like.' },
       {
         say: 'So: Ich musste gestern arbeiten. And with a time word first: Gestern musste ich arbeiten. The modal stays second.',
         board: {
@@ -523,6 +534,8 @@ export const LESSONS = [
           after: 'Gut. Those three verbs carry half of everything you will say about the past.',
         },
       },
+      { say: 'Notice that nobody used the Perfekt in that talk. That is how it sounds at a real table: war, hatte, modals.' },
+      { speak: { text: 'Ich wollte schlafen.', say: 'ihh VOL-tuh SHLAH-fen', means: 'I wanted to sleep.' } },
       { translate: { ask: 'Write in German: I had no time.', accept: ['ich hatte keine zeit'], hint: 'ich hatte …' } },
       { translate: { ask: 'Write in German: We were at home.', accept: ['wir waren zu hause', 'wir waren zuhause'], hint: 'wir waren …' } },
       { translate: { ask: 'Write in German: He had to work.', accept: ['er musste arbeiten'], hint: 'er musste …' } },
@@ -567,7 +580,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Explain out loud why you did not do something this week',
-      how: 'Choose three things you did not do this week. Say aloud why in German, with war, hatte or a modal: Ich konnte nicht, weil … is not needed yet. Just: Ich war müde. Ich hatte keine Zeit. Ich musste arbeiten. Write them down and check the modal forms.',
+      how: 'Choose three things you did not do this week. Say aloud why in German, with war, hatte or a modal. Keep it simple: Ich war müde. Ich hatte keine Zeit. Ich musste arbeiten. Write them down, then check the modal forms against the lesson.',
       link: 'https://learngerman.dw.com',
     },
   },
@@ -584,7 +597,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Guten Tag! Today the second past tense: the Präteritum. You will hear it less than the Perfekt, but you will read it everywhere: in novels, in news, in fairy tales.',
+        say: 'Guten Tag! Today the Präteritum. You will hear it less than the Perfekt, but you will read it everywhere: novels, news, fairy tales.',
         board: {
           title: 'GERM 201 · Lesson 4: Es war einmal…',
           lines: [
@@ -618,6 +631,7 @@ export const LESSONS = [
           why: 'Regular verb: stem spiel + te = spielte. Gespielt is the participle, for the Perfekt. Spielt is the present.',
         },
       },
+      { say: 'The Perfekt and the Präteritum mean the same thing. Only the style differs: one is for talking, the other for telling.' },
       {
         say: 'Strong verbs change their stem instead, and ich and er, sie, es have no ending at all. You met these forms in lesson 1: essen, aß, gegessen.',
         board: {
@@ -631,6 +645,8 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Strong verbs are the old, common verbs. The ones you use most are the ones to learn by heart first.' },
+      { say: 'A dictionary lists every strong verb in three forms: gehen, ging, gegangen. Check it whenever you meet a new one in print.' },
       { phrase: { text: 'Er ging in den Wald.', say: 'air GING in dane VAHLT', means: 'He went into the forest.' } },
       { phrase: { text: 'Sie sah einen alten Mann.', say: 'zee ZAH INE-en AHL-ten MAHN', means: 'She saw an old man.' } },
       {
@@ -653,6 +669,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'In the south, even storytellers speaking aloud prefer the Perfekt. In the north the Präteritum is heard a little more. Everyone reads both.' },
       { say: 'In a tale the speakers still talk in the present tense inside quotation marks. The narrator uses the Präteritum.' },
       { speak: { text: 'Er fand ein kleines Haus.', say: 'air FAHNT ine KLINE-ess HOWS', means: 'He found a little house.' } },
       {
@@ -694,6 +711,7 @@ export const LESSONS = [
           why: 'Hatte is the simple past of haben, so this is the past. A tale begins like this: the king had three sons.',
         },
       },
+      { say: 'So the tense tells you the setting: you are reading a story or a report, or you are hearing one told formally.' },
       { speak: { text: 'Es war einmal ein König.', say: 'ess vahr INE-mahl ine KUH-nihh', means: 'Once upon a time there was a king.' } },
       { phrase: { text: 'Er nahm das Brot und aß es.', say: 'air NAHM dahs BROHT oont AHSS ess', means: 'He took the bread and ate it.' } },
       {
@@ -762,8 +780,8 @@ export const EXAM = [
   },
   {
     ask: 'Which helper fits? “Wir ___ nach Hamburg gefahren.”',
-    replies: ['haben', 'sind', 'seid', 'ist'],
-    right: 1,
+    replies: ['sind', 'haben', 'seid', 'ist'],
+    right: 0,
     why: 'Fahren to a place is movement, so it takes sein, and wir goes with sind. Seid is for ihr, and ist for er, sie and es.',
   },
   {
@@ -774,8 +792,8 @@ export const EXAM = [
   },
   {
     ask: 'Which form is right? “Gestern ___ ich sehr müde.”',
-    replies: ['bin', 'war', 'habe', 'wurde'],
-    right: 1,
+    replies: ['war', 'bin', 'habe', 'wurde'],
+    right: 0,
     why: 'Speakers use war for the past of sein. Ich bin gewesen exists but sounds stiff, and wurde means became.',
   },
   {
@@ -792,8 +810,8 @@ export const EXAM = [
   },
   {
     ask: 'Which sentence would you most likely find in a printed fairy tale?',
-    replies: ['Ich bin gestern durch den Wald gegangen.', 'Es war einmal ein König, der lebte in einem Schloss.', 'Wir haben heute Pizza gegessen.', 'Hast du schon gegessen?'],
-    right: 1,
+    replies: ['Es war einmal ein König, der lebte in einem Schloss.', 'Ich bin gestern durch den Wald gegangen.', 'Wir haben heute Pizza gegessen.', 'Hast du schon gegessen?'],
+    right: 0,
     why: 'Tales are told in the Präteritum: war, lebte. The other three are Perfekt, the tense of everyday talk.',
   },
   {

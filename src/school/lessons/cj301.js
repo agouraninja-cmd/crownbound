@@ -196,7 +196,7 @@ export const LESSONS = [
     homework: {
       deed: 'Compare your city\'s police data with national survey results',
       how: 'Look for your local police department\'s crime dashboard or annual report, and the Bureau of Justice Statistics\' NCVS summary. Write down one number from each, what each counts, and one thing each cannot tell you. Do the two sources agree on direction?',
-      link: 'https://bjs.ojp.gov/data/nationwide-data-collection-programs',
+      link: 'https://bjs.ojp.gov',
     },
   },
 
@@ -350,7 +350,7 @@ export const LESSONS = [
             { name: '40 to 110 words', words: [40, 110] },
             { name: '3 to 5 sentences', sentences: [3, 5] },
             { name: 'Names strain, control or learning theory', uses: 'strain|control|learning|differential association', flags: 'i' },
-            { name: 'Names at least two different theories', count: 'strain|control|learning|differential association|labeling', min: 2, flags: 'i' },
+            { name: 'Names at least two theories (two mentions)', count: 'strain|control|learning|differential association|labeling', min: 2, flags: 'i' },
             { name: 'Uses "because" to give a reason', uses: 'because' },
           ],
           hints: [
@@ -624,7 +624,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Place-based programs have strong evidence. In Philadelphia, randomized trials found fixing vacant lots cut nearby gun violence.' },
+      { say: 'Place-based programs have strong evidence. A randomized trial in Philadelphia found fixing vacant lots cut nearby gun violence.' },
       { say: 'Hot spots policing, extra attention where crime clusters, shows repeated reductions. Focused deterrence targets the few driving violence.' },
       {
         check: {

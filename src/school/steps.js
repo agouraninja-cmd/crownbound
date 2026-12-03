@@ -134,6 +134,21 @@ export function openSolve(solve, { teacher = 'the professor' } = {}) {
     root.addEventListener('keyup', (e) => e.stopPropagation());
     document.body.appendChild(root);
     document.body.classList.add('talk-held');
+    // the speech box keeps off his keys while the sheet is up — even when a box opened over it (the
+    // question box, the notebook, from the lesson bar) lets go of them as it shuts
+    const held = new MutationObserver(() => document.body.classList.contains('talk-held') || document.body.classList.add('talk-held'));
+    held.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    // a key pressed with the focus off the sheet (a click on the scene took it) is the sheet's again:
+    // Esc goes back to the lesson, anything else is put in the answer box (unless another box has it)
+    const stray = (e) => {
+      if (root.contains(document.activeElement) || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '') || document.querySelector('.sc-overlay, #sc-ask')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        done();
+      } else if (e.key !== 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) (input.disabled ? root.querySelector('[data-check]') : input).focus();
+    };
+    window.addEventListener('keydown', stray, true);
     const input = root.querySelector('[data-answer]');
     const said = root.querySelector('[data-said]');
     const hintsEl = root.querySelector('[data-hints]');
@@ -149,6 +164,9 @@ export function openSolve(solve, { teacher = 'the professor' } = {}) {
       root.querySelector('[data-show]').disabled = true;
     };
     const done = () => {
+      if (!root.isConnected) return;
+      held.disconnect();
+      window.removeEventListener('keydown', stray, true);
       root.remove();
       sheet = null;
       if (!document.querySelector('.sc-overlay, #sc-ask')) document.body.classList.remove('talk-held');
@@ -216,7 +234,13 @@ export const solveOpen = () => sheet !== null;
 export async function runSolve(ctx, solve) {
   const { say } = ctx;
   const working = ctx.hands(() => openSolve(solve, { teacher: ctx.T.short }));
-  const r = await say(`A problem: “${solve.title}”. Work it out on paper, then type your answer.`, { until: working, hint: 'The problem is on your sheet' });
+  let r;
+  try {
+    r = await say(`A problem: “${solve.title}”. Work it out on paper, then type your answer.`, { until: working, hint: 'The problem is on your sheet' });
+  } catch (err) {
+    sheet?.close(); // (the step called off — left, or the test world's jump on: the sheet, and the keys it holds, go with it)
+    throw err;
+  }
   const res = r ?? (await working);
   if (res?.right) await say(solve.after ?? (res.tries === 1 && !res.hints ? pick(PRAISE) + ' First try.' : 'Right. That’s how it’s done.'));
   else if (res?.shown) await say('That’s all right. You’ve seen how it’s done — try one like it on your own later.');
@@ -255,7 +279,7 @@ function showPhrase({ text, say: sounds = '', means = '' }, { lang, hidden = fal
   const voiced = !!voiceFor(lang);
   card.innerHTML = `
     ${heading ? `<div class="sc-phrase-head">${esc(heading)}</div>` : ''}
-    <div class="sc-phrase-text" lang="${esc(lang ?? '')}">${hidden ? '<span class="sc-phrase-ear">Listen…</span>' : esc(text)}</div>
+    <div class="sc-phrase-text" lang="${esc(lang ?? '')}" dir="auto">${hidden ? '<span class="sc-phrase-ear">Listen…</span>' : esc(text)}</div>
     ${!hidden && sounds ? `<div class="sc-phrase-say">${esc(sounds)}</div>` : ''}
     ${!hidden && means ? `<div class="sc-phrase-means">“${esc(means)}”</div>` : ''}
     <div class="sc-phrase-heard" data-heard></div>
@@ -269,6 +293,9 @@ function hidePhrase() {
   card?.remove();
   card = null;
 }
+
+// a phrase on the screen (its voice is not to be talked over: classroom.js reads her lines aloud only without one)
+export const phraseShown = () => card !== null;
 
 const heardLine = (words) => {
   const el = card?.querySelector('[data-heard]');
@@ -288,7 +315,14 @@ export async function runPhrase(ctx, p) {
   showPhrase(p, { lang });
   try {
     if (canHear) speak(p.text, { lang });
-    await ctx.say(canHear ? 'Listen — then say it after me.' : 'Here it is. Read it aloud after me, the way the guide says.', { aside: p.means ? `“${p.means}”` : '' });
+    // (heard again from the keys too: the card's button is only the mouse's)
+    let line = canHear ? 'Listen — then say it after me.' : 'Here it is. Read it aloud after me, the way the guide says.';
+    for (let again = 0; ; again++) {
+      const r = await ctx.say(line, { aside: p.means ? `“${p.means}”` : '', replies: canHear && again < 6 ? ['Go on', 'Hear it again'] : null });
+      if (r !== 1) break;
+      speak(p.text, { lang });
+      line = 'Once more. Say it after me.';
+    }
   } finally {
     hidePhrase();
   }
@@ -319,14 +353,17 @@ export async function runSpeak(ctx, p) {
       // heard: the microphone, in the room's language
       hush();
       heardLine('Listening…');
-      const heard = await ctx.hands(() => hearOnce({ lang, seconds: 6, onInterim: (w) => heardLine(`“${w}”`) }));
+      // (a line in hand while the microphone listens: Esc, or the Leave button, ends the lesson at once — a
+      // narrator's line, so it is never read aloud into the microphone)
+      const listening = hearOnce({ lang, seconds: 6, onInterim: (w) => heardLine(`“${w}”`) });
+      const heard = (await ctx.hands(() => ctx.t.say('', 'Listening…', { narrate: true, until: listening, hint: 'Say it now' }))) ?? { text: '', error: '' };
       if (heard.text && heardClose(heard.text, p.text)) {
         heardLine(`“${heard.text}” ✓`);
         sfx.questDone();
         await say(pick(['That’s it — I understood you perfectly.', 'Good! That was clear.', 'Yes — that’s how it sounds.']));
         return;
       }
-      heardLine(heard.text ? `I heard: “${heard.text}”` : heard.error || 'I didn’t catch anything.');
+      heardLine(heard.text ? `I heard: “${heard.text}”` : heard.error.replace(/,? or type(?: it)?(?: instead)?\.$/, '.').replace(/\s*Type [^.]*\.$/, '') || 'I didn’t catch anything.');
       line = heard.text ? 'Close. Try it once more — slowly.' : heard.error ? 'The microphone isn’t working just now. Say it aloud anyway, then tell me.' : 'I didn’t hear you. Try once more, a little louder.';
     }
     await say('Good effort. Keep saying it to yourself today.');
@@ -368,7 +405,25 @@ export async function runListen(ctx, x) {
   showPhrase({ text: x.text }, { lang, hidden: canHear, heading: canHear ? 'Listen' : 'Read it (no voice for this language on this device)' });
   try {
     if (canHear) speak(x.text, { lang });
-    const line = await untilRight(ctx.say, x);
+    // tried until right; "Hear it again" is a reply of its own (the keys' way to the card's button)
+    let tries = 0;
+    let line;
+    for (;;) {
+      const replies = canHear ? [...x.replies, 'Hear it again'] : x.replies;
+      const r = await ctx.say(x.ask, { replies });
+      if (canHear && r === x.replies.length) {
+        speak(x.text, { lang });
+        continue;
+      }
+      tries++;
+      if (r === x.right) {
+        sfx.questDone();
+        line = `${tries === 1 ? pick(PRAISE) : 'There it is.'} ${x.why ?? ''}`.trim();
+        break;
+      }
+      await ctx.say(tries === 1 ? 'Not quite. Listen once more.' : 'Not that one either — listen again.');
+      if (canHear) speak(x.text, { lang });
+    }
     // shown at the end, so he sees what he heard
     showPhrase({ text: x.text }, { lang, heading: 'You heard' });
     await ctx.say(line);

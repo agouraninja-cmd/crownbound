@@ -105,11 +105,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read card one',
-              ask: '“Study finds thousands of tenants evicted each year, but no group has raised the issue.” What is missing?',
+              ask: '“Study finds thousands of tenants evicted each year, but no group has raised the issue.” Which part of a social problem is missing?',
               replies: [
-                'An objective condition',
-                'A government plan',
-                'Concern: no one has yet noticed and named it',
+                'The objective condition: the evictions are real and counted',
+                'Proof that any tenant was harmed',
+                'The subjective concern: no one has yet noticed and named it',
               ],
               right: 2,
               why: 'The condition is real and measured. Without anyone calling attention to it, it has not become a social problem yet. Claims-makers are the missing piece.',
@@ -180,7 +180,7 @@ export const LESSONS = [
             'Begin with the condition: drunk driving caused deadly crashes long before it was seen as a social problem.',
             'Then the claims-maker (Candace Lightner and MADD, 1980), a stage such as mobilization, and the result: the drinking age of 21 and the .08 limit.',
           ],
-          solution: 'Drunk driving caused deadly crashes for decades, but it was often treated as an accident or a private matter. In 1980 Candace Lightner founded Mothers Against Drunk Driving after her daughter was killed, which moved the issue into mobilization. Media attention and experts made it legitimate, and then states acted. They raised the drinking age to 21 and set a .08 limit. Those laws are the official plan and its implementation.',
+          solution: 'Drunk driving caused deadly crashes for decades, but it was often treated as an accident or a private matter. Media attention and experts made it a legitimate concern. In 1980 Candace Lightner founded Mothers Against Drunk Driving after her daughter was killed, which moved the issue into mobilization. Then states acted: they raised the drinking age to 21 and set a .08 limit. Those laws are the official plan and its implementation.',
           review: 'A good answer shows both parts of a social problem, the real harm and the growing concern, names a claims-maker, uses a stage correctly, and ends with the policy response.',
           after: 'That is the whole arc in a paragraph: a condition, a claims-maker, a movement, a law.',
         },
@@ -229,7 +229,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with a number. The federal minimum wage is $7.25 an hour, and has been since 2009. States and cities can set higher ones, and many do.' },
+      { say: 'Start with a number. The federal minimum wage is $7.25 an hour, unchanged since 2009 (check the current rate). Many states and cities set higher ones.' },
       {
         say: 'What does it add up to? Work it out with me.',
         board: {
@@ -653,7 +653,7 @@ export const LESSONS = [
             'Worked: EITC (more work, less poverty); Housing First',
             'Did not: Scared Straight (made things worse); D.A.R.E.',
             'Mixed: Head Start (test gains fade; later benefits debated)',
-            'Expanded child credit (2021): poverty fell, rose after it ended',
+            'Expanded child credit (2021): child poverty fell, then rose',
           ],
         },
       },

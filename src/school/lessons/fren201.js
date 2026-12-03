@@ -40,7 +40,7 @@ export const LESSONS = [
       },
       { say: 'The passé composé is built from two pieces. The first is avoir in the present, which you already know. The second is a past participle.' },
       {
-        say: 'Avoir changes with the subject. The participle never changes here. Learn the six forms of the helper as one block.',
+        say: 'Avoir changes with the subject. The participle stays as it is. Learn the six forms of the helper as one block.',
         board: {
           title: 'Passé composé = avoir + participle',
           lines: [
@@ -111,7 +111,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which sentence says “I have not finished yet”?',
-          replies: ['Je n’ai pas fini encore.', 'Je n’ai pas encore fini.', 'Je ne finis encore pas.'],
+          replies: ['Je n’ai fini pas encore.', 'Je n’ai pas encore fini.', 'Je ne finis encore pas.'],
           right: 1,
           why: 'Encore slips between the helper and the participle: je n’ai pas encore fini. Words like déjà and encore sit before the participle, not after it.',
         },

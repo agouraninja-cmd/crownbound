@@ -439,7 +439,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Counselors follow the American Counseling Association’s code, social workers the NASW’s. They share these values, and state licensing laws add rules.' },
+      { say: 'Counselors follow the American Counseling Association’s code, social workers the NASW’s. They share similar values, and state laws add rules.' },
       { say: 'Informed consent comes first. Before starting, the client hears what to expect, the risks and benefits, and fees.' },
       { say: 'They also hear how records are kept and the limits of confidentiality. Then they choose.' },
       { say: 'Confidentiality is the default: what you tell a helper stays with the helper. It belongs to the client, who can sign a release to share it.' },
@@ -530,12 +530,12 @@ export const LESSONS = [
       },
       { say: 'Now boundaries. They keep the relationship about the client. A dual relationship (friend, boss, business partner, lover) blurs that line.' },
       {
-        say: 'Professional codes bar romance with clients, and set long waits after therapy ends.',
+        say: 'Professional codes bar romance with clients, and most treat it as off limits for years after therapy ends. Read your own code.',
         board: {
           title: 'Keeping boundaries',
           lines: [
             'Keep sessions about the client, not you',
-            'No business deals with clients; no gifts of value',
+            'No business deals with clients; be careful with gifts',
             'Agreed times and places; start and end on time',
             'Careful with social media and friend requests',
             'Self-disclose only if it serves the client',
@@ -743,7 +743,7 @@ export const LESSONS = [
         },
       },
       { say: 'Outputs are not outcomes. Fifty students at a workshop is an output. Feeling less alone a month later is an outcome. That is what counts.' },
-      { say: 'Real examples: gatekeeper trainings that teach ordinary people to spot warning signs, peer support groups, crisis lines like 988.' },
+      { say: 'Real examples: gatekeeper trainings that teach ordinary people to spot warning signs, peer support groups, school coping-skills classes.' },
       { say: 'Evidence varies from program to program, so each one should be evaluated.' },
       {
         solve: {

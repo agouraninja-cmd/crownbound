@@ -590,7 +590,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson of the unit, and it covers two big questions: why do people quit exercise, and how do groups of people turn into teams?',
+        say: 'Last lesson of the class, and it covers two big questions: why do people quit exercise, and how do groups of people turn into teams?',
         board: {
           title: 'Lesson 4: Adherence and Team Dynamics',
           lines: [
@@ -663,7 +663,7 @@ export const LESSONS = [
             'TASK cohesion: we are committed to the same goal',
             'SOCIAL cohesion: we like and trust each other',
             'Both are linked to better performance',
-            'Task cohesion is the stronger link',
+            'Commitment to the task matters most',
             'Success also builds cohesion: it works both ways.',
           ],
         },
@@ -673,7 +673,7 @@ export const LESSONS = [
           ask: 'A team’s players are close friends but argue about what the team is even trying to achieve. Which kind of cohesion is weak?',
           replies: ['Social cohesion', 'Task cohesion', 'Neither', 'Both'],
           right: 1,
-          why: 'The friendships are strong, so social cohesion is fine. They do not share a goal, so task cohesion is low. That is the one most tied to performance.',
+          why: 'The friendships are strong, so social cohesion is fine. They do not share a goal, so task cohesion is low. A shared goal is what drives performance; liking each other is not enough.',
         },
       },
       { say: 'And a danger. Social loafing is the tendency to put in less effort in a group than alone. Ivan Steiner’s formula for it is simple.' },

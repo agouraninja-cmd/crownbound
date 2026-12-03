@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with two friends. The first is sad for two weeks after her father dies. Is she ill? Almost everyone says no. Grief is not a disorder.' },
+      { say: 'Start with two friends. The first is sad for two weeks after her father dies. Is she ill? Almost everyone says no. Ordinary grief is not a disorder.' },
       { say: 'The second has been sad for two weeks and nothing happened. She can’t get out of bed and has stopped answering texts. Different. Hold on to why.' },
       {
         say: 'Clinicians need a way to tell the ordinary pain of life from a condition that needs care. Here is the manual’s idea, in short.',
@@ -202,7 +202,7 @@ export const LESSONS = [
     homework: {
       deed: 'Rewrite five stigmatizing phrases about mental illness in respectful words',
       how: 'Collect five phrases you have heard (from friends, jokes, news, shows). Write each one, then a respectful, accurate version, such as “a person with bipolar disorder.” Then read the NIMH page on mental illness and add one fact that surprised you.',
-      link: 'https://www.nimh.nih.gov/health/topics/mental-health-information',
+      link: 'https://www.nimh.nih.gov/health/statistics/mental-illness',
     },
   },
 
@@ -285,7 +285,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'After two sudden attacks, Dana has spent two months avoiding highways and the gym, afraid of a third. Which condition fits best?',
+          ask: 'After a few sudden attacks, Dana has spent two months avoiding highways and the gym, afraid of another. Which condition fits best?',
           replies: ['Specific phobia of highways', 'Panic disorder', 'Generalized anxiety disorder', 'Social anxiety disorder'],
           right: 1,
           why: 'Recurrent unexpected attacks followed by a month or more of fear of more attacks and avoidance is panic disorder. A phobia would have a single trigger from the start.',
@@ -433,7 +433,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting the symptom cards',
           at: 0,
-          intro: 'Come to the demonstration table. Priyanka has six symptom cards. Sort them into their groups.',
+          intro: 'Come to the demonstration table. Priyanka has six cards: four symptoms and two myths. Sort them out.',
           steps: [
             {
               do: 'Pick up card one',
@@ -458,7 +458,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the last three cards',
-              see: 'Card four: speech that jumps topics until it can’t be followed. Card five: “He is never violent.” Card six: “Treatment can’t help.” The first is disorganized speech. The last two are the myths.',
+              see: 'Card four: speech that jumps topics until it can’t be followed. Card five: “People with it are all dangerous.” Card six: “Treatment can’t help.” The first is disorganized speech. The last two are myths.',
             },
           ],
           record: 'In your own words: what is the difference between a hallucination and a delusion?',
@@ -590,7 +590,7 @@ export const LESSONS = [
           lines: [
             'CBT: change unhelpful thoughts and behaviors',
             'Exposure therapy: face fears in small steps',
-            'Trauma-focused therapies: prolonged exposure, CPT',
+            'Trauma-focused: prolonged exposure, cognitive processing',
             'DBT: skills for intense emotions',
             'Behavioral activation: schedule activity to lift mood',
           ],
@@ -698,14 +698,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Find the NNT',
-          prompt: 'In a made-up trial, 45 of 100 people given a new therapy improved, and 25 of 100 on a waiting list improved. What is the number needed to treat?',
-          answer: 5,
+          prompt: 'In a made-up trial, 35 of 100 people given a new therapy improved, and 25 of 100 on a waiting list improved. What is the number needed to treat?',
+          answer: 10,
           hints: [
-            'Turn each group into a fraction: 45 of 100 is 0.45, and 25 of 100 is 0.25. Subtract.',
-            'The difference is 0.20. NNT is 1 divided by that difference.',
+            'Turn each group into a fraction: 35 of 100 is 0.35, and 25 of 100 is 0.25. Subtract.',
+            'The difference is 0.10. NNT is 1 divided by that difference.',
           ],
-          solution: '0.45 − 0.25 = 0.20. NNT = 1 ÷ 0.20 = 5. You treat five people for one extra to improve who would not have on the waiting list.',
-          after: 'Five. A lower NNT means a stronger effect, and it ignores nothing the percentages hid.',
+          solution: '0.35 − 0.25 = 0.10. NNT = 1 ÷ 0.10 = 10. You treat ten people for one extra to improve who would not have on the waiting list.',
+          after: 'Ten. A lower NNT means a stronger effect, so ten is a modest one. It also shows what a bare percentage can hide.',
         },
       },
       { say: 'Be wary of one small study, of results funded by the maker and never repeated, and of headlines. Look for reviews that pool many trials.' },
@@ -722,7 +722,7 @@ export const LESSONS = [
           why: 'Small studies can be useful, but with no comparison group you cannot tell treatment from time, expectation or chance. A randomized comparison is the fix.',
         },
       },
-      { say: 'Treatment helps most people who get it, and recovery is common. You hold the thread now: define, recognize, treat, test. Be the friend who knows it.' },
+      { say: 'Treatment helps many people who get it, and recovery is common. You hold the thread now: define, recognize, treat, test. Be the friend who knows it.' },
       { note: { prompt: 'Write one question you would ask before trusting a news story that says a new treatment works.', example: 'Was there a comparison group, and how many people were in the study?' } },
       { pause: PAUSE },
     ],
@@ -760,15 +760,15 @@ export const EXAM = [
     why: 'Unusual alone is not disordered. The definition needs distress or impairment, and a pattern shared by a culture is not a symptom.',
   },
   {
-    ask: 'A patient reports panic-like episodes with a racing heart and sweating. Which step should come before an anxiety diagnosis?',
+    ask: 'Researchers assign people to a treatment group or a comparison group by lottery. What is the main reason for using a lottery?',
     replies: [
-      'Starting medication right away',
-      'Telling the patient it is all in their head',
-      'Waiting to see if it gets worse',
-      'Checking for medical causes such as thyroid problems, medication effects or caffeine',
+      'To make sure no one drops out',
+      'To make the trial cheaper to run',
+      'To keep the therapists happy',
+      'So the groups are alike on average, and a difference can be credited to the treatment',
     ],
     right: 3,
-    why: 'Several medical conditions and substances mimic anxiety. Ruling them out is a standard step in any diagnosis.',
+    why: 'Random assignment spreads age, severity and motivation evenly across the groups. A gap in results can then be credited to the treatment.',
   },
   {
     ask: 'Which description fits a personality disorder?',
@@ -848,9 +848,9 @@ export const EXAM = [
     why: 'SSRIs often need weeks to work. Stopping suddenly or changing dose alone can be harmful; the prescriber can adjust the plan.',
   },
   {
-    ask: 'In a trial, 50 of 100 people on a new treatment improved and 30 of 100 on a waiting list improved. What is the number needed to treat?',
-    replies: ['5', '2', '20', '0.2'],
+    ask: 'In a trial, 55 of 100 people on a new treatment improved and 30 of 100 on a waiting list improved. What is the number needed to treat?',
+    replies: ['4', '25', '2.5', '0.25'],
     right: 0,
-    why: 'The difference is 0.50 − 0.30 = 0.20. NNT = 1 ÷ 0.20 = 5: treat five people for one extra improvement.',
+    why: 'The difference is 0.55 − 0.30 = 0.25. NNT = 1 ÷ 0.25 = 4: treat four people for one extra improvement.',
   },
 ];

@@ -615,7 +615,9 @@ export function createPeak(def) {
 
     function dispose() {
       for (const H of hallsBuilt) H.dispose();
+      const allLights = new Set([roomLight, ...lights]);
       scene.traverse((o) => {
+        if (o.isLight) allLights.add(o); // (the sky's key light among them: its 2048² shadow map is freed only by its dispose())
         o.geometry?.dispose?.();
         o.skeleton?.dispose?.();
         const m = o.material;
@@ -626,7 +628,7 @@ export function createPeak(def) {
           m.dispose();
         }
       });
-      for (const l of [roomLight, ...lights]) l.dispose?.();
+      for (const l of allLights) l.dispose?.();
       scene.clear();
       colliders.length = spots.length = boxes.length = people.length = 0;
     }

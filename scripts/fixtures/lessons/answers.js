@@ -71,6 +71,12 @@ export const SOLVED = [
   ['3', SPEED, true],
   // a number among the other spellings counts as a number
   ['3/4', SHARE, true],
+  // a mixed number is the one number it is — never 11/2 for "1 1/2"
+  ['1 1/2', { answer: 1.5, unit: 'cups' }, true],
+  ['1-1/2 cups', { answer: 1.5, unit: 'cups' }, true],
+  ['1½', { answer: 1.5, unit: 'cups' }, true],
+  ['-2 3/4', { answer: -2.75 }, true],
+  ['1 1/2', { answer: 5.5 }, false],
   ['.75', SHARE, true],
   ['6/8', SHARE, true],
   ['0.7', SHARE, false],
@@ -162,5 +168,6 @@ export const TRANSLATED = [
   ['안녕 하세요', ANNYEONG, true],
   ['annyeong haseyo', ANNYEONG, true],
   ['Привет!', PRIVET, true],
+  ['\u200Fمرحبا', MARHABA, true], // a right-to-left mark a phone's keyboard put in, unseen
   ['Privet', PRIVET, true],
 ];

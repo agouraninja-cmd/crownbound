@@ -175,6 +175,7 @@ export function hearOnce({ lang = null, seconds = 6, onInterim = () => {} } = {}
   return new Promise((resolve) => {
     let problem = '';
     let settled = false;
+    let timer = 0; // (declared first: listen() may finish at once — no recognizer, or one that will not start)
     const finish = (text) => {
       if (settled) return;
       settled = true;
@@ -182,7 +183,7 @@ export function hearOnce({ lang = null, seconds = 6, onInterim = () => {} } = {}
       resolve({ text: text ?? '', error: text ? '' : problem });
     };
     const h = listen({ lang, continuous: false, onInterim, onError: (w) => (problem = w), onFinal: finish });
-    const timer = setTimeout(() => h.stop(), seconds * 1000);
+    if (!settled) timer = setTimeout(() => h.stop(), seconds * 1000);
   });
 }
 

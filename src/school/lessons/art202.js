@@ -111,7 +111,7 @@ export const LESSONS = [
         lab: {
           title: 'Armature, masses and a joint',
           at: 0,
-          intro: 'Come to the demonstration table. Two lengths of wire, a wooden base and a block of oil-based clay are laid out. We will build a little figure.',
+          intro: 'Come to the demonstration table. Wire, a wooden base, and oil-based and water-based clay are laid out. Let’s build a little figure.',
           steps: [
             {
               do: 'Twist the wire into a standing figure',
@@ -177,7 +177,7 @@ export const LESSONS = [
           title: 'How tall to make the mug',
           prompt: 'You want a mug that is 4 inches tall after firing. Your clay shrinks about 10 percent from wet to fired. How tall should you make it, in inches?',
           answer: 4.44,
-          tolerance: 0.05,
+          tolerance: 0.02,
           unit: 'inches',
           hints: [
             'Fired size is 90 percent of the wet size, so wet × 0.90 = 4.',
@@ -550,7 +550,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Potters plan their clay like cooks plan flour. A box of clay is 25 pounds. Four mugs at 1.25 pounds each take 5 pounds, so a box makes 20 mugs.',
+        say: 'Potters plan clay like cooks plan flour. A common box holds 25 pounds. Four mugs at 1.25 pounds each take 5 pounds, so a box makes 20 mugs.',
       },
       {
         solve: {

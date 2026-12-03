@@ -20,7 +20,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to the work. I ran scenes for twenty years. The scene is never the same again once someone walks through it, so everything starts with how we enter.',
+        say: 'Welcome to the work. I ran scenes for twenty years. A scene is never the same once someone walks through it, so it all starts with how we enter.',
         board: {
           title: 'CJ 302 · Lesson 1: The scene',
           lines: [
@@ -46,8 +46,8 @@ export const LESSONS = [
         },
       },
       { say: 'Be honest in your notes. If you moved something to reach an injured person, write it down. A clean admission helps a case. A hidden change harms it.' },
-      { say: 'Securing means a boundary. Tape marks a perimeter, and you draw it bigger than you think you need. It is easy to shrink a perimeter later and hard to un-trample one.' },
-      { say: 'Next, a scene log. One officer at the edge writes down everyone who enters, with the time in and out. That list answers the defense\'s question: who was in there?' },
+      { say: 'Securing means a boundary. Tape marks a perimeter, and you draw it wider than you think. It is easy to shrink one later and hard to un-trample it.' },
+      { say: 'Next, a scene log. One officer at the edge writes down everyone who enters, with times in and out. It answers the defense: who was in there?' },
       {
         check: {
           ask: 'An officer arrives and finds a victim who is still breathing. What comes before preserving the scene?',
@@ -61,10 +61,10 @@ export const LESSONS = [
           why: 'Saving a life comes before preserving evidence. Whatever the officer changes, such as moving something, goes in the notes.',
         },
       },
-      { say: 'There is a principle behind all of this. Edmond Locard, a French investigator, held that every contact leaves a trace. A person takes something from a scene and leaves something behind.' },
-      { say: 'That is why we keep out. Every extra person adds their own traces and can carry away the real ones. Locard\'s principle is the reason for the perimeter.' },
+      { say: 'A principle sits behind this. Edmond Locard, a French investigator, held that every contact leaves a trace: you take something and leave something.' },
+      { say: 'That is why we keep out. Every extra person adds their own traces and may carry away the real ones. It is the reason for the perimeter.' },
       {
-        say: 'Now the law. Police need a warrant, consent or an emergency to enter a private place. In Mincey v. Arizona in 1978, the Court rejected a general murder-scene exception.',
+        say: 'Now the law. Police need a warrant, consent or an emergency to enter a private place. Mincey v. Arizona (1978): no general murder-scene exception.',
         board: {
           title: 'Entering a scene',
           lines: [
@@ -89,7 +89,7 @@ export const LESSONS = [
       },
       { say: 'A scale is just a ruler placed beside the item, on the same plane. It lets anyone measure the object from the photograph later.' },
       {
-        say: 'A sketch is drawn to show where things are. Measure from fixed points, like two walls, and note a north arrow. Triangulation fixes any spot by two distances.',
+        say: 'A sketch shows where things are. Measure from fixed points, like two walls, and note a north arrow. Two distances fix any spot: triangulation.',
         board: {
           title: 'The sketch',
           lines: [
@@ -220,7 +220,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'The scene is recorded. Now we pick things up. This is where careless work does the most harm, because you can ruin evidence in a second and never get it back.',
+        say: 'The scene is recorded. Now we pick things up. Careless work does the most harm here: you can ruin evidence in a second and never get it back.',
         board: {
           title: 'CJ 302 · Lesson 2: Evidence',
           lines: [
@@ -274,9 +274,22 @@ export const LESSONS = [
         },
       },
       { say: 'Keep it clean. Wear gloves, and change them between items. Do not talk, sneeze or cough over evidence, because DNA travels on the smallest droplets.' },
-      { say: 'Also collect a reference sample. To compare a stain to a suspect you need a known sample, like a swab from the victim, or fingerprints from people who live there.' },
+      { say: 'Also collect a reference sample. To compare a stain to a suspect you need a known sample, such as a victim\'s swab or the residents\' fingerprints.' },
       {
-        say: 'Digital evidence follows the same ideas: record, protect, do not change. Phones and computers hold evidence that can be erased remotely or altered by turning on.',
+        check: {
+          ask: 'An evidence tech sneezes while holding a bagged swab open, then continues. What is the main risk?',
+          replies: [
+            'None: swabs are sturdy',
+            'Her DNA may contaminate the sample',
+            'The swab will dry out too slowly',
+            'The label will fade',
+          ],
+          right: 1,
+          why: 'DNA travels on the smallest droplets. Her DNA could mix with the sample and mislead the lab, which is why collectors wear masks and keep samples closed.',
+        },
+      },
+      {
+        say: 'Digital evidence follows the same ideas: record, protect, do not change. Phones can be wiped remotely or altered by switching them on.',
         board: {
           title: 'Digital devices',
           lines: [
@@ -299,7 +312,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A court needs the item to be what the prosecutor says it is. Chain of custody is how that is shown. A small gap may not ruin the evidence, but it makes it easier to attack.' },
+      { say: 'A court needs the item to be what the prosecutor says it is. Chain of custody shows that. A small gap may not ruin it, but it invites attack.' },
       {
         lab: {
           title: 'Bagging and logging at the evidence bench',
@@ -400,7 +413,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Now the lab. Television makes forensic tests look like magic. Real ones are careful, slow and limited. Today you learn both what they show and what they do not.',
+        say: 'Now the lab. Television makes forensic tests look like magic. Real ones are careful, slow and limited. Learn what they show, and what they do not.',
         board: {
           title: 'CJ 302 · Lesson 3: Forensic tests',
           lines: [
@@ -423,8 +436,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The pattern only narrows things. The comparison itself rests on small details inside the ridges: where a ridge ends, or splits in two. Examiners compare those points.' },
-      { say: 'Prints left at scenes are latent, meaning hidden. We reveal them with powder, with fumes of superglue, or with chemicals on paper. They are usually partial and smudged.' },
+      { say: 'The pattern only narrows things. Comparison rests on small details in the ridges, such as where one ends or splits. Examiners compare those points.' },
+      { say: 'Prints left at scenes are latent, meaning hidden. We develop them with powder, superglue fumes or chemicals. They are usually partial and smudged.' },
       {
         say: 'Examiners follow a method called ACE-V. A computer system can suggest candidates, but a trained person decides.',
         board: {
@@ -484,8 +497,8 @@ export const LESSONS = [
           after: 'Right. The pattern is only the sorting step. Identification comes from the fine details, and from the checks.',
         },
       },
-      { say: 'Errors do happen. In 2004 the FBI wrongly matched a latent print from the Madrid train bombing to an American lawyer, Brandon Mayfield. It was corrected.' },
-      { say: 'A 2009 National Academy of Sciences report said many pattern-matching methods needed stronger scientific testing. The field has been working on that since.' },
+      { say: 'Errors do happen. In 2004 the FBI wrongly matched a print from the Madrid train bombing to an American lawyer, Brandon Mayfield. It was corrected.' },
+      { say: 'A 2009 National Academy of Sciences report said many pattern-matching methods needed stronger scientific testing. The field has worked on that since.' },
       {
         check: {
           ask: 'A computer search returns ten possible matches to a latent print. What is the right next step?',
@@ -511,8 +524,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'DNA was first used in a crime in England in the 1980s, in a murder case that also cleared an innocent man who had confessed. It has freed many wrongly convicted people since.' },
-      { say: 'But DNA has limits. It can show whose DNA is there. It cannot say when it was left, how it got there, or why. A person can leave DNA by touching a door a day before.' },
+      { say: 'DNA was first used in a crime case in England in the 1980s. It cleared an innocent man who had confessed. It has freed many others since.' },
+      { say: 'But DNA has limits. It shows whose DNA is there. It cannot say when it was left, how, or why. A person can leave DNA by touching a door a day earlier.' },
       {
         say: 'Mixtures make it harder: a sample from several people. And a tiny amount may come from innocent transfer, like a handshake, then a doorknob.',
         board: {
@@ -526,7 +539,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Other tests exist. A quick field test for drugs or blood is presumptive: it suggests. A lab test is confirmatory: it proves. Always ask which one you have.',
+        say: 'Other tests exist. A quick field test for drugs or blood is presumptive: it suggests. A lab test is confirmatory. Always ask which one you have.',
         board: {
           title: 'Presumptive vs confirmatory',
           lines: [
@@ -617,7 +630,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two different things get called questioning. An interview gathers information, usually from a witness or victim. An interrogation seeks answers from a suspect.',
+        say: 'Two things get called questioning. An interview gathers information, usually from a witness or victim. An interrogation questions a suspect.',
         board: {
           title: 'Interview vs interrogation',
           lines: [
@@ -629,7 +642,7 @@ export const LESSONS = [
         },
       },
       { say: 'The goal is the truth, not a confession. A confession that is false wrecks a case and, worse, can put the wrong person in prison.' },
-      { say: 'The law has two main rules. First, a statement must be voluntary. Second, if a person is in custody and being interrogated, police must give the Miranda warnings first.' },
+      { say: 'The law has two main rules. A statement must be voluntary. And a person in custody, being interrogated, must first get the Miranda warnings.' },
       {
         say: 'The Miranda warnings come from the Supreme Court in 1966. Both conditions must be true: custody and interrogation.',
         board: {
@@ -655,10 +668,10 @@ export const LESSONS = [
           why: 'Miranda applies to custodial interrogation. A person free to leave is not in custody, so the warnings are not required, though a voluntary rule still applies.',
         },
       },
-      { say: 'A statement can also be thrown out if it was not voluntary: if threats, promises or exhaustion overcame the person\'s will. Courts look at the whole situation.' },
-      { say: 'Police in the U.S. may lie about some things in interrogation, and courts have allowed it. But deception raises the risk of false confessions, and some states now limit it, especially for juveniles.' },
-      { say: 'In 1989, five teenagers confessed to a Central Park attack after long questioning. Their convictions were vacated in 2002 after DNA matched another man who confessed.' },
-      { say: 'Many states now require recording of serious custodial interrogations. A recording lets a judge and jury see exactly what happened. Check your state\'s rule.' },
+      { say: 'A statement can also be thrown out if it was not voluntary: threats, promises or exhaustion overcame his will. Courts look at the whole situation.' },
+      { say: 'In the U.S., courts have allowed police some deception. But it raises the risk of false confessions, and some states limit it for juveniles.' },
+      { say: 'In 1989, five teenagers confessed to a Central Park attack after long questioning. Convictions were vacated in 2002 when DNA matched another man.' },
+      { say: 'Many states now require recording serious custodial interrogations, so a judge and jury can see what happened. Check your state\'s rule.' },
       {
         say: 'Now witnesses. Memory is not a video. It is rebuilt each time and can be bent by a leading question or a suggestion, even without bad intent.',
         board: {
@@ -671,9 +684,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Investigators use a method called the cognitive interview. Help the witness picture the scene again, report everything even if it seems small, and recall in a different order.' },
-      { say: 'The British PEACE model is another approach: plan, engage and explain, account, closure, evaluate. It is built on gathering information, not pressing for a confession.' },
-      { say: 'Lineups matter too. Best practice is a blind administrator who does not know who the suspect is, fair fillers, and a statement of the witness\'s confidence right away.' },
+      { say: 'In the cognitive interview, the witness pictures the scene again, reports everything even if it seems small, and recalls it in a different order.' },
+      { say: 'The British PEACE model: plan, engage and explain, account, closure, evaluate. It gathers information rather than pressing for a confession.' },
+      { say: 'Lineups matter too. Best practice: a blind administrator who does not know the suspect, fair fillers, and the witness\'s confidence recorded at once.' },
       {
         lab: {
           title: 'Interviewing the witness',
@@ -745,7 +758,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last, the case file. It is where everything ends up, and it must be complete. Prosecutors and defense can see much of it, and a missing piece can sink a case.',
+        say: 'Last, the case file. Everything ends up there, and it must be complete. A missing piece can sink a case, and the defense can see much of it.',
         board: {
           title: 'The case file',
           lines: [
@@ -757,7 +770,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And it must be fair. Under Brady v. Maryland in 1963, the prosecution must disclose evidence that helps the accused. A good investigator saves it, even when it hurts the theory.' },
+      { say: 'It must also be fair. Under Brady v. Maryland (1963) the prosecution must disclose evidence that helps the accused. Keep it, even if it hurts.' },
       { say: 'This is the lesson of the whole class. A hunch is a place to start. The evidence, gathered carefully and recorded honestly, is what decides.' },
       {
         check: {
@@ -772,11 +785,17 @@ export const LESSONS = [
           why: 'Evidence that points elsewhere must be recorded and followed, and favorable evidence must be disclosed under Brady. Following the facts is the job.',
         },
       },
+      {
+        note: {
+          prompt: 'In your own words: what is the difference between a hunch and evidence, and why does the file need both kinds of fact?',
+          example: 'A hunch is a place to start. Evidence is what a court can check.',
+        },
+      },
       { pause: PAUSE },
-      { say: 'That is the class. Secure the scene, collect with care, know what the tests mean, and ask well. If you remember one thing: the evidence decides, not a hunch.' },
+      { say: 'That is the class: secure the scene, collect with care, know what tests mean, ask well. The evidence decides, not a hunch.' },
     ],
     recap: [
-      'An interview gathers information, usually from witnesses. An interrogation questions a suspect. Both must be lawful, and the goal is truth, not a confession.',
+      'An interview gathers information from witnesses. An interrogation questions a suspect. Both must be lawful, and the goal is truth, not a confession.',
       'Miranda warnings are needed for custodial interrogation. A statement must also be voluntary.',
       'Open questions, the cognitive interview and fair lineups produce better accounts than leading questions.',
       'The case file must be complete and fair, including evidence that helps the accused, which must be disclosed under Brady.',
@@ -810,13 +829,8 @@ export const EXAM = [
   },
   {
     ask: 'Why does the first officer keep the perimeter wide and the scene log strict?',
-    replies: [
-      'To slow the investigation down',
-      'To keep reporters away only',
-      'To please the defense lawyer',
-      'Because each person entering can add or remove traces',
-    ],
-    right: 3,
+    replies: ['Because each person entering can add or remove traces', 'To slow the investigation down', 'To keep reporters away only', 'To please the defense lawyer'],
+    right: 0,
     why: 'Locard\'s principle says every contact leaves a trace. A wide perimeter and a log limit contamination and record who was there.',
   },
   {
@@ -860,7 +874,7 @@ export const EXAM = [
   },
   {
     ask: 'A fingerprint has ridges that curve around a center, with two deltas. Which pattern is it?',
-    replies: ['Loop', 'Arch', 'Whorl', 'Tented loop only'],
+    replies: ['Loop', 'Arch', 'Whorl', 'A ridge ending'],
     right: 2,
     why: 'Circular ridges with two deltas are a whorl. Loops have one delta and arches have none.',
   },

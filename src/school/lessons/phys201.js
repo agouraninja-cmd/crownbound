@@ -808,8 +808,8 @@ export const EXAM = [
   },
   {
     ask: 'Two speakers play the same tone. You stand where the distance to one is exactly half a wavelength longer than to the other. What do you hear?',
-    replies: ['A louder sound', 'The same loudness as one speaker', 'A much quieter sound, near silence', 'A higher pitch'],
-    right: 2,
+    replies: ['A much quieter sound, near silence', 'A louder sound', 'The same loudness as one speaker', 'A higher pitch'],
+    right: 0,
     why: 'A path difference of half a wavelength puts crest on trough, so the waves cancel. This is destructive interference.',
   },
   {
@@ -838,8 +838,8 @@ export const EXAM = [
   },
   {
     ask: 'You add 2000 J of heat to 1.0 kg of a metal with c = 500 J/(kg·K). By how many kelvins does its temperature rise?',
-    replies: ['1000 K', '0.25 K', '4.0 K', '40 K'],
-    right: 2,
+    replies: ['1000 K', '0.25 K', '40 K', '4.0 K'],
+    right: 3,
     why: 'ΔT = Q ÷ (m c) = 2000 ÷ (1.0 × 500) = 4.0 K. Dividing by the mass and the specific heat, not multiplying, is the move here.',
   },
   {

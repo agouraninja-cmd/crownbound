@@ -570,9 +570,9 @@
 }
 #sc-solve h3 { margin: 0 0 6px; font-size: 21px; }
 #sc-solve .sc-solve-prompt { font-size: 17px; line-height: 1.4; }
-#sc-solve .sc-solve-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
+#sc-solve .sc-solve-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; } /* (a long unit wraps, leaving the box room on a phone) */
 #sc-solve input {
-  flex: 1;
+  flex: 1 1 130px;
   min-width: 0;
   font: inherit;
   font-size: 18px;
@@ -628,6 +628,26 @@
 #sc-roomcard .sc-roomcard-sub { font-size: 13px; letter-spacing: 1.2px; font-variant: small-caps; color: var(--sc-teal-dark); margin-bottom: 6px; }
 #sc-roomcard .sc-roomcard-text { font-size: 16px; line-height: 1.4; }
 #sc-roomcard .sc-roomcard-foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+
+/* in class the speech box can hold a long question and four long answers (a final test): on a small
+   or short screen its line and its replies scroll within it rather than run it off the top of the
+   screen (the box itself not: its name tab stands out over its top edge) */
+body:has(#sc-bar) #talk .talk-line { max-height: 28vh; overflow-y: auto; }
+body:has(#sc-bar) #talk .talk-answer { max-height: 42vh; overflow-y: auto; }
+@media (max-height: 560px) {
+  /* a short screen: the phrase card small and high, so the speech box under it (its replies) stays in sight */
+  #sc-phrase { top: 6px; padding: 6px 12px 8px; }
+  #sc-phrase .sc-phrase-text { font-size: 22px; margin: 2px 0; }
+  #sc-phrase .sc-phrase-say, #sc-phrase .sc-phrase-means { font-size: 14px; }
+  /* (its "Hear it again" is among the speech box's replies too, wherever there is a voice to hear it in) */
+  #sc-phrase .sc-btn { display: none; }
+  body:has(#sc-phrase) #talk .talk-line { min-height: 0; }
+  #sc-solve { top: 8px; max-height: calc(100vh - 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sc-phrase, #sc-roomcard, #sc-links, #sc-board, #sc-ask, .sc-overlay, .sc-sheet, .sc-mic.listening { animation: none; }
+  #sc-bar .sc-bar-fill { transition: none; }
+}
 
 /* ---------- the course catalogue across the ten peaks (notebook.js openCatalogue) ---------- */
 

@@ -489,7 +489,9 @@ initPanels(
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyM' || e.repeat) return;
   if (openPanelId() === 'map') closePanel();
-  else if (!isPanelOpen() && player.isEnabled()) openPanel('map');
+  // (not in class: his keys are his there, but the lesson goes on in the speech box, which a panel would lie
+  // over — its keys still live under it, and the Esc that rolled the map up would walk him out of the lesson too)
+  else if (!isPanelOpen() && player.isEnabled() && !inClass()) openPanel('map');
 });
 
 // N, at the university, opens his notebook (his notes, words, questions, homework
@@ -1772,7 +1774,17 @@ async function buildPeak(id, { ready = null } = {}) {
   p.peak ??= id; // (the Commons' place does not name itself)
   built[id] = p;
   touchPeak(id);
-  renderer.compile(p.scene, camera); // the shaders made now, behind the fade, not on the first frame there
+  // the shaders made now, behind the fade, not on the first frame there — his own body's among them
+  // (each peak has its own count of lights, and a material's program is made for the lights it is lit by)
+  const body = player.mesh.group;
+  const was = body.parent;
+  p.scene.add(body);
+  try {
+    renderer.compile(p.scene, camera);
+  } finally {
+    if (was) was.add(body);
+    else p.scene.remove(body);
+  }
   letGoOfPeaks();
   return p;
 }
@@ -1789,8 +1801,11 @@ function letGoOfPeaks() {
   for (let i = 0; builtOrder.length > keep && i < builtOrder.length; ) {
     const id = builtOrder[i];
     const p = built[id];
-    if (id === peak || p === away || typeof p?.dispose !== 'function') {
-      i++; // (kept: he is there, or it cannot be let go — the Commons, until it offers dispose)
+    // (kept: he is there; or it cannot be let go whole — the Commons, whose dispose() frees only its
+    // new halls and theater: the jungle, the two old halls, the library and the water would stay with
+    // the renderer, built again beside them each time it came back. The hub is kept instead.)
+    if (id === peak || p === away || id === 'commons' || typeof p?.dispose !== 'function') {
+      i++;
       continue;
     }
     try {
@@ -1816,6 +1831,7 @@ function enterPlace(id, p, from = null, setDown = null) {
   away = p;
   peak = p ? p.peak ?? 'commons' : null;
   if (p) touchPeak(peak);
+  promptFor = null; // (a spot of the place he has left must not be acted on before the first step here)
   seatedRoom = null;
   seatedAt = null;
   tray.length = 0;
@@ -2003,7 +2019,7 @@ function stepEdge(dt) {
 // the road an edge leads to, or null for no road
 function edgeRoad() {
   const { x, z } = player.pos;
-  if (place === 'campus') return (peak ?? 'commons') === 'commons' ? 'village' : null;
+  if (place === 'campus') return (peak ?? 'commons') === 'commons' && !onDeck(x, z) ? 'village' : null;
   const at = regionAt(x, z);
   if (at === 'village') {
     const r = Math.hypot(x, z) || 1;
@@ -2015,6 +2031,13 @@ function edgeRoad() {
     return Math.hypot(x - n.x, z - n.z) < 14 ? 'campus' : null;
   }
   return null;
+}
+// on a deck out over the drop — the sky dock, a bridge (a rect of the place's bound that holds the dock
+// or a sky gate): its end and the gangway's gap are a long drop, never the road down the mountain
+function onDeck(x, z) {
+  const marks = [away?.dock, ...(away?.bridges ?? []).map((b) => b.gate)].filter(Boolean);
+  const holds = (r, p, m = 0) => p.x >= r.minX - m && p.x <= r.maxX + m && p.z >= r.minZ - m && p.z <= r.maxZ + m;
+  return (away?.bound?.rects ?? []).some((r) => marks.some((k) => holds(r, k)) && holds(r, { x, z }, 0.5));
 }
 function edgeWords() {
   if (place === 'campus') return `The edge of ${peakName(peak ?? 'commons')}: a long drop. ${peakRoadsWords(peak ?? 'commons')}`;
@@ -2133,7 +2156,7 @@ function stepBridges() {
       continue;
     }
     if (!within) continue;
-    if (!player.isEnabled() || visiting || travelling || player.route || player.mode !== 'normal' || player.swimming) continue;
+    if (!player.isEnabled() || visiting || travelling || player.route || player.mode !== 'normal' || player.swimming || inClass() || talking()) continue; // (a talk or a class in hand is left first: no crossing out of it)
     crossBridge(b.to);
     return;
   }
@@ -2211,21 +2234,26 @@ async function boardBlimp(to = null) {
     return false;
   }
   travelling = true;
+  // the fare is paid (and saved): the save says he is bound for the far peak, so a reload in mid-air
+  // sets him down at its dock rather than keep his coins and leave him where he was
+  setWhereAmI('campus', to);
   player.setEnabled(false);
   player.route = null;
   showPrompt(null);
   orbitCam.unlock();
   fadeEl.classList.add('show');
-  const fl = blimpFlight(here, to, CONFIG.travel.blimp.seconds);
+  let fl = null;
   let p = null;
   try {
+    fl = blimpFlight(here, to, CONFIG.travel.blimp.seconds);
     p = await buildPeak(to, { ready: () => fl.painted });
     await fl.done;
     enterPlace('campus', p, 'campus', 'dock');
     await wait(120);
   } catch (e) {
     console.error('[peaks] the blimp could not land:', e);
-    fl.abort();
+    fl?.abort();
+    if (place === 'campus' && (peak ?? 'commons') === here) setWhereAmI('campus', here); // (not flown: the save keeps him where he stands)
     p = null;
   } finally {
     fadeEl.classList.remove('show');
@@ -2662,6 +2690,17 @@ function seatInRoom(room) {
   const i = c.seats.map((s, k) => [Math.hypot(s.x - player.pos.x, s.z - player.pos.z), k]).sort((a, b) => a[0] - b[0])[0][1];
   const seat = c.seats[i];
   return new Promise((resolve) => {
+    let settled = false;
+    const done = (v) => {
+      if (settled) return;
+      settled = true;
+      clearInterval(watch);
+      resolve(v);
+    };
+    // the walk given up (a movement key, or something in his way) and not sat: no seat — at once, not after the timeout
+    const watch = setInterval(() => {
+      if (!player.route && !(player.mode === 'desk' && seatedRoom === room)) done(false);
+    }, 200);
     player.leaveDesk?.();
     const floorY = c.y ?? player.pos.y;
     const solid = away.colliders.filter((k) => k.y0 === undefined || (k.y0 < floorY + 1.6 && k.y1 > floorY + 0.1));
@@ -2672,15 +2711,19 @@ function seatInRoom(room) {
       points = null;
     }
     player.walkRoute(points?.length ? points : [{ x: seat.x, z: seat.z }], () => {
+      if (settled) return; // (given up already: he is not sat down late, behind the class's back)
       const ok = player.sitAtDesk({ ...seat });
       if (ok) {
         seatedRoom = room;
         deskView();
       }
-      resolve(ok);
+      done(ok);
     }, { yields: true });
     // (a movement key takes the walk back: then no seat)
-    setTimeout(() => resolve(player.mode === 'desk'), 20000);
+    setTimeout(() => {
+      if (!settled) player.route = null;
+      done(player.mode === 'desk' && seatedRoom === room);
+    }, 20000);
   });
 }
 
@@ -2802,7 +2845,8 @@ if (whereAmI() === 'hollin') {
   }
 } else if (whereAmI() !== 'village') {
   const at = whereAmI();
-  if (staminaSpent() || opening) setWhereAmI('village');
+  // (a place the game no longer knows — only 'campus' is a place beyond the one world — begins him at home, as it always did)
+  if (staminaSpent() || opening || at !== 'campus') setWhereAmI('village');
   else {
     travelling = true;
     player.setEnabled(false);
@@ -2814,7 +2858,7 @@ if (whereAmI() === 'hollin') {
       .catch((e) => {
         console.error('[travel] could not rebuild', at, left, e);
         if (left === 'commons') throw e;
-        return begin('commons').then(() => setTimeout(() => toast(`${peakName(left)} can’t be reached just now, so you begin on the Commons. The blimp and the bridges will take you there.`, 'grim'), 1200));
+        return begin('commons').then(() => setTimeout(() => toast(CATALOGUE.CAMPUSES?.[left] ? `${peakName(left)} can’t be reached just now, so you begin on the Commons. The blimp and the bridges will take you there.` : 'The peak you were on can’t be reached just now, so you begin on the Commons.', 'grim'), 1200));
       })
       .catch((e) => {
         console.error('[travel] could not rebuild the Commons', e);

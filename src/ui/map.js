@@ -680,8 +680,10 @@ function drawPlan(view, info) {
 
 // ---------- the panel ----------
 
-function defaultCaption() {
-  return 'Hover over a place — or a peak of Highstrand — to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
+// peak: the peak of Highstrand he is on (the peaks' sheet is shown), else null (home's plan, as it always was)
+function defaultCaption(peak = null) {
+  if (peak) return 'Hover over a place, or a peak of Highstrand, to read about it. The road down the mountain leaves from the Commons; the bridges and the blimp join the peaks.';
+  return 'Hover over a place to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
 }
 
 // "you are here", over whichever place he is in
@@ -749,7 +751,7 @@ export function renderMap(body, info) {
           ${roadsHtml(info.travel)}
         </div>
       </div>
-      <div class="map-caption" id="map-caption">${defaultCaption()}</div>`;
+      <div class="map-caption" id="map-caption">${defaultCaption(peak)}</div>`;
     body.querySelectorAll('[data-go]').forEach((b) =>
       b.addEventListener('click', () => info.travel.go(b.dataset.go, b.dataset.how))
     );
@@ -760,7 +762,7 @@ export function renderMap(body, info) {
         if (notes[id]) caption.textContent = notes[id];
       });
       el.addEventListener('mouseleave', () => {
-        caption.textContent = defaultCaption();
+        caption.textContent = defaultCaption(peak);
       });
     });
     // a peak on the sheet: what is taught there, on hover or focus
@@ -768,7 +770,7 @@ export function renderMap(body, info) {
       const say = () => (caption.textContent = peakNote(el.dataset.peak));
       el.addEventListener('mouseenter', say);
       el.addEventListener('focus', say);
-      el.addEventListener('mouseleave', () => (caption.textContent = defaultCaption()));
+      el.addEventListener('mouseleave', () => (caption.textContent = defaultCaption(peak)));
     });
     body.querySelectorAll('[data-view]').forEach((b) =>
       b.addEventListener('click', () => {
