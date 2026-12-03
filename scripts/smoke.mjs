@@ -64,6 +64,7 @@ async function waitForServer() {
 
 const errors = [];
 let accountServer = null; // the `account` scenario's own account server
+const accountAsks = []; // …and every request made of it, in order
 try {
   await waitForServer();
   const browser = await puppeteer.launch({
@@ -576,6 +577,11 @@ try {
       log: () => {},
     });
     accountServer = http.createServer(async (req, res) => {
+      // (what was asked of the accounts, kept to be printed if the scenario fails)
+      const asked = `${req.method} ${req.url.replace('/api/account/', '')}`;
+      const from = /Mobile|iPhone/.test(req.headers['user-agent'] ?? '') ? 'phone' : 'game';
+      const t0 = Date.now();
+      res.on('finish', () => req.method !== 'OPTIONS' && accountAsks.push(`${new Date(t0).toISOString().slice(11, 23)} ${from} ${asked} → ${res.statusCode}`));
       if (!(await accounts.handle(req, res))) {
         res.statusCode = 404;
         res.end();
@@ -8806,7 +8812,12 @@ try {
         el.dispatchEvent(new Event('input', { bubbles: true }));
       }, text);
     const acct = (pg = page) => pg.evaluate(() => window.__game.account.status());
-    const syncGame = (pg = page) => pg.evaluate(() => window.__game.account.sync({ now: true }));
+    // (a sync already in hand answers a second one "not now", and with the poll
+    //  stilled nothing would ask again: it is waited out first)
+    const syncGame = async (pg = page) => {
+      await until(pg, () => window.__game?.account?.status().phase !== 'busy', null, 20000);
+      return pg.evaluate(() => window.__game.account.sync({ now: true }));
+    };
     const purse = (pg = page) =>
       pg.evaluate(() => {
         const st = window.__game.getState();
@@ -9119,6 +9130,7 @@ try {
     want(!!t14 && !t14.form && /real game/.test(t14.text) && !(await acct(other)).signedIn, `the test world offers an account (${JSON.stringify(t14)})`);
     await phoneCtx.close();
     await otherCtx.close();
+    if (errors.some((e) => e.startsWith('account:'))) console.log(`the last the accounts were asked:\n  ${accountAsks.slice(-45).join('\n  ')}`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));

@@ -4453,6 +4453,45 @@ headlessly; everything else covered by the regression suite below.
   lessons-check, counselor.node.mjs, campus-node.mjs and libui.node.mjs are all good.
   Details: "The East Road" under Noted decisions.
 
+- [x] Post-v2 — "The Pocket Board" (2026-12-03), the owner: "Create an IOS app for Crowboundbound task bored
+  so you can plan and mark different tasks completed from your phone connected to your actual crownbound
+  account and yes create a way for people to have a crownbound account that saves their game data."
+  **Accounts**: under Your Account in the settings (Esc), an email and a password make an account, and the
+  save is kept on the game's server as well as in the browser — sent a couple of seconds after anything
+  that matters changes, taken by a second computer that signs in, and a load begins on the account's
+  newer save. A recovery code, shown once, is the way back in (the game sends no email). If two places
+  each changed the save while apart he is shown both and chooses; nothing is blended. The vow is left
+  out unless ticked. Sign out and delete are there. **The phone's Quest Board**: a second page of the
+  build (https://agouraninja-cmd.github.io/crownbound/app/ — Safari, Share, Add to Home Screen) on that
+  same account: today and six days ahead, deeds set with a time, a length, a place and a virtue, moved,
+  taken down and marked done with a tick, Left Undone settled, the bounty and campaign posted and
+  claimed, the Epic moved along. What is done there is done in the game within half a minute by the
+  game's own rules — and a deed marked done on the phone lifts the game's lock on its time (asked every
+  five seconds while locked). **The iPhone app**: the same page wrapped natively (ios/, Capacitor 8) for
+  Xcode. No rule, reward or number changed; no saveVersion bump. New: server/accounts.js, server/store.js,
+  src/account/ (api, session, ops, sync), src/boot.js, src/ui/account.js, app/ + src/app/, public/app/,
+  ios/ + capacitor.config.json, vite.app.config.js, scripts/accounts-check.mjs, scripts/ops-check.mjs,
+  scripts/make-icons.mjs,
+  `CONFIG.account`. How to Play and CROWNBOUND-Guide.docx (rebuilt) tell of it.
+  Checks (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time): `npm run accounts-check`
+  (115 checks: the accounts behind a real http server and the three stores, Upstash against a stand-in),
+  `npm run ops-check` (45: every op of the phone's through state.js) and `npm run ai-check` all good. New
+  smoke scenario `account` — a game, a phone and a second computer, each a browser of its own, against the
+  real account server run in memory — passes. It failed once on its last step but one (the account deleted
+  from the phone) by a race in the scenario itself: a sync already in hand answered the scenario's own "not
+  now", and with the poll stilled nothing asked again; its helper now waits a sync in hand out, and it
+  passed twice running after. `settings`, `sage`, `lock` and the render pass on the final build; `quests`,
+  `tome`, `proving`, `intro`, `voices`, `spent`, `vow` and `rollover` passed earlier the same day, before
+  the server's last fixes and one line added to main.js (while a deed's lock is down the account is asked
+  every five seconds — `lock` and `account` cover it). A read-only security review of the server (an
+  agent) found six faults, all put right, each with its check. The board built by itself (`dist-app`) loads in headless Chromium (the door
+  shown, its service worker registered).
+  NOT LIVE, and not published from this session (it lives on PR #57): the accounts want an Upstash
+  database and its two values in Render first (Session notes), or every account is lost at the server's
+  next restart. NEVER TRIED: the iPhone project in Xcode or on a phone (no Mac here — it was generated,
+  never built), a real Upstash database, the live Render service, a real iPhone's Safari and Home Screen.
+  Not yet seen on the owner's screen. Details: "The Pocket Board" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
