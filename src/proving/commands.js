@@ -814,6 +814,25 @@ export const COMMANDS = [
     },
   },
   {
+    name: 'show',
+    group: 'The roads & Highstrand',
+    usage: 'show | show <id> | show stop',
+    about: `The Great Theater, on the Commons: what is on and what is next, a show started now (${CONFIG.theater.shows.map((s) => s.id).join(', ')}), or the one on the stage stopped.`,
+    run([word], game) {
+      const shows = game.shows?.();
+      if (!shows) fail('The Great Theater is on the Commons. “go commons” first.');
+      const said = (s) => `${s.title} (${s.what})`;
+      if (!word) {
+        const now = shows.now();
+        const next = shows.next();
+        return `${now ? `On now: ${said(now)}.` : 'The stage is dark.'}${next ? ` Next: ${said(next)}, ${next.when}.` : ''}`;
+      }
+      if (word === 'stop') return shows.stop() ? 'The show is stopped.' : 'Nothing is on.';
+      if (!shows.start(word)) fail(`Which show? ${CONFIG.theater.shows.map((s) => s.id).join(', ')}.`);
+      return `${said(shows.now())} begins now. “at theater” sets him down at its doors.`;
+    },
+  },
+  {
     name: 'horse',
     group: 'The roads & Highstrand',
     usage: 'horse | horse give [name] | horse take',

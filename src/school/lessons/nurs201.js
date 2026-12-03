@@ -76,7 +76,7 @@ export const LESSONS = [
       },
       { say: 'Note three things about a pulse: the rate, the rhythm (regular or not) and the strength (weak, normal or bounding).' },
       {
-        say: 'Blood pressure next. The top number, systolic, is the pressure as the heart squeezes. The bottom, diastolic, is the pressure as it rests between beats.',
+        say: 'Blood pressure next. The top number, systolic, is the pressure as the heart squeezes. The bottom, diastolic, is the pressure as it rests.',
         board: {
           title: 'Blood pressure by cuff',
           lines: [
@@ -101,9 +101,9 @@ export const LESSONS = [
           why: 'An undersized cuff reads high. Fix the equipment first, then judge the number. One reading, from the wrong cuff, tells you very little.',
         },
       },
-      { say: 'Now the thing that prevents more harm than any drug: clean hands. Germs travel from patient to patient on hands, and a nurse touches many patients a day.' },
+      { say: 'Now the thing that prevents more harm than any drug: clean hands. Germs travel from patient to patient on hands, and you touch many patients a day.' },
       {
-        say: 'There are two ways. Alcohol rub is quick and gentle on skin. Soap and water is needed when hands look dirty, and after caring for a patient with C. diff.',
+        say: 'Two ways. Alcohol rub is quick and gentle on skin. Soap and water is needed when hands look dirty, and after caring for a patient with C. diff.',
         board: {
           title: 'Hand hygiene',
           lines: [
@@ -249,7 +249,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So the goal is not rest. It is the most movement a patient can safely do, as soon as it is safe, within the provider’s orders and the patient’s limits.' },
+      { say: 'So the goal is not rest. It is the most movement a patient can safely do, as soon as it is safe, within the provider’s orders and their limits.' },
       {
         say: 'Now your own body. Before you move anyone, set yourself up. This is body mechanics, and it is a habit, not a trick.',
         board: {
@@ -263,7 +263,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Research from NIOSH suggests about 35 pounds as the most a person should lift by hand in patient handling. A patient is far over that, so use equipment.' },
+      { say: 'NIOSH research suggests about 35 pounds as the most a person should lift by hand in patient handling. A patient is far over that, so use equipment.' },
       {
         lab: {
           title: 'Feel the difference body mechanics makes',
@@ -304,7 +304,7 @@ export const LESSONS = [
           ask: 'You must move a heavy patient up in bed. Which is the safest approach?',
           replies: [
             'Stand at the foot and pull by the ankles',
-            'Raise the bed to hip height, lower the rail on your side, and use a slide sheet and a second person',
+            'Raise the bed to hip height, and use a slide sheet and a second person',
             'Lift under the arms by yourself, bending at the waist',
           ],
           right: 1,
@@ -317,7 +317,7 @@ export const LESSONS = [
           title: 'Common positions',
           lines: [
             'Supine: flat on the back',
-            'Lateral: on the side, tilted about 30° with a pillow behind the back',
+            'Lateral: on the side, tilted about 30°, pillow behind the back',
             'Prone: on the stomach',
             'Semi-Fowler’s: head up 30–45° · high Fowler’s: 60–90°',
             'Sit up to eat; sit high if short of breath',
@@ -452,7 +452,7 @@ export const LESSONS = [
       },
       { say: 'Let patients do what they can for themselves. A person washing their own face keeps their strength and their independence.' },
       { say: 'Mouth care counts too. Brushing keeps germs from being breathed into the lungs, which matters most for patients who cannot swallow well.' },
-      { say: 'Now the big danger in skin care: pressure injury. Pressure squeezes skin against bone, blood cannot reach it, and tissue can begin to die within hours.' },
+      { say: 'Now the big danger in skin care: pressure injury. Pressure squeezes skin against bone, blood cannot reach it, and tissue can die within hours.' },
       {
         say: 'Stages describe how deep it goes. Learn them in order, and know that a stage 1 injury is the one you want to catch.',
         board: {
@@ -470,7 +470,7 @@ export const LESSONS = [
         check: {
           ask: 'A red area over a patient’s heel turns white when you press it, then turns red again right away. What does that tell you?',
           replies: [
-            'It blanches, so it is a normal reaction to pressure and not stage 1. Relieve the pressure and watch it',
+            'It blanches, so it is not stage 1. Relieve the pressure and watch it',
             'It is a stage 3 pressure injury',
             'It is a stage 1 injury because it is red',
           ],
@@ -483,11 +483,10 @@ export const LESSONS = [
         board: {
           title: 'The Braden scale',
           lines: [
-            'Sensory perception · moisture · activity: each 1–4',
-            'Mobility · nutrition: each 1–4',
-            'Friction and shear: 1–3',
-            'Add them: the total runs from 6 to 23. Lower is worse',
-            '19–23 low · 15–18 mild · 13–14 moderate · 10–12 high · ≤9 very high',
+            'Sensory, moisture, activity, mobility, nutrition: each 1–4',
+            'Friction and shear: 1–3. Add all six: total 6 to 23',
+            'Lower is worse. 19–23: low risk · 15–18: mild',
+            '13–14: moderate · 10–12: high · 9 or less: very high',
           ],
         },
       },
@@ -629,7 +628,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Subjective is what the patient tells you: my stomach hurts. Objective is what you observe or measure: belly firm, pulse 112, grimacing. Chart both, labeled.' },
+      { say: 'Subjective is what the patient tells you: my stomach hurts. Objective is what you observe or measure: belly firm, pulse 112. Chart both, labeled.' },
       {
         check: {
           ask: 'Which of these is an objective entry?',
@@ -679,7 +678,7 @@ export const LESSONS = [
       },
       { say: 'A nursing diagnosis is not a medical diagnosis. The provider diagnoses pneumonia. The nurse may diagnose ineffective airway clearance and treat that.' },
       {
-        say: 'A case. Mr. Park, after surgery, rates his pain 7 of 10, grimaces and will not cough. That is assessment. The diagnosis: acute pain related to the incision.',
+        say: 'A case. After surgery, Mr. Park rates his pain 7 of 10, grimaces and will not cough. That is assessment. Diagnosis: acute pain from the incision.',
       },
       {
         say: 'A plan needs a goal you can check. Vague goals cannot be evaluated, and that is how care drifts.',
@@ -705,6 +704,7 @@ export const LESSONS = [
           why: 'It has a measure (3 or less) and a time (one hour). The second cannot be checked. The third is a nurse’s action, not a result for the patient.',
         },
       },
+      { say: 'Most charting errors are hurry, not ignorance. Chart right after you act, and look at the clock before you write a time.' },
       { say: 'Evaluation closes the loop. If his pain is still 7 an hour later, the plan did not work. Reassess, tell the provider, and change the plan.' },
       {
         lab: {

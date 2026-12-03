@@ -8707,7 +8707,7 @@ try {
 
     // the library: a hall's shelves (the Commons' library keeps its own halls' books — CS is Coppercrown's now)
     await toSpot('shelf:en:0');
-    want(/shelf/.test(await promptOffered()), 'no shelf offered');
+    want(/shel(f|ves)/.test(await promptOffered()), 'no shelf offered');
     await page.keyboard.press('KeyE');
     want(await until(() => /ENG 101/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the English shelves did not open on their books');
     await page.screenshot({ path: 'scripts/smoke-uni-book.png' });

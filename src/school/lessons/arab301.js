@@ -491,7 +491,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Good news: that ت stays on the page. The present is يتعلم, a يـ and then a تـ. Two small letters in a row at the front, يت, shout “Form V.”' },
+      { say: 'Good news: that ت stays on the page. The present is يتعلم, a يـ and then a تـ. Two small letters in a row at the front, يت, point to Form V.' },
       { phrase: { text: 'أَنَا أَتَعَلَّم الْعَرَبِيَّة', say: 'anā ataʿallam al-ʿarabiyya · a-NAA a-ta-ʿAL-lam al-ʿa-ra-BEE-ya', means: 'I am learning Arabic' } },
       {
         say: 'Form X begins with اِسْتَـ: اِسْتَفْعَلَ. It means to ask for, to look for, or to put to use.',
@@ -545,7 +545,7 @@ export const LESSONS = [
           ask: 'فَرِحَ means “he was glad.” What should فَرَّحَ mean?',
           replies: ['He asked to be glad', 'He was glad again', 'He made someone glad'],
           right: 2,
-          why: 'Form II is the cause pattern: farraḥa, “made glad.” “Asked to be glad” would be Form X, استفرح, and that is not a word.',
+          why: 'Form II is the cause pattern: farraḥa, “made glad.” “Asked to be glad” would be a Form X idea. The shadda never means that.',
         },
       },
       {

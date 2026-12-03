@@ -3011,6 +3011,7 @@ if (PROVING) {
     peak: () => (place === 'campus' ? peak ?? 'commons' : null),
     blimp: (to) => boardBlimp(to),
     peaks: () => ({ here: place === 'campus' ? peak ?? 'commons' : null, built: builtOrder.map((id) => ({ id, triangles: built[id]?.stats?.triangles ?? null })) }),
+    shows: () => away?.theater?.shows ?? null, // the Great Theater's programme, on the Commons (show <id>)
     horseChanged: () => {
       away?.setHorse?.(ownsHorse());
       horseChangedHere();

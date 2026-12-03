@@ -829,7 +829,7 @@ export const EXAM = [
       "Over the years, our organization has grown through hard work and dedication.",
       "Readers have long asked what we do.",
       "A new era is dawning.",
-      "RIVERTON — The Riverton Youth Soccer League opens spring sign-ups March 1 at the community center on Mill Road.",
+      "RIVERTON — Riverton Youth Soccer League opens spring sign-ups March 1 at the community center on Mill Road.",
     ],
     right: 3,
     why: "It gives who, what, when and where in the first line, with a dateline. The others are history, vague or empty.",
