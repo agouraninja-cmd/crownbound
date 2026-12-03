@@ -208,7 +208,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Mind the traps. Count only incremental cash flow. Include sales lost elsewhere, called cannibalization, and working capital tied up in stock." },
+      { say: "Mind the traps. Count only incremental cash flow. Include sales lost elsewhere, called cannibalization, and working capital tied up in inventory." },
       {
         say: "Here is a base case we will test all lesson. Copy it.",
         board: {
@@ -228,7 +228,7 @@ export const LESSONS = [
           at: 0,
           intro: "Come to the demonstration table. I have three dials for the base case: cash flow, cost and discount rate. We turn one at a time.",
           steps: [
-            { do: "Cut the yearly cash flow by 10%, to $270,000", see: "PV of inflows falls to $1,023,513. NPV drops to +$23,512, down $113,724 from the base." },
+            { do: "Cut the yearly cash flow by 10%, to $270,000", see: "PV of inflows falls to $1,023,512. NPV drops to +$23,512, down $113,724 from the base." },
             { do: "Raise the cost by 10%, to $1,100,000", see: "The cash flows do not change, so the NPV falls by exactly the extra $100,000, to +$37,236." },
             { do: "Raise the discount rate from 10% to 12%", see: "The annuity factor falls to 3.6048. PV of inflows is $1,081,433. NPV is +$81,433, down about $55,800." },
             {
@@ -379,7 +379,7 @@ export const LESSONS = [
           lines: [
             'Declaration: the board announces the dividend',
             'Ex-dividend date: buy on or after it, and you do not get it',
-            'Record date: who is on the books',
+            'Record date: who is on the books (U.S.: same day as ex-date)',
             'Payment date: the cash arrives',
           ],
         },
@@ -470,7 +470,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "If ROE is 12% and retention 70%, the firm can grow equity 8.4% a year without borrowing more or issuing stock. Pay out more and growth slows." },
+      { say: "If ROE is 12% and retention 70%, equity can grow 8.4% a year with no new stock and a steady debt ratio. Pay out more and it slows." },
       {
         check: {
           ask: "Which firm is most likely to pay no dividend at all?",
@@ -531,7 +531,7 @@ export const LESSONS = [
       { term: 'ex-dividend date', means: 'The first day a buyer no longer gets the dividend' },
       { term: 'payout ratio', means: 'Dividends divided by net income' },
       { term: 'retention ratio', means: 'The share of earnings the firm keeps: 1 − payout ratio' },
-      { term: 'sustainable growth', means: 'ROE times retention: growth without new outside money' },
+      { term: 'sustainable growth', means: 'ROE times retention: growth with no new stock and a steady debt ratio' },
     ],
     homework: {
       deed: 'Look up how three real companies pay out their cash',

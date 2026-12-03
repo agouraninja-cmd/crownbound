@@ -153,6 +153,7 @@ export const MANIFEST = {
   kin202: 4,
   kin203: 4,
   kin301: 4,
+  kin302: 4,
   kor101: 4,
   kor102: 4,
   kor103: 4,

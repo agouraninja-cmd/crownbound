@@ -72,7 +72,7 @@ export const LESSONS = [
       { say: 'Money is a lever too. Congress cannot order a drinking age, but it can tie highway funds to one. The Court allowed that in South Dakota v. Dole.' },
       {
         check: {
-          ask: 'Why are most states’ drinking ages 21 when Congress cannot just order it?',
+          ask: 'Why is the drinking age 21 in every state when Congress cannot just order it?',
           replies: ['The Constitution sets it at 21', 'Congress ties some highway money to the age', 'Each county set it by vote', 'The President ordered it'],
           right: 1,
           why: 'Since 1984, Congress has withheld part of a state’s federal highway money unless it sets the drinking age at 21. Money lets Congress influence what it cannot directly command.',
@@ -218,7 +218,7 @@ export const LESSONS = [
           title: 'Special jobs',
           lines: [
             'House: starts revenue bills, impeaches (a majority)',
-            'Senate: confirms nominees, approves treaties (two-thirds)',
+            'Senate: confirms nominees; treaties need two-thirds',
             'Senate: tries impeachments; two-thirds to convict',
             'No president has been removed by conviction',
           ],
@@ -233,7 +233,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The President is elected for four years and limited to two terms by the 22nd Amendment. He signs or vetoes bills and names officials.',
+        say: 'The President serves four years and is limited to two terms by the 22nd Amendment. The President signs or vetoes bills and names officials.',
         board: {
           title: 'The President',
           lines: [
@@ -586,9 +586,9 @@ export const LESSONS = [
             {
               do: 'Judge the lead',
               ask: 'What is the fair reading of A’s lead?',
-              replies: ['A is clearly ahead', 'Too close to call: the gap is inside the margin of error', 'B is actually ahead'],
+              replies: ['A is clearly ahead', 'Too close to call: the lead is within the margin of error', 'B is actually ahead'],
               right: 1,
-              why: 'A’s true share could be 48 and B’s 52, within the margin. A 4-point gap with a ±4 margin cannot confidently show who leads.',
+              why: 'A’s share could really be 48 and B’s 52, within the margin. The error on the gap itself is about twice as large, so a 4-point lead cannot show who is ahead.',
             },
             {
               do: 'Read the question wording',
@@ -655,7 +655,7 @@ export const LESSONS = [
             { name: 'Asks for the source or the records', uses: '\\b(source|records?|filings?|data|FEC)\\b', flags: 'i' },
             { name: 'Looks at the share of her total money', uses: '\\b(percent|share|fraction|total|out of)\\b', flags: 'i' },
             { name: 'Looks at votes or actions', uses: '\\b(vote|votes|voted|bill|bills)\\b', flags: 'i' },
-            { name: 'Does not treat the claim as proven', lacks: '\\b(proves|proof that|clearly corrupt)\\b', flags: 'i' },
+            { name: 'Does not treat the claim as proven', lacks: '\\b(proves (she|that|her)|clearly corrupt)\\b', flags: 'i' },
           ],
           hints: [
             'Where did the number come from? Federal filings are public.',

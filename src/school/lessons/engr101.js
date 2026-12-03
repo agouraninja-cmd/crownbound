@@ -62,7 +62,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. We will bridge a gap with one sheet of ordinary paper, and then change only its shape.',
           steps: [
-            { do: 'Lay a flat sheet across the gap', see: 'It sags in the middle and droops between the books. Set one small coin on it and the sheet folds through the gap.' },
+            { do: 'Lay a flat sheet across the gap', see: 'It sags in the middle and droops between the books. Add a few coins and the sheet folds down through the gap.' },
             { do: 'Fold the same sheet into accordion pleats', see: 'The pleated sheet spans the gap with a flat top and does not sag. You add coins one at a time and it carries a whole stack before it gives way.' },
             {
               do: 'Compare the two sheets',
@@ -285,7 +285,7 @@ export const LESSONS = [
           intro: 'Come to the testing machine. Maribel has a steel test bar in the grips and the screen ready. We will find out what "strong" can mean.',
           steps: [
             { do: 'Start the pull and watch the screen', see: 'A line climbs steadily as the bar stretches. Force goes up evenly with stretch, like a very stiff spring.' },
-            { do: 'Stop at 60 percent of the peak and release', see: 'The force falls back down the same line and the bar returns to exactly its original length. Nothing is damaged.' },
+            { do: 'Stop while the line is still straight and release', see: 'The force falls back down the same line and the bar returns to exactly its original length. Nothing is damaged.' },
             {
               do: 'Pull past the bend and release',
               ask: 'Where the line bends and flattens, the bar yields. When you release past that point, what happens?',
@@ -483,7 +483,7 @@ export const LESSONS = [
               right: 1,
               why: 'Divide the total mass by one washer\'s mass: 1,500 g ÷ 3.1 g ≈ 484. The other two answers are off by a factor of 20 and 10, which a sanity check would catch.',
             },
-            { do: 'Count the box by hand', see: 'You count 478 washers. The estimate of 484 was within about one percent, and it took one minute instead of ten.' },
+            { do: 'Count the box by hand', see: 'You count 478 washers. The estimate of 484 was within two percent, and it took one minute instead of ten.' },
           ],
           record: 'In your own words: why did weighing a small sample let you count a big pile?',
           after: 'Measure a few, scale to many. Factories count screws and coins this way every day.',
@@ -529,7 +529,7 @@ export const LESSONS = [
             'Volume = length × width × depth, in cubic meters.',
             '1.5 × 0.7 × 0.3 = 0.315 m³. Multiply by 1000 kg/m³.',
           ],
-          solution: 'Volume = 1.5 × 0.7 × 0.3 = 0.315 m³. Mass = 0.315 m³ × 1000 kg/m³ = 315 kg. Sanity check: that is about four people\'s weight, which is why upstairs floors are built to carry it.',
+          solution: 'Volume = 1.5 × 0.7 × 0.3 = 0.315 m³. Mass = 0.315 m³ × 1000 kg/m³ = 315 kg. Sanity check: that is about the weight of four or five people, so a full tub is a real load on a floor.',
           after: 'Over three hundred kilograms. An estimate like this tells you right away whether a floor, a cart or a rope can cope.',
         },
       },
@@ -537,7 +537,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain how you would check that an answer of 45 meters per second for a walking person is wrong.',
           look: ['1.4', 'walk', 'size', 'units', 'anchor'],
-          model: 'A person walks about 1.4 m/s, so 45 m/s is far too fast; it is closer to a car. Comparing an answer with a known anchor is a size check, and it would catch the error.',
+          model: 'A person walks about 1.4 m/s, so 45 m/s is far too fast: it is about 160 km/h, faster than a car on a highway. Comparing an answer with a known anchor is a size check, and it would catch the error.',
         },
       },
       { say: 'You now have the three quick tools: an estimate before you start, units tracked all the way, and a sanity check at the end. Use them every time.' },
@@ -688,7 +688,7 @@ export const LESSONS = [
           title: 'Defend it with numbers',
           lines: [
             '"We chose V2 because it carried 8 kg, up from 6 kg',
-            ' (+33%), and added only 4 g of glue and one stick.',
+            ' (+33%), and added only a dab of glue and one stick.',
             ' It still failed at a joint, so V3 will brace the',
             ' next weakest point."',
           ],
@@ -804,7 +804,7 @@ export const EXAM = [
     ask: 'You weigh 20 bolts at 150 g. A bag of the same bolts weighs 3,000 g. About how many bolts are in the bag?',
     replies: ['About 40', 'About 300', 'About 400', 'About 4,000'],
     right: 2,
-    why: 'One bolt weighs 150 g ÷ 20 = 7.5 g. Then 3,000 g ÷ 7.5 g = 400. So the answer is about 400. Check: 20 bolts is 150 g, and 400 is 20 times as many bolts: 3,000 g.',
+    why: 'One bolt weighs 150 g ÷ 20 = 7.5 g. Then 3,000 g ÷ 7.5 g = 400. So the answer is about 400. Check: 400 bolts is 20 times as many as 20 bolts, so 20 × 150 g = 3,000 g.',
   },
   {
     ask: 'After a test, a team changes the glue, the shape and the wood all at once, and the bridge gets stronger. What problem does this cause?',

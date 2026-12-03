@@ -6,6 +6,17 @@
 // (Odalys, the debate student), 2 the ballot table (the locked ballot box).
 // The shape of a lesson is in ./index.js.
 
+// Country names the writing checks look for (a regex source: \b around each, the dot of U.S. escaped).
+const COUNTRIES = [
+  'Canada', 'United States', 'United Kingdom', 'Britain', 'Mexico', 'Brazil', 'Argentina', 'Chile', 'Colombia', 'Peru',
+  'Venezuela', 'Cuba', 'Costa Rica', 'Uruguay', 'France', 'Germany', 'Italy', 'Spain', 'Portugal', 'Poland', 'Hungary',
+  'Sweden', 'Norway', 'Denmark', 'Finland', 'Netherlands', 'Switzerland', 'Ireland', 'Greece', 'Ukraine', 'Russia',
+  'Soviet', 'USSR', 'Turkey', 'Israel', 'Iran', 'Iraq', 'Egypt', 'Tunisia', 'Saudi Arabia', 'Syria', 'India', 'Pakistan',
+  'China', 'Japan', 'Korea', 'Taiwan', 'Vietnam', 'Thailand', 'Singapore', 'Indonesia', 'Philippines', 'Myanmar',
+  'Australia', 'New Zealand', 'Nigeria', 'Kenya', 'Ghana', 'Botswana', 'South Africa', 'Rwanda', 'Ethiopia', 'Uganda',
+  'Zimbabwe', 'Senegal', 'Morocco', 'Libya', 'Somalia', 'Belarus', 'Cambodia', 'East Germany',
+].map((c) => `\\b${c}\\b`).concat(['\\bU\\.S\\.', '\\bUK\\b', '\\bUSA\\b']).join('|');
+
 const PAUSE = 'Any questions so far? Ask me anything. Hold V to talk, or type it.';
 
 export const LESSONS = [
@@ -59,7 +70,7 @@ export const LESSONS = [
       },
       { say: 'Another example: in the United Kingdom the monarch is head of state, but the prime minister heads the government. The state outlasts them both.' },
       {
-        say: 'Now choosing cases. Suppose you want to know what causes an outcome. There are two classic designs, and both are old ideas from John Stuart Mill.',
+        say: 'Now choosing cases. Suppose you want to know what causes an outcome. There are two classic designs, and both grew out of John Stuart Mill’s methods.',
         board: {
           title: 'Two designs',
           lines: [
@@ -91,7 +102,7 @@ export const LESSONS = [
               why: 'They are alike in income, language and regime, so the differences left over, such as party systems and institutions, are the likely causes.',
             },
             {
-              do: 'Pick the pair for “What do stable democracies share?”',
+              do: 'Pick a design for “What do stable democracies share?”',
               ask: 'Which design fits better?',
               replies: ['Most similar: choose countries like each other', 'Most different: choose very unlike democracies and find what they share', 'No design needed'],
               right: 1,
@@ -142,7 +153,7 @@ export const LESSONS = [
             { name: 'Names the outcome or the difference to explain', uses: '\\b(outcome|difference|explain|why)\\b', flags: 'i' },
             { name: 'Names the design', uses: 'most[- ](similar|different)', flags: 'i' },
             { name: 'Gives a reason for the choice', uses: '\\b(because|since|so that|therefore)\\b', flags: 'i' },
-            { name: 'Names two countries', uses: '\\b(Canada|United States|U\\.S\\.|India|Brazil|Mexico|Japan|France|Germany|Chile|Argentina|Nigeria|Kenya|China|Russia|Egypt|Spain|Poland|Korea|Britain|Sweden|Norway|Costa Rica|Ghana|Botswana)\\b.*\\b(Canada|United States|U\\.S\\.|India|Brazil|Mexico|Japan|France|Germany|Chile|Argentina|Nigeria|Kenya|China|Russia|Egypt|Spain|Poland|Korea|Britain|Sweden|Norway|Costa Rica|Ghana|Botswana)\\b', flags: 's' },
+            { name: 'Names two countries', uses: `(${COUNTRIES}).*(${COUNTRIES})`, flags: 'is' },
           ],
           hints: [
             'Start with the outcome: “I want to explain why one country’s economy grew faster.”',
@@ -164,7 +175,7 @@ export const LESSONS = [
     recap: [
       'State, regime and government are different: the lasting organization, the rules for power and the people now in office.',
       'A most-similar design compares alike cases that differ in outcome. A most-different design finds what unlike cases share.',
-      'Watch for selection on the dependent variable, too few cases, ethnocentrism and concept stretching.',
+      'Watch for selection on the dependent variable, too few cases, judging others by your own habits and stretching concepts.',
       'Datasets like Freedom House and V-Dem measure concepts differently, so know what each one counts.',
     ],
     words: [
@@ -456,7 +467,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Chenoweth and Stephan studied campaigns from 1900 to 2006. Nonviolent mass campaigns succeeded more often than violent ones, but never reliably.' },
+      { say: 'Chenoweth and Stephan studied campaigns from 1900 to 2006. Nonviolent mass campaigns succeeded more often than violent ones, but far from always.' },
       { say: 'Regimes can adapt. China’s Communist Party has lasted by growing the economy, promoting capable officials and controlling information.' },
       {
         check: {
@@ -475,7 +486,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 50 and 170 words', words: [50, 170] },
             { name: 'Four to eight sentences', sentences: [4, 8] },
-            { name: 'Names a real country', uses: '\\b(China|Soviet|USSR|Russia|Egypt|Tunisia|Cuba|North Korea|Saudi Arabia|East Germany|Vietnam|Iran)\\b', flags: 'i' },
+            { name: 'Names a real country', uses: `(${COUNTRIES})`, flags: 'i' },
             { name: 'Names a tool besides fear', uses: '(co-?opt|legitima|patronage|propaganda|censor|jobs|contracts|growth|nationalis)', flags: 'i' },
             { name: 'Weighs the claim, not just repeats it', uses: '\\b(however|but|although|yet|while)\\b', flags: 'i' },
             { name: 'Does not use all-or-nothing words', lacks: '\\b(always|never)\\b', flags: 'i' },
@@ -614,7 +625,7 @@ export const LESSONS = [
               ask: 'Which card is the strongest challenge?',
               replies: ['Saudi Arabia', 'North Korea', 'Norway'],
               right: 2,
-              why: 'Norway has plenty of oil and is a stable democracy. One such case shows that oil alone does not decide the regime.',
+              why: 'Norway has plenty of oil and is a stable democracy. One such case is enough to show that oil alone does not decide the regime.',
             },
             {
               do: 'Look at the no-oil cases',
@@ -649,7 +660,7 @@ export const LESSONS = [
       },
       { say: 'Backsliding is slower than a coup. Elected leaders pack courts, tilt the press and change election rules step by step, each move looking legal.' },
       { say: 'Note the finding. Rich democracies almost never collapse. Poorer ones are much more fragile. Wealth helps democracy last more than it triggers one.' },
-      { say: 'Revolutions are rare. Skocpol argued they need a state in crisis and a mass uprising together. Iran in 1979 was one too; scholars debate the fit.' },
+      { say: 'Revolutions are rare. Skocpol argued they need a state in crisis and a mass uprising together. Iran in 1979 is a harder fit; scholars still debate it.' },
       {
         check: {
           ask: 'A poor country becomes a democracy and then collapses back into dictatorship within a few years. Which finding fits?',

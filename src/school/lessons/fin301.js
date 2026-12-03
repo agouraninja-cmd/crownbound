@@ -151,7 +151,7 @@ export const LESSONS = [
             "About 21,390 and 19,488. Subtract.",
           ],
           solution: "Fund A: 10,000 × 1.079^10 = $21,390.18. Fund B: 10,000 × 1.069^10 = $19,488.44. The difference is $1,901.74, from one point of fee.",
-          after: "One percentage point of fee cost almost a fifth of your gain, in just ten years.",
+          after: "One percentage point of fee cost about a sixth of your gain, in just ten years.",
         },
       },
       {
@@ -296,7 +296,7 @@ export const LESSONS = [
       },
       { say: "In practice you mix asset classes: U.S. stocks, international stocks, bonds. Rebalancing keeps your mix near target as prices drift." },
       { say: "One caution. Correlations are not fixed. In a crisis, like 2008, many assets fell together. Diversification helps less then, but it still helps." },
-      { pause: "Any questions? Next we try to put a price on a single stock, which is where the weighted average of everything else starts." },
+      { pause: "Any questions? Next we try to put a price on a single stock." },
       {
         solve: {
           title: 'Risk of a two-stock mix',
@@ -433,7 +433,7 @@ export const LESSONS = [
             'Base case (WACC 9%, g 3%): $1,868 million',
             'WACC 8% instead of 9%: $2,245 million (+20%)',
             'Growth 2% instead of 3%: $1,627 million (−13%)',
-            'One point moves the answer by a fifth',
+            'One point of WACC moves the answer by a fifth',
           ],
         },
       },
@@ -443,7 +443,7 @@ export const LESSONS = [
           title: 'Valuing with multiples',
           lines: [
             'P/E = price ÷ earnings per share',
-            'EV/EBITDA = enterprise value ÷ operating earnings (EBITDA)',
+            'EV/EBITDA = enterprise value ÷ EBITDA, operating earnings',
             'Peers\' P/E: 12, 15, 18. Median 15',
             'EPS $2.40 × 15 = $36.00',
           ],
@@ -470,7 +470,7 @@ export const LESSONS = [
               right: 1,
               why: "A one-time gain will not repeat. Multiplying it by 15 would pay for money that is already gone. Use recurring earnings: 1.80 × 15 = $27.",
             },
-            { do: "Switch to EV/EBITDA for two firms with very different debt", see: "EV counts debt and cash on both sides, so the firms compare fairly. P/E is distorted when one firm borrows heavily and the other does not." },
+            { do: "Switch to EV/EBITDA for two firms with very different debt", see: "EBITDA is earnings before interest, taxes, depreciation and amortization. It sits before debt costs, so firms compare fairly. P/E is skewed by heavy debt." },
           ],
           record: "In your own words: what are two ways a multiple can mislead you?",
           after: "A multiple is a fast way to see what others pay. It is only as good as the peers you choose.",
@@ -577,7 +577,7 @@ export const LESSONS = [
             'Weak: past prices. Chart patterns cannot beat the market',
             'Semi-strong: all public news. Reading reports will not beat it',
             'Strong: all information, even private',
-            'Insider trading is illegal because the strong form fails',
+            'Insiders do profit from secrets, which is why the law bans it',
           ],
         },
       },
@@ -666,7 +666,7 @@ export const LESSONS = [
         },
       },
       { say: "Winston tells new investors one thing: most mistakes are made on a bad day with a phone in hand. Put distance between a feeling and a trade." },
-      { pause: "Questions? This is education, not advice about your own money. For that, see a fee-only planner who must act in your interest." },
+      { pause: "Questions? This is education, not advice about your own money. For that, see a fee-only fiduciary planner, who must act in your interest." },
       {
         solve: {
           title: 'Five-year winners by luck',
@@ -761,7 +761,7 @@ export const EXAM = [
     ask: "A company has an enterprise value of $900 million, debt of $300 million and cash of $100 million. It has 40 million shares. What is the DCF value per share?",
     replies: ["$15.00", "$22.50", "$20.00", "$17.50"],
     right: 3,
-    why: "Equity = EV − debt + cash = 900 − 300 + 100 = $700 million. Divided by 40 million shares, that is $17.50. The $22.50 answer forgets the debt.",
+    why: "Equity = EV − debt + cash = 900 − 300 + 100 = $700 million. Divided by 40 million shares, that is $17.50. The $22.50 answer ignores both the debt and the cash.",
   },
   {
     ask: "A DCF values a company at $40 a share. The analyst lowers the growth rate by one point. The value drops to $32. What does this show?",

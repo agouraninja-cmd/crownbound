@@ -300,7 +300,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the sublet clause',
-              see: 'Assignment hands over the whole remaining lease; the new tenant deals with the landlord. A sublease passes only part of it. The first tenant stays on the hook. Many leases require consent for either.',
+              see: 'An assignment hands over the whole remaining lease. A sublease passes only part, and the new tenant answers to the first tenant. Either way the first tenant usually stays liable to the landlord.',
             },
           ],
           record: 'In your own words: why can’t a landlord simply lock out a tenant who hasn’t paid?',
@@ -723,8 +723,8 @@ export const EXAM = [
   },
   {
     ask: 'Which of these is most likely a fixture that goes with a house at sale unless the contract says otherwise?',
-    replies: ['A freestanding bookshelf', 'A built-in oven', 'A potted tree on the porch', 'A rented water cooler'],
-    right: 1,
+    replies: ['A freestanding bookshelf', 'A potted tree on the porch', 'A rented water cooler', 'A built-in oven'],
+    right: 3,
     why: 'A built-in oven is firmly attached, made for the place, and meant to stay. The others are movable personal property.',
   },
   {
@@ -747,8 +747,8 @@ export const EXAM = [
   },
   {
     ask: 'Which deed makes no promise about the quality of the seller’s title?',
-    replies: ['A general warranty deed', 'A special warranty deed', 'A quitclaim deed', 'A deed with a legal description'],
-    right: 2,
+    replies: ['A general warranty deed', 'A special warranty deed', 'A deed with a legal description', 'A quitclaim deed'],
+    right: 3,
     why: 'A quitclaim passes whatever interest the seller has, with no warranties. Warranty deeds promise good title, in different degrees.',
   },
   {

@@ -99,7 +99,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Hear Odalys state the case',
-              see: 'Odalys: “A probationer, eleven months clean, drank once the night his brother died. His conditions say report any violation. What does his officer, Sam, do?”',
+              see: 'Odalys: “A probationer, eleven months clean, drank once the night his brother died. His conditions bar alcohol, and policy says report every violation. What does his officer, Sam, do?”',
             },
             {
               do: 'Pick out the consequences argument',
@@ -137,7 +137,7 @@ export const LESSONS = [
           ask: 'A deputy thinks, “If I shade this report, a guilty man goes to prison and the town is safer.” What is wrong with that?',
           replies: ['Nothing; protecting people comes first', 'It follows his duty, so it is fine', 'It counts one result and ignores the harm of a dishonest system', 'It is only wrong if he is caught'],
           right: 2,
-          why: 'That is a consequences argument counting only one outcome. A false report is also a crime, can free the guilty later and destroys trust in everything he writes.',
+          why: 'That is a consequences argument counting only one outcome. A false report can also be a crime, can free the guilty later and destroys trust in everything he writes.',
         },
       },
       {
@@ -636,7 +636,7 @@ export const LESSONS = [
             { name: 'Names something for sleep', uses: '\\bsleep' , flags: 'i' },
             { name: 'Names a way to move your body', uses: '\\b(walk|run|lift|exercise|gym|swim|bike|workout|hike|yoga)', flags: 'i' },
             { name: 'Names a person you will talk to', uses: '\\b(friend|family|partner|mentor|sister|brother|mom|dad|wife|husband|teammate|roommate|parent)\\b', flags: 'i' },
-            { name: 'Names a source of help', uses: '(counsel|therap|988|peer|EAP|chaplain|doctor)', flags: 'i' },
+            { name: 'Names a source of help', uses: '(counsel|therap|988|\\bpeer|\\bEAP\\b|chaplain|doctor)', flags: 'i' },
           ],
           hints: [
             'Make each sentence do one job: sleep, body, a person, then help.',

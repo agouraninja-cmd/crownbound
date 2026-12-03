@@ -287,8 +287,8 @@ export const LESSONS = [
         board: {
           title: 'The fixes',
           code: code(
-            'df = df.drop_duplicates()',
             'df["city"] = df["city"].str.strip().str.title()',
+            'df = df.drop_duplicates()',
             'p = df.price.str.replace("$", "", regex=False)',
             'df["price"] = pd.to_numeric(p)',
             'df = df.dropna(subset=["cups"])',
@@ -296,8 +296,8 @@ export const LESSONS = [
           ),
         },
       },
-      { say: 'Why do blanks go before the -5 line? A blank is not a number, so a test like cups >= 0 cannot judge it. Handle blanks first, on purpose.' },
-      { say: 'strip removes stray spaces, and title makes "austin" into "Austin." Now all the Austins are one city. Always re-run value_counts afterward to check.' },
+      { say: 'Why do blanks go before the -5 line? A blank is not a number, so cups >= 0 would drop it quietly. Decide about blanks first, on purpose.' },
+      { say: 'Labels go first, so near-copies match. strip removes stray spaces and title makes "austin" into "Austin." Then re-run value_counts to check.' },
       { say: 'Missing values are a decision. Dropping a few rows is fine. Filling in a guess invents data. If half a column is blank, ask why before touching it.' },
       {
         check: {
@@ -432,6 +432,22 @@ export const LESSONS = [
         },
       },
       {
+        say: 'Group-by splits the table into piles, one per value of the column you name. Then you pick a column and a summary for each pile.',
+        board: {
+          title: 'Group and summarize',
+          code: code(
+            'df.groupby("city")["cups"].mean()',
+            '# city',
+            '# Austin     118.333333',
+            '# Dallas      80.000000',
+            '# Houston    140.000000',
+            '',
+            'df.groupby("city")["cups"].agg(["mean", "sum"])',
+          ),
+        },
+      },
+      { say: 'The summary can be mean, sum, count, min, max or median. agg takes a list when you want several at once.' },
+      {
         lab: {
           title: 'Filter, then group',
           at: 1,
@@ -464,22 +480,6 @@ export const LESSONS = [
           after: 'Split, apply, combine. That one idea runs most of the data analysis in the world.',
         },
       },
-      {
-        say: 'Group-by splits the table into piles, one per value of the column you name. Then you pick a column and a summary for each pile.',
-        board: {
-          title: 'Group and summarize',
-          code: code(
-            'df.groupby("city")["cups"].mean()',
-            '# city',
-            '# Austin     118.333333',
-            '# Dallas      80.000000',
-            '# Houston    140.000000',
-            '',
-            'df.groupby("city")["cups"].agg(["mean", "sum"])',
-          ),
-        },
-      },
-      { say: 'The summary can be mean, sum, count, min, max or median. agg takes a list when you want several at once.' },
       {
         say: 'You can make a new column from old ones. Revenue is cups times price. Then group on it, like any other column.',
         board: {

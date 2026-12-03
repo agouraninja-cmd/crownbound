@@ -94,6 +94,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not say the g in gli or gn on its own. Gnocchi is NYOHK-kee, not “guh-nocky,” and figlio is FEE-lyoh. The pair of letters makes one new sound.' },
+      { say: 'One more sound: s between two vowels is often said z in the north, so casa is KAH-zah. In the south it stays s. Either is understood.' },
       { phrase: { text: 'pesce, bagno, figlio', say: 'PEH-sheh, BAH-nyoh, FEE-lyoh', means: 'fish, bathroom, son' } },
       { speak: { text: 'famiglia, gnocchi', say: 'fah-MEE-lyah, NYOHK-kee', means: 'family, gnocchi' } },
       {
@@ -113,7 +114,7 @@ export const LESSONS = [
             'caro (dear)     ≠  carro (cart)',
             'sete (thirst)   ≠  sette (seven)',
             'nono (ninth)    ≠  nonno (grandfather)',
-            'Hold it: pen-NEH, as if you paused on the n',
+            'Hold it: PEHN-neh (penne), as if you paused on the n',
           ],
         },
       },
@@ -135,7 +136,7 @@ export const LESSONS = [
           title: 'Where to lean',
           lines: [
             'Usually the next-to-last syllable:',
-            'CA-sa · ba-NA-na · mac-CHI-na',
+            'CA-sa · ba-NA-na · ge-LA-to',
             'A written accent on the last vowel marks the exception:',
             'cit-TÀ · caf-FÈ · per-CHÉ · u-ni-ver-si-TÀ',
           ],
@@ -231,7 +232,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ciao is the famous one. It means both hello and goodbye, but only with friends, family and people your age. Never to a stranger in a shop.' },
+      { say: 'Ciao is the famous one. It means both hello and goodbye, but only with friends, family and people your age. Not with a stranger in a shop.' },
       { phrase: { text: 'Ciao!', say: 'CHOW', means: 'Hi! Bye! (friendly)' } },
       {
         say: 'With everyone else, greet by the time of day. And do it when you walk into a shop or a café. Italians notice if you do not.',
@@ -276,7 +277,7 @@ export const LESSONS = [
       { phrase: { text: 'Come sta?', say: 'KOH-meh STAH', means: 'How are you? (Lei)' } },
       { say: 'And the answers. Sto bene means “I am well.” Ordinary answers: bene, benissimo (very well), così così (so-so) or non c’è male (not bad).' },
       { phrase: { text: 'Sto bene, grazie. E tu?', say: 'stoh BEH-neh, GRAHT-tsyeh. eh TOO', means: 'I’m well, thanks. And you?' } },
-      { phrase: { text: 'Così così. E Lei?', say: 'koh-ZEE koh-ZEE. eh LEHY', means: 'So-so. And you? (Lei)' } },
+      { phrase: { text: 'Così così. E Lei?', say: 'koh-ZEE koh-ZEE. eh LEH-ee', means: 'So-so. And you? (Lei)' } },
       { speak: { text: 'Come sta? Sto bene, grazie.', say: 'KOH-meh STAH? stoh BEH-neh, GRAHT-tsyeh', means: 'How are you? I’m well, thanks.' } },
       {
         lab: {
@@ -284,7 +285,7 @@ export const LESSONS = [
           at: 1,
           intro: 'Come over to the espresso bar. Beppe is behind the counter, and you will greet him the way an Italian would. Listen for tu and Lei.',
           steps: [
-            { do: 'Walk in and say “Buongiorno!”', see: 'Beppe nods: “Buongiorno! Mi dica.” A greeting first, then the order. Walking up silent is rude, and nobody forgives it twice.' },
+            { do: 'Walk in and say “Buongiorno!”', see: 'Beppe nods: “Buongiorno! Mi dica.” A greeting first, then the order. Walking up without a greeting comes across as rude.' },
             {
               do: 'Beppe says: “Come sta?”',
               ask: 'He asks you politely, with Lei. What do you answer?',
@@ -330,7 +331,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: Good morning', accept: ['buongiorno', 'buon giorno'], hint: 'buon…' } },
-      { translate: { ask: 'Write in Italian: How are you? (Lei)', accept: ['come sta'], hint: 'come + the “he/she” verb ending' } },
+      { translate: { ask: 'Write in Italian: How are you? (Lei)', accept: ['come sta', 'come sta lei'], hint: 'come + the “he/she” verb ending' } },
       {
         listen: {
           text: 'Buonasera, come sta?',
@@ -419,10 +420,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Italian usually leaves out the pronoun. The ending already tells you who: sono must be “I,” and sei must be “you.” Say io or tu only for emphasis.' },
+      { say: 'Italian usually leaves out the pronoun. The verb tells you who. Sei can only be “you,” and sono is “I” (or “they”). Say io or tu only for emphasis.' },
       {
         check: {
-          ask: 'A friend asks “Chi è?” and you point at Luca. Which answer is right?',
+          ask: 'A friend asks “Chi è?” (Who is that?) and you point at Luca. Which answer is right?',
           replies: ['Sei Luca.', 'È Luca.', 'Sono Luca.'],
           right: 1,
           why: '“He is Luca” is È Luca. Sei is “you are” and sono is “I am,” so only è points at someone else.',
@@ -468,7 +469,7 @@ export const LESSONS = [
               right: 0,
               why: 'Di dov’è asks where you are from, and you answer Sono di + a city. Mi chiamo is only for names, and sei is the wrong person.',
             },
-            { do: 'Ask her: “E Lei, di dov’è?”', see: 'Ornella laughs: “Sono di Napoli, ma abito qui da trent’anni.” From Naples, but she has lived here thirty years. She has said it as though you had met before.' },
+            { do: 'Ask her: “E Lei, di dov’è?”', see: 'Ornella laughs: “Sono di Napoli, ma abito qui da trent’anni.” From Naples, but she has lived here thirty years.' },
             {
               do: 'Introduce your friend with “È Maria.”',
               ask: 'How does she say “She’s American” about Maria?',
@@ -482,8 +483,8 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'È Maria. È americana.', say: 'EH mah-REE-ah. EH ah-meh-ree-KAH-nah', means: 'She is Maria. She is American.' } },
-      { translate: { ask: 'Write in Italian: My name is Paul.', accept: ['mi chiamo paul', 'mi chiamo paolo', 'sono paul', 'sono paolo'], hint: 'mi chia… + your name' } },
-      { translate: { ask: 'Write in Italian: I am from Texas.', accept: ['sono del texas', 'sono di texas', 'sono dal texas', 'io sono del texas', 'io sono di texas'], hint: 'sono + …' } },
+      { translate: { ask: 'Write in Italian: My name is Paul.', accept: ['mi chiamo paul', 'mi chiamo paolo', 'sono paul', 'sono paolo', 'io sono paul', 'io sono paolo'], hint: 'mi chia… + your name' } },
+      { translate: { ask: 'Write in Italian: I am from Dallas.', accept: ['sono di dallas', 'io sono di dallas'], hint: 'sono + di + the city' } },
       {
         listen: {
           text: 'Come si chiama?',
@@ -633,7 +634,7 @@ export const LESSONS = [
       { phrase: { text: 'trenta, quaranta, cinquanta', say: 'TREHN-tah, kwah-RAHN-tah, cheen-KWAHN-tah', means: 'thirty, forty, fifty' } },
       { phrase: { text: 'sessanta, settanta, ottanta, novanta', say: 'sehs-SAHN-tah, seht-TAHN-tah, oht-TAHN-tah, noh-VAHN-tah', means: 'sixty, seventy, eighty, ninety' } },
       { speak: { text: 'trentasei, quarantasette, novantanove', say: 'trehn-tah-SEH-ee, kwah-rahn-tah-SEHT-teh, noh-vahn-tah-NOH-veh', means: 'thirty-six, forty-seven, ninety-nine' } },
-      { say: 'Tre carries an accent when it ends a bigger number: ventitré, trentatré. Twenty-one before a noun is shortened: ventun anni, twenty-one years.' },
+      { say: 'Tre carries an accent when it ends a bigger number: ventitré, trentatré. Twenty-one before a noun is usually shortened: ventun anni, twenty-one years.' },
       { speak: { text: 'cento', say: 'CHEHN-toh', means: 'one hundred' } },
       { say: 'Now use them. Italians say a price as euros, then cents: due euro e cinquanta. The word euro does not take an s in Italian.' },
       {
@@ -650,7 +651,7 @@ export const LESSONS = [
               right: 0,
               why: 'Tre is three. Thirty would be trenta, and thirteen tredici. Hear the shortness of tre.',
             },
-            { do: 'Ask the age of the shop’s basil plant', see: 'Ornella grins: “Ha quindici giorni!” Fifteen days old. A number plus giorni, days, is how you say how long.' },
+            { do: 'Ask how many lemons are in the bag', see: 'Ornella counts them out loud: “Uno, due, tre, quattro, cinque, sei!” Six lemons. A market is full of numbers said at speed.' },
             {
               do: 'She reads her phone number: “tre-quattro-sei…”',
               ask: 'Which digits did she start with?',
@@ -680,7 +681,7 @@ export const LESSONS = [
       { phrase: { text: 'Quanti anni hai?', say: 'KWAHN-tee AHN-nee AH-ee', means: 'How old are you? (tu)' } },
       { speak: { text: 'Ho diciannove anni.', say: 'oh dee-chahn-NOH-veh AHN-nee', means: 'I am nineteen years old.' } },
       { translate: { ask: 'Write in Italian (words): 15', accept: ['quindici'], hint: 'It begins with quin-.' } },
-      { translate: { ask: 'Write in Italian (words): 22', accept: ['ventidue', 'venti due'], hint: 'venti + due, stuck together' } },
+      { translate: { ask: 'Write in Italian (words): 22', accept: ['ventidue'], hint: 'venti + due, stuck together' } },
       {
         listen: {
           text: 'Ho trentasei anni.',
@@ -698,7 +699,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Domande? Any questions about the numbers? Ask me.' },
-      { say: 'Phone numbers: a mobile number has ten digits and starts with 3. People read digits singly or in pairs, so listen for either style.' },
+      { say: 'Phone numbers: a mobile number usually has ten digits and starts with 3. People read digits singly or in pairs, so listen for either style.' },
       { say: 'Count the steps to your door in Italian this week. By Friday, the numbers will arrive in your head before the English does.' },
     ],
     recap: [
@@ -744,7 +745,7 @@ export const EXAM = [
   },
   {
     ask: 'You hear a long, held n in the word you are given. Which word is it?',
-    replies: ['nono, ninth', 'nona, ninth (f.)', 'none, none', 'nonna, grandmother'],
+    replies: ['nono, ninth', 'nona, ninth (f.)', 'nove, nine', 'nonna, grandmother'],
     right: 3,
     why: 'Nonna, with a doubled n held a beat longer, is grandmother. The held consonant changes the word.',
   },
@@ -755,10 +756,10 @@ export const EXAM = [
     why: 'Gli sounds like “lli” in “million”: fah-MEE-lyah.',
   },
   {
-    ask: 'It is nine at night and you are leaving a friend’s home to go to bed. Which closing fits best?',
+    ask: 'It is nine at night and you are heading to bed. What do you tell the family as you go up?',
     replies: ['Buongiorno!', 'Buonasera!', 'Buonanotte!', 'Salve!'],
     right: 2,
-    why: 'Buonanotte means good night, said as you part at bedtime. Buonasera is a hello for the evening.',
+    why: 'Buonanotte means good night, said when someone goes to bed. Buonasera is the evening greeting, and Buongiorno is for the daytime.',
   },
   {
     ask: 'You are asking a woman of about seventy, a stranger, how she is. What do you say?',

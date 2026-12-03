@@ -90,7 +90,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Timetables use the 24-hour clock, as you saw in GERM 102. Say the hour, Uhr, then the minutes: 14:30 is vierzehn Uhr dreißig. In talk you can say halb drei.' },
+      { say: 'Timetables use the 24-hour clock, as in GERM 102. Say the hour, Uhr, then the minutes: 14:30 is vierzehn Uhr dreißig. In talk you can say halb drei.' },
       { phrase: { text: 'Von welchem Gleis fährt der Zug?', say: 'fon VEL-hhem GLICE fairt dair TSOOK', means: 'From which platform does the train leave?' } },
       { phrase: { text: 'Der Zug fährt um vierzehn Uhr dreißig ab.', say: 'dair TSOOK fairt oom FEER-tsayn OOR DRY-tsikh AHP', means: 'The train leaves at 2:30 p.m.' } },
       { say: 'Abfahren is a separable verb, like aufstehen. It splits: fährt … ab. The little ab goes to the end of the sentence, so listen for it.' },

@@ -113,7 +113,7 @@ export const LESSONS = [
               ask: 'Which chart suits it?',
               replies: ['A scatter plot of card against cash', 'One pie, or one stacked bar, of three parts', 'A line chart of the three methods'],
               right: 1,
-              why: 'Three parts of one whole fits a pie or a single stacked bar. A bar with three bars would also work. A scatter or line has no whole to split.',
+              why: 'Three parts of one whole fits a pie or a single stacked bar. A plain bar chart of three bars would also work. A scatter or line has no whole to split.',
             },
             {
               do: 'Question 4: do taller players score more points?',
@@ -243,7 +243,7 @@ export const LESSONS = [
           title: 'Topic title or finding title',
           lines: [
             'Topic: "Wait time by month"',
-            'Finding: "Waits fell from 48 minutes to 21 in six months"',
+            'Finding: "Waits fell from 48 minutes to 21 by June"',
             'Put units and source in a small subtitle',
             'If you cannot write the finding, find the finding first',
           ],
@@ -257,7 +257,7 @@ export const LESSONS = [
           why: 'It states what to see, so the reader gets the point from the title before reading a single bar. The others only name the topic.',
         },
       },
-      { say: 'A word on color and bodies. About one man in twelve cannot tell some reds from greens, and fewer women. Never let color be the only clue.' },
+      { say: 'A word on color vision. About one man in twelve cannot tell some reds from greens, and far fewer women. Never let color be the only clue.' },
       { say: 'Use lightness and labels too. If a bar means good or bad, add a word as well as the color. Dark on light also survives black-and-white print.' },
       {
         lab: {
@@ -287,7 +287,7 @@ export const LESSONS = [
             {
               do: 'Rewrite the title',
               ask: 'Which title now fits?',
-              replies: ['Chart 1', 'Wait time by month', 'Waits fell from 48 minutes to 21 in six months'],
+              replies: ['Chart 1', 'Wait time by month', 'Waits fell from 48 minutes to 21 between January and June'],
               right: 2,
               why: 'The old title named the subject. This one says what the chart shows, so a reader who glances for two seconds still gets it.',
             },
@@ -485,7 +485,7 @@ export const LESSONS = [
               ask: 'What is Chart B hiding?',
               replies: ['The rest of the year, which climbed', 'The color of the line', 'The units on the axis'],
               right: 0,
-              why: 'Two months is a window picked to fit a story. The full year shows a steady climb with a dip.',
+              why: 'Two months is a window picked to fit a story. The full year shows a steady climb with a few small dips.',
             },
             {
               do: 'Chart C: ice cream sales and drownings on two y-axes',
@@ -496,7 +496,7 @@ export const LESSONS = [
             },
             {
               do: 'Redraw each one honestly',
-              see: 'A, from zero: the bars are nearly equal. B, the full year: a rise with a small dip. C, as two stacked charts with a shared time axis: a loose match, and summer heat shows as the common driver.',
+              see: 'A, from zero: the bars are nearly equal. B, the full year: a rise with a few small dips. C, as two stacked charts with a shared time axis: a loose match, and summer heat shows as the common driver.',
             },
           ],
           record: 'Which trick do you think is most common in the wild? Why is it effective?',
@@ -646,7 +646,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Lead with the headline. Busy people want the answer first, then the evidence. Do not save the finding for the end, like a mystery.' },
+      { say: 'With a busy listener, open with a one-line headline: the finding and your ask. Then use the four beats to back it up. Never save the finding for last.' },
       {
         check: {
           ask: 'You have 5 minutes with a busy director. Which opening is best?',
@@ -681,15 +681,15 @@ export const LESSONS = [
             },
             {
               do: 'Add one breakdown',
-              see: 'A sorted horizontal bar chart of average wait by weekday, with Monday in blue and the rest gray. Priya sees at once that Mondays are the pain.',
+              see: 'A bar chart of average wait by weekday, Monday to Friday in order, with Monday in blue and the rest gray. Priya sees at once that Mondays are the pain.',
             },
             {
-              do: 'Stamp it, then cut',
-              see: 'You add "Updated Monday 8 AM" to the corner, then delete four charts that nobody on the team can use to make a decision. The screen now reads in under ten seconds.',
+              do: 'Stamp it, and leave the extras off',
+              see: 'You add "Updated Monday 8 AM" to the corner. A pie of ticket types, which the team asked for, stays off: it changes no staffing decision. The screen reads in ten seconds.',
             },
           ],
           record: 'Describe a dashboard you would want for your own life, such as study or money. What decision would it help you make?',
-          after: 'One person, one decision, four elements. That is a dashboard that gets used.',
+          after: 'One person, one decision, a few elements. That is a dashboard that gets used.',
         },
       },
       { pause: 'Any questions? Telling a story to people who disagree is a skill, and we can talk about it now.' },

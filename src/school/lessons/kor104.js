@@ -131,10 +131,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The café is behind the library. Which sentence says so?',
-          replies: ['카페는 도서관 앞에 있어요', '카페는 도서관 안에 있어요', '카페는 도서관 뒤에 있어요'],
+          ask: 'The café is behind the pharmacy. Which sentence says so?',
+          replies: ['카페는 약국 앞에 있어요', '카페는 약국 안에 있어요', '카페는 약국 뒤에 있어요'],
           right: 2,
-          why: '뒤 is behind: 도서관 뒤에 있어요. 앞 is in front and 안 is inside.',
+          why: '뒤 is behind: 약국 뒤에 있어요. 앞 is in front and 안 is inside.',
         },
       },
       {
@@ -269,10 +269,10 @@ export const LESSONS = [
       { say: 'To check you understood, say what you heard back with 요 on the end, then ask: 오른쪽이에요? And they answer 네, 맞아요, “Yes, that is right.”' },
       { say: 'To ask for directions yourself, start with 저기요, then name the place. 역에 어떻게 가요? is “How do I get to the station?” 어떻게 means “how.”' },
       { phrase: { text: '신호등에서 오른쪽으로 가세요', say: 'sinhodeungeseo oreunjjogeuro gaseyo · sheen-hoh-deung-eh-suh oh-reun-jjoh-geu-roh gah-seh-yoh', means: 'At the light, turn right' } },
-      { phrase: { text: '역에 어떻게 가요?', say: 'yeoge eotteoke gayo · yuh-geh uh-tteoh-keh gah-yoh', means: 'How do I get to the station?' } },
+      { phrase: { text: '역에 어떻게 가요?', say: 'yeoge eotteoke gayo · yuh-geh uh-ttuh-keh gah-yoh', means: 'How do I get to the station?' } },
       { speak: { text: '쭉 가세요', say: 'jjuk gaseyo · jjook gah-seh-yoh', means: 'Go straight on' } },
       { speak: { text: '왼쪽으로 가세요', say: 'oenjjogeuro gaseyo · wen-jjoh-geu-roh gah-seh-yoh', means: 'Turn left' } },
-      { speak: { text: '역에 어떻게 가요?', say: 'yeoge eotteoke gayo · yuh-geh uh-tteoh-keh gah-yoh', means: 'How do I get to the station?' } },
+      { speak: { text: '역에 어떻게 가요?', say: 'yeoge eotteoke gayo · yuh-geh uh-ttuh-keh gah-yoh', means: 'How do I get to the station?' } },
       {
         lab: {
           title: 'Walk Jihoon’s block street',
@@ -369,7 +369,7 @@ export const LESSONS = [
       { term: '건너다 / 건너세요 (geonneoda / geonneoseyo)', means: 'to cross / please cross', say: 'guhn-nuh-dah / guhn-nuh-seh-yoh' },
       { term: '가까워요 (gakkawoyo)', means: 'it is close', say: 'gah-kkah-wuh-yoh' },
       { term: '멀어요 (meoreoyo)', means: 'it is far', say: 'muh-ruh-yoh' },
-      { term: '어떻게 (eotteoke)', means: 'how', say: 'uh-tteoh-keh' },
+      { term: '어떻게 (eotteoke)', means: 'how', say: 'uh-ttuh-keh' },
       { term: '맞아요 (majayo)', means: 'that is right', say: 'mah-jah-yoh' },
     ],
     homework: {
@@ -510,7 +510,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Korean (hangul or romanization): I take the subway', accept: ['지하철을 타요', '지하철 타요', 'jihacheoreul tayo', 'jihacheol tayo'], hint: 'jihacheol + the object tag + tayo' } },
-      { translate: { ask: 'Write in Korean (hangul or romanization): Please stop here', accept: ['여기서 세워 주세요', '여기에서 세워 주세요', 'yeogiseo sewo juseyo', 'yeogieseo sewo juseyo'], hint: 'yeogiseo + sewo + juseyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): Please stop here', accept: ['여기서 세워 주세요', '여기에서 세워 주세요', '여기 세워 주세요', 'yeogiseo sewo juseyo', 'yeogieseo sewo juseyo', 'yeogi sewo juseyo'], hint: 'yeogiseo + sewo + juseyo' } },
       {
         listen: {
           text: '다음 역은 서울역입니다',
@@ -604,7 +604,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: '얼마나 걸려요?', say: 'eolmana geollyeoyo · ul-mah-nah guhl-lyuh-yoh', means: 'How long does it take?' } },
+      { phrase: { text: '얼마나 걸려요?', say: 'eolmana geollyeoyo · uhl-mah-nah guhl-lyuh-yoh', means: 'How long does it take?' } },
       { phrase: { text: '삼십 분 걸려요', say: 'samsip bun geollyeoyo · sahm-ship boon guhl-lyuh-yoh', means: 'It takes thirty minutes' } },
       { phrase: { text: '3번 출구', say: 'sam beon chulgu · sahm buhn chool-goo', means: 'Exit 3' } },
       { phrase: { text: '서울역에서 강남역까지', say: 'seoullyeogeseo gangnamnyeok-kkaji · suh-ool-lyuh-geh-suh gahng-nahm-nyuhk-kkah-jee', means: 'From Seoul Station to Gangnam Station' } },
@@ -622,11 +622,11 @@ export const LESSONS = [
       },
       { say: 'You hear the exit all the time: 3번 출구로 나가세요, “Go out through Exit 3.” That is (으)로 and -세요 together, as in your last two classes.' },
       { say: 'Shops and friends give their location by the exit: “3번 출구에서 걸어서 오 분.” That is “five minutes on foot from Exit 3.”' },
-      { say: 'Let’s put it all together. You ask 저기요, 서울역에 어떻게 가요? He says 지하철로 가세요. 2호선으로 갈아타세요. Then 3번 출구로 나가세요.' },
-      { speak: { text: '얼마나 걸려요?', say: 'eolmana geollyeoyo · ul-mah-nah guhl-lyuh-yoh', means: 'How long does it take?' } },
+      { say: 'Let’s put it all together. You ask 저기요, 강남역에 어떻게 가요? He says 지하철로 가세요. 2호선으로 갈아타세요. Then 3번 출구로 나가세요.' },
+      { speak: { text: '얼마나 걸려요?', say: 'eolmana geollyeoyo · uhl-mah-nah guhl-lyuh-yoh', means: 'How long does it take?' } },
       { speak: { text: '걸어서 십 분 걸려요', say: 'georeoseo sip bun geollyeoyo · guh-ruh-suh ship boon guhl-lyuh-yoh', means: 'It takes ten minutes on foot' } },
       { speak: { text: '3번 출구로 나가세요', say: 'sam beon chulguro nagaseyo · sahm buhn chool-goo-roh nah-gah-seh-yoh', means: 'Go out through Exit 3' } },
-      { speak: { text: '서울역까지 어떻게 가요?', say: 'seoullyeok-kkaji eotteoke gayo · suh-ool-lyuhk-kkah-jee uh-tteoh-keh gah-yoh', means: 'How do I get to Seoul Station?' } },
+      { speak: { text: '서울역까지 어떻게 가요?', say: 'seoullyeok-kkaji eotteoke gayo · suh-ool-lyuhk-kkah-jee uh-ttuh-keh gah-yoh', means: 'How do I get to Seoul Station?' } },
       {
         lab: {
           title: 'Station signs and a trip',
@@ -654,7 +654,7 @@ export const LESSONS = [
               right: 0,
               why: '환승 is the transfer sign. You follow the arrow to the other line.',
             },
-            { do: 'Ask the guide about the trip: “서울역까지 얼마나 걸려요?”', see: 'She answers “지하철로 삼십 분 걸려요,” and she points to the sign: 3번 출구. You read it, you understood it, and you are on your way.' },
+            { do: 'Ask Namgung about the trip: “서울역까지 얼마나 걸려요?”', see: 'She answers “지하철로 삼십 분 걸려요,” and she points to the sign: 3번 출구. You read it, you understood it, and you are on your way.' },
           ],
           record: 'Write one trip you could take, with start, end, means and time, in Korean.',
           after: 'From, to, how, how long, and the signs. That is a complete trip in Korean.',
@@ -729,7 +729,7 @@ export const LESSONS = [
     words: [
       { term: '에서 … 까지 (eseo … kkaji)', means: 'from … to …', say: 'eh-suh … kkah-jee' },
       { term: '걸려요 (geollyeoyo)', means: 'it takes (time)', say: 'guhl-lyuh-yoh' },
-      { term: '얼마나 (eolmana)', means: 'how long, how much', say: 'ul-mah-nah' },
+      { term: '얼마나 (eolmana)', means: 'how long, how much', say: 'uhl-mah-nah' },
       { term: '분 (bun)', means: 'minute', say: 'boon' },
       { term: '시간 (sigan)', means: 'hour, duration', say: 'shee-gahn' },
       { term: '반 (ban)', means: 'half', say: 'bahn' },

@@ -738,7 +738,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two tax points. The federal estate tax hits only very large estates; some states have their own, so check yours.' },
-      { say: 'Tax basis is the starting value for figuring a gain when land is sold. A gift keeps the giver’s basis; an inheritance usually resets it. Ask an accountant.' },
+      { say: 'Tax basis is the starting value for figuring a gain on land you sell. A gift keeps the giver’s basis; an inheritance usually resets it. Ask a tax pro.' },
       {
         lab: {
           title: 'A family’s succession file',

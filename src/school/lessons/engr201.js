@@ -66,7 +66,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The resultant is the one force that does the job of the pair. In statics, when the resultant of everything on a body is zero, the body is in balance.' },
+      { say: 'The resultant is the one force that does the job of the pair. When the resultant of all the forces on a body is zero, the body is in force balance.' },
       { say: 'Now the most important tool in this course: the free-body diagram. My rule is no equation until you have drawn one. After it, the rest is arithmetic.' },
       {
         say: 'Imagine cutting the body free from everything around it. Then draw every force the surroundings push or pull on it, and nothing else.',
@@ -110,19 +110,19 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the force table. A small ring sits in the middle, with cords pulling it in different directions. We will find what it takes to hold it still.',
           steps: [
-            { do: 'Hang 3 N to the right and 4 N straight up', see: 'The ring slides toward the upper right and will not stay in the middle. The two pulls together are one bigger pull between them.' },
+            { do: 'Hang 3 N on the 0° cord and 4 N on the 90° cord', see: 'The ring slides toward a spot between those two cords and will not stay on the center mark. The two pulls together act as one bigger pull.' },
             {
               do: 'Work out the force that would hold the ring',
               ask: 'What single extra force would keep the ring in the center?',
               replies: [
                 '5 N, pointing exactly opposite the combined pull',
-                '7 N, pointing down and to the left',
-                '5 N, pointing toward the combined pull',
+                '7 N, pointing exactly opposite the combined pull',
+                '5 N, pointing the same way as the combined pull',
               ],
               right: 0,
-              why: 'The combined pull is √(3² + 4²) = 5 N toward the upper right. To balance it you need 5 N the opposite way: down and to the left, equal and opposite.',
+              why: 'The combined pull is √(3² + 4²) = 5 N, not 3 + 4, because the cords are at right angles. To balance it you need 5 N the opposite way, equal and opposite.',
             },
-            { do: 'Hang 5 N on a third cord, pointing the opposite way', see: 'The ring settles exactly on the center mark and stays there. Three forces, in balance: it is in equilibrium.' },
+            { do: 'Hang 5 N on a third cord at 233°, the opposite way', see: 'The ring settles exactly on the center mark and stays there. Three forces, in balance: it is in equilibrium.' },
             {
               do: 'Draw the ring’s free-body diagram',
               ask: 'Which sketch is the free-body diagram of the ring?',
@@ -132,7 +132,7 @@ export const LESSONS = [
                 'Two arrows, and the table underneath as a third',
               ],
               right: 0,
-              why: 'The ring is the body. Every cord pulling on it is a force on the diagram, and nothing else is. The table pushes on nothing here: the ring is not resting on it.',
+              why: 'The ring is the body. Every cord pulling on it is a force on the diagram, and nothing else is. We draw the flat view from above, where only the cords act.',
             },
           ],
           record: 'In your own words: how did you know what force was needed to hold the ring still?',
@@ -304,7 +304,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the table. A light meter stick rests on two scales, one under each end. We will hang a 10 N weight and watch the readings.',
           steps: [
-            { do: 'Rest the stick on the scales with nothing hung on it', see: 'The scales show only the stick’s own small weight. Whatever you hang now is what we will watch them add.' },
+            { do: 'Zero both scales with the bare stick resting on them', see: 'Both scales read 0.0 N once zeroed with the stick on them. From now on they show only the weight we hang.' },
             { do: 'Hang 10 N one quarter of the way from the left scale', see: 'The left scale reads 7.5 N and the right reads 2.5 N. The closer scale carries more of the load.' },
             {
               do: 'Move the weight to the exact middle',
@@ -334,7 +334,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A body with forces at only two points is a two-force member: the forces are equal, opposite and along the line joining those points.',
+        say: 'Count unknowns before you solve. A body with forces at only two points, a two-force member, has just one: equal, opposite forces along its line.',
         board: {
           title: 'Counting unknowns',
           lines: [
@@ -351,11 +351,11 @@ export const LESSONS = [
           replies: [
             'Yes, statics always has enough equations',
             'Yes, just take moments about both pins',
-            'No, there are only three equations, so it needs how the beam bends',
+            'No, there are only three equations, so it needs how the beam deforms',
             'No, because beams cannot be held by pins',
           ],
           right: 2,
-          why: 'Three equations cannot find four unknowns. This beam is statically indeterminate. Engineers solve it by also using how the beam deflects, which comes in Mechanics of Materials.',
+          why: 'Three equations cannot find four unknowns. This beam is statically indeterminate. Engineers solve it by also using how the beam deforms, which comes in Mechanics of Materials.',
         },
       },
       { say: 'In three dimensions the same idea holds. Forces balance along x, y and z, and moments balance about all three axes. Six equations, up to six unknowns.' },
@@ -414,7 +414,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the support reactions of a plank across two supports',
-      how: 'Lay a plank or board across two bathroom scales set a known distance apart (1 m is good). Hang or place a known weight on it at a measured spot. Predict each scale’s reading using ΣM and ΣFy, then read the scales. Compare, and write one sentence on why the readings differ from the prediction, if they do.',
+      how: 'Lay a plank or board across two bathroom scales set a known distance apart (1 m is good). Zero the scales with the plank resting on them. Hang or place a known weight on it at a measured spot. Predict each scale’s reading using ΣM and ΣFy, then read the scales. Compare, and write one sentence on why the readings differ from the prediction, if they do.',
     },
   },
 
@@ -466,7 +466,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Can a truss be solved by statics alone? Count. With m bars, r reactions and j joints, you get 2j equations. If m + r = 2j, it is determinate.' },
+      { say: 'Can statics solve a truss? Count. Each joint gives 2 equations, so j joints give 2j. With m bars and r reactions, m + r = 2j (and a stable shape) is determinate.' },
       {
         check: {
           ask: 'A truss has 9 bars and 3 reaction components. For it to be statically determinate, how many joints must it have?',
@@ -493,9 +493,9 @@ export const LESSONS = [
           title: 'Joint A of the triangle truss',
           lines: [
             'AC rises 3 over 2: length √13 = 3.606, sin θ = 0.832',
-            'ΣFy at A: 6 − F_AC (0.832) = 0, F_AC = 7.21 kN C',
-            'AC pushes A down-left, so it is in compression',
-            'ΣFx: F_AB − 7.21 (0.555) = 0, F_AB = 4.0 kN T',
+            'ΣFy at A: 6 + F_AC (0.832) = 0, so F_AC = −7.21 kN',
+            'Negative: AC is in compression (C)',
+            'ΣFx: F_AB + F_AC (0.555) = 0, so F_AB = +4.0 kN (T)',
           ],
         },
       },
@@ -509,7 +509,7 @@ export const LESSONS = [
             'Tension, because supports always cause tension',
           ],
           right: 1,
-          why: 'The support’s 6 kN up must be cancelled by a downward force from the bar. A bar that pushes on the joint from above is in compression. That agrees with the sign: a negative answer.',
+          why: 'The support’s 6 kN up must be cancelled by a downward force from the bar. This bar rises away from the joint, so it can push down on the joint only if it is in compression. That agrees with the sign: negative.',
         },
       },
       { say: 'Spot zero-force bars early. At a joint with two bars, not in a line, and no load or support, both bars carry zero. They still hold the shape stable.' },
@@ -545,7 +545,7 @@ export const LESSONS = [
               right: 0,
               why: 'With the load at midspan, the top chord there is the biggest: 9 kN in our Warren model, against 7.5 for the diagonals and 4.5 for the bottom chord. Chords work hardest where the beam bends most.',
             },
-            { do: 'Tap the long top bar and add more weight', see: 'Jonah shows how a thin compression bar can bow sideways, buckle, long before the steel itself would crush. The bar is still in the same line and suddenly it is much weaker.' },
+            { do: 'Tap the long top bar and add more weight', see: 'Jonah shows how a thin compression bar can bow sideways, or buckle, long before the steel itself would crush. Buckling is sudden, and a bowed bar is much weaker.' },
             {
               do: 'Decide which bar to make stockier',
               ask: 'To strengthen the truss cheaply, which bar needs the stockier cross section first?',
@@ -568,12 +568,13 @@ export const LESSONS = [
           title: 'Joint A of the Warren truss',
           prompt: 'The Warren truss has bars AD and AB meeting at A. AD rises 2 over a run of 1.5 (length 2.5), so sin θ = 0.8 and cos θ = 0.6. The reaction at A is 6 kN upward. What is the size of the force in bar AD, in kN?',
           answer: 7.5,
+          accept: ['-7.5'],
           unit: 'kN',
           hints: [
-            'At joint A, ΣFy = 0: the reaction 6 kN up must be balanced by AD’s vertical part, F_AD × 0.8.',
-            '6 = 0.8 × F_AD.',
+            'At joint A, ΣFy = 0: the 6 kN reaction up must be cancelled by AD’s vertical part, 0.8 × F_AD.',
+            '6 + 0.8 F_AD = 0 gives F_AD = −7.5. The size is 7.5; the minus sign says compression.',
           ],
-          solution: 'ΣFy at A: 6 − F_AD (0.8) = 0, so F_AD = 7.5 kN, and since AD must push A downward it is in compression. Then ΣFx: F_AB − 7.5(0.6) = 0, so F_AB = 4.5 kN in tension.',
+          solution: 'Assume tension. ΣFy at A: 6 + F_AD (0.8) = 0, so F_AD = −7.5 kN: the size is 7.5 kN, and the minus sign means compression. Then ΣFx: F_AB + (−7.5)(0.6) = 0, so F_AB = +4.5 kN, tension.',
           after: '7.5 kN of compression, and AB comes out at 4.5 kN. Sections will give 4.5 again by a shortcut.',
         },
       },
@@ -724,7 +725,7 @@ export const LESSONS = [
           ask: 'A 2 m square sits beside a 2 m wide, 4 m tall rectangle, bottoms aligned. How far is the centroid of the whole from the left edge?',
           replies: ['2.0 m', '2.33 m', '2.5 m', '3.0 m'],
           right: 1,
-          why: 'Square: A = 4, center x = 1. Rectangle: A = 8, center x = 3. x̄ = (4×1 + 8×3) / 12 = 28 / 12 = 2.33 m. The extra area on the right pulls it past the middle of 2.',
+          why: 'Square: A = 4, center x = 1. Rectangle: A = 8, center x = 3. x̄ = (4×1 + 8×3) / 12 = 28 / 12 = 2.33 m. The extra area on the right pulls it past the halfway mark of 2 m.',
         },
       },
       {
@@ -779,7 +780,7 @@ export const LESSONS = [
             'ȳ = (24 × 1.5 + 12 × 4.5) / 36.',
           ],
           solution: 'Base: A = 8 × 3 = 24, ȳ = 1.5. Upright: A = 4 × 3 = 12, ȳ = 3 + 1.5 = 4.5. ȳ = (24 × 1.5 + 12 × 4.5) / 36 = (36 + 54) / 36 = 2.5 above the bottom.',
-          after: '2.5, between 1.5 and 4.5 and nearer the big base. Your plate would balance on a pin at that height.',
+          after: '2.5, between 1.5 and 4.5 and nearer the big base. Hang the plate from a pin through its centroid and it balances.',
         },
       },
       {

@@ -54,7 +54,7 @@ export const LESSONS = [
       { phrase: { text: 'Hai fratelli o sorelle?', say: 'AH-ee frah-TEHL-lee oh soh-REHL-leh', means: 'Do you have brothers or sisters?' } },
       { speak: { text: 'Ho una sorella e un fratello.', say: 'oh OO-nah soh-REHL-lah eh oon frah-TEHL-loh', means: 'I have a sister and a brother.' } },
       {
-        say: 'A tiny warning: hanno, they have, and anno, a year, sound the same. Only the spelling tells them apart. The h is silent in both.',
+        say: 'A tiny warning: hanno, they have, and anno, a year, sound the same. Only the spelling tells them apart: the h in hanno is silent.',
       },
       {
         say: 'Every Italian noun is masculine or feminine. Nouns in -o are usually masculine, nouns in -a usually feminine, and nouns in -e can be either.',
@@ -69,7 +69,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Il goes before most masculine nouns that start with a consonant. La goes before feminine ones. L’ replaces either one before a vowel.' },
+      { say: 'Il goes before most masculine nouns that start with a consonant (lo zio is an exception, next class). La goes before feminine ones. L’ before a vowel.' },
       {
         check: {
           ask: 'Which is correct: the friend (a woman), the dog, the house?',
@@ -95,7 +95,7 @@ export const LESSONS = [
       { phrase: { text: 'i miei genitori', say: 'ee MYEH-ee jeh-nee-TOH-ree', means: 'my parents' } },
       { say: 'False friend alert: genitori are your parents. Parenti means relatives. If you say “i miei parenti,” you mean the whole extended family.' },
       {
-        say: 'Now my. Mio and mia match the noun, not you. Here is the surprise: with a single family member, you drop the article.',
+        say: 'Now my. Mio and mia match the noun, not you. With one family member you drop the article: mia sorella. Mamma and papà usually keep it.',
         board: {
           title: 'Mio and mia: my',
           lines: [
@@ -125,7 +125,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. I have my family’s album open. Let me tell you about the people in it, and you tell me what you see.',
           steps: [
-            { do: 'Look at the first photo', see: 'It is a man in a hat and an apron: “Questo è mio nonno, Giuseppe. Ha ottant’anni.” Grandfather, eighty. She dropped the article before nonno.' },
+            { do: 'Look at the first photo', see: 'A man in a hat and an apron: “Questo è mio nonno, Giuseppe. Ha ottant’anni.” “This is my grandfather, Giuseppe. He is eighty.” No article before nonno.' },
             {
               do: 'Look at the second photo',
               ask: 'She says “Questa è la mia mamma.” Why does she use la here?',
@@ -133,7 +133,7 @@ export const LESSONS = [
               right: 0,
               why: 'Mamma and papà usually keep the article (la mia mamma, il mio papà), while madre and padre drop it: mia madre.',
             },
-            { do: 'Look at the third photo', see: '“Ecco i miei cugini, Marco e Sara.” Cousins, plural, so now the article comes back: i miei cugini. The plural always has it.' },
+            { do: 'Look at the third photo', see: '“Ecco i miei cugini, Marco e Sara.” Ecco is “here are.” Cousins, plural, so the article comes back: i miei cugini. The plural always has it.' },
             {
               do: 'Ask her: “Ha fratelli?”',
               ask: 'She says “Ho due sorelle ma non ho fratelli.” What does she have?',
@@ -243,7 +243,7 @@ export const LESSONS = [
             'il caffè · lo zucchero · la birra · l’acqua',
             'lo/uno: before s + consonant, z, gn, ps (lo spritz)',
             'Plural: i caffè · gli zuccheri · le birre',
-            'gli: plural of il/lo before vowels · l’amica → le amiche',
+            'gli: plural of lo and of masculine l’ · l’amica → le amiche',
           ],
         },
       },
@@ -284,7 +284,7 @@ export const LESSONS = [
               right: 0,
               why: 'Vorrei, “I would like,” plus per favore is polite. Voglio is blunt, and a bare command is rude.',
             },
-            { do: 'Add a pastry', see: 'You say “e un cornetto.” Beppe slides a pastry onto a plate with the coffee. At the counter, a coffee costs usually costs only a little.' },
+            { do: 'Add a pastry', see: 'You say “e un cornetto.” Beppe slides a pastry onto a plate with the coffee. At the counter, a coffee costs less than at a table.' },
             {
               do: 'Ask for the bill',
               ask: 'At a table, how do you ask for it?',
@@ -294,7 +294,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write what you would order for a breakfast and for a coffee after lunch, in Italian.',
-          after: 'That is a perfect breakfast order. If you stand at the counter, you also pay less than a table seat.',
+          after: 'That is a perfect breakfast order. And if you stand at the counter, you also pay less than at a table.',
         },
       },
       { say: 'Three little words keep a bar running. Prego means “go ahead” or “you’re welcome.” Grazie is thanks. And scusi is the polite “excuse me.”' },
@@ -461,7 +461,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write the time right now in Italian, two ways: plain and with meno or e mezza if it fits.',
-          after: 'Perfetto! You can now tell the time in a train station or a shop, and you know it will not be hard.',
+          after: 'Perfetto! You can now tell the time in a station or a shop, and it will get easier every day.',
         },
       },
       {
@@ -479,20 +479,20 @@ export const LESSONS = [
       },
       { say: 'Say each day with the stress on the last syllable of the -dì ones: lunedì, martedì. Then venerdì, and the two without it: SA-ba-to, do-ME-ni-ca.' },
       { phrase: { text: 'lunedì, martedì, mercoledì', say: 'loo-neh-DEE, mahr-teh-DEE, mehr-koh-leh-DEE', means: 'Monday, Tuesday, Wednesday' } },
-      { phrase: { text: 'giovedì, venerdì, sabato, domenica', say: 'joh-veh-DEE, vehn-ehr-DEE, SAH-bah-toh, doh-MEH-nee-kah', means: 'Thursday, Friday, Saturday, Sunday' } },
+      { phrase: { text: 'giovedì, venerdì, sabato, domenica', say: 'joh-veh-DEE, veh-nehr-DEE, SAH-bah-toh, doh-MEH-nee-kah', means: 'Thursday, Friday, Saturday, Sunday' } },
       { speak: { text: 'Oggi è giovedì. Domani è venerdì.', say: 'OHD-jee EH joh-veh-DEE. doh-MAH-nee EH veh-nehr-DEE', means: 'Today is Thursday. Tomorrow is Friday.' } },
-      { say: 'To say “on Monday,” say just lunedì. To say “every Monday,” add il: il lunedì. Domenica is feminine, so la domenica means every Sunday.' },
+      { say: 'To say “on Monday,” say just lunedì. For “every Monday,” add il: il lunedì. Domenica is feminine: la domenica. Ogni lunedì works too.' },
       {
         check: {
           ask: 'You study every Tuesday evening. How do you say “every Tuesday”?',
-          replies: ['il martedì', 'martedì', 'ogni martedì tu'],
+          replies: ['il martedì', 'martedì', 'la martedì'],
           right: 0,
           why: 'Il martedì, with the article, means every Tuesday. Martedì alone means this coming Tuesday.',
         },
       },
       { speak: { text: 'Che ore sono? Sono le tre e mezza.', say: 'keh OH-reh SOH-noh? SOH-noh leh TREH eh MEHD-dzah', means: 'What time is it? It’s three thirty.' } },
       { say: 'Practice with real life. Every time you look at your phone this week, say the time in Italian. Do it until it is automatic.' },
-      { translate: { ask: 'Write in Italian: It is two thirty.', accept: ['sono le due e mezza', 'sono le due e trenta', 'sono le 2 e mezza'], hint: 'sono le … e …' } },
+      { translate: { ask: 'Write in Italian: It is two thirty.', accept: ['sono le due e mezza', 'sono le due e trenta', 'sono le 2 e mezza', 'sono le due e mezzo'], hint: 'sono le … e …' } },
       { translate: { ask: 'Write in Italian: Today is Monday.', accept: ['oggi è lunedì', 'oggi e lunedi', 'oggi è lunedi'], hint: 'oggi è + the day, not capitalized' } },
       { translate: { ask: 'Write in Italian: At eight', accept: ['alle otto', 'alle 8'], hint: 'a + le + the number' } },
       {
@@ -580,11 +580,11 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Io lavoro. Tu studi. Lei mangia.', say: 'EE-oh lah-VOH-roh. too STOO-dee. LEHY MAHN-jah', means: 'I work. You study. She eats.' } },
+      { phrase: { text: 'Io lavoro. Tu studi. Lei mangia.', say: 'EE-oh lah-VOH-roh. too STOO-dee. LEH-ee MAHN-jah', means: 'I work. You study. She eats.' } },
       { speak: { text: 'Parlo italiano. Studio e lavoro.', say: 'PAHR-loh ee-tah-LYAH-noh. STOO-dyoh eh lah-VOH-roh', means: 'I speak Italian. I study and work.' } },
-      { say: 'Two notes. Verbs in -care and -gare add an h before i, to keep the sound hard: cerco, cerchi. And mangiare loses an i: mangio, mangi.' },
+      { say: 'Two notes. Verbs in -care and -gare add an h before i, to keep the sound hard: cerco, cerchi. And mangiare keeps one i, not two: mangio, mangi.' },
       {
-        say: 'Next, -ere. Scrivere, to write. The endings are o, i, e, iamo, ete, ono. Compared with -are, the a of the endings turns into an e.',
+        say: 'Next, -ere. Scrivere, to write. The endings are o, i, e, iamo, ete, ono. Compared with -are, a, ate and ano become e, ete and ono.',
         board: {
           title: 'Scrivere: to write (-ere)',
           lines: [
@@ -618,7 +618,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two verbs you must know before the pattern lets you down: andare, to go, and fare, to do or make. They are irregular: vado, vai, va. Faccio, fai, fa.',
+        say: 'Two irregular verbs to memorize: andare, to go, and fare, to do or make. Al and all’ mean “to the,” as in vado al lavoro. ITAL 103 says more.',
         board: {
           title: 'Two you must memorize',
           lines: [
@@ -648,7 +648,7 @@ export const LESSONS = [
               ask: 'Who is working?',
               replies: ['She is (io, I)', 'You are (tu)', 'They are (loro)'],
               right: 0,
-              why: 'Lavoro ends in -o, so it is io. For you it would be lavori, and for they, lavorano.',
+              why: 'Lavoro ends in -o, so it is io (fino alle due is “until two”). For you it would be lavori, and for they, lavorano.',
             },
             { do: 'Ask about her afternoon', see: '“Pranzo a casa, dormo un po’ e poi leggo il giornale.” She eats lunch at home, sleeps a bit, then reads the paper: -are, -ire, -ere in a row, all io.' },
             {
@@ -663,8 +663,8 @@ export const LESSONS = [
           after: 'Ottimo! You described a whole day. Italians will find that very natural and warm.',
         },
       },
-      { say: 'How often: sempre, always; spesso, often; di solito, usually; a volte, sometimes; and non … mai, never, with non before the verb.' },
-      { say: 'Negatives work as before: put non in front of the verb. Non lavoro il sabato means “I don’t work on Saturdays.” Never is non … mai.' },
+      { say: 'How often: sempre, always; spesso, often; di solito, usually; a volte, sometimes; ogni giorno, every day. These words never change.' },
+      { say: 'Negatives work as before: put non in front of the verb. Non lavoro il sabato means “I don’t work on Saturdays.” Never is non … mai: non lavoro mai.' },
       { phrase: { text: 'Di solito pranzo a mezzogiorno.', say: 'dee SOH-lee-toh PRAHN-dzoh ah mehd-dzoh-JOR-noh', means: 'I usually have lunch at noon.' } },
       {
         check: {
@@ -675,8 +675,8 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: I work every day.', accept: ['lavoro ogni giorno', 'io lavoro ogni giorno', 'lavoro tutti i giorni'], hint: 'lavorare, first person' } },
-      { translate: { ask: 'Write in Italian: She sleeps at eleven.', accept: ['dorme alle undici', 'lei dorme alle undici', 'lei dorme alle 11'], hint: 'dormire, he/she form' } },
-      { translate: { ask: 'Write in Italian: We eat dinner at eight.', accept: ['ceniamo alle otto', 'noi ceniamo alle otto', 'mangiamo alle otto'], hint: 'cenare, noi form, ending -iamo' } },
+      { translate: { ask: 'Write in Italian: She sleeps at eleven.', accept: ['dorme alle undici', 'lei dorme alle undici', 'lei dorme alle 11', 'dorme alle 11'], hint: 'dormire, he/she form' } },
+      { translate: { ask: 'Write in Italian: We eat dinner at eight.', accept: ['ceniamo alle otto', 'noi ceniamo alle otto', 'ceniamo alle 8', 'mangiamo alle otto', 'noi mangiamo alle otto'], hint: 'cenare, noi form, ending -iamo' } },
       {
         listen: {
           text: 'Studiamo il lunedì e il giovedì.',
@@ -748,14 +748,14 @@ export const EXAM = [
   },
   {
     ask: 'You want a sugar for your coffee. Which is correct?',
-    replies: ['uno zucchero', 'un zucchero', 'una zucchero', 'il zucchero'],
-    right: 0,
+    replies: ['un zucchero', 'una zucchero', 'uno zucchero', 'il zucchero'],
+    right: 2,
     why: 'Z is one of the sounds that needs uno and lo (also s + consonant, gn, ps): uno zucchero, lo zucchero.',
   },
   {
     ask: 'At the bar you want to order a coffee politely. Which sounds best?',
-    replies: ['Voglio un caffè!', 'Vorrei un caffè, per favore.', 'Un caffè. Presto.', 'Dammi un caffè.'],
-    right: 1,
+    replies: ['Voglio un caffè!', 'Un caffè. Presto.', 'Vorrei un caffè, per favore.', 'Dammi un caffè.'],
+    right: 2,
     why: 'Vorrei, “I would like,” and per favore is the polite, standard way. The others are blunt or commanding.',
   },
   {

@@ -459,23 +459,23 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Why a sharp corner breaks first',
+          title: 'Why a sharp corner cracks first',
           at: 2,
-          intro: 'Come to the testing machine. Maribel has two flat steel bars with a notch cut in one edge. One notch has a sharp inside corner, and one is rounded.',
+          intro: 'Come to the testing machine. Maribel has two matching steel bars with a notch cut in the edge, one with a sharp inside corner and one rounded.',
           steps: [
-            { do: 'Pull the bar with the sharp notch corner', see: 'The bar stretches evenly, then a crack starts at the sharp inside corner and runs across. It fails at a clearly lower load than a plain bar of the same width would carry.' },
+            { do: 'Cycle the sharp-corner bar at a modest load', see: 'The load is far below what would bend the bar. After many thousands of cycles a hairline crack starts at the sharp corner, grows each cycle, and the bar breaks.' },
             {
               do: 'Look at the rounded notch bar',
-              ask: 'The same notch, but with a generous round at the inside corner. What do you expect when you pull it?',
+              ask: 'The same notch with a generous round at the inside corner, cycled at the same load. What do you expect?',
               replies: [
-                'It fails at the same load, because rounding changes nothing',
-                'It carries more load, because the stress spreads around the curve',
-                'It fails sooner, because the corner is thinner',
+                'It breaks after the same number of cycles, because rounding changes nothing',
+                'It lasts many times longer, because the stress spreads around the curve',
+                'It breaks sooner, because the corner is thinner',
               ],
               right: 1,
-              why: 'A sharp inside corner makes the stress pile up at one point, and cracks start there. A radius spreads the stress out, so the bar carries more before failing.',
+              why: 'A sharp inside corner makes the stress pile up at one point, and cracks start there. A radius spreads the stress out, so the bar lasts far longer under repeated loads.',
             },
-            { do: 'Pull the rounded notch bar', see: 'It carries a noticeably higher load before it gives way, and the crack starts later and less suddenly. The only difference is the radius.' },
+            { do: 'Cycle the rounded notch bar the same way', see: 'It is still going long after the sharp bar would have broken, and when a crack finally starts, it starts later. The only difference is the radius.' },
             {
               do: 'Decide where to put fillets on a bracket',
               ask: 'Where would a designer add fillets on a loaded steel bracket?',
@@ -488,8 +488,8 @@ export const LESSONS = [
               why: 'Fillets belong at inside corners where the load turns. That is where stress concentrates and cracks begin. Outside edges are rounded for safety, not strength.',
             },
           ],
-          record: 'In your own words: why does a fillet make a part stronger without adding material?',
-          after: 'Those broken bolts on the shelf failed at sharp corners and threads. When you model a part, round the corners that carry load.',
+          record: 'In your own words: why does a fillet help a part last longer without adding material?',
+          after: 'The bolts on the shelf cracked this way, from sharp corners and threads. When you model a part, round the corners that carry load.',
         },
       },
       {
@@ -549,7 +549,7 @@ export const LESSONS = [
       'A part starts as a constrained 2D sketch, extruded into a solid, then given features like holes and fillets.',
       'Constraints capture design intent: a hole tied to the plate\'s center stays centered when the plate is resized.',
       'The feature tree is an ordered recipe. Changing an early step rebuilds everything after it.',
-      'Sharp inside corners concentrate stress, so a fillet there strengthens the part. Check a model\'s mass against a hand estimate.',
+      'Sharp inside corners concentrate stress, so a fillet there makes a part last longer under repeated loads. Check a model\'s mass by hand.',
     ],
     words: [
       { term: 'CAD', means: 'computer-aided design: building parts as 3D models on a computer' },
@@ -631,7 +631,7 @@ export const LESSONS = [
               ask: 'Two bars and one plate share one bolt. How many holes must be concentric?',
               replies: ['2', '3', '6'],
               right: 1,
-              why: 'Each bar has a hole and the plate has one: three holes must share a center for the bolt to pass through all of them. A CAD assembly would use two concentric mates.',
+              why: 'Each bar has a hole and the plate has one: three holes must share a center, on the bolt\'s axis, for the bolt to pass through all of them. A CAD assembly mates each hole to the bolt.',
             },
             {
               do: 'Try an oversize bolt in the model',
@@ -846,7 +846,7 @@ export const EXAM = [
     why: 'A typed number is right only for today\'s size. A center constraint records what you mean, so later edits keep the hole centered.',
   },
   {
-    ask: 'A steel bar fails at a sharp inside corner at a lower load than expected. What CAD feature most directly helps?',
+    ask: 'A steel bracket cracks at a sharp inside corner after repeated loading. What CAD feature most directly helps?',
     replies: [
       'A chamfer on every outside corner',
       'A fillet at the inside corner',
@@ -854,7 +854,7 @@ export const EXAM = [
       'A thinner section at the corner',
     ],
     right: 1,
-    why: 'Sharp inside corners concentrate stress and cracks start there. A fillet spreads the stress, so the bar carries more before failing.',
+    why: 'Sharp inside corners concentrate stress and cracks start there. A fillet spreads the stress, so the part lasts much longer under repeated loads.',
   },
   {
     ask: 'A free part in an assembly can move in how many independent ways, before any mates?',

@@ -72,7 +72,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. I have two ladders of brass coin stacks. Each starts at $1,000. Let us climb thirty years.',
           steps: [
-            { do: 'Climb the 5% ladder to year 30', see: 'The stack for 5% reaches $4,321.94. Half of that height comes in the last ten years.' },
+            { do: 'Climb the 5% ladder to year 30', see: 'The stack for 5% reaches $4,321.94. About half of its growth comes in the last ten years.' },
             { do: 'Climb the 10% ladder to year 30', see: 'The stack for 10% reaches $17,449.40, more than four times the first one. Odalys glances over: "That is why I watch every point."' },
             {
               do: 'Predict the 6% ladder\'s doubling time',
@@ -138,6 +138,14 @@ export const LESSONS = [
           ],
         },
       },
+      {
+        check: {
+          ask: 'You borrow $10,000 and repay it in 36 equal monthly payments of $304.22. Which is closest to the total you pay back?',
+          replies: ['$10,000', '$10,600', '$10,950', '$11,800'],
+          right: 2,
+          why: '36 × 304.22 = $10,951.92. You repay the $10,000 plus about $952 of interest, because the balance you owe shrinks with every payment.',
+        },
+      },
       { pause: 'Any questions so far? Compounding and discounting are the base of everything next, so ask now.' },
       {
         solve: {
@@ -173,7 +181,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'In your own words: what is the difference between future value and present value, and which way do you move the rate?',
+          prompt: 'In your own words: what is the difference between future value and present value, and and how does the rate work in each?',
           example: 'Future value grows money forward with (1 + r)^n. Present value shrinks a future sum back by dividing. The same rate does both jobs.',
         },
       },
@@ -635,14 +643,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The internal rate of return is the rate that makes NPV exactly zero. Here it is about 15.1%. Accept if the IRR beats your required return.',
+        say: 'The internal rate of return is the rate that makes NPV exactly zero. Here it is about 15.2%. Accept if the IRR beats your required return.',
         board: {
           title: 'Internal rate of return',
           lines: [
             'IRR: the rate that makes NPV = 0',
-            'Our project: NPV +269 at 15%, −43 at 15.2%, so IRR ≈ 15.1%',
+            'Our project: NPV +269 at 15%, −43 at 15.2%, so IRR ≈ 15.17%',
             'Accept if IRR > required return (10%)',
-            'One year: invest 1,000, get 1,210 in 2 years. IRR = 10%',
+            'Simple case: invest 1,000, get 1,210 in 2 years: IRR = 10%',
           ],
         },
       },
@@ -674,8 +682,8 @@ export const LESSONS = [
           title: 'Choosing between projects',
           lines: [
             'Mutually exclusive: pick the one with the higher NPV',
-            'A: invest 100, NPV 20, IRR 30%',
-            'B: invest 1,000, NPV 90, IRR 15%',
+            'A: invest 100, get 130 in a year: IRR 30%, NPV +18 at 10%',
+            'B: invest 1,000, get 1,150: IRR 15%, NPV +45 at 10%',
             'IRR picks A. NPV picks B, which makes owners richer',
             'NPV is in dollars of value created',
           ],

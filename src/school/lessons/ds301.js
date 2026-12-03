@@ -74,7 +74,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Draw a slip, write it down, put it back',
-              see: 'You draw 33 and write it down. The slip goes back in the bag, so the bag is exactly as full as it was before the draw.',
+              see: 'You draw 22 and write it down. The slip goes back in the bag, so the bag is exactly as full as it was before the draw.',
             },
             {
               do: 'Draw seven more the same way',
@@ -89,7 +89,7 @@ export const LESSONS = [
             },
             {
               do: 'Do it again, and again',
-              see: 'The second resample averages 31.5, the third 28.0. After a few hundred, a pile of means on the wall is centered near 29, with most between about 25 and 34.',
+              see: 'Say the second resample averages 31.5 and the third 28.0. After a few hundred, a pile of means on the wall is centered near 29, with most between about 25 and 34.',
             },
             {
               do: 'Pretend you had 80 commute times, not 8',
@@ -275,7 +275,7 @@ export const LESSONS = [
           ),
         },
       },
-      { say: 'All 400 visitors, 50 of them buyers, are shuffled. The first 200 stand in for B. With no effect, expect 25 buyers; count how often it is 5 off.' },
+      { say: 'All 400 visitors, 50 of them buyers, are shuffled. The first 200 stand in for B. No effect means about 25 buyers; being 5 off is the same 5-point gap.' },
       {
         lab: {
           title: 'Run the test, and test the test',
@@ -284,7 +284,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run the shuffle on 200 versus 200 visitors',
-              see: 'It prints about 0.17. In 17 shuffles out of 100, luck alone produced a gap of 5 purchases or more either way. A 15% against 10% is not convincing at this size.',
+              see: 'It prints about 0.17. In 17 shuffles out of 100, luck alone gave a gap of 5 points or more, in either direction. 15% against 10% is not convincing at this size.',
             },
             {
               do: 'Try 2,000 visitors each: 200 versus 300 buyers',
@@ -716,7 +716,7 @@ export const LESSONS = [
               ask: 'Which comparison should a doctor use?',
               replies: ['The rates within each stone size', 'The overall rates', 'Neither; no data can help'],
               right: 0,
-              why: 'Comparing like with like, within each stone size, removes the confounder. This reversal is called Simpson\'s paradox.',
+              why: 'Doctors chose by stone size, so size is a confounder. Comparing within each size removes it. This reversal is called Simpson\'s paradox.',
             },
           ],
           record: 'In your own words: what is a confounder, and what could it be in a study of coffee and heart disease?',
@@ -725,7 +725,7 @@ export const LESSONS = [
       },
       { say: 'How do you show cause? The clean way is last lesson\'s: randomize. Random assignment spreads every confounder evenly, even ones you never thought of.' },
       { say: 'If you cannot randomize, adjust for what you measured, as in multiple regression. You cannot adjust for what you did not measure. Claim less.' },
-      { say: 'Snow\'s cholera work is a case study. He compared households served by two water companies on the same streets. That helped show the water carried it.' },
+      { say: 'Snow\'s cholera work shows cause without a lab. Two water companies served mixed homes on the same streets, and deaths followed one company.' },
       { pause: 'Any questions? Causation is the hardest part of the field, and no question here is too basic.' },
       {
         solve: {
@@ -830,7 +830,7 @@ export const EXAM = [
     why: '45.7 + 6.1 x 2 = 45.7 + 12.2 = 57.9. The 12.2 alone is only the slope part; you have to add the intercept.',
   },
   {
-    ask: 'A line fit to points that actually curve like an arch has a high R-squared. What would the residual plot most likely show?',
+    ask: 'A straight line is fit to points that actually curve like an arch. What would the residual plot most likely show?',
     replies: ['Random scatter around zero', 'All residuals exactly zero', 'A pattern: positive in the middle and negative at the ends, or the reverse', 'Residuals that grow forever'],
     right: 2,
     why: 'When a line misses a systematic curve, the residuals show that curve. A high R-squared does not prove the shape is right; look at the residuals.',

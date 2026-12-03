@@ -102,7 +102,7 @@ const VIEWS = {
   westfallbelow: [-92, -40, -6, -62, -18, -25, null],
   // Highstrand Commons: the new halls, the dock and the bridges
   west: [-4, 3, 40, -40, -2, 32, at(P.west)],
-  agora: [-22, 2.5, 52, -36, 1, 30, at(P.agora)],
+  agora: [-9.6, 2.4, 38.6, -34, -0.5, 33, at(P.agora)],
   herald: [-41.9, 2.0, 35, -50, 0.5, 22, at(P.herald)],
   alembic: [3, 2.5, 46, 22, 0, 38, at(P.alembic)],
   glasshouse: [17, 2.5, 64, 27, -1.5, 53, at(P.glasshouse)],
@@ -113,7 +113,7 @@ const VIEWS = {
   dock: [27, 3, 72, 43, -2, 63, at(P.dock)],
   bridgewest: [-52, 6, 20, -95, 1, 8, { x: -66, z: 9, y: 3, facing: -Math.PI / 2 }],
   bridgeeast: [52, 5, 10, 95, -1, -1, { x: 66, z: -1, y: 0, facing: Math.PI / 2 }],
-  theater: [-6, 3, 60, -32, -4, 50, at(P.theater)],
+  theater: [-4, 0.5, 60, -26, -1, 50, at(P.theater)],
   seminar: [36.6, 6.4, 35.6, 43, 5.4, 28, at(P.seminar)],
   bridge: [26, 2.6, 22, 40, 4.6, 20, { x: 30, z: 20.5, facing: Math.PI / 2 }],
   bridgetop: [40, 6.2, 16, 40, 5, 27, { x: 40, z: 19, y: 4.3, facing: 0 }],

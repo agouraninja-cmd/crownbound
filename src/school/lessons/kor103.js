@@ -328,7 +328,7 @@ export const LESSONS = [
           why: 'Before a counter 하나 becomes 한, 둘 becomes 두, 셋 becomes 세, and 넷 becomes 네.',
         },
       },
-      { translate: { ask: 'Write in Korean (hangul or romanization): Two cups of coffee, please', accept: ['커피 두 잔 주세요', '커피 두 잔 주세요', 'keopi du jan juseyo'], hint: 'keopi + du + jan + juseyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): Two cups of coffee, please', accept: ['커피 두 잔 주세요', 'keopi du jan juseyo'], hint: 'keopi + du + jan + juseyo' } },
       { translate: { ask: 'Write in Korean (hangul or romanization): There are three of us', accept: ['세 명이에요', 'se myeongieyo', 'se myeong ieyo'], hint: 'se + the counter for people + ieyo' } },
       {
         listen: {
@@ -436,10 +436,10 @@ export const LESSONS = [
         },
       },
       { say: 'To ask the price, you use 얼마예요? 얼마 means “how much.” 이거 얼마예요? is “How much is this?” The answer ends in 원이에요.' },
-      { phrase: { text: '이거 얼마예요?', say: 'igeo eolmayeyo · ee-guh ul-mah-yeh-yoh', means: 'How much is this?' } },
+      { phrase: { text: '이거 얼마예요?', say: 'igeo eolmayeyo · ee-guh uhl-mah-yeh-yoh', means: 'How much is this?' } },
       { phrase: { text: '삼천 원이에요', say: 'samcheon won-ieyo · sahm-chuhn wuh-nee-eh-yoh', means: 'It is 3,000 won' } },
       { phrase: { text: '만 원이에요', say: 'man won-ieyo · mahn wuh-nee-eh-yoh', means: 'It is 10,000 won' } },
-      { phrase: { text: '전부 얼마예요?', say: 'jeonbu eolmayeyo · juhn-boo ul-mah-yeh-yoh', means: 'How much altogether?' } },
+      { phrase: { text: '전부 얼마예요?', say: 'jeonbu eolmayeyo · juhn-boo uhl-mah-yeh-yoh', means: 'How much altogether?' } },
       { say: 'The answer ends in 원 plus 이에요, because 원 ends in ㄴ. You have used 이에요 and 예요 since KOR 101. This is the same rule.' },
       {
         say: 'Cafés and bakeries often shorten the menu. A price written as 4.5 beside an Americano means 4,500 won, the thousands only.',
@@ -455,7 +455,7 @@ export const LESSONS = [
       },
       { say: 'Two more useful phrases. 카드 돼요? is “Can I pay by card?” And you may hear 현금만 돼요, “cash only.” Also, tipping is not expected in Korea.' },
       { phrase: { text: '카드 돼요?', say: 'kadeu dwaeyo · kah-deu dweh-yoh', means: 'Can I pay by card?' } },
-      { speak: { text: '이거 얼마예요?', say: 'igeo eolmayeyo · ee-guh ul-mah-yeh-yoh', means: 'How much is this?' } },
+      { speak: { text: '이거 얼마예요?', say: 'igeo eolmayeyo · ee-guh uhl-mah-yeh-yoh', means: 'How much is this?' } },
       { speak: { text: '오천 원이에요', say: 'ocheon won-ieyo · oh-chuhn wuh-nee-eh-yoh', means: 'It is 5,000 won' } },
       { speak: { text: '카드 돼요?', say: 'kadeu dwaeyo · kah-deu dweh-yoh', means: 'Can I pay by card?' } },
       {
@@ -564,7 +564,7 @@ export const LESSONS = [
       { term: '천 (cheon)', means: 'thousand', say: 'chuhn' },
       { term: '만 (man)', means: 'ten thousand', say: 'mahn' },
       { term: '원 (won)', means: 'won (Korean money)', say: 'wuhn' },
-      { term: '얼마예요? (eolmayeyo)', means: 'how much is it?', say: 'ul-mah-yeh-yoh' },
+      { term: '얼마예요? (eolmayeyo)', means: 'how much is it?', say: 'uhl-mah-yeh-yoh' },
       { term: '전부 (jeonbu)', means: 'altogether', say: 'juhn-boo' },
       { term: '카드 (kadeu)', means: 'card', say: 'kah-deu' },
       { term: '현금 (hyeongeum)', means: 'cash', say: 'hyuhn-geum' },
@@ -613,7 +613,7 @@ export const LESSONS = [
       },
       { say: 'It is a kind, respectful request. 앉으세요 is “Please sit.” You also hear it as a polite question: 어디 가세요? is “Where are you going?”' },
       { say: 'Shopkeepers say 어서 오세요, “Welcome,” and as you leave, 안녕히 가세요, “Goodbye,” said to the person who is leaving.' },
-      { say: 'One special verb: 먹다 and 마시다 become 드세요 in this style. 맛있게 드세요 is “Enjoy your meal,” and Okja said it to you at the cart.' },
+      { say: 'One special verb: 먹다 and 마시다 become 드세요 in this style. 맛있게 드세요 is “Enjoy your meal,” and Okja says it at her cart.' },
       { phrase: { text: '앉으세요', say: 'anjeuseyo · ahn-jeu-seh-yoh', means: 'Please sit' } },
       { phrase: { text: '어서 오세요', say: 'eoseo oseyo · uh-suh oh-seh-yoh', means: 'Welcome' } },
       {
@@ -643,7 +643,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: '천천히 말해 주세요', say: 'cheoncheonhi malhae juseyo · chuhn-chuhn-hee mahl-heh joo-seh-yoh', means: 'Please speak slowly' } },
+      { phrase: { text: '천천히 말해 주세요', say: 'cheoncheonhi malhae juseyo · chuhn-chuhn-hee mah-reh joo-seh-yoh', means: 'Please speak slowly' } },
       { phrase: { text: '포장해 주세요', say: 'pojanghae juseyo · poh-jahng-heh joo-seh-yoh', means: 'Please pack it to go' } },
       {
         say: 'The third tool is 고 싶어요, “I want to.” Take a stem and add 고 싶어요. It never changes, so there is no vowel rule to remember.',
@@ -659,14 +659,14 @@ export const LESSONS = [
       },
       { say: 'The thing you want keeps its tag: 커피를 마시고 싶어요 is “I want to drink coffee.” A native speaker may drop 를 in a chat.' },
       { say: 'Use 고 싶어요 for yourself, and to ask a friend, 뭐 먹고 싶어요? To say what someone else wants, the ending changes. We will see that later.' },
-      { speak: { text: '천천히 말해 주세요', say: 'cheoncheonhi malhae juseyo · chuhn-chuhn-hee mahl-heh joo-seh-yoh', means: 'Please speak slowly' } },
+      { speak: { text: '천천히 말해 주세요', say: 'cheoncheonhi malhae juseyo · chuhn-chuhn-hee mah-reh joo-seh-yoh', means: 'Please speak slowly' } },
       { speak: { text: '포장해 주세요', say: 'pojanghae juseyo · poh-jahng-heh joo-seh-yoh', means: 'Please pack it to go' } },
       { speak: { text: '커피를 마시고 싶어요', say: 'keopireul masigo sipeoyo · kuh-pee-reul mah-shee-goh shi-puh-yoh', means: 'I want to drink coffee' } },
       {
         lab: {
           title: 'A full order at the cart',
-          at: 0,
-          intro: 'Come to the demonstration table. I have laid out request cards. Let us put the three tools to work in one order.',
+          at: 2,
+          intro: 'Come back to the snack cart. Auntie Okja is ready for a full order. Let us put the three tools to work in one go.',
           steps: [
             {
               do: 'Okja says “어서 오세요! 뭐 드릴까요?” You want two cups of tea',
@@ -680,7 +680,7 @@ export const LESSONS = [
               ask: 'Which request fits?',
               replies: ['포장하세요', '포장해 주세요', '포장하고 싶어요 주세요'],
               right: 1,
-              why: '포장해 주세요 asks her to pack it for you. 포장하세요 would be telling her to pack it herself.',
+              why: '포장해 주세요 asks her to pack it for you. 포장하세요 is a plain instruction, not a favor, so it sounds like an order.',
             },
             {
               do: 'She says the price too fast: “삼천오백 원이에요”',
@@ -719,8 +719,8 @@ export const LESSONS = [
           why: '가고 싶어요 is “I want to go.” 가세요 is a request for someone else to go.',
         },
       },
-      { translate: { ask: 'Write in Korean (hangul or romanization): Please say it again', accept: ['다시 말해 주세요', 'dasi malhae juseyo', 'dasi malhaejuseyo'], hint: 'dasi + malhae + juseyo' } },
-      { translate: { ask: 'Write in Korean (hangul or romanization): I want to drink coffee', accept: ['커피를 마시고 싶어요', '커피 마시고 싶어요', 'keopireul masigo sipeoyo', 'keopi masigo sipeoyo'], hint: 'keopi + masi + the ending for “I want to”' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): Please say it again', accept: ['다시 말해 주세요', '다시 한 번 말해 주세요', 'dasi malhae juseyo', 'dasi han beon malhae juseyo'], hint: 'dasi + malhae + juseyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): I want to drink coffee', accept: ['커피를 마시고 싶어요', '커피 마시고 싶어요', '커피가 마시고 싶어요', 'keopireul masigo sipeoyo', 'keopi masigo sipeoyo', 'keopiga masigo sipeoyo'], hint: 'keopi + masi + the ending for “I want to”' } },
       {
         listen: {
           text: '앉으세요',
@@ -752,7 +752,7 @@ export const LESSONS = [
       { term: '어서 오세요 (eoseo oseyo)', means: 'welcome', say: 'uh-suh oh-seh-yoh' },
       { term: '안녕히 가세요 (annyeonghi gaseyo)', means: 'goodbye (to one leaving)', say: 'ahn-nyuhng-hee gah-seh-yoh' },
       { term: '-아/어 주세요 (-a/eo juseyo)', means: 'please do it for me', say: 'ah/uh joo-seh-yoh' },
-      { term: '말해 주세요 (malhae juseyo)', means: 'please say, please tell', say: 'mahl-heh joo-seh-yoh' },
+      { term: '말해 주세요 (malhae juseyo)', means: 'please say, please tell', say: 'mah-reh joo-seh-yoh' },
       { term: '기다려 주세요 (gidaryeo juseyo)', means: 'please wait', say: 'gee-dah-ryuh joo-seh-yoh' },
       { term: '도와 주세요 (dowa juseyo)', means: 'please help me', say: 'doh-wah joo-seh-yoh' },
       { term: '좀 (jom)', means: 'a bit, softens a request', say: 'johm' },

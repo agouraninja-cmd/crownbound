@@ -418,7 +418,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the limitation clause',
-              see: '“The gym is not liable for lost or stolen items.” A limitation of liability caps or removes what you could recover. Courts read these narrowly, and never for the gym’s own recklessness.',
+              see: '“The gym is not liable for lost or stolen items.” A limitation of liability caps or removes what you could recover. Courts read these narrowly, and often won’t apply them to gross negligence.',
             },
             {
               do: 'Read the dispute clause',

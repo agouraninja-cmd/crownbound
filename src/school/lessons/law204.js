@@ -669,8 +669,8 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'In a negligence case, a plaintiff proves the defendant was careless and that he was hurt. What must he still prove?',
-    replies: ['That the defendant meant to hurt him', 'That the defendant’s carelessness caused his harm', 'That the defendant is rich', 'Nothing more'],
-    right: 1,
+    replies: ['That the defendant is rich', 'That the defendant meant to hurt him', 'Nothing more', 'That the defendant’s carelessness caused his harm'],
+    right: 3,
     why: 'Negligence needs duty, breach, causation and damages. Carelessness and harm aren’t enough unless the carelessness caused the harm. Intent isn’t part of it.',
   },
   {
@@ -723,8 +723,8 @@ export const EXAM = [
   },
   {
     ask: 'A plaintiff is 55 percent at fault in a state that bars recovery if a plaintiff’s fault is more than 50 percent. What results?',
-    replies: ['She recovers 45 percent of her damages', 'She recovers nothing', 'She recovers all her damages', 'She recovers 55 percent'],
-    right: 1,
+    replies: ['She recovers 45 percent of her damages', 'She recovers all her damages', 'She recovers nothing', 'She recovers 55 percent'],
+    right: 2,
     why: 'In a modified comparative state, her share past the cutoff bars her completely. A pure comparative state would let her recover 45 percent.',
   },
 ];
