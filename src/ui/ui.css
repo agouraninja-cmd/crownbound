@@ -530,6 +530,175 @@ button:disabled {
 
 .stat-pick { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
+/* ---------- the calendar: the day's deeds hour by hour, each the colour of its virtue ---------- */
+
+.cal-days { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 8px; }
+.cal-days button { flex: 1 1 auto; min-width: 0; font-size: 13px; padding: 4px 6px; letter-spacing: 0; white-space: nowrap; }
+.cal-days button.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.28); font-weight: bold; }
+.cal-count {
+  display: inline-block;
+  margin-left: 5px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--parchment);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: normal;
+  font-variant: normal;
+  letter-spacing: 0;
+}
+.cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; }
+.cal-dayname { font-size: 16px; font-variant: small-caps; letter-spacing: 1px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--ink-faded); }
+.cal-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  border-radius: 2px;
+  border: 1px solid rgba(43, 32, 20, 0.5);
+  background: var(--vc);
+}
+.cal-label { font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; color: var(--wax); min-width: 46px; }
+
+/* the hours: a scroll of their own, so the whole day fits the board */
+.cal-hours {
+  position: relative;
+  max-height: 380px;
+  overflow-y: auto;
+  border: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+  background: rgba(255, 250, 235, 0.35);
+}
+.cal-hour { display: flex; min-height: 36px; border-top: 1px solid rgba(184, 154, 99, 0.55); }
+.cal-hour:first-child { border-top: none; }
+.cal-hour.past { background: rgba(90, 74, 51, 0.08); }
+.cal-hour.past .cal-time { opacity: 0.55; }
+.cal-hour.now .cal-time { color: var(--wax); font-weight: bold; }
+.cal-time {
+  flex: none;
+  width: 60px;
+  padding: 7px 8px 0 4px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--ink-faded);
+  border-right: 1px solid var(--parchment-edge);
+}
+.cal-slot { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; }
+.cal-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--wax); z-index: 1; pointer-events: none; }
+.cal-now::before { content: ''; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--wax); }
+
+/* room for a deed: a faint plus, its words on hover */
+button.cal-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 6px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--ink-faded);
+  background: none;
+  border: 1px dashed transparent;
+  box-shadow: none;
+}
+.cal-add-plus { font-size: 17px; line-height: 1; opacity: 0.45; }
+.cal-add-label { opacity: 0; }
+button.cal-add:hover, button.cal-add:focus-visible { background: rgba(255, 250, 235, 0.6); border-color: var(--parchment-edge); }
+button.cal-add:hover .cal-add-plus, button.cal-add:focus-visible .cal-add-plus { opacity: 1; }
+button.cal-add:hover .cal-add-label, button.cal-add:focus-visible .cal-add-label { opacity: 1; }
+.cal-deed ~ button.cal-add { min-height: 20px; }
+
+/* a deed: its virtue's colour, a second virtue as a band down its right edge, the place under it */
+.cal-deed {
+  --vc: #efe2c0;
+  --vt: var(--ink);
+  display: block;
+  width: 100%;
+  padding: 5px 10px 6px;
+  text-align: left;
+  font-variant: normal;
+  letter-spacing: 0;
+  color: var(--vt);
+  background: var(--vc);
+  border: 1px solid rgba(43, 32, 20, 0.6);
+  border-right: 10px solid var(--vc2, var(--vc));
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(43, 32, 20, 0.35);
+}
+/* (after .cal-deed's own default: at equal weight the later rule wins) */
+/* the owner's colours: Athleticism red, Intelligence blue, Wisdom yellow, Influence purple —
+   an illuminator's vermilion, ultramarine, orpiment and murex. --vt is the ink that reads on each. */
+.v-ath { --vc: #b8382a; --vt: #fbf1d8; }
+.v-int { --vc: #2f5597; --vt: #f1f4fb; }
+.v-wis { --vc: #e0b021; --vt: #2b2014; }
+.v-inf { --vc: #6b3a8c; --vt: #f7eefc; }
+.v2-ath { --vc2: #b8382a; }
+.v2-int { --vc2: #2f5597; }
+.v2-wis { --vc2: #e0b021; }
+.v2-inf { --vc2: #6b3a8c; }
+button.cal-deed:hover { background: var(--vc); filter: brightness(1.07); }
+.cal-deed.v-none { border-style: dashed; border-right-width: 1px; background: rgba(255, 250, 235, 0.7); }
+.cal-deed.open { outline: 2px solid var(--gold); outline-offset: 1px; }
+.cal-deed.done { opacity: 0.62; }
+.cal-deed.done .cal-deed-text { text-decoration: line-through; }
+.cal-deed-tag { float: right; margin-left: 10px; font-size: 11px; font-variant: small-caps; letter-spacing: 1px; opacity: 0.85; }
+.cal-deed-text { display: block; font-size: 16px; font-style: italic; line-height: 1.25; }
+.cal-deed-where { display: block; margin-top: 1px; font-size: 13px; opacity: 0.92; }
+.cal-deed-where .place-icon { margin-right: 4px; }
+
+/* an open deed, the form for a new one, the deeds with no hour yet */
+.cal-detail {
+  margin-top: -2px;
+  padding: 6px 8px 2px;
+  border: 1px solid var(--parchment-edge);
+  border-radius: 0 0 3px 3px;
+  background: rgba(255, 250, 235, 0.7);
+}
+.cal-detail .row { margin: 4px 0; flex-wrap: wrap; }
+.cal-detail select, .cal-move select {
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--ink);
+  background: rgba(255, 250, 235, 0.8);
+  border: 1px solid var(--ink-faded);
+  border-radius: 2px;
+  padding: 6px 4px;
+}
+.cal-detail input[type='text'] { min-width: 140px; width: auto; }
+.cal-note { margin: 0 0 4px; font-size: 14px; color: var(--wax); font-style: italic; }
+.cal-share { margin: 2px 0 0; }
+.cal-acts { flex-wrap: wrap; }
+.cal-acts button.tr-quiet { font-size: 13px; padding: 3px 10px; }
+.cal-acts button.primary { padding: 5px 14px; }
+.cal-virtues { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 6px 0 2px; }
+button.cal-vbtn { font-size: 13px; padding: 3px 9px; letter-spacing: 0.5px; border-left: 9px solid var(--vc); }
+button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: bold; }
+.cal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 8px 2px;
+  border: 1px dashed var(--ink-faded);
+  border-radius: 3px;
+  background: rgba(255, 250, 235, 0.75);
+}
+.cal-form .plan-chips, .cal-form .row { margin: 0; }
+.cal-ask { margin: 2px 0 0; }
+.cal-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border: 1px dashed var(--gold);
+  border-radius: 3px;
+}
+
 /* left undone: yesterday's deeds waiting to be carried, made smaller or let go */
 .undone-block { border-left: 3px solid var(--gold); }
 .undone-from { font-size: 13px; font-style: normal; color: var(--ink-faded); margin-left: 6px; }
@@ -539,17 +708,13 @@ button:disabled {
 .reason-pick { margin-top: 6px; gap: 6px; }
 .reason-pick button { min-width: 70px; font-size: 13px; padding: 3px 8px; }
 .undone-acts { flex-wrap: wrap; }
-.deed-plan { margin: 0 0 4px; font-size: 14px; color: var(--ink); }
-.deed-plan .plan-mark { color: var(--wax); font-variant: small-caps; letter-spacing: 0.5px; margin-right: 4px; }
-.deed-plan button.tr-quiet { font-size: 12px; padding: 1px 8px; margin-left: 6px; }
 .undone-plan { margin: 0 0 6px; }
-/* when & where made quick: a row of his own times, a row of his own places (each with its ink mark) */
+/* a row of his own places (each with its ink mark), offered as a deed is set on the calendar */
 .plan-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
 .plan-chips-label { min-width: 46px; font-variant: small-caps; letter-spacing: 0.5px; font-size: 13px; color: var(--wax); }
 button.plan-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; padding: 3px 9px; letter-spacing: 0.5px; }
 button.plan-chip.chosen { border-color: var(--gold); background: rgba(201, 162, 39, 0.22); font-weight: bold; }
 .place-icon { flex: none; vertical-align: -3px; }
-.deed-plan .place-icon { margin-right: 5px; color: var(--ink-faded); }
 a.tr-link {
   display: inline-block;
   font-size: 12px;
@@ -685,6 +850,8 @@ a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
 
 /* the chapwoman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
 .deed.ware { align-items: center; padding: 5px 0; flex-wrap: wrap; }
+.stock-later { margin: 4px 0 0; padding-left: 18px; }
+.stock-later li { margin: 2px 0; }
 .deed.ware .deed-tag { align-self: center; }
 .ware-pic,
 .deed .ware-pic {
@@ -1618,6 +1785,7 @@ body.opening #hud { opacity: 0; }
 
 #talk .talk-answer { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
 #talk .talk-answer:empty { display: none; }
+#talk .talk-answer.many { display: grid; grid-template-columns: 1fr 1fr; }
 
 /* his own lines, to choose between: said as written, so not in small capitals */
 #talk [data-reply] {
@@ -1700,6 +1868,9 @@ body.talking #caption, body.called #caption { display: none; }
   #talk .talk-line { font-size: 20px; min-height: 2.6em; margin-bottom: 6px; }
   #talk [data-reply] { font-size: 16px; padding: 5px 12px; }
   #talk .talk-aside { font-size: 14px; }
+}
+@media (max-width: 560px) {
+  #talk .talk-answer.many { display: flex; }
 }
 
 /* the Tome's Pattern: its bar sits under the line it measures */
@@ -1802,6 +1973,50 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
   .vow-breath-words { height: auto; }
   .vow-breath-words .out::before { content: ' '; }
 }
+
+/* ---------- the roads (the map's travel row: src/ui/journey.js) ---------- */
+.map-roads { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--parchment-edge); }
+.map-roads h3 { margin: 0 0 6px; font-size: 19px; }
+.map-road { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
+.map-road-to { flex: 1; min-width: 120px; font-size: 17px; }
+.map-road button { font: inherit; font-size: 14px; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 3px; background: linear-gradient(var(--parchment), var(--parchment-dark)); cursor: pointer; }
+.map-road button:hover:not([disabled]) { background: linear-gradient(#f2e4c0, var(--parchment)); }
+.map-road button[disabled] { opacity: 0.45; cursor: default; }
+.map-road-hint { margin: 6px 0 0; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+.map-away { font-size: 16px; line-height: 1.4; }
+
+/* ---------- a journey (src/ui/journey.js): the map laid over the screen, the mark travelling the road ---------- */
+#journey {
+  position: fixed;
+  inset: 0;
+  z-index: 16; /* over the fade: the road is what he sees between places */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 8, 5, 0.82);
+  animation: sc-fade 0.4s ease-out;
+}
+#journey .jn-card {
+  width: min(960px, calc(100vw - 32px));
+  padding: 16px 18px 12px;
+  background: linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+#journey .jn-map svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 220px); }
+#journey .jn-road { fill: none; stroke: var(--wax); stroke-width: 3; stroke-dasharray: 8 6; opacity: 0.75; }
+#journey .jn-mark { fill: var(--wax); stroke: #f3e6c4; stroke-width: 2; }
+#journey .jn-halo { fill: none; stroke: var(--wax); stroke-width: 1.5; opacity: 0.5; }
+#journey .jn-words { margin: 10px 0 2px; min-height: 1.4em; font-size: 22px; text-align: center; }
+#journey .jn-words.jn-in { animation: jn-in 0.6s ease-out; }
+#journey .jn-how { margin: 0; text-align: center; font-size: 14px; font-style: italic; color: var(--ink-faded); }
+@keyframes jn-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sc-fade { from { opacity: 0; } }
+/* a neighbour thinking what to say (src/ai/voices.js): the ellipsis breathes */
+#talk .talk-thinking { display: inline-block; animation: talk-think 1.2s ease-in-out infinite; }
+@keyframes talk-think { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
 
 /* ---------- the settings (Esc) ---------- */
 .set-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

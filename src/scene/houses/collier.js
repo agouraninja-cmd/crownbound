@@ -320,7 +320,7 @@ function coatHeap(c, u, v) {
 export default {
   id: 'collier',
   name: 'The collier’s cottage',
-  note: 'The collier’s cottage — a mound of earth and turf smoking at the yard’s end, the ground trodden black, and two panniers heaped with charcoal.',
+  note: 'The collier’s cottage — a smoking mound of earth where wood slowly becomes charcoal, the ground trodden black, two baskets heaped with charcoal.',
   build(c) {
     const { rng, hx, hz } = c;
     c.shell({ eave: 1.4, pitch: 46, walls: 'daub', wash: WASH.soot, frame: 'post', timber: TIMBER.dark, roof: 'hip', thatch: 'heather', ridge: 'turf' });

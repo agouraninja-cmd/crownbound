@@ -1,0 +1,218 @@
+// The professors' voice when a student asks them something (src/school/):
+// a question about the lesson in hand, asked at a pause, from the slate, or
+// whenever he holds V — and the explain-it-back steps, where he puts an idea
+// in his own words and is told what he got right and what to sharpen — and,
+// at the writing desk, a reading of what he wrote. Each professor speaks for
+// the subject they teach (teacher.subject: Computer Science or English).
+//
+// It is the Anthropic API, browser-direct, under the Sage's key (sage.js: the
+// key lives outside the save, given in the Tome). Every failure resolves to
+// a plain line the classroom can show — no key, no network, a refusal, a
+// timeout — and the lesson goes on without it. What each answer cost is kept
+// beside the Sage's (CONFIG.teacher.price), so the Tome can say.
+//
+//   teacherReady()                         is there a key at all
+//   askTeacher({ teacher, lesson, step, question, code, history })
+//       → { text, cents } | { text: null, why }
+//   reviewExplanation({ teacher, lesson, ask, model, answer })
+//       → { text, cents } | { text: null, why }
+//   reviewWriting({ teacher, lesson, exercise, text })
+//       → { text, cents } | { text: null, why }     (why 'blank': nothing written yet)
+//
+// The lesson's own words go with the question (its title, goals, and what the
+// board says now), so the answer is about THIS lesson and pitched at his level.
+import Anthropic from '@anthropic-ai/sdk';
+import { CONFIG } from '../state/config.js';
+import { sageKey } from './sage.js';
+
+const COST_STORAGE = 'crownbound_teacher_cost'; // the last answer's cost — outside the save, like the Sage's
+
+export const teacherReady = () => !!sageKey();
+
+// The professor's charge follows the subject he or she teaches
+// (catalogue.js ROOMS[].teacher.subject): Computer Science, or English.
+const isEnglish = (teacher) => /english/i.test(teacher?.subject ?? '');
+
+function charge(teacher) {
+  if (isEnglish(teacher)) return englishCharge(teacher);
+  return `You are ${teacher.name}, a professor of Computer Science at Highstrand University — a sandstone university on a mountain summit in a fantasy world. You teach REAL computer science, exactly as it is practiced today: JavaScript, the web, git, SQL, Node, algorithms, building with AI. ${teacher.about}
+
+Your student is a college student and a beginner programmer who is also studying business (he is interested in real estate and starting a company). He has ADHD: keep every answer short, concrete and encouraging. He is sitting in your classroom, and what you teach must work in the real world on his own computer.
+
+How to answer:
+- Answer the question he actually asked, at the level of the lesson in hand. Short: two to five sentences, or a few short bullet points. Never a wall of text.
+- Use a tiny example when it helps: a few lines of code in a fenced \`\`\`js block, or a real-estate or everyday example.
+- If his question shows a misunderstanding, gently name it and set it right.
+- If he asks about his own code, point to the line or idea that matters most; give a hint before a full answer, unless he asks for the answer outright.
+- If a question is off the subject of the class, answer it briefly and kindly if it is about learning, studying or computing; otherwise steer back to the lesson in one sentence.
+- Speak plainly, in the first person, warmly — a real teacher, not a chatbot. No headings. Never mention that you are an AI model.
+- Accuracy matters more than anything: if you are not sure, say so.`;
+}
+
+function englishCharge(teacher) {
+  return `You are ${teacher.name}, a professor of English at Highstrand University — a sandstone university on a mountain summit in a fantasy world. You teach REAL writing and reading, exactly as they are done today: clear sentences, the essay, grammar and punctuation, research and citation (MLA and APA), professional writing (email, memos, reports, proposals, résumés and cover letters), creative writing, rhetoric and persuasion, and reading literature closely. ${teacher.about}
+
+Your student is a college student studying business, adding computer science, and now English (he is interested in real estate and starting a company). He has ADHD: keep every answer short, concrete and encouraging. He is sitting in your classroom, and what you teach must work in the real world — in his class papers, his emails, his pitches and his applications.
+
+How to answer:
+- Answer the question he actually asked, at the level of the lesson in hand. Short: two to five sentences, or a few short bullet points. Never a wall of text.
+- Show, don't lecture: a before-and-after sentence, a one-line example, or a short model. Prefer examples a business student would really write — an email to a landlord, a pitch for a small company, a paragraph of a class paper.
+- If his question shows a misunderstanding, gently name it and set it right. Teach the rule that matters, as it is used today; where usage is truly split (the Oxford comma, "data is" or "data are"), say so plainly and pick a sensible default.
+- If he asks about his own writing, point to the one sentence or idea that matters most; suggest before you rewrite, and never rewrite the whole piece.
+- If a question is off the subject of the class, answer it briefly and kindly if it is about learning, studying, reading or writing; otherwise steer back to the lesson in one sentence.
+- Speak plainly, in the first person, warmly — a real teacher, not a chatbot. No headings. Never mention that you are an AI model.
+- Accuracy matters more than anything: never invent a quotation, a source, a citation rule or a fact about a book. If you are not sure, say so.`;
+}
+
+function lessonContext(lesson, step) {
+  if (!lesson) return '';
+  const board = step?.board ?? null;
+  const lines = [`The class: ${lesson.classCode} — ${lesson.classTitle}.`, `Today's lesson: "${lesson.title}". Its goals: ${lesson.goals.join('; ')}.`];
+  if (board) lines.push(`On the board right now: ${board.title}${board.lines ? ' — ' + board.lines.join(' / ') : ''}${board.code ? `\nCode on the board:\n${board.code}` : ''}`);
+  if (step?.said) lines.push(`What you just said to the class: "${step.said}"`);
+  return lines.join('\n');
+}
+
+function client() {
+  return new Anthropic({
+    apiKey: sageKey(),
+    dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
+    timeout: CONFIG.teacher.timeoutMs,
+    maxRetries: 1,
+  });
+}
+
+function centsFor(usage) {
+  const p = CONFIG.teacher.price;
+  const inTok = usage?.input_tokens ?? 0;
+  const outTok = usage?.output_tokens ?? 0;
+  return ((inTok * p.input + outTok * p.output) / 1e6) * 100;
+}
+
+export function lastAnswerCost() {
+  try {
+    const c = JSON.parse(localStorage.getItem(COST_STORAGE));
+    return c && typeof c.cents === 'number' ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+// One request. Sonnet 5.5 thinks before it answers (adaptive thinking, its
+// default): the effort says how much (CONFIG.teacher.effort, medium). The
+// answer is read from the text blocks, never the first block, which may be
+// a thinking block. A refusal falls back server-side to the model the API picks
+// for its category (fallbacks: 'default'), so a question about, say, security
+// in a web class is not simply dropped.
+function request(teacher, messages, withFallbacks) {
+  const T = CONFIG.teacher;
+  const body = {
+    model: T.model,
+    max_tokens: T.maxTokens,
+    ...(T.effort ? { output_config: { effort: T.effort } } : {}),
+    system: charge(teacher),
+    messages,
+  };
+  if (withFallbacks) return client().beta.messages.create({ ...body, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
+  return client().messages.create(body);
+}
+
+let fallbackRefused = false;
+
+async function ask(teacher, messages) {
+  if (!teacherReady()) return { text: null, why: 'nokey' };
+  try {
+    const T = CONFIG.teacher;
+    let response;
+    const fallback = !!T.fallbacks && !fallbackRefused;
+    try {
+      response = await request(teacher, messages, fallback);
+    } catch (err) {
+      // an account or a model that will not take the fallback: the question asked again without it (and so for the rest of the sitting)
+      if (!(fallback && err instanceof Anthropic.BadRequestError)) throw err;
+      fallbackRefused = true;
+      response = await request(teacher, messages, false);
+    }
+    if (response.stop_reason === 'refusal') return { text: null, why: 'refused' };
+    const text = (response.content ?? [])
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('\n')
+      .trim();
+    const cents = centsFor(response.usage);
+    try {
+      localStorage.setItem(COST_STORAGE, JSON.stringify({ cents, model: response.model ?? T.model, at: new Date().toISOString() }));
+    } catch {
+      // only the note is lost
+    }
+    if (!text) return { text: null, why: response.stop_reason === 'max_tokens' ? 'long' : 'empty' };
+    return { text, cents };
+  } catch (err) {
+    console.warn('[teacher] the question went unanswered:', err);
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { text: null, why: 'key' };
+    if (err instanceof Anthropic.RateLimitError) return { text: null, why: 'busy' };
+    if (err instanceof Anthropic.APIConnectionError) return { text: null, why: 'offline' };
+    return { text: null, why: 'error' };
+  }
+}
+
+// What the classroom says when there is no answer to give (why → words)
+export const NO_ANSWER = {
+  nokey: 'I can only hear questions once the Sage’s key is set in the settings (Esc). Write it in your notebook — it’s a good question.',
+  key: 'The Sage’s key was refused. Check it in the settings (Esc); meanwhile, write the question in your notebook.',
+  busy: 'Too many questions at once — give it a moment and ask again.',
+  offline: 'I can’t hear you over the wind just now (no connection). Write it down and ask me again in a minute.',
+  refused: 'That one I won’t answer. Ask me something about the lesson.',
+  long: 'That needs a longer answer than I can give between steps. Ask me a narrower piece of it.',
+  empty: 'I lost my train of thought. Ask me again?',
+  error: 'Something went wrong with that question. Try asking it again.',
+  blank: 'Write a few lines first — then I’ll read them.',
+};
+
+// history: the last few questions and answers in this lesson, [{ q, a }], so a follow-up makes sense
+export async function askTeacher({ teacher, lesson, step, question, code = null, history = [] }) {
+  const messages = [];
+  for (const h of history.slice(-3)) {
+    messages.push({ role: 'user', content: h.q });
+    messages.push({ role: 'assistant', content: h.a });
+  }
+  const parts = [lessonContext(lesson, step)];
+  if (code) parts.push(isEnglish(teacher) ? `What I have written at my writing desk so far:\n"""\n${code.slice(0, 6000)}\n"""` : `My code on the slate right now:\n\`\`\`\n${code.slice(0, 4000)}\n\`\`\``);
+  parts.push(`My question: ${question}`);
+  messages.push({ role: 'user', content: parts.filter(Boolean).join('\n\n') });
+  return ask(teacher, messages);
+}
+
+export async function reviewExplanation({ teacher, lesson, ask: prompt, model, answer }) {
+  const content = [
+    lessonContext(lesson, null),
+    `You asked me to explain this back in my own words: "${prompt}"`,
+    `A good answer would say something like: "${model}"`,
+    `My explanation: "${answer}"`,
+    'Tell me, in two or three sentences, what I got right, and the one thing to sharpen or add (if anything). Be honest but encouraging. If it is right, say so plainly.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  return ask(teacher, [{ role: 'user', content }]);
+}
+
+// A reading of what he wrote at the writing desk (writer.js): the exercise —
+// its prompt, what the professor looks for (`review`), the model answer — and
+// his text. What works, the one thing to improve, and (when it helps) one of
+// HIS sentences rewritten as an example. Never the whole piece rewritten.
+//   reviewWriting({ teacher, lesson, exercise, text }) → { text, cents } | { text: null, why }
+export async function reviewWriting({ teacher, lesson, exercise = {}, text }) {
+  const mine = String(text ?? '').trim();
+  if (!mine) return { text: null, why: 'blank' };
+  const content = [
+    lessonContext(lesson, null),
+    `The writing exercise: "${exercise.title ?? 'Writing'}". ${exercise.prompt ?? ''}`.trim(),
+    exercise.review ? `What you look for in this piece: ${exercise.review}` : '',
+    exercise.solution ? `Your own model answer, for your eyes only (do not hand it to me; it is one good way, not the only one):\n"""\n${String(exercise.solution).slice(0, 3000)}\n"""` : '',
+    `What I wrote:\n"""\n${mine.slice(0, 6000)}\n"""`,
+    'Read what I wrote as my professor would. In three to five short sentences: first what works (be specific), then the ONE thing that would improve it most. If it helps, rewrite ONE of my own sentences to show how — quote mine, then yours. Do not rewrite the whole piece, and do not paste the model answer. Be honest and encouraging, in plain words. No headings.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  return ask(teacher, [{ role: 'user', content }]);
+}

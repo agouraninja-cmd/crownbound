@@ -1,9 +1,11 @@
 // When & where, made quick (2026-12-01, the owner: "Create the 3 alternatives"
 // — one-tap chips of his own places and times, an "Add to my calendar" link, and
-// an ink icon for each place). A deed's plan is still ONE line of words
-// ("after class, at the library"); this file only reads it into its two halves,
-// puts it back together, and guesses an hour for the calendar. Pure: no state,
-// no DOM — it loads in plain node, and the smoke suite reads it there.
+// an ink icon for each place). Since The Calendar (2026-12-02) a daily deed is
+// set at an HOUR of the Quest Board's calendar and given a place, and its plan
+// is written from the two ("at 3 PM, at the library") for whoever reads a
+// deed's when & where. This file reads a plan into its two halves, writes one
+// from an hour and a place, and makes the Google Calendar link. Pure: no
+// state, no DOM — it loads in plain node, and the smoke suite reads it there.
 
 // What the chips offer before he has taught them his own: words a student's
 // day is made of. Learned ones come first and push these off the row.
@@ -60,7 +62,32 @@ export function chipRow(learned, defaults) {
 // A chip's label: its words with a capital ("At the library").
 export const chipLabel = (w) => (w ? w[0].toUpperCase() + w.slice(1) : w);
 
-// ---------- the calendar ----------
+// ---------- the hour and the place (the Quest Board's calendar) ----------
+
+export const WHERE_MAX = 40; // a place's words, at most
+
+// 15 → "3 PM", 0 → "12 AM", 12 → "12 PM"
+export function hourLabel(h) {
+  const h12 = ((h + 11) % 12) + 1;
+  return `${h12} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+export const tidyWhere = (w) => tidy(w).slice(0, WHERE_MAX);
+
+// a place said after "at 3 PM, …": "the library" → "at the library", "in my
+// room" as it is (words that already start with their own little word)
+const PLACE_WORD = /^(at|in|on|by|near|with|from|to|inside|outside|around|under|over|behind|beside|up|down|into|out)\b/i;
+export const placeWords = (w) => {
+  const t = tidy(w);
+  return !t || PLACE_WORD.test(t) ? t : `at ${t}`;
+};
+
+// A deed's plan, written from its hour and place: "at 3 PM, at the library".
+export function deedPlan(hour, where = '') {
+  return composePlan({ when: `at ${hourLabel(hour)}`, where: placeWords(where) });
+}
+
+// ---------- Google Calendar ----------
 
 // Words of the day and the hour each most likely means (24h). The first that
 // appears in the when wins, so the longer phrases come first.
@@ -123,19 +150,19 @@ export const EVENT_MINUTES = 60;
 
 // A link that opens Google Calendar's new-event page with the deed filled in.
 // Nothing is sent anywhere until he follows it; nothing is saved until he
-// presses Save there. No key, no account of ours.
-export function calendarUrl(deedText, plan, now = new Date()) {
-  const start = planStart(plan, now);
-  const end = new Date(start.getTime() + EVENT_MINUTES * 60000);
-  const { where } = splitPlan(plan);
+// presses Save there. No key, no account of ours. `start` is the deed's own
+// hour on the calendar when it has one; else the plan's words are read for one.
+export function calendarUrl(deedText, { plan = '', where = '', start = null, now = new Date() } = {}) {
+  const from = start ?? planStart(plan, now);
+  const end = new Date(from.getTime() + EVENT_MINUTES * 60000);
   const p = new URLSearchParams({
     action: 'TEMPLATE',
     text: tidy(deedText),
-    dates: `${stamp(start)}/${stamp(end)}`,
-    details: `A deed posted on the Quest Board${plan ? ` — ${tidy(plan)}` : ''}.`,
+    dates: `${stamp(from)}/${stamp(end)}`,
+    details: 'A deed set on the Quest Board’s calendar.',
   });
   // "at the library" → "the library" for the location box
-  const place = tidy(where).replace(/^at\s+/i, '');
+  const place = tidy(where || splitPlan(plan).where).replace(/^at\s+/i, '');
   if (place) p.set('location', place);
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

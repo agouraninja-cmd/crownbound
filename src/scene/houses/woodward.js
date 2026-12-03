@@ -340,7 +340,7 @@ function polesLaid(c, u0, u1, v) {
 export default {
   id: 'woodward',
   name: 'The woodward’s house',
-  note: 'The woodward’s house — a pollard ash crowned with young poles, cordwood stacked in long rows, and a hurdle half woven on its mould.',
+  note: 'The woodward’s house — a cut-back ash tree sprouting young poles, firewood stacked in long rows, and a fence panel half woven on its frame.',
   build(c) {
     c.shell({ eave: 1.65, pitch: 50, walls: 'daub', wash: WASH.daub, frame: 'box', timber: TIMBER.grey, roof: 'gable', thatch: 'straw', moss: 2 });
     c.door(...c.plot.door, { open: 0.3, live: true });

@@ -94,9 +94,9 @@ function tagChips(attr, chosen) {
 function setupCard(v) {
   const limited = setup.limited;
   return `<div class="vow-card" data-vow-setup>
-    ${v ? '' : `<p class="muted">A vow is a thing thou keepest from — or cut down to so many times a week. Name it however thou
-      wilt (“the old habit” will do): only thou readest it, here. It pays nothing and takes nothing, kept or slipped.</p>`}
-    <label class="vow-label">What dost thou keep from?</label>
+    ${v ? '' : `<p class="muted">A vow is something you stay away from — or cut down to so many times a week. Call it whatever
+      you like (“the old habit” works): only you read it, here. It pays nothing and takes nothing, kept or slipped.</p>`}
+    <label class="vow-label">What are you staying away from?</label>
     <input type="text" data-vow-text maxlength="${VOW_WORDS_MAX}" value="${esc(setup.text)}" placeholder="e.g. the old habit" autocomplete="off" spellcheck="false" />
     <div class="stat-pick vow-kind">
       <button data-vow-kind="none" class="${limited ? '' : 'chosen'}" aria-pressed="${!limited}">Not at all</button>
@@ -115,7 +115,7 @@ function setupCard(v) {
         : `<div class="row"><span class="grow">Days already kept, before today <span class="opt">(optional)</span></span>
             <input type="number" data-vow-back min="0" max="${CONFIG.vow.keptBackMax}" value="${esc(setup.back)}" style="width:90px" /></div>`
     }
-    <div class="row"><span class="grow">What a day of it costs thee, in real money <span class="opt">(optional)</span></span>
+    <div class="row"><span class="grow">What a day of it costs you, in real money <span class="opt">(optional)</span></span>
       <input type="text" inputmode="decimal" data-vow-cost maxlength="10" value="${esc(setup.cost)}" placeholder="e.g. 8" style="width:90px" /></div>
     <div class="row right">
       ${v ? '<button class="tr-quiet" data-vow-edit-cancel>Leave it as it was</button>' : ''}
@@ -130,14 +130,14 @@ function candleCard(v) {
   const left = candleLeft() ?? 0;
   const where = vowChips().where;
   const plans = v.plans.length
-    ? `<div class="vow-plans-now"><span class="plan-chips-label">Thy plans</span>${v.plans.map((p) => `<p>${esc(planWords(p))}</p>`).join('')}</div>`
+    ? `<div class="vow-plans-now"><span class="plan-chips-label">Your plans</span>${v.plans.map((p) => `<p>${esc(planWords(p))}</p>`).join('')}</div>`
     : '';
   return `<div class="vow-card vow-candle" data-candle>
     <h2>The candle burns <span class="sub" data-candle-left>${Math.max(1, Math.ceil(left / 60))} min left</span></h2>
     <div class="vow-breath" aria-hidden="true"><div class="vow-breath-flame"></div></div>
     <p class="vow-breath-words"><span class="in">Breathe in…</span><span class="out">…and out, slowly.</span></p>
     <p class="muted">A pull rises and falls like a wave. It is at its worst now, and weaker with every minute the
-      candle burns. Ride it out — thou needst do nothing but not give in.</p>
+      candle burns. Ride it out — you don’t have to do anything except not give in.</p>
     <div class="plan-chips" data-urge-tags><span class="plan-chips-label">Before it</span>${tagChips('data-urge-tag', u.before ?? [])}</div>
     <div class="plan-chips" data-urge-wheres><span class="plan-chips-label">Where</span>${where
       .map((w) => chip('data-urge-where', w, chipLabel(w), sameWords(u.where ?? '', w)))
@@ -145,7 +145,7 @@ function candleCard(v) {
     <div class="plan-chips" data-urge-insteads><span class="plan-chips-label">Instead</span>${insteadChips()
       .map((w) => chip('data-urge-instead', w, chipLabel(w), sameWords(u.instead ?? '', w)))
       .join('')}</div>
-    ${u.instead ? `<p class="vow-hint">Go — ${esc(u.instead)}. The candle keeps burning while thou dost.</p>` : ''}
+    ${u.instead ? `<p class="vow-hint">Go — ${esc(u.instead)}. The candle keeps burning while you do.</p>` : ''}
     ${plans}
     <div class="row right">
       <button class="tr-quiet" data-candle-gave>I gave in</button>
@@ -160,7 +160,7 @@ function slipCard(v, slips, tally) {
   const hint = slipTags.length ? `<p class="vow-hint" data-slip-hint>Try this: ${TRIGGER_HINTS[slipTags[0]]}</p>` : '';
   return `<div class="vow-card vow-slip" data-slip="${s.date}">
     <h2>A slip, not a fall <span class="sub">${dayName(s.date)}${slips.length > 1 ? ` · and ${slips.length - 1} more` : ''}</span></h2>
-    <p class="vow-stands">One slip is one day. The ${plural(tally.kept, 'day')} thou hast kept ${tally.kept === 1 ? 'is' : 'are'} still kept,
+    <p class="vow-stands">One slip is just one day. The ${plural(tally.kept, 'day')} you have kept still ${tally.kept === 1 ? 'counts' : 'count'},
       and the vow still stands.</p>
     <p class="muted">What came before it? One tap — or none.</p>
     <div class="plan-chips">${tagChips('data-slip-tag', slipTags)}</div>
@@ -177,7 +177,7 @@ function lastCandleLine(v) {
   const u = v.urges.at(-1);
   if (!u || v.candle || Date.now() - new Date(u.at).getTime() > 12 * 3600e3) return '';
   return u.outcome === 'gave'
-    ? `<p class="muted" data-last-candle>The last candle: thou gavest in. It is one day, not the road — light the next one sooner.</p>`
+    ? `<p class="muted" data-last-candle>The last candle: you gave in. It’s one day, not the whole road — light the next one sooner.</p>`
     : `<p class="muted" data-last-candle>The last candle: the pull passed. <button class="tr-quiet" data-last-gave>It didn’t pass</button></p>`;
 }
 
@@ -257,7 +257,7 @@ function fold(id, title, sub, inner) {
 function plansFold(v) {
   const max = CONFIG.vow.plansMax;
   const list = v.plans
-    .map((p, i) => `<div class="vow-plan" data-vow-plan="${i}"><span class="grow">${esc(planWords(p))}</span><button class="tr-quiet" data-plan-strike="${i}" aria-label="Strike this plan">×</button></div>`)
+    .map((p, i) => `<div class="vow-plan" data-vow-plan="${i}"><span class="grow">${esc(planWords(p))}</span><button class="tr-quiet" data-plan-strike="${i}" aria-label="Remove this plan">×</button></div>`)
     .join('');
   const chips = vowChips();
   const row = (kind, words, label) =>
@@ -266,7 +266,7 @@ function plansFold(v) {
       .join('')}</div>`;
   const builder =
     v.plans.length >= max
-      ? `<p class="muted">${max} plans are plenty. Strike one out to make another.</p>`
+      ? `<p class="muted">${max} plans are plenty. Cross one out to make another.</p>`
       : `<div class="vow-plan-make" data-vplan-make>
           ${row('when', chips.when, 'If')}
           ${row('where', chips.where, 'Where')}
@@ -276,23 +276,23 @@ function plansFold(v) {
             <input type="text" class="grow" data-vplan="where" maxlength="${CHIP_WORDS_MAX}" value="${esc(plan.where)}" placeholder="where" />
           </div>
           <div class="row">
-            <input type="text" class="grow" data-vplan="then" maxlength="${INSTEAD_MAX}" value="${esc(plan.then)}" placeholder="what thou wilt do instead" />
+            <input type="text" class="grow" data-vplan="then" maxlength="${INSTEAD_MAX}" value="${esc(plan.then)}" placeholder="what you will do instead" />
             <button class="primary" data-vplan-save>Make the plan</button>
           </div>
         </div>`;
   const own = v.instead
-    .map((w) => `<span class="vow-own">${esc(w)} <button class="tr-quiet" data-instead-strike="${esc(w)}" aria-label="Strike it">×</button></span>`)
+    .map((w) => `<span class="vow-own">${esc(w)} <button class="tr-quiet" data-instead-strike="${esc(w)}" aria-label="Remove it">×</button></span>`)
     .join('');
   return fold(
     'plans',
     'If-then plans',
     `${v.plans.length} of ${max}`,
-    `<p class="muted">Decide now what thou wilt do when the pull comes, so there is nothing left to decide then.
+    `<p class="muted">Decide now what you will do when the pull comes, so there is nothing left to decide in the moment.
       “If late at night, in my room — a walk outside instead.” The candle shows them while it burns.</p>
     ${list}
     ${builder}
     <h3 class="vow-sub">What to do instead</h3>
-    <p class="muted">The candle offers these. Thine own come first.</p>
+    <p class="muted">The candle offers these. Your own come first.</p>
     ${own ? `<div class="vow-owns">${own}</div>` : ''}
     <div class="row">
       <input type="text" class="grow" data-instead-input maxlength="${INSTEAD_MAX}" value="${esc(newInstead)}" placeholder="e.g. a walk to the courts" />
@@ -307,14 +307,14 @@ function patternFold(v) {
   let inner;
   if (!words) {
     inner = `<p class="muted" data-vow-pattern>Light the candle when the pull comes, and tap what came before it — in a few days this will
-      show thee when the pull comes, and why.</p>`;
+      show you when the pull comes, and why.</p>`;
   } else {
     const tally = p.urges ? `<div class="kv"><span>Candles lit</span><span class="v">${p.urges} · rode out ${p.passed} · gave in ${p.gave}</span></div>` : '';
     const tags = p.tags.length ? `<div class="kv"><span>What came before</span><span class="v">${p.tags.map(([k, n]) => `${TRIGGERS[k].toLowerCase()} ×${n}`).join(' · ')}</span></div>` : '';
     inner = `<div data-vow-pattern><p class="vow-pattern-words">${esc(words)}</p>${tally}${tags}
       ${p.tags.length ? `<p class="muted">Try this: ${TRIGGER_HINTS[p.tags[0][0]]}</p>` : ''}</div>`;
   }
-  return fold('pattern', 'Thy pattern', 'the last 30 days', inner);
+  return fold('pattern', 'Your pattern', 'the last 30 days', inner);
 }
 
 function sideFold(v) {
@@ -326,12 +326,12 @@ function sideFold(v) {
     const gap = Math.round((k.hours - sl.hours) * 10) / 10;
     sleepLine = `<div class="kv"><span>After a day kept</span><span class="v">${k.hours} h a night · ${plural(k.nights, 'night')}</span></div>
       <div class="kv"><span>After a slip</span><span class="v">${sl.hours} h a night · ${plural(sl.nights, 'night')}</span></div>
-      ${gap >= 0.5 ? `<p class="muted">Thou sleepest ${gap} h more after a day kept.</p>` : gap <= -0.5 ? '<p class="muted">Thy nights are no worse after a slip — the vow’s gift may lie elsewhere.</p>' : ''}`;
+      ${gap >= 0.5 ? `<p class="muted">You sleep ${gap} h more after a day kept.</p>` : gap <= -0.5 ? '<p class="muted">Your nights are no worse after a slip — the vow may help you in other ways.</p>' : ''}`;
   } else if (k.nights) {
     sleepLine = `<div class="kv"><span>After a day kept</span><span class="v">${k.hours} h a night · ${plural(k.nights, 'night')}</span></div>
-      <p class="muted">Too few nights after a slip to set beside them — which is no bad thing.</p>`;
+      <p class="muted">Too few nights after a slip to compare them with — which is a good thing.</p>`;
   } else {
-    sleepLine = `<p class="muted">Mark thy nights at the cot and thy days here, and this will set thy sleep after a day kept beside thy sleep after a slip.</p>`;
+    sleepLine = `<p class="muted">Mark your nights at the cot and your days here, and this will compare your sleep after a day kept with your sleep after a slip.</p>`;
   }
   const c = coinKept(v);
   const coin = v.cost
@@ -340,10 +340,10 @@ function sideFold(v) {
        ${
          c.unbanked > 0
            ? `<div class="row right"><button class="primary" data-vow-putby>Put ${money(c.unbanked)} into savings</button></div>
-              <p class="muted">It goes into the Treasury’s day book as savings, as if thou hadst laid it in at the Exchequer. The clerk’s wife will ask after it too.</p>`
-           : '<p class="muted">All of it is put by. Every clean day adds to it.</p>'
+              <p class="muted">It goes into the Treasury’s day book as savings, just as if you had entered it at the Exchequer. The clerk’s wife will ask about it too.</p>`
+           : '<p class="muted">All of it is in savings. Every clean day adds more.</p>'
        }`
-    : `<p class="muted">What does a day of it cost thee? Say, and this will count the coin the vow keeps from going out.</p>
+    : `<p class="muted">What does a day of it cost you? Enter it, and this will count the coin the vow keeps in your pocket.</p>
        <div class="row"><input type="text" inputmode="decimal" class="grow" data-vow-cost-set maxlength="10" value="${esc(costDraft)}" placeholder="e.g. 8" />
        <button data-vow-cost-save>Set</button></div>`;
   return fold('side', 'Sleep and coin', 'side by side', `<h3 class="vow-sub">Sleep</h3>${sleepLine}<h3 class="vow-sub">Coin</h3>${coin}`);
@@ -352,11 +352,11 @@ function sideFold(v) {
 function selfFold(v) {
   const inner = editing
     ? setupCard(v)
-    : `<p class="muted" data-vow-privacy>Only this panel says its words. It is never sent to the Sage or the Chronicler, and a copy
-        of thy chronicle downloaded in the settings (Esc) leaves it out unless thou choosest. Name it in code if thou wouldst rather.</p>
+    : `<p class="muted" data-vow-privacy>Only this panel shows its words. It is never sent to the Sage or the Chronicler, and a copy
+        of your save downloaded in the settings (Esc) leaves it out unless you choose. Call it by a code name if you would rather.</p>
       ${
         letGo
-          ? `<p>Strike the vow, and every day of it, from thy save?</p>
+          ? `<p>Delete the vow, and every day of it, from your save?</p>
              <div class="row right"><button data-vow-keep>Keep it</button><button class="primary" data-vow-forget>Yes, let it go</button></div>`
           : `<div class="row right"><button class="tr-quiet" data-vow-letgo>Let the vow go</button><button data-vow-rewrite>Rewrite it</button></div>`
       }`;
@@ -449,12 +449,12 @@ function bind(v) {
   }
   body.querySelector('[data-candle-passed]')?.addEventListener('click', () => {
     putOutCandle('passed');
-    toast('It passed. Thou didst not give in — that is the whole of it.', 'gold');
+    toast('It passed. You didn’t give in — that’s all it takes.', 'gold');
     again();
   });
   body.querySelector('[data-candle-gave]')?.addEventListener('click', () => {
     putOutCandle('gave');
-    toast('Marked. Nothing is taken. One slip is one day — the vow still stands.', '');
+    toast('Marked. Nothing is taken. One slip is just one day — the vow still stands.', '');
     again();
   });
   body.querySelector('[data-last-gave]')?.addEventListener('click', () => {
@@ -479,7 +479,7 @@ function bind(v) {
   body.querySelector('[data-slip-done]')?.addEventListener('click', () => {
     settle();
     sfx.page();
-    toast('The vow stands. On, then.', 'gold');
+    toast('The vow stands. Keep going.', 'gold');
     again();
   });
   body.querySelector('[data-slip-plan]')?.addEventListener('click', () => {
@@ -500,7 +500,7 @@ function bind(v) {
     const was = dayVerdict(v, picked);
     markVowDay(picked, uses);
     const now = dayVerdict(getVow(), picked);
-    if (now === 'slip' && was !== 'slip') toast('Marked. Nothing is taken — one slip is one day, and the vow still stands.', '');
+    if (now === 'slip' && was !== 'slip') toast('Marked. Nothing is taken — one slip is just one day, and the vow still stands.', '');
     else if (now === 'kept' && was !== 'kept') {
       sfx.page();
       toast(`${dayName(picked)} — kept.`, 'gold');
@@ -565,7 +565,7 @@ function bind(v) {
     const set = () => {
       const n = amountOf(costInput.value);
       if (!n) {
-        toast('A sum in figures — what a day of it costs thee.', 'grim');
+        toast('Enter a number — what a day of it costs you.', 'grim');
         return;
       }
       editVow({ cost: n });
@@ -599,19 +599,19 @@ function bind(v) {
     forgetVow();
     letGo = false;
     folds.clear();
-    toast('The vow is let go. The candle waits on the shelf, if thou ever want it again.', '');
+    toast('The vow is let go. The candle waits on the shelf if you ever want it again.', '');
     again();
   });
 }
 
 function makePlan() {
   if (!addVowPlan(plan)) {
-    toast(plan.then.trim() ? 'Say when or where — the “if” of it.' : 'Say what thou wilt do instead.', 'grim');
+    toast(plan.then.trim() ? 'Say when or where — the “if” of it.' : 'Say what you will do instead.', 'grim');
     return;
   }
   plan = { when: '', where: '', then: '' };
   sfx.page();
-  toast('The plan is made. When the hour comes, there is nothing to decide.', 'gold');
+  toast('The plan is made. When the moment comes, there is nothing to decide.', 'gold');
   again();
 }
 
@@ -637,7 +637,7 @@ function bindSetup(v) {
   card.querySelector('[data-vow-swear]').addEventListener('click', () => {
     read();
     if (!setup.text.trim()) {
-      toast('Name it first — in code, if thou wilt.', 'grim');
+      toast('Name it first — in code, if you like.', 'grim');
       card.querySelector('[data-vow-text]').focus();
       return;
     }
@@ -650,7 +650,7 @@ function bindSetup(v) {
     if (v) {
       editVow({ text: setup.text, limit, cost });
       editing = false;
-      toast('The vow is rewritten. Its days kept are kept.', '');
+      toast('The vow is rewritten. The days you kept still count.', '');
     } else {
       swearVow({ text: setup.text, limit, cost, keptAlready: Math.max(0, Math.floor(Number(setup.back) || 0)) });
       sfx.questDone?.();

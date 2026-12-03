@@ -10,7 +10,8 @@ import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
-import { sageEnabled, setSageKey } from '../ai/sage.js';
+import { sageEnabled, setSageKey, lastJudgmentCost } from '../ai/sage.js';
+import { spentToday } from '../ai/voices.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
 
@@ -21,6 +22,25 @@ let pendingImport = null; // { name, text } awaiting the player's confirmation
 let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
+function sageCostLine() {
+  const last = lastJudgmentCost();
+  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
+    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
+  }</p>`;
+}
+
+// the neighbours' free talk, under the same key: the day's replies against the day's limit, and what they cost
+function voicesLine() {
+  const v = CONFIG.voices;
+  const s = spentToday();
+  return `<p class="muted" data-voices-line>With the key, ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
+    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
+    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
+      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
+    }.</p>`;
+}
 
 function fold(key, title, sub, inner) {
   return `<details class="set-fold" data-fold="${key}"${openFolds.has(key) ? ' open' : ''}>
@@ -45,12 +65,12 @@ export function renderSettings(el, onResume) {
 function draw() {
   body.innerHTML = `
     <div class="sheet-section set-top">
-      <p class="muted">The realm waits while this is open.</p>
+      <p class="muted">The game is paused while this is open.</p>
       <button class="primary" data-resume>Return to the game</button>
     </div>
     <div class="sheet-section">
-      <h2>The Reins <span class="sub">how the camera answers</span></h2>
-      <p class="muted">How sharply the camera answers thy mouse, touchpad and arrow keys. Kept to this browser, outside thy save.</p>
+      <h2>The Reins <span class="sub">camera speed</span></h2>
+      <p class="muted">How quickly the camera turns with your mouse, touchpad and arrow keys. Kept in this browser, outside your save.</p>
       <div class="stat-pick">
         ${CONFIG.mouse.feels
           .map((f) => `<button data-feel="${f.id}"${f.id === mouseFeelId() ? ' class="chosen"' : ''}>${f.name}</button>`)
@@ -65,30 +85,35 @@ function draw() {
       <h2>The Sage <span class="sub">names each deed&#8217;s virtue</span></h2>
       ${
         sageEnabled()
-          ? `<p class="muted">The sage is in thy service — he names the virtue of each completed
-              deed himself, and the chronicler writes of thy weeks. The manual choice returns whenever he falters.</p>
+          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
+              on the calendar (its color there), and of each bounty and campaign you complete.
+              Whenever he can’t, you choose by hand.</p>
+            ${sageCostLine()}
+            ${voicesLine()}
             <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
-          : `<p class="muted">Grant the sage a key (console.anthropic.com) and he will name the
-              virtue of each completed deed, and the chronicler will write of thy weeks. The key
-              stays in this browser, outside thy save.</p>
+          : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
+              virtue of each deed you set on the calendar — its color there. The key stays in this
+              browser, outside your save.</p>
+            ${sageCostLine()}
+            ${voicesLine()}
             <div class="row">
               <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
-              <button data-sage-set>Appoint</button>
+              <button data-sage-set>Use this key</button>
             </div>`
       }
     </div>
     <div class="sheet-section">
-      <h2>The Scribe <span class="sub">a copy of thy save</span></h2>
-      <p class="muted">Thy chronicle lives only in this browser. Keep a copy against misfortune.</p>
+      <h2>The Scribe <span class="sub">back up your save</span></h2>
+      <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
       ${
         getVow() && !pendingImport
-          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put thy vow in the copy too</label>
-            <p class="muted">Left out unless ticked. A copy restored without it leaves thy vow as it is.</p>`
+          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
+            <p class="muted">Left out unless ticked. Restoring a copy without it leaves your vow as it is.</p>`
           : ''
       }
       ${
         pendingImport
-          ? `<p>Replace thy current chronicle with “${esc(pendingImport.name)}”? All present progress yields to the copy.</p>
+          ? `<p>Replace your current save with “${esc(pendingImport.name)}”? All your current progress will be replaced by the copy.</p>
             <div class="row">
               <button class="primary" data-import-confirm>Restore the copy</button>
               <button data-import-cancel>Keep mine</button>
@@ -104,11 +129,11 @@ function draw() {
       <h2>The Proving Ground <span class="sub">the test world</span></h2>
       ${
         PROVING
-          ? `<p class="muted">Thou standest in the test world. Nothing done here touches thy true
-              chronicle. Press / for its commands.</p>
-            <div class="row right"><button data-world="true">Return to the true realm</button></div>`
+          ? `<p class="muted">You are in the test world. Nothing done here touches your real
+              save. Press / for its commands.</p>
+            <div class="row right"><button data-world="true">Return to the real game</button></div>`
           : `<p class="muted">A second world for trying things out: its own save, commands to set
-              anything, and days that pass when told to. Nothing done there touches this chronicle.</p>
+              anything, and days that pass when you tell them to. Nothing done there touches this save.</p>
             <div class="row right"><button data-world="test">Enter the test world</button></div>`
       }
     </div>`;
@@ -130,7 +155,7 @@ function bind() {
     btn.addEventListener('click', () => {
       if (btn.dataset.feel === mouseFeelId()) return;
       setMouseFeel(btn.dataset.feel);
-      toast(`The reins are set ${btn.textContent.toLowerCase()}.`, '');
+      toast(`Camera speed set to ${btn.textContent.toLowerCase()}.`, '');
       draw();
     });
   }
@@ -139,12 +164,12 @@ function bind() {
     const k = body.querySelector('[data-sage-key]').value.trim();
     if (!k) return;
     setSageKey(k);
-    toast('The sage enters thy service.', 'gold');
+    toast('The sage is now working for you.', 'gold');
     draw();
   });
   body.querySelector('[data-sage-clear]')?.addEventListener('click', () => {
     setSageKey(null);
-    toast('The sage departs the village.', '');
+    toast('The sage leaves the village.', '');
     draw();
   });
 
@@ -155,7 +180,7 @@ function bind() {
     a.download = `crownbound-save-${todayStr()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
-    toast('The scribe copies thy chronicle.', 'gold');
+    toast('Your save was copied to a file.', 'gold');
   });
   body.querySelector('[data-export-vow]')?.addEventListener('change', (e) => {
     copyVow = e.target.checked;
@@ -168,7 +193,7 @@ function bind() {
     if (!f) return;
     const text = await f.text();
     if (!isSaveText(text)) {
-      toast('That scroll is no chronicle of this realm.', 'grim');
+      toast('That file isn’t a save from this game.', 'grim');
       fileInput.value = '';
       return;
     }
@@ -177,10 +202,10 @@ function bind() {
   });
   body.querySelector('[data-import-confirm]')?.addEventListener('click', () => {
     if (importSave(pendingImport.text)) {
-      toast('The chronicle is restored. The realm awakens anew.', 'gold');
+      toast('Your save is restored. The game is reloading.', 'gold');
       setTimeout(() => location.reload(), 900);
     } else {
-      toast('That scroll is no chronicle of this realm.', 'grim');
+      toast('That file isn’t a save from this game.', 'grim');
       pendingImport = null;
       draw();
     }

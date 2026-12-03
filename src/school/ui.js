@@ -1,0 +1,20 @@
+// The school, all of it, for main.js to load the first time he goes up to
+// Highstrand (a dynamic import: the lessons alone are most of a megabyte).
+export { holdClass } from './classroom.js';
+export { lessonById, lessonsOf } from './lessons/index.js';
+export { counsel, counselorTalk } from './counselorTalk.js';
+export { openNotebook, openCatalogue, notebookMarkdown } from './notebook.js';
+// the halls and their rooms, for the waymark and the prompts: HALLS[id].name,
+// ROOMS[room].teacher.short, hallFor(school()) → 'cs' | 'en' (the hall of the
+// first class he should take — where the counselor points him)
+export { HALLS, ROOMS, hallFor, hallOfClass, classesOfHall, roomsOfHall } from './catalogue.js';
+
+// The Library under the Falls: its shelves and carrels (library.js), its
+// computers (workbench.js), what is printed there (papers.js) and its
+// librarian (librarianTalk.js).
+export { openShelf, openStudy, openPapers, paperStack, paperHtml, librarySheetOpen } from './library.js';
+export { openWorkbench, workbenchOpen } from './workbench.js';
+export { librarianTalk, talkWithLibrarian, readNext, LIBRARIAN, LIBRARY } from './librarianTalk.js';
+export { compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
+export { studyCards, drawSession } from './study.js';
+export { makePaper, paperFile, PAPER_KINDS } from './papers.js';

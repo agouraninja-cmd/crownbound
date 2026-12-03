@@ -153,7 +153,7 @@ function spareRails(c, u, v) {
 export default {
   id: 'newhouse',
   name: 'The new house',
-  note: 'The new house — raised since the spring: oak still pale, thatch still gold, and the daub pit and the builders’ ladder not yet cleared away.',
+  note: 'The new house — built this spring: oak still pale, thatch still gold, and the clay pit and the builders’ ladder not yet cleared away.',
   build(c) {
     // the thatch is cut close and square at the eaves: it has not had a winter to grow shaggy in
     // (and the toft ends hard behind the back wall, with no room for more)

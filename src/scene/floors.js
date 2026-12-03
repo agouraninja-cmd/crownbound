@@ -1,0 +1,108 @@
+// Floors: ground with more than one storey to it. The village has only the
+// land underfoot (terrain.js: one height for every x, z); a hall with an
+// upstairs, a stair, or a bridge over a path has two — the path below and the
+// bridge above stand at the same x, z. So the ground here is asked from where
+// a man already stands: the highest surface at (x, z) no higher than his feet
+// and a step.
+//
+//   const floors = createFloors(land)         land(x, z): the bare ground's height
+//   floors.slab({ minX, maxX, minZ, maxZ, y })   a level floor (a room, a landing, a bridge's deck)
+//   floors.ramp({ minX, maxX, minZ, maxZ, axis: 'x' | 'z', y0, y1 })
+//                                            a stair or a slope: y0 at the low end of `axis`, y1 at the high
+//   floors.groundAt(x, z, fromY)            the ground a man standing at fromY finds there
+//                                            (fromY Infinity: the topmost — where to stand someone put down from above)
+//
+// It is all axis-aligned: whatever is built on floors is built square to x and z.
+//
+// The walls that go with them (colliders) may carry a height of their own,
+// { …, y0, y1 } — player.js passes a man under or over one that does not
+// reach him (the bridge's parapet over the path, the ground floor's walls
+// under an upstairs room). And sight() is the camera's guard for such
+// buildings: how far a line of sight runs before it meets one of their boxes.
+
+const STEP = 0.45; // the most a man steps up without a leap: a stair's tread, a threshold
+
+export function createFloors(land) {
+  const surfaces = [];
+
+  function slab({ minX, maxX, minZ, maxZ, y }) {
+    const s = { minX, maxX, minZ, maxZ, at: () => y, kind: 'slab', y };
+    surfaces.push(s);
+    return s;
+  }
+
+  function ramp({ minX, maxX, minZ, maxZ, axis = 'x', y0, y1 }) {
+    const lo = axis === 'x' ? minX : minZ;
+    const span = (axis === 'x' ? maxX - minX : maxZ - minZ) || 1;
+    const at = (x, z) => {
+      const k = Math.min(1, Math.max(0, ((axis === 'x' ? x : z) - lo) / span));
+      return y0 + (y1 - y0) * k;
+    };
+    const s = { minX, maxX, minZ, maxZ, at, kind: 'ramp', axis, y0, y1 };
+    surfaces.push(s);
+    return s;
+  }
+
+  function groundAt(x, z, fromY = Infinity) {
+    let best = land(x, z);
+    const reach = fromY + STEP;
+    for (const s of surfaces) {
+      if (x < s.minX || x > s.maxX || z < s.minZ || z > s.maxZ) continue;
+      const h = s.at(x, z);
+      if (h <= reach && h > best) best = h;
+    }
+    return best;
+  }
+
+  // the floor a point stands over, from where it is (for the prompt's height and the camera's floor)
+  return { surfaces, slab, ramp, groundAt, STEP };
+}
+
+// A collider is felt only by a man whose body reaches its height: from his
+// feet to the top of his head (about 1.45) against its y0..y1. One with no
+// height stands from the ground to the sky, as every collider did before.
+export const BODY_HEIGHT = 1.45;
+export function reaches(c, feetY) {
+  if (c.y0 === undefined) return true;
+  return feetY + BODY_HEIGHT > c.y0 + 0.05 && feetY < c.y1 - 0.3;
+}
+
+// The camera's guard for boxes: (x, y, z) a point, (dx, dy, dz) a unit way,
+// length how far to look — how far along it is clear. Boxes are
+// { minX, maxX, minY, maxY, minZ, maxZ }. The slab test: the ray's entry into
+// each box it meets; the nearest is where the eye must stop.
+export function boxSight(boxes) {
+  return function sight(x, y, z, dx, dy, dz, length) {
+    let clear = length;
+    for (const b of boxes) {
+      let t0 = 0;
+      let t1 = clear;
+      let hit = true;
+      for (const [o, d, lo, hi] of [
+        [x, dx, b.minX, b.maxX],
+        [y, dy, b.minY, b.maxY],
+        [z, dz, b.minZ, b.maxZ],
+      ]) {
+        if (Math.abs(d) < 1e-9) {
+          if (o < lo || o > hi) {
+            hit = false;
+            break;
+          }
+          continue;
+        }
+        let a = (lo - o) / d;
+        let c = (hi - o) / d;
+        if (a > c) [a, c] = [c, a];
+        if (a > t0) t0 = a;
+        if (c < t1) t1 = c;
+        if (t0 > t1) {
+          hit = false;
+          break;
+        }
+      }
+      // a box the line starts inside of is not a wall in its way (he stands in a doorway's depth)
+      if (hit && t0 > 1e-4 && t0 < clear) clear = t0;
+    }
+    return clear;
+  };
+}

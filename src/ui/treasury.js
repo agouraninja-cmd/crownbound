@@ -39,10 +39,10 @@ const QUARTER_WORDS = { 25: 'A quarter', 50: 'Half', 75: 'Three quarters' };
 
 // each verdict: its name on the rolls, what it means in plain words, its seal
 const VERDICTS = {
-  fat: { name: 'the hoard grew fat', short: 'Fat', means: 'pledge kept', fill: '#d0a52e', edge: '#6e5410', mark: INK },
-  held: { name: 'held the line', short: 'Held', means: 'no ground lost', fill: '#a98a5c', edge: '#4f3d24', mark: INK },
-  bled: { name: 'the purse bled', short: 'Bled', means: 'ground lost', fill: '#8a2418', edge: '#4a120a', mark: '#f3e6c4' },
-  unreckoned: { name: 'unreckoned', short: '—', means: 'nothing was entered' },
+  fat: { name: 'a strong month', short: 'Strong', means: 'pledge kept', fill: '#d0a52e', edge: '#6e5410', mark: INK },
+  held: { name: 'a steady month', short: 'Steady', means: 'no ground lost', fill: '#a98a5c', edge: '#4f3d24', mark: INK },
+  bled: { name: 'a losing month', short: 'Losing', means: 'ground lost', fill: '#8a2418', edge: '#4a120a', mark: '#f3e6c4' },
+  unreckoned: { name: 'no entries', short: '—', means: 'nothing was entered' },
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -100,7 +100,7 @@ function coffer(pct, hasCoin) {
     <path d="${d}" fill="none" stroke="#5d5a55" stroke-width="5.4" stroke-linecap="butt"/>`;
   const rivets = (pts) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#2e2c2a"/>`).join('');
   const full = fill >= 1;
-  return `<svg viewBox="0 0 160 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A coffer, ${hasCoin ? `${Math.floor(pct)} parts in a hundred full` : 'empty'}">
+  return `<svg viewBox="0 0 160 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A coffer, ${hasCoin ? `${Math.floor(pct)} percent full` : 'empty'}">
     <ellipse cx="80" cy="117" rx="64" ry="6" fill="${INK}" opacity="0.16"/>
     <path d="M34 49 L37 21 Q80 3 123 21 L126 49 Z" fill="#5d4630" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="M40 44 Q80 30 120 44" fill="none" stroke="${INK}" stroke-width="0.8" opacity="0.4"/>
@@ -151,7 +151,7 @@ function sealMarks(verdict) {
 
 function seal(verdict, size = 40, cls = '') {
   const v = VERDICTS[verdict] ?? VERDICTS.unreckoned;
-  return `<svg class="tr-seal ${cls}" width="${size}" height="${size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${v.short === '—' ? 'unreckoned' : v.short}">${sealMarks(verdict)}</svg>`;
+  return `<svg class="tr-seal ${cls}" width="${size}" height="${size}" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${v.short === '—' ? 'no entries' : v.short}">${sealMarks(verdict)}</svg>`;
 }
 
 // The climb: the savings as each reckoning found them, one bar a month (the
@@ -197,7 +197,7 @@ function climbChart(rolls, goal) {
     ? `<path d="M8 ${yOf(goal).toFixed(1)} H${W - 8}" stroke="${INK}" stroke-width="1" stroke-dasharray="6 5" opacity="0.6"/>
        <text x="10" y="${(yOf(goal) - 5).toFixed(1)}" class="tr-chart-lab">the goal — ${money(goal)}</text>`
     : '';
-  return `<svg class="tr-chart" viewBox="0 0 ${W} 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thy savings, month by month">
+  return `<svg class="tr-chart" viewBox="0 0 ${W} 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your savings, month by month">
     ${goalLine}
     <path d="M8 ${base} H${W - 8}" stroke="${INK}" stroke-width="1.2" opacity="0.7"/>
     ${marks}
@@ -242,15 +242,15 @@ function running(rolls, test) {
 function outcome(roll, t) {
   const fatRun = running(t.rolls, (r) => r.verdict === 'fat');
   if (roll.verdict === 'fat') {
-    return `Thy pledge was kept — ${money(roll.saved)} put into savings.${fatRun >= 2 ? ` That is ${fatRun} fat months running.` : ''} Do the same again and the goal comes on schedule.`;
+    return `Your pledge was kept — ${money(roll.saved)} put into savings.${fatRun >= 2 ? ` That’s ${fatRun} strong months in a row.` : ''} Do the same again and you’ll reach the goal on schedule.`;
   }
   if (roll.verdict === 'held') {
     return t.pledge > 0
-      ? `No ground lost, though the pledge of ${money(t.pledge)} was not met (${money(roll.saved)} saved). Put money into savings the day it comes to thee, before it can be spent.`
-      : 'No ground lost. Set a monthly pledge under “Change the plan” and a month can grow fat.';
+      ? `No ground lost, though the pledge of ${money(t.pledge)} was not met (${money(roll.saved)} saved). Put money into savings the day you get it, before it can be spent.`
+      : 'No ground lost. Set a monthly pledge under “Change the plan” and a month can count as a strong one.';
   }
   if (roll.verdict === 'bled') {
-    return 'A hard month, honestly told — and that telling is the half of it. Choose one cost to cut this month and post it at the Quest Board: that deed earns virtue.';
+    return 'A hard month, honestly recorded — and being honest about it is half the work. Choose one cost to cut this month and post it at the Quest Board: that deed earns virtue.';
   }
   return 'Nothing was entered that month. A few seconds a day keeps the clerk&#8217;s count true.';
 }
@@ -272,20 +272,20 @@ function renderSetup() {
   }).join('');
   let question;
   if (s.step === 1) {
-    question = `<h2>What art thou saving for?</h2>
-      <p class="muted">A goal with a name is a goal half won. Write it in thine own words — a car, a trip, a business, a fund for hard days.</p>
-      ${field('data-w-name', 'Saving for', 'what the money is for, in thine own words', esc(s.name), 'text', 'e.g. a used car')}
-      ${field('data-w-goal', 'The full sum to reach', 'the whole total thy savings must grow to — not a monthly amount (that is asked last)', s.goal, 'number', '10000')}`;
+    question = `<h2>What are you saving for?</h2>
+      <p class="muted">A goal with a name is half won. Write it in your own words — a car, a trip, a business, a fund for hard times.</p>
+      ${field('data-w-name', 'Saving for', 'what the money is for, in your own words', esc(s.name), 'text', 'e.g. a used car')}
+      ${field('data-w-goal', 'The full sum to reach', 'the whole total your savings need to reach — not a monthly amount (that comes last)', s.goal, 'number', '10000')}`;
   } else if (s.step === 2) {
-    question = `<h2>How much is in thy savings today?</h2>
-      <p class="muted">All of it, as thy account shows — every coin already saved counts toward the
-      ${money(s.goal)} thou hast named. Nothing yet is an honest start.</p>
-      ${field('data-w-current', 'Savings today', 'the whole of it, on thy honor', s.current, 'number', '0')}
+    question = `<h2>How much do you have saved today?</h2>
+      <p class="muted">All of it, as your account shows — every coin already saved counts toward the
+      ${money(s.goal)} you named. Nothing yet is an honest start.</p>
+      ${field('data-w-current', 'Savings today', 'the whole amount, on your honor', s.current, 'number', '0')}
       <p class="tr-pace" data-w-have></p>`;
   } else {
-    question = `<h2>What wilt thou set aside each month?</h2>
-      <p class="muted">Thy monthly pledge — small and kept beats grand and broken. The clerk judges each month by it.</p>
-      ${field('data-w-pledge', 'Monthly pledge', 'what thou meanest to put into savings', s.pledge, 'number', '50')}
+    question = `<h2>How much will you set aside each month?</h2>
+      <p class="muted">Your monthly pledge — small and kept beats big and broken. The clerk judges each month by it.</p>
+      ${field('data-w-pledge', 'Monthly pledge', 'what you plan to put into savings', s.pledge, 'number', '50')}
       <p class="tr-pace" data-w-pace></p>`;
   }
   body.innerHTML = `
@@ -293,8 +293,8 @@ function renderSetup() {
       <div class="tr-coffer">${coffer(0, false)}</div>
       <div class="tr-figure">
         <div class="tr-lead">The clerk opens a fresh ledger.</div>
-        <p class="muted">This is thy real money, kept on thy honor: a goal to save toward, and a day book
-        of money in and out that the clerk adds up for thee. Three questions and it is begun.</p>
+        <p class="muted">This is your real money, kept on your honor: a goal to save toward, and a day book
+        (a daily record of money in and out) that the clerk adds up for you. Three questions and you’re started.</p>
       </div>
     </div>
     <div class="tr-card" data-card>
@@ -302,10 +302,10 @@ function renderSetup() {
       ${question}
       <div class="row right">
         ${s.step > 1 ? '<button type="button" data-w-back>Back</button>' : ''}
-        <button type="button" class="primary" data-w-next>${s.step < 3 ? 'Next' : 'Seal the ledger'}</button>
+        <button type="button" class="primary" data-w-next>${s.step < 3 ? 'Next' : 'Start the ledger'}</button>
       </div>
     </div>
-    <p class="muted tr-foot">Win the goal and thou earnest <b>${CONFIG.rewards.goalXp} Intelligence XP</b>. Game coins never enter here, and nothing else is paid.</p>`;
+    <p class="muted tr-foot">Reach the goal and you earn <b>${CONFIG.rewards.goalXp} Intelligence XP</b>. Game coins never come into it, and nothing else is paid.</p>`;
 
   const q = (sel) => body.querySelector(sel);
   // the second question answers as it is typed: how far along the goal that puts him —
@@ -317,7 +317,7 @@ function renderSetup() {
       const over = current >= s.goal;
       have.classList.toggle('warn', over);
       have.textContent = over
-        ? `That is already at or past thy goal of ${money(s.goal)}. The goal is the full total thy savings must reach, not a monthly sum — go Back and set it higher than what thou hast.`
+        ? `That’s already at or past your goal of ${money(s.goal)}. The goal is the full total your savings need to reach, not a monthly amount — go Back and set it higher than what you have.`
         : `${money(current)} of ${money(s.goal)} — ${money(s.goal - current)} still to save.`;
     };
     q('[data-w-current]').addEventListener('input', showHave);
@@ -330,10 +330,10 @@ function renderSetup() {
       const pledge = Number(q('[data-w-pledge]').value);
       pace.textContent =
         left <= 0
-          ? 'Thy savings already stand at the goal, so the first month to close will win it. If that was not thy meaning, go Back twice and set the goal higher — it is the full total, not a monthly sum.'
+          ? 'Your savings are already at the goal, so the first month to close will win it. If that’s not what you meant, go Back twice and set the goal higher — it is the full total, not a monthly amount.'
           : pledge > 0
             ? `${money(left)} to go: ${paceLine(left, pledge)}.`
-            : `${money(left)} to go. Name a sum and the clerk reckons how long the road is.`;
+            : `${money(left)} to go. Enter an amount and the clerk works out how long it will take.`;
     };
     q('[data-w-pledge]').addEventListener('input', showPace);
     showPace();
@@ -347,13 +347,13 @@ function renderSetup() {
     if (s.step === 1) {
       const name = q('[data-w-name]').value.trim();
       if (!name) {
-        toast('Write what thou art saving for.', 'grim');
+        toast('Write what you are saving for.', 'grim');
         q('[data-w-name]').focus();
         return;
       }
       const goal = Number(q('[data-w-goal]').value);
       if (!Number.isFinite(goal) || goal < 1) {
-        toast('A goal needs a sum to reach.', 'grim');
+        toast('A goal needs an amount to reach.', 'grim');
         return;
       }
       s.name = name;
@@ -361,14 +361,14 @@ function renderSetup() {
     } else if (s.step === 2) {
       const current = q('[data-w-current]').value.trim() === '' ? 0 : Number(q('[data-w-current]').value);
       if (!Number.isFinite(current) || current < 0) {
-        toast('The clerk squints — that is no figure.', 'grim');
+        toast('The clerk squints — that’s not a number.', 'grim');
         return;
       }
       s.current = current;
     } else {
       const pledge = q('[data-w-pledge]').value.trim() === '' ? 0 : Number(q('[data-w-pledge]').value);
       if (!Number.isFinite(pledge) || pledge < 0) {
-        toast('The clerk squints — that is no figure.', 'grim');
+        toast('The clerk squints — that’s not a number.', 'grim');
         return;
       }
       // the name is required at the first question (it is what marks a ledger as opened)
@@ -378,7 +378,7 @@ function renderSetup() {
       setup = null;
       shownPct = 0; // the track grows from nought on its first showing
       sfx.coin();
-      toast('The ledger is sealed. The climb begins.', 'gold');
+      toast('Your ledger is started. The climb begins.', 'gold');
       renderTreasury();
       return;
     }
@@ -394,9 +394,9 @@ function renderSetup() {
 
 // the three kinds of entry, as the day book shows them
 const KINDS = {
-  in: { button: '+ Money in', label: 'Money in', hint: 'wages, gifts, anything that came to thee today', sign: '+', word: 'in' },
-  out: { button: '− Money out', label: 'Money out', hint: 'anything thou didst spend today (money put into savings is not spending)', sign: '−', word: 'out' },
-  save: { button: 'Into savings', label: 'Into savings', hint: 'real money thou hast just moved into thy savings — the coffer fills', sign: '→', word: 'saved' },
+  in: { button: '+ Money in', label: 'Money in', hint: 'wages, gifts, anything you received today', sign: '+', word: 'in' },
+  out: { button: '− Money out', label: 'Money out', hint: 'anything you spent today (money put into savings is not spending)', sign: '−', word: 'out' },
+  save: { button: 'Into savings', label: 'Into savings', hint: 'real money you just moved into your savings — the coffer fills', sign: '→', word: 'saved' },
   fix: { label: 'Recount', sign: '±', word: 'recount' },
 };
 
@@ -432,14 +432,14 @@ function renderLedger(t) {
   const recountForm =
     openForm === 'count'
       ? `<div class="tr-inline" data-card>
-          ${field('data-count-amount', 'Recount', 'what thy savings account truly shows — a correction, it never wins a goal', t.current)}
+          ${field('data-count-amount', 'Recount', 'what your savings account really shows — a correction; it never wins a goal', t.current)}
           <div class="row right"><button type="button" data-form-close>Never mind</button>
           <button type="button" class="primary" data-count-set>Set it</button></div>
         </div>`
       : '';
 
   const track = hasGoal
-    ? `<div class="tr-track" role="img" aria-label="${Math.floor(pct)} parts in a hundred of the goal">
+    ? `<div class="tr-track" role="img" aria-label="${Math.floor(pct)} percent of the goal">
         <div class="tr-track-fill" data-fill style="width:${from}%"></div>
         ${QUARTERS.map((n) => `<i class="tr-notch${pct >= n ? ' won' : ''}" style="left:${n}%"></i>`).join('')}
       </div>
@@ -449,7 +449,7 @@ function renderLedger(t) {
             ? `<b>The goal is reached!</b> The clerk declares it won when ${monthName(thisMonth)} closes.`
             : `<b>${Math.floor(pct)}%</b> of the way · <b>${money(left)}</b> to go`
         }</span>
-        <span>${left > 0 ? paceLine(left, t.pledge, now) || 'set a monthly pledge to see how long the road is' : ''}</span>
+        <span>${left > 0 ? paceLine(left, t.pledge, now) || 'set a monthly pledge to see how long it will take' : ''}</span>
       </div>
       <div class="tr-prize" data-prize>Winning this goal earns <b>${CONFIG.rewards.goalXp} Intelligence XP</b>.
       </div>`
@@ -475,8 +475,8 @@ function renderLedger(t) {
   const reckonedRun = running(t.rolls, (r) => r.verdict !== 'unreckoned');
   const fatRun = running(t.rolls, (r) => r.verdict === 'fat');
   const badges = [
-    reckonedRun >= 2 ? `${reckonedRun} months kept running` : '',
-    fatRun >= 2 ? `${fatRun} fat months running` : '',
+    reckonedRun >= 2 ? `${reckonedRun} months tracked in a row` : '',
+    fatRun >= 2 ? `${fatRun} strong months in a row` : '',
     t.conquered.length ? `${plural(t.conquered.length, 'goal')} won` : '',
   ].filter(Boolean);
 
@@ -484,12 +484,12 @@ function renderLedger(t) {
     <div class="tr-hero">
       <div class="tr-coffer${coinDrop ? ' drop' : ''}">${coffer(hasGoal ? pct : t.current > 0 ? 45 : 0, t.current > 0)}</div>
       <div class="tr-figure">
-        <div class="tr-label">Thy savings</div>
+        <div class="tr-label">Your savings</div>
         <div class="tr-amount">${money(t.current)}</div>
         <div class="tr-goal">${
           hasGoal
             ? `toward <b>${t.name ? esc(t.name) : 'an unnamed goal'}</b> — ${money(t.goal)}`
-            : 'No goal is raised.'
+            : 'No goal set yet.'
         }</div>
         <div class="tr-acts">
           <button type="button" class="tr-quiet" data-count-open>Recount</button>
@@ -507,11 +507,11 @@ function renderLedger(t) {
     : `<div class="tr-card" data-card>
         <h2>Name the next goal</h2>
         <p class="muted">${
-          t.conquered.length ? 'A goal is won. What is the next thing worth saving for?' : 'What art thou saving for, and how much does it need?'
+          t.conquered.length ? 'A goal is won. What is the next thing worth saving for?' : 'What are you saving for, and how much do you need?'
         }</p>
-        ${field('data-s-name', 'Saving for', 'what the money is for, in thine own words', '', 'text', 'e.g. a used car')}
-        ${field('data-s-goal', 'The full sum to reach', 'the whole total thy savings must grow to — not a monthly amount')}
-        <div class="row right"><button type="button" class="primary" data-s-set>Raise the goal</button></div>
+        ${field('data-s-name', 'Saving for', 'what the money is for, in your own words', '', 'text', 'e.g. a used car')}
+        ${field('data-s-goal', 'The full sum to reach', 'the whole total your savings need to reach — not a monthly amount')}
+        <div class="row right"><button type="button" class="primary" data-s-set>Set the goal</button></div>
       </div>`;
 
   // ---- today: the day book ----
@@ -520,7 +520,7 @@ function renderLedger(t) {
   const logForm = KINDS[openForm] && openForm !== 'fix'
     ? `<div class="tr-inline" data-card>
         ${field('data-log-amount', KINDS[openForm].label, KINDS[openForm].hint, '', 'number', '20')}
-        ${field('data-log-note', 'What for', 'as thou wilt — a word to remember it by', '', 'text', openForm === 'in' ? 'e.g. wages' : openForm === 'out' ? 'e.g. lunch' : 'e.g. to the hoard')}
+        ${field('data-log-note', 'What for', 'optional — a word to remember it by', '', 'text', openForm === 'in' ? 'e.g. wages' : openForm === 'out' ? 'e.g. lunch' : 'e.g. rainy-day fund')}
         <div class="row right"><button type="button" data-form-close>Never mind</button>
         <button type="button" class="primary" data-log-set="${openForm}">Enter it</button></div>
       </div>`
@@ -528,7 +528,7 @@ function renderLedger(t) {
   const leftOver = tally.earned - tally.spent;
   const day = `<div class="tr-card tr-day">
       <h2>Today &#8212; ${dayLabel(today)}</h2>
-      <p class="muted">Enter money the day it comes or goes. The clerk adds up the month for thee.</p>
+      <p class="muted">Enter money the day it comes or goes. The clerk adds up the month for you.</p>
       <div class="tr-logbtns">
         ${['in', 'out', 'save'].map((k) => `<button type="button" class="${openForm === k ? 'on' : ''}" data-log-open="${k}">${KINDS[k].button}</button>`).join('')}
       </div>
@@ -562,7 +562,7 @@ function renderLedger(t) {
           : ''
       }
       <p class="muted">On the 1st of ${monthName(nextMonthKey(thisMonth))} the clerk closes ${monthName(thisMonth)} by himself,
-      from what thou hast entered — nothing to remember, nothing to file.</p>
+      from what you have entered — nothing to remember, nothing to file.</p>
     </div>`;
 
   // ---- folded away: this month's earlier days, months past, goals won, the plan, the how-to ----
@@ -639,27 +639,27 @@ function renderLedger(t) {
     'Change the plan',
     `${
       hasGoal
-        ? field('data-t-name', 'Goal name', 'what thou art saving for', esc(t.name), 'text') +
-          field('data-t-goal', 'Goal amount', 'the sum thy savings must reach', t.goal)
+        ? field('data-t-name', 'Goal name', 'what you are saving for', esc(t.name), 'text') +
+          field('data-t-goal', 'Goal amount', 'the amount your savings need to reach', t.goal)
         : ''
     }
-     ${field('data-t-pledge', 'Monthly pledge', 'what thou meanest to put into savings each month', t.pledge)}
-     <div class="row right"><button type="button" data-t-set>Keep this plan</button></div>`
+     ${field('data-t-pledge', 'Monthly pledge', 'what you plan to put into savings each month', t.pledge)}
+     <div class="row right"><button type="button" data-t-set>Save this plan</button></div>`
   );
 
   const how = fold(
     'how',
     'How the Treasury works',
     `<ol>
-       <li><b>A goal and a pledge.</b> Name what thou art saving for, and what thou wilt put into savings each month.</li>
+       <li><b>A goal and a pledge.</b> Name what you are saving for, and what you will put into savings each month.</li>
        <li><b>Enter money the day it moves.</b> Money in, money out, or money put into savings — a few seconds a day. Putting money into savings fills the coffer at once.</li>
-       <li><b>The clerk closes each month himself.</b> On the 1st he adds up the month just ended and seals it:
-         <b>fat</b> (${VERDICTS.fat.means}), <b>held</b> (${VERDICTS.held.means}) or <b>bled</b> (${VERDICTS.bled.means}). A month with nothing entered is left unreckoned.</li>
-       <li><b>Goals are won when a month closes</b> with thy savings at the goal. A goal won earns <b>${CONFIG.rewards.goalXp} Intelligence XP</b>. Then thou namest the next.</li>
+       <li><b>The clerk closes each month himself.</b> On the 1st he adds up the month just ended and marks it with a seal:
+         <b>strong</b> (${VERDICTS.fat.means}), <b>steady</b> (${VERDICTS.held.means}) or <b>losing</b> (${VERDICTS.bled.means}). A month with nothing entered is left blank.</li>
+       <li><b>Goals are won when a month closes</b> with your savings at the goal. A goal won earns <b>${CONFIG.rewards.goalXp} Intelligence XP</b>. Then you name the next one.</li>
      </ol>
-     <p class="muted">Enter both money in and money out and the clerk judges the month by them; enter neither and he judges by whether thy savings grew.
-     A mistaken entry is struck out with its ×. If thy account says otherwise, Recount.</p>
-     <p class="muted">Real money, on thy honor. Game coins never enter here, and the Treasury pays no coins. Its one reward is the
+     <p class="muted">Enter both money in and money out and the clerk judges the month by them; enter neither and he judges by whether your savings grew.
+     A mistaken entry is struck out with its ×. If your account says otherwise, use Recount.</p>
+     <p class="muted">Real money, on your honor. Game coins never come into it, and the Treasury pays no coins. Its one reward is the
      ${CONFIG.rewards.goalXp} Intelligence XP for a goal won — and a saving deed posted at the Quest Board earns virtue like any other.</p>`
   );
 
@@ -740,12 +740,12 @@ function renderLedger(t) {
     const raw = q('[data-count-amount]').value.trim();
     const count = Number(raw);
     if (raw === '' || !Number.isFinite(count) || count < 0) {
-      toast('The clerk squints — that is no figure.', 'grim');
+      toast('The clerk squints — that’s not a number.', 'grim');
       return;
     }
     recount(count);
     openForm = null;
-    toast(`Thy savings are set at ${money(count)}.`, 'gold');
+    toast(`Your savings are set at ${money(count)}.`, 'gold');
     renderTreasury();
   });
 
@@ -753,18 +753,18 @@ function renderLedger(t) {
   q('[data-s-set]')?.addEventListener('click', () => {
     const name = q('[data-s-name]').value.trim();
     if (!name) {
-      toast('Write what thou art saving for.', 'grim');
+      toast('Write what you are saving for.', 'grim');
       q('[data-s-name]').focus();
       return;
     }
     const goal = Number(q('[data-s-goal]').value);
     if (!Number.isFinite(goal) || goal < 1) {
-      toast('A goal needs a sum to reach.', 'grim');
+      toast('A goal needs an amount to reach.', 'grim');
       return;
     }
     setSummit(name, goal);
     shownPct = 0;
-    toast('A new goal is raised. The climb resumes.', 'gold');
+    toast('A new goal is set. The climb goes on.', 'gold');
     renderTreasury();
   });
 
@@ -777,7 +777,7 @@ function renderLedger(t) {
       // a name rubbed out keeps the old one — the name is what marks the ledger as opened
       setSummit(q('[data-t-name]').value.trim() || t.name, Number.isFinite(goal) && goal >= 1 ? goal : t.goal);
     }
-    toast('The plan is entered in the ledger.', 'gold');
+    toast('The plan is saved.', 'gold');
     renderTreasury();
   });
 }

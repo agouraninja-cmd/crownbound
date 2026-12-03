@@ -7,7 +7,7 @@
 //   wear in the 3D world (structures.js, playerMesh.js, player.js
 //   setWeaponTier), so what the panel shows is what turns up in the hand or
 //   the hovel. Every picture is drawn on a 64×64 sheet, with no ids or
-//   gradients inside — the shop shows nine at once and SVG ids are shared
+//   gradients inside — the shop shows a dozen at once and SVG ids are shared
 //   across the whole page.
 // - The "read more" for each ware: what it is, how to use it, and what it
 //   does for the player. Like the Village Charter, every number in it is read
@@ -85,6 +85,88 @@ const PICTURES = {
       <rect x="29.1" y="26" width="5.8" height="12" rx="0.8" fill="#4a3220" ${line(1.1)}/>
       <path d="M29.1 29 L34.9 30 M29.1 32 L34.9 33 M29.1 35 L34.9 36" stroke="#a07a4c" stroke-width="0.8"/>
     </g>`,
+
+  // an arming sword: a wheel pommel, a leather grip, a straight cross, a
+  // double-edged blade with a fuller, coming to a point
+  sword: () => `
+    ${shadow(32, 58, 22)}
+    <g transform="rotate(40 32 32)">
+      <path d="M29.4 44 L29.4 9 L32 2 L34.6 9 L34.6 44 Z" fill="#a9b0b8" ${line()}/>
+      <path d="M32 9 L32 41" stroke="#6d747c" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M30.6 12 L30.6 40" stroke="#e8ecef" stroke-width="0.8" opacity="0.8"/>
+      <rect x="22" y="43.5" width="20" height="3.6" rx="1.2" fill="#8b9097" ${line(1.1)}/>
+      <rect x="29.6" y="47" width="4.8" height="9.5" rx="1" fill="#3a2416" ${line(1)}/>
+      <path d="M29.6 50 L34.4 50.8 M29.6 53.2 L34.4 54" stroke="#7a5a3a" stroke-width="0.8"/>
+      <circle cx="32" cy="59" r="3.2" fill="#8b9097" ${line(1.1)}/>
+      <circle cx="32" cy="59" r="1.1" fill="#5d636a"/>
+    </g>`,
+
+  // a flanged mace: an iron head of flanges round a core, a brass collar, an
+  // ash haft bound at the hand, a brass knob at its foot
+  mace: () => `
+    ${shadow(32, 58, 21)}
+    <g transform="rotate(38 32 32)">
+      <rect x="30" y="20" width="4" height="36" rx="1.6" fill="#5a4028" ${line()}/>
+      <path d="M31.2 24 L31.2 52" stroke="#86643f" stroke-width="1" stroke-linecap="round"/>
+      <rect x="29.2" y="44" width="5.6" height="10" rx="1" fill="#6b3a26" ${line(1)}/>
+      <path d="M29.2 47 L34.8 47.8 M29.2 50.2 L34.8 51" stroke="#a07a4c" stroke-width="0.8"/>
+      <circle cx="32" cy="57.6" r="2.6" fill="#b08d3c" ${line(1)}/>
+      <rect x="28.6" y="18" width="6.8" height="3.4" rx="1" fill="#b08d3c" ${line(1)}/>
+      <path d="M32 4 L38.5 7 L38.5 16 L32 18.5 L25.5 16 L25.5 7 Z" fill="#8b9097" ${line()}/>
+      <path d="M32 4 L32 18.5 M28.5 5.6 L28.5 17.2 M35.5 5.6 L35.5 17.2" stroke="${INK}" stroke-width="0.8" opacity="0.6"/>
+      <path d="M25.5 7 L21.5 9 L21.5 14 L25.5 16 M38.5 7 L42.5 9 L42.5 14 L38.5 16" fill="#8b9097" ${line(1)}/>
+      <circle cx="32" cy="3" r="2" fill="#8b9097" ${line(0.9)}/>
+    </g>`,
+
+  // a feather bolster in striped ticking, laid on a folded blue coverlet
+  bolster: () => `
+    ${shadow(32, 52, 26, 2.5)}
+    <path d="M8 40 L56 40 L58 50 L6 50 Z" fill="#4a6688" ${line()}/>
+    <path d="M8 40 L56 40 L56.6 43 L7.4 43 Z" fill="#d8cfb4" ${line(0.9)}/>
+    ${hatch(12, 45, 10, 4.4, 0, 3, 90, 0.25)}
+    <rect x="9" y="22" width="46" height="18" rx="9" fill="#e6dcc0" ${line()}/>
+    <path d="M18 22.4 L18 39.6 M26 22 L26 40 M38 22 L38 40 M46 22.4 L46 39.6" stroke="#5b6f8c" stroke-width="2"/>
+    <ellipse cx="13" cy="31" rx="3" ry="8.6" fill="#d6caa8" ${line(0.9)}/>
+    <path d="M22 26 Q32 24 42 26" fill="none" stroke="#fff8e6" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>`,
+
+  // a pair of hens, one pecking, one with her head up
+  hens: () => {
+    const hen = (x, y, color, peck) => `
+      <path d="M${x - 11} ${y} Q${x - 13} ${y - 13} ${x - 6} ${y - 14} Q${x} ${y - 12} ${x + 4} ${y - 8}
+        L${x + 9} ${y - 4} Q${x + 8} ${y + 3} ${x} ${y + 3} Q${x - 9} ${y + 3} ${x - 11} ${y} Z" fill="${color}" ${line(1.2)}/>
+      <path d="M${x - 9} ${y - 3} Q${x - 3} ${y - 8} ${x + 3} ${y - 3}" fill="none" stroke="${INK}" stroke-width="0.8" opacity="0.5"/>
+      ${
+        peck
+          ? `<circle cx="${x + 11}" cy="${y + 1}" r="3.4" fill="${color}" ${line(1)}/>
+             <path d="M${x + 14} ${y + 3} l2.4 2.4 l-3 0.4 Z" fill="#d9a83a" ${line(0.6)}/>
+             <path d="M${x + 9} ${y - 2} q1 -2 3 -1.6" fill="#b8322a" ${line(0.6)}/>`
+          : `<circle cx="${x + 8}" cy="${y - 13}" r="3.4" fill="${color}" ${line(1)}/>
+             <path d="M${x + 11} ${y - 13.6} l3 0.8 l-3 1.2 Z" fill="#d9a83a" ${line(0.6)}/>
+             <path d="M${x + 5.6} ${y - 16} q1.6 -3 4 -1.4" fill="#b8322a" ${line(0.6)}/>
+             <path d="M${x + 6} ${y - 10} L${x + 6} ${y - 6}" stroke="${color}" stroke-width="4"/>`
+      }
+      <path d="M${x - 1} ${y + 3} l-1 6 M${x + 3} ${y + 3} l1 6" stroke="#d9a83a" stroke-width="1.2" stroke-linecap="round"/>`;
+    return `${shadow(32, 54, 26)}${hen(20, 44, '#9a6436', true)}${hen(42, 46, '#7a4a26', false)}`;
+  },
+
+  // a painted cloth: linen on a rod, a madder border, trees, a hart and a huntsman
+  cloth: () => `
+    ${shadow(32, 58, 22, 2.5)}
+    <path d="M6 8 L58 8" stroke="${WOOD_DARK}" stroke-width="3.2" stroke-linecap="round"/>
+    <rect x="9" y="9" width="46" height="44" fill="#d9c79c" ${line()}/>
+    <rect x="11.5" y="11.5" width="41" height="39" fill="none" stroke="#8a3a2a" stroke-width="2.6"/>
+    <path d="M13 43 L51 43 L51 49 L13 49 Z" fill="#6f7a3e" opacity="0.9"/>
+    <path d="M18 43 L18 32 M46 43 L46 30" stroke="#4f3a25" stroke-width="1.6"/>
+    <path d="M18 22 L23 30 L18 35 L13 30 Z M46 19 L52 27 L46 33 L40 27 Z" fill="#3f5a2e" ${line(0.8)}/>
+    <path d="M28 38 L39 38 L39 42 L28 42 Z" fill="#8a5a32"/>
+    <path d="M38 38 L41 33 L43 33.5 L41 38" fill="#8a5a32"/>
+    <path d="M41.5 33 l-1 -3 M42.5 33 l2 -3" stroke="#4f3a25" stroke-width="0.8"/>
+    <path d="M29 42 l0 3 M31 42 l0 3 M36 42 l0 3 M38 42 l0 3" stroke="#6e4426" stroke-width="0.9"/>
+    <path d="M23 36 L26 36 L26 43 L23 43 Z" fill="#4a6688"/>
+    <circle cx="24.5" cy="34.4" r="1.4" fill="#d9a877"/>
+    <path d="M27.4 33 Q29.4 38 27.4 43" fill="none" stroke="#4f3a25" stroke-width="0.8"/>
+    <circle cx="32" cy="19" r="2.6" fill="#c9a25a"/>
+    <path d="M9 53 l2 3 M17 53 l1 3 M25 53 l2 3 M33 53 l1 3 M41 53 l2 3 M49 53 l1 3" stroke="#b8a77a" stroke-width="0.9"/>`,
 
   // a wool rug, dyed madder red, laid on the floor: dark bands, a gold lozenge, fringed ends
   rug: () => `
@@ -229,7 +311,7 @@ export function warePicture(id, label = '') {
 // the comforts' law, said once: home goods and trinkets are for looking at
 const COMFORT_ONLY =
   'Comfort, not virtue: like everything at the cart it earns no XP, no streak and no stamina. ' +
-  'What it gives is a home that looks lived in, and the purchase is written among thy deeds in the Tome.';
+  'What it gives is a home that looks lived in, and the purchase is recorded among your deeds in the Tome.';
 
 // a weapon's numbers, as the swing actually uses them (main.js applyPurchases)
 function weaponFacts(w) {
@@ -248,21 +330,31 @@ function ratLine(blows) {
 
 // how to carry a weapon again once another is in hand
 const RACK_SWAP =
-  'When thou carriest another weapon it hangs on the rack by thy door: go into thy hovel, stand ' +
+  'When you carry another weapon, this one hangs on the rack by your door: go into your hovel, stand ' +
   'at the rack, press E, and choose &#8220;Take up&#8221;.';
 
 // how a weapon reaches the hand — said at the cart, needless at home (rack or chest)
-const BOUGHT = (inChest) => (inChest ? '' : 'Once bought it goes straight to thy hand. ');
+const BOUGHT = (inChest) => (inChest ? '' : 'Once bought, it goes straight to your hand. ');
 
 const SWING =
   'Swing with the left mouse button or the F key (or a plain click where the mouse cannot be captured). ' +
   'Swings in quick succession chain chop, backhand and sweep.';
 
+// a weapon sold only from a rank up: who may buy it, then how it is carried
+function gatedUse(item, inChest) {
+  const rank = CONFIG.ranks.find((r) => r.title === item.minRank);
+  const gate =
+    rank && !inChest
+      ? `The peddler sells it only to a ${rank.title} or higher: ${rank.totalLevels} virtue levels in all, won by real deeds at the Quest Board. `
+      : '';
+  return `${gate}${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`;
+}
+
 const LORE = {
   stick: {
     about:
-      'A crooked length of hazel with a rag wound round the grip. Every villager starts with one.',
-    use: () => `It is thy first weapon and is never lost. ${SWING} ${RACK_SWAP}`,
+      'A crooked length of hazel with a rag wrapped around the grip. Every villager starts with one.',
+    use: () => `It is your first weapon, and you can never lose it. ${SWING} ${RACK_SWAP}`,
     boon: () => {
       const f = weaponFacts(CONFIG.chest.stick);
       return `${f.damage} damage a blow, at a reach of ${f.reach}. ${ratLine(f.blows)}. It costs nothing and asks nothing.`;
@@ -288,77 +380,124 @@ const LORE = {
 
   quarterstaff: {
     about:
-      'Six feet of pale ash, shod with iron at both ends and wrapped for the hands at the middle. ' +
-      'A weapon for one who has trained for it.',
-    use: (item, inChest) => {
-      const rank = CONFIG.ranks.find((r) => r.title === item.minRank);
-      const gate =
-        rank && !inChest
-          ? `The chapwoman sells it only to a ${rank.title} or better: ${rank.totalLevels} virtue levels in all, won by real deeds at the Quest Board. `
-          : '';
-      return `${gate}${BOUGHT(inChest)}${SWING} ${RACK_SWAP}`;
-    },
+      'Six feet of pale ash, capped with iron at both ends and wrapped for the hands in the middle. ' +
+      'A weapon for someone who has trained for it.',
+    use: (item, inChest) => gatedUse(item, inChest),
     boon: (item) => {
       const f = weaponFacts(item);
       const stick = weaponFacts(CONFIG.chest.stick);
       return (
         `${f.damage} damage a blow and a longer reach (${f.reach}, the stick's is ${stick.reach}), ` +
-        `so thou canst strike from a little farther off. ${ratLine(f.blows)}. A swing still costs ` +
+        `so you can strike from a little farther away. ${ratLine(f.blows)}. A swing still costs ` +
         `${CONFIG.stamina.attackCost} stamina.`
       );
     },
   },
 
-  rug: {
-    about: 'Wool dyed madder red, bordered dark at both ends, with a gold lozenge at its heart.',
+  sword: {
+    about:
+      'A straight, double-edged blade with a cross and a wheel pommel: the sword a knight wears. The smith ' +
+      'in town forged it, and the peddler carries it here wrapped in sacking.',
+    use: (item, inChest) => gatedUse(item, inChest),
+    boon: (item) => {
+      const f = weaponFacts(item);
+      const stick = weaponFacts(CONFIG.chest.stick);
+      return (
+        `${f.damage} damage a blow and a long reach (${f.reach}, the stick's is ${stick.reach}). ` +
+        `${ratLine(f.blows)}. A swing still costs ${CONFIG.stamina.attackCost} stamina, and the dummy's ` +
+        'Athleticism is the same with any weapon: the sword is the mark of what you have become, not the way there.'
+      );
+    },
+  },
+
+  mace: {
+    about:
+      'An iron head of six flanges on an ash haft, with a brass collar and knob. A lord carries one as a sign ' +
+      'of his authority as much as a weapon.',
+    use: (item, inChest) => gatedUse(item, inChest),
+    boon: (item) => {
+      const f = weaponFacts(item);
+      return (
+        `${f.damage} damage a blow, the heaviest at the cart, at a reach of ${f.reach}. ${ratLine(f.blows)}. ` +
+        `A swing still costs ${CONFIG.stamina.attackCost} stamina. Like every weapon, it adds nothing to a virtue.`
+      );
+    },
+  },
+
+  bolster: {
+    about: 'A long bolster stuffed with goose down, in striped linen ticking, and a coverlet of woad-blue wool.',
+    use: () => 'As soon as you buy it, it is made up on the cot in your hovel: the bolster at the head, the coverlet over the blanket.',
+    boon: () =>
+      'Comfort, not virtue: it gives no more rest than the straw did. Sleep still heals you, and the Well-Rested ' +
+      'bonus still comes only from a real night&#8217;s sleep. ' + COMFORT_ONLY.replace('Comfort, not virtue: like', 'Like'),
+  },
+
+  hens: {
+    about: 'Two brown hens, bought live from the peddler&#8217;s basket. They scratch, they peck, they keep their own counsel.',
     use: () =>
-      'Nothing to do but buy it: it is laid at once on the floor of thy hovel, between the cot and the hearth. Step inside to see it.',
+      'As soon as you buy them, they are let loose by the garden side of your hovel, where they peck about all day. ' +
+      'They lay no eggs worth counting and need no feeding: they are there to make the place look lived in.',
+    boon: () => COMFORT_ONLY,
+  },
+
+  cloth: {
+    about:
+      'Linen painted in tempera with a hunt in the greenwood: trees, a hart, a huntsman with his bow, and a red border. ' +
+      'Painted cloths were how ordinary folk hung pictures on their walls.',
+    use: () => 'As soon as you buy it, it hangs on the wall over the foot of your cot, on a rod of its own.',
+    boon: () => COMFORT_ONLY,
+  },
+
+  rug: {
+    about: 'Wool dyed deep red with madder root, with dark bands at both ends and a gold diamond in the middle.',
+    use: () =>
+      'Nothing to do but buy it: it is laid right away on the floor of your hovel, between the cot and the hearth. Step inside to see it.',
     boon: () => COMFORT_ONLY,
   },
 
   door: {
     about: 'A pot of oxblood paint and a good brush, for a door that has only ever been bare boards.',
-    use: () => 'Bought, it goes on at once: thy hovel&#8217;s door turns oxblood red.',
+    use: () => 'As soon as you buy it, the paint goes on: your hovel&#8217;s door turns oxblood red.',
     boon: () => COMFORT_ONLY,
   },
 
   window: {
     about:
-      'A real pane of glass in an oak frame with a cross mullion, hauled from the city unbroken. ' +
+      'A real pane of glass in an oak frame, split into four by a wooden cross, carried from the city without a crack. ' +
       'Glass is a luxury few peasants ever own.',
-    use: () => 'Bought, it is glazed at once into the little window beside thy hovel&#8217;s door.',
+    use: () => 'As soon as you buy it, it is fitted into the little window beside your hovel&#8217;s door.',
     boon: () => COMFORT_ONLY,
   },
 
   garden: {
     about: 'Seed, string and a spade&#8217;s worth of work: a little kitchen plot of cabbages and seedlings.',
     use: () =>
-      'Bought, it is dug at once along the side wall of thy hovel. It is there to look on: it is not ' +
-      'worked like the miller&#8217;s strip and yields no crop. (For a wage, the miller&#8217;s strip pays.)',
+      'As soon as you buy it, it is dug along the side wall of your hovel. It is there to look at: you don&#8217;t ' +
+      'work it like the miller&#8217;s strip, and it grows no crop. (For a wage, work the miller&#8217;s strip.)',
     boon: () => COMFORT_ONLY,
   },
 
   loaf: {
-    about: 'A round of brown bread from the chapwoman&#8217;s basket, scored and dusted with flour. Bread keeps.',
+    about: 'A round loaf of brown bread from the peddler&#8217;s basket, scored and dusted with flour. Bread keeps.',
     use: () =>
-      `Each loaf goes to the larder of the chest by thy cot, which holds ${CONFIG.chest.larderCap}; ` +
-      'the chapwoman will not sell bread to a full larder. When thou art hurt, go into thy hovel, ' +
+      `Each loaf goes into the larder of the chest by your cot, which holds ${CONFIG.chest.larderCap}; ` +
+      'the peddler won&#8217;t sell bread to a full larder. When you are hurt, go into your hovel, ' +
       'stand at the chest, press E to open it, and choose &#8220;Eat a loaf&#8221;.',
     boon: () =>
-      `A loaf mends every wound at once, back to the full ${CONFIG.player.maxHp} HP. It mends health ` +
-      'and nothing more (no XP, no stamina) and cannot be eaten while thou art hale. Unlike the rest ' +
-      'of the cart, loaves may be bought again and again.',
+      `A loaf heals every wound at once, back to the full ${CONFIG.player.maxHp} HP. It restores health ` +
+      'and nothing else (no XP, no stamina), and it can&#8217;t be eaten while you are unhurt. Unlike everything ' +
+      'else at the cart, loaves can be bought again and again.',
   },
 
   trophy: {
     about: 'A granary rat, stuffed and mounted on a wooden shield. It stares.',
-    use: () => 'Bought, it hangs at once on the wall of thy hovel, above the pot shelf.',
+    use: () => 'As soon as you buy it, it hangs on the wall of your hovel, above the pot shelf.',
     boon: () => COMFORT_ONLY,
   },
 
   lantern: {
-    about: 'A candle burning in an iron lantern with horn panes, hung from a bracket.',
-    use: () => 'Bought, it hangs at once beside thy hovel&#8217;s door, lit and glowing warm.',
+    about: 'A candle burning in an iron lantern with panes of thin horn, hung from a bracket.',
+    use: () => 'As soon as you buy it, it hangs beside your hovel&#8217;s door, lit and glowing warm.',
     boon: () => COMFORT_ONLY,
   },
 };
@@ -379,7 +518,7 @@ export function wareLore(item, inChest = false) {
         <p class="ware-about">${lore.about}</p>
         <h3>How to use it</h3>
         <p>${lore.use(item, inChest)}</p>
-        <h3>What it does for thee</h3>
+        <h3>What it does for you</h3>
         <p>${lore.boon(item)}</p>
       </div>
     </div>`;

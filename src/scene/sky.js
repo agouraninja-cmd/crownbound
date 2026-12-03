@@ -303,7 +303,12 @@ function raise(dir, minDeg, out) {
 //   state                          what was last painted (the smoke suite reads it)
 //   onLook(look, state)            called after each repaint, for scenery that
 //                                  follows the hour (world.js: the hovel's window)
-export function createSky(scene, clock = () => new Date()) {
+// turn: radians about the up axis by which this place's compass differs from
+// Brackenley's (daylight.js `compass`, layout.js NORTH). A place laid out with
+// north along −z (Highstrand: the crag and its falls to the north, facing the
+// southern sun) passes NORTH + π/2. Brackenley and Hollin Cross pass none.
+export function createSky(scene, clock = () => new Date(), { turn = 0 } = {}) {
+  const turned = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn);
   const group = new THREE.Group(); // rides with the camera
   const dome = buildDome();
   const stars = buildStars();
@@ -378,7 +383,8 @@ export function createSky(scene, clock = () => new Date()) {
     key.position.copy(centre).addScaledVector(beam, LIGHT_REACH);
   }
 
-  const pole = skyPole(CONFIG.sky.latitude);
+  const pole = skyPole(CONFIG.sky.latitude).applyQuaternion(turned);
+  const starlight = STARLIGHT.clone().applyQuaternion(turned);
   const look = lookFor(0, Object.fromEntries(COLOURS.map((name) => [name, new THREE.Color()])));
   const dir = new THREE.Vector3();
   const state = {};
@@ -390,6 +396,10 @@ export function createSky(scene, clock = () => new Date()) {
   function refresh() {
     sinceRefresh = 0;
     const now = skyAt(pinned ?? clock(), CONFIG.sky.latitude, CONFIG.sky.sunrise, CONFIG.sky.sunset);
+    if (turn) {
+      now.sun.applyQuaternion(turned);
+      now.moon.applyQuaternion(turned);
+    }
     lookFor(now.sunAlt, look);
     const night = 1 - smoothstep(now.sunAlt, -14, -4);
     // how much the moon gives: her bright share, once she has cleared the hills
@@ -435,7 +445,7 @@ export function createSky(scene, clock = () => new Date()) {
     const moonlit = now.sunAlt < -6;
     if (moonlit) {
       // from the moon when she is up, else from the stars' quarter
-      raise(now.moon, LOWEST_BEAM, dir).lerp(STARLIGHT, 1 - smoothstep(now.moonAlt, 0, 15)).normalize();
+      raise(now.moon, LOWEST_BEAM, dir).lerp(starlight, 1 - smoothstep(now.moonAlt, 0, 15)).normalize();
     } else {
       raise(now.sun, LOWEST_BEAM, dir);
     }

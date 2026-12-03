@@ -41,7 +41,8 @@ src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
-src/state/plans.js    a deed's when & where read and made quick (pure): splitPlan / composePlan, the chips learned and shown, planStart (an hour guessed from the words) and calendarUrl (Google Calendar's new-event link)
+src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
+src/state/plans.js    a deed's when & where (pure): hourLabel / deedPlan (the calendar's hour and place as words, "at 3 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
@@ -95,17 +96,19 @@ src/folk/skin.js      skinFigure(): a jointed figure folded into ONE SkinnedMesh
 src/folk/yardpath.js  makeYard(): one yard's static colliders drawn once onto a fine grid; a way across it found by A*, pulled taut, and kept
 src/folk/householdWords.js  what the householders say, one entry a villager (WORDS: first words, his reply, who they are, greetings, a line a station, news…), and ANSWERS — the one question each answers from how his day stands; words only, loads in plain node
 src/folk/householdTalk.js  their scripts for the speech box: householdWords(spec) → introduce / visit / the narrator's toasts; facts() gathers what the answers read
+src/folk/chat.js      free talk on a friend's visit ("Talk about something else…"): the script that asks his words, waits on voices.js, says the reply and remembers it — and each one's written words for when it can't
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
-src/ai/sage.js        the Sage: Anthropic API names a completed deed's virtue; key kept outside the save
+src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); key and last cost kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
+src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, under the sage's key — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
 src/ui/toasts.js      flavor message queue
 src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, projected each frame like the prompt tag
-src/ui/panels.js      Quest Board, Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings)
+src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings)
 src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage's key, the Scribe (save copy), the Proving Ground's door
@@ -116,8 +119,17 @@ src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + 
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap)
+src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand)
+src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a jointed low-poly palfrey with idle life — breathing, head, ears, tail, a weight shift; HORSE, its measurements (Hollin Cross's yard, his horse at Highstrand's rail)
+src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
+src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
+src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty classes, CS and ENG —, MAJORS, GEN_ED, PICKING, hallFor; words only, plain node), lessons/ (one file a class, 101 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, and the way to the major's hall), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
+src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), under the Sage's key; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
+src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
+src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
+scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
-scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village (see Session notes)
+scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes)
 scripts/build-guide.py  builds CROWNBOUND-Guide.docx (`npm run guide`): the prose, with every number read from config.js via scripts/guide-config.mjs, laid over scripts/guide-template.docx
 scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / python) and runs build-guide.py
 ```
@@ -145,18 +157,26 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, virtues?, missed?, plan? } ] },  // today's deeds (≤ quests.dailyMax),
-                                                 //   each paid on its own; the list empties each local day.
-                                                 //   missed = days a carried deed had already gone undone;
-                                                 //   plan = its when & where ("after class, at the library")
-    unfinished: [ { text, from, days, plan? } ], // deeds left undone, waiting to be settled at the board
+    daily:  { date, deeds: [ { text, completed, hour?, where?, plan?, virtues?, missed? } ] },  // today's deeds
+                                                 //   (≤ quests.dailyMax), each paid on its own, set on the
+                                                 //   board's calendar; the list turns over each local day.
+                                                 //   hour = 0–23 on the calendar (absent: not yet given one);
+                                                 //   where = the place, shown under it; plan = the two as words
+                                                 //   ("at 3 PM, at the library" — older saves: free text);
+                                                 //   virtues = named when it is SET (the Sage or the player:
+                                                 //   its colour), and what it trains when done;
+                                                 //   missed = days a carried deed had already gone undone
+    ahead: { 'YYYY-MM-DD': [ deed ] },           // deeds set on the calendar's later days (≤ calendarDays − 1
+                                                 //   ahead), moved onto the board when their day comes; a day
+                                                 //   gone by unopened leaves its deeds undone; absent = none
+    unfinished: [ { text, from, days, plan?, virtues? } ], // deeds left undone, waiting to be settled at the board
                                                  //   (carry / make smaller / let go); absent = none
     weekly: { text, completed, weekStart },      // resets each Monday (local)
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
   history: [ { date, questText, statTrained, virtues?, type, planned? } ],  // append-only; the Chronicler reads this.
-                                                 //   planned: a daily done that had a when & where
+                                                 //   planned: a daily done that had a when & where (an hour)
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
   chronicle: [ { week, text, writtenAt } ],      // the Chronicler's weekly entries, append-only, oldest first
@@ -188,18 +208,22 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
   folk: { flaxwife|clerkwife|thatcher|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
-                                                        //   noticed: the day Mabel last remarked on his deeds
+                                                        //   noticed: the day Mabel last remarked on his deeds;
+                                                        //   talk: [ { date, you, them } ] — a friend's free talks
+                                                        //   remembered, the last CONFIG.voices.memory (12); absent = none
   thatch: { begun: "YYYY-MM-DD" },                      // the day the thatcher's roof began to go on in this save: a blank
                                                         //   save's first day, an older save's first load after he came
                                                         //   (set by migrate — no version bump); thatchLaid() counts from it
   met: { miller },                                      // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown); absent = none met — a blank
                                                         //   save and every older one alike (no version bump)
-  planChips: { when: [], where: [] },                   // the board's quick chips, learned from the plans he sets: his own
-                                                        //   times and places, newest first, ≤ 8 each; absent = none (no version bump)
+  planChips: { when: [], where: [] },                   // quick chips learned from what he writes: his own places (the
+                                                        //   calendar teaches `where`; `when` was taught by the old when &
+                                                        //   where box and is still read by the vow), newest first, ≤ 8
+                                                        //   each; absent = none (no version bump)
   misses: [ { date, text, fate: carry|shrink|let,       // every deed left undone and how it was settled (date =
               reason?: big|forgot|time|want, into?,     //   the day it went undone; into = the smaller words;
-              planned? } ],                             //   planned = it had a when & where);
+              planned?, virtues? } ],                   //   planned = it had a when & where; virtues = what it would train);
                                                         //   append-only, absent = none (no version bump)
   vow: { text, limit, begun, days: { 'YYYY-MM-DD': uses }, // the vow (the candle on the shelf): his words for it, times a week
          cost?, putBy?, slips: [ { date, before?, seen? } ], //   allowed (0 = not at all), the day it began, the days marked (0 = kept clean,
@@ -208,9 +232,32 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
          chips?: { when, where } },                     //   things to do instead and if-then plans. Absent = none sworn (no version bump).
                                                         //   NEVER in the history (the Sage and Chronicler never hear of it); left out of
                                                         //   the Scribe's copy unless ticked (exportSave({ vow }))
-  introOwed                                             // true on a save begun from nothing, until the opening has
+  introOwed,                                            // true on a save begun from nothing, until the opening has
                                                         //   been played or skipped; absent = owes nothing (every
                                                         //   older save — no version bump). Never set in the test world.
+  // Highstrand University and the roads (2026-12-02) — all optional, absent = none (no version bump):
+  travel: { at: 'hollin' | 'campus' },                  // where he was when the game was left; absent = Brackenley.
+                                                        //   A load begins him there (not abed, not in the opening)
+  horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross
+  school: {                                             // the university's register
+    enrolled, major: id | null, track: 'major'|'gened', //   the counselor's choice (catalogue.js MAJORS)
+    met: { counselor|<room id>: date },                 //   who has introduced themselves
+    done: { <lesson id>: date },                        //   lessons heard to the end
+    resume: { lesson, step },                           //   where a lesson was left
+    code: { <lesson id>: { <step>: { code, passed } } },//   his work on the slate
+    checks: { <lesson id>: { right, tries } },          //   the quick questions
+    notes: [ { id, lesson, at, prompt?, text } ],       //   his notebook
+    asked: [ { lesson, q, a, at } ]                     //   the questions he asked and the answers (the last 100)
+  },
+  // the Library under the Falls (2026-12-02) — optional, absent = none (no version bump):
+  papers: [ { id, kind: 'code'|'page'|'notes'|'chapter',   // what he has printed, oldest first, the newest 60 kept;
+              title, body, lang?: 'js'|'web', author,      //   each self-contained (the words copied in, no ids into
+              printedAt, where } ],                        //   the save) so it can one day be handed to another player
+  library: {
+    drafts: [ { id, name, lang: 'js'|'web', code, at } ],  // the workbench's drafts (at most 20)
+    open,                                               //   the draft last open
+    study: { cards: { <card id>: { box: 1–5, due, seen, right, miss } }, sessions, last }
+  }                                                     //   card ids 'w:<term>' and 'c:<lesson id>:<hash>'
 }
 ```
 
@@ -229,7 +276,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +25 XP and +10 coins in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
-  only. See "Many Deeds, Many Virtues" under Noted decisions.
+  only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
+  calendar — at an hour of today or one of the next six days, with a place — and each wears the
+  colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
+  purple), named as it is set by the Sage (if appointed, and only under 0.005¢ a judgment) or the
+  player. See "The Calendar" under Noted decisions.
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
 - Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
@@ -281,7 +332,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (cudgel 300c → damage 2; quarterstaff 1000c → damage 3 + reach, Squire-gated), home upgrades
   (rug 250c, door paint 300c, glass window 400c, garden 600c — pre-built hidden meshes in the
   hovel, shown when owned), comforts (loaf 10c → the chest's larder; rat trophy 60c;
-  lantern 120c). One-time items live in shop.owned; the loaf repeats.
+  lantern 120c). One-time items live in shop.owned; the loaf repeats. Since The Turning Stock
+  (v3, 2026-12-02): an arming sword (2500c → damage 4 + reach, Knight-gated) and a flanged mace
+  (5000c → damage 5, Lord-gated); a feather bolster (350c), a pair of hens (400c) and a painted
+  cloth (500c) for the home; and she carries only a day's share — see "The Turning Stock".
 - The chest by the cot (E inside the hovel → lid up + Chest panel; closing the panel lowers it)
   is the larder (since The Full Rack, 2026-11-28, the weapons hang on the rack — next bullet).
   Loaves bought at the cart land in the larder (cap
@@ -415,7 +469,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The chapman's cart was pulled forward from v3 at the owner's request (2026-07-03), in mute
   form: the chapman and mule are scenery (breath/nod/tail sways via world.cart.update) until v2
   gives them dialogue. Stock rotation from the original pitch is deferred until the catalogue
-  outgrows one cart-load — all nine items show every day. (Market days, fixed per load, are
+  outgrows one cart-load — all nine items show every day. (Since The Turning Stock, 2026-12-02,
+  it has: her stock turns over day by day.) (Market days, fixed per load, are
   gone since The Chapwoman's Hours: the chapman is a chapwoman and keeps daily hours.)
 - The wares have pictures (2026-11-16, the owner: "Add pictures of each item in the chapman's
   cart"). Each shop row shows a 60px ink-and-wash drawing beside its name — the Map's style, an
@@ -515,7 +570,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Charter ("Arms & the Yard") and CROWNBOUND-Guide.docx (rebuilt) give his hours. Smoke
     scenario `shed`.
 - The Sage (2026-07-04): AI names the virtue of a completed deed, replacing the manual
-  four-button pick when appointed. His verdict is FINAL (auto-completes the quest with a toast);
+  four-button pick when appointed. (Since The Calendar, 2026-12-02, a DAILY deed is named when it
+  is set, not when it is done, and every judgment is held to the owner's cost limit — see there.
+  What follows still holds for the weekly bounty and the monthly campaign.) His verdict is FINAL (auto-completes the quest with a toast);
   the manual picker is every failure's fallback — no key, network trouble, a timeout
   (CONFIG.sage.timeoutMs), refusal, or an off-list answer all resolve to the picker, so the game
   never blocks on the network. A "Choose thyself" button cancels a pending judgment (stale verdicts are orphaned
@@ -939,8 +996,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   setting is a design guide ONLY — the owner does not want the period mentioned in the game
   (corrected the same day): no year, century or country in any in-game text or AI prompt.
   The Chronicler is told to name no year, century or country and to avoid those
-  anachronisms; the Sage's prompt just says "medieval". The thee/thy voice and the
-  IM Fell font are later (1600s) but stay — the style, not the history.
+  anachronisms; the Sage's prompt just says "medieval". The IM Fell font is later (1600s)
+  but stays — the style, not the history. (The thee/thy voice that went with it is gone
+  since Plain Speech, 2026-12-02: the game speaks plain modern English.)
 - The Map of the Kingdom (2026-11-15), asked for by the owner ("Create a Kingdom map and add our
   village in it, keep the game boundaries the same for now"; the village's name was left to
   Claude). M opens and closes it (nothing while asleep, dead or under another panel; Esc also
@@ -1332,8 +1390,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   in the morning have an animation of her actually walking to the villege with her cart a
   little before 8 and then leaving at 5pm." (He had asked what time "the cart women" came, and
   then how a peddler came through a village in the period.) The chapman became a woman — he
-  called her "her" — and every word the player reads says "chapwoman" (Claude's word; the
-  period's "huckster" now reads as a swindler). The code still says `cart.chapman` for the
+  called her "her" — and every word the player read said "chapwoman" (Claude's word; the
+  period's "huckster" now reads as a swindler) until Plain Speech (2026-12-02), when it became
+  "peddler", the plain word. The code still says `cart.chapman` for the
   alive controller. No rule, reward or save changed. What a future session must know:
   - Her day is the clock's (cartday.js, pure). `timetable()` works back from `opens`: she
     comes over the world's edge on the east road (+z, toward Hollin Cross) ROAD_IN.length /
@@ -1528,9 +1587,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     at midsummer is not till 19:23. A line of hers is kept to about 118 letters, two rows of
     the box — whatever his name (20 letters at most) — and the word that stands in for a name
     he has not got ("neighbor") is given a capital where it begins a sentence. Her speech is
-    plain "you", as the owner drafted her lines; the narrator's toasts say thee — and so, on his
-    card, does the miller (The Miller's Introduction, written the same week by another session):
-    one voice for every villager is a choice the owner has yet to make. Nothing she says
+    plain "you", as the owner drafted her lines. (The narrator's toasts and the miller said thee
+    until Plain Speech, 2026-12-02; now everyone speaks plain modern English.) Nothing she says
     names a year, a century or a country, nor anything she could not have (a spinning wheel,
     scissors that cross). No AI call: her words are written (v2 will give the folk the Sage's
     plumbing).
@@ -1730,6 +1788,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     CROWNBOUND-Guide.docx tell it. Smoke hooks: `[data-undone="i"]`, `[data-reason]`,
     `[data-carry]`, `[data-shrink]`, `[data-shrink-input]`, `[data-shrink-post]`, `[data-let]`,
     `[data-undone-pattern]`.
+  - (Since The Calendar, 2026-12-02, the two notes below are history: the when & where box and its
+    chips are gone — a deed is set at an HOUR of the board's calendar with a place, and its `plan`
+    is written from the two. What reads a plan reads it as before. See "The Calendar".)
   - When & where (2026-12-01, the owner: "add the time and place idea to the board" — the
     third idea of the list he was first given, an implementation intention). Any undone deed
     on today's list has a quiet "When & where?" button; it opens a box (`PLAN_MAX` 40 letters,
@@ -2147,7 +2208,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     (idea 9) were not asked for and are not in the game.
   - It pays nothing and takes nothing. Do not give it XP for kept days without the owner: a reward for
     a day kept is a cost for a day slipped, and an honor system with a cost for honesty is lied to.
-  - Copy voice: the narrator's thee and thou, plainly put; the slip is never scolded; the words "a slip
+  - Copy voice: plain modern English (since Plain Speech); the slip is never scolded; the words "a slip
     is one day" and "the vow still stands" are the point of it. The big count is set in Palatino (IM
     Fell's old-style 1 reads as I — the damage numbers' reason).
   - The Proving Ground: `vow` (how it stands), `vow swear <words>`, `vow kept <days>`, `vow slip`
@@ -2156,6 +2217,479 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     Agnes only asks after the coin), a real friend one tap away (8), help lines (9), several vows at
     once, notifications or reminders outside the game, the vow on the Map.
 
+- Plain Speech (2026-12-02), the owner: "cut the old english vocabulary turn it to modern, its too
+  confusing. Keep the names of the players." Every word the player reads is now plain, modern,
+  American English: no thee / thou / thy / thine / art / hast / dost, no -est and -eth verbs, no
+  morrow, abed, naught, ere, nay, aye, anon, 'tis, "Well met", "heartbeats" for seconds. The
+  medieval SETTING stays (the village, the miller, wheat, coins, a king); only the language
+  changed. What a future session must know:
+  - THE RULE FOR NEW TEXT: write it as a person would say it today. Warm and a little
+    old-fashioned in what is said is fine; archaic grammar or words are not. This covers the
+    narrator's toasts, panels, the Charter, the opening, every villager's lines, the test world's
+    replies and the AI's output. The Chronicler is now asked for plain modern English with a
+    storybook feel (and told no thee/thou/thy, hath, doth, ere or 'tis); the Sage only names keys.
+  - Kept as they were (names): every person (Mabel, Agnes, Walter, Roger, Hugh, the 21
+    householders, the player's own name), every place (Brackenley, Aldermere, Lake Laney, the map's
+    places, the houses' names such as "The flax garth"), the in-world names of things (the Quest
+    Board, the Tome, the Charter, the Exchequer, the Treasury, the Sage, the Chronicler, the
+    Proving Ground, the Sleep Ledger, the Vow, the Epic Quest), the villagers' trades as titles (the
+    reeve, the hayward, the cottar, the collier…), the virtues and the ranks. "hovel" and "cot"
+    stay, and so does the British "plough" (it runs through prompts, toasts and the suite; switching
+    to "plow" would have to be done everywhere at once — not done).
+  - Words that were only vocabulary changed: the chapwoman is **the peddler** (the cart's prompt,
+    the Charter's "The Peddler’s Cart", the map, the toasts, the test world's `market`); the
+    Treasury's month verdicts read **Strong / Steady / Losing** and an empty month "no entries"
+    (the save's keys `fat` / `held` / `bled` / `unreckoned` are unchanged); "hoard" is "savings";
+    the Well-Rested "boon" is a "bonus"; the Sleep Ledger's tags read "well rested" / "up too
+    late" / "morning not logged"; the Tome's metaphor headings keep their names with a plain
+    subtitle ("The Scribe — back up your save", "The Reins — camera speed"). A craft word a
+    villager or a map note still uses (yealm, spars, leggett, skep, pinfold…) is explained in the
+    same line the first time.
+  - No rule, reward, number, id or save key changed. Speech-box lines are still kept within about
+    118 letters with a 20-letter name; the `households` scenario still reads every householder
+    line. CROWNBOUND-Guide.docx rebuilt (it was already in plain "you"; its quotes of the game's
+    buttons and verdicts follow the new words).
+- The Calendar (2026-12-02), the owner: "create a calender system in crowbound, and instead of the
+  when and where and have the user create the tasks and in the hour of the calender instead of just
+  saying it in general. The AI uses haiku 5.5 to determine what type of task it is but only if that
+  costs less then 0.005 cents per use of determining a task. Each type of task will show up as a
+  different color strength red. Wisdom yellow, intellegence blue, influence purple. on the calender.
+  you will also say the where part and it will format it in the same box you as the task under it."
+  No rule, reward or number changed; `quests.ahead`, and `hour` / `where` / `virtues` on an undone
+  deed, are new optional fields (no saveVersion bump). What a future session must know:
+  - The board's Daily Quests block IS the calendar (panels.js `calendarBlock` / `bindCalendar`): a
+    strip of days (today and the next six, `CONFIG.quests.calendarDays` 7), the day's name and the
+    colours' key, a tray of deeds with no hour yet, and the 24 hours in a scroll of their own (kept
+    across a re-drawing; brought round to the hour that matters — one just set, an open deed's, the
+    hour now). An hour's "+" opens the form: the deed, the place (with his places as chips), the
+    four virtues, "Set at 3 PM". A deed's box shows its words, the place under them, its virtue in
+    small letters; it opens to move it (an hour select and the place), change its virtue, take it
+    down, send it to Google Calendar (`calendarUrl` with its exact hour), and — on its day only —
+    Mark Complete (disabled until a virtue is named). A done deed's box is struck through.
+  - The colours are the owner's: Athleticism red (he said "strength": its old name), Intelligence
+    blue, Wisdom yellow, Influence purple — ui.css `.v-ath` … `--vc` (the box) and `--vt` (the
+    ink that reads on it); a second virtue is a band down the box's right edge (`.v2-*`, `--vc2`).
+    An unnamed deed is a dashed parchment box ("no virtue named"). The virtue's name is written on
+    every box too, so the colour is never the only sign.
+  - The virtue is named when a deed is SET, not when it is done (it is its colour). With the Sage
+    appointed and under the limit, a deed set without a virtue ticked is sent to him
+    (`askSage`, once a sitting a deed): "the sage is reading…" until his verdict colours it ("The
+    sage names it …"); a silence, a refusal or a garble leaves it for the player. A virtue ticked by hand
+    is never sent. Any undone deed of the shown day with no virtue (the opening's oath, the test
+    console's, one carried from before the calendar) is sent once when the board is drawn. Done,
+    a daily pays the virtues it was set with (`completeDaily(null, i)`); the picker at completion is
+    the weekly's and the monthly's alone now.
+  - The owner's cost limit: "only if that costs less than 0.005 cents per use" — read literally,
+    0.005¢ = $0.00005 (`CONFIG.sage.maxCents`). Haiku 5.5 is $0.10 / $0.50 a million tokens
+    (`CONFIG.sage.price`, to be changed with the model), so a judgment of ~200 tokens in and ~4 out
+    is ~0.002¢. sage.js prices every judgment BEFORE asking (`estimateCents`: the prompt and deed
+    at three letters a token — English runs about four — plus framing, or the last judgment's
+    measured tokens if higher, and the reply at its ceiling, `maxTokens` 8): at most ~0.003¢ for a
+    120-letter deed. At or past the limit he is not asked (`tooDear`): the form says so and the
+    player names it. After a call the reply's `usage` is priced and kept in localStorage
+    `crownbound_sage_cost` (the device's, beside the key; `lastJudgmentCost`), shown in the Tome
+    ("his last cost 0.0019¢ (182 + 3 tokens)"). The prompt was cut short for it (`JUDGMENT`), and
+    thinking is turned off (`CONFIG.sage.thinking`): Haiku 5.5 thinks unless told not to, and
+    thinking is paid as output. Should the owner have meant HALF A CENT ($0.005), raise `maxCents`
+    to 0.5 — nothing else changes.
+  - Found on the way and fixed: since the switch to Haiku 5.5 (2026-11-16) both the Sage and the
+    Chronicler read `content[0]` as their answer, and a thinking block can stand first — the Sage's
+    16 tokens could be spent thinking before a word was written. Both now take the first TEXT block
+    and send `thinking: { type: 'disabled' }` (the Chronicler's `CONFIG.chronicler.thinking`). Not
+    tried against the real API here (no key in the container): the suite's stub returns a thinking
+    block before the text, and the Haiku 5.5 documentation allows `disabled` at its default effort.
+  - The state (state.js "the calendar"): `postDaily(text, { date, hour, where, virtues })` returns
+    the deed (or null: blank, a day off the calendar, a day full); `deedsOn(date)`,
+    `calendarDays()`, `scheduleDeed(date, i|deed, { hour, where })`, `nameDeedVirtues(date, i|deed,
+    keys)` (an empty list unnames it), `removeDeed(date, i)`. A deed's `plan` is rewritten from its
+    hour and place whenever either is set (`deedPlan`: "at 3 PM, at the library" — a place without
+    its own little word gets "at"), so Mabel's notice, the wright's answer, the Left Undone row
+    and the Pattern's `planned` read it as they did. `turnDailyList` now also brings the day's
+    `ahead` deeds onto the board and leaves undone any day ahead that went by unopened; undone and
+    carried deeds keep their `virtues` (a carried or smaller deed keeps its colour, and comes back
+    without an hour: the board opens its box and asks for one). `misses` keep `virtues` too, for
+    the day a pattern by virtue is wanted (the Pattern still splits only the deeds DONE by virtue).
+  - The places learned: `whereChips()` — his own places first, then `DEFAULT_WHERE`, "the courts"
+    and "at the courts" counted once. The when chips are gone from the board; `planChips.when`
+    stays in older saves and the vow's if-then chips still read it.
+  - Claude's choices (the owner may revisit): a week of days (today and six ahead) rather than today
+    alone — most sittings are evening ones, when tomorrow is what wants planning; whole hours, not
+    half hours; 24 hours shown, scrolled to the hour now; a deed with no sage must have its virtue
+    named before it is set (the colour is the point); the Sage asked for unnamed deeds as the board
+    is drawn; "Add to Google Calendar" kept from Quick Plans; the virtue's name written on the box.
+  - Not done (ask first): a reminder when a deed's hour comes in the game, deeds of more than an
+    hour (or minutes), past days on the calendar, moving a deed to another day, the Pattern by
+    virtue (the data is kept now), and the AI for anything but naming a virtue.
+
+- Highstrand University (2026-12-02), asked for by the owner: "Aldermere is going to be the map of
+  the swordsmen. I want you to make a fantasy themed university that is nice, has green vines
+  hanging from bridges, is built with castle architecture with kind of a tan beachy look to make it
+  look relaxing and like a cool nice place to study, and has different buildings for different
+  majors … at least 2 floors … spread out … Just start with the Computer Science building … The
+  teaching will be in classroom format … 10 different computer science classes with basic,
+  intermediate and advanced … a counselor standing at an entrance congratulating you on your
+  journey there. Then she asks you if you already have a major in mind or want help picking one,
+  or want to enroll in gen ed." And, the same night: "the university will be located on the top of
+  the Grimfells mountains, you will most likely have to buy a horse in Hollin Cross and then from
+  there go north to the left side of the lake to the mountains as the fastest way there … all
+  majors will be how they are in real life with fantasy dress up … lesson outlines pre written but
+  a teacher is teaching it in a classroom; you can ask the teacher questions and the teacher uses
+  AI to answer them; for CS you have a virtual computer that goes full screen when you need to work
+  on something. Make the learning as engaging as possible: encourage note taking, question asking,
+  and problem solving, and they can actually take the information they learn from the game into
+  the real world. Make the question asking press to talk … or you can type it." What a future
+  session must know:
+  - **The setting rule bends here, and only here.** The university teaches real subjects as they
+    are studied today (JavaScript, git, SQL, AI), in fantasy dress: sandstone halls, "the slate"
+    on each desk (a real code editor). Everywhere else the 1250 rule stands. No year or country is
+    named in it either.
+  - **Places.** Brackenley is no longer the only walkable place: Hollin Cross (the horse dealer's
+    yard) and Highstrand are scenes of their own (each its own THREE.Scene and createSky), built
+    the first time he goes there (main.js buildPlace, a dynamic import — the campus is heavy) and
+    rendered instead of the village while he is there (`place`, `away`). enterPlace() moves the
+    player's mesh into the scene and swaps what he walks on: player.groundAt, player.bound (no
+    longer a fixed 78 about the origin), player.ledges, and the camera's setGround / setInterior
+    (now a room or a function naming the room a point is in) / setGuard. While he is away the
+    village is not stepped at all — the folk keep their days by the clock and are where the clock
+    says when he comes home. The save keeps where he was (`travel.at`) and a load begins him there.
+    Spent away from home, he is carried home in a fade and wakes abed (beginHomeward → hurryHome).
+  - **The roads.** Travel is from the Map's new roads row (M), at Hollin Cross's signposts, at the
+    campus gate, or at his horse. A journey is told on the map itself (ui/journey.js): the road
+    north leaves Hollin Cross up the west shore of Lake Laney to Highstrand, on the realm sheet
+    (map.js ROAD_NORTH, PLACE_AT; Highstrand a new place, its glyph a domed hall). Seconds a road
+    takes are CONFIG.travel.seconds, walking and riding; home to the university walks 30s and
+    rides 10.5s. **A horse is the fastest way, not the only way** — walking is never refused, so
+    the classes are never behind a purse. The horse is 150 coins (CONFIG.travel.horse.price) from
+    Hugh at Hollin Cross: comfort and speed, never virtue (the sacred rule).
+  - **Floors.** The Hall has two storeys, a stair and a bridge over a path: the ground is asked
+    from where he stands (floors.js groundAt(x, z, fromY)), colliders may carry a height (y0/y1:
+    a lintel stops no one, the ground floor's walls do not stop a man upstairs), and he may step
+    off a ledge and fall (player.ledges). The village passes no fromY and has no heights: it is
+    exactly as it was.
+  - **Sitting at a desk** is a new player mode, 'desk' (player.sitAtDesk / leaveDesk; playerAnim
+    DESK — on a chair, forearms on the desk). A movement key stands him up.
+  - **The classroom** (school/classroom.js) runs a lesson's script in the speech box: says (and the
+    board written up, mirrored on the readable board card), quick checks (a wrong pick hears why
+    and tries again), notes in his own words (the notebook), an explain-it-back (read by the AI
+    when a key is set; else the model answer beside his), the slate (school/computer.js, full
+    screen; its runner judges exactly as scripts/lessons-check.mjs does — keep the two in step),
+    and pauses for questions. Q opens the question box, holding V asks aloud (voice.js, the
+    browser's own speech recognition — Chrome and Edge), N the notebook, B the board card. Esc
+    leaves; his place is kept. The end: the recap, the homework (onto tomorrow's or today's Quest
+    Board, in Wisdom's yellow), and, the first time, the lesson itself logged as today's deed of
+    Wisdom (posted at this hour and done: +25 XP, +10 coins, the streak — a lesson heard is real
+    study). The talk box now ignores keys typed in another box (notebook, question) and while
+    body.talk-held is set.
+  - **The professors' AI** (ai/teacher.js) is Claude Sonnet 5.5 at medium effort (the owner's
+    choice, 2026-12-02; it was Opus 5.5 at low), under the Sage's key, adaptive thinking (its
+    default), the server-side refusal fallback on; about a cent an answer, the cost shown under
+    each. The model and its price are CONFIG.teacher — Haiku 5.5 is the cheap alternative
+    written beside it. Without a key the class runs in full: only the answers are missing (a
+    plain line says so, and the question is kept for the notebook).
+  - **The lessons** are written, not generated: 10 classes, 51 lessons, 90 exercises
+    (school/lessons/, the format in lessons/index.js). Every exercise is RUN by
+    scripts/lessons-check.mjs: its solution passes every test and its starter does not. A web
+    exercise's page runs in a frame with `sandbox="allow-scripts"` only — never same-origin: the
+    save and the key live in localStorage.
+  - **The notebook** is his to take out of the game: "Download my notes" writes it all (notes,
+    words, questions and answers, homework) as Markdown.
+  - The Proving Ground (?test=1) has `go village|hollin|campus` (there at once, no journey),
+    `at <place>` (any of the campus's `places`: gate, lawn, hall, lantern, ivy, gallery, bridge,
+    belvedere, pond, beach, ledge, grotto, door, dive, dive-low, stream, observatory…; `at` alone
+    lists them), `horse give [name] | take`, and `school | school forget | school pass
+    <class>`. `tp` refuses away from Brackenley.
+  - Only the Hall of Computer Science is built. The other halls stand as plots with scaffolding,
+    a treadwheel crane and a sign each (Commerce, General Studies, the Observatory, the
+    Greenhouse); the counselor offers every major and says which hall is still being built.
+  - Open questions for the owner: whether the other halls' majors should get lessons next, and
+    which first (answered since: stamina — none at Highstrand; the model — Sonnet 5.5 medium; the
+    horse — 150 coins); Aldermere as "the map of the
+    swordsmen" is noted in IDEAS.md (The Four Paths) — nothing else about the swordsman changed.
+
+- The Mountain Campus and the Library under the Falls (2026-12-02, the same day), the owner:
+  "make the professor use sonnet 5.5 medium instead. yes the horse should cost 150 coins walking
+  around campus should not use stamina and its also a no combat zone. I was thinking the campus is
+  more built in with the mountains with platforms to keep some of the buildings up and bridges to
+  connect some buildings, steps to go from building to buildings there will still be some flat
+  areas but not the whole campus. there should be a lot of places to admire the view of aldermere
+  from the mountains. There should be [a] beautiful waterfall that has a small pond where students
+  can swim and that small lake leads to the river they should also be able to go cliff diving into
+  the pond. You can either swim under the waterfall or go through it or take a door to the right
+  of the waterfall to get in the library. Inside the library you can study, read, it has lots of
+  books it also has computers, and printers, that you can put out papers that you can use in the
+  game, meant for multiplayer later on." What a future session must know:
+  - **A place of peace.** At Highstrand no stamina is spent at all (main.js `staminaFree`:
+    `player.trySpend` and `player.tire` pass while `place === 'campus'`), and there is no
+    fighting: `player.peaceful` (set in enterPlace) slings his weapon across his back
+    (`mesh.back`) and refuses a swing with "No fighting at Highstrand — your stick stays on your
+    back." (`onActionBlocked('peace')`). Hollin Cross is unchanged. A swing away from Brackenley
+    no longer reaches the village's rats and dummy by their coordinates (found on the way).
+  - **The layout** (terrain.js; x east, z south): the gate terrace at y −6 (spawn (0, −6, 52.2),
+    the counselor, the map board, the hitching rail) and the grand stair up to the avenue and the
+    Great Lawn at 0; the Hall of Computer Science unchanged on its terrace, an east platform on
+    arched piers over the drop; the Belvedere (the old Library Keep) on its bastion, a stair up to
+    its roof at 10; Commerce at +3, General Studies and the Greenhouse at −3, the Observatory on a
+    knob at +8 reached by a stair on arches over the gorge; the pond terrace before the crag; the
+    stream terrace west. The crag's south face runs along z −44; the falls drop from its lip at
+    +14 (x −22.8..−16.2) into the pond (centred about (−20, −32), surface −0.4, 4.5 deep under the
+    falls, ≥ 4 under both diving lips, a beach south and east). Every terrace edge is a wall with
+    heights (walls.js) — the heightfield has no step limit, so a cliff is only a cliff because a
+    collider says so; `scripts/bench/campus-node.mjs` stands on 2,820 places and walks eight ways
+    from each to prove none can be climbed. Eight look-outs (spots of kind 'view': east, Belvedere
+    roof, diving rock, gate, west fall, Observatory, Commerce, Greenhouse) — E turns him to the view
+    and a caption names it (main.js `lookOut`, the spot's `view: { at, pitch, line }`).
+  - **The water** (player.js; CONFIG.swim): `player.waterAt(x, z)` — the place's surface or null
+    (the village: none). Depth 0.25–1.1: wading (slowed, splashing). Deeper: mode 'swim' —
+    breaststroke, Shift for the crawl, a tread when still, no stamina, no swing or roll; hold C to
+    duck under (up to 6 s); Space hoists him onto a ledge up to 0.9 above the surface. Off a height
+    over water he goes in head first (`diving`), plunges, and bobs up; a fall into the water is no
+    landing (no thump). Flags: `swimming`, `wading`, `under`, `diving`; events `onSplash` (main.js
+    → `sfx.splash` and the place's `splash`) and `onSwimStroke` (`sfx.stroke`, `ripple`). The
+    camera keeps above the water (`orbitCam.setWater`). Nothing is offered on E while he swims.
+  - **Three ways into the library**, as asked: swim across the pond under the falls to the
+    grotto's steps; walk the ledge along the cliff's foot from the west bank, through the spill of
+    the falls, into the grotto (`inFalls`); or the dry door in the cliff to the right of the falls
+    and its tunnel. The grotto's back wall has the water gate. The library's box is x −34..−6,
+    z −66..−48; its floor 0.6, its gallery 4.6.
+  - **The library** (campus/library.js the building; school/library.js, books.js, study.js,
+    workbench.js, papers.js, librarianTalk.js what it does; main.js "the Library under the Falls"
+    the glue): ten class shelves and Further Reading (E: `openShelf` — a class's book compiled from
+    its own lessons, a chapter a lesson; FURTHER, 22 real free books and courses with links, which
+    could not be checked from the cloud container for want of network access); four carrels on
+    the gallery (he sits; `openStudy` — review cards from the lessons heard, Leitner boxes saved
+    in `library.study`); four computers (he sits; `openWorkbench` — the slate free: named drafts,
+    JavaScript or a web page, Run, Print — his draft, a page he writes, his notes, a chapter's
+    summary); two printers. A printed paper is added to `papers` AT ONCE (nothing he wrote is lost
+    if he never goes to the tray) and the printer by the computers puts its sheet out over ~2 s;
+    E at the printer collects it and shows it (`openPapers`). The tray is not saved. Papers are read,
+    renamed, downloaded (a real file) or thrown away in the notebook's Papers tab — N opens the
+    notebook anywhere at the university. A paper is plain self-contained data so that it can one
+    day be handed to another player (the owner: "meant for multiplayer later on"); nothing else is
+    done with papers yet. The librarian is Aldous Penn (an old scholar in spectacles, the keys at his
+    belt): an introduction once (`met.librarian`), then where to find things, what to read next,
+    how the printers work.
+  - Built by four agents at once in worktrees (the water; the campus; the library's building; what
+    the library does), merged and wired by the lead. Each agent's worktree was first made from
+    `main`, not the branch in hand, and each noticed and reset onto it — brief a future agent with
+    the base commit, not only the branch's name.
+  - Not done (ask first): lessons for the other majors and their halls; papers handed between
+    players, pinned on boards or carried home; sitting in the library's window seat; a breath limit
+    under water; weather, or the pond in winter.
+
+- The Jungle Campus and the Scriptorium (2026-12-02, the same night), the owner: "The university
+  should not all be together. The buildings and stuff should be close together but not all
+  attached. The look I'm going for is to have the university be built in and mixed with the nature.
+  I'm going for kind a a jugly vibe with trees. … signs as you go up the stairs as to where the
+  classes are. Make the waterfall in a secluded area that you have to hike to get to in a dirt
+  pathed path. And don't have the diving boards have people be able to jump from the top of the
+  waterfall into the pond. English is the next major. Build it with 10 classes like you did with
+  computer science." What a future session must know:
+  - **Pads, not one platform.** Every hall and walk stands on a level pad of its own
+    (terrain.js `PADS`: an id, its rect, its height, what its edge is — wall, bank or rock — and
+    its rail — parapet, balustrade, kerb or the growth itself), close to the next and joined to it
+    only by a stair, a walk or a bridge; between them is the jungle floor (`WILD`), lower and rough,
+    where nobody walks — the pads' edges stop him (walls.js), and the jungle grows thickest along
+    them to hide the line. Kept from before: the gate terrace (y −6), the grand stair (now in two
+    flights with a landing at −3, from which walks go west to General Studies and Commerce and east
+    to the Greenhouse), the Great Lawn (0), the Hall of Computer Science and its east platform, the
+    bridge to the Belvedere, the Observatory on its knob, the library in the crag.
+  - **The jungle** (jungle.js): great broadleaf trees on buttress roots with lianas, palms, tree
+    ferns, bananas, elephant ears, bamboo, hibiscus and bougainvillea, ferns and mossy rocks — all of
+    it TWO meshes (what throws a shadow and what does not) swaying in the wind, with no colliders.
+    The air view measured ~112 draw calls and ~366k triangles; views on the ground 41–79 calls.
+  - **Signs** (signs.js): chalk boards on oak posts at the foot of the grand stair, on its
+    landing, at the fork in the trail and before each hall's door. A hall's sign lists its rooms and
+    the classes taught in each ("Upstairs, the Ivy Room: CS 201–203"), READ FROM THE CATALOGUE
+    (ROOMS / CLASSES), so a class moved or a hall opened is on the signs at the next load.
+  - **The Waterfall Trail** (trail.js; terrain.js `TRAIL`): the falls are no longer in sight of the
+    lawn. A dirt path leaves the trailhead behind the Hall of Computer Science (32, 0, −21; two
+    carved posts and a sign) and climbs five switchbacks through the jungle — log steps on the bends,
+    stones and roots in it — to a fork under the crag (y 7.6), then comes down rough stone steps into
+    the glade, ~153 paces in all. It is 2.2 wide and walled on both sides by hidden posts (r 0.3
+    every 0.36, y-limited), so the only way along it is the way it goes. The glade (−33..−6 ×
+    −44..−21) holds the pond, its beach, the ledge to the grotto and the stream's meadow; the
+    library's three ways in are unchanged.
+  - **Out of sight** (jungle.js "the screen", its own random stream `makeRng(5150)`, so the rest
+    of the jungle is planted as it was): the falls were still seen from the lawn through the
+    look-out's clear cone. A belt of lower canopy trees, bamboo and palms with an understory of
+    bananas and tree ferns runs along the ridge between the lawn and the glade (about ten above the
+    lawn: the look-out at the top of the falls sees the halls' roofs and the sea over it), and a
+    hedge stands at the foot of the Scriptorium's north wall in the stream's meadow — walkable
+    ground, so it is solid: `buildJungle` returns `colliders` (29 circles) and campus.js adds
+    them. The campus bench's `tofalls`, `tofallseast`, `tofallsavenue` and `tofallsscriptorium`
+    views look from those places straight at the falls; move a hall or a pad near the glade and
+    look again.
+  - **The jump** replaces the diving rock (its two lips are gone): from the fork a stair cut in the
+    crag climbs to the top of the falls (`FALLS_TOP`, y 13.8), flat rock either side of the stream
+    where it pours over, with no rail at the lip. He walks out and goes in head first, ~14 into the
+    pond (4.5 deep under the falls) — the dive is the water's own rule (player.js `diving`), nothing
+    new. The diving rock's look-out is now "look out from the top of the falls". The Proving
+    Ground's `at` lost `dive` / `dive-low` and gained `landing`, `scriptorium`, `trailhead`,
+    `trail-mid`, `fork`, `falls-top`.
+  - **English** is the second major, built as CS was: `HALLS` in the catalogue (`cs`, `en`); four
+    rooms with `hall: 'en'` — the Quill Room (Professor Elena Marsh: ENG 101, 103), the Hearth Room
+    (Professor Desmond Abara: ENG 102, 104), the Rose Room upstairs (Professor Iris Vale: ENG
+    201–203), the Bell Room upstairs (Professor Julian Thorne: ENG 301–303); ten classes, 50 lessons,
+    82 writing exercises (Writing Clearly, The Essay, Reading Closely, Grammar That Matters; Research
+    & Argument, Writing for Work, Creative Writing; Rhetoric & Persuasion, Great Works, Capstone:
+    Your Portfolio). The major is open (`MAJORS` english, `hallId: 'en'`); general education starts
+    with ENG 101 and CS 101. The counselor's talk is read from the catalogue and, the major chosen,
+    sends the waymark to that hall's door (main.js `hallWay`, WAYMARKS.hall). A room with no `hall`
+    is CS's (the first four were written before there was a second).
+  - **The Scriptorium** (enghall.js): on its platform at y 3 west of the lawn, up a flight of steps;
+    floors 3.3 and 7.3. Tall arched windows, verdigris roofs over three gables, a rose window over
+    the door, a bell tower, and a cloister garden open to the sky with a banyan growing up through
+    the building. Each classroom is cshall.js's shape (desks facing a board on the east wall, the
+    professor beside it), with its own touch (the Hearth Room's fire, the Rose Room's trellises, the
+    Bell Room's ropes). Its furnishing is left undrawn while he is far off.
+  - **The writing desk** (writer.js, writecheck.js): an exercise of kind `'write'` opens a sheet of
+    paper full screen instead of the slate (computer.js `openSlate` hands it over). Words, sentences
+    and paragraphs are counted live and the checks tick as he writes — never a red mark for a
+    sentence still being written; one hint at a time; the model answer only after he has had a go;
+    "Ask the professor" sends his draft to teacher.js `reviewWriting` (what works, then the ONE
+    thing to improve; the model answer is in the prompt for the professor's eyes only). The tests
+    are six kinds (words / sentences / paragraphs ranges, `uses`, `lacks`, `count`), and the
+    counting rules in writecheck.js's header are what every English exercise was written against —
+    change them and re-run lessons-check, which judges every writing exercise with that same file
+    (its solution passes, its starter does not). A sentence does not end at the dot of a title
+    before a name (Mr. Ms. Mrs. Dr. Prof. St. Jr. Sr.) or of e.g. / i.e. / vs. (`SENTENCE_END`,
+    changed the same night — "Hi Ms. Reyes, …" was two sentences; all 82 re-judged). A quoted
+    "Stop!" inside a sentence still ends one. The professors' AI now gets a charge by subject.
+  - **The library** has an English bay: ten shelves `shelf:eng101` … `shelf:eng303`, each a
+    book compiled from its class's lessons, as the CS shelves are. The atlas of the library is
+    laid out by fixed position, so twenty classes fit.
+  - Built as before: agents in worktrees (the campus as a jungle; the Scriptorium; the writing desk
+    and the catalogue; three on the lessons), each briefed with the branch's base commit this time,
+    merged and wired by the lead.
+  - Not done (ask first): the other majors and their halls (Commerce, General Studies, the
+    Observatory and the Greenhouse still stand in scaffolding); the jungle's creatures (birds,
+    monkeys, insects); rain; a second trail.
+- Their Own Words (2026-12-02), the owner: "Finish V2". The one piece of v2 left was the AI's dialogue
+  (the Chronicler, the API plumbing and the villagers with a day and written words were all here).
+  The three folk — Mabel, Agnes and Roger, the spec's "2–3 NPC villagers" — now talk freely. How was
+  left to Claude. What a future session must know:
+  - The door in: a friend's visit offers **"Talk about something else…"** (before goodbye) while the
+    sage's key is appointed and the day's replies are not spent (`canChat`, chat.js). It opens on a
+    written line and a text box (`ask.optional`): he types anything (≤ `maxSaid` 200 letters), she
+    thinks (talk.js's new `t.wait(who, promise)` step: an ellipsis under her name, Esc still leaves),
+    and answers in one to three of the box's lines, the last carrying the box for his next word.
+    Enter on an empty box goes back to her questions. `turns` (10) words a talk, then a written line
+    sends him on (the menu still offers it again; the day's cap is the real limit). Not in the
+    introduction, and not for the miller or the householders (ask first).
+  - The charge (voices.js `charge(id, { at, now })`), built fresh for every reply: who they are
+    (`PERSONAS`, kept to what CLAUDE.md and their written words already say: Mabel's story, Agnes's
+    tally and Walter, Roger's roof and its courses today), the village (all 21 householders by name
+    and trade, and the gossip the village already tells), his day (the hour, where they stand, his
+    name, rank and levels, today's deeds with done / not and their plans, what waits in Left Undone,
+    the bounty, campaign and Epic, his virtues, whether his fire has caught, a wound, the savings
+    goal), what they remember of him, and the RULES: plain modern American English (Plain Speech),
+    1–3 short sentences under 230 letters, only spoken words, no year / century / country, curious
+    rather than knowing about things beyond the village (his deeds are real-life work and may name a
+    gym or a class), kindly steering him back to his own deeds without scolding or counting days
+    missed, no promises of coins, items or XP (talk changes nothing in the game), a decent
+    neighbour's answer to cruelty — and, if he says something that sounds like real danger to
+    himself, a kind, plain answer that urges him to talk to someone he trusts or call or text 988.
+    That last breaks the setting on purpose: safety before period.
+  - Agnes notches nothing in free talk: the charge tells her to send him to her own choices for
+    that, so the day book is only ever written by `logMoney` (her tally) or the Treasury.
+  - Memory: each exchange (`{ date, you, them }`) is kept in the SAVE (`folk[id].talk`, the last
+    `memory` 12; state.js `talkMemory` / `rememberTalk`, only once met) — it is his life with them,
+    and a Scribe copy carries it. This talk's own exchanges go as real user/assistant turns; older
+    talks go in the charge. A reply that failed, or came after he left, is not kept.
+  - Money (the owner set the Sage's limit at 0.005¢ a judgment; free talk is a different thing and
+    has its own, `CONFIG.voices`): every reply is priced before it is asked, reckoned high from its
+    letters (`estimateCents`, as the sage's), and never asked at `maxCents` (0.1¢) or more; a real
+    reply measured ~0.02–0.03¢ in the stub's terms (~1,200 tokens in, ~40 out at Haiku 5.5's
+    prices). The day's replies and their true cost are counted on the DEVICE
+    (`crownbound_voices_spend`, like the sage's last cost — a key's spend is the device's), capped at
+    `perDay` (60, all three together: at most ~6¢ a day); past it the door is not offered, and a
+    talk that reaches it ends on a written line. Thinking is off (`thinking: disabled`, paid as
+    output). The Tome's Sage section says what they cost and today's count (`[data-voices-line]`).
+  - Every failure falls back to written words, the sage's law: no key (no door), the day spent,
+    too dear, the network, a timeout (`timeoutMs` 15s), an error, an empty answer → each one's `lost`
+    line, back at their questions. A refused key also raises the sage's toast ("check it in the
+    Tome"). The game never waits on it but for the one reply he asked for, and Esc leaves that.
+  - `intoLines()` tidies what comes back — an action in asterisks, a name before the words, quote
+    marks — and cuts it into lines of ≤ 118 letters at sentences (a long one broken at a space, with
+    an ellipsis each side), at most three. Pure; `__game.voices.intoLines` for the suite.
+  - The box: six or more replies now stand in two columns (`.talk-answer.many`; one column under
+    560px wide) — Agnes's menu is six with the key, and six in one column hid her (an older note says
+    so too). Menus of five and fewer are drawn as before, so no other screenshot changed.
+  - In the test world the key is shared (it is the device's), so free talk works and spends there
+    too, as the sage does. `neighbor forget` / `wife forget` / `thatcher forget` forget what they
+    remembered along with the meeting.
+  - Charter ("Your Neighbors"), the Tome and CROWNBOUND-Guide.docx (rebuilt; its road table says v2 is
+    complete) tell of it. Smoke scenario `voices` (the API stubbed at the fetch layer, as `sage`).
+  - Claude's choices (the owner may revisit any): the three folk only; a typed box rather than
+    AI-written reply choices; memory in the save; the 0.1¢ / 60-a-day limits; the 988 line; the
+    persona details beyond what the game already said (Mabel "young"; Roger's ale with Alice).
+  - Not done (ask first): free talk with the householders or the miller, a villager who starts a
+    talk with words of the AI's, the AI choosing their greetings, voice (speech), and the Chronicler
+    reading these talks.
+
+- The Turning Stock (2026-12-02), the owner: "Start v3". v3 is four things (festival mini-games,
+  rotating cart stock, more gear tiers, home upgrades); Claude began with the three that make the
+  shop — festivals are a build of their own, next. Nothing about the sacred rule changed: every new
+  ware is coin for comfort or swagger, no XP, streak or stamina. What a future session must know:
+  - The stock (src/state/stock.js, pure): bread (`CONFIG.shop.always`) every day; the other wares
+    in rounds of `CONFIG.shop.rotation` (3) days, each round its own seeded shuffle (by the round's
+    number) cut into that many days — so every ware is on the cart once in every round (at most
+    five days between two showings), 4–6 a day, and a day carries the same wares on every load
+    and device. Days are counted by the calendar from 2026-01-01 (`dayNumber`), local date. Nothing
+    is saved. `buyItem` refuses a ware not carried today (`why: 'stock'`). `?stock=all` (main.js
+    `setStockAll`) has her carry everything; the test world's `stock all | auto` sets it.
+  - The shop (panels.js renderShop) shows today's share with OWNED wares left out (with the stock
+    turning, an owned row only took a place); a kind with nothing today says so; "Coming Another
+    Day" lists every ware still to be had with when it comes (`daysUntil`: "tomorrow", "in 3 days")
+    and its price. Her opening toast names up to two of today's new wares (main.js `todaysWares`).
+  - Weapons are built, not scaled, from tier 3 up. playerMesh.js `weaponModel(tier)` makes every
+    tier's weapon as a Group whose origin is the fist (`top`: the butt above it, for the rack's
+    pegs; `rest` and `lie`: how it lies on the ground by the fire). Tiers 0–2 are still the stick's
+    shaft scaled and recoloured (`WEAPON_LOOKS[t].scale/color`), built so they look as before;
+    3 (`buildSword`: wheel pommel, bound grip, cross, a tapering blade with a fuller, its edges
+    toward ±z so the edge leads the chop) and 4 (`buildMace`: brass knob and collar, ash haft, six
+    iron flanges) have a `build`. The hand holds all five, one shown (`m.weaponTiers`,
+    `player.setWeaponTier` — `m.weapon` is now the Group holding them, still what layStick moves).
+    The rack (structures.js) has five slots, 0.1 apart on a wider plank, each built once with
+    `weaponModel`; `setRackWeapons` only shows and hides them. The sword hangs with its cross out
+    from the wall (across, it reached over its neighbours). A sixth tier is one more `WEAPON_LOOKS`
+    row with a `build`, a slot in `HOVEL.rack.slots`, and a ware with that `tier`.
+  - Home: `bolster` (a striped bolster at the cot's head, a woad-blue coverlet), `cloth` (a painted
+    linen hunt — trees, a hart, a huntsman — on the +z wall over the cot's foot), `hens` (two hens
+    by the garden side of the hovel, outside; no colliders; world.js `stepHens` makes them peck and
+    turn while shown). Each is a hidden Group in structures.js, shown by `applyHomeUpgrades`.
+  - Pictures and read-mores (wares.js) for all five; the quarterstaff's rank-gate words are now
+    `gatedUse()`, shared with the sword and mace.
+  - Claude's choices (the owner may revisit any): a sword for a Knight and a mace (the sign of a
+    lord's authority) for a Lord, carried by the peddler "from the smith in town" (The Smith's Town
+    in IDEAS.md is still the owner's to settle); the prices (2500, 5000; 350, 400, 500); a round of
+    three days; owned wares left off the cart; the three home goods.
+  - Charter ("The Peddler's Cart"), CROWNBOUND-Guide.docx (rebuilt) and the Proving Ground
+    (`stock all | auto`) tell of it. `market` smoke scenario: everything bought with `&stock=all`,
+    then the turnover checked over forty rounds, an off-stock ware refused, and the shop's rows
+    and "Coming Another Day" list against `stockOn` (screenshot → scripts/smoke-shop-today.png).
+  - Not done (ask first): festivals (the rest of v3), wares that sell out, prices that change,
+    the smith himself, armour or clothes for the player, more for the home.
+
+- No Wall (2026-12-03), the owner, after the roads were built: "There are still bounderies I cant
+  leave brackenly", then "theres still a boundry". The edge of a place is no longer a wall: walked
+  into, it sets him on the road. What a future session must know:
+  - player.js still holds him inside `bound`, but sets `player.atEdge` for any step in which he
+    walked into it (cleared at the top of `update`). main.js `stepEdge` (called after
+    `player.update` in the village and away) counts how long he presses into it, keys his own (on his
+    feet, mode `normal`, no `route`, not in a talk or on the road already); at `EDGE_PUSH` (0.6 s)
+    it calls `travelTo(edgeRoad(), ownsHorse() ? 'ride' : 'walk')` — the Map's own journey.
+  - `edgeRoad()`: from Brackenley, within 0.7 rad of north (layout.js `NORTH`) is the road to
+    Highstrand, every other way out the road to Hollin Cross (it is the crossroads; the Marches and
+    the Brackenwood lead nowhere yet). At Hollin Cross, the nearer of its two road spots
+    (`north-road` → Highstrand, `south-road` → home). At Highstrand, home (its walls and cliffs stop
+    him long before its bound).
+  - With the plough in hand he is not taken: a toast says to set it down first (once a sitting).
+  - The Map's note on the bounds, the Charter's Roads section and CROWNBOUND-Guide.docx (rebuilt; its
+    "Only the village can be walked" line was stale) say so. Smoke scenario `edge`;
+    `__game.places.edgeRoad()`.
+  - Not done (ask first): roads drawn on the ground beyond the bound, a road west to the Marches,
+    walking the road itself instead of the journey on the map.
 - The Settings (2026-12-02), the owner: "Remove the villege charter and have the butten esc. be
   settings". The Village Charter's post by the path is gone, and Esc opens a Settings panel. What
   went into it was left to Claude. What a future session must know:
@@ -2197,19 +2731,32 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     The map's line for the Tome no longer names the Scribe and the Sage.
   - CROWNBOUND-Guide.docx rebuilt: the tour's Charter row became "Settings (Esc)", and the Sage's
     key, the Scribe, the camera's feel and the test world's door are found in the settings there.
+  - Merged after Plain Speech, The Calendar, Highstrand University and No Wall (2026-12-03): the
+    settings' words are main's plain-English ones (the Tome's old Scribe / Reins / Sage / Proving
+    Ground text, with the Sage's cost line and the neighbours' voices line, `sageCostLine` /
+    `voicesLine`, moved from panels.js to settings.js); How to Play is main's reworded Charter, with
+    the university's keys (Q, V, N, B) in the Keys fold. Two guards came with the school: Esc opens
+    the settings only when nothing has the focus (`atLarge`: body, document or the canvas — the
+    notebook, library, slate and ask box take Esc to shut themselves, some without preventDefault),
+    and camera.js wraps `document.exitPointerLock` so a release the school's screens call straight is
+    marked the game's, not the player's Esc. Lines elsewhere that pointed at the Tome for the Sage's
+    key (chat.js, teacher.js, classroom.js, the board's picker) point at the settings.
   - Not done (ask first): a sound volume or mute (the game has none), a way to show or hide the HUD,
     rebinding keys, a graphics quality setting.
 
 ## Roadmap (do NOT build before its phase)
-- **v2 — The Living Village**: 2–3 NPC villagers with AI-driven dialogue via the Anthropic API;
-  The Chronicler writes weekly journal entries in medieval prose from the history log.
+- **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
+  AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
+  prose from the history log. (Mabel, Agnes and Roger talk freely — see "Their Own Words" under
+  Noted decisions. What was here before it:)
   (The API plumbing — SDK, key management, fallback pattern — arrived early with the Sage, 2026-07-04.
   The first of the folk arrived early too, 2026-11-29 — the woman of the flax garth, with a
   day, a door and written words; v2 gives her and the others the AI's. The clerk got a home
   and a day of his own on 2026-11-30, still without words. Since 2026-12-01 every house has
   someone at home — the householders, each with a day, work and a short written talk.)
-- **v3 — Coin & Commerce**: festival mini-games, rotating cart stock, more gear tiers and home
-  upgrades. (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
+- **v3 — Coin & Commerce** — **BEGUN (2026-12-02, "The Turning Stock")**: festival mini-games,
+  rotating cart stock, more gear tiers and home upgrades. (Done: the stock turns, a sword and a
+  mace, three more home goods — see "The Turning Stock" under Noted decisions. To come: festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
 - **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
 - **v5 — The Ascension Arc**: Squire/Knight/Lord chapters, real enemies (wolves, boar, bandits),
   Wisdom-based alternate solutions, militia, the Coronation ceremony (the trigger already
@@ -3153,6 +3700,144 @@ headlessly; everything else covered by the regression suite below.
   `setRankProgress`, `#hud-rankup`. No rule or save change. The render and `tome` pass (cloud
   container, headless Chromium, `SMOKE_WAIT=load`). Not yet seen on the owner's screen.
 
+- [x] Fix — "Plain Speech" (2026-12-02), the owner: "cut the old english vocabulary turn it to
+  modern, its too confusing. Keep the names of the players." Every word the player reads is plain
+  modern English: no thee/thou/thy, -est verbs, morrow, abed or "Well met"; the chapwoman is the
+  peddler; the Treasury's verdicts read Strong / Steady / Losing. Every name is kept (people,
+  places, the in-world things, virtues, ranks). The Chronicler is asked for plain prose. No rule,
+  reward, id or save key changed. CROWNBOUND-Guide.docx rebuilt. The whole suite, 37 runs, passes
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`; `intro` on a re-run after its oath check
+  was taught the new words). Details: "Plain Speech" under Noted decisions.
+- [x] Post-v1 — "The Calendar" (2026-12-02): the Quest Board's daily deeds live on a calendar.
+  Today and the next six days, hour by hour: choose an hour, write the deed and where — the place
+  is written under it in the same box — and the box takes the colour of the virtue it trains
+  (Athleticism red, Intelligence blue, Wisdom yellow, Influence purple; a second virtue as a band).
+  The Sage (Claude Haiku 5.5) names the virtue as a deed is set — only while a judgment costs under
+  0.005¢, priced before every call (~0.002¢ each) — or the player does. Open a deed to move it,
+  change its virtue, take it down, send it to Google Calendar, or mark it done on its day. A deed
+  set ahead comes onto the board on its day. The when & where box and its chips are gone; a carried
+  deed is asked its hour on the calendar. Fixed on the way: the Sage and the Chronicler read a
+  reply's first block, which on Haiku 5.5 can be a thinking block. `quests.ahead` and a deed's
+  `hour` / `where` / `virtues` are new optional fields (no saveVersion bump). Charter, Tome and
+  CROWNBOUND-Guide.docx (rebuilt) say so. `quests`, `undone` and `sage` rewritten; `rollover`,
+  `crown`, `spent` and `intro` set and complete their deeds on the calendar (the suite's `setDeed`
+  / `completeDeed`, words put in whole — typed, a deed took over a minute at ~3 frames a second).
+  `quests`, `undone`, `sage` (on its second run, after a fix to the scenario: its day was full),
+  `rollover`, `crown`, `spent`, the render, `tome`, `guide`, `chronicle`, `proving`, `intro` and
+  `households` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen
+  in the suite's stills and a bench look, not yet on the owner's screen; never tried against the
+  real Anthropic API (no key here — the stub answers as Haiku 5.5 would). `main` moved under it
+  (Plain Speech): merged, and the calendar's words put into plain modern English with the rest
+  (no thee/thy; "color" as the player reads it). Details: "The Calendar" under Noted decisions.
+
+- [x] Post-v1 — "Highstrand University" (2026-12-02): the owner's university on the summit of the
+  Grimfells, and the roads to it. Brackenley is no longer the only place: the Map's roads (M) lead
+  east to Hollin Cross — the horse dealer's yard, a scene of its own, where Hugh sells a horse for
+  150 coins — and north from there up the west shore of Lake Laney to Highstrand, told on the map
+  as the journey goes (on foot or, faster, riding). Highstrand: a level summit ringed by a parapet,
+  the gatehouse where Counselor Maren congratulates him and asks the owner's question (a major in
+  mind · help picking one · general education), an avenue of cypresses to the Great Lawn and its
+  fountain, tan sandstone castle architecture with copper-capped towers and ivy, the halls still to
+  come in scaffolding, and the Hall of Computer Science — two storeys, a grand stair to a gallery,
+  four classrooms with four professors, a copper dome, and an ivy-hung bridge from the upstairs
+  north room over the path to the Library Keep's reading room. Ten classes (CS 101–104, 201–203,
+  301–303), 51 written lessons, 90 exercises: taught in the classroom at a desk (board, checks,
+  notes, explain-it-back, the slate — a full-screen editor that really runs the code —, pauses for
+  questions, homework onto the Quest Board, the lesson logged as a deed of Wisdom). Questions to the
+  professor typed or spoken (hold V), answered by Claude under the Sage's key. A notebook to take
+  out of the game (Markdown). New: floors and stairs (floors.js), colliders with heights, sitting at
+  a desk, places beyond the village (main.js enterPlace / travelTo), the horse (horse.js). No
+  saveVersion bump: `travel`, `horse`, `school` are optional. Details: "Highstrand University" under
+  Noted decisions. Verified headlessly: `node scripts/lessons-check.mjs` (all good: 51 lessons, 90
+  exercises), the slate's bench (14 scenes, the runner in parity with lessons-check), the campus,
+  Hollin Cross and horse benches, and the `university` smoke scenario (see Session notes). Not yet on
+  the owner's screen; never tried against the real Anthropic API or a real microphone (no key, no
+  microphone in the container).
+
+- [x] Post-v1 — "The Mountain Campus and the Library under the Falls" (2026-12-02, the owner's
+  second message of the day): the professors on Sonnet 5.5 at medium effort; the horse kept at 150
+  coins; no stamina spent and no fighting at Highstrand (his stick slung on his back). The campus
+  rebuilt INTO the summit: terraces at five levels with retaining walls and the crag's faces between
+  them, a grand stair from the gate terrace up to the lawn, the halls still to come on terraces and
+  a knob of their own, an east platform on arched piers, bridges and footbridges, eight look-outs
+  that name what is in sight (Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river,
+  the Brackenwood). A waterfall from the crag into a pond he can swim in, with a diving rock at two
+  heights; the stream it spills into goes over the mountain's western edge and down to a river. The
+  player wades, swims (breaststroke, the crawl), ducks under, climbs out and dives head first. The
+  Library under the Falls, carved into the rock behind the falls, reached three ways (swimming under
+  the falls, the ledge through them, the dry door to their right): ten class shelves whose books are
+  the classes' own lessons, Further Reading (free real books and courses), study carrels with review
+  cards, computers (a free workbench) and printers whose papers are kept, read, downloaded — made to
+  be handed between players one day — and the librarian, Aldous Penn. The Library Keep became the
+  Belvedere. The campus's sky is turned to its own compass (createSky `turn`). Built by four agents
+  in worktrees and merged. No saveVersion bump (`papers`, `library` optional). Verified (cloud
+  container, headless Chromium, `SMOKE_WAIT=load`): the `university` scenario end to end with all the
+  new parts (it failed once on its own route through the grotto's pool, fixed); campus-node.mjs (18
+  walks, 2,820 places × 8 ways, every cliff refused); the swim, library and libui benches and
+  libui.node.mjs; lessons-check; and, after the player's and camera's changes, the render, `walk`,
+  `body`, `keys`, `combat`, `hearth`, `house`, `sky`, `map`, `proving`, `spent`, `farm` and `plough` (all 13 first time). Not yet seen on the
+  owner's screen; the splash and stroke sounds untested by ear; 19 of the 22 further-reading links
+  could not be fetched from the container (its network allows few hosts). Details: "The Mountain
+  Campus and the Library under the Falls" under Noted decisions.
+
+- [x] Post-v1 — "The Jungle Campus and the Scriptorium" (2026-12-02, the owner's third message of
+  the day): the halls apart on pads of their own with jungle between (great trees and lianas, palms,
+  bamboo, bananas, ferns, flowers — two swaying meshes); signs at the stairs, the landing, the fork
+  and each hall's door, read from the catalogue; the falls hidden in a glade at the end of the
+  Waterfall Trail, a dirt path of ~150 paces and five switchbacks from behind the Hall of Computer
+  Science, screened from the lawn and the Scriptorium by a belt of jungle; the diving rock gone, the
+  jump made from the top of the falls (a stair from the trail's fork). English, the second major:
+  ten classes (ENG 101–104, 201–203, 301–303), 50 lessons, 82 writing exercises, four professors in
+  the Scriptorium (a hall of its own on a platform west of the lawn: a cloister garden and its banyan,
+  a rose window, a bell tower), the writing desk (writer.js, writecheck.js; the professor's reading
+  of a draft), an English bay in the library; the counselor offers it and general education starts
+  with ENG 101 and CS 101. Built by agents in worktrees (the jungle; the Scriptorium; the writing desk
+  and the catalogue; three on the lessons) and merged. No save change. Verified (cloud container,
+  headless Chromium, `SMOKE_WAIT=load`): the `university` scenario end to end with the trail, the
+  jump, the Scriptorium, Professor Marsh's class and the writing desk (passed on the merge, and again
+  after the screen and the hedge); lessons-check (101 lessons, 172 exercises, 82 of them writing);
+  campus-node.mjs (2,134 places, 0 faults, the trail and every route); enghall-node.mjs; libui.node.mjs;
+  the campus bench's views toward the falls. Not yet seen on the owner's screen; never tried against
+  the real API (the professor's reading of a draft); 39 of the 42 further-reading links (all 20 new
+  English ones among them) could not be reached from the container. Details: "The Jungle Campus and
+  the Scriptorium" under Noted decisions.
+- [x] **v2 COMPLETE** — "Their Own Words" (2026-12-02), the owner: "Finish V2". Mabel, Agnes and Roger
+  talk freely: on a friend's visit, "Talk about something else…" opens a box, he types anything, and
+  they answer in their own voice through the Anthropic API under the Sage's key — knowing his day
+  (today's deeds and their plans, what was left undone, bounty, campaign, Epic, his rank), the
+  village, and what he has told them before (the last 12 exchanges each, kept in the save). Plain
+  modern English, 1–3 short lines in the speech box, no promises of anything in the game, and a
+  kind pointer to real help (988) if he sounds in danger. Every reply priced before it is asked
+  (never at 0.1¢ or more; ~0.03¢ each) and at most 60 a day on the device; every failure falls back
+  to their written words. Pays nothing. New: src/ai/voices.js, src/folk/chat.js, talk.js `t.wait`,
+  `CONFIG.voices`, `folk[id].talk` (no saveVersion bump), six or more replies in two columns.
+  Charter, Tome and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `voices`; it passes
+  first time, and `neighbour`, `clerkwife`, `thatcher`, `sage`, `guide` and `tome` pass after it (cloud
+  container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Never tried against the real
+  Anthropic API (no key in this container — the stub answers as Haiku 5.5 would), so what they
+  actually say has not been read; not yet seen on the owner's screen. Details: "Their Own Words"
+  under Noted decisions.
+
+- [x] v3 begun — "The Turning Stock" (2026-12-02), the owner: "Start v3". The shop half of Coin &
+  Commerce. The peddler's stock turns over: bread every day, and of everything else a share, each
+  ware coming round once in every three days; her cart lists what is coming another day, and her
+  arrival names what is new. Two more weapons: an arming sword for a Knight (damage 4, long reach)
+  and a flanged mace for a Lord (damage 5) — built piece by piece, in the hand, laid by the fire and
+  on a rack of five pegs. Three more home goods: a feather bolster and blue coverlet on the cot, a
+  pair of hens pecking about the hovel, a painted hunting cloth on the wall. No rule, reward or save
+  changed (no saveVersion bump). New: src/state/stock.js, `weaponModel` (playerMesh.js),
+  `?stock=all`, the test world's `stock`. Charter and CROWNBOUND-Guide.docx (rebuilt) say so.
+  `market` extended; `market`, `hearth`, `house`, `guide`, `proving`, `body` and `combat` pass
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Seen in stills (the
+  rack, the cot, the cloth, the hens, the sword and mace in hand, the shop), not yet on the owner's
+  screen. Festivals are next. Details: "The Turning Stock" under Noted decisions.
+
+- [x] Fix — "No Wall" (2026-12-03), the owner: "theres still a boundry". Walking into the edge of
+  Brackenley sets him on the road — north to Highstrand, any other way to Hollin Cross — and the
+  same at Hollin Cross (north to Highstrand, south home). No rule or save change. Map note, Charter
+  and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `edge`. Details: "No Wall" under
+  Noted decisions.
+
 - [x] Post-v1 — "The Settings" (2026-12-02), the owner: "Remove the villege charter and have the
   butten esc. be settings". The Village Charter's post by the path is gone (and off the map), and
   Esc opens a Settings panel: Return to the game, the camera's feel, the keys, How to Play (the
@@ -3178,6 +3863,16 @@ headlessly; everything else covered by the regression suite below.
   `npm run build`, copy dist/ to a temp folder, add an empty `.nojekyll`, `git init -b gh-pages`
   there, commit, and force-push that folder to the repo's `gh-pages` branch. Pages rebuilds in
   about a minute. Pushing `main` alone does NOT update the live site.
+- The university's own checks, besides the `university` scenario: `node scripts/lessons-check.mjs`
+  (every lesson's shape, and every JS exercise run: solution passes, starter fails — run it after
+  touching a lesson); the slate's bench (`npx vite --port 5181 --strictPort`, then
+  `node scripts/bench/slate.mjs`); the campus bench (port 5183, `node scripts/bench/campus.mjs
+  [view…]` → scripts/bench/campus-<view>.png; `node scripts/bench/campus-node.mjs` walks the whole
+  campus in plain node — run it after moving anything on the campus); Hollin Cross's (port 5182,
+  `node scripts/bench/hollin.mjs`); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
+  the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
+  scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node). In a
+  cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
 - Headless verification: `npm run smoke` (or `node scripts/smoke.mjs <scenario>` after a build) serves dist,
   loads it in headless Edge via puppeteer-core (devDependency only), fails on console errors, writes
   scripts/smoke.png. `?smoke=` URL param exposes window.__game (camera setView etc.) for screenshots.
@@ -3209,8 +3904,8 @@ headlessly; everything else covered by the regression suite below.
   `?hour=` holds the hour she reads even in the test world, so `time` moves her only on an
   address without it.
 - Regression scenarios (run all after meaningful changes):
-  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; when & where — a carried deed asked outright and its plan kept (spaces tidied) and shown, a smaller one asked and "Not now" leaving it bare, set later by its button and cleared by blank words, carried into `unfinished` with the deed and shown on its row; the quick chips — learned times and places first, then the defaults, no twice, ink marks on places only, two taps making a plan and a tap again taking its half out, the place's mark and the calendar link (Google's new-event address, the deed, the place, the dates, a new tab) on the plan shown, the chips learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a planned deed done keeping `planned`, done 1 of 6 (17%), with a when & where 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
-  `''` render · `quests` daily+weekly+monthly complete flow + a second deed of two virtues (XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Claim) + a deed taken down + the cap of five + three virtues sharing 9 + 8 + 8 + a bare list on the morrow with the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
+  `undone` deeds left undone: a fresh save shows none; yesterday's undone deeds (not the done one) wait, with their days (a carried deed's counted on), and the load says so; the board's first block, the nudge only on the two-day deed; carry with a reason (on today's list, `missed` kept, the miss saved); an unchanged "smaller" deed refused, a smaller one posted afresh; nothing paid or taken; a second morning lists the same words once and keeps an older waiting deed; carry refused with today's board full, the pattern line, let go clears the block; the hour — a carried deed's box opened on the calendar's tray and asked outright, given 3 PM and "the library" (spaces tidied: its plan "at 3 PM, at the library") and shown at 3 PM with its place, a smaller one asked too and, shut, left in the tray with no hour, a legacy plan carried into `unfinished` and shown on its row; the quick places — learned first, then the defaults, "the library" and "at the library" once, ink marks on all, a tap filling the place and a tap again emptying it, a deed set at 7 PM with its place's mark and the calendar link (Google's new-event address, the deed, the place, today 19:00–20:00, a new tab), the place learned; the Tome's Pattern — "No deeds yet" on a fresh save, then a deed set at an hour done keeping `planned`, done 1 of 6 (17%), set at an hour 1 of 2 against 0 of 4 without, Athleticism 1 and the three untouched, too big ×1 · forgot ×1 with its hint; Mabel notices — a carried deed's plan held up, on a visit her greeting alone then the waiting deed named (with her menu), kept for the day and not said on a second visit, glad of a slipped deed done, nudging one two days undone, silent when nothing slipped (screenshots → scripts/smoke-undone.png, -plan.png, -pattern.png) ·
+  `''` render · `quests` the calendar (24 hours, seven days from Today, the colours' key; no deed set unnamed without a sage) + a deed set at 7 AM with its place under it in its red box, kept with its hour, place, plan and virtue, and done (planned) + weekly+monthly complete flow + a second deed of two virtues (red with a purple band, XP shared 13 + 12, coins in full, no streak or stamina change, the share shown before Mark Complete) + a virtue unticked leaving nothing to claim, yellow Wisdom and blue Intelligence, a deed moved to 1 PM, the board shut forgetting the open box, a deed taken down + the cap of five (no hour offered) + purple Influence + three virtues sharing 9 + 8 + 8 + a deed set for tomorrow (kept ahead, counted on its day's button, not to be marked done today) + on the morrow the undone waiting with their virtues, tomorrow's deed on the board at its hour, the streak kept (screenshot → scripts/smoke-quests.png) · `rollover` stale-save day handling ·
   `fire` streak-35 blaze + stamina drain (to 1 — nought would send him to bed) · `combat` dummy (its damage number shown over its head, legible size; screenshot with the page clock held → scripts/smoke-damage.png)/rats/miller-tally greeting/death
   (respawn at the cot) ·
   `walk` movement · `keys` no mouse, the camera stepped by hand: F swings (5 stamina), ← held 1s turns 2.2 rad and stops dead on letting go, → turns back, a tap nudges (even one let go before any frame saw it), − known by its character alone, ↑ ↓ to the pitch bounds, − = to the zoom bounds, a touchpad glide zooms by how far and a pinch zooms the eye not the page, W + → walks a curve, a panel opened mid-turn stops the eye and the arrows do nothing under it, the Charter lists F and the arrows · `body` the player's weight and limbs, stepped by hand at a fixed rate:
@@ -3229,12 +3924,13 @@ headlessly; everything else covered by the regression suite below.
   + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
   `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (screenshot of her on the road → scripts/smoke-cart.png) ·
-  `market` cart presence/absence via ?market=1|0 + prompt + every ware's picture and read-more
+  `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
   (the cudgel's unfolds with its config damage and folds again; the chest's three pictures and
   a chest read-more without the buying talk checked later; shop panel →
   scripts/smoke-shop.png) + buy flow (coins, ownership, hovel
   mesh shown, rank gate, cudgel damage, loaves fill the larder to its cap) + the chest (stick ⇄ cudgel
-  damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot ·
+  damage swapped at the rack, the chest's loaf picture, loaf from the larder heals, panel → scripts/smoke-chest.png) + cart screenshot
+  + the stock turning (bread every day, every other ware once in each of forty rounds, a ware not carried today refused, the day's stock the same on asking again, the shop's rows today's unowned share and "Coming Another Day" the rest, "tomorrow" said → scripts/smoke-shop-today.png) ·
   `crown` v5→current migration (incl. best owned weapon → chest.wielded, str's level
   landing on ath, and int reset to level 1 with the rank recounted)
   + last-level daily completion → King + coronation once-only · `farm` v10→current migration
@@ -3254,8 +3950,7 @@ headlessly; everything else covered by the regression suite below.
   `alive` villager breathing spread + head-track/greet for all three (off-axis stand, or the
   turn is ~0) + head returns at distance + fidget fires + miller walks his rounds & his prompt
   follows (stood beyond him, out of his post's reach) (screenshot → scripts/smoke-alive.png) ·
-  `sage` fetch-stubbed verdict auto-completes the daily + nonsense verdict falls back to the
-  picker + Tome dismissal clears the key & restores manual (screenshot → scripts/smoke-sage.png) ·
+  `sage` fetch-stubbed (a thinking block before the text, 200 + 4 tokens of usage): a deed set unnamed is named Athleticism and coloured red, the request (claude-haiku-5-5, max_tokens 8, thinking disabled), the word of his verdict, done with no picker and no second call; two virtues named and shared 13 + 12; a deed named by hand never sent; the Tome's cost line (under 0.005¢, 0.0022¢, 200 + 4 tokens); a judgment that came back dear (600 tokens) raises the next estimate past the limit — the form asks the player, no call is made — and a fresh estimate is back under it; a nonsense verdict at a bounty's completion falls back to the picker, and on the calendar leaves the deed unnamed; Tome dismissal clears the key and the form asks the player (screenshot → scripts/smoke-sage.png) ·
   `chronicle` v7→current migration (old str/agi deeds re-tagged ath) + fetch-stubbed weekly entries: a failing call writes nothing,
   the next load retries, one written entry per load, the empty week left blank for free, week
   order kept, Tome journal newest-first (screenshot → scripts/smoke-chronicle.png) ·
@@ -3395,6 +4090,30 @@ headlessly; everything else covered by the regression suite below.
   save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
   -evening.png) ·
   `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
+  `university` Highstrand University and the roads (2026-12-02): the map's roads row (two places,
+  riding refused without a horse, Highstrand on the sheet, "you are here"), the walk to Hollin
+  Cross (the keys handed back, the save saying so), Hugh met and the horse bought for 150 and named
+  through his talk, the ride north, set down inside the gate, the counselor's congratulation and
+  the owner's three ways in, enrolled in Computer Science with the waymark to the hall; up the grand
+  stair to the gallery (y 4.3), into the Ivy Room upstairs, onto the bridge (y 4.3) and along the
+  path under it (y 0); a desk in the Lantern Room, seated, CS 101's first lesson heard through
+  (Professor Wren's lines, the checks answered, the slate opened full screen and left, the notes and
+  the explain skipped), the lesson marked heard, logged as today's deed done and its homework on
+  tomorrow's board; the notebook's Markdown; then the mountain campus: no stamina spent sprinting
+  and no swing (the peace line), a look-out naming the sea, in from the beach wading then swimming,
+  C taking him under and back up, the Waterfall Trail walked from the trailhead to the glade, the
+  top of the falls (stood at y 13.8, jumped: head first, a big splash, swimming after),
+  the ledge through the falls into the grotto and in at the water gate (y 0.6), in at the dry door,
+  a shelf's book, a carrel (seated, studying), a computer (the workbench), a page printed, its
+  sheet in the tray, collected and kept in his papers, the librarian (Aldous Penn, met); the
+  Scriptorium (on its platform, in at its door, a desk in the Quill Room, ENG 101 begun with
+  Professor Marsh speaking, the class left; the writing desk opened on ENG 101's first writing
+  exercise, the model answer written in, every check ticked, left passed); a reload
+  begun at the university; the ride home to the
+  east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
+  -uni-slate.png, -uni-class.png) ·
+  `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
+  `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

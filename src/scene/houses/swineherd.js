@@ -232,7 +232,7 @@ function nettles(c, u, v) {
 export default {
   id: 'swineherd',
   name: 'The swineherd’s house',
-  note: 'The swineherd’s house — daub mended in four clays, one panel fallen to the wattle, and lean dark pigs penned under the oak.',
+  note: 'The swineherd’s house — walls patched in four colors of clay, one panel fallen to the woven sticks beneath, and lean dark pigs penned under the oak.',
   build(c) {
     const { hz, rng } = c;
     c.shell({ eave: 1.55, pitch: 49, walls: 'daub', wash: WASH.daub, frame: 'post', timber: TIMBER.old, roof: 'halfhip', thatch: 'old', moss: 4 });

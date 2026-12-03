@@ -16,7 +16,7 @@
 //
 // E, Enter, Space or a click on the box moves a line on (the first press only
 // finishes the writing of it). Replies: 1–9, or ↑ ↓ and Enter, or a click.
-// Esc, or the box's own "take thy leave", ends the talk from anywhere: the
+// Esc, or the box's own "Leave" button, ends the talk from anywhere: the
 // step being waited on is refused with LEFT, the script stops where it stood,
 // and runTalk() answers false.
 //
@@ -129,6 +129,7 @@ function ready() {
     hintEl.textContent = 'E / Enter — say it';
   } else if (s.replies) {
     answerEl.innerHTML = s.replies.map((r, i) => `<button data-reply="${i}"${i === s.on ? ' class="on"' : ''}><kbd>${i + 1}</kbd><span>${esc(r)}</span></button>`).join('');
+    answerEl.classList.toggle('many', s.replies.length >= 6); // (six and more stand in two columns, so the box does not hide the one he talks with)
     hintEl.textContent = `1–${s.replies.length}, or ↑ ↓ and Enter`;
   } else if (s.ask) {
     answerEl.innerHTML = `
@@ -159,12 +160,29 @@ function ready() {
     // question up is not written into it
     s.focus = setTimeout(() => input.focus(), 350);
   } else {
-    hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — onward';
+    hintEl.innerHTML = '<span class="talk-more">▸</span> E / Enter — continue';
   }
 }
 
 function begin(step) {
   live.step = step;
+  answerEl.classList.remove('many');
+  if (step.kind === 'wait') {
+    // they are thinking what to say: the box stands with an ellipsis until the answer comes
+    hush();
+    cancelAnimationFrame(raf);
+    pen = null;
+    head(step.who, step.aside);
+    lineEl.innerHTML = '<span class="talk-thinking">…</span>';
+    answerEl.innerHTML = '';
+    hintEl.textContent = step.hint;
+    showBox('waiting');
+    step.promise.then(
+      (value) => live?.step === step && settle(value),
+      () => live?.step === step && settle(null)
+    );
+    return;
+  }
   if (step.kind === 'pause') {
     step.timer = setTimeout(() => {
       if (live?.step === step) settle();
@@ -200,7 +218,7 @@ function answerAsk() {
     // nothing written: the question stands, and says so
     input.value = '';
     input.focus();
-    hintEl.textContent = s.ask.empty ?? 'A word is wanted.';
+    hintEl.textContent = s.ask.empty ?? 'Write something first.';
     input.classList.remove('wanted');
     void input.offsetWidth; // so the pulse runs again
     input.classList.add('wanted');
@@ -230,8 +248,13 @@ function press() {
   else settle();
 }
 
+// a box of his own being written in elsewhere (the notebook, a question to a
+// professor): its keys are his words, not the talk's
+const typingElsewhere = (t) => (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) && !root.contains(t);
+
 function onKey(e) {
   if (!live || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (typingElsewhere(e.target) || document.body.classList.contains('talk-held')) return;
   if (e.key === 'Escape') {
     e.preventDefault();
     leave();
@@ -299,6 +322,10 @@ const box = {
   say: (who, text, { aside = '', replies = null, ask = null } = {}) => step({ kind: 'say', who, text, aside, replies, ask, on: 0, ready: 0 }),
   // a beat in which nothing is said — leaving the talk ends it early, like any step
   pause: (ms) => step({ kind: 'pause', ms }),
+  // they think before they speak: the box shows an ellipsis under `who` until
+  // `promise` settles, and answers what it resolved to (null if it failed).
+  // Leaving the talk meanwhile ends it, as at any step.
+  wait: (who, promise, { aside = '', hint = '' } = {}) => step({ kind: 'wait', who, promise, aside, hint }),
   // has he left? (for a script that waits on something of its own between lines)
   left: () => !live || live.left,
 };
@@ -348,6 +375,7 @@ export const talking = () => live !== null;
 export const talkShown = () => {
   const s = live?.step;
   if (s?.kind === 'say') return { who: s.who, text: s.text, written: written(), replies: s.replies, asking: !!s.ask, call: false };
+  if (s?.kind === 'wait') return { who: s.who, text: '', written: false, replies: null, asking: false, call: false, waiting: true };
   if (called && pen) return { who: called.who, text: pen.text, written: written(), replies: null, asking: false, call: true };
   return null;
 };
@@ -360,7 +388,7 @@ export function initTalk() {
     <p class="talk-line" data-talk-line></p>
     <div class="talk-answer" data-talk-answer></div>
     <div class="talk-foot">
-      <button class="tr-quiet" data-talk-leave>Take thy leave · Esc</button>
+      <button class="tr-quiet" data-talk-leave>Leave · Esc</button>
       <span class="talk-hint" data-talk-hint></span>
     </div>`;
   whoEl = root.querySelector('.talk-who');

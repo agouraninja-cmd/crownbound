@@ -122,6 +122,14 @@ const GLYPHS = {
   },
 };
 GLYPHS.port = GLYPHS.town;
+// Highstrand: a hall with a dome and two capped towers on a crag of the fells
+GLYPHS.university = (x, y) => {
+  let s = `<path d="M${x - 14},${y}v-9h28v9Z" class="m-bldg"/>`;
+  s += `<path d="M${x - 5},${y - 9}q5,-9 10,0Z" class="m-bldg"/>`; // the dome
+  for (const tx of [-14, 14]) s += `<path d="M${x + tx - 3},${y}v-15h6v15Z" class="m-bldg"/><path d="M${x + tx - 3.6},${y - 15}l3.6,-7l3.6,7Z" class="m-bldg"/>`;
+  s += `<path d="M${x},${y - 18}v-6" class="m-line"/><path d="M${x},${y - 24}l7,2l-7,2Z" fill="#2f7f7a"/>`;
+  return s;
+};
 
 // ---------- the realm ----------
 
@@ -131,36 +139,38 @@ function realmPlaces() {
   const R = CONFIG.realm;
   return [
     { id: 'home', name: R.village, kind: 'village', x: 330, y: 442, lx: 0, ly: 22, home: true,
-      note: `${R.village} — thy village, a clearing in the Brackenwood: five-and-twenty thatched houses about a green, a granary, the miller’s strip. Thy feet are bound here, for now.` },
+      note: `${R.village} — your village, in a clearing of the Brackenwood: twenty-five thatched houses around a green, a granary, the miller’s strip.` },
     { id: 'kingsholt', name: 'Kingsholt', kind: 'city', x: 662, y: 292, lx: 0, ly: 20, big: true,
-      note: 'Kingsholt — the royal seat, walled and towered. Somewhere within it a crown waits for one who earns it.' },
+      note: 'Kingsholt — the royal capital, behind walls and towers. Somewhere inside it, a crown waits for whoever earns it.' },
     { id: 'hollin', name: 'Hollin Cross', kind: 'town', x: 470, y: 402, lx: 0, ly: 19,
-      note: 'Hollin Cross — the market town nearest home, where the chapwoman fills her cart.' },
+      note: 'Hollin Cross — the nearest market town, named for its old cross and the holly beside it. The peddler stocks her cart here, and a horse dealer keeps his yard at the north edge of town.' },
+    { id: 'highstrand', name: 'Highstrand', kind: 'university', x: 452, y: 116, lx: 0, ly: 18,
+      note: 'Highstrand University — sandstone halls on the summit of the Grimfells. The road north from Hollin Cross runs up the west shore of the lake and climbs to its gate. A horse is the fastest way.' },
     { id: 'saltmouth', name: 'Saltmouth', kind: 'port', x: 818, y: 455, lx: -6, ly: 19,
       note: 'Saltmouth — a port at the mouth of the Wend: salt fish, wool bales, ships bound for far shores.' },
     { id: 'edricminster', name: 'Edricminster', kind: 'town', x: 582, y: 598, lx: 0, ly: 19,
-      note: 'Edricminster — a cathedral town, its great church a hundred years in the building and not done yet.' },
+      note: 'Edricminster — a cathedral town. Its great church has been a hundred years in the building and still isn’t finished.' },
     { id: 'wendham', name: 'Wendham', kind: 'village', x: 748, y: 398, lx: -2, ly: 18,
       note: 'Wendham — a village on the Wend, where a watermill grinds the valley’s grain.' },
     { id: 'coldbrook', name: 'Coldbrook', kind: 'village', x: 410, y: 545, lx: 0, ly: 18,
       note: 'Coldbrook — a hamlet of shepherds, where the Brack runs cold off the moor.' },
     { id: 'whitwold', name: 'Whitwold Abbey', kind: 'abbey', x: 228, y: 330, lx: 0, ly: 18,
-      note: 'Whitwold Abbey — white monks keep sheep on the wold and copy books by hand.' },
+      note: 'Whitwold Abbey — monks in white robes keep sheep on the wold (the open hills) and copy books by hand.' },
     { id: 'fellgate', name: 'Fellgate', kind: 'village', x: 420, y: 172, lx: 0, ly: 18,
-      note: 'Fellgate — the last village before the fells: miners, charcoal-burners, hard folk.' },
+      note: 'Fellgate — the last village before the fells, the bare high hills: miners, charcoal-burners, tough people.' },
   ];
 }
 
 const REGION_NOTES = {
-  fells: 'The Grimfells — bare fells where wolves are said to run in the hard winters.',
-  mere: '{L} — the great lake at the heart of {K}, fed by the Wend off the fells.',
-  brackenwood: 'The Brackenwood — oak, pine and birch over a sea of bracken. The village lies in its clearing.',
-  moor: 'Blackmoor — heather and bog. Travellers keep to the road.',
+  fells: 'The Grimfells — bare, high hills where wolves are said to roam in hard winters.',
+  mere: '{L} — the great lake at the heart of {K}, fed by the Wend as it comes down from the hills.',
+  brackenwood: 'The Brackenwood — oak, pine and birch over a sea of bracken ferns. The village lies in its clearing.',
+  moor: 'Blackmoor — heather and bog. Travelers stay on the road.',
   chase: 'The King’s Chase — the royal hunting forest. Its deer are the King’s, and poachers pay dearly.',
-  marches: 'The Marches — the kingdom’s ragged western edge. Beyond lie lands uncharted.',
-  sea: 'The Whale’s Road — the grey sea, as the old songs name it.',
-  wilds: 'The Northern Wilds — no road goes there that anyone cares to take.',
-  holm: 'Gull Holm — a rock of birds and nothing else.',
+  marches: 'The Marches — the kingdom’s ragged western border. Beyond it lie unmapped lands.',
+  sea: 'The Whale’s Road — the gray sea, as the old songs call it.',
+  wilds: 'The Northern Wilds — no road goes there that anyone wants to take.',
+  holm: 'Gull Holm — a rocky island of seabirds and nothing else.',
 };
 
 // the east coast, north to south; the sea lies east of it and fills the south-east corner
@@ -188,6 +198,13 @@ const WOODS = [
 ];
 const MERE = [540, 215, 58, 27];
 
+// The roads a journey follows (src/ui/journey.js): Brackenley east to Hollin
+// Cross, and from Hollin Cross north up the west shore of the lake and into
+// the Grimfells to Highstrand's gate.
+export const ROAD_EAST = [[330, 442], [400, 428], [470, 402]];
+export const ROAD_NORTH = [[470, 402], [463, 346], [468, 290], [474, 240], [470, 196], [460, 156], [452, 128]];
+export const PLACE_AT = { village: [330, 442], hollin: [470, 402], campus: [452, 116] };
+
 const ROADS = [
   [[330, 442], [400, 428], [470, 402]],
   [[470, 402], [560, 352], [662, 292]],
@@ -199,6 +216,7 @@ const ROADS = [
   [[330, 442], [262, 456], [160, 470], [66, 484]],
   [[262, 456], [240, 400], [228, 330]],
   [[228, 330], [300, 252], [360, 200], [420, 172]],
+  ROAD_NORTH,
 ];
 
 const RIVERS = [
@@ -326,7 +344,6 @@ function drawRealm() {
     }
     g += GLYPHS[p.kind](p.x, p.y);
     g += `<text x="${p.x + p.lx}" y="${p.y + p.ly}" class="m-name${p.big ? ' m-big' : ''}${p.home ? ' m-home' : ''}">${p.name}</text>`;
-    if (p.home) g += `<text x="${p.x}" y="${p.y + p.ly + 15}" class="m-here">thou art here</text>`;
     out.push(g + '</g>');
   }
 
@@ -415,18 +432,18 @@ function siteNotes() {
   const houses = Object.fromEntries(LAYOUT.houses.map((h) => [`house-${h.id}`, HOUSES[h.id].note]));
   return {
     ...houses,
-    hovel: 'Thy hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and thine own.',
-    campfire: 'The campfire — it burns as long as thy streak does.',
+    hovel: 'Your hovel — cot, hearth, chest, and the sleep ledger on the wall. The smallest roof in the village, and your own.',
+    campfire: 'The campfire — it burns as long as your streak does.',
     board: 'The Quest Board — where deeds are posted and claimed.',
-    tome: 'The Tome — thy chronicle, thy virtues and the pattern of thy days.',
-    exchequer: 'The Exchequer — the clerk keeps the Treasury and hears the monthly Reckoning.',
+    tome: 'The Tome — your deeds, your virtues and the pattern of your days.',
+    exchequer: 'The Exchequer — where the clerk keeps the Treasury: your real-life money and savings.',
     granary: 'The granary — the miller’s store, and the rats that plague it.',
-    shed: `The miller’s shed — he sleeps in it from ${hourWords(CONFIG.miller.abed)} till ${hourWords(CONFIG.miller.up)}, his door shut.`,
-    dummy: 'The training dummy — honest sweat for a trickle of Athleticism.',
-    cart: `The chapwoman’s pitch — her cart stands here from ${hourWords(CONFIG.shop.opens)} till ${hourWords(CONFIG.shop.closes)}.`,
+    shed: `The miller’s shed — he sleeps there from ${hourWords(CONFIG.miller.abed)} to ${hourWords(CONFIG.miller.up)}, with the door shut.`,
+    dummy: 'The training dummy — honest sweat for a little Athleticism.',
+    cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
-    bounds: 'The bounds of thy wandering. The wood beyond is thick, and the roads out are not yet open to thee.',
-    you: 'Thou — and the way thou facest.',
+    bounds: 'The edge of the village. Walk off it and you are on the road: north to Highstrand, any other way to Hollin Cross. Or take the roads below.',
+    you: 'You — and the way you are facing.',
     road: 'The road east, to Hollin Cross and on to Kingsholt.',
     roadWest: 'The road west, over Blackmoor toward the Marches.',
   };
@@ -567,14 +584,14 @@ function drawPlan(view, info) {
   const fc = F(0, 0);
   if (close) {
     out.push(
-      label('hovel', L.hovel.x, L.hovel.z, 'Thy hovel', 0, 34) +
+      label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 34) +
       label('campfire', L.campfire.x, L.campfire.z, 'Campfire', 0, 20) +
       label('board', L.questBoard.x, L.questBoard.z, 'Quest Board', -6, -12) +
       label('tome', L.tome.x, L.tome.z, 'The Tome', 0, 20) +
       label('exchequer', L.exchequer.x, L.exchequer.z, 'Exchequer', -40, 4) +
       label('granary', L.granary.x, L.granary.z, 'Granary', 44, 30) +
       label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22) +
-      label('cart', L.cart.x, L.cart.z, info.market ? 'Chapwoman' : 'chapwoman’s pitch', 10, info.market ? -14 : -4, info.market ? 'm-name m-small' : 'm-name m-small m-faint')
+      label('cart', L.cart.x, L.cart.z, info.market ? 'Peddler' : 'peddler’s spot', 10, info.market ? -14 : -4, info.market ? 'm-name m-small' : 'm-name m-small m-faint')
     );
   } else {
     const wide = view === 'bounds';
@@ -582,11 +599,11 @@ function drawPlan(view, info) {
       const home = P(1, 3);
       // the village's name, set below its roofs
       out.push(`<text x="${f1(home[0])}" y="${f1(home[1] + 60)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
-      out.push(`<text class="m-name m-small m-faint" data-place="bounds"><textPath href="#m-bounds-arc" startOffset="50%">the bounds of thy wandering</textPath></text>`);
+      out.push(`<text class="m-name m-small m-faint" data-place="bounds"><textPath href="#m-bounds-arc" startOffset="50%">as far as you can wander</textPath></text>`);
       out.push(`<circle cx="${PLAN / 2}" cy="${PLAN / 2}" r="${f1(WORLD_RADIUS * k)}" fill="none" stroke="${WAX}" stroke-width="1" stroke-dasharray="6 4" data-place="bounds"/>`);
     } else {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
-      out.push(label('hovel', L.hovel.x, L.hovel.z, 'Thy hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
+      out.push(label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
     }
     out.push(label('field', fc.x, fc.z, 'the miller’s strip', 0, 4 + fw * k + 10));
     // where the road leaves: east toward Hollin Cross, west toward the Marches
@@ -620,7 +637,28 @@ function drawPlan(view, info) {
 // ---------- the panel ----------
 
 function defaultCaption() {
-  return `Only ${CONFIG.realm.village} lies within thy reach — the roads beyond await. Hover a place to read of it.`;
+  return 'Hover over a place to read about it. The roads below take you to Hollin Cross and up to Highstrand University.';
+}
+
+// "you are here", over whichever place he is in
+function hereMark(at) {
+  const [x, y] = PLACE_AT[at] ?? PLACE_AT.village;
+  const ly = at === 'village' ? 37 : at === 'hollin' ? 34 : -34; // (at Highstrand above the castle: the fells' name runs under it)
+  const ring = at === 'village' ? '' : `<circle cx="${x}" cy="${y - 4}" r="17" fill="none" stroke="${WAX}" stroke-width="2.2" class="m-home-ring"/>`;
+  return `${ring}<text x="${x}" y="${y + ly}" class="m-here">you are here</text></svg>`;
+}
+
+// the roads row: where he can go from here, on foot or (with a horse) riding
+function roadsHtml(travel) {
+  if (!travel) return '';
+  const rows = travel.destinations
+    .map((d) => `<div class="map-road"><span class="map-road-to">${d.name}</span>
+      <button data-go="${d.id}" data-how="walk">Walk · ${d.walk}s</button>
+      <button data-go="${d.id}" data-how="ride"${travel.horse ? '' : ' disabled title="Buy a horse from the dealer at Hollin Cross"'}>Ride · ${d.ride}s</button></div>`)
+    .join('');
+  const name = travel.horseName ? String(travel.horseName).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : '';
+  const hint = travel.horse ? `Your horse${name ? `, ${name},` : ''} is the fastest way.` : 'A horse is the fastest way — the dealer at Hollin Cross sells them.';
+  return `<div class="map-roads"><h3>The roads</h3>${rows}<p class="map-road-hint">${hint}</p></div>`;
 }
 
 function notesById() {
@@ -640,19 +678,32 @@ export function renderMap(body, info) {
   }
 
   const notes = notesById();
+  const at = info.travel?.at ?? 'village';
+  // away from home there is no village plan to show: where he is, and the roads, instead
+  const AWAY = {
+    hollin: ['Hollin Cross', 'The horse dealer’s yard, at the north edge of the market town. The road north to the Grimfells leaves past the signpost.'],
+    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science stands east of the Great Lawn; the Library is behind the waterfall.'],
+  };
   const paint = () => {
-    body.innerHTML = `
-      <div class="map-wrap">
-        <div class="map-realm">${realmCache}</div>
-        <div class="map-side">
-          <h2>${CONFIG.realm.village}</h2>
+    const side = at === 'village'
+      ? `<h2>${CONFIG.realm.village}</h2>
           <div class="map-views">${Object.entries(VIEWS)
             .map(([id, v]) => `<button data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
             .join('')}</div>
-          ${drawPlan(planView, info)}
+          ${drawPlan(planView, info)}`
+      : `<h2>${AWAY[at][0]}</h2><p class="map-away">${AWAY[at][1]}</p>`;
+    body.innerHTML = `
+      <div class="map-wrap">
+        <div class="map-realm">${realmCache.replace('</svg>', hereMark(at))}</div>
+        <div class="map-side">
+          ${side}
+          ${roadsHtml(info.travel)}
         </div>
       </div>
       <div class="map-caption" id="map-caption">${defaultCaption()}</div>`;
+    body.querySelectorAll('[data-go]').forEach((b) =>
+      b.addEventListener('click', () => info.travel.go(b.dataset.go, b.dataset.how))
+    );
     const caption = body.querySelector('#map-caption');
     body.querySelectorAll('[data-place]').forEach((el) => {
       const id = el.closest('[data-place]').dataset.place;
@@ -671,4 +722,10 @@ export function renderMap(body, info) {
     );
   };
   paint();
+}
+
+// the realm sheet itself, for the journey card (src/ui/journey.js)
+export function realmSvg() {
+  if (!realmCache) realmCache = drawRealm();
+  return realmCache;
 }

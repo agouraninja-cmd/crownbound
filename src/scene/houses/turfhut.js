@@ -72,7 +72,7 @@ function bank(c, ring) {
 export default {
   id: 'turfhut',
   name: 'The turf hut',
-  note: 'The turf hut — sods for walls, sods for a roof and a hurdle for a door: a green hummock with a goat tethered before it.',
+  note: 'The turf hut — sod walls, a sod roof and a woven fence panel for a door: a green mound with a goat tied up in front.',
   build(c) {
     const { rng, hx, hz } = c;
     // the only timber in it is the doorposts, and they are old

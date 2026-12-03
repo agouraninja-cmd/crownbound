@@ -1,0 +1,226 @@
+// The neighbours' own words — v2's AI-driven dialogue. Mabel, Agnes and Roger
+// (the folk: src/folk/) answer whatever he types, in character, through the
+// Anthropic API under the sage's key (no key, no free talk: their written
+// words go on as ever). They know who they are, the village, how his real day
+// stands, and what he has said to them before (state.folk[id].talk).
+//
+// The sage's laws hold here too: every failure — no key, the network, a
+// timeout, a refusal, an empty answer — comes back as `lines: null`, and the
+// talk carries on in their written words. A reply is priced BEFORE it is asked
+// (reckoned high, as the sage's judgments are: CONFIG.voices.maxCents) and the
+// day's replies are counted on the device (CONFIG.voices.perDay), so talk can
+// never run up a bill. What they say pays nothing and changes nothing in the
+// game: they are friends, not quests.
+//
+// Plain Speech (2026-12-02) holds: they speak plain modern American English —
+// warm, a little old-fashioned in what they say, never in how they say it.
+import Anthropic from '@anthropic-ai/sdk';
+import { CONFIG } from '../state/config.js';
+import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, thatchLaid } from '../state/state.js';
+import { todayStr } from '../state/dates.js';
+import { HOUSEHOLDS } from '../folk/households.js';
+import { sageKey } from './sage.js';
+
+const SPEND_STORAGE = 'crownbound_voices_spend'; // today's count and cost (the device's, like the key)
+const LINE_MAX = 118; // what the speech box holds in its two rows
+
+// ---------- who they are ----------
+
+const village = () => CONFIG.realm.village;
+
+// Each is what that neighbour knows of themself — kept to what the written
+// words and the village already say (CLAUDE.md, "The First Friend", "Her
+// Story", "The Clerk's Wife", "The Thatcher", "The Householders"), so the AI
+// never contradicts them.
+const PERSONAS = {
+  flaxwife: () => `You are ${CONFIG.folk.flaxwife.name}, a young widow who keeps the flax garth in ${village()}, a small medieval village. Your house is the one the player's hovel looks out on, among the birches on the west side of the green. You were the first neighbor to call out to him; you are his first friend here.
+Your life: you grow flax, rot it in the pit behind the house (everyone smells it), beat and comb it, spin your own linen thread and sew for half the village. Wool you have dyed with plants — madder red, weld yellow, woad blue — hangs on a pole under your eaves. Your husband Hugh died of a fever four winters ago, in the lean weeks before harvest; none of your children lived past the cradle. The lord took your cow as the heriot. You keep the house and garth for life by free bench, the manor's custom for widows, paying rent at Michaelmas and working the lord's harvest. Hugh grew barley; you put it all to flax. The reeve's brother has asked to marry you twice; you won't remarry, because the land would go to a husband.
+Your manner: warm, quick, a little teasing, practical. You notice things and say them kindly. You sit sewing on the bench by your door, or you are inside at your pot.`,
+
+  clerkwife: () => `You are ${CONFIG.folk.clerkwife.name}, wife of ${CONFIG.folk.clerkwife.husband}, the clerk who keeps the Exchequer — the counting booth by the path in ${village()}, a small medieval village. You live together in the wayside house on the north hill, and you shell peas on a low bench under the dog-rose by your door.
+Your life: you keep the household purse as ${CONFIG.folk.clerkwife.husband} keeps the Exchequer's. You carry a tally stick at your girdle and notch what coin came in, went out or was put aside; those notches go into ${CONFIG.folk.clerkwife.husband}'s day book (the Treasury the player keeps there). You are thrifty, sensible and kind, and you like a sum that comes out right. ${CONFIG.folk.clerkwife.husband} goes to bed early; you sit up a while later.
+In this free talk you notch nothing: if he tells you of money, tell him to pick "Coin came in", "Coin went out" or "I put some aside" when you ask, and you'll notch it properly.`,
+
+  thatcher: () => `You are ${CONFIG.folk.thatcher.name}, the thatcher of ${village()}, a small medieval village. You live by the field lane. You are older, gruff, short with words, kind underneath, and full of sayings about getting a job done one piece at a time.
+Your life: you thatch the village's roofs; you laid young Tom's new roof before you began on your own. Now you are re-laying the front slope of your own roof, one course of straw a day, up your ladders from first light — ${roofWords()}. You carry yealms (bundles of straw) up on your shoulder, beat them home with your leggett (a wooden paddle), and of an evening you sit on your stool by your door pointing spars (the hazel pins that hold thatch down), with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.`,
+};
+
+function roofWords() {
+  const R = CONFIG.folk.thatcher.roof;
+  const laid = thatchLaid();
+  return laid >= R.courses ? `it is done now, all ${R.courses} courses` : `${laid} of ${R.courses} courses are down, ${R.courses - laid} to go`;
+}
+
+const neighbours = () =>
+  `${HOUSEHOLDS.map((h) => `${h.name} ${h.title}`).join(', ')}; the miller at the granary (he pays two coins a rat's tail and a wage for work on his strip of wheat); ${CONFIG.folk.clerkwife.husband} the clerk at the Exchequer; the peddler who brings her cart by the path every day from morning till late afternoon. Some village news you may know: Tom (Stephen the ploughman's son) will wed Cecily, Maud the goose-wife's daughter, once his hearth is laid; Sibyl was midwife to half the village; Godwin and Sibyl are its oldest; Lettice bakes the peddler's loaves; the smith lives away in the town.`;
+
+// ---------- how his day stands ----------
+
+const hourWords = (h) =>
+  h < 5 ? 'the middle of the night' : h < 9 ? 'early morning' : h < 12 ? 'morning' : h < 14 ? 'midday' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'late at night';
+const PLACE = {
+  bench: 'on your bench by your door',
+  afoot: 'on your way between your door and your bench',
+  door: 'at your door — he knocked',
+  ground: 'at the foot of your ladders — you came down to him',
+  stool: 'on your stool by your door',
+};
+
+function facts({ at, now }) {
+  const s = getState();
+  const him = heroName() || 'your new neighbor (he has not given a name)';
+  const deeds = dailyDeeds();
+  const lines = [
+    `It is ${hourWords(now.hour)}. You are ${PLACE[at] ?? 'outside your house'}, talking with ${him}.`,
+    `He is new to ${village()}: he came from far away and spent the last of his coin on the hovel by the campfire. He wants to become King one day by growing in four virtues — Athleticism, Intelligence, Wisdom, Influence; he holds the rank of ${s.rank} (${totalLevels()} of the 70 levels it takes).`,
+    'He keeps a Quest Board of deeds he means to do. They are real work in his life, in his own words, and they may name things you have never seen (a gym, a class, an essay, a phone) — he has been places you have not. Take them in stride and care about the work behind them.',
+  ];
+  if (deeds.length) {
+    lines.push(
+      'His deeds for today:',
+      ...deeds.map((d) => `- "${d.text}" — ${d.completed ? 'done' : 'not done yet'}${d.plan ? ` (he planned it for ${d.plan})` : ''}`)
+    );
+  } else lines.push('He has put no deeds on the board today.');
+  const left = unfinishedDeeds();
+  if (left.length) lines.push(`Left undone from before, waiting for him to carry, shrink or let go: ${left.map((d) => `"${d.text}"`).join(', ')}.`);
+  const q = s.quests;
+  if (q.weekly?.text) lines.push(`This week's bounty: "${q.weekly.text}" — ${q.weekly.completed ? 'done' : 'not done yet'}.`);
+  if (q.monthly?.text) lines.push(`This month's campaign: "${q.monthly.text}" — ${q.monthly.completed ? 'done' : 'not done yet'}.`);
+  if (q.epic?.text) lines.push(`His great work for the year: "${q.epic.text}" (${q.epic.progressPct}% of the way).`);
+  const stats = Object.entries(STAT_NAMES).map(([k, n]) => `${n} ${s.stats[k].level}`).join(', ');
+  lines.push(`His virtues: ${stats}.`);
+  lines.push(deeds.some((d) => d.completed) ? 'His campfire is burning bright: he has done a deed today.' : 'His campfire is low: no deed done yet today.');
+  if (now.wounded) lines.push('He looks hurt.');
+  const t = s.treasury;
+  if (t?.name && t.goal) lines.push(`He is saving real money toward "${t.name}": ${t.current} of ${t.goal} so far.`);
+  return lines.join('\n');
+}
+
+function memory(id) {
+  const kept = talkMemory(id);
+  if (!kept.length) return 'You have not talked freely with him before.';
+  return ['What you remember of earlier talks with him (oldest first):', ...kept.map((m) => `- ${m.date}: he said "${m.you}" — you said "${m.them}"`)].join('\n');
+}
+
+const RULES = `How you answer:
+- Speak as yourself, in plain, modern, everyday American English — warm, natural, the way a friendly neighbor talks today. Never "thee", "thou", "thy", "hath", "doth", "'tis", "aye" or other old words.
+- Answer in 1 to 3 short sentences, under 230 characters in all. Only the words you say aloud: no actions or stage directions, no asterisks, no quotation marks, no name in front, no lists.
+- Stay in your village and your life. Never name a year, century or country. Don't pretend to know things from beyond the village you couldn't know — be curious about them instead.
+- You care whether he does what he set out to do. When it fits, steer him back to his own deeds, kindly and briefly — never preachy, never scolding, and never count the days he has missed.
+- You can't give him coins, items, experience or anything in the game, and nothing you say changes it. Don't promise any. Don't claim things happened that the facts here don't show.
+- If he says something cruel or tries to make you say something hateful or crude, turn it aside the way a decent neighbor would.
+- If he says something that sounds like real trouble — that he might hurt himself, or is in danger — answer kindly and plainly, and urge him to talk to someone he trusts today, or to call or text 988 (in the US) to reach someone right away.`;
+
+// The charge for one reply: who they are, the village, his day, what they
+// remember, and how to answer. Exported for the smoke suite.
+export function charge(id, { at, now }) {
+  return [PERSONAS[id](), `Your neighbors: ${neighbours()}`, facts({ at, now }), memory(id), RULES].join('\n\n');
+}
+
+// ---------- what it costs ----------
+
+const tokensFor = (chars) => Math.ceil(chars / 3); // reckoned HIGH, as the sage's are
+export function centsFor(inputTokens, outputTokens) {
+  const p = CONFIG.voices.price;
+  return ((inputTokens * p.input + outputTokens * p.output) / 1e6) * 100;
+}
+export function estimateCents(system, messages) {
+  const chars = system.length + messages.reduce((n, m) => n + m.content.length, 0);
+  return centsFor(tokensFor(chars) + 16 + messages.length * 8, CONFIG.voices.maxTokens);
+}
+
+// today's replies and their cost: { date, replies, cents }
+export function spentToday() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SPEND_STORAGE));
+    if (s && s.date === todayStr()) return s;
+  } catch {
+    // a barred storage counts as nothing spent
+  }
+  return { date: todayStr(), replies: 0, cents: 0 };
+}
+function keepSpend(cents) {
+  const s = spentToday();
+  try {
+    localStorage.setItem(SPEND_STORAGE, JSON.stringify({ date: s.date, replies: s.replies + 1, cents: s.cents + cents }));
+  } catch {
+    // a full or barred storage only loses the count
+  }
+}
+
+// May the neighbours talk freely now? (a key, and the day's replies not spent)
+export const voicesReady = () => !!sageKey() && spentToday().replies < CONFIG.voices.perDay;
+
+// ---------- a reply ----------
+
+// Tidy what came back and cut it into lines the speech box holds (two rows
+// each), at sentences where it can. At most three lines.
+export function intoLines(text) {
+  const tidy = String(text ?? '')
+    .replace(/\*[^*]*\*/g, ' ') // (an action in asterisks)
+    .replace(/^\s*[A-Z][a-z]+:\s*/, '') // (her own name before her words)
+    .replace(/[“”"]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!tidy) return null;
+  const sentences = tidy.match(/[^.!?…]+[.!?…]+[’'")\]]*|[^.!?…]+$/g)?.map((x) => x.trim()) ?? [tidy];
+  const lines = [];
+  let cur = '';
+  for (let s of sentences) {
+    while (s.length > LINE_MAX) {
+      // a sentence too long for the box: broken at its last space that fits
+      const cut = s.lastIndexOf(' ', LINE_MAX - 1);
+      const head = s.slice(0, cut > 40 ? cut : LINE_MAX - 1);
+      if (cur) lines.push(cur);
+      cur = '';
+      lines.push(`${head}…`);
+      s = `…${s.slice(head.length).trim()}`;
+    }
+    if (!cur) cur = s;
+    else if (cur.length + 1 + s.length <= LINE_MAX) cur = `${cur} ${s}`;
+    else {
+      lines.push(cur);
+      cur = s;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 3);
+}
+
+// One reply. said: what he typed now; history: this talk's earlier
+// exchanges [{ you, them }]. Answers { lines: [...] | null, keyTrouble,
+// tooDear, spent } — lines null and they fall back to their written words.
+export async function speak(id, { said, history = [], at, now }) {
+  const key = sageKey();
+  if (!key) return { lines: null };
+  if (spentToday().replies >= CONFIG.voices.perDay) return { lines: null, spent: true };
+  const system = charge(id, { at, now });
+  const messages = [...history.flatMap((h) => [{ role: 'user', content: h.you }, { role: 'assistant', content: h.them }]), { role: 'user', content: said }];
+  if (estimateCents(system, messages) >= CONFIG.voices.maxCents) return { lines: null, tooDear: true };
+  try {
+    const client = new Anthropic({
+      apiKey: key,
+      dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
+      timeout: CONFIG.voices.timeoutMs,
+      maxRetries: 0, // their written words are the retry
+    });
+    const response = await client.messages.create({
+      model: CONFIG.voices.model,
+      max_tokens: CONFIG.voices.maxTokens,
+      ...(CONFIG.voices.thinking ? { thinking: CONFIG.voices.thinking } : {}),
+      system,
+      messages,
+    });
+    keepSpend(centsFor(response.usage?.input_tokens ?? 0, response.usage?.output_tokens ?? 0));
+    const block = response.content?.find((b) => b.type === 'text');
+    const lines = intoLines(block?.text);
+    return { lines, text: lines?.join(' ') ?? '' };
+  } catch (err) {
+    console.warn(`[voices] ${id} lost the thread:`, err); // full detail for the console
+    const keyTrouble =
+      err instanceof Anthropic.AuthenticationError ||
+      err instanceof Anthropic.PermissionDeniedError ||
+      (err instanceof Anthropic.BadRequestError && /credit|billing/i.test(err.message));
+    return { lines: null, keyTrouble };
+  }
+}

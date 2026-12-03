@@ -1,7 +1,8 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
-import { splitPlan, learnChip, chipRow, DEFAULT_WHEN, DEFAULT_WHERE } from './plans.js';
+import { carriesOn } from './stock.js';
+import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
   TRIGGERS, DEFAULT_INSTEAD, VOW_WHEN, VOW_WHERE, VOW_WORDS_MAX, INSTEAD_MAX, CHIP_WORDS_MAX,
@@ -280,11 +281,11 @@ function rollover() {
     // the vow: a slip of a day gone by waits to be looked at (said once a day,
     // and never in its own words — it may be read over his shoulder)
     if (state.vow && slipsToLookAt(state.vow).length) {
-      messages.push({ text: 'A slip waits by the candle on thy shelf. The vow still stands.', style: '' });
+      messages.push({ text: 'A slip is waiting by the candle on your shelf. The vow still stands.', style: '' });
     }
   }
   // a candle lit for the pull, and the game shut before it burned down
-  if (tendCandle()) messages.push({ text: 'The candle thou didst light has burned down. The pull passed.', style: '' });
+  if (tendCandle()) messages.push({ text: 'The candle you lit has burned down. The pull passed.', style: '' });
 
   if (state.quests.daily.date !== today) {
     const left = turnDailyList(today); // yesterday's deeds come down; the undone wait to be settled
@@ -336,10 +337,10 @@ function rollover() {
   }
   // the clerk closes every finished month from the day book — nothing to remember, nothing to file
   for (const res of closeMonths()) {
-    const v = { fat: 'the hoard grew fat', held: 'held the line', bled: 'the purse bled' }[res.roll.verdict];
+    const v = { fat: 'a strong month', held: 'a steady month', bled: 'a losing month' }[res.roll.verdict];
     if (v) messages.push({ text: `The clerk has closed ${monthLabel(res.roll.month)} — ${v}.`, style: res.roll.verdict === 'fat' ? 'gold' : '' });
     if (res.conquered) {
-      messages.push({ text: `${res.conquered.name} — conquered! +${res.xp} Intelligence XP.`, style: 'gold' });
+      messages.push({ text: `${res.conquered.name} — goal won! +${res.xp} Intelligence XP.`, style: 'gold' });
       for (const lvl of res.levelUps) messages.push({ text: `Intelligence rises to level ${lvl}!`, style: 'gold' });
     }
   }
@@ -351,7 +352,7 @@ function rollover() {
       style: 'gold',
     });
   } else if (verdict === 'late') {
-    messages.push({ text: 'You slept long past the dawn bell. No boon today.', style: 'grim' });
+    messages.push({ text: 'You slept long past dawn. No Well-Rested bonus today.', style: 'grim' });
   }
 
   return messages;
@@ -376,7 +377,7 @@ export function loadState() {
     } catch {
       // a corrupt save should never brick the game
       state = defaultState();
-      messages.push({ text: 'Your chronicle was illegible; a fresh page begins.', style: 'grim' });
+      messages.push({ text: 'Your save could not be read, so a fresh one begins.', style: 'grim' });
     }
   }
   state.lastPlayedAt = new Date().toISOString();
@@ -553,15 +554,138 @@ function rewardQuest(type, text, keys, reward, extra = {}) {
   return { xp: reward.xp, coins: reward.coins, gains };
 }
 
-// another deed for today's list; false once the board is full for the day
-export function postDaily(text) {
-  const t = text.trim();
-  if (!t) return false;
+// ---------- the calendar (2026-12-02) ----------
+//
+// The owner: "create a calendar system … have the user create the tasks in the
+// hour of the calendar instead of just saying it in general". A daily deed is
+// set on the Quest Board's calendar, at an hour of a day:
+//   { text, completed, hour?, where?, plan?, virtues?, missed? }
+//   hour    0–23, its hour on the calendar. Absent: not yet given one (the
+//           opening's oath, a deed carried over, one posted before the calendar)
+//   where   the place, shown under the deed in its box (optional)
+//   plan    the two in words ("at 3 PM, at the library"), written whenever the
+//           hour or the place is set — for all that reads a deed's when & where
+//           (Mabel, the wright, Left Undone, the Tome's Pattern)
+//   virtues named when it is set (the Sage, or the player): its colour on the
+//           calendar, and the virtues it trains when it is done
+// Deeds set on a day after today wait in `quests.ahead` { 'YYYY-MM-DD': [deed] }
+// and come onto the board when their day does (absent = none). Every field is
+// optional: no saveVersion bump.
+
+const dayAfter = (ymd, n) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return todayStr(new Date(y, m - 1, d + n));
+};
+
+// the days the calendar offers: today and the CONFIG.quests.calendarDays − 1 after it
+export function calendarDays() {
   const today = todayStr();
-  if (state.quests.daily.date !== today) turnDailyList(today);
-  const deeds = state.quests.daily.deeds;
-  if (deeds.length >= CONFIG.quests.dailyMax) return false;
-  deeds.push({ text: t, completed: false });
+  return Array.from({ length: CONFIG.quests.calendarDays }, (_, i) => dayAfter(today, i));
+}
+
+// the deeds set on a day (today's list for today; none for a day gone by)
+export function deedsOn(date) {
+  const today = todayStr();
+  if (date === today) return dailyDeeds();
+  if (date > today) return state.quests.ahead?.[date] ?? [];
+  return [];
+}
+
+// the list a deed for `date` goes on — made if need be; null past the calendar or before today
+function listFor(date) {
+  const today = todayStr();
+  if (date === today) {
+    if (state.quests.daily.date !== today) turnDailyList(today);
+    return state.quests.daily.deeds;
+  }
+  if (date < today || date > calendarDays().at(-1)) return null;
+  state.quests.ahead ??= {};
+  return (state.quests.ahead[date] ??= []);
+}
+
+// a deed on a day, by its place in the day's list or by the deed itself
+function deedAt(date, which) {
+  const list = deedsOn(date);
+  const q = typeof which === 'number' ? list[which] : list.includes(which) ? which : null;
+  return q && !q.completed ? q : null;
+}
+
+// a day ahead left with nothing on it is dropped from the save
+function tidyAhead() {
+  const a = state.quests.ahead;
+  if (!a) return;
+  for (const [day, list] of Object.entries(a)) if (!list.length) delete a[day];
+  if (!Object.keys(a).length) delete state.quests.ahead;
+}
+
+// set (or, hour null, take away) a deed's hour and place, and its plan with them
+function setWhen(q, hour, where) {
+  const h = Number.isInteger(hour) && hour >= 0 && hour < 24 ? hour : null;
+  const w = tidyWhere(where);
+  if (h === null) {
+    delete q.hour;
+    delete q.where;
+    delete q.plan;
+    return;
+  }
+  q.hour = h;
+  if (w) q.where = w;
+  else delete q.where;
+  q.plan = deedPlan(h, w);
+  learnWhere(w);
+}
+
+// Another deed on the calendar: today's list (or a day ahead), at an hour and a
+// place, with its virtues if they are already known. Returns the deed, or null
+// (blank words, a day off the calendar, or that day full — CONFIG.quests.dailyMax).
+export function postDaily(text, { date = todayStr(), hour = null, where = '', virtues = null } = {}) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  const list = listFor(date);
+  if (!list || list.length >= CONFIG.quests.dailyMax) {
+    tidyAhead();
+    return null;
+  }
+  const q = { text: t, completed: false };
+  setWhen(q, hour, where);
+  const keys = virtueList(virtues);
+  if (keys.length) q.virtues = keys;
+  list.push(q);
+  save();
+  emit('quests');
+  return q;
+}
+
+// give an undone deed its hour and place (or move it to another hour)
+export function scheduleDeed(date, which, { hour, where = '' }) {
+  const q = deedAt(date, which);
+  if (!q || !Number.isInteger(hour)) return false;
+  setWhen(q, hour, where);
+  save();
+  emit('quests');
+  return true;
+}
+
+// the virtues an undone deed trains — its colour on the calendar (the Sage's
+// verdict when it is set, or the player's own choice); an empty list unnames it
+export function nameDeedVirtues(date, which, virtues) {
+  const q = deedAt(date, which);
+  if (!q) return false;
+  const keys = virtueList(virtues);
+  if (keys.length) q.virtues = keys;
+  else delete q.virtues;
+  save();
+  emit('quests');
+  return true;
+}
+
+// a deed set in error is taken down — never one already done
+export function removeDeed(date, index) {
+  if (date === todayStr()) return removeDaily(index);
+  const list = deedsOn(date);
+  if (!list[index] || list[index].completed) return false;
+  list.splice(index, 1);
+  tidyAhead();
   save();
   emit('quests');
   return true;
@@ -584,21 +708,37 @@ export const MISS_REASONS = {
 };
 
 // the day turns over today's list: the undone go to wait at the board (once
-// each — the same words are not listed twice), and the list starts bare.
-// Returns how many were newly left waiting.
+// each — the same words are not listed twice), and the list starts with what
+// was set ahead for the new day. A day set ahead that went by unopened was
+// never done either: its deeds wait too. Returns how many were newly left waiting.
 function turnDailyList(today) {
   const old = state.quests.daily;
   const waiting = state.quests.unfinished ?? [];
   let left = 0;
-  for (const d of old.deeds ?? []) {
-    if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) continue;
-    // `days`: how many days these words have now gone undone
-    // the plan it had (when and where) goes with it, to be looked at — not carried on
-    waiting.push({ text: d.text, from: old.date, days: (d.missed ?? 0) + 1, ...(d.plan ? { plan: d.plan } : {}) });
+  const leave = (d, from) => {
+    if (d.completed || !d.text || waiting.some((u) => u.text === d.text)) return;
+    // `days`: how many days these words have now gone undone. The plan it had
+    // (when and where) goes with it, to be looked at — not carried on; its
+    // virtues go too, and keep its colour if it is carried
+    waiting.push({
+      text: d.text,
+      from,
+      days: (d.missed ?? 0) + 1,
+      ...(d.plan ? { plan: d.plan } : {}),
+      ...(d.virtues?.length ? { virtues: d.virtues } : {}),
+    });
     left += 1;
+  };
+  for (const d of old.deeds ?? []) leave(d, old.date);
+  const ahead = state.quests.ahead ?? {};
+  for (const day of Object.keys(ahead).sort()) {
+    if (day < today) for (const d of ahead[day]) leave(d, day);
   }
+  const coming = (ahead[today] ?? []).slice(0, CONFIG.quests.dailyMax);
+  for (const day of Object.keys(ahead)) if (day <= today) delete ahead[day];
+  tidyAhead();
   if (waiting.length) state.quests.unfinished = waiting;
-  state.quests.daily = { date: today, deeds: [] };
+  state.quests.daily = { date: today, deeds: coming };
   return left;
 }
 
@@ -620,8 +760,11 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     if (state.quests.daily.deeds.length >= CONFIG.quests.dailyMax) return false;
     const t = fate === 'shrink' ? text.trim() : u.text;
     if (!t || (fate === 'shrink' && t === u.text)) return false;
-    // carried, it remembers the days it has gone undone; made smaller, it starts afresh
-    state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days } : { text: t, completed: false });
+    // carried, it remembers the days it has gone undone; made smaller, it starts afresh.
+    // Either way it keeps its virtues (its colour): a smaller piece of a deed trains
+    // what the deed did. It comes without an hour, and is given one on the calendar.
+    const kept = u.virtues?.length ? { virtues: u.virtues } : {};
+    state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days, ...kept } : { text: t, completed: false, ...kept });
   }
   list.splice(index, 1);
   if (!list.length) delete state.quests.unfinished;
@@ -633,6 +776,7 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     ...(reason && reason in MISS_REASONS ? { reason } : {}),
     ...(fate === 'shrink' ? { into: text.trim() } : {}),
     ...(u.plan ? { planned: true } : {}),
+    ...(u.virtues?.length ? { virtues: u.virtues } : {}), // what it would have trained (kept for a pattern by virtue)
   });
   save();
   emit('quests');
@@ -674,38 +818,23 @@ export function missReasons(days = 30, now = new Date()) {
   return tally;
 }
 
-// When and where a deed will be done ("after class, at the library") — an
-// implementation intention, the surest help known for doing what one meant to.
-// Set on one of today's undone deeds, or cleared with blank words. Optional
-// field `plan` on the deed (absent = none; no saveVersion bump).
-export const PLAN_MAX = 40;
-export function planDaily(index, text) {
-  const q = dailyDeeds()[index];
-  if (!q || q.completed) return false;
-  const t = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, PLAN_MAX);
-  if (t) {
-    q.plan = t;
-    learnPlan(t);
-  } else delete q.plan;
-  save();
-  emit('quests');
-  return true;
-}
-
-// The board's quick chips learn his own times and places from the plans he
-// sets (state.planChips { when, where }: newest first; absent = none learned —
-// no saveVersion bump). Kept in the save, not the device: they are his life's.
-function learnPlan(text) {
-  const { when, where } = splitPlan(text);
+// The calendar's quick places learn his own from the places he sets (state.planChips
+// .where: newest first; absent = none learned — no saveVersion bump). Kept in the
+// save, not the device: they are his life's. (`planChips.when`, learned by the
+// when & where box before the calendar, is still read by the vow's if-then plans.)
+function learnWhere(where) {
+  if (!where) return;
   const c = (state.planChips ??= { when: [], where: [] });
-  c.when = learnChip(c.when ?? [], when);
   c.where = learnChip(c.where ?? [], where);
 }
 
-// the two rows of chips the board shows: his own words first, then the defaults
-export function planChips() {
-  const c = state.planChips ?? {};
-  return { when: chipRow(c.when ?? [], DEFAULT_WHEN), where: chipRow(c.where ?? [], DEFAULT_WHERE) };
+// the places the calendar offers: his own first, then the defaults — once each
+// ("the courts" and "at the courts" are one place)
+export function whereChips() {
+  const bare = (w) => w.toLowerCase().replace(/^at\s+/, '');
+  const out = [];
+  for (const w of [...(state.planChips?.where ?? []), ...DEFAULT_WHERE]) if (!out.some((x) => bare(x) === bare(w))) out.push(w);
+  return out.slice(0, CHIPS_SHOWN);
 }
 
 // a deed posted in error is taken down — never one already done
@@ -718,11 +847,14 @@ export function removeDaily(index) {
   return true;
 }
 
-// `index` picks the deed; left out, the first one still waiting
+// `index` picks the deed; left out, the first one still waiting. `virtues`
+// left empty, the deed is done as training the virtues it was set with.
 export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.completed)) {
-  const keys = virtueList(virtues);
   const q = dailyDeeds()[index];
-  if (!q || q.completed || !keys.length) return null;
+  if (!q || q.completed) return null;
+  let keys = virtueList(virtues);
+  if (!keys.length) keys = virtueList(q.virtues);
+  if (!keys.length) return null;
   const today = todayStr();
   const first = !dailyDoneToday(); // the deed that claims the day
   q.completed = true;
@@ -841,6 +973,7 @@ export function buyItem(id) {
   const item = CONFIG.shop.items.find((i) => i.id === id);
   if (!item) return { ok: false, why: 'unknown' };
   if (item.once && ownsItem(id)) return { ok: false, why: 'owned' };
+  if (!carriesOn(id, todayStr())) return { ok: false, why: 'stock' }; // not on her cart today
   if (item.minRank && rankIndex(state.rank) < rankIndex(item.minRank)) return { ok: false, why: 'rank' };
   if (id === 'loaf' && state.chest.loaves >= CONFIG.chest.larderCap) return { ok: false, why: 'larder' };
   if (state.coins < item.price) return { ok: false, why: 'coins' };
@@ -853,7 +986,7 @@ export function buyItem(id) {
   if (id === 'loaf') state.chest.loaves += 1; // bread keeps in the chest's larder
   state.history.push({
     date: todayStr(),
-    questText: `Bought ${item.name} from the chapwoman`,
+    questText: `Bought ${item.name} from the peddler`,
     statTrained: null,
     type: 'purchase',
   });
@@ -1179,13 +1312,13 @@ export function closeMonths(now = new Date()) {
 
     let conquered = null;
     if (t.goal > 0 && Number.isFinite(roll.counted) && roll.counted >= t.goal) {
-      conquered = { name: t.name || 'the unnamed hoard', goal: t.goal, conqueredAt: new Date().toISOString() };
+      conquered = { name: t.name || 'an unnamed goal', goal: t.goal, conqueredAt: new Date().toISOString() };
       t.conquered.push(conquered);
       t.goal = 0;
       t.name = '';
       state.history.push({
         date: todayStr(),
-        questText: `${conquered.name} — the hoard reached ${conquered.goal.toLocaleString()}`,
+        questText: `${conquered.name} — savings reached ${conquered.goal.toLocaleString()}`,
         statTrained: 'int',
         type: 'treasury',
       });
@@ -1574,6 +1707,20 @@ export function markNoticed(id) {
   save();
 }
 
+// What a friend remembers of their free talks with him (src/ai/voices.js):
+// state.folk[id].talk = [ { date, you, them } ], oldest first, kept to the
+// last CONFIG.voices.memory exchanges. Absent = nothing yet (no saveVersion
+// bump). Only a neighbour he has met remembers.
+export function talkMemory(id) {
+  return state.folk?.[id]?.talk ?? [];
+}
+export function rememberTalk(id, you, them) {
+  if (!folkMet(id)) return;
+  const talk = [...talkMemory(id), { date: todayStr(), you, them }].slice(-CONFIG.voices.memory);
+  state.folk[id] = { ...state.folk[id], talk };
+  save();
+}
+
 // ---------- the thatcher's roof ----------
 
 // He new-lays the front slope of his own roof a course a day (CONFIG.folk.
@@ -1611,6 +1758,346 @@ export function recordRatKill() {
   save();
   emit('coins');
   return CONFIG.rewards.ratCoins;
+}
+
+// ---------- the roads, and Highstrand University ----------
+//
+// All of it optional (absent = none — no saveVersion bump), as the folk's are:
+//   travel   { at: 'hollin' | 'campus' } — where he was when the game was left;
+//            absent: at home in Brackenley. A load begins him where he was.
+//   horse    { bought: 'YYYY-MM-DD', name } — his horse, bought at Hollin Cross
+//   school   { enrolled, major, track: 'major' | 'gened' | 'undecided', done: { [lesson id]: date },
+//              resume: { lesson, step }, code: { [lesson id]: { [step]: { code, passed } } },
+//              notes: [{ id, lesson, at, prompt?, text }], asked: [{ lesson, q, a, at }],
+//              checks: { [lesson id]: { right, tries } } }
+
+export function whereAmI() {
+  return state.travel?.at ?? 'village';
+}
+
+export function setWhereAmI(at) {
+  if (at === 'village') delete state.travel;
+  else state.travel = { at };
+  save();
+  emit('travel');
+}
+
+export function ownsHorse() {
+  return !!state.horse;
+}
+
+export function horseName() {
+  const n = state.horse?.name;
+  return typeof n === 'string' && n ? n.slice(0, 20) : null;
+}
+
+// Bought from the dealer at Hollin Cross: coins only, and once. Lands in the
+// history as a purchase, as the chapwoman's wares do.
+export function buyHorse(name = '') {
+  if (state.horse) return { ok: false, why: 'owned' };
+  const price = CONFIG.travel.horse.price;
+  if (state.coins < price) return { ok: false, why: 'coins' };
+  state.coins -= price;
+  const n = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  state.horse = { bought: todayStr(), ...(n ? { name: n } : {}) };
+  state.history.push({ date: todayStr(), questText: `Bought a horse${n ? `, ${n},` : ''} at Hollin Cross`, statTrained: null, type: 'purchase' });
+  save();
+  emit('coins');
+  emit('shop');
+  return { ok: true };
+}
+
+export function school() {
+  return state.school ?? null;
+}
+
+function schoolBook() {
+  state.school ??= { enrolled: todayStr(), major: null, track: null };
+  return state.school;
+}
+
+// The counselor's register: a major chosen (an id from the catalogue), general
+// education, or not yet decided. Said again, it changes his choice.
+export function enroll({ major = null, track = major ? 'major' : 'gened' } = {}) {
+  const book = schoolBook();
+  book.major = major;
+  book.track = track;
+  save();
+  emit('school');
+}
+
+// the professors he has been introduced to (school.met: { [room id]: date })
+export function metProfessor(id) {
+  return !!state.school?.met?.[id];
+}
+
+export function meetProfessor(id) {
+  const book = schoolBook();
+  book.met ??= {};
+  if (book.met[id]) return false;
+  book.met[id] = todayStr();
+  save();
+  return true;
+}
+
+export function lessonDone(id) {
+  return !!state.school?.done?.[id];
+}
+
+export function lessonsDone() {
+  return Object.keys(state.school?.done ?? {});
+}
+
+// A lesson heard to its end. Returns true the first time.
+export function finishLesson(id) {
+  const book = schoolBook();
+  book.done ??= {};
+  const first = !book.done[id];
+  if (first) book.done[id] = todayStr();
+  if (book.resume?.lesson === id) delete book.resume;
+  save();
+  emit('school');
+  return first;
+}
+
+// where he left a lesson, to pick it up again (one at a time)
+export function resumeAt(id) {
+  const r = state.school?.resume;
+  return r && r.lesson === id ? r.step : 0;
+}
+
+export function keepPlace(id, step) {
+  const book = schoolBook();
+  book.resume = { lesson: id, step };
+  save();
+}
+
+// his code on the slate, kept as he types (and whether it passed)
+export function savedCode(id, step) {
+  return state.school?.code?.[id]?.[step] ?? null;
+}
+
+export function keepCode(id, step, code, passed = false) {
+  const book = schoolBook();
+  book.code ??= {};
+  book.code[id] ??= {};
+  const was = book.code[id][step];
+  book.code[id][step] = { code: String(code).slice(0, 20000), passed: passed || !!was?.passed };
+  save();
+}
+
+// a quick question's tally for the lesson: right first time, and how many asked
+export function tallyCheck(id, rightFirst) {
+  const book = schoolBook();
+  book.checks ??= {};
+  const t = (book.checks[id] ??= { right: 0, tries: 0 });
+  t.tries += 1;
+  if (rightFirst) t.right += 1;
+  save();
+}
+
+// ---------- the notebook ----------
+
+export function notes() {
+  return state.school?.notes ?? [];
+}
+
+export function addNote({ lesson = null, prompt = '', text }) {
+  const t = String(text ?? '').trim();
+  if (!t) return null;
+  const book = schoolBook();
+  book.notes ??= [];
+  const note = { id: `n${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`, lesson, at: new Date().toISOString(), text: t.slice(0, 4000), ...(prompt ? { prompt } : {}) };
+  book.notes.push(note);
+  save();
+  emit('notes');
+  return note;
+}
+
+export function editNote(id, text) {
+  const n = notes().find((x) => x.id === id);
+  if (!n) return false;
+  const t = String(text ?? '').trim();
+  if (!t) return removeNote(id);
+  n.text = t.slice(0, 4000);
+  save();
+  emit('notes');
+  return true;
+}
+
+export function removeNote(id) {
+  const book = state.school;
+  if (!book?.notes) return false;
+  const i = book.notes.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  book.notes.splice(i, 1);
+  save();
+  emit('notes');
+  return true;
+}
+
+// the questions he asked and the answers given, kept for the notebook (the last hundred)
+export function keepQuestion({ lesson = null, q, a }) {
+  const book = schoolBook();
+  book.asked ??= [];
+  book.asked.push({ lesson, q: String(q).slice(0, 1000), a: String(a).slice(0, 4000), at: new Date().toISOString() });
+  if (book.asked.length > 100) book.asked.splice(0, book.asked.length - 100);
+  save();
+  emit('notes');
+}
+
+export function askedQuestions() {
+  return state.school?.asked ?? [];
+}
+
+// ---------- the library (papers, the computers' drafts, the study carrels) ----------
+//
+// The Library under the Falls at Highstrand (src/school/library.js). All of it
+// optional (absent = none — no saveVersion bump):
+//   papers   [PAPER, …]  what he has printed and taken from the printers' tray, oldest
+//            first, the newest PAPERS_KEPT kept. A PAPER is plain data that stands alone
+//            (src/school/papers.js has its shape and why): { id, kind: 'code' | 'page' |
+//            'notes' | 'chapter', title, body, lang?: 'js' | 'web', author, printedAt, where }
+//   library  { drafts: [{ id, name, lang: 'js' | 'web', code, at }],   the computers' drafts
+//              open: draft id,                                         the one last worked on
+//              study: { cards: { [card id]: { box, due, seen, right, miss } },  the carrels'
+//                       sessions, last } }                             spaced review (study.js)
+
+const PAPERS_KEPT = 60;
+const DRAFTS_KEPT = 20;
+const DRAFT_CODE_MAX = 20000;
+// ⚠ the same as src/school/papers.js: PAPER_KINDS, PAPER_TITLE_MAX, PAPER_BODY_MAX
+const PAPER_SHAPE = { kinds: ['code', 'page', 'notes', 'chapter'], titleMax: 80, bodyMax: 40000 };
+
+export function papers() {
+  return state.papers ?? [];
+}
+
+// A paper taken from the tray (or, one day, handed to him by another player):
+// its shape checked and tidied, an id and a time given if it has none (or an
+// id already in his papers), kept, and the oldest let go past PAPERS_KEPT.
+// Returns the paper as kept, or null if it is no paper at all.
+export function addPaper(p) {
+  if (!p || typeof p !== 'object' || !PAPER_SHAPE.kinds.includes(p.kind)) return null;
+  const list = (state.papers ??= []);
+  const taken = (id) => list.some((x) => x.id === id);
+  const at = new Date(p.printedAt);
+  const paper = {
+    id: typeof p.id === 'string' && /^[\w-]{1,40}$/.test(p.id) && !taken(p.id) ? p.id : `p${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
+    kind: p.kind,
+    title: String(p.title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax) || 'A paper',
+    body: String(p.body ?? '').slice(0, PAPER_SHAPE.bodyMax),
+    ...(p.kind === 'code' ? { lang: p.lang === 'web' ? 'web' : 'js' } : {}),
+    author: typeof p.author === 'string' && p.author.trim() ? p.author.trim().slice(0, 40) : null,
+    printedAt: Number.isNaN(at.getTime()) ? new Date().toISOString() : at.toISOString(),
+    where: typeof p.where === 'string' && p.where.trim() ? p.where.trim().slice(0, 60) : 'Highstrand Library',
+  };
+  list.push(paper);
+  if (list.length > PAPERS_KEPT) list.splice(0, list.length - PAPERS_KEPT);
+  save();
+  emit('papers');
+  return paper;
+}
+
+export function removePaper(id) {
+  const list = state.papers;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  save();
+  emit('papers');
+  return true;
+}
+
+export function renamePaper(id, title) {
+  const p = papers().find((x) => x.id === id);
+  const t = String(title ?? '').replace(/\s+/g, ' ').trim().slice(0, PAPER_SHAPE.titleMax);
+  if (!p || !t) return false;
+  p.title = t;
+  save();
+  emit('papers');
+  return true;
+}
+
+function libraryBook() {
+  state.library ??= {};
+  return state.library;
+}
+
+// the computers' drafts, as he left them
+export function drafts() {
+  return state.library?.drafts ?? [];
+}
+
+// A draft written or changed: a new one when it has no id (or an id not kept),
+// else that one. Returns the draft as kept (null when the drafts are full).
+export function keepDraft({ id = null, name, lang, code }) {
+  const book = libraryBook();
+  const list = (book.drafts ??= []);
+  let d = id ? list.find((x) => x.id === id) : null;
+  if (!d) {
+    if (list.length >= DRAFTS_KEPT) return null;
+    d = { id: `d${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}` };
+    list.push(d);
+  }
+  if (name !== undefined) d.name = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) || d.name || 'Untitled';
+  d.name ??= 'Untitled';
+  if (lang !== undefined || !d.lang) d.lang = lang === 'web' ? 'web' : 'js';
+  if (code !== undefined || d.code === undefined) d.code = String(code ?? '').slice(0, DRAFT_CODE_MAX);
+  d.at = new Date().toISOString();
+  save();
+  return d;
+}
+
+export function removeDraft(id) {
+  const list = state.library?.drafts;
+  const i = list ? list.findIndex((x) => x.id === id) : -1;
+  if (i < 0) return false;
+  list.splice(i, 1);
+  if (state.library.open === id) delete state.library.open;
+  save();
+  return true;
+}
+
+export const draftsFull = () => drafts().length >= DRAFTS_KEPT;
+
+// the draft last worked on (the computer opens on it)
+export function openDraftId() {
+  return state.library?.open ?? null;
+}
+
+export function setOpenDraft(id) {
+  const book = libraryBook();
+  if (id) book.open = id;
+  else delete book.open;
+  save();
+}
+
+// the carrels' spaced review: each card's box and when it is due again
+export function studyProgress() {
+  return state.library?.study?.cards ?? {};
+}
+
+export function keepCard(id, entry) {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.cards ??= {};
+  book.study.cards[id] = entry;
+  save();
+}
+
+// a sitting finished (counted, for the carrel's word on how it goes)
+export function studySessionDone() {
+  const book = libraryBook();
+  book.study ??= {};
+  book.study.sessions = (book.study.sessions ?? 0) + 1;
+  book.study.last = todayStr();
+  save();
+  emit('library');
+}
+
+export function studySessions() {
+  return state.library?.study?.sessions ?? 0;
 }
 
 // ---------- the Proving Ground (the test world, ?test=1) ----------

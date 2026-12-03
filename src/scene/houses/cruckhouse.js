@@ -110,7 +110,7 @@ function rootingPig(g, hide) {
 export default {
   id: 'cruckhouse',
   name: 'The cruck house',
-  note: 'The cruck house — great curved oaks meet in each gable end, and a pig roots for windfalls under the fruit trees.',
+  note: 'The cruck house — great curved oak beams (crucks) meet in each gable end, and a pig roots for fallen fruit under the trees.',
   build(c) {
     c.shell({ eave: 1.75, pitch: 52, walls: 'daub', wash: WASH.daub, frame: 'cruck', timber: OAK, roof: 'gable', thatch: 'straw', moss: 4 });
     const door = c.plot.door[1];

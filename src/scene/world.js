@@ -255,13 +255,7 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // the peg rack by the door: looks[tier] is the look of the weapon hanging
   // on that tier's pegs, or null for empty pegs. main.js keeps it in step.
   function setRackWeapons(looks) {
-    hovel.rack.forEach((slot, tier) => {
-      const look = looks[tier];
-      slot.group.visible = !!look;
-      if (!look) return;
-      slot.hang.scale.set(...look.scale);
-      slot.shaft.material = new THREE.MeshLambertMaterial({ color: look.color, flatShading: true });
-    });
+    hovel.rack.forEach((slot, tier) => (slot.group.visible = !!looks[tier]));
   }
 
   // The vow candle on the shelf (src/ui/vow.js): `left` is how much of it is
@@ -406,7 +400,24 @@ export function buildWorld(scene, market = 'clock', skyClock, cartClock = () => 
   // this every slice of the loop): the hearth, the wind, and the sky — its
   // slow turning, its clouds, the shadow box centred on the player.
   let hearthT = 0;
+  // the hens (a home upgrade): each pecks at the ground now and then, a few
+  // quick dips of the head, and turns slowly about as she scratches
+  let henClock = 0;
+  const henTurns = hovel.henBirds.map((b) => b.hen.rotation.y);
+  function stepHens(dt) {
+    if (!homeUpgrades.hens.visible) return;
+    henClock += dt;
+    hovel.henBirds.forEach((b, i) => {
+      const t = henClock + b.seed * 3;
+      const cycle = t % (4.5 + b.seed);
+      const peck = cycle < 1.2 ? Math.max(0, Math.sin(cycle * Math.PI * 2.5)) : 0;
+      b.head.rotation.x = 1.1 * peck;
+      b.hen.rotation.y = henTurns[i] + 0.7 * Math.sin(t * 0.23) + 0.3 * Math.sin(t * 0.61);
+    });
+  }
+
   function update(dt, playerPos, camera) {
+    stepHens(dt);
     // the wayside house's windows: lit while either of them is up, dark once he is abed and she asleep
     village.setGlow('wayside', clerkwife.asleep() ? clerkGlow : 1);
     // the hearth indoors: a small unsteady flame and the glow it throws

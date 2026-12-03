@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mesh, bake, makeRng, tone, raggedCone } from './meshUtils.js';
 import { glowSprite } from './sprites.js';
+import { weaponModel } from '../player/playerMesh.js';
 import {
   WOOD_DARK, WOOD, WOOD_PALE, THATCH, THATCH_DARK, STONE, STONE_DARK, STRAW, PARCHMENT, PAGE, LEATHER, DAUB, IRON, INK, ROPE,
   box, cyl, thatchRoof, gableGeometry, boards, footing, scribble, sack, villagerHead, villagerArm, villagerRobe,
@@ -31,7 +32,7 @@ export const HOVEL = {
   chest: { x0: -1.28, x1: -0.62, z0: -1.21, z1: -0.79, lidHinge: 0.23, openAngle: -1.7 }, // lid swings up off its back edge
   table: { x: 1.0, z: 0.95, r: 0.5 },
   ledger: { x: 0.85, z: -1.1 }, // where you stand to read the sleep ledger
-  rack: { z: 0.26, pegY: 1.62, slots: [-0.15, 0, 0.15] }, // the peg rack on the +x wall between the door and the window; a slot per weapon tier
+  rack: { z: 0.25, pegY: 1.62, slots: [-0.2, -0.1, 0, 0.1, 0.2] }, // the peg rack on the +x wall between the door and the window; a slot per weapon tier (playerMesh.js WEAPON_LOOKS)
   // the vow candle, a tallow dip in a clay dish at the pot shelf's end (src/ui/vow.js):
   // where it stands, how tall it is whole, and where its E is measured from (the floor before it)
   candle: { x: 0.27, y: 1.305, z: -1.16, height: 0.14, reach: { x: 0.5, z: -0.85, radius: 0.55 } }, // (kept out of reach of the wake spot, where E is the cot, and of the chest's corner at (-0.2, -0.95), where E is the chest)
@@ -240,10 +241,38 @@ export function buildHovel() {
   g.add(garden);
 
   const inside = furnish(g, rng);
-  const upgrades = { door: doorPaint, window: glassWindow, lantern, garden, ...inside.upgrades };
+  // 'hens': two brown hens scratching about the garden side of the hovel.
+  // Each is a Group with its head on a pivot of its own; world.js makes them
+  // peck and turn (they keep no colliders: a man steps over a hen).
+  const hens = new THREE.Group();
+  const henBirds = [[0.7, 2.3, 0.6], [-1.55, 2.15, 2.4]].map(([x, z, ry], i) => {
+    const hen = new THREE.Group();
+    hen.position.set(x, 0, z);
+    hen.rotation.y = ry;
+    const FEATHER = i ? 0x7a4a26 : 0x9a6436;
+    const body = mesh(new THREE.SphereGeometry(0.085, 7, 5), FEATHER, { y: 0.14 });
+    body.scale.set(0.85, 0.9, 1.25);
+    hen.add(body);
+    hen.add(mesh(box(0.06, 0.11, 0.07), tone(FEATHER, 0.75), { y: 0.2, z: -0.1, rx: -0.5 })); // the tail, cocked up
+    hen.add(mesh(box(0.13, 0.05, 0.12), tone(FEATHER, 0.85), { y: 0.15, z: -0.01, shadow: false })); // folded wings
+    for (const lx of [-0.03, 0.03]) hen.add(mesh(cyl(0.008, 0.008, 0.08, 4), 0xd9a83a, { x: lx, y: 0.04, z: 0.01, shadow: false }));
+    const head = new THREE.Group();
+    head.position.set(0, 0.2, 0.08);
+    head.add(mesh(new THREE.SphereGeometry(0.04, 6, 4), FEATHER, { y: 0.03, z: 0.02 }));
+    head.add(mesh(box(0.012, 0.035, 0.04), 0xb8322a, { y: 0.07, z: 0.02, shadow: false })); // the comb
+    head.add(mesh(new THREE.ConeGeometry(0.012, 0.03, 4), 0xd9a83a, { y: 0.03, z: 0.065, rx: Math.PI / 2, shadow: false })); // the beak
+    head.add(mesh(box(0.012, 0.025, 0.012), 0xb8322a, { y: 0.0, z: 0.05, shadow: false })); // the wattle
+    hen.add(head);
+    hens.add(hen);
+    return { hen, head, seed: i * 2.7 + 1.1 };
+  });
+  hens.visible = false;
+  g.add(hens);
+
+  const upgrades = { door: doorPaint, window: glassWindow, lantern, garden, hens, ...inside.upgrades };
 
   bake(g);
-  return { group: g, doorPivot, chestLid: inside.chestLid, rack: inside.rack, candle: inside.candle, upgrades, hearth: inside.hearth, windowGlow: opening, windowLight: inside.windowLight };
+  return { group: g, doorPivot, chestLid: inside.chestLid, rack: inside.rack, candle: inside.candle, upgrades, henBirds, hearth: inside.hearth, windowGlow: opening, windowLight: inside.windowLight };
 }
 
 // One-room medieval peasant interior: straw cot, open hearth with a pot over
@@ -425,27 +454,28 @@ function furnish(g, rng) {
 
   // the peg rack by the door, where every weapon not in hand hangs: a plank
   // on the wall, a fork of two pegs for each weapon (the stick, the cudgel,
-  // the quarterstaff, side by side), a cleat below. Each hanging weapon is
-  // its own Group, shown while it is on its pegs; main.js gives each the look
-  // of its tier (setRackWeapons in world.js).
+  // the quarterstaff, the sword and the mace, side by side), a cleat below.
+  // Each hanging weapon is its own Group, built as the hand builds it
+  // (playerMesh.js weaponModel) and shown while it is on its pegs (setRackWeapons
+  // in world.js). The sword hangs with its cross out from the wall: across it
+  // would reach over its neighbours.
   const rz = H.rack.z;
-  add(box(0.035, 1.3, 0.46), WOOD_DARK, { x: 1.56, y: 1.07, z: rz });
-  add(box(0.1, 0.05, 0.42), WOOD_PALE, { x: 1.51, y: 0.42, z: rz }); // the cleat beneath them, below even the staff's foot
-  const rackSlots = H.rack.slots.map((dz) => {
-    for (const side of [-0.045, 0.045]) {
-      add(box(0.16, 0.035, 0.03), WOOD_PALE, { x: 1.48, y: H.rack.pegY, z: rz + dz + side, rz: 0.25 });
+  add(box(0.035, 1.3, 0.5), WOOD_DARK, { x: 1.56, y: 1.07, z: rz });
+  add(box(0.1, 0.05, 0.46), WOOD_PALE, { x: 1.51, y: 0.42, z: rz }); // the cleat beneath them, below even the staff's foot
+  const rackSlots = H.rack.slots.map((dz, tier) => {
+    for (const side of [-0.035, 0.035]) {
+      add(box(0.16, 0.035, 0.024), WOOD_PALE, { x: 1.48, y: H.rack.pegY, z: rz + dz + side, rz: 0.25 });
     }
     const group = new THREE.Group();
     group.position.set(1.47, H.rack.pegY + 0.04, rz + dz);
-    const hang = new THREE.Group(); // scaled to the weapon's size; its top stays on the pegs
-    hang.add(mesh(cyl(0.039, 0.039, 0.17), LEATHER, { y: -0.12, keep: true })); // the leather wrap
-    const shaft = mesh(cyl(0.036, 0.028, 0.75), 0x7a5a35, { y: -0.375, keep: true });
-    hang.add(shaft);
-    group.add(hang);
+    const model = weaponModel(tier);
+    model.group.position.y = -model.top; // its butt on the pegs
+    if (tier === 3) model.group.rotation.y = Math.PI / 2;
+    group.add(model.group);
     group.rotation.z = 0.06; // leaning back to the wall
     group.visible = false;
     g.add(group);
-    return { group, hang, shaft };
+    return { group };
   });
 
   // ---- interior shop upgrades, hidden until bought ----
@@ -470,7 +500,55 @@ function furnish(g, rng) {
   trophy.visible = false;
   g.add(trophy);
 
-  return { upgrades: { rug, trophy }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
+  // 'bolster': a goose-down bolster in striped ticking across the cot's head,
+  // and a woad-blue coverlet over the blanket
+  const bolster = new THREE.Group();
+  {
+    const bx = H.bed.x;
+    const bz = H.bed.z;
+    bolster.add(mesh(cyl(0.085, 0.085, 0.76, 8), 0xe6dcc0, { x: bx, y: 0.55, z: bz - 0.55, rz: Math.PI / 2 }));
+    for (const dx of [-0.24, -0.08, 0.08, 0.24]) {
+      bolster.add(mesh(cyl(0.087, 0.087, 0.03, 8), 0x5b6f8c, { x: bx + dx, y: 0.55, z: bz - 0.55, rz: Math.PI / 2, shadow: false }));
+    }
+    bolster.add(mesh(box(0.86, 0.035, 0.9), 0x4a6688, { x: bx, y: 0.505, z: bz + 0.25 }));
+    bolster.add(mesh(box(0.86, 0.038, 0.1), 0xd8cfb4, { x: bx, y: 0.507, z: bz - 0.17, shadow: false })); // its linen edge turned back
+  }
+  bolster.visible = false;
+  g.add(bolster);
+
+  // 'cloth': a painted cloth on the +z wall over the cot's foot — linen
+  // painted with a hunt in the greenwood: trees, a hart, a huntsman, a border
+  const cloth = new THREE.Group();
+  {
+    const cz = 1.315; // just proud of the +z wall's inner face
+    const cx = -0.35;
+    const cy = 1.2;
+    const paint = (w, h, color, x, y, opts = {}) =>
+      cloth.add(mesh(box(w, h, 0.006), color, { x: cx + x, y: cy + y, z: cz - 0.006 - (opts.lift ?? 0), rz: opts.rz ?? 0, shadow: false }));
+    cloth.add(mesh(box(1.02, 0.64, 0.012), 0xd9c79c, { x: cx, y: cy, z: cz, shadow: false })); // the linen
+    cloth.add(mesh(cyl(0.018, 0.018, 1.12, 6), WOOD_DARK, { x: cx, y: cy + 0.34, z: cz - 0.02, rz: Math.PI / 2 })); // the rod it hangs from
+    for (const y of [0.29, -0.29]) paint(1.0, 0.05, 0x8a3a2a, 0, y); // the border, madder red
+    for (const x of [0.48, -0.48]) paint(0.05, 0.62, 0x8a3a2a, x, 0);
+    paint(0.92, 0.1, 0x6f7a3e, 0, -0.2); // the greensward
+    for (const [x, h] of [[-0.36, 0.34], [-0.22, 0.26], [0.3, 0.32], [0.4, 0.24]]) {
+      paint(0.03, h * 0.5, 0x4f3a25, x, -0.15 + h * 0.25, { lift: 0.001 }); // a trunk
+      paint(h * 0.45, h * 0.55, 0x3f5a2e, x, -0.06 + h * 0.5, { lift: 0.002, rz: Math.PI / 4 }); // its crown, a lozenge
+    }
+    paint(0.18, 0.08, 0x8a5a32, 0.05, -0.04, { lift: 0.001 }); // the hart's body
+    paint(0.035, 0.1, 0x8a5a32, 0.15, 0.03, { lift: 0.001, rz: -0.3 }); // its neck
+    paint(0.05, 0.035, 0x8a5a32, 0.17, 0.08, { lift: 0.001 }); // its head
+    paint(0.012, 0.08, 0x4f3a25, 0.16, 0.13, { lift: 0.002, rz: 0.4 }); // antlers
+    paint(0.012, 0.08, 0x4f3a25, 0.19, 0.13, { lift: 0.002, rz: -0.4 });
+    for (const x of [-0.02, 0.02, 0.09, 0.12]) paint(0.015, 0.08, 0x6e4426, x, -0.11, { lift: 0.001 }); // legs
+    paint(0.05, 0.12, 0x4a6688, -0.14, -0.06, { lift: 0.001 }); // the huntsman, in blue
+    paint(0.035, 0.035, 0xd9a877, -0.14, 0.02, { lift: 0.001 }); // his face
+    paint(0.008, 0.2, 0x4f3a25, -0.09, -0.04, { lift: 0.002, rz: 0.15 }); // his bow
+    paint(0.06, 0.04, 0xc9a25a, 0.0, 0.2, { lift: 0.001 }); // a gold sun
+  }
+  cloth.visible = false;
+  g.add(cloth);
+
+  return { upgrades: { rug, trophy, bolster, cloth }, hearth: { flames, glow, halo }, chestLid, rack: rackSlots, candle, windowLight: daylight };
 }
 
 export function buildQuestBoard() {

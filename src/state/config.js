@@ -31,6 +31,7 @@ export const CONFIG = {
 
   quests: {
     dailyMax: 5, // deeds the board will take in one day; each pays the daily reward in full
+    calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
   },
 
   stamina: {
@@ -66,14 +67,24 @@ export const CONFIG = {
     opens: 8, // 8 AM
     closes: 17, // 5 PM
     pace: 1.2, // how fast she and the mule walk the road, units a second (he walks 4.2)
+    // Her stock turns over day by day (src/state/stock.js): bread every day,
+    // and of everything else a share, so that each ware comes round once in
+    // every `rotation` days. ?stock=all (and the test world's `stock all`)
+    // has her carry everything.
+    always: ['loaf'],
+    rotation: 3,
     items: [
       // wares for the hand (gear; damage/reach read by main.js)
-      { id: 'cudgel', name: 'an oaken cudgel', flavor: 'Twice the argument of a stick.',
+      { id: 'cudgel', name: 'an oak cudgel', flavor: 'Twice the argument of a stick.',
         price: 300, category: 'hand', once: true, damage: 2, tier: 1 },
       { id: 'quarterstaff', name: 'a quarterstaff', flavor: 'Six feet of persuasion, squire-trained.',
         price: 1000, category: 'hand', once: true, damage: 3, reach: 0.25, tier: 2, minRank: 'Squire' },
+      { id: 'sword', name: 'an arming sword', flavor: 'A knight’s blade, forged by the smith in town and carried here in sacking.',
+        price: 2500, category: 'hand', once: true, damage: 4, reach: 0.3, tier: 3, minRank: 'Knight' },
+      { id: 'mace', name: 'a flanged mace', flavor: 'Iron and brass. A lord carries it as a sign that his word holds.',
+        price: 5000, category: 'hand', once: true, damage: 5, reach: 0.1, tier: 4, minRank: 'Lord' },
       // wares for the home (visible hovel upgrades)
-      { id: 'rug', name: 'a wool rug', flavor: 'Dyed madder red. The floor forgives.',
+      { id: 'rug', name: 'a wool rug', flavor: 'Dyed deep red with madder root. The floor forgives.',
         price: 250, category: 'home', once: true },
       { id: 'door', name: 'door paint', flavor: 'A door the color of oxblood says someone lives here on purpose.',
         price: 300, category: 'home', once: true },
@@ -81,10 +92,16 @@ export const CONFIG = {
         price: 400, category: 'home', once: true },
       { id: 'garden', name: 'a garden plot', flavor: 'Seed, string, and somewhere for the mornings to go.',
         price: 600, category: 'home', once: true },
+      { id: 'bolster', name: 'a feather bolster', flavor: 'Goose down in striped linen, and a blue coverlet besides. Your back will thank you.',
+        price: 350, category: 'home', once: true },
+      { id: 'hens', name: 'a pair of hens', flavor: 'Two brown hens to scratch about your door. They come with opinions.',
+        price: 400, category: 'home', once: true },
+      { id: 'cloth', name: 'a painted cloth', flavor: 'Linen painted with a hunt in the greenwood, to hang on your wall.',
+        price: 500, category: 'home', once: true },
       // small comforts
-      { id: 'loaf', name: 'a hearty loaf', flavor: 'Warm bread mends what the road takes.',
+      { id: 'loaf', name: 'a hearty loaf', flavor: 'Warm bread heals what the road takes out of you.',
         price: 10, category: 'comforts', once: false },
-      { id: 'trophy', name: 'a mounted rat', flavor: 'Proof of bounties past, stuffed and staring.',
+      { id: 'trophy', name: 'a mounted rat', flavor: 'Proof of past bounties, stuffed and staring.',
         price: 60, category: 'comforts', once: true },
       { id: 'lantern', name: 'a candle lantern', flavor: 'A little light for the doorpost.',
         price: 120, category: 'comforts', once: true },
@@ -96,16 +113,42 @@ export const CONFIG = {
   // heal, wounded only). Still the sacred rule — bread mends HP, nothing more.
   chest: {
     larderCap: 6, // loaves the chest can keep at once
-    stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let thee down. It has never impressed anyone either.' },
+    stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let you down. It has never impressed anyone either.' },
   },
 
-  // The Sage: AI judgment of which virtue a completed deed trained (the
-  // Anthropic API — his key is granted in the Tome and lives OUTSIDE the save).
-  // Every failure path falls back to the manual virtue picker.
+  // The Sage: AI judgment of which virtue a deed trains (the Anthropic API —
+  // his key is granted in the Tome and lives OUTSIDE the save). He names a
+  // daily deed's virtue when it is set on the calendar (its colour), and a
+  // bounty's or a campaign's when it is completed. Every failure path falls
+  // back to the player's own choice.
   sage: {
-    model: 'claude-haiku-5-5', // any Claude model id works; haiku is the thrifty choice — a one-word verdict needs no Opus
-    maxTokens: 16,
-    timeoutMs: 8000, // past this the manual picker takes over
+    model: 'claude-haiku-5-5', // haiku is the thrifty choice — a one-word verdict needs no Opus
+    // The owner's limit (2026-12-02): a judgment is asked only while it costs
+    // under this many CENTS ($0.00005). Priced before asking, reckoned high
+    // (src/ai/sage.js estimateCents): at most ~0.003¢ for a deed of 120 letters.
+    maxCents: 0.005,
+    price: { input: 0.1, output: 0.5 }, // dollars a million tokens — Haiku 5.5's; change them with the model
+    thinking: { type: 'disabled' }, // thinking is paid as output; a sort needs none (null for a model that refuses 'disabled')
+    maxTokens: 8, // "ath inf" is three or four tokens
+    timeoutMs: 8000, // past this the player chooses
+  },
+
+  // The neighbours' own words (src/ai/voices.js): Mabel, Agnes and Roger talk
+  // freely with him — he types, they answer in character — under the sage's
+  // key. Every reply is priced before it is asked (as the sage's judgments
+  // are) and the day's replies are counted on the device, so a talk can never
+  // run up a bill: at Haiku's prices a reply is about 0.03¢.
+  voices: {
+    model: 'claude-haiku-5-5',
+    price: { input: 0.1, output: 0.5 }, // dollars a million tokens — change them with the model
+    thinking: { type: 'disabled' }, // a reply of a sentence or three needs no thinking (paid as output)
+    maxTokens: 160, // a reply is 1–3 short sentences; this is its ceiling
+    maxCents: 0.1, // a reply that would cost this much or more ($0.001) is never asked
+    perDay: 60, // replies a day, all the neighbours together (the device's count) — at most ~6¢ a day
+    turns: 10, // things he may say in one talk before they get back to their work
+    memory: 12, // exchanges each one remembers of earlier talks (kept in the save)
+    maxSaid: 200, // letters he may type in one go
+    timeoutMs: 15000, // past this they lose the thread, and the written words carry on
   },
 
   // The Chronicler: one short weekly entry of medieval prose from the ledgers
@@ -113,8 +156,42 @@ export const CONFIG = {
   // after boot — prose gets more room and more patience than a verdict.
   chronicler: {
     model: 'claude-haiku-5-5',
+    thinking: { type: 'disabled' }, // Haiku 5.5 thinks unless told not to, and would spend the 400 on it
     maxTokens: 400,
     timeoutMs: 30000, // off the critical path; a later load is the retry
+  },
+
+  // The professors of Highstrand University, when he asks them something
+  // (src/ai/teacher.js): under the Sage's key. A question is worth a good
+  // answer, so it goes to Sonnet 5.5 at medium effort (the owner's choice,
+  // 2026-12-02) — about a cent an answer (the cost of each is shown in the
+  // classroom). Sonnet 5.5 thinks before it answers unless told otherwise
+  // (adaptive thinking, its default), and the thinking is paid as output and
+  // counts toward maxTokens. For a fraction of the cost: model
+  // 'claude-haiku-5-5', price { input: 0.1, output: 0.5 }, effort 'low'.
+  teacher: {
+    model: 'claude-sonnet-5-5',
+    effort: 'medium', // how hard it thinks before answering (low · medium · high)
+    fallbacks: true, // a refused question is re-asked on the model the API picks for it
+    price: { input: 2, output: 10 }, // dollars a million tokens — Sonnet 5.5's; change them with the model
+    maxTokens: 4000, // the thinking and the answer together (only what is used is paid); answers are asked to be short
+    timeoutMs: 45000,
+  },
+
+  // The roads of the kingdom (src/ui/journey.js): the places he can go now —
+  // Brackenley, Hollin Cross (the market town to the east, where the horse
+  // dealer is) and Highstrand University on the summit of the Grimfells, by
+  // the road north from Hollin Cross along the west shore of the lake. A
+  // journey is a few seconds on the map, on foot or on horseback; a horse is
+  // the fastest way (the owner, 2026-12-02), bought from the dealer at Hollin
+  // Cross. Coins buy the horse — comfort, never virtue (the sacred rule).
+  travel: {
+    horse: { price: 150 },
+    // seconds the journey takes, each way, on foot and riding
+    seconds: {
+      'village-hollin': { walk: 8, ride: 3.5 },
+      'hollin-campus': { walk: 22, ride: 7 },
+    },
   },
 
   // Mouse feel: camera radians per counted mouse pixel. The chosen feel is a
@@ -173,6 +250,37 @@ export const CONFIG = {
     sitSeat: 1.45, // where he settles from the fire's middle; nearer than this and he shuffles back
     sitDown: 0.9, // seconds to lower himself to the ground
     sitUp: 0.45, // seconds to get back on his feet
+  },
+
+  // Water (the university's pond under its waterfall, and its stream): how he
+  // wades, swims, ducks under, dives and climbs out (src/player/player.js —
+  // player.waterAt names the surface; the village has none). Swimming costs no
+  // stamina and has no swing in it. Depths are of the water about his feet;
+  // speeds are units a second.
+  swim: {
+    wadeDepth: 0.25, // deeper than this about his feet he is wading: slowed, splashing underfoot, no roll
+    swimDepth: 1.1, // ...and deeper than this he swims
+    standDepth: 0.95, // swimming, he finds his feet once it is this shallow again
+    wadeMult: 0.5, // his pace at the deepest wading, as a share of the land's (shin-deep costs little)
+    float: 1.15, // treading water: his feet this far under the surface, head and shoulders out
+    speed: 1.9, // the breaststroke
+    fastSpeed: 3.0, // the crawl (Shift)
+    accel: 3.2, // how fast a stroke gathers pace (units a second, each second)
+    brake: 1.8, // ...and how slowly the water takes it away again: he glides
+    turn: 2.4, // how fast he comes round in the water (rad a second) — gentler than on land
+    strokeTime: 1.25, // seconds one breaststroke takes
+    crawlTime: 1.0, // seconds both arms of the crawl take
+    treadTime: 1.9, // seconds one sweep of treading water takes
+    surge: 0.3, // how much each breaststroke's kick and pull push him on, and the glide lets him slow
+    underDepth: 1.0, // ducked under (hold C): this much further down than treading water
+    underMax: 6, // seconds he can stay under before he must come up for air
+    hoistReach: 0.9, // Space swimming: a ledge or step this high above the surface, just ahead, is climbed out onto
+    hoistTime: 0.75, // seconds the climb out takes
+    entryDepth: 1.0, // a fall into water shallower than this lands on the bottom (with a splash); deeper, he goes in
+    diveHeight: 2.5, // falling from higher than this above deep water, he turns head first
+    diveFromLedge: 0.6, // ...or leaping (Space) toward water from a ledge this high above it
+    diveDepth: 1.6, // the water must be this deep where he will come down for him to dive into it
+    plunge: { base: 0.3, perSpeed: 0.13, max: 3.2 }, // how far under a fall takes him: base + perSpeed × his speed, at most max (never through the bottom)
   },
 
   dummy: {

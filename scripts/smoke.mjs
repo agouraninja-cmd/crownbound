@@ -36,12 +36,20 @@ const DAY = `${NOON}&intro=0`;
 // Where the software renderer keeps the page busy without a pause (a cloud
 // container at ~3fps), the browser never declares the network idle at all.
 const WAIT = process.env.SMOKE_WAIT || 'networkidle2';
+const WINDOWS = process.platform === 'win32';
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
   shell: true,
   stdio: 'ignore',
+  detached: !WINDOWS, // (elsewhere: its own process group, so the whole of it can be stopped)
 });
-const killServer = () =>
-  spawn('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+const killServer = () => {
+  if (WINDOWS) return spawn('taskkill', ['/PID', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    // already gone
+  }
+};
 
 async function waitForServer() {
   for (let i = 0; i < 60; i++) {
@@ -112,6 +120,29 @@ try {
       return !p.classList.contains('hidden') && p.textContent.length > 0;
     }, { timeout: 4000 }).catch(() => {});
     return page.evaluate(el);
+  };
+
+  // The Quest Board's calendar (The Calendar, 2026-12-02): a daily deed is set
+  // at an hour, its virtue named (no sage on a page unless the scenario
+  // appoints one), and is marked done from its open box.
+  // Words are put in the boxes whole, not typed (at ~3 frames a second a typed
+  // deed takes a minute and more); the boxes' typing is tried in `quests`.
+  const fill = (sel, text) =>
+    page.$eval(sel, (el, v) => {
+      el.value = v;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }, text);
+  const setDeed = async (text, { hour = 9, virtues = ['ath'], where = '' } = {}) => {
+    await page.click(`[data-cal-add="${hour}"]`);
+    await fill('[data-cal-text]', text);
+    if (where) await fill('[data-cal-where]', where);
+    for (const k of virtues) await page.click(`[data-cal-pick="${k}"]`);
+    await page.click('[data-cal-set]');
+  };
+  const completeDeed = async (i, virtues = []) => {
+    await page.click(`[data-deed="${i}"]`);
+    for (const k of virtues) await page.click(`[data-deed-detail="${i}"] [data-deed-virtue="${k}"]`);
+    await page.click(`[data-deed-detail="${i}"] [data-complete]`);
   };
 
   // optional scenario hook, e.g. node scripts/smoke.mjs aerial
@@ -329,21 +360,27 @@ try {
         if (!url.includes('api.anthropic.com')) return realFetch(input, init);
         const bodyText = init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '');
         const req = JSON.parse(bodyText);
+        window.__sageCalls = (window.__sageCalls ?? 0) + 1;
+        window.__sageReq = req;
         const deed = String(req.messages?.[0]?.content ?? '');
         let verdict = 'wis';
         if (deed.includes('tennis')) verdict = 'ath';
         if (deed.includes('client')) verdict = 'ath inf';
         if (deed.includes('garble')) verdict = 'the moon knows no virtue';
+        // what a judgment truly costs is read from the usage: 200 + 4 tokens is
+        // (200 × $0.10 + 4 × $0.50) a million = 0.0022¢; a "costly" one comes back at 600
+        const usage = { input_tokens: deed.includes('costly') ? 600 : 200, output_tokens: 4 };
         return new Response(
           JSON.stringify({
             id: 'msg_smoke',
             type: 'message',
             role: 'assistant',
             model: req.model,
-            content: [{ type: 'text', text: verdict }],
+            // a thinking block may stand before the text: the verdict is the first TEXT block
+            content: [{ type: 'thinking', thinking: '', signature: 'smoke' }, { type: 'text', text: verdict }],
             stop_reason: 'end_turn',
             stop_sequence: null,
-            usage: { input_tokens: 1, output_tokens: 1 },
+            usage,
           }),
           { status: 200, headers: { 'content-type': 'application/json' } }
         );
@@ -430,6 +467,39 @@ try {
     }, old);
   }
 
+  if (scenario === 'voices') {
+    // the neighbours' free talk (src/ai/voices.js): the sage's key appointed and
+    // the Anthropic API stubbed at the fetch layer, as the sage scenario does —
+    // what he says picks the answer: 'fail' (the server errs), 'badkey' (the key
+    // refused), 'slow' (three seconds' thought), else a reply written with the
+    // faults a model may make (an action in asterisks, her name in front, quotes)
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      const realFetch = window.fetch.bind(window);
+      window.__voiceReqs = [];
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        const req = JSON.parse(init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '{}'));
+        const headers = { 'content-type': 'application/json' };
+        const sort = String(req.system ?? '').startsWith('Sort a real-world task');
+        if (!sort) window.__voiceReqs.push(req);
+        const said = String(req.messages?.at(-1)?.content ?? '');
+        if (said.includes('fail')) return new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'smoke' } }), { status: 500, headers });
+        if (said.includes('badkey')) return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers });
+        if (said.includes('slow')) await new Promise((r) => setTimeout(r, 3000));
+        const who = (String(req.system).match(/^You are (\w+)/) ?? [])[1] ?? 'Someone';
+        const text = sort
+          ? 'wis'
+          : `${who}: *smiles* "A test, you say? Study tonight and sleep early. Then come and tell me how it went — I want to hear every bit of it, mind you, the good parts and the hard ones too!"`;
+        return new Response(
+          JSON.stringify({ id: 'msg_smoke', type: 'message', role: 'assistant', model: req.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1200, output_tokens: 40 } }),
+          { status: 200, headers }
+        );
+      };
+    });
+  }
+
   await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}`, {
     waitUntil: WAIT,
     timeout: 40000,
@@ -473,16 +543,17 @@ try {
 
     // round trip: post a quest, reload, expect it back
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Morning run');
-    await page.click('[data-post]');
+    await setDeed('Morning run', { hour: 7, where: 'the park' });
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     const s2 = await page.evaluate(() => {
       const st = window.__game.getState();
-      return { text: (st.quests.daily.deeds[0]?.text ?? ''), done: st.quests.daily.deeds.some((d) => d.completed), coins: st.coins };
+      const d = st.quests.daily.deeds[0] ?? {};
+      return { text: d.text ?? '', hour: d.hour, where: d.where, virtues: d.virtues, done: st.quests.daily.deeds.some((d) => d.completed), coins: st.coins };
     });
     console.log('after reload:', JSON.stringify(s2));
     if (s2.text !== 'Morning run') errors.push(`roundtrip: daily text "${s2.text}"`);
+    if (s2.hour !== 7 || s2.where !== 'the park' || s2.virtues?.join() !== 'ath') errors.push(`roundtrip: its hour, place and virtue ${JSON.stringify(s2)}`);
     if (s2.done) errors.push('roundtrip: daily wrongly completed');
     if (s2.coins !== 42) errors.push('roundtrip: coins lost');
   }
@@ -513,11 +584,50 @@ try {
   } else if (scenario === 'quests') {
     const gutterBefore = await page.evaluate(() => window.__game.campfire.getGutter());
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Bench press session');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // the calendar: today's hours, the days ahead, the colours' key; no sage here,
+    // so a deed cannot be set until its virtue is named
+    const cal0 = await page.evaluate(() => ({
+      hours: document.querySelectorAll('[data-cal-hours] [data-cal-hour]').length,
+      days: [...document.querySelectorAll('[data-cal-day]')].map((b) => b.textContent.trim()),
+      legend: document.querySelector('.cal-legend')?.textContent ?? '',
+    }));
+    console.log('the calendar:', JSON.stringify(cal0));
+    if (cal0.hours !== 24) errors.push(`calendar: ${cal0.hours} hours shown, not 24`);
+    if (cal0.days.length !== 7 || !cal0.days[0].startsWith('Today') || !cal0.days[1].startsWith('Tomorrow')) errors.push(`calendar: the days ${JSON.stringify(cal0.days)}`);
+    for (const v of ['Athleticism', 'Intelligence', 'Wisdom', 'Influence']) if (!cal0.legend.includes(v)) errors.push(`calendar: the key lacks ${v}`);
+    await page.click('[data-cal-add="7"]');
+    await page.type('[data-cal-text]', 'Bench press session');
+    await page.type('[data-cal-where]', 'the gym');
+    const unnamed = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (unnamed.set !== true || !unnamed.ask.includes('Appoint the Sage')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
+    await page.click('[data-cal-pick="ath"]');
+    await page.click('[data-cal-set]');
+    // set at its hour, the place under it in the same box, the box Athleticism red
+    const box = (i) =>
+      page.evaluate((i) => {
+        const b = document.querySelector(`[data-deed="${i}"]`);
+        if (!b) return null;
+        return {
+          hour: b.closest('[data-cal-hour]')?.dataset.calHour ?? null,
+          tray: !!b.closest('[data-cal-tray]'),
+          text: b.querySelector('.cal-deed-text')?.textContent ?? '',
+          where: b.querySelector('.cal-deed-where')?.textContent.trim() ?? '',
+          whereIcon: !!b.querySelector('.cal-deed-where svg.place-icon'),
+          tag: b.querySelector('.cal-deed-tag')?.textContent ?? '',
+          cls: b.className,
+          bg: getComputedStyle(b).backgroundColor,
+          band: getComputedStyle(b).borderRightColor,
+        };
+      }, i);
+    let b0 = await box(0);
+    console.log('the first deed:', JSON.stringify(b0));
+    if (b0?.hour !== '7' || b0.tray) errors.push(`calendar: the deed is not at 7 AM (${JSON.stringify(b0)})`);
+    if (b0?.text !== 'Bench press session' || b0.where !== 'the gym' || !b0.whereIcon) errors.push(`calendar: the deed's words and place in its box ${JSON.stringify(b0)}`);
+    if (b0?.bg !== 'rgb(184, 56, 42)' || !b0.tag.includes('Athleticism')) errors.push(`calendar: an Athleticism deed is not red (${b0?.bg}, "${b0?.tag}")`);
+    const set0 = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]);
+    if (set0.hour !== 7 || set0.where !== 'the gym' || set0.plan !== 'at 7 AM, at the gym' || set0.virtues?.join() !== 'ath' || set0.completed)
+      errors.push(`calendar: the deed kept ${JSON.stringify(set0)}`);
+    await completeDeed(0);
     const s = await page.evaluate(() => {
       const st = window.__game.getState();
       return {
@@ -527,6 +637,7 @@ try {
         done: st.quests.daily.deeds.some((d) => d.completed),
         stamina: st.stamina.current,
         history: st.history.length,
+        planned: st.history.at(-1)?.planned,
         gutter: window.__game.campfire.getGutter(),
       };
     });
@@ -538,7 +649,9 @@ try {
     if (s.streak !== 1) errors.push(`quests: streak ${s.streak} != 1`);
     if (!s.done) errors.push('quests: daily not completed');
     if (s.stamina !== 480) errors.push(`quests: stamina ${s.stamina} != 480`);
-    if (s.history !== 1) errors.push(`quests: history ${s.history} != 1`);
+    if (s.history !== 1 || s.planned !== true) errors.push(`quests: history ${s.history} != 1, or the deed set at an hour not marked planned`);
+    b0 = await box(0);
+    if (!b0 || !b0.tag.includes('Done') || !b0.cls.includes('done')) errors.push(`calendar: the done deed's box ${JSON.stringify(b0)}`);
 
     // weekly bounty taken down: posted in error, struck, nothing paid, the box back
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A bounty posted in error');
@@ -631,24 +744,23 @@ try {
           stamina: st.stamina.current,
           last: st.history.at(-1),
           history: st.history.length,
-          input: !!daily.querySelector('[data-input]'),
-          claim: daily.querySelector('[data-pick-done]')?.disabled,
-          share: daily.querySelector('[data-pick-share]')?.textContent,
+          add: daily.querySelectorAll('[data-cal-add]').length,
+          claim: daily.querySelector('[data-deed-detail] [data-complete]')?.disabled,
+          share: daily.querySelector('[data-deed-detail] [data-pick-share]')?.textContent,
           text: daily.textContent,
         };
       });
     await page.evaluate(() => window.__game.spendStamina(30)); // 480 -> 450
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'Tennis with a client');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:1"] [data-complete]');
+    await setDeed('Tennis with a client', { hour: 16, virtues: ['ath', 'inf'], where: 'the courts' });
+    const b1 = await box(1);
+    console.log('two virtues:', JSON.stringify(b1));
+    if (b1?.bg !== 'rgb(184, 56, 42)' || b1.band !== 'rgb(107, 58, 140)' || !b1.tag.includes('Athleticism · Influence'))
+      errors.push(`calendar: a deed of two virtues is not red with a purple band (${b1?.bg} / ${b1?.band}, "${b1?.tag}")`);
+    await page.click('[data-deed="1"]');
     let d = await board();
-    if (d.claim !== true) errors.push('deeds: the reward could be claimed with no virtue chosen');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick="inf"]');
-    d = await board();
-    console.log('two virtues chosen:', JSON.stringify({ claim: d.claim, share: d.share }));
+    console.log('two virtues shown:', JSON.stringify({ claim: d.claim, share: d.share }));
     if (d.claim !== false || d.share !== 'Athleticism +13 · Influence +12') errors.push(`deeds: the share shown is "${d.share}"`);
-    await page.click('[data-pick-done]');
+    await page.click('[data-deed-detail="1"] [data-complete]');
     d = await board();
     console.log('second deed:', JSON.stringify({ ...d, text: undefined }));
     if (d.ath !== 38 || d.inf !== 12) errors.push(`deeds: the XP was not shared 13 + 12 (ath ${d.ath}, inf ${d.inf})`);
@@ -661,54 +773,85 @@ try {
       errors.push(`deeds: today's list ${JSON.stringify(d.deeds)}`);
     if (!d.text.includes('Done · Athleticism · Influence')) errors.push('deeds: the done deed does not name its virtues');
 
-    // a virtue ticked twice is unticked; a deed posted in error is taken down
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'A slip of the quill');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:2"] [data-complete]');
-    await page.click('[data-pick="wis"]');
-    await page.click('[data-pick="wis"]');
+    // a virtue unticked leaves nothing to claim; the deed moved to another hour; then taken down
+    await setDeed('A slip of the quill', { hour: 11, virtues: ['wis'] });
+    const wisBg = (await box(2))?.bg;
+    if (wisBg !== 'rgb(224, 176, 33)') errors.push(`calendar: a Wisdom deed is not yellow (${wisBg})`);
+    await page.click('[data-deed="2"]');
+    await page.click('[data-deed-detail="2"] [data-deed-virtue="wis"]');
     d = await board();
-    if (d.claim !== true) errors.push('deeds: a virtue unticked still left the reward to claim');
-    await page.keyboard.press('Escape'); // closing the board forgets the half-made choice
+    if (d.claim !== true || d.deeds[2].virtues) errors.push('deeds: a virtue unticked still left the reward to claim');
+    await page.click('[data-deed-detail="2"] [data-deed-virtue="int"]');
+    const intBg = (await box(2))?.bg;
+    if (intBg !== 'rgb(47, 85, 151)') errors.push(`calendar: an Intelligence deed is not blue (${intBg})`);
+    await page.select('[data-deed-detail="2"] [data-move-hour]', '13');
+    await page.click('[data-deed-detail="2"] [data-move-save]');
+    const moved = await box(2);
+    d = await board();
+    if (moved?.hour !== '13' || d.deeds[2].hour !== 13 || d.deeds[2].plan !== 'at 1 PM') errors.push(`calendar: the deed not moved to 1 PM (${JSON.stringify(moved)}, ${JSON.stringify(d.deeds[2])})`);
+    await page.keyboard.press('Escape'); // closing the board forgets the open box
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.click('[data-slot="daily:2"] [data-strike]');
+    const shut = await page.evaluate(() => !!document.querySelector('[data-deed-detail]'));
+    if (shut) errors.push('calendar: a deed still open after the board was closed');
+    await page.click('[data-deed="2"]');
+    await page.click('[data-deed-detail="2"] [data-strike]');
     d = await board();
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
-    // the board takes five deeds a day and no more; three virtues share 9 + 8 + 8
-    for (const text of ['Read a chapter', 'Call home', 'Plan the week']) {
-      await page.type('.quest-block[data-kind="daily"] [data-input]', text);
-      await page.click('.quest-block[data-kind="daily"] [data-post]');
-    }
+    // the board takes five deeds a day and no more; three virtues share 9 + 8 + 8 (and the purple of Influence)
+    for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
-    if (d.deeds.length !== 5 || d.input) errors.push(`deeds: the board took ${d.deeds.length} deeds, box ${d.input ? 'still there' : 'gone'}`);
-    await page.click('[data-slot="daily:4"] [data-complete]');
-    for (const k of ['int', 'wis', 'inf']) await page.click(`[data-pick="${k}"]`);
-    await page.click('[data-pick-done]');
+    if (d.deeds.length !== 5 || d.add !== 0) errors.push(`deeds: the board took ${d.deeds.length} deeds, ${d.add} hours still offered`);
+    const infBg = (await box(3))?.bg;
+    if (infBg !== 'rgb(107, 58, 140)') errors.push(`calendar: an Influence deed is not purple (${infBg})`);
+    await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
     if (d.wis !== 8 || d.inf !== 20 || d.coins !== 230) errors.push(`deeds: three virtues did not share 9 + 8 + 8 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-hour="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
-    // tomorrow the list is bare again, and yesterday's deed keeps the streak
+    // a deed set for tomorrow: kept ahead, not to be marked done today
+    const tomorrow = dstr(1);
+    await page.click(`[data-cal-day="${tomorrow}"]`);
+    await setDeed('Long run before class', { hour: 6, virtues: ['ath'], where: 'the river path' });
+    const ahead = await page.evaluate((t) => ({
+      ahead: window.__game.getState().quests.ahead?.[t],
+      today: window.__game.getState().quests.daily.deeds.length,
+      complete: !!document.querySelector('[data-deed-detail] [data-complete]'),
+      count: document.querySelector(`[data-cal-day="${t}"] .cal-count`)?.textContent,
+    }), tomorrow);
+    await page.click('[data-deed="0"]');
+    const aheadOpen = await page.evaluate(() => ({ complete: !!document.querySelector('[data-deed-detail] [data-complete]'), says: document.querySelector('[data-deed-detail]')?.textContent ?? '' }));
+    console.log('tomorrow:', JSON.stringify({ ...ahead, aheadOpen }));
+    if (ahead.ahead?.length !== 1 || ahead.ahead[0].hour !== 6 || ahead.ahead[0].where !== 'the river path' || ahead.today !== 5 || ahead.count !== '1')
+      errors.push(`calendar: tomorrow's deed ${JSON.stringify(ahead)}`);
+    if (aheadOpen.complete || !aheadOpen.says.includes('Marked done on its day')) errors.push('calendar: tomorrow’s deed could be marked done today');
+    await page.click(`[data-cal-day="${dstr(0)}"]`);
+
+    // tomorrow the list is bare again but for the deed set ahead, and yesterday's deed keeps the streak
     await page.evaluate(() => {
       const s = JSON.parse(localStorage.getItem('crownbound_save'));
-      const y = new Date();
-      y.setDate(y.getDate() - 1);
-      const ymd = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-      s.quests.daily.date = s.lastQuestDate = s.stamina.date = s.counters.date = ymd;
+      const ymd = (n) => {
+        const d = new Date();
+        d.setDate(d.getDate() + n);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+      s.quests.daily.date = s.lastQuestDate = s.stamina.date = s.counters.date = ymd(-1);
+      s.quests.ahead = { [ymd(0)]: s.quests.ahead[ymd(1)] }; // the deed set for "tomorrow" is today's now
       localStorage.setItem('crownbound_save', JSON.stringify(s));
     });
     await page.reload({ waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     const morrow = await page.evaluate(() => {
       const st = window.__game.getState();
-      return { deeds: st.quests.daily.deeds, streak: st.streak.current, stamina: st.stamina.current, undone: (st.quests.unfinished ?? []).map((u) => u.text) };
+      return { deeds: st.quests.daily.deeds, ahead: st.quests.ahead ?? null, streak: st.streak.current, stamina: st.stamina.current, undone: (st.quests.unfinished ?? []).map((u) => `${u.text}:${u.virtues?.join('+')}`) };
     });
     console.log('the morrow:', JSON.stringify(morrow));
-    if (morrow.undone.join() !== 'Read a chapter,Call home') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
-    if (morrow.deeds.length !== 0 || morrow.streak !== 1 || morrow.stamina !== 240) errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
+    if (morrow.undone.join() !== 'Read a chapter:wis,Call home:inf') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
+    if (morrow.deeds.length !== 1 || morrow.deeds[0].text !== 'Long run before class' || morrow.deeds[0].hour !== 6 || morrow.ahead !== null || morrow.streak !== 1 || morrow.stamina !== 240)
+      errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
   } else if (scenario === 'undone') {
     // a blank save is made by the load; then yesterday is written into it by hand
     const ymdAgo = (n) => {
@@ -808,25 +951,28 @@ try {
     if (u.unfinished.length !== 1 || u.rows !== 1) errors.push('undone: the carried deed still waits');
     if (u.misses.at(-1)?.fate !== 'carry' || u.misses.at(-1)?.reason !== 'forgot') errors.push(`undone: the miss kept ${JSON.stringify(u.misses.at(-1))}`);
 
-    // carried, it is asked outright when and where it will be done today
-    const planBox = (slot) =>
-      page.evaluate((slot) => {
-        const row = document.querySelector(`[data-slot="${slot}"]`);
-        return {
-          open: !!row?.querySelector('[data-plan-input]'),
-          ask: row?.querySelector('p.muted')?.textContent ?? '',
-          shown: row?.querySelector('[data-plan-shown]')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
-          button: !!row?.querySelector('[data-plan-open]'),
-        };
-      }, slot);
-    let pb = await planBox('daily:0');
-    if (!pb.open || !pb.ask.includes('slipped once')) errors.push(`plan: the carried deed was not asked when and where (${JSON.stringify(pb)})`);
-    await page.type('[data-slot="daily:0"] [data-plan-input]', 'after class,   at the library');
-    await page.keyboard.press('Enter');
+    // carried, it comes without an hour: its box opens on the calendar and asks for one outright
+    const detail = () =>
+      page.evaluate(() => {
+        const d = document.querySelector('[data-deed-detail]');
+        const i = d ? Number(d.dataset.deedDetail) : null;
+        const box = i === null ? null : document.querySelector(`[data-deed="${i}"]`);
+        return { i, note: d?.querySelector('.cal-note')?.textContent ?? '', tray: !!box?.closest('[data-cal-tray]') };
+      });
+    const boxOf = (i) =>
+      page.evaluate((i) => {
+        const b = document.querySelector(`[data-deed="${i}"]`);
+        return { hour: b?.closest('[data-cal-hour]')?.dataset.calHour ?? null, tray: !!b?.closest('[data-cal-tray]'), where: b?.querySelector('.cal-deed-where')?.textContent.trim() ?? '' };
+      }, i);
+    let dt = await detail();
+    if (dt.i !== 0 || !dt.note.includes('slipped once') || !dt.tray) errors.push(`hour: the carried deed was not asked its hour (${JSON.stringify(dt)})`);
+    await page.select('[data-deed-detail="0"] [data-move-hour]', '15');
+    await fill('[data-deed-detail="0"] [data-move-where]', '  the   library ');
+    await page.click('[data-deed-detail="0"] [data-move-save]');
     u = await look();
-    pb = await planBox('daily:0');
-    if (u.today[0].plan !== 'after class, at the library') errors.push(`plan: kept as ${JSON.stringify(u.today[0].plan)}`);
-    if (pb.open || !pb.shown.includes('When & where: after class, at the library')) errors.push(`plan: not shown on the board (${JSON.stringify(pb)})`);
+    let bx = await boxOf(0);
+    if (u.today[0].hour !== 15 || u.today[0].where !== 'the library' || u.today[0].plan !== 'at 3 PM, at the library') errors.push(`hour: kept as ${JSON.stringify(u.today[0])}`);
+    if (bx.hour !== '15' || bx.where !== 'the library' || (await detail()).i !== null) errors.push(`hour: not shown at 3 PM with its place (${JSON.stringify(bx)})`);
 
     // make the second smaller: unchanged words are refused, smaller ones posted afresh
     await page.click('[data-undone="0"] [data-reason="big"]');
@@ -847,77 +993,60 @@ try {
     if (u.block || u.unfinished.length) errors.push('undone: the block stays with nothing waiting');
     if (u.misses.at(-1)?.fate !== 'shrink' || u.misses.at(-1)?.into !== 'Write the plan’s first paragraph' || u.misses.at(-1)?.reason !== 'big')
       errors.push(`undone: the shrink kept ${JSON.stringify(u.misses.at(-1))}`);
-    // made smaller, it is asked too; "Not now" leaves it without; the button sets one later, and blank words clear it
-    pb = await planBox('daily:1');
-    if (!pb.open) errors.push('plan: the smaller deed was not asked when and where');
-    await page.click('[data-slot="daily:1"] [data-plan-cancel]');
-    pb = await planBox('daily:1');
+    // made smaller, it is asked too; its box shut, it waits in the tray without an hour
+    dt = await detail();
+    if (dt.i !== 1 || !dt.tray || !dt.note.includes('slipped once')) errors.push(`hour: the smaller deed was not asked its hour (${JSON.stringify(dt)})`);
+    await page.click('[data-deed="1"]');
     u = await look();
-    if (pb.open || !pb.button || u.today[1].plan) errors.push(`plan: "Not now" (${JSON.stringify(pb)}, plan ${u.today[1].plan})`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.type('[data-slot="daily:1"] [data-plan-input]', '7pm, my desk');
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
-    u = await look();
-    if (u.today[1].plan !== '7pm, my desk') errors.push(`plan: set by the button ${JSON.stringify(u.today[1].plan)}`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
-    u = await look();
-    if ('plan' in u.today[1]) errors.push('plan: blank words did not clear it');
+    bx = await boxOf(1);
+    if ((await detail()).i !== null || !bx.tray || 'hour' in u.today[1] || 'plan' in u.today[1]) errors.push(`hour: shut unasked (${JSON.stringify(bx)}, ${JSON.stringify(u.today[1])})`);
 
-    // the quick chips: his own times and places (learned from the two plans set
-    // above) come first, then the defaults; a chip fills its half, tapped again
-    // empties it; the plan shown carries its place's ink mark and a calendar link
-    const chipsOf = () =>
+    // the quick places: his own (learned from the place set above) first, then the
+    // defaults, "the library" and "at the library" once; a chip fills the place, tapped
+    // again empties it; set at 7 PM, the deed has its place's ink mark and a calendar link
+    const placesOf = () =>
       page.evaluate(() => {
-        const row = document.querySelector('[data-slot="daily:1"]');
-        const of = (k) => [...row.querySelectorAll(`[data-plan-chip="${k}"]`)].map((b) => ({ w: b.dataset.words, on: b.classList.contains('chosen'), icon: !!b.querySelector('svg.place-icon') }));
-        return { when: of('when'), where: of('where'), value: row.querySelector('[data-plan-input]')?.value ?? null };
+        const of = [...document.querySelectorAll('[data-cal-place]')].map((b) => ({ w: b.dataset.calPlace, on: b.classList.contains('chosen'), icon: !!b.querySelector('svg.place-icon') }));
+        return { chips: of, value: document.querySelector('[data-cal-where]')?.value ?? null };
       });
-    const tapChip = (kind, words) => page.click(`[data-slot="daily:1"] [data-plan-chip="${kind}"][data-words="${words}"]`);
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    let ch = await chipsOf();
-    const whens = ch.when.map((c) => c.w), wheres = ch.where.map((c) => c.w);
-    if (whens[0] !== '7pm' || whens[1] !== 'after class' || !whens.includes('this morning') || whens.filter((w) => w === 'after class').length !== 1 || whens.length !== 5)
-      errors.push(`chips: the when row ${JSON.stringify(whens)}`);
-    if (wheres[0] !== 'my desk' || wheres[1] !== 'at the library' || !wheres.includes('at the gym') || wheres.length !== 5)
-      errors.push(`chips: the where row ${JSON.stringify(wheres)}`);
-    if (!ch.where.every((c) => c.icon) || ch.when.some((c) => c.icon)) errors.push('chips: places want their ink marks, times none');
-    await tapChip('where', 'at the library');
-    await tapChip('when', 'after class');
-    ch = await chipsOf();
-    if (ch.value !== 'after class, at the library' || !ch.when.find((c) => c.w === 'after class')?.on || !ch.where.find((c) => c.w === 'at the library')?.on)
-      errors.push(`chips: two taps made "${ch.value}"`);
-    await tapChip('when', 'after class'); // again: out
-    ch = await chipsOf();
-    if (ch.value !== 'at the library') errors.push(`chips: tapped again left "${ch.value}"`);
-    await tapChip('when', 'this evening');
+    await page.click('[data-cal-add="19"]');
+    let pl = await placesOf();
+    const wheres = pl.chips.map((c) => c.w);
+    if (wheres.join('|') !== 'the library|at home|at the gym|at the courts') errors.push(`places: the row ${JSON.stringify(wheres)}`);
+    if (!pl.chips.every((c) => c.icon)) errors.push('places: a place wants its ink mark');
+    await page.click('[data-cal-place="at the gym"]');
+    pl = await placesOf();
+    if (pl.value !== 'at the gym' || !pl.chips.find((c) => c.w === 'at the gym')?.on) errors.push(`places: a tap made "${pl.value}"`);
+    await page.click('[data-cal-place="at the gym"]'); // again: out
+    pl = await placesOf();
+    if (pl.value !== '') errors.push(`places: tapped again left "${pl.value}"`);
+    await page.click('[data-cal-place="the library"]');
+    await fill('[data-cal-text]', 'Stretch for ten minutes');
+    await page.click('[data-cal-pick="ath"]');
     await page.screenshot({ path: 'scripts/smoke-plan-chips.png' });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
+    await page.click('[data-cal-set]');
     u = await look();
-    if (u.today[1].plan !== 'this evening, at the library') errors.push(`chips: set as ${JSON.stringify(u.today[1].plan)}`);
+    if (u.today[2]?.hour !== 19 || u.today[2]?.where !== 'the library' || u.today[2]?.plan !== 'at 7 PM, at the library') errors.push(`places: set as ${JSON.stringify(u.today[2])}`);
+    await page.click('[data-deed="2"]');
     const shownPlan = await page.evaluate(() => {
-      const p = document.querySelector('[data-slot="daily:1"] [data-plan-shown]');
-      const a = p?.querySelector('a[data-plan-calendar]');
-      return { icon: !!p?.querySelector('svg.place-icon'), href: a?.href ?? '', target: a?.target, rel: a?.rel ?? '' };
+      const b = document.querySelector('[data-deed="2"]');
+      const a = document.querySelector('[data-deed-detail="2"] a[data-deed-calendar]');
+      return { icon: !!b?.querySelector('.cal-deed-where svg.place-icon'), href: a?.href ?? '', target: a?.target, rel: a?.rel ?? '' };
     });
     const cal = shownPlan.href ? new URL(shownPlan.href) : null;
-    if (!shownPlan.icon) errors.push('plan: the shown plan has no ink mark for its place');
+    const today8 = ymdAgo(0).replace(/-/g, '');
+    if (!shownPlan.icon) errors.push('places: the deed shown has no ink mark for its place');
     if (!cal || cal.origin + cal.pathname !== 'https://calendar.google.com/calendar/render' || cal.searchParams.get('action') !== 'TEMPLATE'
-        || cal.searchParams.get('text') !== 'Write the plan’s first paragraph' || cal.searchParams.get('location') !== 'the library'
-        || !/^\d{8}T\d{6}\/\d{8}T\d{6}$/.test(cal.searchParams.get('dates') ?? '') || shownPlan.target !== '_blank' || !shownPlan.rel.includes('noopener'))
-      errors.push(`plan: the calendar link ${JSON.stringify(shownPlan)}`);
-    const learned = await page.evaluate(() => window.__game.getState?.().planChips ?? JSON.parse(localStorage.getItem('crownbound_save')).planChips);
-    if (learned?.when?.[0] !== 'this evening' || learned?.where?.[0] !== 'at the library' || learned.where.length !== 2)
-      errors.push(`chips: learned ${JSON.stringify(learned)}`);
-    // and cleared again, as the rest of the scenario expects
-    await page.click('[data-slot="daily:1"] [data-plan-open]');
-    await page.$eval('[data-slot="daily:1"] [data-plan-input]', (el) => { el.value = ''; });
-    await page.click('[data-slot="daily:1"] [data-plan-save]');
+        || cal.searchParams.get('text') !== 'Stretch for ten minutes' || cal.searchParams.get('location') !== 'the library'
+        || cal.searchParams.get('dates') !== `${today8}T190000/${today8}T200000` || shownPlan.target !== '_blank' || !shownPlan.rel.includes('noopener'))
+      errors.push(`places: the calendar link ${JSON.stringify(shownPlan)}`);
+    const learned = await page.evaluate(() => window.__game.getState().planChips);
+    if (learned?.where?.[0] !== 'the library' || learned.where.length !== 1) errors.push(`places: learned ${JSON.stringify(learned)}`);
+    await page.click('[data-deed-detail="2"] [data-strike]'); // and taken down again, as the rest of the scenario expects
     await page.screenshot({ path: 'scripts/smoke-plan.png' });
-    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its when & where
+    // Mabel notices a deed carried back (nothing left waiting now), and holds him to its hour and place
     const noticed1 = await page.evaluate(() => window.__game.folk.notice());
-    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('after class, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
+    if (!noticed1?.includes('“Run two miles” is back') || !noticed1.includes('at 3 PM, at the library')) errors.push(`mabel: a carried deed with a plan — "${noticed1}"`);
     if (u.coins !== base.coins || u.xp !== base.xp || u.streak !== base.streak) errors.push('undone: settling paid or cost something');
 
     // a carried deed undone again is counted again; the same words are not listed twice;
@@ -964,10 +1093,7 @@ try {
     await page.evaluate(() => window.__game.openPanel('board'));
     const hadPlan = await page.evaluate(() => document.querySelector('[data-undone="1"] .undone-plan')?.textContent ?? '');
     if (!hadPlan.includes('after class, at the library')) errors.push(`plan: the undone row does not show the plan it had ("${hadPlan}")`);
-    for (const text of ['A', 'B', 'C', 'D', 'E']) {
-      await page.type('.quest-block[data-kind="daily"] [data-input]', text);
-      await page.click('.quest-block[data-kind="daily"] [data-post]');
-    }
+    for (const [i, text] of ['A', 'B', 'C', 'D', 'E'].entries()) await setDeed(text, { hour: 8 + i });
     u = await look();
     const carryOff = await page.evaluate(() => document.querySelector('[data-undone="0"] [data-carry]')?.disabled);
     if (!carryOff) errors.push('undone: carry offered with today’s board full');
@@ -977,13 +1103,8 @@ try {
     if (u.unfinished.length || u.block || u.today.length !== 5) errors.push(`undone: letting go (${u.unfinished.length} left, today ${u.today.length})`);
     if (u.misses.filter((m) => m.fate === 'let').length !== 3) errors.push('undone: the let-go deeds not kept');
 
-    // the Tome's Pattern: one deed done with a when & where (kept on its history deed), five left undone
-    await page.click('[data-slot="daily:0"] [data-plan-open]');
-    await page.type('[data-slot="daily:0"] [data-plan-input]', 'before breakfast');
-    await page.keyboard.press('Enter');
-    await page.click('[data-slot="daily:0"] [data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // the Tome's Pattern: one deed done, set at an hour (kept on its history deed), five left undone
+    await completeDeed(0);
     const lastDeed = await page.evaluate(() => window.__game.getState().history.at(-1));
     if (!lastDeed.planned) errors.push(`pattern: a planned deed done kept no mark of its plan ${JSON.stringify(lastDeed)}`);
     await page.keyboard.press('Escape');
@@ -993,7 +1114,7 @@ try {
     console.log('pattern:', JSON.stringify(tp));
     if (!tp.done.includes('1 of 6') || !tp.done.includes('17%')) errors.push(`pattern: done line "${tp.done}"`);
     // planned: the deed done + the let-go deed that had a plan; unplanned: the other four undone
-    if (!/With a when & where\s*1 of 2 done/.test(tp.plans) || !/Without one\s*0 of 4 done/.test(tp.plans)) errors.push(`pattern: plans line "${tp.plans}"`);
+    if (!/Set at an hour\s*1 of 2 done/.test(tp.plans) || !/Without an hour\s*0 of 4 done/.test(tp.plans)) errors.push(`pattern: plans line "${tp.plans}"`);
     if (!tp.trained.includes('Athleticism 1') || !tp.text.includes('Untouched these 30 days: Intelligence, Wisdom, Influence')) errors.push(`pattern: trained "${tp.trained}"`);
     if (!tp.why.includes('too big ×1') || !tp.why.includes('forgot ×1') || !tp.why.includes('Try this:')) errors.push(`pattern: why "${tp.why}"`);
     await page.evaluate(() => document.querySelector('#tome-panel [data-pattern]').scrollIntoView({ block: 'center' }));
@@ -1398,7 +1519,7 @@ try {
     });
     if (panel.after !== panel.opened) errors.push(`keys: the view turned ${(panel.after - panel.opened).toFixed(3)} rad under an open panel`);
     const keyList = await page.evaluate(() => document.getElementById('settings-body').textContent);
-    if (!/left click or F/.test(keyList) || !/arrows turn the eye/.test(keyList)) errors.push('keys: the settings do not list F and the arrows');
+    if (!/left click or F/.test(keyList) || !/arrows turn the camera/.test(keyList)) errors.push('keys: the settings do not list F and the arrows');
     await page.keyboard.press('Escape');
   } else if (scenario === 'body') {
     // The Living Body: weight, knees and feet. Each check drives player.update
@@ -2238,7 +2359,7 @@ try {
         daily: rules.includes(`+${C.rewards.daily.xp} XP`),
         caps: rules.includes(`${C.stamina.baseCap}`) && rules.includes(`${C.stamina.questCap}`),
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
-        market: !C.shop || (rules.includes('Chapwoman') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
+        market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
         charter: /Charter/.test(text),
       };
     });
@@ -2249,7 +2370,7 @@ try {
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
     want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
-    want(st.market, 'a shop is configured but How to Play does not give the chapwoman’s hours');
+    want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
     want(!st.charter, 'the settings still speak of the Charter');
 
     // 3) How to Play unfolds, and stays unfolded across a redraw (a feel chosen)
@@ -2292,7 +2413,7 @@ try {
     await page.evaluate(() => window.__game.openPanel('tome'));
     const tome = await page.evaluate(() => {
       const b = document.getElementById('tome-body');
-      return { moved: !!b.querySelector('[data-feel], [data-export], [data-world], [data-sage-key], [data-sage-clear]'), told: b.textContent.includes('in the settings — Esc') };
+      return { moved: !!b.querySelector('[data-feel], [data-export], [data-world], [data-sage-key], [data-sage-clear]'), told: b.textContent.includes('in the settings') };
     });
     want(!tome.moved && tome.told, `the Tome ${JSON.stringify(tome)}`);
     await page.keyboard.press('Escape');
@@ -2841,54 +2962,93 @@ try {
     if (!followPrompt.includes('miller'))
       errors.push(`alive: prompt "${followPrompt}" did not follow the walking miller`);
   } else if (scenario === 'sage') {
-    // 1) the sage judges the daily: no picker, the reward lands on his verdict
+    const calls = () => page.evaluate(() => window.__sageCalls ?? 0);
+    const deedNow = (i) => page.evaluate((i) => {
+      const st = window.__game.getState();
+      const b = document.querySelector(`[data-deed="${i}"]`);
+      return { deed: st.quests.daily.deeds[i], tag: b?.querySelector('.cal-deed-tag')?.textContent ?? '', bg: b ? getComputedStyle(b).backgroundColor : '', toast: document.getElementById('toasts').textContent };
+    }, i);
+    const named = async (i) => {
+      let d = null;
+      for (let k = 0; k < 25 && !d?.deed?.virtues; k++) {
+        await new Promise((r) => setTimeout(r, 200));
+        d = await deedNow(i);
+      }
+      return d;
+    };
+    // 1) a deed set on the calendar with no virtue named: the sage names it (its colour)
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'Play tennis for an hour');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    let daily = null;
-    for (let i = 0; i < 20 && !daily?.done; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      daily = await page.evaluate(() => {
-        const st = window.__game.getState();
-        return {
-          done: st.quests.daily.deeds.some((d) => d.completed),
-          athXp: st.stats.ath.xp,
-          picker: !!document.querySelector('[data-pick]'),
-          toast: document.getElementById('toasts').textContent,
-        };
-      });
-    }
+    await page.click('[data-cal-add="10"]');
+    await fill('[data-cal-text]', 'Play tennis for an hour');
+    const offered = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (offered.set !== false || !offered.ask.includes('The sage will name')) errors.push(`sage: the form did not leave the virtue to him (${JSON.stringify(offered)})`);
+    await page.click('[data-cal-set]');
+    let one = await named(0);
+    const req = await page.evaluate(() => window.__sageReq);
+    console.log('sage names a deed:', JSON.stringify({ virtues: one?.deed?.virtues, tag: one?.tag, bg: one?.bg, model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking }));
+    if (one?.deed?.virtues?.join() !== 'ath' || one.bg !== 'rgb(184, 56, 42)' || !one.tag.includes('Athleticism')) errors.push(`sage: the deed not named Athleticism and coloured red (${JSON.stringify(one)})`);
+    if (req?.model !== 'claude-haiku-5-5' || req.max_tokens !== 8 || req.thinking?.type !== 'disabled' || !/Reply with only the keys/.test(req.system ?? ''))
+      errors.push(`sage: the request ${JSON.stringify({ model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking })}`);
+    if (!one?.toast.includes('The sage names it Athleticism')) errors.push(`sage: no word of his verdict ("${one?.toast}")`);
+    // done with the virtue he named: no picker, no second judgment
+    const before = await calls();
+    await completeDeed(0);
+    const daily = await page.evaluate(() => ({ done: window.__game.getState().quests.daily.deeds[0].completed, athXp: window.__game.getState().stats.ath.xp, picker: !!document.querySelector('[data-pick]') }));
     console.log('sage daily:', JSON.stringify(daily));
-    if (!daily.done) errors.push('sage: daily never completed');
-    if (daily.athXp !== 25) errors.push(`sage: ath xp ${daily.athXp} != 25 (verdict not honored)`);
-    if (daily.picker) errors.push('sage: picker shown despite a verdict');
-    if (!daily.toast.includes('sage')) errors.push(`sage: no verdict toast ("${daily.toast}")`);
+    if (!daily.done || daily.athXp !== 25 || daily.picker) errors.push(`sage: the deed not done as Athleticism (${JSON.stringify(daily)})`);
+    if ((await calls()) !== before) errors.push('sage: asked again at completion');
 
     // 1b) a deed of two virtues: he names both, and the XP is shared between them
-    await page.type('.quest-block[data-kind="daily"] [data-input]', 'A hard set with a client');
-    await page.click('.quest-block[data-kind="daily"] [data-post]');
-    await page.click('[data-slot="daily:1"] [data-complete]');
-    let two = null;
-    for (let i = 0; i < 20 && !two?.done; i++) {
-      await new Promise((r) => setTimeout(r, 200));
-      two = await page.evaluate(() => {
-        const st = window.__game.getState();
-        return {
-          done: !!st.quests.daily.deeds[1]?.completed,
-          ath: st.stats.ath.xp,
-          inf: st.stats.inf.xp,
-          virtues: st.history.at(-1).virtues,
-          toast: document.getElementById('toasts').textContent,
-        };
-      });
-    }
+    await setDeed('A hard set with a client', { hour: 11, virtues: [] });
+    const two0 = await named(1);
+    if (two0?.deed?.virtues?.join() !== 'ath,inf' || !two0.tag.includes('Athleticism · Influence')) errors.push(`sage: two virtues not named (${JSON.stringify(two0)})`);
+    await completeDeed(1);
+    const two = await page.evaluate(() => ({ ath: window.__game.getState().stats.ath.xp, inf: window.__game.getState().stats.inf.xp, virtues: window.__game.getState().history.at(-1).virtues }));
     console.log('sage, two virtues:', JSON.stringify(two));
-    if (!two.done || two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf')
-      errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
-    if (!two.toast.includes('Athleticism and Influence')) errors.push('sage: the verdict toast does not name both virtues');
+    if (two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf') errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
 
-    // 2) an off-list answer falls back to the manual picker
+    // 1c) a virtue named by hand: the sage is not asked at all
+    const handBefore = await calls();
+    await setDeed('Read for half an hour', { hour: 12, virtues: ['wis'] });
+    await new Promise((r) => setTimeout(r, 600));
+    if ((await calls()) !== handBefore) errors.push('sage: asked though the virtue was named by hand');
+    await page.click('[data-deed="2"]'); // taken down: the day holds five
+    await page.click('[data-deed-detail="2"] [data-strike]');
+
+    // 1d) what he cost, in the Tome: the limit and the last judgment's true cost
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    const costLine = await page.evaluate(() => document.querySelector('[data-sage-cost]')?.textContent.replace(/\s+/g, ' ') ?? '');
+    console.log('the Tome:', costLine);
+    if (!costLine.includes('under 0.005¢') || !costLine.includes('0.0022¢') || !costLine.includes('200 + 4 tokens')) errors.push(`sage: the cost line "${costLine}"`);
+    await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+
+    // 1e) the owner's limit: a judgment that came back dear (600 tokens = 0.0062¢) raises the
+    // next estimate past 0.005¢, and he is not asked again — the player names it instead
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await setDeed('A costly deed', { hour: 13, virtues: [] });
+    const costly = await named(2);
+    if (costly?.deed?.virtues?.join() !== 'wis') errors.push(`sage: the costly deed not named (${JSON.stringify(costly?.deed)})`);
+    const dearBefore = await calls();
+    await page.click('[data-cal-add="14"]');
+    await fill('[data-cal-text]', 'Swim twenty lengths');
+    const dear = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    console.log('too dear:', JSON.stringify(dear));
+    if (dear.set !== true || !dear.ask.includes('would cost more than 0.005¢')) errors.push(`sage: a judgment over the limit was offered (${JSON.stringify(dear)})`);
+    await page.click('[data-cal-pick="ath"]');
+    await page.click('[data-cal-set]');
+    await new Promise((r) => setTimeout(r, 600));
+    if ((await calls()) !== dearBefore) errors.push('sage: asked though a judgment would cost more than the limit');
+    const est = await page.evaluate(() => window.__game.sageEstimate('Swim twenty lengths'));
+    if (!(est >= 0.005)) errors.push(`sage: the estimate after a dear judgment ${est}`);
+    await page.evaluate(() => localStorage.removeItem('crownbound_sage_cost')); // back under the limit
+    const cheap = await page.evaluate(() => window.__game.sageEstimate('Swim twenty lengths'));
+    console.log('the estimate:', JSON.stringify({ afterDear: est, fresh: cheap }));
+    if (!(cheap > 0 && cheap < 0.005)) errors.push(`sage: a fresh estimate ${cheap} is not under the limit`);
+
+    // 2) an off-list answer at a bounty's completion falls back to the manual picker
     await page.type('.quest-block[data-kind="weekly"] [data-input]', 'A deed of pure garble');
     await page.click('.quest-block[data-kind="weekly"] [data-post]');
     await page.click('.quest-block[data-kind="weekly"] [data-complete]');
@@ -2906,9 +3066,16 @@ try {
     await page.click('[data-pick-done]');
     const weeklyDone = await page.evaluate(() => window.__game.getState().quests.weekly.completed);
     if (!weeklyDone) errors.push('sage: manual fallback did not complete the weekly');
+    // a garbled answer for a deed on the calendar leaves it for the player to name
+    await setDeed('Another garble', { hour: 15, virtues: [] });
+    await new Promise((r) => setTimeout(r, 1500));
+    const silent = await deedNow(4);
+    if (silent.deed?.virtues || !silent.tag.includes('no virtue named')) errors.push(`sage: a garbled verdict coloured the deed (${JSON.stringify(silent)})`);
     await page.screenshot({ path: 'scripts/smoke-sage.png' });
+    await page.click('[data-deed="4"]'); // taken down: the day holds five, and one more is tried below
+    await page.click('[data-deed-detail="4"] [data-strike]');
 
-    // 3) dismissed in the settings, the key is gone and the picker returns at once
+    // 3) dismissed in the settings, the key is gone and the player names every virtue at once
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('settings'));
@@ -2918,12 +3085,10 @@ try {
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'March a mile in the rain');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await new Promise((r) => setTimeout(r, 300));
-    const manual = await page.evaluate(() => !!document.querySelector('[data-pick]'));
-    if (!manual) errors.push('sage: picker absent after dismissal');
+    await page.click('[data-cal-add="16"]');
+    await fill('[data-cal-text]', 'March a mile in the rain');
+    const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    if (manual.set !== true || !manual.ask.includes('Appoint the Sage')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -2993,8 +3158,9 @@ try {
     else if (!shown[0].includes('ball court')) errors.push('chronicle: Tome journal is not newest-first');
     await page.screenshot({ path: 'scripts/smoke-chronicle.png' });
   } else if (scenario === 'market') {
-    // 1) keep her stall open at every hour (market=1) and seed a fat purse
-    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
+    // 1) keep her stall open at every hour (market=1), carrying every ware
+    //    (stock=all: her day's share is checked at the end), and seed a fat purse
+    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1&stock=all${DAY}`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     if (!(await page.evaluate(() => !!window.__game.cart)))
       errors.push('market: cart absent though market=1');
@@ -3015,7 +3181,7 @@ try {
     });
     const prompt = await promptOffered();
     console.log('prompt:', JSON.stringify(prompt));
-    if (!prompt.includes('chapwoman')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
+    if (!prompt.includes('peddler')) errors.push(`market: prompt "${prompt}" does not offer the cart`);
     await page.keyboard.press('KeyE');
     await new Promise((r) => setTimeout(r, 300));
     if (await page.evaluate(() => document.getElementById('shop-panel').classList.contains('hidden')))
@@ -3044,7 +3210,7 @@ try {
       const cudgel = window.__game.CONFIG.shop.items.find((i) => i.id === 'cudgel');
       return {
         open: document.querySelectorAll('#shop-body .ware-more').length,
-        uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for thee'),
+        uses: !!box && box.textContent.includes('How to use it') && box.textContent.includes('What it does for you'),
         damage: !!box && box.textContent.includes(`${cudgel.damage} damage a blow`),
         bigPicture: !!box && !!box.querySelector('.ware-big svg'),
       };
@@ -3133,7 +3299,7 @@ try {
     await new Promise((r) => setTimeout(r, 400));
     const rackOpen = await page.evaluate(() => ({
       panel: !document.getElementById('rack-panel').classList.contains('hidden'),
-      hand: document.getElementById('rack-body').textContent.includes('oaken cudgel'),
+      hand: document.getElementById('rack-body').textContent.includes('oak cudgel'),
       pictures: [...document.querySelectorAll('#rack-body .ware-pic svg')].filter(
         (svg) => svg.querySelectorAll('path, rect, circle, ellipse').length >= 5
       ).length,
@@ -3223,6 +3389,68 @@ try {
     console.log('off-day:', JSON.stringify({ cart: offDay.cart, promptHidden: offPrompt }));
     if (offDay.cart !== null) errors.push('market: cart present though market=0');
     if (!offPrompt) errors.push('market: something still prompts at the empty spot');
+
+    // 8) her stock turns over: bread every day; every other ware once in each
+    //    round of `rotation` days; the shop shows only today's share (what is
+    //    not owned) and lists the rest with the day it comes; a ware not on
+    //    her cart today is refused
+    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    const turn = await page.evaluate(() => {
+      const g = window.__game;
+      const C = g.CONFIG.shop;
+      const bad = [];
+      const pool = C.items.map((i) => i.id).filter((id) => !C.always.includes(id));
+      const at = new Date(2026, 0, 1);
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      for (let round = 0; round < 40; round++) {
+        const seen = {};
+        for (let k = 0; k < C.rotation; k++) {
+          const day = g.stock.stockOn(iso(at));
+          if (!day.includes('loaf')) bad.push(`no bread on ${iso(at)}`);
+          if (day.length < 2) bad.push(`only ${day.join(',')} on ${iso(at)}`);
+          for (const id of day) seen[id] = (seen[id] ?? 0) + 1;
+          at.setDate(at.getDate() + 1);
+        }
+        for (const id of pool) if (seen[id] !== 1) bad.push(`${id} came ${seen[id] ?? 0} times in round ${round}`);
+      }
+      const today = g.stock.stockOn();
+      const away = pool.find((id) => !today.includes(id) && !g.getState().shop.owned.includes(id));
+      const coins = g.getState().coins;
+      const refused = g.stock.buyItem(away);
+      return { bad: bad.slice(0, 5), today, away, refused: refused.why, coinsKept: g.getState().coins === coins, again: g.stock.stockOn() };
+    });
+    console.log('stock:', JSON.stringify(turn));
+    if (turn.bad.length) errors.push(`market: the stock does not turn over fairly: ${turn.bad.join('; ')}`);
+    if (turn.refused !== 'stock' || !turn.coinsKept) errors.push(`market: ${turn.away}, not on her cart today, was sold (${turn.refused})`);
+    if (turn.today.join() !== turn.again.join()) errors.push('market: the day\'s stock changed within the day');
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = 1.5;
+      g.player.pos.z = 9.0;
+    });
+    const cartPrompt = await promptOffered();
+    if (!cartPrompt.includes('peddler')) errors.push(`market: the cart not offered for the day's stock ("${cartPrompt}")`);
+    await page.keyboard.press('KeyE');
+    await new Promise((r) => setTimeout(r, 400));
+    const shown = await page.evaluate(() => {
+      const g = window.__game;
+      const owned = g.getState().shop.owned;
+      return {
+        rows: [...document.querySelectorAll('#shop-body .deed.ware .ware-pic')].map((b) => b.dataset.more),
+        later: [...document.querySelectorAll('#shop-body [data-stock-later]')].map((li) => li.dataset.stockLater),
+        want: g.stock.stockOn().filter((id) => !owned.includes(id)),
+        wantLater: g.CONFIG.shop.items.map((i) => i.id).filter((id) => !owned.includes(id) && !g.stock.stockOn().includes(id)),
+        tomorrow: document.getElementById('shop-body').textContent.includes('tomorrow'),
+      };
+    });
+    console.log('shop today:', JSON.stringify(shown));
+    if (shown.rows.join() !== shown.want.join()) errors.push(`market: the shop shows ${shown.rows.join()} for today's ${shown.want.join()}`);
+    if ([...shown.later].sort().join() !== [...shown.wantLater].sort().join())
+      errors.push(`market: "coming another day" lists ${shown.later.join()}, not ${shown.wantLater.join()}`);
+    if (!shown.tomorrow) errors.push('market: nothing in the shop says what comes tomorrow');
+    await (await page.$('#shop-panel')).screenshot({ path: 'scripts/smoke-shop-today.png' });
+    await page.keyboard.press('Escape');
   } else if (scenario === 'cart') {
     // The chapwoman's day, by the clock: up the east road a little before
     // she opens, her stall open till closing, off down the west road after.
@@ -3350,7 +3578,7 @@ try {
     if (noon.phase !== 'stall' || noon.off || !noon.shown) errors.push(`cart: not open at 13:00 -> ${JSON.stringify(noon)}`);
     await page.evaluate(() => { const g = window.__game; g.player.pos.x = 1.5; g.player.pos.z = 9.0; });
     const openPrompt = await promptOffered();
-    if (!openPrompt.includes('chapwoman')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
+    if (!openPrompt.includes('peddler')) errors.push(`cart: prompt "${openPrompt}" at her stall at 13:00`);
 
     // 4) seven in the morning: nobody there — no cart, nothing solid, no prompt
     await pin(at(7, 0));
@@ -3417,8 +3645,8 @@ try {
     console.log('opened:', JSON.stringify({ phase: o.phase, x: o.x, z: o.z, off: o.off, toasts: o.toasts }));
     if (!opened || o.off) errors.push(`cart: the stall never opened -> ${JSON.stringify(o)}`);
     if (Math.hypot(o.x - 3.2, o.z - 8.5) > 0.05) errors.push(`cart: not on her pitch -> (${o.x}, ${o.z})`);
-    if (!o.toasts.some((t) => t.includes('chapwoman') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
-    if (!o.toasts.some((t) => t.includes('chapwoman has come') && t.includes(words.closes)))
+    if (!o.toasts.some((t) => t.includes('peddler') && t.includes('east road'))) errors.push('cart: no word of her coming up the road');
+    if (!o.toasts.some((t) => t.includes('peddler has arrived') && t.includes(words.closes)))
       errors.push('cart: no word of the stall opening, with its closing hour');
 
     // 8) closing time with the shop open: she waits for him to finish
@@ -3656,7 +3884,7 @@ try {
     }));
     console.log('same day:', JSON.stringify(idle));
     if (idle.mode === 'work' || idle.refused !== null || idle.coins !== 30 + wage) errors.push('farm: more work was had the same day');
-    if (!idle.toasts.includes('on the morrow')) errors.push(`farm: no word on what the strip waits for ("${idle.toasts}")`);
+    if (!idle.toasts.includes('tomorrow')) errors.push(`farm: no word on what the strip waits for ("${idle.toasts}")`);
 
     // 6) the save carries the field across a reload
     await page.reload({ waitUntil: WAIT });
@@ -3894,7 +4122,7 @@ try {
     if (Math.abs(took.facing - F.along) > 0.06) errors.push(`plough: he took it facing ${took.facing.toFixed(2)}, it points ${F.along.toFixed(2)}`);
     if (took.fists.some((d) => !(d < 0.09))) errors.push(`plough: his fists are ${took.fists.map((d) => d.toFixed(2))} from the handles`);
     if (!(await promptSays('leave the plough'))) errors.push(`plough: prompt "${(await read()).prompt}" outside the fence, expected leave the plough`);
-    if (!took.toasts.includes('The plough is in thy hands')) errors.push('plough: its keys were not told');
+    if (!took.toasts.includes('The plough is in your hands')) errors.push('plough: its keys were not told');
 
     // 3) both hands are on it: no swing, no leap, no roll — and no stamina spent on them
     const handsFull = await page.evaluate(() => {
@@ -4122,7 +4350,7 @@ try {
     const told = await page.evaluate(() => {
       window.__game.openPanel('settings');
       const text = document.getElementById('settings-body').textContent;
-      return /plough laid by outside the gate/.test(text) && /C sets the plough down/.test(text);
+      return /plough left outside the gate/.test(text) && /C sets the plough down/.test(text);
     });
     if (!told) errors.push('plough: How to Play does not tell of the plough');
     await page.keyboard.press('Escape');
@@ -4167,11 +4395,8 @@ try {
 
     // complete the last daily: ath 24 -> 25, total levels 70 -> the Coronation
     await page.evaluate(() => window.__game.openPanel('board'));
-    await page.type('[data-input]', 'The final deed');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    await setDeed('The final deed');
+    await completeDeed(0);
     await new Promise((r) => setTimeout(r, 400));
     const crowned = await page.evaluate(() => {
       const st = window.__game.getState();
@@ -4180,7 +4405,7 @@ try {
         at: st.coronationAt,
         histType: st.history.at(-1).type,
         hudRank: document.getElementById('hud-rank').textContent,
-        boardLine: document.getElementById('quest-body').textContent.includes('hath its King'),
+        boardLine: document.getElementById('quest-body').textContent.includes('has its King'),
         toasts: document.getElementById('toasts').textContent,
       };
     });
@@ -4252,7 +4477,7 @@ try {
     if (!abed.door) errors.push('spent: he walked through a shut door');
     if (!card.shown) errors.push('spent: no rest card');
     if (!card.text.includes('tomorrow')) errors.push('spent: the card does not say play resumes tomorrow');
-    if (!card.text.includes('thy strength returns at once')) errors.push('spent: the card forgets the deed still owed');
+    if (!card.text.includes('your strength returns at once')) errors.push('spent: the card forgets the deed still owed');
     await page.screenshot({ path: 'scripts/smoke-spent.png' });
 
     // 3) the keys have no say abed
@@ -4265,11 +4490,8 @@ try {
 
     // 4) the Quest Board from bed: the deed counts, refills the pool, and gets him up
     await page.click('[data-rest="board"]');
-    await page.type('[data-input]', 'Evening lift');
-    await page.click('[data-post]');
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    await setDeed('Evening lift', { hour: 20 });
+    await completeDeed(0);
     await page.keyboard.press('Escape');
     await wait(600);
     const deed = await page.evaluate(() => {
@@ -4289,7 +4511,7 @@ try {
     const again = await until(() => window.__game.spent().resting, null, 30000);
     const card2b = await restCard();
     if (!again || !card2b.shown) errors.push('spent: a second emptying did not put him back to bed');
-    if (card2b.text.includes('thy strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
+    if (card2b.text.includes('your strength returns at once')) errors.push('spent: the card offers a refill with the daily already done');
 
     // 5) retire for the night marks a real bedtime
     await page.click('[data-rest="retire"]');
@@ -4425,7 +4647,7 @@ try {
     v = await look();
     want(v.beat === 'dream', `Enter did not begin the dream (${v.beat})`);
     const dream = await page.evaluate(() => ({ crown: !!document.querySelector('.dream-crown svg path'), line: document.querySelector('.dream-line')?.textContent }));
-    want(dream.crown && dream.line === 'Thou art King.', `the dream shows ${JSON.stringify(dream)}`);
+    want(dream.crown && dream.line === 'You are King.', `the dream shows ${JSON.stringify(dream)}`);
     await wait(4300);
     await page.screenshot({ path: 'scripts/smoke-intro-dream.png' });
     // ...snatched away, and "Not yet."
@@ -4436,7 +4658,7 @@ try {
     await until(() => window.__seen.waking.length >= 2, null, 20000);
     const lines = await page.evaluate(() => window.__seen.waking.slice(0, 2));
     console.log('waking:', JSON.stringify(lines));
-    want(lines[0] === 'Another day in Brackenley.' && lines[1] === 'Nothing changes unless thou dost.', `the waking's lines read ${JSON.stringify(lines)}`);
+    want(lines[0] === 'Another day in Brackenley.' && lines[1] === 'Nothing changes unless you do.', `the waking's lines read ${JSON.stringify(lines)}`);
     await wait(1400);
     await page.screenshot({ path: 'scripts/smoke-intro-waking.png' });
 
@@ -4450,7 +4672,7 @@ try {
     want(Math.hypot(v.x - wake.x, v.z - wake.z) < 0.1, `he rose to (${v.x.toFixed(2)}, ${v.z.toFixed(2)}), not the wake spot`);
     await wait(700); // the quill is put in his hand
     const oath1 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent, focused: document.activeElement?.matches('[data-oath-input]') }));
-    want(oath1.step === 'epic' && oath1.text.includes('What great work wilt thou do this year?') && oath1.text.includes('70 levels of virtue'), `the first question reads "${oath1.text.slice(0, 160)}"`);
+    want(oath1.step === 'epic' && oath1.text.includes('What great work will you do this year?') && oath1.text.includes('70 levels of virtue'), `the first question reads "${oath1.text.slice(0, 160)}"`);
     want(oath1.focused, 'the oath did not put the quill in his hand');
     await page.screenshot({ path: 'scripts/smoke-intro-oath.png' });
     // nothing written: the question stands
@@ -4463,7 +4685,7 @@ try {
     want(v.epic === 'Earn the degree, mew' && v.panel === null, `the great work was not inscribed ("${v.epic}", panel ${v.panel})`);
     await wait(600);
     const oath2 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent }));
-    want(oath2.step === 'daily' && oath2.text.includes('what wilt thou do this day?') && oath2.text.includes('+25 XP, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
+    want(oath2.step === 'daily' && oath2.text.includes('what will you do today?') && oath2.text.includes('+25 XP, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
     await page.type('[data-oath-input]', 'Lift for forty minutes');
     await page.click('[data-oath-swear]');
 
@@ -4497,7 +4719,7 @@ try {
     v = await look();
     console.log('outside:', JSON.stringify({ waymark: v.waymark, mark: v.mark, edge: v.edge, caption: v.caption }));
     want(v.waymark === 'board' && v.mark.includes('The Quest Board') && v.mark.includes('paces') && v.edge === '', `outside, the waymark reads "${v.mark}" (edge "${v.edge}")`);
-    want(v.caption === 'The fire is cold. Only a deed done will light it.', `the line said was "${v.caption}"`);
+    want(v.caption === 'The fire is cold. Only a finished deed will light it.', `the line said was "${v.caption}"`);
     await wait(1200);
     await page.screenshot({ path: 'scripts/smoke-intro-fire.png' });
     // the board behind him: the waymark waits at the side to turn toward
@@ -4513,10 +4735,11 @@ try {
     want(v.waymark === null && v.mark === '', `the waymark stayed up over the board (${v.waymark})`);
     want(board.includes('Lift for forty minutes') && board.includes('Earn the degree, mew'), 'the board does not hold what was sworn');
 
-    // 9) the first deed lights the fire
-    await page.click('[data-complete]');
-    await page.click('[data-pick="ath"]');
-    await page.click('[data-pick-done]');
+    // 9) the first deed lights the fire (the oath's deed has no hour: it waits in the
+    // calendar's tray, and is named and done from there)
+    const tray = await page.evaluate(() => !!document.querySelector('[data-cal-tray] [data-deed="0"]'));
+    want(tray, 'the oath’s deed is not waiting in the calendar’s tray');
+    await completeDeed(0, ['ath']);
     await until(() => document.getElementById('toasts').textContent.includes('The fire catches'), null, 5000);
     v = await look();
     const lit = await page.evaluate(() => ({ gutter: window.__game.campfire.getGutter(), streak: window.__game.getState().streak.current }));
@@ -4551,7 +4774,7 @@ try {
     await page.click('[data-oath-later]');
     await wait(500);
     const posted = await page.evaluate(() => document.querySelector('.intro-oath').textContent);
-    want(posted.includes('Lift for forty minutes') && posted.includes('done already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
+    want(posted.includes('Lift for forty minutes') && posted.includes('already'), `the second question does not show today's deed ("${posted.slice(0, 200)}")`);
     await page.click('[data-oath-later]');
     await wait(600);
     v = await look();
@@ -5325,7 +5548,7 @@ try {
     want(!turned.visiting && turned.enabled && turned.talk === null && turned.name === undefined && turned.folk === undefined, `after he left her introduction she spoke again of herself, or something was kept (${JSON.stringify({ visiting: turned.visiting, talk: turned.talk, name: turned.name })})`);
     // …but E at her is offered, and begins the same talk
     await stand(2, 0.2);
-    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet thy neighbor'), null, 4000), `no way to greet her (${(await see()).prompt})`);
+    want(await until(() => document.getElementById('interact-prompt').textContent.includes('greet your neighbor'), null, 4000), `no way to greet her (${(await see()).prompt})`);
     const zoomWas = (await see()).zoom;
     await page.keyboard.press('KeyE');
     const hello = await line('new neighbor');
@@ -5352,7 +5575,7 @@ try {
     await page.screenshot({ path: 'scripts/smoke-neighbour-name.png' });
     await page.type('[data-talk-input]', 'wat');
     await page.keyboard.press('Enter');
-    const glad = await line('Well met');
+    const glad = await line('Good to meet you');
     const met = await see();
     console.log('met:', JSON.stringify({ name: met.name, folk: met.folk, deed: met.deed, hud: met.hud, talk: glad?.text }));
     want(met.name === 'Wat', `his name was kept as ${JSON.stringify(met.name)}`);
@@ -5798,7 +6021,7 @@ try {
     console.log('prompt at his shed:', JSON.stringify(tag));
     want(tag.includes('shed'), `no prompt for his shed ("${tag}")`);
     await page.keyboard.press('e');
-    want(await until(() => document.getElementById('toasts').textContent.includes('abed till morning')), 'E at his shed did not find him asleep');
+    want(await until(() => document.getElementById('toasts').textContent.includes('asleep until morning')), 'E at his shed did not find him asleep');
     want(!(await page.evaluate(() => window.__game.miller.greetedYet())), 'he noticed the player through a shut door');
 
     // 5) morning: the door opens, he comes out, shuts it behind him and goes back to his rounds
@@ -5965,7 +6188,7 @@ try {
     s = await st();
     console.log('abed:', JSON.stringify(s));
     want(abed && s.glow === 1, `abed, yet his windows are dark while his wife sits up ${JSON.stringify(s)}`);
-    want(s.toasts.some((t) => t.includes('abed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
+    want(s.toasts.some((t) => t.includes('The clerk has gone to bed')), `no word of him going to bed (${JSON.stringify(s.toasts)})`);
     // his wife goes to her bed later (CONFIG.folk.clerkwife.sleeps): then the house goes dark, and that is told
     await page.evaluate(() => {
       const g = window.__game;
@@ -6160,7 +6383,7 @@ try {
     const asks = await line('call you');
     want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
     await answer('wat');
-    want(await line('Well met, Wat'), 'she did not take his name');
+    want(await line('Good to meet you, Wat'), 'she did not take his name');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');
@@ -6172,7 +6395,7 @@ try {
     await page.keyboard.press('KeyE');
     const menu = await line('Anything to tell me');
     console.log('her menu:', JSON.stringify(menu?.replies));
-    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some by'), `her menu ${JSON.stringify(menu?.replies)}`);
+    want(menu && menu.replies?.length === 5 && menu.replies[0].includes('came in') && menu.replies[1].includes('went out') && menu.replies[2].includes('put some aside'), `her menu ${JSON.stringify(menu?.replies)}`);
 
     // 5) coin went out: an empty sum and a wordless one refused; a sum taken, the note left empty
     await page.keyboard.press('Digit2');
@@ -6199,7 +6422,7 @@ try {
     const again = await line('Anything else');
     want(again && /so far/.test(again.text), `the month's sums were not told (${again?.text})`);
     await page.keyboard.press('Digit3');
-    await line('put by');
+    await line('put aside');
     const before = (await see()).current;
     await answer('40');
     await line('what for');
@@ -6854,8 +7077,8 @@ try {
     await page.screenshot({ path: 'scripts/smoke-households-talk.png' });
     await reply(1);
     want(await talkOver(), 'the keys did not come back after the meeting');
-    await until(() => window.__toastLog.some((t) => t.includes('Thou art known to Adam')), null, 6000);
-    want((await toastsSeen()).includes('Thou art known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
+    await until(() => window.__toastLog.some((t) => t.includes('You are known to Adam')), null, 6000);
+    want((await toastsSeen()).includes('You are known to Adam, the wright.'), `the meeting was not told: "${await toastsSeen()}"`);
     s = await one('wright');
     want(s.purse === before.purse && s.stamina <= before.stamina, `a meeting paid something: ${before.purse} → ${s.purse}`);
     tag = await promptOffered();
@@ -6873,7 +7096,7 @@ try {
     await page.keyboard.press('KeyE');
     l = await line();
     want(l?.who === 'Adam' && l.text === W.hello[0].replace('{You}', 'Neighbor'), `his greeting: ${JSON.stringify(l)}`);
-    want(l?.replies?.length === 4 && l.replies[0] === 'What are you about?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
+    want(l?.replies?.length === 4 && l.replies[0] === 'What are you up to?' && l.replies[1] === W.ask && l.replies[3] === 'Goodbye, Adam.', `a visit's replies: ${JSON.stringify(l?.replies)}`);
     await reply(1);
     l = await line();
     want(l?.text === W.work[0] && l.replies?.length === 3, `what he is about: ${JSON.stringify(l)}`);
@@ -6892,7 +7115,7 @@ try {
     want(s.deeds === before.deeds + 1 && s.purse === before.purse, `a visit wrote a deed or paid (${before.deeds} → ${s.deeds} deeds)`);
 
     // 4) a neighbour who knows him looks up as he comes by — told once, not at every pass
-    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)).length);
+    const nods = () => page.evaluate(() => window.__toastLog.filter((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)).length);
     const comeBy = async () => {
       await page.evaluate(() => window.__game.player.respawn(-5, 4)); // (the spawn: far enough off that he is looked up at afresh…
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))); // …once the world has taken a step with him there)
@@ -6901,7 +7124,7 @@ try {
       await wait(1500);
     };
     await comeBy();
-    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|gives thee|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
+    want(await until(() => window.__toastLog.some((t) => /^Adam (looks up|lifts a hand|wishes you|nods)/.test(t)), null, 6000), `his nod was not told: "${await toastsSeen()}"`);
     await wait(3000); // (past the toasts' own refusal to say one line twice in a breath: it is the villagers' rule that is tried)
     await comeBy();
     want((await nods()) === 1, `his nod was told ${await nods()} times in a breath`);
@@ -7069,6 +7292,168 @@ try {
     want(!(await cmd('villagers free')).bad, '"villagers free" was refused');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  } else if (scenario === 'voices') {
+    // v2's last piece: the folk talk freely. A friend's visit offers "Talk
+    // about something else…" while the sage's key is appointed; what he types
+    // is answered in character from a charge that knows his day and what he
+    // said before; the answer is tidied into the box's lines and remembered;
+    // every failure falls back to written words; it pays nothing; the day's
+    // replies are counted and capped; no key, no free talk.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`voices: ${what}`);
+    };
+    const line = async (has = '', ms = 20000) => {
+      const ok = await page.waitForFunction((w) => { const t = window.__game.folk.talkShown(); return !!t && !t.call && t.written && t.text.includes(w); }, { timeout: ms, polling: 100 }, has).then(() => true, () => false);
+      await wait(420);
+      return ok ? page.evaluate(() => window.__game.folk.talkShown()) : null;
+    };
+    const say = async (text) => {
+      await page.waitForSelector('[data-talk-input]', { timeout: 8000 }).catch(() => {});
+      await wait(450); // the quill is put in his hand a moment late
+      await page.$eval('[data-talk-input]', (el, v) => (el.value = v), text);
+      await page.keyboard.press('Enter');
+    };
+    const ended = () => page.waitForFunction(() => !window.__game.folk.visiting(), { timeout: 15000 }).then(() => true, () => false);
+    const reqs = () => page.evaluate(() => window.__voiceReqs);
+    const purse = () => page.evaluate(() => { const s = window.__game.getState(); return JSON.stringify([s.coins, s.streak.current, Object.values(s.stats).map((v) => [v.level, v.xp])]); });
+    const ymd = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+
+    // a save where all three are friends, a name given, and a deed on today's board with its hour and place
+    await page.evaluate((ymd) => {
+      const s = JSON.parse(localStorage.getItem('crownbound_save'));
+      s.name = 'Wat';
+      s.folk = { flaxwife: { met: ymd, noticed: ymd }, clerkwife: { met: ymd, noticed: ymd }, thatcher: { met: ymd } };
+      s.quests.daily = { date: ymd, deeds: [{ text: 'Study for the econ test', completed: false, virtues: ['wis'], plan: 'after class, at the library' }] };
+      localStorage.setItem('crownbound_save', JSON.stringify(s));
+    }, ymd);
+    await page.reload({ waitUntil: WAIT });
+    await page.waitForFunction(() => !!window.__game, { timeout: 30000 });
+    await wait(2500);
+    const before = await purse();
+
+    // 1) Mabel's menu offers free talk
+    await page.evaluate(() => window.__game.flaxwife.pin('out', { atOnce: true }));
+    await wait(1000);
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const menu = await line('Wat');
+    console.log('her menu:', JSON.stringify(menu?.replies));
+    want(menu?.replies?.length === 5 && menu.replies[3] === 'Talk about something else…', `her menu ${JSON.stringify(menu?.replies)}`);
+
+    // 2) the talk opens on a question with a box; what he says is answered from a charge that knows his day
+    await page.keyboard.press('Digit4');
+    const opens = await line('on your mind');
+    want(opens?.asking, `the free talk did not open on a question ${JSON.stringify(opens)}`);
+    await say('I have a test tomorrow');
+    const first = await line('A test, you say?');
+    console.log('her reply:', JSON.stringify(first));
+    want(first && !/[*"“”]/.test(first.text) && !first.text.startsWith('Mabel') && first.text.length <= 118 && first.who === 'Mabel', `her reply was not tidied for the box ${JSON.stringify(first)}`);
+    let r = (await reqs()).at(-1);
+    const sys = String(r?.system ?? '');
+    want(sys.startsWith('You are Mabel') && sys.includes('Wat') && sys.includes('Study for the econ test') && sys.includes('after class, at the library') && sys.includes('Brackenley'), 'the charge does not know who she is, his name or his day');
+    want(/plain, modern/.test(sys) && sys.includes('988'), 'the charge lacks its rules (plain speech, the help line)');
+    want(r?.model === (await page.evaluate(() => window.__game.CONFIG.voices.model)) && r?.thinking?.type === 'disabled' && r?.max_tokens <= 200, `the request ${JSON.stringify({ model: r?.model, thinking: r?.thinking, max: r?.max_tokens })}`);
+    want(r?.messages?.length === 1 && r.messages[0].content === 'I have a test tomorrow', 'what he said was not sent as said');
+    await page.keyboard.press('Enter');
+    const last = await line('tell me how it went');
+    want(last?.asking, 'her last line does not carry the box for his next word');
+    let st = await page.evaluate(() => window.__game.getState().folk.flaxwife);
+    want(st.talk?.length === 1 && st.talk[0].you === 'I have a test tomorrow' && st.talk[0].them.includes('Study tonight') && st.talk[0].date === ymd, `the talk was not remembered ${JSON.stringify(st.talk)}`);
+    await page.screenshot({ path: 'scripts/smoke-voices.png' });
+
+    // 3) a second word: this talk's history sent along, and the remembered talk in her charge
+    await say('Thanks, Mabel');
+    await line('A test, you say?');
+    r = (await reqs()).at(-1);
+    want(r?.messages?.length === 3 && r.messages[1].role === 'assistant' && String(r.system).includes('he said "I have a test tomorrow"'), 'the talk so far was not carried into the next reply');
+    await page.keyboard.press('Enter');
+    await line('tell me how it went');
+
+    // 4) the server errs: her written words carry on, and she is back at her questions
+    await say('please fail now');
+    const lost = await line('lost my thread');
+    want(lost?.replies?.length === 5, `a failed reply did not fall back to her questions ${JSON.stringify(lost)}`);
+    want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2, 'a failed reply was remembered');
+
+    // 5) an empty word ends the free talk; the menu again; goodbye
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await say('');
+    const back = await line('Anything else I can do');
+    want(back?.replies?.length === 5, `an empty word did not take him back to her questions ${JSON.stringify(back)}`);
+
+    // 6) Esc while she is thinking: the talk ends cleanly, and her late answer is neither said nor kept
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await say('slow down a little');
+    const thinking = await page.waitForFunction(() => window.__game.folk.talkShown()?.waiting, { timeout: 8000 }).then(() => true, () => false);
+    want(thinking, 'no sign of her thinking while the reply was on its way');
+    await page.keyboard.press('Escape');
+    want(await ended(), 'Esc while she was thinking did not end the talk');
+    await wait(4000);
+    want((await page.evaluate(() => window.__game.getState().folk.flaxwife.talk.length)) === 2 && !(await page.evaluate(() => window.__game.folk.talking())), 'her late answer was kept, or opened the box again');
+    want((await purse()) === before, 'talking paid or cost something');
+
+    // 7) the day's replies counted on the device, and told in the Tome
+    const spent = await page.evaluate(() => window.__game.voices.spentToday());
+    console.log('spent today:', JSON.stringify(spent));
+    want(spent.replies === 3 && spent.cents > 0, `the day's replies ${JSON.stringify(spent)}`);
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    const tomeLine = await page.evaluate(() => document.querySelector('[data-voices-line]')?.textContent ?? '');
+    want(/Talk about something else/.test(tomeLine) && /3 so far today/.test(tomeLine), `the Tome's line "${tomeLine.replace(/\s+/g, ' ')}"`);
+    await page.keyboard.press('Escape');
+    await wait(500);
+
+    // 8) Agnes and Roger talk too, each as themself
+    await page.evaluate(() => window.__game.clerkwife.pin('out', { atOnce: true }));
+    await wait(1200);
+    await page.evaluate(() => { window.__game.folk.visitFolk('clerkwife'); });
+    const hers = await line('Wat');
+    console.log('Agnes’s menu:', JSON.stringify(hers?.replies));
+    want(hers?.replies?.length === 6 && hers.replies.includes('Talk about something else…'), `Agnes's menu ${JSON.stringify(hers?.replies)}`);
+    await page.screenshot({ path: 'scripts/smoke-voices-agnes.png' });
+    await page.keyboard.press('Digit5');
+    await line('on your mind');
+    await say('How is Walter?');
+    await line('A test, you say?');
+    want(String((await reqs()).at(-1)?.system).startsWith('You are Agnes') && String((await reqs()).at(-1)?.system).includes('notch nothing'), 'Agnes was not charged as herself');
+    await page.keyboard.press('Escape');
+    await ended();
+    await page.evaluate(() => window.__game.thatcher.pin('stool', { atOnce: true }));
+    await wait(1500);
+    const roger = await page.evaluate(() => window.__game.voices.charge('thatcher', { at: 'stool', now: { hour: 19 } }));
+    want(roger.startsWith('You are Roger') && /courses/.test(roger) && roger.includes('never ask a man his name'), 'Roger is not charged as himself');
+    await page.evaluate(() => { window.__game.folk.visitThatcher(); });
+    const his = await line('Wat');
+    want(his?.replies?.includes('Talk about something else…'), `Roger's menu ${JSON.stringify(his?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
+
+    // 9) the key refused: a word about the key, and her written words
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    await line('Wat');
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await page.evaluate(() => (window.__toastSeen = []) && new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) window.__toastSeen.push(n.textContent); }).observe(document.getElementById('toasts'), { childList: true }));
+    await say('badkey');
+    await line('lost my thread');
+    want((await page.evaluate(() => window.__toastSeen.join(' | '))).includes('key was rejected'), 'a refused key was not told of');
+    await page.keyboard.press('Escape');
+    await ended();
+
+    // 10) the day's replies spent, then no key at all: free talk is not offered
+    await page.evaluate((n) => localStorage.setItem('crownbound_voices_spend', JSON.stringify({ date: window.__game.voices.spentToday().date, replies: n, cents: 1 })), await page.evaluate(() => window.__game.CONFIG.voices.perDay));
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const capped = await line('Wat');
+    want(capped?.replies?.length === 4 && !capped.replies.includes('Talk about something else…'), `offered past the day's limit ${JSON.stringify(capped?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
+    await page.evaluate(() => { localStorage.removeItem('crownbound_voices_spend'); localStorage.removeItem('crownbound_sage_key'); });
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const keyless = await line('Wat');
+    want(keyless?.replies?.length === 4, `offered with no key ${JSON.stringify(keyless?.replies)}`);
+    await page.keyboard.press('Escape');
+    await ended();
   } else if (scenario === 'vow') {
     // The Vow (the candle on the hovel's shelf): offered at the candle, sworn
     // (no words refused; days already kept counted), the days marked, a slip
@@ -7157,7 +7542,7 @@ try {
     want((await text('[data-vow-total]')).startsWith('3 days kept'), `a slip took a kept day back ("${await text('[data-vow-total]')}")`);
     want((await seenToasts()).includes('Nothing is taken'), 'no word that nothing is taken');
     want(await shown('[data-slip]'), 'yesterday’s slip is not there to be looked at');
-    want((await text('.vow-stands')).includes('3 days thou hast kept are still kept'), `the slip's words "${await text('.vow-stands')}"`);
+    want((await text('.vow-stands')).includes('3 days you have kept still count'), `the slip's words "${await text('.vow-stands')}"`);
     await click('[data-slip-tag="tired"]');
     want((await text('[data-slip-hint]')).includes('tiredness'), 'no thing to try for tiredness');
     await page.screenshot({ path: 'scripts/smoke-vow-slip.png' });
@@ -7289,7 +7674,7 @@ try {
       return { first, second: [...said], last: g.getState().treasury.log.at(-1), putBy: g.getState().vow.putBy };
     }, today);
     console.log('agnes:', JSON.stringify(agnes));
-    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put by') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
+    want(agnes.first[0]?.includes('Your vow kept 8') && agnes.first[1]?.includes('Cut: 8 put aside') && agnes.last?.amount === 8 && agnes.putBy === 24, `Agnes and the coin ${JSON.stringify(agnes)}`);
     want(!agnes.second[0]?.includes('vow') && !JSON.stringify(agnes).includes('old habit'), `Agnes asked twice in a day, or said its words ${JSON.stringify(agnes.second)}`);
 
     // 12) cut down instead: rewritten to no more than 3 a week — its days kept, the stepper
@@ -7363,6 +7748,537 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'edge') {
+    // Walking off the edge (2026-12-03): the edge of a place is a way out, not a
+    // wall. Which road each way out takes; then a walk off the east road, held
+    // W for real, that arrives at Hollin Cross; and Hollin's south edge home.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`edge: ${what}`);
+    };
+    const roadAt = (x, z) =>
+      page.evaluate(([x, z]) => {
+        const g = window.__game;
+        g.player.pos.x = x;
+        g.player.pos.z = z;
+        return g.places.edgeRoad();
+      }, [x, z]);
+    const N = 0.45; // layout.js NORTH
+    want((await roadAt(76 * Math.cos(N), 76 * Math.sin(N))) === 'campus', 'north out of the village is not the road to Highstrand');
+    want((await roadAt(0, 76)) === 'hollin', 'the east road out is not the road to Hollin Cross');
+    want((await roadAt(0, -76)) === 'hollin', 'the west way out is not the road to Hollin Cross');
+    want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === 'hollin', 'south out is not the road to Hollin Cross');
+    // walk off the east road
+    await page.evaluate(() => {
+      const g = window.__game;
+      const z = 74;
+      g.player.respawn(g.layout.pathX(z), z);
+      g.player.faceToward(g.layout.pathX(z + 6), z + 6);
+      g.orbitCam.setView(g.player.facing + Math.PI, 0.3, 6);
+    });
+    await new Promise((r) => setTimeout(r, 800));
+    await page.keyboard.down('KeyW');
+    try {
+      await page.waitForFunction(() => window.__game.places.travelling() || window.__game.places.place() !== 'village', { timeout: 30000, polling: 200 });
+    } catch {
+      want(false, 'walking off the east road set him on no road');
+    }
+    await page.keyboard.up('KeyW');
+    try {
+      await page.waitForFunction(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), { timeout: 90000, polling: 500 });
+    } catch {
+      want(false, `the road off the east edge did not arrive at Hollin Cross (at ${await page.evaluate(() => window.__game.places.place())})`);
+    }
+    // Hollin Cross: the south edge (the road he came in by) leads home
+    const home = await page.evaluate(() => {
+      const g = window.__game;
+      const s = g.places.away().spots.find((p) => p.id === 'south-road');
+      const b = g.places.away().bound;
+      const dx = s.x - b.x;
+      const dz = s.z - b.z;
+      const L = Math.hypot(dx, dz) || 1;
+      g.player.pos.x = b.x + (dx / L) * (b.r - 0.05);
+      g.player.pos.z = b.z + (dz / L) * (b.r - 0.05);
+      return g.places.edgeRoad();
+    });
+    want(home === 'village', `Hollin Cross's south edge is the road to "${home}", not home`);
+    console.log(`edge check: north → campus, east/west/south → hollin, walked off the east road to ${await page.evaluate(() => window.__game.places.place())}, Hollin's south edge → ${home}`);
+  }
+
+  if (scenario === 'university') {
+    // Highstrand University and the roads to it (2026-12-02): the map's roads,
+    // a journey on foot to Hollin Cross, the dealer's horse, the ride north,
+    // the counselor's three ways in, a whole lesson heard at a desk (the
+    // board, a check answered, the slate opened, a question asked with no key,
+    // the homework onto the board, the lesson logged as a deed of Wisdom), the
+    // stair and the gallery, the bridge over the path, the notebook's export,
+    // a reload at the university, and the ride home.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`university: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    const place = () => g(() => window.__game.places.place());
+    const until = async (test, arg, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await g(test, arg)) return true;
+        await wait(300);
+      }
+      return false;
+    };
+    // a talk pressed through: replies chosen by `pick(shown)` (0-based), lines moved on with Enter;
+    // returns every line said, in order
+    const talkThrough = async (pick = () => 0, max = 400) => {
+      const said = [];
+      for (let i = 0; i < max; i++) {
+        const shown = await g(() => window.__game.folk.talkShown());
+        const live = await g(() => window.__game.folk.talking());
+        if (!live) return said;
+        if (!shown) {
+          // between lines: a question box he opened is answered and closed (with no key: the gentle line)
+          if (await g(() => !!document.getElementById('sc-ask'))) await askOnce();
+          await wait(200);
+          continue;
+        }
+        if (!shown.written) {
+          await wait(200); // (never Enter to hurry it: an Enter as it finishes would choose the first reply)
+          continue;
+        }
+        if (said.at(-1)?.text !== shown.text) said.push({ who: shown.who, text: shown.text, replies: shown.replies });
+        if (shown.asking) {
+          await page.keyboard.type('Bay');
+          await page.keyboard.press('Enter');
+        } else if (shown.replies) {
+          const k = pick(shown);
+          if (k === null) return said; // the caller takes over here
+          await page.keyboard.press(String(k + 1));
+        } else {
+          await page.keyboard.press('Enter');
+        }
+        await wait(380);
+      }
+      return said;
+    };
+
+    // the question box in class: a question typed and sent, the professor's answer (no key here: the gentle line), closed
+    let asked = null;
+    const askOnce = async () => {
+      if (!asked) {
+        await page.type('#sc-ask input', 'What is a statement?');
+        await page.keyboard.press('Enter');
+        await until(() => !document.querySelector('#sc-ask .sc-a.thinking') && !!document.querySelector('#sc-ask .sc-a'), null, 20000);
+        asked = await g(() => document.querySelector('#sc-ask .sc-a')?.textContent ?? '');
+        await page.screenshot({ path: 'scripts/smoke-uni-ask.png' });
+      }
+      await page.click('#sc-ask [data-close]');
+      await wait(300);
+    };
+
+    // a purse for the horse
+    await g(() => {
+      window.__game.getState().coins = 400;
+    });
+
+    // the road begun from INSIDE the hovel, the camera boxed in its room: the room
+    // must not follow him out (it once threw on every frame there and froze the game)
+    await g(() => window.__game.player.respawn(window.__game.wakeSpot.x, window.__game.wakeSpot.z));
+    await wait(1600);
+    const boxedIn = await g(() => window.__game.orbitCam.indoors());
+    want(boxedIn > 0.5, `the camera never went indoors in the hovel (${boxedIn.toFixed(2)}), so the road from inside was not tried`);
+
+    // the map's roads: two places to go, riding refused without a horse
+    await page.keyboard.press('KeyM');
+    await wait(500);
+    const roads = await g(() => ({
+      rows: document.querySelectorAll('#map-body .map-road').length,
+      ride: [...document.querySelectorAll('#map-body [data-how="ride"]')].every((b) => b.disabled),
+      uni: !!document.querySelector('#map-body [data-place="highstrand"]'),
+      here: document.querySelector('#map-body .m-here')?.textContent,
+    }));
+    console.log('roads:', JSON.stringify(roads));
+    want(roads.rows === 2, `the map offers ${roads.rows} roads, not 2`);
+    want(roads.ride, 'riding is offered without a horse');
+    want(roads.uni, 'Highstrand is not on the map');
+    want(roads.here === 'you are here', 'no "you are here" on the map');
+    await page.click('#map-body [data-go="hollin"][data-how="walk"]');
+    want(await until(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), null, 90000), 'never arrived at Hollin Cross');
+    const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
+    console.log('at Hollin Cross:', JSON.stringify(atHollin));
+    want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
+    want(atHollin.where === 'hollin', 'the save does not say Hollin Cross');
+    want(atHollin.indoors < 0.01, `the hovel's room followed him to Hollin Cross (camera indoors ${atHollin.indoors})`);
+    await page.screenshot({ path: 'scripts/smoke-hollin.png' });
+
+    // the dealer: met, the horse bought and named
+    await g(() => {
+      const d = window.__game.places.away().dealer;
+      const p = window.__game.player;
+      p.respawn(d.x + Math.sin(d.facing) * 1.4, d.z + Math.cos(d.facing) * 1.4, 0.5);
+    });
+    await wait(400);
+    const offered = await promptOffered();
+    want(/horse dealer/i.test(offered), `the dealer's prompt said "${offered}"`);
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const dealt = await talkThrough(() => 0);
+    console.log('the dealer said:', dealt.map((l) => l.text).join(' / '));
+    const horse = await g(() => ({ owns: window.__game.school.ownsHorse(), name: window.__game.getState().horse?.name, coins: window.__game.getState().coins }));
+    want(horse.owns && horse.name === 'Bay' && horse.coins === 400 - 150, `the horse was not bought and named as asked (${JSON.stringify(horse)})`);
+
+    // the ride north
+    await g(() => window.__game.places.travelTo('campus', 'ride'));
+    want(await until(() => window.__game.places.place() === 'campus' && !window.__game.places.travelling(), null, 120000), 'never arrived at the university');
+    await wait(1500);
+    const gate = await g(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, toasts: (window.__seen?.toasts ?? []).join(' | '), called: document.body.classList.contains('called') }));
+    console.log('at the gate:', JSON.stringify(gate));
+    want(Math.hypot(gate.x - 0, gate.z - 52.2) < 1.5, 'not set down inside the gate');
+    await page.screenshot({ path: 'scripts/smoke-uni-gate.png' });
+
+    // the counselor: the owner's three ways in — a major in mind, then Computer Science
+    await g(() => {
+      const c = window.__game.places.away().counselor;
+      window.__game.player.respawn(c.x - 1.2, c.z + 1.2, 0.5);
+    });
+    await wait(400);
+    want(/counselor/i.test(await promptOffered()), 'no prompt to talk with the counselor');
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const counsel = await talkThrough((s) => (s.replies.some((r) => /major in mind/.test(r)) ? 0 : s.replies.findIndex((r) => /Computer Science/.test(r))));
+    console.log('the counselor said:', counsel.map((l) => l.text).join(' / '));
+    want(counsel.some((l) => /Congratulations/.test(l.text)), 'the counselor did not congratulate him');
+    want(counsel.some((l) => l.replies?.length === 3 && /major in mind/.test(l.replies[0]) && /pick/.test(l.replies[1]) && /general education/.test(l.replies[2])), 'the three ways in were not offered');
+    const enrolled = await g(() => ({ school: window.__game.getState().school, waymark: window.__game.places.waymark() }));
+    want(enrolled.school?.major === 'cs', `not enrolled in Computer Science (${JSON.stringify(enrolled.school)})`);
+    want(enrolled.waymark === 'hall', 'no waymark to the hall');
+
+    // up the grand stair to the gallery, into the Ivy Room upstairs, and over the bridge
+    const walk = async (pts, ms = 40000) => {
+      await g((p) => new Promise((done) => window.__game.player.walkRoute(p, done)), pts).catch(() => {});
+      return g(() => ({ x: window.__game.player.pos.x, y: window.__game.player.pos.y, z: window.__game.player.pos.z }));
+    };
+    await g(() => window.__game.player.respawn(29.5, -1, 0.5));
+    const top = await walk([{ x: 31, z: -1 }, { x: 37.4, z: -1 }, { x: 40.6, z: -1 }]);
+    console.log('up the stair:', JSON.stringify(top));
+    want(Math.abs(top.y - 4.3) < 0.15 && top.x > 39.5, `not up on the gallery (${JSON.stringify(top)})`);
+    const ivy = await walk([{ x: 40.6, z: -4.5 }, { x: 40.6, z: -9 }, { x: 36, z: -10.5 }]);
+    want(Math.abs(ivy.y - 4.3) < 0.15 && ivy.z < -7, `not in the Ivy Room upstairs (${JSON.stringify(ivy)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-upstairs.png' });
+    await g(() => window.__game.player.respawn(40, 10, 5));
+    const bridge = await walk([{ x: 40, z: 13 }, { x: 40, z: 20 }]);
+    console.log('on the bridge:', JSON.stringify(bridge));
+    want(Math.abs(bridge.y - 4.3) < 0.15 && bridge.z > 18, `not up on the bridge (${JSON.stringify(bridge)})`);
+    await g(() => window.__game.player.respawn(30, 20.5, 0));
+    const under = await walk([{ x: 46, z: 20.5 }]);
+    want(Math.abs(under.y) < 0.15 && under.x > 44, `the path under the bridge was not walked at ground level (${JSON.stringify(under)})`);
+
+    // a lesson: CS 101's first, heard through at a desk in the Lantern Room
+    const lesson = await g(() => window.__game.places.away().classrooms.wren.seats[1]);
+    await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, 0.5), lesson);
+    await wait(500);
+    want(/desk/.test(await promptOffered()), 'no desk offered in the Lantern Room');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.school.inClass(), null, 8000), 'the class never began');
+    const seated = await g(() => ({ mode: window.__game.player.mode, desk01: window.__game.player.desk01 }));
+    want(seated.mode === 'desk', `not seated at the desk (${seated.mode})`);
+    let checks = 0;
+    let slate = false;
+    const heard = await talkThrough((s) => {
+      const r = s.replies;
+      if (r.some((x) => /^CS 101/.test(x))) return r.findIndex((x) => /^CS 101/.test(x));
+      if (r.some((x) => /^Lesson 1:/.test(x))) return r.findIndex((x) => /^Lesson 1:/.test(x));
+      if (r.some((x) => /Open my slate/.test(x))) return slate ? r.findIndex((x) => /Skip/.test(x)) : null;
+      if (r.some((x) => /I have a question/.test(x))) return asked === null ? 0 : r.findIndex((x) => /go on/.test(x));
+      if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
+      if (r.some((x) => /Explain it/.test(x))) return 1;
+      if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
+      if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+      if (r.some((x) => /log this lesson/i.test(x))) return 0;
+      if (r.some((x) => /Start it now/.test(x))) return 1;
+      checks++;
+      return 0;
+    }, 900);
+    // the slate: it opens full screen over the class, runs, and lets him go back
+    if (await g(() => window.__game.folk.talking())) {
+      await page.keyboard.press(String((await g(() => window.__game.folk.talkShown())).replies.findIndex((x) => /Open my slate/.test(x)) + 1));
+      want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
+      await wait(800);
+      await page.screenshot({ path: 'scripts/smoke-uni-slate.png' });
+      // a question asked from the slate, with no key: the gentle line
+      slate = true;
+      // left without passing: Back to class, and yes to its question (the code is kept)
+      await page.click('.slate-root [data-act="leave"]');
+      await wait(800);
+      await page.click('[data-dlg="yes"]');
+      want(await until(() => !document.querySelector('.slate-root'), null, 15000), 'the slate would not let him back to class');
+      heard.push(...(await talkThrough((s) => {
+        const r = s.replies;
+        if (r.some((x) => /Open my slate/.test(x))) return r.findIndex((x) => /Skip/.test(x));
+        if (r.some((x) => /I have a question/.test(x))) return r.findIndex((x) => /go on/.test(x));
+        if (r.some((x) => /notebook/i.test(x))) return r.findIndex((x) => /Skip/.test(x));
+        if (r.some((x) => /Explain it/.test(x))) return 1;
+        if (r.some((x) => /All right, I’ll try/.test(x))) return 1;
+        if (r.some((x) => /Quest Board for tomorrow/.test(x))) return 0;
+        if (r.some((x) => /log this lesson/i.test(x))) return 0;
+        if (r.some((x) => /Start it now/.test(x))) return 1;
+        checks++;
+        return 0;
+      }, 800)));
+    }
+    console.log(`the lesson: ${heard.length} lines, ${checks} checks answered; first "${heard[0]?.text}"; asked → "${asked}"`);
+    want(asked && /Sage’s key/.test(asked), `the question with no key was answered "${asked}"`);
+    want(heard.some((l) => /Professor Wren/.test(l.who)), 'Professor Wren never spoke');
+    want(checks >= 2, `only ${checks} quick questions were met`);
+    const after = await g(() => {
+      const s = window.__game.getState();
+      const today = s.quests.daily.deeds ?? [];
+      return { done: Object.keys(s.school?.done ?? {}), deeds: today.map((d) => d.text + (d.completed ? ' ✓' : '')), ahead: Object.values(s.quests.ahead ?? {}).flat().map((d) => d.text), wis: s.stats.wis, inClass: window.__game.school.inClass() };
+    });
+    console.log('after the lesson:', JSON.stringify(after));
+    want(after.done.includes('cs101-1'), 'lesson cs101-1 was not marked heard');
+    want(after.deeds.some((d) => /Studied CS 101/.test(d) && d.endsWith('✓')), 'the lesson was not logged as a deed done');
+    want(after.ahead.length >= 1, 'the homework did not go onto tomorrow’s board');
+    want(!after.inClass, 'still in class after the lesson');
+    await page.screenshot({ path: 'scripts/smoke-uni-class.png' });
+
+    // the notebook: the board copied in, and the whole of it downloadable as Markdown
+    const md = await g(() => window.__game.school.notebookMarkdown());
+    if (md) want(/# .*notebook/i.test(md) && /## Words/.test(md) && /## Homework/.test(md), 'the notebook Markdown lacks its parts');
+
+    // ---- the campus built into the mountain (2026-12-02): a place of peace, its views, its water, its library ----
+    const toPlace = async (name, dy = 0.2) => {
+      await g(([n, dy]) => {
+        const p = window.__game.places.away().places[n];
+        window.__game.player.respawn(p.x, p.z, p.y + dy);
+        if (p.facing !== undefined) window.__game.player.faceToward(p.x + Math.sin(p.facing), p.z + Math.cos(p.facing));
+      }, [name, dy]);
+      await wait(500);
+    };
+    const toSpot = async (id, dy = 0.2) => {
+      await g(([id, dy]) => {
+        const s = window.__game.places.away().spots.find((t) => t.id === id);
+        window.__game.player.respawn(s.x, s.z, s.y + dy);
+      }, [id, dy]);
+      await wait(500);
+    };
+    const body = () => g(() => {
+      const p = window.__game.player;
+      return { x: +p.pos.x.toFixed(2), y: +p.pos.y.toFixed(2), z: +p.pos.z.toFixed(2), mode: p.mode, swimming: !!p.swimming, wading: !!p.wading, under: !!p.under, diving: !!p.diving, airborne: !!p.airborne };
+    });
+    // face a point and put the eye behind him, so W walks (or swims) straight at it
+    const headTo = (x, z) => g(([x, z]) => {
+      const p = window.__game.player;
+      p.faceToward(x, z);
+      window.__game.orbitCam.setView(Math.atan2(x - p.pos.x, z - p.pos.z) + Math.PI, 0.3, 5);
+    }, [x, z]);
+    // hold a key, watching his body every few frames; stops early once `done(body)` holds
+    const holdWatching = async (key, ms, done = () => false) => {
+      const seen = [];
+      await page.keyboard.down(key);
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        const b = await body();
+        seen.push(b);
+        if (done(b)) break;
+        await wait(150);
+      }
+      await page.keyboard.up(key);
+      return seen;
+    };
+    const escUntilGone = async (sel) => {
+      for (let i = 0; i < 4 && (await g((s) => !!document.querySelector(s), sel)); i++) {
+        await page.keyboard.press('Escape');
+        await wait(600);
+      }
+      return !(await g((s) => !!document.querySelector(s), sel));
+    };
+    // count the place's splashes (main.js calls away.splash for each)
+    await g(() => {
+      const a = window.__game.places.away();
+      a.__splashes = [];
+      const s = a.splash;
+      a.splash = (x, y, z, size) => (a.__splashes.push(+size.toFixed(2)), s(x, y, z, size));
+    });
+
+    // a place of peace: no stamina spent walking, running or swinging, and no swing at all
+    await toPlace('lawn');
+    const before = await g(() => ({ st: window.__game.getState().stamina.current, peaceful: !!window.__game.player.peaceful }));
+    await headTo(0, 30);
+    await page.keyboard.down('ShiftLeft');
+    await holdWatching('KeyW', 2500);
+    await page.keyboard.up('ShiftLeft');
+    await page.keyboard.press('KeyF');
+    await wait(900);
+    const peace = await g(() => ({ st: window.__game.getState().stamina.current, attacking: window.__game.player.mode === 'attack' }));
+    console.log('a place of peace:', JSON.stringify({ before, peace }));
+    want(before.peaceful, 'not peaceful at the university');
+    want(peace.st === before.st, `stamina spent at Highstrand (${before.st} → ${peace.st})`);
+    want(!peace.attacking && /No fighting at Highstrand/.test(await seenToasts()), 'a swing was not refused with the peace line');
+
+    // a view: E at the east platform's look-out turns him to the sea and names it
+    await toSpot('view:east');
+    want(/look out/.test(await promptOffered()), 'no look-out offered at the east platform');
+    await page.keyboard.press('KeyE');
+    await wait(2200);
+    want(/Whale’s Road/.test(await seenCaptions()), 'the look-out did not name the view');
+    await page.screenshot({ path: 'scripts/smoke-uni-view.png' });
+
+    // the pond: in from the beach — wading, then swimming; C ducks him under and lets him up
+    await toPlace('beach');
+    await headTo(-20, -32);
+    const wadeIn = await holdWatching('KeyW', 12000, (b) => b.swimming);
+    const waded = wadeIn.some((b) => b.wading);
+    const swam = wadeIn.some((b) => b.swimming);
+    console.log('into the pond:', JSON.stringify(wadeIn.at(-1)), 'waded', waded, 'swam', swam);
+    want(waded && swam, `did not wade and then swim from the beach (${JSON.stringify(wadeIn.at(-1))})`);
+    await holdWatching('KeyW', 1500);
+    await page.screenshot({ path: 'scripts/smoke-uni-swim.png' });
+    const ducked = await holdWatching('KeyC', 2500, (b) => b.under);
+    want(ducked.some((b) => b.under), 'C did not take him under');
+    want(await until(() => !window.__game.player.under, null, 15000), 'he never came back up');
+    want(await g(() => window.__game.player.swimming), 'not swimming after coming up');
+
+    // the Waterfall Trail (the owner: "a secluded area that you have to hike to get to in a dirt path"):
+    // from the trailhead behind the CS hall, along the trail's whole line, down into the glade
+    await toPlace('trailhead');
+    const trail = await g(() => window.__game.places.away().trail);
+    want(Array.isArray(trail) && trail.length > 60, `no trail to walk (${trail?.length})`);
+    const hiked = await walk(trail.slice(1));
+    const end = trail.at(-1);
+    console.log('the hike:', JSON.stringify(hiked), 'points', trail.length);
+    want(Math.hypot(hiked.x - end.x, hiked.z - end.z) < 2.5 && Math.abs(hiked.y) < 0.6, `the trail did not bring him to the glade (${JSON.stringify(hiked)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-glade.png' });
+
+    // off the top of the falls (no diving boards): head first into the deep water
+    await toPlace('falls-top');
+    const lip = await body();
+    want(Math.abs(lip.y - 13.8) < 0.4, `not at the top of the falls (${JSON.stringify(lip)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-fallstop.png' });
+    const splashesBefore = await g(() => window.__game.places.away().__splashes.length);
+    await headTo(-19.5, -38);
+    const fall = await holdWatching('KeyW', 9000, (b) => b.swimming);
+    const dived = fall.some((b) => b.diving);
+    const inPond = await until(() => window.__game.player.swimming, null, 15000);
+    const splash = await g(() => window.__game.places.away().__splashes.slice(-3));
+    console.log('the jump:', JSON.stringify({ dived, splash, end: fall.at(-1) }));
+    want(dived, 'he did not go in head first off the top of the falls');
+    want(inPond, 'he was not swimming after the jump');
+    want(splash.length && (await g(() => window.__game.places.away().__splashes.length)) > splashesBefore && Math.max(...splash) >= 0.6, `no big splash from the top of the falls (${JSON.stringify(splash)})`);
+
+    // through the falls: along the ledge at the cliff's foot, into the grotto, in at the water gate
+    await toPlace('ledge');
+    // (the grotto's pool fills its front, x −22.8..−16, z −46.4..−44: the ledge goes round it, west and behind)
+    const grotto = await walk([{ x: -24.5, z: -43.6 }, { x: -23.4, z: -45.2 }, { x: -23.4, z: -47.3 }, { x: -20, z: -47.3 }]);
+    console.log('through the falls:', JSON.stringify(grotto));
+    want(Math.abs(grotto.y - 0.05) < 0.2 && grotto.z < -46.5, `not on the grotto's ledge behind the falls (${JSON.stringify(grotto)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-grotto.png' });
+    const inGate = await walk([{ x: -20, z: -47.6 }, { x: -20, z: -50.8 }]);
+    want(Math.abs(inGate.y - 0.6) < 0.15 && inGate.z < -50, `not in the library by the water gate (${JSON.stringify(inGate)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-library.png' });
+
+    // the dry door, to the right of the falls
+    await toPlace('door');
+    const dry = await walk([{ x: -11, z: -46 }, { x: -11, z: -50.5 }]);
+    console.log('in at the dry door:', JSON.stringify(dry));
+    want(Math.abs(dry.y - 0.6) < 0.15 && dry.z < -50, `not in the library by the dry door (${JSON.stringify(dry)})`);
+
+    // the library: a book from its shelf
+    await toSpot('shelf:cs101');
+    want(/shelf/.test(await promptOffered()), 'no shelf offered');
+    await page.keyboard.press('KeyE');
+    want(await until(() => /CS 101/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the CS 101 shelf did not open its book');
+    await page.screenshot({ path: 'scripts/smoke-uni-book.png' });
+    want(await escUntilGone('.lib-overlay'), 'the book would not close');
+    // a carrel on the gallery: he sits and studies (the cards of the lesson he heard)
+    await toSpot('carrel:0');
+    want(/study/.test(await promptOffered()), 'no carrel offered on the gallery');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'desk' && !!document.querySelector('.lib-overlay'), null, 15000), 'he did not sit down to study');
+    await page.screenshot({ path: 'scripts/smoke-uni-study.png' });
+    want(await escUntilGone('.lib-overlay'), 'the study would not close');
+    await holdWatching('KeyW', 1200);
+    // a computer: the workbench opens full screen
+    await toSpot('computer:0');
+    want(/computer/.test(await promptOffered()), 'no computer offered');
+    await page.keyboard.press('KeyE');
+    want(await until(() => !!document.querySelector('.wb-root'), null, 15000), 'the computer did not open');
+    await page.screenshot({ path: 'scripts/smoke-uni-computer.png' });
+    want(await escUntilGone('.wb-root'), 'the computer would not let him go');
+    await holdWatching('KeyW', 1200);
+    // a page printed: kept in his papers at once, its sheet out in the printer's tray, collected
+    await g(() => window.__game.places.library.printPaper({ kind: 'page', title: 'A plan for the week', body: 'Study CS 101 every evening after tennis.' }, 0));
+    want(await until(() => window.__game.places.away().library.printers[0].waiting() >= 1, null, 20000), 'no sheet came out of the printer');
+    await toSpot('printer:0');
+    want(/collect your paper/.test(await promptOffered()), 'the printer did not offer the paper');
+    await page.keyboard.press('KeyE');
+    want(await until(() => /A plan for the week/.test(document.querySelector('.lib-overlay')?.textContent ?? ''), null, 15000), 'the paper was not shown');
+    const kept = await g(() => (window.__game.getState().papers ?? []).map((p) => p.title));
+    want(kept.includes('A plan for the week'), `the paper is not in his papers (${JSON.stringify(kept)})`);
+    want(await g(() => window.__game.places.away().library.printers[0].waiting() === 0), 'the sheet is still in the tray');
+    await page.screenshot({ path: 'scripts/smoke-uni-paper.png' });
+    want(await escUntilGone('.lib-overlay'), 'the papers would not close');
+    // the librarian: met, named
+    await toSpot('librarian');
+    want(/librarian/.test(await promptOffered()), 'no librarian offered');
+    await page.keyboard.press('KeyE');
+    await wait(900);
+    const lib = await talkThrough((shown) => {
+      const i = shown.replies.findIndex((r) => /look around|goodbye/i.test(r));
+      return i >= 0 ? i : shown.replies.length - 1;
+    });
+    console.log('the librarian said:', lib.map((l) => l.text).join(' / ').slice(0, 300));
+    want(lib.some((l) => /Aldous Penn/.test(l.text)), 'the librarian did not give his name');
+    want(await g(() => !!window.__game.getState().school?.met?.librarian), 'the librarian was not met');
+
+    // ---- English (2026-12-02): the Scriptorium, a class in the Quill Room, the writing desk ----
+    await toPlace('scriptorium');
+    const before_door = await body();
+    want(Math.abs(before_door.y - 3.0) < 0.3, `not before the Scriptorium's door (${JSON.stringify(before_door)})`);
+    const inHall = await walk([{ x: -28.5, z: -1 }]);
+    want(Math.abs(inHall.y - 3.3) < 0.2 && inHall.x < -27, `not in at the Scriptorium's door (${JSON.stringify(inHall)})`);
+    await page.screenshot({ path: 'scripts/smoke-uni-scriptorium.png' });
+    await toSpot('desk:marsh:0');
+    want(/desk/.test(await promptOffered()), 'no desk offered in the Quill Room');
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.school.inClass(), null, 15000), 'the English class never began');
+    want(await until(() => /Marsh/.test(window.__game.folk.talkShown()?.who ?? ''), null, 30000), 'Professor Marsh never spoke');
+    await page.screenshot({ path: 'scripts/smoke-uni-quill.png' });
+    for (let i = 0; i < 4 && (await g(() => window.__game.school.inClass())); i++) {
+      await page.keyboard.press('Escape');
+      await wait(900);
+      if (await g(() => !!document.querySelector('[data-dlg="yes"]'))) await page.click('[data-dlg="yes"]');
+      await wait(600);
+    }
+    want(!(await g(() => window.__game.school.inClass())), 'could not leave the English class');
+    await holdWatching('KeyW', 1200);
+    // the writing desk on ENG 101's first writing exercise: the model answer ticks every check
+    const ex = await g(() => window.__game.school.lesson('eng101-1')?.steps.find((st) => st.code?.kind === 'write')?.code ?? null);
+    want(!!ex, 'ENG 101 lesson 1 has no writing exercise');
+    if (ex) {
+      await g((x) => { window.__wrote = null; window.__game.school.openSlate(x, {}).then((r) => (window.__wrote = r)); }, ex);
+      want(await until(() => !!document.querySelector('.wr-root textarea'), null, 20000), 'the writing desk never opened');
+      await g((t) => {
+        const ta = document.querySelector('.wr-root textarea');
+        ta.value = t;
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      }, ex.solution);
+      want(await until(() => !!document.querySelector('.wr-score.all'), null, 10000), 'the model answer did not tick every check');
+      await page.screenshot({ path: 'scripts/smoke-uni-writer.png' });
+      await page.click('.wr-root [data-act="done"]');
+      want(await until(() => !document.querySelector('.wr-root') && window.__wrote, null, 15000), 'the writing desk would not close');
+      want(await g(() => window.__wrote?.passed === true), `the writing was not judged passed (${JSON.stringify(await g(() => window.__wrote))})`);
+    }
+
+    // a reload at the university begins him there
+    await page.reload({ waitUntil: WAIT });
+    want(await until(() => window.__game?.places?.place() === 'campus' && !window.__game.places.travelling(), null, 60000), 'a reload did not begin him at the university');
+
+    // and the ride home
+    await g(() => window.__game.places.travelTo('village', 'ride'));
+    want(await until(() => window.__game.places.place() === 'village' && !window.__game.places.travelling(), null, 120000), 'never got home');
+    const home = await g(() => ({ z: window.__game.player.pos.z, where: window.__game.school.whereAmI() }));
+    want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
   }
 
   await new Promise((r) => setTimeout(r, 1500));

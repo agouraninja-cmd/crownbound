@@ -211,7 +211,7 @@ function kiln(c) {
 export default {
   id: 'potter',
   name: 'The potter’s cottage',
-  note: 'The potter’s cottage — a clay kiln smoking behind it, boards of gray pots set out to dry, and a heap of all the fire cracked.',
+  note: 'The potter’s cottage — a clay kiln smoking behind it, boards of gray pots set out to dry, and a heap of the ones the fire cracked.',
   build(c) {
     const { hz, rng } = c;
     c.shell({ eave: 1.45, pitch: 50, walls: 'daub', wash: WASH.clay, frame: 'post', timber: TIMBER.old, roof: 'hip', thatch: 'heather', ridge: 'turf', moss: 2 });

@@ -1,6 +1,8 @@
 // The Chronicler: v2's first true arrival. Each completed week he reads the
 // ledgers — the deed history and the sleep log — and writes one short entry
-// of medieval prose into the chronicle. He serves under the sage's key (no
+// into the chronicle, in plain modern English with a storybook feel (changed
+// 2026-12-02 at the owner's request: no thee/thou or archaic words — the
+// village is medieval, the language is not). He serves under the sage's key (no
 // key, no chronicler) and lives by the sage's law of failure: any trouble —
 // no network, a timeout, an empty answer — writes nothing and is retried on
 // a later load. He works quietly after boot; the game never waits on him.
@@ -11,10 +13,10 @@ import { sageKey } from './sage.js';
 import { todayStr, weekStartStr } from '../state/dates.js';
 
 // a week with an empty ledger costs no API call — the blank page IS the entry
-const SILENT_WEEK = 'The ledger holds no deeds for this week; the chronicler left the page blank.';
+const SILENT_WEEK = 'No deeds were recorded this week, so the Chronicler left the page blank.';
 
 // built when asked, so the names come from CONFIG.realm
-const chronicleCharge = () => `You are the chronicler of ${CONFIG.realm.village}, a small medieval village in the kingdom of ${CONFIG.realm.kingdom}, in a life-RPG. Each week you write one short journal entry about one villager, whose real-world deeds (training, study, labor, trade, thrift) are recorded in the ledger you are given. Write 60-110 words of period prose: third person, past tense, a single paragraph. Render modern deeds in medieval terms — a gym becomes the training yard, office or computer work a guild labor, savings coin laid in the hoard. Name the village, ${CONFIG.realm.village}, at least once in every entry. Chronicle only what the ledger shows; if it is thin, be brief. Never name a year, century or country, and mention nothing a medieval village would not know — no clocks, guns, printing, potatoes, coffee or tea. No headings, no lists, no quotation marks around the entry, no modern words.`;
+const chronicleCharge = () => `You are the chronicler of ${CONFIG.realm.village}, a small medieval village in the kingdom of ${CONFIG.realm.kingdom}, in a life-RPG. Each week you write one short journal entry about one villager, whose real-world deeds (training, study, labor, trade, saving) are recorded in the ledger you are given. Write 60-110 words in plain, modern English with a warm storybook feel: third person, past tense, a single paragraph, short clear sentences. Use no old-fashioned words or forms — no thee, thou, thy, hath, doth, ere, 'tis or the like. Tell modern deeds as village life — a gym becomes the training yard, office or computer work becomes work for a guild, money saved becomes coins put away in the strongbox. Name the village, ${CONFIG.realm.village}, at least once in every entry. Chronicle only what the ledger shows; if it is thin, be brief. Never name a year, century or country, and mention nothing a medieval village would not know — no clocks, guns, printing, potatoes, coffee or tea, and no modern objects. No headings, no lists, no quotation marks around the entry.`;
 
 function shiftWeek(weekStart, days) {
   const [y, m, d] = weekStart.split('-').map(Number);
@@ -76,11 +78,13 @@ async function writeProse(material) {
     const response = await client.messages.create({
       model: CONFIG.chronicler.model,
       max_tokens: CONFIG.chronicler.maxTokens,
+      ...(CONFIG.chronicler.thinking ? { thinking: CONFIG.chronicler.thinking } : {}),
       system: chronicleCharge(),
       messages: [{ role: 'user', content: ledgerText(material) }],
     });
-    const block = response.content?.[0];
-    const text = block?.type === 'text' ? block.text.trim() : '';
+    // the first TEXT block: a thinking block may stand before it
+    const block = response.content?.find((b) => b.type === 'text');
+    const text = block ? block.text.trim() : '';
     return text || null;
   } catch (err) {
     console.warn('[chronicler] the pen faltered:', err); // full detail for the console
