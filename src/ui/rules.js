@@ -5,7 +5,22 @@
 // game can never leave the rules lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
+import { MAJORS, GEN_ED, codeRange } from '../school/catalogue.js';
 
+// the open majors, as a sentence: "Three majors are open: Computer Science and Software Engineering, in the
+// Hall of Computer Science, and English & Writing, in the Scriptorium." (read from the catalogue)
+function openMajors() {
+  const open = MAJORS.filter((m) => m.open);
+  const byHall = [];
+  for (const m of open) {
+    const at = byHall.find((x) => x.hall === m.hall);
+    if (at) at.names.push(m.name);
+    else byHall.push({ hall: m.hall, names: [m.name] });
+  }
+  const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]);
+  const words = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  return `${words[open.length] ?? open.length} major${open.length === 1 ? ' is' : 's are'} open: ${byHall.map((x) => `${and(x.names)}, in ${x.hall}`).join('; ')}.`;
+}
 
 const FIRE_LINES = {
   embers: 'cold embers',
@@ -323,10 +338,12 @@ export function rulesHtml() {
       on foot — but a horse is the fastest way: Hugh, the horse dealer at Hollin Cross, sells one for
       ${CONFIG.travel.horse.price} coins. Coins buy the horse; they never buy virtue. You can also just walk off the edge
       of ${CONFIG.realm.village}: head north and you're on the road to Highstrand; any other way takes you to Hollin Cross.</p>
-      <p class="muted">At the university the counselor at the gate helps you choose a major. The Hall of Computer
-      Science is open: sit at any desk and your professor teaches — real programming, done on the slate on your desk,
-      with homework for your own computer. Write notes in your notebook; ask anything, any time. A lesson heard
-      through can be logged on the Quest Board as a deed of Wisdom, the same as any other.</p>
+      <p class="muted">At the university the counselor at the gate helps you choose a major. ${openMajors()}
+      Every major also takes <b>general education</b>: ${codeRange(GEN_ED.classes)}, ${GEN_ED.where}. Sit at any desk
+      and your professor teaches — real programming on the slate on your desk, real writing at your writing desk,
+      with homework for your own life. Write notes in your notebook; ask anything, any time. The course catalogue's
+      Degrees tab shows what each degree is made of and how far you've got. A lesson heard through can be logged on
+      the Quest Board as a deed of Wisdom, the same as any other.</p>
     </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>

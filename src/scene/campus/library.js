@@ -33,10 +33,11 @@ import { englishClasses } from './enghall.js';
 //                  over its arch (CS 101 … CS 303); behind the east arcade, the
 //                  computers and the printers
 //   the gallery    round three sides: study carrels along the west wall, Further
-//                  Reading at the head of the stair, the English bay in the north-east
-//                  corner and down the east side (a shelf for each of ENG 101 … ENG 303,
-//                  a quill on its crown, the bay's name on the architrave over it), books
-//                  everywhere else
+//                  Reading at the head of the stair, the Software Engineering bay along the
+//                  north wall west of it (a shelf for each of SE 201 … SE 303, a brass cog
+//                  on its crown), the English bay in the north-east corner and down the
+//                  east side (a shelf for each of ENG 101 … ENG 303, a quill on its crown);
+//                  each bay's name on the architrave over it; books everywhere else
 //   the counter    the librarian's, by the dry door, with the card catalogue beside it
 //
 //   buildLibrary({ floors, rng, scene }) → {
@@ -131,6 +132,9 @@ const ARCH_TOP = 3.6; // the arches' crowns
 // their shelves up on the gallery (the English bay, below).
 const CS_CLASSES = CLASSES.filter((c) => /^cs\d/.test(c.id)).slice(0, 10);
 const ENG_CLASSES = englishClasses();
+// Software Engineering's six (2026-12-03), taught in the Hall of Computer Science: their
+// shelves are on the north gallery, west of Further Reading (the SE bay, below)
+const SE_CLASSES = CLASSES.filter((c) => /^se\d/.test(c.id)).slice(0, 6);
 // which class's shelf stands behind which arch: the basic classes along the west
 // wall (south to north), the intermediate north-west and the advanced north-east;
 // Further Reading upstairs, at the head of the stair
@@ -149,10 +153,16 @@ const BAY_OF = (() => {
 // between, behind the deep chair, and the east wall's south end are books for anyone.
 const ENG_NORTH = { x0: -18.55, x1: -10.6 }; // along the north gallery
 const ENG_EAST = { z0: -63.4, z1: -50.6 }; // along the east gallery
+// The Software Engineering bay on the gallery: six shelves along the north wall, from
+// behind the deep chair in the north-west corner to Further Reading at the stair's head.
+const SE_NORTH = { x0: -31.55, x1: -21.45 };
 // The plaque atlas's cells (plaqueAtlas): the CS shelves 0–9, Further Reading 10, the two wide
-// signs 12 and 13, the English shelves 14–23 and the English bay's sign 24.
+// signs 12 and 13, the English shelves 14–23, the English bay's sign 24, the Software
+// Engineering shelves 25–30 and their bay's sign 31.
 const ENG_CELL = 14;
 const ENG_SIGN = 24;
+const SE_CELL = 25;
+const SE_SIGN = 31;
 
 // ---------- the rock: the vault and its ceilings ----------
 
@@ -1185,11 +1195,11 @@ export function buildLibrary({ floors } = {}) {
     }
     boxes.push({ minX: IX0, maxX: IX0 + 0.5, minY: G, maxY: G + caseHG, minZ: IZ0, maxZ: IZ1 });
   }
-  // the north gallery: books all along, Further Reading at the head of the stair
+  // the north gallery: books along it, the Software Engineering bay, Further Reading at the head of the stair
   {
     const fx = BAY_OF.further.mid;
     const fw = BAY_OF.further.w;
-    const segs = [[IX0 + 0.5, fx - fw / 2 - 0.15], [ENG_NORTH.x1, IX1 - 0.5]];
+    const segs = [[IX0 + 0.5, SE_NORTH.x0], [ENG_NORTH.x1, IX1 - 0.5]];
     for (const [a, b] of segs) {
       const n = Math.max(1, Math.round((b - a) / 2.6));
       for (let i = 0; i < n; i++) {
@@ -1211,6 +1221,29 @@ export function buildLibrary({ floors } = {}) {
       armchair(furnish, x, G, IZ0 + 1.05, f + Math.PI, rng);
       colliders.push({ x, z: IZ0 + 1.05, r: 0.5, y0: G - 0.1, y1: G + 1.2 });
     }
+  }
+  // the Software Engineering bay: a shelf for each of its classes, its level's cloth, its
+  // plaque, and a brass cog standing on its crown (the engineer's sign)
+  {
+    const w = (SE_NORTH.x1 - SE_NORTH.x0) / 6;
+    SE_CLASSES.forEach((c, k) => {
+      const x = SE_NORTH.x0 + w * (k + 0.5);
+      const m = bookcase(x, G, IZ0 + 0.08, 0, { w: w - 0.06, h: caseHG });
+      const C = placed(furnish, x, G, IZ0 + 0.08, 0);
+      C.add(mesh(box((w - 0.06) * 0.86, 0.05, 0.03), levelColour[c.level] ?? CLOTH_TEAL, { y: caseHG - 0.3, z: 0.5 }));
+      C.add(mesh(box(0.3, 0.1, 0.2), OAK_DARK, { y: caseHG + 0.13, z: 0.28 }));
+      C.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 10), BRASS, { y: caseHG + 0.37, z: 0.28, rx: Math.PI / 2 }));
+      C.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 6), OAK_DARK, { y: caseHG + 0.37, z: 0.28, rx: Math.PI / 2 }));
+      for (let t = 0; t < 8; t++) {
+        const a = (t / 8) * Math.PI * 2;
+        C.add(mesh(box(0.07, 0.07, 0.05), BRASS, { x: Math.sin(a) * 0.2, y: caseHG + 0.37 + Math.cos(a) * 0.2, z: 0.28, rz: -a }));
+      }
+      if (k === 3) ladder(x, G, IZ0 + 0.08, 0, { a: -w * 0.3, h: caseHG, w });
+      shelfPlaques.push({ cell: SE_CELL + k, m: m.clone().multiply(M4(0, caseHG - 0.12, 0.55)), w: 1.0, h: 0.25 });
+      spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.id, label: `browse the shelf — ${c.code}: ${c.title}`, x, y: G, z: IZ0 + 1.35, radius: 1.2 });
+    });
+    // the bay's name on the architrave over it, facing the hall (clear of the great lantern at x −25.6)
+    signs.push({ cell: SE_SIGN, m: frameM(-28.4, L.spring, L.north + 0.27, 0), w: 2.4, h: 0.32 });
   }
   // the English bay: a shelf for each of the Scriptorium's classes, its level's cloth, its
   // plaque, and a gilded quill standing on its crown (the Scriptorium's own sign)
@@ -1491,7 +1524,8 @@ export function buildLibrary({ floors } = {}) {
 
   // The spots, each { id, kind, label, x, y, z, radius } (y: the floor it is on):
   //   shelf:<class id>   kind 'shelf', shelf: the class's id — its shelf behind its arch (cs101 … cs303),
-  //                      or up on the gallery's English bay (eng101 … eng303)
+  //                      or up on the gallery's English bay (eng101 … eng303) or its Software
+  //                      Engineering bay (se201 … se303)
   //   shelf:further      kind 'shelf', shelf: 'further' — Further Reading, on the gallery at the stair's head
   //   carrel:<i>         kind 'carrel', seat: i — seats.carrels[i], on the west gallery (0 the southmost)
   //   computer:<i>       kind 'computer', seat: i, printer: the nearest printer's index — seats.computers[i]
@@ -1946,8 +1980,9 @@ function canvas(w, h) {
 
 // Every plaque and sign in the library on one canvas: the CS shelves' names (cells
 // 0–9, in the catalogue's order), Further Reading (10), two wide signs (12: the
-// computers, 13: the library's name), the English shelves (14–23, ENG 101 … ENG 303)
-// and the English bay's sign (24, wide). One texture, one draw call.
+// computers, 13: the library's name), the English shelves (14–23, ENG 101 … ENG 303),
+// the English bay's sign (24, wide), the Software Engineering shelves (25–30, SE 201 …
+// SE 303) and their bay's sign (31, wide). One texture, one draw call.
 function plaqueAtlas() {
   const PX = 1024;
   const ROW = 128;
@@ -1960,9 +1995,11 @@ function plaqueAtlas() {
     ['Highstrand Library', 'Quiet, please — the books are thinking'],
     ...Array.from({ length: 10 }, (_, i) => name(ENG_CLASSES[i])),
     ['English', 'The Scriptorium’s shelves · ENG 101 to 303'],
+    ...Array.from({ length: 6 }, (_, i) => name(SE_CLASSES[i])),
+    ['Software Engineering', 'Taught in the Hall of Computer Science · SE 201 to 303'],
   ];
   // two cells a row, but a wide sign takes a row of its own
-  const WIDE = new Set([12, 13, ENG_SIGN]);
+  const WIDE = new Set([12, 13, ENG_SIGN, SE_SIGN]);
   const cells = [];
   let row = 0;
   let col = 0;
