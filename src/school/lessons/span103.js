@@ -103,6 +103,7 @@ export const LESSONS = [
       },
       { phrase: { text: '¿Tiene una talla más grande?', say: 'TYEH-neh OO-nah TAH-yah mahs GRAHN-deh', means: 'Do you have a bigger size?' } },
       { say: 'Más grande means bigger. Learn it as a chunk now; SPAN 104 explains comparing. Sizes differ by country, so always try the thing on.' },
+      { say: 'Size words are adjectives too: pequeño, mediano, grande. They agree like colors: una camisa pequeña, un abrigo mediano, unos zapatos grandes.' },
       {
         say: 'Now the amount and the payment. You buy food by the kilo, and you can pay in cash or by card.',
         board: {
@@ -111,7 +112,7 @@ export const LESSONS = [
             'Un kilo de tomates, por favor. · Medio kilo.',
             '¿Algo más? — Nada más, gracias.',
             '¿Puedo pagar con tarjeta? · en efectivo (cash)',
-            'Me lo llevo. = I’ll take it.',
+            'Me lo llevo = I’ll take it (a feminine thing: me la llevo)',
             'El cambio = the change',
           ],
         },
@@ -154,7 +155,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Spanish: How much does it cost?', accept: ['¿cuánto cuesta?', 'cuánto cuesta', '¿cuánto es?', 'cuánto es'], hint: '¿Cuánto …?' } },
       { translate: { ask: 'Write in Spanish: a green shirt', accept: ['una camisa verde', 'la camisa verde', 'camisa verde'], hint: 'Color after the noun.' } },
-      { translate: { ask: 'Write in Spanish: five hundred euros', accept: ['quinientos euros'], hint: 'Irregular: not cincocientos.' } },
+      { translate: { ask: 'Write in Spanish: five hundred euros', accept: ['quinientos euros', 'quinientos'], hint: 'Irregular: not cincocientos.' } },
       {
         listen: {
           text: 'Son trescientos cincuenta euros.',
@@ -222,7 +223,7 @@ export const LESSONS = [
       },
       { say: 'You already used estar in SPAN 101: ¿Cómo estás? Estar says where something is and how it is right now. Today it is where.' },
       {
-        say: 'Estar is irregular in the yo form, estoy, and it has written accents on three forms. Learn the set.',
+        say: 'Estar is irregular in the yo form, estoy, and it has written accents on four forms: estás, está, estáis, están. Learn the set.',
         board: {
           title: 'estar — to be (where, how)',
           lines: [
@@ -255,7 +256,7 @@ export const LESSONS = [
       { speak: { text: 'Perdone, ¿dónde está el baño?', say: 'pehr-DOH-neh, DOHN-deh ehs-TAH ehl BAH-nyoh', means: 'Excuse me, where is the bathroom?' } },
       { say: 'Start with perdone or disculpe, excuse me, when you stop a stranger. It is the polite way into any question for help.' },
       {
-        say: 'Now say where it is. These little words each go before de when a noun follows.',
+        say: 'Now say where it is. Many of these little words take de when a noun follows.',
         board: {
           title: '¿Dónde? Right, left, near…',
           lines: [
@@ -336,7 +337,7 @@ export const LESSONS = [
               right: 2,
               why: 'It is right beside the bank: al lado del banco, with de + el = del. Banco is masculine, so never de la banco.',
             },
-            { do: 'Follow the directions', see: 'A small figure stands in the plaza. A voice says “Siga todo recto por la calle Mayor.” The figure walks down the long street and passes two side streets on its right.' },
+            { do: 'Follow the directions', see: 'A small figure stands in the plaza. A voice says “Siga todo recto por la calle Mayor.” The figure walks down the long street, and two side streets open on its right.' },
             {
               do: 'Turn where you are told',
               ask: 'Next the voice says: “Tome la segunda calle a la derecha.” Where does the figure turn?',
@@ -495,7 +496,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Careful: the day comes first in Spanish. So 3/4 means the third of April, not March fourth. The same order is used across Spain and Latin America.' },
+      { say: 'Careful: the day comes first in Spanish. So 3/4 means the third of April, not March fourth. Spain and Latin America almost always use this order.' },
       {
         check: {
           ask: 'A Spanish invitation says the party is on 7/11. Which date is that?',
@@ -555,9 +556,9 @@ export const LESSONS = [
           after: 'Perfecto. Asking a person out, any way, is a skill. Now you can do it in two languages.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I am going to the park.', accept: ['voy al parque'], hint: 'a + el = ?' } },
-      { translate: { ask: 'Write in Spanish: We are going to eat at two.', accept: ['vamos a comer a las dos'], hint: 'vamos a + infinitive' } },
-      { translate: { ask: 'Write in Spanish: My birthday is on March 12.', accept: ['mi cumpleaños es el doce de marzo'], hint: 'el doce de …' } },
+      { translate: { ask: 'Write in Spanish: I am going to the park.', accept: ['voy al parque', 'yo voy al parque'], hint: 'a + el = ?' } },
+      { translate: { ask: 'Write in Spanish: We are going to eat at two.', accept: ['vamos a comer a las dos', 'nosotros vamos a comer a las dos'], hint: 'vamos a + infinitive' } },
+      { translate: { ask: 'Write in Spanish: My birthday is on March 12.', accept: ['mi cumpleaños es el doce de marzo', 'mi cumpleaños es el 12 de marzo'], hint: 'el doce de …' } },
       {
         listen: {
           text: 'El sábado vamos a comer con mi familia.',
@@ -740,7 +741,7 @@ export const LESSONS = [
           after: 'The boot is the one shape you need for dozens of verbs: preferir, dormir, volver and more. You will meet them again.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I want a coffee.', accept: ['quiero un café'], hint: 'querer, yo form' } },
+      { translate: { ask: 'Write in Spanish: I want a coffee.', accept: ['quiero un café', 'yo quiero un café'], hint: 'querer, yo form' } },
       { translate: { ask: 'Write in Spanish: Can I pay by card?', accept: ['¿puedo pagar con tarjeta?', 'puedo pagar con tarjeta'], hint: '¿Puedo + infinitive …?' } },
       { translate: { ask: 'Write in Spanish: We have to work on Saturday.', accept: ['tenemos que trabajar el sábado', 'el sábado tenemos que trabajar'], hint: 'tenemos que + infinitive' } },
       {

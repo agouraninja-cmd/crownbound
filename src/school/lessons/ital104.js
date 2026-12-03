@@ -64,7 +64,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is a rule that surprises visitors. On regional trains, a paper ticket with no date and time printed on it must be stamped in a small machine on the platform.',
+        say: 'A rule that surprises visitors: on regional trains, a paper ticket with no date and time on it must be stamped in a machine on the platform.',
         board: {
           title: 'Convalidare il biglietto',
           lines: [
@@ -76,7 +76,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So the sentence you need is: Devo convalidare il biglietto. You know devo from last class. If you cannot find the machine, ask: Dove posso convalidare?' },
+      { say: 'So the sentence you need is: Devo convalidare il biglietto. You know devo from last class. If you cannot find the machine: Dove posso convalidare?' },
       {
         say: 'Now the big board with departures. Partenze are departures, arrivi are arrivals. Times are on the 24-hour clock, as you learned in ITAL 102.',
         board: {
@@ -93,7 +93,7 @@ export const LESSONS = [
       { phrase: { text: 'Il treno è in ritardo.', say: 'eel TREH-noh EH een ree-TAHR-doh', means: 'The train is late.' } },
       {
         check: {
-          ask: 'The board says “Bologna · ore 17.15 · binario 3.” Which sentence is right?',
+          ask: 'The PARTENZE board says “Bologna · ore 17.15 · binario 3.” Which sentence is right?',
           replies: ['The train from Bologna arrives at 5:15 a.m.', 'The train to Bologna leaves at 5:15 p.m. from platform 3', 'The train to Bologna leaves at 7:15 from platform 17'],
           right: 1,
           why: 'Ore 17.15 on the 24-hour clock is 5:15 p.m. You are on the departures board, and the platform is binario 3.',
@@ -152,7 +152,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. It is the ticket window today, and the hotel desk next to it. Let’s get you to Florence and into a bed.',
           steps: [
-            { do: 'Ask for the ticket', see: 'You say: “Un biglietto per Firenze, per favore.” The clerk answers: “Solo andata o andata e ritorno?” You say: “Solo andata.” She prints the ticket.' },
+            { do: 'Ask for the ticket', see: 'You say: “Un biglietto per Firenze, per favore.” The clerk answers: “Solo andata o andata e ritorno?” You say: “Solo andata.” She prints a regional ticket, with no train or seat on it.' },
             {
               do: 'Ask about the platform',
               ask: 'She says: “Il treno parte alle quattordici e trenta dal binario due.” When does it leave?',
@@ -160,7 +160,7 @@ export const LESSONS = [
               right: 0,
               why: 'Quattordici is 14, so alle quattordici e trenta is 14:30, or 2:30 p.m. The platform is binario due, platform 2.',
             },
-            { do: 'Stamp your ticket', see: 'You walk to the little machine and say, “Devo convalidare il biglietto.” You push the ticket in, and it clunks: the date and time are printed on it. Now you can board.' },
+            { do: 'Stamp your ticket', see: 'Your ticket has no date or time, so you walk to the little machine: “Devo convalidare il biglietto.” You push it in and it clunks: the date and time print on it.' },
             { do: 'Check in at the hotel', see: 'At reception you say: “Ho una prenotazione a nome Rossi.” The receptionist says: “Buongiorno! Il documento, per favore. Una camera doppia per due notti?” You nod.' },
             {
               do: 'Ask about breakfast',
@@ -198,7 +198,7 @@ export const LESSONS = [
     ],
     recap: [
       'Un biglietto per… , solo andata or andata e ritorno, prima or seconda classe. A che ora parte? Da quale binario?',
-      'A regional paper ticket must be stamped before you board: convalidare il biglietto. Check the ticket’s own instructions.',
+      'A regional paper ticket with no date and time must be stamped before you board: convalidare il biglietto. Check the ticket’s own instructions.',
       'The board: partenze, arrivi, binario, in ritardo, soppresso. Times use the 24-hour clock.',
       'At a hotel: Ho una prenotazione a nome…; Vorrei una camera singola or doppia; La colazione è inclusa? Expect to show il documento.',
     ],
@@ -327,12 +327,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Not every pharmacy is open at night. Look for la farmacia di turno, the pharmacy on duty. Its address is posted on the door of the closed ones.' },
+      { say: 'Not every pharmacy is open at night. Look for la farmacia di turno, the pharmacy on duty. A closed pharmacy usually posts the nearest one on its door.' },
       { phrase: { text: 'Ha qualcosa per il mal di gola?', say: 'AH kwahl-KOH-zah pehr eel mahl dee GOH-lah', means: 'Do you have something for a sore throat?' } },
       { phrase: { text: 'Serve la ricetta?', say: 'SEHR-veh lah ree-CHEHT-tah', means: 'Do I need a prescription?' } },
       { say: 'The pharmacist may say: Una compressa due volte al giorno, one tablet twice a day. Follow the label, and ask if you are unsure. That is her job.' },
       {
-        say: 'If it is serious, go to the doctor. Il medico or il dottore for a man, la dottoressa for a woman. For an emergency, the number is 112, across the EU.',
+        say: 'For a doctor say il medico, or il dottore (man) and la dottoressa (woman). For an emergency, the number is 112, across the EU.',
         board: {
           title: 'Dal medico',
           lines: [
@@ -381,8 +381,8 @@ export const LESSONS = [
       {
         listen: {
           text: 'Mi fa male la schiena da una settimana.',
-          ask: 'What does she say?',
-          replies: ['Her back has hurt for a week', 'Her head hurt last week', 'Her back will hurt next week'],
+          ask: 'What is the problem?',
+          replies: ['A back that has hurt for a week', 'A headache that ended last week', 'A back that will hurt next week'],
           right: 0,
           why: 'La schiena is the back, mi fa male is it hurts me, and da una settimana is for a week, still going on.',
         },
@@ -572,7 +572,7 @@ export const LESSONS = [
         lab: {
           title: 'Ornella’s stall, described',
           at: 2,
-          intro: 'Come to the market stall. Signora Ornella is describing what she sells, and she wants to hear if you can describe it back.',
+          intro: 'Come to the market stall. Signora Ornella is describing her tomatoes, zucchine and bananas, and she wants to hear you describe them back.',
           steps: [
             { do: 'Listen to her', see: 'Ornella says: “Questi pomodori sono rossi e maturi. Le arance sono dolci. La frutta è fresca!” Questi means these. Maturi means ripe.' },
             {
@@ -596,7 +596,7 @@ export const LESSONS = [
               right: 2,
               why: 'Banana is feminine singular, so giallo takes the feminine singular ending: gialla.',
             },
-            { do: 'Pay the compliment', see: 'You say: “Che frutta bellissima!” Ornella laughs and gives you a little basil: “Per lei, un regalo.” Bellissima is a very beautiful, with the feminine ending to match frutta.' },
+            { do: 'Pay the compliment', see: 'You say: “Che frutta bellissima!” Ornella laughs and gives you a little basil: “Per lei, un regalo.” Bellissima means very beautiful, with the feminine ending to match frutta.' },
           ],
           record: 'Describe a person you know in Italian in three sentences: height, hair and eyes, and character.',
           after: 'You are describing the world now: colors, sizes, people. That is half of any conversation.',
@@ -608,7 +608,7 @@ export const LESSONS = [
       {
         listen: {
           text: 'Mio nonno è basso, ma molto simpatico.',
-          ask: 'What do you learn about her grandfather?',
+          ask: 'What do you learn about the speaker’s grandfather?',
           replies: ['He is short but very nice', 'He is tall and serious', 'He is old and tired'],
           right: 0,
           why: 'Basso is short, ma is but, and simpatico is likeable. Molto simpatico is very nice.',
@@ -771,7 +771,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Compare two times or places with che, not di: Fa più caldo in estate che in inverno. Di goes with one thing; che sits between two.' },
+      { say: 'Compare two phrases with che, not di: Fa più caldo in estate che in inverno. Di goes before a single noun or name, like di Bologna.' },
       { say: 'And for equal things, come: Marco è alto come Luca. You may also hear tanto… quanto, but come will always do.' },
       { phrase: { text: 'Oggi fa più freddo di ieri.', say: 'OHD-jee fah PYOO FREHD-doh dee YEH-ree', means: 'Today it is colder than yesterday.' } },
       { speak: { text: 'Roma è più grande di Bologna.', say: 'ROH-mah EH PYOO GRAHN-deh dee boh-LOH-nyah', means: 'Rome is bigger than Bologna.' } },
@@ -821,7 +821,7 @@ export const LESSONS = [
             },
             { do: 'Say how you feel', see: 'You say: “Ho freddo. Vorrei un caffè caldo.” Beppe laughs: “Subito! Un caffè e fa subito meno freddo.” He makes it.' },
             {
-              do: 'Ask about the weekend',
+              do: 'Hear the weekend forecast',
               ask: 'Beppe says: “Sabato nevica in montagna.” What is the forecast?',
               replies: ['Snow in the mountains on Saturday', 'Rain in the city on Sunday', 'Sun in the mountains on Saturday'],
               right: 0,
@@ -872,7 +872,7 @@ export const LESSONS = [
       { term: 'la nebbia', means: 'the fog', say: 'lah NEHB-byah' },
       { term: 'la primavera', means: 'spring', say: 'lah pree-mah-VEH-rah' },
       { term: 'l’estate', means: 'summer', say: 'leh-STAH-teh' },
-      { term: 'l’autunno', means: 'autumn', say: 'low-TOON-noh' },
+      { term: 'l’autunno', means: 'autumn', say: 'lah-oo-TOON-noh' },
       { term: 'l’inverno', means: 'winter', say: 'leen-VEHR-noh' },
       { term: 'più… di', means: 'more… than', say: 'PYOO … dee' },
       { term: 'meglio', means: 'better (for verbs)', say: 'MEH-lyoh' },
@@ -888,7 +888,7 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'At the ticket window you want to go to Bologna today and come back the same evening. What do you ask for?',
-    replies: ['Un biglietto solo andata per Bologna.', 'Un biglietto di prima classe per Bologna e ritorno.', 'Un biglietto andata e ritorno per Bologna.', 'Un biglietto per Bologna in ritardo.'],
+    replies: ['Un biglietto solo andata per Bologna.', 'Un biglietto di prima classe per Bologna.', 'Un biglietto andata e ritorno per Bologna.', 'Un biglietto per Bologna in ritardo.'],
     right: 2,
     why: 'Andata e ritorno is round trip, exactly what you need. Solo andata is one way only, and in ritardo means late.',
   },
@@ -899,7 +899,7 @@ export const EXAM = [
     why: 'A regional paper ticket must be stamped in the machine on the platform before you board: convalidare il biglietto. Without it you may get a fine.',
   },
   {
-    ask: 'The board says “Napoli · ore 18.40.” What time does the train leave?',
+    ask: 'The departures board says “Napoli · ore 18.40.” What time does the train leave?',
     replies: ['At 8:40 a.m.', 'At 1:40 p.m.', 'At 6:18 p.m.', 'At 6:40 p.m.'],
     right: 3,
     why: 'On the 24-hour clock, 18.40 is 6:40 p.m.: alle diciotto e quaranta. You subtract 12 from the hour.',

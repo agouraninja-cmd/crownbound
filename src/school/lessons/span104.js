@@ -76,7 +76,7 @@ export const LESSONS = [
       },
       { say: 'Timetables in Spain use the 24-hour clock. After noon the hours keep counting: one o’clock in the afternoon is las trece, 13:00.' },
       {
-        say: 'To convert, subtract twelve from any hour after twelve. Then say the hour and the minutes as plain numbers, with no y.',
+        say: 'To say a 24-hour time, read the hour as a plain number, then the minutes, with no y. To get the p.m. time in your head, subtract twelve.',
         board: {
           title: 'El reloj de 24 horas',
           lines: [
@@ -259,7 +259,7 @@ export const LESSONS = [
           ask: 'Your back hurts. Which sentence is right?',
           replies: ['Me duele la espalda.', 'Me duele mi espalda.', 'Me duelen la espalda.'],
           right: 0,
-          why: 'Espalda is one thing, so duele, and a body part takes the article, not mi: me duele la espalda.',
+          why: 'Espalda is one thing, so duele, and a body part takes the article, not mi: me duele la espalda. That is the natural way to say it.',
         },
       },
       {
@@ -329,7 +329,7 @@ export const LESSONS = [
               ask: 'You have a sore throat. What do you say?',
               replies: ['Me duele la garganta.', 'Me duelen la garganta.', 'Me duele mi garganta.'],
               right: 0,
-              why: 'Garganta is one thing: duele. And a body part takes the article, not mi: me duele la garganta.',
+              why: 'Garganta is one thing: duele. And a body part takes the article, not mi: me duele la garganta. Me duelen is for more than one.',
             },
             { do: 'Answer her question', see: 'She nods: “¿Tiene fiebre?” You say “Sí, tengo un poco de fiebre,” a little fever. She writes it down and reaches for a box.' },
             {
@@ -436,7 +436,7 @@ export const LESSONS = [
             'estoy · estás · está · estamos · estáis · están',
             'ser = what someone or something IS',
             'estar = WHERE it is, and HOW it is right now',
-            'Lasting trait → ser · passing state → estar',
+            'Rule of thumb: lasting trait → ser · passing state → estar',
           ],
         },
       },
@@ -470,9 +470,9 @@ export const LESSONS = [
           why: 'Cold coffee is a state right now, not what coffee is, so estar: el café está frío.',
         },
       },
-      { say: 'Ser also says what someone does and where they are from: es médico, soy de Chicago. No article after ser with a job: es médico, not es un médico.' },
+      { say: 'A job takes no article after ser: es médico, not es un médico. Where you are from takes de: soy de Chicago, es de Valencia.' },
       { say: 'Estar also says where a thing is: la sopa está en la mesa. But where an event happens takes ser. The party is at my house: la fiesta es en mi casa.' },
-      { say: 'And two more uses of ser: whose and what it is made of, es de Ana, es de madera, and where an event happens: la fiesta es en mi casa.' },
+      { say: 'Two more uses of ser: whose it is, and what it is made of. Es de Ana. Es de madera.' },
       {
         check: {
           ask: 'How do you say “My uncle is a doctor”?',
@@ -537,7 +537,7 @@ export const LESSONS = [
               ask: 'Joaquín laughs: “Mi hermana no es aburrida.” What does he mean?',
               replies: ['My sister is not boring', 'My sister is not bored', 'My sister is not tired'],
               right: 0,
-              why: 'With ser, aburrida means boring. She is not a boring person. Está aburrida would mean she is not bored.',
+              why: 'With ser, aburrida means boring. She is not a boring person. No está aburrida would mean she is not bored.',
             },
             { do: 'Hear his rule', see: 'He taps the table: “Con ser y estar, piensa: ¿qué es, o cómo está ahora?” Think: what is it, or how is it now?' },
           ],
@@ -551,7 +551,7 @@ export const LESSONS = [
       {
         listen: {
           text: 'Mi madre es alta, pero hoy está enferma.',
-          ask: 'What does the speaker say about his mother?',
+          ask: 'What does the speaker say about the speaker’s mother?',
           replies: ['She is a doctor, and she is tired', 'She is tall, but she is sick today', 'She is short, but she is happy today'],
           right: 1,
           why: 'Es alta is she is tall, a trait, and hoy está enferma is today she is sick, a passing state.',
@@ -627,11 +627,11 @@ export const LESSONS = [
       { phrase: { text: '¿Qué tiempo hace hoy? Hace sol y hace calor.', say: 'keh TYEHM-poh AH-seh OY? AH-seh SOHL ee AH-seh KAH-lohr', means: 'How is the weather today? It is sunny and hot.' } },
       { phrase: { text: 'Hoy llueve y hace frío.', say: 'oy YWEH-beh ee AH-seh FREE-oh', means: 'Today it rains and it is cold.' } },
       { speak: { text: 'Hoy hace mucho calor.', say: 'oy AH-seh MOO-choh kah-LOHR', means: 'Today it is very hot.' } },
-      { say: 'With hace, very is mucho, because calor, frío and viento are nouns here. Muy goes with adjectives: está muy nublado.' },
+      { say: 'With hace, very is mucho, since calor and frío are nouns. You may hear hace muy frío, but mucho is standard. Muy goes with adjectives: muy nublado.' },
       {
         check: {
           ask: 'It is freezing today. Which sentence says “It is very cold”?',
-          replies: ['Hace muy frío.', 'Hace mucho frío.', 'Está mucho frío.'],
+          replies: ['Es mucho frío.', 'Hace mucho frío.', 'Está mucho frío.'],
           right: 1,
           why: 'Frío is a noun after hace, so very is mucho: hace mucho frío. Está is not used for weather like this.',
         },
@@ -660,7 +660,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the seasons. Each has its months, and you say in before the season: en verano, en invierno.',
+        say: 'Now the seasons. Say en before a season: en verano, en invierno. Months work the same way: en julio, en enero.',
         board: {
           title: 'Las estaciones',
           lines: [
@@ -692,6 +692,7 @@ export const LESSONS = [
       { say: 'Four comparisons are special: mejor, better; peor, worse; mayor, older; and menor, younger. They never take más: mi hermana es mayor que yo.' },
       { phrase: { text: 'Mi hermana es mayor que yo.', say: 'mee ehr-MAH-nah ehs mah-YOHR keh YOH', means: 'My sister is older than me.' } },
       { say: 'To say the most, put el, la, los or las before más: la más barata, the cheapest. The adjective agrees with what you are comparing.' },
+      { say: 'Two words for prices: caro, expensive, and barato, cheap. They agree: las fresas son caras, los tomates son baratos.' },
       {
         check: {
           ask: 'Which sentence says “It is more than thirty degrees”?',
@@ -704,7 +705,7 @@ export const LESSONS = [
         lab: {
           title: 'Comparing at the market',
           at: 2,
-          intro: 'Come to the market stall. Doña Carmen labeled her fruit: tomatoes 3 euros a kilo, oranges 2, strawberries 5. Let us compare.',
+          intro: 'Come to the market stall. Doña Carmen labeled her fruit, all by the kilo: tomatoes 3 euros, oranges 2, strawberries 5. Let us compare.',
           steps: [
             { do: 'Listen to Carmen', see: 'She says: “Las fresas son más caras que las naranjas.” Fresas is feminine plural, so caras. The strawberries cost 5 euros and the oranges 2.' },
             {
@@ -761,7 +762,7 @@ export const LESSONS = [
       { term: 'hace calor', means: 'it is hot', say: 'AH-seh kah-LOHR' },
       { term: 'hace frío', means: 'it is cold', say: 'AH-seh FREE-oh' },
       { term: 'hace sol', means: 'it is sunny', say: 'AH-seh SOHL' },
-      { term: 'hace viento', means: 'it is windy', say: 'AH-seh BYEHN-toh' },
+      { term: 'caro / barato', means: 'expensive / cheap', say: 'KAH-roh / bah-RAH-toh' },
       { term: 'llueve', means: 'it rains', say: 'YWEH-beh' },
       { term: 'nieva', means: 'it snows', say: 'NYEH-bah' },
       { term: 'está nublado', means: 'it is cloudy', say: 'ehs-TAH noo-BLAH-doh' },
@@ -802,9 +803,9 @@ export const EXAM = [
   },
   {
     ask: 'Your feet hurt. Which sentence is correct?',
-    replies: ['Me duele los pies.', 'Me duelen mis pies.', 'Me duelen los pies.', 'Tengo duelen los pies.'],
+    replies: ['Me duele los pies.', 'Me duelen pies.', 'Me duelen los pies.', 'Tengo duelen los pies.'],
     right: 2,
-    why: 'Pies is plural, so the verb is duelen, and a body part takes the article, los, not mis.',
+    why: 'Pies is plural, so the verb is duelen, and a body part takes the article: me duelen los pies.',
   },
   {
     ask: 'The pharmacist says: “Una pastilla cada ocho horas, con comida.” How do you take it?',

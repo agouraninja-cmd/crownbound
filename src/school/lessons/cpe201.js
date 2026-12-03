@@ -84,7 +84,7 @@ export const LESSONS = [
           title: 'Adding in binary',
           lines: [
             '0+0 = 0     0+1 = 1     1+1 = 10 (write 0, carry 1)',
-            '    1 1 0      ← carries',
+            '      1100     ← carries into each column',
             '      0110     (6)',
             '    + 0011     (3)',
             '      1001     (9)',
@@ -270,9 +270,9 @@ export const LESSONS = [
         board: {
           title: 'K-map of the majority function',
           lines: [
-            '         BC = 00   01   11   10',
-            '  A = 0      0      0    1    0',
-            '  A = 1      0      1    1    1',
+            '           BC: 00  01  11  10',
+            'A = 0           0   0   1   0',
+            'A = 1           0   1   1   1',
             'Groups of 1s: BC (both 11s), AC, AB',
             'F = BC + AC + AB',
           ],
@@ -603,7 +603,7 @@ function add4(x, y) {
       { term: 'decoder', means: 'a circuit that turns an n-bit number into one high wire out of 2ⁿ' },
     ],
     homework: {
-      deed: 'Play NAND Game until you have built an adder',
+      deed: 'Play Nandgame until you have built an adder',
       how: 'Open the free browser game Nandgame. Play its early levels, which have you build NOT, AND, OR and XOR from NAND gates, and keep going until you reach the half adder and full adder. Take a screenshot of your finished adder and write two sentences on how it matches today’s board.',
       link: 'https://nandgame.com',
     },
@@ -719,7 +719,7 @@ function add4(x, y) {
               ask: 'Four pulls in all. What do the lamps show now?',
               replies: ['0100', '0011', '1000'],
               right: 0,
-              why: 'Each pull adds one. Four is 0100 in binary. This register is a counter, just like the one on the board.',
+              why: 'Each pull adds one: this small machine numbers its instructions 0, 1, 2. Four is 0100 in binary. A real RISC-V adds 4 each time, as CPE 301 shows.',
             },
             {
               do: 'Change the switches without pulling',
@@ -776,7 +776,7 @@ function add4(x, y) {
     ],
     homework: {
       deed: 'Design a two-bit counter state table and check it',
-      how: 'On paper, write the state table of a 2-bit counter: current Q1 Q0 and next Q1 Q0 for all four rows. Then check that D1 = Q1 XOR Q0 and D0 = NOT Q0 give the right next state in each row. Optional: build it in the free browser simulator Logisim Evolution, or in a simulator like CircuitVerse, and watch it count.',
+      how: 'On paper, write the state table of a 2-bit counter: current Q1 Q0 and next Q1 Q0 for all four rows. Then check that D1 = Q1 XOR Q0 and D0 = NOT Q0 give the right next state in each row. Optional: build it in the free simulator Logisim Evolution (a download), or in CircuitVerse (it runs in your browser), and watch it count.',
       link: 'https://circuitverse.org',
     },
   },

@@ -572,7 +572,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First example, worked by me. A baker’s $1,200 party-cake order is cancelled after baking. She resells the cakes for $900. Damages: $1,200 − $900 = $300.',
+        say: 'Worked by me: a baker’s $1,200 party-cake order is cancelled after baking. She resells the cakes for $900. Damages: $1,200 − $900 = $300.',
         board: {
           title: 'Worked: the baker',
           lines: [
@@ -614,7 +614,7 @@ export const LESSONS = [
           after: 'Had she refused a comparable job, a court could have cut her damages by what she could have earned.',
         },
       },
-      { say: 'Other losses, called consequential damages, count only if foreseeable when the contract was made. In Hadley v. Baxendale (England, 1854), a mill’s lost profits were not.' },
+      { say: 'Other losses, called consequential damages, count only if foreseeable at signing. In Hadley v. Baxendale (England, 1854), a mill’s profits did not.' },
       {
         check: {
           ask: 'A seller delivers an oven late. The baker claims lost wedding-cake profits, but the seller was never told about wedding orders. Likely result?',

@@ -36,7 +36,7 @@ export const LESSONS = [
       },
       { say: 'The verb you need is tener, to have. You met it in SPAN 101 with ages: tengo veinte años. It is irregular, so learn the forms as a set.' },
       {
-        say: 'Look at the board. The yo form is tengo, with a g. Most of the others change the e to ie. Only nosotros stays plain.',
+        say: 'Look at the board. The yo form is tengo, with a g. Most of the others change the e to ie. Only nosotros and vosotros stay plain.',
         board: {
           title: 'tener — to have',
           lines: [
@@ -164,7 +164,7 @@ export const LESSONS = [
           after: 'Good. A family tree is how Spanish speakers often start a long conversation. Now you can too.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I have two sisters.', accept: ['tengo dos hermanas'], hint: 'tener, yo form, then dos …' } },
+      { translate: { ask: 'Write in Spanish: I have two sisters.', accept: ['tengo dos hermanas', 'yo tengo dos hermanas'], hint: 'tener, yo form, then dos …' } },
       { translate: { ask: 'Write in Spanish: my brothers', accept: ['mis hermanos'], hint: 'Plural, so mis.' } },
       {
         listen: {
@@ -245,7 +245,7 @@ export const LESSONS = [
       },
       { say: 'Careful with tortilla. In Spain it is a thick potato omelet. In Mexico it is a thin flat bread for tacos. Same word, two foods.' },
       { phrase: { text: 'Quisiera un café con leche, por favor.', say: 'kee-SYEH-rah oon kah-FEH kohn LEH-cheh, pohr fah-BOHR', means: 'I would like a coffee with milk, please.' } },
-      { say: 'Quisiera means I would like. It is softer and more polite than quiero, I want. Learn it as one chunk. The grammar comes in SPAN 202.' },
+      { say: 'Quisiera means I would like. It is softer and more polite than quiero, I want. Learn it as one chunk; its grammar can wait.' },
       { speak: { text: 'Quisiera un café con leche, por favor.', say: 'kee-SYEH-rah oon kah-FEH kohn LEH-cheh, pohr fah-BOHR', means: 'I would like a coffee with milk, please.' } },
       {
         check: {
@@ -466,7 +466,7 @@ export const LESSONS = [
       { phrase: { text: 'Hoy es martes. Mañana es miércoles.', say: 'oy ehs MAHR-tehs. mah-NYAH-nah ehs MYEHR-koh-lehs', means: 'Today is Tuesday. Tomorrow is Wednesday.' } },
       { speak: { text: '¿Qué día es hoy? Hoy es sábado.', say: 'keh DEE-ah ehs OY. oy ehs SAH-bah-doh', means: 'What day is it today? Today is Saturday.' } },
       { say: 'Mañana means both tomorrow and morning. Mañana por la mañana is tomorrow morning. The words around it tell you which one you mean.' },
-      { say: 'For on a day, use el. El lunes is this coming Monday. For every Monday, use los: los lunes. Lunes to viernes stay the same in the plural.' },
+      { say: 'For on a day, use el: el lunes is one particular Monday, usually the next. For every Monday, use los: los lunes. Lunes to viernes do not change.' },
       {
         check: {
           ask: 'You go to the gym every Wednesday. How do you say “on Wednesdays”?',
@@ -622,6 +622,7 @@ export const LESSONS = [
       { phrase: { text: 'Vivimos en Chicago. ¿Dónde vives?', say: 'bee-BEE-mohs ehn chee-KAH-goh. DOHN-deh BEE-behs', means: 'We live in Chicago. Where do you live?' } },
       { phrase: { text: '¿Dónde trabajas? Trabajo en una tienda.', say: 'DOHN-deh trah-BAH-hahs. trah-BAH-hoh ehn OO-nah TYEHN-dah', means: 'Where do you work? I work in a store.' } },
       { say: 'In Spain, friends use vosotros for you all. In Latin America everyone says ustedes instead, with the same verb ending as ellos: ustedes hablan.' },
+      { say: 'Try the same pattern on beber, to drink, leer, to read, and escribir, to write: bebo, leo, escribo. All three are regular.' },
       {
         check: {
           ask: 'Fill the gap: “Nosotros ___ a las dos.” (comer, to eat)',
@@ -663,10 +664,10 @@ export const LESSONS = [
       { say: 'One more chunk for the morning: me levanto a las siete, I get up at seven. It has a me in front. You will see why in later classes. Use it as is.' },
       {
         check: {
-          ask: 'Which sentence is correct? You never work on Sundays.',
+          ask: 'Which sentence is correct? You do not work on Sundays.',
           replies: ['Trabajo no los domingos.', 'No trabajo los domingos.', 'Nunca no trabajo los domingos.'],
           right: 1,
-          why: 'No goes right before the verb: No trabajo los domingos. You could also say Nunca trabajo los domingos, but not nunca and no together here.',
+          why: 'No goes right before the verb: No trabajo los domingos. Nunca trabajo means I never work. Before the verb, nunca already makes it negative, so no “no” is added.',
         },
       },
       {
@@ -703,7 +704,7 @@ export const LESSONS = [
           after: 'Carmen says: you speak like someone who has lived here a month. The pattern does the work for you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I eat at two.', accept: ['como a las dos'], hint: 'comer, yo form, a las …' } },
+      { translate: { ask: 'Write in Spanish: I eat at two.', accept: ['como a las dos', 'yo como a las dos'], hint: 'comer, yo form, a las …' } },
       { translate: { ask: 'Write in Spanish: We live in Chicago.', accept: ['vivimos en chicago', 'nosotros vivimos en chicago'], hint: 'vivir, nosotros form' } },
       {
         listen: {
@@ -711,7 +712,7 @@ export const LESSONS = [
           ask: 'When does the speaker’s sister study?',
           replies: ['In the morning', 'At night', 'In the afternoon'],
           right: 1,
-          why: 'Por la noche is at night, and estudia is the she form of estudiar. Her sister, not the speaker, studies at night.',
+          why: 'Por la noche is at night, and estudia is the she form of estudiar. It is the speaker’s sister who studies at night.',
         },
       },
       { note: { prompt: 'In your own words: how do you make a regular verb say who is acting? Give one example from each family.', example: 'hablar → hablo. comer → como. vivir → vivo.' } },

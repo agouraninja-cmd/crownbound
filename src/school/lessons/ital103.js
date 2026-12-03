@@ -352,7 +352,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Vada dritto, poi giri a sinistra.', say: 'VAH-dah DREET-toh, POH-ee JEE-ree ah see-NEE-strah', means: 'Go straight, then turn left.' } },
-      { say: 'Scusi is for strangers; scusa for friends. To pass someone, say Permesso? If the person you ask says Non sono di qui, I’m not from here, ask someone else.' },
+      { say: 'Scusi is for strangers; scusa for friends. To pass someone, say Permesso? If you hear Non sono di qui (I’m not from here), ask someone else.' },
       { say: 'For the order of streets use la prima, la seconda, la terza: the first, second, third. Poi means then. Dopo means after.' },
       { say: 'Before you go on, here is the secret. Do not memorize the whole route. Listen for the landmarks, the direction words and the turns, and ask again.' },
       {
@@ -501,7 +501,7 @@ export const LESSONS = [
           why: 'Stasera is tonight and esco is I go out. A present verb with a time word in the future means a plan: I’m going out tonight.',
         },
       },
-      { say: 'If you are not sure of your plans, say Dipende, it depends, or Non lo so ancora, I don’t know yet. Plans can stay loose until the day, and that is normal.' },
+      { say: 'If you are not sure of your plans, say Dipende, it depends, or Non lo so ancora, I don’t know yet. Plans can stay loose until the day.' },
       {
         say: 'Here is a small trap with days. Sabato with no article is this coming Saturday. Il sabato with il is every Saturday, a habit.',
         board: {

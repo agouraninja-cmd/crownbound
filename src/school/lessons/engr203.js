@@ -125,7 +125,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One more check on units: kPa times cubic meters is kilojoules. Pressure 150 kPa and 0.4 m³ is 60 kJ, with no conversion at all.' },
+      { say: 'One more check on units: kPa times cubic meters is kilojoules. Pressure 500 kPa and a volume change of 0.02 m³ is 10 kJ, with no conversion at all.' },
       {
         solve: {
           title: 'Heating a gas in a piston',
@@ -152,7 +152,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A turbine, pump or compressor takes work. A nozzle or heater usually takes none. The balance simplifies once you name what the device does.' },
+      { say: 'A turbine, pump or compressor trades work with the fluid. A nozzle or heater does none. The balance simplifies once you name what the device does.' },
       {
         check: {
           ask: 'Steam flows through an insulated turbine at 2 kg/s. Enthalpy falls from 3200 to 2200 kJ/kg. How much power does it produce?',
@@ -212,16 +212,16 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'At a given pressure, water boils at one temperature only: the saturation temperature. At 100 kPa it is about 99.6 °C, and it drops with pressure.' },
+      { say: 'At a given pressure, water boils at one temperature only: the saturation temperature. At 100 kPa it is 99.6 °C, and it falls as the pressure falls.' },
       {
         say: 'This is a piece of the saturated steam table. Subscript f means saturated liquid, g means saturated vapor, and fg is the difference: the latent heat.',
         board: {
           title: 'Saturated water (rounded)',
           lines: [
             'P (kPa)   Tsat °C   hf     hfg     hg   (kJ/kg)',
-            '   10       45.8    191.8  2392    2584',
-            '  100       99.6    417.5  2257    2675',
-            ' 1000      179.9    762.5  2015    2777',
+            '   10       45.8    191.8  2392.1  2583.9',
+            '  100       99.6    417.5  2257.5  2675.0',
+            ' 1000      179.9    762.5  2014.6  2777.1',
           ],
         },
       },
@@ -381,7 +381,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Look up a steam table and find three saturation values',
-      how: 'Open the NIST Chemistry WebBook fluid properties page, choose water, and pick saturation properties. At 100 kPa write down Tsat, hf and hg. Check that hg − hf matches hfg ≈ 2257 kJ/kg and that Tsat is about 99.6 °C.',
+      how: 'Open the NIST Chemistry WebBook fluid properties page, choose water, pick saturation properties and set the units to kJ/kg. At 100 kPa write down Tsat, hf and hg. Check that hg − hf matches hfg ≈ 2257 kJ/kg and that Tsat is about 99.6 °C.',
       link: 'https://webbook.nist.gov/chemistry/fluid/',
     },
   },
@@ -403,7 +403,7 @@ export const LESSONS = [
           title: 'What the second law says',
           lines: [
             'Processes have a direction',
-            'Kelvin-Planck: no engine turns heat all into work',
+            'Kelvin-Planck: an engine must reject some heat to a cold sink',
             'Clausius: heat will not flow cold to hot by itself',
             'Both say the same thing, in two ways',
           ],
@@ -540,21 +540,21 @@ export const LESSONS = [
       { pause: 'Questions? Entropy is the hardest idea of the course. If it feels slippery, ask for another example of a total entropy check.' },
     ],
     recap: [
-      'The second law gives processes a direction: no engine converts all heat to work, and heat will not flow cold to hot by itself.',
+      'The second law gives processes a direction: no engine running in a cycle converts all its heat to work, and heat will not flow cold to hot by itself.',
       'The Carnot limit for an engine is 1 − T_C/T_H, in kelvin. No real engine does better, and real ones do worse.',
       'Entropy changes by Q/T for heat at constant temperature. The total entropy of everything involved never decreases.',
       'Use entropy to test a claim: if total ΔS would be negative, the process cannot happen.',
     ],
     words: [
       { term: 'second law', means: 'total entropy never decreases, which gives processes a direction' },
-      { term: 'entropy', means: 'a property S that measures irreversibility; heat Q at temperature T adds Q/T' },
+      { term: 'entropy', means: 'a property S that tracks the direction of processes; heat Q entering at temperature T adds Q/T' },
       { term: 'reversible process', means: 'an ideal process with no friction or waste, producing no entropy' },
       { term: 'Carnot efficiency', means: 'the highest possible efficiency between two temperatures, 1 − T_C/T_H' },
       { term: 'heat engine', means: 'a device that takes heat from a hot source and turns part of it into work' },
     ],
     homework: {
       deed: 'Find the Carnot limit for your own air conditioner',
-      how: 'For a summer day, say 35 °C outside and 24 °C inside, find the Carnot COP = T_C / (T_H − T_C) in kelvin (about 27). Then find the efficiency rating on a real AC (EER or SEER, or its COP). Real units achieve about 3 to 4, a small fraction of the limit.',
+      how: 'For a summer day, say 35 °C outside and 24 °C inside, find the Carnot COP = T_C / (T_H − T_C) in kelvin (about 27). Then find the efficiency rating on a real AC. An EER divided by 3.412 is its COP. Real units achieve about 3 to 5, a small fraction of the limit.',
     },
   },
 
@@ -652,12 +652,12 @@ export const LESSONS = [
       {
         say: 'The pump raises the pressure of the liquid. The boiler makes steam. The turbine lets it expand and makes the work. The condenser makes liquid again.',
         board: {
-          title: 'The Rankine cycle (rounded values)',
+          title: 'An ideal Rankine cycle (rounded values)',
           lines: [
             '1: sat. liquid, 10 kPa        h₁ = 192 kJ/kg',
             '2: after pump, 5 MPa          h₂ = 197',
             '3: steam, 5 MPa, 400 °C       h₃ = 3196',
-            '4: wet steam out of turbine   h₄ = 2105',
+            '4: wet steam, ideal turbine   h₄ = 2105',
           ],
         },
       },
@@ -760,10 +760,10 @@ export const EXAM = [
     why: 'h = hf + x hfg = 417.5 + 0.5 × 2257.5 = 1,546 kJ/kg. Half the mass is vapor, so it sits halfway between hf and hg = 2,675.',
   },
   {
-    ask: 'Air at 300 kPa and 300 K behaves as an ideal gas with R = 0.287 kJ/(kg·K). What is its specific volume?',
-    replies: ['3.48 m³/kg', '0.287 m³/kg', '86.1 m³/kg', '1.0 m³/kg'],
+    ask: 'Air at 250 kPa and 300 K behaves as an ideal gas with R = 0.287 kJ/(kg·K). What is its specific volume?',
+    replies: ['2.90 m³/kg', '0.344 m³/kg', '86.1 m³/kg', '1.0 m³/kg'],
     right: 1,
-    why: 'v = R T / P = 0.287 × 300 / 300 = 0.287 m³/kg. The 3.48 is a density in kg/m³, not a volume per kilogram.',
+    why: 'v = R T / P = 0.287 × 300 / 250 = 0.344 m³/kg. The 2.90 is the density in kg/m³, not a volume per kilogram. The 86.1 forgets to divide by P.',
   },
   {
     ask: 'An engine runs between a hot source at 427 °C and a cold sink at 27 °C. What is its Carnot efficiency?',
@@ -796,8 +796,8 @@ export const EXAM = [
   },
   {
     ask: 'In a steam cycle the turbine makes 900 kJ/kg, the pump uses 20 kJ/kg and the boiler adds 2500 kJ/kg. What is the thermal efficiency?',
-    replies: ['36.0%', '34.4%', '38.5%', '35.2%'],
+    replies: ['36.0%', '36.8%', '38.5%', '35.2%'],
     right: 3,
-    why: 'Net work is 900 − 20 = 880 kJ/kg. η = 880/2500 = 35.2%. Ignoring the pump gives 36.0%, and adding its work gives 34.4%.',
+    why: 'Net work is 900 − 20 = 880 kJ/kg. η = 880/2500 = 35.2%. Ignoring the pump gives 36.0%, and adding its work instead of subtracting it gives 36.8%.',
   },
 ];

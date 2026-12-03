@@ -322,7 +322,7 @@ endmodule`,
               see: 'The waveform is different: y now rises at 10 ns, when only a is high. A self-checking testbench would print FAIL at that moment. A tired eye might miss it.',
             },
             {
-              do: 'Delete the line a = 0; b = 0; from the testbench',
+              do: 'Remove a = 0; b = 0; but keep the #10; after them',
               ask: 'y shows X (red) at 15 ns even though a is 1. Why?',
               replies: ['b is still X, and 1 AND X is X', 'AND gates need time to settle', 'y needs a clock to start'],
               right: 0,
@@ -543,7 +543,7 @@ endmodule`,
           code: `always @(posedge clk)
   q <= {q[2:0], din};`,
           lines: [
-            'q is 4 bits. Each edge: drop the top bit, push din in below',
+            'Each edge: the top bit drops, din enters at the right',
             'It remembers the last four values of din',
           ],
         },
@@ -672,7 +672,8 @@ always @(*)
   case (state)
     IDLE: next = din ? ONE : IDLE;
     ONE:  next = din ? TWO : IDLE;
-    default: next = din ? TWO : IDLE;
+    TWO:  next = din ? TWO : IDLE;
+    default: next = IDLE;
   endcase
 assign hit = (state == TWO);`,
           lines: [
@@ -714,9 +715,9 @@ assign hit = (state == TWO);`,
           title: 'From Verilog to a lit LED',
           lines: [
             '1. Write Verilog and simulate it with a testbench',
-            '2. Synthesize: text to gates and lookup tables',
-            '3. Place and route: choose spots and wires on the chip',
-            '4. Constraints: which pin is the clock, button, LED',
+            '2. Constraints: which pin is the clock, button, LED',
+            '3. Synthesize: text to gates and lookup tables',
+            '4. Place and route: choose spots and wires on the chip',
             '5. Bitstream: the file that programs the FPGA',
           ],
         },
@@ -798,7 +799,7 @@ assign led = cnt[25];`,
       {
         note: {
           prompt: 'Write a checklist for your first FPGA project, from idea to a lit LED. Put each tool or file in the order you would use it.',
-          example: '1. Sketch the idea. 2. Write Verilog. 3. Write a testbench and simulate. 4. Synthesize. 5. Write the constraints file for the board’s pins. 6. Place and route. 7. Program the bitstream. 8. Test it on the board.',
+          example: '1. Sketch the idea. 2. Write Verilog. 3. Write a testbench and simulate. 4. Write the constraints file for the board’s pins. 5. Synthesize. 6. Place and route. 7. Program the bitstream. 8. Test it on the board.',
         },
       },
       { pause: PAUSE },

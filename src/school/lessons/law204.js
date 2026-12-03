@@ -48,7 +48,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Duty first. The standard is the reasonable person: how a careful, ordinary person would act in the same spot. It’s a measure, not a real person.' },
+      { say: 'Duty: was he owed care at all? If so, the measure is the reasonable person: how a careful, ordinary person would act in the same spot.' },
       { say: 'A child is judged against a child of the same age. A doctor is judged against a careful doctor. The standard moves with the person and the setting.' },
       { say: 'Usually there’s no duty to rescue a stranger. But you owe care if you created the danger, or have a special relationship: parent, employer, innkeeper.' },
       {
@@ -78,15 +78,15 @@ export const LESSONS = [
               why: 'Cardozo held duty runs only to foreseeable plaintiffs, those in the zone of danger. No one could see that a package would hurt her. Not every harm is every careless person’s fault.',
             },
             {
-              do: 'Take the wet floor to the scale',
+              do: 'Go back to the wet floor',
               ask: 'The clerk mopped and left no sign. Before asking about the mop: what does a store owe a customer who walks in?',
               replies: ['A duty of reasonable care', 'Nothing until he is hurt', 'A guarantee that no one ever slips'],
               right: 0,
               why: 'A store owes customers a duty of reasonable care to keep the floor reasonably safe. It is not a guarantee. Breach is the next question: did the clerk act reasonably?',
             },
             {
-              do: 'Run the but-for test',
-              ask: 'A driver runs a red light. At the same minute, across town, a pedestrian is hit by a different driver. Was the first driver a but-for cause?',
+              do: 'Run the but-for test: would it happen anyway?',
+              ask: 'A driver runs a red light. Across town, a different driver hits a pedestrian. Was the first driver a but-for cause of that injury?',
               replies: ['Yes — he was careless', 'No — the pedestrian would have been hit anyway', 'Yes — he drove the same day'],
               right: 1,
               why: 'But-for causation asks: without the defendant’s act, would the harm still have happened? Here it would have. Carelessness alone is not causing this injury.',
@@ -124,7 +124,7 @@ export const LESSONS = [
           after: 'It’s not a law, just a way to think. A cheap fix against a big risk should be made.',
         },
       },
-      { say: 'Two shortcuts. Negligence per se: breaking a safety law, like speeding, usually shows breach. Res ipsa loquitur: “the thing speaks for itself.”' },
+      { say: 'Two shortcuts. Negligence per se: breaking a safety law can show breach. Res ipsa loquitur: a sponge left in a patient “speaks for itself.”' },
       { say: 'Causation has two parts. Actual cause is the but-for test. Proximate cause asks whether the harm was a foreseeable kind of result of the carelessness.' },
       {
         say: 'Proximate cause is the legal leash on cause. It cuts off freak, far-fetched consequences, even when but-for is satisfied.',
@@ -140,10 +140,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A customer slips on a wet floor. In the hospital, an unrelated power failure stops his ventilator. Is the clerk answerable for the death?',
+          ask: 'A customer slips on a wet floor and is hospitalized. There, a freak power failure stops his ventilator and he dies. Is the clerk liable for the death?',
           replies: ['Likely not — an unforeseeable event may be a superseding cause', 'Yes — the floor started it all', 'Yes — every later event counts as his', 'No — a store is never liable for slips'],
           right: 0,
-          why: 'The slip is an actual cause, but a freak intervening event can cut off proximate cause. The clerk is still answerable for the wrist injury, just not for the death.',
+          why: 'The slip is an actual cause, but a freak intervening event can cut off proximate cause. The clerk is still answerable for the injuries from the fall, just not for the death.',
         },
       },
       { say: 'Last: damages. Negligence needs real harm. A close call that hurts no one isn’t a lawsuit, however careless. We’ll count damages in Lesson 4.' },
@@ -158,7 +158,7 @@ export const LESSONS = [
     ],
     recap: [
       'Negligence has four elements: duty, breach, causation and damages. The plaintiff must prove every one.',
-      'Duty and breach are judged by the reasonable person. By the Hand formula, it’s a breach if the burden B is less than P × L.',
+      'Duty asks whether care was owed. Breach is falling short of the reasonable person; by the Hand formula, when the burden B is less than P × L.',
       'Causation needs actual cause (but for) and proximate cause (a foreseeable kind of harm). A freak event can break the chain.',
     ],
     words: [
@@ -297,7 +297,7 @@ export const LESSONS = [
         },
       },
       { say: 'Opinion is safe. “That restaurant is the worst” is opinion. “The owner stole my deposit” is a fact claim — it can be proved true or false.' },
-      { say: 'Public officials and public figures face a higher bar: actual malice, meaning the speaker knew it was false or didn’t care. Sullivan, 1964.' },
+      { say: 'Public officials and public figures face a higher bar: actual malice, meaning the speaker knew it was false or didn’t care (Sullivan, 1964).' },
       { say: 'Online, the person who posts is liable like anyone. A federal law, Section 230, generally shields the website from liability for what its users post.' },
       {
         check: {
@@ -325,7 +325,7 @@ export const LESSONS = [
             'Say which tort this might be. A written, posted statement is libel, a kind of defamation.',
             'Then check the elements: false, a statement of fact (not opinion), told to others online, and harm to the owner’s reputation.',
           ],
-          solution: 'The owner may have a defamation claim, specifically libel, since the statement was posted online. “Stole my deposit” is a statement of fact, not opinion, because it can be proved true or false. If it is false, it was published to others, and it hurt the owner’s reputation, the elements may be met. Truth would be a complete defense.',
+          solution: 'The owner may have a defamation claim, specifically libel, since the statement was posted online. “Stole my deposit” is a statement of fact, not opinion, because it can be proved true or false. If it is false, was published to others, and hurt the owner’s reputation, the elements may be met. Truth would be a complete defense.',
           review: 'A good answer names libel or defamation, says the statement is a false fact (not opinion), notes it was published, and ties it to harm to reputation. Credit for noting truth is a defense.',
           after: 'That’s the heart of a defamation memo. Fact or opinion, false or true, published, and harm.',
         },
@@ -668,7 +668,7 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'In a negligence case, a plaintiff proves the defendant was careless and that he was hurt. What must he still prove?',
+    ask: 'In a negligence case, a plaintiff proves the defendant owed him care, was careless, and that he was hurt. What must he still prove?',
     replies: ['That the defendant is rich', 'That the defendant meant to hurt him', 'Nothing more', 'That the defendant’s carelessness caused his harm'],
     right: 3,
     why: 'Negligence needs duty, breach, causation and damages. Carelessness and harm aren’t enough unless the carelessness caused the harm. Intent isn’t part of it.',

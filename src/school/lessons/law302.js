@@ -43,7 +43,7 @@ export const LESSONS = [
             'Possess it    ·   Use it',
             'Keep others out    ·   Sell it',
             'Give it away    ·   Lease it',
-            'Leave it in a will    ·   Borrow against it',
+            'Leave it in a will',
             'An owner can hand over one stick and keep the rest',
           ],
         },
@@ -82,7 +82,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Pick up the bundle',
-              see: 'Seven sticks, each marked: possess, use, exclude, sell, give, lease, will. Held together in one hand, they are a fee simple absolute: all the rights, for ever.',
+              see: 'Seven sticks, each marked: possess, use, exclude, sell, give, lease, will. Held together in one hand, they are a fee simple absolute: all the rights, forever.',
             },
             {
               do: 'Lease the house to a tenant',
@@ -140,7 +140,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A neighbor has put a shed on a corner of your land and used it for 3 years. Does it become his by adverse possession?',
-          replies: ['Yes — three years is always enough', 'Yes, if he paid taxes on it', 'No — he has no deed', 'Probably not yet — the period is usually far longer, and he must meet every element'],
+          replies: ['Yes — three years is always enough', 'Yes, if he paid taxes on it', 'Yes — a permanent shed makes the land his at once', 'Probably not yet — the period is usually far longer, and he must meet every element'],
           right: 3,
           why: 'Statutory periods run from about 5 to 30 years, often 10 to 20. He must also be open, hostile, exclusive and continuous. Three years almost never gets there.',
         },
@@ -270,7 +270,7 @@ export const LESSONS = [
             'Periodic: month to month; ends on proper notice',
             'At will: ends whenever either side wants',
             'Holdover: staying past the end of the lease',
-            'A lease over a year must be in writing',
+            'In most states, a lease over a year must be in writing',
           ],
         },
       },
@@ -379,10 +379,10 @@ export const LESSONS = [
         },
       },
       { say: 'First, a contract. A land sale must be in a signed writing: the statute of frauds from Contracts. It names the parties, the land and the price.' },
-      { say: 'The buyer usually pays earnest money, a good-faith deposit. It’s applied to the price at closing, or lost if the buyer backs out without a reason.' },
+      { say: 'The buyer usually pays earnest money, a good-faith deposit. At closing it counts toward the price.' },
       { say: 'Many contracts let the seller keep the earnest money if the buyer backs out for no reason. That’s liquidated damages, from Contracts.' },
       {
-        say: 'Buyers protect themselves with contingencies: conditions that let them walk away and keep the deposit if they aren’t met. These are the usual ones.',
+        say: 'Buyers protect themselves with contingencies: conditions that let them walk away, deposit back, if they aren’t met. These are the usual ones.',
         board: {
           title: 'Common contingencies',
           lines: [
@@ -513,7 +513,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'A sale starts as a signed contract with earnest money and contingencies. A contingency that fails lets the buyer cancel and usually keep the deposit.',
+      'A sale starts as a signed contract with earnest money and contingencies. A failed contingency lets the buyer cancel and usually get the deposit back.',
       'A deed must be signed by the grantor, name the parties and land, and be delivered. A warranty deed makes promises; a quitclaim makes none.',
       'The deed is recorded at the county office. Recording acts protect a later buyer who pays without notice, and title insurance covers hidden defects.',
     ],
@@ -594,13 +594,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The buyer must also have notice, usually from the recorded covenants. An owners association enforces them, often by a court order, an injunction.' },
+      { say: 'The notice usually comes from the recorded documents. An owners association enforces a covenant, often by a court order, an injunction.' },
       {
         check: {
           ask: 'A recorded declaration says a subdivision’s homes must be earth-toned. You buy there and paint yours bright pink. Can the association enforce it?',
           replies: ['No — you never signed it', 'Probably yes — the covenant runs with the land and was recorded', 'No — only the government enforces such rules', 'Yes, but only against the first owner'],
           right: 1,
-          why: 'A recorded covenant that touches the land’s use binds later owners with notice, even if they never signed. Covenants that discriminate are never enforced, under the Fair Housing Act.',
+          why: 'A recorded covenant on land use binds later owners with notice, even if unsigned. A covenant that discriminates by race, religion or another protected trait is illegal and unenforceable.',
         },
       },
       {
@@ -612,8 +612,8 @@ export const LESSONS = [
             {
               do: 'Find the neighbor’s stick',
               ask: 'Your neighbor’s deed gives him a right to use a strip of your land as a driveway to the road. What is that?',
-              replies: ['A covenant', 'An appurtenant easement', 'A license'],
-              right: 1,
+              replies: ['An appurtenant easement', 'A covenant', 'A license'],
+              right: 0,
               why: 'It benefits his parcel and goes with it: an appurtenant easement, created by an express grant. It binds you and later owners of your land.',
             },
             {
@@ -626,13 +626,13 @@ export const LESSONS = [
             {
               do: 'Find the city’s stick',
               ask: 'Your house was built in 1950. The city later rezones your block commercial, and bans houses. May you keep living there?',
-              replies: ['No — you must leave at once', 'Generally yes — a legal nonconforming use may continue', 'Only if you pay a fee every year'],
-              right: 1,
+              replies: ['No — you must leave at once', 'Only if you pay a fee every year', 'Generally yes — a legal nonconforming use may continue'],
+              right: 2,
               why: 'A use that was lawful before the zoning change is usually allowed to continue as a nonconforming use, “grandfathered.” It may be limited if you expand or abandon it.',
             },
             {
               do: 'Read the Fifth Amendment',
-              see: '“… nor shall private property be taken for public use, without just compensation.” Eminent domain: the government may take land for public use if it pays. A rule that wipes out a land’s value may also be a taking.',
+              see: '“… nor shall private property be taken for public use, without just compensation.” That is eminent domain: when the government takes land for public use, it must pay for it.',
             },
           ],
           record: 'In your own words: how is a covenant different from an easement?',
@@ -645,14 +645,14 @@ export const LESSONS = [
           title: 'Zoning in short',
           lines: [
             'Zones: residential, commercial, industrial, mixed',
-            'Rules: use, height, lot size, setbacks',
+            'Rules: use, height, lot size, setback (distance from the line)',
             'Variance: an exception for real hardship',
             'Special use permit: allowed with conditions',
             'Rezoning: a legislative change to the map',
           ],
         },
       },
-      { say: 'The takings rule: the government may take private land for public use, by eminent domain, if it pays just compensation. That is the Fifth Amendment.' },
+      { say: 'A regulation can be a taking too. A rule that goes too far, wiping out nearly all a land’s value, may require just compensation.' },
       { say: 'Say an oddly shaped lot has no room to build under the setback rule. The owner asks the zoning board for a variance, given only for real hardship.' },
       {
         code: {

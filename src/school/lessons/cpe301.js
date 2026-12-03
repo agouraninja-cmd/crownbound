@@ -72,7 +72,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Memory is a long list of bytes, each with an address. A word is four bytes. Only two instructions touch memory: load word, lw, and store word, sw.',
+        say: 'Memory is a list of bytes, each with an address. A word is four bytes. Only loads and stores touch memory. We use lw, load word, and sw, store word.',
         board: {
           title: 'Loads and stores',
           code: `# a[3] = a[2] + 1
@@ -141,11 +141,11 @@ Exit:`,
         lab: {
           title: 'Instructions as numbers',
           at: 0,
-          intro: 'Come to the demonstration table. Henryk has an assembler here: you type an instruction, and it prints the number the processor will see.',
+          intro: 'Come to the demonstration table. There is an assembler here: you type an instruction, and it prints the number the processor will see.',
           steps: [
             {
               do: 'Type addi x5, x0, 10',
-              see: 'The assembler prints 0x00A00293. Henryk points out the pieces: the constant 10 sits in the top twelve bits, x0 is the source, and x5 is the destination.',
+              see: 'The assembler prints 0x00A00293 and marks the pieces: the constant 10 sits in the top twelve bits, x0 is the source, and x5 is the destination.',
             },
             {
               do: 'Type add x5, x6, x7',
@@ -237,7 +237,7 @@ function run(program) {
     ],
     recap: [
       'An ISA is the contract between software and hardware: instructions, registers and memory.',
-      'RISC-V has 32 registers, and x0 is always 0. Arithmetic works on registers; only lw and sw touch memory.',
+      'RISC-V has 32 registers, and x0 is always 0. Arithmetic works on registers; only loads and stores (lw, sw) touch memory.',
       'Branches compare and jump: beq, bne, blt, bge. Loops and ifs are built from them.',
       'Each instruction is one 32-bit number split into fields. The low 7 bits are the opcode.',
     ],
@@ -251,7 +251,7 @@ function run(program) {
     ],
     homework: {
       deed: 'Compile a small C function to RISC-V and read it',
-      how: 'Open Compiler Explorer (godbolt.org), choose C, then pick a RISC-V rv32gc compiler. Write int f(int a, int b) { return a + b * 2; } and read the assembly. Find the add. Then add an if statement and find the branch. Write down which instruction is which.',
+      how: 'Open Compiler Explorer (godbolt.org), choose C, then pick a RISC-V rv32gc compiler, and add -O1 to its options to keep the output short. Write int f(int a, int b) { return a + b * 2; } and read the assembly. Find the add. Then add an if statement and find the branch. Write down which instruction is which.',
       link: 'https://godbolt.org',
     },
   },
@@ -424,7 +424,7 @@ function run(program) {
     ],
     homework: {
       deed: 'Trace three instructions through a datapath diagram',
-      how: 'Draw the datapath from today on paper, or print a diagram from your textbook or from RISC-V lecture notes online. With three colored pens, trace add, lw and sw through it. For each, write down the values of RegWrite, ALUSrc, MemRead, MemWrite and MemToReg. Check your answers against the board.',
+      how: 'Draw the datapath from today on paper, or print a diagram from your textbook or from RISC-V lecture notes online. With three colored pens, trace add, lw and sw through it. For each, write down the values of RegWrite, ALUSrc, MemRead, MemWrite and MemToReg. (For sw, MemToReg does not matter: write X.) Check your answers against the board.',
     },
   },
 
@@ -445,7 +445,7 @@ function run(program) {
           title: 'CPE 301 · Lesson 3: Pipelining',
           lines: [
             'Five stages, five instructions at once',
-            'Throughput up, latency the same',
+            'Throughput up, no instruction any faster',
             'Hazards: structural, data, control',
             'Forwarding, stalls and branch prediction',
           ],
@@ -508,7 +508,7 @@ function run(program) {
           lines: [
             'add x1, x2, x3     result ready at the end of EX',
             'sub x4, x1, x5     needs x1 at the start of its EX',
-            'Without help: stall two or three cycles',
+            'Without help: wait for x1 to be written, about 2 cycles',
             'Forwarding: wire the ALU output to its input',
             'Then sub follows add with no delay at all',
           ],
@@ -717,7 +717,7 @@ function run(program) {
         lab: {
           title: 'A cache of four slots',
           at: 0,
-          intro: 'Come to the demonstration table. Henryk has a tiny cache: four slots, one word each. Address cards go in a tray. The slot is the address mod 4.',
+          intro: 'Come to the demonstration table. I have set up a tiny cache: four slots, one word each. Address cards go in a tray. The slot is the address mod 4.',
           steps: [
             {
               do: 'Send in addresses 0, 1, 2, 3',
