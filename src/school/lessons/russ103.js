@@ -100,11 +100,12 @@ export const LESSONS = [
       {
         check: {
           ask: 'You want tea. Which is right? «Я хочу ___.»',
-          replies: ['чая', 'чаю', 'чай'],
+          replies: ['чае', 'чаем', 'чай'],
           right: 2,
-          why: 'Чай is masculine and not a living thing, so it keeps its dictionary form. The other two are real forms, but for other jobs.',
+          why: 'Чай is masculine and not a living thing, so it keeps its dictionary form. Чае and чаем are real forms, but for other jobs.',
         },
       },
+      { say: 'Heads up: Russians often say Хочу воды, “some water,” with a case you meet in lesson 4. The accusative воду is always safe.' },
       {
         say: 'One more use of хочу. Put a verb after it and you say what you want to do. Хочу пить is “I am thirsty,” and Хочу есть is “I am hungry.”',
         board: {
@@ -136,14 +137,14 @@ export const LESSONS = [
             {
               do: 'Build ВОДА, then say “I want it”',
               ask: 'Which last block makes “I want water”?',
-              replies: ['А becomes У: воду', 'А becomes Ы: воды', 'А stays: вода'],
+              replies: ['А becomes У: воду', 'А becomes Е: воде', 'А stays: вода'],
               right: 0,
               why: 'A feminine word in -а changes to -у when it is the thing you want: Я хочу воду.',
             },
             {
               do: 'Build ХЛЕБ, then say “I want it”',
               ask: 'What changes for “I want bread”?',
-              replies: ['Add -у: хлебу', 'Nothing: Я хочу хлеб', 'Add -а: хлеба'],
+              replies: ['Add -у: хлебу', 'Nothing: Я хочу хлеб', 'Add -ом: хлебом'],
               right: 1,
               why: 'Хлеб is masculine and not alive, so the accusative is the same as the dictionary form.',
             },
@@ -163,15 +164,15 @@ export const LESSONS = [
           after: 'Dasha claps: «Молодец!» Feminine -а and -я change. Masculine things and neuter things stay put.',
         },
       },
-      { translate: { ask: 'Write in Russian: I want bread.', accept: ['Я хочу хлеб', 'Хочу хлеб', 'ya khochu khleb', 'khochu khleb', 'ya hochu hleb', 'hochu hleb'], hint: 'Хочу + the thing. No change for хлеб.' } },
-      { translate: { ask: 'Write in Russian: I want water.', accept: ['Я хочу воду', 'Хочу воду', 'ya khochu vodu', 'khochu vodu', 'ya hochu vodu', 'hochu vodu'], hint: 'Water is feminine. Swap the last letter.' } },
+      { translate: { ask: 'Write in Russian: I want bread.', accept: ['Я хочу хлеб', 'Хочу хлеб', 'Я хочу хлеба', 'ya khochu khleb', 'khochu khleb', 'ya hochu hleb', 'hochu hleb'], hint: 'Хочу + the thing. No change for хлеб.' } },
+      { translate: { ask: 'Write in Russian: I want water.', accept: ['Я хочу воду', 'Хочу воду', 'Я хочу воды', 'Хочу воды', 'ya khochu vodu', 'khochu vodu', 'ya hochu vodu', 'hochu vodu'], hint: 'Water is feminine. Swap the last letter.' } },
       {
         listen: {
           text: 'Я хочу сумку.',
           ask: 'What does she want?',
           replies: ['A bag', 'A book', 'Bread'],
           right: 0,
-          why: 'KHAH-CHOO SOOM-koo: сумку is the accusative of сумка, a bag. Книгу would sound like KNEE-goo.',
+          why: 'ya khah-CHOO SOOM-koo: сумку is the accusative of сумка, a bag. Книгу would sound like KNEE-goo.',
         },
       },
       { speak: { text: 'Я хочу книгу и воду.', say: 'ya khah-CHOO KNEE-goo ee VOH-doo', means: 'I want a book and water.' } },
@@ -282,7 +283,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now a magic opener. Скажите, пожалуйста, means “tell me, please.” Say it to a stranger and then ask anything. The question after it is plain.',
+        say: 'Now a handy opener. Скажите, пожалуйста, means “tell me, please.” Say it to a stranger and then ask anything. The question after it is plain.',
         board: {
           title: 'Скажите, пожалуйста, …',
           lines: [
@@ -300,7 +301,7 @@ export const LESSONS = [
       { speak: { text: 'Извините, можно войти?', say: 'eez-vee-NEE-tyeh MOHZH-nah vigh-TEE', means: 'Excuse me, may I come in?' } },
       {
         check: {
-          ask: 'You ask a stranger on the street to bring you tea. Which is right?',
+          ask: 'You ask a waiter you do not know to bring you tea. Which is right?',
           replies: ['Я приношу чай', 'Принесите чай, пожалуйста', 'Принеси чай'],
           right: 1,
           why: 'Принесите is the form for a stranger or for вы. Принеси is for a friend, and the first one says “I am bringing tea.”',
@@ -349,8 +350,8 @@ export const LESSONS = [
           after: 'Aunt Zina nods her approval. Polite Russian is mostly three small words: Извините, пожалуйста, спасибо.',
         },
       },
-      { translate: { ask: 'Write in Russian: Please give me water.', accept: ['Дайте воду, пожалуйста', 'Дайте, пожалуйста, воду', 'Пожалуйста, дайте воду', 'dayte vodu pozhaluysta', 'dayte pozhaluysta vodu', 'dajte vodu pozhalujsta'], hint: 'Дайте + the accusative of вода + пожалуйста.' } },
-      { translate: { ask: 'Write in Russian: May I come in?', accept: ['Можно войти', 'mozhno voyti', 'mozhno vojti'], hint: 'Можно + the verb войти.' } },
+      { translate: { ask: 'Write in Russian: Please give me water.', accept: ['Дайте воду, пожалуйста', 'Дайте, пожалуйста, воду', 'Пожалуйста, дайте воду', 'Дайте мне воду, пожалуйста', 'dayte vodu pozhaluysta', 'dayte pozhaluista vodu', 'dayte vodu pozhaluista', 'dayte pozhaluysta vodu', 'dajte vodu pozhalujsta'], hint: 'Дайте + the accusative of вода + пожалуйста.' } },
+      { translate: { ask: 'Write in Russian: May I come in?', accept: ['Можно войти', 'mozhno voyti', 'mozhno vojti', 'mozhno voiti'], hint: 'Можно + the verb войти.' } },
       {
         listen: {
           text: 'Принесите чай, пожалуйста.',
@@ -378,7 +379,7 @@ export const LESSONS = [
     words: [
       { term: 'пожалуйста', means: 'please, you’re welcome', say: 'pah-ZHAHL-stah' },
       { term: 'спасибо', means: 'thank you', say: 'spah-SEE-bah' },
-      { term: 'не за что', means: 'don’t mention it', say: 'nyeh zah shtoh' },
+      { term: 'не за что', means: 'don’t mention it', say: 'NYEH zah shtoh' },
       { term: 'можно', means: 'may I, is it allowed', say: 'MOHZH-nah' },
       { term: 'дайте', means: 'give (polite)', say: 'DAY-tyeh' },
       { term: 'принесите', means: 'bring (polite)', say: 'pree-nee-SEE-tyeh' },
@@ -447,7 +448,7 @@ export const LESSONS = [
       { say: 'Fifteen and fifty sound alike. Пятнадцать stresses its second syllable, and пятьдесят its last. Listen for where the stress falls.' },
       { say: 'To say a number like twenty-five, say the tens first and then the ones, just as in English: двадцать пять. Forty-two is сорок два.' },
       { phrase: { text: 'двадцать пять', say: 'DVAHT-tsat pyaht', means: 'twenty-five' } },
-      { speak: { text: 'пятьдесят', say: 'pyat-dee-SYAHT', means: 'fifty' } },
+      { speak: { text: 'пятьдесят', say: 'pee-dee-SYAHT', means: 'fifty' } },
       {
         say: 'Above a hundred, the round numbers are 200 двести, 300 триста, 500 пятьсот and 1000 тысяча. Real prices use them all the time.',
         board: {
@@ -462,7 +463,7 @@ export const LESSONS = [
       },
       { say: 'Now the shopper’s question: Сколько стоит? Literally, “how much does it cost?” For several things, say Сколько стоят?' },
       { phrase: { text: 'Сколько это стоит?', say: 'SKOHL-kah EH-tah STOH-eet', means: 'How much does this cost?' } },
-      { phrase: { text: 'Хлеб стоит пятьдесят рублей.', say: 'khlyep STOH-eet pyat-dee-SYAHT rub-LYAY', means: 'The bread costs fifty rubles.' } },
+      { phrase: { text: 'Хлеб стоит пятьдесят рублей.', say: 'khlyep STOH-eet pee-dee-SYAHT rub-LYAY', means: 'The bread costs fifty rubles.' } },
       {
         say: 'Here is the rule that surprises everyone. The word “ruble” changes with the number. One рубль. Two to four рубля. Five and up, рублей.',
         board: {
@@ -509,7 +510,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Adding two prices',
-          prompt: 'Water costs «шестьдесят рублей» and bread costs «сорок пять рублей». How many rubles do you owe in all?',
+          prompt: 'Water costs «шестьдесят рублей» and a jar of pickles costs «сорок пять рублей». How many rubles do you owe in all?',
           answer: 105,
           unit: 'rubles',
           hints: ['Шестьдесят is 60. Сорок пять is 45.', 'Add 60 and 45.'],
@@ -523,7 +524,7 @@ export const LESSONS = [
           intro: 'Back to the market kiosk. Aunt Zina has put a price tag on everything. Read each one aloud and then ask about the jam.',
           steps: [
             {
-              do: 'Read the bread tag: 45 ₽',
+              do: 'Read the pickle tag: 45 ₽',
               ask: 'How do you say it?',
               replies: ['сорок пять рублей', 'пятьдесят четыре рубля', 'сорок пять рубля'],
               right: 0,
@@ -559,8 +560,8 @@ export const LESSONS = [
           after: 'Now you can read any price tag, and you will hear the ending before you hear the number.',
         },
       },
-      { translate: { ask: 'Write in Russian: How much does bread cost?', accept: ['Сколько стоит хлеб', 'Сколько стоит хлеб?', 'skolko stoit khleb', 'skolko stoit hleb'], hint: 'Сколько + стоит + хлеб.' } },
-      { translate: { ask: 'Write in Russian: It costs thirty rubles.', accept: ['Это стоит тридцать рублей', 'Стоит тридцать рублей', 'eto stoit tridtsat rubley', 'stoit tridtsat rubley', 'eto stoit tridcat rubley', 'stoit tridcat rubley'], hint: 'Тридцать takes the рублей ending.' } },
+      { translate: { ask: 'Write in Russian: How much does bread cost?', accept: ['Сколько стоит хлеб', 'Сколько стоит хлеб?', 'skolko stoit khleb', 'skolko stoit hleb', 'skolko khleb stoit'], hint: 'Сколько + стоит + хлеб.' } },
+      { translate: { ask: 'Write in Russian: It costs thirty rubles.', accept: ['Это стоит тридцать рублей', 'Стоит тридцать рублей', 'eto stoit tridtsat rubley', 'stoit tridtsat rubley', 'eto stoit tridcat rubley', 'stoit tridcat rubley', 'eto stoit tridtsat rublei', 'stoit tridtsat rublei', 'eto stoit tridtsat rublej', 'stoit tridtsat rublej'], hint: 'Тридцать takes the рублей ending.' } },
       {
         listen: {
           text: 'тридцать пять рублей',
@@ -598,13 +599,13 @@ export const LESSONS = [
       { term: 'один, два, три', means: 'one, two, three', say: 'ah-DEEN, dvah, tree' },
       { term: 'пять, десять', means: 'five, ten', say: 'pyaht, DYEH-syat' },
       { term: 'двадцать', means: 'twenty', say: 'DVAHT-tsat' },
-      { term: 'пятьдесят', means: 'fifty', say: 'pyat-dee-SYAHT' },
+      { term: 'пятьдесят', means: 'fifty', say: 'pee-dee-SYAHT' },
       { term: 'сто', means: 'one hundred', say: 'stoh' },
       { term: 'тысяча', means: 'one thousand', say: 'TY-syah-chah' },
     ],
     homework: {
       deed: 'Read ten real prices aloud in Russian with the right ruble word',
-      how: 'Open the website of a Russian grocery or the Wildberries or Yandex Market pages, or search for “цены в магазине.” Write down ten prices, say each in words with the correct form of рубль, and check the numbers against Wiktionary. A real price list, or one you make up with the same numbers, also works.',
+      how: 'Search online for a Russian grocery’s prices (try “цены на продукты”) or any price list in Russian. Write down ten prices, say each in words with the correct form of рубль, and check the numbers against Wiktionary. A real price list, or one you make up with the same numbers, also works.',
     },
   },
 
@@ -727,7 +728,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Ask: У вас есть мёд?',
-              see: 'Aunt Zina points to the shelf of jars: «Есть, пожалуйста.» Yes, there is. You take one for later.',
+              see: 'Aunt Zina points to the shelf of jars: «Да, есть.» Yes, there is. You take one for later.',
             },
             {
               do: 'Ask: У вас есть молоко?',
@@ -759,8 +760,8 @@ export const LESSONS = [
           after: 'You can now ask for it, ask politely, pay, and hear that it is all gone. That is shopping in Russian.',
         },
       },
-      { translate: { ask: 'Write in Russian: There is no water.', accept: ['Нет воды', 'Воды нет', 'net vody', 'vody net'], hint: 'Нет + the genitive of вода.' } },
-      { translate: { ask: 'Write in Russian: Do you have tea? (formal)', accept: ['У вас есть чай', 'У вас есть чай?', 'u vas est chay', 'u vas est chai'], hint: 'У вас есть + the plain word for tea.' } },
+      { translate: { ask: 'Write in Russian: There is no water.', accept: ['Нет воды', 'Воды нет', 'У нас нет воды', 'Здесь нет воды', 'net vody', 'nyet vody', 'vody net', 'vody nyet'], hint: 'Нет + the genitive of вода.' } },
+      { translate: { ask: 'Write in Russian: Do you have tea? (formal)', accept: ['У вас есть чай', 'У вас есть чай?', 'u vas est chay', 'u vas est chai', 'u vas yest chay', 'u vas yest chai'], hint: 'У вас есть + the plain word for tea.' } },
       {
         listen: {
           text: 'У нас нет сыра.',
@@ -852,10 +853,10 @@ export const EXAM = [
     why: 'Пятьдесят is fifty. Fifteen is пятнадцать, and five hundred is пятьсот.',
   },
   {
-    ask: 'Which is right? «Я хочу ___.» (tea, чай)',
-    replies: ['чая', 'чаю', 'чае', 'чай'],
+    ask: 'Which is right? «Я хочу ___.» (bread, хлеб)',
+    replies: ['хлебу', 'хлебе', 'хлебом', 'хлеб'],
     right: 3,
-    why: 'Чай is masculine and not alive, so its accusative is the same as the dictionary form: Я хочу чай.',
+    why: 'Хлеб is masculine and not alive, so its accusative is the same as the dictionary form: Я хочу хлеб.',
   },
   {
     ask: 'You want to know whether a shop has bread. Which question is right?',

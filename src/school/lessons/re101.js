@@ -58,14 +58,14 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A buyer assumes the freestanding refrigerator stays. The contract does not mention it. Does it go with the house?',
+          ask: 'A built-in dishwasher is plumbed and wired into the kitchen cabinets. The contract does not mention it. Does it go with the house?',
           replies: [
-            'Yes. Every appliance in a kitchen is a fixture.',
-            'Probably not. It is personal property unless the contract lists it.',
-            'Yes. Anything inside the house is included.',
+            'No. Appliances are always personal property.',
+            'Yes. It is built in and attached, so it is normally a fixture.',
+            'Only if the buyer pays extra for it.',
           ],
           right: 1,
-          why: 'A freestanding appliance just plugs in. It is not attached or built in, so it is usually personal property. Always list it in the contract, either way.',
+          why: 'It is fastened and fitted to the kitchen, so it is normally a fixture. A freestanding appliance that just plugs in is not. List appliances in the contract either way.',
         },
       },
       {
@@ -424,14 +424,14 @@ export const LESSONS = [
           lines: [
             'Salesperson/agent: licensed, works under a broker',
             'Broker: licensed to run a brokerage and supervise agents',
-            'The broker is responsible for the agents who work under him',
+            'The broker is responsible for the work of supervised agents',
             'The brokerage (not the agent) is paid the commission',
             'Names and rules vary by state',
           ],
         },
       },
       { say: 'The listing agent represents the seller and markets the house. A buyer\'s agent represents the buyer.' },
-      { say: 'In the U.S., rules changed in 2024: buyers now sign a written agreement with their agent before touring, and pay is negotiated.' },
+      { say: 'In the U.S., rules changed in 2024: buyers now generally sign a written agreement with their agent before touring, and pay is negotiated.' },
       {
         check: {
           ask: 'A newly licensed salesperson opens his own office and starts taking listings on his own. What is wrong?',
@@ -524,7 +524,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last, the commission. It is paid out of the sale proceeds at closing, to the brokerages, and then each brokerage splits with its agent.',
+        say: 'Last, the commission. In the usual setup it comes out of the sale proceeds at closing, to the brokerages, and each brokerage splits with its agent.',
         board: {
           title: 'How a commission flows',
           lines: [
@@ -617,7 +617,7 @@ export const LESSONS = [
       },
       { say: 'First the listing. The seller signs a listing agreement with a broker. It sets the price, its length and the commission.' },
       { say: 'Then the home goes on the MLS, the multiple listing service: a shared database of local homes for sale.' },
-      { say: 'Buyers see its listings on the websites they browse. Come to the wall of listings.' },
+      { say: 'Buyers see MLS listings on the websites they browse. Come to the wall of listings.' },
       {
         lab: {
           title: 'Reading a listing sheet',
@@ -839,7 +839,7 @@ export const EXAM = [
     why: 'Recording gives the world notice. Without it a later buyer or lender who does not know may be protected. Record promptly.',
   },
   {
-    ask: 'Whose job is it to hold the buyer\'s earnest money and release it only under the contract?',
+    ask: 'Which neutral third party holds the buyer\'s earnest money and releases it only under the contract?',
     replies: ['The escrow holder', 'The listing agent', 'The appraiser', 'The buyer\'s agent'],
     right: 0,
     why: 'Escrow is a neutral party who holds money and documents until the conditions are met. An agent holds a deposit only in a trust account.',

@@ -248,14 +248,14 @@ export const LESSONS = [
             'Voluntary: a mortgage or deed of trust',
             'Involuntary: property tax lien, judgment lien',
             'Involuntary: mechanic\'s lien (unpaid contractor)',
-            'Involuntary: IRS lien, HOA lien',
+            'Involuntary: IRS lien for unpaid federal taxes',
             'A lien secures a debt; an easement is a right of use',
           ],
         },
       },
-      { say: 'Priority is mostly first in time, first in right: the earlier recorded lien is paid first. But unpaid property taxes jump the line, whatever the date.' },
+      { say: 'Priority is mostly first in time: the earlier recorded lien is paid first. But in most places unpaid property taxes jump the line, whatever the date.' },
       { say: 'Mechanic\'s lien priority differs by state. Some let the lien relate back to the day work began.' },
-      { say: 'If you are buying, a recorded lien must be paid and released before closing.' },
+      { say: 'If you are buying, a recorded lien must be paid and released at or before closing.' },
       {
         check: {
           ask: 'A homeowner never paid a contractor for a kitchen remodel. The contractor records a mechanic\'s lien. What kind of lien is it?',
@@ -335,7 +335,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the chain of title',
-              see: '1998: deed, Hale to Moreno. 2006: mortgage to First Bank. 2012: release of the First Bank mortgage. 2015: second mortgage to Lakeside Credit Union. No release of it appears.',
+              see: '1998: deed, Hale to Moreno. 2006: mortgage to First Bank. 2012: release of the First Bank mortgage. 2015: mortgage to Lakeside Credit Union. No release of it appears.',
             },
             {
               do: 'Check the 2015 mortgage',
@@ -407,7 +407,7 @@ export const LESSONS = [
     ],
     recap: [
       'A lien secures a debt and can force a sale; an easement is a right to use part of another\'s land.',
-      'Liens are voluntary (a mortgage) or involuntary (taxes, judgments, contractors). Taxes take priority over earlier liens.',
+      'Liens are voluntary (a mortgage) or involuntary (taxes, judgments, contractors). Property taxes usually take priority over earlier liens.',
       'A title search builds the chain of title and finds clouds. Liens are paid and released before closing.',
       'Title insurance covers hidden defects from before the policy: owner\'s for the buyer, lender\'s for the loan.',
     ],
@@ -482,15 +482,15 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A seller counters at a higher price. Before she answers, the buyer says "fine, I\'ll take your first price." What happened?',
+          ask: 'A buyer offers $300,000. The seller counters at $310,000. The buyer says no. Next day the seller says, "I accept your offer." Is there a contract?',
           replies: [
-            'A contract at the first price',
-            'Nothing binding: her counter killed the first offer, and he must make a new offer',
-            'A contract at the counter price',
-            'The seller must accept it',
+            'Yes, at $300,000, because the seller accepted',
+            'No: her counter ended the first offer, so there was nothing left to accept',
+            'Yes, at $310,000, the seller\'s last price',
+            'Yes, but only if the buyer is told in writing',
           ],
           right: 1,
-          why: 'A counteroffer rejects the original offer, so there is nothing left to accept. The buyer\'s new words are only a fresh offer the seller may take or not.',
+          why: 'A counteroffer rejects the original offer, so it is dead. The seller can only make a new offer, and the buyer is free to take it or not.',
         },
       },
       { say: 'Earnest money is the buyer\'s deposit. If the buyer defaults, the contract usually lets the seller keep it as agreed damages.' },
@@ -563,7 +563,7 @@ export const LESSONS = [
             { name: 'Gives the 10 days', uses: '\\b(10|ten)\\b[\\s-]*(\\(10\\)\\s*)?(calendar\\s+)?days?', flags: 'i' },
             { name: 'Counts from the effective date', uses: 'effective\\s+date', flags: 'i' },
             { name: 'Lets the buyer cancel or terminate', uses: 'cancel|terminate', flags: 'i' },
-            { name: 'Says the earnest money is returned', uses: 'earnest\\s+money', flags: 'i' },
+            { name: 'Says the earnest money is returned', uses: '(earnest\\s+money[^.]*(return|refund|recover))|((return|refund|recover)[^.]*earnest\\s+money)', flags: 'i' },
           ],
           hints: [
             'Start with who has the right: "Buyer shall have ten (10) days from the effective date…"',
@@ -627,7 +627,7 @@ export const LESSONS = [
         },
       },
       { say: 'Agency means one person, the agent, acts for another, the principal.' },
-      { say: 'In real estate it is created by a written agreement, such as a listing or buyer representation agreement.' },
+      { say: 'In real estate it is usually created by a written agreement, such as a listing or buyer representation agreement.' },
       {
         say: 'An agent is a fiduciary: someone held to the highest duty of trust. A memory aid for the duties is OLD CAR.',
         board: {
@@ -637,7 +637,7 @@ export const LESSONS = [
             'Loyalty: the client\'s interest comes first',
             'Disclosure: tell the client what matters',
             'Confidentiality: keep the client\'s secrets',
-            'Accounting: handle money honestly. Reasonable care.',
+            'Accounting for money, and Reasonable care: competent work',
           ],
         },
       },
@@ -670,7 +670,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dual agency is banned in some states and allowed in others only with written, informed consent.' },
+      { say: 'Dual agency is banned in some states and allowed in others only with informed consent, usually in writing.' },
       { say: 'The agent cannot push for either side, so many clients prefer separate agents.' },
       { say: 'Even an agent who does not represent you owes you honesty and fair dealing. No agent may lie or hide a material fact from anyone.' },
       {
@@ -687,7 +687,7 @@ export const LESSONS = [
         },
       },
       { say: 'A seller or agent who knows of a latent defect must disclose it. Silence can be fraud. "As is" does not excuse hiding a problem you know about.' },
-      { say: 'For homes built before 1978, federal law makes the seller disclose known lead paint, give a pamphlet, and allow testing, usually within ten days.' },
+      { say: 'For homes built before 1978, the seller must disclose known lead paint, give a pamphlet, and allow a ten-day test period unless both agree otherwise.' },
       {
         check: {
           ask: 'You list a home. The seller mentions the roof leaked last winter but was repaired. The buyer never asks. What is your duty?',
@@ -715,7 +715,8 @@ export const LESSONS = [
         },
       },
       { say: 'That is seven protected classes in federal law. Many states and cities add more, like age or source of income.' },
-      { say: 'Steering and blockbusting are illegal. Come see some cases.' },
+      { say: 'Steering guides buyers toward or away from an area by protected class. Blockbusting scares owners into selling with talk of who is moving in.' },
+      { say: 'Both are illegal. Come see some cases.' },
       {
         lab: {
           title: 'Spot the violation',
@@ -883,15 +884,15 @@ export const EXAM = [
     why: 'A lender\'s policy protects the lender\'s security for the loan. The owner\'s policy protects the buyer\'s ownership and equity.',
   },
   {
-    ask: 'A buyer offers $300,000. The seller signs a counteroffer at $310,000. The buyer then says "I accept your first offer to me at $300,000." What exists?',
+    ask: 'A buyer offers $400,000. The seller signs a counteroffer at $410,000 with a new closing date. The buyer says nothing yet. What is the status of the $400,000 offer?',
     replies: [
-      'A contract at $300,000',
-      'No contract; the counteroffer ended the original offer',
-      'A contract at $310,000',
-      'A contract at $305,000',
+      'It stays open until its own deadline',
+      'It is dead: the counteroffer rejected it',
+      'It became a contract at $400,000',
+      'It became a contract at $410,000',
     ],
     right: 1,
-    why: 'A counteroffer rejects the original offer. Nothing is left for the buyer to accept, so there is no contract unless the parties agree again.',
+    why: 'A counteroffer rejects the original offer and creates a new one. The first offer is gone, and no contract exists unless the buyer accepts the new terms.',
   },
   {
     ask: 'A contract is accepted April 10. The financing contingency ends 20 calendar days later. April has 30 days. What is the deadline?',

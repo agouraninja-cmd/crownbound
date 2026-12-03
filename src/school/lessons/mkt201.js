@@ -416,7 +416,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The simplest method is cost-plus. Add a markup to your cost. A candle costs $4 to make, you add 50%, and you charge $6.' },
+      { say: 'The simplest method is cost-plus. Add a markup to your cost. A tote bag costs $4 to make, you add 50%, and you charge $6.' },
       {
         say: 'Careful with two words that sound alike. Markup is the profit as a share of cost. Margin is the profit as a share of price.',
         board: {
@@ -483,7 +483,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sell fewer than 200 and you lose money. Sell 201 and you have made your first dollar of profit. Ask that question before you launch.' },
+      { say: 'Sell fewer than 200 and you lose money. Sell 201 and you are in profit. Ask that question before you launch.' },
       {
         solve: {
           title: 'Break-even for a food stand',
@@ -723,7 +723,7 @@ export const LESSONS = [
           starter: 'The campaign ',
           tests: [
             { name: '2 to 4 sentences', sentences: [2, 4] },
-            { name: 'Gives the profit: nothing left after the cost', uses: '\\$0(?![\\d,.])|\\bzero\\b|break[- ]?even|broke even', flags: 'i' },
+            { name: 'Gives the profit: nothing left after the cost', uses: '\\$0(?![\\d,]|\\.\\d)|\\bzero\\b|break[- ]?even|broke even', flags: 'i' },
             { name: 'Says whether it paid', uses: '\\b(paid|pay|lost|loss|broke even|break-even|did not|didn.t)\\b', flags: 'i' },
             { name: 'Names a change to try', uses: '\\b(try|next time|change|test|cheaper|raise|lower|target)\\b', flags: 'i' },
             { name: 'Between 25 and 80 words', words: [25, 80] },
@@ -758,7 +758,7 @@ export const LESSONS = [
       { term: 'impression', means: 'one time an ad is shown to a person' },
       { term: 'click rate', means: 'clicks divided by views, as a percent' },
       { term: 'cost per sale', means: 'the campaign cost divided by the number of sales it brought' },
-      { term: 'return on spend', means: 'the profit after campaign cost, as a share of that cost' },
+      { term: 'return on spend', means: 'the profit after campaign cost, as a share of that cost (often called ROI)' },
       { term: 'gross margin', means: 'the share of revenue left after the direct cost of the product' },
     ],
     homework: {
@@ -793,10 +793,10 @@ export const EXAM = [
       'We make good bread.',
       'Best bread, best price, best service.',
       'Our brand is for everyone who loves quality.',
-      'For new parents, Calm Cart is the 7 AM grocery delivery, because drivers never ring the bell.',
+      'For new parents, Calm Cart is the grocery delivery that arrives without waking the baby, because drivers never ring the bell.',
     ],
     right: 3,
-    why: 'Only the second has all four parts. The others are vague or claim everything.',
+    why: 'Only the last has all four parts: a target (new parents), a category (grocery delivery), one benefit and a reason to believe. The others are vague or claim everything.',
   },
   {
     ask: 'A premium running-shoe brand cuts its price in half and puts the shoes in a bargain bin. Which idea from class explains the risk?',

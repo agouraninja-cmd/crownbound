@@ -73,12 +73,12 @@ export const LESSONS = [
       },
       { say: 'Paying a loan down on that schedule is called amortizing it.' },
       { say: 'A table that lists every payment, its interest, its principal and the new balance is an amortization schedule.' },
-      { say: 'Come to the demonstration table. Gloria sets up the schedule for the loan on the board, and we will walk its first months.' },
+      { say: 'Come to the demonstration table. I have the schedule for the loan on the board, and we will walk its first months.' },
       {
         lab: {
           title: 'Walking an amortization schedule',
           at: 0,
-          intro: 'The loan is $300,000 at 6% for 30 years. Gloria has the schedule laid out. Follow the balance down, month by month.',
+          intro: 'The loan is $300,000 at 6% for 30 years. I have the schedule laid out. Follow the balance down, month by month.',
           steps: [
             {
               do: 'Set the loan on the table',
@@ -219,7 +219,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'A lender asks one question: will this loan be repaid? Today you will learn the four numbers it uses to answer.',
+        say: 'A lender asks one question: will this loan be repaid? Today you will learn the main numbers it uses to answer.',
         board: {
           title: 'Qualifying a Buyer',
           lines: [
@@ -260,7 +260,7 @@ export const LESSONS = [
           lines: [
             'Conventional loan, down payment under 20% → PMI',
             'PMI protects the lender if the borrower defaults',
-            'You may ask to cancel when the balance reaches 80%',
+            'You may ask to cancel at 80% of the original value',
             'Federal law ends it at 78% of the original value',
             '(You must be current on payments.)',
           ],
@@ -275,7 +275,7 @@ export const LESSONS = [
             'Front-end = housing payment ÷ gross monthly income',
             'Back-end = ALL monthly debts ÷ gross monthly income',
             'Count: housing (PITI + HOA), car, student, card minimums',
-            'Do not count: utilities, groceries, phone, insurance',
+            'Do not count: utilities, groceries, phone, car insurance',
           ],
         },
       },
@@ -432,7 +432,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A conventional loan has no government backing.' },
+      { say: 'A conventional loan is not insured or guaranteed by the government.' },
       { say: 'If it meets the guidelines of Fannie Mae and Freddie Mac, and is under the loan limit, it is conforming.' },
       { say: 'FHFA sets the conforming loan limit each year, and it is higher in costly areas.' },
       { say: 'A loan above it is a jumbo loan, with stricter rules. Look up the current limit.' },
@@ -527,12 +527,12 @@ export const LESSONS = [
           why: 'After the fixed period the rate follows the market, so the payment can jump (payment shock). An ARM suits someone who expects to sell or refinance before then.',
         },
       },
-      { say: 'Now let me hand you four buyers. Eli has been collecting them at the wall of listings. Match each one to a loan.' },
+      { say: 'Now let me hand you four buyers. Dev has been collecting them at the wall of listings. Match each one to a loan.' },
       {
         lab: {
           title: 'Which loan fits which buyer?',
           at: 2,
-          intro: 'Four buyers, four situations. Eli has their sheets at the wall of listings. Match each buyer to the loan that fits.',
+          intro: 'Four buyers, four situations. Dev has their sheets at the wall of listings. Match each buyer to the loan that fits.',
           steps: [
             {
               do: 'Read Ana\'s sheet',
@@ -551,7 +551,7 @@ export const LESSONS = [
             {
               do: 'Read Cara\'s sheet',
               ask: 'Cara expects to move in three years and wants the lowest early payment. Which might fit?',
-              replies: ['A jumbo fixed loan', 'A 30-year fixed with points', 'A 5/1 ARM'],
+              replies: ['A jumbo fixed loan', 'A 30-year fixed-rate loan', 'A 5/1 ARM'],
               right: 2,
               why: 'An ARM usually starts with a lower rate. If she sells before the fixed period ends, she may never see an adjustment. She should still check the caps.',
             },
@@ -654,7 +654,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A buyer thinks she will move in two years. Break-even on points is five years. What should she do?',
+          ask: 'A buyer expects to move in two years. A $4,000 point would save her about $66 a month, so break-even is five years. What should she do?',
           replies: [
             'Wait for rates to fall',
             'Buy as many points as she can',
@@ -701,7 +701,7 @@ export const LESSONS = [
         lab: {
           title: 'Reading a Closing Disclosure',
           at: 1,
-          intro: 'This is page 2 and 3 of a real-style closing disclosure. We will add up the sections the way a buyer should before signing.',
+          intro: 'This is pages 2 and 3 of a realistic Closing Disclosure. We will add up the sections the way a buyer should before signing.',
           steps: [
             {
               do: 'Read sections A through C',

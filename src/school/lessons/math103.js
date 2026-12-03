@@ -94,7 +94,7 @@ export const LESSONS = [
             'The median is 7. The lower half is 2, 4, 5 and the upper half is 8, 10, 13.',
             'Q1 = 4 and Q3 = 10. The IQR is Q3 − Q1.',
           ],
-          solution: 'Median 7. Lower half 2, 4, 5 gives Q1 = 4. Upper half 8, 10, 13 gives Q3 = 10. IQR = 10 − 4 = 6. (Software uses slightly different quartile rules, so a computer may say 6.5 for some data. The idea is the same.)',
+          solution: 'Median 7. Lower half 2, 4, 5 gives Q1 = 4. Upper half 8, 10, 13 gives Q3 = 10. IQR = 10 − 4 = 6. (Software uses other quartile rules: a spreadsheet\'s QUARTILE gives Q1 = 4.5 and Q3 = 9 here, so an IQR of 4.5. The idea is the same.)',
         },
       },
       { say: 'The most used spread measure is the standard deviation: roughly the typical distance of a value from the mean. Here is the recipe.' },
@@ -131,14 +131,14 @@ export const LESSONS = [
           title: 'Graphs and shape',
           lines: [
             'Histogram: bars touch, height = count in the bin',
-            'Boxplot: min, Q1, median, Q3, max, with outliers as dots',
+            'Boxplot: box from Q1 to Q3, median line, whiskers, outlier dots',
             'Bar chart: categories, with gaps between the bars',
             'Symmetric: mean ≈ median.  Skewed right: long tail to the right',
             'Skewed right: mean > median.  Skewed left: mean < median',
           ],
         },
       },
-      { say: 'A boxplot draws the five-number summary. A bar chart is for categories.' },
+      { say: 'A boxplot shows the middle half as a box, with whiskers and dots for outliers. A bar chart is for categories.' },
       { say: 'Incomes and house prices are skewed right: a few very large values.' },
       { say: 'That is why news reports median income. For skewed data or outliers, use the median and the IQR.' },
       {
@@ -278,7 +278,7 @@ export const LESSONS = [
             },
             { do: 'Now scoop 100 beads from the top without stirring', see: 'The jar was filled with red first and white poured on top. Your scoop is 96 white and only 4 red. The scoop was not random, and the result is badly off.' },
             {
-              do: 'Think about a 1,000-bead scoop taken the same way',
+              do: 'Think about a 300-bead scoop taken the same way',
               ask: 'Would a larger scoop from the top fix the problem?',
               replies: ['Yes, more beads means more accuracy', 'No: a bigger sample does not cure a biased method', 'Yes, if you scoop it twice'],
               right: 1,
@@ -293,7 +293,7 @@ export const LESSONS = [
       { say: 'Why does that matter? Take ice cream sales and drownings. Both rise in summer.' },
       { say: 'Ice cream does not cause drowning: hot weather drives both. That hidden factor is a confounder.' },
       {
-        say: 'Random assignment is the key: chance spreads every hidden factor evenly across the groups, so a difference in outcome can be pinned on the treatment.',
+        say: 'Random assignment is the key: chance tends to spread hidden factors evenly across the groups, so a gap in outcome can be pinned on the treatment.',
         board: {
           title: 'What a good experiment has',
           lines: [
@@ -471,7 +471,7 @@ export const LESSONS = [
             {
               do: 'Ask how often a fair coin does this',
               ask: 'A fair coin gives 14+ heads about 6% of the time (12% in either direction). Convinced?',
-              replies: ['Yes, p is small', 'No: luck alone could easily do this', 'Yes, 70% is far from 50%'],
+              replies: ['Yes, p is small', 'No: luck alone does this about 1 time in 8', 'Yes, 70% is far from 50%'],
               right: 1,
               why: 'A p-value near 0.12 means a fair coin does this about one time in eight. That is not rare enough to rule out luck. With only 20 flips the evidence is weak.',
             },
@@ -482,7 +482,7 @@ export const LESSONS = [
               ask: 'Same 70% rate. Why is the second run so much more convincing?',
               replies: ['The coin changed', 'More data means less luck in the result, so a smaller standard error', 'The p-value only looks at the rate'],
               right: 1,
-              why: 'The rate did not change, but its standard error shrank. A 20-point gap is easy luck at 20 flips and nearly impossible luck at 200.',
+              why: 'The rate did not change, but its standard error shrank. A 20-point gap can be luck at 20 flips and is nearly impossible luck at 200.',
             },
           ],
           record: 'In your own words: why did the same 70% heads rate mean so little at 20 flips and so much at 200?',
@@ -492,7 +492,7 @@ export const LESSONS = [
       { say: 'Another example. Flip a coin 100 times and get 65 heads. z = (0.65 − 0.50)/0.05 = 3.' },
       { say: 'The two-sided p-value is about 0.003. A fair coin does this about 3 times in 1,000.' },
       { say: 'A link to remember: 0.50 sits outside our poll’s 95% interval, (0.509, 0.571).' },
-      { say: 'That means a 5% test of p = 0.5 would reject. An interval gives you the test and more.' },
+      { say: 'That fits a 5% test of p = 0.5 rejecting (z is about 2.5). An interval shows what a test would say about many values at once.' },
       {
         solve: {
           title: 'A z score',

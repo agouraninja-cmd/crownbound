@@ -260,7 +260,7 @@ export const LESSONS = [
         board: {
           title: 'A made-up statute: Alder Park Code § 4-2',
           lines: [
-            '“No person shall drive a motor vehicle in the park,',
+            '“No person shall operate a motor vehicle in the park,',
             'except an ambulance or a police car.”',
             '“Motor vehicle” means any vehicle powered by an engine',
             'or an electric motor.',
@@ -301,7 +301,7 @@ export const LESSONS = [
           title: 'Statute and regulation',
           lines: [
             '29 U.S.C. § 213(a)(1): the statute exempts some from overtime',
-            '29 C.F.R. § 541.100: the Labor Dept.’s rule on who counts',
+            '29 C.F.R. § 541.100: Labor Dept. rule on who is an “executive”',
             'U.S.C. = Congress’s laws · C.F.R. = agencies’ rules',
             'A rule must stay within what the statute allows',
             'Constitution, then statute, then regulation',
@@ -357,7 +357,7 @@ export const LESSONS = [
               ask: 'Why does Marisol note when the page was last updated?',
               replies: [
                 'Statutes can be amended, so she must know the text is current',
-                'The date is part of the citation',
+                'The date shows which legislature wrote the statute',
                 'Old statutes are not law',
               ],
               right: 0,
@@ -378,7 +378,7 @@ export const LESSONS = [
           accept: ['a regulation', 'reg', 'regulations'],
           hints: [
             'U.S.C. is the United States Code. What do the letters C.F.R. stand for?',
-            'Code of Federal Regulations: the agencies’ rules. The answer is the second word of the question.',
+            'Code of Federal Regulations: the agencies’ rules. So the answer is the second choice in the question, not the first.',
           ],
           solution: 'C.F.R. is the Code of Federal Regulations, where agency rules are collected. Title 21 is food and drugs, and the Food and Drug Administration wrote this one. So it is a regulation.',
           after: 'Now you can tell by the letters. U.S.C. is Congress. C.F.R. is an agency.',
@@ -548,7 +548,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what do you check before you cite a case, and what do you check before you cite a statute?',
-          after: 'Cases get a citator. Statutes get an amendment history. Marisol runs both before anything leaves her desk.',
+          after: 'Cases get a citator run. Statutes get an amendment check, and citators flag statutes too. Marisol does both before anything leaves her desk.',
         },
       },
       {
@@ -566,6 +566,19 @@ export const LESSONS = [
       },
       { say: 'Now a different problem. A case can be perfectly good law and still not control your case. A Ninth Circuit case does not bind a Texas court.' },
       { say: 'Good law and binding law are two questions. First: is it still good? Then: does it bind my court, or does it only persuade?' },
+      {
+        check: {
+          ask: 'A Ninth Circuit decision on a federal statute is still good law. A federal trial court in Texas faces the same question. Is it bound?',
+          replies: [
+            'Yes: every federal court must follow every circuit',
+            'No: it binds only courts in the Ninth Circuit; in Texas it can only persuade',
+            'Yes: any case that is still good law binds every court',
+            'No: a court may never read cases from another circuit',
+          ],
+          right: 1,
+          why: 'A court is bound by higher courts in its own system. Texas lies in the Fifth Circuit, so a Ninth Circuit opinion is only persuasive there, and a judge may find it helpful.',
+        },
+      },
       { say: 'One last habit. Update your research again right before you file. A case can be overruled the week you are writing the memo.' },
       {
         solve: {
@@ -674,7 +687,7 @@ export const LESSONS = [
             'R: Return the deposit or send a list within 30 days',
             'A: 30 days from March 1 ends March 31. He acted April 3.',
             'A: Neither option was met in time, so the right is lost.',
-            'C: He likely cannot keep the $300; Dana is owed all $1,200.',
+            'C: He likely cannot keep the $300; Dana is owed it back.',
           ],
         },
       },
@@ -738,7 +751,7 @@ export const LESSONS = [
             'Then the fact: he mailed the check and note on April 3, three days late. So he met neither the “return” nor the “list” option in time.',
             'End with the answer, hedged honestly: he likely lost the right to keep the $300.',
           ],
-          solution: 'Mr. Ruiz had thirty days after Dana moved out on March 1, so his deadline was March 31. He mailed the check and the note on April 3, three days late. Because he neither returned the full deposit nor sent a written list of deductions by March 31, he met neither option in § 12-5. Ruiz therefore likely lost the right to keep the $300, and Dana is probably owed the full $1,200.',
+          solution: 'Mr. Ruiz had thirty days after Dana moved out on March 1, so his deadline was March 31. He mailed the check and the note on April 3, three days late. Because he neither returned the full deposit nor sent a written list of deductions by March 31, he met neither option in § 12-5. Ruiz therefore likely lost the right to keep the $300, and Dana is probably owed the other $300.',
           review: 'A strong paragraph works the statute’s own clock (thirty days from March 1 is March 31), sets the fact against it (April 3, three days late), says plainly that neither option was met, and ends on a hedged conclusion (he likely lost the $300). It uses the rule’s words and gives the reader reasons, not just a verdict.',
           after: 'A lawyer can check every step of that. Rule, facts, answer. That is the whole job.',
         },
@@ -765,7 +778,7 @@ export const LESSONS = [
       { term: 'question presented', means: 'the one-sentence legal question a memo answers, with its key facts' },
       { term: 'brief answer', means: 'the short answer, with the main reasons, placed right after the question' },
       { term: 'application', means: 'the part of the analysis where the rule is matched to the facts' },
-      { term: 'attorney work product', means: 'documents prepared for a case that a lawyer relies on, which are usually protected' },
+      { term: 'attorney work product', means: 'materials a lawyer or staff prepare in anticipation of a lawsuit, which the other side generally cannot demand' },
     ],
     homework: {
       deed: 'Write an IRAC memo on a rule from your own life',
@@ -870,7 +883,7 @@ export const EXAM = [
     why: 'The application is where the rule meets the facts, element by element. The rule states the law, the issue asks the question, and the conclusion gives the answer.',
   },
   {
-    ask: 'A statute gives a landlord 30 days from a March 1 move-out. The landlord acts April 3. Which Brief Answer is best?',
+    ask: 'A statute gives a landlord 30 days after a March 1 move-out to return a deposit or list deductions. He acts April 3. The question is whether he lost the right to keep it. Which Brief Answer is best?',
     replies: [
       'See Discussion.',
       'It depends.',

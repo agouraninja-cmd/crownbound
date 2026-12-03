@@ -185,7 +185,7 @@ export const LESSONS = [
     recap: [
       'A limit is the value f(x) heads toward as x approaches a. It does not depend on f(a), which may not even exist.',
       'Substitute first. For 0/0, factor and cancel, or use a conjugate. At infinity, divide by the highest power of x.',
-      'A limit exists only if the left and right limits agree. Jumps, unbounded growth and wild oscillation have no limit.',
+      'A limit exists only if the left and right limits agree. Jumps and unbounded growth have no limit.',
       'Continuous at a means f(a) exists, the limit exists, and they are equal. Continuous functions cannot skip values.',
     ],
     words: [
@@ -370,7 +370,7 @@ export const LESSONS = [
         },
       },
       { say: 'Not every function has a derivative everywhere. At a sharp corner, like |x| at 0, there is no one tangent.' },
-      { say: 'Differentiable means continuous, but not the other way round.' },
+      { say: 'A differentiable function is always continuous, but a continuous one need not be differentiable.' },
       {
         note: {
           prompt: 'In your own words: what a derivative tells you, in terms of a graph and in terms of a rate.',

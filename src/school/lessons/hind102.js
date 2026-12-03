@@ -55,7 +55,7 @@ export const LESSONS = [
       },
       { say: 'Letters with a stem, most of them, drop it in the first half of a join. Letters with no stem, like ट and ड, stack one above the other.' },
       {
-        say: 'Three joins have shapes of their own, and they sit at the end of the chart. Learn them as whole letters. Here they are, with र joined as well.',
+        say: 'Four joins have shapes of their own, at the end of the chart. Learn them as whole letters. The last line shows र joined, in प्र.',
         board: {
           title: 'Famous joins',
           lines: [
@@ -67,7 +67,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'र joins in two ways. Second, it is a small stroke on the first letter, as in प्र. First, it is a hook above the next letter, as in धर्म, dharm.' },
+      { say: 'र joins two ways. As the second letter it is a small stroke on the first, as in प्र. As the first it is a hook over the next, as in धर्म, dharm.' },
       { phrase: { text: 'स्कूल', say: 'skūl · skool', means: 'school' } },
       { phrase: { text: 'प्यार', say: 'pyār · pyaar', means: 'love' } },
       { phrase: { text: 'अच्छा', say: 'acchā · uch-chhaa', means: 'good; okay; I see' } },
@@ -105,7 +105,7 @@ export const LESSONS = [
         },
       },
       { say: 'ड़ and ढ़ are different: they are native Hindi sounds, a quick flick of the tongue from the curled position. They never start a word. बड़ा is “big.”' },
-      { say: 'One last sign, for English words: ॉ, the vowel of “ball.” It spells डॉक्टर, कॉफ़ी and ऑटो. Now you have the whole script.' },
+      { say: 'One last sign, for English words: ॉ, the vowel of “ball.” It spells डॉक्टर and कॉफ़ी; as a letter on its own it is ऑ, in ऑटो. Now you have the script.' },
       { phrase: { text: 'ज़रूर', say: 'zarūr · zuh-roor', means: 'Of course; certainly' } },
       {
         lab: {
@@ -141,7 +141,7 @@ export const LESSONS = [
               right: 0,
               why: 'ं is the anusvāra, a nasal hum. मैं is maiṅ, “I.” Do not close the n with your tongue.',
             },
-            { do: 'Read the last word', see: 'She writes विद्यार्थी. You read it joint by joint: vi, then द्य, then र् and थ. “विद्यार्थी — student!” Meenu claps. “शाबाश!”' },
+            { do: 'Read the last word', see: 'She writes विद्यार्थी. You read it piece by piece: वि, then द्या, then र्थी. Vid-yaar-thee, “student!” Meenu claps. “शाबाश!”' },
           ],
           record: 'Write three words with joined letters, and say them aloud: how many beats does each one have?',
           after: 'Joined letters look hard on a chart and easy in words. Each is just two letters that share a vowel.',
@@ -171,9 +171,9 @@ export const LESSONS = [
           why: 'A joined double letter is a held sound: bach-chā. If you said only one ch, you would have a different word.',
         },
       },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): school', accept: ['स्कूल', 'skool', 'skul', 'skuul', 'skūl'], hint: 'sk… (the two letters join)' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): school', accept: ['स्कूल', 'skool', 'skul', 'skuul', 'school', 'skūl'], hint: 'sk… (the two letters join)' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): friend', accept: ['दोस्त', 'dost', 'dohst'], hint: 'do… (then s and t join)' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): mother', accept: ['माँ', 'मां', 'maa', 'maan', 'ma'], hint: 'maa (a nasal vowel)' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): mother', accept: ['माँ', 'मां', 'माता', 'मम्मी', 'maa', 'maan', 'ma', 'mata', 'mummy'], hint: 'maa (a nasal vowel)' } },
       { listen: { text: 'अच्छा?', ask: 'Said with a rising tone, what does she most likely mean?', replies: ['Oh, really?', 'Goodbye', 'Thank you'], right: 0, why: 'अच्छा? with a rising tone is “oh, really?” Said flat, it means “I see” or “okay.” Tone does most of the work.' } },
       { listen: { text: 'ज़रूर', ask: 'What does she mean?', replies: ['Maybe', 'Never', 'Of course'], right: 2, why: 'ज़रूर, zarūr, is “of course” or “certainly.” It comes from Persian, which is why it has the dotted ज़.' } },
       { pause: PAUSE },
@@ -377,9 +377,9 @@ export const LESSONS = [
           why: 'नहीं goes right before है, and है stays last: यह किताब नहीं है.',
         },
       },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): This is a boy.', accept: ['यह लड़का है', ...spell(['yah', 'yeh', 'ye'], ['ladka', 'larka', 'laadka', 'laraka'], ['hai'])], hint: 'yah … hai (boy = laṛkā)' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): This is a boy.', accept: ['यह लड़का है', ...spell(['yah', 'yeh', 'ye'], ['ladka', 'larka', 'laadka', 'laraka', 'ladkaa', 'larkaa'], ['hai'])], hint: 'yah … hai (boy = laṛkā)' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): Is this a book?', accept: ['क्या यह किताब है', ...spell(['kya', 'kyaa'], ['yah', 'yeh', 'ye'], ['kitab', 'kitaab'], ['hai'])], hint: 'kya … hai' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I am a student.', accept: ['मैं विद्यार्थी हूँ', 'मैं विद्यार्थी हूं', ...spell(['main', 'mai', 'mein'], ['vidyarthi', 'vidhyarthi'], ['hoon', 'hun'])], hint: 'main … hoon' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I am a student.', accept: ['मैं विद्यार्थी हूँ', 'मैं विद्यार्थी हूं', ...spell(['main', 'mai', 'mein'], ['vidyarthi', 'vidyaarthi', 'vidhyarthi'], ['hoon', 'hun', 'hu'])], hint: 'main … hoon' } },
       { listen: { text: 'वह लड़की है।', ask: 'Who is she talking about?', replies: ['A girl', 'A boy', 'A book'], right: 0, why: 'वह लड़की है is “that is a girl,” or “she is a girl.” लड़की is the feminine word.' } },
       { pause: PAUSE },
       {
@@ -454,8 +454,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Uncles and aunts split by side too. चाचा is your father’s brother, and मामा is your mother’s brother. Hindi families keep track of who is who.' },
-      { say: 'Notice the endings: दादा and दादी, नाना and नानी, बेटा and बेटी, लड़का and लड़की. A male has -ā and a female -ī. That pattern is your friend.' },
+      { say: 'Uncles and aunts split by side too. चाचा is your father’s younger brother, and मामा is your mother’s brother. Hindi families keep track of who is who.' },
+      { say: 'Notice the pairs: दादा and दादी, नाना and नानी, बेटा and बेटी, लड़का and लड़की. The male word ends in -ā, the female in -ī. Often, not always.' },
       {
         say: 'Now “my.” It has three forms. Here is the key: it agrees with the thing you own, not with you. A woman says मेरा भाई, because भाई is masculine.',
         board: {
@@ -648,7 +648,7 @@ export const LESSONS = [
         },
       },
       { say: 'Only the ending moves. The stem, पी in पीता, पीती and पीते, stays put. So you learn a verb once and say it any way you need.' },
-      { say: 'The ending works like अच्छा: -ā for a man or a masculine thing, -ī for a woman, -e for more than one, or for आप.' },
+      { say: 'The ending works like अच्छा: -ā for one man, -ī for a woman, one or many, and -e for several men, or for आप said to a man.' },
       {
         say: 'Here is the full table. The हूँ, है, हैं you learned last time come back, and the verb ending matches whoever acts.',
         board: {
@@ -656,9 +656,9 @@ export const LESSONS = [
           lines: [
             'मैं … ता हूँ  (man)       मैं … ती हूँ  (woman)',
             'वह … ता है  (he)       वह … ती है  (she)',
-            'हम … ते हैं  (we)',
+            'हम / वे … ते हैं  (we, they: men or a mixed group)',
             'आप … ते हैं  (you, a man)    आप … ती हैं  (a woman)',
-            'वे … ते हैं  (they)',
+            'Women, even many: ती हैं.  वे पीती हैं = they (women) drink',
           ],
         },
       },
@@ -733,7 +733,7 @@ export const LESSONS = [
               right: 1,
               why: 'हम and हैं take -ते: बनाते हैं. -ता is for one man, and -ती is for a woman.',
             },
-            { do: 'Pay and say goodbye', see: 'Raju bows. “आप हिंदी अच्छी बोलते हैं!” (You speak Hindi well!) He says अच्छी, not अच्छा, because हिंदी is a feminine word. You step away, and his cup is empty in your hand.' },
+            { do: 'Pay and say goodbye', see: 'Raju bows. “आप अच्छी हिंदी बोलते हैं!” (You speak good Hindi!) He says अच्छी, not अच्छा, because हिंदी is a feminine word. You step away, and his cup is empty in your hand.' },
           ],
           record: 'Write what you drink, eat and do every day in four Hindi sentences, with endings that match you.',
           after: 'You chatted about daily life. Everything in it was a verb, an ending and the right “is.”',
@@ -763,9 +763,9 @@ export const LESSONS = [
           why: 'आप is the polite “you” and takes plural forms, ते and हैं, even for one person. It shows respect.',
         },
       },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I drink tea. (a man)', accept: ['मैं चाय पीता हूँ', 'मैं चाय पीता हूं', ...spell(['main', 'mai', 'mein'], ['chai', 'chay', 'chaay'], ['peeta', 'pita', 'peetaa'], ['hoon', 'hun'])], hint: 'main chai … hoon' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I go to school. (a woman)', accept: ['मैं स्कूल जाती हूँ', 'मैं स्कूल जाती हूं', ...spell(['main', 'mai', 'mein'], ['school', 'skool', 'skul'], ['jati', 'jaati', 'jatee'], ['hoon', 'hun'])], hint: 'main … jaati hoon' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): He eats flatbread.', accept: ['वह रोटी खाता है', ...spell(['vah', 'voh', 'woh', 'wo', 'vo'], ['roti', 'rotee'], ['khata', 'khaata'], ['hai'])], hint: 'voh roti … hai' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I drink tea. (a man)', accept: ['मैं चाय पीता हूँ', 'मैं चाय पीता हूं', ...spell(['main', 'mai', 'mein'], ['chai', 'chay', 'chaay'], ['peeta', 'pita', 'peetaa', 'pitaa'], ['hoon', 'hun', 'hu'])], hint: 'main chai … hoon' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): I go to school. (a woman)', accept: ['मैं स्कूल जाती हूँ', 'मैं स्कूल जाती हूं', ...spell(['main', 'mai', 'mein'], ['school', 'skool', 'skul'], ['jati', 'jaati', 'jatee', 'jaatee'], ['hoon', 'hun', 'hu'])], hint: 'main … jaati hoon' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): He eats flatbread.', accept: ['वह रोटी खाता है', ...spell(['vah', 'voh', 'woh', 'wo', 'vo'], ['roti', 'rotee'], ['khata', 'khaata', 'khaataa'], ['hai', 'hay'])], hint: 'voh roti … hai' } },
       { listen: { text: 'वह सुबह चाय नहीं पीती।', ask: 'What did she say?', replies: ['She does not drink tea in the morning', 'She drinks tea in the morning', 'He does not drink tea'], right: 0, why: 'नहीं is “not,” and पीती is feminine, so it is about a woman. सुबह is the morning.' } },
       { pause: PAUSE },
       {
@@ -778,7 +778,7 @@ export const LESSONS = [
     ],
     recap: [
       'The habitual present: drop ना from the verb, add -ता, -ती or -ते, and finish with हूँ, है or हैं.',
-      'The ending matches the person doing it: पीता हूँ for a man, पीती हूँ for a woman, पीते हैं for “we,” “they” and आप.',
+      'The ending matches who does it: पीता हूँ (a man), पीती हूँ (a woman), पीते हैं (we or they, men or mixed; आप to a man), पीती हैं (women).',
       'Time words come before the verb: सुबह, शाम, रोज़, and रात को.',
       '“Not” is नहीं before the verb, with हूँ usually dropped. Questions begin with क्या.',
     ],
@@ -853,7 +853,7 @@ export const EXAM = [
     why: 'A woman’s verb ends in -ती, and मैं takes हूँ: जाती हूँ. -ता is for a man.',
   },
   {
-    ask: 'Complete it for a man speaking to him politely: क्या आप चाय ___ हैं?',
+    ask: 'You politely ask a man if he drinks tea: क्या आप चाय ___ हैं?',
     replies: ['पीता', 'पीती', 'पीना', 'पीते'],
     right: 3,
     why: 'आप takes the polite plural: पीते हैं. पीता and पीती are singular, and पीना is only the dictionary form.',

@@ -109,7 +109,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does a weight on a neuron that outputs zero not learn anything on that example?',
-          after: 'A neuron that is dark for every input is called a dead ReLU. It is a real, common failure.',
+          after: 'A neuron that is dark for every input is a dead ReLU. Its slope there is 0, so nothing feeding it learns, and it cannot recover.',
         },
       },
       { say: 'We know the output is too high. We need to know which of the weights to blame, and by how much. Doing that by trial would take forever.' },
@@ -419,7 +419,7 @@ export const LESSONS = [
         board: {
           title: 'Sizes and parameters',
           lines: [
-            'Output size = (n − k + 2·padding) / stride + 1',
+            'Output size = n − k + 1 (stride 1, no padding)',
             '28 input, 3×3 filter, no padding: 26',
             'Parameters = filters × (k × k × input channels + 1)',
             '8 filters, 3×3, 1 channel: 8 × (9 + 1) = 80',
@@ -439,7 +439,18 @@ export const LESSONS = [
           after: 'The filter cannot hang over the edge, so the picture shrinks by k − 1.',
         },
       },
-      { say: 'Padding adds a border of zeros. A 3 by 3 filter with 1 pixel of padding keeps the size. Stride is how far the filter jumps each step.' },
+      {
+        say: 'Padding adds a border of zeros. A 3 by 3 filter with 1 pixel of padding keeps the size. Stride is how far the filter jumps each step.',
+        board: {
+          title: 'Padding and stride',
+          lines: [
+            'Padding: a border of zeros added around the input',
+            'Stride: how many pixels the filter jumps each step',
+            'Output size = (n − k + 2·padding) / stride + 1',
+            '28 input, 3×3 filter, padding 1, stride 1: 28',
+          ],
+        },
+      },
       {
         solve: {
           title: 'Count a layer’s parameters',
@@ -494,7 +505,7 @@ export const LESSONS = [
       'Weight sharing makes CNNs small and good at images. Augmentation stretches the data you have.',
     ],
     words: [
-      { term: 'convolution', means: 'sliding a small filter over an input, multiplying and adding at each position' },
+      { term: 'convolution', means: 'sliding a small filter over an input, multiplying and adding at each spot (as deep-learning libraries do it)' },
       { term: 'filter', means: 'a small grid of learned weights that detects one pattern, such as an edge' },
       { term: 'stride', means: 'how many pixels the filter moves at each step' },
       { term: 'padding', means: 'a border of zeros added around the input so the output keeps its size' },
@@ -638,7 +649,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In PyTorch it takes five lines. Load, freeze, replace. Then train as before, with only the new layer’s parameters in the optimizer.',
+        say: 'In PyTorch it takes only a few lines. Load, freeze, replace. Then train as before, with only the new layer’s parameters in the optimizer.',
         board: {
           title: 'Transfer learning in PyTorch',
           code: 'import torch.nn as nn\nfrom torchvision import models\n\nnet = models.resnet18(weights="DEFAULT")\nfor p in net.parameters():\n    p.requires_grad = False   # freeze\nnet.fc = nn.Linear(512, 5)    # new head',

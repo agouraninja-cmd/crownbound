@@ -325,7 +325,7 @@ export const LESSONS = [
               why: 'Elevation = 400.00 + 5.10 + 9.40 − 5.50 = 409.00 ft. Add the instrument height, subtract the pole height. Forgetting the pole gives 414.50; forgetting the instrument gives 403.90.',
             },
           ],
-          record: 'In your own words: what three numbers does a total station report, and which two do you turn into coordinates?',
+          record: 'In your own words: what three numbers does a total station report, and how do they become a direction and a distance?',
           after: 'That is one shot. A field crew takes hundreds in a day, and every one is reduced the same way.',
         },
       },
@@ -478,7 +478,7 @@ export const LESSONS = [
             'AB latitude: −(+0.12)(250 ÷ 1,000) = −0.03',
             'AB departure: −(−0.07)(0.25) = +0.0175 ≈ +0.02',
             'AB adjusted: lat +150.07, dep +199.97',
-            'Do every course. Both sums now equal zero.',
+            'Do all four. Both sums come to zero, give or take rounding.',
           ],
         },
       },
@@ -488,15 +488,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Angle correction',
-          prompt: 'A five-sided traverse’s interior angles add up to 540°00′45″. How many seconds must be taken from each angle if the error is spread evenly?',
-          answer: 9,
+          prompt: 'A five-sided traverse’s interior angles add up to 540°00′30″. How many seconds must be taken from each angle if the error is spread evenly?',
+          answer: 6,
           unit: 'seconds each',
           hints: [
             'Five sides should total (5 − 2) × 180° = 540°00′00″.',
-            'The error is 45″. Divide by 5 angles.',
+            'The error is 30″. Divide by 5 angles.',
           ],
-          solution: 'Five sides: (5 − 2) × 180° = 540°. The error is +45″. Spread over 5 angles: 45″ ÷ 5 = 9″. Subtract 9″ from each angle, and the sum is exactly 540°.',
-          after: 'Nine seconds each, well under the usual limit for five angles.',
+          solution: 'Five sides: (5 − 2) × 180° = 540°. The error is +30″. Spread over 5 angles: 30″ ÷ 5 = 6″. Subtract 6″ from each angle, and the sum is exactly 540°.',
+          after: 'Six seconds each. The total, 30″, is under the usual limit of about 15″ × √5 ≈ 34″, so the angles are fine.',
         },
       },
       {
@@ -568,7 +568,7 @@ export const LESSONS = [
       { say: 'A boundary survey is a professional opinion backed by measurement. In every state only a licensed land surveyor can sign one. Check your state.' },
       { say: 'The surveyor first researches deeds, plats and old surveys. Then comes a field search for monuments: iron rods, concrete markers, old stones.' },
       {
-        say: 'Old deeds describe a lot by walking its edge. Metes are the distances, bounds are the directions and the neighboring things. Read this one.',
+        say: 'Old deeds describe a lot by walking its edge. Metes are the measured directions and distances; bounds are the landmarks and neighbors. Read one.',
         board: {
           title: 'Metes and Bounds',
           lines: [

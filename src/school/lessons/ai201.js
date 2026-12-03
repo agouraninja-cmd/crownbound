@@ -240,8 +240,8 @@ export const LESSONS = [
             },
             {
               do: 'Run the third layer',
-              ask: 'Which of D and F reaches G? And how many roads is the route?',
-              replies: ['D reaches G; 3 roads: A, C, D, G', 'F reaches G; 4 roads: A, B, E, F, G', 'Both; the routes tie at 3 roads'],
+              ask: 'Which route to G does the search find first, and how many roads is it?',
+              replies: ['A, C, D, G: 3 roads', 'A, B, E, F, G: 4 roads', 'Both at once; the routes tie at 3 roads'],
               right: 0,
               why: 'G lights in layer 3, reached from D by the route A to C to D to G. The route through F needs 4 roads and would only show up in layer 4.',
             },
@@ -263,7 +263,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A heuristic is a hint. A bad one wastes time. One that never overestimates, like straight-line distance, keeps A* from a wrong answer.' },
+      { say: 'A heuristic is a hint. A bad one wastes time. One that never overestimates, like straight-line distance, lets A* promise the shortest route.' },
       { say: 'Games add an opponent. In chess you choose a move, and then the other player chooses theirs, aiming to hurt you.' },
       {
         say: 'The method is minimax. Pick the move that is best if your opponent answers with their best. Max wants a high score, Min a low one.',
@@ -557,7 +557,7 @@ export const LESSONS = [
           after: 'That is the whole neuron. Every number in a giant model is built from this one operation, repeated billions of times.',
         },
       },
-      { say: 'The first learning machine, the Perceptron, turned real dials with motors. Today the same arithmetic runs on a chip.' },
+      { say: 'A famous early learning machine, the Perceptron, turned real dials with motors. Today the same arithmetic runs on a chip.' },
       { say: 'One neuron draws one straight cut through the data. It handles easy cases and fails on harder ones. That limit stalled early research.' },
       { say: 'The fix: put neurons in layers. The outputs of one layer become the inputs of the next. Early layers find simple features and later ones combine them.' },
       {
@@ -710,7 +710,7 @@ export const EXAM = [
   },
   {
     ask: 'A neuron has inputs (2, 5), weights (3, −1) and bias −2. What is its sum?',
-    replies: ['−1', '1', '13', '9'],
+    replies: ['1', '−1', '13', '9'],
     right: 1,
     why: 'Multiply and add: 3 × 2 = 6 and −1 × 5 = −5, so 6 − 5 = 1. Then the bias: 1 − 2 = −1. The sum is −1.',
   },

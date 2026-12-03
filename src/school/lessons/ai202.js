@@ -489,9 +489,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A model scores 0.95 on training and 0.96 on validation, then 0.55 on the test set. What is the most likely cause?',
-          replies: ['It overfit the training set', 'Information from the test set or similar rows leaked into training', 'Underfitting', 'The test set is too small to matter at all'],
+          replies: ['It overfit the training set', 'Near-duplicate rows sat in both training and validation, so validation was too easy', 'Underfitting', 'The test set is too small to matter at all'],
           right: 1,
-          why: 'A good validation score that collapses on test suggests the validation and training data share something the test data does not, like leaked or duplicated rows.',
+          why: 'A good validation score that collapses on test suggests training and validation share something the test data does not, like duplicated rows or a leaked feature.',
         },
       },
       { say: 'One split can be unlucky. Cross-validation repeats it. Cut the data into 5 folds. Train on 4, test on the fifth, and rotate. Average the five scores.' },
@@ -633,7 +633,7 @@ export const LESSONS = [
         },
       },
       { say: 'Left alone, a tree keeps splitting until every leaf is pure. That memorizes the training data. A deep tree is a classic overfitter.' },
-      { say: 'The cure is not one tree but many. Train a hundred trees, each on a random sample of the rows and a random pick of features. Then let them vote.' },
+      { say: 'The cure is many trees. Train a hundred, each on a random sample of the rows, each split seeing a random pick of features. Then let them vote.' },
       {
         say: 'Each tree is noisy in its own way. Their errors point in different directions, so the vote cancels much of the noise. That is a random forest.',
         board: {

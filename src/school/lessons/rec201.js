@@ -62,21 +62,21 @@ export const LESSONS = [
       { say: 'Fragile ground is the opposite: wet meadows, young plants, and in some deserts the dark crust of living soil. One footprint can last years.' },
       {
         check: {
-          ask: 'You need a tent site by a lake. One is a bare, worn spot. The other is a soft flower meadow. Which do you pick, and why?',
+          ask: 'You need a tent site. One is a bare, worn spot. The other is a soft flower meadow. Which do you pick, and why?',
           replies: ['The meadow, because it is comfortable', 'The worn site, because the damage is already done there', 'Either, if you are careful', 'Neither, you must camp on the trail'],
           right: 1,
           why: 'Concentrate impact on ground that is already worn and durable. Fresh meadows take years to heal, and a single night can leave a mark.',
         },
       },
       {
-        say: 'Principle three: pack it out. Trash and leftover food, and toilet paper where rules say so. For human waste, you dig a cathole.',
+        say: 'Principle three: pack it out. Trash, leftover food and used toilet paper go with you. For human waste, you dig a cathole.',
         board: {
           title: 'Human waste, the usual advice',
           lines: [
             'Cathole 6 to 8 inches deep',
             'At least 200 feet (about 70 adult steps) from water',
             'Also away from the trail and camp',
-            'Mix the hole with soil when done, then cover it',
+            'Cover and disguise the hole. Pack out toilet paper',
             'Some places require carrying waste out: check the rules',
           ],
         },
@@ -103,7 +103,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look over the sites',
-              see: 'A flat, bare patch with an old fire ring sits 220 feet from the lake, near the trail. A flowery meadow runs along the lakeshore. A dead pine, leaning, stands over a flat patch farther on.',
+              see: 'A flat, bare patch with an old fire ring sits 220 feet from the lake, a short way off the trail. A flowery meadow runs along the lakeshore. A dead pine, leaning, stands over a flat patch farther on.',
             },
             {
               do: 'Pick the site for a group of six',
@@ -152,7 +152,7 @@ export const LESSONS = [
     recap: [
       'Leave No Trace has seven principles, from planning ahead to being considerate of others.',
       'Camp and walk on durable ground, such as established sites, rock, gravel and dry grass.',
-      'Pack out trash and food scraps. Dig catholes 6 to 8 inches deep and 200 feet from water.',
+      'Pack out trash, food scraps and toilet paper. Dig catholes 6 to 8 inches deep and 200 feet from water.',
       'Keep your distance from wildlife and never feed it: 25 yards, or 100 from bears and wolves.',
     ],
     words: [
@@ -269,6 +269,8 @@ export const LESSONS = [
         },
       },
       { say: 'Check the declination on the map’s margin or a government calculator, such as the NOAA magnetic field calculator. Maps age, and the pole moves.' },
+      { say: 'To read a bearing off the map: lay the compass edge along your route, turn the dial so its lines run with the map’s north, read the index line.' },
+      { say: 'That number is a true bearing, because the top of the map is true north. Now we take one in the field, and then correct it.' },
       {
         lab: {
           title: 'Take a bearing with a compass',
@@ -285,7 +287,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the bearing to a landmark due east',
-              ask: 'A cairn sits due east of you on the table. What bearing do you read?',
+              ask: 'A cairn sits due east of you on the table. Ignoring declination for now, what bearing do you read?',
               replies: ['90°', '180°', '270°'],
               right: 0,
               why: 'East is a quarter turn clockwise from north, which is 90°. South is 180° and west is 270°.',
@@ -496,14 +498,14 @@ export const LESSONS = [
             },
             {
               do: 'Watch the sky',
-              see: 'At 1:00 PM dark clouds build over the ridge and you hear distant thunder. You are an hour from the summit. Your turnaround time was set at 1:30 PM.',
+              see: 'At 1:00 PM dark clouds build over the ridge and you hear distant thunder. You are an hour from the summit. Before the trip your group agreed: thunder means turn back, whatever the time.',
             },
             {
               do: 'Make the weather call',
               ask: 'The group is excited about the summit. What do you do?',
               replies: ['Turn around now and head down, off the exposed ridge', 'Press on, since it is only an hour', 'Wait on the ridge to see what the storm does'],
               right: 0,
-              why: 'Thunder means lightning is possible, and ridges are the worst place to be. Descend early. A set turnaround time makes this an easy call.',
+              why: 'Thunder means lightning is possible, and ridges are the worst place to be. Descend early. A rule agreed before the trip makes this an easy call.',
             },
             {
               do: 'Check on a struggling hiker',
@@ -568,7 +570,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A Wilderness First Aid course is about 16 hours. A Wilderness First Responder course runs longer, often 70 to 80 hours. Employers ask for them.' },
+      { say: 'A Wilderness First Aid course is usually 16 to 20 hours. Wilderness First Responder runs longer, often 70 to 80 hours. Employers ask for them.' },
       { say: 'Wilderness medicine means help is far away, usually an hour or more. You may need to treat, wait and carry. So your thinking has to be steady.' },
       {
         say: 'Here is the order you follow every time. Do not skip to the interesting part.',
@@ -605,7 +607,7 @@ export const LESSONS = [
         },
       },
       { say: 'Bleeding: press directly on the wound with a clean cloth and keep pressing. If a limb bleeds heavily and pressure fails, a tourniquet can save a life.' },
-      { say: 'For a broken bone or a bad sprain, splint it. Immobilize the joint above and the joint below, and check feeling and circulation before and after.' },
+      { say: 'A splint holds an injury still. Broken bone: hold the joints above and below. Sprain: hold the bones on each side. Check feeling before and after.' },
       {
         say: 'Cold is a quiet danger outdoors. Early hypothermia is shivering, clumsiness and grumpiness: the umbles. Stumbles, mumbles, fumbles, grumbles.',
         board: {
@@ -666,7 +668,7 @@ export const LESSONS = [
               ask: 'Noor says she slipped on a root. Nothing else is in the way. What is the first thing to do?',
               replies: ['Check that the scene is safe, then go to her', 'Take her boot off at once', 'Call for a helicopter'],
               right: 0,
-              why: 'Scene safety, then the primary assessment. Taking the boot off too early can make swelling and pain worse, and a helicopter is not a first step.',
+              why: 'Scene safety, then the primary assessment. Boot removal can wait until you have assessed her, and a helicopter is not a first step.',
             },
             {
               do: 'Primary assessment',
@@ -708,7 +710,7 @@ export const LESSONS = [
     recap: [
       'Assess in order: scene safety, primary assessment, secondary assessment with SAMPLE, then treat and re-check.',
       'Stop heat loss for cold patients. Cool heat stroke fast and treat it as an emergency.',
-      'Splint above and below the injury and check toes before and after.',
+      'A splint holds an injury still: hold the joints (or bones) on both sides, and check toes before and after.',
       'Call for help early, never leave the patient alone, and report who, what, where and when.',
     ],
     words: [

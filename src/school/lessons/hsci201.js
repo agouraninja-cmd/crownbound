@@ -83,7 +83,7 @@ export const LESSONS = [
         },
       },
       { say: 'Injured tissue releases histamine and other signals. Small vessels widen, so more blood arrives. That is the redness and the heat.' },
-      { say: 'The vessel walls also loosen. Fluid and white cells leak into the tissue. That is the swelling. Swelling plus pain explains the lost function.' },
+      { say: 'The vessel walls loosen too. Fluid and white cells leak out: swelling. Swelling and the chemicals irritate nerves: pain. Together they limit function.' },
       {
         lab: {
           title: 'A sprained ankle, joint by joint',
@@ -103,7 +103,7 @@ export const LESSONS = [
             },
             {
               do: 'Press gently on the swollen area',
-              see: 'It dents slightly and feels tight. Fluid has leaked out of the loosened vessels into the space between cells.',
+              see: 'It feels tight, puffy and warm. Fluid has leaked out of the loosened vessels into the space between cells.',
             },
             {
               do: 'Ask why rest, ice and a wrap help',
@@ -152,7 +152,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Some tissues regenerate: skin, the gut lining, the liver. Others repair with scar. Heart muscle and nerves mostly scar, and scar cannot contract.' },
+      { say: 'Some tissues regenerate: skin, the gut lining, the liver. Others repair with scar. Heart muscle and nerves mostly scar, which cannot beat like muscle.' },
       { say: 'A scar is also weaker than the tissue it replaced. Skin reaches only about eighty percent of its original strength. That is why old wounds can reopen.' },
       { say: 'A wound with edges stitched together heals by primary intention. A gap that fills from the bottom up heals by secondary intention: slower, more scar.' },
       { say: 'What slows healing? Poor blood flow, diabetes, infection, smoking, poor nutrition, steroid drugs and age. Ask about every one.' },
@@ -304,7 +304,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why can two healthy parents have a child with a recessive disease?',
-          after: 'That 1-in-4 is the oldest number in genetics. Genetic counselors explain it to families every day.',
+          after: 'That 1-in-4 is one of the most useful numbers in genetics. Genetic counselors explain it to families every day.',
         },
       },
       {
@@ -370,7 +370,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Heart and lung disease are the leading killers I met in the ER. Today you learn them by mechanism, so every sign makes sense.',
+        say: 'Heart and lung disease were among the biggest killers I met in the ER. Today you learn them by mechanism, so every sign makes sense.',
         board: {
           title: 'HSCI 201 · Lesson 3: Heart and lungs',
           lines: [
@@ -448,7 +448,7 @@ export const LESSONS = [
               ask: 'The left side cannot empty. Where does blood back up first?',
               replies: ['Into the veins of the legs', 'Into the veins of the lungs', 'Into the liver'],
               right: 1,
-              why: 'The left ventricle receives blood from the lungs. If it will not pump, blood piles up in the pulmonary veins and fluid leaks into the lungs.',
+              why: 'The left side of the heart receives blood from the lungs. If it will not pump, blood piles up in the pulmonary veins and fluid leaks into the lungs.',
             },
             {
               do: 'Link it to the patient',
@@ -462,7 +462,7 @@ export const LESSONS = [
               ask: 'Which pair of signs fits right-sided failure?',
               replies: ['Leg swelling and a swollen liver', 'Wheezing and a barrel chest', 'Crackles in both lungs'],
               right: 0,
-              why: 'The right ventricle receives blood from the body. If it fails, blood backs up into the veins: swollen ankles, bulging neck veins, a tender liver, weight gain from fluid.',
+              why: 'The right side of the heart receives blood from the body. If it fails, blood backs up into the veins: swollen ankles, bulging neck veins, a tender liver, weight gain from fluid.',
             },
           ],
           record: 'In your own words: why is the left heart tied to the lungs and the right heart to the legs?',
@@ -477,7 +477,8 @@ export const LESSONS = [
             'Stroke volume = end-diastolic − end-systolic volume',
             'EF = stroke volume ÷ end-diastolic volume × 100',
             'Normal is about 50% to 70%',
-            'About 40% or lower: heart failure with reduced EF',
+            '41% to 49%: mildly reduced',
+            '40% or lower: heart failure with reduced EF',
           ],
         },
       },
@@ -489,17 +490,17 @@ export const LESSONS = [
           unit: '%',
           hints: ['Stroke volume is the volume before the beat minus the volume left after it.', '140 − 84 = 56 mL. Now divide by 140.'],
           solution: 'Stroke volume = 140 − 84 = 56 mL. EF = 56 ÷ 140 = 0.40, or 40%. That is at the line for reduced ejection fraction.',
-          after: 'Notice the heart is never fully empty. Even a healthy heart ejects only a bit more than half of its blood.',
+          after: 'Notice the heart is never fully empty. Even a healthy heart ejects only about half to two-thirds of its blood.',
         },
       },
       { say: 'Now the lungs, in two families. In obstructive disease, air struggles to get out. In restrictive disease, the lungs struggle to expand.' },
       {
-        say: 'Asthma: airways swell, make mucus and tighten, but it reverses. COPD: mostly from smoking, not reversible. Pneumonia: air sacs fill with fluid.',
+        say: 'Asthma: airways swell, make mucus and tighten, but it largely reverses. COPD: mostly smoking, not fully reversible. Pneumonia: fluid fills air sacs.',
         board: {
           title: 'Common lung disease',
           lines: [
             'Asthma: obstructive, reversible, wheeze',
-            'COPD: obstructive, mostly from smoking, not reversible',
+            'COPD: obstructive, mostly from smoking, not fully reversible',
             '  emphysema (air sacs destroyed) + chronic bronchitis',
             'Pneumonia: infection, fluid in air sacs, fever, crackles',
             'Fibrosis: scarred stiff lungs, a restrictive disease',
@@ -642,7 +643,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the kidneys. They filter blood, make urine, balance salt and water, and also make two hormones. Disease is acute or chronic.',
+        say: 'Now the kidneys. They filter blood, make urine, balance salt and water, and make hormones too. Disease is acute or chronic.',
         board: {
           title: 'Kidney injury',
           lines: [
@@ -686,11 +687,12 @@ export const LESSONS = [
             'A: Arm weakness on one side',
             'S: Speech slurred or strange',
             'T: Time to call 911 right away',
-            'Clot-busting treatment works only in the first few hours',
+            'Clot-busting treatment works best in the first few hours',
           ],
         },
       },
       { say: 'Other brain diseases are slow. Parkinson disease: dopamine-making neurons die. Alzheimer disease: amyloid plaques and tau tangles kill memory cells.' },
+      { say: 'Parkinson shows first as a tremor at rest, stiff limbs, slow shuffling steps. Alzheimer shows first as memory loss that worsens until daily life suffers.' },
       {
         solve: {
           title: 'Glasgow Coma Scale',
@@ -800,6 +802,6 @@ export const EXAM = [
     ask: 'A man’s face droops on the left, his left arm is weak and his speech is slurred. What is the best first action?',
     replies: ['Give him water and wait an hour', 'Let him sleep and check in the morning', 'Call 911 right away and note the time', 'Drive him to work'],
     right: 2,
-    why: 'These are FAST signs of a stroke. Clot-busting and other treatment work only in the first hours, so calling 911 and noting when signs began is the first step.',
+    why: 'These are FAST signs of a stroke. Clot-busting and other treatment work best in the first hours, so calling 911 and noting when signs began is the first step.',
   },
 ];

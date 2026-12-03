@@ -255,7 +255,7 @@ export const LESSONS = [
       { say: 'Big K, much greater than 1, means the balance sits toward products. Tiny K means toward reactants. K says nothing about speed.' },
       {
         check: {
-          ask: 'For N₂ + O₂ ⇌ 2 NO at room temperature, K is about 10⁻³⁰. What does that say about the air in this room?',
+          ask: 'For N₂ + O₂ ⇌ 2 NO at room temperature, K is about 10⁻³¹. What does that say about the air in this room?',
           replies: ['Almost none of it exists as NO at equilibrium', 'It is mostly NO', 'The reaction is very fast', 'Half is NO and half is N₂ and O₂'],
           right: 0,
           why: 'A tiny K puts the balance far toward reactants. N₂ and O₂ sit side by side in air, and almost no NO forms. Only lightning or an engine makes it.',
@@ -317,14 +317,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the starting tube',
-              see: 'A pink solution. Pink is the hydrated cobalt ion, [Co(H₂O)₆]²⁺. Its partner on the other side is a blue chloride complex, [CoCl₄]²⁻: Co²⁺ + 4 Cl⁻ ⇌ CoCl₄²⁻.',
+              see: 'A pink solution. Pink is the hydrated cobalt ion. Its partner is the blue [CoCl₄]²⁻: [Co(H₂O)₆]²⁺ + 4 Cl⁻ ⇌ [CoCl₄]²⁻ + 6 H₂O.',
             },
             {
               do: 'Add concentrated HCl a drop at a time',
               ask: 'The solution turns purple, then blue. Why?',
               replies: ['The added chloride pushes the balance toward the blue complex', 'The acid destroys the cobalt', 'The acid cools the tube'],
               right: 0,
-              why: 'Chloride is a reactant in the forward step. Adding it raises Q below K, so the reaction shifts right and makes more of the blue complex.',
+              why: 'Chloride is a reactant in the forward step. Adding it drops Q below K, so the reaction shifts right and makes more of the blue complex.',
             },
             {
               do: 'Add water drop by drop',
@@ -455,6 +455,7 @@ export const LESSONS = [
         },
       },
       { say: 'A strong acid or base ionizes completely: HCl, HNO₃, NaOH. A weak one only partly. In 0.10 M acetic acid, from vinegar, about 1% splits.' },
+      { say: 'A strong base is as direct. In 0.010 M NaOH, [OH⁻] = 0.010 M, so pOH = 2.0 and pH = 14 − 2.0 = 12.0. Find pOH first, then subtract from 14.' },
       {
         say: 'For a weak acid, the equilibrium constant is called Ka. A small Ka means a weak acid.',
         board: {
@@ -478,7 +479,7 @@ export const LESSONS = [
             'x = 1.34 × 10⁻³ M. Now pH = −log x.',
           ],
           solution: 'x² = 1.8 × 10⁻⁵ × 0.10 = 1.8 × 10⁻⁶, so x = 1.34 × 10⁻³ M. pH = −log(1.34 × 10⁻³) = 2.87. Check: x is 1.3% of 0.10, so ignoring it in the denominator was fair.',
-          after: 'A strong acid at the same 0.10 M would sit at pH 1.0. Weak means less ionized, not less dangerous in concentration.',
+          after: 'A strong acid at the same 0.10 M would sit at pH 1.0. Weak means only partly ionized.',
         },
       },
       {
@@ -533,7 +534,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Make a buffer of a chosen pH',
+          title: 'The pH of a buffer',
           prompt: 'A buffer holds 0.20 M sodium acetate and 0.10 M acetic acid (pKa 4.74). Use `pH = pKa + log([A⁻] ÷ [HA])`. What is its pH?',
           answer: 5.04,
           tolerance: 0.02,
@@ -677,7 +678,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the electron flow',
-              ask: 'The needle points from zinc to copper through the wire. Which electrode is the anode?',
+              ask: 'Electrons run through the wire from the zinc strip to the copper strip. Which electrode is the anode?',
               replies: ['Copper', 'Zinc, where electrons are released', 'Neither: a cell has no anode'],
               right: 1,
               why: 'Zinc is oxidized, so it is the anode: it releases electrons that run through the wire to the copper cathode.',

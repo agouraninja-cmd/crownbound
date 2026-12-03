@@ -136,15 +136,15 @@ export const LESSONS = [
       { say: 'Accepting is allowed, but it must be a decision by someone with the authority, written down. Ignoring a risk is not accepting it.' },
       { say: 'Sometimes you need money, not scores. First the single loss: asset value times the exposure factor, the share of it lost in one event.' },
       {
-        say: 'Then multiply by how many times a year it is expected, the annual rate of occurrence. Once in five years is 0.2.',
+        say: 'Then multiply by how many times a year it is expected, the annual rate of occurrence. Once in ten years is 0.1.',
         board: {
           title: 'Quantifying risk',
           lines: [
             'SLE = asset value × exposure factor',
             'ALE = SLE × ARO (annual rate of occurrence)',
             'Control is worth it if: drop in ALE > yearly cost',
-            'Example: $100,000 × 50% = $50,000 per event',
-            'Once in 5 years: ARO 0.2, so ALE = $10,000',
+            'Example: $100,000 × 30% = $30,000 per event',
+            'Once in 10 years: ARO 0.1, so ALE = $3,000',
           ],
         },
       },
@@ -193,6 +193,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'asset', means: 'anything of value that needs protection: data, systems, people, reputation' },
+      { term: 'threat', means: 'anything or anyone that could harm an asset' },
       { term: 'vulnerability', means: 'a weakness that a threat could use' },
       { term: 'risk register', means: 'the table of known risks, their scores, owners and treatments' },
       { term: 'residual risk', means: 'the risk that remains after a control is in place' },
@@ -201,7 +202,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a five-row risk register for your own digital life',
-      how: 'In a spreadsheet, make columns: risk, likelihood (1–5), impact (1–5), score, treatment (reduce, transfer, avoid, accept), and what you will do. Fill five rows, such as a stolen phone, a hacked email, a failed hard drive, a lost phone with photos, a reused password. Sort by score and do the top one this week.',
+      how: 'In a spreadsheet, make columns: risk, likelihood (1–5), impact (1–5), score, treatment (reduce, transfer, avoid, accept), and what you will do. Fill five rows, such as a stolen phone, a hacked email account, a failed hard drive, photos with no backup, a reused password. Sort by score and do the top one this week.',
     },
   },
 
@@ -239,7 +240,7 @@ export const LESSONS = [
             'Identify: know your assets and risks',
             'Protect: safeguards, access, training, backups',
             'Detect: find attacks quickly',
-            'Respond and Recover: act, restore, learn',
+            'Respond and Recover: act on it, then restore',
           ],
         },
       },
@@ -250,7 +251,7 @@ export const LESSONS = [
           ask: 'A company has great firewalls and training, but no plan for what to do after a breach. Which functions are weakest?',
           replies: ['Identify and Protect', 'Respond and Recover', 'Govern only', 'Detect only'],
           right: 1,
-          why: 'Firewalls and training are Protect. Not having a plan for after a breach is the gap in Respond, and Recover. A framework shows you the hole you were not looking at.',
+          why: 'Firewalls and training are Protect. Not having a plan for after a breach is the gap in Respond and Recover. A framework shows you the hole you were not looking at.',
         },
       },
       {
@@ -279,7 +280,7 @@ export const LESSONS = [
             },
             {
               do: 'Read controls 4 and 5',
-              see: 'A phone tree and a written plan for a breach are Respond. Tested backups, restored in a drill, are Recover.',
+              see: 'Control 4, a breach plan with a phone tree, is Respond. Control 5, backups tested by restoring them in a drill, is Recover.',
             },
             {
               do: 'Read control 6: the board approves the security policy',
@@ -293,9 +294,9 @@ export const LESSONS = [
           after: 'With controls sorted this way, a gap shows up at once. Leave one function empty and you have found a risk.',
         },
       },
-      { say: 'The CIS Controls come from a nonprofit, the Center for Internet Security. Version 8 has 18 controls, in priority order, written as things to do.' },
+      { say: 'The CIS Controls come from the nonprofit Center for Internet Security. Version 8 has 18 controls, written as things to do, basics first.' },
       {
-        say: 'They start with the basics, and the basics are where most attacks are stopped. The first six are what a small team does first.',
+        say: 'They start with the basics, and the basics are where many common attacks are stopped. The first six are what a small team does first.',
         board: {
           title: 'CIS Controls v8 (the first six of 18)',
           lines: [
@@ -383,7 +384,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Three different kinds of rule: a law with fines from a government, a standard enforced by a contract, and a law that follows the data across borders.' },
+      { say: 'Three different kinds of rule: a law with fines from a government, a standard enforced by a contract, and a law that reaches across borders.' },
       { say: 'I am not a lawyer, and you will not be one after this hour. The skill is knowing which rules might apply, so you can ask the right person.' },
       {
         say: 'HIPAA is a U.S. law about health information. It covers health plans, most health care providers, and the companies that handle their data for them.',
@@ -405,9 +406,9 @@ export const LESSONS = [
           title: 'HIPAA breach notice',
           lines: [
             'Tell affected people: within 60 days of discovery',
-            'Tell the Dept. of Health and Human Services (HHS)',
-            '500 or more people: do it at the same time, tell the media',
-            'Fewer than 500: report to HHS yearly',
+            'Tell HHS (health department) with it if 500 or more people',
+            'More than 500 in one state: also tell local media',
+            'Fewer than 500: report to HHS once a year',
             'Properly encrypted data is generally not a breach',
           ],
         },
@@ -443,11 +444,12 @@ export const LESSONS = [
             'Rights: see it, correct it, have it erased',
             'Collect only what you need, keep it only as long',
             'Breach: tell the regulator within 72 hours of becoming aware',
-            'Fines: up to €20 million or 4% of worldwide turnover',
+            'Fines: up to €20M or 4% of worldwide turnover, if higher',
           ],
         },
       },
-      { say: 'The 72 hours runs from when you become aware, weekends included. If the breach is high risk to people, you also tell them without undue delay.' },
+      { say: 'The 72 hours runs from when you become aware, weekends included. If a breach is unlikely to risk people, no notice is needed.' },
+      { say: 'If it is likely to be a high risk to people, you must also tell them, without undue delay.' },
       {
         lab: {
           title: 'One breach, three rule books',
@@ -474,7 +476,7 @@ export const LESSONS = [
             },
             {
               do: 'Check PCI DSS',
-              see: 'Saved card numbers mean PCI DSS applies, and the rules ban storing the card’s security code at all. The shop must tell its bank, and expect an investigation.',
+              see: 'Saved card numbers mean PCI DSS applies. The rules ban keeping the card’s security code after approval. The shop must tell its bank and expect an investigation.',
             },
           ],
           record: 'In your own words: which clock would you write on the wall first, and why?',
@@ -502,7 +504,7 @@ export const LESSONS = [
           title: 'The HIPAA deadline',
           prompt: 'A clinic discovers a reportable breach on March 1. What is the latest date, counting 60 calendar days, to notify the affected people? Type it like Jan 5.',
           answer: 'April 30',
-          accept: ['Apr 30', 'April 30th', '4/30'],
+          accept: ['Apr 30', 'April 30th', 'Apr 30th', '4/30', '30 April', '30 Apr'],
           hints: [
             'March has 31 days. March 1 plus 30 days is March 31.',
             'From March 31, count 30 more days into April.',
@@ -615,9 +617,9 @@ export const LESSONS = [
           tests: [
             { name: 'Between 50 and 120 words', words: [50, 120] },
             { name: 'Uses "must" at least twice', count: '\\bmust\\b', min: 2, flags: 'i' },
-            { name: 'Says who it covers (all staff, employees, contractors)', uses: '\\b(all|every)\\b.*\\b(staff|employees|contractors|workers)\\b|\\b(staff|employees|contractors)\\b', flags: 'i' },
-            { name: 'Names who is responsible (a manager or the IT or security team)', uses: 'manager|IT |security officer|security team|IT team|help desk', flags: 'i' },
-            { name: 'Says what happens if broken', uses: 'disciplin|violation|consequence|breach of this policy', flags: 'i' },
+            { name: 'Says who it covers ("covers" or "applies to" all staff…)', uses: '\\b(covers|applies to|applicable to)\\b[^.]*\\b(staff|employees|contractors|workers|volunteers|everyone)\\b', flags: 'i' },
+            { name: 'Names who is responsible (a manager or the IT or security team)', uses: '\\b(manager|IT (manager|team|department|staff)|security (officer|team|lead)|help desk|administrator|director)\\b', flags: 'i' },
+            { name: 'Says what happens if broken', uses: 'disciplin|violation|consequence|breach of this policy|terminat|penalt', flags: 'i' },
             { name: 'No soft words (should, try to, maybe, ideally)', lacks: '\\b(should|try to|maybe|ideally)\\b', flags: 'i' },
           ],
           hints: [
@@ -696,6 +698,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'In a large firm that leader is the CISO, the chief information security officer. In a small one it may be the owner or an IT lead.' },
       {
         check: {
           ask: 'A 30-person company with no security staff is starting a program. Which first step is the best?',
@@ -750,10 +753,10 @@ export const EXAM = [
     why: "Insurance shifts part of the financial loss to another party. It does not stop an attack, so it is transfer, not reduce.",
   },
   {
-    ask: "An asset is worth $400,000. An event would destroy 10% of it and is expected once every four years. What is the ALE?",
-    replies: ["$40,000", "$10,000", "$100,000", "$1,600,000"],
+    ask: "An asset is worth $300,000. An event would destroy 20% of it and is expected once every four years. What is the ALE?",
+    replies: ["$60,000", "$15,000", "$75,000", "$240,000"],
     right: 1,
-    why: "SLE = $400,000 × 10% = $40,000. ARO = 0.25. ALE = $40,000 × 0.25 = $10,000 a year.",
+    why: "SLE = $300,000 × 20% = $60,000. ARO = 0.25. ALE = $60,000 × 0.25 = $15,000 a year.",
   },
   {
     ask: "Which NIST CSF 2.0 function covers a company’s asset inventory?",

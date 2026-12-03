@@ -111,7 +111,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. I have a family photo laid out in cards. Pick each one up and read its label.',
           steps: [
-            { do: 'Pick up the card of the father', see: 'It reads der Vater. Masculine: der, ein, mein. So you say: mein Vater, ein Vater. Both end with no -e.' },
+            { do: 'Pick up the card of the father', see: 'It reads der Vater. Masculine: der, ein, mein. So you say: mein Vater, ein Vater. Neither has an -e.' },
             {
               do: 'Pick up the card of the girl',
               ask: 'Which article goes with “Mädchen”?',
@@ -330,7 +330,7 @@ export const LESSONS = [
         },
       },
       { say: 'Counter manners: say Guten Morgen when you walk in, Bitte and Danke as you ask and receive, and Tschüss or Auf Wiedersehen as you leave.' },
-      { translate: { ask: 'Write in German: I would like a coffee. (use einen)', accept: ['ich möchte einen kaffee', 'ich möchte einen kaffee bitte'], hint: 'Ich möchte … Kaffee. It is der Kaffee, masculine.' } },
+      { translate: { ask: 'Write in German: I would like a coffee.', accept: ['ich möchte einen kaffee', 'ich möchte einen kaffee bitte', 'ich möchte einen kaffee, bitte'], hint: 'Ich möchte … Kaffee. It is der Kaffee, masculine.' } },
       { translate: { ask: 'Write in German: a pretzel and a roll', accept: ['eine brezel und ein brötchen'], hint: 'Brezel is feminine and Brötchen is neuter.' } },
       { speak: { text: 'Das ist alles, danke.', say: 'dahs ist AH-less, DAHN-kuh', means: 'That is all, thanks.' } },
       {
@@ -502,7 +502,7 @@ export const LESSONS = [
       { phrase: { text: 'am Wochenende', say: 'ahm VOKH-en-en-duh', means: 'on the weekend' } },
       { speak: { text: 'Welcher Tag ist heute?', say: 'VEL-hhuh TAHK ist HOY-tuh', means: 'What day is it today?' } },
       { speak: { text: 'Es ist Viertel vor acht.', say: 'ess ist FEER-tel for AHKHT', means: 'It is a quarter to eight.' } },
-      { say: 'Names help you remember. Mittwoch literally means “mid-week,” and Donnerstag is named for the thunder god Donar, a cousin of Thor.' },
+      { say: 'Names help you remember. Mittwoch literally means “mid-week,” and Donnerstag is named for Donar, the German form of Thor, the thunder god.' },
       { say: 'Parts of the day are nouns too: der Morgen, der Mittag (noon), der Nachmittag, der Abend, die Nacht. Mitternacht is midnight.' },
       { say: 'The days of the week are capitalized, because they are nouns. Words like heute and morgen are not nouns here, so they are lowercase.' },
       {
@@ -620,7 +620,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Heute lerne ich Deutsch.', say: 'HOY-tuh LAIR-nuh ihh DOYTCH', means: 'Today I am learning German.' } },
-      { say: 'Why move something to the front? For flow and emphasis. Putting the time first, as in Um sieben Uhr stehe ich auf, sounds very natural.' },
+      { say: 'Why move something to the front? For flow and emphasis. Putting the time first, as in Um sieben Uhr lerne ich Deutsch, sounds very natural.' },
       { phrase: { text: 'Am Abend lese ich ein Buch.', say: 'ahm AH-bent LAY-zuh ihh ine BOOKH', means: 'In the evening I read a book.' } },
       {
         check: {
@@ -714,7 +714,7 @@ export const LESSONS = [
           why: 'Schlafen is one of the verbs that takes an umlaut with du and er: du schläfst, er schläft.',
         },
       },
-      { translate: { ask: 'Write in German: I get up at seven.', accept: ['ich stehe um sieben auf', 'ich stehe um sieben uhr auf'], hint: 'The verb is stehe, and auf goes at the very end.' } },
+      { translate: { ask: 'Write in German: I get up at seven.', accept: ['ich stehe um sieben auf', 'ich stehe um sieben uhr auf', 'um sieben stehe ich auf', 'um sieben uhr stehe ich auf', 'ich stehe um 7 uhr auf'], hint: 'The verb is stehe, and auf goes at the very end.' } },
       { translate: { ask: 'Write in German, starting with “Heute”: Today I am learning German.', accept: ['heute lerne ich deutsch'], hint: 'Verb second: Heute lerne …' } },
       {
         listen: {
@@ -771,8 +771,8 @@ export const EXAM = [
   },
   {
     ask: 'Choose the correct sentence: “___ Bruder heißt Max.”',
-    replies: ['Meine', 'Mein', 'Meinen', 'Meins'],
-    right: 1,
+    replies: ['Mein', 'Meine', 'Meinen', 'Meins'],
+    right: 0,
     why: 'Bruder is masculine, and here it is the subject, so mein Bruder. Meinen would be the accusative, as in ich habe meinen Bruder.',
   },
   {
@@ -795,8 +795,8 @@ export const EXAM = [
   },
   {
     ask: 'What time is “halb sieben”?',
-    replies: ['7:30', '6:30', '6:45', '7:15'],
-    right: 1,
+    replies: ['6:30', '7:30', '6:45', '7:15'],
+    right: 0,
     why: 'Halb counts toward the next hour, so halb sieben is half of the way to seven: 6:30.',
   },
   {
@@ -813,14 +813,14 @@ export const EXAM = [
   },
   {
     ask: 'Which statement has the verb in the right place?',
-    replies: ['Am Abend ich lese ein Buch.', 'Am Abend lese ich ein Buch.', 'Am Abend ein Buch lese ich.', 'Ich ein Buch am Abend lese.'],
-    right: 1,
+    replies: ['Am Abend lese ich ein Buch.', 'Am Abend ich lese ein Buch.', 'Am Abend ein Buch lese ich.', 'Ich ein Buch am Abend lese.'],
+    right: 0,
     why: 'The verb must be the second idea. “Am Abend” is the first idea, so lese comes next and then ich.',
   },
   {
     ask: 'How do you say “I get up at six” with the verb aufstehen?',
-    replies: ['Ich aufstehe um sechs.', 'Ich stehe um sechs auf.', 'Ich stehe auf um sechs Uhr auf.', 'Ich auf stehe um sechs.'],
-    right: 1,
+    replies: ['Ich aufstehe um sechs.', 'Ich auf stehe um sechs.', 'Ich stehe um sechs auf.', 'Ich stehe auf um sechs Uhr auf.'],
+    right: 2,
     why: 'The verb stehe stays second and the front piece auf goes to the end: Ich stehe um sechs auf.',
   },
 ];

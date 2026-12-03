@@ -466,7 +466,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Can statics solve a truss? Count. Each joint gives 2 equations, so j joints give 2j. With m bars and r reactions, m + r = 2j (and a stable shape) is determinate.' },
+      { say: 'Can statics solve a truss? Count. Each joint gives 2 equations. With m bars, r reactions and j joints, m + r = 2j (and a stable shape) is determinate.' },
       {
         check: {
           ask: 'A truss has 9 bars and 3 reaction components. For it to be statically determinate, how many joints must it have?',
@@ -509,7 +509,7 @@ export const LESSONS = [
             'Tension, because supports always cause tension',
           ],
           right: 1,
-          why: 'The support’s 6 kN up must be cancelled by a downward force from the bar. This bar rises away from the joint, so it can push down on the joint only if it is in compression. That agrees with the sign: negative.',
+          why: 'The support’s 6 kN up must be cancelled by a downward force from the bar. This bar rises away from the joint, so it can push down on it only in compression. That agrees with the sign: negative.',
         },
       },
       { say: 'Spot zero-force bars early. At a joint with two bars, not in a line, and no load or support, both bars carry zero. They still hold the shape stable.' },

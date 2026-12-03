@@ -78,7 +78,7 @@ export const LESSONS = [
           ],
         },
       },
-      { pause: 'Any questions so far? The footing idea comes back in every lesson of this class, so ask now if the load and the soil are not clear.' },
+      { pause: 'Any questions so far? The footing idea comes back in the load path next lesson, so ask now if the load and the soil are not clear.' },
       {
         say: 'Here is the order of a foundation. Copy it. A mistake anywhere in this list gets buried, and fixing it costs ten times as much.',
         board: {
@@ -142,15 +142,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Sizing a footing',
-          prompt: 'A column carries 18,000 lb. The soil under it is clay with a bearing capacity of 1,500 psf. How many square feet of footing does it need?',
-          answer: 12,
+          prompt: 'A column carries 21,000 lb. The soil under it is clay with a bearing capacity of 1,500 psf. How many square feet of footing does it need?',
+          answer: 14,
           unit: 'square feet',
           hints: [
             'Area = load ÷ soil capacity.',
-            '18,000 ÷ 1,500. A square footing that size would be about 3.5 feet on a side.',
+            '21,000 ÷ 1,500. A square footing that size would be about 3.7 feet on a side.',
           ],
-          solution: 'Area = 18,000 lb ÷ 1,500 psf = 12 square feet. A square footing of about 3.5 ft by 3.5 ft covers 12.25 square feet, so it works. On soil rated 3,000 psf the same column needs only 6.',
-          after: 'Twelve. The soil sets the size. A soils report is cheap beside a cracked house.',
+          solution: 'Area = 21,000 lb ÷ 1,500 psf = 14 square feet. A square footing 3.75 ft on a side covers 14.06 square feet, so it works. On soil rated 3,000 psf the same column needs only 7.',
+          after: 'Fourteen. The soil sets the size. A soils report is cheap beside a cracked house.',
         },
       },
       {
@@ -280,7 +280,7 @@ export const LESSONS = [
           why: 'A header is a short beam. Its ends bear on the jack studs, which pass the load down to the sill and floor. The king stud keeps things straight but is not the main load carrier.',
         },
       },
-      { say: 'Roofs are framed two ways. Rafters are cut and nailed on site. Trusses are factory-built triangles, craned into place, usually 24 inches apart.' },
+      { say: 'Roofs are framed two ways. Rafters are cut on site and meet at the ridge, the peak. Trusses are factory-built triangles, usually 24 inches apart.' },
       { say: 'Never cut or notch a truss on site without an engineer’s okay. Every member in it is carrying a calculated load.' },
       {
         say: 'Roof steepness is called pitch: inches of rise for every 12 inches of run. A 6-in-12 roof climbs 6 inches for each foot you go across.',
@@ -307,7 +307,7 @@ export const LESSONS = [
             },
             {
               do: 'Find the window opening',
-              ask: 'Renata points at the flat 2x10s lying on edge over the opening. What is this member called?',
+              ask: 'Renata points at the pair of 2x10s standing on edge over the opening. What is this member called?',
               replies: ['A header', 'A sill plate', 'A king stud'],
               right: 0,
               why: 'The header spans the opening and carries the load that the missing studs would have carried. Beams over openings are always headers.',
@@ -540,7 +540,7 @@ export const LESSONS = [
             'Radius = 3 in. Area = 3.1416 × 3 × 3 = 28.27 square inches.',
             'Strength = load ÷ area = 84,800 ÷ 28.27.',
           ],
-          solution: 'Area = π × 3² = 28.27 in². Strength = 84,800 lb ÷ 28.27 in² = about 3,000 psi. That is a typical house concrete, and it meets a 3,000 psi spec exactly.',
+          solution: 'Area = π × 3² = 28.27 in². Strength = 84,800 lb ÷ 28.27 in² = about 3,000 psi. That is typical house concrete, right at a 3,000 psi spec.',
           after: '3,000 psi: three thousand pounds on every square inch. Concrete is stronger than it looks.',
         },
       },
@@ -637,7 +637,7 @@ export const LESSONS = [
       { say: 'Roofing is sold by the square: 100 square feet. Shingles come in bundles, usually three to a square. Remember that for the problem in a minute.' },
       { say: 'Next, the rough-ins: plumbing, electrical and HVAC. They go into the open frame before any wall is closed. Different trades share the same walls.' },
       {
-        say: 'The rule for sharing: what cannot bend goes first.',
+        say: 'A rule of thumb for sharing the walls, though every job differs: what cannot bend goes first.',
         board: {
           title: 'Rough-in order',
           lines: [
@@ -665,7 +665,7 @@ export const LESSONS = [
           lines: [
             'R-value: resistance to heat flow. Higher is better.',
             'The right R depends on your climate zone.',
-            'Gaps and air leaks waste most of what you paid for.',
+            'Gaps and air leaks waste much of what you paid for.',
             'Drywall: 4 x 8 or 4 x 12 sheets; ½ in on walls',
             '⅝ in where a fire rating is needed. Tape, mud, sand, prime.',
           ],
@@ -707,10 +707,10 @@ export const LESSONS = [
             },
             {
               do: 'Look at where a plumber crossed a stud',
-              ask: 'A drain pipe passes through a stud. One notch is cut half way across the stud. Is that sound work?',
-              replies: ['Yes; studs are cheap', 'No; a deep notch weakens a stud that carries load', 'Yes, if it is painted'],
+              ask: 'A plumber notched a stud to pass a drain pipe. The notch is cut half way across the stud. Is that sound work?',
+              replies: ['Yes; studs are cheap', 'No; a notch that deep badly weakens the stud', 'Yes, if it is painted'],
               right: 1,
-              why: 'Code limits how much you may notch or bore a stud, and cutting half of it away is far over. A weakened stud has to be fixed or reinforced before it is covered.',
+              why: 'Code limits how much you may notch or bore a stud, and cutting half of it away is over the limit. A weakened stud has to be fixed or reinforced before it is covered.',
             },
             {
               do: 'Look at the grade by the corner of the slab',
@@ -744,7 +744,7 @@ export const LESSONS = [
     ],
     recap: [
       'A building is dried in when the roof, walls and windows keep the rain out. Layers lap from the top down, with flashing at weak spots.',
-      'Rough-ins go into the open frame in this order: ducts, drains and vents, supply pipes, wire. What cannot bend goes first.',
+      'Rough-ins share the open frame. As a rule of thumb: ducts, drains and vents, supply pipes, then wire. What cannot bend goes first.',
       'Inspections come before cover: framing and rough-ins are checked before insulation and drywall go up.',
       'The order: foundation, frame, dry-in, rough-ins, insulation, drywall, finishes, fixtures, punch list and certificate of occupancy.',
     ],

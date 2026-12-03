@@ -88,7 +88,7 @@ export const LESSONS = [
           ask: 'A rec center offers a climbing wall where every route is very hard. Many first-timers quit within minutes. What is the likely problem?',
           replies: ['Climbing is bad for wellbeing', 'The challenge is far above their skill', 'The routes are too easy', 'People dislike being with others'],
           right: 1,
-          why: 'Challenge far above skill produces anxiety, not flow. Adding easy routes and grading them all brings beginners back. Matching challenge to skill is a programmer’s job.',
+          why: 'Challenge far above skill produces anxiety, not flow. Adding easy routes and grading them all brings beginners back. Matching challenge to skill is a program planner’s job.',
         },
       },
       {
@@ -231,7 +231,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A youth sports league charges small fees, takes donations and pays its director a salary. At year end it has $2,000 left over. What happens?',
-          replies: ['It must be spent on the mission, since owners cannot take it', 'The director may keep it', 'It must be returned to donors', 'The league loses its nonprofit status'],
+          replies: ['It stays with the league for its mission, since no owner can take it', 'The director may keep it', 'It must be returned to donors', 'The league loses its nonprofit status'],
           right: 0,
           why: 'A nonprofit can earn a surplus. The rule is that it cannot be paid out to owners or insiders. It goes into programs, equipment or reserves.',
         },
@@ -249,7 +249,7 @@ export const LESSONS = [
         },
       },
       { say: 'Cruise lines and resorts hire activity directors who plan the days: games, classes, shows, kids clubs. It is a real recreation job.' },
-      { say: 'The fourth kind is therapeutic recreation, in hospitals and care homes. A specialist uses activity to help someone recover or cope.' },
+      { say: 'The fourth is therapeutic recreation, in hospitals and care homes. It is set apart by purpose: using activity to help someone recover or cope.' },
       {
         check: {
           ask: 'A town has a park with no funding for a summer program for teens from low-income families. Which provider is the most natural fit?',
@@ -349,25 +349,25 @@ export const LESSONS = [
       },
       { say: 'Cost is a big one. If a swim class costs $120 and a family has a tight month, that family is shut out as surely as a wall would do it.' },
       {
-        say: 'In the U.S., the Americans with Disabilities Act of 1990 requires public programs and public-facing businesses to include people with disabilities.',
+        say: 'In the U.S., the Americans with Disabilities Act of 1990 requires state and local government programs and public businesses to include everyone.',
         board: {
           title: 'The ADA, in short',
           lines: [
-            'Signed in 1990, covers recreation run by governments',
+            'Signed in 1990; covers state and local government programs',
             'It also covers businesses open to the public',
             'Programs must make reasonable modifications',
             'Buildings and facilities must meet access standards',
           ],
         },
       },
-      { say: 'A reasonable modification is a change that lets someone take part without changing the heart of the program. An interpreter, a ramp, a quiet room.' },
+      { say: 'A reasonable modification is a rule change that lets someone join in without changing the heart of the program. A service dog, a rest break.' },
       {
         say: 'There is a smarter way than fixing things one person at a time. It is called universal design: build it so the most people can use it from the start.',
         board: {
           title: 'Universal design',
           lines: [
             'A ramp helps wheelchairs, strollers and tired legs',
-            'A picture schedule helps new readers and a visitor',
+            'A picture schedule helps new readers and visitors from abroad',
             'A quiet corner helps anyone who gets overwhelmed',
             'Design for the edge and the middle is easier too',
           ],
@@ -437,7 +437,7 @@ export const LESSONS = [
     ],
     recap: [
       'Barriers are physical, communication, cost, transportation and attitude.',
-      'The ADA (1990) requires public programs and businesses open to the public to be accessible, with reasonable modifications.',
+      'The ADA (1990) requires state and local government programs and businesses open to the public to be accessible, with reasonable modifications.',
       'Universal design builds a program for the widest range of people from the start.',
       'Ask the person what they need. Change the rule for everyone, not just for one person.',
     ],
@@ -496,7 +496,7 @@ export const LESSONS = [
       { say: 'A camp counselor is usually the first rung. You learn to run a group, solve problems on the spot and keep children safe and happy.' },
       { say: 'An activity or cruise director plans the day for hundreds of guests, from trivia to excursions. It takes energy and good organization.' },
       {
-        say: 'A therapeutic recreation specialist works with patients in hospitals and rehab. Many hold the CTRS credential, which needs a degree and field work.',
+        say: 'A therapeutic recreation specialist works with patients in hospitals and rehab. Many hold the CTRS credential: a degree, field work and an exam.',
         board: {
           title: 'Certifications to know',
           lines: [
@@ -534,7 +534,7 @@ export const LESSONS = [
       { say: 'For pay, hours and job growth, do not trust a rumor. The U.S. Bureau of Labor Statistics keeps a free Occupational Outlook Handbook. Look it up.' },
       {
         check: {
-          ask: 'A camp has two applicants. One is a great athlete, often late. The other is average at sports but warm, early and alert to hazards. Who is hired?',
+          ask: 'Two camp applicants: one is a great athlete, often late. One is average at sports but warm, early and alert to hazards. Who is likely hired?',
           replies: ['The athlete, since camps need sports', 'The reliable, safety-minded one', 'Neither', 'Whoever is older'],
           right: 1,
           why: 'Camps can teach a skill. They cannot easily teach reliability and judgment around children. Safety and people skills usually win.',
@@ -545,7 +545,7 @@ export const LESSONS = [
         board: {
           title: 'The partner check',
           lines: [
-            'Harness on, snug, waist buckle doubled back through itself',
+            'Harness snug above the hips, buckle doubled back if required',
             'Knot tied correctly and checked by the partner',
             'Belay device threaded the right way, locking carabiner locked',
             'Say the calls: "On belay?" "Belay on." "Climbing." "Climb on."',

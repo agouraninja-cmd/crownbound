@@ -38,7 +38,7 @@ export const LESSONS = [
           title: 'Current',
           lines: [
             'I = Q ÷ t       1 A = 1 C per second',
-            'Measured in series: the current goes through the meter',
+            'Measured in the path: the current goes through the meter',
             'One coulomb is about 6.24 × 10¹⁸ electrons',
             'Convention: current flows from + toward −',
           ],
@@ -138,7 +138,7 @@ export const LESSONS = [
             },
             {
               do: 'Move the meter to volts, across the resistor',
-              see: 'It reads 9.4 V, the whole battery. A voltmeter goes across two points. An ammeter goes in the path. Swap them and you blow the meter’s fuse.',
+              see: 'It reads 9.4 V, the whole battery. A voltmeter goes across two points. An ammeter goes in the path. Put an ammeter across a battery and you blow the meter’s fuse.',
             },
             {
               do: 'Work out the heat in the resistor',
@@ -473,7 +473,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Node A has a 9 V source through 3 kΩ, and a 6 kΩ resistor to ground. Which node equation is right?',
-          replies: ['(V − 9)/3k + V/6k = 0, so V = 6 V', '(V − 9)/3k = V/6k, so V = 3 V', '(V + 9)/3k + V/6k = 0, so V = −6 V'],
+          replies: ['(V − 9)/3k + V/6k = 0, so V = 6 V', '(V − 9)/3k = V/6k, so V = 18 V', '(V + 9)/3k + V/6k = 0, so V = −6 V'],
           right: 0,
           why: 'Currents leaving node A sum to zero: (V − 9)/3k + V/6k = 0. Times 6k: 2(V − 9) + V = 0, so V = 6 V. It is just a divider: 9 × 6 ÷ 9.',
         },
@@ -677,7 +677,7 @@ export const LESSONS = [
         },
       },
       { say: 'Cut the current in a coil suddenly and di/dt is huge, so the voltage spikes. A car’s ignition coil does this on purpose to make a spark.' },
-      { say: 'Between them, resistors, capacitors and inductors make every passive circuit there is. Everything else in this course is built from them.' },
+      { say: 'Resistors, capacitors and inductors are the three basic passive parts. Most of what follows in this course is built on them.' },
       {
         check: {
           ask: 'A circuit has run on steady DC for a long time. What does an inductor in it act like?',
@@ -758,7 +758,7 @@ export const LESSONS = [
               see: 'It creeps up to 4.97 V. It never quite reaches 5, but after 5τ it is within 1%, and engineers call it charged.',
             },
             {
-              do: 'Open the supply and let it drain through R',
+              do: 'Replace the supply with a wire so it drains through R',
               ask: 'Starting from 5 V, what does the capacitor read after one more second?',
               replies: ['1.84 V', '2.50 V', '0 V'],
               right: 0,
@@ -866,7 +866,7 @@ export const EXAM = [
     why: 'V_out = 9 × 1k ÷ (2k + 1k) = 3 V. The lower resistor is a third of the total, so it gets a third of the voltage.',
   },
   {
-    ask: 'A divider’s output feeds a load much smaller than the divider’s own resistors. What happens to the output voltage?',
+    ask: 'A divider’s output feeds a load whose resistance is much smaller than the divider’s own resistors. What happens to the output?',
     replies: ['It falls well below its unloaded value', 'It rises above its unloaded value', 'It stays the same', 'It becomes zero but only briefly'],
     right: 0,
     why: 'The load in parallel with the lower resistor cuts its resistance, so it takes a smaller share of the voltage. Use a load much larger than the divider.',

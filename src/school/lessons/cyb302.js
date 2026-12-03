@@ -48,7 +48,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Responders follow a lifecycle so no step is skipped in a panic. NIST’s guide gives four phases and SANS gives six. It is the same work.',
+        say: 'Responders follow a lifecycle so no step is skipped in a panic. NIST’s classic guide gives four phases and SANS gives six. It is the same work.',
         board: {
           title: 'The lifecycle',
           lines: [
@@ -60,6 +60,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Newer NIST guidance reorganizes the phases around its Cybersecurity Framework. The labels change. The work does not.' },
       { say: 'Preparation is the quiet phase, and it decides everything. A phone list, an agreed plan, logs turned on, and a jump kit ready before the bad day.' },
       { say: 'You cannot write the plan mid-incident. At 3 a.m., nobody remembers who may unplug the file server. The plan says so in advance.' },
       {
@@ -181,8 +182,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why not just look at the files? Because looking changes things. Opening a file updates its access time, and booting rewrites logs.' },
-      { say: 'Deleting a file usually just marks its space as free. On many drives the data stays until something overwrites it. An image keeps that too.' },
+      { say: 'Why not just look at the files? Because looking changes things. Opening a file can update its access time, and booting rewrites logs.' },
+      { say: 'Deleting a file usually just marks its space as free. The data often stays until overwritten, though a solid-state drive may clear it sooner.' },
       { say: 'An image is a bit-for-bit copy of the whole drive. Not just the files you can see, but deleted files, empty space and the spaces between files.' },
       {
         say: 'To image safely, you first stop the original from being changed. A write blocker sits between the drive and your computer and allows reads only.',
@@ -201,9 +202,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Why is dragging the files onto a USB stick not a forensic copy?',
-          replies: ['It is too slow', 'It misses deleted data and empty space, and changes the original’s access times', 'USB sticks cannot hold evidence'],
+          replies: ['It is too slow', 'It misses deleted data and empty space, and can change the original’s access times', 'USB sticks cannot hold evidence'],
           right: 1,
-          why: 'A file copy gets only the files you can see, and touching them alters the original. An image captures every sector, through a write blocker.',
+          why: 'A file copy gets only the files you can see, and touching them can alter the original. An image captures every sector, through a write blocker.',
         },
       },
       {
@@ -383,7 +384,7 @@ export const LESSONS = [
           lines: [
             'Log everything in UTC; convert at the end for the report',
             'U.S. Eastern: UTC−5 in winter, UTC−4 in summer',
-            'Local time + offset hours = UTC',
+            'UTC = local time minus its offset (UTC−5: add 5 hours)',
             'Check each machine’s clock against a trusted one',
           ],
         },
@@ -393,7 +394,7 @@ export const LESSONS = [
           title: 'Convert to UTC',
           prompt: 'A workstation in U.S. Eastern Standard Time (UTC−5) logged an event at 21:14 (9:14 PM). What is that in UTC? Type it like 02:14, 24-hour.',
           answer: '02:14',
-          accept: ['2:14'],
+          accept: ['2:14', '02:14 UTC', '2:14 UTC'],
           hints: [
             'UTC is five hours ahead of Eastern Standard Time. Add five hours.',
             '21:14 plus 5 hours is 26:14. A day has 24 hours, so subtract 24.',
@@ -632,7 +633,7 @@ export const LESSONS = [
             { name: 'Names the account support2', uses: 'support2' },
             { name: 'Says the server was disconnected, isolated or contained', uses: 'disconnect|isolat|contain|unplug' },
             { name: 'Says what was changed (password or two-factor)', uses: 'password|two-factor|2fa|mfa', flags: 'i' },
-            { name: 'No blame words', lacks: 'careless|lazy|stupid|negligent|fault', flags: 'i' },
+            { name: 'No blame words', lacks: '\\b(careless|lazy|stupid|negligent|fault)\\b', flags: 'i' },
           ],
           hints: [
             'Open with what happened and when: the date, the time, and the server.',
@@ -670,7 +671,7 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: "Your monitoring shows a service account logging in at 3 a.m. from an overseas address, then copying a database. What is this?",
-    replies: ["An incident", "An ordinary event", "A false alarm until proven otherwise", "A routine backup"],
+    replies: ["An incident", "An ordinary event", "A false alarm, because it was only a service account", "A routine backup"],
     right: 0,
     why: "Unexpected access followed by data movement threatens confidentiality. That is an incident, and the response plan starts.",
   },
@@ -696,7 +697,7 @@ export const EXAM = [
     ask: "Why does an investigator image a drive through a write blocker and then work from a copy?",
     replies: ["Looking at the original would change it", "It is faster", "Write blockers fix malware", "It frees up disk space"],
     right: 0,
-    why: "Even opening files changes access times, and booting rewrites data. The original is kept sealed so its state can be proved.",
+    why: "Even opening files can change access times, and booting rewrites data. The original is kept sealed so its state can be proved.",
   },
   {
     ask: "The hash of an original drive is A. The hash of the image is B, and B differs from A in one character. What now?",

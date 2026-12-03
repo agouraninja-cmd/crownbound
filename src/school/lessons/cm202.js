@@ -51,7 +51,7 @@ export const LESSONS = [
         board: {
           title: 'Activity or milestone',
           lines: [
-            'Activity: takes time and uses a crew',
+            'Activity: takes time, usually done by a crew',
             '  Example: Frame first-floor walls, 5 days',
             'Milestone: zero duration, a point in time',
             '  Example: Building dried in',
@@ -153,13 +153,13 @@ export const LESSONS = [
     ],
     recap: [
       'A work breakdown structure cuts the job into a tree of smaller pieces. The pieces under each branch must add up to all of it.',
-      'An activity takes time and uses a crew, and its name starts with a verb. A milestone is a point in time with zero duration.',
+      'An activity takes time, usually done by a crew, and its name starts with a verb. A milestone is a point in time with zero duration.',
       'Duration = quantity ÷ (production rate per crew per day x number of crews), rounded up to whole working days.',
       'Durations count working days; the calendar turns them into dates. Do not hide padding in every duration.',
     ],
     words: [
       { term: 'work breakdown structure (WBS)', means: 'a tree that splits a project into smaller and smaller pieces of work' },
-      { term: 'activity', means: 'a piece of work with a duration, done by a crew' },
+      { term: 'activity', means: 'a piece of work with a duration, usually done by a crew' },
       { term: 'milestone', means: 'an event with zero duration that marks progress, like dry-in' },
       { term: 'duration', means: 'the working days an activity takes' },
       { term: 'production rate', means: 'the amount of work a crew finishes in a day' },

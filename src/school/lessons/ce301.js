@@ -259,10 +259,10 @@ export const LESSONS = [
         board: {
           title: 'Zero-Force Members',
           lines: [
-            'Two members at a joint, not in line, no load: both are zero',
-            'Three members, two in line, no load: the third is zero',
+            'At a joint with no load and no support:',
+            'Two members, not in line: both are zero',
+            'Three members, two in line: the third is zero',
             'They stay: loads change, and they brace long members',
-            'Spot them first and the algebra shrinks',
           ],
         },
       },
@@ -274,7 +274,7 @@ export const LESSONS = [
           why: 'Across the line, only the angled member has a component. Nothing else can balance it, so it must be zero. The two in line then carry equal forces.',
         },
       },
-      { say: 'Some trusses have names. A Pratt has diagonals leaning toward the center; a Warren alternates them. The same two methods solve both.' },
+      { say: 'Some trusses have names. A Pratt has diagonals sloping down toward the center; a Warren alternates them. The same two methods solve both.' },
       {
         say: 'For a big truss, joint after joint is slow. When you want one member in the middle, cut the truss in two and free-body one side.',
         board: {
@@ -342,16 +342,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'One member by sections',
-          prompt: 'Joints (ft): A(0,0), B(10,0), C(20,0), D(30,0), E(10,10), F(20,10). Members: AB, BC, CD, EF, AE, FD, BE, CF, BF. Pin at A, roller at D, 18 kips down at C. Find the force in BC (tension positive).',
-          answer: 12,
+          prompt: 'Joints (ft): A(0,0), B(10,0), C(20,0), D(30,0), E(10,10), F(20,10). Members: AB, BC, CD, EF, AE, FD, BE, CF, BF. Pin at A, roller at D, but now 24 kips down at C. Find the force in BC (tension positive).',
+          answer: 16,
           tolerance: 0.1,
           unit: 'kips',
           hints: [
-            'Moments about A: 30 D = 18 × 20, so D = 12 and A = 6. Cut through EF, BF and BC.',
-            'Take moments about F for the left piece: −6(20) + 10 F_BC = 0.',
+            'Moments about A: 30 D = 24 × 20, so D = 16 and A = 8. Cut through EF, BF and BC.',
+            'Take moments about F for the left piece: −8(20) + 10 F_BC = 0.',
           ],
-          solution: 'Reactions: D = 18 × 20 ÷ 30 = 12, A = 6. Cut through EF, BF, BC and use the left piece. Moments about F (BF and EF pass through it): −6(20) + F_BC(10) = 0, so F_BC = +12 kips, tension.',
-          after: 'Tension, 12 kips. The bottom chord stretches under a downward load, as expected.',
+          solution: 'Reactions: D = 24 × 20 ÷ 30 = 16, A = 8. Cut through EF, BF, BC and use the left piece. Moments about F (BF and EF pass through it): −8(20) + F_BC(10) = 0, so F_BC = +16 kips, tension.',
+          after: 'Tension, 16 kips. The bottom chord stretches under a downward load, as expected.',
         },
       },
       {
@@ -506,7 +506,7 @@ export const LESSONS = [
               ask: 'The load was 3,800 lb at midspan of an 18 in span. What is the moment at the crack?',
               replies: ['17,100 lb-in', '68,400 lb-in', '34,200 lb-in'],
               right: 0,
-              why: 'M = PL/4 = 3,800 × 18 ÷ 4 = 17,100 lb-in. Same formula as the board, in pounds and inches. Dividing by S = 36 in³ gives about 475 psi tension.',
+              why: 'M = PL/4 = 3,800 × 18 ÷ 4 = 17,100 lb-in. Same PL/4 as before, in pounds and inches. Dividing by S = 36 in³ gives about 475 psi tension.',
             },
             {
               do: 'Look at a beam loaded near a support',
@@ -638,7 +638,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A rectangular joint is 2 by 8 inches. Which change makes it stiffer in bending: doubling its width, or doubling its depth?',
+          ask: 'A rectangular joist is 2 by 8 inches. Which change makes it stiffer in bending: doubling its width, or doubling its depth?',
           replies: ['Doubling the width makes I eight times larger', 'Doubling the depth makes I eight times larger', 'Both give exactly the same'],
           right: 1,
           why: 'I = bh³ ÷ 12. Doubling the width doubles I. Doubling the depth multiplies it by 2³ = 8. That is why joists stand on edge.',
@@ -671,7 +671,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Compare peaks. A simple span has wL²/8 at midspan. Fixed at both ends, a beam has wL²/12 at its ends and wL²/24 at midspan: a third less.' },
+      { say: 'Compare peaks. A simple span peaks at wL²/8. Fixed at both ends, a beam has wL²/12 at its ends and wL²/24 at midspan, so its peak is a third lower.' },
       { say: 'The price: restraint attracts moment. If a support sinks, an indeterminate beam gains forces; a determinate one just rotates. Settlement matters.' },
       {
         say: 'A frame joins beams and columns with rigid corners that pass moment between them. Computers solve real frames; your hand checks keep them honest.',

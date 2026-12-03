@@ -225,6 +225,7 @@ export const MANIFEST = {
   se303: 5,
   sm101: 4,
   soc101: 4,
+  soc201: 4,
   span101: 4,
   span102: 4,
   span103: 4,

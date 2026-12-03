@@ -245,7 +245,7 @@ export const LESSONS = [
           title: 'The Commerce Clause',
           lines: [
             'Congress may regulate the channels of interstate commerce',
-            'and the things that move in them (trucks, planes, the internet)',
+            'and its tools, and things in it (trucks, planes, the internet)',
             'and activity that substantially affects interstate commerce',
             'Wickard (1942): home-grown wheat, in the aggregate, counts',
             'Lopez (1995): a school gun ban was not about commerce',
@@ -390,7 +390,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One rule first. These limits bind the government, not private people. Your boss or a store is not bound. The Fifth does the same for the nation.' },
+      { say: 'One rule first. These limits bind only the government — lawyers call it “state action” — not private people. Your boss or a store is not bound.' },
       {
         say: 'Due process has two meanings. Procedural: how does the government decide? Substantive: may it take that right at all?',
         board: {
@@ -398,7 +398,7 @@ export const LESSONS = [
           lines: [
             'Procedural: the HOW — notice, a hearing, a fair decider',
             'Substantive: the WHETHER — fundamental rights are protected',
-            '   whatever the procedure (marriage, family, bodily autonomy)',
+            '   whatever the procedure (marriage, raising children)',
             'The 14th binds states; the 5th binds the national government',
           ],
         },
@@ -441,13 +441,13 @@ export const LESSONS = [
         },
       },
       { say: 'Strict scrutiny covers laws that classify by race or national origin, and laws that burden a fundamental right. The government must prove its case.' },
-      { say: 'Brown v. Board (1954) ended school segregation. Loving v. Virginia (1967) struck down bans on interracial marriage. Strict scrutiny at work.' },
+      { say: 'Brown v. Board (1954) ended school segregation. Loving v. Virginia (1967) struck down bans on interracial marriage. Race gets the hardest look.' },
       {
         check: {
           ask: 'A state makes its police officers retire at 55. They sue under equal protection. Which level applies, and who likely wins?',
           replies: ['Strict scrutiny; the officers win', 'Intermediate scrutiny; the officers win', 'Rational basis; the state likely wins, since age is not a suspect class', 'No review; police are exempt'],
           right: 2,
-          why: 'Age is not a suspect class. The state needs only a rational reason, such as fitness for the job. The Court upheld a similar mandatory retirement rule in Massachusetts Board of Retirement v. Murgia.',
+          why: 'Age is not a suspect class, so the state needs only a rational reason, such as fitness. The Court upheld retirement at 50 for state police in Mass. Board of Retirement v. Murgia.',
         },
       },
       {
@@ -573,7 +573,7 @@ export const LESSONS = [
       },
       { say: 'Step three: a few categories get little or no protection: incitement, true threats, defamation, obscenity, fighting words. A short list, on purpose.' },
       {
-        say: 'Know each one by its test. They are narrow, not whatever people dislike.',
+        say: 'Know three by their tests. Fighting words (insults likely to start a fight) and obscenity are just as narrow. None is “whatever people dislike.”',
         board: {
           title: 'Less or unprotected speech',
           lines: [
@@ -616,7 +616,7 @@ export const LESSONS = [
           why: 'The rule ignores the message and leaves daytime and other ways to speak. A reasonable time, place and manner rule like this usually stands.',
         },
       },
-      { say: 'Students speak too. In Tinker v. Des Moines (1969), black armbands were protected: schools may restrict speech only if it substantially disrupts.' },
+      { say: 'Students speak too. In Tinker v. Des Moines (1969), black armbands were protected: schools may generally punish speech only if it disrupts school.' },
       {
         lab: {
           title: 'The judge’s desk: rule on three cases',
@@ -628,7 +628,7 @@ export const LESSONS = [
               ask: 'A city council bans picket signs criticizing the mayor, but allows all other signs. Which test applies, and the likely result?',
               replies: ['Content-neutral; it stands', 'Content-based, even viewpoint-based; strict scrutiny; it falls', 'Unprotected speech; no review'],
               right: 1,
-              why: 'It picks out one message and one speaker’s target. Viewpoint discrimination is the hardest kind to defend, and political criticism sits at the First Amendment’s core.',
+              why: 'It singles out one message: criticism of the mayor. Viewpoint discrimination is the hardest kind to defend, and political criticism sits at the First Amendment’s core.',
             },
             {
               do: 'Open case two',

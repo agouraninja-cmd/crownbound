@@ -45,7 +45,7 @@ export const LESSONS = [
         },
       },
       { say: 'The World Health Organization counts physical inactivity among the leading risk factors for death worldwide. It is not a small thing.' },
-      { say: 'The conditions most linked to it: heart disease, stroke, type 2 diabetes, high blood pressure, some cancers such as breast and colon, osteoporosis, depression and dementia.' },
+      { say: 'The conditions most linked to it: heart disease, stroke, type 2 diabetes, high blood pressure, some cancers, bone loss, depression and dementia.' },
       {
         say: 'And here is the hopeful part. The biggest gain is at the bottom. Going from doing nothing to doing a little buys the largest drop in risk.',
         board: {
@@ -93,6 +93,7 @@ export const LESSONS = [
         },
       },
       { say: 'A person who does 150 minutes of moderate activity a week, at 3 to 5 METs, lands in that 500 to 1,000 range. That is where the guideline comes from.' },
+      { say: 'METs also give calories. For a 70 kg person at 4 METs, the formula gives 4 × 3.5 × 70 ÷ 200 = 4.9 kcal a minute, or about 147 in a half hour.' },
       {
         check: {
           ask: 'A task costs 4.5 METs. In which intensity group does it fall?',
@@ -101,12 +102,12 @@ export const LESSONS = [
           why: 'Moderate is 3.0 to 5.9 METs. Vigorous begins at 6. A brisk walk and easy cycling land here.',
         },
       },
-      { say: 'Sitting matters on its own. Even active people do better when they break up long sits. A short walk every half hour or so lowers blood sugar after meals in studies.' },
+      { say: 'Sitting matters on its own. Even active people do better when they break up long sits. A short walk every half hour helps blood sugar after meals.' },
       {
         lab: {
           title: 'Reading a client\'s before-and-after sheet',
           at: 0,
-          intro: 'Come to the demonstration table. Here are two lab sheets for a client we will call Ray, before and after twelve weeks of walking. He is a made-up example, but the changes are typical.',
+          intro: 'Come to the demonstration table. Two lab sheets for a made-up client, Ray, before and after twelve weeks of walking. The changes are typical.',
           steps: [
             {
               do: 'Read his baseline sheet',
@@ -192,7 +193,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Now the hard cases. Two conditions bring more people to a professional than any others: heart disease and diabetes. Exercise is part of the treatment of both.',
+        say: 'Now the hard cases. Heart disease and diabetes bring more people to a professional than any others, and exercise is part of the treatment for both.',
         board: {
           title: 'KIN 302 · Lesson 2: Heart disease and diabetes',
           lines: [
@@ -203,9 +204,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Coronary artery disease means plaque has narrowed the arteries that feed the heart. A heart attack, a stent or bypass surgery is often what brings a person to rehab.' },
+      { say: 'Coronary artery disease means plaque has narrowed the arteries that feed the heart. A heart attack, stent or bypass often leads a person to rehab.' },
       {
-        say: 'Cardiac rehabilitation is supervised exercise and education after a heart event. It lowers the chance of another event, and people feel better in daily life.',
+        say: 'Cardiac rehabilitation is supervised exercise and education after a heart event. It lowers the chance of another event, and people feel better.',
         board: {
           title: 'Cardiac rehab',
           lines: [
@@ -218,7 +219,7 @@ export const LESSONS = [
       },
       { say: 'A professional outside the clinic works from the doctor\'s orders. A person with heart disease starts with medical clearance and a doctor\'s limits.' },
       {
-        say: 'One idea matters more than any other. With narrowed arteries, chest pain, angina, starts when the heart\'s demand passes the supply. That has a heart rate.',
+        say: 'One idea matters most. With narrowed arteries, chest pain, angina, starts when the heart\'s demand passes its supply. That happens at a heart rate.',
         board: {
           title: 'Training below the angina threshold',
           lines: [
@@ -229,8 +230,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Medicines change the picture. Beta-blockers hold the heart rate down, so a heart rate target misleads. Use the effort rating and the talk test instead.' },
-      { say: 'People with angina may carry nitroglycerin. Know where it is, and know the plan. Warning signs mean stop at once: chest pain that does not ease with rest, faintness, odd breathlessness or a racing, skipping beat.' },
+      { say: 'Medicines change the picture. Beta-blockers hold the heart rate down, so a heart rate target misleads. Use the effort rating and talk test instead.' },
+      { say: 'Some people with angina carry nitroglycerin. Know where it is, and know the plan.' },
       {
         check: {
           ask: 'A man on a beta-blocker is told to train at a heart rate of 120, but at an easy walk his rate sits at 85. What is a better guide for effort?',
@@ -239,7 +240,7 @@ export const LESSONS = [
           why: 'The medicine blunts his heart rate response. Chasing the number would push him too hard. A rating of 12 to 14 and the ability to talk are safer guides.',
         },
       },
-      { say: 'Strength training is fine for most stable patients, at light to moderate loads. Breathe out on the effort, never hold the breath, and follow the surgeon on upper-body limits after surgery.' },
+      { say: 'Light to moderate strength work suits most stable patients. Breathe out on the effort, never hold your breath, and follow the surgeon\'s limits.' },
       {
         lab: {
           title: 'A cardiac patient on the frame',
@@ -248,7 +249,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Start her at an easy walk',
-              see: 'Dana walks at 2.5 mph. The monitor shows 96 beats a minute. She says her effort is a 11, "fairly light," and she talks easily.',
+              see: 'Dana walks at 2.5 mph. The monitor shows 96 beats a minute. She says her effort is an 11, "fairly light," and she talks easily.',
             },
             {
               do: 'Choose the guide for intensity',
@@ -289,7 +290,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Diabetes. In type 1 the body makes no insulin. In type 2 the body resists it. Exercise helps both, because working muscle pulls in sugar without needing much insulin.',
+        say: 'Diabetes. In type 1 the body makes no insulin; in type 2 it resists insulin. Exercise helps both, since working muscle pulls in sugar.',
         board: {
           title: 'Exercise and diabetes',
           lines: [
@@ -300,7 +301,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Prediabetes has its own proof. In the large Diabetes Prevention Program, exercise plus modest weight loss cut new diabetes by 58 percent over about three years.' },
+      { say: 'Prediabetes has its own proof. In the big Diabetes Prevention Program, exercise plus modest weight loss cut new diabetes 58 percent in three years.' },
       {
         say: 'The risk is low blood sugar, hypoglycemia. It is mainly a risk for people on insulin or certain pills. Below 70 mg/dL counts as low.',
         board: {
@@ -315,7 +316,7 @@ export const LESSONS = [
         },
       },
       { say: 'These numbers come from ACSM and American Diabetes Association guidance. A person\'s own clinician sets their personal numbers. Always check with them.' },
-      { say: 'Complications matter too. Nerve damage in the feet needs good shoes and a daily foot check. Serious eye disease needs limits on heavy straining. Kidney disease needs a doctor\'s plan.' },
+      { say: 'Complications matter. Nerve damage in the feet needs good shoes and a daily foot check. Serious eye disease limits heavy straining.' },
       {
         check: {
           ask: 'Ana takes insulin and is about to ride 45 minutes. Her glucose reads 88 mg/dL. What is best?',
@@ -388,8 +389,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Preschoolers, ages 3 to 5, are asked to be active throughout the day, in play. The World Health Organization suggests at least three hours of movement.' },
-      { say: 'Children are not small adults. They move in short bursts and learn through play. Variety, games and skill-building keep them going better than workouts do.' },
+      { say: 'Preschoolers should be active through the day, in play. The WHO suggests at least three hours of movement a day for ages 3 and 4.' },
+      { say: 'Children are not small adults. They move in short bursts and learn through play. Games and variety keep them going better than workouts do.' },
       { say: 'Does lifting weights stunt a child\'s growth? No. Supervised, well-taught strength work with good technique is safe, and the old warning is a myth.' },
       { say: 'The childhood and teen years are when most peak bone mass is built. Jumping and running load bones, and the bone laid down then lasts for life.' },
       {
@@ -412,10 +413,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Muscle and bone both thin with age. Resistance training and impact activity push back. A client with osteoporosis needs a clinician\'s guidance on twisting and heavy forward bends.' },
-      { say: 'The rule for older beginners is start low and go slow. A chair-based program is fine. Rise slowly, add time before intensity, and ask about dizziness and joint pain.' },
+      { say: 'Muscle and bone thin with age. Resistance and impact work push back. With osteoporosis, ask a clinician about twisting and deep forward bends.' },
+      { say: 'For older beginners: start low and go slow. A chair-based program is fine. Add time before intensity, and ask about dizziness and joint pain.' },
       {
-        say: 'Pregnancy. For healthy pregnant women, the guideline is at least 150 minutes a week of moderate activity. Those who already ran can often keep going, with their clinician\'s okay.',
+        say: 'Pregnancy. For healthy pregnant women the guideline is 150 minutes a week of moderate activity. A regular runner can often continue, if cleared.',
         board: {
           title: 'Pregnancy',
           lines: [
@@ -438,7 +439,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Activity in pregnancy lowers the risk of gestational diabetes and helps with back pain, mood and sleep. After the birth, return gradually and ask the clinician when.' },
+      { say: 'Activity in pregnancy lowers gestational diabetes risk and helps with back pain, mood and sleep. After birth, return gradually, as advised.' },
       {
         check: {
           ask: 'At 30 weeks, a client feels a steady fluid leak while walking. What now?',
@@ -515,7 +516,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'Youth 6–17: 60 minutes a day of moderate to vigorous activity, with vigorous, muscle and bone work on at least 3 days. Supervised strength training is safe.',
+      'Youth 6–17: 60 minutes a day, moderate to vigorous, with vigorous, muscle and bone work on 3+ days. Supervised strength training is safe.',
       'Adults 65 and over: 150–300 minutes of moderate activity, strength on 2 or more days, and balance work on 3 or more days.',
       'Pregnancy: about 150 minutes a week of moderate activity, guided by the talk test, with sports and heat to avoid.',
       'In pregnancy, stop and call for bleeding, fluid leaking, regular contractions, dizziness, chest pain or calf swelling.',
@@ -546,7 +547,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Here is the hardest lesson of the course. You can know the right exercise plan exactly, and the client may still not do it. This is about what comes next.',
+        say: 'Here is the hardest lesson of the course. You can know the perfect plan and the client may still not do it. This is about what comes next.',
         board: {
           title: 'KIN 302 · Lesson 4: From advice to habit',
           lines: [
@@ -557,7 +558,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most people know exercise is good for them. Only about one in four U.S. adults meets both the aerobic and the muscle-strengthening guideline. Advice alone does little.' },
+      { say: 'Most people know exercise is good for them. Only about one in four U.S. adults meets both the aerobic and strength guidelines. Advice alone fails.' },
       {
         say: 'James Prochaska described stages people pass through when they change a behavior. Each stage needs a different kind of help.',
         board: {
@@ -571,7 +572,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Match the help. With someone not yet thinking, share information and listen. With someone unsure, weigh pros and cons. With someone ready, make a small plan.' },
+      { say: 'Match the help. If they are not thinking about it, share and listen. If unsure, weigh pros and cons. If ready, make a small plan.' },
       {
         check: {
           ask: 'A client says, "I know I should exercise, I keep thinking about it, maybe next month. I have not done anything yet." Which stage?',
@@ -580,8 +581,8 @@ export const LESSONS = [
           why: 'She is thinking about it and has not committed to a date or begun. That is contemplation. Help her weigh pros and cons and imagine a first small step.',
         },
       },
-      { say: 'Two ideas explain a lot. Self-efficacy, from Albert Bandura, is belief that you can do it. Small wins, seeing others succeed and encouragement build it.' },
-      { say: 'Self-determination theory says people stick to things that give them choice, a sense of competence and connection to others. Take away the choice and motivation drops.' },
+      { say: 'Two ideas explain a lot. Self-efficacy, from Albert Bandura, is the belief you can do it. Small wins and encouragement build it.' },
+      { say: 'Self-determination theory: people stick with what gives them choice, a sense of skill and connection to others. Remove choice and motivation drops.' },
       {
         say: 'Motivational interviewing is a style for these conversations. You guide, you do not push. The client says why they would change. Its tools spell OARS.',
         board: {
@@ -648,10 +649,10 @@ export const LESSONS = [
           why: 'An if-then plan ties a clear cue to a clear action. The other two are wishes with no cue. A cue you meet every day does the remembering for you.',
         },
       },
-      { say: 'A habit takes longer than people think. In one well-known study the middle person took about 66 days to make a new action automatic, and the range ran from 18 to 254 days.' },
-      { say: 'And that same study found that missing a day here and there did not wreck the habit. The lesson for a client: a slip is normal. Get back to it the next day.' },
+      { say: 'A habit takes longer than people think. In one well-known study the median was about 66 days to make an action automatic, with a range of 18 to 254.' },
+      { say: 'That study also found that missing a day here and there did not wreck the habit. A slip is normal. Get back to it the next day.' },
       {
-        say: 'In clinics, a quick screen is the Exercise Vital Sign: two questions. How many days a week do you do moderate to hard exercise, and for how many minutes?',
+        say: 'In clinics, a quick screen is the Exercise Vital Sign, two questions: how many days a week of moderate to hard exercise, and how many minutes?',
         board: {
           title: 'Exercise Vital Sign',
           lines: [

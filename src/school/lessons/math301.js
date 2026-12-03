@@ -296,7 +296,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A car’s shock absorbers are tuned near critical damping. Too little, and the car bounces down the street. Too much, and every bump slams through.' },
+      { say: 'A door closer is tuned near critical damping. Too little, and the door swings back and forth. Too much, and it takes forever to shut.' },
       { pause: 'Any questions so far? The three cases are easy to mix up. Ask now if the damping table needs another look.' },
       { say: 'One last idea: resonance. Push a swing in time with its natural rhythm and the swing grows. Push at the wrong rhythm and it does not.' },
       { say: 'Books often blame resonance for the Tacoma Narrows bridge in 1940. Engineers now say aeroelastic flutter: wind fed energy into the deck’s own motion.' },
@@ -314,7 +314,7 @@ export const LESSONS = [
               right: 0,
               why: 'ω = √16 = 4, so the period is 2π/4 = π/2. Four times the stiffness doubles the frequency and halves the period.',
             },
-            { do: 'Lower the oil damper with c = 1 and release', see: 'The weight still bobs, but each swing is smaller than the last, dying away. That is underdamped.' },
+            { do: 'Set k = 4 again, lower the damper to c = 1 and release', see: 'The weight still bobs, but each swing is smaller than the last, dying away. That is underdamped.' },
             { do: 'Set the damper to c = 6', see: 'The weight sags back to rest slowly and never crosses the middle. That is overdamped.' },
             {
               do: 'Tune the damper to return fastest without overshoot',
@@ -407,6 +407,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'New to eigenvalues? An eigenvector v of A obeys Av = λv. Find λ from det(A − λI) = 0, then solve (A − λI)v = 0. MATH 204 covers this in depth.' },
       {
         say: 'For x′ = Ax, an eigenvector v with eigenvalue λ gives a solution e^(λt)v. Differentiate it: λe^(λt)v, and A(e^(λt)v) is the same, since Av = λv.',
         board: {
@@ -488,6 +489,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Each row of J takes one equation’s derivative in x, then in y, holding the other fixed. For x(2 − y) that gives 2 − y, then −x.' },
       { say: 'Pure imaginary is borderline: linearizing alone cannot decide. For this classic predator–prey model, the populations do cycle in closed loops.' },
       { say: 'The point of all this: you can learn how a system behaves, stable or wild, without ever solving it. That is how engineers check a design early.' },
       { pause: 'Any questions so far? Linearizing is a big idea. Ask if it is not clear why the Jacobian replaces the system.' },
@@ -585,7 +587,7 @@ export const LESSONS = [
       },
       { say: 'The idea: transform the whole equation. A derivative becomes a multiplication by s, so a differential equation becomes algebra about a new function.' },
       {
-        say: 'You solve the algebra, then run the transform backward with a table. Here are the entries you will use the most. Copy them down.',
+        say: 'You solve the algebra, then run the transform backward with a table. These entries, for large enough s, are the ones you use most. Copy them.',
         board: {
           title: 'A short table',
           lines: [
@@ -632,7 +634,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Remember the spring-like equation from lesson two? y″ − 5y′ + 6y = 0, with y(0) = 1 and y′(0) = 0. Transform it: (s² − 5s + 6)Y = s − 5.',
+        say: 'Remember the second-order example from lesson two? y″ − 5y′ + 6y = 0, with y(0) = 1 and y′(0) = 0. Transform it: (s² − 5s + 6)Y = s − 5.',
       },
       { say: 'Then Y = (s − 5)/((s − 2)(s − 3)) = 3/(s − 2) − 2/(s − 3). Invert: y = 3e^(2t) − 2e^(3t). The same answer as before, with no guessing.' },
       {
@@ -716,17 +718,17 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'The tank at 25 minutes',
-          prompt: 'In the salt tank, Q(t) = 50(1 − e^(−0.04t)) kg. How many kilograms of salt are in the tank after 25 minutes? Use e^(−1) ≈ 0.3679.',
-          answer: 31.61,
+          title: 'The tank at 50 minutes',
+          prompt: 'In the salt tank, Q(t) = 50(1 − e^(−0.04t)) kg. How many kilograms of salt are in the tank after 50 minutes? Use e^(−2) ≈ 0.1353.',
+          answer: 43.23,
           tolerance: 0.1,
           unit: 'kg',
           hints: [
-            'At t = 25, the exponent is −0.04 × 25 = −1.',
-            'Q = 50(1 − 0.3679) = 50 × 0.6321.',
+            'At t = 50, the exponent is −0.04 × 50 = −2.',
+            'Q = 50(1 − 0.1353) = 50 × 0.8647.',
           ],
-          solution: 'The exponent is −0.04 × 25 = −1. So Q(25) = 50(1 − e^(−1)) = 50(1 − 0.3679) = 50 × 0.6321 = 31.6 kg. Check: that is 63% of the 50 kg limit, which is what one time constant gives.',
-          after: 'About 31.6 kg. After each 25 minutes the gap to 50 kg shrinks to about 37% of what it was.',
+          solution: 'The exponent is −0.04 × 50 = −2. So Q(50) = 50(1 − e^(−2)) = 50(1 − 0.1353) = 50 × 0.8647 = 43.2 kg. Check: that is 86% of the 50 kg limit, which is what two time constants give.',
+          after: 'About 43.2 kg. The gap to 50 kg shrinks to 37% every 25 minutes, so two of them leave 13.5% of 50, about 6.8 kg.',
         },
       },
       {

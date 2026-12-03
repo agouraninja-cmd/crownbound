@@ -844,10 +844,10 @@ export const EXAM = [
     why: '495 ÷ 1.04 = 475.96, and 475.96 − 450 = 25.96. The answer is about 26 percent. Lower density means more fat.',
   },
   {
-    ask: 'A client does 100 pounds for 5 reps. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM?',
-    replies: ['105 lb', '125 lb', '150 lb', '112.5 lb'],
+    ask: 'A client does 135 pounds for 6 reps. Using Brzycki (weight × 36 ÷ (37 − reps)), what is the estimated 1RM?',
+    replies: ['145 lb', '162 lb', '180 lb', '156.8 lb'],
     right: 3,
-    why: '37 − 5 = 32. 100 × 36 = 3,600. 3,600 ÷ 32 = 112.5 pounds. It is an estimate, and it works best with 10 reps or fewer.',
+    why: '37 − 6 = 31. 135 × 36 = 4,860. 4,860 ÷ 31 = 156.8 pounds. It is an estimate, and it works best with 10 reps or fewer.',
   },
   {
     ask: 'A testing day includes a sit-and-reach, a 1RM squat and a resting heart rate. In which order should they go?',
@@ -862,9 +862,9 @@ export const EXAM = [
     why: 'For novice strength, 2–4 sets of 8–12 reps at moderate loads, each group 2–3 days a week with rest between, is the usual start. Max loads and daily training invite injury.',
   },
   {
-    ask: 'A 30-year-old has a resting heart rate of 60 and an estimated max of 190. What is the target heart rate at 50% of heart rate reserve?',
-    replies: ['125 bpm', '95 bpm', '160 bpm', '65 bpm'],
+    ask: 'A 50-year-old has a resting heart rate of 65. Using 220 minus age for the max, what is the target heart rate at 40% of heart rate reserve?',
+    replies: ['107 bpm', '68 bpm', '136 bpm', '170 bpm'],
     right: 0,
-    why: 'HRR = 190 − 60 = 130. Half of that is 65. Target = 60 + 65 = 125 bpm. Taking half of the max, 95, forgets the resting rate.',
+    why: 'Max = 170, HRR = 170 − 65 = 105. 40% of 105 = 42. Target = 65 + 42 = 107 bpm. Taking 40% of the max alone gives 68, which forgets the resting rate.',
   },
 ];

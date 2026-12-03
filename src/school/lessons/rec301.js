@@ -145,7 +145,7 @@ export const LESSONS = [
             { name: 'States a goal', uses: '\\bgoal\\b', flags: 'i' },
             { name: 'Names objectives', uses: '\\bobjectives?\\b', flags: 'i' },
             { name: 'Uses at least two numbers', count: '\\d+', min: 2 },
-            { name: 'Gives a date or deadline', uses: '\\b(by|before|within|end of)\\b', flags: 'i' },
+            { name: 'Gives a date or deadline', uses: '\\b(by|before|within|end of)\\b[^.!?]{0,40}\\b(Jan\\w*|Feb\\w*|Mar\\w*|Apr\\w*|May|Jun\\w*|Jul\\w*|Aug\\w*|Sep\\w*|Oct\\w*|Nov\\w*|Dec\\w*|summer|weeks?|months?|days?|season|session)\\b|\\b\\d{1,2}/\\d{1,2}\\b', flags: 'i' },
           ],
           hints: [
             'Write the goal as one broad sentence about why the program exists.',
@@ -470,7 +470,7 @@ export const LESSONS = [
       },
       { say: 'Insurance transfers part of the risk. Ask what your policy covers, such as general liability and accident coverage, and what it does not.' },
       { say: 'Staff are your best control. Train them in first aid and CPR, and rehearse the plan: who calls 911 and who greets the ambulance.' },
-      { say: 'Waivers are forms people sign to accept the risks. They can help, but courts differ by state. They do not excuse carelessness, so ask a lawyer.' },
+      { say: 'Waivers are forms people sign to accept risks. Courts differ by state, and many will not enforce them for gross carelessness. Ask a lawyer.' },
       { say: 'Many recreation staff must also report suspected child abuse by law. The rules are set by state, so learn yours before the first day.' },
       {
         say: 'When something does happen, you write an incident report. It records what happened, right away, in plain facts.',
@@ -529,7 +529,7 @@ export const LESSONS = [
     recap: [
       'Rate each hazard by likelihood and severity, then avoid, reduce, transfer or accept it.',
       'Most safety work is reducing risk: training, ratios, checks, clear rules and an emergency plan.',
-      'Negligence needs duty, breach, causation and damages. Waivers help but do not excuse carelessness.',
+      'Negligence needs duty, breach, causation and damages. Waivers may help, but courts differ by state and they never replace safety.',
       'An incident report is written promptly and sticks to facts: who, what, when, where, what you did and who you told.',
     ],
     words: [

@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mesh, bakeDeep, makeRng, tone, paint, hull } from '../meshUtils.js';
 import {
-  wall, course, balustrade, doorLeaf, desk, lantern, flowerPot, banner, battlements, stoneTone,
-  SAND, SAND_LIGHT, SAND_DARK, SAND_DEEP, PAVING, PAVING_DARK, TERRACOTTA, TERRACOTTA_DARK, COPPER, OPENING, OAK, OAK_DARK, BRASS, CLOTH_TEAL, CLOTH_GOLD,
+  wall, course, doorLeaf, desk, lantern, flowerPot, banner, battlements, stoneTone,
+  SAND, SAND_LIGHT, SAND_DARK, PAVING, PAVING_DARK, TERRACOTTA, TERRACOTTA_DARK, COPPER, OPENING, OAK, OAK_DARK, BRASS, CLOTH_TEAL, CLOTH_GOLD,
 } from './stone.js';
 import { createBoard } from '../../school/board.js';
 import { createPerson, lookFor, personSeed } from '../peaks/people.js';
@@ -339,8 +339,17 @@ function unburden(rig, woman) {
 }
 const WOMAN_D = { H: FIGURE.hip + FIGURE.spine + FIGURE.shoulderY, upper: FIGURE.upperArm, fore: FIGURE.forearm };
 const MAN_D = { H: MAN.hip - 0.025 + MAN.spine + MAN.shoulderY, upper: MAN.upperArm, fore: MAN.forearm };
+// the players' skin: the people's, lit a little more by the stage's light (their own colours, glowing: stageGlow)
+const stageGlow = { value: 0 };
 const PERFORMER_SKIN = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
 PERFORMER_SKIN.name = 'theater-performers';
+PERFORMER_SKIN.onBeforeCompile = (shader) => {
+  shader.uniforms.stageGlow = stageGlow;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float stageGlow;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += diffuseColor.rgb * stageGlow;');
+};
+PERFORMER_SKIN.customProgramCacheKey = () => 'theater-performers';
 
 export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clock = () => new Date(), light = false } = {}) {
   const O = { x: origin.x ?? 0, y: origin.y ?? 0, z: origin.z ?? 0 };
@@ -441,7 +450,6 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   // ====================================================================
   // the shell: walls
   // ====================================================================
-  const SIDE_WIN_FRONT = []; // windows painted on the front block's side walls (local x spans)
   // west wall (behind the stage) and the fly tower's sides, the house's, the front block's
   walls({ axis: 'z', at: 0.25, from: 0, to: 20, y0: 0, y1: H.tower, ring: false });
   for (const z of [0.25, 19.75]) {
@@ -648,9 +656,9 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     shell.add(mesh(hull([[30.06, H.front + 0.25, 1.6], [30.1, H.front + 0.25, 1.6], [30.06, H.front + 0.25, 18.4], [30.1, H.front + 0.25, 18.4], [30.06, fr - 0.35, 10], [30.1, fr - 0.35, 10]]), SAND_DARK)); // its tympanum
     // the gilt masks in the pediment: comedy and tragedy
     for (const [dz, smile] of [[-1.1, 1], [1.1, -1]]) {
-      shell.add(mesh(new THREE.SphereGeometry(0.55, 8, 6), GILT, { x: 30.15, y: H.front + 1.0, z: 10 + dz, ry: HALF }));
-      for (const ex of [-0.2, 0.2]) shell.add(mesh(box(0.08, 0.1, 0.16), 0x5a3a20, { x: 30.62, y: H.front + 1.15, z: 10 + dz + ex, shadow: false }));
-      shell.add(mesh(box(0.08, 0.07, 0.34), 0x5a3a20, { x: 30.62, y: H.front + 0.82 + 0.06 * smile, z: 10 + dz, rx: 0, shadow: false }));
+      shell.add(mesh(new THREE.SphereGeometry(0.55, 8, 6).scale(1, 1.15, 0.3), GILT, { x: 30.12, y: H.front + 1.0, z: 10 + dz, ry: HALF }));
+      for (const ex of [-0.2, 0.2]) shell.add(mesh(box(0.06, 0.12, 0.17), 0x5a3a20, { x: 30.28, y: H.front + 1.17, z: 10 + dz + ex, shadow: false }));
+      for (const ex of [-1, 1]) shell.add(mesh(box(0.06, 0.07, 0.2), 0x5a3a20, { x: 30.28, y: H.front + 0.8, z: 10 + dz + ex * 0.13, rx: -ex * smile * 0.5, shadow: false }));
     }
     // the entablature over the columns
     shell.add(mesh(box(2.0, 1.0, 20.2), SAND_LIGHT, { x: 29.15, y: H.front - 0.5 + 0.05, z: 10 }));
@@ -678,6 +686,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
 
   // ---------- windows: painted panes (no openings: nothing to fall through, nothing for the camera to miss) ----------
   const panes = glowBatch('panes'); // the daylight in them, from inside
+  const lamplit = glowBatch('lamplit'); // the lamps within, seen from outside after dark
   const pane = (axis, at, a0, a1, b0, b1, side, inside) => {
     const w = a1 - a0;
     const h = b1 - b0;
@@ -685,6 +694,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     const geo = axis === 'z' ? box(0.04, h, w) : box(w, h, 0.04);
     const pos = axis === 'z' ? { x: out, y: (b0 + b1) / 2, z: (a0 + a1) / 2 } : { x: (a0 + a1) / 2, y: (b0 + b1) / 2, z: out };
     shell.add(mesh(geo, OPENING, { ...pos, shadow: false }));
+    if (inside) lamplit.add(axis === 'z' ? box(0.02, h - 0.1, w - 0.1) : box(w - 0.1, h - 0.1, 0.02), 0xffc47a, axis === 'z' ? { ...pos, x: out + side * 0.025 } : { ...pos, z: out + side * 0.025 });
     const archGeo = new THREE.CylinderGeometry(w / 2, w / 2, 0.05, 10, 1, false, 0, Math.PI);
     shell.add(mesh(archGeo, OPENING, axis === 'z' ? { x: out, y: b1, z: (a0 + a1) / 2, rz: HALF, rx: side > 0 ? 0 : Math.PI } : { x: (a0 + a1) / 2, y: b1, z: out, rx: HALF, ry: side > 0 ? 0 : 0 }));
     const sill = axis === 'z' ? box(0.22, 0.12, w + 0.3) : box(w + 0.3, 0.12, 0.22);
@@ -707,7 +717,6 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     for (const a of [11.0, 13.5, 16.0]) pane('x', z, a - 0.55, a + 0.55, 4.0, 8.6, side, false);
     for (const a of [2.5, 5.0, 7.5]) pane('x', z, a - 0.3, a + 0.3, 11.5, 13.8, side, false);
   }
-  void SIDE_WIN_FRONT;
   // the skylight over the studio's model stand
   shell.add(mesh(box(2.4, 0.4, 2.4), COPPER, { x: 26.2, y: H.front + 0.6, z: 2.4 }));
   panes.add(box(2.0, 0.02, 2.0), 0xdff0f4, { x: 26.2, y: H.ceilingFront - 0.01, z: 2.4 });
@@ -1169,13 +1178,21 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   };
   drawCurtain(0);
 
-  // the backdrops, flown in one at a time at the back of the stage
+  // the backdrops, flown in one at a time at the back of the stage: painted cloths, lit by the stage's own light
+  const dropMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  dropMat.userData.own = true;
   const drops = {};
   const drop = (name, fn) => {
     const g = new THREE.Group();
     g.name = `drop:${name}`;
     fn(g);
     bakeDeep(g);
+    g.traverse((o) => {
+      if (o.isMesh) {
+        o.material = dropMat;
+        o.castShadow = false;
+      }
+    });
     g.visible = false;
     stage.add(g);
     drops[name] = g;
@@ -1310,9 +1327,10 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   });
   for (const name of ['sheaf', 'sheaf2']) {
     piece(name, (g) => {
-      g.add(mesh(new THREE.ConeGeometry(0.45, 1.4, 7), 0xd8b048, { y: 0.7 }));
-      g.add(mesh(new THREE.ConeGeometry(0.4, 0.6, 7), 0xe0c060, { y: 1.5, rx: Math.PI }));
-      g.add(mesh(cyl(0.3, 0.3, 0.1, 7), 0x8a6a2a, { y: 1.0 }));
+      g.add(mesh(cyl(0.22, 0.36, 0.9, 7), 0xd8b048, { y: 0.45 })); // the stalks, splayed at the foot
+      g.add(mesh(cyl(0.42, 0.24, 0.55, 7), 0xe6c45e, { y: 1.17 })); // the ears, fanned out
+      g.add(mesh(new THREE.ConeGeometry(0.42, 0.3, 7), 0xecd070, { y: 1.59 }));
+      g.add(mesh(cyl(0.25, 0.25, 0.1, 7), 0x8a6a2a, { y: 0.82 })); // the band
     });
   }
   const candleFlame = glowBatch('candle');
@@ -1335,7 +1353,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   stage.add(ghost);
 
   // the stage's light: beams down from the fly tower and pools on the boards (additive), shown while lit
-  const beamMat = lightMat(0xffe6b0, 0.09);
+  const beamMat = lightMat(0xffe6b0, 0.05);
   const poolMat = lightMat(0xffe0a0, 0.16);
   const beams = new THREE.Group();
   beams.name = 'stage-light';
@@ -1369,7 +1387,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
 
   // the glows, folded and hung
   const glowMeshes = {};
-  for (const [name, batch, parent] of [['panes', panes, shell], ['lamps', lamps, furn], ['house', houseLamps, shell], ['stage', stageLamps, furn]]) {
+  for (const [name, batch, parent] of [['panes', panes, shell], ['lamps', lamps, furn], ['house', houseLamps, shell], ['stage', stageLamps, furn], ['lamplit', lamplit, shell]]) {
     const m = batch.build();
     if (m) {
       parent.add(m);
@@ -1393,7 +1411,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   {
     const r = makeRng(9461);
     const free = seats.filter((s) => !s.desk);
-    const want = [...free.filter((s) => s.tier.startsWith('r')).sort(() => 0).filter(() => true)];
+    const want = free.filter((s) => s.tier.startsWith('r'));
     const pickN = (list, n) => {
       const out = [];
       const pool = list.slice();
@@ -1507,7 +1525,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       else stopped = s.at.getTime();
       return true;
     },
-    caption: () => current.caption,
+    caption: () => (current.near ? current.caption : null), // what he can hear: only in the house, on the stage or the balcony
     mode: () => current.mode,
     playbill() {
       const date = clock();
@@ -1543,7 +1561,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   // ====================================================================
   // update: the stage by the clock, the people by where he is
   // ====================================================================
-  const current = { mode: 'dark', show: null, tau: 0, caption: null, act: -1, sittingAt: null };
+  const current = { mode: 'dark', show: null, tau: 0, caption: null, act: -1, sittingAt: null, near: false };
   let lastTau = -1;
   let lastSitting = null;
   let furnSeen = false;
@@ -1589,6 +1607,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       lastTau = -1;
     }
     current.mode = mode;
+    current.near = near;
     current.show = sit?.show ?? null;
     current.tau = tau;
     current.sittingAt = sit?.at ?? null;
@@ -1625,6 +1644,14 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     if (glowMeshes.stage) glowMeshes.stage.material.color.setScalar(0.18 + 0.82 * (mode === 'show' ? 1 : mode === 'rehearsal' ? 0.4 : 0));
     if (glowMeshes.house) glowMeshes.house.material.color.setScalar(mode === 'show' ? 1 - 0.7 * curtainShown : 1);
     if (glowMeshes.panes) glowMeshes.panes.material.color.setScalar(0.25 + 0.75 * (1 - daylight.night));
+    if (glowMeshes.lamplit) {
+      glowMeshes.lamplit.visible = daylight.night > 0.05;
+      glowMeshes.lamplit.material.color.setScalar(0.9 * daylight.night);
+    }
+    // the stage's light on the painted cloths and on the players
+    const lightOn = mode === 'show' ? 0.35 + 0.65 * curtainShown : mode === 'rehearsal' ? 0.55 : 0;
+    dropMat.color.setScalar(0.25 + 0.65 * lightOn);
+    stageGlow.value = 0.5 * lightOn;
 
     // the caption
     let cap = comp ? captionAt(comp, tau) : null;

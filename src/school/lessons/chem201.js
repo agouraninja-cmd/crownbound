@@ -36,7 +36,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a puzzle. Two different substances have the same formula, C₂H₆O. One is the alcohol in a drink. The other is a gas that boils at −24 °C.' },
-      { say: 'Same atoms, different connections: constitutional isomers. Ethanol, CH₃CH₂–OH, is a liquid at 78 °C. Dimethyl ether, CH₃–O–CH₃, is the gas.' },
+      { say: 'Same atoms, different connections: constitutional isomers. Ethanol, CH₃CH₂–OH, is a liquid that boils at 78 °C. Dimethyl ether, CH₃–O–CH₃, is the gas.' },
       {
         say: 'Carbon has four valence electrons, so it makes four bonds. How they are arranged sets the shape. You know the tool: electron groups push apart.',
         board: {
@@ -195,7 +195,7 @@ export const LESSONS = [
       { term: 'degrees of unsaturation', means: 'the number of rings plus π bonds in a molecule, found from its formula' },
     ],
     homework: {
-      deed: 'Draw five isomers and name their groups',
+      deed: 'Draw the isomers of C₄H₁₀O and name their groups',
       how: 'Open the free MolView editor (molview.org) or use pencil and paper. Draw every constitutional isomer of C₄H₁₀O that you can find (there are seven: four alcohols and three ethers). Mark the functional group on each. Search each one’s boiling point and check that the alcohols boil higher than the ethers.',
       link: 'https://molview.org',
     },
@@ -448,7 +448,7 @@ export const LESSONS = [
           lines: [
             'Step 1 (slow): X⁻ leaves → carbocation, planar',
             'Step 2 (fast): Nu⁻ attacks from either face',
-            'Rate = k[R–X]: first order, the nucleophile is absent',
+            'Rate = k[R–X]: first order, no nucleophile in it',
             '3° > 2° ≫ 1°: stable carbocations form',
             'A chiral carbon gives a mixture of both mirror forms',
           ],
@@ -510,7 +510,7 @@ export const LESSONS = [
         lab: {
           title: 'Halides on the bench',
           at: 1,
-          intro: 'Back at the fume hood. Tobias has three alkyl bromides and two reagent bottles: sodium iodide in acetone, and silver nitrate in ethanol.',
+          intro: 'Back at the fume hood. Tobias has alkyl bromides, alkyl chlorides and two reagents: sodium iodide in acetone, and silver nitrate in ethanol.',
           steps: [
             {
               do: 'Add 1-bromobutane to sodium iodide in acetone',

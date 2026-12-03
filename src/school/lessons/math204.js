@@ -109,7 +109,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Three outcomes in all. A pivot in every column: one solution. A contradiction row: none. A column with no pivot: a free variable, so infinitely many.',
+        say: 'Three outcomes. A contradiction row: none. Otherwise, a pivot in every column: one solution. A pivot-free column is a free variable: infinitely many.',
         board: {
           title: 'Three possible outcomes',
           lines: [
@@ -308,7 +308,7 @@ export const LESSONS = [
         },
       },
       { say: 'A subspace is a flat piece through the origin: a line or a plane in 3-space. It must contain zero and stay closed under adding and scaling.' },
-      { say: 'The line y = 2x + 1 is not a subspace, because it misses the origin. The line y = 2x is one. Chidi calls subspaces "flat things through the origin".' },
+      { say: 'The line y = 2x + 1 is not a subspace, because it misses the origin. The line y = 2x is one. Think of subspaces as flat things through the origin.' },
       {
         say: 'The rank of a matrix is the number of pivots, and it is the dimension of the span of its columns. Rank tells you how much room the matrix really uses.',
       },
@@ -343,21 +343,21 @@ export const LESSONS = [
       {
         solve: {
           title: 'The dimension of a span',
-          prompt: 'Let v1 = (1, 2, 3), v2 = (0, 1, 1) and v3 = (1, 3, 4). What is the dimension of the span of all three?',
-          answer: 2,
+          prompt: 'Let v1 = (1, 0, 1), v2 = (0, 1, 1), v3 = (1, 1, 2) and v4 = (0, 0, 1). What is the dimension of the span of all four?',
+          answer: 3,
           hints: [
-            'Check whether one vector is a combination of the others. Try v1 + v2.',
-            'v1 + v2 = (1, 3, 4) = v3. So v3 adds nothing. Are v1 and v2 independent?',
+            'Four vectors in 3-space cannot all be independent, so the answer is at most 3. Look for one that is a combination of the others: try v1 + v2.',
+            'v1 + v2 = v3, so drop v3. Now row reduce the matrix with columns v1, v2, v4. Is there a pivot in every column?',
           ],
-          solution: 'v1 + v2 = (1, 3, 4) = v3, so the set is dependent and v3 can be dropped. v1 and v2 are not multiples of each other, so they are independent. A basis of the span is {v1, v2}, so the dimension is 2: the span is a plane.',
-          after: 'Three vectors, but only two directions. The dimension counts directions, not vectors.',
+          solution: 'v1 + v2 = (1, 1, 2) = v3, so v3 can be dropped. The matrix with columns v1, v2, v4 is [ 1 0 0 ; 0 1 0 ; 1 1 1 ], which row reduces to the identity: a pivot in every column. So v1, v2, v4 are independent, a basis of 3-space. Dimension 3.',
+          after: 'Four vectors, but only three directions. The dimension counts independent directions, not vectors.',
         },
       },
       {
         explain: {
-          ask: 'Explain in your own words what a basis is and why every basis of a space has the same number of vectors.',
+          ask: 'Explain in your own words what a basis is, and what the number of vectors in a basis tells you about the space.',
           look: ['independent', 'span', 'dimension', 'every vector'],
-          model: 'A basis is a set of vectors that spans the space and is independent, so every vector is a unique combination of them. All bases of a space have the same size because that size is how many independent directions the space has: the dimension.',
+          model: 'A basis is a set of vectors that spans the space and is independent, so every vector is a unique combination of them. Every basis of a space has the same size, and that size is the dimension: how many independent directions the space has.',
         },
       },
     ],
@@ -512,7 +512,7 @@ export const LESSONS = [
             { do: 'Mark where (0, 1) goes', see: 'The next corner moves to (1, 4), the second column. The square becomes a parallelogram.' },
             {
               do: 'Measure the new area',
-              ask: 'What is the area of the parallelogram, 3·4 − 1·2?',
+              ask: 'What is the area of the parallelogram?',
               replies: ['10', '14', '12'],
               right: 0,
               why: 'The determinant is 3(4) − 1(2) = 12 − 2 = 10. The unit square, area 1, became area 10.',
@@ -668,7 +668,7 @@ export const LESSONS = [
         say: 'Not every matrix diagonalizes. A 90° rotation has no real eigenvectors, since nothing keeps its line. A shear [ 1 1 ; 0 1 ] has too few.',
       },
       {
-        say: 'Now meaning. Each year 10% of city people move to the country, and 20% of country people move to the city. Repeated years are a matrix power.',
+        say: 'Now meaning. Each year 10% of city people move to the country, and 20% of country people move to the city. A state is (city, country).',
         board: {
           title: 'A long-run model',
           lines: [
@@ -676,11 +676,11 @@ export const LESSONS = [
             'Trace 1.7, det 0.72 − 0.02 = 0.70',
             'λ² − 1.7λ + 0.7 = 0, so λ = 1 and λ = 0.7',
             'λ = 1: (A − I)v = 0 gives v = (2, 1)',
-            'Long run: 2/3 in one place, 1/3 in the other',
+            'v = (2, 1): long run 2/3 in the city, 1/3 in the country',
           ],
         },
       },
-      { say: 'The 0.7 part shrinks every year and dies away. The eigenvalue 1 stays. What is left is the eigenvector (2, 1): the steady state. Web search uses this.' },
+      { say: 'Each year multiplies by A. The 0.7 part shrinks and dies away, and the eigenvalue 1 stays. What is left is the eigenvector (2, 1): the steady state.' },
       {
         lab: {
           title: 'Test arrows at the demonstration table',
@@ -811,14 +811,14 @@ export const EXAM = [
   },
   {
     ask: 'v is an eigenvector of A with eigenvalue 2. What is A³v?',
-    replies: ['6v', '8v', '2v', '9v'],
-    right: 1,
+    replies: ['6v', '2v', '8v', '9v'],
+    right: 2,
     why: 'Each application multiplies v by 2: Av = 2v, A²v = 4v, A³v = 8v. That is 2³ = 8.',
   },
   {
     ask: 'A = [ 5  0 ; 0  1 ] is diagonal. What is A⁴?',
-    replies: ['[ 20  0 ; 0  4 ]', '[ 625  0 ; 0  1 ]', '[ 625  0 ; 0  4 ]', '[ 5  0 ; 0  1 ]'],
-    right: 1,
+    replies: ['[ 20  0 ; 0  4 ]', '[ 5  0 ; 0  1 ]', '[ 625  0 ; 0  1 ]', '[ 625  0 ; 0  4 ]'],
+    right: 2,
     why: 'Powers of a diagonal matrix act on each diagonal entry separately: 5⁴ = 625 and 1⁴ = 1. This is why diagonalization makes powers cheap.',
   },
 ];

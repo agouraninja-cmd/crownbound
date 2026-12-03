@@ -90,7 +90,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The biggest group of purchases is the routine kind, and many are habits. A habit is a loop: a cue, then a routine, then a reward.',
+        say: 'Many everyday purchases are routine, and many of those are habits. A habit is a loop: a cue, then a routine, then a reward.',
         board: {
           title: 'The habit loop',
           lines: [
@@ -267,14 +267,14 @@ export const LESSONS = [
             },
             {
               do: 'Cover the shelf and recall it',
-              see: 'Imogen: “Tell me the brands on the shelf.” Most people name the orange box’s claim and cannot name a single blue box. Shown a list afterward, they recognize several of them.',
+              see: 'Imogen: “Tell me the brands on the shelf.” You recall the orange box’s big claim but cannot name a single blue box. Shown a list afterward, you recognize several of them.',
             },
             {
               do: 'Work out what that shows',
               ask: 'What is the difference between what you could name and what you recognized?',
               replies: ['Recall is harder than recognition', 'Recognition is harder than recall', 'There is no difference'],
               right: 0,
-              why: 'Recall means pulling a name from memory with no help. Recognition means knowing it when you see it. Recognition is much easier, and most brands only get that far.',
+              why: 'Recall means pulling a name from memory with no help. Recognition means knowing it when you see it. Recognition is much easier, and many brands only get that far.',
             },
           ],
           record: 'In your own words: what makes a package get noticed in three seconds, and what did the blue boxes fail to do?',
@@ -359,7 +359,7 @@ export const LESSONS = [
             'That is 3.0, 2.7 and 1.6. Add the three.',
           ],
           solution: '0.5 × 6 = 3.0. 0.3 × 9 = 2.7. 0.2 × 8 = 1.6. Total = 3.0 + 2.7 + 1.6 = 7.3. Phone Y scores higher than X (6.8).',
-          after: 'Y wins on the model, though X is the better battery. This buyer weighs the camera and price more than X’s strength counts.',
+          after: 'Y wins on the model even though X has the better battery: Y’s lead on camera and price outweighs it.',
         },
       },
       {
@@ -453,7 +453,7 @@ export const LESSONS = [
       { say: 'The fifth stage is where a brand is judged. Satisfaction is what you got against what you expected. Beat it and win a fan. Miss it and meet a critic.' },
       { say: 'After a big purchase, many people doubt: did I choose right? That is cognitive dissonance. A thank-you note and a clear return policy ease it.' },
       {
-        say: 'Psychologist Daniel Kahneman described System 1, fast and automatic, and System 2, slow and deliberate. Most everyday buying runs on System 1.',
+        say: 'Psychologist Daniel Kahneman wrote about System 1, fast and automatic, and System 2, slow and deliberate. Much everyday buying runs on System 1.',
         board: {
           title: 'Shortcuts the fast mind takes',
           lines: [
@@ -552,7 +552,7 @@ export const LESSONS = [
           starter: '',
           tests: [
             { name: '4 to 7 sentences', sentences: [4, 7] },
-            { name: 'Says what set it off (need, noticed, broke, wanted)', uses: '\\b(need|needed|noticed|broke|broken|wanted|ran out)\\b', flags: 'i' },
+            { name: 'Says what set it off (need, noticed, broke, wanted)', uses: '\\b(need|needed|noticed|broke|broken|died|stopped|cracked|lost|wanted|ran out)\\b', flags: 'i' },
             { name: 'Says where you searched or looked', uses: '\\b(search|searched|looked|read|reviews?|asked|compared online)\\b', flags: 'i' },
             { name: 'Says what you compared', uses: '\\b(compar\\w*|alternatives?|options?|versus|vs|cheaper|better)\\b', flags: 'i' },
             { name: 'Says what you bought', uses: '\\b(bought|purchased|ordered|picked|chose)\\b', flags: 'i' },
@@ -648,7 +648,7 @@ export const LESSONS = [
           why: 'She wants to be like the pro, not part of the pro’s world today. That is an aspirational reference group. Brands pay for endorsements to borrow that pull.',
         },
       },
-      { say: 'Word of mouth is the oldest reference group at work. People trust a friend’s tip far more than an ad, which is why brands court opinion leaders.' },
+      { say: 'Word of mouth is the oldest reference group at work. People often trust a friend’s tip more than an ad, which is why brands court opinion leaders.' },
       { say: 'Households have roles too: one starts the idea, one influences, one decides, one buys, one uses. A parent may buy the cereal a child chose.' },
       {
         check: {
@@ -760,7 +760,7 @@ export const LESSONS = [
             { name: '2 to 4 sentences', sentences: [2, 4] },
             { name: 'Gives the real end date, Sunday', uses: '\\bSunday\\b', flags: 'i' },
             { name: 'Gives the real price, $40', uses: '\\$\\s?40\\b' },
-            { name: 'No fake-pressure words', lacks: 'last chance|in minutes|regret|everyone|hurry|!!' , flags: 'i' },
+            { name: 'No fake-pressure words', lacks: 'last chance|in minutes|will regret|missing out|everyone is|everyone.s buying|hurry up|!!', flags: 'i' },
             { name: 'Names a real reason to buy the backpack', uses: '\\b(because|so|which|that)\\b', flags: 'i' },
             { name: 'Between 18 and 60 words', words: [18, 60] },
           ],

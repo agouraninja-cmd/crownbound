@@ -388,7 +388,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compare how fast water passes through sand and clayey soil',
-      how: 'Take two paper cups with a few small holes poked in the bottom. Fill one with 2 inches of clean sand and the other with 2 inches of ordinary garden soil, each in a funnel over a measuring cup. Pour 100 mL of water over each and time how long until the dripping slows to a trickle. Compute roughly the volume per minute through each, and explain the difference using Darcy’s law.',
+      how: 'Take two paper cups with a few small holes poked in the bottom. Fill one with 2 inches of clean sand and the other with 2 inches of ordinary garden soil, and hold each over a measuring cup. Pour 100 mL of water over each and time how long until the dripping slows to a trickle. Compute roughly the volume per minute through each, and explain the difference using Darcy’s law.',
     },
   },
 
@@ -697,7 +697,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now water. A wall with saturated soil and no drainage feels the soil’s push and the water’s push, and water is the bigger part.',
+        say: 'Now water. Let the same soil be saturated at 120 pcf, with no drainage. The wall feels soil’s push plus water’s push, and water is the bigger part.',
         board: {
           title: 'Water Behind the Wall',
           lines: [
@@ -742,7 +742,7 @@ export const LESSONS = [
             },
             {
               do: 'Plot the three tests on one graph',
-              see: 'The points (1, 0.58), (2, 1.15) and (4, 2.31) fall on a straight line through the origin. That line is the failure envelope.',
+              see: 'Nadia has also run a test at 1 ksf. The points (1, 0.58), (2, 1.15) and (4, 2.31) fall on a straight line through the origin: the failure envelope.',
             },
             {
               do: 'Read the friction angle from the slope',

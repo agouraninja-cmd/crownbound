@@ -44,15 +44,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Travel by ship was easier than by foot. Greek history begins with the Bronze Age. Minoans on Crete and Mycenaeans on the mainland built palaces.',
+        say: 'Travel by ship was easier than by foot. The story starts in the Bronze Age. Minoans on Crete and Mycenaeans on the mainland built palaces.',
       },
-      { say: 'Around 1200 BCE those palace societies collapsed.' },
+      { say: 'Around 1200 BCE the palace societies of the mainland collapsed.' },
       {
         say: 'Writing faded for centuries. Around 800 BCE Greeks borrowed the Phoenician alphabet and added vowels.',
         board: {
           title: 'From palaces to poleis',
           lines: [
-            'About 1600–1200 BCE: Minoan and Mycenaean palaces',
+            'About 1900–1200 BCE: Minoan and Mycenaean palaces',
             'About 1200 BCE: the palaces collapse; writing fades',
             'About 800 BCE: the Greek alphabet, from Phoenician',
             'About 700 BCE: Homer’s epics; the polis takes shape',
@@ -252,7 +252,7 @@ export const LESSONS = [
           lines: [
             'Athens: citizens govern through assembly and juries',
             'Sparta: a military state built on enslaved helots',
-            'Together they beat Persia (490–479 BCE)',
+            'Together they beat Persia (480–479 BCE)',
             'Then they fight each other (431–404 BCE)',
           ],
         },
@@ -301,7 +301,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Spartan soldiers had great fame. They trained all their lives because a revolt of the helots was always a fear. The state was organized to prevent it.',
+        say: 'Spartan soldiers had great fame. They trained all their lives. Fear of a helot revolt shaped Spartan life, and the state was organized for war.',
       },
       {
         check: {
@@ -350,7 +350,7 @@ export const LESSONS = [
             },
             {
               do: 'Find the Parthenon',
-              see: 'A mark between about 447 and 432 BCE. Athens built the Parthenon on the acropolis with money collected from allies against Persia.',
+              see: 'A mark between about 447 and 432 BCE. Athens built the Parthenon on its acropolis, partly with money its allies had paid to fund the war against Persia.',
             },
             {
               do: 'Measure democracy’s age before the war',
@@ -392,7 +392,7 @@ export const LESSONS = [
           hints: [
             'Both dates are BCE, so subtract the smaller number from the larger.',
             '431 minus 404.',
-            'It is under thirty.',
+            'Try 431 − 400 = 31, then subtract 4 more.',
           ],
           solution: 'Both years are BCE, so subtract: 431 − 404 = 27 years. A whole generation of Greeks grew up at war.',
           after: 'Twenty-seven years. Many who started the war never saw it end.',
@@ -540,7 +540,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Find Rome and Carthage',
-              see: 'Italy points toward Africa like a boot. Carthage lies on the African coast, about 700 kilometers from Rome by sea, across Sicily’s narrow waters.',
+              see: 'Italy points toward Africa like a boot. Carthage lies on the African coast, about 600 kilometers from Rome across the sea, with Sicily in between.',
             },
             {
               do: 'Find the First Punic War',
@@ -670,7 +670,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Map Rome’s growth on a blank sketch of the Mediterranean',
-      how: 'Draw a rough outline of the Mediterranean (trace one from an atlas or maps site). Mark and label Rome, Carthage, Sicily, Spain, Gaul and Egypt. Add the dates 264, 202, 146 and 31 BCE next to what Rome gained then. Write one sentence on the pattern you see.',
+      how: 'Draw a rough outline of the Mediterranean (trace one from an atlas or maps site). Mark and label Rome, Carthage, Sicily, Spain, Gaul and Egypt. Add these dates beside what Rome took: Sicily 241 BCE, Carthage 146 BCE, Gaul about 50 BCE and Egypt 30 BCE. Write one sentence on the pattern you see.',
     },
   },
   {
@@ -699,7 +699,7 @@ export const LESSONS = [
         say: 'Today we look at ordinary people, then at the law Rome left behind, and then at how the western empire ended.',
       },
       {
-        say: 'By about 100 CE Rome itself was perhaps a million people, the biggest city of its time.',
+        say: 'By about 100 CE Rome itself was perhaps a million people, among the biggest cities in the world.',
         board: {
           title: 'Daily life in Rome',
           lines: [
@@ -774,7 +774,7 @@ export const LESSONS = [
                 'Both: the letters tell what he saw and the ruins check and add to it',
               ],
               right: 2,
-              why: 'Texts and objects check each other. A letter can be mistaken or biased; ruins cannot explain, but they cannot lie about what was there.',
+              why: 'Texts and objects check each other. A letter can be mistaken or biased; ruins cannot explain themselves, but they show what was physically there.',
             },
           ],
           record: 'In your own words: what can ordinary objects tell us that famous writers leave out?',
@@ -796,15 +796,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In the 200s CE the empire reeled: civil wars, plague, invasions. The emperor Diocletian split its rule in the 280s.',
+        say: 'In the 200s CE the empire reeled: civil wars, plague, invasions. From 286 the emperor Diocletian shared the rule with a co-emperor.',
       },
-      { say: 'Constantine later moved the capital east to Constantinople in 330.' },
+      { say: 'Constantine ended the persecution of Christians in 313.' },
       {
-        say: 'Constantine also ended persecution of Christians in 313.',
+        say: 'He later moved the capital east, to Constantinople, in 330.',
         board: {
           title: 'The empire divides and the west falls',
           lines: [
-            '235–284 CE: crisis; Diocletian splits rule in the 280s',
+            '235–284 CE: crisis; from 286 Diocletian shares rule',
             '330 CE: Constantine founds Constantinople as a capital',
             '395 CE: the empire divides permanently, east and west',
             '410 CE: Visigoths sack Rome; 476 CE: last western emperor out',
@@ -851,8 +851,9 @@ export const LESSONS = [
             { name: 'Three to six sentences', sentences: [3, 6] },
             { name: 'Between 40 and 150 words', words: [40, 150] },
             {
-              name: 'Names two causes (invasion, civil war, economy, rulers)',
-              count: 'invad|invasion|goth|vandal|civil war|econom|ruler|emperor|army|plague',
+              name: 'Names two causes (invasion, civil war, economy, weak rulers)',
+              count: 'invad|invasion|goth|vandal|civil war|econom|weak|plague',
+              flags: 'i',
               min: 2,
             },
             { name: 'Says it is debated', uses: 'debat|argue|disagree|historians|some think', flags: 'i' },
@@ -977,7 +978,7 @@ export const EXAM = [
     why: 'When a general provided pay and land, his army followed him. That let ambitious generals challenge the Republic itself.',
   },
   {
-    ask: 'Tacitus wrote a speech in which a British chief says Rome “makes a desert and calls it peace.” How should a historian treat it?',
+    ask: 'Tacitus gave a British chief the words “They make a desert and call it peace.” How should a historian treat that speech?',
     replies: [
       'As the chief’s exact words, recorded on the spot',
       'As worthless because Tacitus was a Roman',

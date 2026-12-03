@@ -96,10 +96,10 @@ export const LESSONS = [
             },
             {
               do: 'Change one fact',
-              ask: 'Now you see it is not yours, shrug, and walk off with it anyway. What changes?',
+              ask: 'This time you see, before you lift it, that it is not yours. You shrug and take it anyway. What changes?',
               replies: ['Nothing', 'The intent element is now met', 'The act is now missing'],
               right: 1,
-              why: 'Once you know it is another’s and decide to keep it, you have the intent. The same act, with a different mind, is a crime.',
+              why: 'Knowing it is another’s, and deciding to keep it as you take it, you have the intent. The same act, with a different mind, is a crime.',
             },
           ],
           record: 'In your own words: why is the same act a crime in one case and not in the other?',
@@ -116,14 +116,14 @@ export const LESSONS = [
             'Standard: beyond a reasonable doubt (In re Winship, 1970)',
             'The defendant is presumed innocent',
             'He need not prove anything, or testify',
-            'Felony: over a year possible. Misdemeanor: up to a year',
+            'Felony: punishable by over a year. Misdemeanor: up to a year',
           ],
         },
       },
       {
         solve: {
           title: 'Name the mental state',
-          prompt: 'A roofer tosses a loose shingle off a roof into a busy alley without looking. He knew people often walk there. A passerby is hurt. In one word, which mental state fits best: purposely, knowingly, recklessly or negligently?',
+          prompt: 'A roofer, in a hurry, tosses a loose shingle off a roof into an alley. He can see people walking below and knows it could hit one. He wants no one hurt, and a hit is far from certain. A passerby is hurt. Which mental state fits best: purposely, knowingly, recklessly or negligently?',
           answer: 'recklessly',
           accept: ['reckless', 'recklessness'],
           hints: [
@@ -131,7 +131,7 @@ export const LESSONS = [
             'Was he practically certain someone would be hit? Not quite.',
             'He knew the risk and tossed it anyway: the word is recklessly.',
           ],
-          solution: 'He did not aim at anyone (not purposely) and was not practically certain of a hit (not knowingly). He knew people walk there and ignored the risk, which is recklessness. Had he never thought of the alley at all, it would be negligence.',
+          solution: 'He did not aim at anyone (not purposely) and was not practically certain of a hit (not knowingly). He saw the people and knew the risk, and went ahead anyway, which is recklessness. Had he never thought of the alley at all, it would be negligence.',
           after: 'Good. Reckless means you saw the risk. Negligent means you should have seen it.',
         },
       },
@@ -227,13 +227,13 @@ export const LESSONS = [
           lines: [
             'MURDER: killing with malice (intent to kill, or to do serious',
             '   harm, or extreme reckless disregard for life)',
-            '   First degree: premeditated, or a felony murder',
+            '   First degree: premeditated; in many states, felony murder',
             'VOLUNTARY MANSLAUGHTER: intent to kill, in the heat of passion',
             'INVOLUNTARY MANSLAUGHTER: killing by recklessness',
           ],
         },
       },
-      { say: 'Premeditated means thought out beforehand, even briefly. Second degree: an intentional killing without planning, or with extreme disregard for life.' },
+      { say: 'Premeditated means thought out beforehand: a moment of reflection in some states, real planning in others. Second degree: intent to kill without that.' },
       { say: 'Voluntary manslaughter: a killing in sudden rage, after provocation that would inflame an ordinary person, before cooling off, is less than murder.' },
       {
         check: {
@@ -298,10 +298,10 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read case one',
-              ask: 'A cashier pockets twenty dollars from the till he is trusted to handle. What is the classic name?',
+              ask: 'A club treasurer, trusted to hold the members’ dues, quietly spends twenty dollars of it on herself. What is the classic name?',
               replies: ['Burglary', 'Embezzlement', 'Robbery'],
               right: 1,
-              why: 'He had lawful possession and then converted the money to himself. Larceny needs a taking from someone’s possession. In many states it is all called theft.',
+              why: 'She held the money lawfully, then converted it to herself. Larceny needs a taking from someone else’s possession. In many states it is all called theft.',
             },
             {
               do: 'Read case two',
@@ -312,7 +312,7 @@ export const LESSONS = [
             },
             {
               do: 'Read case three',
-              ask: 'At night, Chris opens a neighbor’s unlocked back door to steal a TV. The living room is empty. What crime?',
+              ask: 'At night, Chris walks through a neighbor’s unlocked back door meaning to steal a TV, hears a noise and runs out with nothing. What crime?',
               replies: ['Burglary: unlawful entry with intent, complete at the entry', 'Nothing yet: nothing was taken', 'Robbery'],
               right: 0,
               why: 'Burglary needs the entry and the intent, not the theft. Chris is guilty the moment he steps inside. Some states grade it by degree.',
@@ -356,13 +356,13 @@ export const LESSONS = [
       { say: 'Next time: crimes that were started, planned or helped but not finished by everyone. Attempt, conspiracy and accomplices.' },
     ],
     recap: [
-      'Murder needs malice; premeditation or a dangerous felony makes it first degree. Voluntary manslaughter is sudden passion; involuntary is recklessness.',
+      'Murder needs malice; premeditation (often a felony too) makes it first degree. Voluntary manslaughter is sudden passion; involuntary, recklessness.',
       'Larceny is taking another’s property to keep it; embezzlement and false pretenses reach other ways. Many states call all of it theft.',
       'Robbery is theft by force or threat. Burglary is entering with the intent to commit a crime, complete at the entry.',
     ],
     words: [
       { term: 'malice', means: 'the culpable mental state for murder: intent to kill or harm, or extreme reckless disregard for life' },
-      { term: 'premeditation', means: 'thinking about a killing beforehand, even briefly' },
+      { term: 'premeditation', means: 'thinking about a killing beforehand; how much thought it takes varies by state' },
       { term: 'manslaughter', means: 'a killing without the malice of murder: in sudden passion, or by recklessness' },
       { term: 'felony murder', means: 'a death during a dangerous felony, treated as murder even if not intended' },
       { term: 'larceny', means: 'taking another’s property without consent, intending to keep it permanently' },
@@ -473,7 +473,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why punish an agreement? Groups are more dangerous than loners. And conspiracy is separate: one can be convicted of the plan and the crime.' },
-      { say: 'Under Pinkerton, a conspirator can answer for a partner’s crimes that further the plan and were foreseeable. Join, and you risk more than you planned.' },
+      { say: 'Under Pinkerton (federal court, some states), a conspirator answers for a partner’s foreseeable crimes that further the plan. Join, and you risk more.' },
       {
         say: 'Last, helping. An accomplice is someone who intentionally helps another commit a crime.',
         board: {
@@ -508,7 +508,7 @@ export const LESSONS = [
           title: 'Name the role',
           prompt: 'Lee does not enter the bank. But Lee studied the guard’s schedule, gave the robbers a map, and waited with the car, all so the robbery would succeed. In one word, what is Lee’s role?',
           answer: 'accomplice',
-          accept: ['Accomplice', 'an accomplice', 'accessory'],
+          accept: ['Accomplice', 'an accomplice'],
           hints: [
             'Lee did not rob the bank personally.',
             'Lee helped on purpose, before and during the crime.',
@@ -617,7 +617,7 @@ export const LESSONS = [
           why: 'Force must fit the threat. A shove is not a threat of death or serious injury, so deadly force is excessive. Lee might use reasonable, lesser force.',
         },
       },
-      { say: 'Excuses admit the wrong but say the person is not to blame. Insanity: severe mental illness left him unable to know the act was wrong (M’Naghten).' },
+      { say: 'Excuses admit the wrong but say he is not to blame. Insanity: mental illness left him unable to grasp the act or know it was wrong (M’Naghten).' },
       { say: 'Duress: you were threatened with death or serious injury unless you committed the crime. Entrapment: police talked an unwilling person into it.' },
       {
         say: 'Know what does not work. These surprise people.',
@@ -795,10 +795,10 @@ export const EXAM = [
     why: 'Under the felony murder rule, the intent to commit the dangerous felony replaces the intent to kill.',
   },
   {
-    ask: 'A bank teller is trusted to count the cash, and secretly keeps a little of it. Which crime is the classic fit?',
+    ask: 'A treasurer is trusted to hold a club’s dues and secretly spends part of the money on herself. Which crime is the classic fit?',
     replies: ['Robbery', 'Burglary', 'Attempted murder', 'Embezzlement'],
     right: 3,
-    why: 'He lawfully held the money and then converted it. Larceny requires taking from another’s possession. Many states fold all this into one crime, theft.',
+    why: 'She lawfully held the money and then converted it. Larceny requires taking from another’s possession. Many states fold all this into one crime, theft.',
   },
   {
     ask: 'A man sneaks into an empty neighbor’s garage at night to steal a bike, and leaves when he hears a noise, taking nothing. Which crime is already complete?',

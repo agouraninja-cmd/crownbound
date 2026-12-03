@@ -296,9 +296,9 @@ export const LESSONS = [
         lab: {
           title: 'Reading the break-even table',
           at: 1,
-          intro: 'Come over to the great ledgers. Beatrix has laid out Lantern’s profit at four sales levels. Let’s find where the cart crosses zero.',
+          intro: 'Come over to the great ledgers. Tomas has laid out Lantern’s profit at four sales levels. Let’s find where the cart crosses zero.',
           steps: [
-            { do: 'Read the row for 0 cups', see: 'No sales, no variable cost, but rent and wages of $3,000 still due. Profit: −$3,000. Beatrix: “That is the most you can lose.”' },
+            { do: 'Read the row for 0 cups', see: 'No sales, no variable cost, but rent and wages of $3,000 still due. Profit: −$3,000. Tomas: “That is the most you can lose.”' },
             { do: 'Read the row for 600 cups', see: '600 × $2.50 = $1,500 contribution, less $3,000 fixed. Profit: −$1,500. The bucket is half full.' },
             {
               do: 'Read the row for 1,200 cups',
@@ -485,9 +485,9 @@ export const LESSONS = [
         lab: {
           title: 'Reading the variance report',
           at: 1,
-          intro: 'Come over to the great ledgers. Beatrix has Lantern’s September report open. Let’s read it the way a manager would.',
+          intro: 'Come over to the great ledgers. Tomas has Lantern’s September report open. Let’s read it the way a manager would.',
           steps: [
-            { do: 'Read the revenue line', see: 'Actual $8,580 against flexed $8,800. Beatrix: “Revenue per cup was $3.90, not $4.00. Someone gave out discount coupons.”' },
+            { do: 'Read the revenue line', see: 'Actual $8,580 against flexed $8,800. Tomas: “Revenue per cup was $3.90, not $4.00. Someone gave out discount coupons.”' },
             {
               do: 'Check the variable cost line',
               ask: 'Actual variable cost per cup was $1.60 against $1.50 budgeted. What kind of question does this variance raise?',
@@ -495,7 +495,7 @@ export const LESSONS = [
               right: 0,
               why: 'The variable variance comes from cost per cup, since the volume was already flexed. Look at supplier prices and waste.',
             },
-            { do: 'Look at the fixed cost line', see: 'Actual $3,100 against $3,000. A $100 repair on the espresso machine. It will probably not repeat. Beatrix notes it for the owner.' },
+            { do: 'Look at the fixed cost line', see: 'Actual $3,100 against $3,000. A $100 repair on the espresso machine. It will probably not repeat. Tomas notes it for the owner.' },
             {
               do: 'Decide what to do',
               ask: 'Which finding deserves the owner’s attention first?',
@@ -623,7 +623,7 @@ export const LESSONS = [
         },
       },
       { say: 'Product cost tells you what a chair costs. Pricing it is another step: you need the price to cover the cost and still leave a profit.' },
-      { say: 'Now the second question. Alder uses a drawer slide in every cabinet, 10,000 a year. It makes them. A supplier offers them at $10.50 each.' },
+      { say: 'Now the second question. Alder also builds cabinets, each with a drawer slide: 10,000 a year, made in-house. A supplier offers them at $10.50 each.' },
       {
         say: 'Alder’s books say making each slide costs $14.00. That includes $5.00 of fixed overhead. Is $10.50 obviously the better deal?',
         board: {
@@ -646,7 +646,7 @@ export const LESSONS = [
             'Materials, labor, variable overhead: 4 + 3 + 2 = $9.00',
             'Avoidable fixed: $10,000 ÷ 10,000 = $1.00',
             'Relevant cost to make = $10.00',
-            'Unavoidable $40,000 rent: ignore (sunk either way)',
+            'Unavoidable $40,000 rent: ignore (same either way)',
           ],
         },
       },
@@ -677,7 +677,7 @@ export const LESSONS = [
           intro: 'Come over to the demonstration table. I’ve laid out Alder’s slide costs on index cards. Move each to the right pile: relevant or ignore.',
           steps: [
             { do: 'Place the materials, labor, variable overhead cards', see: 'All three would vanish if Alder stopped making slides, so they go on the relevant pile: $9.00 a slide.' },
-            { do: 'Place the plant rent card', see: '$40,000 stays on the bill whether or not the slides are made. It goes on the ignore pile; Beatrix drops a paperweight on it.' },
+            { do: 'Place the plant rent card', see: '$40,000 stays on the bill whether or not the slides are made. It goes on the ignore pile; a brass paperweight comes down on it.' },
             {
               do: 'Place the supervisor’s salary card',
               ask: 'The $10,000 supervisor would be let go if Alder buys slides. Which pile?',

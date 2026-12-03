@@ -24,14 +24,14 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'नमस्ते! Welcome to the Garland Room. I’m Professor Bhatnagar. Today you speak. The letters start next time, so I write sounds in plain letters.',
+        say: 'नमस्ते! I’m Professor Bhatnagar. Today you speak. The letters start next time, so each word comes with its sounds in plain letters.',
         board: {
           title: 'HIND 101 · Namaste',
           lines: [
             'Greet people: नमस्ते, आप कैसे हैं?',
             'Show respect with जी',
             'Say your name: मेरा नाम … है',
-            'Today: sounds only. The letters come next lesson.',
+            'Today: sounds first. The letters start next lesson.',
           ],
         },
       },
@@ -67,7 +67,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'आप कैसे हैं?', say: 'āp kaise haiṅ? · aap kai-seh hai(n)', means: 'How are you? (polite)' } },
       { phrase: { text: 'मैं ठीक हूँ, धन्यवाद।', say: 'maiṅ ṭhīk hūṅ, dhanyavād · mai(n) theek hoo(n), dhun-yuh-vaad', means: 'I am fine, thank you.' } },
-      { say: 'The ठ in ठीक is a puffed t with the tongue curled back. For now a plain strong “t” is close enough. Lesson 3 fixes it.' },
+      { say: 'The ठ in ठीक is a puffed t, so I write it “th.” Say it like the t in “top,” with a strong puff, not like “thin.” Lesson 3 explains it.' },
       { speak: { text: 'मैं ठीक हूँ, धन्यवाद।', say: 'maiṅ ṭhīk hūṅ, dhanyavād · mai(n) theek hoo(n), dhun-yuh-vaad', means: 'I am fine, thank you.' } },
       { say: 'Notice आप. It is the polite “you,” for elders, strangers and teachers. It takes हैं, the plural of “is,” even when it means one person.' },
       { say: 'To a woman you can also say आप कैसी हैं. The ending changes with gender. Hindi does that a lot, and HIND 102 explains it.' },
@@ -182,8 +182,8 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Hindi (romanization is fine): My name is Ravi.', accept: ['मेरा नाम रवि है', 'mera naam ravi hai', 'mera nam ravi hai', 'merā nām ravi hai'], hint: 'mera naam … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Thank you.', accept: ['धन्यवाद', 'dhanyavad', 'dhanyavaad', 'शुक्रिया', 'shukriya', 'shukriyaa'], hint: 'dhanya…' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): How are you? (polite)', accept: ['आप कैसे हैं', 'aap kaise hain', 'ap kaise hain', 'aap kaise hai', 'āp kaise haiṅ'], hint: 'aap kaise …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Thank you.', accept: ['धन्यवाद', 'dhanyavad', 'dhanyavaad', 'dhanyawad', 'dhanyvad', 'शुक्रिया', 'shukriya', 'shukriyaa'], hint: 'dhanya…' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): How are you? (polite)', accept: ['आप कैसे हैं', 'आप कैसी हैं', 'aap kaise hain', 'ap kaise hain', 'aap kaise hai', 'aap kaisi hain', 'aap kaisee hain', 'aap kese hain', 'āp kaise haiṅ'], hint: 'aap kaise …' } },
       { pause: PAUSE },
       {
         note: {
@@ -283,7 +283,7 @@ export const LESSONS = [
           why: 'ई is the long ī, held twice as long as इ. ए is a pure “eh,” and ऐ is the a of “hat.”',
         },
       },
-      { say: 'Some are built from others. आ is अ with a bar. ऐ, ओ and औ are built on अ too, with marks you will meet again in lesson 4.' },
+      { say: 'Some are built from others. आ is अ with a bar. ओ and औ are आ with marks on top, and ऐ is ए with an extra mark. Lesson 4 shows those marks.' },
       {
         say: 'Now the thing that makes Devanagari look like Devanagari. Every word hangs from a line along the top, like washing on a rope.',
         board: {
@@ -392,7 +392,7 @@ export const LESSONS = [
       { term: 'स्वर (svar)', means: 'a vowel', say: 'swur' },
       { term: 'व्यंजन (vyañjan)', means: 'a consonant', say: 'vyun-jun' },
       { term: 'वर्णमाला (varṇamālā)', means: 'the alphabet; “garland of letters”', say: 'vur-nuh-maa-laa' },
-      { term: 'शिरोरेखा (shirorekhā)', means: 'the line a word hangs from', say: 'shee-roh-ray-khaa' },
+      { term: 'शिरोरेखा (shirorekhā)', means: 'the line a word hangs from', say: 'shi-roh-reh-khaa' },
       { term: 'आइए (āiye)', means: 'please come in (polite)', say: 'aa-ee-yeh' },
       { term: 'आओ (āo)', means: 'come! (to a friend)', say: 'aa-oh' },
     ],
@@ -636,7 +636,7 @@ export const LESSONS = [
       { say: 'The odd one is ि. It is written before the consonant, on the left, but read after it. So कि is “ki,” and किताब is “ki-taab.”' },
       { say: 'Short and long matter, and the sign shows which: ि is short and ी is long, ु is short and ू is long. You will hear it in दूध, “milk,” and in नहीं.' },
       { say: 'Nothing here is a new sound. A sign is a vowel you already know, now attached to a consonant. You are only learning where it sits.' },
-      { phrase: { text: 'का की के', say: 'kā kī ke · kaa, kee, keh', means: 'of (three forms: masculine, feminine, plural)' } },
+      { phrase: { text: 'का की के', say: 'kā kī ke · kaa, kee, keh', means: 'of (masculine, feminine, masculine plural)' } },
       { say: 'Look at those three: का, की, के. Together they are the word “of,” and they change with the thing owned. They come back in HIND 102.' },
       {
         say: 'Time to read. Sound each consonant, add its sign, and join them. नाम is na plus ā, then ma: nām. Try the rest on the board.',
@@ -653,7 +653,7 @@ export const LESSONS = [
       },
       { say: 'Read by syllables: a consonant with its sign is one beat. किताब is ki-taab, पानी is paa-nee, चाय is chaa-y. Say the beats evenly.' },
       { phrase: { text: 'पानी', say: 'pānī · paa-nee', means: 'water' } },
-      { phrase: { text: 'दूध', say: 'dūdh · doo-dh, with a breathy dh', means: 'milk' } },
+      { phrase: { text: 'दूध', say: 'dūdh · doodh, ending in a breathy dh', means: 'milk' } },
       { phrase: { text: 'चाय', say: 'chāy · chaa-y', means: 'tea' } },
       { speak: { text: 'चाय', say: 'chāy · chaa-y', means: 'tea' } },
       { speak: { text: 'पानी', say: 'pānī · paa-nee', means: 'water' } },
@@ -661,12 +661,12 @@ export const LESSONS = [
       {
         say: 'One sign can change a word. कम is “less” and काम is “work.” दाल is lentils, with the tongue on the teeth. डाल is a branch, with it curled back.',
         board: {
-          title: 'Pairs that differ by one thing',
+          title: 'Look-alikes, and day and night',
           lines: [
             'दाल  dāl — lentils      डाल  ḍāl — a branch',
             'फल  phal — fruit      फूल  phūl — flower',
             'कम  kam — less      काम  kām — work',
-            'दिन  din — day      रात  rāt — night',
+            'दिन  din — day      रात  rāt — night  (two more words)',
             'A sign, or a curl, can change the word',
           ],
         },
@@ -731,7 +731,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): water', accept: ['पानी', 'paani', 'pani', 'paanee', 'panee'], hint: 'paa-… (long ā, then ī)' } },
-      { translate: { ask: 'Write in Hindi (Devanagari or romanization): milk', accept: ['दूध', 'doodh', 'dudh', 'dooth'], hint: 'doo-… (long ū)' } },
+      { translate: { ask: 'Write in Hindi (Devanagari or romanization): milk', accept: ['दूध', 'doodh', 'dudh', 'duudh', 'dūdh'], hint: 'doo-… (long ū)' } },
       { translate: { ask: 'Write in Hindi (Devanagari or romanization): tea', accept: ['चाय', 'chai', 'chay', 'chaay', 'chaai'], hint: 'chaa-…' } },
       { listen: { text: 'किताब', ask: 'Which word did you hear?', replies: ['book', 'door', 'water'], right: 0, why: 'किताब is kitāb, “book.” You read ि first, but you say it after the k.' } },
       { pause: PAUSE },
@@ -753,7 +753,7 @@ export const LESSONS = [
       { term: 'मात्रा (mātrā)', means: 'a vowel sign', say: 'maa-traa' },
       { term: 'नाम (nām)', means: 'name', say: 'naam' },
       { term: 'पानी (pānī)', means: 'water', say: 'paa-nee' },
-      { term: 'दूध (dūdh)', means: 'milk', say: 'doo-dh, with a breathy dh' },
+      { term: 'दूध (dūdh)', means: 'milk', say: 'doodh, ending in a breathy dh' },
       { term: 'चाय (chāy)', means: 'tea', say: 'chaa-y' },
       { term: 'रोटी (roṭī)', means: 'flatbread', say: 'roh-tee, tongue curled back' },
       { term: 'किताब (kitāb)', means: 'book', say: 'ki-taab' },

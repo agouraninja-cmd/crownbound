@@ -173,10 +173,10 @@ export const LESSONS = [
           starter: 'Call me back.',
           tests: [
             { name: 'Says you are a paralegal', uses: 'paralegal', flags: 'i' },
-            { name: 'Says what you cannot do', uses: 'can.?t|cannot|not able|unable|not allowed|not permitted', flags: 'i' },
+            { name: 'Says what you cannot do', uses: 'can.?t|cannot|not able|unable|not allowed|not permitted|not authorized|not qualified|may not|(don.?t|do not) (give|offer|provide)|isn.?t (something|my place)', flags: 'i' },
             { name: 'Mentions the lawyer: attorney or lawyer', uses: 'attorney|lawyer', flags: 'i' },
-            { name: 'Says what happens next: a call back or the lawyer will review', uses: 'call (you )?back|get back|will call|will review|will ask|will let', flags: 'i' },
-            { name: 'Does not tell her what to do', lacks: '(you should|you shouldn.?t|you need to|I recommend|I would|don.?t sign|go ahead and sign)', flags: 'i' },
+            { name: 'Says what happens next: a call back or the lawyer will review', uses: 'call (you )?back|get back|will (call|review|ask|let|contact|follow|reach|respond|be in touch)|pass (it|this|that|your question)|forward|relay|(ask|tell|let) (the |her )?(attorney|lawyer)|(ask|tell|let) Attorney|give (it|this|your question) to', flags: 'i' },
+            { name: 'Does not tell her what to do', lacks: 'you should (sign|not|avoid|negotiate|walk|accept|decline)|you shouldn.?t|you need to (sign|not sign|avoid|decide|negotiate)|I (recommend|advise|suggest)|I.d (recommend|advise|suggest)|I would (not |never )?(sign|advise|recommend|suggest|avoid)|(don.?t|do not) sign|go ahead and sign', flags: 'i' },
             { name: 'Two to five sentences', sentences: [2, 5] },
           ],
           hints: [
@@ -301,7 +301,7 @@ export const LESSONS = [
             'Client funds go in the trust account, not the firm’s own',
             'Mixing the two is “commingling”: a serious ethics breach',
             'IOLTA: interest on pooled small deposits funds legal aid',
-            'Only the lawyer moves trust money. You never do.',
+            'A lawyer controls trust money. Staff never move it alone.',
           ],
         },
       },
@@ -379,7 +379,7 @@ export const LESSONS = [
           tests: [
             { name: 'Names who: Beck', uses: 'Beck' },
             { name: 'Names the date: May 10', uses: 'May 10' },
-            { name: 'Names the amount: $4,000', uses: '4,000' },
+            { name: 'Names the amount: $4,000', uses: '4,?000' },
             { name: 'Names the work: a kitchen', uses: 'kitchen', flags: 'i' },
             { name: 'No insults', lacks: 'crook|thief|liar|scam', flags: 'i' },
             { name: 'No predictions about suing', lacks: '\\bsue\\b|probably', flags: 'i' },
@@ -462,7 +462,7 @@ export const LESSONS = [
         },
       },
       { say: 'Most firms round up to the next tenth. A one-minute call is 0.1. A seven-minute call is 0.2. Some round to the nearest. Follow your firm’s policy.' },
-      { say: 'The method: divide minutes by six, and if anything is left over, go up to the next tenth. So 47 minutes is 7.83, which becomes 8 tenths: 0.8 hour.' },
+      { say: 'The method: divide minutes by six; if anything is left over, go up. So 47 ÷ 6 = 7.83 tenths, which becomes 8 tenths: 0.8 hour.' },
       {
         check: {
           ask: 'You spend 20 minutes on a client call. Rounded up to the next tenth, how much do you record?',
@@ -529,7 +529,7 @@ export const LESSONS = [
             },
             {
               do: 'Write the entry for the call',
-              see: 'You write: “Telephone conference with client re: records request” — 0.3. It says what, with whom, and why. It does not give away any advice.',
+              see: 'You write: “Telephone conference with client re: records request” — 0.3. It says what, with whom, and why, without revealing what was said.',
             },
             {
               do: 'Add the other entries from the morning',
@@ -538,15 +538,15 @@ export const LESSONS = [
             {
               do: 'Total the sheet',
               ask: 'What is the total for the morning?',
-              replies: ['2.2', '2.4', '2.6'],
-              right: 1,
+              replies: ['2.4', '2.2', '2.6'],
+              right: 0,
               why: '0.3 + 1.2 + 0.8 + 0.1 = 2.4 hours. Adding tenths is ordinary decimal addition.',
             },
             {
               do: 'Price it at $150 an hour',
               ask: 'At a paralegal rate of $150, what is the charge for 2.4 hours?',
-              replies: ['$340', '$360', '$375'],
-              right: 1,
+              replies: ['$340', '$375', '$360'],
+              right: 2,
               why: '2.4 × $150 = $360. A tenth of an hour at $150 is $15, so 24 tenths is 24 × $15 = $360.',
             },
           ],
@@ -682,6 +682,7 @@ export const LESSONS = [
       },
       { say: 'An example. A defendant is served Monday, March 3. The answer is due 21 days later. Day one is Tuesday, March 4, and day 21 is Monday, March 24.' },
       { say: 'In federal court the legal holidays include New Year’s Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving and Christmas.' },
+      { say: 'The rule also counts a day the President or Congress declares a holiday, and a state holiday where the court sits. Check the court’s calendar.' },
       {
         check: {
           ask: 'A defendant is served Friday, May 2, 2025, and has 21 days to answer. Memorial Day is May 26. What is the last day?',
@@ -740,15 +741,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'A deadline over the holiday',
-          prompt: 'A defendant is served in federal court on Thursday, December 4, 2025. The answer is due 21 days after service. December 25 is a legal holiday. By Rule 6(a), what is the last day to answer?',
-          answer: 'December 26, 2025',
-          accept: ['december 26', 'dec 26', 'dec 26 2025', '12/26/2025', '12/26', 'friday december 26', 'friday, december 26', 'december 26th'],
+          prompt: 'A defendant is served in federal court on Monday, August 11, 2025. The answer is due 21 days after service. Labor Day is Monday, September 1, 2025. By Rule 6(a), what is the last day to answer?',
+          answer: 'September 2, 2025',
+          accept: ['september 2', 'sep 2', 'sept 2', 'sept. 2', 'sep 2 2025', 'sept 2 2025', '9/2/2025', '9/2', 'tuesday september 2', 'tuesday, september 2', 'tuesday september 2 2025', 'september 2nd'],
           hints: [
-            'Skip December 4. Day one is December 5. Day 21 is 20 days after December 5.',
-            'December 5 plus 20 days is December 25, Christmas, a legal holiday. The deadline moves to the next day that is not a weekend or holiday.',
+            'Skip August 11. Day one is August 12. Day 21 is 20 days after August 12.',
+            'August 12 plus 20 days is September 1, Labor Day, a legal holiday. The deadline moves to the next day that is not a weekend or holiday.',
           ],
-          solution: 'Skip December 4. Day 21 is December 25, Christmas Day, a legal holiday. The deadline moves to the next day that is not a Saturday, Sunday or holiday: Friday, December 26, 2025.',
-          after: 'Plain counting says December 25. The holiday rule says December 26. Always check the last day against the holidays.',
+          solution: 'Skip August 11. Day 21 is Monday, September 1, Labor Day, a legal holiday. The deadline moves to the next day that is not a Saturday, Sunday or holiday: Tuesday, September 2, 2025.',
+          after: 'Plain counting says September 1. The holiday rule says September 2. Always check the last day against the holidays.',
         },
       },
       {
@@ -859,7 +860,7 @@ export const EXAM = [
     why: 'A pleading is signed by an attorney of record. A paralegal may draft it, but her signature does not meet the rule.',
   },
   {
-    ask: 'A new client hands you a $2,500 retainer check. Where does it go?',
+    ask: 'A new client hands you a $2,500 check as an advance against future hourly fees. Where does it go?',
     replies: [
       'The firm’s operating account',
       'The lawyer’s personal account',

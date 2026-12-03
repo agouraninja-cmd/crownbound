@@ -42,7 +42,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why does it work? Right triangles with equal angles are the same shape at different sizes, so the side ratios never change. The calculator knows them.' },
-      { say: 'One warning before you touch a calculator. Check whether it is in degree mode or radian mode. Half of all wrong trig answers are that switch.' },
+      { say: 'One warning before you touch a calculator. Check whether it is in degree mode or radian mode. A great many wrong trig answers are just that switch.' },
       {
         check: {
           ask: 'A right triangle has legs 5 and 12 and hypotenuse 13. Angle A is across from the 5. What is cos A?',
@@ -323,7 +323,7 @@ export const LESSONS = [
           solution: 'The angle is 3π/4, where cos = −√2/2 ≈ −0.7071. h = −25(−0.7071) + 30 = 17.68 + 30 ≈ 47.7 feet. Sensible: at 3 of 8 minutes you are past the halfway-up point, 30 feet, and still rising toward the top at 4 minutes.',
         },
       },
-      { say: 'Before tangent, a word on shifts. Replace x with x − C and the whole graph slides right by C. Sine to cosine is that same move, by a quarter turn.' },
+      { say: 'A word on shifts. Replace x with x − C and the whole graph slides right by C. Sine to cosine is that same move, a quarter turn to the left.' },
       { say: 'Now tangent. Tangent is sine over cosine. That one fact explains its whole graph.' },
       {
         say: 'When cosine is zero we divide by zero, so tangent breaks. The graph shoots up toward infinity at a vertical asymptote, then comes back from below.',
@@ -391,7 +391,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Fit a sine wave to the daylight hours in your town',
-      how: 'Look up the hours of daylight on the longest and shortest days of the year where you live (any weather or sunrise site). Amplitude is half the difference, midline is the average, and the period is 365 days. Write h(d) = A sin(2π(d − C)/365) + D, then graph it on Desmos and see how well it fits a date you look up.',
+      how: 'Look up the hours of daylight on the longest and shortest days of the year where you live (any weather or sunrise site). Amplitude is half the difference, midline is the average, and the period is 365 days. The longest day is the top of the wave. Write h(d) = A sin(2π(d − C)/365) + D, then graph it on Desmos and see how well it fits a date you look up.',
       link: 'https://www.desmos.com/calculator',
     },
   },
@@ -647,14 +647,14 @@ export const LESSONS = [
       },
       { say: 'Now a different way to name a point. Instead of across and up, give the distance from the origin and the angle. That pair is its polar coordinates.' },
       {
-        say: 'Polar coordinates (r, θ) are how radar and a ship\'s bearing work. The conversion is the unit circle, scaled by r.',
+        say: 'Polar coordinates (r, θ) are how radar sees: a distance and a direction. The conversion is the unit circle, scaled by r.',
         board: {
           title: 'Polar coordinates',
           lines: [
             '(r, θ) → x = r cos θ,  y = r sin θ',
             '(x, y) → r = √(x² + y²),  tan θ = y/x',
             '(4, π/3): x = 2, y = 4 sin(π/3) = 2√3 ≈ 3.46',
-            '(−1, 1): r = √2. tan⁻¹(−1) gives −π/4: wrong quadrant!',
+            'x = −1, y = 1: r = √2. tan⁻¹(−1) = −π/4: wrong quadrant!',
             'The point is in quadrant II, so θ = 3π/4',
           ],
         },

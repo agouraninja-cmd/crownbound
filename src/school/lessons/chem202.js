@@ -124,7 +124,7 @@ export const LESSONS = [
         lab: {
           title: 'Nitrating methyl benzoate',
           at: 1,
-          intro: 'Come to the fume hood. Tobias will nitrate methyl benzoate with concentrated acids. It is hot and corrosive work, so sash down and gloves on.',
+          intro: 'Come to the fume hood. Tobias will nitrate methyl benzoate. The acids are corrosive and the reaction gives off heat, so sash down, gloves on.',
           steps: [
             {
               do: 'Chill the ester in sulfuric acid',
@@ -199,7 +199,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Predict the products of ten ring reactions',
-      how: 'On paper, take toluene, phenol, nitrobenzene, chlorobenzene and benzoic acid. For each one, pick a reaction from today’s list (bromination or nitration) and decide the main product or products. Say whether the first group is a donor or a puller, and whether the reaction will be faster or slower than benzene. Check each against a textbook or Khan Academy’s organic chemistry.',
+      how: 'On paper, take toluene, phenol, nitrobenzene, chlorobenzene and benzoic acid. For each one, do both bromination and nitration on paper and decide the main product or products. Say whether the first group is a donor or a puller, and whether the reaction will be faster or slower than benzene. Check each against a textbook or Khan Academy’s organic chemistry.',
       link: 'https://www.khanacademy.org/science/organic-chemistry',
     },
   },
@@ -235,7 +235,7 @@ export const LESSONS = [
             'C=O is flat (sp²), 120°; carbon δ+, oxygen δ−',
             'Aldehyde RCHO: ends -al (ethanal, benzaldehyde)',
             'Ketone R₂C=O: ends -one (propanone, cyclohexanone)',
-            'Carbonyl carbon: sp², partly positive',
+            'Acids, esters and amides are the next lesson’s carbonyls',
           ],
         },
       },
@@ -393,7 +393,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Predict six carbonyl reactions on paper',
-      how: 'Draw the products of: butanal with NaBH₄; cyclohexanone with NaBH₄; benzaldehyde with CH₃MgBr; acetone with CH₃CH₂MgBr; propanal with Tollens’ reagent; and acetaldehyde under aldol conditions. For each, write whether the new alcohol is primary, secondary or tertiary. Check against a textbook or Khan Academy’s organic chemistry.',
+      how: 'Draw the products of: butanal with NaBH₄; cyclohexanone with NaBH₄; benzaldehyde with CH₃MgBr; acetone with CH₃CH₂MgBr; propanal with Tollens’ reagent; and acetaldehyde under aldol conditions. Where an alcohol forms, write whether it is primary, secondary or tertiary. Check against a textbook or Khan Academy’s organic chemistry.',
       link: 'https://www.khanacademy.org/science/organic-chemistry',
     },
   },
@@ -427,7 +427,7 @@ export const LESSONS = [
           title: 'Carboxylic acids, R–COOH',
           lines: [
             'Name ends -oic acid: ethanoic (acetic), methanoic (formic)',
-            'Acetic acid pKa ≈ 4.75; ethanol pKa ≈ 16',
+            'Acetic acid pKa ≈ 4.7; ethanol pKa ≈ 16',
             'The carboxylate RCOO⁻ shares charge over two oxygens',
             'That resonance makes the acid about 10¹¹ times stronger',
           ],
@@ -587,8 +587,8 @@ export const LESSONS = [
       { term: 'amide', means: 'a C=O bonded to a nitrogen; the link in proteins and nylon' },
     ],
     homework: {
-      deed: 'Make soap or taste-test a chemistry fact at home',
-      how: 'Two safe options. (1) Read the ingredient list of a bar of soap and a bottle of vinegar, and write which functional groups each one’s main ingredient has. (2) Stir a teaspoon of baking soda into half a cup of vinegar and watch the fizz: write the acid-base equation, and say why bicarbonate reacts with acetic acid. Wear glasses, and never mix cleaners.',
+      deed: 'Read a soap label and write the baking soda and vinegar reaction',
+      how: 'Two parts. (1) Read the ingredient list of a bar of soap and a bottle of vinegar, and write which functional groups each one’s main ingredient has. (2) Stir a teaspoon of baking soda into half a cup of vinegar and watch the fizz: write the acid-base equation, and say why bicarbonate reacts with acetic acid. Wear glasses, and never mix cleaners.',
     },
   },
 
@@ -842,8 +842,8 @@ export const EXAM = [
   },
   {
     ask: 'Which compound gives a silver mirror with Tollens’ reagent?',
-    replies: ['Butanone', 'Butan-2-ol', 'Butanal', 'Butyl acetate'],
-    right: 2,
+    replies: ['Butanal', 'Butanone', 'Butan-2-ol', 'Butyl acetate'],
+    right: 0,
     why: 'Butanal is an aldehyde, with an H on its carbonyl carbon, so it is easily oxidized and reduces Ag⁺ to silver. The others have no such H.',
   },
   {

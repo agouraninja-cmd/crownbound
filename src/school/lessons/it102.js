@@ -41,8 +41,8 @@ export const LESSONS = [
           lines: [
             'header: who it is from, who it is for, its number',
             'payload: a piece of your data',
-            'On Ethernet, a packet carries up to about 1,500 bytes',
-            'A 4,500-byte file: about 3 packets, plus headers',
+            'On Ethernet, a packet is at most about 1,500 bytes',
+            'A 4,000-byte file: 3 packets, each with its own header',
           ],
         },
       },
@@ -50,7 +50,7 @@ export const LESSONS = [
       { say: 'The pieces may even take different routes. At the far end, the sequence numbers put them back in order.' },
       {
         check: {
-          ask: 'A video call drops one packet out of thousands. What does a packet-based network let the sender do?',
+          ask: 'A file download loses one packet out of thousands. What does a packet-based network let the sender do?',
           replies: ['Resend only that packet', 'Restart the whole call from the beginning', 'Nothing; the file is ruined'],
           right: 0,
           why: 'Each packet is numbered and travels on its own. The missing number is noticed, and only that one piece is sent again.',
@@ -102,7 +102,7 @@ export const LESSONS = [
             },
             {
               do: 'Add the IP header',
-              see: 'Your laptop’s IP address goes in as the source and the server’s as the destination. These two stay the same all the way across the internet.',
+              see: 'Your laptop’s IP address goes in as the source and the server’s as the destination. Routers do not change them. (One exception, NAT, comes in lesson 2.)',
             },
             {
               do: 'Add the Ethernet frame',
@@ -183,7 +183,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find your own IP and MAC address, and name the layer of each',
-      how: 'On Windows, open Command Prompt and type ipconfig /all. On a Mac, open Terminal and type ifconfig (or look in Network settings). Write down your IPv4 address and your physical (MAC) address, and note which layer of the TCP/IP model each belongs to. Then open any web page and write down its port from the address bar: https is 443.',
+      how: 'On Windows, open Command Prompt and type ipconfig /all. On a Mac, open Terminal and type ifconfig (or look in Network settings). Write down your IPv4 address and your physical (MAC) address, and note which layer of the TCP/IP model each belongs to. Then open any web page: if its address starts with https, it uses port 443.',
     },
   },
 
@@ -286,13 +286,13 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which network is this host on?',
-          prompt: 'A laptop has the address `192.168.1.100/26`. What is its network address? Type it like 10.0.0.0.',
-          answer: '192.168.1.64',
+          prompt: 'A laptop has the address `10.4.3.77/26`. What is its network address? Type it like 10.0.0.0.',
+          answer: '10.4.3.64',
           hints: [
             'A /26 splits the last octet into blocks of 64: 0, 64, 128, 192.',
-            '100 falls between 64 and 128. The network address is where its block begins.',
+            '77 falls between 64 and 128. The network address is where its block begins.',
           ],
-          solution: 'Blocks of 64 start at 0, 64, 128, 192. The number 100 is in the block that starts at 64 (64 to 127). The network address is 192.168.1.64.',
+          solution: 'Blocks of 64 start at 0, 64, 128, 192. The number 77 is in the block that starts at 64 (64 to 127). The network address is 10.4.3.64.',
           after: 'That is subnet math with no calculator. Practice makes it quick.',
         },
       },
@@ -320,7 +320,7 @@ export const LESSONS = [
             },
             {
               do: 'Clear the gateway setting and try again',
-              see: 'Laptop A still reaches the printer but the server pings time out. Without a gateway, nothing outside its own subnet can be reached.',
+              see: 'Laptop A still reaches the printer, but pings to the server fail at once with an unreachable error. Without a gateway, nothing outside its own subnet can be reached.',
             },
             {
               do: 'Change laptop A’s mask to /25',
@@ -554,7 +554,7 @@ export const LESSONS = [
       { term: 'DHCP', means: 'the service that leases an IP address and settings to a device' },
       { term: 'lease', means: 'the time a DHCP-assigned address is yours before it must be renewed' },
       { term: 'DNS', means: 'the service that turns names into IP addresses' },
-      { term: 'TTL', means: 'how long, in seconds, a DNS answer may be cached' },
+      { term: 'TTL (DNS)', means: 'how long, in seconds, a DNS answer may be cached' },
     ],
     homework: {
       deed: 'Look at your home Wi-Fi and DNS settings and write them down',
@@ -639,6 +639,30 @@ export const LESSONS = [
         },
       },
       {
+        say: 'Traceroute shows the path hop by hop. Its packets carry a small TTL, time to live, that each router lowers by one.',
+        board: {
+          title: 'tracert example.com (Windows)',
+          lines: [
+            '1   1 ms   192.168.1.1   (your router)',
+            '2   9 ms   10.20.0.1     (your provider)',
+            '3   * * *  Request timed out',
+            '4  12 ms   203.0.113.9',
+            'On Mac and Linux the command is traceroute',
+          ],
+        },
+      },
+      { say: 'A router that lowers it to zero drops the packet and reports back. That is how each hop is found. A star means no reply.' },
+      { say: 'A lone star means little: many routers are set not to answer. Worry when the trace dies at one hop for good.' },
+      { say: 'And nslookup asks DNS directly. Give it a name and it shows the resolver it used and the addresses it got back. Try another resolver to compare.' },
+      {
+        check: {
+          ask: 'A traceroute shows one hop of * * * and the trace then continues normally. What is the best reading?',
+          replies: ['That router is broken', 'It probably just does not answer these packets; the path works', 'Your DNS is down'],
+          right: 1,
+          why: 'The traffic got past it: later hops answered. Plenty of routers ignore probes. Worry only when everything after a hop is silent too.',
+        },
+      },
+      {
         lab: {
           title: 'Three complaints, one ladder',
           at: 2,
@@ -646,7 +670,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Ticket 1: ping the gateway',
-              see: 'Ping 127.0.0.1 works. Ping the machine’s own IP works. Ping the gateway: "Destination host unreachable". Its address starts with 169.254.',
+              see: 'Ping 127.0.0.1 works. Ping the machine’s own IP works. Ping the gateway: "Destination host unreachable". The machine’s own address starts with 169.254.',
             },
             {
               do: 'Read what 169.254 means',
@@ -676,30 +700,6 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Traceroute shows the path hop by hop. Its packets carry a small TTL, time to live, that each router lowers by one.',
-        board: {
-          title: 'tracert example.com (Windows)',
-          lines: [
-            '1   1 ms   192.168.1.1   (your router)',
-            '2   9 ms   10.20.0.1     (your provider)',
-            '3   * * *  Request timed out',
-            '4  12 ms   203.0.113.9',
-            'On Mac and Linux the command is traceroute',
-          ],
-        },
-      },
-      { say: 'A router that lowers it to zero reports back, and that is how each hop is found. A star means no reply from a hop.' },
-      { say: 'A lone star means little: many routers are set not to answer. Worry when the trace dies at one hop for good.' },
-      { say: 'And nslookup asks DNS directly. Give it a name and it shows the resolver it used and the addresses it got back. Try another resolver to compare.' },
-      {
-        check: {
-          ask: 'A traceroute shows one hop of * * * and the trace then continues normally. What is the best reading?',
-          replies: ['That router is broken', 'It probably just does not answer these packets; the path works', 'Your DNS is down'],
-          right: 1,
-          why: 'The traffic got past it: later hops answered. Plenty of routers ignore probes. Worry only when everything after a hop is silent too.',
-        },
-      },
-      {
         explain: {
           ask: 'In your own words: a user says "the internet is down". What would you check first, and what does each result tell you?',
           look: ['ping', 'gateway', 'DNS', 'address'],
@@ -722,7 +722,7 @@ export const LESSONS = [
       { term: 'traceroute', means: 'a tool that lists the routers a packet crosses to reach a destination' },
       { term: 'hop', means: 'one router along a path' },
       { term: 'nslookup', means: 'a tool that asks a DNS server what address a name has' },
-      { term: 'TTL', means: 'in a packet, a counter that drops by one at each router so lost packets die out' },
+      { term: 'TTL (packet)', means: 'a counter in a packet that drops by one at each router, so lost packets die out' },
     ],
     homework: {
       deed: 'Run the ping ladder on your own connection and write the results',
@@ -736,7 +736,7 @@ export const EXAM = [
     ask: "Your laptop sends a web request across the internet, through three routers. Which address stays the same from end to end?",
     replies: ["The destination IP address", "The source MAC address", "The destination MAC address", "The Ethernet frame"],
     right: 0,
-    why: "The IP addresses stay for the whole trip. The MAC addresses and the frame are rebuilt at each router for the next hop.",
+    why: "The destination IP address stays for the whole trip. The MAC addresses and the frame are rebuilt at each router for the next hop.",
   },
   {
     ask: "A technician says \"a layer 3 device\". Which device does she mean?",

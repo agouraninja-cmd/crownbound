@@ -365,7 +365,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Japanese (romaji is fine): I eat bread', accept: ['パンを たべます', 'パンをたべます', 'pan o tabemasu', 'pan wo tabemasu'], hint: 'pan … tabemasu' } },
-      { translate: { ask: 'Write in Japanese (romaji is fine): I go to school', accept: ['がっこうに いきます', 'がっこうにいきます', 'gakkō ni ikimasu', 'gakkou ni ikimasu'], hint: 'gakkō … ikimasu' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): I go to school', accept: ['がっこうに いきます', 'がっこうへ いきます', 'gakkō ni ikimasu', 'gakkou ni ikimasu', 'gakkō e ikimasu', 'gakkou e ikimasu'], hint: 'gakkō … ikimasu' } },
       { translate: { ask: 'Write in Japanese (romaji is fine): I don’t drink coffee', accept: ['コーヒーを のみません', 'コーヒーをのみません', 'kōhī o nomimasen', 'kohi o nomimasen', 'kohii o nomimasen', 'koohii o nomimasen', 'kōhī wo nomimasen'], hint: 'kōhī o … -masen' } },
       {
         listen: {
@@ -443,7 +443,7 @@ export const LESSONS = [
           ask: 'How do you say “4:00”?',
           replies: ['よんじ', 'しじ', 'よじ', 'ししじ'],
           right: 2,
-          why: 'Four o’clock is yoji. The hour four loses its n and its “shi”: よじ. Seven and nine are irregular too. The other hours use the plain number: sanji, goji.',
+          why: 'Four o’clock is yoji: the number yon drops its n before ji. It is never yonji or shiji. Seven and nine are irregular too. The other hours use the plain number: sanji, goji.',
         },
       },
       {
@@ -493,9 +493,9 @@ export const LESSONS = [
             {
               do: 'Set the clock to 7:30',
               ask: 'How do you say it?',
-              replies: ['ななじ はん', 'しちじ はん', 'しちじ ふん'],
+              replies: ['しじ はん', 'しちじ はん', 'しちじ ふん'],
               right: 1,
-              why: 'Seven o’clock is shichiji, and 30 minutes is han: shichiji han. Nanaji is not used for the hour.',
+              why: 'Seven o’clock is shichiji, and 30 minutes is han: shichiji han. (You will also hear nanaji, but learn shichiji first.) Shiji is not a word for seven, and ふん counts minutes, not a half hour.',
             },
             { do: 'Set it to 2:15 and add ごご', see: 'ごご にじ じゅうごふん. “Gogo niji jūgofun.” Two fifteen in the afternoon. Say it twice, keeping the beats even.' },
             {
@@ -568,8 +568,8 @@ export const LESSONS = [
           why: 'From … until is kara … made: getsuyōbi kara kinyōbi made. Ni marks a single moment, not the start of a stretch.',
         },
       },
-      { translate: { ask: 'Write in Japanese (romaji is fine): I get up at seven', accept: ['しちじに おきます', 'しちじにおきます', 'shichiji ni okimasu', 'shichiji ni okimasu.'], hint: 'shichiji … okimasu' } },
-      { translate: { ask: 'Write in Japanese (romaji is fine): It is 3:30', accept: ['さんじ はん です', 'さんじはんです', 'sanji han desu', 'sanjihan desu'], hint: 'sanji … desu' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): I get up at seven', accept: ['しちじに おきます', 'ななじに おきます', 'shichiji ni okimasu', 'nanaji ni okimasu'], hint: 'shichiji … okimasu' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): It is 3:30', accept: ['さんじ はん です', 'いま さんじ はん です', 'sanji han desu', 'ima sanji han desu'], hint: 'sanji … desu' } },
       {
         listen: {
           text: 'きょうは すいようび です',

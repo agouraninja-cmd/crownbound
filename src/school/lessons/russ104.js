@@ -55,6 +55,7 @@ export const LESSONS = [
       { say: 'Questions and answers can be tiny. Где вокзал? Там. Где ты? Здесь. Where is Mom? Мама дома. Здесь is “here” and там is “there.”' },
       { say: 'Try it with a new place. Парк, the park, becomes в парке. Рынок, the market, takes на: на рынке. Я в парке. Мы на рынке.' },
       { say: 'Notice there is no “am” in Я в магазине. Russian leaves out the present tense of “to be,” so the sentence is just I, in, shop.' },
+      { say: 'Улица, a street, is an open place, so it takes на, and -а becomes -е as usual: на улице. Где ты? Я на улице. That means I am outside.' },
       { phrase: { text: 'Я в магазине.', say: 'ya v mah-gah-ZEE-nyeh', means: 'I am in the shop.' } },
       { phrase: { text: 'Я живу в Москве.', say: 'ya zhee-VOO v mahsk-VYEH', means: 'I live in Moscow.' } },
       { speak: { text: 'Мама на работе.', say: 'MAH-mah nah rah-BOH-tyeh', means: 'Mom is at work.' } },
@@ -72,7 +73,6 @@ export const LESSONS = [
         },
       },
       { say: 'It is not always logical. You learn each place with its little word: в школе, на работе, на почте. After a while they sound right on their own.' },
-      { say: 'Do not translate “at,” “in” and “on” word for word from English. Learn each place with its own little word, в школе, на работе, as a pair.' },
       {
         check: {
           ask: 'Where is Mom? She is at work. «Мама ___.»',
@@ -147,7 +147,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write where you are right now, with в or на and the right ending.',
-          after: 'Dasha plants a flag on the map. Where? Always в or на, and the ending -е.',
+          after: 'Dasha plants a flag on the map. Where? в or на, and usually the ending -е.',
         },
       },
       { translate: { ask: 'Write in Russian: I live in Moscow.', accept: ['Я живу в Москве', 'Живу в Москве', 'ya zhivu v moskve', 'zhivu v moskve'], hint: 'Я живу + в + the prepositional of Москва.' } },
@@ -369,7 +369,7 @@ export const LESSONS = [
       { term: 'школу', means: 'to school (the accusative)', say: 'SHKOH-loo' },
       { term: 'работу', means: 'to work (the accusative)', say: 'rah-BOH-too' },
       { term: 'почту', means: 'to the post office', say: 'POHCH-too' },
-      { term: 'станцию', means: 'to the station', say: 'STAHN-tsih-yu' },
+      { term: 'станцию', means: 'to the station', say: 'STAHN-tsee-yoo' },
       { term: 'парк', means: 'park', say: 'pahrk' },
       { term: 'метро', means: 'metro', say: 'mee-TROH' },
       { term: 'домой', means: 'home, homeward', say: 'dah-MOY' },
@@ -418,7 +418,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now ехать, “to go by vehicle,” with a car, a bus, a train, a bicycle or a metro. It follows a regular pattern, and it is easy to guess.',
+        say: 'Now ехать, “to go by vehicle”: a car, a bus, a train, a bicycle, the metro. Watch the stem: the infinitive has х, but every form has д.',
         board: {
           title: 'ехать, to go by vehicle',
           lines: [
@@ -523,11 +523,11 @@ export const LESSONS = [
               why: 'Пешком is on foot, so идти: Я иду пешком.',
             },
             {
-              do: 'Pick up the metro card',
-              ask: 'Мы ___ на метро.',
+              do: 'Pick up the tram card',
+              ask: 'Мы ___ на трамвае.',
               replies: ['идём', 'едем'],
               right: 1,
-              why: 'The metro is a vehicle, and мы takes -ем: Мы едем на метро.',
+              why: 'A tram is a vehicle, and мы takes -ем: Мы едем на трамвае.',
             },
             {
               do: 'Pick up the train ticket',
@@ -549,7 +549,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: I am going by metro.', accept: ['Я еду на метро', 'Еду на метро', 'ya edu na metro', 'edu na metro', 'ya yedu na metro'], hint: 'Ехать, because the metro is a vehicle.' } },
-      { translate: { ask: 'Write in Russian: We are going to school on foot.', accept: ['Мы идём в школу пешком', 'Мы идем в школу пешком', 'Идём в школу пешком', 'my idyom v shkolu peshkom', 'my idem v shkolu peshkom', 'idem v shkolu peshkom'], hint: 'Идти, with мы. School is в школу, with the accusative.' } },
+      { translate: { ask: 'Write in Russian: We are going to school on foot.', accept: ['Мы идём в школу пешком', 'Мы идем в школу пешком', 'Идём в школу пешком', 'Мы идём пешком в школу', 'my idyom v shkolu peshkom', 'my idem v shkolu peshkom', 'my idyem v shkolu peshkom', 'idem v shkolu peshkom', 'idyom v shkolu peshkom'], hint: 'Идти, with мы. School is в школу, with the accusative.' } },
       {
         listen: {
           text: 'Один билет до Москвы, пожалуйста.',
@@ -559,7 +559,7 @@ export const LESSONS = [
           why: 'ah-DEEN bee-LYET dah mahsk-VY: билет is a ticket, до Москвы is as far as Moscow.',
         },
       },
-      { speak: { text: 'Я иду на работу пешком.', say: 'ya ee-DOO nah rah-BOH-too pyesh-KOM', means: 'I walk to work.' } },
+      { speak: { text: 'Я иду на работу пешком.', say: 'ya ee-DOO nah rah-BOH-too pyesh-KOM', means: 'I am walking to work.' } },
       {
         explain: {
           ask: 'Explain when to use идти and when to use ехать, with an example of each.',
@@ -577,7 +577,7 @@ export const LESSONS = [
       'До + the genitive says as far as: Один билет до Москвы, пожалуйста.',
     ],
     words: [
-      { term: 'идти', means: 'to go on foot', say: 'eed-TEE' },
+      { term: 'идти', means: 'to go on foot', say: 'eet-TEE' },
       { term: 'ехать', means: 'to go by vehicle', say: 'YEH-khaht' },
       { term: 'иду, идёшь, идёт', means: 'I go, you go, he goes (on foot)', say: 'ee-DOO, ee-DYOSH, ee-DYOT' },
       { term: 'еду, едешь, едет', means: 'I go, you go, he goes (by vehicle)', say: 'YEH-doo, YEH-dyesh, YEH-dyet' },
@@ -677,8 +677,8 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Следующая станция.', say: 'SLYEH-doo-yoo-shchah-yah STAHN-tsih-yah', means: 'The next station.' } },
-      { say: 'On a Moscow metro train you hear that phrase before every stop, in a recorded voice. It is the best Russian listening practice you will find.' },
+      { phrase: { text: 'Следующая станция.', say: 'SLYEH-doo-yoo-shchah-yah STAHN-tsee-yah', means: 'The next station.' } },
+      { say: 'On a Moscow metro train you hear that phrase before every stop, in a recorded voice. It is great listening practice.' },
       {
         check: {
           ask: 'Which sign tells you where to go out of a station?',
@@ -806,10 +806,10 @@ export const EXAM = [
     why: 'The post office takes на, and where takes the prepositional: на почте. На почту is where he is going.',
   },
   {
-    ask: 'You are getting on the metro. Which sentence is right?',
-    replies: ['Я еду на метро', 'Я иду на метро', 'Я еду в метро на', 'Я иду метро'],
+    ask: 'You are riding a bus. Which sentence is right?',
+    replies: ['Я еду на автобусе', 'Я иду на автобусе', 'Я еду автобусе', 'Я иду автобус'],
     right: 0,
-    why: 'The metro is a vehicle, so ехать: Я еду на метро. Метро never changes its form.',
+    why: 'A bus is a vehicle, so ехать, and the vehicle takes на and the prepositional: на автобусе.',
   },
   {
     ask: 'What does «Идите прямо, потом направо» tell you to do?',

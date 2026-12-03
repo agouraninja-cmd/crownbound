@@ -68,7 +68,7 @@ export const LESSONS = [
       },
       { say: 'Waste is real: concrete spills, forms bulge, the ground is never flat. A few percent is common for concrete; lumber and drywall run higher, near ten.' },
       {
-        say: 'Now counting. Studs are counted from the length of the wall and the spacing. Remember the fence-post rule: spaces first, then add one.',
+        say: 'Now counting. Studs are counted from the length of the wall and the spacing. Use the fence-post rule: count the spaces first, then add one.',
         board: {
           title: 'Studs in a 24 ft wall, 16 in on center',
           lines: [
@@ -159,7 +159,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Drywall for a room',
-          prompt: 'A room is 14 ft by 12 ft with 8 ft walls. Hang the walls only, using 4x8 sheets (32 SF each) and 10% waste. Ignore openings. How many whole sheets?',
+          prompt: 'A room is 14 ft by 12 ft with 8 ft walls. Hang the walls only, using 4x8 sheets (32 SF each) and 10% waste. Ignore openings. How many sheets do you order, rounded up to whole sheets?',
           answer: 15,
           unit: 'sheets',
           hints: [
@@ -259,7 +259,7 @@ export const LESSONS = [
         },
       },
       { say: 'Production rates are the soft spot of every estimate. Cost books assume average conditions. Cold, rain and hurry slow a crew. Estimators adjust.' },
-      { say: 'Equipment is owned, with an hourly cost for wear and repairs, or rented by the day, week or month. Add fuel, an operator, and hauling.' },
+      { say: 'Equipment is owned, at an hourly cost, or rented by the day, week or month. Add fuel, an operator and hauling: getting it there is mobilization.' },
       {
         say: 'With rentals, price every block that covers the time and pick the cheapest. A week often costs well under five days.',
         board: {
@@ -275,16 +275,16 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A scaffold rents at $90 a day, $270 a week or $800 a month. You need it for 10 calendar days. What is the cheapest way?',
-          replies: ['$900, ten daily rentals', 'One week plus three days: $540', 'One month: $800', 'Three weekly rentals: $810'],
+          ask: 'A scaffold rents at $90 a day, $300 a week or $800 a month. You need it for 10 calendar days. What is the cheapest way?',
+          replies: ['$900, ten daily rentals', 'One week plus three days: $570', 'One month: $800', 'Two weekly rentals: $600'],
           right: 1,
-          why: 'A week is $270 and three extra days are $270, for $540. Ten days at the daily rate is $900, and the month is $800. Three weekly rentals, $810, pay for days you do not need.',
+          why: 'A week is $300 and three extra days are $270, for $570. Ten daily rentals cost $900, a month is $800, and two weeks, $600, pay for days you do not need.',
         },
       },
       { pause: 'Questions about loaded rates and rentals? The next problem puts them together, so now is the time.' },
       { say: 'Estimators roll labor, material and equipment into one unit price, like dollars per SF of drywall. A unit price is a small estimate.' },
       {
-        say: 'Here is a unit price built up from its three parts. These prices are examples.',
+        say: 'Here is a unit price built up from its three parts. The labor line is hours per SF, the flip of SF per hour. All prices are examples.',
         board: {
           title: 'Unit price: hanging drywall, per SF (example)',
           lines: [
@@ -675,14 +675,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Add up the sheet and divide by the area',
-              ask: 'The total comes to $97 per SF. Your last similar jobs ran around $128. What is your first move?',
+              ask: 'The total, over the building’s 8,500 SF, is $97 per SF. Your last similar jobs ran from $103 to $108. What is your first move?',
               replies: ['Relax; you will win it', 'Hunt for a missing trade or quantity', 'Raise the profit'],
               right: 1,
-              why: 'A number this far under history usually means something is missing, not that you found a bargain. Look for a trade or a quantity left out.',
+              why: 'A number well under your history usually means something is missing, not that you found a bargain. Look for a trade or a quantity left out.',
             },
             {
               do: 'Go down the trades line by line',
-              see: 'The roofing line reads $0. The roofing sub’s quote was filed under a different job. Renata digs it out: $42,300. The price per SF moves up to about $102.',
+              see: 'The roofing line reads $0. The roofing sub’s quote was filed under a different job. Renata digs it out: $42,300. The price per SF moves up to about $102. Closer, and Renata keeps checking.',
             },
             {
               do: 'Read Addendum 2',

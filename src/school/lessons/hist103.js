@@ -51,10 +51,10 @@ export const LESSONS = [
         check: {
           ask: 'A textbook says the colonists settled an “empty wilderness.” What is the best historian’s reply?',
           replies: [
-            'Correct: nobody lived there before Europeans',
-            'Wrong: the land held many Native nations with farms, towns and governments',
-            'Correct: Native people only lived in the far west',
-            'Wrong: only one large Native nation lived there',
+            'The textbook is right: nobody lived there before Europeans came',
+            'The textbook is wrong: the land held many Native nations with farms, towns and governments',
+            'The textbook is right: Native people lived only in the far west',
+            'The textbook is wrong: one large Native empire ruled the whole continent',
           ],
           right: 1,
           why: 'Nations such as the Haudenosaunee and the Powhatan had towns, farms and councils. “Empty” describes who was counted, not who was there.',
@@ -344,6 +344,7 @@ export const LESSONS = [
           title: 'Counting for the House',
           prompt: 'A state in 1790 has 100,000 free people and 50,000 enslaved people. Under the three-fifths rule, how many people count toward its seats in the House?',
           answer: 130000,
+          tolerance: 0,
           unit: 'people',
           accept: ['130,000'],
           hints: [
@@ -500,7 +501,7 @@ export const LESSONS = [
           lines: [
             '1850 Fugitive Slave Act: free states must help return people',
             '1854 Kansas–Nebraska Act: settlers vote on slavery',
-            '1857 Dred Scott: Court says Black people can’t be citizens',
+            '1857 Dred Scott: slaves’ descendants can’t be citizens',
             '1859 John Brown raids Harpers Ferry',
             '1860 Lincoln elected without carrying a Southern state',
           ],
@@ -533,7 +534,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'War began in April 1861 when Confederate forces fired on Fort Sumter. Lincoln first fought to save the Union.',
+        say: 'At first Lincoln said he was fighting to save the Union, not to end slavery.',
       },
       {
         say: 'But after Antietam he issued the Emancipation Proclamation, taking effect January 1, 1863, freeing the enslaved in areas still in rebellion.',
@@ -545,9 +546,9 @@ export const LESSONS = [
         say: 'But it made the war about ending slavery too. About 180,000 Black men joined the Union army.',
       },
       {
-        say: 'At Gettysburg that November, Lincoln spoke for about two minutes. He asked the nation to a “new birth of freedom.”',
+        say: 'At Gettysburg that November, Lincoln spoke for about two minutes. He called for a “new birth of freedom.”',
       },
-      { say: 'The war ended with Lee’s surrender and Lincoln’s death days later.' },
+      { say: 'Lee surrendered in April 1865, and Lincoln was assassinated days later.' },
       {
         lab: {
           title: 'Reading the sources at the table',
@@ -771,7 +772,7 @@ export const LESSONS = [
       },
       { say: 'Reformers pushed back against the excesses.' },
       {
-        say: 'In the Progressive Era, about 1890 to 1920, laws regulated food, limited monopolies and gave women the vote. The 19th Amendment passed in 1920.',
+        say: 'In the Progressive Era, about 1890 to 1920, laws regulated food, limited monopolies and gave women the vote. The 19th Amendment was ratified in 1920.',
       },
       {
         say: 'Then the crash. After the stock market collapse of October 1929, the Great Depression took hold. By 1933 roughly one worker in four had no job.',
@@ -816,7 +817,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1954 Brown v. Board of Education ruled school segregation unconstitutional.' },
+      { say: 'In 1954 Brown v. Board of Education ruled school segregation unconstitutional, overturning “separate but equal” in public schools.' },
       {
         check: {
           ask: 'Why did Congress need a Voting Rights Act in 1965 when the 15th Amendment was already law?',
@@ -836,7 +837,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Years between the amendments',
-          prompt: 'The 15th Amendment (1870) barred racial bars to voting. The 19th (1920) gave women the vote. How many years passed between them?',
+          prompt: 'The 15th Amendment (1870) barred states from denying the vote because of race. The 19th (1920) gave women the vote. How many years passed between them?',
           answer: 50,
           unit: 'years',
           hints: [
@@ -999,10 +1000,15 @@ export const EXAM = [
     why: 'It applied to rebel-held areas, not loyal border states, and depended on Union armies. It also let Black men join the army and changed what the war was for.',
   },
   {
-    ask: 'Which Reconstruction amendment made everyone born in the U.S. a citizen with equal protection of the laws?',
-    replies: ['The 13th', 'The 15th', 'The 14th', 'The 19th'],
+    ask: 'In 1954 the Supreme Court decided Brown v. Board of Education. What did it rule?',
+    replies: [
+      'Women may vote in national elections',
+      'Enslaved people are not citizens',
+      'Racially segregated public schools are unconstitutional',
+      'States must require literacy tests for voting',
+    ],
     right: 2,
-    why: 'The 14th Amendment (1868) defined citizenship and guaranteed equal protection and due process. The 13th ended slavery; the 15th protected the vote.',
+    why: 'The Court held that separate schools for Black and white children are inherently unequal, which overturned “separate but equal” in public education and helped launch the civil rights movement.',
   },
   {
     ask: 'What best explains why Reconstruction ended in 1877?',

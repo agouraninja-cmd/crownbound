@@ -112,7 +112,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. Here is a real-looking contract: a bike, a helmet, a one-year tune-up pass. Let’s find the promises.',
           steps: [
-            { do: 'Read the contract’s three items', see: 'Bike $900, helmet $60, tune-up pass $120 for twelve months. One signature, one total: $1,080. Beatrix: “Step one done. Now find the promises.”' },
+            { do: 'Read the contract’s three items', see: 'Bike $900, helmet $60, tune-up pass $120 for twelve months. One signature, one total: $1,080. Professor Strzelecki taps the page: “Step one done. Now find the promises.”' },
             {
               do: 'Decide how many performance obligations there are',
               ask: 'The helmet and tune-ups are sold separately in the shop too. How many promises?',
@@ -250,7 +250,7 @@ export const LESSONS = [
       {
         say: 'Suppose receivables total $200,000 and experience says 4% will not be collected. The allowance should end at $8,000.',
         board: {
-          title: 'Aging by percent of receivables',
+          title: 'Percent of receivables',
           lines: [
             'Required allowance: 4% × 200,000 = $8,000',
             'Allowance now has a $1,500 credit balance',
@@ -269,7 +269,7 @@ export const LESSONS = [
             'Begin: 100 units at $10   = $1,000',
             'Buy:   200 units at $12   = $2,400',
             'Buy:   100 units at $14   = $1,400',
-            'Available: 400 units, $4,800. Sold: 250 units',
+            'Available: 400 units, $4,800. Sold 250 at month end',
           ],
         },
       },
@@ -476,6 +476,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'To record it: debit Cash 30,000, Accumulated Depreciation 18,000 and Loss 4,000. Credit Machine 52,000. Both machine accounts go to zero.' },
       {
         check: {
           ask: 'An asset costing $20,000 has $15,000 of accumulated depreciation. It is sold for $6,000. What is the result?',
@@ -654,6 +655,7 @@ export const LESSONS = [
         },
       },
       { say: 'The $2,082.64 gap is hidden interest. It is earned as time passes: year one is 10% of $9,917.36, which is $991.74.' },
+      { say: 'One real-world note: a customer note due within about a year is usually not split like this, as the effect is small. Longer terms are discounted.' },
       {
         check: {
           ask: 'You can take $10,000 now or $11,000 in a year. Your money earns 8% elsewhere. Which has the higher value today?',
@@ -666,9 +668,9 @@ export const LESSONS = [
         lab: {
           title: 'Growing and shrinking money',
           at: 0,
-          intro: 'Come over to the demonstration table. Tomas has stacked coins to show a thousand dollars growing at 6%. Let’s read the growth.',
+          intro: 'Come over to the demonstration table. I have stacked coins to show a thousand dollars growing at 6%. Let’s read the growth.',
           steps: [
-            { do: 'Read the stack after year 1', see: '$1,000 of coins plus a small new stack of $60. Total $1,060. Tomas: “Interest is just a new pile.”' },
+            { do: 'Read the stack after year 1', see: '$1,000 of coins plus a small new stack of $60. Total $1,060. Professor Strzelecki: “Interest is just a new pile.”' },
             { do: 'Read the stack after year 2', see: 'The base is now $1,060, so the new pile is $63.60, not $60. Total $1,123.60. The extra $3.60 is interest on interest.' },
             {
               do: 'Predict year 3',
@@ -791,8 +793,8 @@ export const EXAM = [
   },
   {
     ask: 'A machine costs $40,000, has a $4,000 salvage value and a 6-year life. What is straight-line depreciation per year?',
-    replies: ['$6,667', '$7,333', '$6,000', '$5,500'],
-    right: 2,
+    replies: ['$6,000', '$6,667', '$7,333', '$5,500'],
+    right: 0,
     why: 'Depreciable base = 40,000 − 4,000 = $36,000. 36,000 ÷ 6 = $6,000 a year. Using the full cost would give $6,667.',
   },
   {
@@ -808,9 +810,9 @@ export const EXAM = [
     why: '2,000 × 1.08² = 2,000 × 1.1664 = $2,332.80. Simple interest would give $2,320; compounding earns interest on interest.',
   },
   {
-    ask: 'A buyer signs a note for $15,000 due in one year with no interest, when the market rate is 10%. At what amount is the sale recorded?',
-    replies: ['$15,000', '$13,500', '$16,500', '$13,636'],
+    ask: 'A buyer signs a note for $15,000 due in two years with no interest, when the market rate is 10%. At what amount is the sale recorded?',
+    replies: ['$15,000', '$12,000', '$18,150', '$12,397'],
     right: 3,
-    why: 'Present value = 15,000 ÷ 1.10 = $13,636. The $1,364 difference is interest revenue earned over the year, not sales revenue.',
+    why: 'Present value = 15,000 ÷ 1.10² = 15,000 ÷ 1.21 = $12,397. The $2,603 difference is interest revenue earned over the two years, not sales revenue.',
   },
 ];

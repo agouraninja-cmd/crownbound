@@ -27,7 +27,7 @@ export const LESSONS = [
       },
       { say: 'Harbor Light Brewing needs money for new tanks. It sells $100,000 of five-year bonds. Each buyer lends cash and gets a stream of promises back.' },
       {
-        say: 'The bond pays two things: a fixed interest payment every six months, and the face value at maturity. The contract fixes both, forever.',
+        say: 'The bond pays two things: a fixed interest payment every six months, and the face value at maturity. The contract fixes both for the life of the bond.',
         board: {
           title: 'Harbor Light’s bonds',
           lines: [
@@ -46,7 +46,7 @@ export const LESSONS = [
           lines: [
             'Market 8% a year = 4% per half year; 10 periods',
             'PV of interest: 3,000 × 8.110896 = $24,332.69',
-            'PV of face: 100,000 × 0.675564 = $67,556.42',
+            'PV of face: 100,000 × 0.675564 = $67,556.40',
             'Price = $91,889  (a discount of $8,111)',
           ],
         },
@@ -100,10 +100,10 @@ export const LESSONS = [
         lab: {
           title: 'Moving the market rate',
           at: 0,
-          intro: 'Come over to the demonstration table. Tomas has a brass dial for the market rate. Let’s see how Harbor Light’s bond price moves with it.',
+          intro: 'Come over to the demonstration table. I have a brass dial here for the market rate. Let’s see how Harbor Light’s bond price moves with it.',
           steps: [
             { do: 'Set the dial to 6%, the stated rate', see: 'The price lands exactly on $100,000. Stated rate equals market rate, so no discount and no premium.' },
-            { do: 'Turn the dial up to 8%', see: 'The price falls to $91,889. Tomas: “Buyers want more yield, so they pay less for the same promises.”' },
+            { do: 'Turn the dial up to 8%', see: 'The price falls to $91,889. Professor Strzelecki: “Buyers want more yield, so they pay less for the same promises.”' },
             {
               do: 'Turn the dial down to 4%',
               ask: 'Before it settles, guess where the price goes.',
@@ -288,15 +288,15 @@ export const LESSONS = [
           why: 'Tax depreciation exceeds book by 20,000, so tax is deferred: 20,000 × 21% = $4,200 liability. It reverses when book depreciation catches up.',
         },
       },
-      { say: 'Not every gap reverses. Municipal bond interest is never taxed; fines are never deductible. Those are permanent differences: no deferred tax.' },
+      { say: 'Not every gap reverses. Most municipal bond interest is never taxed; fines are never deductible. Those are permanent differences: no deferred tax.' },
       { say: 'A deferred tax asset is the opposite: a deduction that arrives later. A $10,000 warranty accrued now but deductible when paid creates a $2,100 asset.' },
       {
         lab: {
           title: 'From book income to tax owed',
           at: 1,
-          intro: 'Come over to the great ledgers. Beatrix has Harbor Light’s tax workpaper open. Let’s walk from book income to the tax bill.',
+          intro: 'Come over to the great ledgers. Tomas has Harbor Light’s tax workpaper open. Let’s walk from book income to the tax bill.',
           steps: [
-            { do: 'Start with income before tax', see: 'Books say $100,000. Beatrix: “That is the number the investors see. The tax return starts from the same place and then adjusts.”' },
+            { do: 'Start with income before tax', see: 'Books say $100,000. Tomas: “That is the number the investors see. The tax return starts from the same place and then adjusts.”' },
             { do: 'Subtract the extra tax depreciation', see: 'The tax return allows $20,000 more depreciation. Taxable income falls to $80,000, and the tax bill at 21% is $16,800.' },
             {
               do: 'Compare book tax and tax paid',
@@ -448,7 +448,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two events change the number of shares without changing total equity. A stock dividend moves value between accounts; a split just divides shares.',
+        say: 'Two events add shares, not total equity. A small stock dividend is booked at market value and moves value between accounts. A split just divides.',
         board: {
           title: 'Stock dividend and split',
           lines: [
@@ -481,7 +481,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why weighted? Shares issued in April only had nine months to help earn the profit. Counting them fully would understate EPS.' },
-      { say: 'Preferred dividends come off first because preferred holders are paid before common holders. Diluted EPS adds possible new shares, like options.' },
+      { say: 'Preferred dividends come off first: they belong to preferred holders. Cumulative ones count even if not declared. Diluted EPS adds possible shares.' },
       {
         lab: {
           title: 'Reading the stock register',
@@ -662,7 +662,7 @@ export const LESSONS = [
           why: 'Profit that turned into receivables and unsold stock is not cash yet. Equipment sales, dividends and stock are not operating items.',
         },
       },
-      { say: 'One more useful figure: free cash flow, operating cash flow minus money spent on equipment. Here, 74,000 − 40,000 is $34,000 available after upkeep.' },
+      { say: 'One more figure: free cash flow, operating cash flow minus equipment spending. Here, 74,000 − 40,000 leaves $34,000.' },
       { say: 'Some deals use no cash at all, such as buying equipment by signing a note. They are listed separately as non-cash investing and financing activities.' },
       {
         lab: {
