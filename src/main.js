@@ -2655,7 +2655,12 @@ initLock({
     askNotify().then(redrawLock);
   },
 });
-setInterval(checkDeedTime, CONFIG.lock.every * 1000);
+setInterval(() => {
+  checkDeedTime();
+  // locked, and signed in to an account: the deed may be marked done on his phone at any moment,
+  // so the account is asked now and not at its half-minute (sync does nothing when signed out)
+  if (deedLock) accountSync();
+}, CONFIG.lock.every * 1000);
 document.addEventListener('visibilitychange', () => !document.hidden && checkDeedTime());
 onChange((reason) => {
   if (reason === 'quests' && deedLock) checkDeedTime(); // done (or moved) at the board: lift at once

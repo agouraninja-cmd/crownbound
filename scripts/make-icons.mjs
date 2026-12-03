@@ -2,7 +2,9 @@
 // photographed to the PNG files a phone's Home Screen wants (an iPhone takes no
 // SVG there): public/app/icon-180.png (apple-touch-icon), icon-192.png and
 // icon-512.png (the web manifest), and — when the iOS project is there — the
-// 1024px AppIcon in ios/. Run it again only if the drawing below is changed:
+// 1024px AppIcon and the launch screen's picture in ios/ (opaque PNGs: the App
+// Store takes no icon with an alpha channel). Run it again only if the drawing
+// below is changed:
 //   node scripts/make-icons.mjs        (the browser is found as the smoke suite finds it)
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -52,19 +54,37 @@ const icon = (px) => `<!doctype html><html><body style="margin:0;background:#2b2
   </g>
 </svg></body></html>`;
 
+// The launch screen (shown for the moment the app takes to open): the crown
+// alone, small, on the same dark ink — the storyboard fills the screen with the
+// picture's middle, so the crown is kept well inside it.
+const splash = (px) => `<!doctype html><html><body style="margin:0;background:#2b2014">
+<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 2732 2732">
+  <rect width="2732" height="2732" fill="#2b2014"/>
+  <g transform="translate(1366 1366) scale(0.9) translate(-256 -250)">
+    <path d="M128 330 L108 190 L184 244 L256 132 L328 244 L404 190 L384 330 Z" fill="#c9a227"/>
+    <rect x="124" y="330" width="264" height="38" rx="8" fill="#c9a227"/>
+    <circle cx="108" cy="186" r="15" fill="#c9a227"/>
+    <circle cx="256" cy="128" r="17" fill="#c9a227"/>
+    <circle cx="404" cy="186" r="15" fill="#c9a227"/>
+  </g>
+</svg></body></html>`;
+
 const OUT = [
-  ['public/app/icon-180.png', 180],
-  ['public/app/icon-192.png', 192],
-  ['public/app/icon-512.png', 512],
+  ['public/app/icon-180.png', 180, icon],
+  ['public/app/icon-192.png', 192, icon],
+  ['public/app/icon-512.png', 512, icon],
 ];
-const ios = path.join(root, 'ios/App/App/Assets.xcassets/AppIcon.appiconset');
-if (existsSync(ios)) OUT.push(['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 1024]);
+const assets = 'ios/App/App/Assets.xcassets';
+if (existsSync(path.join(root, assets))) {
+  OUT.push([`${assets}/AppIcon.appiconset/AppIcon-512@2x.png`, 1024, icon]);
+  for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) OUT.push([`${assets}/Splash.imageset/${name}`, 2732, splash]);
+}
 
 const browser = await puppeteer.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage();
-for (const [file, px] of OUT) {
+for (const [file, px, draw] of OUT) {
   await page.setViewport({ width: px, height: px, deviceScaleFactor: 1 });
-  await page.setContent(icon(px));
+  await page.setContent(draw(px));
   mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
   await page.screenshot({ path: path.join(root, file), omitBackground: false });
   console.log(`${file}  ${px}×${px}`);

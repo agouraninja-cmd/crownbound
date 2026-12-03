@@ -2467,7 +2467,9 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
-        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
+        // (no key box for the Sage: the one password box in the settings is the account's own)
+        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear]') && ![...body.querySelectorAll('input[type="password"]')].some((el) => !el.closest('[data-account]')),
+        account: !!body.querySelector('[data-account] [data-acct-go]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
         folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
@@ -2482,7 +2484,7 @@ try {
     });
     console.log('settings:', JSON.stringify(st));
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.account && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
@@ -3217,7 +3219,7 @@ try {
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('settings'));
     const tome = await page.evaluate(() => ({
-      input: !!document.querySelector('[data-sage-key], input[type="password"]'),
+      input: !!document.querySelector('[data-sage-key]') || [...document.querySelectorAll('input[type="password"]')].some((el) => !el.closest('[data-account]')),
       line: document.querySelector('[data-sage-line]')?.textContent.replace(/\s+/g, ' ') ?? '',
       stored: localStorage.getItem('crownbound_sage_key'),
     }));

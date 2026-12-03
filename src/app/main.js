@@ -369,8 +369,12 @@ function questsHtml() {
 
 // ---------- the account ----------
 
+// The server could not be reached: the phone is off the network — or the server,
+// which sleeps when nobody has called for a while, is taking its minute to wake.
+const away = () => (navigator.onLine === false ? 'No connection.' : 'Reaching the server — it can take a minute to wake.');
+
 function syncLine(st) {
-  if (st.phase === 'offline') return st.pending ? `No connection. ${st.pending} ${st.pending === 1 ? 'change is' : 'changes are'} kept on this phone and sent when it returns.` : 'No connection just now. What you see is as it last stood.';
+  if (st.phase === 'offline') return st.pending ? `${away()} ${st.pending} ${st.pending === 1 ? 'change is' : 'changes are'} kept on this phone and sent as soon as it answers.` : `${away()} What you see is as it last stood.`;
   if (st.phase === 'error') return `The server could not help (${st.note || 'no reason given'}). It will be tried again.`;
   if (st.pending) return `Sending ${st.pending} ${st.pending === 1 ? 'change' : 'changes'} to your account…`;
   return 'Everything here is in your account.';
@@ -414,7 +418,7 @@ function render() {
   const scroll = document.scrollingElement?.scrollTop ?? 0;
   const strip = $app.querySelector('[data-days]')?.scrollLeft ?? 0;
   const body = tab === 'quests' ? questsHtml() : tab === 'account' ? accountHtml() : daysHtml();
-  const offline = st.phase === 'offline' ? '<p class="offline" data-offline>No connection — changes are kept here and sent when it returns.</p>' : '';
+  const offline = st.phase === 'offline' ? `<p class="offline" data-offline>${away()} Changes are kept here and sent as soon as it answers.</p>` : '';
   $app.innerHTML = `${headHtml()}${offline}<main class="page" data-tab="${tab}">${body}</main>
     <nav class="tabs">
       <button class="${tab === 'days' ? 'chosen' : ''}" data-act="tab" data-tab="days">${ICON.days}<span>Days</span></button>
@@ -719,7 +723,7 @@ const ACTIONS = {
 
   // the account
   'sync-now'() {
-    flush().then(() => say(status().phase === 'offline' ? 'No connection just now.' : 'Up to date.'));
+    flush().then(() => say(status().phase === 'offline' ? away() : 'Up to date.'));
   },
   async 'sign-out'() {
     if (status().pending && !confirm('Some changes have not reached your account yet and would be lost. Sign out anyway?')) return;

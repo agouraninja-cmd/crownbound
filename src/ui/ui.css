@@ -481,7 +481,7 @@ body.abed #vignette {
   opacity: 0.85;
 }
 
-input[type='text'], input[type='number'], input[type='password'], textarea {
+input[type='text'], input[type='number'], input[type='password'], input[type='email'], textarea {
   font-family: inherit;
   font-size: 16px;
   color: var(--ink);
@@ -2050,6 +2050,7 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 .scribe-vow { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 4px 0; }
 
 /* ---------- Your Account (the settings; src/ui/account.js) ---------- */
+[data-account] a { color: var(--wax); text-underline-offset: 2px; } /* (ink, not a browser's blue) */
 .acct-tabs { margin: 8px 0; }
 .acct-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
 .acct-form input { flex: 1 1 200px; min-width: 0; }

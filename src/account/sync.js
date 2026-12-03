@@ -19,14 +19,23 @@
 // So when the game finds the account has moved on:
 //   - if every revision it missed came with its deeds (the phone's doing), the
 //     game simply does those deeds over on its own save — through state.js, so
-//     the HUD, the fire, the lock on a deed's time all answer at once — and
-//     then sends its own save, which is now the truth of both;
+//     the HUD, the fire, the lock on a deed's time all answer at once. With
+//     nothing unsent of its own it then stands where the account does, and
+//     sends nothing; with changes of its own it sends its save, now the truth
+//     of both;
 //   - if a whole save was written there (the game played on another computer)
 //     and this one has nothing unsent, it takes that save and loads it;
 //   - if a whole save was written there AND this one has changes of its own,
 //     neither is thrown away: the player is asked which to keep (the settings).
 // Nothing is ever merged field by field: a deed is done again by the rules, or
 // a save is taken whole.
+//
+// Two guards on that. A save in this browser that is not the one this device
+// shares with the account (begun afresh, or restored from another game's copy)
+// is never simply sent over the account's (`created`, strayed()). And the hour
+// a save was last opened does not count as a change (hashOf): every load
+// rewrites it, and two games open on one account would otherwise take each
+// other's save, load it and send it back for ever.
 //
 // The vow (state.vow) is not sent to the account unless he ticks the box in
 // the settings; a save taken from the account that has no vow leaves the vow on
