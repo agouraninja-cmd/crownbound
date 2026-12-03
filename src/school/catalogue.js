@@ -202,7 +202,7 @@ export const CLASSES = [
   },
   {
     id: 'se202', lessons: 5, code: 'SE 202', title: 'Testing & Quality', level: 'intermediate', room: 'calder', needs: ['cs101'],
-    blurb: 'How professionals know their code works: unit tests, edge cases, writing the test first, debugging with tests, and reviewing code.',
+    blurb: 'How professionals know their code works: unit tests, edge cases, writing the test first, debugging with tests, and reviewing code — with linters and formatters doing the nitpicks.',
     learn: ['Write unit tests for a function', 'Find the edge cases that break code', 'Work test-first (TDD)', 'Review someone else’s code kindly and usefully'],
     world: 'Every serious software team tests before it ships. Tests let you change code without fear, and catch bugs before customers do.',
   },
