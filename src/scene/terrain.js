@@ -1,9 +1,20 @@
 import * as THREE from 'three';
 import { pathX, LAYOUT, fieldGap, trackGap, houseGap, yardGap, doorGap, laneGap, shedGap } from './layout.js';
 import { smoothstep, fbm2, hash2 } from './meshUtils.js';
+import { grassTint } from './grass.js';
+import { hMap, hollinColour, roadX } from './hollinLand.js';
+import { HOLLIN, toMap, roadGap, VILLAGE_R, ROAD_HALF } from './realm.js';
 
-// Analytic height so gameplay code can sample the ground anywhere without raycasts.
-export function terrainHeight(x, z) {
+export { grassTint }; // (it lives in grass.js now; flora.js and others still ask for it here)
+
+// ---------- the lie of the land ----------
+// One land from Brackenley to Hollin Cross (2026-12-03): the village's clearing
+// exactly as it always was, the country along the east road, and the yard and
+// town at Hollin Cross on their own map (hollinLand.js) — blended where one
+// gives way to the next, so a man walks from one to the other on one ground.
+
+// The village: analytic, so gameplay code can sample the ground anywhere without raycasts.
+function villageHeight(x, z) {
   const hills =
     Math.sin(x * 0.055) * Math.cos(z * 0.047) * 1.7 +
     Math.sin(x * 0.021 + 1.7) * 1.3 +
@@ -18,44 +29,90 @@ export function terrainHeight(x, z) {
   return hills * clearing * path + fine;
 }
 
+// The country the road runs through: a long, low roll of the land, lumpier
+// away from the road, the road itself laid along the easy ground.
+function countryHeight(x, z, gap) {
+  const roll = (fbm2(x * 0.016 + 21.4, z * 0.016 - 8.2, 3) - 0.5) * 5.5;
+  const lumps = (fbm2(x * 0.07 - 3.1, z * 0.07 + 6.6, 2) - 0.5) * 1.1;
+  const fine = Math.sin(x * 0.6) * Math.cos(z * 0.55) * 0.06 + Math.sin(x * 1.3 + z * 0.7) * 0.045;
+  return roll * (0.25 + 0.75 * smoothstep(gap, 2.5, 13)) + lumps * (0.3 + 0.7 * smoothstep(gap, 1.8, 7)) + fine;
+}
+
+const VILLAGE_BLEND = [92, 132]; // from the village's ground to the country's, out from its middle
+const HOLLIN_BLEND = [HOLLIN.r + 2, HOLLIN.r + 38]; // ...and from the country's to Hollin Cross's
+
+// Where a spot is, as the land needs it: how far from the village's middle,
+// from Hollin Cross's, from the road, and from the walkable land.
+function where(x, z) {
+  const dv = Math.hypot(x, z);
+  const dh = Math.hypot(x - HOLLIN.x, z - HOLLIN.z);
+  const road = roadGap(x, z);
+  const walk = Math.min(dv - VILLAGE_R, road - ROAD_HALF, dh - HOLLIN.r);
+  return { dv, dh, road, walk };
+}
+
+function heightAt(x, z, w) {
+  if (w.dv < VILLAGE_BLEND[0]) return villageHeight(x, z);
+  const m = toMap(x, z);
+  if (w.dh < HOLLIN_BLEND[0]) return hMap(m.x, m.z);
+  let h = countryHeight(x, z, w.road);
+  const wH = 1 - smoothstep(w.dh, HOLLIN_BLEND[0], HOLLIN_BLEND[1]);
+  if (wH > 0) h += (hMap(m.x, m.z) - h) * wH;
+  const wV = 1 - smoothstep(w.dv, VILLAGE_BLEND[0], VILLAGE_BLEND[1]);
+  if (wV > 0) h += (villageHeight(x, z) - h) * wV;
+  return h;
+}
+
+// The ground a man walks on, anywhere in the world (in the village, exactly
+// what it always was: everything there is stood on it).
+export function terrainHeight(x, z) {
+  if (x * x + z * z < VILLAGE_BLEND[0] * VILLAGE_BLEND[0]) return villageHeight(x, z);
+  return heightAt(x, z, where(x, z));
+}
+
 export function distToPath(x, z) {
   return Math.abs(x - pathX(z));
 }
 
+// How far the hills keep back: from the walkable land, and on north out of
+// Hollin Cross from the road to the fells, which keeps a vale of its own.
+function hillGap(x, z, w) {
+  let g = w.walk;
+  if (w.dh < 260) {
+    const m = toMap(x, z);
+    // (let in gently at both ends, so the land has no step where the vale begins or ends)
+    const off = (1 - smoothstep(-m.z, HOLLIN.r - 6, HOLLIN.r + 10)) * 300 + smoothstep(w.dh, 170, 260) * 300;
+    g = Math.min(g, Math.abs(m.x - roadX(m.z)) - 7 + off);
+  }
+  return g;
+}
+
 // The land as it is DRAWN. Inside the walkable world it is exactly
-// terrainHeight; beyond it (the player is held to radius 78) the ground swells
-// into wooded hills and, at the rim, a ring of far mountains.
-export function landHeight(x, z) {
-  const h = terrainHeight(x, z);
-  const d = Math.hypot(x, z);
-  if (d < 92) return h;
-  const hills = smoothstep(d, 92, 250) * (9 + 17 * fbm2(x * 0.011 + 40.3, z * 0.011 - 7.1, 3));
-  const peaks = smoothstep(d, 300, 430) * (26 + 105 * Math.pow(fbm2(x * 0.0065 - 13.2, z * 0.0065 + 29.6, 3), 1.4));
+// terrainHeight; beyond it the ground swells into wooded hills and, far off,
+// a ring of mountains — the Grimfells. Around the village this is the land as
+// it always was (the hills keep their distance from the clearing's rim, as
+// they kept it from radius 78); along the road they stand back from its verges.
+function drawn(x, z, w) {
+  const h = heightAt(x, z, w);
+  const g = hillGap(x, z, w);
+  const hills = smoothstep(g, 14, 172) * (9 + 17 * fbm2(x * 0.011 + 40.3, z * 0.011 - 7.1, 3));
+  const peaks = smoothstep(g, 222, 352) * (26 + 105 * Math.pow(fbm2(x * 0.0065 - 13.2, z * 0.0065 + 29.6, 3), 1.4));
   return h + hills + peaks;
+}
+
+export function landHeight(x, z) {
+  if (x * x + z * z < 92 * 92) return villageHeight(x, z);
+  return drawn(x, z, where(x, z));
 }
 
 // ---------- ground colour ----------
 
-const LUSH = new THREE.Color(0x5b8c3e);
-const MEADOW = new THREE.Color(0x80a54c);
-const DRY = new THREE.Color(0xb0a95e);
-const MOSS = new THREE.Color(0x4b7538);
 const WOODS = new THREE.Color(0x47683a); // forest floor beyond the clearing
 const ROCK = new THREE.Color(0x85808c); // the far mountains
+const SNOW = new THREE.Color(0xe4e8ec); // their tops
 const DIRT = new THREE.Color(0x8c7253);
 const DIRT_DARK = new THREE.Color(0x6e5940);
 const DUST = new THREE.Color(0xa8916c); // the trodden middle of the road
-
-// Grass colour at a spot: meadow-scale patches of lush and sunny green, with
-// finer clumps gone dry or mossy. The flora grows its tufts from this too.
-export function grassTint(x, z, out) {
-  const broad = fbm2(x * 0.045 + 3.7, z * 0.045 - 1.9, 3);
-  const clump = fbm2(x * 0.21 + 31.4, z * 0.21 + 7.7, 2);
-  out.copy(LUSH).lerp(MEADOW, smoothstep(broad, 0.32, 0.68));
-  out.lerp(DRY, smoothstep(clump, 0.56, 0.86) * 0.55);
-  out.lerp(MOSS, smoothstep(clump, 0.44, 0.16) * 0.5);
-  return out;
-}
 
 // How bare the ground is here, 0 grass … 1 dirt: the path, and the worn
 // circles around the hearth, hovel, dummy, granary. Noise frays every edge.
@@ -71,23 +128,50 @@ export function dirtAmount(x, z) {
   return amt;
 }
 
+// the east road's dirt out in the country: as wide and as frayed as the village path
+function roadDirt(x, z, road) {
+  if (road > 5) return 0;
+  const fray = (fbm2(x * 0.55 + 9.1, z * 0.55 + 4.3, 2) - 0.5) * 0.9;
+  return 1 - smoothstep(road + fray, 1.8, 3.3);
+}
+
 const _dirt = new THREE.Color();
+const _hollin = new THREE.Color();
 
-function groundColor(x, z, out) {
-  const d = Math.hypot(x, z);
+function laneColour(dirt, x, z, middle, out) {
+  const grit = fbm2(x * 0.7, z * 0.7 + 50, 2);
+  _dirt.copy(DIRT).lerp(DIRT_DARK, grit * 0.8);
+  _dirt.lerp(DUST, (1 - smoothstep(middle, 0.2, 1.5)) * 0.55);
+  out.lerp(_dirt, dirt);
+}
+
+// the colour of the ground at a spot (y: its height, for the snow on the fells)
+function groundColor(x, y, z, out) {
+  const w = where(x, z);
+  const d = w.dv;
   grassTint(x, z, out);
-  // under the trees beyond the clearing, grass gives way to forest floor
-  out.lerp(WOODS, smoothstep(d, 74, 104) * 0.8);
-  if (d > 280) out.lerp(ROCK, smoothstep(d, 300, 400));
-
-  // the road fades out as it winds off into the hills
-  const dirt = dirtAmount(x, z) * (1 - smoothstep(d, 110, 160));
-  if (dirt > 0) {
-    const grit = fbm2(x * 0.7, z * 0.7 + 50, 2);
-    _dirt.copy(DIRT).lerp(DIRT_DARK, grit * 0.8);
-    _dirt.lerp(DUST, (1 - smoothstep(distToPath(x, z), 0.2, 1.5)) * 0.55);
-    out.lerp(_dirt, dirt);
+  // Hollin Cross's yard, market and street, as its own map has them
+  const wH = 1 - smoothstep(w.dh, HOLLIN_BLEND[0], HOLLIN_BLEND[1]);
+  if (wH > 0) {
+    const m = toMap(x, z);
+    out.lerp(hollinColour(m.x, m.z, _hollin), wH);
   }
+  // under the trees beyond the walkable land, grass gives way to forest floor
+  const g = hillGap(x, z, w);
+  out.lerp(WOODS, smoothstep(g, -4, 26) * 0.8);
+  if (g > 202) out.lerp(ROCK, smoothstep(g, 222, 322));
+  if (y > 110) out.lerp(SNOW, smoothstep(y, 118, 142));
+
+  // the roads: the village path (the west road fading out as it winds off
+  // into the hills), and the east road all the way to Hollin Cross's street
+  if (d < 92 || z < 0) {
+    const dirt = dirtAmount(x, z) * (1 - smoothstep(d, 110, 160));
+    if (dirt > 0) laneColour(dirt, x, z, distToPath(x, z), out);
+  } else {
+    const dirt = roadDirt(x, z, w.road) * (1 - wH);
+    if (dirt > 0) laneColour(dirt, x, z, w.road, out);
+  }
+  if (d > 74) return out;
 
   // the miller's strip: bare earth under the bed (field.js lays the ploughland
   // over it) and trodden a little way out. Kept out of dirtAmount on purpose —
@@ -125,119 +209,162 @@ function groundColor(x, z, out) {
 
 // ---------- the mesh ----------
 
-// One-unit cells across the walkable world, then cells that grow as they run
-// out to the mountains — fine where the player stands, cheap where he cannot.
-const FINE_HALF = 86;
-const AXIS = (() => {
-  const outer = [];
-  let v = FINE_HALF;
-  let step = 1.3;
-  while (v < 450) {
-    v += step;
-    outer.push(v);
-    step *= 1.28;
-  }
-  const fine = [];
-  for (let u = -FINE_HALF; u <= FINE_HALF; u++) fine.push(u);
-  return [...outer.map((o) => -o).reverse(), ...fine, ...outer];
-})();
-const N = AXIS.length;
+// The land is drawn in square tiles, each as fine as it needs to be: cells a
+// unit across wherever a man can walk or see close by (as the village's
+// ground always was), growing to coarse facets out on the far hills. Where a
+// fine tile meets a coarser one, its edge is laid along the coarse edge, so
+// the ground has no cracks. Tiles near the walkable land are kept in meshes
+// of their own, a block at a time (the camera skips the blocks it cannot
+// see); the far ones are one mesh.
+const TILE = 32;
+const X0 = -576;
+const Z0 = -576;
+const NX = 40; // tiles across: x from -576 to 704
+const NZ = 46; // ...and down: z from -576 to 896 (Hollin Cross lies out along +z)
+const BLOCK = 4; // tiles a side in one near mesh
 
-// which way each cell is cut in two — mixed, so no diagonal grain shows
-const cutFlipped = (i, j) => hash2(i * 7 + 3, j * 13 + 1) > 0.5;
-
-// grid vertex positions, built once: the fine cells are jittered sideways for
-// a hand-cut look; the outer ones stay square so surfaceHeight can find them
-let grid = null;
-function ensureGrid() {
-  if (grid) return grid;
-  const xs = new Float32Array(N * N);
-  const ys = new Float32Array(N * N);
-  const zs = new Float32Array(N * N);
-  for (let j = 0; j < N; j++) {
-    for (let i = 0; i < N; i++) {
-      let x = AXIS[i];
-      let z = AXIS[j];
-      if (Math.abs(x) < FINE_HALF && Math.abs(z) < FINE_HALF) {
-        x += (hash2(i * 3 + 11, j * 5 + 2) - 0.5) * 0.62;
-        z += (hash2(i * 9 + 4, j * 2 + 17) - 0.5) * 0.62;
-      }
-      const k = j * N + i;
-      xs[k] = x;
-      zs[k] = z;
-      ys[k] = landHeight(x, z);
+let tiles = null; // per tile: the size of its cells
+function tileCells() {
+  if (tiles) return tiles;
+  tiles = new Uint8Array(NX * NZ);
+  const half = TILE * Math.SQRT1_2;
+  for (let j = 0; j < NZ; j++) {
+    for (let i = 0; i < NX; i++) {
+      const cx = X0 + (i + 0.5) * TILE;
+      const cz = Z0 + (j + 0.5) * TILE;
+      const w = where(cx, cz);
+      const gap = w.walk - half; // the nearest the tile comes to the walkable land, near enough
+      const nearRoad = Math.min(w.road, w.dv - VILLAGE_R + 8, w.dh - HOLLIN.r + 8) - half;
+      let c;
+      if (nearRoad < 6 || gap < -6) c = 1;
+      else if (gap < 14) c = 2;
+      else if (gap < 44) c = 4;
+      else if (gap < 110) c = 8;
+      else if (gap < 230) c = 16;
+      else c = 32;
+      tiles[j * NX + i] = c;
     }
   }
-  grid = { xs, ys, zs };
-  return grid;
+  return tiles;
 }
+const cellOf = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NZ ? 0 : tileCells()[j * NX + i]);
 
-function cellOf(v) {
-  let lo = 0;
-  let hi = N - 2;
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (AXIS[mid] <= v) lo = mid;
-    else hi = mid - 1;
+// which way a cell is cut in two — mixed, so no diagonal grain shows
+const cutFlipped = (x, z) => hash2(Math.round(x * 2) + 7001, Math.round(z * 2) - 3301) > 0.5;
+
+// One tile's vertices: heights read off the land, the fine ones nudged
+// sideways for a hand-cut look (never on a tile's edge), and an edge that
+// meets a coarser tile laid along that tile's own edge.
+function tileGrid(ti, tj) {
+  const c = cellOf(ti, tj);
+  const n = TILE / c;
+  const ox = X0 + ti * TILE;
+  const oz = Z0 + tj * TILE;
+  const xs = new Float32Array((n + 1) * (n + 1));
+  const ys = new Float32Array((n + 1) * (n + 1));
+  const zs = new Float32Array((n + 1) * (n + 1));
+  const H = (x, z) => landHeight(x, z);
+  const west = cellOf(ti - 1, tj);
+  const east = cellOf(ti + 1, tj);
+  const south = cellOf(ti, tj - 1);
+  const north = cellOf(ti, tj + 1);
+  // along an edge with a coarser tile beyond it: the coarse edge's own line
+  const along = (x, z, coarse, alongX) => {
+    if (alongX) {
+      const a = Math.floor((x - ox) / coarse) * coarse + ox;
+      const k = (x - a) / coarse;
+      return H(a, z) * (1 - k) + H(a + coarse, z) * k;
+    }
+    const a = Math.floor((z - oz) / coarse) * coarse + oz;
+    const k = (z - a) / coarse;
+    return H(x, a) * (1 - k) + H(x, a + coarse) * k;
+  };
+  for (let j = 0; j <= n; j++) {
+    for (let i = 0; i <= n; i++) {
+      let x = ox + i * c;
+      let z = oz + j * c;
+      const k = j * (n + 1) + i;
+      const edgeI = i === 0 || i === n;
+      const edgeJ = j === 0 || j === n;
+      let y;
+      if (edgeI && edgeJ) {
+        y = H(x, z); // a corner: every tile that shares it reads the land itself
+      } else if (edgeI) {
+        const beyond = i === 0 ? west : east;
+        y = beyond > c ? along(x, z, beyond, false) : H(x, z);
+      } else if (edgeJ) {
+        const beyond = j === 0 ? south : north;
+        y = beyond > c ? along(x, z, beyond, true) : H(x, z);
+      } else {
+        if (c <= 2) {
+          const hx = Math.round(x);
+          const hz = Math.round(z);
+          x += (hash2(hx * 3 + 11, hz * 5 + 2) - 0.5) * 0.62 * c;
+          z += (hash2(hx * 9 + 4, hz * 2 + 17) - 0.5) * 0.62 * c;
+        }
+        y = H(x, z);
+      }
+      xs[k] = x;
+      ys[k] = y;
+      zs[k] = z;
+    }
   }
-  return lo;
+  return { n, c, xs, ys, zs };
 }
 
-// Height of the drawn ground, for planting scenery. In the fine cells that is
-// the analytic land (the mesh hugs it within centimetres); in the big outer
-// cells it is read off the actual facet, or far trees would float and sink.
+// Height of the drawn ground, for planting scenery. In the fine tiles that is
+// the analytic land (the mesh hugs it within centimetres); in the coarse ones
+// it is read off the actual facet, or far trees would float and sink.
 export function surfaceHeight(x, z) {
-  if (Math.max(Math.abs(x), Math.abs(z)) <= FINE_HALF) return landHeight(x, z);
-  const { ys } = ensureGrid();
-  const i = cellOf(x);
-  const j = cellOf(z);
-  const u = Math.min(1, Math.max(0, (x - AXIS[i]) / (AXIS[i + 1] - AXIS[i])));
-  const v = Math.min(1, Math.max(0, (z - AXIS[j]) / (AXIS[j + 1] - AXIS[j])));
-  const a = ys[j * N + i];
-  const b = ys[j * N + i + 1];
-  const c = ys[(j + 1) * N + i];
-  const d = ys[(j + 1) * N + i + 1];
-  if (cutFlipped(i, j)) {
+  const ti = Math.floor((x - X0) / TILE);
+  const tj = Math.floor((z - Z0) / TILE);
+  const c = cellOf(ti, tj);
+  if (c === 0 || c <= 2) return landHeight(x, z);
+  const ox = X0 + ti * TILE;
+  const oz = Z0 + tj * TILE;
+  const ci = Math.floor((x - ox) / c);
+  const cj = Math.floor((z - oz) / c);
+  const ax = ox + ci * c;
+  const az = oz + cj * c;
+  const u = (x - ax) / c;
+  const v = (z - az) / c;
+  const a = landHeight(ax, az);
+  const b = landHeight(ax + c, az);
+  const cc = landHeight(ax, az + c);
+  const d = landHeight(ax + c, az + c);
+  if (cutFlipped(ax + c / 2, az + c / 2)) {
     // cut a–d
-    return v >= u ? a + v * (c - a) + u * (d - c) : a + u * (b - a) + v * (d - b);
+    return v >= u ? a + v * (cc - a) + u * (d - cc) : a + u * (b - a) + v * (d - b);
   }
   // cut b–c
-  return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+  return u + v <= 1 ? a + u * (b - a) + v * (cc - a) : d + (1 - u) * (cc - d) + (1 - v) * (b - d);
 }
 
-export function buildTerrain() {
-  const { xs, ys, zs } = ensureGrid();
-  const cells = (N - 1) * (N - 1);
-  const positions = new Float32Array(cells * 18);
-  const colors = new Float32Array(cells * 18);
+// One flat colour per triangle — the faceted low-poly look — into the arrays given.
+function addTile(t, out) {
+  const { n, xs, ys, zs } = t;
   const c = new THREE.Color();
-  let o = 0;
-
-  // one flat colour per triangle — the faceted low-poly look
-  function tri(p, q, r) {
+  const tri = (p, q, r) => {
     const cx = (xs[p] + xs[q] + xs[r]) / 3;
+    const cy = (ys[p] + ys[q] + ys[r]) / 3;
     const cz = (zs[p] + zs[q] + zs[r]) / 3;
-    groundColor(cx, cz, c);
+    groundColor(cx, cy, cz, c);
     // faint per-face tonal jitter sells the facets
     const tone = 1 + (hash2(Math.round(cx * 31), Math.round(cz * 31)) - 0.5) * 0.085;
     for (const k of [p, q, r]) {
-      positions[o] = xs[k];
-      positions[o + 1] = ys[k];
-      positions[o + 2] = zs[k];
-      colors[o] = c.r * tone;
-      colors[o + 1] = c.g * tone;
-      colors[o + 2] = c.b * tone;
-      o += 3;
+      out.pos.push(xs[k], ys[k], zs[k]);
+      out.col.push(c.r * tone, c.g * tone, c.b * tone);
     }
-  }
-
-  for (let j = 0; j < N - 1; j++) {
-    for (let i = 0; i < N - 1; i++) {
-      const a = j * N + i;
+  };
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i;
       const b = a + 1;
-      const cc = a + N;
+      const cc = a + n + 1;
       const d = cc + 1;
-      if (cutFlipped(i, j)) {
+      const mx = (xs[a] + xs[d]) / 2;
+      const mz = (zs[a] + zs[d]) / 2;
+      if (cutFlipped(Math.floor(mx / t.c) * t.c + t.c / 2, Math.floor(mz / t.c) * t.c + t.c / 2)) {
         tri(a, cc, d);
         tri(a, d, b);
       } else {
@@ -246,15 +373,39 @@ export function buildTerrain() {
       }
     }
   }
+}
 
+const GROUND = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+
+function meshOf(out, name, receive) {
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
   geo.computeVertexNormals();
-
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = true;
-  mesh.name = 'terrain';
+  geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, GROUND);
+  mesh.receiveShadow = receive;
+  mesh.name = name;
   return mesh;
+}
+
+export function buildTerrain() {
+  tileCells();
+  const group = new THREE.Group();
+  group.name = 'terrain';
+  const far = { pos: [], col: [] };
+  for (let bj = 0; bj < NZ; bj += BLOCK) {
+    for (let bi = 0; bi < NX; bi += BLOCK) {
+      const near = { pos: [], col: [] };
+      for (let tj = bj; tj < Math.min(bj + BLOCK, NZ); tj++) {
+        for (let ti = bi; ti < Math.min(bi + BLOCK, NX); ti++) {
+          const c = cellOf(ti, tj);
+          addTile(tileGrid(ti, tj), c <= 2 ? near : far);
+        }
+      }
+      if (near.pos.length) group.add(meshOf(near, `terrain-${bi / BLOCK}-${bj / BLOCK}`, true));
+    }
+  }
+  group.add(meshOf(far, 'terrain-far', true));
+  return group;
 }

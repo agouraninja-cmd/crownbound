@@ -13,6 +13,7 @@ import { hourWords } from '../scene/cartday.js';
 import { LAYOUT, NORTH, pathX, fieldToWorld, FIELD } from '../scene/layout.js';
 import { makeRng } from '../scene/meshUtils.js';
 import { HOUSES } from '../scene/houses/index.js';
+import { ROAD, HOLLIN, walkGap, toWorld } from '../scene/realm.js';
 
 const INK = '#2b2014';
 const FADED = '#5a4a33';
@@ -421,11 +422,13 @@ const PLAN = 400; // the plan's frame, in its own units
 const VIEWS = {
   green: { cx: 1, cz: 3, r: 16, title: 'The Green' }, // the village's heart
   village: { cx: 0, cz: 3, r: 50, title: 'The Village' }, // every roof, the lanes and the strip
-  bounds: { cx: 0, cz: 0, r: 100, title: 'The Bounds' }, // all the walkable land and the wood's edge
+  bounds: { cx: 0, cz: 0, r: 100, title: 'The Bounds' }, // the whole clearing and the wood's edge
+  road: { cx: 70, cz: 152, r: 182, title: 'The East Road' }, // out along the road to Hollin Cross (the one world since 2026-12-03)
 };
-const WORLD_RADIUS = 78; // where the player is held (player.js)
+const WORLD_RADIUS = 78; // the village's clearing (realm.js VILLAGE_R): beyond it only the east road goes on
 
 let planView = null; // chosen per session; first open picks by where the player stands
+let planViewChosen = false; // ...until he picks one himself, it follows him out along the road
 
 function siteNotes() {
   // each neighbour's house reads its own line (src/scene/houses/<id>.js)
@@ -442,9 +445,10 @@ function siteNotes() {
     dummy: 'The training dummy — honest sweat for a little Athleticism.',
     cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
-    bounds: 'The edge of the village. Walk off it and you are on the road: north to Highstrand, any other way to Hollin Cross. Or take the roads below.',
+    bounds: 'The edge of the clearing, and the thick of the wood beyond. The east road goes on through it to Hollin Cross; walk off the north edge for the long road to Highstrand.',
     you: 'You — and the way you are facing.',
-    road: 'The road east, to Hollin Cross and on to Kingsholt.',
+    road: 'The east road — out of the clearing, through the Brackenwood and over open country to Hollin Cross. Walk it, or ride it.',
+    hollin: 'Hollin Cross — the market town at the road’s end, and the horse dealer’s yard at its north edge. The road north to Highstrand leaves past the signpost.',
     roadWest: 'The road west, over Blackmoor toward the Marches.',
   };
 }
@@ -480,6 +484,23 @@ function drawPlan(view, info) {
     <path id="m-bounds-arc" d="M${f1(PLAN / 2 - (WORLD_RADIUS + 4) * k)},${PLAN / 2}A${f1((WORLD_RADIUS + 4) * k)},${f1((WORLD_RADIUS + 4) * k)} 0 0,1 ${f1(PLAN / 2 + (WORLD_RADIUS + 4) * k)},${PLAN / 2}"/></defs>`);
   out.push(`<g clip-path="url(#m-plan-clip)">`);
 
+  // out along the east road: the wood either side of the way, the town at its end
+  if (view === 'road') {
+    out.push(`<rect width="${PLAN}" height="${PLAN}" fill="${WOOD}" opacity="0.12" data-place="bounds"/>`);
+    const rng = makeRng(2026);
+    const wood = [];
+    for (let i = 0; i < 900 && wood.length < 330; i++) {
+      const x = VIEWS.road.cx + (rng() * 2 - 1) * VIEWS.road.r * 1.4;
+      const z = VIEWS.road.cz + (rng() * 2 - 1) * VIEWS.road.r * 1.4;
+      if (walkGap(x, z) < 6) continue; // (the walkable way is open ground)
+      const [px, py] = P(x, z);
+      if (px < -8 || py < -8 || px > PLAN + 8 || py > PLAN + 8) continue;
+      wood.push({ px, py, s: 2.2 + rng() * 1.1, pointed: rng() < 0.55 });
+    }
+    wood.sort((a, b) => a.py - b.py);
+    out.push(`<g opacity="0.7">${wood.map((t) => tree(t.px, t.py, t.s, t.pointed)).join('')}</g>`);
+  }
+
   // the wood beyond the bounds
   if (view === 'bounds') {
     const R = WORLD_RADIUS * k;
@@ -511,6 +532,10 @@ function drawPlan(view, info) {
   for (let z = -130; z <= 130; z += 2) road.push(P(pathX(z), z));
   out.push(`<path d="${smooth(road)}" fill="none" stroke="#8a6a3e" stroke-width="${f1(Math.max(2.6 * k, 4))}" stroke-linecap="round" opacity="0.5" data-place="road"/>`);
   out.push(`<path d="${smooth(road)}" fill="none" stroke="#6b4a2a" stroke-width="0.8" stroke-dasharray="5 4" opacity="0.7"/>`);
+  // ...and on out of the clearing as the east road, to Hollin Cross
+  const east = ROAD.points.filter((p, i) => p[1] > 118 && i % 3 === 0).map(([x, z]) => P(x, z));
+  out.push(`<path d="${smooth(east)}" fill="none" stroke="#8a6a3e" stroke-width="${f1(Math.max(2.6 * k, 4))}" stroke-linecap="round" opacity="0.5" data-place="road"/>`);
+  out.push(`<path d="${smooth(east)}" fill="none" stroke="#6b4a2a" stroke-width="0.8" stroke-dasharray="5 4" opacity="0.7"/>`);
   const gate = fieldToWorld(0, -(FIELD.halfWidth + FIELD.margin));
   out.push(`<path d="M${pt(gate.x, gate.z)}L${pt(L.fieldTrackEnd.x, L.fieldTrackEnd.z)}" stroke="#8a6a3e" stroke-width="${f1(Math.max(1.6 * k, 2.5))}" opacity="0.4" stroke-linecap="round"/>`);
   // the lanes worn between the houses
@@ -593,13 +618,30 @@ function drawPlan(view, info) {
       label('dummy', L.dummy.x, L.dummy.z, 'Dummy', 0, 22) +
       label('cart', L.cart.x, L.cart.z, info.market ? 'Peddler' : 'peddler’s spot', 10, info.market ? -14 : -4, info.market ? 'm-name m-small' : 'm-name m-small m-faint')
     );
+  } else if (view === 'road') {
+    // Brackenley's clearing, and the town at the road's end with its yard and its road north
+    const home = P(0, 2);
+    out.push(`<circle cx="${f1(home[0])}" cy="${f1(home[1])}" r="${f1(WORLD_RADIUS * k)}" fill="none" stroke="${WAX}" stroke-width="1" stroke-dasharray="5 4" data-place="bounds"/>`);
+    out.push(`<text x="${f1(home[0])}" y="${f1(home[1] + WORLD_RADIUS * k + 14)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
+    const town = P(HOLLIN.x, HOLLIN.z);
+    const roofs = [[-12.6, -4.4], [-16, 16], [-15, 26], [-10, 36], [8, 18], [9, 30], [12, 42], [-4, 48], [6, 54]].map(([mx, mz]) => toWorld(mx, mz));
+    out.push(`<g class="m-site" data-place="hollin">${roofs.map((r) => { const [px, py] = P(r.x, r.z); return `<rect x="${f1(px - 3)}" y="${f1(py - 2.2)}" width="6" height="4.4" class="m-roof"/>`; }).join('')}
+      <circle cx="${f1(town[0])}" cy="${f1(town[1])}" r="${f1(HOLLIN.r * k + 4)}" fill="none" stroke="${WAX}" stroke-width="1.6"/></g>`);
+    const north = toWorld(-3, -60);
+    const [nx, ny] = P(north.x, north.z);
+    out.push(`<path d="M${f1(town[0])},${f1(town[1])}L${f1(nx)},${f1(ny)}" stroke="#8a6a3e" stroke-width="2.4" stroke-dasharray="4 3" opacity="0.55"/>`);
+    out.push(`<text x="${f1(town[0])}" y="${f1(town[1] - HOLLIN.r * k - 10)}" class="m-name" data-place="hollin">Hollin Cross</text>`);
+    out.push(`<text x="${f1(Math.min(nx + 8, PLAN - 60))}" y="${f1(Math.max(ny + 4, 16))}" class="m-name m-small m-faint" data-place="hollin">to Highstrand ↑</text>`);
+    const mid = ROAD.at(ROAD.length * 0.45);
+    const [mx, my] = P(mid.x, mid.z);
+    out.push(`<text x="${f1(mx + 14)}" y="${f1(my)}" class="m-name m-small" data-place="road">the east road</text>`);
   } else {
     const wide = view === 'bounds';
     if (wide) {
       const home = P(1, 3);
       // the village's name, set below its roofs
       out.push(`<text x="${f1(home[0])}" y="${f1(home[1] + 60)}" class="m-name m-home" data-place="home">${CONFIG.realm.village}</text>`);
-      out.push(`<text class="m-name m-small m-faint" data-place="bounds"><textPath href="#m-bounds-arc" startOffset="50%">as far as you can wander</textPath></text>`);
+      out.push(`<text class="m-name m-small m-faint" data-place="bounds"><textPath href="#m-bounds-arc" startOffset="50%">the edge of the clearing</textPath></text>`);
       out.push(`<circle cx="${PLAN / 2}" cy="${PLAN / 2}" r="${f1(WORLD_RADIUS * k)}" fill="none" stroke="${WAX}" stroke-width="1" stroke-dasharray="6 4" data-place="bounds"/>`);
     } else {
       // the village: only the places one looks for are named — every roof tells its own tale under the pointer
@@ -637,7 +679,7 @@ function drawPlan(view, info) {
 // ---------- the panel ----------
 
 function defaultCaption() {
-  return 'Hover over a place to read about it. The roads below take you to Hollin Cross and up to Highstrand University.';
+  return 'Hover over a place to read about it. The east road runs to Hollin Cross — walk it or ride it; the roads below take you up to Highstrand University.';
 }
 
 // "you are here", over whichever place he is in
@@ -674,19 +716,20 @@ export function renderMap(body, info) {
   if (!planView) {
     // the closest plan that holds him
     const within = (v) => Math.hypot(info.x - v.cx, info.z - v.cz) < v.r * 0.9;
-    planView = within(VIEWS.green) ? 'green' : within(VIEWS.village) ? 'village' : 'bounds';
+    planView = within(VIEWS.green) ? 'green' : within(VIEWS.village) ? 'village' : within(VIEWS.bounds) ? 'bounds' : 'road';
   }
 
   const notes = notesById();
   const at = info.travel?.at ?? 'village';
-  // away from home there is no village plan to show: where he is, and the roads, instead
+  // at the university there is no plan of home to show: where he is, and the roads, instead
+  // (at Hollin Cross, out at the east road's end, the plan opens on the road)
+  if (at === 'hollin' && !planViewChosen) planView = 'road';
   const AWAY = {
-    hollin: ['Hollin Cross', 'The horse dealer’s yard, at the north edge of the market town. The road north to the Grimfells leaves past the signpost.'],
     campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science (and Software Engineering) stands east of the Great Lawn, the Scriptorium (English and general education) west of it; the Library is behind the waterfall.'],
   };
   const paint = () => {
-    const side = at === 'village'
-      ? `<h2>${CONFIG.realm.village}</h2>
+    const side = at !== 'campus'
+      ? `<h2>${planView === 'road' ? 'The East Road' : CONFIG.realm.village}</h2>
           <div class="map-views">${Object.entries(VIEWS)
             .map(([id, v]) => `<button data-view="${id}" class="${id === planView ? 'on' : ''}">${v.title}</button>`)
             .join('')}</div>
@@ -717,6 +760,7 @@ export function renderMap(body, info) {
     body.querySelectorAll('[data-view]').forEach((b) =>
       b.addEventListener('click', () => {
         planView = b.dataset.view;
+        planViewChosen = true;
         paint();
       })
     );

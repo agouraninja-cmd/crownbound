@@ -1,6 +1,7 @@
 // The Hollin Cross bench (a dev tool, not part of the game): the horse dealer's
-// yard built whole under its own sky, the player's figure stood where he
-// arrives for scale, and one view of it rendered.
+// yard as it stands in the one world (the whole world built, the village's folk
+// kept in), the player's figure stood where he arrives for scale, and one view
+// of it rendered.
 //   hollin.html?view=overview   from over the market place, up the yard (also: spawn · stable · paddock ·
 //                                dealer · signpost · town · top, the plan from straight above)
 //   &hour=21                     the hour the sky keeps (default 13)
@@ -144,12 +145,21 @@ async function horseBench() {
 
 // ---------- the place ----------
 async function placeBench() {
-  const where = '../../src/scene/hollin.js'; // (not looked for until a view of the place is asked)
-  const { buildHollin } = await import(/* @vite-ignore */ where);
+  // Hollin Cross is built into the one world since The East Road: the whole world is built (the village's folk
+  // kept indoors) and the town looked at where it lies, at the far end of the east road
+  const [{ buildWorld }, { terrainHeight }, { HOLLIN }] = await Promise.all(
+    ['../../src/scene/world.js', '../../src/scene/terrain.js', '../../src/scene/realm.js'].map((m) => import(/* @vite-ignore */ m)),
+  );
+  const scene = new THREE.Scene();
   const t0 = performance.now();
-  const place = buildHollin({ clock });
-  report.buildMs = Math.round(performance.now() - t0);
-  const { scene, spawn, bound, spots, colliders, marks } = place;
+  const world = buildWorld(scene, 'clock', clock, clock, { village: 'in', flaxwife: 'in', clerkwife: 'in', thatcher: 'in', miller: 'out' });
+  report.buildMs = Math.round(performance.now() - t0); // (the whole world's, not the town's alone)
+  const place = world.hollin;
+  place.scene = place.root; // what is the town's own (its triangles, its parts)
+  place.groundAt = (x, z) => terrainHeight(x, z);
+  place.bound = { x: HOLLIN.x, z: HOLLIN.z, r: HOLLIN.r };
+  const { spots, colliders, marks, bound } = place;
+  const spawn = marks.spawn;
 
   // the player, where he arrives, for scale (his own triangles are left out of the count: he is not the place's)
   const man = buildPlayerMesh();
@@ -175,14 +185,17 @@ async function placeBench() {
   const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 1000);
   // a few seconds of life, so the horses and the dealer are caught mid-idle, not all at their first frame
   const t = parseFloat(q.get('t') ?? '3');
-  for (let s = 0; s < t; s += 0.05) place.update(0.05, player, camera);
+  for (let s = 0; s < t; s += 0.05) {
+    place.update(0.05, player);
+    world.sky.update(0.05, player, camera);
+  }
 
   report.colliders = colliders.length;
   report.spots = spots.map((s) => ({ id: s.id, x: +s.x.toFixed(2), z: +s.z.toFixed(2), fromCentre: +Math.hypot(s.x - bound.x, s.z - bound.z).toFixed(2) }));
   report.spotsOutside = spots.filter((s) => Math.hypot(s.x - bound.x, s.z - bound.z) > bound.r).map((s) => s.id);
   report.spawn = spawn;
   report.bound = bound;
-  report.sceneTriangles = countTriangles(scene, (o) => o.renderOrder <= -9 || o.name === 'clouds' || isPlayer(o));
+  report.sceneTriangles = countTriangles(place.root);
   report.horses = place.horses.length;
   // where the triangles are: each named piece of the place, the horses and the dealer
   const parts = {};
@@ -198,8 +211,8 @@ async function placeBench() {
   report.parts = parts;
   // the steepest the walkable ground gets
   let steep = 0;
-  for (let x = -bound.r; x <= bound.r; x += 0.5) {
-    for (let z = -bound.r; z <= bound.r; z += 0.5) {
+  for (let x = bound.x - bound.r; x <= bound.x + bound.r; x += 0.5) {
+    for (let z = bound.z - bound.r; z <= bound.z + bound.r; z += 0.5) {
       if (Math.hypot(x - bound.x, z - bound.z) > bound.r) continue;
       const s = Math.hypot(place.groundAt(x + 0.25, z) - place.groundAt(x - 0.25, z), place.groundAt(x, z + 0.25) - place.groundAt(x, z - 0.25)) / 0.5;
       steep = Math.max(steep, s);
@@ -244,7 +257,8 @@ async function placeBench() {
   if (view === 'top') camera.up.set(Math.sin(marks.spawn.facing), 0, Math.cos(marks.spawn.facing)); // north at the top
   camera.lookAt(look);
   camera.updateProjectionMatrix();
-  place.update(0.001, player, camera);
+  place.update(0.001, player);
+  world.sky.update(0.001, player, camera);
   renderer.info.autoReset = true;
   // once without the player's figure (what the place itself costs), then the picture
   man.group.visible = false;

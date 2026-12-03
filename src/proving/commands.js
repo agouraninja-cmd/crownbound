@@ -19,6 +19,7 @@
 // editing by hand where one exists — then the command tests the real rule.
 import { CONFIG, rankForTotalLevels } from '../state/config.js';
 import { LAYOUT } from '../scene/layout.js';
+import { ROAD } from '../scene/realm.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr } from '../state/dates.js';
 import {
   getState, commit, wipeSave, copyTrueSave, STAT_NAMES, addXp, totalLevels,
@@ -154,6 +155,11 @@ function places(world) {
     clerk: (() => { const d = world.exchequer.clerk.places.DOORSTEP; const o = world.exchequer.clerk.places.door; return { x: d.x + Math.sin(o.facing) * 2.5, z: d.z + Math.cos(o.facing) * 2.5 }; })(), // before the clerk's door, the wayside house
     // …and before the door of any of the other houses, by the house's name (reeve, potter, dairy, …)
     ...Object.fromEntries(world.householders.map((h) => [h.spec.id, h.doorFront(4.5)])),
+    // out along the east road (the one world since 2026-12-03) and at Hollin Cross
+    road: (() => { const p = ROAD.at(ROAD.length * 0.5); return { x: p.x, z: p.z }; })(), // halfway along the east road
+    hollin: world.hollin.marks.spawn, // the street at the town's north end
+    dealer: { x: world.hollin.dealer.x + Math.sin(world.hollin.dealer.facing) * 1.9, z: world.hollin.dealer.z + Math.cos(world.hollin.dealer.facing) * 1.9 }, // before the horse dealer, at his gate
+    signpost: world.hollin.marks.northRoad, // the road north out of Hollin Cross, toward Highstrand
   };
 }
 
@@ -408,10 +414,12 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench), horse (beside his own), road (halfway to Hollin Cross), hollin, dealer, signpost — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
-      if (game.place?.() && game.place() !== 'village') fail('“tp” goes about Brackenley. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
+      if (game.place?.() === 'campus') fail('“tp” goes about Brackenley, the east road and Hollin Cross. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = places(game.world);
+      const steed = game.steed?.();
+      if (steed) all.horse = { x: steed.x + Math.cos(steed.facing) * 1.2, z: steed.z - Math.sin(steed.facing) * 1.2 }; // at her near side
       const place = (word ?? '').toLowerCase();
       const spot = all[place === 'neighbour' ? 'neighbor' : place]; // (either spelling)
       if (!spot) fail(`Where? ${Object.keys(all).join(', ')}.`);
@@ -729,7 +737,7 @@ export const COMMANDS = [
     name: 'go',
     group: 'The roads & Highstrand',
     usage: 'go village | hollin | campus',
-    about: 'Be somewhere else at once — Brackenley, Hollin Cross, or Highstrand University — with no journey on the map. (The Map’s roads, M, are the real way.)',
+    about: 'Be somewhere else at once — home, Hollin Cross (the same world, out along the east road: “tp hollin” does the same), or Highstrand University — with no walk or journey. (The east road, or the Map’s roads, M, are the real way.)',
     run([word], game) {
       const to = { village: 'village', home: 'village', brackenley: 'village', hollin: 'hollin', town: 'hollin', campus: 'campus', university: 'campus', highstrand: 'campus' }[(word ?? '').toLowerCase()];
       if (!to) fail('go village, go hollin, or go campus.');

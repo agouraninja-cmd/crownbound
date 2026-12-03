@@ -5,6 +5,7 @@ import { buildPlayerMesh, RIG, WEAPON_LOOKS } from './playerMesh.js';
 import { createPlayerAnimator } from './playerAnim.js';
 import { flash } from '../scene/meshUtils.js';
 import { reaches } from '../scene/floors.js';
+import { HORSE } from '../scene/horse.js';
 
 const P = CONFIG.player;
 const S = CONFIG.swim;
@@ -114,7 +115,7 @@ export function createPlayer(scene, spawn) {
     pos: m.group.position,
     vel: new THREE.Vector2(0, 0), // xz
     facing: m.group.rotation.y,
-    mode: 'normal', // normal | roll | attack | sleep | work | sit | desk | swim
+    mode: 'normal', // normal | roll | attack | sleep | work | sit | desk | swim | ride
     work: null, // while a ridge is being worked: { kind, ax, az, dx, dz, len, facing, strokes, plough, backing }
     haul: null, // the plough, while his hands are on its handles (field.js plough): it goes where he goes
     modeT: 0,
@@ -584,6 +585,21 @@ export function createPlayer(scene, spawn) {
       }
     }
     const B = player.bound;
+    if (B.clamp) {
+      // a land of more than one round (the village, the road and Hollin Cross: realm.js): it says where its edge is
+      const e = B.clamp(p);
+      if (e) {
+        p.x = e.x;
+        p.z = e.z;
+        const out = v.x * e.nx + v.y * e.nz;
+        if (out > 0) {
+          if (p === player.pos) player.atEdge = true;
+          v.x -= e.nx * out;
+          v.y -= e.nz * out;
+        }
+      }
+      return;
+    }
     const bx = p.x - B.x;
     const bz = p.z - B.z;
     const r = Math.hypot(bx, bz);
@@ -1024,7 +1040,7 @@ export function createPlayer(scene, spawn) {
   }
 
   player.takeDamage = function takeDamage(amount, srcX, srcZ) {
-    if (player.invulnerable || player.hp <= 0) return;
+    if (player.invulnerable || player.hp <= 0 || player.riding) return; // (a rat nips at the hooves of a mounted man, and gets nowhere)
     player.hp = Math.max(0, player.hp - amount);
     player.lastHurtAt = player.time;
     const dx = player.pos.x - srcX;
@@ -1044,9 +1060,264 @@ export function createPlayer(scene, spawn) {
     }
   };
 
+  // ---------- on horseback (2026-12-03) ----------
+  // He sits his horse astride (`steed`: main.js's horse in the world — its
+  // horse.js body, where it stands and which way it faces, its pace, and
+  // step(dt), which carries the body to where this leaves it). Riding, the keys
+  // steer the horse, not him: it turns toward where they point no faster than
+  // it can (CONFIG.travel.ride.turn, the slower the faster it goes), gathers
+  // pace to a canter (a movement key), a gallop (Shift) or a walk (C held),
+  // eases off when they are let go, and reins back when the way asked lies
+  // well behind it. It bumps what it meets by three circles along its length
+  // (HORSE.collide), and the land's edge stops it as it stops a man (atEdge is
+  // set as for a man). His own place is the saddle's: his hips on its seat,
+  // carried with its rise, sway and roll (horse.js `saddle`). Every pace ridden
+  // costs the stamina a pace walked does — the horse buys time, never stamina.
+  // No swing, leap or roll from the saddle, and nothing bites a mounted man.
+  const RD = CONFIG.travel.ride;
+  const HIP_UP = RIG.waist + RIG.pelvis; // his hip joints above his soles, stood tall
+  const MOUNT_TIME = 0.5; // seconds up into the saddle, or down out of it
+  const RIDE_TOLL = CONFIG.stamina.walkDrain / P.walkSpeed; // stamina a pace, ridden or walked
+  player.riding = null; // the steed he sits, while he rides
+  player.ride01 = 0; // 0 on his feet … 1 sat in the saddle (playerAnim.js)
+  let mountFrom = null; // { x, y, z } where he stood as he went up (the climb is eased from it)
+  let dismountTo = null; // { x, z } where he will stand once down, while he gets down
+  let rideClock = 0; // seconds since he went up, or since he began to get down
+  let rideColliders = [];
+  const seatAt = { x: 0, y: 0, z: 0 };
+
+  // where his hips go on the saddle now, in the world (into seatAt)
+  const LEVEL_SADDLE = { lift: 0, sway: 0, surge: 0, pitch: 0, roll: 0 }; // (a horse that tells no saddle: as he stands)
+  function saddleAt(s) {
+    const sd = s.body.saddle ?? LEVEL_SADDLE;
+    const sin = Math.sin(s.facing);
+    const cos = Math.cos(s.facing);
+    const p = s.pitch ?? 0;
+    const lz = HORSE.seat.y * Math.sin(p) + (HORSE.seat.z + sd.surge) * Math.cos(p);
+    const ly = HORSE.seat.y * Math.cos(p) - (HORSE.seat.z + sd.surge) * Math.sin(p) + sd.lift;
+    seatAt.x = s.x + sd.sway * cos + lz * sin;
+    seatAt.z = s.z - sd.sway * sin + lz * cos;
+    seatAt.y = s.y + ly - HIP_UP; // his frame's foot, under hips on the seat
+    return seatAt;
+  }
+
+  // up into the saddle, from where he stands beside it
+  player.mount = function mount(steed) {
+    if (player.mode !== 'normal' || player.airborne || player.haul || player.swimming || player.riding) return false;
+    player.route = null;
+    player.riding = steed;
+    steed.rider = player;
+    steed.speed = 0;
+    steed.turn = 0;
+    player.mode = 'ride';
+    player.modeT = 0;
+    player.vel.set(0, 0);
+    player.jumpIn = 0;
+    player.crouching = false;
+    pendingRollKey = null;
+    mountFrom = { x: player.pos.x, y: player.pos.y, z: player.pos.z };
+    dismountTo = null;
+    rideClock = 0;
+    stowWeapon('back');
+    return true;
+  };
+
+  // down out of the saddle (main.js: E, a journey, the walk home spent): he
+  // reins in first, then gets down on the near side — or the off side, if a
+  // wall stands on the near. atOnce: down where he is, no reining in, no climb
+  // (a fade covers it).
+  player.dismount = function dismount({ atOnce = false } = {}) {
+    const s = player.riding;
+    if (!s) return;
+    const spot = sideOf(s);
+    if (atOnce) {
+      leaveSaddle(spot);
+      return;
+    }
+    if (!dismountTo) {
+      dismountTo = spot;
+      rideClock = -1; // (counted from when he has reined in)
+    }
+  };
+  player.gettingDown = () => !!dismountTo;
+
+  // a spot beside the saddle where a man can stand: the near side (the horse's
+  // left, its +x) unless something is in the way there
+  function sideOf(s) {
+    const sin = Math.sin(s.facing);
+    const cos = Math.cos(s.facing);
+    const tryAt = { x: 0, y: s.y, z: 0 };
+    for (const side of [0.85, -0.85]) {
+      tryAt.x = s.x + side * cos + HORSE.seat.z * sin;
+      tryAt.z = s.z - side * sin + HORSE.seat.z * cos;
+      const x0 = tryAt.x;
+      const z0 = tryAt.z;
+      resolveCollisions(rideColliders, tryAt, RADIUS);
+      if (Math.hypot(tryAt.x - x0, tryAt.z - z0) < 0.05) return { x: x0, z: z0 };
+    }
+    return { x: tryAt.x, z: tryAt.z }; // hemmed in: as near as there is
+  }
+
+  function leaveSaddle(spot) {
+    const s = player.riding;
+    if (s) {
+      s.rider = null;
+      s.speed = 0;
+      s.turn = 0;
+    }
+    player.riding = null;
+    player.mode = 'normal';
+    player.modeT = 0;
+    player.ride01 = 0;
+    dismountTo = null;
+    mountFrom = null;
+    player.pos.set(spot.x, player.groundAt(spot.x, spot.z, player.pos.y), spot.z);
+    player.vel.set(0, 0);
+    player.vy = 0;
+    player.airborne = false;
+    anim.reset();
+  }
+
+  function updateRide(dt, camYaw, colliders) {
+    const s = player.riding;
+    rideColliders = colliders;
+    pendingRollKey = null; // a double tap in the saddle is no roll
+    player.vel.set(0, 0); // (his own legs carry him nowhere: the horse does)
+    player.slope.x = player.slope.z = 0;
+    player.crouching = false;
+    rideClock += dt;
+
+    // the keys, camera-relative as on foot
+    let ix = 0;
+    let iz = 0;
+    if (enabled && !dismountTo && rideClock > MOUNT_TIME) {
+      if (keys.has('KeyW')) iz += 1;
+      if (keys.has('KeyS')) iz -= 1;
+      if (keys.has('KeyA')) ix -= 1;
+      if (keys.has('KeyD')) ix += 1;
+    }
+    const fwdX = -Math.sin(camYaw);
+    const fwdZ = -Math.cos(camYaw);
+    const dirX = fwdX * iz - fwdZ * ix;
+    const dirZ = fwdZ * iz + fwdX * ix;
+    const len = Math.hypot(dirX, dirZ);
+    let want = 0;
+    let aim = null;
+    if (len > 0) {
+      const heading = Math.atan2(dirX, dirZ);
+      const off = turnBetween(s.facing, heading);
+      if (Math.abs(off) > 2.2 && s.speed < 1.5) {
+        want = -RD.back; // asked to go well behind him: he reins back, straight
+      } else {
+        aim = heading;
+        const gait = keys.has('KeyC') ? RD.walk : keys.has('ShiftLeft') || keys.has('ShiftRight') ? RD.gallop : RD.canter;
+        want = gait * clamp(Math.cos(off) * 1.3, 0.25, 1); // he gathers pace only as he comes round to it
+      }
+    }
+    // turning, no faster than he can at this pace
+    const facingWas = s.facing;
+    if (aim !== null) {
+      const rate = RD.turn[0] + (RD.turn[1] - RD.turn[0]) * clamp(Math.abs(s.speed) / RD.gallop, 0, 1);
+      s.facing += clamp(turnBetween(s.facing, aim), -rate * dt, rate * dt);
+    }
+    // his pace, gathered and shed
+    const gathering = Math.abs(want) > Math.abs(s.speed) && want * s.speed >= 0;
+    const rate = (gathering ? RD.accel : RD.brake) * dt;
+    s.speed += clamp(want - s.speed, -rate, rate);
+
+    // on, and out of whatever he has run into (by the circles along him)
+    const sin = Math.sin(s.facing);
+    const cos = Math.cos(s.facing);
+    const x0 = s.x;
+    const z0 = s.z;
+    s.x += sin * s.speed * dt;
+    s.z += cos * s.speed * dt;
+    const B = player.bound;
+    for (const c of HORSE.collide) {
+      probe.x = s.x + sin * c.z;
+      probe.z = s.z + cos * c.z;
+      // the land's edge met by his leading end: as a man walking into it (main.js takes it from there)
+      const leading = s.speed > 0.3 ? c.z > 0 : s.speed < -0.3 ? c.z < 0 : false;
+      if (leading && (B.clamp ? B.clamp(probe) : Math.hypot(probe.x - B.x, probe.z - B.z) > B.r)) player.atEdge = true;
+      const px = probe.x;
+      const pz = probe.z;
+      resolveCollisions(colliders, probe, c.r);
+      s.x += probe.x - px;
+      s.z += probe.z - pz;
+    }
+    // a wall takes the pace that ran into it
+    const made = dt > 0 ? ((s.x - x0) * sin + (s.z - z0) * cos) / dt : 0;
+    if (s.speed > 0 && made < s.speed) s.speed = Math.max(0, made);
+    if (s.speed < 0 && made > s.speed) s.speed = Math.min(0, made);
+    s.turn = dt > 0 ? turnBetween(facingWas, s.facing) / dt : 0;
+
+    // the ground under him, and the fall of it nose to tail
+    s.y = player.groundAt(s.x, s.z);
+    const fore = player.groundAt(s.x + sin * HORSE.hooves.front, s.z + cos * HORSE.hooves.front);
+    const hind = player.groundAt(s.x + sin * HORSE.hooves.hind, s.z + cos * HORSE.hooves.hind);
+    s.pitch = Math.atan2(hind - fore, HORSE.hooves.front - HORSE.hooves.hind);
+
+    // the ground he covers: a walker's toll for every pace of it
+    const covered = Math.hypot(s.x - x0, s.z - z0);
+    if (covered > 0) {
+      player.fatigue += covered * RIDE_TOLL;
+      if (player.fatigue >= 1) {
+        const whole = Math.floor(player.fatigue);
+        player.fatigue -= whole;
+        player.tire(whole);
+      }
+    }
+
+    s.step(dt); // the horse's body: its gait, its place
+
+    // getting down: reined in first, then down beside him
+    if (dismountTo) {
+      if (rideClock < 0) {
+        if (Math.abs(s.speed) > 0.25) rideClock = -1;
+        else rideClock = 0;
+      }
+    }
+    // where he is: in the saddle, or between it and the ground going up or down
+    const seat = saddleAt(s);
+    player.facing = s.facing;
+    let k = 1;
+    let from = null;
+    if (rideClock < MOUNT_TIME && mountFrom && !dismountTo) {
+      k = clamp(rideClock / MOUNT_TIME, 0, 1);
+      from = mountFrom;
+    } else if (dismountTo && rideClock >= 0) {
+      k = 1 - clamp(rideClock / MOUNT_TIME, 0, 1);
+      from = { x: dismountTo.x, y: player.groundAt(dismountTo.x, dismountTo.z), z: dismountTo.z };
+      if (rideClock >= MOUNT_TIME) {
+        leaveSaddle(dismountTo);
+        m.group.rotation.y = player.facing;
+        return;
+      }
+    }
+    const e = k * k * (3 - 2 * k);
+    if (from) {
+      // the climb: up and over in an arc, sat as he arrives
+      player.pos.set(from.x + (seat.x - from.x) * e, from.y + (seat.y - from.y) * e + Math.sin(Math.PI * e) * 0.25, from.z + (seat.z - from.z) * e);
+    } else {
+      player.pos.set(seat.x, seat.y, seat.z);
+    }
+    player.ride01 = e;
+    m.group.rotation.y = player.facing;
+    player.turnRate = s.turn;
+    stowWeapon('back');
+  }
+
   // (y: the height to be felt for from, where floors stand one over another —
   // omitted, the topmost there is)
   player.respawn = function respawn(x, z, y = Infinity) {
+    if (player.riding) {
+      // off the horse (a nap, a death, a journey): it stays where it stood
+      player.riding.rider = null;
+      player.riding.speed = 0;
+      player.riding = null;
+    }
+    player.ride01 = 0;
+    dismountTo = mountFrom = null;
     player.pos.set(x, player.groundAt(x, z, y), z);
     player.desk = null;
     player.desk01 = 0;
@@ -1079,6 +1350,16 @@ export function createPlayer(scene, spawn) {
       updateSleep(dt);
       anim.update(dt, player);
       return;
+    }
+
+    // in the saddle: the keys are the horse's
+    if (player.mode === 'ride') {
+      if (player.riding) {
+        updateRide(dt, camYaw, colliders);
+        anim.update(dt, player);
+        return;
+      }
+      player.mode = 'normal';
     }
 
     // sat at a desk: he keeps his chair until a movement key (or main.js) gets him up

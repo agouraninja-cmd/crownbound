@@ -224,6 +224,20 @@ export const CONFIG = {
   // Cross. Coins buy the horse — comfort, never virtue (the sacred rule).
   travel: {
     horse: { price: 150 },
+    // On horseback in the one world, Brackenley to Hollin Cross (player.js's ride
+    // mode, 2026-12-03): his pace at each gait, in units a second (a man walks 4.2
+    // and runs 6.9). The horse buys TIME, never stamina: every pace ridden costs
+    // what a pace walked costs (stamina.walkDrain / player.walkSpeed), whatever the gait.
+    ride: {
+      walk: 3.2, // C held
+      canter: 8.5, // a movement key
+      gallop: 14, // with Shift
+      back: 1.3, // reined back: a way more than ~125° behind him
+      accel: 6, // gathering pace, units a second, each second
+      brake: 10, // easing off
+      turn: [2.4, 1.0], // how fast he can be turned, rad a second, at a stand … at a gallop
+      reach: 2.2, // E at the horse from this far off (his middle)
+    },
     // seconds the journey takes, each way, on foot and riding
     seconds: {
       'village-hollin': { walk: 8, ride: 3.5 },

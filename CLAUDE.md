@@ -4,7 +4,8 @@
 A third-person, low-poly 3D medieval life RPG — set in **England, around 1250** — that is also the owner's personal goal tracker.
 The player lives in **Brackenley**, a village in a clearing of the Brackenwood — his hovel and
 twenty-four neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
-(both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom).
+(both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
+**Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
 (lifting, tennis, business, learning, saving), logs them as quests at the in-game Quest Board, and
 the character grows. Sessions are short (10–15 min daily). Honor system — no verification.
@@ -62,17 +63,21 @@ src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: wa
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
 src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and thatcher.js, a live door and a front slope new-laid a course a day: its ladders and their marks stand where he is at work, `c.today.laid`)
 src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
-src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains
+src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Hollin Cross (the village's heights exactly as they were within 92; Hollin's from hollinLand.js; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain)
+src/scene/realm.js    the land between (pure): HOLLIN (where Hollin Cross's own map lies in the world, turned) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d)), nearestOnRoad / roadGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the round about Hollin's yard — as player.js's `bound`, with clamp()), regionAt ('village' | 'road' | 'hollin')
+src/scene/hollinLand.js  Hollin Cross's map (pure): roadX (its street and the road north), where its things stand (STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN), hMap (its ground), dirtAt / hollinColour
+src/scene/grass.js    grassTint(x, z, out): the grass's colour, shared by every ground in the world and the flora on it
+src/scene/roadside.js the east road's own dressing (buildRoadside): the Brackenwood either side of the way (trees with colliders where a man can reach them), rail fences along the open country, a signpost at the village's end, a wayside cross, boulders, grass and flowers
 src/scene/daylight.js the hour of the real day: skyAt(date) — where sun and moon stand by the player's own clock (pure), + `daylight`, what unlit things read of it
 src/scene/sky.js      the sky that keeps the hour: dome, sun, moon in her phase, stars, low-poly clouds, fog, the key + fill light, the shadow box that follows the player
-src/scene/scatter.js  merged woodland: pines/oaks/birches, boulders, pebbles, and the backdrop forest beyond the walkable world
+src/scene/scatter.js  merged woodland: pines/oaks/birches, boulders, pebbles, and the backdrop forest beyond the village's clearing (kept off the east road's way: walkGap)
 src/scene/flora.js    grass tufts, meadow grass, wildflowers, ferns, bushes — no colliders, all wind-swayed
 src/scene/wind.js     the shared wind clock + the vertex-shader patch that sways foliage and grass
 src/scene/ambient.js  ambient life: smoke from the hovel's roof and the neighbours' hearths, motes in the light, birds, butterflies
 src/scene/particles.js  soft-puff particle pool (one Points draw call per pool): smoke
 src/scene/sprites.js  the canvas-drawn soft dot texture + additive glow billboards
 src/scene/structures.js  hovel (+interior, sleep ledger board, the vow candle on the pot shelf, shop upgrades), quest board, tome pedestal, charter post, exchequer booth (+ the clerk, a group of his own), granary, miller, the miller's shed (+its hinged door, SHED_DOOR), dummy mesh
-src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (east road in, west road out), her timetable, cartDay(seconds) — where she should be; hourWords
+src/scene/cartday.js  the chapwoman's day, from the clock alone (pure): her two roads (in from the south end of Hollin Cross's street down the east road, ~4 minutes' walk; out down the west road), her timetable, cartDay(seconds) — where she should be; hourWords
 src/scene/clerk.js    the clerk's day: clerkDay / clerkAbed by the clock (pure), createClerk — his walk between the Exchequer and the wayside house (a road planned once round the fixed colliders), his door, his windows dark abed
 src/scene/cart.js     the chapwoman's cart: cart + mule + chapwoman, walked along her roads by the clock (createCart): turning wheels, a walking mule, her steps to her stall
 src/scene/field.js    the miller's strip: the ploughed bed, the seven looks a ridge can wear, fence + gate + hayrick + harrow + scarecrow; draw(looks) rebuilds the crop; kick() throws earth/seed/chaff as he works; `plough` — the heavy plough, its own Group that is taken by the handles and wheeled about
@@ -81,8 +86,8 @@ src/scene/millerday.js  the miller's night: millerAbed(date) (pure: his hours, C
 src/scene/campfire.js campfire mesh, tongues of flame, sparks, smoke; scales with streak tier
 src/scene/world.js    assembles scene, exposes interactables + terrainHeight; update() drives the ambient scenery
 src/player/playerMesh.js  procedural peasant figure: a jointed rig (knees, ankles, elbows, spine) + RIG, its measurements; the hoe and sickle, hidden in the stick hand
-src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep), springs — the only thing that turns the rig
-src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), HP, stamina spend
+src/player/playerAnim.js  the body in motion: solved legs, the stride, pose layers (leap/roll/swing/field work/the plough/sleep/the saddle — RIDE), springs — the only thing that turns the rig
+src/player/player.js  movement physics (momentum, braking, air, walls, hills) + sprint/jump/crouch/dodge/attack/work state machine, the plough in hand (`haul`), on horseback (mode 'ride': mount / dismount, the horse steered, its gaits, its body bumped through the world, a walker's toll), HP, stamina spend
 src/player/camera.js  pointer-lock third-person orbit camera; the arrow keys, − and = turn, tilt and zoom it too (no mouse needed); setGaze / glideTo, the opening's two camera moves; setGuard, the eye stopped at a neighbour's wall (crowded(): so near his head that he is left undrawn); setOnLockLost, the player's own Esc (the lock lost that the game's unlock() did not let go); lock()
 src/player/pathfind.js  the walk home: grid A* around the colliders (circles, upright rects, turned rects), pockets that lead nowhere shut first, path pulled taut
 src/combat/dummy.js   training dummy wobble + diminishing Athleticism XP
@@ -127,13 +132,13 @@ src/ui/lock.js        a deed's time: the sheet over the game while an undone dee
 src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
 src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 through the game's server (motivate), kept on the deed; writtenLine, the fallback by virtue
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
-src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
+src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (four zooms: The Green, The Village, The Bounds, The East Road; every neighbour's house reads its own line)
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
 src/ui/wares.js       the wares pictured and explained: an ink-and-wash SVG per shop item + the stick, and each one's "read more" (shop + chest)
 src/ui/audio.js       WebAudio synth blips (hit, ding, squeak, page, footfall, landing, hoe/seed/sickle, the dream's bells, a knock, a door pulled to, an axe's chop and a mallet's tap)
 src/scene/floors.js   ground of more than one storey: createFloors(land) — slabs and ramps (stairs) over the land, groundAt(x, z, fromY) the highest surface no higher than his feet and a step; reaches(c, feetY), whether a collider with a height of its own (y0/y1) stops him; boxSight(boxes), the camera's guard for box walls (Highstrand)
-src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a jointed low-poly palfrey with idle life — breathing, head, ears, tail, a weight shift; HORSE, its measurements (Hollin Cross's yard, his horse at Highstrand's rail)
-src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
+src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed, onStep): a jointed low-poly palfrey, one skin, with idle life — breathing, head, ears, tail, a weight shift — and gaits (update(dt, { speed, turn }): walk, trot, canter, gallop, backing, the hooves planted — GAITS; `saddle`, where a rider's seat is carried; `stance`); HORSE, its measurements (Hollin Cross's yard, his own horse in the world, his horse at Highstrand's rail); its bench scripts/bench/gait.* and gait-node.mjs
+src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: built into the village's own scene out along the east road (buildHollin({ scene }): root, colliders, spots — the dealer, the signpost north —, dealer, horses, sight, marks, setSold, update)
 src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
 src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty-six classes, CS, SE and ENG —, MAJORS — each open one with its `degree` —, GEN_ED — ENG 101–104, general education —, PICKING, hallFor, degreeOf / programOf / isGenEd / codeRange; words only, plain node), lessons/ (one file a class, 131 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, the way to the major's hall, and general education for every major), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue: a tab a hall, and Degrees), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
 src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
@@ -258,8 +263,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   older save — no version bump). Never set in the test world.
   // Highstrand University and the roads (2026-12-02) — all optional, absent = none (no version bump):
   travel: { at: 'hollin' | 'campus' },                  // where he was when the game was left; absent = Brackenley.
-                                                        //   A load begins him there (not abed, not in the opening)
-  horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross
+                                                        //   A load begins him there (not abed, not in the opening);
+                                                        //   'hollin' since 2026-12-03: in Hollin Cross's yard, in the one
+                                                        //   world (kept as he walks in and out of the town)
+  horse: { bought, name? },                             // his horse, bought from the dealer at Hollin Cross (where she
+                                                        //   stands in the world is not saved: by the hovel at each load)
   school: {                                             // the university's register
     enrolled, major: id | null, track: 'major'|'gened', //   the counselor's choice (catalogue.js MAJORS)
     met: { counselor|<room id>: date },                 //   who has introduced themselves
@@ -2700,7 +2708,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 
 - No Wall (2026-12-03), the owner, after the roads were built: "There are still bounderies I cant
   leave brackenly", then "theres still a boundry". The edge of a place is no longer a wall: walked
-  into, it sets him on the road. What a future session must know:
+  into, it sets him on the road. (Since The East Road, the same day, the road to Hollin Cross is
+  walked, and only two edges are roads — to Highstrand; the rest hold, with a word. See there.)
+  What a future session must know:
   - player.js still holds him inside `bound`, but sets `player.atEdge` for any step in which he
     walked into it (cleared at the top of `update`). main.js `stepEdge` (called after
     `player.update` in the village and away) counts how long he presses into it, keys his own (on his
@@ -2979,6 +2989,122 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     an event (ask first).
   - Not done (ask first): a hall or professors of Software Engineering's own; a ceremony or reward for
     finishing a degree; general education beyond English; a minor or a double major.
+
+- The East Road (2026-12-03), the owner: "Expand the area you are able to walk around and explore
+  all the way to Hollin Cross so you don't teleport there anymore and you can actually use your
+  horse." Brackenley, the road and Hollin Cross are ONE world now — one scene, one sky, one land —
+  and the horse bought from Hugh is ridden in it. Highstrand University is still a place of its own,
+  reached by a journey on the Map. No rule, reward or save shape changed (`travel.at: 'hollin'` now
+  means Hollin's yard in the one world). What a future session must know:
+  - Where things lie (src/scene/realm.js, pure). Hollin Cross keeps its own map (hollinLand.js: x
+    east, z south, about its yard — everything there is still built on it) and that map is laid
+    down at `HOLLIN` (134, 294), ENE of the village, turned so its north is the world's (`TURN`,
+    from layout.js `NORTH`); `toWorld` / `toMap` / `mapToWorldFacing` go between. `ROAD` is the east
+    road as one Catmull-Rom curve (~295 long): the village path's own line out of the clearing, five
+    hand-set points through the wood and the open country, and up Hollin's street (its `roadX`) to
+    the market place. `roadGap(x, z)` (a grid near the road, a coarse table far off — it is asked
+    for every vertex of the land) and `walkGap(x, z)`: the walkable land is the clearing (r 78), a
+    way 20 either side of the road (`ROAD_HALF`), and a round of 32 about Hollin's yard. It is
+    player.js's `bound` as `REALM_BOUND = { clamp(p) }` — player.js asks a bound with `clamp` for
+    the nearest point and outward normal of its edge (`atEdge` as before); a plain circle bound
+    (the campus's) is unchanged. `regionAt(x, z)`: 'village' within 82, 'hollin' within 46 of Hollin,
+    else 'road'.
+  - The land (terrain.js). `terrainHeight` is the village's own formula, EXACTLY, within 92 of the
+    middle (the fast path; everything in the village stands on it as before), Hollin's `hMap`
+    within 34 of it, and the road's country between (a gentle swell, `countryHeight`), blended over
+    92–132 and 34–70. `landHeight` adds the hills and the far mountains back from the walkable land
+    (`hillGap`, and a vale of its own up the road north out of Hollin). The ground is drawn in
+    32-unit tiles over x −576…704 and z −576…896, fine (1–2 unit cells, jittered within) about the walkable land
+    and coarse far off, each tile's edge snapped to a coarser neighbour's so no crack opens; baked
+    into 12 near blocks (shadow-receiving) and one far mesh — 13 meshes, ~138k triangles, built in
+    ~0.5 s. Ground colour: the village's as before, the road's dust and verges (`roadDirt`), Hollin's
+    (`hollinColour`); grass everywhere from grass.js `grassTint`. The meadow was NOT re-rolled.
+  - Hollin Cross in the village's scene (hollin.js): built once at load by world.js, into `root`
+    laid at HOLLIN and turned; its ground is the world's (`terrainHeight(toWorld(...))`), its own
+    ground mesh and sky are gone; its colliders, spots ('dealer' — "talk with the horse dealer" —
+    and 'north-road', the signpost: "the road north to Highstrand") and camera guard (`sight`,
+    min'd with the village's — main.js `homeSight`) join the village's. Its colliders are added
+    AFTER world.js takes `statics` (no villager plans round them). The 'south-road' spot is gone: the
+    road south is walked. `root` is hidden beyond 260 of Hollin, its horses and the dealer beyond 180.
+  - The road's dressing (roadside.js): the Brackenwood either side (trees with colliders only where
+    a man can reach them — within the walkable land or just outside it), rail fences along the
+    corridor's edge in the open country, a signpost at the village's end, a wayside cross, boulders,
+    grass and flower drifts; scatter.js's backdrop forest keeps off the road's way (`walkGap`), its
+    old straight corridor along the path's line now following the road.
+  - The edges (main.js `stepEdge` / `edgeRoad`): the village's north edge (within 0.7 rad of north)
+    and the road north out of Hollin Cross (within 14 of the signpost) are roads to Highstrand, as
+    No Wall made them; every other edge holds, and says where the roads are (`edgeWords`, once in 25
+    s). No edge teleports him to Hollin Cross any more. The Map's roads row (M) offers only Highstrand
+    from home or Hollin, and from Highstrand both home (set down on the east road at z 70, as before)
+    and Hollin Cross (set down at its north road); `travelTo('hollin')` is refused from the one world.
+  - Where he is: `place` is 'village' (the one world) or 'campus'; `regionHere()` says 'hollin'
+    within Hollin's round, and `stepRegion` keeps `travel.at` by it once a second, so a load begins
+    him in Hollin's street (`hollin.marks.spawn`) if he left the game there. The test world's
+    `place()` is `regionHere()`; `go hollin` / `tp hollin` set him there; `tp road | dealer |
+    signpost | horse` are new.
+  - Spent far from home (beyond 72 of the middle, or riding): hurried home in a fade (the pathfind
+    grid is only ±80), and his horse, if more than 40 off, is put back by the hovel.
+  - The peddler (cartday.js): she now comes from Hollin Cross — from the south end of its street
+    down the east road, ~280 paces, setting out ~3.9 minutes before eight (it was ~1). Her road out is
+    unchanged. The `cart` scenario pins her clock nearer her pitch before quickening her feet (she
+    waits out anything more than three minutes ahead of her clock).
+  - His horse in the world (main.js "his horse, in the world"; player.js ride mode; playerAnim.js
+    RIDE). The bay mare from the end stall (`MARE`, the stall's own looks — hollin `setSold` takes her
+    out of it once he owns her). Not saved where she stands: tied along the hovel's south wall at each
+    load (`TETHER_HOME`, clear of everything by 1.5), at Hollin's rail if he begins there or has just
+    bought her (`tetherRail`: led out by the dealer's lad — the dealer's last line says so), beside him
+    after a journey home from Highstrand. Standing, she is solid (three circles, HORSE.collide) and
+    idles; E beside her ("ride Bess") walks him round to her free side and up (0.5 s, an arc into the
+    saddle). Ridden: W A S D steer her camera-relative, as on foot — she turns toward the way asked no
+    faster than `CONFIG.travel.ride.turn` (2.4 rad/s standing … 1.0 at a gallop), gathers pace only as
+    she comes round to it, canters (8.5), gallops with Shift (14), walks with C held (3.2), reins back
+    (1.3) when the way asked is more than ~125° behind her; she bumps the world by her three circles
+    (a wall takes her pace), and the land's edge is met by her leading end (atEdge, as for a man —
+    so the edges' roads work mounted). His frame sits on the saddle: hips on HORSE.seat, carried with
+    horse.js's `saddle` (lift, sway, surge, pitch, roll) and her own pitch to the ground; RIDE poses
+    him astride, feet in the stirrups, reins gathered, forward at speed; his weapon rides on his
+    back. E gets him down: reined in first, then down on her near side (the off side if that is
+    blocked). No swing, leap or roll from the saddle; nothing bites him (takeDamage refuses); no talk
+    starts (E is "get down", and the folk's hails want mode 'normal').
+  - THE SACRED RULE: coins bought the horse; she buys time, never stamina. Every pace ridden costs
+    what a pace walked does (`stamina.walkDrain / player.walkSpeed`, paid through `player.tire`) —
+    a gallop gets him there more than three times sooner for the same toll. At Highstrand there is still no
+    riding (its own horse at its rail is the journey's).
+  - Her gaits (horse.js `update(dt, { speed, turn })`; `GAITS`, one table): walk to 2.6, trot to 6,
+    canter (3-beat, left lead) to 11, gallop to 14, backing to 1.5, each blended over a band either
+    side; the stride's clock is counted off by the ground covered, so a planted hoof never slides
+    (0% at every steady speed in `scripts/bench/gait-node.mjs`; ~1.5% in a turn). Each leg is solved
+    to its hoof, the body carried on the legs that are down, leaning into a turn; she steps square
+    when she stops, and her idling comes back after ~3 s. With no motion (or speed 0) the idle is
+    bit for bit what it was, so Hollin's yard horses are unchanged. `saddle` { lift, sway (+ her
+    left), surge, pitch (+ nose down), roll (+ leaning right) } is where the seat is against where it
+    is at a stand; `stance` which hooves are down; `onStep(weight, fore)` each hoof's landing. The
+    bench: `node scripts/bench/gait-node.mjs` (plain node: slide, ground, joint speed), and
+    `node scripts/bench/gait.mjs` with vite on 5196 (a contact sheet of each gait). Known and left:
+    the gallop's hind hock folds fast mid-swing; the trot's forehand is a touch low in suspension;
+    a speed leapt to in one frame slides a hoof while the gait blends (riding ramps at `accel`).
+  - Hoofbeats: horse.js `onStep(weight, fore)` → `sfx.hoof(vol, fore)` (audio.js), as loud as she is near.
+  - The Map: a fourth zoom, The East Road (the road, the wood off it, Brackenley's clearing, Hollin
+    Cross and the road north), which the map opens on at Hollin Cross; The Bounds' circle reads "the
+    edge of the clearing". How to Play (Esc), the keys (on horseback) and CROWNBOUND-Guide.docx tell
+    of the road and the riding.
+  - Cost: views about the village measured 150–180 draw calls and 440–510k triangles (the land's
+    tiles and the roadside's near chunks are in view); on the road and at Hollin 50–65 calls and
+    140–240k. Not measured on a real GPU.
+  - Smoke: `edge` rewritten (north and Hollin's north road → Highstrand, the west, south and the
+    road's verge → none, the whole road inside the land, the west edge held with its word); new `ride`
+    (the horse by the hovel, E to mount, the road galloped to Hollin Cross with the eye kept down the
+    road, top speed, a walker's toll, the save saying Hollin, E down beside her and she solid again,
+    up again and a wall taking her pace); `university` goes to Hollin by the world, not the Map, and
+    checks the bought mare at the rail; `cart` as above.
+  - Claude's choices (the owner may revisit any): where Hollin Cross lies (~320 from the village:
+    ~25 s at a gallop, 70 on foot); the road's line; the corridor's width (20 either side); the
+    speeds; that the horse costs a walker's stamina; that she waits by the hovel at each load; the
+    bay mare from the end stall; Highstrand still a journey.
+  - Not done (ask first): Highstrand built into the same world (the Grimfells are far: the journey
+    stays), the road west to the Marches, other riders or travellers on the road, the horse fed,
+    stabled or named anew, riding at Highstrand, jumping on horseback, a cart or the plough drawn by
+    her.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -4148,6 +4274,35 @@ headlessly; everything else covered by the regression suite below.
   step (the sampling race noted under The Sage's House; it passed in the first run). Not yet seen on
   the owner's screen; the further-reading links were not fetched (no network). Details: "General
   Education and Software Engineering" under Noted decisions.
+- [x] Post-v2 — "The East Road" (2026-12-03), the owner: "Expand the area you are able to walk
+  around and explore all the way to Hollin Cross so you don't teleport there anymore and you can
+  actually use your horse." Brackenley, the east road and Hollin Cross are one world: the road
+  leaves the village past the peddler's pitch, runs through the Brackenwood (trees, a signpost, a
+  wayside cross) and over open fenced country, and comes up Hollin Cross's street to the horse
+  dealer's yard — about 320 paces, a minute and more on foot. The land is drawn finely along the
+  way and the clearing is exactly as it was. Off the road the wood holds him (with a word of where
+  the roads are); north out of the village or past Hollin's signpost is the road to Highstrand,
+  still a journey on the Map. The horse is ridden: tied by the hovel at each load (at Hollin's rail
+  when bought), E to mount, W A S D to steer her where he looks at a canter, Shift a gallop, C a
+  walk, E to get down; she walks, trots, canters and gallops with her hooves planted and hoofbeats
+  heard, bumps the world by her own body, and costs the stamina the same distance walked would.
+  The peddler now comes down the east road from Hollin Cross. The Map has a fourth zoom, The East
+  Road. No rule, reward or save shape changed. New: src/scene/realm.js, hollinLand.js, grass.js,
+  roadside.js; ride mode (player.js) and the RIDE layer (playerAnim.js); horse gaits (horse.js);
+  `sfx.hoof`; the test world's `tp road | hollin | dealer | signpost | horse`. How to Play and
+  CROWNBOUND-Guide.docx (rebuilt) tell of it. `edge` rewritten, new `ride`; `university` and `cart`
+  moved to the one world. The whole suite passes — all 44 scenarios, one at a time, nothing else
+  running (cloud container, headless Chromium, `SMOKE_WAIT=load`). `combat` first failed on its
+  stamina check, which still expected 230 from before the pool was doubled (it fails on `main` too);
+  it now reads the cap from config and passes. `ride`: 237 paces galloped to Hollin Cross in 19 s
+  at a top speed of 14.0, the toll 14.2 against a walker's 14.1, the hooves and the saddle seen to
+  move. `node scripts/bench/gait-node.mjs`: no hoof slides at any steady speed. The Hollin bench
+  (rewritten to build the whole world): no errors, 34 draw calls over the town. Not yet seen on the
+  owner's screen; the hoofbeats are untested by ear, and how the riding feels wants his hand.
+  Merged with `main` (General Education and Software Engineering): How to Play keeps both its
+  roads and its majors; `university`, `settings`, `map`, `ride` and `edge` pass on the merge, and
+  lessons-check, counselor.node.mjs, campus-node.mjs and libui.node.mjs are all good.
+  Details: "The East Road" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -4172,7 +4327,8 @@ headlessly; everything else covered by the regression suite below.
   `node scripts/bench/slate.mjs`); the campus bench (port 5183, `node scripts/bench/campus.mjs
   [view…]` → scripts/bench/campus-<view>.png; `node scripts/bench/campus-node.mjs` walks the whole
   campus in plain node — run it after moving anything on the campus); Hollin Cross's (port 5182,
-  `node scripts/bench/hollin.mjs`); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
+  `node scripts/bench/hollin.mjs` — since The East Road it builds the whole world and looks at the
+  town where it lies); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
   the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
   scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node); the
   counselor's talk (`node scripts/bench/counselor.node.mjs`, plain node — run it after touching the
@@ -4229,7 +4385,7 @@ headlessly; everything else covered by the regression suite below.
   `house` door collider open/close + the peg rack (E opens its panel, all three weapons listed, Hang up empties the hands — no swing, no stamina, saved — and Take up the cudgel puts it in hand) + chest E opens lid + panel, Esc lowers it + cot sleep/heal (mid-nap pose screenshot → scripts/smoke-sleep.png)
   + dawn-verdict clock rules + Well-Rested boon + sleep-ledger log append & panel render +
   interior screenshot · `exchequer` counter prompt + E-open + an untouched ledger's three questions (no preset chips, a goal with no name refused, a goal with no sum refused, the pace line, sealed) + coffer/figure/track shown + money put into savings from the Today card (savings, the month's saving, pledge kept, today's entry listed) + a recount leaves the month's saving + booth screenshot ·
-  `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (screenshot of her on the road → scripts/smoke-cart.png) ·
+  `cart` the chapwoman's day: her timetable (sets out under 5 min before opening, gone under 5 min after closing, the phases at 7, 7:59, 8, 13, 17:00 and 18), both roads clear of every collider by > 0.3 (cart, mule and she swept along them), open with the prompt at 13:00, nobody and nothing solid at 7:00, coming up the east road and moving at 30s past setting out with the mule's collider following, held up by him ahead of the mule and on again when he steps aside, onto her pitch and the stall opened with its toast (her feet quickened by `cart.hurry`), waiting at closing while the shop is open and packing up once it shuts, gone (nothing solid, no prompt, the packing toast with her hour), and back at once when the clock is put back to 13:00 (her clock pinned near her pitch before her feet are quickened — she waits out anything over three minutes ahead of it; screenshot of her on the road → scripts/smoke-cart.png) ·
   `market` cart presence/absence via ?market=1|0 (with ?stock=all) + prompt + every ware's picture and read-more
   (the cudgel's unfolds with its config damage and folds again; the chest's three pictures and
   a chest read-more without the buying talk checked later; shop panel →
@@ -4396,10 +4552,11 @@ headlessly; everything else covered by the regression suite below.
   save unchanged (screenshots → scripts/smoke-households-green.png, -work.png, -talk.png,
   -evening.png) ·
   `vow` the vow: the candle unlit on a blank save and offered from the floor before it, E opening the vow to be sworn (the caution about drink or pills), no words refused, sworn with three days already kept and a cost (`begun` moved back, those days kept), the count; the seven seals (three before it began, three kept, today in hand), today kept; yesterday slipped (nothing taken, the kept days still kept, its record), the slip card (its words, a trigger's hint), looked at (seen, what came before kept, the card gone); the candle lit (the shelf's flame, the HUD's minutes, the card), what came before, where and what instead (learned), the breathing; on the shelf with the panel shut and still burning; burned down by the clock (out, it passed, the word, the shelf and the HUD dark, the panel turned), lit again and given in to (a use today, today a slip not shown till the morrow); an empty plan refused, a plan tapped together, the fold left open; the pattern (late at night, when tired, the candles' tally); sleep side by side (8 h against 5 h, 3 h more) and the coin it kept (16 from two clean days at 8), put into savings (the day book's entry, `putBy`, the button gone); Agnes asking after the rest once a day (her script driven in the page: 8 put by, `putBy` 24, not asked again, the vow's words never said); rewritten to no more than 3 a week (its days kept, today's slip dropped, the stepper, the week's count), the rule of a day on a fixed week; nothing paid or written into the history, left out of a plain copy and in an asked-for one, the Scribe's box, the Charter's section, a copy restored without it keeping it; the test world's `vow` / `vow swear` / `vow kept` / `vow slip` / `tp candle` / `vow forget` with the true save unchanged (screenshots → scripts/smoke-vow.png, -slip.png, -candle.png, -shelf.png) ·
-  `university` Highstrand University and the roads (2026-12-02): the map's roads row (two places,
-  riding refused without a horse, Highstrand on the sheet, "you are here"), the walk to Hollin
-  Cross (the keys handed back, the save saying so), Hugh met and the horse bought for 150 and named
-  through his talk, the ride north, set down inside the gate, the counselor's congratulation and
+  `university` Highstrand University and the roads (2026-12-02): the map's roads row (one road from
+  home since The East Road — Highstrand — riding refused without a horse, Highstrand on the sheet,
+  "you are here"), set down in Hollin Cross's street in the one world (the region and the save
+  saying so), Hugh met and the horse bought for 150 and named
+  through his talk (the bay mare then tied at the rail), the ride north, set down inside the gate, the counselor's congratulation and
   the owner's three ways in, enrolled in Computer Science with the waymark to the hall; up the grand
   stair to the gallery (y 4.3), into the Ivy Room upstairs, onto the bridge (y 4.3) and along the
   path under it (y 0); a desk in the Lantern Room, seated, CS 101's first lesson heard through
@@ -4420,7 +4577,8 @@ headlessly; everything else covered by the regression suite below.
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
-  `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
+  `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
+  `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]
