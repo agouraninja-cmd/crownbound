@@ -211,8 +211,8 @@ async function placeBench() {
   report.parts = parts;
   // the steepest the walkable ground gets
   let steep = 0;
-  for (let x = -bound.r; x <= bound.r; x += 0.5) {
-    for (let z = -bound.r; z <= bound.r; z += 0.5) {
+  for (let x = bound.x - bound.r; x <= bound.x + bound.r; x += 0.5) {
+    for (let z = bound.z - bound.r; z <= bound.z + bound.r; z += 0.5) {
       if (Math.hypot(x - bound.x, z - bound.z) > bound.r) continue;
       const s = Math.hypot(place.groundAt(x + 0.25, z) - place.groundAt(x - 0.25, z), place.groundAt(x, z + 0.25) - place.groundAt(x, z - 0.25)) / 0.5;
       steep = Math.max(steep, s);
