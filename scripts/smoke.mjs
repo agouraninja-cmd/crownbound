@@ -6963,7 +6963,7 @@ try {
   if (scenario === 'clerkwife') {
     // The clerk's wife, Agnes: her day by the clock; on her bench shelling
     // peas; a stranger nodded to (not called); E begins the introduction, which
-    // asks his name if no one has; then her tally — what he tells her lands in
+    // never asks his name — he tells it her (only Mabel asks); then her tally — what he tells her lands in
     // the Treasury's day book, and pays nothing; a friend's visit counts what
     // is cut today; a knock brings her to the door the clerk shares; the test
     // world's `wife` commands, the true save untouched.
@@ -7085,7 +7085,9 @@ try {
     want(s.enabled && !s.visiting && s.talk === null, 'she called to him, or took his keys, of herself');
     await page.screenshot({ path: 'scripts/smoke-clerkwife-bench.png' });
 
-    // 4) the introduction: her first words, her name and her husband's, his name asked (no one has it yet)
+    // 4) the introduction: her first words, her name and her husband's — and HE tells her his name (as given
+    //    to Mabel: set here), she never asks it
+    await page.evaluate(() => (window.__game.getState().name = 'Wat'));
     await page.keyboard.press('KeyE');
     const hello = await line('hovel', 20000);
     want(hello && hello.who === 'A woman' && hello.replies?.length === 1, `her first words ${JSON.stringify(hello)}`);
@@ -7094,10 +7096,13 @@ try {
     await wait(900);
     await page.screenshot({ path: 'scripts/smoke-clerkwife-talk.png' });
     await page.keyboard.press('KeyE');
-    const asks = await line('call you');
-    want(asks && asks.who === HER && asks.asking && asks.text.includes(HUSBAND), `she did not name herself and her husband and ask his name (${JSON.stringify(asks)})`);
-    await answer('wat');
-    want(await line('Good to meet you, Wat'), 'she did not take his name');
+    const names = await line(HUSBAND);
+    want(names && names.who === HER && !names.asking && names.replies?.length === 1 && names.replies[0].includes('My name is Wat'), `she did not name herself and her husband, leaving him to tell his name (${JSON.stringify(names)})`);
+    await page.keyboard.press('KeyE');
+    want(await line('Good to meet you, Wat'), 'she did not take the name he told her');
+    want(!(await see()).talk?.asking, 'she asked for his name');
+    await page.keyboard.press('KeyE');
+    await line('big ledger');
     s = await see();
     want(s.name === 'Wat' && s.folk?.clerkwife?.met && s.deed?.type === 'meeting' && s.deed.questText.includes(HER), `not met and named ${JSON.stringify({ name: s.name, folk: s.folk, deed: s.deed })}`);
     await page.keyboard.press('KeyE');

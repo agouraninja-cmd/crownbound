@@ -5837,6 +5837,16 @@ headlessly; everything else covered by the regression suite below.
   Seen in the smoke suite's still of the talk, not yet on the owner's screen. Details under "The
   Thatcher".
 
+- [x] Fix — "Only Mabel Asks" (2026-11-30, carried onto main 2026-12-02), the owner: "From now on
+  the only charecter that asks your name in the villege is malbel ... i would tell agnes my name is
+  jacob." Agnes no longer asks a name or shows a name box: after she names herself and Walter, his
+  reply tells his own ("Good to meet you, Agnes. My name is Jacob."), and she greets him by it
+  (as Mabel's new neighbor, if Mabel has met him); with no name yet he only says "Good to meet you"
+  and is met without one. (Roger's half of the same request landed separately as "Face to Face".)
+  The commit was made on Nov 30 but never pushed; it was re-applied to the current code. Charter
+  (rules.js), build-guide.py and the `clerkwife` scenario say so. A neighbor added later should do
+  the same: ask no name, let the reply tell it. No rule or save change.
+
 - [x] Post-v1 — "Quick Plans" (2026-12-01): the when & where box made quick, in place of a
   Google Maps the owner had asked about (Claude advised against it; he chose the three
   alternatives offered). One tap for a time and one for a place — his own, learned from the
