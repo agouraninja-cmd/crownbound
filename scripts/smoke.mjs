@@ -3088,7 +3088,7 @@ try {
     await page.click('[data-cal-add="16"]');
     await fill('[data-cal-text]', 'March a mile in the rain');
     const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (manual.set !== true || !manual.ask.includes('Appoint the Sage')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
+    if (manual.set !== true || !manual.ask.includes('Set up the Sage in the settings')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
