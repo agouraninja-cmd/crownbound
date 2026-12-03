@@ -1,6 +1,8 @@
-// The Village Charter: the rules of the realm, posted by the path.
+// How to Play: the rules of the realm, and the keys — read in the settings
+// (Esc). They were the Village Charter, a parchment on a post by the path,
+// until the owner had the post taken down (2026-12-02).
 // Every number here is read from config.js at render time, so re-tuning the
-// game can never leave the charter lying. Only the prose is fixed.
+// game can never leave the rules lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
 
@@ -44,7 +46,31 @@ function dummyRows() {
   return rows.join('');
 }
 
-export function renderGuide(guideBody) {
+// The keys, one row each
+export function keysHtml() {
+  const ST = CONFIG.stamina;
+  return [
+    ['W A S D', 'walk'],
+    ['Shift', 'sprint'],
+    ['Space', 'jump — costs no stamina'],
+    ['C (held)', 'crouch'],
+    ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
+    ['left click or F', `swing your stick (${ST.attackCost} stamina)`],
+    ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
+    ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
+    ['− and =', 'zoom the camera out and in'],
+    ['E', 'the one action key — whatever is nearest responds'],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
+    ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
+    ['N · B', 'in class: your notebook · the board, written out'],
+    ['Esc', 'these settings — or close whatever is open'],
+  ]
+    .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
+    .join('');
+}
+
+// The rules of the realm, as sections of the settings' How to Play fold
+export function rulesHtml() {
   const R = CONFIG.rewards;
   const ST = CONFIG.stamina;
   const SL = CONFIG.sleep;
@@ -59,24 +85,6 @@ export function renderGuide(guideBody) {
     )
     .join('');
 
-  const controls = [
-    ['W A S D', 'walk'],
-    ['Shift', 'sprint'],
-    ['Space', 'jump — costs no stamina'],
-    ['C (held)', 'crouch'],
-    ['double-tap a direction', `dodge-roll (${ST.dodgeCost} stamina)`],
-    ['left click or F', `swing your stick (${ST.attackCost} stamina)`],
-    ['mouse &amp; wheel', 'turn the camera and zoom — a touchpad swipe and pinch do the same'],
-    ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
-    ['− and =', 'zoom the camera out and in'],
-    ['E', 'the one action key — whatever is nearest responds'],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
-    ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
-    ['N · B', 'in class: your notebook · the board, written out'],
-    ['Esc', 'close a panel, free the mouse'],
-  ]
-    .map(([k, v]) => `<div class="kv"><span><b>${k}</b></span><span class="v">${v}</span></div>`)
-    .join('');
 
   // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
@@ -164,7 +172,7 @@ export function renderGuide(guideBody) {
       </div>`
     : '';
 
-  guideBody.innerHTML = `
+  return `
     <div class="sheet-section">
       <p class="quest-text" style="text-align:center">Real life levels you up;
       the game is where you feel it.</p>
@@ -179,14 +187,26 @@ export function renderGuide(guideBody) {
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
       <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
-      ${CONFIG.quests.calendarDays - 1} days after it, hour by hour. Pick an hour, write the deed and
-      where you will do it — the place is written under the deed, in the same box. Each box is the
+      ${CONFIG.quests.calendarDays - 1} days after it, laid out like Google Calendar. Click a time (or
+      drag down over the time it takes), write the deed and where you will do it — the place is written
+      under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
+      minutes to ${CONFIG.quests.maxMinutes / 60} hours; drag a box to move it, or drag its bottom edge to
+      make it longer or shorter. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
+      set for. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
       Sage names the virtue as the deed is set (he is asked only while a judgment costs
-      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to move it to another hour,
+      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to change its time or length,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
       A deed set for a later day comes onto the board when that day arrives.</p>
+      <p class="muted"><b>A deed&#8217;s time.</b> ${CONFIG.lock.ahead} minutes before a deed starts, and
+      again as it starts, the game reminds you (and so does your phone or computer, if you allow
+      reminders on the board — while the game is open in a tab). While its time runs and it isn&#8217;t done,
+      the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
+      by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
+      place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
+      To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
+      once the day&#8217;s first deed is done.</p>
       <p class="muted">The board holds up to ${CONFIG.quests.dailyMax} daily deeds a day, each done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
       stamina; the rest pay their XP and coins and nothing more.</p>
@@ -202,7 +222,7 @@ export function renderGuide(guideBody) {
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>
-      <div class="kv"><span>Daily Quest</span><span class="v">+${R.daily.xp} XP · +${R.daily.coins} coins each · the day&#8217;s first refills stamina (even from bed, when spent) and feeds the fire</span></div>
+      <div class="kv"><span>Daily Quest</span><span class="v">+${R.daily.xpPer15} XP for every 15 minutes it is set for · +${R.daily.coins} coins each · the day&#8217;s first refills stamina (even from bed, when spent) and feeds the fire</span></div>
       <div class="kv"><span>Weekly Bounty</span><span class="v">+${R.weekly.xp} XP · +${R.weekly.coins} coins · resets Monday</span></div>
       <div class="kv"><span>Monthly Campaign</span><span class="v">+${R.monthly.xp} XP · +${R.monthly.coins} coins · resets the 1st</span></div>
       <div class="kv"><span>The Epic Quest</span><span class="v">the year&#8217;s great work, tracked by you</span></div>
@@ -307,10 +327,6 @@ export function renderGuide(guideBody) {
       Science is open: sit at any desk and your professor teaches — real programming, done on the slate on your desk,
       with homework for your own computer. Write notes in your notebook; ask anything, any time. A lesson heard
       through can be logged on the Quest Board as a deed of Wisdom, the same as any other.</p>
-    </div>
-    <div class="sheet-section">
-      <h2>The Keys</h2>
-      ${controls}
     </div>
     <div class="sheet-section">
       <h2>A Day Well Lived</h2>

@@ -154,7 +154,7 @@ function drawOath() {
            <div class="row right"><button class="primary" data-oath-later>Continue</button></div>`
         : `<h2>And what will you do today?</h2>
            <p class="muted">Your first Daily Quest — one real deed, small enough to finish today. Do it out in the real world,
-             then mark it done at the Quest Board: +${r.xp} XP, +${r.coins} coins, and your fire is lit.
+             then mark it done at the Quest Board: +${r.xpPer15} XP for every 15 minutes it takes, +${r.coins} coins, and your fire is lit.
              The board takes more than one deed when your day has room for them.</p>
            <div class="row">
              <input type="text" class="grow" data-oath-input maxlength="120"

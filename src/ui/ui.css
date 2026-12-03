@@ -574,44 +574,73 @@ button:disabled {
   border-radius: 3px;
   background: rgba(255, 250, 235, 0.35);
 }
-.cal-hour { display: flex; min-height: 36px; border-top: 1px solid rgba(184, 154, 99, 0.55); }
-.cal-hour:first-child { border-top: none; }
-.cal-hour.past { background: rgba(90, 74, 51, 0.08); }
-.cal-hour.past .cal-time { opacity: 0.55; }
-.cal-hour.now .cal-time { color: var(--wax); font-weight: bold; }
-.cal-time {
-  flex: none;
-  width: 60px;
-  padding: 7px 8px 0 4px;
-  text-align: right;
-  font-size: 13px;
-  color: var(--ink-faded);
-  border-right: 1px solid var(--parchment-edge);
+/* the day's column: hours down the left, the deeds in a lane beside them, each
+   as tall as its time — 56px an hour, 14px a quarter (panels.js HOUR_PX) */
+.cal-grid { position: relative; }
+.cal-hourline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px solid rgba(184, 154, 99, 0.55);
+  pointer-events: none;
 }
-.cal-slot { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 4px 6px; }
-.cal-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--wax); z-index: 1; pointer-events: none; }
-.cal-now::before { content: ''; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--wax); }
+.cal-hourline:first-child { border-top: none; }
+.cal-hourline::after { /* the half hour, fainter */
+  content: '';
+  position: absolute;
+  left: 60px;
+  right: 0;
+  top: 27px;
+  border-top: 1px dotted rgba(184, 154, 99, 0.35);
+}
+.cal-time {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 54px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink-faded);
+}
+.cal-lane { position: absolute; left: 60px; right: 4px; top: 0; bottom: 0; border-left: 1px solid var(--parchment-edge); }
+.cal-past { position: absolute; left: 0; right: 0; top: 0; background: rgba(90, 74, 51, 0.08); pointer-events: none; }
+.cal-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid var(--wax); z-index: 3; pointer-events: none; }
+.cal-now::before { content: ''; position: absolute; left: -5px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--wax); }
 
-/* room for a deed: a faint plus, its words on hover */
-button.cal-add {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 2px 6px;
+/* room for a deed: every quarter hour a button, its time shown on hover */
+button.cal-q {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 8px;
   text-align: left;
-  font-size: 13px;
+  font-size: 11px;
+  line-height: 14px;
   color: var(--ink-faded);
   background: none;
-  border: 1px dashed transparent;
+  border: none;
+  border-radius: 2px;
   box-shadow: none;
+  touch-action: pan-y;
 }
-.cal-add-plus { font-size: 17px; line-height: 1; opacity: 0.45; }
-.cal-add-label { opacity: 0; }
-button.cal-add:hover, button.cal-add:focus-visible { background: rgba(255, 250, 235, 0.6); border-color: var(--parchment-edge); }
-button.cal-add:hover .cal-add-plus, button.cal-add:focus-visible .cal-add-plus { opacity: 1; }
-button.cal-add:hover .cal-add-label, button.cal-add:focus-visible .cal-add-label { opacity: 1; }
-.cal-deed ~ button.cal-add { min-height: 20px; }
+button.cal-q span { opacity: 0; }
+button.cal-q:hover, button.cal-q:focus-visible { background: rgba(201, 162, 39, 0.18); }
+button.cal-q:hover span, button.cal-q:focus-visible span { opacity: 1; }
+.cal-ghost {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  z-index: 2;
+  padding: 1px 8px;
+  font-size: 12px;
+  color: var(--ink);
+  background: rgba(201, 162, 39, 0.35);
+  border: 1px dashed var(--ink-faded);
+  border-radius: 3px;
+  pointer-events: none;
+}
 
 /* a deed: its virtue's colour, a second virtue as a band down its right edge, the place under it */
 .cal-deed {
@@ -650,13 +679,59 @@ button.cal-deed:hover { background: var(--vc); filter: brightness(1.07); }
 .cal-deed-text { display: block; font-size: 16px; font-style: italic; line-height: 1.25; }
 .cal-deed-where { display: block; margin-top: 1px; font-size: 13px; opacity: 0.92; }
 .cal-deed-where .place-icon { margin-right: 4px; }
+.cal-deed-time { display: block; font-size: 12px; letter-spacing: 0.3px; opacity: 0.9; }
+
+/* a deed on the day's column: placed at its time, dragged to move, its foot dragged to change its length */
+.cal-deed.cal-ev {
+  position: absolute;
+  z-index: 2;
+  overflow: hidden;
+  padding: 1px 7px 0;
+  border-right-width: 7px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+div.cal-deed.cal-ev { cursor: default; }
+.cal-deed.cal-ev .cal-deed-text { font-size: 14px; line-height: 1.2; }
+.cal-deed.cal-ev .cal-deed-tag { float: none; display: block; margin: 0; font-size: 10px; }
+.cal-deed.cal-ev .cal-deed-where { font-size: 12px; }
+.cal-deed.cal-ev.short, .cal-deed.cal-ev.tiny { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.cal-deed.cal-ev.short .cal-deed-text, .cal-deed.cal-ev.tiny .cal-deed-text { order: -1; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cal-deed.cal-ev.short .cal-deed-where, .cal-deed.cal-ev.short .cal-deed-tag,
+.cal-deed.cal-ev.tiny .cal-deed-where, .cal-deed.cal-ev.tiny .cal-deed-tag { display: none; }
+.cal-deed.cal-ev.tiny { padding-top: 0; font-size: 11px; }
+.cal-deed.cal-ev.tiny .cal-deed-text { font-size: 11px; line-height: 12px; }
+.cal-deed.cal-ev.tiny .cal-deed-time { font-size: 10px; line-height: 12px; }
+.cal-deed.cal-ev.dragging { z-index: 4; cursor: grabbing; opacity: 0.92; box-shadow: 0 4px 10px rgba(43, 32, 20, 0.35); }
+.cal-deed.cal-ev.running { outline: 2px solid var(--wax); outline-offset: 1px; }
+.cal-grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.cal-deed.cal-ev.tiny .cal-grip { height: 3px; }
+.cal-grip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 18px;
+  margin-left: -9px;
+  border-top: 2px solid currentColor;
+  opacity: 0;
+}
+.cal-deed.cal-ev:hover .cal-grip::after { opacity: 0.6; }
 
 /* an open deed, the form for a new one, the deeds with no hour yet */
 .cal-detail {
-  margin-top: -2px;
+  margin: 0 0 8px;
   padding: 6px 8px 2px;
-  border: 1px solid var(--parchment-edge);
-  border-radius: 0 0 3px 3px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
   background: rgba(255, 250, 235, 0.7);
 }
 .cal-detail .row { margin: 4px 0; flex-wrap: wrap; }
@@ -682,6 +757,7 @@ button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: b
   display: flex;
   flex-direction: column;
   gap: 5px;
+  margin: 0 0 8px;
   padding: 7px 8px 2px;
   border: 1px dashed var(--ink-faded);
   border-radius: 3px;
@@ -689,6 +765,12 @@ button.cal-vbtn.chosen { background: var(--vc); color: var(--vt); font-weight: b
 }
 .cal-form .plan-chips, .cal-form .row { margin: 0; }
 .cal-ask { margin: 2px 0 0; }
+.cal-detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; }
+.cal-detail-title { font-size: 16px; font-style: italic; }
+.cal-detail-span { font-size: 13px; color: var(--ink-faded); }
+.cal-field { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-faded); }
+.cal-remind { margin: 6px 0 0; font-size: 13px; }
+.cal-remind button.tr-link { font-size: 13px; padding: 0 4px; }
 .cal-tray {
   display: flex;
   flex-direction: column;
@@ -2017,3 +2099,79 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 #talk .talk-thinking { display: inline-block; animation: talk-think 1.2s ease-in-out infinite; }
 @keyframes talk-think { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
+
+/* ---------- the settings (Esc) ---------- */
+.set-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.set-top p { margin: 0; }
+.set-folds { margin: 18px 0; }
+.set-fold { border-top: 1px solid var(--parchment-edge); }
+.set-fold:last-of-type { border-bottom: 1px solid var(--parchment-edge); }
+.set-fold summary { padding: 7px 2px; font-variant: small-caps; letter-spacing: 1.2px; font-size: 17px; cursor: var(--cursor-quill); }
+.set-fold summary:hover { color: var(--wax); }
+.set-fold summary .sub { font-variant: normal; letter-spacing: 0; font-size: 13px; font-style: italic; color: var(--ink-faded); }
+.set-fold-body { padding: 0 2px 10px; }
+.set-rules .sheet-section:first-child { margin-top: 4px; }
+/* the rules sit inside their fold: indented, their headings a size down from the settings' own */
+.set-rules { border-left: 2px solid var(--parchment-edge); padding-left: 12px; margin-left: 2px; }
+.set-rules .sheet-section h2 { font-size: 16px; }
+/* the settings fill the whole screen (2026-12-02, the owner: "make the settings full screen");
+   the writing stays in a readable column down the middle */
+#settings-panel {
+  width: 100vw;
+  height: 100vh;
+  max-height: none;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  box-sizing: border-box;
+  padding: 28px max(30px, calc((100vw - 820px) / 2)) 18px;
+}
+
+/* ---------- a deed's time (src/ui/lock.js): the game covered until it is done, or the time is over ---------- */
+#deed-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 25; /* over the panels, the talk, the rest card and the road — not the opening */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(14, 10, 6, 0.78);
+  backdrop-filter: blur(3px);
+}
+#deed-lock.hidden { display: none; }
+.lock-card {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 248, 220, 0.5), transparent 50%),
+    linear-gradient(160deg, var(--parchment) 0%, #e2cf9e 55%, var(--parchment-dark) 100%);
+  border: 3px double var(--ink);
+  outline: 1px solid var(--parchment-edge);
+  border-radius: 3px;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.7), inset 0 0 60px rgba(140, 105, 50, 0.25);
+  padding: 16px 22px 12px;
+  animation: panel-in 0.4s ease-out;
+}
+.lock-kicker { margin: 0 0 8px; font-size: 22px; font-variant: small-caps; letter-spacing: 3px; color: var(--wax); }
+.lock-deed.cal-deed { text-align: left; padding: 8px 12px 9px; }
+.lock-deed .cal-deed-text { font-size: 20px; }
+.lock-deed .cal-deed-time { font-size: 14px; }
+.lock-deed .cal-deed-where { font-size: 15px; }
+.lock-deed .cal-deed-tag { float: none; display: block; margin: 3px 0 0; font-size: 12px; }
+.lock-line { margin: 14px 4px 6px; min-height: 1.4em; font-size: 19px; font-style: italic; line-height: 1.4; }
+.lock-line::before { content: '“'; }
+.lock-line::after { content: '”'; }
+.lock-line:empty::before, .lock-line:empty::after { content: ''; }
+.lock-left { margin: 4px 0; font-size: 15px; color: var(--ink); font-weight: bold; }
+.lock-rule { margin: 2px 0 8px; font-size: 14px; color: var(--ink-faded); }
+.lock-ask { margin: 8px 0 4px; font-size: 15px; }
+.lock-picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+.lock-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 6px; }
+.lock-actions button.primary { padding: 8px 20px; font-size: 17px; }
+.lock-small { margin: 4px 0 0; font-size: 12px; color: var(--ink-faded); }
+/* the test world's command line stays usable over it */
+body.deed-locked #proving-console { z-index: 26; }

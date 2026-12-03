@@ -4,7 +4,7 @@ saves/
 scripts/smoke.png
 scripts/smoke-sleep.png
 scripts/smoke-market.png
-scripts/smoke-guide.png
+scripts/smoke-settings.png
 scripts/smoke-miller.png
 scripts/smoke-reckoning.png
 scripts/smoke-alive.png
@@ -35,6 +35,7 @@ scripts/smoke-intro-door.png
 scripts/smoke-intro-fire.png
 scripts/smoke-rack.png
 scripts/smoke-quests.png
+scripts/smoke-lock.png
 scripts/smoke-undone.png
 scripts/smoke-plan.png
 scripts/smoke-plan-chips.png

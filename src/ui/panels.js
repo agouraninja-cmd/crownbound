@@ -18,6 +18,9 @@ import {
   nameDeedVirtues,
   removeDeed,
   whereChips,
+  deedTime,
+  deedXp,
+  lockingDeed,
   shareXp,
   deedVirtues,
   postWeekly,
@@ -34,36 +37,33 @@ import {
   xpToNext,
   totalLevels,
   STAT_NAMES,
-  exportSave,
-  isSaveText,
-  importSave,
   heroName,
   setHeroName,
   folkMet,
-  getVow,
 } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
-import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
-import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
-import { renderGuide } from './guide.js';
-import { sameWords, chipLabel, calendarUrl, hourLabel, WHERE_MAX } from '../state/plans.js';
+import { renderSettings, resetSettings } from './settings.js';
+import { sameWords, chipLabel, calendarUrl, hourLabel, timeLabel, spanLabel, lengthLabel, WHERE_MAX } from '../state/plans.js';
+import { notifyState, askNotify } from './notify.js';
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
-import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost } from '../ai/sage.js';
-import { spentToday } from '../ai/voices.js';
+import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, guidePanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, guideBody, chestBody, rackBody, mapBody, vowBody;
+let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
 let open = null;
 let onOpenChange = () => {};
-let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null }; // wired by main.js
+// main.js's hooks: the shop's and the map's, and the settings' — whether Esc
+// may open them now (settingsAllowed) and what returning to the game does (onResume)
+let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null, settingsAllowed: () => false, onResume: () => {} };
+let settingsAt = -1e9; // when the settings last opened (performance.now())
 // The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
@@ -72,8 +72,6 @@ let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
 let editingEpic = false;
 let editingName = false; // the Tome's name is being rewritten
-let pendingImport = null; // { name, text } awaiting the player's confirmation
-let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 // a deed left undone, being settled: its reason ticked, and whether it is being
 // made smaller (and the smaller words typed so far) — keyed by `from|text`
 const settling = new Map();
@@ -192,19 +190,37 @@ function questSlot({ kind, q, sub, placeholder }) {
 // owner's cost limit); without him, or past the limit, the player names it.
 
 const VIRTUE_ORDER = ['ath', 'int', 'wis', 'inf'];
-const BLANK_DRAFT = () => ({ text: '', where: '', virtues: [] });
+
+// The calendar's measure (2026-12-03, the owner: "make a calendar editing option
+// like Google Calendar"): a day is a column of 24 hours, a deed a box as tall as
+// the time it is set for, every edge on a quarter hour. A box is dragged to move
+// it and its foot is dragged to lengthen or shorten it; an empty quarter is
+// clicked (or dragged down) to set a new deed there.
+const QUARTER = CONFIG.quests.quarter; // minutes in a step (15)
+const HOUR_PX = 56; // an hour's height on the calendar
+const QPX = HOUR_PX / (60 / QUARTER); // a quarter hour's (14)
+const DAY_MIN = 24 * 60;
+const DEFAULT_MINS = CONFIG.rewards.daily.minutes;
+const BLANK_DRAFT = (mins = DEFAULT_MINS) => ({ text: '', where: '', virtues: [], mins });
 let calDay = null; // the day shown (null = today)
-let calAdd = null; // the hour whose form for a new deed is open (on calDay), or null
-let calDraft = BLANK_DRAFT(); // that form's words so far, and any virtue ticked
-let calOpen = null; // the deed whose box is open (the deed itself)
-let calMove = null; // the open deed's hour and place as they are being changed: { hour, where }
-let calNote = ''; // a word over the open deed (a carried deed is asked its hour outright)
-let calFocus = null; // an hour to bring into view at the next drawing
+let calAdd = null; // the minute (from midnight) a new deed's form is set at (on calDay), or null
+let calDraft = BLANK_DRAFT(); // that form's words so far, its length, and any virtue ticked
+let calOpen = null; // the deed whose editor is open (the deed itself)
+let calMove = null; // the open deed's time and place as they are being changed: { at, mins, where }
+let calNote = ''; // a word over the open deed (a carried deed is asked its time outright)
+let calFocus = null; // a minute to bring into view at the next drawing
+let calSwallow = false; // a drag just ended: the click that follows it is not a click
 const calJudging = new Set(); // deeds the sage is reading
 const calAsked = new WeakSet(); // deeds he has been asked about this sitting (once each)
 
-const hasHour = (q) => Number.isInteger(q.hour);
+const hasTime = (q) => deedTime(q) !== null;
 const shownDay = () => (calDay && calendarDays().includes(calDay) ? calDay : todayStr());
+const px = (min) => (min / QUARTER) * QPX;
+const snap = (min) => Math.round(min / QUARTER) * QUARTER;
+const nowMinute = () => {
+  const n = new Date();
+  return n.getHours() * 60 + n.getMinutes();
+};
 
 function dayLabel(ymd, i) {
   if (i === 0) return 'Today';
@@ -218,15 +234,30 @@ function dayTitle(ymd) {
   const [y, m, d] = ymd.split('-').map(Number);
   return `${LONG_DAYS[new Date(y, m - 1, d).getDay()]}, ${d} ${LONG_MONTHS[m - 1]}`;
 }
-// the moment a deed set at `hour` on `ymd` begins (for Google Calendar)
-function hourOn(ymd, hour) {
+// the moment a deed set at minute `min` of `ymd` begins (for Google Calendar)
+function minuteOn(ymd, min) {
   const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d, hour);
+  return new Date(y, m - 1, d, 0, min);
 }
-// the hour a deed is first offered: the next whole hour today, else the morning
-const firstHour = (ymd) => (ymd === todayStr() ? Math.min(23, new Date().getHours() + 1) : 9);
+// the start first offered: the next quarter hour today, else nine in the morning
+const firstStart = (ymd) => (ymd === todayStr() ? Math.min(DAY_MIN - QUARTER, Math.ceil((nowMinute() + 1) / QUARTER) * QUARTER) : 9 * 60);
 
-// The virtue toggles: one button a virtue, its colour beside its name.
+// The two selects every deed's time is set with: when it starts, and for how long
+// (each length with what it pays: CONFIG.rewards.daily.xpPer15 a quarter hour).
+function startOptions(at) {
+  let out = '';
+  for (let m = 0; m < DAY_MIN; m += QUARTER) out += `<option value="${m}"${m === at ? ' selected' : ''}>${timeLabel(m)}</option>`;
+  return out;
+}
+function lengthOptions(mins) {
+  let out = '';
+  for (let m = QUARTER; m <= CONFIG.quests.maxMinutes; m += QUARTER) {
+    out += `<option value="${m}"${m === mins ? ' selected' : ''}>${lengthLabel(m)} · ${deedXp({ mins: m })} XP</option>`;
+  }
+  return out;
+}
+
+// The virtue toggles: one button a virtue, its color beside its name.
 function virtueToggles(keys, attr) {
   return VIRTUE_ORDER.map((k) => {
     const on = keys.includes(k);
@@ -234,55 +265,78 @@ function virtueToggles(keys, attr) {
   }).join('');
 }
 
-// how a daily's XP would fall among the virtues named
-const shareLine = (keys) =>
-  shareXp(CONFIG.rewards.daily.xp, keys)
+// how a daily's XP would fall among the virtues named (its XP by its length)
+const shareLine = (keys, q = null) =>
+  shareXp(deedXp(q), keys)
     .map((g) => `${STAT_NAMES[g.stat]} +${g.xp}`)
     .join(' · ');
 
-// One deed's box: its words, the place under them, its virtue's colour (a second
-// virtue as a band down its right edge) and the virtue named in small letters.
-function deedBox(q, i) {
+// One deed's box: its time, its words, the place under them, its virtue's color
+// (a second virtue as a band down its right edge) and the virtue named in small
+// letters. On the day's column (`pos` given) it stands at its start, as tall as
+// its length, side by side with any deed it overlaps; undone, its foot is a grip.
+function deedBox(q, i, pos = null) {
   const keys = q.virtues ?? [];
-  const cls = ['cal-deed', keys[0] ? `v-${keys[0]}` : 'v-none', keys[1] ? `v2-${keys[1]}` : '', q.completed ? 'done' : '', calOpen === q ? 'open' : '']
+  const t = deedTime(q);
+  const placed = pos && t;
+  const cls = [
+    'cal-deed',
+    keys[0] ? `v-${keys[0]}` : 'v-none',
+    keys[1] ? `v2-${keys[1]}` : '',
+    q.completed ? 'done' : '',
+    calOpen === q ? 'open' : '',
+    placed ? 'cal-ev' : '',
+    placed && t.mins <= 15 ? 'tiny' : placed && t.mins <= 30 ? 'short' : '',
+    placed && pos.running ? 'running' : '',
+  ]
     .filter(Boolean)
     .join(' ');
   const tag = calJudging.has(q) ? 'the sage is reading…' : keys.length ? keys.map((k) => STAT_NAMES[k]).join(' · ') : 'no virtue named';
   const where = q.where
     ? `<span class="cal-deed-where">${placeIcon(q.where)}${esc(q.where)}</span>`
-    : !hasHour(q) && q.plan
+    : !t && q.plan
       ? `<span class="cal-deed-where">You had said: ${esc(q.plan)}</span>`
       : '';
-  const inner = `<span class="cal-deed-tag">${q.completed ? 'Done · ' : ''}${tag}</span>
-      <span class="cal-deed-text">${esc(q.text)}</span>${where}`;
-  return q.completed
-    ? `<div class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}">${inner}</div>`
-    : `<button class="${cls}" data-deed="${i}" data-virtue="${keys.join(' ')}" aria-expanded="${calOpen === q}">${inner}</button>`;
+  const style = placed
+    ? ` style="top:${px(t.at)}px;height:${Math.max(QPX, px(t.mins)) - 2}px;left:calc(${((pos.col / pos.cols) * 100).toFixed(3)}% + 2px);width:calc(${(100 / pos.cols).toFixed(3)}% - 4px)"`
+    : '';
+  const marks = `data-deed="${i}" data-virtue="${keys.join(' ')}"${t ? ` data-cal-hour="${Math.floor(t.at / 60)}" data-cal-at="${t.at}" data-cal-mins="${t.mins}"` : ''}`;
+  const inner = `${t ? `<span class="cal-deed-time">${spanLabel(t.at, t.mins)}</span>` : ''}<span class="cal-deed-text">${esc(q.text)}</span>${where}
+      <span class="cal-deed-tag">${q.completed ? 'Done · ' : ''}${tag}</span>`;
+  if (q.completed) return `<div class="${cls}" ${marks}${style}>${inner}</div>`;
+  const grip = placed ? '<span class="cal-grip" data-cal-grip aria-hidden="true"></span>' : '';
+  return `<button class="${cls}" ${marks}${style} aria-expanded="${calOpen === q}"
+      title="${placed ? 'Click to edit · drag to move · drag the bottom edge to change its length' : 'Click to give it a time'}">${inner}${grip}</button>`;
 }
 
-// An open deed: its hour and place (to set or change), the virtues it trains,
+// An open deed: its time and place (to set or change), the virtues it trains,
 // and what may be done with it — done (on its day), taken down, sent to Google.
 function deedDetail(q, i, date) {
   const keys = q.virtues ?? [];
-  const mv = calMove ?? { hour: hasHour(q) ? q.hour : firstHour(date), where: q.where ?? '' };
-  const hours = Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === mv.hour ? ' selected' : ''}>${hourLabel(h)}</option>`).join('');
+  const t = deedTime(q);
+  const mv = calMove ?? { at: t ? t.at : firstStart(date), mins: t ? t.mins : DEFAULT_MINS, where: q.where ?? '' };
   const today = date === todayStr();
-  const link = hasHour(q)
-    ? `<a class="tr-quiet tr-link" data-deed-calendar href="${esc(calendarUrl(q.text, { start: hourOn(date, q.hour), where: q.where }))}" target="_blank" rel="noopener noreferrer"
+  const link = t
+    ? `<a class="tr-quiet tr-link" data-deed-calendar href="${esc(calendarUrl(q.text, { start: minuteOn(date, t.at), minutes: t.mins, where: q.where }))}" target="_blank" rel="noopener noreferrer"
         title="Opens Google Calendar with this deed filled in — nothing is saved until you press Save there">Add to Google Calendar</a>`
     : '';
   return `<div class="cal-detail" data-deed-detail="${i}">
+      <div class="cal-detail-head"><span class="cal-detail-title">${esc(q.text)}</span>${t ? `<span class="cal-detail-span">${spanLabel(t.at, t.mins)}</span>` : ''}</div>
       ${calNote ? `<p class="cal-note">${calNote}</p>` : ''}
       <div class="row cal-move">
-        <select data-move-hour aria-label="The hour">${hours}</select>
+        <label class="cal-field">Starts <select data-move-start aria-label="When it starts">${startOptions(mv.at)}</select></label>
+        <label class="cal-field">For <select data-move-len aria-label="How long it takes">${lengthOptions(mv.mins)}</select></label>
+      </div>
+      <div class="row cal-move">
         <input type="text" class="grow" data-move-where maxlength="${WHERE_MAX}" value="${esc(mv.where)}" placeholder="Where? (optional)" />
-        <button data-move-save>${hasHour(q) ? 'Move' : 'Set the hour'}</button>
+        <button data-move-save>${t ? 'Save' : 'Set the time'}</button>
       </div>
       <div class="cal-virtues"><span class="cal-label">Trains</span>${virtueToggles(keys, 'data-deed-virtue')}</div>
       <p class="muted cal-share" data-pick-share>${
-        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
+        calJudging.has(q) ? 'The sage is reading your deed…' : keys.length ? shareLine(keys, q) : 'Name the virtue it trains — one, or each it truly trains, and the XP is shared.'
       }</p>
       <div class="row right cal-acts">
+        <button class="tr-quiet" data-cal-close>Close</button>
         <button class="tr-quiet" data-strike title="Take this deed down">Take down</button>
         ${link}
         ${today ? `<button class="primary" data-complete ${keys.length ? '' : 'disabled'}>Mark Complete</button>` : '<span class="muted">Marked done on its day.</span>'}
@@ -290,9 +344,9 @@ function deedDetail(q, i, date) {
     </div>`;
 }
 
-// The form for a new deed at an hour: what, where, and — unless the sage will
-// name it — which virtue.
-function addForm(h) {
+// The form for a new deed: what, where, when and for how long, and — unless the
+// sage will name it — which virtue.
+function addForm(at) {
   const judged = sageWillJudge(calDraft.text || '·');
   const ask = judged
     ? 'The sage will name its virtue — its color here. Or name it yourself:'
@@ -306,19 +360,23 @@ function addForm(h) {
     })
     .join('');
   return `<div class="cal-form" data-cal-form>
-      <input type="text" data-cal-text maxlength="120" value="${esc(calDraft.text)}" placeholder="What will you do at ${hourLabel(h)}?" />
+      <input type="text" data-cal-text maxlength="120" value="${esc(calDraft.text)}" placeholder="What will you do at ${timeLabel(at)}?" />
+      <div class="row cal-move">
+        <label class="cal-field">Starts <select data-cal-start aria-label="When it starts">${startOptions(at)}</select></label>
+        <label class="cal-field">For <select data-cal-len aria-label="How long it takes">${lengthOptions(calDraft.mins)}</select></label>
+      </div>
       <input type="text" data-cal-where maxlength="${WHERE_MAX}" value="${esc(calDraft.where)}" placeholder="Where? (optional) — it is written under the deed" />
       <div class="plan-chips" data-cal-places><span class="plan-chips-label">Where</span>${places}</div>
       <p class="muted cal-ask">${ask}</p>
       <div class="cal-virtues">${virtueToggles(calDraft.virtues, 'data-cal-pick')}</div>
       <div class="row right">
         <button class="tr-quiet" data-cal-cancel>Cancel</button>
-        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set at ${hourLabel(h)}</button>
+        <button class="primary" data-cal-set ${judged || calDraft.virtues.length ? '' : 'disabled'}>Set ${spanLabel(at, calDraft.mins)}</button>
       </div>
     </div>`;
 }
 
-// Ask the sage, once a sitting, to name a deed's virtue. His verdict colours it;
+// Ask the sage, once a sitting, to name a deed's virtue. His verdict colors it;
 // a silence leaves it for the player. A choice made meanwhile wins.
 function askSage(date, q) {
   if (calJudging.has(q) || calAsked.has(q)) return;
@@ -341,8 +399,52 @@ function askSage(date, q) {
   });
 }
 
-// The Daily Quests block: a strip of days, the colours' key, the deeds with no
-// hour yet, and the day's hours, each a row of its deeds and room for another.
+// Deeds that overlap stand side by side: each is given a column of its cluster
+// (a run of deeds each overlapping the next) and the cluster's count of columns.
+function layoutDay(list) {
+  const timed = list
+    .map((q, i) => ({ q, i, t: deedTime(q) }))
+    .filter((e) => e.t)
+    .sort((a, b) => a.t.at - b.t.at || b.t.mins - a.t.mins);
+  const pos = new Map();
+  let cluster = [];
+  let ends = []; // each column's end, in the cluster at hand
+  let clusterEnd = -1;
+  const close = () => {
+    for (const e of cluster) pos.get(e.q).cols = ends.length;
+    cluster = [];
+    ends = [];
+  };
+  for (const e of timed) {
+    if (e.t.at >= clusterEnd) close();
+    let col = ends.findIndex((end) => end <= e.t.at);
+    if (col < 0) col = ends.push(0) - 1;
+    ends[col] = e.t.at + e.t.mins;
+    clusterEnd = Math.max(clusterEnd, ends[col]);
+    pos.set(e.q, { col, cols: 1 });
+    cluster.push(e);
+  }
+  close();
+  return pos;
+}
+
+// The reminders' line on the board: what the lock does, and the device's
+// notifications (a click is the only way a page may ask for them).
+function remindLine() {
+  const n = notifyState();
+  const ask =
+    n === 'default'
+      ? ' <button class="tr-quiet tr-link" data-notify-ask>Remind me on this device</button>'
+      : n === 'granted'
+        ? ' Reminders are on for this device.'
+        : n === 'denied'
+          ? ' (This browser has notifications blocked for the game — allow them in its site settings to be reminded.)'
+          : '';
+  return `<p class="muted cal-remind">A reminder comes ${CONFIG.lock.ahead} minutes before a deed and as it starts; while its time runs the game is locked until you mark it done — except at Highstrand University.${ask}</p>`;
+}
+
+// The Daily Quests block: a strip of days, the colors' key, the editor (a new
+// deed's form or an open deed), the deeds with no time yet, and the day's column.
 function calendarBlock(sub) {
   const date = shownDay();
   const today = todayStr();
@@ -361,43 +463,88 @@ function calendarBlock(sub) {
     })
     .join('');
   const legend = VIRTUE_ORDER.map((k) => `<span class="v-${k}">${STAT_NAMES[k]}</span>`).join('');
-  const boxesAt = (pick) =>
-    list
-      .map((q, i) => [q, i])
-      .filter(([q]) => pick(q))
-      .map(([q, i]) => deedBox(q, i) + (calOpen === q ? deedDetail(q, i, date) : ''))
-      .join('');
-  const loose = list.some((q) => !hasHour(q))
-    ? `<div class="cal-tray" data-cal-tray><span class="cal-label">Not yet given an hour</span>${boxesAt((q) => !hasHour(q))}</div>`
+  const openIndex = calOpen ? list.indexOf(calOpen) : -1;
+  const editor = calAdd !== null ? addForm(calAdd) : openIndex >= 0 ? deedDetail(calOpen, openIndex, date) : '';
+  const loose = list.some((q) => !hasTime(q))
+    ? `<div class="cal-tray" data-cal-tray><span class="cal-label">Not yet given a time</span>${list
+        .map((q, i) => (hasTime(q) ? '' : deedBox(q, i)))
+        .join('')}</div>`
     : '';
-  const now = new Date();
-  let hours = '';
-  for (let h = 0; h < 24; h++) {
-    const isNow = date === today && h === now.getHours();
-    const past = date === today && h < now.getHours();
-    const add =
-      calAdd === h
-        ? addForm(h)
-        : full
-          ? ''
-          : `<button class="cal-add" data-cal-add="${h}" title="Set a deed at ${hourLabel(h)}"><span class="cal-add-plus">+</span><span class="cal-add-label">Set a deed at ${hourLabel(h)}</span></button>`;
-    hours += `<div class="cal-hour${past ? ' past' : ''}${isNow ? ' now' : ''}" data-cal-hour="${h}">
-        <span class="cal-time">${hourLabel(h)}</span>
-        <div class="cal-slot">${isNow ? `<div class="cal-now" style="top:${((now.getMinutes() / 60) * 100).toFixed(1)}%"></div>` : ''}${boxesAt((q) => q.hour === h)}${add}</div>
-      </div>`;
+  // the day's column
+  const nowMin = nowMinute();
+  const isToday = date === today;
+  const running = isToday ? lockingDeed()?.deed : null;
+  const pos = layoutDay(list);
+  let lines = '';
+  for (let h = 0; h < 24; h++) lines += `<div class="cal-hourline" data-cal-line="${h}" style="top:${h * HOUR_PX}px"><span class="cal-time">${hourLabel(h)}</span></div>`;
+  let quarters = '';
+  if (!full) {
+    for (let m = 0; m < DAY_MIN; m += QUARTER) {
+      const top = m % 60 === 0;
+      quarters += `<button class="cal-q" data-cal-q="${m}"${top ? ` data-cal-add="${m / 60}"` : ''} tabindex="${top ? 0 : -1}" style="top:${px(m)}px;height:${QPX}px"
+        aria-label="Set a deed at ${timeLabel(m)}"><span>+ ${timeLabel(m)}</span></button>`;
+    }
   }
-  const done = date === today && list.some((q) => q.completed);
+  const boxes = list.map((q, i) => (pos.has(q) ? deedBox(q, i, { ...pos.get(q), running: q === running }) : '')).join('');
+  const done = isToday && list.some((q) => q.completed);
   return `
     <div class="quest-block cal-block" data-kind="daily" data-cal="${date}">
       <h2>${QUEST_TITLES.daily} <span class="sub">${sub}</span></h2>
       <div class="cal-days" data-cal-days>${strip}</div>
       <div class="cal-head"><span class="cal-dayname">${dayTitle(date)}</span><span class="cal-legend">${legend}</span></div>
-      ${list.length ? '' : `<p class="muted">${date === today ? 'What real deeds will you do today? Choose an hour and set one — lift, learn, build, reach out...' : 'Nothing set for this day yet. Choose an hour and set a deed.'}</p>`}
+      ${list.length ? '' : `<p class="muted">${isToday ? 'What real deeds will you do today? Click a time — or drag down over the hours it takes — and set one.' : 'Nothing set for this day yet. Click a time and set a deed.'}</p>`}
+      ${editor}
       ${loose}
-      <div class="cal-hours" data-cal-hours data-day="${date}">${hours}</div>
+      <div class="cal-hours" data-cal-hours data-day="${date}">
+        <div class="cal-grid" style="height:${24 * HOUR_PX}px">
+          ${lines}
+          <div class="cal-lane" data-cal-lane>
+            ${isToday ? `<div class="cal-past" style="height:${px(nowMin)}px"></div>` : ''}
+            ${quarters}
+            <div class="cal-ghost hidden" data-cal-ghost></div>
+            ${boxes}
+            ${isToday ? `<div class="cal-now" style="top:${px(nowMin)}px"></div>` : ''}
+          </div>
+        </div>
+      </div>
       ${full ? `<p class="muted">The board holds ${max} deeds a day — this day is full.</p>` : ''}
       ${done ? `<p class="muted">${QUEST_DONE_LINES.daily}</p>` : ''}
+      ${remindLine()}
     </div>`;
+}
+
+// The minute under a pointer on the day's column, on a quarter's edge (`edge`
+// rounds; else the quarter it is in), kept within the day.
+function minuteAt(lane, clientY, edge = false) {
+  const y = clientY - lane.getBoundingClientRect().top;
+  const q = edge ? Math.round(y / QPX) : Math.floor(y / QPX);
+  return Math.max(0, Math.min(DAY_MIN, q * QUARTER));
+}
+
+// A drag on the day's column: `move(dy, e)` as the pointer goes, `end(dragged)`
+// when it is let go. A press that never travels 4 pixels is a click, not a drag.
+function dragFrom(e, { move, end }) {
+  const y0 = e.clientY;
+  let dragged = false;
+  const onMove = (ev) => {
+    if (!dragged && Math.abs(ev.clientY - y0) < 4) return;
+    dragged = true;
+    ev.preventDefault();
+    move(ev.clientY - y0, ev);
+  };
+  const onUp = (ev) => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    if (dragged) {
+      calSwallow = true; // the click this press ends in is not a click
+      setTimeout(() => (calSwallow = false), 0);
+    }
+    end(dragged && ev.type === 'pointerup');
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
 }
 
 function bindCalendar() {
@@ -411,6 +558,16 @@ function bindCalendar() {
       if (e.key !== 'Escape') e.stopPropagation(); // typing must not move the player (Esc still shuts the board)
     });
   };
+  const quiet = (sel) => sel?.addEventListener('keydown', (e) => e.key !== 'Escape' && e.stopPropagation());
+  const openForm = (at, mins = DEFAULT_MINS) => {
+    calAdd = Math.max(0, Math.min(DAY_MIN - QUARTER, at));
+    calOpen = calMove = null;
+    calNote = '';
+    calDraft = BLANK_DRAFT(mins);
+    calFocus = calAdd;
+    renderBoard();
+    boardBody.querySelector('[data-cal-text]')?.focus();
+  };
   for (const btn of block.querySelectorAll('[data-cal-day]')) {
     btn.addEventListener('click', () => {
       calDay = btn.dataset.calDay;
@@ -420,20 +577,110 @@ function bindCalendar() {
       renderBoard();
     });
   }
-  // a new deed at an hour
-  for (const btn of block.querySelectorAll('[data-cal-add]')) {
-    btn.addEventListener('click', () => {
-      calAdd = Number(btn.dataset.calAdd);
-      calOpen = calMove = null;
-      calNote = '';
-      calDraft = BLANK_DRAFT();
-      renderBoard();
-      boardBody.querySelector('[data-cal-text]')?.focus();
+  block.querySelector('[data-notify-ask]')?.addEventListener('click', async () => {
+    const got = await askNotify();
+    toast(got === 'granted' ? 'Reminders are on — this device will tell you when a deed’s time comes, while the game is open.' : 'No reminders on this device — the game will still remind you while it is open.', got === 'granted' ? 'gold' : '');
+    if (open === 'board') renderBoard();
+  });
+
+  // the day's column: a quarter clicked sets a deed there (an hour long); one
+  // dragged down over the time it takes sets it for that long
+  const lane = block.querySelector('[data-cal-lane]');
+  const ghost = block.querySelector('[data-cal-ghost]');
+  for (const q of block.querySelectorAll('[data-cal-q]')) {
+    q.addEventListener('click', () => {
+      if (calSwallow) return;
+      openForm(Number(q.dataset.calQ));
+    });
+    q.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const from = Number(q.dataset.calQ);
+      let mins = QUARTER;
+      dragFrom(e, {
+        move: (dy, ev) => {
+          const to = Math.max(from + QUARTER, minuteAt(lane, ev.clientY, true));
+          mins = Math.min(CONFIG.quests.maxMinutes, to - from);
+          ghost.classList.remove('hidden');
+          ghost.style.top = `${px(from)}px`;
+          ghost.style.height = `${px(mins) - 2}px`;
+          ghost.textContent = spanLabel(from, mins);
+        },
+        end: (dragged) => {
+          ghost.classList.add('hidden');
+          if (dragged) openForm(from, mins);
+        },
+      });
     });
   }
+
+  // a deed's box opens (and shuts) its editor; on the column it is dragged to
+  // move it, and its foot dragged to change its length
+  for (const box of block.querySelectorAll('button[data-deed]')) {
+    const i = Number(box.dataset.deed);
+    const q = list[i];
+    box.addEventListener('click', () => {
+      if (calSwallow) return;
+      calOpen = calOpen === q ? null : q;
+      calMove = null;
+      calNote = '';
+      calAdd = null;
+      if (calOpen && hasTime(q)) calFocus = deedTime(q).at;
+      renderBoard();
+    });
+    if (!box.classList.contains('cal-ev')) continue;
+    const t = deedTime(q);
+    const label = box.querySelector('.cal-deed-time');
+    box.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const resizing = !!e.target.closest('[data-cal-grip]');
+      let at = t.at;
+      let mins = t.mins;
+      dragFrom(e, {
+        move: (dy) => {
+          const steps = Math.round(dy / QPX) * QUARTER;
+          if (resizing) {
+            mins = Math.max(QUARTER, Math.min(CONFIG.quests.maxMinutes, DAY_MIN - t.at, t.mins + steps));
+            box.style.height = `${Math.max(QPX, px(mins)) - 2}px`;
+          } else {
+            at = Math.max(0, Math.min(DAY_MIN - t.mins, snap(t.at + steps)));
+            box.style.top = `${px(at)}px`;
+          }
+          box.classList.add('dragging');
+          if (label) label.textContent = spanLabel(at, mins);
+        },
+        end: (dragged) => {
+          box.classList.remove('dragging');
+          if (!dragged || (at === t.at && mins === t.mins)) {
+            if (dragged) renderBoard();
+            return;
+          }
+          scheduleDeed(date, i, resizing ? { at: t.at, mins } : { at, mins: t.mins });
+          sfx.page();
+          calFocus = null;
+          if (calOpen === q) calMove = null;
+          renderBoard();
+        },
+      });
+    });
+  }
+
+  // the form for a new deed
   const text = block.querySelector('[data-cal-text]');
   if (text) {
     const where = block.querySelector('[data-cal-where]');
+    const start = block.querySelector('[data-cal-start]');
+    const len = block.querySelector('[data-cal-len]');
+    quiet(start);
+    quiet(len);
+    start.addEventListener('change', () => {
+      calAdd = Number(start.value);
+      calFocus = calAdd;
+      renderBoard();
+    });
+    len.addEventListener('change', () => {
+      calDraft.mins = Number(len.value);
+      renderBoard();
+    });
     const setDeed = () => {
       const words = text.value.trim();
       if (!words) {
@@ -446,14 +693,14 @@ function bindCalendar() {
         renderBoard();
         return;
       }
-      const q = postDaily(words, { date, hour: calAdd, where: where.value, virtues: calDraft.virtues });
+      const q = postDaily(words, { date, at: Number(start.value), mins: Number(len.value), where: where.value, virtues: calDraft.virtues });
       if (!q) {
         toast('That day is full.', 'grim');
         return;
       }
       sfx.page();
-      toast(`Set at ${hourLabel(q.hour)}${q.where ? `, ${q.where}` : ''}.`, 'gold');
-      calFocus = q.hour;
+      toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}.`, 'gold');
+      calFocus = q.at;
       calAdd = null;
       calDraft = BLANK_DRAFT();
       if (ask) askSage(date, q);
@@ -483,38 +730,37 @@ function bindCalendar() {
       });
     }
   }
-  // a deed's box opens (and shuts) its detail
-  for (const box of block.querySelectorAll('button[data-deed]')) {
-    box.addEventListener('click', () => {
-      const q = list[Number(box.dataset.deed)];
-      calOpen = calOpen === q ? null : q;
-      calMove = null;
-      calNote = '';
-      calAdd = null;
-      renderBoard();
-    });
-  }
+
+  // an open deed's editor
   const detail = block.querySelector('[data-deed-detail]');
   if (!detail) return;
   const i = Number(detail.dataset.deedDetail);
   const q = list[i];
-  const hourSel = detail.querySelector('[data-move-hour]');
+  const startSel = detail.querySelector('[data-move-start]');
+  const lenSel = detail.querySelector('[data-move-len]');
   const whereIn = detail.querySelector('[data-move-where]');
-  const keepMove = () => (calMove = { hour: Number(hourSel.value), where: whereIn.value });
-  hourSel.addEventListener('change', keepMove);
-  hourSel.addEventListener('keydown', (e) => e.stopPropagation());
+  const keepMove = () => (calMove = { at: Number(startSel.value), mins: Number(lenSel.value), where: whereIn.value });
+  for (const sel of [startSel, lenSel]) {
+    sel.addEventListener('change', keepMove);
+    quiet(sel);
+  }
   whereIn.addEventListener('input', keepMove);
   const move = () => {
     keepMove();
     scheduleDeed(date, i, calMove);
-    toast(`Set at ${hourLabel(calMove.hour)}${q.where ? `, ${q.where}` : ''}. When the hour comes, go.`, 'gold');
-    calFocus = calMove.hour;
+    toast(`Set for ${spanLabel(q.at, q.mins)}${q.where ? `, ${q.where}` : ''}. When the time comes, go.`, 'gold');
+    calFocus = q.at;
     calOpen = calMove = null;
     calNote = '';
     renderBoard();
   };
   typing(whereIn, move);
   detail.querySelector('[data-move-save]').addEventListener('click', move);
+  detail.querySelector('[data-cal-close]').addEventListener('click', () => {
+    calOpen = calMove = null;
+    calNote = '';
+    renderBoard();
+  });
   for (const btn of detail.querySelectorAll('[data-deed-virtue]')) {
     btn.addEventListener('click', () => {
       const k = btn.dataset.deedVirtue;
@@ -540,30 +786,31 @@ function bindCalendar() {
   });
 }
 
-// After a drawing: the hours keep their scroll, or are brought round to the
-// hour that matters — one just set, the open deed's, the form's, the hour now.
+// After a drawing: the column keeps its scroll, or is brought round to the
+// minute that matters — a deed just set, the open deed's, the form's, now.
 function settleCalendarScroll(prev) {
   const box = boardBody.querySelector('[data-cal-hours]');
   if (!box) return;
-  const want = calFocus ?? (calOpen && hasHour(calOpen) ? calOpen.hour : calAdd);
+  const want = calFocus ?? (calOpen && hasTime(calOpen) ? deedTime(calOpen).at : calAdd);
   calFocus = null;
-  const row = (h) => box.querySelector(`[data-cal-hour="${h}"]`);
-  if (want !== null && want !== undefined && row(want)) {
-    const r = row(want);
-    if (prev && prev.day === box.dataset.day && r.offsetTop >= prev.top && r.offsetTop + Math.min(r.offsetHeight, box.clientHeight - 20) <= prev.top + box.clientHeight) {
-      box.scrollTop = prev.top; // already in sight: leave the view be
-    } else box.scrollTop = Math.max(0, r.offsetTop - 34);
+  const sameDay = prev && prev.day === box.dataset.day;
+  if (want !== null && want !== undefined) {
+    const y = px(want);
+    if (sameDay && y >= prev.top && y + HOUR_PX <= prev.top + box.clientHeight) box.scrollTop = prev.top; // already in sight: leave the view be
+    else box.scrollTop = Math.max(0, y - 34);
     return;
   }
-  if (prev && prev.day === box.dataset.day) {
+  if (sameDay) {
     box.scrollTop = prev.top;
     return;
   }
   // a fresh look at a day: today from the hour now, another day from its first deed (or the morning)
-  const list = deedsOn(box.dataset.day);
-  const hours = list.filter(hasHour).map((q) => q.hour);
-  const h = box.dataset.day === todayStr() ? Math.max(0, new Date().getHours() - 1) : hours.length ? Math.min(...hours) : 8;
-  if (row(h)) box.scrollTop = Math.max(0, row(h).offsetTop - 4);
+  const starts = deedsOn(box.dataset.day)
+    .map(deedTime)
+    .filter(Boolean)
+    .map((t) => t.at);
+  const from = box.dataset.day === todayStr() ? Math.max(0, nowMinute() - 60) : starts.length ? Math.min(...starts) : 8 * 60;
+  box.scrollTop = Math.max(0, px(from) - 4);
 }
 
 // ---------- left undone ----------
@@ -722,7 +969,7 @@ function renderBoard() {
   const prevScroll = hoursBox ? { day: hoursBox.dataset.day, top: hoursBox.scrollTop } : null;
   boardBody.innerHTML = `
     ${unfinishedBlock()}
-    ${calendarBlock(`+${r.daily.xp} XP · +${r.daily.coins} coins each · the first refills stamina`)}
+    ${calendarBlock(`+${r.daily.xpPer15} XP each 15 minutes · +${r.daily.coins} coins each · the first refills stamina`)}
     ${questSlot({
       kind: 'weekly',
       q: s.quests.weekly,
@@ -962,25 +1209,6 @@ function patternSection() {
   return `<div data-pattern>${rows.join('')}</div>`;
 }
 
-// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
-function sageCostLine() {
-  const last = lastJudgmentCost();
-  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
-    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
-  }</p>`;
-}
-
-// the neighbours' free talk, through the same server: the day's replies against the day's limit, and what they cost
-function voicesLine() {
-  const v = CONFIG.voices;
-  const s = spentToday();
-  return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
-    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
-      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
-    }.</p>`;
-}
-
 function renderTome() {
   const s = getState();
 
@@ -1058,64 +1286,7 @@ function renderTome() {
       }
     </div>
     <div class="sheet-section">
-      <h2>The Scribe <span class="sub">back up your save</span></h2>
-      <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
-      ${
-        getVow() && !pendingImport
-          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
-            <p class="muted">Left out unless ticked. Restoring a copy without it leaves your vow as it is.</p>`
-          : ''
-      }
-      ${
-        pendingImport
-          ? `<p>Replace your current save with “${esc(pendingImport.name)}”? All your current progress will be replaced by the copy.</p>
-            <div class="row">
-              <button class="primary" data-import-confirm>Restore the copy</button>
-              <button data-import-cancel>Keep mine</button>
-            </div>`
-          : `<div class="row">
-              <button data-export>Download a copy</button>
-              <button data-import-pick>Restore from a copy</button>
-              <input type="file" accept=".json,application/json" data-import-file class="hidden" />
-            </div>`
-      }
-    </div>
-    <div class="sheet-section">
-      <h2>The Reins <span class="sub">camera speed</span></h2>
-      <p class="muted">How quickly the camera turns with your mouse, touchpad and arrow keys. Kept in this browser, outside your save.</p>
-      <div class="stat-pick">
-        ${CONFIG.mouse.feels
-          .map(
-            (f) =>
-              `<button data-feel="${f.id}"${f.id === mouseFeelId() ? ' class="chosen"' : ''}>${f.name}</button>`
-          )
-          .join('')}
-      </div>
-    </div>
-    <div class="sheet-section">
-      <h2>The Sage</h2>
-      <p class="muted" data-sage-line>${
-        sageEnabled()
-          ? `The sage is working for you — he names the virtue of each deed you set on the calendar
-              (its color there), and of each bounty and campaign you complete. Whenever he can’t, you
-              choose by hand.`
-          : `The sage can’t be reached just now, so you name each deed’s virtue by hand. He will be back
-              on a later visit.`
-      } Nothing to set up: the sage works for every player.</p>
-      ${sageCostLine()}
-      ${voicesLine()}
-    </div>
-    <div class="sheet-section">
-      <h2>The Proving Ground</h2>
-      ${
-        PROVING
-          ? `<p class="muted">You are in the test world. Nothing done here touches your real
-              save. Press / for its commands.</p>
-            <div class="row right"><button data-world="true">Return to the real game</button></div>`
-          : `<p class="muted">A second world for trying things out: its own save, commands to set
-              anything, and days that pass when you tell them to. Nothing done there touches this save.</p>
-            <div class="row right"><button data-world="test">Enter the test world</button></div>`
-      }
+      <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
     </div>`;
 
   tomeBody.querySelector('[data-name-edit]')?.addEventListener('click', () => {
@@ -1147,63 +1318,6 @@ function renderTome() {
     nameInput.focus();
     nameInput.select();
   }
-  tomeBody.querySelector('[data-export]')?.addEventListener('click', () => {
-    const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `crownbound-save-${todayStr()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast('Your save was copied to a file.', 'gold');
-  });
-
-  tomeBody.querySelector('[data-export-vow]')?.addEventListener('change', (e) => {
-    copyVow = e.target.checked;
-  });
-
-  const fileInput = tomeBody.querySelector('[data-import-file]');
-  tomeBody.querySelector('[data-import-pick]')?.addEventListener('click', () => fileInput.click());
-  fileInput?.addEventListener('change', async () => {
-    const f = fileInput.files[0];
-    if (!f) return;
-    const text = await f.text();
-    if (!isSaveText(text)) {
-      toast('That file isn’t a save from this game.', 'grim');
-      fileInput.value = '';
-      return;
-    }
-    pendingImport = { name: f.name, text };
-    renderTome();
-  });
-  tomeBody.querySelector('[data-import-confirm]')?.addEventListener('click', () => {
-    if (importSave(pendingImport.text)) {
-      toast('Your save is restored. The game is reloading.', 'gold');
-      setTimeout(() => location.reload(), 900);
-    } else {
-      toast('That file isn’t a save from this game.', 'grim');
-      pendingImport = null;
-      renderTome();
-    }
-  });
-  tomeBody.querySelector('[data-import-cancel]')?.addEventListener('click', () => {
-    pendingImport = null;
-    renderTome();
-  });
-
-  for (const btn of tomeBody.querySelectorAll('[data-feel]')) {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.feel === mouseFeelId()) return;
-      setMouseFeel(btn.dataset.feel);
-      toast(`Camera speed set to ${btn.textContent.toLowerCase()}.`, '');
-      renderTome();
-    });
-  }
-
-  // the other world is this same page with ?test=1 on its address (or off it)
-  tomeBody.querySelector('[data-world]').addEventListener('click', (e) => {
-    location.href = worldUrl(e.target.dataset.world === 'test');
-  });
-
   for (const inp of tomeBody.querySelectorAll('input')) {
     inp.addEventListener('keydown', (e) => e.stopPropagation());
   }
@@ -1500,8 +1614,6 @@ function close() {
   judgingFor = null;
   editingEpic = false;
   editingName = false;
-  pendingImport = null;
-  copyVow = false;
   settling.clear();
   calDay = calAdd = calOpen = calMove = calFocus = null;
   calNote = '';
@@ -1509,13 +1621,14 @@ function close() {
   openWares.clear();
   resetTreasury();
   resetVow();
+  resetSettings();
   overlay.classList.add('hidden');
   boardPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
   ledgerPanel.classList.add('hidden');
   treasuryPanel.classList.add('hidden');
   shopPanel.classList.add('hidden');
-  guidePanel.classList.add('hidden');
+  settingsPanel.classList.add('hidden');
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
@@ -1524,6 +1637,13 @@ function close() {
 }
 
 export { close as closePanel };
+
+// "Return to the game": the settings shut, and the mouse taken up again (a click
+// is the gesture a browser wants before it will lock the pointer)
+function resumeGame() {
+  close();
+  shopActions.onResume();
+}
 
 // which panel is open ('board', 'map', …), or null
 export function openPanelId() {
@@ -1539,7 +1659,7 @@ export function openPanel(id) {
   ledgerPanel.classList.toggle('hidden', id !== 'ledger');
   treasuryPanel.classList.toggle('hidden', id !== 'treasury');
   shopPanel.classList.toggle('hidden', id !== 'shop');
-  guidePanel.classList.toggle('hidden', id !== 'guide');
+  settingsPanel.classList.toggle('hidden', id !== 'settings');
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
@@ -1548,7 +1668,10 @@ export function openPanel(id) {
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'shop') renderShop();
-  else if (id === 'guide') renderGuide(guideBody);
+  else if (id === 'settings') {
+    settingsAt = performance.now();
+    renderSettings(settingsBody, resumeGame);
+  }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
@@ -1570,7 +1693,7 @@ export function initPanels(openChangeCallback, shopHooks) {
   ledgerPanel = document.getElementById('ledger-panel');
   treasuryPanel = document.getElementById('treasury-panel');
   shopPanel = document.getElementById('shop-panel');
-  guidePanel = document.getElementById('guide-panel');
+  settingsPanel = document.getElementById('settings-panel');
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
@@ -1580,14 +1703,30 @@ export function initPanels(openChangeCallback, shopHooks) {
   ledgerBody = document.getElementById('ledger-body');
   treasuryBody = document.getElementById('treasury-body');
   shopBody = document.getElementById('shop-body');
-  guideBody = document.getElementById('guide-body');
+  settingsBody = document.getElementById('settings-body');
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
   vowBody = document.getElementById('vow-body');
 
+  // an Esc pressed with nothing in particular in focus — not in a box, nor in
+  // one of the school's overlays (the notebook, the library, the slate), which
+  // take Esc to shut themselves
+  const atLarge = (t) => !t || t === document.body || t === document.documentElement || t instanceof HTMLCanvasElement;
+  // Esc: whatever is open shuts; with nothing open, the settings open. Not
+  // over the opening, a talk or the command line (each takes its own Esc —
+  // the opening's and a talk's say so by preventDefault), and not where
+  // main.js says the moment is not his (settingsAllowed).
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) close();
+    if (e.key !== 'Escape' || e.repeat) return;
+    if (open) {
+      // where a browser hands on the very Esc that let go of the mouse, the
+      // settings it opened (main.js, on losing the lock) are not shut by it
+      if (open === 'settings' && performance.now() - settingsAt < 300) return;
+      close();
+    } else if (!e.defaultPrevented && atLarge(e.target) && shopActions.settingsAllowed()) {
+      openPanel('settings');
+    }
   });
   overlay.addEventListener('mousedown', (e) => {
     if (e.target === overlay) close();
