@@ -35,9 +35,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'English has cursive as an option. Arabic has no unjoined print at all. Every shop sign, every book, every phone screen joins its letters.' },
+      { say: 'English has cursive as an option. In Arabic, joined is the normal way: every shop sign, every book, every phone screen joins its letters.' },
       {
-        say: 'Take ب. Which shape you see depends only on where it stands in the word: alone, at the start, in the middle or at the end.',
+        say: 'Take ب. Which shape you see depends on where it stands in the word: alone, at the start, in the middle or at the end.',
         board: {
           title: 'Four shapes of ب',
           lines: [
@@ -128,12 +128,12 @@ export const LESSONS = [
             'ل + ا  →  لا   (always, never ل ا)',
             'لَا   lā — no',
             'كِلَاب   kilāb — dogs',
-            'ه ع غ change most; compare: هـ ـهـ ـه  عـ ـعـ ـع',
+            'Some change a lot: ه → هـ ـهـ ـه   ع → عـ ـعـ ـع',
           ],
         },
       },
       { say: 'A preview: مطعم, مخبز and مكتبة all begin with م, often “the place of”: food, bread, books. Arabic words come in families.' },
-      { say: 'Write each of today’s words five times. Your hand learns the joins faster than your eyes do.' },
+      { say: 'Write each كَلِمَة, “word,” five times, and name each حَرْف, “letter,” in it. Your hand learns the joins faster than your eyes do.' },
       { phrase: { text: 'مَطْعَم', say: 'maṭʿam · MAT-am (heavy t, ʿayn)', means: 'restaurant' } },
       { phrase: { text: 'مَكْتَبَة', say: 'maktaba · mak-TA-ba', means: 'library, bookshop' } },
       { phrase: { text: 'مَخْبَز', say: 'makhbaz · MAKH-baz', means: 'bakery' } },
@@ -141,7 +141,7 @@ export const LESSONS = [
       { speak: { text: 'مَطَار', say: 'maṭār · ma-TAAR (heavy t)', means: 'airport' } },
       { speak: { text: 'قَلَم', say: 'qalam · QA-lam', means: 'pen' } },
       { speak: { text: 'شَمْس', say: 'shams · SHAMS', means: 'sun' } },
-      { translate: { ask: 'Write in Arabic or romanization: “library” (the place with the books).', accept: ['مكتبة', 'مَكْتَبَة', 'maktaba', 'maktabah', 'maktabeh'], hint: 'mak… (from kitāb)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “library” (the place with the books).', accept: ['مكتبة', 'مكتبه', 'مَكْتَبَة', 'maktaba', 'maktabah', 'maktabeh'], hint: 'mak… (from kitāb)' } },
       { translate: { ask: 'Write in Arabic or romanization: “restaurant.”', accept: ['مطعم', 'مَطْعَم', 'matam', 'mataam', 'matʿam', 'maṭʿam', 'mat3am'], hint: 'ma — heavy t — ʿayn — m' } },
       {
         listen: {
@@ -149,7 +149,7 @@ export const LESSONS = [
           ask: 'You hear a word. Where would you go?',
           replies: ['To the airport', 'To a bakery', 'To a library'],
           right: 0,
-          why: 'Maṭār is an airport. Notice the long ā in the middle and the heavy ṭ at the front.',
+          why: 'Maṭār is an airport. Notice the long ā in the middle and the heavy ṭ near the front.',
         },
       },
       {
@@ -210,10 +210,10 @@ export const LESSONS = [
         board: {
           title: 'ARAB 102 · The marks',
           lines: [
-            'َ  fatḥa — a      ِ  kasra — i      ُ  ḍamma — u',
-            'ْ  sukūn — no vowel here',
-            'ّ  shadda — double the letter',
-            'ً  ٌ  ٍ  tanwīn — adds -n: -an, -un, -in',
+            'ـَ  fatḥa — a      ـِ  kasra — i      ـُ  ḍamma — u',
+            'ـْ  sukūn — no vowel here',
+            'ـّ  shadda — double the letter',
+            'ـً  ـٌ  ـٍ  tanwīn — adds -n: -an, -un, -in',
           ],
         },
       },
@@ -263,40 +263,6 @@ export const LESSONS = [
       { speak: { text: 'مُعَلِّم', say: 'muʿallim · moo-AL-lim (the l is held)', means: 'teacher' } },
       { say: 'And the tanwīn: two marks over a letter add an -n. You know it already from شُكْرًا, shukran, and مَرْحَبًا, marḥaban. The -an is written on the alif.' },
       {
-        lab: {
-          title: 'Marking the vowels at the table',
-          at: 0,
-          intro: 'Come to the demonstration table. I have bare words on slates, and a pen with the marks. Together we will fit the marks to the letters.',
-          steps: [
-            { do: 'Pick up the slate with ب', see: 'I write بَ, then بِ, then بُ. Same letter, three syllables: ba, bi, bu. The shape of the letter does not change. Only the mark does.' },
-            {
-              do: 'Find the kasra',
-              ask: 'Which mark sits BELOW the letter, making the “i” sound?',
-              replies: ['The fatḥa (َ)', 'The kasra (ِ)', 'The ḍamma (ُ)'],
-              right: 1,
-              why: 'The kasra goes under the letter: بِ is bi. The fatḥa and ḍamma are both written above.',
-            },
-            {
-              do: 'Count the syllables in مَكْتَبَة',
-              ask: 'The ك has a sukūn. How many syllables does the word have?',
-              replies: ['Two: mak-tab', 'Three: mak-ta-ba', 'Four: ma-ka-ta-ba'],
-              right: 1,
-              why: 'The sukūn on ك holds its consonant against the next: mak-ta-ba. Three syllables.',
-            },
-            { do: 'Read the slate: الكتاب', see: 'The two new letters at the front are ال, “the.” Al-kitāb: the book. Now put ال in front of شمس and look.' },
-            {
-              do: 'Say ال + شَمْس, “the sun”',
-              ask: 'Do you say al-shams, or does the l change?',
-              replies: ['Al-shams, with the l', 'Ash-shams: the l turns into sh', 'Alsh-ams'],
-              right: 1,
-              why: 'Before ش the l turns into sh, and the ش is doubled: الشَّمْس, ash-shams. It is the sun-letter rule.',
-            },
-          ],
-          record: 'Put the three vowels on ب, then ت. Say all six syllables aloud.',
-          after: 'The marks are tiny and they matter. Soon you will not need them, but they are how every Arabic child learns.',
-        },
-      },
-      {
         say: 'Now “the.” Arabic has no word for “a.” كتاب is “a book,” and ال in front makes it “the book”: الكتاب, al-kitāb. It is written joined to the word.',
         board: {
           title: 'ال: the',
@@ -320,7 +286,41 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A way to remember: the sun letters are made with the tongue near the teeth, like l, so the l blends in. The moon letters are made elsewhere.' },
+      { say: 'A way to remember: the sun letters are made with the front of the tongue, like l, so the l blends in. The moon letters are made elsewhere.' },
+      {
+        lab: {
+          title: 'Marking the vowels at the table',
+          at: 0,
+          intro: 'Come to the demonstration table. I have bare words on slates, and a pen with the marks. Together we will fit the marks to the letters.',
+          steps: [
+            { do: 'Pick up the slate with ب', see: 'I write بَ, then بِ, then بُ. Same letter, three syllables: ba, bi, bu. The shape of the letter does not change. Only the mark does.' },
+            {
+              do: 'Find the kasra',
+              ask: 'Which mark sits BELOW the letter, making the “i” sound?',
+              replies: ['The fatḥa (ـَ)', 'The kasra (ـِ)', 'The ḍamma (ـُ)'],
+              right: 1,
+              why: 'The kasra goes under the letter: بِ is bi. The fatḥa and ḍamma are both written above.',
+            },
+            {
+              do: 'Count the syllables in مَكْتَبَة',
+              ask: 'The ك has a sukūn. How many syllables does the word have?',
+              replies: ['Two: mak-tab', 'Three: mak-ta-ba', 'Four: ma-ka-ta-ba'],
+              right: 1,
+              why: 'The sukūn on ك holds its consonant against the next: mak-ta-ba. Three syllables.',
+            },
+            { do: 'Read the slate: الكتاب', see: 'Al-kitāb: ال is “the,” and its l is said. Now put ال in front of شمس and listen.' },
+            {
+              do: 'Say ال + شَمْس, “the sun”',
+              ask: 'Do you say al-shams, or does the l change?',
+              replies: ['Al-shams, with the l', 'Ash-shams: the l turns into sh', 'Alsh-ams'],
+              right: 1,
+              why: 'Before ش the l turns into sh, and the ش is doubled: الشَّمْس, ash-shams. It is the sun-letter rule.',
+            },
+          ],
+          record: 'Put the three vowels on ب, then ت. Say all six syllables aloud.',
+          after: 'The marks are tiny and they matter. Soon you will not need them, but they are how every Arabic child learns.',
+        },
+      },
       {
         check: {
           ask: 'Which of these keeps the sound of the l in ال, so that you say “al-”?',
@@ -347,7 +347,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'What does the shadda (ّ) on the م in أُمّ tell you?',
+          ask: 'What does the shadda (ـّ) on the م in أُمّ tell you?',
           replies: ['The vowel is long', 'The m is said twice as long', 'The word is plural', 'The word is feminine'],
           right: 1,
           why: 'Shadda doubles the consonant: um-m. It does not make the vowel long, and it says nothing about gender or number.',
@@ -459,40 +459,6 @@ export const LESSONS = [
       { phrase: { text: 'هَذَا بَيْت', say: 'hādhā bayt · HAA-dhaa BAYT', means: 'This is a house' } },
       { speak: { text: 'هَذِهِ مَدِينَة', say: 'hādhihi madīna · HAA-dhi-hi ma-DEE-na', means: 'This is a city' } },
       {
-        lab: {
-          title: 'This is saffron, this is coffee',
-          at: 2,
-          intro: 'Back to the spice stall. Abu Karim points at his wares, and you choose هذا or هذه and the right ending to describe them.',
-          steps: [
-            { do: 'He holds up a jar', see: 'Abu Karim says, “هَذَا زَعْفَرَان.” Saffron is masculine, so هَذَا. He says it is among the dearest spices, by weight, and laughs.' },
-            {
-              do: 'He lifts a tin of coffee',
-              ask: 'قَهْوَة (coffee) ends in ة, so it is feminine. How do you begin “this is coffee”?',
-              replies: ['هَذَا قَهْوَة', 'هَذِهِ قَهْوَة', 'هُوَ قَهْوَة'],
-              right: 1,
-              why: 'A feminine thing takes هَذِهِ: this (f.). Hādhihi qahwa. Hādhā is for masculine words like saffron.',
-            },
-            {
-              do: 'He points to his old brass scale',
-              ask: 'The scale, الميزان, is masculine. “The scale is old” is:',
-              replies: ['الميزان قديمة', 'ميزان القديم', 'الميزان قديم'],
-              right: 2,
-              why: 'With a masculine noun the adjective has no ending: الميزان قديم, the scale is old. No “is” is needed.',
-            },
-            {
-              do: 'He taps the coffee pot',
-              ask: 'The pot, القهوة, is new. Which sentence says “the coffee is new”?',
-              replies: ['القهوة جديدة', 'القهوة جديد', 'القهوة الجديدة'],
-              right: 0,
-              why: 'Coffee is feminine, so the adjective ends in ة: جديدة. The third would be “the new coffee,” a phrase and not a sentence.',
-            },
-            { do: 'Point and say two sentences yourself', see: 'You say “هَذَا زَعْفَرَان” and “هَذِهِ قَهْوَة.” Abu Karim claps and pours you a tiny cup of coffee. “تَفَضَّلْ!”' },
-          ],
-          record: 'Write three sentences about things near you using هذا or هذه.',
-          after: 'Masculine and feminine will come naturally from hearing them. The ة is your clue for most feminine words.',
-        },
-      },
-      {
         say: 'Now adjectives. They come after the noun and match it. بَيْت كَبِير is a big house; مَدِينَة كَبِيرَة is a big city. Feminine ends in ة.',
         board: {
           title: 'Adjectives match',
@@ -518,6 +484,40 @@ export const LESSONS = [
       },
       { say: 'Hear the rule? “The house” plus “big” is a sentence. Put ال on the adjective too and it goes back to a phrase: the big house.' },
       {
+        lab: {
+          title: 'This is saffron, this is coffee',
+          at: 2,
+          intro: 'Back to the spice stall. Abu Karim points at his wares, and you choose هذا or هذه and the right ending to describe them.',
+          steps: [
+            { do: 'He holds up a jar', see: 'Abu Karim says, “هَذَا زَعْفَرَان.” Saffron is masculine, so هَذَا. He says it is one of the most expensive spices, by weight, and laughs.' },
+            {
+              do: 'He lifts a tin of coffee',
+              ask: 'قَهْوَة (coffee) ends in ة, so it is feminine. How do you begin “this is coffee”?',
+              replies: ['هَذَا قَهْوَة', 'هَذِهِ قَهْوَة', 'هُوَ قَهْوَة'],
+              right: 1,
+              why: 'A feminine thing takes هَذِهِ: this (f.). Hādhihi qahwa. Hādhā is for masculine words like saffron.',
+            },
+            {
+              do: 'He points to his old brass scale',
+              ask: 'The scale, الميزان, is masculine. “The scale is old” is:',
+              replies: ['الميزان قديمة', 'ميزان القديم', 'الميزان قديم'],
+              right: 2,
+              why: 'With a masculine noun the adjective has no ending: الميزان قديم, the scale is old. No “is” is needed.',
+            },
+            {
+              do: 'He taps a new tin of coffee',
+              ask: 'القهوة is “the coffee,” and it is feminine. Which says “the coffee is new”?',
+              replies: ['القهوة جديدة', 'القهوة جديد', 'القهوة الجديدة'],
+              right: 0,
+              why: 'Coffee is feminine, so the adjective ends in ة: جديدة. The third would be “the new coffee,” a phrase and not a sentence.',
+            },
+            { do: 'Point and say two sentences yourself', see: 'You say “هَذَا زَعْفَرَان” and “هَذِهِ قَهْوَة.” Abu Karim claps and pours you a tiny cup of coffee. “تَفَضَّلْ!” — here you are.' },
+          ],
+          record: 'Write three sentences about things near you using هذا or هذه.',
+          after: 'Masculine and feminine will come naturally from hearing them. The ة is your clue for most feminine words.',
+        },
+      },
+      {
         check: {
           ask: 'Which one means “The city is beautiful,” as a full sentence?',
           replies: ['مَدِينَة جَمِيلَة', 'الْمَدِينَة الْجَمِيلَة', 'هُوَ مَدِينَة جَمِيل', 'الْمَدِينَة جَمِيلَة'],
@@ -533,7 +533,7 @@ export const LESSONS = [
           why: 'Bayt is masculine, so هذا and no ending on كبير. The first says “this house is big,” and the others mix masculine and feminine.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “This is a city.”', accept: ['هذه مدينة', 'هَذِهِ مَدِينَة', 'hadhihi madina', 'hathihi madina', 'hadhihi madinah', 'hadhihi madeena'], hint: 'hādhihi … (madīna is feminine)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “This is a city.”', accept: ['هذه مدينة', 'هذه مدينه', 'هَذِهِ مَدِينَة', 'hadhihi madina', 'hathihi madina', 'hadhihi madinah', 'hadhihi madeena'], hint: 'hādhihi … (madīna is feminine)' } },
       { translate: { ask: 'Write in Arabic or romanization: “The house is big.”', accept: ['البيت كبير', 'الْبَيْت كَبِير', 'al-bayt kabir', 'albayt kabir', 'al-bayt kabeer', 'albayt kabeer'], hint: 'ال + bayt, then kabīr' } },
       {
         listen: {
@@ -619,7 +619,7 @@ export const LESSONS = [
       { say: 'You have met a father in this room: Abu Karim, the spice merchant. Abu means “father of,” so he is “father of Karim,” a title of respect.' },
       { phrase: { text: 'أَبِي وَأُمِّي', say: 'abī wa-ummī · a-BEE wa-OOM-mee', means: 'my father and my mother' } },
       { speak: { text: 'أَخِي وَأُخْتِي', say: 'akhī wa-ukhtī · a-KHEE wa-OOKH-tee', means: 'my brother and my sister' } },
-      { say: 'Notice وَ, wa, which means “and.” It is one letter, attached to the next word, and it is said quickly: wa-ummī, “and my mother.”' },
+      { say: 'Notice وَ, wa, which means “and.” It is one letter, written at the start of the next word, and it is said quickly: wa-ummī, “and my mother.”' },
       {
         say: 'Introduce them with هَذَا and هَذِهِ, for a man and a woman. “This is my father” is هَذَا أَبِي. “This is my mother” is هَذِهِ أُمِّي.',
         board: {
@@ -643,10 +643,10 @@ export const LESSONS = [
           at: 1,
           intro: 'Come to the reed pen desk. Yasmin has her family album open and wants you to name the people, and then tell her about yours.',
           steps: [
-            { do: 'Look at the first photo', see: 'Yasmin points: “هَذَا أَبِي. هُوَ مُعَلِّم.” A man in glasses stands in front of a shop with a painted sign. Her father, the teacher of letters.' },
+            { do: 'Look at the first photo', see: 'Yasmin points: “هَذَا أَبِي. هُوَ مُعَلِّم.” A man in glasses stands beside a blackboard covered in letters. Her father, a teacher.' },
             {
-              do: 'She points to a photo of her mother',
-              ask: 'Which sentence introduces a woman, your own mother?',
+              do: 'Show Yasmin a photo of your mother',
+              ask: 'Which sentence introduces your mother to Yasmin?',
               replies: ['هَذَا أُمِّي', 'هَذِهِ أَبِي', 'هَذِهِ أُمِّي'],
               right: 2,
               why: 'A woman needs هَذِهِ. And “my mother” is أُمِّي: hādhihi ummī. The others mix masculine and feminine.',
@@ -659,7 +659,7 @@ export const LESSONS = [
               why: 'Ukht is feminine, so هَذِهِ, and “my sister” is أُخْتِي. A brother is أَخِي, masculine.',
             },
             {
-              do: 'You ask about her mother, a woman friend',
+              do: 'Ask Yasmin about her mother',
               ask: 'You say “your mother” to a woman. Which ending?',
               replies: ['-ka: ummuka', '-ī: ummī', '-ki: ummuki'],
               right: 2,
@@ -696,7 +696,7 @@ export const LESSONS = [
         },
       },
       { say: 'Try it with four people you know: say “this is my …” for each, with هذا for a man and هذه for a woman, before you read on.' },
-      { say: 'And remember the rule from last time: with “my” on the noun it is already definite, so “my father is a teacher” is just أَبِي مُعَلِّم.' },
+      { say: 'And remember the rule from lesson 3: with “my” on the noun it is already definite, so “my father is a teacher” is just أَبِي مُعَلِّم.' },
       {
         check: {
           ask: 'You are talking to a man and ask about his sister. Which word do you use for “your sister”?',
@@ -713,8 +713,8 @@ export const LESSONS = [
           why: 'The ة becomes an open ت before an ending, so مدينتي, madīnatī. We never write ة before a suffix.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “my mother.”', accept: ['أمي', 'أُمِّي', 'ummi', 'ummee'], hint: 'umm + ī' } },
-      { translate: { ask: 'Write in Arabic or romanization: “This is my sister.”', accept: ['هذه أختي', 'هَذِهِ أُخْتِي', 'hadhihi ukhti', 'hathihi ukhti', 'hadhihi ukhtee'], hint: 'hādhihi … (feminine)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “my mother.”', accept: ['أمي', 'امي', 'أُمِّي', 'ummi', 'ummee'], hint: 'umm + ī' } },
+      { translate: { ask: 'Write in Arabic or romanization: “This is my sister.”', accept: ['هذه أختي', 'هذه اختي', 'هَذِهِ أُخْتِي', 'hadhihi ukhti', 'hathihi ukhti', 'hadhihi ukhtee'], hint: 'hādhihi … (feminine)' } },
       {
         listen: {
           text: 'هَذَا أَخِي',
@@ -781,8 +781,8 @@ export const EXAM = [
   },
   {
     ask: 'What does the shadda tell you about the consonant it sits on?',
-    replies: ['It is silent', 'It is said twice, held longer', 'It is a long vowel', 'It is a question'],
-    right: 1,
+    replies: ['It is silent', 'It is a long vowel', 'It is said twice, held longer', 'It is a question'],
+    right: 2,
     why: 'Shadda doubles the consonant: أُمّ is umm, with a held m. It does not lengthen a vowel or silence a letter.',
   },
   {

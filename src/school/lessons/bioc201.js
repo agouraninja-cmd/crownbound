@@ -45,7 +45,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Gloves protect you and your sample. But a glove that touched a tube then touched your phone or a doorknob has spread what it touched. Take them off first.' },
+      { say: 'Gloves protect you and your sample. But a glove that touched a tube, then your phone or a doorknob, spreads what it touched. Take them off first.' },
       {
         say: 'Labs have several kinds of hazard. Learn to name them, because each one has its own rule.',
         board: {
@@ -86,7 +86,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The bottle label shows the short version: a signal word, Warning or Danger, and pictograms such as a flame, a corrosion mark or a skull. The SDS gives the rest.' },
+      { say: 'The bottle label is the short version: a signal word, Warning or Danger, and pictograms like a flame or a skull. The SDS gives the rest.' },
       {
         check: {
           ask: 'A bottle of solvent breaks and splashes a colleague. Which SDS section tells you the first-aid steps?',
@@ -252,7 +252,7 @@ export const LESSONS = [
         },
       },
       { say: 'Notice that this is close to the saline in an IV bag, which is 0.9 percent, or 9 grams per liter. That works out to about 0.154 molar.' },
-      { say: 'The procedure matters as much as the math. Dissolve the solid in less water than the final volume, pour it into a volumetric flask, and fill to the line.' },
+      { say: 'The procedure matters as much as the math. Dissolve the solid in less water than the final volume, pour into a volumetric flask, fill to the line.' },
       {
         check: {
           ask: 'A student weighs the right amount of salt and adds it to 500 mL of water in a beaker. What went wrong?',
@@ -293,9 +293,8 @@ export const LESSONS = [
           ],
         },
       },
-      {
-        say: 'Units just have to match on each side. Mix mL with mL and M with M. Watch out when one side is in millimolar and the other in molar.',
-      },
+      { say: 'Units only have to match on each side: mL with mL, M with M. Watch for one side in millimolar and the other in molar.' },
+      { say: 'A common slip is to add the stock to a full volume of water. Add the stock first, then water up to the final volume, and mix.' },
       {
         solve: {
           title: 'Making a buffer',
@@ -330,6 +329,7 @@ export const LESSONS = [
           why: 'Each step divides by 10, so three steps divide by 1,000. 4 × 10⁸ ÷ 10³ = 4 × 10⁵ cells per mL.',
         },
       },
+      { say: 'The glassware matters too. A beaker is for mixing and is only roughly marked. A volumetric flask or a graduated cylinder is for measuring.' },
       {
         say: 'For small volumes you use a micropipette. Each size has a range, such as 20 to 200 microliters, and works well only inside that range.',
         board: {
@@ -451,6 +451,7 @@ export const LESSONS = [
       },
       { say: 'Why low power first? The field of view is wide, so you can find the sample. Then you center what you want and step up one objective at a time.' },
       { say: 'Light microscopes can separate two points about 0.2 micrometers apart, so you can see bacteria and cell parts, but not viruses.' },
+      { say: 'Adjust the light too. The condenser and the diaphragm set contrast: stained cells want bright light, living unstained cells want it dimmer.' },
       {
         check: {
           ask: 'Your eyepiece is 10× and you swing in the 40× objective. What is the total magnification?',
@@ -509,7 +510,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The straight-line rule, absorbance proportional to concentration, holds well for absorbances roughly between 0.1 and 1. Above that, dilute the sample and read it again.' },
+      { say: 'Absorbance tracks concentration in a straight line only from roughly 0.1 to 1. Above that, dilute the sample and read it again.' },
       {
         say: 'To find an unknown, you measure standards of known concentration, draw the line, and read your unknown off it. That is a standard curve.',
         board: {
@@ -536,7 +537,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'DNA absorbs ultraviolet light at 260 nanometers. For double-stranded DNA, an absorbance of 1.0 in a 1 cm cuvette is about 50 micrograms per milliliter.',
+        say: 'DNA absorbs ultraviolet light at 260 nanometers. For double-stranded DNA, A = 1.0 in a 1 cm cuvette is about 50 micrograms per milliliter.',
       },
       {
         solve: {
@@ -554,7 +555,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the gel. DNA has a negatively charged backbone, so in an electric field it travels toward the positive electrode. The gel is a mesh that slows long pieces more.',
+        say: 'Now the gel. The backbone of DNA is negatively charged, so in an electric field it travels toward the positive electrode through a gel mesh.',
         board: {
           title: 'Agarose gel electrophoresis',
           lines: [
@@ -562,12 +563,12 @@ export const LESSONS = [
             'Smaller fragments move farther, larger stay near the wells',
             'A ladder of known sizes runs alongside',
             'A dye stain shows the bands under the right light',
-            'Example: 1,000 bp ladder band, sample just below it',
+            'Example: a band between the 1,000 and 1,500 rungs is in between',
           ],
         },
       },
       {
-        say: 'To size a band, you compare it to the ladder. If your band sits between the 1,000 and 1,500 base pair rungs, it is between those sizes, nearer the one it is closer to.',
+        say: 'To size a band, compare it to the ladder. A band between the 1,000 and 1,500 base pair rungs is between those sizes.',
       },
       {
         check: {
@@ -648,6 +649,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Every measurement has some error. The aim is to know how big it is and which kind it is, not to pretend it is zero.' },
       { say: 'A scale that always reads 0.5 grams high is very precise and not accurate. You can weigh a hundred times and the average will still be wrong by 0.5.' },
       {
         check: {
@@ -661,7 +663,7 @@ export const LESSONS = [
           why: 'The results agree with each other, so precision is good. They are consistently off in one direction, which is systematic error. The pipette needs calibration.',
         },
       },
-      { say: 'To see scatter you need replicates. Technical replicates repeat the measurement on the same sample. Biological replicates use independent samples, like different cultures or people.' },
+      { say: 'To see scatter you need replicates. Technical ones repeat a measurement on one sample. Biological ones use independent samples, like different people.' },
       {
         say: 'The standard summary of replicates is the mean and the standard deviation. The SD says how far values typically sit from the mean.',
         board: {
@@ -675,7 +677,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'We divide by n minus one, not n, for a sample. It corrects for the fact that the mean came from the same data. A calculator or spreadsheet does it for you.' },
+      { say: 'We divide by n minus one, not n, for a sample, because the mean came from the same data. A spreadsheet does it for you.' },
       {
         solve: {
           title: 'Standard deviation of four replicates',
@@ -756,13 +758,14 @@ export const LESSONS = [
           after: 'Hematocrit is a real clinical measurement, and this is how it is done. The white line is the buffy coat, the white cells and platelets.',
         },
       },
+      { say: 'The SD also gives a feel for noise. About two thirds of values fall within one SD of the mean if the data are roughly bell-shaped.' },
       {
         say: 'Now outliers. One value is far from the rest. The urge to delete it is strong, and it is almost always the wrong first move.',
         board: {
           title: 'Handling an outlier',
           lines: [
             'Look in your notebook: was there a known problem?',
-            'A documented cause (bubble, spilled tube): you may exclude it, and say so',
+            'A documented cause (a bubble): you may exclude it, and say so',
             'No cause found: keep it, or report with and without',
             'Decide your rule before you see the result',
           ],
@@ -798,7 +801,7 @@ export const LESSONS = [
           replies: [
             'The treatment works; 12 is higher than 10',
             'The treatment does nothing, since the groups are close',
-            'The gap is small next to the scatter, and n is small, so this cannot show an effect either way',
+            'The gap is small next to the scatter, so this shows no effect either way',
           ],
           right: 2,
           why: 'A gap of 2 against an SD of 4 with three samples a group is well within chance. It neither proves nor rules out an effect. You need more replicates and a statistical test.',
@@ -840,12 +843,12 @@ export const EXAM = [
   {
     ask: 'You are diluting a bottle of concentrated hydrochloric acid for a buffer. What is the safe order?',
     replies: [
-      'Add water to the acid in one quick pour',
       'Add the acid slowly to the water, stirring',
+      'Add water to the acid in one quick pour',
       'Add equal amounts of each at once',
       'Warm the acid first so it mixes better',
     ],
-    right: 1,
+    right: 0,
     why: 'Dilution of a strong acid releases heat. Putting the acid into a large amount of water spreads that heat safely. Water on concentrated acid can spit.',
   },
   {
@@ -879,8 +882,8 @@ export const EXAM = [
   },
   {
     ask: 'You need to pipette 150 µL. You own a P20 (2–20 µL), a P200 (20–200 µL) and a P1000 (100–1000 µL). Which is the best choice?',
-    replies: ['The P1000', 'The P200', 'Use the P20 several times', 'Any of them'],
-    right: 1,
+    replies: ['The P1000', 'Use the P20 several times', 'Any of them', 'The P200'],
+    right: 3,
     why: 'The P200 has 150 µL comfortably in its range. The P1000 can reach it but is less accurate near the bottom of its range, and the P20 repeated adds error each time.',
   },
   {

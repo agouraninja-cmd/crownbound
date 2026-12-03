@@ -132,7 +132,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the new piles',
-              see: 'The pile before Edit begins to drain. The constraint has moved: Edit and Publish are tied at 10, and Draft’s extra cards start to wait. Improving a process is hunting the next bottleneck.',
+              see: 'The pile before Edit grows far more slowly now. Edit and Publish are tied at 10 a day, so the constraint is moving. Improving a process is hunting the next bottleneck.',
             },
           ],
           record: 'Think of a process you use each week. Where does the work wait the longest?',
@@ -232,7 +232,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Quality has two enemies: waste and variation. Lean attacks the first. Six Sigma attacks the second. A control chart tells you which one you face.',
+        say: 'Quality has two enemies: waste and variation. Lean attacks the first. Six Sigma attacks the second. A control chart shows when variation is real.',
         board: {
           title: 'MGT 302 · Lesson 2: Lean and Six Sigma',
           lines: [
@@ -247,7 +247,7 @@ export const LESSONS = [
       {
         say: 'The starting question is: what does the customer value? Everything else a process does is waste, no matter how busy it looks.',
         board: {
-          title: 'Three Lean ideas',
+          title: 'Four Lean ideas',
           lines: [
             'Value: defined by the customer, not by us',
             'Flow: remove delays so work keeps moving',
@@ -351,8 +351,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Three steps in a row each get the work right 95% of the time. About what share of units go through with no defect at all?',
-          replies: ['95%', '85.7%', '90%'],
-          right: 1,
+          replies: ['95%', '90%', '85.7%'],
+          right: 2,
           why: 'The chances multiply: 0.95 × 0.95 × 0.95 = 0.857. Small defect rates at each step compound across a long process.',
         },
       },
@@ -378,7 +378,7 @@ export const LESSONS = [
             'Center line = the process average',
             'UCL = average + 3σ · LCL = average − 3σ',
             'Inside the limits: normal noise. Leave it alone',
-            'Outside, or 8 in a row on one side: a signal. Investigate',
+            'Outside, or a run of 8 or so on one side: a signal',
             'Control limits are not the customer’s specs',
           ],
         },
@@ -449,7 +449,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Why do you wait? Not because the shop is understaffed. Lines form because people show up at random, and service times are random too.',
+        say: 'Why do you wait? Not only because the shop is understaffed. Lines form because people show up at random, and service times are random too.',
         board: {
           title: 'MGT 302 · Lesson 3: Queues and scheduling',
           lines: [
@@ -488,7 +488,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check it makes sense: 25 minutes in line plus 5 minutes making the drink is 30 minutes. One server out of 12 an hour takes 5 minutes each.' },
+      { say: 'Check it makes sense: 25 minutes in line plus 5 minutes making the drink is 30 minutes. A server who makes 12 an hour takes 5 minutes each.' },
       {
         say: 'Now watch what happens when arrivals rise by one customer an hour. λ = 11. ρ is now 0.917, and the wait is 0.917 ÷ 1 hours, which is 55 minutes.',
         board: {
@@ -555,15 +555,15 @@ export const LESSONS = [
             {
               do: 'Run A, B, C in arrival order',
               ask: 'Under first come, first served, when does job B finish?',
-              replies: ['Hour 2', 'Hour 7', 'Hour 15'],
-              right: 1,
+              replies: ['Hour 7', 'Hour 2', 'Hour 15'],
+              right: 0,
               why: 'A finishes at hour 5, then B takes 2 more hours, so B finishes at hour 7. C finishes at hour 15.',
             },
             {
               do: 'Average the finish times',
               ask: 'A finishes at 5, B at 7, C at 15. What is the average finish time?',
-              replies: ['7', '9', '15'],
-              right: 1,
+              replies: ['7', '15', '9'],
+              right: 2,
               why: '(5 + 7 + 15) ÷ 3 = 27 ÷ 3 = 9 hours. That is the average time a customer waits to get the job back.',
             },
             {
@@ -589,11 +589,11 @@ export const LESSONS = [
         check: {
           ask: 'Shortest processing time first lowers the average finish time. What is its main risk?',
           replies: [
-            'It raises the average wait',
             'Long jobs can wait a very long time, even past their due dates',
+            'It raises the average wait',
             'It needs more workers',
           ],
-          right: 1,
+          right: 0,
           why: 'Short jobs keep jumping ahead of the long one. The average looks good, but the customer with the long job may be badly served.',
         },
       },

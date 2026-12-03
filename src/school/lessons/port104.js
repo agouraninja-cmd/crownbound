@@ -62,10 +62,10 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Uma passagem para Salvador, por favor.', say: 'OO-muh pah-SAH-zhayn PAH-ruh sow-vah-DOR poor fah-VOR', means: 'A ticket to Salvador, please.' } },
-      { phrase: { text: 'Ida e volta, por favor.', say: 'EE-duh ee VOW-tuh poor fah-VOR', means: 'Round trip, please.' } },
+      { phrase: { text: 'Ida e volta, por favor.', say: 'EE-duh ee VAWW-tuh poor fah-VOR', means: 'Round trip, please.' } },
       { say: 'Long-distance buses come in classes. Convencional is the basic seat, executivo is roomier, and leito is a sleeper seat that reclines almost flat.' },
       { say: 'Ida is the going and volta is the return. Ida e volta is round trip, and só ida is one way. Só means only.' },
-      { speak: { text: 'Que horas sai o próximo ônibus?', say: 'kee OH-rahs SY oo PROH-see-moo OH-nee-boos', means: 'What time does the next bus leave?' } },
+      { speak: { text: 'Que horas sai o próximo ônibus?', say: 'kee OH-rahs SY oo PRAW-see-moo OH-nee-boos', means: 'What time does the next bus leave?' } },
       {
         say: 'Sai is leaves, and chega is arrives. On a timetable the hours use the 24-hour clock, so 22h30 is half past ten at night.',
         board: {
@@ -226,7 +226,7 @@ export const LESSONS = [
     words: [
       { term: 'a passagem', means: 'the ticket (for a trip)', say: 'ah pah-SAH-zhayn' },
       { term: 'só ida', means: 'one way', say: 'SOH EE-duh' },
-      { term: 'ida e volta', means: 'round trip', say: 'EE-duh ee VOW-tuh' },
+      { term: 'ida e volta', means: 'round trip', say: 'EE-duh ee VAWW-tuh' },
       { term: 'a rodoviária', means: 'the bus station', say: 'ah hoh-doh-vee-AH-ree-uh' },
       { term: 'sai / chega', means: 'leaves / arrives', say: 'SY / SHEH-guh' },
       { term: 'o voo', means: 'the flight', say: 'oo VOH-oo' },
@@ -282,7 +282,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'a cabeça, a garganta, a barriga', say: 'ah kah-BEH-suh, ah gar-GAN-tuh, ah bah-HEE-guh', means: 'the head, the throat, the belly' } },
+      { phrase: { text: 'a cabeça, a garganta, a barriga', say: 'ah kah-BAY-suh, ah gar-GAN-tuh, ah bah-HEE-guh', means: 'the head, the throat, the belly' } },
       {
         say: 'To say what hurts, use estou com dor. Estar com plus a noun says I have. For some parts it is dor de, and for others dor no or dor na.',
         board: {
@@ -297,8 +297,8 @@ export const LESSONS = [
         },
       },
       { say: 'Use dor de for six fixed ones: cabeça, garganta, barriga, dente, ouvido, estômago. For the rest use no, na, nos or nas, from PORT 103.' },
-      { phrase: { text: 'Estou com dor de cabeça.', say: 'ees-TOH koh DOR jee kah-BEH-suh', means: 'I have a headache.' } },
-      { phrase: { text: 'Estou com dor nas costas.', say: 'ees-TOH koh DOR nahs KOHS-tahs', means: 'My back hurts.' } },
+      { phrase: { text: 'Estou com dor de cabeça.', say: 'ees-TOH koh DOR jee kah-BAY-suh', means: 'I have a headache.' } },
+      { phrase: { text: 'Estou com dor nas costas.', say: 'ees-TOH koh DOR nahs KAWS-tahs', means: 'My back hurts.' } },
       { speak: { text: 'Estou com dor de garganta.', say: 'ees-TOH koh DOR jee gar-GAN-tuh', means: 'I have a sore throat.' } },
       {
         check: {
@@ -323,10 +323,10 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Estou com febre desde ontem.', say: 'ees-TOH koh FEH-bree DEHZ-jee OHN-tayn', means: 'I have had a fever since yesterday.' } },
+      { phrase: { text: 'Estou com febre desde ontem.', say: 'ees-TOH koh FEH-bree DAYZ-jee OHN-tayn', means: 'I have had a fever since yesterday.' } },
       { speak: { text: 'Meu braço dói.', say: 'MEH-oo BRAH-soo DOY', means: 'My arm hurts.' } },
       {
-        say: 'The pharmacy is a farmácia. You can ask for something for a symptom: algo para dor de cabeça, or Tem remédio para tosse? A remédio is a medicine.',
+        say: 'The pharmacy is a farmácia. You can ask for something for a symptom: algo para dor de cabeça, or Tem remédio para tosse? O remédio is a medicine.',
         board: {
           title: 'Na farmácia',
           lines: [
@@ -339,7 +339,7 @@ export const LESSONS = [
         },
       },
       { say: 'In Brazil many common medicines need no receita, but antibiotics do. A pharmacist can help, and for anything serious, see a doctor.' },
-      { phrase: { text: 'Tem remédio para tosse?', say: 'TAYN heh-MEH-jyoo PAH-ruh TOH-see', means: 'Do you have medicine for a cough?' } },
+      { phrase: { text: 'Tem remédio para tosse?', say: 'TAYN heh-MEH-jyoo PAH-ruh TAW-see', means: 'Do you have medicine for a cough?' } },
       { phrase: { text: 'Tenho alergia a penicilina.', say: 'TEN-yoo ah-lehr-ZHEE-uh ah peh-nee-see-LEE-nuh', means: 'I am allergic to penicillin.' } },
       {
         lab: {
@@ -427,15 +427,15 @@ export const LESSONS = [
       'Preciso de um médico, Dói aqui, Socorro! In an emergency call 192 for an ambulance.',
     ],
     words: [
-      { term: 'a cabeça', means: 'the head', say: 'ah kah-BEH-suh' },
+      { term: 'a cabeça', means: 'the head', say: 'ah kah-BAY-suh' },
       { term: 'a garganta', means: 'the throat', say: 'ah gar-GAN-tuh' },
       { term: 'a barriga', means: 'the belly', say: 'ah bah-HEE-guh' },
       { term: 'o dente', means: 'the tooth', say: 'oo DEN-chee' },
-      { term: 'as costas', means: 'the back', say: 'ahs KOHS-tahs' },
+      { term: 'as costas', means: 'the back', say: 'ahs KAWS-tahs' },
       { term: 'estou com dor de', means: 'I have a pain in; I have a … ache', say: 'ees-TOH koh DOR jee' },
-      { term: 'dói / doem', means: 'it hurts / they hurt', say: 'DOY / DOH-ayn' },
+      { term: 'dói / doem', means: 'it hurts / they hurt', say: 'DOY / DAW-ayn' },
       { term: 'a febre', means: 'the fever', say: 'ah FEH-bree' },
-      { term: 'a tosse', means: 'the cough', say: 'ah TOH-see' },
+      { term: 'a tosse', means: 'the cough', say: 'ah TAW-see' },
       { term: 'o remédio', means: 'the medicine', say: 'oo heh-MEH-jyoo' },
       { term: 'a receita', means: 'the prescription', say: 'ah heh-SAY-tuh' },
       { term: 'o médico', means: 'the doctor', say: 'oo MEH-jee-koo' },
@@ -529,9 +529,9 @@ export const LESSONS = [
       { phrase: { text: 'Como ela é?', say: 'KOH-moo EH-luh EH', means: 'What is she like?' } },
       { phrase: { text: 'Como ela está?', say: 'KOH-moo EH-luh ees-TAH', means: 'How is she?' } },
       { speak: { text: 'Como você está?', say: 'KOH-moo voh-SEH ees-TAH', means: 'How are you?' } },
-      { say: 'Ser also gives height and age: Ele é alto, Ela é baixa. Tem is for what someone has, as hair and eyes: tem cabelo curto.' },
+      { say: 'Ser gives height: Ele é alto, Ela é baixa. Ter gives what someone has, such as age, hair and eyes: tem vinte anos, tem cabelo curto.' },
       {
-        say: 'To describe someone’s looks, use ter for hair and eyes, and ser for height. The adjective follows the noun and agrees with it.',
+        say: 'The adjective follows the noun and agrees with it: cabelo curto, olhos castanhos. Eyes are plural, so olhos verdes, olhos azuis.',
         board: {
           title: 'Como ele é?',
           lines: [
@@ -543,7 +543,7 @@ export const LESSONS = [
           ],
         },
       },
-      { speak: { text: 'Ela tem cabelo comprido e olhos castanhos.', say: 'EH-luh TAYN kah-BEH-loo kohm-PREE-doo ee OH-lyoos kahs-TAH-nyoos', means: 'She has long hair and brown eyes.' } },
+      { speak: { text: 'Ela tem cabelo comprido e olhos castanhos.', say: 'EH-luh TAYN kah-BAY-loo kohm-PREE-doo ee AW-lyoos kahs-TAH-nyoos', means: 'She has long hair and brown eyes.' } },
       {
         say: 'One more use of estar: what is happening now. Add -ando, -endo or -indo. Brazil says estou estudando; Portugal says estou a estudar.',
         board: {
@@ -584,7 +584,7 @@ export const LESSONS = [
               ask: 'Jussara yawns after hours at the blender. How is she?',
               replies: ['Ela é cansada.', 'Ela estão cansada.', 'Ela está cansada.'],
               right: 2,
-              why: 'Being tired is a condition that passes, so estar: ela está cansada. Estão is plural, and ela é cansada sounds odd.',
+              why: 'Being tired is a condition that passes, so estar: ela está cansada. Estão is plural, and ela é cansada would not say she is tired right now.',
             },
             { do: 'Look around the room', see: 'You say “A varanda é grande e bonita.” The room is big and beautiful, a trait of the place. Jussara adds: “E hoje está cheia!” Today it is full.' },
           ],
@@ -629,7 +629,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'eu estou / você está', means: 'I am / you are (a state or a place)', say: 'EH-oo ees-TOH / voh-SEH ees-TAH' },
-      { term: 'nós estamos / eles estão', means: 'we are / they are (state or place)', say: 'nohs ees-TAH-moos / EH-leess ees-TOW (nasal)' },
+      { term: 'nós estamos / eles estão', means: 'we are / they are (state or place)', say: 'NAWSS ees-TAH-moos / EH-leess ees-TOW (nasal)' },
       { term: 'alto / alta', means: 'tall (m / f)', say: 'AHW-too / AHW-tuh' },
       { term: 'baixo / baixa', means: 'short (m / f)', say: 'BY-shoo / BY-shuh' },
       { term: 'simpático / simpática', means: 'friendly (m / f)', say: 'seem-PAH-chee-koo / seem-PAH-chee-kuh' },
@@ -637,9 +637,9 @@ export const LESSONS = [
       { term: 'feliz', means: 'happy', say: 'feh-LEESS' },
       { term: 'triste', means: 'sad', say: 'TREES-chee' },
       { term: 'bonito / bonita', means: 'pretty; nice (m / f)', say: 'boh-NEE-too / boh-NEE-tuh' },
-      { term: 'grande / pequeno', means: 'big / small', say: 'GRAN-jee / peh-KEH-noo' },
-      { term: 'o cabelo', means: 'the hair', say: 'oo kah-BEH-loo' },
-      { term: 'os olhos', means: 'the eyes', say: 'oos OH-lyoos' },
+      { term: 'grande / pequeno', means: 'big / small', say: 'GRAN-jee / peh-KAY-noo' },
+      { term: 'o cabelo', means: 'the hair', say: 'oo kah-BAY-loo' },
+      { term: 'os olhos', means: 'the eyes', say: 'oos AW-lyoos' },
       { term: 'como é? / como está?', means: 'what is it like? / how is it now?', say: 'KOH-moo EH / KOH-moo ees-TAH' },
       { term: 'estudando', means: 'studying (right now)', say: 'ees-too-DAN-doo' },
     ],
@@ -687,7 +687,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Hoje faz calor.', say: 'OH-zhee FAHZ kah-LOR', means: 'It is hot today.' } },
       { phrase: { text: 'Está chovendo.', say: 'ees-TAH shoh-VEN-doo', means: 'It is raining.' } },
-      { speak: { text: 'Como está o tempo hoje?', say: 'KOH-moo ees-TAH oo TEN-poo OH-zhee', means: 'What is the weather like today?' } },
+      { speak: { text: 'Como está o tempo hoje?', say: 'KOH-moo ees-TAH oo TEM-poo OH-zhee', means: 'What is the weather like today?' } },
       { phrase: { text: 'Faz trinta graus.', say: 'FAHZ TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
       { speak: { text: 'Faz trinta graus.', say: 'FAHZ TREEN-tuh GROWSS', means: 'It is thirty degrees.' } },
       { say: 'Brazil uses Celsius, so faz trinta graus is hot, not a fever. You will convert in a moment. Muito is very: faz muito calor, very hot.' },
@@ -729,7 +729,7 @@ export const LESSONS = [
           after: 'Eighty-six Fahrenheit. A handy check: 10°C is 50°F, 20°C is 68°F, 30°C is 86°F.',
         },
       },
-      { say: 'Brazilians love a short cry about the weather: Que calor! Que frio! Hoje está demais! Demais means too much, or more than enough.' },
+      { say: 'Brazilians love a short cry about the weather: Que calor! Que frio! Está quente demais! Demais after an adjective means too much.' },
       {
         say: 'Now comparing. For more than, put mais before the adjective and do que after it. For less than it is menos… do que.',
         board: {
@@ -797,7 +797,7 @@ export const LESSONS = [
               right: 0,
               why: 'Está chovendo is it is raining. Faz sol is sunny, and está ventando is windy.',
             },
-            { do: 'Compare two cities out loud', see: 'You say “Porto Alegre é mais fria do que o Rio.” The Professor nods: “Isso! Fria, no feminino, porque cidade é feminina, não é?” Cities are feminine: fria.' },
+            { do: 'Compare two cities out loud', see: 'You say “Porto Alegre é mais fria do que o Rio.” The Professor nods: “Isso! Fria, no feminino, como cidade.” City names usually take the feminine, but o Rio is masculine.' },
           ],
           record: 'Write the weather where you live today in Portuguese, plus one comparison with another city.',
           after: 'Weather is the first thing people talk about anywhere. Now you can join in.',
@@ -830,7 +830,7 @@ export const LESSONS = [
       'Bom becomes melhor and ruim becomes pior, never mais bom. Maior and menor mean bigger and smaller.',
     ],
     words: [
-      { term: 'o tempo', means: 'the weather; the time', say: 'oo TEN-poo' },
+      { term: 'o tempo', means: 'the weather; the time', say: 'oo TEM-poo' },
       { term: 'faz calor / faz frio', means: 'it is hot / it is cold', say: 'FAHZ kah-LOR / FAHZ FREE-oo' },
       { term: 'está chovendo', means: 'it is raining', say: 'ees-TAH shoh-VEN-doo' },
       { term: 'está nublado', means: 'it is cloudy', say: 'ees-TAH noo-BLAH-doo' },
@@ -840,7 +840,7 @@ export const LESSONS = [
       { term: 'o outono', means: 'fall; autumn', say: 'oo oh-TOH-noo' },
       { term: 'o inverno', means: 'winter', say: 'oo een-VEHR-noo' },
       { term: 'mais … do que', means: 'more … than', say: 'MYSS … doo kee' },
-      { term: 'menos … do que', means: 'less … than', say: 'MEH-noos … doo kee' },
+      { term: 'menos … do que', means: 'less … than', say: 'MAY-noos … doo kee' },
       { term: 'melhor / pior', means: 'better / worse', say: 'meh-LYOR / pee-OR' },
       { term: 'maior / menor', means: 'bigger / smaller', say: 'my-OR / meh-NOR' },
       { term: 'muito', means: 'very; a lot', say: 'MOOY-too' },
@@ -893,7 +893,7 @@ export const EXAM = [
     ask: 'Your friend looks exhausted after a long day. Which is right?',
     replies: ['Ele é cansado.', 'Ele está cansado.', 'Ele são cansado.', 'Ele estão cansado.'],
     right: 1,
-    why: 'Being tired is a passing state, so estar: ele está cansado. Ser would say he is tiresome by nature.',
+    why: 'Being tired is a passing state, so estar: ele está cansado. Ser would not say he is tired right now.',
   },
   {
     ask: 'Which sentence says that she is studying right now?',

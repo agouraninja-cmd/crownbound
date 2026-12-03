@@ -33,9 +33,9 @@ export const LESSONS = [
         },
       },
       { say: 'I made arrests for twenty years. Some of the same names came back. That made me ask what the back end of the system is actually for.' },
-      { say: 'So start with the plain question. When a judge sentences someone, what is the sentence for? There are four classic answers, and they pull in different directions.' },
+      { say: 'Start with a plain question. What is a sentence for? There are four classic answers, and they pull in different directions.' },
       {
-        say: 'First, retribution. The person did wrong, so he deserves a penalty that fits the wrong. It looks backward at what he did, not forward at what he might do.',
+        say: 'First, retribution. The person did wrong, so he deserves a penalty that fits it. It looks backward at the deed, not forward.',
         board: {
           title: 'Retribution',
           lines: [
@@ -73,7 +73,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Third, incapacitation. A person in custody cannot burglarize your house. It works for as long as he is held, and it needs no theory of why he offended.',
+        say: 'Third, incapacitation. A person in custody cannot burgle your house. It works while he is held, and it needs no theory of why he offended.',
         board: {
           title: 'Incapacitation',
           lines: [
@@ -84,9 +84,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Fourth, rehabilitation. Treatment, schooling, job skills, anything that changes the person so he does not return. It looks forward, and it makes a bet on change.' },
-      { say: 'Rehabilitation had a rough history. In 1974 a famous review was read as saying nothing works, and the idea fell out of favor for years. Later research found some things do.' },
-      { say: 'There is also a fifth voice. Restoration aims to repair the harm to the victim and the community: paying restitution, or meeting the person who was hurt.' },
+      { say: 'Fourth, rehabilitation: treatment, schooling, job skills. Change the person so he does not return. It is a bet on change.' },
+      { say: 'Rehabilitation had a rough history. A 1974 review was read as "nothing works," and the idea fell from favor. Later research found some things do.' },
+      { say: 'There is also a fifth voice. Restoration repairs the harm to the victim and community: restitution, or meeting the person who was hurt.' },
       {
         check: {
           ask: 'A judge orders a man who stole $8,000 from his employer to repay it and to meet the owner. Which purpose is most in view?',
@@ -100,9 +100,9 @@ export const LESSONS = [
           why: 'Repaying the victim and facing him is about repairing harm. Other purposes may be in the sentence too, but this part of it is restoration.',
         },
       },
-      { say: 'Real sentences mix them. Federal sentencing law lists them side by side: a sentence should be just, deter, protect the public and offer treatment. Judges decide the weights.' },
-      { say: 'Why does it matter which you favor? Because the purpose decides the policy. If it is retribution, you count years. If it is rehabilitation, you count change.' },
-      { say: 'Come to the demonstration table. I have laid out three sentencing sheets, each with the judge\'s reasons. Your job is to hear the purpose behind the words.' },
+      { say: 'Real sentences mix them. Federal law lists several side by side: just punishment, deterrence, public safety, treatment. Judges set the weights.' },
+      { say: 'Why does it matter? Because the purpose decides the policy. If it is retribution, you count years. If it is rehabilitation, you count change.' },
+      { say: 'Come to the demonstration table. Three sentencing sheets are laid out, with the judge\'s reasons. Hear the purpose behind the words.' },
       {
         lab: {
           title: 'Reading the judge\'s reasons',
@@ -188,7 +188,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today we go inside. Most people never see the inside of a jail or prison. I have walked through both, and the first thing to learn is that they are different places.',
+        say: 'Today we go inside. Most people never see the inside of a jail or prison. I have, and the first lesson is that they are different places.',
         board: {
           title: 'CJ 203 · Lesson 2: Jails and prisons',
           lines: [
@@ -200,7 +200,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A jail is local. A county sheriff or a city runs it. A prison is run by a state or the federal government. People in a prison are almost all serving a sentence of more than a year.',
+        say: 'A jail is local, run by a county sheriff or a city. A prison is run by a state or the federal government, for sentences over about a year.',
         board: {
           title: 'Jail and prison',
           lines: [
@@ -211,7 +211,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is the surprise. Most people in a jail on any given day have not been convicted. They are waiting for trial, often because they could not make bail.' },
+      { say: 'Here is the surprise. Most people in a jail on a given day have not been convicted. They are waiting for trial, often unable to make bail.' },
       { say: 'And jails turn over fast. People come in and out all week. A jail can hold a few hundred people on one day and process many thousands in a year.' },
       {
         check: {
@@ -226,7 +226,7 @@ export const LESSONS = [
           why: 'Pretrial detainees are held in the local jail. A prison is for people already convicted and sentenced to more than about a year.',
         },
       },
-      { say: 'Let me give you a formula that explains the churn. The number held on an average day equals admissions per year times the average stay, divided by 365.' },
+      { say: 'Here is a formula for the churn. People held on an average day = admissions per year × average stay in days ÷ 365.' },
       {
         solve: {
           title: 'How full is the jail on an average day?',
@@ -243,7 +243,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'When a person arrives, he is booked, searched and given a medical screening. Then comes classification: a decision about where he can safely be housed.',
+        say: 'On arrival a person is booked, searched and screened for health. Then comes classification: a decision about where he can be housed safely.',
         board: {
           title: 'Intake and classification',
           lines: [
@@ -294,10 +294,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Constitution does not stop at the gate, though it is narrower inside. The Eighth Amendment bans cruel and unusual punishment, and it covers conditions of confinement.' },
-      { say: 'In Estelle v. Gamble in 1976, the Supreme Court held that deliberate indifference to a prisoner\'s serious medical needs is unconstitutional. Care is a duty, not a favor.' },
+      { say: 'The Constitution does not stop at the gate, though it is narrower inside. The Eighth Amendment bans cruel and unusual punishment, conditions included.' },
+      { say: 'In Estelle v. Gamble (1976) the Supreme Court held that deliberate indifference to a prisoner\'s serious medical needs is unconstitutional.' },
       { say: 'Congress passed the Prison Rape Elimination Act in 2003. It sets national standards to prevent, detect and respond to sexual abuse in custody.' },
-      { say: 'One more practice to know: restrictive housing, often called solitary. A person is kept alone in a cell most of the day. Research ties long isolation to serious mental harm, and many systems now limit it.' },
+      { say: 'One more practice: restrictive housing, or solitary. Long isolation is tied to serious mental harm, and many systems now limit it.' },
       {
         lab: {
           title: 'The intake desk',
@@ -412,7 +412,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Parole is different. A person serves part of a prison sentence, then is released before the end, under supervision. It is a release from prison, not a sentence in place of it.',
+        say: 'Parole is different. A person serves part of a prison term, then is released early under supervision. It is release from prison, not a substitute.',
         board: {
           title: 'Parole',
           lines: [
@@ -436,8 +436,8 @@ export const LESSONS = [
           why: 'Probation is a sentence served in the community instead of confinement. Parole is release from a prison term that has already begun.',
         },
       },
-      { say: 'Conditions come in two kinds. General conditions apply to everyone: report as directed, no new crime, keep the officer informed of where you live and work.' },
-      { say: 'Special conditions fit the person: drug testing, treatment, a curfew, restitution, no contact with a victim. Good conditions connect to the reason for the crime.' },
+      { say: 'Conditions are of two kinds. General ones apply to all: report as told, commit no new crime, keep your officer informed of home and job.' },
+      { say: 'Special conditions fit the person: drug tests, treatment, curfew, restitution, no contact with the victim. Good ones tie to the cause of the crime.' },
       {
         say: 'A violation is breaking a condition. The key split is technical or new crime.',
         board: {
@@ -451,8 +451,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Revocation means probation or parole is ended, and the person may serve the rest of the sentence in jail or prison. The Supreme Court requires a hearing first, in Morrissey v. Brewer for parole.' },
-      { say: 'In Gagnon v. Scarpelli for probation. Notice the standard is lower than at trial: often just more likely than not that he broke a condition.' },
+      { say: 'Revocation ends probation or parole; he may serve the rest inside. A hearing comes first: Morrissey (parole) and Gagnon (probation).' },
+      { say: 'Notice the standard is lower than at trial. Often it is only that a violation was more likely than not.' },
       {
         lab: {
           title: 'The probation file',
@@ -498,11 +498,11 @@ export const LESSONS = [
               why: 'Revocation hearings are not new trials. The usual standard is a preponderance, meaning more likely than not. Check your state, since rules vary.',
             },
           ],
-          record: 'In your own words: why might a missed meeting and a new arrest deserve different responses?',
+          record: 'In your own words: what does a graduated response give a probation officer that revoking at once does not?',
           after: 'Right. A system that answers every slip the same way fills prisons without making anyone safer.',
         },
       },
-      { say: 'Now the dates. Sentences have words like term, credit and eligibility. Parole eligibility is the earliest the board may consider release, often a share of the sentence.' },
+      { say: 'Now the dates. Parole eligibility is the earliest the board may consider release, often a share of the sentence.' },
       {
         solve: {
           title: 'When is he eligible for parole?',
@@ -518,7 +518,7 @@ export const LESSONS = [
           after: 'Forty-eight months. Eligible means the board can look. It does not mean the door opens.',
         },
       },
-      { say: 'Some states instead require serving a fixed share, like 85 percent, before release. These are often called truth-in-sentencing laws. Good-behavior credits can still shorten the rest.' },
+      { say: 'Some states instead require a fixed share, like 85 percent, before release. Credits for good behavior may shorten what remains.' },
       {
         solve: {
           title: 'The 85 percent rule',
@@ -533,7 +533,7 @@ export const LESSONS = [
           solution: '85 percent of 10 years is 0.85 × 10 = 8.5 years. The remaining 1.5 years may be served on supervision.',
         },
       },
-      { say: 'Release is the beginning of the hardest part. A person comes out needing ID, a place to sleep, work, medicine, and a way to get around. The first days and weeks are the riskiest.' },
+      { say: 'Release begins the hardest part. He needs ID, a bed, work, medicine and a ride. The first days and weeks carry the most risk.' },
       {
         check: {
           ask: 'A man leaves prison with no ID, no job and nowhere to sleep. Which is most likely to help him succeed?',
@@ -545,6 +545,12 @@ export const LESSONS = [
           ],
           right: 2,
           why: 'Reentry planning starts before release and covers the basics a person needs to stay out. Heavy fees and rules with no support set people up to fail.',
+        },
+      },
+      {
+        note: {
+          prompt: 'In your own words: why might a missed meeting and a new arrest deserve different responses from a probation officer?',
+          example: 'A missed meeting may be a bus problem. A new arrest means a new risk to others.',
         },
       },
       { pause: PAUSE },
@@ -606,8 +612,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One large federal study followed state prisoners released in 2005. About two in three were rearrested within three years, and more than eight in ten within nine years.' },
-      { say: 'Do not read that as two in three are career criminals. Many of those arrests were for lesser offenses, and a small group accounts for a large share of the arrests.' },
+      { say: 'One large federal study followed state prisoners released in 2005. About two in three were rearrested in three years; over eight in ten in nine.' },
+      { say: 'Do not read that as career criminals. Many arrests were for lesser offenses, and a small group accounts for a large share of them.' },
       {
         check: {
           ask: 'A report says 60 percent of released prisoners "recidivate." What should you ask first?',
@@ -621,21 +627,21 @@ export const LESSONS = [
           why: 'The word covers very different measures. Rearrest, reconviction and reincarceration give different numbers, and a longer follow-up gives a higher one.',
         },
       },
-      { say: 'In the 1970s many people said nothing works. Since then, researchers have combined hundreds of studies. The finding: some things work, some do not, and how you target matters.' },
+      { say: 'Many once said nothing works. Researchers have since combined hundreds of studies. Some things work, some do not, and targeting matters.' },
       {
         say: 'The best-supported framework has three parts: risk, need and responsivity.',
         board: {
           title: 'Risk · Need · Responsivity',
           lines: [
-            'RISK: give the most help and supervision to those most likely to reoffend',
+            'RISK: most help for those most likely to reoffend',
             'NEED: target the things that drive this person\'s offending',
             'RESPONSIVITY: deliver it in a way he can take in',
           ],
         },
       },
-      { say: 'Risk first. A low-risk person mostly stays out of trouble without help. Mixing low-risk people into intensive programs with high-risk ones can make their outcomes worse.' },
+      { say: 'Risk first. A low-risk person mostly stays out of trouble. Mixing him into intensive programs with high-risk peers can make outcomes worse.' },
       {
-        say: 'Needs second. The ones that research ties to reoffending are called criminogenic needs. Other problems matter too, but these are where change pays off most.',
+        say: 'Needs second. The ones tied to reoffending are called criminogenic needs. Others matter too, but change here pays off most.',
         board: {
           title: 'Needs that drive reoffending',
           lines: [
@@ -647,7 +653,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Responsivity third. A program must fit the person: his reading level, language, mental health, motivation. A good program delivered the wrong way is a wasted program.' },
+      { say: 'Responsivity third. A program must fit the person: reading level, language, mental health, motivation. The wrong delivery wastes a good program.' },
       {
         check: {
           ask: 'A man has no substance problem, but is placed in a drug class because the class has an open seat. Which principle is broken?',
@@ -670,7 +676,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Open the three files',
-              see: 'File 1: age 19, first offense, low risk, in school. File 2: age 30, six prior arrests, high risk, uses methamphetamine, jobless, friends who offend. File 3: age 41, moderate risk, reads at a fourth-grade level, anxious in groups.',
+              see: 'File 1: 19, first offense, low risk, in school. File 2: 30, six prior arrests, high risk, uses meth, jobless, offending friends. File 3: 41, moderate risk, reads at fourth grade, anxious in groups.',
             },
             {
               do: 'Plan for File 1',
@@ -711,7 +717,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Programs with good evidence include cognitive behavioral programs that teach thinking and self-control, substance use treatment, and education and job training. Reentry help also matters.',
+        say: 'Programs with good evidence: cognitive behavioral courses, substance use treatment, education and job training, and help with reentry.',
         board: {
           title: 'Programs with evidence',
           lines: [
@@ -723,8 +729,8 @@ export const LESSONS = [
         },
       },
       { say: 'Some popular ideas have not held up. Reviews found that boot camps do not reduce reoffending, and "scared straight" visits can make it worse.' },
-      { say: 'Also, longer sentences do not buy much deterrence, and supervision that only watches, with no services, does little. Help plus accountability beats either alone.' },
-      { say: 'Last, the money. Prison costs tens of thousands of dollars per person per year, and in some states over a hundred thousand. A program that cuts returns can pay for itself.' },
+      { say: 'Longer sentences buy little deterrence, and supervision that only watches does little. Help plus accountability beats either alone.' },
+      { say: 'Last, the money. A prison bed costs tens of thousands of dollars a year, over a hundred thousand in some states. Fewer returns can pay for a program.' },
       {
         solve: {
           title: 'Does the program pay for itself?',
@@ -748,7 +754,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That is the class. Why we punish, the inside, the road home, and what actually works. Whatever you do later, remember: most people in custody come home to your town.' },
+      { say: 'That is the class: why we punish, the inside, the road home, what works. Remember that most people in custody come home to your town.' },
     ],
     recap: [
       'Recidivism can mean rearrest, reconviction or reincarceration, so always ask what was counted and for how long.',
@@ -792,8 +798,8 @@ export const EXAM = [
   },
   {
     ask: 'A county jail books 3,650 people a year, and the average stay is 10 days. About how many are held on an average day?',
-    replies: ['10', '36', '100', '365'],
-    right: 2,
+    replies: ['10', '36', '365', '100'],
+    right: 3,
     why: 'Average daily population = admissions × average stay ÷ 365. 3,650 × 10 ÷ 365 = 100 people.',
   },
   {
@@ -854,8 +860,8 @@ export const EXAM = [
   },
   {
     ask: 'A program serves 200 people. It costs $2,000 per person, and it prevents 15 returns to prison that would each cost $40,000. What is the net savings?',
-    replies: ['$100,000', '$150,000', '$200,000', '$600,000'],
-    right: 2,
+    replies: ['$100,000', '$150,000', '$600,000', '$200,000'],
+    right: 3,
     why: 'Savings: 15 × $40,000 = $600,000. Cost: 200 × $2,000 = $400,000. Net = $200,000.',
   },
 ];

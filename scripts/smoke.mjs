@@ -8805,7 +8805,8 @@ try {
     // The ten peaks of Highstrand (RUNTIME §3): set down on Coppercrown (the Tech Campus) at its
     // dock, the map of the peaks (M), the blimp's chooser opened and left, the fare refused when
     // short, a ride by blimp to Manytongues (the fare taken, no history), the advisor's welcome,
-    // the bridge east to a peak not yet built (it fails, he stays, the gate held), the bridge west
+    // the bridge east to a peak told not to build (it fails, he stays, the gate held), a flight that cannot land (the
+    // fare given back), the bridge west
     // walked to the Commons, back to Coppercrown, a desk there and a final test begun seated (W does
     // not move him), and a reload that begins him on the peak he left.
     const want = (ok, what) => {
@@ -8943,7 +8944,7 @@ try {
     want(await until(() => !window.__game.folk.talking() && window.__game.player.isEnabled(), null, 8000), 'the advisor\'s talk did not end');
     want(await g(() => !!window.__game.getState().school?.met?.['advisor:languages']), 'meeting the advisor was not kept (school.met[advisor:languages])');
 
-    // the bridge east, to Gavelrock — a peak not built yet: the crossing fails, he stays, coins and all
+    // the bridge east, to Gavelrock — a peak that will not build (a test): the crossing fails, he stays, the gate held
     const walkTo = async (to, ms = 15000) => {
       // stood on the bridge's deck five paces short of its gate (its own arrival), turned to the gate,
       // the eye behind him, W held till the crossing begins (or the time runs out)
@@ -8965,8 +8966,9 @@ try {
       await page.keyboard.up('KeyW');
       return went;
     };
-    // (the far peak's file is not written: its failure is logged — expected here, so taken back off the list)
+    // (the far peak is told not to build: its failure is logged — expected here, so taken back off the list)
     const errorsBefore = errors.length;
+    await g(() => window.__game.places.failNext('law'));
     const crossedLaw = await walkTo('law');
     want(crossedLaw, 'walking to the gate of the bridge to Gavelrock began no crossing');
     await until(() => !window.__game.places.travelling(), null, 60000);
@@ -8978,6 +8980,20 @@ try {
     want(/closed for now/.test(await seenToasts()), 'no word when the far end of the bridge failed');
     await wait(1500);
     want((await g(() => window.__game.places.peak())) === 'languages' && !(await g(() => window.__game.places.travelling())), 'standing on at the held gate crossed him again');
+
+    // the blimp to a peak that will not build: the fare given back, and he stays
+    const errorsBefore2 = errors.length;
+    await g(() => window.__game.places.failNext('health'));
+    await g(() => {
+      window.__game.places.blimp('health');
+    });
+    await until(() => !window.__game.places.travelling() && !document.getElementById('peaks-flight'), null, 60000);
+    await wait(600);
+    for (let i = errors.length - 1; i >= errorsBefore2; i--) if (/\[peaks\]|health/.test(errors[i])) errors.splice(i, 1);
+    const refunded = await g(() => ({ peak: window.__game.places.peak(), coins: window.__game.getState().coins, enabled: window.__game.player.isEnabled() }));
+    console.log('the blimp that could not land:', JSON.stringify(refunded));
+    want(refunded.peak === 'languages' && refunded.coins === 15 && refunded.enabled, `a failed flight did not give back the fare and leave him on Manytongues (${JSON.stringify(refunded)})`);
+    want(/coins are given back/.test(await seenToasts()), 'no word that the fare was given back');
 
     // the bridge west, walked, to the Commons
     const crossedHome = await walkTo('commons');

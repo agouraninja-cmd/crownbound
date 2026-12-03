@@ -369,7 +369,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many sponsors care most about exclusivity. If a rival’s logo sits next to yours, half the value is gone. A “category” is a type of business, like banks.' },
+      { say: 'Sponsors prize exclusivity. If a rival’s logo sits next to yours, half the value is gone. A “category” is a kind of business, like banks.' },
       { say: 'The rights fee only buys the right. A sponsor then spends more of its own money to use it, such as a contest or a display. That is called activation.' },
       {
         check: {
@@ -653,7 +653,7 @@ export const LESSONS = [
           why: 'The goal was seats, and none were sold. Reach shows people saw it, not that it moved them. A better offer, a link or a code, would let you measure the next try.',
         },
       },
-      { say: 'One last habit: write down the goal and how you will measure it before the campaign starts. Afterward it is too easy to pick the number that looks best.' },
+      { say: 'One last habit: write down the goal and the measure before the campaign starts. Afterward it is too easy to pick the number that looks best.' },
       { pause: PAUSE },
       {
         explain: {
@@ -700,32 +700,32 @@ export const EXAM = [
   },
   {
     ask: 'On the ticket ladder, which move makes the most sense for a fan who has only ever bought one single-game ticket?',
-    replies: ['Offer a full-season plan at once', 'Offer a small pack or a group night as the next step', 'Stop contacting them', 'Offer a suite'],
-    right: 1,
+    replies: ['Offer a full-season plan at once', 'Offer a suite', 'Stop contacting them', 'Offer a small pack or a group night as the next step'],
+    right: 3,
     why: 'Move fans one rung at a time. A small pack is a step the fan can say yes to, and it builds the habit that supports a bigger plan later.',
   },
   {
     ask: 'A team’s rival game sells out weeks ahead while a Tuesday game sells 40%. What does variable pricing say to do?',
-    replies: ['Price both games the same', 'Charge more for the rival game and less, or promote, the Tuesday game', 'Charge less for the rival game', 'Cancel the Tuesday game'],
-    right: 1,
+    replies: ['Charge more for the rival game and less, or promote, the Tuesday game', 'Price both games the same', 'Charge less for the rival game', 'Cancel the Tuesday game'],
+    right: 0,
     why: 'Price follows demand. High demand supports a higher price, and slow nights need a reason to come, because an unsold seat earns nothing.',
   },
   {
     ask: 'A bobblehead night normally draws 3,000 and draws 3,500 on the night. Each fan is worth $14. The gift costs $4 and goes to all 3,500. What is the net result?',
-    replies: ['A $7,000 gain', 'A $7,000 loss', 'A $14,000 gain', 'Break-even'],
-    right: 1,
+    replies: ['A $7,000 gain', 'Break-even', 'A $14,000 gain', 'A $7,000 loss'],
+    right: 3,
     why: 'Extra fans: 500 × $14 = $7,000. Cost: 3,500 × $4 = $14,000. Net = −$7,000. Counting only the extra fans shows the promotion lost money.',
   },
   {
     ask: 'A fan reports a 40-minute wait to get out of the lot after the game. Which part of the experience is this?',
-    replies: ['The gate', 'The exit and trip home', 'The concession stand', 'The pricing'],
-    right: 1,
+    replies: ['The gate', 'The concession stand', 'The exit and trip home', 'The pricing'],
+    right: 2,
     why: 'The last step of the fan’s journey is leaving. It is often the weakest, and it is the memory fans take home and tell others about.',
   },
   {
     ask: 'A bank wants to sign up 500 new customers. Which benefit best fits that goal?',
-    replies: ['A larger logo on the outfield wall', 'A booth at games offering a free ticket for opening an account', 'A thank-you note to the bank’s board', 'A picture of the team in the lobby'],
-    right: 1,
+    replies: ['A booth at games offering a free ticket for opening an account', 'A larger logo on the outfield wall', 'A thank-you note to the bank’s board', 'A picture of the team in the lobby'],
+    right: 0,
     why: 'Only an activation that asks fans to act and can count results ties directly to new accounts. A bigger logo can’t be traced to a single customer.',
   },
   {

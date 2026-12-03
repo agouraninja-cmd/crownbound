@@ -21,7 +21,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to COACH 302. I’m Professor Rutayisire. This class is about the part of coaching that decides whether you get to keep the job: leading well and keeping people safe.',
+        say: 'Welcome to COACH 302. I’m Professor Rutayisire. This class covers what decides if you keep the job: leading well and keeping people safe.',
         board: {
           title: 'COACH 302 · Lesson 1: Culture and Conflict',
           lines: [
@@ -46,7 +46,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Jasper, my assistant, watched a coach praise “hustle” all season and then bench no one for jogging through sprints. Players learned in a week what was real.' },
+      { say: 'Jasper watched a coach praise “hustle” all season and bench no one for jogging through sprints. Players learned in a week what was real.' },
       { say: 'So a value has to become a behavior. “Respect” is a value. You cannot see it, and ten players will picture ten things.' },
       {
         say: 'A behavior is something a camera could film. Here is the same value, turned into things a camera could film.',
@@ -100,7 +100,7 @@ export const LESSONS = [
           why: 'If the star is exempt, the rule was never a standard. It was a suggestion for everyone else. Predictable and equal is what builds trust.',
         },
       },
-      { say: 'Now conflict. A team with no conflict has either no passion or no honesty. Disagreement about tactics can sharpen a team. Personal fights wear it down.' },
+      { say: 'Now conflict. A team with none has no passion or no honesty. Arguing about tactics can sharpen a team. Personal fights wear it down.' },
       {
         say: 'There are five common ways people handle conflict. They are called the Thomas–Kilmann styles, and you use all five.',
         board: {
@@ -114,7 +114,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'No style is always wrong. Avoiding is smart when the issue is tiny or tempers are hot. Collaborating is best when both the issue and the relationship matter.' },
+      { say: 'No style is always wrong. Avoiding is smart when the issue is tiny or tempers are hot. Collaborating is best when issue and relationship both matter.' },
       {
         lab: {
           title: 'Two setters, one spot',
@@ -141,7 +141,7 @@ export const LESSONS = [
               ask: 'Which opening is best?',
               replies: [
                 'Dana, you were out of line and you know it.',
-                'Yesterday I heard you say Priya’s passing costs us wins. Tell me what was going on for you.',
+                'Yesterday I heard you say Priya’s passing costs us wins. What was going on for you?',
                 'I need you to just get along with Priya.',
               ],
               right: 1,
@@ -155,7 +155,7 @@ export const LESSONS = [
               do: 'Close the talk',
               ask: 'How should the conversation end?',
               replies: [
-                'With a specific next step: how the spot will be decided, and how she treats Priya until then',
+                'A specific next step: how the spot is decided, and how she treats Priya until then',
                 'With a handshake and “glad that’s settled”',
                 'With a warning that you will bench her next time',
               ],
@@ -219,7 +219,7 @@ export const LESSONS = [
             'Then: “I saw / I noticed / I heard …” followed by what actually happened.',
             'End with a question, like “What was going on for you?”, so the talk starts as a conversation.',
           ],
-          solution: 'Standard: We arrive at least ten minutes early, ready to warm up with the whole team. I noticed you got here after warm-ups started on Tuesday and Thursday. Can you tell me what has been getting in the way?',
+          solution: 'Standard: We arrive at least ten minutes early, ready to warm up together as a whole team. I noticed you got here after warm-ups had started on both Tuesday and Thursday this week. Can you tell me what has been getting in the way for you?',
           review: 'The standard should be a behavior someone could film, not a value word. The opening should describe observed behavior without labels such as always, never or attitude, and should invite the player to talk.',
           after: 'Notice how much calmer the second version sounds. A standard you can film and a line that starts with what you saw will carry you through most conflicts.',
         },
@@ -268,7 +268,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Your job here has two halves. Protect athletes from harm. And build rules that protect you too, so harm has no room to grow and false suspicion has nothing to land on.' },
+      { say: 'Your job has two halves. Protect athletes from harm. And keep rules that protect you too, so harm has no room and suspicion has nothing to land on.' },
       {
         say: 'Start with hazing. This is a working definition used by schools and by the NCAA.',
         board: {
@@ -282,7 +282,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The key phrase is “even if the person seems to go along.” Nobody wants to be the one who says no. Most states have anti-hazing laws, and many say consent is no defense.' },
+      { say: 'The key phrase is “even if the person seems to go along.” Nobody wants to say no. Most states have anti-hazing laws; many say consent is no defense.' },
       { say: 'Teams call it tradition, bonding or “rookie rites.” The word is a costume. Look at what is actually happening to the person.' },
       {
         say: 'Here are three questions to ask about any team tradition.',
@@ -309,8 +309,8 @@ export const LESSONS = [
         },
       },
       { say: 'Replace hazing with real bonding: a ropes course, a team dinner everyone helps cook, a service project. Everyone does it equally and chooses it.' },
-      { say: 'As coach you set the policy on day one, watch for signs, stop it, and report it to your athletic director. “I didn’t know” sounds weak when you chose not to look.' },
-      { say: 'Now abuse prevention. In 2018 a federal law created the U.S. Center for SafeSport, which handles sexual misconduct and abuse in Olympic and Paralympic sports.' },
+      { say: 'As coach you set the policy on day one, watch for signs, stop it, and report it to your athletic director. “I didn’t know” is weak.' },
+      { say: 'Now abuse prevention. A 2018 federal law set up the U.S. Center for SafeSport, which handles abuse and misconduct in Olympic and Paralympic sports.' },
       { say: 'Schools and clubs outside that world often copy its rules. They are a good model for any program, so learn them.' },
       {
         say: 'SafeSport’s code lists many kinds of prohibited conduct. Here are the main ones.',
@@ -325,8 +325,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Power is the reason. A coach controls playing time, recommendations and sometimes scholarships. That power makes “consent” unreliable, which is why romance with an athlete you coach is a violation.' },
-      { say: 'Grooming is how abuse usually starts. It is slow. Special attention, gifts, secrets, private messages, time alone, then testing boundaries. Each step looks harmless. The pattern is the warning.' },
+      { say: 'Power is the reason. A coach controls playing time and recommendations. That makes “consent” unreliable, so romance with an athlete you coach is out.' },
+      { say: 'Grooming is how abuse often starts, slowly: praise, gifts, secrets, private chats, time alone. Each step looks harmless. The pattern is the warning.' },
       {
         say: 'The core protection is simple. Keep adult-and-child contact where other people can see it.',
         board: {
@@ -352,8 +352,8 @@ export const LESSONS = [
           why: 'Observable and interruptible. You can still care and talk, and you can offer to call her parent. The car and the late message are private, which is exactly what the rules avoid.',
         },
       },
-      { say: 'Reporting. In many states coaches and teachers are mandated reporters. In Olympic-movement sports, adults must report suspected child abuse to law enforcement and SafeSport within 24 hours.' },
-      { say: 'You report what you suspect. You do not need proof. You do not investigate, and you do not confront the accused. Never promise a child you will keep a secret.' },
+      { say: 'Reporting. Many states make coaches mandated reporters. In Olympic sports, suspected child abuse goes to police and SafeSport within 24 hours.' },
+      { say: 'You report what you suspect. You need no proof. You do not investigate or confront the accused. Never promise a child you will keep a secret.' },
       {
         say: 'If a child tells you something, here is what to do.',
         board: {
@@ -439,7 +439,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Hazing is humiliating or dangerous treatment tied to joining a group. “They agreed” is no defense. Ask who does it, who can refuse, and who could watch.',
+      'Hazing is humiliating or dangerous treatment tied to joining a group. “They agreed” is no defense. Ask who does it, who can refuse, who could watch.',
       'Power makes a coach’s boundaries stricter. Grooming is slow and secretive. Keep contact with minors observable and interruptible.',
       'You report suspicion, not proof. Never investigate, never promise secrecy, and never retaliate.',
       'Write down what you were told, in their words, with the date and time.',
@@ -471,7 +471,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Two things go wrong fast on a field: a brain gets shaken, or a body overheats. Today you learn to spot both, respond, and have a plan ready before you need it.',
+        say: 'Two things go wrong fast on a field: a brain gets shaken, or a body overheats. Today you learn to spot both, respond, and plan before you need to.',
         board: {
           title: 'Lesson 3: Concussion, Heat and the Plan',
           lines: [
@@ -481,8 +481,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A concussion is a brain injury from a bump, blow or jolt to the head or body that makes the brain move fast inside the skull. Most people never lose consciousness.' },
-      { say: 'You cannot see it on a normal scan. It is recognized by what the athlete does and says. That is why the coach’s job is to notice and remove, not to diagnose.' },
+      { say: 'A concussion is a brain injury from a bump, blow or jolt that makes the brain move fast inside the skull. Most people never lose consciousness.' },
+      { say: 'A normal scan rarely shows it. You recognize it by what the athlete does and says. So the coach’s job is to notice and remove, not to diagnose.' },
       {
         say: 'Here is what to look for.',
         board: {
@@ -496,7 +496,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'When in doubt, sit them out. The athlete leaves the game and does not return that day. Every state has a youth concussion law, and most require clearance in writing from a health professional.' },
+      { say: 'The athlete leaves the game and does not return that day. Every state has a youth concussion law; most require written clearance from a clinician.' },
       {
         check: {
           ask: 'A player takes an elbow to the head, says “I’m fine,” but asks the score twice in a minute. What do you do?',
@@ -522,23 +522,22 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Coming back is a ladder, never a leap. After a brief period of rest, activity returns gradually, and school comes first. Each step takes at least a day.' },
+      { say: 'Coming back is a ladder, never a leap. After brief rest, activity returns gradually, and school comes first. Each step takes at least a day.' },
       {
         say: 'Here is the usual return-to-sport ladder. If symptoms return, go back a step.',
         board: {
           title: 'Return to play: six steps',
           lines: [
-            '1. Walking, easy activity within symptom limits',
+            '1. Easy walking, within symptom limits',
             '2. Light aerobic: stationary bike',
-            '3. Sport drills with no head contact',
-            '4. Non-contact team drills',
-            '5. Full practice, with contact',
-            '6. Back to games (about a day at each step)',
+            '3. Sport drills, no head contact',
+            '4. Non-contact team drills; 5. Full-contact practice',
+            '6. Back to games (a day or more at each step)',
           ],
         },
       },
-      { say: 'Your state’s law and the doctor’s plan decide where the written clearance falls. Follow both, and write down each step. Never let a coach’s hunch or a big game shorten it.' },
-      { say: 'Now heat. Heat illness runs from cramps, to heat exhaustion, to exertional heat stroke, which can kill a healthy teenager in minutes if it is not cooled.' },
+      { say: 'Your state’s law and the doctor’s plan decide where written clearance falls. Follow both and log each step. A big game never shortens the ladder.' },
+      { say: 'Now heat. Heat illness runs from cramps to heat exhaustion to exertional heat stroke, which can kill a healthy teenager if it is not cooled fast.' },
       {
         say: 'The difference is the brain. In heat exhaustion the athlete still thinks clearly. In heat stroke they do not.',
         board: {
@@ -552,9 +551,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Fast cooling saves lives. Athletic trainers aim to start cooling in minutes and to be cooled within about thirty minutes of the collapse. Ice-water immersion works best.' },
-      { say: 'Prevention comes first. Build practice time and gear up over ten to fourteen days, allow water at any time, and use a WBGT reading, the wet-bulb globe temperature, to set limits.' },
-      { say: 'WBGT adds temperature, humidity, sun and wind into one number. Many state athletic associations publish limits by WBGT, so check yours. Never take away water as a punishment.' },
+      { say: 'Fast cooling saves lives. Trainers aim to start in minutes and finish within about thirty minutes of collapse. Cold-water immersion works best.' },
+      { say: 'Prevention comes first. Build practice time and gear over ten to fourteen days, allow water any time, and use a WBGT reading to set limits.' },
+      { say: 'WBGT, wet-bulb globe temperature, blends heat, humidity, sun and wind. Many state associations publish WBGT limits. Never deny water as punishment.' },
       {
         check: {
           ask: 'It is 2 p.m. in August. A lineman collapses at practice, is confused and hot to the touch. What is first?',
@@ -580,7 +579,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sudden cardiac arrest: the athlete is unresponsive and not breathing normally. Call 911, start hard fast chest compressions, and use an AED the moment it arrives.' },
+      { say: 'Sudden cardiac arrest: unresponsive, not breathing normally. Call 911, start hard, fast chest compressions, and use an AED the moment it arrives.' },
       {
         lab: {
           title: 'Write the plan for the gym',
@@ -679,7 +678,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You can coach well and still lose the job to the adults around the team. Today: parents, officials and administrators, and how to keep one program healthy.',
+        say: 'You can coach well and still lose the job to the adults around the team. Today: parents, officials, administrators and one healthy program.',
         board: {
           title: 'Lesson 4: Parents, Officials, the Program',
           lines: [
@@ -690,8 +689,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many coaches say the adults are the hardest part of the job, not the losses. The good news is you can prevent most trouble with one meeting held early.' },
-      { say: 'Parents want three things: their child is safe, gets a fair chance, and enjoys it and grows. If you speak to those three first, most of the heat goes out.' },
+      { say: 'Many coaches say the adults are the hardest part, not the losses. The good news: one meeting held early prevents most trouble.' },
+      { say: 'Parents want three things: their child is safe, gets a fair chance, and enjoys it and grows. Speak to those first and most of the heat goes out.' },
       {
         say: 'Hold a meeting before the first practice. Here is an agenda that works.',
         board: {
@@ -705,9 +704,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Playing time causes most complaints. Do not promise equal time unless your league requires it. Explain how you decide, say it before the season, and put it in writing.' },
+      { say: 'Playing time causes most complaints. Don’t promise equal time unless your league requires it. Explain how you decide, before the season, in writing.' },
       { say: 'The 24-hour rule: no complaints right after a game, when everyone is upset. Parents wait a day, then email or ask for a time. You answer calmly.' },
-      { say: 'Also set the chain: the player speaks to the coach first. Then the parent. Then, if needed, the athletic director. It builds the athlete and keeps you from hearing everything secondhand.' },
+      { say: 'Set the chain too: the player speaks to the coach first, then the parent, then, if needed, the athletic director. It builds the athlete.' },
       {
         check: {
           ask: 'Right after a loss, a parent walks up angry about his son’s playing time. What is your best response?',
@@ -733,7 +732,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Other players’ playing time, grades and discipline are private. A parent asking about another child gets a kind, firm “I can’t talk about other players.”' },
+      { say: 'Other players’ playing time, grades and discipline are private. A parent asking about another child hears a kind, firm “I can’t discuss that.”' },
       { say: 'Now officials. They are people, often part-time, doing a hard job in public. They will miss calls. Your players copy how you treat them.' },
       {
         say: 'You can work with officials, and still fight for your team.',
@@ -748,7 +747,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'If you have a real concern, send it afterward through your athletic director and the league’s channel. A coach who is ejected also costs the whole team.' },
+      { say: 'A real concern goes afterward through your athletic director and the league’s channel. A coach who gets ejected also costs the whole team.' },
       {
         check: {
           ask: 'A close call goes against your team in the fourth quarter. Which response models the right habits?',
@@ -775,8 +774,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Equity. Title IX, a 1972 federal law, requires schools that get federal money to give girls and boys equal opportunity in athletics, and it covers sexual harassment too.' },
-      { say: 'If you hear about sexual harassment, tell your school’s Title IX coordinator or your athletic director as your policy says. Never handle it quietly. Check your school’s rules.' },
+      { say: 'Equity. Title IX, a 1972 federal law, requires schools with federal money to give girls and boys equal athletic opportunity. It covers harassment too.' },
+      { say: 'If you hear of sexual harassment, tell your Title IX coordinator or athletic director as school policy says. Never handle it quietly.' },
       {
         check: {
           ask: 'A player tells you a teammate keeps making sexual comments to her in the locker room. What do you do?',
@@ -797,7 +796,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the first message',
-              ask: '“My daughter should be starting, and so should the other seniors’ kids’ equal.” Mother, 8:45 PM, three paragraphs. What first?',
+              ask: '“My daughter should be starting. This is unfair.” A mother, 8:45 PM, three long paragraphs. What first?',
               replies: [
                 'Fire back an answer tonight',
                 'Wait until morning, thank her, offer a call, and do not compare players',
@@ -859,7 +858,7 @@ export const LESSONS = [
             'Say one thing you can do: a plan for her son, or what he can work on.',
             'End with an offer to talk by phone or in person, and a time. No comparing to teammates.',
           ],
-          solution: 'Thank you for writing. I understand how frustrating it is when your son wants to play more. I would like to go over what he is working on and what would move him up. Could we talk by phone tomorrow after practice, or meet in my office on Thursday? I will bring his skill notes. I can’t discuss other players, but I want to give him a real plan.',
+          solution: 'Thank you for writing. I understand how frustrating it is when your son wants to play more. I would like to go over what he is working on and what would move him up. Could we talk by phone tomorrow after practice, or meet in my office on Thursday? I will bring his skill notes. I want to give him a real plan.',
           review: 'A good reply is calm, thanks the parent, acknowledges the concern, offers a concrete next step such as a call or meeting, and never compares the player with teammates or argues.',
           after: 'Short, warm, specific. The meeting you offered does more than the email can. Most angry parents mostly want to be heard.',
         },
@@ -944,7 +943,7 @@ export const EXAM = [
   {
     ask: 'A player is dazed after a collision and complains of a headache. What is the right call?',
     replies: [
-      'Remove him now, no return the same day, and follow the return-to-play steps with a health professional’s clearance',
+      'Remove him now, no return today, and follow the return-to-play steps with a professional’s clearance',
       'Let him sit a few minutes and return if he feels fine',
       'Have him finish the game and see a doctor next week',
       'Return him if the headache goes away quickly',

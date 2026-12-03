@@ -365,7 +365,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a 3-skill practice session, blocked then random',
-      how: 'Pick three simple throws, such as tossing a ball into a bucket from three distances. Day 1: 15 tosses blocked (5 from each place) and count the hits. Day 2: 15 tosses in a random order and count again. Two days later, test both: 6 tosses from each place, in any order, with no practice. Note which schedule you scored better on at the delayed test.',
+      how: 'Set up two matched sets of three throws, such as a ball into a bucket from three distances (set 1) and into a box from three other distances (set 2). Day 1: 15 tosses at set 1 blocked (5 from each place) and 15 at set 2 in a random order. Count the hits in each. Two days later, test both sets cold: 6 tosses from each place, no warm-up. Which schedule scored better on the delayed test?',
     },
   },
 
@@ -508,15 +508,15 @@ export const LESSONS = [
       {
         solve: {
           title: "Predicting a choice reaction time",
-          prompt: "Dana's reaction to 2 equally likely lights is 280 ms, and to 4 lights it is 380 ms. Use Hick's law: each doubling adds the same time. What is her predicted time for 16 lights, in ms?",
-          answer: 580,
+          prompt: "Dana's reaction to 2 equally likely lights is 300 ms, and to 4 lights it is 400 ms. Use Hick's law: each doubling adds the same time. What is her predicted time for 16 lights, in ms?",
+          answer: 600,
           tolerance: 1,
           unit: 'ms',
           hints: [
             'From 2 to 4 is one doubling, and it added 100 ms. So b is 100 ms per doubling.',
-            'From 4 to 8 to 16 is two more doublings: 380 + 100 + 100.',
+            'From 4 to 8 to 16 is two more doublings: 400 + 100 + 100.',
           ],
-          solution: 'RT = a + b × log₂(N). From 2 to 4 lights, log₂ goes from 1 to 2 and RT rises 100 ms, so b = 100 and a = 180. For 16 lights, log₂(16) = 4, so RT = 180 + 100 × 4 = 580 ms.',
+          solution: 'RT = a + b × log₂(N). From 2 to 4 lights, log₂ goes from 1 to 2 and RT rises 100 ms, so b = 100 and a = 200. For 16 lights, log₂(16) = 4, so RT = 200 + 100 × 4 = 600 ms.',
           after: 'Sixteen choices cost 300 ms more than two. This is why sports shrink the choices a player has to make.',
         },
       },
@@ -623,7 +623,7 @@ export const LESSONS = [
       { say: 'They do not appear by themselves. A child who gets little chance to play outdoors can reach ten with the throw of a much younger child.' },
       { say: 'Later come the skills of a sport or dance. The American Academy of Pediatrics suggests delaying single-sport specialization until about age 15 or 16.' },
       { say: 'During the teen growth spurt the limbs lengthen fast, and coordination can dip for a while. It is real, temporary, and nobody\'s fault.' },
-      { say: 'In adulthood skills settle. When athletes peak depends on the sport: the early twenties in gymnastics and swimming, later in endurance events.' },
+      { say: 'In adulthood skills settle. Peak age depends on the sport: late teens to early twenties in gymnastics and swimming, later in endurance events.' },
       {
         say: 'Aging changes the body in predictable ways. The good news is that training changes it back, at least in part.',
         board: {
@@ -740,7 +740,7 @@ export const EXAM = [
     why: 'Big errors, lots of thinking and fast gains describe the cognitive stage. The associative stage has smaller errors and slower progress, and the autonomous stage is automatic.',
   },
   {
-    ask: 'Two weeks into a program, a client lifts beautifully in every session. A month after training stops she cannot repeat the lift. What was the lesson?',
+    ask: 'For two weeks a client lifts beautifully in every session while her coach cues her. The next week, with no coach, she cannot repeat the lift. What was the lesson?',
     replies: ['She never practiced', 'Fatigue ruined it', 'The coach gave too little feedback', 'Practice performance is not learning, which shows on a delayed test'],
     right: 3,
     why: 'Good performance in sessions can be helped by coaching and a fresh memory. Learning is lasting change, so retention testing, after a delay and with no help, is the fairer measure.',
@@ -776,10 +776,10 @@ export const EXAM = [
     why: 'An external focus points to the effect of the movement, here the line on the mat. The other three direct attention to body parts, which is an internal focus.',
   },
   {
-    ask: 'A player reacts to 2 equally likely signals in 250 ms and to 4 in 330 ms. Using Hick\'s law, what is the expected reaction time to 8 signals?',
-    replies: ['290 ms', '330 ms', '660 ms', '410 ms'],
+    ask: 'A player reacts to 2 equally likely signals in 280 ms and to 4 in 360 ms. Using Hick\'s law, what is the expected reaction time to 8 signals?',
+    replies: ['400 ms', '520 ms', '720 ms', '440 ms'],
     right: 3,
-    why: 'Each doubling of choices adds the same time: 330 − 250 = 80 ms. Going from 4 to 8 is one more doubling, so 330 + 80 = 410 ms.',
+    why: 'Each doubling of choices adds the same time: 360 − 280 = 80 ms. Going from 4 to 8 is one more doubling, so 360 + 80 = 440 ms.',
   },
   {
     ask: 'What best explains an elite player\'s ability to get to the ball sooner than a novice?',

@@ -1745,11 +1745,16 @@ const loadSchool = async () => (schoolUi ??= await import('./school/ui.js'));
 //   loaded and before the (heavy, synchronous) build, so a caller can first put
 //   something on the screen (the blimp's flight) for the build to happen behind
 let peakKit = null; // scene/peaks/index.js, once loaded
+let failNextPeak = null; // the smoke suite's (places.failNext): the next build of this peak fails
 async function buildPeak(id, { ready = null } = {}) {
   if (!CATALOGUE.CAMPUSES?.[id]) throw new Error(`[peaks] no peak "${id}"`);
   if (built[id]) {
     touchPeak(id);
     return built[id];
+  }
+  if (failNextPeak === id) {
+    failNextPeak = null; // (the smoke suite's: a peak that will not build, to try the ways back)
+    throw new Error(`[peaks] ${id} was told not to build (a test)`);
   }
   await loadSchool();
   let make;
@@ -2989,6 +2994,7 @@ if (window.__game) {
     chooserShown,
     crossBridge,
     gatesHeld: () => [...gatesHeld],
+    failNext: (id) => (failNextPeak = id),
     roads: roadsFromHere,
     hallWay: () => hallWay,
   };

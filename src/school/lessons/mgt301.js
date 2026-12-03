@@ -16,7 +16,7 @@ export const LESSONS = [
     minutes: 13,
     goals: [
       'Describe a person with the Big Five without putting them in a box',
-      'Name three perception errors that distort how we judge people',
+      'Name four perception errors that distort how we judge people',
       'Use expectancy theory and equity theory to explain a motivation problem',
     ],
     steps: [
@@ -78,7 +78,7 @@ export const LESSONS = [
             {
               do: 'Predict the effect',
               ask: 'In Solomon Asch’s 1946 experiment with lists like these, what did most people say?',
-              replies: ['Alex seemed more likable and capable than Blake', 'They judged Alex and Blake the same', 'Blake seemed more likable than Alex'],
+              replies: ['They judged Alex more favorably than Blake', 'They judged Alex and Blake the same', 'They judged Blake more favorably than Alex'],
               right: 0,
               why: 'The first traits set the tone and color how the rest are read. Same facts, different order, different person. First impressions weigh heavily.',
             },
@@ -336,7 +336,7 @@ export const LESSONS = [
           ask: 'Two coworkers want Friday off. One must catch a flight; the other just wants a long weekend that week. What should the manager do?',
           replies: [
             'Flip a coin',
-            'Give the flight Friday and the other a different day, since their interests differ',
+            'Friday to the flyer, another long weekend to the other, since their interests differ',
             'Refuse both',
           ],
           right: 1,
@@ -604,7 +604,7 @@ export const LESSONS = [
       },
       { say: 'In MGT 201 you saw Lewin’s three stages. Today’s map is more detailed. It comes from John Kotter, a Harvard professor who studied companies in change.' },
       {
-        say: 'He wrote it up in 1995 in an article on why transformations fail. Most failures skipped an early step or quit too soon.',
+        say: 'He wrote it up in 1995 in an article on why transformations fail. Failed changes, he found, usually skipped a step or quit too soon.',
         board: {
           title: 'Kotter’s eight steps (1)',
           lines: [
@@ -627,8 +627,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Steps one to four roughly line up with Lewin’s unfreezing. Five to seven are the change itself. Step eight is refreezing, in his words.' },
-      { say: 'Kotter’s warning: the most common mistake is quitting at step six. One win feels like the end. The old habits are still there, and they return.' },
+      { say: 'Steps one to four roughly line up with Lewin’s unfreezing. Five to seven are the change itself. Step eight is refreezing, in Lewin’s terms.' },
+      { say: 'Kotter warned against declaring victory too soon. One win feels like the end. The old habits are still there, and they return.' },
       {
         check: {
           ask: 'A manager announces a new system on Monday and starts training the next day. What did she most likely skip?',
@@ -669,7 +669,7 @@ export const LESSONS = [
               ask: 'Delphine decides it’s done and stops checking. By March the team is back to email. Which mistake?',
               replies: ['Poor vision', 'Declaring victory too soon', 'Too many volunteers'],
               right: 1,
-              why: 'The habit hadn’t yet become “how we do things.” She stopped before step eight. Changes need follow-up until they are normal.',
+              why: 'The habit hadn’t yet become “how we do things.” She let up at step seven and never reached step eight. Changes need follow-up until they are normal.',
             },
           ],
           record: 'Pick one change you want in a group. Which of the eight steps will be hardest, and why?',
@@ -744,7 +744,7 @@ export const LESSONS = [
     ],
     recap: [
       'Kotter’s eight steps run from urgency and a coalition to short-term wins and anchoring in culture.',
-      'The most common failure is declaring victory too soon, before the change is how things are done.',
+      'A classic failure is declaring victory too soon, before the change is how things are done.',
       'SBI feedback names the situation, the behavior and the impact, then stops and listens.',
       'Give feedback soon, give concerns in private, and receive it by asking for an example, not defending.',
     ],
@@ -831,11 +831,11 @@ export const EXAM = [
     ask: 'Which sentence is best feedback in the Situation, Behavior, Impact form?',
     replies: [
       'You are not a team player',
-      'Please show more initiative',
       'In yesterday’s stand-up you interrupted Lena twice, and she stopped sharing her update',
+      'Please show more initiative',
       'You were great this week',
     ],
-    right: 2,
+    right: 1,
     why: 'It names the situation (yesterday’s stand-up), a behavior anyone could observe (interrupting twice) and the impact (Lena stopped). The others are labels or too vague.',
   },
 ];

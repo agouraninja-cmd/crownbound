@@ -451,7 +451,7 @@ export const LESSONS = [
               ask: 'His sweat loss is 1.6 kg + 0.4 L = 2.0 L. How much should he drink to restore it?',
               replies: ['About 1 L', 'About 2.5 to 3 L, spread over the hours after', 'As much as he can, quickly'],
               right: 1,
-              why: 'At 125 to 150% of his 2.0 L loss, the target is 2.5 to 3 L, taken steadily and with some sodium from food. Chugging it all at once just leaves the body fast.',
+              why: 'At 125 to 150% of his 2.0 L loss, the target is 2.5 to 3 L, taken steadily and with some sodium from food. Chugging it all at once mostly leaves as urine.',
             },
           ],
           record: 'In your own words: how would you measure your own sweat rate in a hot practice?',

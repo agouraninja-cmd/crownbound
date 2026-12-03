@@ -67,7 +67,7 @@ export const LESSONS = [
       { phrase: { text: 'o pai, a mãe', say: 'oo PIE, ah MY (nasal)', means: 'the father, the mother' } },
       { say: 'Watch the accents. Avô, with a hat, is the grandfather, and avó, with an acute accent, is the grandmother. Only the accent tells them apart.' },
       { phrase: { text: 'o irmão, a irmã', say: 'oo eer-MOW, ah eer-MUH (nasal)', means: 'the brother, the sister' } },
-      { say: 'The plural of a mixed group is masculine. Os irmãos can mean brothers, or brothers and sisters. A woman with two sisters says as irmãs.' },
+      { say: 'The plural of a mixed group is masculine. Os irmãos can mean brothers, or brothers and sisters. Two sisters are as irmãs.' },
       {
         check: {
           ask: 'Which one means “a grandmother”?',
@@ -149,10 +149,10 @@ export const LESSONS = [
             },
             {
               do: 'Tell her about your family',
-              ask: 'You have one sister and no brothers. What do you say?',
-              replies: ['Tenho uma irmã e não tenho irmãos.', 'Tenho um irmã e não tem irmãos.', 'Eu temos uma irmã.'],
+              ask: 'You have a sister but no brother. What do you say?',
+              replies: ['Tenho uma irmã e não tenho irmão.', 'Tenho um irmã e não tem irmãos.', 'Eu temos uma irmã.'],
               right: 0,
-              why: 'Tenho goes with eu, uma goes with the feminine irmã, and não goes before the verb.',
+              why: 'Tenho goes with eu, uma goes with the feminine irmã, and não goes before the verb. For none, use the singular irmão.',
             },
             { do: 'Give the photo back', see: 'You say “Que família bonita!” She beams: “Obrigada!” What a lovely family! You have just made a friend.' },
           ],
@@ -392,7 +392,7 @@ export const LESSONS = [
       { term: 'com / sem', means: 'with / without', say: 'KOH / SAYN' },
       { term: 'o cardápio', means: 'the menu', say: 'oo kar-DAH-pyoo' },
       { term: 'a conta', means: 'the check', say: 'ah KOHN-tuh' },
-      { term: 'mais alguma coisa?', means: 'anything else?', say: 'MYSS ow-GOO-muh KOY-zuh' },
+      { term: 'mais alguma coisa?', means: 'anything else?', say: 'MYZ ow-GOO-muh KOY-zuh' },
       { term: 'só isso', means: 'that’s all', say: 'SOH EE-soo' },
     ],
     homework: {
@@ -557,7 +557,7 @@ export const LESSONS = [
           answer: 4.5,
           tolerance: 0.01,
           unit: 'hours',
-          accept: ['4:30', '4h30'],
+          accept: ['4:30', '4h30', '4,5'],
           hints: ['Turn the times into numbers: sete e meia is 7:30 a.m., meio-dia is 12:00.', 'From 7:30 to 12:00 is four hours and thirty minutes.'],
           solution: 'Sete e meia da manhã is 7:30 a.m. Meio-dia is 12:00. From 7:30 to 12:00 is 4 hours 30 minutes, 4.5 hours.',
           after: 'Quatro horas e meia. Now you can plan a trip in Portuguese.',
@@ -572,7 +572,7 @@ export const LESSONS = [
           why: 'Às oito e meia is half past eight: 8:30. Às oito would be eight o’clock.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: It is two thirty.', accept: ['são duas e meia', 'são duas e trinta'], hint: 'São … e meia.' } },
+      { translate: { ask: 'Write in Portuguese: It is two thirty.', accept: ['são duas e meia', 'são duas e trinta', 'são duas horas e meia'], hint: 'São … e meia.' } },
       { translate: { ask: 'Write in Portuguese: Friday', accept: ['sexta', 'sexta-feira', 'sexta feira'], hint: 'The sixth day.' } },
       { translate: { ask: 'Write in Portuguese: Today is Sunday.', accept: ['hoje é domingo'], hint: 'Hoje é …' } },
       {
@@ -636,7 +636,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Every verb in the dictionary ends in -ar, -er or -ir. That is its infinitive. Falar is to speak, comer is to eat and abrir is to open.' },
+      { say: 'Almost every verb in the dictionary ends in -ar, -er or -ir. That is its infinitive. Falar is to speak, comer is to eat and abrir is to open.' },
       {
         say: 'Cut off the last two letters and add an ending. For eu it is always -o. For você, ele and ela, -a for -ar verbs and -e for -er and -ir.',
         board: {

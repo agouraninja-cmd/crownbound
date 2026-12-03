@@ -34,7 +34,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You say you know your phone number. You also “know” your friend is home, and that the earth is round. Those are very different things, so what do they share?' },
+      { say: 'You say you know your phone number, that a friend is home, that the earth is round. Those are very different claims. What do they share?' },
       { say: 'Start with a tidy idea, old enough to be in Plato. For you to know something, three things must hold. Let me put them up.' },
       {
         say: 'This is the traditional analysis. Copy it down.',
@@ -62,13 +62,13 @@ export const LESSONS = [
           why: 'Her belief was true, and she believed it. But a lucky guess has no good reasons behind it, so she did not know. This is why justification is on the list.',
         },
       },
-      { say: 'For about 2,300 years, JTB was nearly everyone’s view. Then in 1963 Edmund Gettier, a philosopher at Wayne State University, published a three-page paper.' },
-      { say: 'He gave cases where someone has a justified true belief and clearly does not know. Here is the classic shape in a modern form, and then you try it yourself.' },
+      { say: 'For about 2,300 years, JTB was nearly everyone’s view. Then in 1963 Edmund Gettier, at Wayne State University, published a three-page paper.' },
+      { say: 'He gave cases of justified true belief where someone clearly does not know. Here is the classic shape in a simple form. Then you try it.' },
       {
         lab: {
           title: 'The stopped clock at the demonstration table',
           at: 0,
-          intro: 'Come to the demonstration table. Jun has set up an old clock. Bertrand Russell used a case like this to test whether true belief with good reasons is enough.',
+          intro: 'Come to the demonstration table. Jun has an old clock. Bertrand Russell used a case like this to test whether true belief with good reasons is enough.',
           steps: [
             {
               do: 'Look at the clock as you walk in',
@@ -109,7 +109,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One reply is reliabilism, most associated with Alvin Goldman. Knowledge is true belief produced by a reliable process, such as good eyesight or sound reasoning.' },
+      { say: 'One reply is reliabilism, linked to Alvin Goldman: knowledge is true belief produced by a reliable process, like good eyesight or sound reasoning.' },
       { say: 'Check it on the clock. A stopped clock is not a reliable process, so no knowledge, even though your reasons seemed good. That fits our verdict.' },
       {
         say: 'Another reply says knowledge needs no luck. Your belief must be true not by accident, but because of the fact itself.',
@@ -192,7 +192,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Metaphysics asks what there is and what it is like. Three questions today: what is time, what is it for one thing to cause another, and what makes you you?',
+        say: 'Metaphysics asks what there is and what it is like. Today: what is time, what is it for one thing to cause another, and what makes you you?',
         board: {
           title: 'PHIL 301 · Lesson 2: What There Is',
           lines: [
@@ -203,8 +203,19 @@ export const LESSONS = [
         },
       },
       { say: 'Time first, briefly. One view, presentism, says only the present exists. The past is gone and the future has not happened.' },
-      { say: 'The other, eternalism, says past, present and future are all equally real, and “now” is just where you stand, like “here.” Relativity pushes many physicists that way.' },
-      { say: 'Cause next. Hume said we see only one event after another. David Lewis offered a test in the 1970s: C caused E if, had C not happened, E would not have.' },
+      {
+        say: 'The other view, eternalism, says past, present and future are all equally real. “Now” is just where you stand, like “here.”',
+        board: {
+          title: 'Two pictures of time',
+          lines: [
+            'Presentism: only the present exists',
+            'Eternalism: past, present and future are all real',
+            '“Now” on that view is a point of view, like “here”',
+            'Physics bears on this, but does not settle it',
+          ],
+        },
+      },
+      { say: 'Cause next. Hume said we see only one event after another. In the 1970s David Lewis offered a test: ask what would have happened without C.' },
       {
         say: 'This is the counterfactual test. Use it on a case.',
         board: {
@@ -254,27 +265,40 @@ export const LESSONS = [
             },
             {
               do: 'Apply it to a person',
-              see: 'Almost every cell in your body is replaced over years, though not all of them, and some neurons last a lifetime. Yet you say you are the same person.',
+              see: 'Most cells in your body are replaced over the years, though some neurons last a lifetime. Yet you say you are the same person.',
             },
           ],
           record: 'In your own words: what do you think makes you the same person as the child in your oldest photo?',
           after: 'Nobody has solved this, and that is why it is still on a philosophy syllabus. Let us look at the main answers.',
         },
       },
+      { say: 'Here is where the ship puzzle bites. Your cells turn over, your opinions change, your memories fade. So what is the thread that holds you together?' },
       {
         say: 'John Locke proposed that what makes you the same person is memory and consciousness of past actions, not body or soul. Copy it, and its trouble.',
         board: {
           title: 'Locke on personal identity',
           lines: [
             'Same person: connected by memory and consciousness',
-            'Objection (Reid): an old general remembers the boy',
-            'who remembers the flogging, but not the flogging',
+            'Reid’s case: a boy is flogged; as an officer he recalls it;',
+            'as a general he recalls the officer but not the boy. Same man?',
             'Fix: overlapping chains of memory and character',
           ],
         },
       },
-      { say: 'Derek Parfit pushed it. In his 1984 book Reasons and Persons, he asked: what if a machine scanned you, destroyed you, and rebuilt you perfectly on Mars?' },
-      { say: 'He argued that what matters is psychological continuity, not a strict “same person.” His claim shocked many: identity is not what matters in survival.' },
+      { say: 'Derek Parfit pushed it in Reasons and Persons (1984). What if a machine scanned you, destroyed you, and rebuilt you perfectly on Mars?' },
+      {
+        say: 'He argued that what matters is psychological continuity, not a strict “same person.” That shocked many. Here are the three rival answers.',
+        board: {
+          title: 'What makes you the same person?',
+          lines: [
+            'Body: the same living animal (animalism)',
+            'Memory: Locke’s chain of consciousness',
+            'Psychological continuity: Parfit’s overlapping links',
+            'Each gets some cases right and some wrong',
+          ],
+        },
+      },
+      { say: 'Notice the method: build a case where a theory gives a strange verdict, then ask whether the theory or our reaction should give way.' },
       {
         check: {
           ask: 'A rival view holds that you are your living body, an animal. What is a problem for that view?',
@@ -325,6 +349,12 @@ export const LESSONS = [
           after: 'Parfit thought the question has no deeper fact behind it. Whether you agree is up to you, and that is the work.',
         },
       },
+      {
+        note: {
+          prompt: 'Which of the three, body, memory or psychological continuity, comes closest to how you think of yourself? Write why.',
+          example: 'Memory, mostly. If I lost my memories I would feel I was someone new, even in the same body.',
+        },
+      },
       { say: 'Next time, the most personal problem of all: why is there something it is like to be you?' },
     ],
     recap: [
@@ -359,7 +389,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You have a brain, and you have experiences: the red of a tomato, the ache of a bruise. How are those two things related? Welcome to philosophy of mind.',
+        say: 'You have a brain, and you have experiences: the red of a tomato, the ache of a bruise. How are the two related? Welcome to philosophy of mind.',
         board: {
           title: 'PHIL 301 · Lesson 3: Mind and Brain',
           lines: [
@@ -370,8 +400,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Neuroscience has made huge progress on some questions: how you see, remember or decide. Philosophers call those the easy problems. They are not easy, just solvable in principle.' },
+      { say: 'Neuroscience has explained much about how you see, remember or decide. Philosophers call those the easy problems: hard work, but solvable.' },
       { say: 'In 1995 David Chalmers pointed to a harder one: why is any of that processing accompanied by an inner experience at all?' },
+      { say: 'Say the brain sorts the signals from your eyes perfectly. We can explain that as machinery. The puzzle is why you also see red.' },
       {
         say: 'Here is the contrast. Copy it.',
         board: {
@@ -384,13 +415,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1974 Thomas Nagel asked, “What is it like to be a bat?” A bat finds its way by echolocation. We can learn how it works, but can we learn what it feels like?' },
+      { say: 'In 1974 Thomas Nagel asked, “What is it like to be a bat?” We can learn how echolocation works. Can we learn what it feels like?' },
       {
         check: {
           ask: 'What is Nagel’s point about the bat?',
           replies: [
             'Bats are not conscious',
-            'Knowing every physical fact about a bat’s brain may still leave out what it is like to be that bat',
+            'A full physical account might still omit what it is like to be a bat',
             'Echolocation does not exist',
             'Humans can read a bat’s mind',
           ],
@@ -431,6 +462,18 @@ export const LESSONS = [
           after: 'Neither camp has won. Mary’s room is one of the most discussed thought experiments of the century.',
         },
       },
+      {
+        say: 'Mary and the bat point the same way. Keep the argument in a line you can copy.',
+        board: {
+          title: 'The knowledge argument',
+          lines: [
+            '1. Mary knows every physical fact about color vision',
+            '2. Seeing red, she learns something new',
+            '3. So not every fact is a physical fact',
+            'Replies: ability view; old fact, new way of knowing',
+          ],
+        },
+      },
       { say: 'Now the main theories. Physicalism says the mind is physical: mental states are brain states. If you reduce it to neurons, there is nothing left over.' },
       {
         say: 'Functionalism, from Hilary Putnam and others, says what makes a state mental is the job it does, not what it is made of. A mind is like software.',
@@ -444,8 +487,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That last line is why functionalism matters for AI. If a mind is defined by its role, then silicon might do what neurons do. Lesson four looks at that.' },
-      { say: 'Scientists also build theories. Global workspace theory says consciousness is information broadcast widely across the brain. Integrated information theory ties it to how unified a system is.' },
+      { say: 'That last line is why functionalism matters for AI. If a mind is defined by its role, silicon might do what neurons do. Lesson four takes that up.' },
+      {
+        say: 'Scientists build theories too. Global workspace theory says consciousness is information broadcast widely across the brain.',
+        board: {
+          title: 'Scientific theories of consciousness',
+          lines: [
+            'Global workspace: information shared across the brain',
+            'Integrated information: how unified a system is',
+            'Neural correlates: which brain activity goes with experience',
+            'None is settled; each is tested against evidence',
+          ],
+        },
+      },
+      { say: 'Notice they are rivals, and none has won. Consciousness is one of the few big questions where science and philosophy are working on the same problem.' },
       {
         check: {
           ask: 'Why do some philosophers think functionalism might leave out something important about the mind?',
@@ -525,7 +580,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1950 Alan Turing replaced the vague question “Can machines think?” with a game. A judge chats by text with a human and a machine. Can the judge tell which is which?' },
+      { say: 'In 1950 Alan Turing swapped “Can machines think?” for a game. A judge chats by text with a human and a machine. Can the judge tell which is which?' },
       { say: 'If the judge cannot tell, Turing said, it would be silly to deny the machine thinks. He called it the imitation game. We call it the Turing test.' },
       {
         say: 'It is a behavior test. Notice what it measures and what it leaves out.',
@@ -573,7 +628,7 @@ export const LESSONS = [
           after: 'That is Searle’s thought experiment. People who build and study AI argue over it today.',
         },
       },
-      { say: 'Today’s language models are trained on enormous amounts of text, and they write fluently. The old arguments suddenly feel like practical ones. What should we say?' },
+      { say: 'Today’s language models, trained on enormous amounts of text, write fluently. The old arguments suddenly feel practical. What should we say?' },
       {
         say: 'Separate three questions that people run together.',
         board: {
@@ -591,7 +646,7 @@ export const LESSONS = [
           ask: 'A chatbot writes a flawless essay on grief. Which conclusion is best supported by that alone?',
           replies: [
             'It feels grief',
-            'It can produce fluent language about grief; whether it understands or feels is a further question',
+            'It writes fluently about grief; understanding or feeling is a further question',
             'It is certainly conscious',
             'It certainly understands nothing',
           ],
@@ -599,7 +654,7 @@ export const LESSONS = [
           why: 'Output shows skill with language. It does not settle understanding or experience, and ruling those out would take an argument too. Keep the three questions apart.',
         },
       },
-      { say: 'Now explanation itself. In science, to explain something is often to show it follows from laws and conditions, or to describe the mechanism that produces it.' },
+      { say: 'Now explanation itself. To explain something in science is often to show it follows from laws and conditions, or to describe the mechanism behind it.' },
       {
         say: 'Here are some marks of a good explanation. Copy them.',
         board: {
@@ -612,14 +667,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Limits show up too. Two theories can fit the same evidence, so evidence alone may not choose. Some systems, like weather, are too sensitive to predict far ahead.' },
-      { say: 'And a modern limit: a model can predict well while no one can say why. Researchers call this a black box, and “interpretability” is the work of opening it.' },
+      { say: 'Limits show up too. Two theories can fit the same evidence, so evidence alone may not choose. Weather is too sensitive to predict far ahead.' },
+      { say: 'A modern limit: a model can predict well while no one can say why. That is a “black box,” and interpretability is the work of opening it.' },
       {
         check: {
           ask: 'Two theories both fit every observation made so far. Which of these is a reasonable step?',
           replies: [
             'Pick whichever you like best',
-            'Look for a test where they predict different results, and prefer the simpler if none exists',
+            'Seek a test where they differ; if none exists, prefer the simpler',
             'Assume both are true',
             'Abandon science',
           ],
@@ -635,7 +690,7 @@ export const LESSONS = [
           starter: 'A machine that passes the Turing test would think.',
           tests: [
             { name: 'At least 80 words', words: [80, null] },
-            { name: 'Takes a side', uses: '\\b(would think|would not think|does not think|could think|could not think|do not think|does think|not enough)\\b', flags: 'i' },
+            { name: 'Takes a side', uses: '\\b(would think|would not think|does not think|could think|could not think|do not think|does think|not enough|would not show|does not show|not show)\\b', flags: 'i' },
             { name: 'Uses Turing or Searle (or the Chinese room)', uses: '\\b(Turing|Searle|Chinese room)\\b', flags: 'i' },
             { name: 'Says which of intelligence, understanding or consciousness it means', uses: '\\b(intelligen|understand|conscious)\\w*', flags: 'i' },
             { name: 'Answers an objection', uses: '\\b(however|objection|but|critic|reply|some will say)\\b', flags: 'i' },
@@ -740,12 +795,12 @@ export const EXAM = [
   {
     ask: 'What does Chalmers’s “hard problem” ask?',
     replies: [
-      'How the brain stores memories',
       'Why physical processing is accompanied by any experience at all',
+      'How the brain stores memories',
       'How neurons fire',
       'Why people dream',
     ],
-    right: 1,
+    right: 0,
     why: 'The easy problems are about function: sorting, storing, acting. The hard problem asks why any of it feels like something.',
   },
   {
@@ -763,22 +818,22 @@ export const EXAM = [
     ask: 'A functionalist says a state is a pain because of…',
     replies: [
       'The material it is made of',
-      'Its causal role: what causes it and what it causes',
       'The person’s age',
+      'Its causal role: what causes it and what it causes',
       'The color of the neurons',
     ],
-    right: 1,
+    right: 2,
     why: 'Functionalism defines mental states by role. That is why, if a machine played the same role, it might count as having the state.',
   },
   {
     ask: 'In the Chinese room, the man produces fluent Chinese replies by following a rulebook. What does Searle conclude?',
     replies: [
-      'The man now speaks Chinese',
       'Passing for a speaker does not show understanding',
+      'The man now speaks Chinese',
       'The room is conscious',
       'Chinese cannot be translated',
     ],
-    right: 1,
+    right: 0,
     why: 'Correct outputs from rule-following do not show the symbols are understood. That is Searle’s objection to behavior tests such as Turing’s.',
   },
   {

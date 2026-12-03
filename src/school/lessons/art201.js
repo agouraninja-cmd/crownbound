@@ -44,7 +44,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Acrylic dries when its water evaporates. In minutes it turns into a tough plastic film. Wet, it washes out with soap and water. Dry, it will not come out.' },
+      { say: 'Acrylic dries when its water evaporates. In minutes it is a tough plastic film. Wet, it washes out with soap and water. Dry, it will not.' },
       { say: 'Oil dries by reacting with oxygen in the air. That is slow: touch-dry in days, fully cured in months. The upside is hours of wet blending.' },
       {
         check: {
@@ -67,7 +67,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That is why we use a ground, the layer between support and paint. The usual ground is gesso, a chalky white primer. It seals the surface and gives it tooth.' },
+      { say: 'That is why we use a ground, the layer between support and paint. The usual one is gesso, a chalky white primer. It seals the surface and adds tooth.' },
       { say: 'Tooth means a slight grip, like very fine sandpaper. Paint bites into it instead of sliding. A glassy surface gives you paint that skates.' },
       {
         say: 'Here is how you prime. Thin coats, patiently. Most people rush this step and pay for it later.',
@@ -95,7 +95,7 @@ export const LESSONS = [
           why: 'Acrylic gesso is a fine ground for both acrylic and oil. Acrylic will not grip an oily surface, and raw linseed oil slowly damages bare canvas.',
         },
       },
-      { say: 'One more step, optional but wonderful: toning. A thin wash of a mid color, like burnt sienna or yellow ochre, over the white. White glare fools your eye.' },
+      { say: 'One more step, optional but wonderful: toning. A thin wash of a mid color, like burnt sienna or yellow ochre, over the white. Glare fools the eye.' },
       { say: 'On bright white, every color you lay down looks too dark. On a mid-tone, you judge values properly, and your first marks cover the white fast.' },
       {
         say: 'A word on safety, since you will spend years around this stuff.',
@@ -230,7 +230,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Warm and cool here mean which way a color leans. Ultramarine leans a little toward violet. Phthalo blue leans toward green. Two blues, two different greens.' },
+      { say: 'Warm and cool mean which way a color leans. Ultramarine leans a little toward violet. Phthalo blue leans toward green. Two blues, two greens.' },
       {
         say: 'Greens show the idea. You do not need a tube of green. Each yellow and blue pair gives its own.',
         board: {
@@ -244,7 +244,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why does one pair look vivid and another dull? Each pigment absorbs light. The more pigments you stir in, the more light is absorbed, and the duller it gets.' },
+      { say: 'Why is one pair vivid and another dull? Each pigment absorbs light. The more pigments you stir in, the more light is absorbed, and the duller it gets.' },
       {
         check: {
           ask: 'You want the brightest, cleanest orange you can mix. Which pair?',
@@ -258,7 +258,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now neutrals and darks. Complements, the colors opposite each other, cancel each other out when mixed. That is how you get grays and browns that look alive.',
+        say: 'Now neutrals and darks. Complements, the colors opposite each other, cancel each other. That is how you get grays and browns that look alive.',
         board: {
           title: 'Neutrals and darks',
           lines: [
@@ -270,8 +270,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Swedish painter Anders Zorn is known for a palette of four: yellow ochre, vermilion, ivory black and white. Great portraits came from that. Limits help.' },
-      { say: 'Value works the same way. White lightens a color but also makes it paler and less intense. For a lighter yellow, try a bit of lemon yellow before reaching for white.' },
+      { say: 'The Swedish painter Anders Zorn is known for a palette of four: yellow ochre, vermilion, ivory black and white. Great portraits came from it.' },
+      { say: 'White lightens a color but also makes it paler and less intense. For a lighter yellow, try a bit of lemon yellow before reaching for white.' },
       { say: 'Darks need care. Strong pigments like phthalo take over fast, so always add the dark to the light, a dab at a time, never the other way around.' },
       {
         check: {
@@ -332,7 +332,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A professional also mixes by parts, so a color can be made again tomorrow. Say a recipe is 3 parts yellow to 1 part blue. For 20 mL, that is 4 parts in all.',
+        say: 'A pro also mixes by parts, so a color can be made again tomorrow. Say a recipe is 3 parts yellow to 1 part blue. For 20 mL, that is 4 parts in all.',
         board: {
           title: 'Mixing by parts',
           lines: [
@@ -409,7 +409,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ask Cosmo to hold a pose for twenty minutes and he will need a rest. A bowl of fruit will hold it all week. That is why painters have loved still life for centuries.' },
+      { say: 'Cosmo holds a pose for twenty minutes, then needs a rest. A bowl of fruit will hold its pose all week. That is why painters love still life.' },
       {
         say: 'A good setup does half the work. Keep it simple and lit from one side.',
         board: {
@@ -463,7 +463,7 @@ export const LESSONS = [
         },
       },
       { say: 'Squinting is the secret. It blurs the detail and leaves only big masses of light and dark. If a patch looks wrong when you squint, it is wrong.' },
-      { say: 'Local color is the object’s own color. But light changes it. A white bowl in shadow is a cool gray. Next to a red cloth it picks up a warm blush: reflected color.' },
+      { say: 'Local color is the object’s own color, but light changes it. A white bowl in shadow is a cool gray. Beside a red cloth it picks up a warm blush.' },
       {
         say: 'Learn the five zones of light on a rounded object. You drew them in Drawing I as value. Now each one has a color.',
         board: {
@@ -472,13 +472,13 @@ export const LESSONS = [
             'Light: where the lamp hits, local color plus the lamp’s color',
             'Halftone: the middle, where the form turns',
             'Core shadow: the darkest band, just inside the shadow edge',
-            'Reflected light: lifts the shadow’s edge, never as light as the light',
+            'Reflected light: lifts the shadow, never as bright as light',
             'Cast shadow: on the table, darkest where it touches the object',
           ],
         },
       },
       { say: 'Under a warm lamp, shadows tend to lean cool. In cool daylight they often lean warm. Painting that shift is what makes a picture feel lit.' },
-      { say: 'Edges carry depth. Hard edges where light meets dark sharply, soft where the form turns, lost where two similar values meet. If every edge is hard, it looks cut out.' },
+      { say: 'Edges carry depth. Hard where light meets dark sharply, soft where a form turns, lost where similar values meet. All hard edges look cut out.' },
       {
         check: {
           ask: 'Where should the sharpest edge in the painting be?',
@@ -491,7 +491,7 @@ export const LESSONS = [
           why: 'The eye goes to the sharpest edge and strongest contrast. Put them at the focal point and let the rest soften to support it.',
         },
       },
-      { say: 'Highlights come last, and they come small. A little thick, light paint at the very end. A highlight is rarely pure white; it carries the color of the lamp.' },
+      { say: 'Highlights come last, and small: a little thick, light paint at the very end. A highlight is rarely pure white; it carries the lamp’s color.' },
       {
         lab: {
           title: 'Blocking in a pear',
@@ -625,7 +625,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Oil has an extra rule. Fat means paint with more oil in it. Lean means less oil, more solvent. Each layer has to be a little fatter than the one under it.',
+        say: 'Oil has an extra rule. Fat means paint with more oil in it. Lean means less oil, more solvent. Each layer must be a bit fatter than the one below.',
         board: {
           title: 'Fat over lean (oil)',
           lines: [
@@ -636,8 +636,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why does it crack? A lean top layer dries hard and stiff while the fat layer under it is still moving. As the lower one shifts, the rigid top skin splits.' },
-      { say: 'Acrylic has no fat over lean, because every layer is plastic. Its problem is speed: it dries before you can blend. A slow-drying medium, a retarder, buys you minutes.' },
+      { say: 'Why does it crack? A lean top layer dries stiff while the fat layer under it is still moving. As the lower one shifts, the rigid skin splits.' },
+      { say: 'Acrylic has no fat over lean, since every layer is plastic. Its problem is speed: it dries before you can blend. A retarder medium buys you minutes.' },
       {
         check: {
           ask: 'In oil, you paint a first layer straight from the tube, then a second layer thinned with lots of solvent. What risks going wrong?',
@@ -663,7 +663,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Brushwork is part of the picture. Let your strokes follow the form: curved around a ball, straight along a flat plane. Strokes you can see keep a painting alive.' },
+      { say: 'Brushwork is part of the picture. Let strokes follow the form: curved round a ball, straight along a flat plane. Visible strokes keep it alive.' },
       { say: 'One caution. Do not scrub back into half-dry paint. It drags the layers together into mud. Lay a stroke, leave it, and move on.' },
       {
         check: {
@@ -677,7 +677,7 @@ export const LESSONS = [
           why: 'A glaze is transparent, so the light passes through it, bounces off the layer below and comes back deeper and richer. Thick white or an opaque scumble would hide the form.',
         },
       },
-      { say: 'Knowing when to stop is a skill. Step back, squint, list three things to fix, and fix only those. Then stop. Most paintings are ruined by one more hour.' },
+      { say: 'Knowing when to stop is a skill. Step back, squint, list three things to fix, and fix only those. Then stop. One more hour ruins many paintings.' },
       {
         say: 'Finishing is a few quiet steps. Do them and the painting lasts.',
         board: {
@@ -691,8 +691,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Care: keep it out of direct sun, damp rooms and heat. Dust it with a soft dry brush. Do not touch the paint. Carry it upright, and never stack paintings face to face.' },
-      { say: 'Brushes cost real money. Wash acrylic out while it is wet, because dry acrylic is plastic and ruins the bristles. Wipe oil off, rinse in solvent or oil, then wash with soap.' },
+      { say: 'Care: keep it out of direct sun, damp rooms and heat. Dust it with a soft dry brush. Carry it upright; never stack paintings face to face.' },
+      { say: 'Wash acrylic out of a brush while it is wet: dry acrylic is plastic and ruins the bristles. Wipe oil off, rinse in solvent or oil, then use soap.' },
       {
         lab: {
           title: 'Test patches: glaze, scumble, impasto',

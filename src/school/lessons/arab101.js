@@ -35,11 +35,12 @@ export const LESSONS = [
             'You will see Arabic script; don’t try to read it yet.',
             'Under each phrase: its sounds in plain letters',
             'ā = a long “ah”   ī = long “ee”   ū = long “oo”',
+            'Tiny marks on the letters are short vowels (ARAB 102)',
           ],
         },
       },
       { say: 'The Arabic taught in every school, and used in the news and in books, is called Modern Standard Arabic. That is the Arabic of this class.' },
-      { say: 'Arabic is spoken from Morocco to Iraq, and across that world the first words are the same. Learn the greeting and you can open any conversation.' },
+      { say: 'Arabic is spoken from Morocco to Iraq, and across that world these first words are understood. Learn the greeting and you can open most conversations.' },
       {
         say: 'The greeting means “peace be upon you.” You say it to one person or to many, and it is answered by turning it around.',
         board: {
@@ -155,8 +156,8 @@ export const LESSONS = [
       { phrase: { text: 'شُكْرًا', say: 'shukran · SHOOK-ran', means: 'Thank you' } },
       { phrase: { text: 'مَعَ السَّلَامَة', say: 'maʿa s-salāma · MA-a s-sa-LAA-ma', means: 'Goodbye (with peace)' } },
       { speak: { text: 'شُكْرًا', say: 'shukran · SHOOK-ran', means: 'Thank you' } },
-      { translate: { ask: 'Say “thank you” in Arabic (letters or romanization).', accept: ['شكرا', 'شُكْرًا', 'shukran'], hint: 'shuk…' } },
-      { translate: { ask: 'Say “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مَعَ السَّلَامَة', 'maʿa salama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'it starts with ma…' } },
+      { translate: { ask: 'Say “thank you” in Arabic (letters or romanization).', accept: ['شكرا', 'شُكْرًا', 'shukran', 'shokran', 'shukraan'], hint: 'shuk…' } },
+      { translate: { ask: 'Say “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مع السلامه', 'مَعَ السَّلَامَة', 'maʿa salama', 'ma3a as-salama', 'maa assalama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'it starts with ma…' } },
       {
         listen: {
           text: 'مَسَاءُ الخَيْر',
@@ -363,7 +364,7 @@ export const LESSONS = [
           model: 'They share one boat shape. ب has one dot below, ت has two above and ث has three above. Words are read from the right to the left.',
         },
       },
-      { say: 'You now know ten letters and can read five words. Next lesson: the rest of the 28, and the throat sounds that make Arabic Arabic.' },
+      { say: 'You now know eleven letters, alif included, and five words. Next: the other seventeen, and the throat sounds that make Arabic Arabic.' },
     ],
     recap: [
       'Arabic is written and read right to left; the letters have no capitals.',
@@ -395,13 +396,13 @@ export const LESSONS = [
     title: 'The rest of the 28, and sounds from deep in the throat',
     minutes: 14,
     goals: [
-      'Name and say the other eighteen letters',
+      'Name and say the other seventeen letters',
       'Say ح خ ع غ ق and the “heavy” letters ص ض ط ظ',
       'Tell apart pairs like كلب (dog) and قلب (heart)',
     ],
     steps: [
       {
-        say: 'You have ten letters. Eighteen to go, and ten of them you can learn in minutes because they sound close to English. The rest are the interesting part.',
+        say: 'You have eleven letters, alif too. Seventeen to go; ten sound close to English and come in minutes. The rest are the interesting part.',
         board: {
           title: 'ARAB 101 · The rest of the 28',
           lines: [
@@ -433,7 +434,7 @@ export const LESSONS = [
           lines: [
             'ص ṣād = heavy س      ض ḍād = heavy د',
             'ط ṭā’ = heavy ت      ظ ẓā’ = heavy ذ',
-            'Lower the back of the tongue; the mouth rounds',
+            'Pull the back of the tongue back; the mouth rounds',
             'The vowel after them sounds darker too',
           ],
         },
@@ -511,8 +512,8 @@ export const LESSONS = [
       { phrase: { text: 'لَيْمُون', say: 'laymūn · lay-MOON', means: 'lemon' } },
       { speak: { text: 'خُبْز', say: 'khubz · KHOOBZ', means: 'bread' } },
       { speak: { text: 'نَهْر', say: 'nahr · NAHR', means: 'river' } },
-      { say: 'English “lemon” came from Arabic, through Persian and French. The room’s borrowed-words display has many more: sugar, coffee, cotton, algebra.' },
-      { translate: { ask: 'Write in Arabic or romanization: “bread.”', accept: ['خبز', 'خُبْز', 'khubz', 'khobz', 'khubs'], hint: 'kh — u — b — z' } },
+      { say: 'English “lemon” came from Arabic, by way of Italian and French. The room’s borrowed-words display has many more: sugar, coffee, cotton, algebra.' },
+      { translate: { ask: 'Write in Arabic or romanization: “bread.”', accept: ['خبز', 'خُبْز', 'khubz', 'khobz', 'khoubz', 'khubs'], hint: 'kh — u — b — z' } },
       { translate: { ask: 'Write in Arabic or romanization: “river.”', accept: ['نهر', 'نَهْر', 'nahr', 'nahar'], hint: 'it starts with the bowl-shaped n' } },
       {
         listen: {
@@ -595,8 +596,10 @@ export const LESSONS = [
       { phrase: { text: 'فِيل', say: 'fīl · FEEL', means: 'elephant' } },
       { speak: { text: 'كِتَاب', say: 'kitāb · ki-TAAB', means: 'book' } },
       { speak: { text: 'سُوق', say: 'sūq · SOOQ', means: 'market' } },
+      { say: 'Short vowels are small marks, not letters, and ordinary Arabic leaves them out. The next class teaches them. Long vowels are always written.' },
+      { say: 'The alif can also carry the hamza, the catch in the throat, as in أَنَا (anā), “I.” That little ء on top is the “uh” at the front of the word.' },
       {
-        say: 'Short vowels are small marks, not letters, and ordinary Arabic leaves them out. The next class teaches them. Long vowels are always written.',
+        say: 'Six letters never join the letter after them: ا د ذ ر ز و. You met five in lesson 2, and و is the sixth. That is why a word can break into pieces.',
         board: {
           title: 'Not every letter joins',
           lines: [
@@ -607,8 +610,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The alif can also carry the hamza, the catch in the throat, as in أَنَا (anā), “I.” That little ء on top is the “uh” at the front of the word.' },
-      { say: 'Those six: ا د ذ ر ز و. Remember them: you met five already, and و is the sixth. That is why a word sometimes breaks into pieces on the page.' },
       {
         check: {
           ask: 'In كِتَاب (kitāb), which letter gives the long ā?',
@@ -662,7 +663,7 @@ export const LESSONS = [
           after: 'An introduction is the most useful thing in any language. You can now do one in Arabic.',
         },
       },
-      { say: 'In the Arab world a guest is welcomed warmly and often offered tea or coffee. Accepting, or refusing politely with شكرًا, is part of the greeting.' },
+      { say: 'In the Arab world a guest is welcomed warmly and often offered tea or coffee. Accept it, or decline warmly with thanks. Both are part of the greeting.' },
       {
         say: 'Spell a name. “Sam” has a long a, so it is س + ا + م: سَام. “Tom” is تُوم, with و for the oo. “Dina” is دِينَا.',
         board: {
@@ -670,14 +671,14 @@ export const LESSONS = [
           lines: [
             'سام   Sām — س + ا + م',
             'دينا   Dīnā — د + ي + ن + ا',
-            'تيم   Tīm — ت + ي + م',
+            'توم   Tūm — ت + و + م',
             'Use ا و ي for long vowels; listen for length',
           ],
         },
       },
       { say: 'English names are spelled by ear. Write the sounds you hear, with ا و ي where a vowel is long. Two people may spell one name differently.' },
-      { translate: { ask: 'Write in Arabic or romanization: “My name is Sam.”', accept: ['اسمي سام', 'اِسْمِي سَام', 'ismi sam', 'ismee sam', 'ismi saam', 'ismee saam'], hint: 'ism… and then your name' } },
-      { translate: { ask: 'Write in Arabic or romanization: “What is your name?” (to a man)', accept: ['ما اسمك', 'مَا اسْمُكَ', 'ma ismuka', 'maa ismuka', 'ma ismak', 'maa ismak'], hint: 'mā ism…' } },
+      { translate: { ask: 'Write in Arabic or romanization: “My name is Sam.”', accept: ['اسمي سام', 'اِسْمِي سَام', 'ismi sam', 'ismee sam', 'ismi saam', 'ismee saam', 'ismi sām'], hint: 'ismī … then the name Sam' } },
+      { translate: { ask: 'Write in Arabic or romanization: “What is your name?” (to a man)', accept: ['ما اسمك', 'مَا اسْمُكَ', 'ma ismuka', 'maa ismuka', 'ma ismak', 'maa ismak', 'ma esmak'], hint: 'mā ism…' } },
       {
         listen: {
           text: 'اِسْمِي كَرِيم',
@@ -699,7 +700,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: how do you write a long vowel, and what is different about the six letters that never join?',
-          look: ['ا', 'و', 'ي', 'join', 'next'],
+          look: ['ا', 'و', 'ي', 'join', 'after'],
           model: 'The long vowels are the letters ا ā, و ū and ي ī, always written. Six letters, ا د ذ ر ز و, never join the letter after them.',
         },
       },

@@ -99,6 +99,7 @@ export const LESSONS = [
       },
       { phrase: { text: '你吃饭了吗？', say: 'Nǐ chī fàn le ma? · nee chrr fahn luh mah', means: 'Have you eaten?' } },
       { phrase: { text: '我到了。', say: 'Wǒ dào le. · woh dow luh', means: 'I have arrived.' } },
+      { say: 'Two places, two jobs. After the verb, 了 says that action reached its end. At the end of a sentence, it says the situation is done or has changed.' },
       {
         check: {
           ask: 'A friend asks 你吃饭了吗？ You have eaten. What do you answer?',
@@ -107,6 +108,7 @@ export const LESSONS = [
           why: '吃了 says the eating is done. 我吃饭 just describes eating, and 明天 is tomorrow.',
         },
       },
+      { say: 'A test for 了: did this event come to an end, once, with a result? Then use 了. Is it a habit, a state or a plan? Then leave it out.' },
       {
         say: 'One warning. 了 is not “past”. A habit in the past is not a finished event, so it gets no 了. 我小时候每天喝牛奶: as a child I drank milk every day.',
         board: {
@@ -157,6 +159,7 @@ export const LESSONS = [
           after: 'Time word, verb, 了, and an amount. With those four you can tell most of your day.',
         },
       },
+      { say: 'Good. You told your day without changing one verb. That is the whole skill: choose the right time word, and mark what is finished with 了.' },
       { speak: { text: '我昨天去超市了。', say: 'Wǒ zuótiān qù chāoshì le. · woh dzwoh-tyen chyew chow-shrr luh', means: 'I went to the supermarket yesterday.' } },
       { speak: { text: '我买了一本书。', say: 'Wǒ mǎi le yì běn shū. · woh my luh ee bun shoo', means: 'I bought a book.' } },
       { speak: { text: '你吃饭了吗？', say: 'Nǐ chī fàn le ma? · nee chrr fahn luh mah', means: 'Have you eaten?' } },
@@ -217,9 +220,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '过 sits right after the verb, like 了, and it is light and quick: guo. It says this has happened to you at least once, at some time, and that is now behind you.' },
+      { say: '过 sits right after the verb, like 了, light and quick: guo. It says this has happened to you at least once, and it is now behind you.' },
       { phrase: { text: '我去过中国。', say: 'Wǒ qùguo Zhōngguó. · woh chyew-gwoh johng-gwoh', means: 'I have been to China.' } },
       { phrase: { text: '你吃过饺子吗？', say: 'Nǐ chīguo jiǎozi ma? · nee chrr-gwoh jyow-dzuh mah', means: 'Have you ever eaten dumplings?' } },
+      { say: 'Think of 过 as a stamp in a passport. Each thing you have done gets a stamp. 没 … 过 means that page is still blank.' },
       {
         say: 'To say you have not, put 没 méi before the verb. 过 stays. Never use 不 here, because 不 is for what you do not do or will not do.',
         board: {
@@ -254,6 +258,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: '我没吃过饺子。', say: 'Wǒ méi chīguo jiǎozi. · woh may chrr-gwoh jyow-dzuh', means: 'I have never eaten dumplings.' } },
+      { say: 'Chinese usually answers a question by repeating its verb, not by saying yes or no. 你去过吗？ 去过. Or 没去过. Short and complete.' },
       {
         say: 'Short answers keep the verb. 你去过吗？ 去过 or 没去过. 你吃了吗？ 吃了 or 没有. Two extras make it richer: 次 cì for “times”, and 从来 cónglái for “never ever”.',
         board: {
@@ -277,6 +282,7 @@ export const LESSONS = [
           why: '没吃过: 没 for “not”, 过 for the experience. 不 can’t go with 过, and 没 never takes 了.',
         },
       },
+      { say: '过 can follow almost any verb: 吃过, 看过, 去过, 喝过, 买过. Try it with every verb you know, and ask yourself whether you have.' },
       {
         say: 'Now the difference between 了 and 过. 去了北京: you made that trip and it is the news, so it is a particular event. 去过北京: it is part of your life story.',
         board: {
@@ -297,6 +303,7 @@ export const LESSONS = [
           why: 'The question has 过, so the answer repeats it: 去过. A “have you ever” question is about experience, not one particular trip.',
         },
       },
+      { say: 'It matters. 你去了吗？ asks whether you went to one particular thing. 你去过吗？ asks whether you ever have. Same verb, a different question.' },
       { say: 'Old Zhang, the newspaper reader, has put some questions up on his board. Go and answer them. Use 过 and 没, and watch for the trap with 不.' },
       {
         lab: {
@@ -325,6 +332,7 @@ export const LESSONS = [
           after: 'Experience and absence: 过 and 没. Between them you can tell somebody who you are.',
         },
       },
+      { say: 'Notice that you never needed “ever” or “have”. 过 carries both. Chinese packs a lot into a small syllable.' },
       { speak: { text: '我去过中国。', say: 'Wǒ qùguo Zhōngguó. · woh chyew-gwoh johng-gwoh', means: 'I have been to China.' } },
       { speak: { text: '我没吃过饺子。', say: 'Wǒ méi chīguo jiǎozi. · woh may chrr-gwoh jyow-dzuh', means: 'I have never eaten dumplings.' } },
       { speak: { text: '我昨天没去超市。', say: 'Wǒ zuótiān méi qù chāoshì. · woh dzwoh-tyen may chyew chow-shrr', means: 'I did not go to the supermarket yesterday.' } },
@@ -356,7 +364,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Ask three “have you ever” questions, in Chinese',
-      how: 'Write five questions in the form 你……过吗？ (你吃过饺子吗？ 你去过中国吗？ 你看过中文电影吗？) with verbs you know. Answer each about yourself in writing: 去过 or 没去过, 吃过 or 没吃过. Then ask two real people the English version and write what they said in Chinese: 他去过, 她没吃过.',
+      how: 'Write five questions in the form 你……过吗？ (你吃过饺子吗？ 你去过中国吗？ 你看过中文报纸吗？) with verbs you know. Answer each about yourself in writing: 去过 or 没去过, 吃过 or 没吃过. Then ask two real people the English version and write what they said in Chinese: 他去过, 她没吃过.',
     },
   },
 
@@ -372,7 +380,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'So far you said that something happened. Now people want the details. When did you come? How? With whom? For details, Chinese wraps the sentence in 是 … 的.',
+        say: 'So far you said that something happened. Now people want details: when, how, with whom. For those, Chinese wraps the sentence in 是 … 的.',
         board: {
           title: '是 … 的 : the details',
           lines: [
@@ -384,7 +392,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The picture: the event is already known. You both know I came. What you are asking is when, where, how or who. Put 是 in front of that detail, and 的 at the end.',
+        say: 'The event is already known. You both know I came. What you ask is when, where, how or who. Put 是 before that detail, and 的 at the end.',
         board: {
           title: 'The pattern',
           lines: [
@@ -423,6 +431,7 @@ export const LESSONS = [
       },
       { phrase: { text: '我是坐地铁来的。', say: 'Wǒ shì zuò dìtiě lái de. · woh shrr dzwoh dee-tyeh ligh duh', means: 'I came by subway.' } },
       { phrase: { text: '我是跟朋友一起来的。', say: 'Wǒ shì gēn péngyou yìqǐ lái de. · woh shrr gun pung-yoh ee-chee ligh duh', means: 'I came with a friend.' } },
+      { say: 'You can also stress who did it: 是我做的 means “it was me who did it”. 是 goes before the person, and 的 closes the sentence.' },
       {
         check: {
           ask: 'A friend asks 你是怎么去的？ You went by train (火车 huǒchē). What do you say?',
@@ -431,6 +440,7 @@ export const LESSONS = [
           why: '是 goes before the detail, which is “by train”: 是坐火车去的. 的 closes the sentence.',
         },
       },
+      { say: 'Think of it this way: 了 announces that an event happened. 是 … 的 comments on one detail of an event that is already known. So they do not mix.' },
       {
         say: 'Four things to remember. The event must be past and known. 是 can be dropped in casual speech, but 的 stays. “Not” is 不是 … 的, never 没. And never add 了.',
         board: {
@@ -451,6 +461,7 @@ export const LESSONS = [
           why: '我去北京了 just reports the event (了). The other two are 是 … 的 sentences about with whom and where.',
         },
       },
+      { say: 'A test: 我是昨天去的 answers “when did you go?” It would be odd as an answer to “did you go?” That question wants 去了吗.' },
       {
         say: 'When the thing itself is the topic, say it first. 这本书是我昨天买的: this book, I bought it yesterday. The thing is first, and 的 closes the sentence.',
         board: {
@@ -464,6 +475,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: '这本书是我昨天买的。', say: 'Zhè běn shū shì wǒ zuótiān mǎi de. · juh bun shoo shrr woh dzwoh-tyen my duh', means: 'I bought this book yesterday.' } },
+      { say: 'In casual talk 是 often drops: 你怎么来的？ But keep it in 不是 … 的, and keep it when you want to stress the detail.' },
       {
         check: {
           ask: 'How do you say “She did not come yesterday”, if you want to stress the day?',
@@ -507,12 +519,13 @@ export const LESSONS = [
           after: 'The photographer asks details, not news. Whenever the question is when, where, how or who, reach for 是 … 的.',
         },
       },
+      { say: 'Notice that Mrs. Qiu never asked whether you took the photo. She knew you did. She wanted the details.' },
       { speak: { text: '我是昨天来的。', say: 'Wǒ shì zuótiān lái de. · woh shrr dzwoh-tyen ligh duh', means: 'I came yesterday.' } },
       { speak: { text: '我是坐地铁来的。', say: 'Wǒ shì zuò dìtiě lái de. · woh shrr dzwoh dee-tyeh ligh duh', means: 'I came by subway.' } },
       { speak: { text: '你是怎么来的？', say: 'Nǐ shì zěnme lái de? · nee shrr dzun-muh ligh duh', means: 'How did you come?' } },
       { translate: { ask: 'Type in pinyin: I came by subway.', accept: ['wǒ shì zuò dìtiě lái de', 'wǒ zuò dìtiě lái de', '我是坐地铁来的', '我坐地铁来的'], hint: 'I + shì + ride the subway + come + de' } },
       { translate: { ask: 'Type in pinyin: I learned Chinese at the university.', accept: ['wǒ shì zài dàxué xué de zhōngwén', 'wǒ shì zài dàxué xué zhōngwén de', 'wǒ zài dàxué xué de zhōngwén', '我是在大学学的中文', '我是在大学学中文的'], hint: 'shì + zài dàxué + xué + de + Chinese' } },
-      { translate: { ask: 'Type in pinyin: She did not come yesterday.', accept: ['tā bú shì zuótiān lái de', 'tā bù shì zuótiān lái de', 'tā méi zuótiān lái', 'tā zuótiān méi lái', '她不是昨天来的', '她昨天没来', '他不是昨天来的', '他昨天没来'], hint: 'she + not + yesterday + came; two ways work' } },
+      { translate: { ask: 'Type in pinyin: She did not come yesterday.', accept: ['tā bú shì zuótiān lái de', 'tā bù shì zuótiān lái de', 'tā zuótiān méi lái', '她不是昨天来的', '她昨天没来', '他不是昨天来的', '他昨天没来'], hint: 'she + not + yesterday + came; two ways work' } },
       { listen: { text: '我是坐火车来的', ask: 'How did the speaker come?', replies: ['By train', 'By subway', 'On foot'], right: 0, why: 'Wǒ shì zuò huǒchē lái de. 火车 is a train: the detail is how.' } },
       { listen: { text: '你是什么时候来的', ask: 'What is she asking?', replies: ['Why did you come?', 'How did you come?', 'When did you come?'], right: 2, why: 'Nǐ shì shénme shíhou lái de? 什么时候 is when.' } },
       { note: { prompt: 'Think of a trip you took. Write what happened, then the details: when, how, with whom.', example: 'I went to the beach. It was July, we drove, I went with my cousin.' } },
@@ -556,7 +569,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You can say what happened, whether it ever happened, and the details. Today you string events into a story. Chinese does it with word order and a few small words.',
+        say: 'You can say what happened, whether it ever did, and the details. Today you string events into a story with word order and a few small words.',
         board: {
           title: 'First, then, finally',
           lines: [
@@ -569,6 +582,7 @@ export const LESSONS = [
       },
       { say: 'Read the example. Wǒ xiān chī zǎofàn, ránhòu qù shàngkè. I eat breakfast first, then go to class. Events come in the order they happen, one verb each.' },
       { phrase: { text: '我先吃早饭，然后去上课。', say: 'Wǒ xiān chī zǎofàn, ránhòu qù shàngkè. · woh shyen chrr dzow-fahn, rahn-hoh chyew shahng-kuh', means: 'I eat breakfast first, then go to class.' } },
+      { say: 'You can drop 先 and just chain: 我吃早饭，然后去上课. But 先 makes the order unmistakable, and it shows you are about to say “then”.' },
       {
         say: 'Next, 以后 and 以前, after and before. They go at the END of the clause, the opposite of English. 吃了饭以后: after eating. 睡觉以前: before sleeping.',
         board: {
@@ -614,6 +628,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: '我吃饭的时候，他打电话来了。', say: 'Wǒ chī fàn de shíhou, tā dǎ diànhuà lái le. · woh chrr fahn duh shrr-hoh, tah dah dyen-hwah ligh luh', means: 'When I was eating, he called.' } },
+      { say: 'Remember 小时候 from lesson one? It is short for 小的时候: when one was small. 的时候 is just a clause plus “when”.' },
       {
         say: 'Add 已经 yǐjīng, “already”. With 了 at the end it says something was already done by then. 我到家的时候，朋友已经走了: when I got home, my friend had left.',
         board: {
@@ -647,6 +662,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: '昨天我先去超市，然后去银行，最后回家了。', say: 'Zuótiān wǒ xiān qù chāoshì, ránhòu qù yínháng, zuìhòu huí jiā le.', means: 'Yesterday I went to the supermarket, then the bank, then home.' } },
+      { say: 'Tell your own day aloud as you walk somewhere. Stories are easier spoken than written, and the order words will start to come on their own.' },
       {
         check: {
           ask: 'Choose the word that fits: 我先吃饭，___去上课。 (and then)',
@@ -689,6 +705,7 @@ export const LESSONS = [
           after: 'Order, then 以后 and 的时候: that is how a story holds together in Chinese.',
         },
       },
+      { say: 'Well done. A story in order, with the clock words in the right places: that is all a Chinese anecdote needs.' },
       { speak: { text: '我先吃早饭，然后去上课。', say: 'Wǒ xiān chī zǎofàn, ránhòu qù shàngkè. · woh shyen chrr dzow-fahn, rahn-hoh chyew shahng-kuh', means: 'I eat breakfast first, then go to class.' } },
       { speak: { text: '吃了饭以后，我去散步。', say: 'Chī le fàn yǐhòu, wǒ qù sànbù. · chrr luh fahn ee-hoh, woh chyew sahn-boo', means: 'After eating, I take a walk.' } },
       { speak: { text: '我吃饭的时候，他打电话来了。', say: 'Wǒ chī fàn de shíhou, tā dǎ diànhuà lái le.', means: 'When I was eating, he called.' } },
@@ -760,14 +777,14 @@ export const EXAM = [
   },
   {
     ask: 'How do you say “I did not go to the supermarket yesterday”?',
-    replies: ['我昨天没去了超市。', '我昨天没去超市。', '我昨天不去超市了。', '我没昨天去超市了。'],
-    right: 1,
+    replies: ['我昨天没去超市。', '我昨天没去了超市。', '我昨天不去超市了。', '我没昨天去超市了。'],
+    right: 0,
     why: '没 + verb, no 了: 我昨天没去超市. 没 and 了 never appear together.',
   },
   {
     ask: 'You ask 你是怎么来的？ and your friend answers 我是坐地铁来的. What is the sentence about?',
-    replies: ['That he came, as news', 'How he came: the detail of a known event', 'That he will come', 'That he has never come'],
-    right: 1,
+    replies: ['That he came, as news', 'That he will come', 'How he came: the detail of a known event', 'That he has never come'],
+    right: 2,
     why: '是 … 的 asks about the details (when, where, how, with whom) of an event you both know happened.',
   },
   {
@@ -784,8 +801,8 @@ export const EXAM = [
   },
   {
     ask: 'Which sentence means “When I got home, my friend had already left”?',
-    replies: ['朋友已经走了，我到家的时候。', '我到家的时候，朋友已经走了。', '我到家，已经朋友走的时候了。', '我已经到家的时候，朋友走。'],
-    right: 1,
+    replies: ['朋友已经走了，我到家的时候。', '我到家，已经朋友走的时候了。', '我已经到家的时候，朋友走。', '我到家的时候，朋友已经走了。'],
+    right: 3,
     why: 'The time clause comes first (我到家的时候), then 朋友已经走了 with 已经 before the verb and 了 at the end.',
   },
 ];

@@ -61,10 +61,10 @@ export const LESSONS = [
       { say: 'She then puts Luis on desserts and Amy on grill, and writes their names on the station sheet. That is organizing: every job has an owner.' },
       {
         check: {
-          ask: 'At 6 PM Dana sees the dessert station is empty. She asks Luis to cover it and tells him exactly what to prepare first. Which function is that?',
+          ask: 'At 6 PM Amy calls in sick. Dana moves Luis from desserts to the grill and writes his name on the station sheet. Which function is that?',
           replies: ['Planning', 'Organizing', 'Controlling'],
           right: 1,
-          why: 'She is assigning a task to a person and making it clear what the job is. That is organizing. Planning would be deciding in advance how many cooks to schedule.',
+          why: 'She is assigning a job to a person and recording who owns it. That is organizing. Planning would be deciding in advance how many cooks to schedule.',
         },
       },
       { say: 'Leading is the people part: explaining why tonight matters, praising a good plate, staying calm when the rush hits. People follow a calm manager.' },
@@ -83,10 +83,10 @@ export const LESSONS = [
       { say: 'Notice that step four sends you back to planning. So the four functions are a cycle, not a straight line from one to the next.' },
       {
         check: {
-          ask: 'Last month a team’s average repair took 5 days against a 3-day standard. A manager looks into why. Which control step is this?',
+          ask: 'Repairs averaged 5 days against a 3-day standard. The manager finds the cause and changes the process to fix it. Which control step is this?',
           replies: ['Setting the standard', 'Measuring the result', 'Acting on the gap', 'Comparing the result with the standard'],
           right: 2,
-          why: 'The standard was set, the repairs were measured, and the gap was already seen. Looking into why and fixing it is acting on the gap, step four.',
+          why: 'The standard was set, the repairs were measured, and the gap was already seen. Finding the cause and fixing it is acting on the gap, step four.',
         },
       },
       {
@@ -223,7 +223,7 @@ export const LESSONS = [
             'A good goal is specific, measurable and dated',
             'A good decision starts with criteria',
             'Weights show what matters most',
-            'Beware sunk costs and a favorite you already picked',
+            'Beware sunk costs, anchoring and a pet favorite',
           ],
         },
       },
@@ -611,7 +611,7 @@ export const LESSONS = [
       { say: 'Organizing answers three questions. What are the pieces of work? Who owns each piece? Who reports to whom, so that decisions have a home?' },
       { say: 'Adam Smith’s pin factory is the old example: split a job into steps and each worker gets quick at one. That is division of labor.' },
       {
-        say: 'Once work is split, you group people. Departmentation is the grouping. Here are the four classic ways.',
+        say: 'Once work is split, you group people. Departmentation is the grouping. Here are four classic ways, and a hybrid.',
         board: {
           title: 'Ways to group people',
           lines: [
@@ -768,10 +768,10 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A shift lead checks the day’s scrap rate against the 2% standard, finds 4%, and investigates. Which part of the control loop is the investigation?',
+    ask: 'A shift lead compares the day’s scrap rate with the 2% standard, finds 4%, then fixes the cause. Which part of the control loop is fixing the cause?',
     replies: ['Setting the standard', 'Acting on the gap', 'Measuring the result', 'Comparing results with the plan'],
     right: 1,
-    why: 'The standard, the measurement and the comparison are done. Finding the cause and fixing it is acting on the gap. After that, planning begins again.',
+    why: 'The standard, the measurement and the comparison are done. Fixing the cause is acting on the gap. After that, planning begins again.',
   },
   {
     ask: 'A supervisor in a call center has 40 direct reports on routine work. A research lab manager has 6 on complex projects. What does the difference in span best reflect?',

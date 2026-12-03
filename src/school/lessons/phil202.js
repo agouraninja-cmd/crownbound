@@ -244,7 +244,7 @@ export const LESSONS = [
             },
             {
               do: 'Compare it to Descartes, six centuries later',
-              see: 'Jun notes that Descartes will make a similar move: he can doubt his body but not that he is thinking. We will meet that argument in two lessons.',
+              see: 'Jun notes that Descartes will make a similar move: he can doubt his body but not that he is thinking. We will meet that argument next lesson.',
             },
             {
               do: 'Raise an objection',

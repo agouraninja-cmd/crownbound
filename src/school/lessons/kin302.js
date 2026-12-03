@@ -79,7 +79,7 @@ export const LESSONS = [
         },
       },
       { say: 'The sharpest proof is in a famous bed-rest study. Five healthy young men lay in bed for three weeks. Their aerobic capacity fell by about a quarter.' },
-      { say: 'That was roughly what thirty years of aging does. Then they trained for two months, and they recovered. Disuse is powerful. So is the way back.' },
+      { say: 'That is about what a typical adult loses to aging in thirty years. Two months of training brought it back. Disuse is powerful. So is the way back.' },
       {
         say: 'To count a dose of activity, we use METs. One MET is your energy use at rest. Walking briskly is about four times that, or 4 METs.',
         board: {
@@ -92,7 +92,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A person who does 150 minutes of moderate activity a week, at 3 to 5 METs, lands in that 500 to 1,000 range. That is where the guideline comes from.' },
+      { say: 'Moderate activity at about 4 METs for 150 minutes a week makes 600 MET-minutes, inside that 500 to 1,000 range. That is where the guideline starts.' },
       { say: 'METs also give calories. For a 70 kg person at 4 METs, the formula gives 4 × 3.5 × 70 ÷ 200 = 4.9 kcal a minute, or about 147 in a half hour.' },
       {
         check: {
@@ -200,7 +200,7 @@ export const LESSONS = [
             'Heart disease: cardiac rehab and safe limits',
             'Medicines and warning signs',
             'Diabetes: blood sugar before, during, after',
-            'Care of feet, eyes and kidneys',
+            'Care of feet and eyes',
           ],
         },
       },
@@ -260,7 +260,7 @@ export const LESSONS = [
             },
             {
               do: 'Raise the speed a little',
-              see: 'At 3.0 mph her rate is 118 and her effort is 13, "somewhat hard." She can still speak in short sentences. Then, as the card says, she reports tightness in her chest at 128.',
+              see: 'At 3.0 mph her rate is 118, your ceiling, and her effort is 13, "somewhat hard." Then she says her chest feels tight, like last time. The monitor reads 121.',
             },
             {
               do: 'Respond to the symptom',
@@ -271,7 +271,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is training 10 beats below the angina threshold safer than training right at it?',
-          after: 'The threshold is a ceiling. A good program stays under it and builds slowly.',
+          after: 'The threshold is a ceiling, and symptoms outrank any number on the monitor. A good program stays under both and builds slowly.',
         },
       },
       {
@@ -285,12 +285,12 @@ export const LESSONS = [
             'The ceiling is the threshold minus the safety margin.',
             '128 − 10.',
           ],
-          solution: '128 − 10 = 118 beats per minute. That is the highest heart rate the program should reach. His doctor may set it lower.',
+          solution: '128 − 10 = 118 beats per minute. That is the highest heart rate the program should reach. The doctor may set it lower.',
           after: '118. The doctor\'s number always beats the formula.',
         },
       },
       {
-        say: 'Diabetes. In type 1 the body makes no insulin; in type 2 it resists insulin. Exercise helps both, since working muscle pulls in sugar.',
+        say: 'Diabetes. In type 1 the body makes little or no insulin; in type 2 it resists it. Exercise helps both, since working muscle pulls in sugar.',
         board: {
           title: 'Exercise and diabetes',
           lines: [
@@ -301,7 +301,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Prediabetes has its own proof. In the big Diabetes Prevention Program, exercise plus modest weight loss cut new diabetes 58 percent in three years.' },
+      { say: 'Prediabetes has its own proof. In the big Diabetes Prevention Program, exercise plus modest weight loss cut new diabetes 58 percent in about 3 years.' },
       {
         say: 'The risk is low blood sugar, hypoglycemia. It is mainly a risk for people on insulin or certain pills. Below 70 mg/dL counts as low.',
         board: {
@@ -404,11 +404,11 @@ export const LESSONS = [
       {
         say: 'Older adults, 65 and up, have their own guideline. It adds balance work, because falls are the danger.',
         board: {
-          title: 'Adults 65 and over (U.S.)',
+          title: 'Adults 65 and over (U.S. and WHO)',
           lines: [
             '150–300 min a week moderate aerobic activity',
             'Muscle-strengthening on 2 or more days',
-            'Balance training on 3 or more days (a multicomponent plan)',
+            'Balance training, 3+ days a week per WHO (multicomponent)',
             'Effort set to current fitness; as active as abilities allow',
           ],
         },
@@ -474,7 +474,7 @@ export const LESSONS = [
               ask: 'What is the best starting plan for Joan?',
               replies: ['Brisk walks only', 'Gradual walking, strength work 2 days a week, and balance practice on 3 days', 'A heavy lifting program from day one'],
               right: 1,
-              why: 'The guideline for 65 and over is aerobic activity, strength on 2 days and balance work on 3. She starts low, with chair support if needed, and builds slowly.',
+              why: 'Guidelines for 65 and over combine aerobic activity, strength on 2 days and balance work (WHO says 3 or more days). She starts low, with chair support if needed.',
             },
             {
               do: 'Read Nia\'s card',
@@ -504,7 +504,7 @@ export const LESSONS = [
             'Goal: 420. His total: 5 × 40 + 2 × 90 = 380. Subtract.',
           ],
           solution: 'Goal: 60 × 7 = 420 minutes. His total: 5 × 40 = 200, plus 2 × 90 = 180, so 380 minutes. 420 − 380 = 40 minutes short for the week. An extra 8 minutes on each school day closes it.',
-          after: 'Only 40 minutes short. A few extra minutes of active play each day closes the gap.',
+          after: 'Only 40 short in total, but each school day is 20 short. Add active play to the school days.',
         },
       },
       {
@@ -517,7 +517,7 @@ export const LESSONS = [
     ],
     recap: [
       'Youth 6–17: 60 minutes a day, moderate to vigorous, with vigorous, muscle and bone work on 3+ days. Supervised strength training is safe.',
-      'Adults 65 and over: 150–300 minutes of moderate activity, strength on 2 or more days, and balance work on 3 or more days.',
+      'Adults 65 and over: 150–300 minutes of moderate activity, strength on 2 or more days, and balance work (WHO: 3 or more days).',
       'Pregnancy: about 150 minutes a week of moderate activity, guided by the talk test, with sports and heat to avoid.',
       'In pregnancy, stop and call for bleeding, fluid leaking, regular contractions, dizziness, chest pain or calf swelling.',
     ],
@@ -575,7 +575,7 @@ export const LESSONS = [
       { say: 'Match the help. If they are not thinking about it, share and listen. If unsure, weigh pros and cons. If ready, make a small plan.' },
       {
         check: {
-          ask: 'A client says, "I know I should exercise, I keep thinking about it, maybe next month. I have not done anything yet." Which stage?',
+          ask: 'A client says, "I know I should exercise, and I keep thinking about it, but I am not ready yet. I have not done anything." Which stage?',
           replies: ['Precontemplation', 'Contemplation', 'Action', 'Maintenance'],
           right: 1,
           why: 'She is thinking about it and has not committed to a date or begun. That is contemplation. Help her weigh pros and cons and imagine a first small step.',
@@ -752,9 +752,9 @@ export const EXAM = [
   },
   {
     ask: 'Besides aerobic and strength work, what does the U.S. guideline add for adults 65 and over?',
-    replies: ['No impact activity', 'Balance training on three or more days a week', 'Only light activity', 'Daily maximal tests'],
+    replies: ['No impact activity', 'Balance training, as part of multicomponent activity', 'Only light activity', 'Daily maximal tests'],
     right: 1,
-    why: 'Falls are the main danger in later life, so older adults are asked for multicomponent activity that includes balance training on 3 or more days.',
+    why: 'Falls are the main danger in later life, so older adults are asked for multicomponent activity that includes balance training. WHO puts it at 3 or more days a week.',
   },
   {
     ask: 'A pregnant client feels dizzy, then notices calf swelling on one side. What is the right response?',

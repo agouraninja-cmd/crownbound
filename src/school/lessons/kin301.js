@@ -66,10 +66,11 @@ export const LESSONS = [
         board: {
           title: 'What the answers mean',
           lines: [
-            'Any symptom: get medical clearance before exercising',
+            'Any symptom: medical clearance before exercising',
             'Not active + known disease: clearance first, then start light',
-            'Active + known disease + no symptoms: ask the provider before',
-            'going harder. No disease, no symptoms: go ahead; build slowly',
+            'Active + known disease, no symptoms: carry on light to',
+            'moderate; ask the provider before vigorous work',
+            'No known disease, no symptoms: go ahead; build up gradually',
           ],
         },
       },
@@ -92,17 +93,19 @@ export const LESSONS = [
           lines: [
             'Seated 5 minutes first; cuff of the right size',
             'Two or more readings, a minute apart; average them',
-            'ACSM: hold off if resting BP is above 200/110',
+            'ACSM: resting BP above 200/110 is a reason to hold off',
             'Acute illness or fever: postpone',
           ],
         },
       },
+      { say: 'In the U.S., the 2017 categories: normal is under 120/80. Elevated is 120–129 and under 80. Stage 1 is 130–139 or 80–89. Stage 2 is 140 or 90 and up.' },
+      { say: 'A reading above 180 or 120 is a crisis range and needs urgent care. One session never makes a diagnosis. A clinician confirms with readings over time.' },
       {
         check: {
-          ask: 'Walt, 58, sits all day, has type 2 diabetes and no symptoms. He wants a walking program. What is the best step?',
-          replies: ['Recommend medical clearance, then start light and build slowly', 'Start him on a jog today, since he has no symptoms', 'Refuse him; diabetics cannot exercise'],
-          right: 0,
-          why: 'He is not active and has known metabolic disease, so clearance first. After that, exercise is among the best treatments for his condition. Start light and build slowly.',
+          ask: 'Sam, 30, has not exercised in years. No known disease, no symptoms. He wants to start walking and light lifting. What does the screen say?',
+          replies: ['He needs a stress test first', 'He can start light to moderate and build up gradually', 'He should wait until he is more fit'],
+          right: 1,
+          why: 'No known disease and no symptoms: no clearance is needed. An inactive person starts at light to moderate effort and progresses gradually, rather than jumping in hard.',
         },
       },
       {
@@ -290,11 +293,11 @@ export const LESSONS = [
             },
             {
               do: 'Score it',
-              see: 'Dana is a 22-year-old woman, 140 pounds. The formula gives 44.2 mL/kg/min. For a young woman that is a solid result.',
+              see: 'Dana is a 32-year-old woman, 140 pounds. The formula gives 40.4 mL/kg/min. For a woman her age that is a good result.',
             },
           ],
           record: 'In your own words: what might make a client\'s walk test result unfair on a given day?',
-          after: 'A field test costs a mile of track. Do it the same way each time and the trend is trustworthy.',
+          after: 'A field test costs a mile of track. Built on adults 30 to 69, it fits them best. Do it the same way each time and the trend is trustworthy.',
         },
       },
       {
@@ -330,7 +333,7 @@ export const LESSONS = [
           title: 'BMI and waist',
           lines: [
             'BMI = kg ÷ m² (U.S.: 703 × lb ÷ in²)',
-            'Under 18.5 under · 18.5–24.9 normal',
+            'Under 18.5 underweight · 18.5–24.9 normal',
             '25–29.9 overweight · 30 and over obese',
             'Waist above 102 cm (40 in) men, 88 cm (35 in) women: more risk',
           ],
@@ -364,7 +367,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the sum and the density',
-              see: 'The sum is 45 mm. The Jackson-Pollock equation for a 20-year-old man gives a body density of about 1.07.',
+              see: 'The sum is 45 mm. The Jackson-Pollock equation for a 24-year-old man gives a body density of about 1.07.',
             },
             {
               do: 'Convert density to percent fat',
@@ -403,7 +406,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find your BMI, waist and an estimated VO₂ from a mile walk',
-      how: 'Measure your height and weight and work out BMI (kg ÷ m², or 703 × lb ÷ in²). Measure your waist just above the hip bones after a normal breath out. Then walk one mile as fast as you can on a track, noting time and heart rate at the end, and plug them into the Rockport formula. Do not use the number to judge yourself. Keep it as a baseline.',
+      how: 'Measure your height and weight and work out BMI (kg ÷ m², or 703 × lb ÷ in²). Measure your waist just above the hip bones after a normal breath out. Then walk one mile as fast as you can on a track, noting time and heart rate at the end, and plug them into the Rockport formula. The formula was built on adults 30 to 69, so it is rougher for a young adult. Do not use the number to judge yourself. Keep it as a baseline.',
     },
   },
 
@@ -664,7 +667,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'For aerobic work, ACSM aims at least 150 minutes a week of moderate effort, or 75 of vigorous, or a mix. Spread across 3 to 5 days.' },
+      { say: 'For aerobic work, ACSM recommends at least 150 minutes a week of moderate effort, or 75 of vigorous, or a mix. Spread across 3 to 5 days.' },
       {
         say: 'Intensity can be set from heart rate. The best method uses the heart rate reserve, or HRR, the room between rest and max. This is the Karvonen method.',
         board: {

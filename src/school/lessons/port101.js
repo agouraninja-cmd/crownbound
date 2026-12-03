@@ -139,7 +139,7 @@ export const LESSONS = [
             {
               do: 'Turn over “noite”',
               ask: 'How do you say it?',
-              replies: ['NOY-teh', 'NOY-chee', 'NOY-tee'],
+              replies: ['NOY-teh', 'NOY-chee', 'NOY-chuh'],
               right: 1,
               why: 'The final e sounds like ee, and a t before an ee sound sounds like ch. So noite is NOY-chee.',
             },
@@ -235,7 +235,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Much of Brazil lies near the equator, so the sun sets around six all year. Boa tarde turns into boa noite about then.' },
+      { say: 'Most of Brazil lies in the tropics, so the sun sets close to six all year. Boa tarde turns into boa noite about then.' },
       { phrase: { text: 'Bom dia', say: 'BOH JEE-uh', means: 'Good morning' } },
       { phrase: { text: 'Boa tarde', say: 'BOH-uh TAR-jee', means: 'Good afternoon' } },
       { phrase: { text: 'Boa noite', say: 'BOH-uh NOY-chee', means: 'Good evening; good night' } },
@@ -264,7 +264,7 @@ export const LESSONS = [
       { phrase: { text: 'Oi, tudo bem?', say: 'OY, TOO-doo BAYN (nasal)', means: 'Hi, how’s it going?' } },
       { phrase: { text: 'Tudo bem, e você?', say: 'TOO-doo BAYN, ee voh-SEH', means: 'Good, and you?' } },
       { speak: { text: 'Tudo bem, e você?', say: 'TOO-doo BAYN, ee voh-SEH', means: 'Good, and you?' } },
-      { speak: { text: 'Mais ou menos', say: 'MYSS oh MEH-noos', means: 'So-so' } },
+      { speak: { text: 'Mais ou menos', say: 'MYZ oh MEH-noos', means: 'So-so' } },
       { say: 'You can shorten it. Tudo bom? means the same, and friends say beleza, “all good.” Answer in kind: tudo bom, beleza, tudo ótimo.' },
       { say: 'Do not say tudo bem as a real question about your health. It is a hello. Say “tudo bem” back and keep moving. Always add e você?' },
       { say: 'Você is the word for you with almost everyone in most of Brazil. For an older person, o senhor or a senhora shows respect. PORT 302 covers that.' },
@@ -355,7 +355,7 @@ export const LESSONS = [
       { term: 'boa noite', means: 'good evening; good night', say: 'BOH-uh NOY-chee' },
       { term: 'tudo bem?', means: 'how’s it going?', say: 'TOO-doo BAYN' },
       { term: 'e você?', means: 'and you?', say: 'ee voh-SEH' },
-      { term: 'mais ou menos', means: 'so-so', say: 'MYSS oh MEH-noos' },
+      { term: 'mais ou menos', means: 'so-so', say: 'MYZ oh MEH-noos' },
       { term: 'por favor', means: 'please', say: 'poor fah-VOR' },
       { term: 'obrigado / obrigada', means: 'thank you (man / woman)', say: 'oh-bree-GAH-doo / oh-bree-GAH-duh' },
       { term: 'de nada', means: 'you’re welcome', say: 'jee NAH-duh' },
@@ -437,7 +437,7 @@ export const LESSONS = [
           lines: [
             'americano / americana · brasileiro / brasileira',
             'estudante — the same for a man or a woman',
-            'Sou professor / professora. No “a” before a job.',
+            'Sou professor / professora. No o or a before a job.',
             'Nationalities and languages: no capital letter',
           ],
         },
@@ -466,7 +466,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'De onde você é?', say: 'jee OHN-jee voh-SEH EH', means: 'Where are you from?' } },
-      { phrase: { text: 'Sou dos Estados Unidos.', say: 'SOH dohs ees-TAH-doos oo-NEE-doos', means: 'I am from the United States.' } },
+      { phrase: { text: 'Sou dos Estados Unidos.', say: 'SOH doos ees-TAH-doos oo-NEE-doos', means: 'I am from the United States.' } },
       {
         check: {
           ask: 'Someone asks you: “De onde você é?” Which answer fits?',
@@ -518,7 +518,7 @@ export const LESSONS = [
           why: 'Prazer is nice to meet you, and Eu sou a Clara is I am Clara. She said nothing about where she was from.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: My name is Ana.', accept: ['meu nome é ana', 'eu me chamo ana', 'meu nome e ana'], hint: 'Meu nome …' } },
+      { translate: { ask: 'Write in Portuguese: My name is Ana.', accept: ['meu nome é ana', 'eu me chamo ana', 'o meu nome é ana', 'meu nome e ana'], hint: 'Meu nome …' } },
       { translate: { ask: 'Write in Portuguese: I am from Chicago.', accept: ['sou de chicago', 'eu sou de chicago'], hint: 'Sou de …' } },
       { translate: { ask: 'Write in Portuguese: We are students.', accept: ['somos estudantes', 'nós somos estudantes'], hint: 'Somos …' } },
       {
@@ -534,7 +534,7 @@ export const LESSONS = [
     recap: [
       'Say your name with Meu nome é… or Eu me chamo…; ask with Qual é o seu nome? or Como você se chama?',
       'Ser is to be: sou, você é, somos, vocês são. Answer prazer with igualmente.',
-      'A man is americano and brasileiro, a woman americana and brasileira. A job takes no “a”: Sou professora.',
+      'A man is americano and brasileiro, a woman americana and brasileira. A job takes no o or a before it: Sou professora.',
       'Say where you are from with Sou de + a city, and learn do Brasil, dos Estados Unidos and da Argentina as whole phrases.',
     ],
     words: [
@@ -584,7 +584,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First zero to ten. Listen for the nasal um and the soft t of sete. Dois and três change a little: uma and duas for a feminine word.',
+        say: 'First zero to ten. Listen for the nasal um and the soft t of sete. Um and dois change for a feminine word: uma and duas.',
         board: {
           title: '0 – 10',
           lines: [
@@ -639,7 +639,7 @@ export const LESSONS = [
           ask: 'Which number is “quarenta e sete”?',
           replies: ['47', '74', '407'],
           right: 0,
-          why: 'Quarenta is 40 and e sete adds 7, so 47. Setenta e quatro, with the t of sete, would be 74.',
+          why: 'Quarenta is 40 and e sete adds 7, so 47. Setenta e quatro, which starts with sete-, would be 74.',
         },
       },
       {
@@ -658,7 +658,7 @@ export const LESSONS = [
       { speak: { text: 'Eu tenho vinte anos.', say: 'EH-oo TEN-yoo VEEN-chee AH-noos', means: 'I am twenty years old.' } },
       { say: 'Years are masculine, so 21 is vinte e um anos. A feminine word takes uma: vinte e uma horas. Duas works the same way: vinte e duas horas.' },
       { say: 'Phone numbers. A Brazilian mobile has a two-digit area code and nine digits starting with 9, like (21) 91234-5678, an example only.' },
-      { say: 'People read them digit by digit, or in pairs. Six is often said meia, “half,” so it is not heard as três. Ask: Qual é o seu WhatsApp?' },
+      { say: 'People read them digit by digit, or in pairs. Six is often said meia, “half,” so it is not mistaken for another number. Ask: Qual é o seu WhatsApp?' },
       {
         say: 'Prices are in reais, written R$. A comma separates the cents. R$ 3,50 is três reais e cinquenta centavos, and one real is um real.',
         board: {
@@ -667,12 +667,12 @@ export const LESSONS = [
             'R$ 5,00 = cinco reais · R$ 1,00 = um real',
             'R$ 3,50 = três reais e cinquenta (centavos)',
             'Quanto é? — How much is it?',
-            'reais = heh-AYSS · real = heh-OW',
+            'reais = heh-ICE · real = heh-OW',
           ],
         },
       },
       { say: 'Careful: Brazil uses a comma for decimals and a dot for thousands. R$ 1.000 is a thousand reais. We meet big numbers in PORT 103.' },
-      { speak: { text: 'Quanto é? Quarenta e cinco reais.', say: 'KWAN-too EH? kwah-REN-tuh ee SEEN-koo heh-AYSS', means: 'How much? Forty-five reais.' } },
+      { speak: { text: 'Quanto é? Quarenta e cinco reais.', say: 'KWAN-too EH? kwah-REN-tuh ee SEEN-koo heh-ICE', means: 'How much? Forty-five reais.' } },
       {
         lab: {
           title: 'A ticket and its price',
@@ -754,7 +754,7 @@ export const LESSONS = [
       { term: 'anos', means: 'years', say: 'AH-noos' },
       { term: 'eu tenho', means: 'I have', say: 'EH-oo TEN-yoo' },
       { term: 'telefone', means: 'telephone', say: 'teh-leh-FOH-nee' },
-      { term: 'reais', means: 'reais (Brazilian money)', say: 'heh-AYSS' },
+      { term: 'reais', means: 'reais (Brazilian money)', say: 'heh-ICE' },
       { term: 'quanto é?', means: 'how much is it?', say: 'KWAN-too EH' },
     ],
     homework: {
@@ -817,7 +817,7 @@ export const EXAM = [
     ask: 'You hear a price: “trinta e sete reais.” How much is it?',
     replies: ['R$ 73', 'R$ 47', 'R$ 30', 'R$ 37'],
     right: 3,
-    why: 'Trinta is 30 and e sete adds 7: R$ 37. Setenta e três, with the t of sete, would be 73.',
+    why: 'Trinta is 30 and e sete adds 7: R$ 37. Setenta e três, which starts with sete-, would be 73.',
   },
   {
     ask: 'How do you say “I am twenty-one years old”?',

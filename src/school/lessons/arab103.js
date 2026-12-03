@@ -12,6 +12,20 @@
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
 
+// What a learner may type in a translate step. The room's romanization is not one spelling
+// (ʿ may be typed ʿ, 3, a or left out; a long vowel as one letter or two), so each answer is
+// written once and spelled out here. In a template {a|b} gives a choice. Spaces, hyphens and
+// apostrophes do not count in a romanized answer (answercheck.js), so they are not spelled out.
+const SWAPS = { 'ʿ': ['ʿ', '3', 'a', ''], 'ʾ': ['ʾ', ''], 'ā': ['a', 'aa'], 'ī': ['i', 'ee', 'ii'], 'ū': ['u', 'oo', 'uu'] };
+const choices = (t) => {
+  const m = /\{([^{}]*)\}/.exec(t);
+  return m ? m[1].split('|').flatMap((c) => choices(t.slice(0, m.index) + c + t.slice(m.index + m[0].length))) : [t];
+};
+const letters = (cs) => (cs.length === 0 ? [''] : (SWAPS[cs[0]] ?? [cs[0]]).flatMap((x) => letters(cs.slice(1)).map((r) => x + r)));
+const roman = (...templates) => [...new Set(templates.flatMap(choices).flatMap((t) => letters([...t])))];
+// the same Arabic with ة typed as ه, as many keyboards and learners do
+const arabic = (...texts) => [...new Set(texts.flatMap((t) => [t, t.replace(/ة/g, 'ه')]))];
+
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
   {
@@ -90,8 +104,8 @@ export const LESSONS = [
       { say: 'To say you do not, put لَا in front of the verb. Nothing else changes: لَا أَشْرَب قَهْوَة means “I do not drink coffee.”' },
       { phrase: { text: 'لَا أَشْرَب قَهْوَة', say: 'lā ashrab qahwa · LAA ASH-rab QAH-wa', means: 'I do not drink coffee' } },
       { speak: { text: 'آكُل خُبْز', say: 'ākul khubz · AA-kul KHUBZ', means: 'I eat bread' } },
-      { say: 'To say how often, add كُلَّ يَوْم, every day. You know يَوْم, day, from last time. The verb comes first, then the thing, then when.' },
-      { phrase: { text: 'أَدْرُس الْعَرَبِيَّة كُلَّ يَوْم', say: 'adrus al-ʿarabiyya kull yawm · AD-rus al-ʿa-ra-BEE-ya kull YOWM', means: 'I study Arabic every day' } },
+      { say: 'To say how often, add كُلّ يَوْم, every day. You know يَوْم, day, from last time. The verb comes first, then the thing, then when.' },
+      { phrase: { text: 'أَدْرُس الْعَرَبِيَّة كُلّ يَوْم', say: 'adrus al-ʿarabiyya kull yawm · AD-rus al-ʿa-ra-BEE-ya kull YOWM', means: 'I study Arabic every day' } },
       { say: 'One more question before the stall. مَاذَا is “what.” مَاذَا تُرِيد؟ is “What do you want?” and you answer with أُرِيد and the thing.' },
       { phrase: { text: 'مَاذَا تُرِيد؟', say: 'mādhā turīd · MAA-dha tu-REED', means: 'What do you want?' } },
       { speak: { text: 'أَدْرُس الْعَرَبِيَّة', say: 'adrus al-ʿarabiyya · AD-rus al-ʿa-ra-BEE-ya', means: 'I study Arabic' } },
@@ -101,7 +115,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come over to the spice stall. Abu Karim talks about what he eats and drinks all day. Listen for the front letters.',
           steps: [
-            { do: 'Smell the coffee beans', see: 'Abu Karim grinds a few beans in a brass mortar. “قَهْوَة!” he says. “أَنَا أَشْرَب قَهْوَة كُلَّ يَوْم.” I drink coffee every day: أ for I.' },
+            { do: 'Smell the coffee beans', see: 'Abu Karim grinds a few beans in a brass mortar. “قَهْوَة!” he says. “أَنَا أَشْرَب قَهْوَة كُلّ يَوْم.” I drink coffee every day: أ for I.' },
             {
               do: 'Watch him taste a date',
               ask: 'He bites a date and says: “آكُل تَمْر.” What did he just do?',
@@ -137,8 +151,8 @@ export const LESSONS = [
           why: 'The ن at the front of nashrab means we. Naḥnu, “we,” says it again before the verb.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “I drink water.”', accept: ['أشرب ماء', 'أنا أشرب ماء', 'ashrab ma', 'ashrab maa', 'ana ashrab ma', 'ana ashrab maa', 'ashrab ma’', 'ashrab māʾ', 'ashrab mā’', 'ana ashrab mā’'], hint: 'ashrab + water' } },
-      { translate: { ask: 'Write in Arabic or romanization: “I eat bread every day.”', accept: ['آكل خبز كل يوم', 'اكل خبز كل يوم', 'akul khubz kull yawm', 'akul khubz kul yawm', 'akul khubz kul yom', 'akul khubz kull yom', 'ākul khubz kull yawm'], hint: 'ākul … kull yawm' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I drink water.”', accept: [...arabic('أشرب ماء', 'أنا أشرب ماء'), ...roman('{ana |}ashrab māʾ')], hint: 'ashrab + water' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I eat bread every day.”', accept: [...arabic('آكل خبز كل يوم', 'أنا آكل خبز كل يوم', 'آكل خبزا كل يوم'), ...roman('{ana |}ākul {khubz|khobz|khubs} {kull|kul}{a|u|} {yawm|yom|yaum}')], hint: 'ākul … kull yawm' } },
       {
         check: {
           ask: 'Your friend (a woman) says: “أَنْتِ تَشْرَبِين قَهْوَة؟” What does the ending ـِين tell you?',
@@ -161,7 +175,7 @@ export const LESSONS = [
       'A present-tense verb keeps its stem; the front letter says who: أ I, ن we, ي he, ت you or she.',
       'A woman spoken to gets an ending: أَنْتِ تَشْرَبِين. Pronouns like أَنَا and نَحْنُ are optional.',
       'Four verbs: أُرِيد I want, أَشْرَب I drink, آكُل I eat, أَدْرُس I study. Only ākul is odd.',
-      'The verb comes first, then the thing, then when: أَشْرَب قَهْوَة كُلَّ يَوْم.',
+      'The verb comes first, then the thing, then when: أَشْرَب قَهْوَة كُلّ يَوْم.',
     ],
     words: [
       { term: 'أُرِيد (urīd)', means: 'I want', say: 'oo-REED' },
@@ -175,7 +189,7 @@ export const LESSONS = [
       { term: 'تَمْر (tamr)', means: 'dates (the fruit)', say: 'TAMR' },
       { term: 'نَحْنُ (naḥnu)', means: 'we', say: 'NAH-noo (breathy h)' },
       { term: 'مَاذَا (mādhā)', means: 'what', say: 'MAA-dha' },
-      { term: 'كُلَّ يَوْم (kull yawm)', means: 'every day', say: 'kull YOWM' },
+      { term: 'كُلّ يَوْم (kull yawm)', means: 'every day', say: 'kull YOWM' },
     ],
     homework: {
       deed: 'Say what you eat and drink in Arabic, out loud, all day',
@@ -260,7 +274,7 @@ export const LESSONS = [
       { speak: { text: 'وَاحِد، اِثْنَان، ثَلَاثَة، أَرْبَعَة، خَمْسَة', say: 'WAA-hid, ith-NAAN, tha-LAA-tha, AR-ba-ʿa, KHAM-sa', means: 'count one to five aloud' } },
       { speak: { text: 'سِتَّة، سَبْعَة، ثَمَانِيَة، تِسْعَة، عَشَرَة', say: 'SIT-ta, SAB-ʿa, tha-MAA-ni-ya, TIS-ʿa, ʿA-sha-ra', means: 'count six to ten aloud' } },
       {
-        say: 'Bigger numbers. The tens end in ـُون. A hundred is مِئَة. For numbers like twenty-five, Arabic says the units first: five and twenty.',
+        say: 'Bigger numbers. The tens end in ـُون (you will also hear ـِين; same number). A hundred is مِئَة. For 25, Arabic says the units first: five and twenty.',
         board: {
           title: 'Tens, a hundred, and 25',
           lines: [
@@ -288,7 +302,7 @@ export const LESSONS = [
       { say: 'The dinar is the money of Jordan, Kuwait, Iraq and some other countries. Others use the riyal or the dirham. The numbers work the same.' },
       { phrase: { text: 'ثَلَاثَة دَنَانِير', say: 'thalātha danānīr · tha-LAA-tha da-naa-NEER', means: 'three dinars' } },
       { phrase: { text: 'دِينَار وَاحِد، دِينَارَان', say: 'dīnār wāḥid, dīnārān · dee-NAAR WAA-hid, dee-naa-RAAN', means: 'one dinar, two dinars' } },
-      { say: 'Phone numbers are read one digit at a time, as in English. And صِفْر, zero, is the very word English borrowed for “zero” and “cipher.”' },
+      { say: 'Phone numbers are often read a digit at a time, as in English. And صِفْر, zero, is the very word English borrowed for “zero” and “cipher.”' },
       { say: 'Practice by reading everything with digits: a price, a bus number, a page. Your eye learns ٥ and ٦ faster than any chart can teach them.' },
       {
         check: {
@@ -307,7 +321,7 @@ export const LESSONS = [
             { do: 'Look at the tag on the dates', see: 'It says ٨ دنانير. Yasmin traces the upside-down V with her pen: “ثَمَانِيَة دَنَانِير.” Eight dinars.' },
             {
               do: 'Read the scale',
-              ask: 'The scale shows ٤٠ grams of saffron. How many grams is that?',
+              ask: 'The scale shows ٤٠ grams of coffee beans. How many grams is that?',
               replies: ['4 grams', '40 grams', '400 grams'],
               right: 1,
               why: 'The ٤ is four, and the dot-zero after it makes it forty, just as a zero does in English.',
@@ -334,8 +348,8 @@ export const LESSONS = [
           why: 'Thalātha is three. Compare thamāniya, eight, which has the long -ā- in a different place and ends in -ya.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “seven.”', accept: ['سبعة', 'sabʿa', 'sabaa', 'saba', 'sab3a', 'sabʿah', 'sabah', 'sab3ah'], hint: 'sab… (the ع sound in the middle)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “five dinars.”', accept: ['خمسة دنانير', 'khamsa danānīr', 'khamsa dananir', 'khamsa daneer', 'khamsah dananir', 'khamsa dananeer'], hint: 'khamsa + plural of dinar' } },
+      { translate: { ask: 'Write in Arabic or romanization: “seven.”', accept: [...arabic('سبعة', 'سبع'), ...roman('sabʿ{a|ah|}')], hint: 'sab… (the ع sound in the middle)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “five dinars.”', accept: [...arabic('خمسة دنانير'), ...roman('khams{a|ah|at} danānīr')], hint: 'khamsa + plural of dinar' } },
       { pause: PAUSE },
       {
         note: {
@@ -401,7 +415,7 @@ export const LESSONS = [
           lines: [
             'مِنْ فَضْلِكَ   min faḍlak — please (to a man)',
             'مِنْ فَضْلِكِ   min faḍlik — please (to a woman)',
-            'لَوْ سَمَحْتَ   law samaḥt — excuse me, if you allow',
+            'لَوْ سَمَحْتَ   law samaḥt — excuse me (to a woman: samaḥti)',
             'تَفَضَّل   tafaḍḍal — here you are · go ahead',
           ],
         },
@@ -423,7 +437,7 @@ export const LESSONS = [
       { say: 'A request without مِنْ فَضْلِكَ can sound abrupt. With it, even a one-word order is met with real warmth, whatever your accent.' },
       { speak: { text: 'أُرِيد شَاي مَعَ سُكَّر', say: 'urīd shāy maʿa sukkar · oo-REED SHAAY MA-ʿa SUK-kar', means: 'I want tea with sugar' } },
       { say: 'You may like to know this: English “coffee” comes from قَهْوَة, and “sugar” from سُكَّر. Both traveled from Arabic through other languages.' },
-      { say: 'One means “one”: وَاحِدَة with a feminine thing, وَاحِد with a masculine one. قَهْوَة is feminine, خُبْز is masculine, so the word follows the ة.' },
+      { say: 'The word for “one” follows the thing: وَاحِدَة for a feminine thing, وَاحِد for a masculine one. قَهْوَة has the ة: feminine. خُبْز is masculine.' },
       { speak: { text: 'قَهْوَة بِدُون سُكَّر مِنْ فَضْلِكَ', say: 'qahwa bidūn sukkar min faḍlak · QAH-wa bi-DOON SUK-kar min FAD-lak', means: 'Coffee without sugar, please' } },
       {
         check: {
@@ -477,7 +491,7 @@ export const LESSONS = [
               ask: 'Abu Karim says: “بِخَمْسَةِ دَنَانِير فَقَط!” What does he mean?',
               replies: ['Five dinars, and that is all', 'Fifty dinars, no more', 'Only for five days'],
               right: 0,
-              why: 'Bi- means “for,” khamsa is five, danānīr is dinars, and faqaṭ is “only.” He is saying it is cheap.',
+              why: 'Bi- means “for.” Khamsa is five (it ends in -ati after bi-), danānīr is dinars, and faqaṭ is “only.” He is saying it is cheap.',
             },
             { do: 'Say it is too much', see: 'You say “غَالِي!” with a smile: expensive. He laughs and answers “رَخِيص! رَخِيص!”: cheap, cheap! Both words are yours now. Then you both agree, and you say “شُكْرًا.”' },
           ],
@@ -495,8 +509,8 @@ export const LESSONS = [
           why: 'Shāy is tea and bidūn is “without,” so tea with no sugar. “With” would be maʿa.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “I want coffee without sugar, please.”', accept: ['أريد قهوة بدون سكر من فضلك', 'من فضلك أريد قهوة بدون سكر', 'urid qahwa bidun sukkar min fadlak', 'urid qahwa bidun sukkar min fadlik', 'urid qahwa bidun sukar min fadlak', 'urid qahwa bidoon sukkar min fadlak', 'urid qahwa bidoon sukar min fadlak', 'ureed qahwa bidoon sukkar min fadlak'], hint: 'urīd … bidūn … min faḍlak' } },
-      { translate: { ask: 'Write in Arabic or romanization: “How much is this?”', accept: ['بكم هذا', 'bikam hadha', 'bikam hatha', 'bikam haza', 'bikam hadhaa', 'bi kam hadha'], hint: 'bi + kam + this (masculine)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I want coffee without sugar, please.”', accept: [...arabic('أريد قهوة بدون سكر من فضلك', 'من فضلك أريد قهوة بدون سكر'), ...roman('urīd {q|k}ahwa{h|} bidūn suk{k|}ar min faḍl{a|i}k', 'min faḍl{a|i}k urīd {q|k}ahwa{h|} bidūn suk{k|}ar')], hint: 'urīd … bidūn … min faḍlak' } },
+      { translate: { ask: 'Write in Arabic or romanization: “How much is this?”', accept: [...arabic('بكم هذا'), ...roman('bikam hā{dh|th|z|d}ā')], hint: 'bi + kam + this (masculine)' } },
       {
         check: {
           ask: 'You buy a bag of dates (تَمْر, masculine) and hear “ثَلَاثَة دَنَانِير.” You say thank you. What does the seller reply?',
@@ -566,7 +580,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Arabic has no verb “to have.” It says “at me.” عِنْد means at or with, so “at me there is a brother” is how you say “I have a brother.”' },
+      { say: 'Arabic has no everyday verb “to have.” It says “at me.” عِنْد means at or with, so “at me there is a brother” is how you say “I have a brother.”' },
       {
         say: 'You know the ending -ī, “my,” from أَخِي. It is the same ending here. The others are -ak, -ik, -hu, -hā and -nā.',
         board: {
@@ -641,7 +655,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'The waiter has brought your food but forgot the water. Which request is politest?',
-          replies: ['هَلْ عِنْدِي مَاء؟', 'لَيْسَ عِنْدِي مَاء', 'مُمْكِن مَاء، مِنْ فَضْلِكَ؟', 'أَشْرَب مَاء كُلَّ يَوْم'],
+          replies: ['هَلْ عِنْدِي مَاء؟', 'لَيْسَ عِنْدِي مَاء', 'مُمْكِن مَاء، مِنْ فَضْلِكَ؟', 'أَشْرَب مَاء كُلّ يَوْم'],
           right: 2,
           why: 'Mumkin māʾ, min faḍlak: could I have water, please? The others ask if you have water, say you have none, or say you drink water daily.',
         },
@@ -683,8 +697,8 @@ export const LESSONS = [
           why: 'Hal opens the yes-or-no question, and ʿindak is “you have.” She is asking whether you have sugar.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “I have a car.”', accept: ['عندي سيارة', 'indi sayyara', 'indi sayara', 'indee sayyara', 'andi sayyara', '3indi sayyara', 'ʿindī sayyāra', 'ʿindi sayyara'], hint: 'ʿindī + car (no word for “a”)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Do you have water?” (to a man)', accept: ['هل عندك ماء', 'hal indak ma', 'hal indak maa', 'hal indak ma’', 'hal indak māʾ', 'hal indak mā’', 'hal indaka maa', 'hal 3indak maa'], hint: 'hal + ʿindak + water' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I have a car.”', accept: [...arabic('عندي سيارة'), ...roman('{ʿind|ʿand}{ī|y} {sayy|say}āra{h|}')], hint: 'ʿindī + car (no word for “a”)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Do you have water?” (to a man)', accept: [...arabic('هل عندك ماء'), ...roman('hal ʿindak māʾ')], hint: 'hal + ʿindak + water' } },
       { pause: PAUSE },
       {
         note: {

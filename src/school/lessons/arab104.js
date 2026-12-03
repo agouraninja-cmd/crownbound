@@ -14,6 +14,20 @@
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
 
+// What a learner may type in a translate step. The room's romanization is not one spelling
+// (ʿ may be typed ʿ, 3, a or left out; a long vowel as one letter or two), so each answer is
+// written once and spelled out here. In a template {a|b} gives a choice. Spaces, hyphens and
+// apostrophes do not count in a romanized answer (answercheck.js), so they are not spelled out.
+const SWAPS = { 'ʿ': ['ʿ', '3', 'a', ''], 'ʾ': ['ʾ', ''], 'ā': ['a', 'aa'], 'ī': ['i', 'ee', 'ii'], 'ū': ['u', 'oo', 'uu'] };
+const choices = (t) => {
+  const m = /\{([^{}]*)\}/.exec(t);
+  return m ? m[1].split('|').flatMap((c) => choices(t.slice(0, m.index) + c + t.slice(m.index + m[0].length))) : [t];
+};
+const letters = (cs) => (cs.length === 0 ? [''] : (SWAPS[cs[0]] ?? [cs[0]]).flatMap((x) => letters(cs.slice(1)).map((r) => x + r)));
+const roman = (...templates) => [...new Set(templates.flatMap(choices).flatMap((t) => letters([...t])))];
+// the same Arabic with ة typed as ه, as many keyboards and learners do
+const arabic = (...texts) => [...new Set(texts.flatMap((t) => [t, t.replace(/ة/g, 'ه')]))];
+
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
   {
@@ -132,7 +146,7 @@ export const LESSONS = [
               right: 2,
               why: 'Bi-jānib is “next to.” خَلْف would put the pen behind the bag, and فِي would put it inside.',
             },
-            { do: 'Ask where the bag is', see: 'You ask “أَيْن الْحَقِيبَة؟” and I answer “هِيَ هُنَا.” Because حَقِيبَة ends in ة, it is feminine, so it is هِيَ and not هُوَ.' },
+            { do: 'Ask where the bag is', see: 'You ask “أَيْنَ الْحَقِيبَة؟” and I answer “هِيَ هُنَا.” Because حَقِيبَة ends in ة, it is feminine, so it is هِيَ and not هُوَ.' },
           ],
           record: 'Write three sentences saying where three things on your own desk are.',
           after: 'You can place anything now. That is half of giving someone directions.',
@@ -147,8 +161,8 @@ export const LESSONS = [
           why: 'Bi-jānib is “next to.” The library and the bakery are neighbors.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “The hotel is in the city.”', accept: ['الفندق في المدينة', 'al-funduq fi l-madina', 'al-funduq fi al-madina', 'alfunduq fil madina', 'al funduq fi almadina', 'alfunduq fi lmadina'], hint: 'al-funduq + fī + the city' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Where is the airport?”', accept: ['أين المطار', 'ayna l-matar', 'ayna al-matar', 'ayn al-matar', 'ayn almatar', 'ayna almatar'], hint: 'ayna + the airport' } },
+      { translate: { ask: 'Write in Arabic or romanization: “The hotel is in the city.”', accept: [...arabic('الفندق في المدينة'), ...roman('al-{funduq|fundooq|fonduq} fī {al-|l-}madīna{h|}')], hint: 'al-funduq + fī + the city' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Where is the airport?”', accept: [...arabic('أين المطار'), ...roman('{ay|ai}n{a|} {al-|l-}maṭār')], hint: 'ayna + the airport' } },
       { pause: PAUSE },
       {
         note: {
@@ -229,7 +243,7 @@ export const LESSONS = [
             'بَاب الْبَيْت   bāb al-bayt — the door of the house',
             'مِفْتَاح السَّيَّارَة   miftāḥ as-sayyāra — the car key',
             'كِتَاب الطَّالِب   kitāb aṭ-ṭālib — the student’s book',
-            'مَحَطَّة الْحَافِلَات   the bus station (plural)',
+            'مَحَطَّة الْحَافِلَات   the bus station (of the buses)',
           ],
         },
       },
@@ -308,8 +322,8 @@ export const LESSONS = [
           why: 'Miftāḥ is “key” and al-bayt is “the house,” so the house key. The door of the house would be bāb al-bayt.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “the train station.”', accept: ['محطة القطار', 'mahattat al-qitar', 'mahattat alqitar', 'mahatat al-qitar', 'mahattat al qitar', 'mahatat alqitar'], hint: 'maḥaṭṭat + al-qiṭār' } },
-      { translate: { ask: 'Write in Arabic or romanization: “my brother’s house.”', accept: ['بيت أخي', 'بيت اخي', 'bayt akhi', 'bayt akhee', 'beit akhi', 'bait akhi'], hint: 'bayt + akhī' } },
+      { translate: { ask: 'Write in Arabic or romanization: “the train station.”', accept: [...arabic('محطة القطار'), ...roman('maḥa{ṭṭ|ṭ}a{t|} {al-|l-}{q|k}iṭār')], hint: 'maḥaṭṭat + “the train” (with ال)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “my brother’s house.”', accept: [...arabic('بيت أخي'), ...roman('{bayt|bait|beit} akh{ī|y}')], hint: 'bayt + “my brother” (one word)' } },
       { speak: { text: 'بَيْت أَخِي', say: 'bayt akhī · BAYT a-KHEE', means: 'my brother’s house' } },
       { pause: PAUSE },
       {
@@ -383,11 +397,11 @@ export const LESSONS = [
       },
       { phrase: { text: 'عَلَى الْيَمِين', say: 'ʿalā l-yamīn · ʿa-LAA l-ya-MEEN', means: 'on the right' } },
       {
-        say: 'When someone tells you the way, they use a command. Here is one to a man. To a woman, add ـِي to the end. ثُمَّ means “then.”',
+        say: 'Directions are commands. These are for a man; for a woman add ـِي. The -an on a direction word says how: rightward, straight on. ثُمَّ is “then.”',
         board: {
           title: 'Go! (said to a man)',
           lines: [
-            'اِذْهَب مُسْتَقِيم   idhhab mustaqīm — go straight',
+            'اِذْهَب مُسْتَقِيمًا   idhhab mustaqīman — go straight',
             'اِنْعَطِف يَمِينًا   inʿaṭif yamīnan — turn right',
             'اِنْعَطِف يَسَارًا   inʿaṭif yasāran — turn left',
             'ثُمَّ   thumma — then',
@@ -395,7 +409,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'اِذْهَب مُسْتَقِيم ثُمَّ اِنْعَطِف يَمِينًا', say: 'idhhab mustaqīm thumma inʿaṭif yamīnan · ID-hab mus-ta-QEEM THUM-ma in-ʿa-TIF ya-MEE-nan', means: 'Go straight, then turn right' } },
+      { phrase: { text: 'اِذْهَب مُسْتَقِيمًا ثُمَّ اِنْعَطِف يَمِينًا', say: 'idhhab mustaqīman thumma inʿaṭif yamīnan · ID-hab mus-ta-QEE-man THUM-ma in-ʿa-TIF ya-MEE-nan', means: 'Go straight, then turn right' } },
       { speak: { text: 'اِنْعَطِف يَسَارًا', say: 'inʿaṭif yasāran · in-ʿa-TIF ya-SAA-ran', means: 'Turn left' } },
       {
         check: {
@@ -430,14 +444,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'To ask whether a vehicle goes there, use هَلْ: هَلْ هَذَا الْقِطَار إِلَى الْقَاهِرَة؟ is “Is this train to Cairo?” You know every word of it.' },
-      { say: 'Ticket is feminine, so it is تَذْكِرَة وَاحِدَة, with the ة on “one.” For two tickets Arabic uses a special ending, which you will meet later.' },
+      { say: 'To ask whether a vehicle goes there, use هَلْ: هَلْ هَذَا الْقِطَار إِلَى الْقَاهِرَة؟ “Is this train to Cairo?” هَذَا plus ال is “this …”.' },
+      { say: 'A ticket is feminine: تَذْكِرَة وَاحِدَة, with the ة on “one.” Two tickets take the special “two” ending, as in دِينَارَان. ARAB 301 returns to it.' },
       { say: 'In a taxi, say where first, then please. With no meter, agree the price before you ride: بِكَمْ إِلَى الْمَطَار؟ Check what is normal locally.' },
       { speak: { text: 'إِلَى الْمَطَار، مِنْ فَضْلِكَ', say: 'ilā l-maṭār, min faḍlak · i-LAA l-ma-TAAR, min FAD-lak', means: 'To the airport, please' } },
       {
         check: {
           ask: 'You are at a bus stop and want to ask whether this bus goes to the airport. Which question?',
-          replies: ['أَيْن إِلَى الْمَطَار؟', 'عِنْدِي حَافِلَة إِلَى الْمَطَار', 'هَلْ هَذِهِ الْحَافِلَة إِلَى الْمَطَار؟', 'مَمْنُوع الْمَطَار'],
+          replies: ['أَيْنَ إِلَى الْمَطَار؟', 'عِنْدِي حَافِلَة إِلَى الْمَطَار', 'هَلْ هَذِهِ الْحَافِلَة إِلَى الْمَطَار؟', 'مَمْنُوع الْمَطَار'],
           right: 2,
           why: 'Hal opens a yes-or-no question. Ḥāfila is feminine, so hādhihi, and ilā means “to.” The others do not say this.',
         },
@@ -457,11 +471,11 @@ export const LESSONS = [
             {
               do: 'Get his attention',
               ask: 'How do you ask politely for the train station?',
-              replies: ['لَوْ سَمَحْتَ، أَيْن مَحَطَّة الْقِطَار؟', 'أُرِيد مَحَطَّة الْقِطَار', 'عِنْدِي مَحَطَّة الْقِطَار'],
+              replies: ['لَوْ سَمَحْتَ، أَيْنَ مَحَطَّة الْقِطَار؟', 'أُرِيد مَحَطَّة الْقِطَار', 'عِنْدِي مَحَطَّة الْقِطَار'],
               right: 0,
               why: 'Law samaḥt is “excuse me,” ayna is “where,” and maḥaṭṭat al-qiṭār is the idafa for the train station.',
             },
-            { do: 'Hear the first direction', see: '“اِذْهَب مُسْتَقِيم، ثُمَّ اِنْعَطِف يَمِينًا عِنْد الْمَخْبَز.” Go straight, then turn right at the bakery. ʿInd is “at,” as in ʿindī, “I have.”' },
+            { do: 'Hear the first direction', see: '“اِذْهَب مُسْتَقِيمًا، ثُمَّ اِنْعَطِف يَمِينًا عِنْد الْمَخْبَز.” Go straight, then turn right at the bakery. ʿInd is “at,” as in ʿindī, “I have.”' },
             {
               do: 'Check which way to turn',
               ask: 'At the bakery, which way do you turn?',
@@ -484,27 +498,27 @@ export const LESSONS = [
       },
       {
         listen: {
-          text: 'اِنْعَطِف يَمِينًا ثُمَّ اِذْهَب مُسْتَقِيم',
+          text: 'اِنْعَطِف يَمِينًا ثُمَّ اِذْهَب مُسْتَقِيمًا',
           ask: 'A taxi driver gives you this direction. What do you do first?',
           replies: ['Go straight, then turn right', 'Turn right, then go straight', 'Turn left, then go straight'],
           right: 1,
-          why: 'He says turn right (yamīnan), then go straight (mustaqīm). Thumma, “then,” puts the actions in order.',
+          why: 'He says turn right (yamīnan), then go straight (mustaqīman). Thumma, “then,” puts the actions in order.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “Turn left.”', accept: ['انعطف يسارا', 'اذهب يسارا', 'inʿaṭif yasāran', 'inatif yasaran', 'inaatif yasaran', 'in3atif yasaran', 'idhhab yasaran', 'idhhab yasar'], hint: 'inʿaṭif + yasāran' } },
-      { translate: { ask: 'Write in Arabic or romanization: “One ticket to Cairo, please.”', accept: ['تذكرة واحدة إلى القاهرة من فضلك', 'تذكرة واحدة إلى القاهرة', 'tadhkira wahida ila al-qahira min fadlak', 'tadhkira wahida ila alqahira', 'tazkira wahida ila al-qahira', 'tadhkirah wahidah ila alqahira min fadlak', 'tazkira wahida ila alqahira min fadlik'], hint: 'tadhkira + one + ilā + al-Qāhira' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Turn left.”', accept: [...arabic('انعطف يسارا', 'انعطفي يسارا', 'اذهب يسارا'), ...roman('{inʿaṭif|inʿaṭifī|idhhab|idhhabī} yasār{an|}')], hint: 'inʿaṭif + the word for left, with -an' } },
+      { translate: { ask: 'Write in Arabic or romanization: “One ticket to Cairo, please.”', accept: [...arabic('تذكرة واحدة إلى القاهرة من فضلك', 'من فضلك تذكرة واحدة إلى القاهرة'), ...roman('ta{dh|z}kira{h|} wāḥida{h|} ilā {al-|l-}qāhira{h|} min faḍl{a|i}k', 'min faḍl{a|i}k ta{dh|z}kira{h|} wāḥida{h|} ilā {al-|l-}qāhira{h|}')], hint: 'tadhkira, one, ilā, Cairo, please' } },
       { pause: PAUSE },
       {
         note: {
           prompt: 'Write the directions a friend would need to get from your home to a place you like, in Arabic, with at least two commands.',
-          example: 'اِذْهَب مُسْتَقِيم، ثُمَّ اِنْعَطِف يَمِينًا. الْمَقْهَى عَلَى الْيَسَار.',
+          example: 'اِذْهَب مُسْتَقِيمًا، ثُمَّ اِنْعَطِف يَمِينًا. الْمَقْهَى عَلَى الْيَسَار.',
         },
       },
       { say: 'Next time: the days, the clock, and the signs of a city. That finishes the first year of Arabic. Good work today.' },
     ],
     recap: [
       'Right is يَمِين, left is يَسَار, straight is مُسْتَقِيم. “On the right” is عَلَى الْيَمِين. قَرِيب is near, بَعِيد is far.',
-      'To a man: اِذْهَب مُسْتَقِيم, اِنْعَطِف يَمِينًا or يَسَارًا. To a woman add ـِي. ثُمَّ is “then.”',
+      'To a man: اِذْهَب مُسْتَقِيمًا, اِنْعَطِف يَمِينًا or يَسَارًا. To a woman add ـِي. ثُمَّ is “then.”',
       'Rides: قِطَار, حَافِلَة, سَيَّارَة أُجْرَة (an idafa), also تَاكْسِي. إِلَى is “to.”',
       'Travel questions use what you know: بِكَمْ إِلَى الْمَطَار؟, هَلْ هَذَا الْقِطَار إِلَى …؟, تَذْكِرَة وَاحِدَة مِنْ فَضْلِكَ.',
     ],
@@ -578,7 +592,7 @@ export const LESSONS = [
       { phrase: { text: 'الْأَحَد، الِاثْنَيْن، الثُّلَاثَاء، الْأَرْبِعَاء', say: 'al-AH-had, al-ith-NAYN, ath-thu-laa-THAA-ʾ, al-ar-bi-ʿAA-ʾ', means: 'Sunday, Monday, Tuesday, Wednesday' } },
       { speak: { text: 'الْخَمِيس، الْجُمُعَة، السَّبْت', say: 'al-kha-MEES, al-JUM-ʿa, as-SABT', means: 'Thursday, Friday, Saturday' } },
       { say: 'Which days are the weekend depends on the country. In many Arab countries it is Friday and Saturday, in some Saturday and Sunday. Check where you are.' },
-      { say: 'To say “on Friday,” use يَوْم, day, in an idafa: يَوْم الْجُمُعَة. “We meet on Friday” uses the ن from lesson 1: نَلْتَقِي يَوْم الْجُمُعَة.' },
+      { say: 'To say “on Friday,” use يَوْم, day, in an idafa: يَوْم الْجُمُعَة. “We meet on Friday” uses the ن of “we” from ARAB 103: نَلْتَقِي يَوْم الْجُمُعَة.' },
       { phrase: { text: 'نَلْتَقِي يَوْم الْخَمِيس', say: 'naltaqī yawm al-khamīs · nal-TA-qee YOWM al-kha-MEES', means: 'We meet on Thursday' } },
       {
         say: 'Now the clock. السَّاعَة is the hour, a feminine word, so you say “the third,” الثَّالِثَة. Half is وَالنِّصْف, a quarter is وَالرُّبْع.',
@@ -653,7 +667,7 @@ export const LESSONS = [
               ask: 'Over a door she has lettered: مخرج. What is it?',
               replies: ['Entrance', 'Exit', 'Street'],
               right: 1,
-              why: 'Makhraj, from خرج, is the place of exiting: an exit. The entrance is madkhal, with د instead of ر.',
+              why: 'Makhraj, from خرج, is the place of exiting: an exit. The entrance is madkhal, from دخل, “to enter.”',
             },
             {
               do: 'Read the red board',
@@ -669,13 +683,13 @@ export const LESSONS = [
               right: 1,
               why: 'Mughlaq is closed. Its opposite is maftūḥ, open, which is what you hope to see.',
             },
-            { do: 'Set a meeting', see: 'Yasmin says “نَلْتَقِي يَوْم الْخَمِيس، السَّاعَة الثَّالِثَة مَسَاءً.” We meet Thursday at three in the afternoon. She writes “الْخَمِيس ٣:٠٠” in digits.' },
+            { do: 'Set a meeting', see: 'Yasmin says “نَلْتَقِي يَوْم الْخَمِيس، السَّاعَة السَّابِعَة مَسَاءً.” We meet Thursday at seven in the evening. She writes “الْخَمِيس ٧:٠٠” in digits.' },
             {
               do: 'Check the plan',
               ask: 'Which day and time did she say?',
-              replies: ['Tuesday, 3 a.m.', 'Thursday, 5 p.m.', 'Thursday, 3 p.m.'],
+              replies: ['Tuesday, 7 p.m.', 'Thursday, 7 a.m.', 'Thursday, 7 p.m.'],
               right: 2,
-              why: 'Al-khamīs is Thursday, ath-thālitha is the third hour, and masāʾan is the evening, so three in the afternoon.',
+              why: 'Al-khamīs is Thursday, as-sābiʿa is the seventh hour, and masāʾan is the evening, so seven in the evening.',
             },
           ],
           record: 'Write a plan for your next week: three days, with a clock time each, in Arabic.',
@@ -691,8 +705,8 @@ export const LESSONS = [
           why: 'Ath-thāmina is “the eighth” hour, and ṣabāḥan is the morning, so eight a.m. Fī is “at.”',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “Friday.”', accept: ['الجمعة', 'جمعة', 'al-jumʿa', 'al-jumua', 'al-jum3a', 'al-juma', 'al juma', 'jumʿa', 'jumua'], hint: 'al-jum… the day of the gathering' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Where is the exit?”', accept: ['أين المخرج', 'ayna l-makhraj', 'ayna al-makhraj', 'ayn al-makhraj', 'ayna almakhraj', 'ayn almakhraj'], hint: 'ayna + the exit' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Friday.”', accept: [...arabic('الجمعة', 'جمعة', 'يوم الجمعة'), ...roman('{al-|}jum{u|}ʿa{h|}')], hint: 'al-jum… the day of the gathering' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Where is the exit?”', accept: [...arabic('أين المخرج'), ...roman('{ay|ai}n{a|} {al-|l-}makhraj')], hint: 'ayna + the exit' } },
       { pause: PAUSE },
       {
         note: {
@@ -744,7 +758,7 @@ export const EXAM = [
     why: 'Fī is “in.” عَلَى would put the key on top of the bag, and the others put it next to or in front of it.',
   },
   {
-    ask: 'Someone asks “أَيْن الْمَكْتَبَة؟” Which answer is right for “It is there”?',
+    ask: 'Someone asks “أَيْنَ الْمَكْتَبَة؟” Which answer is right for “It is there”?',
     replies: ['هِيَ هُنَاك', 'هُوَ هُنَاك', 'هُوَ هُنَا', 'أَنَا هُنَاك'],
     right: 0,
     why: 'مَكْتَبَة is feminine, so hiya hunāk. Huwa would be for a masculine thing, hunā is “here,” and anā is “I.”',
@@ -762,14 +776,14 @@ export const EXAM = [
     why: 'The ال on the second noun makes the whole phrase definite. With no ال on either noun, it is “a train station.”',
   },
   {
-    ask: 'A man tells you: “اِنْعَطِف يَمِينًا ثُمَّ اِذْهَب مُسْتَقِيم.” What do you do first?',
+    ask: 'A man tells you: “اِنْعَطِف يَمِينًا ثُمَّ اِذْهَب مُسْتَقِيمًا.” What do you do first?',
     replies: ['Go straight', 'Turn left', 'Turn right', 'Stop'],
     right: 2,
     why: 'Yamīnan is “to the right,” and thumma, “then,” says that going straight comes second.',
   },
   {
     ask: 'In a taxi, you want to know the price to the airport. Which question is right?',
-    replies: ['أَيْن إِلَى الْمَطَار؟', 'هَلْ عِنْدِي الْمَطَار؟', 'بِكَمْ إِلَى الْمَطَار؟', 'مَمْنُوع الْمَطَار'],
+    replies: ['أَيْنَ إِلَى الْمَطَار؟', 'هَلْ عِنْدِي الْمَطَار؟', 'بِكَمْ إِلَى الْمَطَار؟', 'مَمْنُوع الْمَطَار'],
     right: 2,
     why: 'Bikam is “for how much” and ilā is “to”: bikam ilā l-maṭār? The others ask where, whether you have it, or say it is forbidden.',
   },

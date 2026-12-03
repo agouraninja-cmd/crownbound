@@ -97,6 +97,7 @@ export const LESSONS = [
         },
       },
       { say: 'Three rules. Exactly 100 is cem, and 101 to 199 is cento. An e joins the pieces: duzentos e cinquenta is 250. And mil never changes: dois mil.' },
+      { say: 'After mil, an e comes only before a round hundred: mil e duzentos for 1.200, but mil duzentos e cinquenta for 1.250.' },
       { phrase: { text: 'duzentos e cinquenta reais', say: 'doo-ZEN-toos ee seen-KWEN-tuh heh-AYSS', means: 'two hundred fifty reais' } },
       { say: 'From 200 up, the hundreds agree with what they count: duzentos reais, but duzentas laranjas. Remember laranja is feminine.' },
       { speak: { text: 'quinhentos e vinte', say: 'keen-YEN-toos ee VEEN-chee', means: 'five hundred twenty' } },
@@ -188,7 +189,7 @@ export const LESSONS = [
       { speak: { text: 'Aceita Pix?', say: 'ah-SAY-tuh PEEKS', means: 'Do you take Pix?' } },
       { speak: { text: 'Quanto fica tudo?', say: 'KWAN-too FEE-kuh TOO-doo', means: 'How much is it all?' } },
       { say: 'If the price is high, a polite way is: Está caro! Then ask, Tem desconto? Do you have a discount? Many sellers will lower it a little.' },
-      { translate: { ask: 'Write in Portuguese: How much is the pineapple?', accept: ['quanto custa o abacaxi', 'quanto é o abacaxi', 'quanto custa um abacaxi'], hint: 'Quanto … o abacaxi?' } },
+      { translate: { ask: 'Write in Portuguese: How much is the pineapple?', accept: ['quanto custa o abacaxi', 'quanto é o abacaxi', 'quanto custa um abacaxi', 'quanto é um abacaxi'], hint: 'Quanto … o abacaxi?' } },
       { translate: { ask: 'Write in Portuguese: two hundred reais', accept: ['duzentos reais', 'duzentos reais.'], hint: 'duzentos …' } },
       {
         listen: {
@@ -270,7 +271,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Oi, tudo bem? You can buy a pineapple now. Today you find the market in the first place, and the bank, the pharmacy and the bus station, too.',
+        say: 'Oi, tudo bem? You can buy a pineapple now. Today you learn to find the market, the bank, the pharmacy and the bus station.',
         board: {
           title: 'PORT 103 · Lesson 2: Onde fica…?',
           lines: [
@@ -383,12 +384,12 @@ export const LESSONS = [
           after: 'Directions are always the same few pieces: a distance, a turn, a landmark. Listen for those three.',
         },
       },
-      { say: 'Streets have names and buildings have numbers: na Rua das Flores, no número cento e vinte. Your new hundreds help here, too.' },
+      { say: 'Streets have names and buildings have numbers: na Rua das Flores (das is de + as), no número cento e vinte. Your new hundreds help here.' },
       { say: 'Two more questions help a lot: É longe? Is it far? And Dá para ir a pé? Can you walk it? The answer is often: Fica a cinco minutos a pé.' },
       { phrase: { text: 'Dá para ir a pé?', say: 'DAH PAH-ruh EER ah PEH', means: 'Can you walk there?' } },
       { speak: { text: 'Onde fica o banheiro?', say: 'OHN-jee FEE-kuh oo bah-NYAY-roo', means: 'Where is the bathroom?' } },
       { translate: { ask: 'Write in Portuguese: Where is the pharmacy?', accept: ['onde fica a farmácia', 'onde é a farmácia'], hint: 'Onde … a farmácia?' } },
-      { translate: { ask: 'Write in Portuguese: Turn left.', accept: ['vire à esquerda', 'vire a esquerda', 'vira à esquerda', 'vira a esquerda'], hint: 'Vire … esquerda.' } },
+      { translate: { ask: 'Write in Portuguese: Turn left.', accept: ['vire à esquerda', 'vire a esquerda', 'vira à esquerda', 'vira a esquerda', 'vire para a esquerda', 'vire pra esquerda', 'vira pra esquerda', 'dobre à esquerda', 'dobre a esquerda'], hint: 'Vire … esquerda.' } },
       {
         listen: {
           text: 'A padaria fica atrás da igreja.',
@@ -419,7 +420,7 @@ export const LESSONS = [
       { term: 'perto de', means: 'near', say: 'PEHR-too jee' },
       { term: 'longe de', means: 'far from', say: 'LOHN-zhee jee' },
       { term: 'ao lado de', means: 'beside', say: 'OW LAH-doo jee' },
-      { term: 'atrás de', means: 'behind', say: 'ah-TRAHSS jee' },
+      { term: 'atrás de', means: 'behind', say: 'ah-TRYSS jee' },
       { term: 'à direita', means: 'to the right', say: 'ah jee-RAY-tuh' },
       { term: 'à esquerda', means: 'to the left', say: 'ah ees-KEHR-duh' },
       { term: 'siga em frente', means: 'go straight ahead', say: 'SEE-guh ayn FREN-chee' },
@@ -578,7 +579,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Invitations. Vamos plus a verb, said with a question rise, means shall we. A yes is Vamos, sim, or Combinado, deal. A no is polite, never blunt.',
+        say: 'Invitations. Vamos plus a verb or place, said with a question rise, means shall we. A yes is Vamos, sim, or Combinado, deal. A no is usually softened.',
         board: {
           title: 'Convites',
           lines: [
@@ -592,7 +593,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Vamos ao cinema?', say: 'VAH-moos ow see-NEH-muh', means: 'Shall we go to the movies?' } },
       { phrase: { text: 'Que pena! Eu tenho um compromisso.', say: 'kee PEH-nuh EH-oo TEN-yoo oom kohn-proh-MEE-soo', means: 'What a pity! I have another commitment.' } },
-      { say: 'Notice Não vou, não. Brazilians often repeat the não at the end for a firm no, and Vou, sim for a firm yes. It is friendly, not rude.' },
+      { say: 'Notice Não vou, não. Brazilians often repeat the não after a no, and the sim after a yes: Vou, sim. It is clear and friendly, not rude.' },
       { speak: { text: 'Vamos à praia no sábado?', say: 'VAH-moos ah PRY-uh noo SAH-bah-doo', means: 'Shall we go to the beach on Saturday?' } },
       { translate: { ask: 'Write in Portuguese: I am going to study tomorrow.', accept: ['eu vou estudar amanhã', 'vou estudar amanhã', 'amanhã eu vou estudar', 'amanhã vou estudar'], hint: 'Eu vou … amanhã.' } },
       { translate: { ask: 'Write in Portuguese: Shall we eat?', accept: ['vamos comer', 'vamos almoçar', 'vamos jantar'], hint: 'Vamos …?' } },
@@ -631,14 +632,14 @@ export const LESSONS = [
     words: [
       { term: 'eu vou', means: 'I go; I am going', say: 'EH-oo VOH' },
       { term: 'você vai', means: 'you go; you are going', say: 'voh-SEH VY' },
-      { term: 'nós vamos', means: 'we go; let’s go', say: 'nohs VAH-moos' },
+      { term: 'nós vamos', means: 'we go; let’s go', say: 'NAWSS VAH-moos' },
       { term: 'eles vão', means: 'they go', say: 'EH-leess VOW' },
       { term: 'viajar', means: 'to travel', say: 'vee-ah-ZHAR' },
       { term: 'visitar', means: 'to visit', say: 'vee-zee-TAR' },
       { term: 'a viagem', means: 'the trip', say: 'ah vee-AH-zhayn' },
       { term: 'o fim de semana', means: 'the weekend', say: 'oo FEEM jee seh-MAH-nuh' },
       { term: 'que dia é hoje?', means: 'what is the date today?', say: 'kee JEE-uh EH OH-zhee' },
-      { term: 'março / julho', means: 'March / July', say: 'MAR-soo / ZHOOL-yoo' },
+      { term: 'março / julho', means: 'March / July', say: 'MAR-soo / ZHOO-lyoo' },
       { term: 'dezembro', means: 'December', say: 'deh-ZEN-broo' },
       { term: 'vamos', means: 'let’s…; shall we…?', say: 'VAH-moos' },
       { term: 'combinado', means: 'deal; agreed', say: 'kohm-bee-NAH-doo' },
@@ -675,7 +676,7 @@ export const LESSONS = [
       },
       { say: 'All three work the same way: the verb, then a second verb in its infinitive, just like vou viajar. Quero comer. Posso entrar? Tenho que estudar.' },
       {
-        say: 'First querer. It is irregular in the eu form, quero, and then it follows a regular pattern.',
+        say: 'First querer. It works like comer, with one twist: for você, ele and ela it is quer, not quere.',
         board: {
           title: 'Querer = to want',
           lines: [
@@ -705,7 +706,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Posso pagar com cartão?', say: 'PAW-soo pah-GAR koh kar-TOW (nasal)', means: 'Can I pay by card?' } },
-      { say: 'Pode is also how you ask a favor: Pode repetir? Can you repeat that? Pode falar mais devagar? Can you speak more slowly? Learners use these every day.' },
+      { say: 'Pode also asks a favor: Pode repetir? Can you repeat that? Pode me ajudar? Can you help me? Pode falar mais devagar? Slower, please. Use them daily.' },
       { phrase: { text: 'Pode falar mais devagar, por favor?', say: 'PAW-jee fah-LAR MYSS deh-vah-GAR poor fah-VOR', means: 'Can you speak more slowly, please?' } },
       { speak: { text: 'Pode repetir, por favor?', say: 'PAW-jee heh-peh-CHEER poor fah-VOR', means: 'Can you repeat that, please?' } },
       {
@@ -729,7 +730,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ter que is the everyday way to say must. You will also see ter de, which means the same. And for we, a gente tem que works too.' },
+      { say: 'Ter que is the everyday way to say must (ter de means the same). Careful: tem is você, ele, ela; têm, with the accent, is vocês and eles.' },
       { phrase: { text: 'Tenho que trabalhar amanhã.', say: 'TEN-yoo kee trah-bah-LYAR ah-mah-NYUH', means: 'I have to work tomorrow.' } },
       { say: 'Precisar is a close cousin: preciso estudar means I need to study, and preciso de um quarto means I need a room. It is a regular -ar verb, like falar.' },
       {
@@ -745,7 +746,7 @@ export const LESSONS = [
           ],
         },
       },
-      { speak: { text: 'Quero ir, mas não posso.', say: 'KEH-roo EER MAHS NOW PAW-soo', means: 'I want to go, but I can’t.' } },
+      { speak: { text: 'Quero ir, mas não posso.', say: 'KEH-roo EER MAHS NOW (nasal) PAW-soo', means: 'I want to go, but I can’t.' } },
       {
         check: {
           ask: 'Which sentence means “We have to leave at seven”?',
@@ -773,7 +774,7 @@ export const LESSONS = [
               ask: 'How do you ask “May I leave my suitcase here?” (a mala is suitcase)',
               replies: ['Posso deixar a mala aqui?', 'Eu tenho que deixar a mala aqui?', 'Eu queria posso a mala?'],
               right: 0,
-              why: 'Posso plus an infinitive asks permission: posso deixar. The others do not ask a question or do not make sense.',
+              why: 'Posso plus an infinitive asks permission: posso deixar. Tenho que deixar would ask whether you must leave it.',
             },
             { do: 'Hear his answer', see: 'He nods: “Pode, sim. Pode deixar ali, ao lado da porta.” He points. You can leave it by the door.' },
             {
@@ -788,8 +789,8 @@ export const LESSONS = [
           after: 'Quero, posso, tenho que. With those three and an infinitive you can say a surprising amount.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: I want a juice, please.', accept: ['eu quero um suco, por favor', 'quero um suco por favor', 'eu quero um suco por favor', 'por favor, eu quero um suco'], hint: 'Eu … um suco' } },
-      { translate: { ask: 'Write in Portuguese: I have to study tomorrow.', accept: ['eu tenho que estudar amanhã', 'tenho que estudar amanhã', 'amanhã eu tenho que estudar', 'amanhã tenho que estudar'], hint: 'Tenho … estudar …' } },
+      { translate: { ask: 'Write in Portuguese: I want a juice, please.', accept: ['eu quero um suco, por favor', 'quero um suco, por favor', 'quero um suco por favor', 'eu quero um suco por favor', 'por favor, eu quero um suco', 'eu queria um suco, por favor', 'queria um suco, por favor', 'eu queria um suco por favor', 'queria um suco por favor'], hint: 'Eu … um suco' } },
+      { translate: { ask: 'Write in Portuguese: I have to study tomorrow.', accept: ['eu tenho que estudar amanhã', 'tenho que estudar amanhã', 'eu tenho de estudar amanhã', 'tenho de estudar amanhã', 'amanhã eu tenho que estudar', 'amanhã tenho que estudar'], hint: 'Tenho … estudar …' } },
       {
         listen: {
           text: 'Você pode falar mais devagar?',
@@ -821,7 +822,7 @@ export const LESSONS = [
       { term: 'eu posso', means: 'I can; may I', say: 'EH-oo PAW-soo' },
       { term: 'você pode', means: 'you can; can you?', say: 'voh-SEH PAW-jee' },
       { term: 'eu tenho que', means: 'I have to', say: 'EH-oo TEN-yoo kee' },
-      { term: 'nós temos que', means: 'we have to', say: 'nohs TAY-moos kee' },
+      { term: 'nós temos que', means: 'we have to', say: 'NAWSS TAY-moos kee' },
       { term: 'eu preciso', means: 'I need', say: 'EH-oo preh-SEE-zoo' },
       { term: 'pode repetir?', means: 'can you repeat?', say: 'PAW-jee heh-peh-CHEER' },
       { term: 'mais devagar', means: 'more slowly', say: 'MYSS deh-vah-GAR' },
