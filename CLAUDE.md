@@ -4053,7 +4053,10 @@ headlessly; everything else covered by the regression suite below.
   server.js) → the server → a fake Anthropic — passed: the preflight accepted, the deed named, the
   server's key the one sent upstream, no console errors. NOT LIVE until the Render service exists with the key (see Session
   notes): until then the game falls back as it does offline. Never tried against the real API or
-  a real Render deploy from here. Details: "The Sage's House" under Noted decisions.
+  a real Render deploy from here. Merged with `main` (The Settings, A Deed's Time): the key box
+  came out of the settings too and the deed lock's line goes through the server; `ai-check` (34),
+  `sage`, `settings`, `lock` and `voices` pass on the merge (cloud container, `SMOKE_WAIT=load`,
+  one at a time). Details: "The Sage's House" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
