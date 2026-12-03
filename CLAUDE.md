@@ -4201,7 +4201,15 @@ headlessly; everything else covered by the regression suite below.
   roadside.js; ride mode (player.js) and the RIDE layer (playerAnim.js); horse gaits (horse.js);
   `sfx.hoof`; the test world's `tp road | hollin | dealer | signpost | horse`. How to Play and
   CROWNBOUND-Guide.docx (rebuilt) tell of it. `edge` rewritten, new `ride`; `university` and `cart`
-  moved to the one world. RESULTS. Details: "The East Road" under Noted decisions.
+  moved to the one world. The whole suite passes — all 44 scenarios, one at a time, nothing else
+  running (cloud container, headless Chromium, `SMOKE_WAIT=load`). `combat` first failed on its
+  stamina check, which still expected 230 from before the pool was doubled (it fails on `main` too);
+  it now reads the cap from config and passes. `ride`: 237 paces galloped to Hollin Cross in 19 s
+  at a top speed of 14.0, the toll 14.2 against a walker's 14.1, the hooves and the saddle seen to
+  move. `node scripts/bench/gait-node.mjs`: no hoof slides at any steady speed. The Hollin bench
+  (rewritten to build the whole world): no errors, 34 draw calls over the town. Not yet seen on the
+  owner's screen; the hoofbeats are untested by ear, and how the riding feels wants his hand.
+  Details: "The East Road" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -4226,7 +4234,8 @@ headlessly; everything else covered by the regression suite below.
   `node scripts/bench/slate.mjs`); the campus bench (port 5183, `node scripts/bench/campus.mjs
   [view…]` → scripts/bench/campus-<view>.png; `node scripts/bench/campus-node.mjs` walks the whole
   campus in plain node — run it after moving anything on the campus); Hollin Cross's (port 5182,
-  `node scripts/bench/hollin.mjs`); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
+  `node scripts/bench/hollin.mjs` — since The East Road it builds the whole world and looks at the
+  town where it lies); the swim bench (`node scripts/bench/swim.mjs`, vite on 5191);
   the library's (`node scripts/bench/library.mjs`, vite on 5195); the library's sheets (`node
   scripts/bench/libui.mjs`, vite on 5197; and `node scripts/bench/libui.node.mjs`, plain node). In a
   cloud container the browser is `SMOKE_BROWSER=/opt/pw-browsers/chromium`.
