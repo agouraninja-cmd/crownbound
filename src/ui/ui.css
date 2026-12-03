@@ -481,7 +481,7 @@ body.abed #vignette {
   opacity: 0.85;
 }
 
-input[type='text'], input[type='number'], input[type='password'], textarea {
+input[type='text'], input[type='number'], input[type='password'], input[type='email'], textarea {
   font-family: inherit;
   font-size: 16px;
   color: var(--ink);
@@ -2048,6 +2048,30 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 
 /* the Tome's Scribe: put the vow in the copy, or leave it out */
 .scribe-vow { display: flex; gap: 8px; align-items: center; font-size: 15px; margin: 4px 0; }
+
+/* ---------- Your Account (the settings; src/ui/account.js) ---------- */
+[data-account] a { color: var(--wax); text-underline-offset: 2px; } /* (ink, not a browser's blue) */
+.acct-tabs { margin: 8px 0; }
+.acct-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.acct-form input { flex: 1 1 200px; min-width: 0; }
+.acct-note { min-height: 1.2em; margin: 4px 0; }
+.acct-note.on { color: var(--wax); font-style: normal; }
+.acct-recovery { border: 1px solid var(--parchment-edge); background: rgba(255, 248, 220, 0.45); border-radius: 3px; padding: 10px 14px; }
+.acct-code {
+  font: 600 22px/1.3 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif; /* (IM Fell's 1 and I are too alike for a code) */
+  letter-spacing: 2px;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+  margin: 10px 0;
+}
+.acct-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.acct-save { border: 1px solid var(--parchment-edge); background: rgba(255, 248, 220, 0.4); border-radius: 3px; padding: 8px 12px 12px; }
+.acct-save h3 { margin: 0 0 4px; font-variant: small-caps; letter-spacing: 1px; font-size: 16px; }
+.acct-save p { margin: 2px 0 8px; }
+button.danger { border-color: var(--wax); color: var(--wax); }
+button.danger:hover:not(:disabled) { background: var(--wax); color: var(--parchment); }
+@media (max-width: 620px) { .acct-pair { grid-template-columns: 1fr; } }
 
 @media (prefers-reduced-motion: reduce) {
   .vow-breath-flame, .candle-icon::before { animation: none; }

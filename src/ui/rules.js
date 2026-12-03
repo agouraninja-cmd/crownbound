@@ -352,6 +352,24 @@ export function rulesHtml() {
       the Quest Board as a deed of Wisdom, the same as any other.</p>
     </div>
     <div class="sheet-section">
+      <h2>Your Account &amp; Your Phone</h2>
+      <p class="muted">Without an account your save lives in this browser alone. Make one under <i>Your Account</i>
+      in these settings — an email and a password, and it is free — and the save is kept on the game&#8217;s server
+      too: sign in on another computer and carry on where you left off. When you make it you are shown a
+      <b>recovery code</b>. Write it down: the game sends no email, so that code is the only way back in if you
+      forget your password.</p>
+      <p class="muted">The <b>Quest Board app</b> is the board on your phone, on that same account. Open it in
+      Safari, tap Share, then &#8220;Add to Home Screen&#8221;, and sign in. Set deeds for today and the
+      ${CONFIG.quests.calendarDays - 1} days after it, move them, name their virtue, mark them done, settle what was
+      left undone, post the bounty and the campaign, and move the Epic along. Whatever you do there is done in the
+      game within half a minute, by the same rules: a deed marked done on your phone pays the same XP and coins,
+      feeds the fire, and lifts the lock on its time. The phone pays nothing of its own — it is only another door
+      to the same board.</p>
+      <p class="muted">If two places have each changed the save while apart, nothing is blended behind your back:
+      the settings show you the two and you choose which to keep. Your vow is never sent to your account unless
+      you tick the box for it.</p>
+    </div>
+    <div class="sheet-section">
       <h2>A Day Well Lived</h2>
       <p class="muted">Get up before ${SL.wakeByHour} and collect the dawn bonus. Post the daily. Go live —
       the deed happens out there, not in here. In the evening, mark it done and name its virtue.

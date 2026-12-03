@@ -19,7 +19,9 @@ import { RAIL } from './scene/hollinLand.js';
 import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
-import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
+import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen, redrawOpenPanel } from './ui/panels.js';
+import { startGameSync, gateTook, status as accountStatus, sync as accountSync } from './account/sync.js';
+import { describeOp } from './account/ops.js';
 import { initMirror } from './state/mirror.js';
 import { judgeDeed, estimateCents } from './ai/sage.js';
 import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
@@ -2454,7 +2456,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue }, account: { status: accountStatus, sync: accountSync } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -2653,11 +2655,50 @@ initLock({
     askNotify().then(redrawLock);
   },
 });
-setInterval(checkDeedTime, CONFIG.lock.every * 1000);
+setInterval(() => {
+  checkDeedTime();
+  // locked, and signed in to an account: the deed may be marked done on his phone at any moment,
+  // so the account is asked now and not at its half-minute (sync does nothing when signed out)
+  if (deedLock) accountSync();
+}, CONFIG.lock.every * 1000);
 document.addEventListener('visibilitychange', () => !document.hidden && checkDeedTime());
 onChange((reason) => {
   if (reason === 'quests' && deedLock) checkDeedTime(); // done (or moved) at the board: lift at once
 });
+
+// ---------- the account (The Pocket Board) ----------
+// A player signed in (the settings, "Your Account") has his save kept on the
+// game's server too, and his phone's Quest Board works on that same save
+// (src/account/sync.js). A deed set or done on the phone is done over here by
+// the game's own rules, so everything that listens — the HUD, the fire, the lock
+// on a deed's time — answers of itself; this only tells him of it.
+startGameSync({
+  onRemoteOp(op, res) {
+    if (!res.ok || res.same) return; // already so here, or it could not be: nothing to tell
+    toast(`From your phone: ${describeOp(op)}.`, '');
+    const paid = res.result;
+    if (paid?.gains) {
+      // a deed, a bounty or a campaign done: its reward, told as the board tells it
+      toast(`${paid.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ')} · +${paid.coins} coins`, 'gold');
+      sfx.questDone();
+      for (const g of paid.gains) for (const lvl of g.levelUps) {
+        toast(`${STAT_NAMES[g.stat]} rises to level ${lvl}!`, 'gold');
+        sfx.levelUp();
+      }
+    }
+    redrawOpenPanel();
+  },
+  onReload(why) {
+    toast(why === 'day' ? 'A new day has begun. Loading it…' : 'Your account holds a newer save. Loading it…', 'gold');
+  },
+  onConflict() {
+    toast('Your account holds a different save from this browser’s. Press Esc and choose which to keep, under Your Account.', 'grim');
+  },
+  onSignedOut() {
+    toast('You have been signed out of your account. Sign in again in the settings (Esc).', 'grim');
+  },
+});
+if (gateTook()) toast('Your save was brought up to date from your account.', 'gold');
 
 // Shed pixels before frames: a machine that holds under ~45fps for two
 // straight seconds is asked to draw at a lower pixel ratio (never below 1).

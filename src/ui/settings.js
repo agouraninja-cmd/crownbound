@@ -2,6 +2,7 @@
 // is thy character. The realm waits while they are open, as under any panel.
 //   Return to the game · The Reins (how the camera answers) · The Keys (a fold)
 //   · How to Play (a fold: the rules of the realm, once the Village Charter)
+//   · Your Account (the save kept on the game's server, and on the phone: ui/account.js)
 //   · The Sage (what he costs; nothing to set up) · The Scribe (a copy of the save) · The Proving Ground
 // The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
@@ -13,6 +14,7 @@ import { todayStr } from '../state/dates.js';
 import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
 import { spentToday } from '../ai/voices.js';
 import { keysHtml, rulesHtml } from './rules.js';
+import { accountHtml, bindAccount, resetAccount } from './account.js';
 import { toast } from './toasts.js';
 
 let body = null;
@@ -54,6 +56,7 @@ export function resetSettings() {
   openFolds.clear();
   pendingImport = null;
   copyVow = false;
+  resetAccount();
 }
 
 export function renderSettings(el, onResume) {
@@ -81,6 +84,7 @@ function draw() {
       ${fold('keys', 'The Keys', 'what each one does', keysHtml())}
       ${fold('rules', 'How to Play', 'the rules of the realm', `<div class="set-rules" data-rules>${rulesHtml()}</div>`)}
     </div>
+    ${accountHtml()}
     <div class="sheet-section">
       <h2>The Sage <span class="sub">names each deed&#8217;s virtue</span></h2>
       <p class="muted" data-sage-line>${
@@ -96,7 +100,7 @@ function draw() {
     </div>
     <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>
-      <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
+      <p class="muted">A copy of your save as a file, to keep or to carry by hand. (With an account, above, your save is kept for you as well.)</p>
       ${
         getVow() && !pendingImport
           ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
@@ -134,6 +138,7 @@ function draw() {
 
 function bind() {
   body.querySelector('[data-resume]').addEventListener('click', () => resume());
+  bindAccount(body, draw);
 
   // a fold stays as he left it while the settings are open, whatever is redrawn
   for (const d of body.querySelectorAll('[data-fold]')) {

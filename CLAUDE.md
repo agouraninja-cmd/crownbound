@@ -19,13 +19,22 @@ happens the moment the character reaches King** (70 total virtue levels).
   CompNinja's does, so no player gives one. The Sage, the Chronicler, the folk's free talk and
   the professors all go through it. Models + tuning in CONFIG.sage / chronicler / voices /
   teacher; the server's address in CONFIG.ai.
-- One small server (server.js + server/aiproxy.js): plain Node 18+, no npm packages, on Render
-  (render.yaml). It serves only the AI; the game itself is the static build on GitHub Pages.
+- One small server (server.js + server/aiproxy.js + server/accounts.js): plain Node 18+, no npm
+  packages, on Render (render.yaml). It serves the AI and, since The Pocket Board (2026-12-03),
+  the players' accounts — each account's save kept in an Upstash Redis database over its REST API
+  (server/store.js). The game itself is the static build on GitHub Pages.
+- The phone's Quest Board (app/, src/app/) is a second page of the same build, served beside the
+  game at /crownbound/app/: a mobile web app ("Add to Home Screen") on the player's account, with
+  no rules of its own — every change goes through state.js. ios/ wraps that same page as a native
+  iPhone app (Capacitor 8, Swift Package Manager; built with Xcode on a Mac — see Session notes).
 - All art is procedural low-poly geometry, flat-shaded, warm earth tones under a painterly sky.
   No model files and no image files — the few textures are drawn on a canvas at load: a soft
   round dot (sprites.js), the sun's disc and the moon's face (sky.js). Pictures in the UI
   (the Map, the shop's wares) are SVG built in code.
 - UI is DOM overlay (HTML/CSS), parchment-and-ink styling, font: IM Fell English (Google Fonts, serif fallback).
+- An account is optional and adds a copy, never a second truth: the browser's save is still what the
+  game loads and writes; signed in, sync.js keeps the account's copy level with it (see "The Pocket
+  Board"). Who is signed in lives in its own localStorage slot, outside the save.
 - Persistence: localStorage key `crownbound_save`, `saveVersion: 14`, migration hook in `state.js`
   (v1→v2 adds the monthly campaign; v2→v3 adds sleep tracking; v3→v4 the sleep ledger log;
   v4→v5 the chapman's shop; v5→v6 the earned Coronation — drops the epic deadline;
@@ -42,10 +51,17 @@ happens the moment the character reaches King** (70 total virtue levels).
 
 ## File structure
 ```
-index.html            DOM skeleton: canvas mount, HUD, panels
-server.js             the game's one server (npm start): a .env loader and Node's http, serving server/aiproxy.js — holds ANTHROPIC_API_KEY (the Sage's House)
+index.html            DOM skeleton: canvas mount, HUD, panels (its one script is src/boot.js)
+app/index.html        the phone's Quest Board page (The Pocket Board): `<html data-crownbound="board">`, its Home Screen meta tags, #app / #sheet / #notes; built to dist/app/ beside the game
+public/app/           the phone board's own static files, served at app/: manifest.webmanifest, sw.js (keeps the app's own files for when there is no network — its folder and the build's assets only, never the game's page or the server), icon-180 / 192 / 512.png (drawn by scripts/make-icons.mjs)
+vite.app.config.js    the board built BY ITSELF for the iPhone app (root app/, public public/app/, out dist-app/); vite.config.js builds both pages for the web
+capacitor.config.json + ios/  the iPhone app: Capacitor 8 wrapping dist-app/ — ios/App/App.xcodeproj (Swift Package Manager, iOS 15+), Info.plist (portrait, light status bar), the AppIcon and launch picture drawn by make-icons. ios/App/App/public and the copied config are NOT committed: `npm run ios` fills them
+server.js             the game's one server (npm start): a .env loader and Node's http, serving server/accounts.js and server/aiproxy.js — holds ANTHROPIC_API_KEY (the Sage's House) and the accounts' store
+server/accounts.js    the accounts (The Pocket Board): /api/account/ signup · login · logout · me · recover · password · delete · save (GET ?since=N, PUT { base, save, device, tx?, ops? }) — scrypt passwords, bearer tokens (only their sha256 kept; 180 days), a recovery code shown once, the save kept by its revision with a short log of the changes since, a visitor's limits; every refusal `{ error: { code, message } }`
+server/store.js       where the accounts are kept: memoryStore, fileStore (ACCOUNT_DATA_DIR), upstashStore (UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN); storeFromEnv picks one
 server/aiproxy.js     the Sage's House: POST /api/ai/v1/messages passed to Anthropic under the server's key, only as the game asks (CORS origins, the config's models and max_tokens, text only, no tools/stream), within a day's budget, a visitor's day and a visitor's minute; /healthz; / → the game
 render.yaml           the Render Blueprint for server.js (the service crownbound-sage; the key entered in Render)
+src/boot.js           the page's first script: proving.js, then — signed in to an account — the account asked for a newer save (sync.js bootGate, CONFIG.account.gateMs at most), then main.js
 src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
@@ -113,6 +129,10 @@ src/folk/chat.js      free talk on a friend's visit ("Talk about something else�
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
+src/account/api.js    the game's line to the accounts: api(method, path, { token, body }), AccountError (the server's own code, or 'network' / 'timeout'), wordsFor(err) — a refusal in the player's words
+src/account/session.js  who is signed in on this device, in a localStorage slot OUTSIDE the save (`crownbound_account`; the board's own, `crownbound_board_account`): token, user, rev, hash, created, vow, conflict, queue, inflight; deviceName()
+src/account/ops.js    the board's deeds as data (deed.add / when / virtues / done / remove, weekly|monthly.set / done / remove, epic.text / progress, undone.settle): applyOp(op) does one through state.js, refOf names a deed, describeOp / whyNot say it in words
+src/account/sync.js   the save kept in step with the account: signUp / signIn / recover / signOut / deleteAccount / setVowKept, a first sign-in's reconcile, sync() for the game (its whole save sent; the phone's ops done over live; a newer save taken and the page reloaded; the choice between two saves — choice / choose), bootGate, startGameSync; for the board run(op) / flush() / startBoardSync (a queue of ops, retried without doing one twice); status / onStatus
 src/ai/line.js        the game's line to its server: aiReady() (a server, not resting, not switched off), aiClient() (the SDK pointed at CONFIG.ai.server/api/ai), noteTrouble() (a 429 / 502 / 503 rests the AI a while); clears an old Tome key from the browser
 src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); the last cost kept outside the save
 src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, through the game's server; run once after boot
@@ -125,7 +145,9 @@ src/ui/damage.js      damage numbers: a blow's damage thrown up over the dummy, 
 src/ui/panels.js      Quest Board (its daily deeds on a calendar: days, hours, coloured boxes), Character Sheet, Sleep Ledger, Shop, Weapon Rack, Chest panel UIs; opens/closes every panel; Esc (shuts what is open, else opens the settings)
 src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swearing it, the last seven days, a slip looked at, the candle while it burns (breathing, what came before, where, what instead), if-then plans, the pattern, sleep and coin side by side, the vow itself
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
-src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door
+src/ui/settings.js    the Settings panel (Esc): Return to the game, the Reins (camera feel), the Keys and How to Play (folds), Your Account, the Sage (what he costs — no key since The Sage's House), the Scribe (save copy), the Proving Ground's door
+src/ui/account.js     "Your Account" in the settings: create / sign in / forgot (the recovery code), the code shown once, the choice between two saves, the vow's tick box, sign out, delete; boardUrl() — the phone's board, beside the game
+src/app/main.js       the phone's Quest Board (+ app.css): the door (sign in / create / forgot), the head (name, rank, fire, coins, the road to the next rank), the strip of days and the day's deeds as cards, "Now", Left Undone, the sheets (set a deed, a deed opened, claim, make smaller, the Epic, delete the account), the Quests and Account tabs; every change is one of ops.js's, through sync.js run()
 src/ui/rules.js       How to Play (rulesHtml) and the keys (keysHtml), shown in the settings: the in-game rule sheet that was the Village Charter, numbers rendered live from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
 src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
@@ -145,6 +167,9 @@ src/ai/teacher.js     the professors' answers: askTeacher (a question, with the 
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
 scripts/bench/counselor.node.mjs  the counselor's talk in plain node: every way through it, every line within her box, every open major to its own hall and first class, general education told to every major
+scripts/accounts-check.mjs  checks the accounts (server/accounts.js) and the three stores in plain node, behind a real http server: sign-up, sign-in, the save by its revision, the change log, every refusal, the limits, Upstash against a stand-in (`npm run accounts-check`)
+scripts/ops-check.mjs  checks the phone board's ops (src/account/ops.js) in plain node: every kind done through state.js on a save in memory, and what each answers done twice or refused (`npm run ops-check`)
+scripts/make-icons.mjs  draws the phone app's icon in code and photographs it to the PNGs a Home Screen wants (and the iOS AppIcon and launch picture, when ios/ is there) (`npm run icons`)
 scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
@@ -3113,6 +3138,123 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     stabled or named anew, riding at Highstrand, jumping on horseback, a cart or the plough drawn by
     her.
 
+- The Pocket Board (2026-12-03), the owner: "Create an IOS app for Crowboundbound task bored so you can
+  plan and mark different tasks completed from your phone connected to your actual crownbound account
+  and yes create a way for people to have a crownbound account that saves their game data." Two things:
+  accounts that keep a player's save on the game's server, and the Quest Board on the phone, on that
+  account. How was left to Claude. No rule, reward or number changed, and the save's shape is as it was
+  (no saveVersion bump): an account is a copy of the save and a way to reach it. What a future session
+  must know:
+  - Words. This file and the code call the phone's app **the board** (as against the game); what the
+    player reads says "the Quest Board app" or "your phone". "The Pocket Board" is this change's name.
+  - **The accounts** (server/accounts.js, server/store.js; server.js tries them before the Sage's House).
+    An email and a password (scrypt, N 32768), a bearer token for the device (only its sha256 is kept;
+    180 days, renewed as it is used; a password change or a recovery ends every other session), and a
+    **recovery code** — four groups of five letters, shown ONCE at sign-up and again whenever it is used
+    (a new one each time). THE SERVER SENDS NO EMAIL: there is no reset link, the code is the only way
+    back in, and the email is only a sign-in name. The allowed origins are the AI's own
+    (`ALLOWED_ORIGINS`), plus `capacitor://localhost` for the iPhone app. Every refusal is
+    `{ error: { code, message } }`; src/account/api.js `wordsFor` says each in the player's words.
+  - Its limits (`LIMITS`, in memory): sign-ups an address an hour and from everywhere together;
+    sign-ins and recoveries an address, an email-from-an-address, and — far looser, on purpose — an
+    email from everywhere (were that one tight, a stranger's wrong guesses would lock a player out of
+    his own account); a signed-in player's own count for changing his password or deleting; tokens
+    looked up in the store an address a minute (a made-up token is refused as "slow down", NEVER "sign
+    in again" — a player at that address must not be signed out by it — and the same one is not looked
+    up twice); a player's writes and reads a minute; and no more than two of one player's saves in
+    hand at once (twelve of everyone's). An address is the visitor whole for IPv4 and its /64 for IPv6
+    (`netOf`). A security review of the server (an agent, read-only, before this was published) found
+    six faults — the store spent by made-up tokens, memory spent by many saves at once, the lock-out
+    above, a deletion cut short leaving an account that could not write, a write whose answer was lost
+    leaving the remembered revision wrong, and limits dodged inside one IPv6 network — all put right,
+    each with its check in scripts/accounts-check.mjs. It found the things that matter most sound:
+    no way for one account to read, write or delete another's, tokens and codes kept only as hashes,
+    nothing secret in the logs.
+  - **Where they are kept.** Render's free plan has no disk that stays, so the accounts are kept in an
+    Upstash Redis database over its REST API (plain `fetch`: still no npm package on the server) — set
+    `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the Render service's Environment.
+    `ACCOUNT_DATA_DIR` keeps them in a folder instead (a host with a disk); with neither they are in
+    MEMORY and lost at every restart — the server says so loudly as it starts, and `/healthz` says
+    which (`accounts: 'upstash' | 'file' | 'memory'`). A save is kept gzipped (4 MB of text at most).
+    The server assumes it is the only instance (writes to one account are queued in the process).
+  - **The law of the sync** (src/account/sync.js — its header tells it whole). The account holds ONE
+    save and a revision number; a write names the revision it was made from and is refused (409) if
+    the account has moved on. THE GAME sends its whole save: 2.5 s after a change that matters
+    (`promptMs`), a minute after one that is only stamina (`lazyMs`), and it asks for news every 30 s
+    (`pollMs`), when the tab comes back, and as it is shut. THE BOARD never sends a save of its own
+    making: each thing done on it is an **op** (src/account/ops.js — `deed.add`, `deed.done`,
+    `weekly.set`…), done at once on its copy through state.js and sent with the save it made, the ops
+    listed beside it. A game that finds only ops since it last looked does them over LIVE through the
+    same state.js functions — so the HUD, the fire, the stamina refill, the rest card and the lock on a
+    deed's time all answer of themselves, and main.js only toasts it ("From your phone: …"). A game
+    that finds a whole save from another game: with nothing unsent of its own it takes that save and
+    reloads (the Scribe's `importSave`); with changes of its own, NOTHING IS BLENDED — he is asked
+    which to keep (the settings show the two; `status().conflict`), and nothing is sent or taken until
+    he chooses. There is no field-by-field merge anywhere, on purpose: a merge that is nearly right
+    is how a year's save is quietly spoiled.
+  - Four rules inside that law, each learned the hard way — keep them:
+    - The hour a save was last opened (`lastPlayedAt`) is left out of the mark that says "changed"
+      (`hashOf`): every load rewrites it, and two games open on one account took each other's save,
+      reloaded and sent it back without end.
+    - A game with nothing unsent that does the phone's ops over stands where the account does and
+      sends nothing back (it used to send its whole save after every phone deed).
+    - A blank or foreign save never overwrites the account's: the device remembers the `createdAt`
+      of the save it shares (`created`), and a save that is not that one (`strayed`) gives way if
+      it is blank and asks him if it is not.
+    - A game left open past midnight has not begun the new day (a day turns on a load): it reloads
+      first and does the phone's deeds then.
+  - A first sign-in (`reconcile`): the account empty → this browser's save becomes its first; the two
+    the same → linked; this browser's blank → the account's is taken (reload); the account made on the
+    PHONE and holding only the phone's deeds (every revision an op list — `deedsOnly(r, 0)`) → this
+    browser's save becomes the account's and those deeds are done over on it; otherwise the choice.
+  - `src/boot.js` is the page's script now: signed in, it asks the account before main.js loads the
+    save (`bootGate`, 3.5 s at most — a sleeping Render server is not waited for), so a second
+    computer BEGINS on the newer save instead of loading the old one and reloading. Not signed in it
+    costs nothing; the test world never asks.
+  - Outside the save, the device's own (session.js): `crownbound_account` { token, user, rev, hash,
+    created, vow, conflict } and a device name. The board's are slots of their own —
+    `crownbound_board_save`, `crownbound_board_account` — chosen by `<html data-crownbound="board">`
+    (proving.js `BOARD`), so the board opened in the very browser the game is played in is still
+    "another device" and never touches the game's save.
+  - The vow is NOT sent unless he ticks "Keep my vow in my account too" (settings; `setVowKept`): the
+    save's text is made without `vow` otherwise, and a save taken from the account never removes the
+    vow kept here. (The phone's board shows nothing of the vow either way.)
+  - **The board** (app/index.html, src/app/main.js): signed out, a door (sign in · create · forgot).
+    Signed in: his name, rank, fire and coins; today and the six days after as a strip; the day's
+    deeds as cards in their virtue's colour, a tick on each of today's; "Now" for a deed whose time
+    runs; Left Undone with its reasons and three fates; a sheet to set a deed (words, start, length,
+    place with his own places as chips, virtue — or the Sage, asked through the same server under his
+    own limit); a deed opened (move, rename its virtue, take down, Google Calendar, complete); the
+    bounty, the campaign, the Epic. It loads the save with `loadState({ sleep: false })`: the phone
+    never judges a night's sleep (the bonus is still the game's to give at its next load). It has no
+    reminders of its own — the Google Calendar link is still what reaches a phone at a deed's time.
+    It keeps a queue of ops not yet sent (and works with no network: sw.js keeps its files), sends
+    them as one write with a `tx` so a retry is never done twice, and asks for news every 20 s.
+  - THE SACRED RULE holds: the phone pays nothing of its own. A deed done there is `completeDaily`,
+    the very function the board in the game calls — the same XP, coins, streak and stamina refill.
+  - **The iPhone app** is that page, twice over. (1) As a web app: https://agouraninja-cmd.github.io/crownbound/app/
+    — Safari, Share, "Add to Home Screen": full screen, its own icon, works today with no Mac and no
+    App Store. (2) As a native app: ios/ (Capacitor 8, appId `io.github.agouraninjacmd.crownbound`),
+    which wraps dist-app/ — `npm run ios` (builds the board by itself and copies it in), then open
+    ios/App/App.xcodeproj in Xcode. It was GENERATED AND NEVER BUILT: there is no Mac here, so no
+    simulator or phone has run it. The App Store wants an Apple Developer account, a privacy policy
+    and review; none of that is done.
+  - The Proving Ground has no account (`accountsOn = !PROVING`): the settings say so there.
+  - The smoke suite: no page signs in, so none ever reaches the account server — except `account`,
+    which runs the real server in memory inside the suite and sends each page's /api/account/ calls to
+    it (`routeAccounts`); it stills each page's poll (a hidden document) so news comes only when asked.
+  - Claude's choices (the owner may revisit any): a web app wrapped by Capacitor rather than Swift
+    (one set of rules, and no Mac to write Swift on); accounts on the game's own server with Upstash
+    for storage; no email, a recovery code instead; whole saves and ops, never a merge; the choice
+    between two saves left to the player; the vow kept out unless ticked; the phone not judging sleep;
+    half-minute polling rather than a push channel; the appId; Capacitor 8 (9 wants Node 24).
+  - Not done (ask first): password reset by email (it needs a mail service and a sending address);
+    sign in with Apple or Google; notifications on the phone at a deed's time (the native app could
+    schedule them); the rest of the game on the phone (the Tome, the Treasury, the vow); the phone's
+    board for the weekly's and monthly's history; a home-screen widget; the App Store listing; the
+    account's email changed; the server on more than one instance; saves kept by version (only the
+    newest is kept, and the browser keeps the one before it, as the Scribe does).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -4311,6 +4453,45 @@ headlessly; everything else covered by the regression suite below.
   lessons-check, counselor.node.mjs, campus-node.mjs and libui.node.mjs are all good.
   Details: "The East Road" under Noted decisions.
 
+- [x] Post-v2 — "The Pocket Board" (2026-12-03), the owner: "Create an IOS app for Crowboundbound task bored
+  so you can plan and mark different tasks completed from your phone connected to your actual crownbound
+  account and yes create a way for people to have a crownbound account that saves their game data."
+  **Accounts**: under Your Account in the settings (Esc), an email and a password make an account, and the
+  save is kept on the game's server as well as in the browser — sent a couple of seconds after anything
+  that matters changes, taken by a second computer that signs in, and a load begins on the account's
+  newer save. A recovery code, shown once, is the way back in (the game sends no email). If two places
+  each changed the save while apart he is shown both and chooses; nothing is blended. The vow is left
+  out unless ticked. Sign out and delete are there. **The phone's Quest Board**: a second page of the
+  build (https://agouraninja-cmd.github.io/crownbound/app/ — Safari, Share, Add to Home Screen) on that
+  same account: today and six days ahead, deeds set with a time, a length, a place and a virtue, moved,
+  taken down and marked done with a tick, Left Undone settled, the bounty and campaign posted and
+  claimed, the Epic moved along. What is done there is done in the game within half a minute by the
+  game's own rules — and a deed marked done on the phone lifts the game's lock on its time (asked every
+  five seconds while locked). **The iPhone app**: the same page wrapped natively (ios/, Capacitor 8) for
+  Xcode. No rule, reward or number changed; no saveVersion bump. New: server/accounts.js, server/store.js,
+  src/account/ (api, session, ops, sync), src/boot.js, src/ui/account.js, app/ + src/app/, public/app/,
+  ios/ + capacitor.config.json, vite.app.config.js, scripts/accounts-check.mjs, scripts/ops-check.mjs,
+  scripts/make-icons.mjs,
+  `CONFIG.account`. How to Play and CROWNBOUND-Guide.docx (rebuilt) tell of it.
+  Checks (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time): `npm run accounts-check`
+  (115 checks: the accounts behind a real http server and the three stores, Upstash against a stand-in),
+  `npm run ops-check` (45: every op of the phone's through state.js) and `npm run ai-check` all good. New
+  smoke scenario `account` — a game, a phone and a second computer, each a browser of its own, against the
+  real account server run in memory — passes. It failed once on its last step but one (the account deleted
+  from the phone) by a race in the scenario itself: a sync already in hand answered the scenario's own "not
+  now", and with the poll stilled nothing asked again; its helper now waits a sync in hand out, and it
+  passed twice running after. `settings`, `sage`, `lock` and the render pass on the final build; `quests`,
+  `tome`, `proving`, `intro`, `voices`, `spent`, `vow` and `rollover` passed earlier the same day, before
+  the server's last fixes and one line added to main.js (while a deed's lock is down the account is asked
+  every five seconds — `lock` and `account` cover it). A read-only security review of the server (an
+  agent) found six faults, all put right, each with its check. The board built by itself (`dist-app`) loads in headless Chromium (the door
+  shown, its service worker registered).
+  NOT LIVE, and not published from this session (it lives on PR #57): the accounts want an Upstash
+  database and its two values in Render first (Session notes), or every account is lost at the server's
+  next restart. NEVER TRIED: the iPhone project in Xcode or on a phone (no Mac here — it was generated,
+  never built), a real Upstash database, the live Render service, a real iPhone's Safari and Home Screen.
+  Not yet seen on the owner's screen. Details: "The Pocket Board" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -4328,6 +4509,31 @@ headlessly; everything else covered by the regression suite below.
   otherwise, change `CONFIG.ai.server` and rebuild Pages. Changing a model or a max_tokens in
   config.js changes what the SERVER allows too — push `main` so Render redeploys, as well as
   Pages. `npm run ai-check` before either.
+- The accounts (The Pocket Board, 2026-12-03) need a place that stays: a free Upstash Redis database
+  (https://upstash.com → Create Database → its "REST API" URL and token) entered BY HAND in the
+  Render service's Environment tab as `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+  (render.yaml names them, but Render asks for a Blueprint's secret values only when the service is
+  first made). Check with `/healthz`: `"accounts":"upstash"` — `"memory"` means every account is lost
+  at the next restart. If `ALLOWED_ORIGINS` is ever set on Render, it must include
+  `capacitor://localhost` or the native iPhone app cannot reach the server. `npm run accounts-check`
+  before deploying the server; it has never been run against a real Upstash database.
+  NOT YET CONFIRMED on the live service: which entry of `x-forwarded-for` is the visitor on Render.
+  The server takes the LAST (aiproxy.js `visitorOf`, CompNinja's rule on the same host). If the last
+  entry were a proxy of Render's own, every visitor would share one address and the per-address
+  limits (five sign-ups an hour, ten sign-ins in ten minutes) would be everyone's together — sign-ups
+  failing with "Too many tries" for no reason is the sign. Log one real request's header to settle it.
+- The phone's board deploys with the game: `npm run build` puts it in dist/app/, so the Pages recipe
+  above publishes it at https://agouraninja-cmd.github.io/crownbound/app/ with no extra step. Its
+  icons are committed PNGs (public/app/); `npm run icons` redraws them (and the iOS ones) from
+  scripts/make-icons.mjs.
+- The native iPhone app needs a Mac with Xcode 15+ and Node 22+ (Capacitor 8's CLI): `npm install`,
+  `npm run ios` (builds dist-app/ and `cap sync`s it into ios/App/App/public — neither is committed),
+  then open ios/App/App.xcodeproj, pick a team under Signing & Capabilities (the bundle id
+  `io.github.agouraninjacmd.crownbound` can be changed there), and run on a simulator or a phone.
+  Xcode fetches Capacitor itself (a Swift package from GitHub) the first time. Never built here: a
+  cloud container has no Xcode. To try the board with a server on the same machine:
+  `ALLOWED_ORIGINS=http://localhost:5173 PORT=8787 npm start`, then
+  `VITE_AI_SERVER=http://localhost:8787 npm run dev` and open http://localhost:5173/app/.
 - The university's own checks, besides the `university` scenario: `node scripts/lessons-check.mjs`
   (every lesson's shape, and every JS exercise run: solution passes, starter fails — run it after
   touching a lesson); the slate's bench (`npx vite --port 5181 --strictPort`, then
@@ -4586,6 +4792,7 @@ headlessly; everything else covered by the regression suite below.
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
   `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
   `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
+  `account` the account and the phone's board (The Pocket Board; the real account server run in memory by the suite, a game, a phone and a second computer each a browser of its own, `&lock=1`): the settings' Your Account signed out, a blank form and a short password refused; an account made — the recovery code in four groups of five, shown as signed in, the link to the phone's board, the save sent; a deed set and done at the board sent of itself; the phone's door, a wrong password refused in words, signed in it shows the game's save and keeps it in a slot of its own; a deed set on the phone for now (refused with no virtue; then Wisdom) reaches the game as it was set, is told in a toast and locks the game; marked done on the phone it is paid in the game and the lock lifts; the bounty posted on the phone, and a deed set in the game shown on the phone; the vow not sent until ticked and taken out again unticked; a second computer signed in on a blank save takes the account's with no choice asked; the first, still open, takes a newer save of itself, and shut and opened again begins on the account's (said in a toast, the vow kept); signed out and each gone its own way, signing in shows the two saves and sends nothing until one is chosen — this browser's kept becomes the account's and the second computer takes it; an account made on the phone first is joined by a real save with the phone's deed done over on it, and the phone takes the joined save; the account deleted from the phone signs the game out, its save untouched; the test world offers no account (screenshots → scripts/smoke-account.png, -code.png, -door.png, -sheet.png, -phone.png, -choice.png) ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

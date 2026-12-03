@@ -1,6 +1,7 @@
 # Render Blueprint — Crownbound's server (server.js): it holds the Anthropic
 # API key so every player's Sage, Chronicler, villagers and professors work
-# without anyone typing a key. The game itself stays on GitHub Pages.
+# without anyone typing a key, and it keeps each player's account and saved
+# game. The game itself stays on GitHub Pages.
 # In Render: New + > Blueprint, connect this repo, and Render reads this file.
 # It asks for the key (it is NOT stored here).
 services:
@@ -14,6 +15,8 @@ services:
     # the first AI request after a sleep times out and the game falls back to
     # its written words. Starter ($7/month) never sleeps.
     plan: free
+    # (Accounts are not kept on this machine — the free plan forgets its disk at
+    # every restart — but in the Upstash database named below.)
     buildCommand: "true" # no packages to install: server.js uses only Node itself
     startCommand: node server.js
     healthCheckPath: /healthz
@@ -27,3 +30,14 @@ services:
       # One player, a UTC day, in cents.
       - key: AI_VISITOR_CENTS
         value: "25"
+      # Where the accounts and their saved games are kept: a free Upstash Redis
+      # database. At https://upstash.com create a Redis database, open it, and
+      # under "REST API" copy its URL and its token into these two. Without
+      # them accounts are kept in memory and LOST whenever the server restarts
+      # (it restarts at every deploy, and whenever the free plan wakes from sleep).
+      # Render asks for these only when the Blueprint is first made; for a
+      # service that already exists, add them under its Environment tab.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false

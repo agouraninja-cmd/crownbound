@@ -63,6 +63,8 @@ async function waitForServer() {
 }
 
 const errors = [];
+let accountServer = null; // the `account` scenario's own account server
+const accountAsks = []; // …and every request made of it, in order
 try {
   await waitForServer();
   const browser = await puppeteer.launch({
@@ -77,8 +79,11 @@ try {
     defaultViewport: { width: 1280, height: 800 },
   });
   const page = await browser.newPage();
+  // (a scenario may name the console errors it means to cause: a sign-in refused
+  // on purpose is a 401, and the browser logs every failed request)
+  const expected = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+    if (msg.type() === 'error' && !expected.some((re) => re.test(msg.text()))) errors.push(`console: ${msg.text()}`);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
   // What came and went on the screen, recorded the moment it did. A toast
@@ -555,7 +560,47 @@ try {
     });
   }
 
-  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}`, {
+  // The accounts (The Pocket Board, 2026-12-03). The game's own account server
+  // (server/accounts.js) is run here, on a store in memory, and every page's
+  // calls to /api/account/ are sent to it — so the scenario tries the real
+  // server, the real sync and the real pages together, and nothing leaves this
+  // machine. `routeAccounts` is given to each page (the game's, the phone's).
+  let routeAccounts = async () => {};
+  if (scenario === 'account') {
+    const http = await import('node:http');
+    const { createAccounts } = await import('../server/accounts.js');
+    const { memoryStore } = await import('../server/store.js');
+    const accounts = createAccounts({
+      store: memoryStore(),
+      origins: [`http://localhost:${PORT}`],
+      scrypt: { N: 1024, r: 8, p: 1 }, // (quick: the real cost is tried by accounts-check)
+      log: () => {},
+    });
+    accountServer = http.createServer(async (req, res) => {
+      // (what was asked of the accounts, kept to be printed if the scenario fails)
+      const asked = `${req.method} ${req.url.replace('/api/account/', '')}`;
+      const from = /Mobile|iPhone/.test(req.headers['user-agent'] ?? '') ? 'phone' : 'game';
+      const t0 = Date.now();
+      res.on('finish', () => req.method !== 'OPTIONS' && accountAsks.push(`${new Date(t0).toISOString().slice(11, 23)} ${from} ${asked} → ${res.statusCode}`));
+      if (!(await accounts.handle(req, res))) {
+        res.statusCode = 404;
+        res.end();
+      }
+    });
+    const port = await new Promise((r) => accountServer.listen(0, '127.0.0.1', () => r(accountServer.address().port)));
+    routeAccounts = (pg) =>
+      pg.evaluateOnNewDocument((base) => {
+        const realFetch = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+          const url = String(input?.url ?? input);
+          const i = url.indexOf('/api/account/');
+          return i < 0 ? realFetch(input, init) : realFetch(base + url.slice(i), init);
+        };
+      }, `http://127.0.0.1:${port}`);
+    await routeAccounts(page);
+  }
+
+  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' || scenario === 'account' ? '&lock=1' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
   });
@@ -2428,7 +2473,9 @@ try {
         enabled: g.player.isEnabled(),
         feels: body.querySelectorAll('[data-feel]').length,
         resume: !!body.querySelector('[data-resume]'),
-        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear], input[type="password"]'),
+        // (no key box for the Sage: the one password box in the settings is the account's own)
+        sage: !!body.querySelector('[data-sage-line]') && !body.querySelector('[data-sage-key], [data-sage-set], [data-sage-clear]') && ![...body.querySelectorAll('input[type="password"]')].some((el) => !el.closest('[data-account]')),
+        account: !!body.querySelector('[data-account] [data-acct-go]'),
         scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
         world: body.querySelector('[data-world]')?.dataset.world,
         folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
@@ -2443,7 +2490,7 @@ try {
     });
     console.log('settings:', JSON.stringify(st));
     want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
-    want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.feels === 3 && st.resume && st.account && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
     want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
     want(st.keys, 'the keys are not listed (or Esc is not named)');
     want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
@@ -3178,7 +3225,7 @@ try {
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('settings'));
     const tome = await page.evaluate(() => ({
-      input: !!document.querySelector('[data-sage-key], input[type="password"]'),
+      input: !!document.querySelector('[data-sage-key]') || [...document.querySelectorAll('input[type="password"]')].some((el) => !el.closest('[data-account]')),
       line: document.querySelector('[data-sage-line]')?.textContent.replace(/\s+/g, ' ') ?? '',
       stored: localStorage.getItem('crownbound_sage_key'),
     }));
@@ -8748,6 +8795,344 @@ try {
     want(home.where === 'village' && home.z > 60, `not home at the east road (${JSON.stringify(home)})`);
   }
 
+  if (scenario === 'account') {
+    // The Pocket Board (2026-12-03): an account that keeps the save, and the
+    // phone's Quest Board on that same account. The game, a phone and a second
+    // computer, each a browser of its own, against the game's real account
+    // server (run above, in memory).
+    const want = (ok, what) => {
+      if (!ok) errors.push(`account: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, ...a) => page.evaluate(fn, ...a);
+    const until = (pg, fn, arg = null, timeout = 25000) => pg.waitForFunction(fn, { timeout, polling: 150 }, arg).then(() => true, () => false);
+    const fillIn = (pg, sel, text) =>
+      pg.$eval(sel, (el, v) => {
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }, text);
+    const acct = (pg = page) => pg.evaluate(() => window.__game.account.status());
+    // (a sync already in hand answers a second one "not now", and with the poll
+    //  stilled nothing would ask again: it is waited out first)
+    const syncGame = async (pg = page) => {
+      await until(pg, () => window.__game?.account?.status().phase !== 'busy', null, 20000);
+      return pg.evaluate(() => window.__game.account.sync({ now: true }));
+    };
+    const purse = (pg = page) =>
+      pg.evaluate(() => {
+        const st = window.__game.getState();
+        return { coins: st.coins, streak: st.streak.current, ath: st.stats.ath.xp, wis: st.stats.wis.xp, deeds: st.quests.daily.deeds.map((d) => `${d.text}${d.completed ? ' ✓' : ''}`), weekly: st.quests.weekly.text, vow: !!st.vow };
+      });
+    const section = (pg = page) =>
+      pg.evaluate(() => {
+        const el = document.querySelector('[data-account]');
+        return el ? { text: el.innerText, note: el.querySelector('[data-acct-note]')?.textContent ?? '', form: !!el.querySelector('[data-acct-go]'), line: el.querySelector('[data-acct-line]')?.innerText ?? '' } : null;
+      });
+    // From here on a page looks at its account only when the scenario says so
+    // (sync({ now })): its half-minute poll is stilled — it skips a hidden tab —
+    // so that no page takes news, or loads a newer save, in the middle of a step.
+    const still = async (pg) => {
+      const hide = () => {
+        Object.defineProperty(Document.prototype, 'hidden', { get: () => true, configurable: true });
+      };
+      await pg.evaluateOnNewDocument(hide);
+      await pg.evaluate(hide);
+    };
+    await still(page);
+    const EMAIL = 'wat@example.com';
+    const PASS = 'correct horse battery';
+    expected.push(/status of 401/, /status of 409/); // (sign-ins refused on purpose, and an account deleted under a signed-in game)
+
+    // ---- 1) the settings: Your Account, signed out ----
+    await g(() => window.__game.openPanel('settings'));
+    const s0 = await section();
+    want(!!s0 && /Your Account/.test(s0.text) && s0.form && /Create an account/.test(s0.text) && /Quest Board app/.test(s0.text), `the settings do not offer an account (${JSON.stringify(s0)})`);
+    await page.click('[data-acct-go]');
+    want(/email and a password/.test((await section()).note), 'a blank form was not refused');
+    await fillIn(page, '[data-acct-email]', EMAIL);
+    await fillIn(page, '[data-acct-pass]', 'short');
+    await page.click('[data-acct-go]');
+    want(/8 letters or more/.test((await section()).note), `a short password was not refused (${(await section()).note})`);
+    want((await acct()).signedIn === false, 'signed in before any account was made');
+
+    // ---- 2) an account made: the recovery code, shown once; the save sent ----
+    await fillIn(page, '[data-acct-pass]', PASS);
+    await page.click('[data-acct-go]');
+    want(await until(page, () => !!document.querySelector('[data-acct-code-shown]')), 'no recovery code was shown');
+    const code = await g(() => document.querySelector('[data-acct-code-shown]')?.textContent ?? '');
+    want(/^[A-Z0-9]{5}(-[A-Z0-9]{5}){3}$/.test(code), `the recovery code is not four groups of five (${code.replace(/[A-Z0-9]/g, 'X')})`);
+    await page.screenshot({ path: 'scripts/smoke-account-code.png' });
+    await page.click('[data-acct-recovery-ok]');
+    const s2 = await section();
+    want(s2.line.includes(EMAIL) && !s2.form, `not shown as signed in (${JSON.stringify(s2)})`);
+    want(await g(() => document.querySelector('[data-acct-app]')?.href.endsWith('/app/')), 'no link to the phone’s board');
+    want(await until(page, () => window.__game.account.status().rev === 1), `the save was not sent to the new account (${JSON.stringify(await acct())})`);
+    want(/account is made/i.test(await seenToasts()), 'the account’s making was not told');
+    await page.screenshot({ path: 'scripts/smoke-account.png' });
+    await page.keyboard.press('Escape');
+
+    // ---- 3) play: a deed set and done at the board is sent of itself ----
+    const hour = await g(() => new Date().getHours());
+    const far = hour < 12 ? hour + 6 : hour - 6; // (not now: the lock is on in this scenario)
+    await g(() => window.__game.openPanel('board'));
+    await setDeed('Lift at the gym', { hour: far, virtues: ['ath'], where: 'the gym' });
+    await completeDeed(0);
+    await page.keyboard.press('Escape');
+    const p3 = await purse();
+    want(p3.coins === 10 && p3.streak === 1 && p3.ath === 20, `the deed did not pay (${JSON.stringify(p3)})`);
+    want(await until(page, () => window.__game.account.status().rev >= 2, null, 20000), `the game’s deed was not sent (${JSON.stringify(await acct())})`);
+
+    // ---- 4) the phone: the door, a wrong password, the right one, the same save ----
+    const phoneCtx = await browser.createBrowserContext();
+    const phone = await phoneCtx.newPage();
+    await phone.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    phone.on('console', (msg) => {
+      if (msg.type() === 'error' && !expected.some((re) => re.test(msg.text()))) errors.push(`phone console: ${msg.text()}`);
+    });
+    phone.on('pageerror', (err) => errors.push(`phone pageerror: ${err.message}`));
+    await phone.evaluateOnNewDocument(() => localStorage.setItem('crownbound_ai', 'off'));
+    await routeAccounts(phone);
+    await phone.goto(`http://localhost:${PORT}/app/?smoke=account`, { waitUntil: 'load', timeout: 40000 });
+    want(await until(phone, () => !!document.querySelector('[data-gate-form]')), 'the phone’s board shows no door to a stranger');
+    want(await phone.evaluate(() => !document.querySelector('[data-deeds]') && /same account as in the game/.test(document.body.innerText)), 'the door does not say whose account it is');
+    await phone.screenshot({ path: 'scripts/smoke-account-door.png' });
+    await fillIn(phone, '[data-gate="email"]', EMAIL);
+    await fillIn(phone, '[data-gate="pass"]', 'not the password');
+    await phone.click('[data-gate-go]');
+    want(await until(phone, () => /don’t match/.test(document.querySelector('[data-gate-note]')?.textContent ?? '')), 'a wrong password was not refused in words');
+    await fillIn(phone, '[data-gate="pass"]', PASS);
+    await phone.click('[data-gate-go]');
+    want(await until(phone, () => !!document.querySelector('[data-deeds]')), 'signed in, the phone shows no board');
+    const board = () =>
+      phone.evaluate(() => ({
+        coins: Number(document.querySelector('[data-coins]')?.textContent),
+        streak: Number(document.querySelector('[data-streak]')?.textContent),
+        deeds: [...document.querySelectorAll('[data-deeds] [data-deed]')].map((el) => `${el.querySelector('.deed-text').textContent}${el.classList.contains('done') ? ' ✓' : ''}`),
+        now: document.querySelector('[data-now]')?.innerText ?? '',
+        status: window.__board.status(),
+        slot: Object.keys(localStorage).filter((k) => k.startsWith('crownbound')).sort().join(','),
+      }));
+    const b4 = await board();
+    want(b4.coins === 10 && b4.streak === 1 && b4.deeds.join('|') === 'Lift at the gym ✓', `the phone does not show the game’s save (${JSON.stringify(b4)})`);
+    want(/crownbound_board_save/.test(b4.slot) && !/crownbound_save(,|$)/.test(b4.slot), `the board keeps its copy in the game’s own slot (${b4.slot})`);
+
+    // ---- 5) a deed set on the phone for NOW: done over in the game, which is locked by it ----
+    const m = await g(() => new Date().getHours() * 60 + new Date().getMinutes());
+    const at = Math.min(24 * 60 - 30, Math.floor(m / 15) * 15);
+    await phone.click('[data-act="new-deed"]');
+    await fillIn(phone, '[data-draft="text"]', 'Read a chapter');
+    await fillIn(phone, '[data-draft="where"]', 'the library');
+    await phone.select('[data-draft="at"]', String(at));
+    await phone.select('[data-draft="mins"]', '30');
+    await phone.click('[data-act="set-deed"]');
+    want(await phone.evaluate(() => !document.getElementById('sheet').classList.contains('hidden')), 'a deed with no virtue named was set (no sage to name it)');
+    await phone.click('[data-act="tick"][data-k="wis"]');
+    await phone.screenshot({ path: 'scripts/smoke-account-sheet.png' });
+    await phone.click('[data-act="set-deed"]');
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => window.__board.status().pending === 0), `the phone’s deed was not sent (${JSON.stringify((await board()).status)})`);
+    const b5 = await board();
+    want(b5.deeds.includes('Read a chapter') && /Read a chapter/.test(b5.now), `the phone does not show its deed as running now (${JSON.stringify(b5)})`);
+    await syncGame();
+    want(await until(page, () => window.__game.getState().quests.daily.deeds.some((d) => d.text === 'Read a chapter')), `the phone’s deed never reached the game (${JSON.stringify(await purse())})`);
+    const d5 = await g(() => window.__game.getState().quests.daily.deeds.find((d) => d.text === 'Read a chapter'));
+    want(d5.at === at && d5.mins === 30 && d5.where === 'the library' && d5.virtues?.join() === 'wis', `the deed came over changed (${JSON.stringify(d5)})`);
+    want(/From your phone: .Read a chapter. set for today/.test(await seenToasts()), `the game did not tell of the phone’s deed (${await seenToasts()})`);
+    await g(() => window.__game.lock.check());
+    want(await until(page, () => window.__game.lock.state()?.deed.text === 'Read a chapter'), 'the phone’s deed, its time running, did not lock the game');
+
+    // ---- 6) marked done on the phone: paid in the game, and the lock lifts ----
+    await phone.click('[data-deeds] .deed:not(.done) [data-act="done-deed"]');
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => window.__board.status().pending === 0), 'the phone’s “done” was not sent');
+    const b6 = await board();
+    want(b6.coins === 20 && b6.deeds.includes('Read a chapter ✓'), `the phone did not pay the deed (${JSON.stringify(b6)})`);
+    await phone.screenshot({ path: 'scripts/smoke-account-phone.png' });
+    await syncGame();
+    want(await until(page, () => window.__game.getState().coins === 20), `the deed done on the phone was not paid in the game (${JSON.stringify(await purse())})`);
+    const p6 = await purse();
+    want(p6.wis === 10 && p6.streak === 1 && p6.deeds.includes('Read a chapter ✓'), `paid wrongly (${JSON.stringify(p6)})`);
+    want(await until(page, () => !window.__game.lock.state(), null, 15000), 'the lock did not lift when the deed was done on the phone');
+    want(/From your phone: .Read a chapter. done/.test(await seenToasts()) && /\+10 Wisdom XP · \+10 coins/.test(await seenToasts()), `the game did not tell of the deed done (${await seenToasts()})`);
+
+    // ---- 7) the bounty posted on the phone; a deed set in the game shows on the phone ----
+    await phone.click('[data-act="tab"][data-tab="quests"]');
+    await fillIn(phone, '[data-post="weekly"]', 'Play three matches');
+    await phone.click('[data-act="post"][data-kind="weekly"]');
+    await phone.evaluate(() => window.__board.flush());
+    await syncGame();
+    want(await until(page, () => window.__game.getState().quests.weekly.text === 'Play three matches'), 'the phone’s bounty never reached the game');
+    await g(() => window.__game.openPanel('board'));
+    await setDeed('Plan the week', { hour: far, virtues: ['int'] });
+    await page.keyboard.press('Escape');
+    await syncGame();
+    await phone.click('[data-act="tab"][data-tab="days"]');
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => [...document.querySelectorAll('[data-deeds] .deed-text')].some((el) => el.textContent === 'Plan the week')), `the game’s deed never reached the phone (${JSON.stringify(await board())})`);
+
+    // ---- 8) the vow stays in this browser unless he says otherwise ----
+    await g(() => window.__game.vow.swearVow({ text: 'no sweets', limit: 0 }));
+    await syncGame();
+    await phone.evaluate(() => window.__board.flush());
+    await wait(400);
+    want((await purse()).vow && (await phone.evaluate(() => !window.__board.getState().vow)), 'the vow was sent to the account unasked');
+    await g(() => window.__game.openPanel('settings'));
+    want(await g(() => !!document.querySelector('[data-acct-vow]') && !document.querySelector('[data-acct-vow]').checked), 'the settings do not offer to keep the vow in the account');
+    await page.click('[data-acct-vow]');
+    await syncGame();
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => window.__board.getState().vow?.text === 'no sweets'), 'ticked, the vow was not kept in the account');
+    await page.click('[data-acct-vow]');
+    await syncGame();
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => !window.__board.getState().vow), 'unticked, the vow was not taken out of the account');
+    await page.keyboard.press('Escape');
+
+    // ---- 9) a second computer: signed in on a blank save, it takes the account's ----
+    await syncGame();
+    want(await until(page, () => window.__game.account.status().phase === 'idle'), 'the game never settled with its account');
+    const otherCtx = await browser.createBrowserContext();
+    const other = await otherCtx.newPage();
+    other.on('console', (msg) => {
+      if (msg.type() === 'error' && !expected.some((re) => re.test(msg.text()))) errors.push(`second computer console: ${msg.text()}`);
+    });
+    other.on('pageerror', (err) => errors.push(`second computer pageerror: ${err.message}`));
+    await other.evaluateOnNewDocument(() => {
+      localStorage.setItem('crownbound_ai', 'off');
+      window.__toasts = [];
+      new MutationObserver((ms) => {
+        for (const mu of ms) if (mu.target.id === 'toasts') for (const n of mu.addedNodes) window.__toasts.push(n.textContent);
+      }).observe(document, { subtree: true, childList: true });
+    });
+    await routeAccounts(other);
+    await still(other);
+    await other.goto(`http://localhost:${PORT}/?smoke=account${DAY}`, { waitUntil: WAIT, timeout: 40000 });
+    want(await until(other, () => !!window.__game?.account, null, 60000), 'the second computer’s game never came up');
+    await other.evaluate(() => window.__game.openPanel('settings'));
+    await other.click('[data-acct-mode="in"]');
+    await fillIn(other, '[data-acct-email]', EMAIL);
+    await fillIn(other, '[data-acct-pass]', PASS);
+    await other.click('[data-acct-go]');
+    // (it takes the account's save and loads it: the page reloads of itself)
+    want(await until(other, () => window.__game?.getState?.().coins === 20 && window.__game.account.status().signedIn, null, 90000), 'the second computer did not take the account’s save');
+    const o9 = await purse(other);
+    want(o9.deeds.includes('Lift at the gym ✓') && o9.deeds.includes('Plan the week') && o9.weekly === 'Play three matches' && !o9.vow, `the second computer’s save is not the account’s (${JSON.stringify(o9)})`);
+    want(!(await acct(other)).conflict, 'a blank save was asked to choose');
+
+    // ---- 10) …it plays on; the first computer, loaded again, begins from the account's save ----
+    await other.evaluate(() => window.__game.openPanel('board'));
+    await other.$eval(`[data-cal-add="${far}"]`, (el) => el.click());
+    await fillIn(other, '[data-cal-text]', 'Write to the reeve');
+    await other.click('[data-cal-pick="inf"]');
+    await other.click('[data-cal-set]');
+    await other.keyboard.press('Escape');
+    await syncGame(other);
+    want(await until(other, () => window.__game.account.status().phase === 'idle'), 'the second computer never settled with the account');
+    // the first computer, still open with nothing unsent, finds the newer save and loads it of itself
+    await syncGame();
+    want(await until(page, () => window.__game?.getState?.().quests.daily.deeds.some((d) => d.text === 'Write to the reeve') && window.__game.account?.status().phase === 'idle', null, 90000), 'an open game did not take the newer save from its account');
+    want((await purse()).vow && !(await acct()).conflict, `taking the newer save lost the vow kept here, or asked for a choice (${JSON.stringify(await acct())})`);
+    // …and shut, then opened again after more was done elsewhere, it BEGINS on the account's save
+    await other.evaluate(() => window.__game.logMoney('in', 5, 'found in a coat'));
+    await syncGame(other);
+    want(await until(other, () => window.__game.account.status().phase === 'idle'), 'the second computer never settled with the account');
+    const rev10 = (await acct(other)).rev;
+    await page.reload({ waitUntil: WAIT });
+    want(await until(page, () => !!window.__game?.account, null, 60000), 'the game did not come back up');
+    want(await g(() => window.__game.getState().treasury.log.some((e) => e.note === 'found in a coat')), 'a load did not begin from the account’s newer save');
+    want((await purse()).vow && (await acct()).rev >= rev10 && !(await acct()).conflict, `the load left the game behind its account, or lost the vow (${JSON.stringify(await acct())})`);
+    want(await until(page, () => (window.__seen?.toasts ?? []).some((t) => /brought up to date from your account/.test(t)), null, 15000), 'the load did not say the save came from the account');
+    want(await until(page, () => window.__game.account.status().phase === 'idle'), 'the game never settled after its load');
+
+    // ---- 11) each gone its own way: he is asked which to keep, and nothing is sent meanwhile ----
+    // (the first computer signs out and plays on; the second plays on too; the first signs in again)
+    await g(() => window.__game.openPanel('settings'));
+    await page.click('[data-acct-out]');
+    want(await until(page, () => !window.__game.account.status().signedIn && !!document.querySelector('[data-acct-go]')), 'signing out left him signed in');
+    want((await purse()).coins === 20, 'signing out took the save from this browser');
+    await page.keyboard.press('Escape');
+    await g(() => window.__game.logMoney('in', 40, 'tutoring'));
+    await other.evaluate(() => window.__game.logMoney('out', 12, 'strings'));
+    await syncGame(other);
+    await g(() => window.__game.openPanel('settings'));
+    await page.click('[data-acct-mode="in"]');
+    await fillIn(page, '[data-acct-email]', EMAIL);
+    await fillIn(page, '[data-acct-pass]', PASS);
+    await page.click('[data-acct-go]');
+    want(await until(page, () => !!document.querySelector('[data-acct-choice]') && document.querySelectorAll('[data-acct-save]').length === 2 && !document.querySelector('[data-acct-choose][disabled]')), `two saves, and no choice offered (${JSON.stringify(await section())})`);
+    const c11 = await section();
+    want(/This browser’s save/.test(c11.text) && /Your account’s save/.test(c11.text) && /Peasant/.test(c11.text), `the choice does not show the two saves (${c11.text})`);
+    await page.screenshot({ path: 'scripts/smoke-account-choice.png' });
+    const revBefore = (await acct(other)).rev;
+    await syncGame();
+    await wait(500);
+    await syncGame(other);
+    want((await acct(other)).rev === revBefore, 'a save was sent while the choice was still owed');
+    // this browser's kept: it becomes the account's, and the second computer takes it
+    await page.click('[data-acct-choose="local"]');
+    want(await until(page, () => !window.__game.account.status().conflict && window.__game.account.status().rev > 0 && !!document.querySelector('[data-acct-line]')), 'this browser’s save was not made the account’s');
+    await syncGame(other);
+    want(await until(other, () => window.__game?.getState?.().treasury.log.some((e) => e.note === 'tutoring'), null, 90000), 'the second computer did not take the save that was kept');
+    want(await other.evaluate(() => !window.__game.getState().treasury.log.some((e) => e.note === 'strings')), 'the save not kept lives on');
+    await page.keyboard.press('Escape');
+
+    // ---- 12) an account made on the phone first: a real save joins it, the phone's deeds done over on it ----
+    await phone.click('[data-act="tab"][data-tab="account"]');
+    await phone.click('[data-act="sign-out"]');
+    want(await until(phone, () => !!document.querySelector('[data-gate-form]')), 'the phone did not sign out');
+    await phone.click('[data-act="gate-mode"][data-mode="up"]');
+    await fillIn(phone, '[data-gate="email"]', 'tom@example.com');
+    await fillIn(phone, '[data-gate="pass"]', PASS);
+    await phone.click('[data-gate-go]');
+    want(await until(phone, () => !!document.querySelector('[data-code]')), 'the phone showed no recovery code');
+    await phone.click('[data-act="code-ok"]');
+    want(await until(phone, () => !!document.querySelector('[data-deeds]') && Number(document.querySelector('[data-coins]').textContent) === 0), 'a new account’s board is not a blank one');
+    await phone.click('[data-act="day"][data-day]:nth-child(2)'); // tomorrow
+    await phone.click('[data-act="new-deed"]');
+    await fillIn(phone, '[data-draft="text"]', 'Serve practice');
+    await phone.click('[data-act="tick"][data-k="ath"]');
+    await phone.click('[data-act="set-deed"]');
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => window.__board.status().pending === 0 && window.__board.status().rev >= 1), 'the phone’s first deed was not sent');
+    await g(() => window.__game.openPanel('settings'));
+    await page.click('[data-acct-out]');
+    want(await until(page, () => !window.__game.account.status().signedIn && !!document.querySelector('[data-acct-go]')), 'could not sign out to change accounts');
+    await page.click('[data-acct-mode="in"]');
+    await fillIn(page, '[data-acct-email]', 'tom@example.com');
+    await fillIn(page, '[data-acct-pass]', PASS);
+    await page.click('[data-acct-go]');
+    want(await until(page, () => window.__game.account.status().signedIn && !!document.querySelector('[data-acct-line]')), `a real save and a phone-made account were not joined (${JSON.stringify(await section())})`);
+    const j12 = await g(() => {
+      const st = window.__game.getState();
+      return { coins: st.coins, ahead: Object.values(st.quests.ahead ?? {}).flat().map((d) => d.text), conflict: window.__game.account.status().conflict };
+    });
+    want(j12.coins === 20 && j12.ahead.includes('Serve practice') && !j12.conflict, `joined wrongly (${JSON.stringify(j12)})`);
+    await phone.evaluate(() => window.__board.flush());
+    want(await until(phone, () => Number(document.querySelector('[data-coins]')?.textContent) === 20), 'the phone did not take the joined save');
+    await page.keyboard.press('Escape');
+
+    // ---- 13) the account deleted from the phone: the game is signed out, its save untouched ----
+    await phone.click('[data-act="tab"][data-tab="account"]');
+    await phone.click('[data-act="delete-open"]');
+    await fillIn(phone, '[data-draft="pass"]', PASS);
+    await phone.click('[data-act="delete-go"]');
+    want(await until(phone, () => !!document.querySelector('[data-gate-form]')), 'the account was not deleted from the phone');
+    await syncGame();
+    want(await until(page, () => !window.__game.account.status().signedIn), 'the game stayed signed in to a deleted account');
+    want((await purse()).coins === 20, 'deleting the account took the save from the browser');
+    want(/signed out of your account/.test(await seenToasts()), 'the game did not say it was signed out');
+
+    // ---- 14) the test world has no account ----
+    await other.goto(`http://localhost:${PORT}/?test=1&smoke=account${DAY}`, { waitUntil: WAIT, timeout: 40000 });
+    want(await until(other, () => !!window.__game?.account, null, 60000), 'the test world never came up');
+    await other.evaluate(() => window.__game.openPanel('settings'));
+    const t14 = await section(other);
+    want(!!t14 && !t14.form && /real game/.test(t14.text) && !(await acct(other)).signedIn, `the test world offers an account (${JSON.stringify(t14)})`);
+    await phoneCtx.close();
+    await otherCtx.close();
+    if (errors.some((e) => e.startsWith('account:'))) console.log(`the last the accounts were asked:\n  ${accountAsks.slice(-45).join('\n  ')}`);
+  }
+
   await new Promise((r) => setTimeout(r, 1500));
 
   const info = await page.evaluate(() => window.__smoke || null);
@@ -8756,9 +9141,12 @@ try {
   await page.screenshot({ path: 'scripts/smoke.png' });
   await browser.close();
 } catch (e) {
-  errors.push(`harness: ${e.message}`);
+  // (SMOKE_TRACE=1 says where in the suite it was thrown)
+  errors.push(`harness: ${process.env.SMOKE_TRACE ? e.stack : e.message}`);
 } finally {
   killServer();
+  accountServer?.close();
+  accountServer?.closeAllConnections?.();
 }
 
 if (errors.length) {

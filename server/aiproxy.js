@@ -38,6 +38,7 @@ export const DEFAULT_ORIGINS = [
   'http://localhost:5173', // npm run dev
   'http://127.0.0.1:5173',
   'http://localhost:4173', // npm run preview
+  'capacitor://localhost', // the iOS app's own pages
 ];
 
 // The fields of a request the game sends (sage.js, chronicler.js, voices.js, motivator.js,
@@ -119,6 +120,7 @@ export function createAiProxy({
   now = Date.now,
   fetchImpl = (...a) => fetch(...a),
   log = (...a) => console.log('[ai]', ...a),
+  health = () => ({}), // what else /healthz should say (server.js: where the accounts are kept)
 } = {}) {
   const rules = modelRules(config);
   const allowed = new Set(origins);
@@ -185,7 +187,7 @@ export function createAiProxy({
 
     if (req.method === 'GET' && url.pathname === '/healthz') {
       res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ ok: true, key: !!apiKey }));
+      res.end(JSON.stringify({ ok: true, key: !!apiKey, ...health() }));
       return;
     }
     if (req.method === 'GET' && url.pathname === '/') {
