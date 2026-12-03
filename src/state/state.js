@@ -271,7 +271,9 @@ export function applySleepReward() {
 }
 
 // Detect date changes since last play. Returns flavor messages for the player.
-function rollover() {
+// `sleep: false` leaves last night's bedtime unjudged (the phone's board: the
+// dawn is still judged when the GAME is next opened, as it always was).
+function rollover({ sleep = true } = {}) {
   const today = todayStr();
   const messages = [];
 
@@ -324,7 +326,7 @@ function rollover() {
 
   // judge last night's bedtime against the dawn (after the stamina reset,
   // so the Well-Rested bonus lands in today's pool)
-  const verdict = evaluateSleep(state.sleep.retiredAt);
+  const verdict = sleep ? evaluateSleep(state.sleep.retiredAt) : 'none';
   if (verdict !== 'none' && verdict !== 'pending') {
     // every judged night lands in the ledger — the full log is kept (a year
     // is ~20 KB; the v2 Chronicler will want it), the board shows the last 7
@@ -361,7 +363,7 @@ function rollover() {
 // the keys, in one line: a newcomer's first toast
 export const KEYS_LINE = 'WASD walk · Arrows look · Shift run · Space jump · C crouch · Double-tap WASD roll · Click or F swing · E interact · Esc settings';
 
-export function loadState() {
+export function loadState({ sleep = true } = {}) {
   const raw = localStorage.getItem(SAVE_KEY);
   let messages = [];
   if (!raw) {
@@ -373,7 +375,7 @@ export function loadState() {
   } else {
     try {
       state = migrate(JSON.parse(raw));
-      messages = rollover();
+      messages = rollover({ sleep });
     } catch {
       // a corrupt save should never brick the game
       state = defaultState();

@@ -12,8 +12,15 @@ import { CONFIG } from '../state/config.js';
 const param = new URLSearchParams(location.search).get('test');
 export const PROVING = param !== null && param !== '0';
 
+// The Quest Board app (app/index.html — the phone's board, The Pocket Board): its
+// page says so on its <html>, and it keeps a save slot of its own. That slot is
+// only its working copy of the ACCOUNT's save (src/account/sync.js), so the app
+// opened in the same browser as the game is one more device, never a second
+// hand on the game's own save.
+export const BOARD = typeof document !== 'undefined' && document.documentElement?.dataset?.crownbound === 'board';
+
 // where this world's save lives (the Scribe's `_prev` stash follows it)
-export const SAVE_KEY = PROVING ? 'crownbound_test_save' : CONFIG.saveKey;
+export const SAVE_KEY = PROVING ? 'crownbound_test_save' : BOARD ? 'crownbound_board_save' : CONFIG.saveKey;
 
 // the address of the other world: this page with ?test=1 put on or taken off
 export function worldUrl(test) {

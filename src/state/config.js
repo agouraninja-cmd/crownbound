@@ -154,6 +154,22 @@ export const CONFIG = {
     restMs: 5 * 60 * 1000, // a server that says "not now" (its budget spent) is left alone this long
   },
 
+  // Accounts (The Pocket Board, 2026-12-03): a player may make an account on the
+  // same server (server/accounts.js), and his save is then kept there as well as in
+  // the browser — to carry on at another computer, and to plan and mark deeds from
+  // the phone's Quest Board (app/, src/app/). How the two keep in step is
+  // src/account/sync.js. Times in milliseconds.
+  account: {
+    promptMs: 2500, // a change that matters (a deed, coin, a level) is sent this soon after the last one
+    lazyMs: 60 * 1000, // the legs' toll on stamina alone is sent no oftener than this
+    pollMs: 30 * 1000, // the game asks the account for news this often while its tab is in view
+    boardPollMs: 20 * 1000, // …and the phone's board this often
+    gateMs: 3500, // a load waits this long at most for the account's save before beginning on the browser's
+    timeoutMs: 20 * 1000, // a background request given up on
+    wakeMs: 75 * 1000, // signing in may wait out a sleeping server (a free host wakes in about a minute)
+    passMin: 8, // a password's least length (the server's own rule)
+  },
+
   // The Sage: AI judgment of which virtue a deed trains (the Anthropic API,
   // through the game's server). He names a daily deed's virtue when it is set
   // on the calendar (its colour), and a bounty's or a campaign's when it is

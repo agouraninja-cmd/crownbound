@@ -1684,6 +1684,13 @@ export function isPanelOpen() {
   return open !== null;
 }
 
+// The save changed from outside this sitting (a deed done on the phone, taken in
+// by src/account/sync.js): the board or the Tome, if one is open, is drawn afresh.
+export function redrawOpenPanel() {
+  if (open === 'board') renderBoard();
+  else if (open === 'tome') renderTome();
+}
+
 export function initPanels(openChangeCallback, shopHooks) {
   onOpenChange = openChangeCallback;
   if (shopHooks) shopActions = { ...shopActions, ...shopHooks };

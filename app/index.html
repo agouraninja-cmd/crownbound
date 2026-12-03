@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- The Quest Board, for the phone (The Pocket Board): the game's board on the
+     player's own account — set deeds, mark them done. data-crownbound="board"
+     gives it a save slot of its own (src/proving/proving.js): its copy is the
+     account's, never the game's own save in this browser. -->
+<html lang="en" data-crownbound="board">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Crownbound — the Quest Board</title>
+  <meta name="description" content="Plan your day and mark your deeds done, on your Crownbound account." />
+  <meta name="theme-color" content="#2b2014" />
+  <!-- an iPhone's "Add to Home Screen": opens full screen, under its own icon and name -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Crownbound" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app"></div>
+  <div id="sheet-back" class="hidden"></div>
+  <div id="sheet" class="hidden" role="dialog" aria-modal="true"></div>
+  <div id="notes" aria-live="polite"></div>
+  <script type="module" src="../src/app/main.js"></script>
+</body>
+</html>
