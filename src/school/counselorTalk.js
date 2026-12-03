@@ -102,21 +102,24 @@ function sentencesOf(text) {
   return out;
 }
 
-// a sentence too long for the box, broken where it reads best: at the clause
-// nearest its middle that leaves both halves within `max`; else at a space
+// a sentence too long for the box, broken where it reads best: at the strongest
+// clause break (a semicolon or a dash, then a colon, then a comma) that leaves
+// both halves within `max`, the one nearest the middle among equals; else at a space
+const STRENGTH = { ';': 3, '—': 3, '–': 3, ':': 2, ',': 1 };
 function breakSentence(s, max) {
   if (s.length <= max) return [s];
   const mid = s.length / 2;
   const at = [];
-  for (const m of s.matchAll(/[,;:] |\s[—–] /g)) at.push(m.index + m[0].length - 1);
+  for (const m of s.matchAll(/[,;:] |\s[—–] /g)) at.push({ i: m.index + m[0].length - 1, k: STRENGTH[m[0].trim()] ?? 1 });
   const fits = (i) => s.slice(0, i).trim().length <= max && s.slice(i).trim().length <= max;
-  let cut = at.filter(fits).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  const near = (a, b) => Math.abs(a - mid) - Math.abs(b - mid);
+  let cut = at.filter((x) => fits(x.i)).sort((a, b) => b.k - a.k || near(a.i, b.i))[0]?.i;
   if (cut === undefined) {
     // no clause will do: the clause nearest the middle, then each half again
-    cut = at.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+    cut = at.sort((a, b) => near(a.i, b.i))[0]?.i;
     if (cut === undefined || Math.min(cut, s.length - cut) < 12) {
       const spaces = [...s.matchAll(/ /g)].map((m) => m.index);
-      cut = spaces.filter(fits).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? spaces.sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+      cut = spaces.filter(fits).sort(near)[0] ?? spaces.sort(near)[0];
     }
   }
   if (cut === undefined) return [s]; // one unbroken word: nothing to do
@@ -147,6 +150,13 @@ export function fit(text, max = MAX) {
   if (cur) lines.push(cur);
   return lines;
 }
+
+// "Accounting: keep the score for businesses…" as one line when it fits; else the
+// head said on its own ("First, Accounting, on Goldmark.") and then the rest
+const headThen = (say, head, body, opts) => {
+  const one = `${head}: ${lower(body)}`;
+  return one.length <= MAX ? say(one, opts) : say(`${head}.`).then(() => sayAll(say, body, opts));
+};
 
 // a line and a short sentence after it, only if the two still fit
 const withTail = (line, tail) => (`${line} ${tail}`.length <= MAX ? `${line} ${tail}` : null);
@@ -423,7 +433,7 @@ async function findMajor(ctx) {
 // a major described (its about, where, its first class): does he choose it?
 async function describe(ctx, m) {
   const { say, here } = ctx;
-  await sayAll(say, `${m.name}: ${lower(m.about)}`);
+  await headThen(say, m.name, m.about);
   const first = classById(degreeOf(m.id)[0]);
   if (m.campus !== here) await say(`It’s taught on ${peakFull(m.campus)}.`);
   if (first) await sayAll(say, `It starts with ${first.code}, ${first.title}. ${degreeOf(m.id).length} classes in all, plus general education.`);
@@ -437,7 +447,7 @@ async function settle(ctx, m, changing) {
   const was = majorById(school()?.major);
   setMajor(m.id);
   const book = school();
-  await say(`${m.name} it is${was && was.id !== m.id ? ` — and ${was.name} behind you` : ''}. Wonderful.`);
+  await say(`${m.name} it is. Wonderful.`);
   const plan = planOf({ major: m.id });
   const kept = finishedOf(book, plan).length;
   if (changing && was && was.id !== m.id) await sayAll(say, `Changing majors keeps every class you’ve finished. ${kept ? `${cap(NUMBER[kept] ?? String(kept))} of them count toward ${m.name} already.` : 'None of them are in this degree yet — but they stay yours.'}`);
@@ -485,7 +495,7 @@ async function helpPick(ctx, keeping = false) {
   const best = rankMajors(marks, ctx.here).slice(0, 3);
   await say(`From what you’ve told me, I’d look at these three — out of all ${MAJORS.filter((m) => m.open).length} majors at ${UNIVERSITY.short}.`);
   for (const [i, m] of best.entries()) {
-    await sayAll(say, `${['First', 'Second', 'Third'][i]}, ${m.name}, on ${peakName(m.campus)}: ${lower(m.about)}`);
+    await headThen(say, `${['First', 'Second', 'Third'][i]}, ${m.name}, on ${peakName(m.campus)}`, m.about);
   }
   const r = await say('Do any of them feel right?', {
     replies: [...best.map((m) => majorLabel(m, '')), keeping ? 'None of these — let me think' : 'None yet — general education for now'],
@@ -616,7 +626,7 @@ async function startPhd(ctx, f) {
     pointAt(ctx, first.id);
   } else {
     beginPhd({ field: f.id });
-    await sayAll(say, `Then the degree comes first: ${degree.length} classes, and you’ve finished ${done}. The Graduate College’s four come after.`);
+    await sayAll(say, `Then the degree comes first: ${degree.length} classes, ${done ? `and you’ve finished ${done}` : 'none finished yet'}. The Graduate College’s four come after.`);
     const next = nextClassOf(school());
     if (next) pointAt(ctx, next);
   }
@@ -637,7 +647,8 @@ async function explainJd(ctx) {
     return false;
   }
   await sayAll(say, `The J.D. is the law’s own doctorate: a professional degree, not a research one. It’s what a lawyer needs before the bar exam.`);
-  await sayAll(say, `Here it’s a major of its own, ${jd.name}: ${degreeOf(jd.id).length} classes, ${codeRange(degreeOf(jd.id))}.`);
+  const jdc = degreeOf(jd.id).map(classById).filter(Boolean);
+  await sayAll(say, `Here it’s a major of its own, ${jdc.length} classes. They run from ${jdc[0]?.code}, ${jdc[0]?.title}, to ${jdc[jdc.length - 1]?.code}, ${jdc[jdc.length - 1]?.title}.`);
   await say('After it, the bar exam. Ask me “How do I become a lawyer?” and I’ll walk you through every step.');
   const r = await say('Would you like it as your major?', { replies: ['Make the J.D. my major', 'Not now'] });
   if (r === 0) {
@@ -673,7 +684,7 @@ async function pathTalk(ctx) {
   }
   const n = p.steps.length;
   const ticked = () => new Set(pathTicks(p.id));
-  await say(`${p.title}: ${NUMBER[n] ?? n} steps. Tick off each one you’ve done — I’ll keep track.`);
+  await sayAll(say, `${p.title}: ${NUMBER[n] ?? n} steps. Tick off each one you’ve done — I’ll keep track.`);
   let from = 0;
   const firstOpen = () => [...Array(n).keys()].find((i) => !ticked().has(i));
   if (ticked().size) {
@@ -773,7 +784,7 @@ async function whereTalk(ctx) {
   }
   const p = await pickPeak(ctx, 'Which campus?', { exclude: here });
   if (!p) return;
-  await sayAll(say, `${peakFull(p)}: ${lower(CAMPUSES[p].about)}`);
+  await headThen(say, peakFull(p), CAMPUSES[p].about);
   await sayAll(say, wayToPeak(p, here));
   ctx.point = { point: 'peak', campus: p };
 }

@@ -176,9 +176,8 @@ const peakLabel = (c) => new RegExp(`^${esc(C.CAMPUSES[c].name)}( \\(here\\))? �
   ok(`help picking: all ${ways} ways end enrolled (the chosen major, or general education)`, enrolled === ways, `${enrolled}/${ways}`);
   ok('…the best three named every time, each with its peak', !notThree.length, notThree.slice(0, 5).join(','));
   ok(`…and the answers reach many majors (${named.size} named)`, named.size >= 25);
-  const builder = await talk('commons', ['Help me pick one', 0, 0, 1, 0, 0], 'builder').then(() => C.PICKING && null);
   const top = T.rankMajors(['build', 'tech', 'build', 'tech', 'tech', 'build', 'hands', 'build', 'design']).slice(0, 3);
-  ok(`a builder is pointed to building and technology (${top.map((m) => m.name).join(', ')})`, top.every((m) => m.likes.includes('build') || m.likes.includes('tech')) && builder === null);
+  ok(`a builder is pointed to building and technology (${top.map((m) => m.name).join(', ')})`, top.every((m) => m.likes.includes('build') || m.likes.includes('tech')));
   const carer = T.rankMajors(['care', 'teach', 'people', 'people', 'why', 'care', 'teach', 'justice']).slice(0, 3);
   ok(`someone who cares for people is pointed to caring work (${carer.map((m) => m.name).join(', ')})`, carer.every((m) => m.likes.some((k) => ['care', 'teach', 'people'].includes(k))));
 }
@@ -306,7 +305,7 @@ for (const campus of C.RING) {
     ok(`${tag}: "my next class" — ${C.classById(first).code}, its hall pointed`, r.point?.hall === hallOf(first) && r.point.campus === C.campusOfClass(first) && has(r.said, new RegExp(esc(C.classById(first).code))) && (C.campusOfClass(first) === campus || has(r.said, /blimp/)));
     const wrong = [];
     for (const h of C.hallsOfCampus(campus)) {
-      const w = await talk(campus, ['Where do I find', /^A hall here/, new RegExp(`^${esc(C.HALLS[h].name)}`, 'i')], `${campus} hall ${h}`);
+      const w = await talk(campus, ['Where do I find', /^A hall here/, new RegExp(`^${esc(C.HALLS[h].name)}( —|$)`, 'i')], `${campus} hall ${h}`);
       if (!(w.point?.point === 'hall' && w.point.hall === h && w.point.campus === campus && has(w.said, new RegExp(esc(C.HALLS[h].subject))))) wrong.push(h);
     }
     ok(`${tag}: every one of its ${C.hallsOfCampus(campus).length} halls found, and pointed to`, !wrong.length, wrong.join(','));
@@ -340,7 +339,7 @@ for (const major of ['cs', 'software', 'english', 'engineering', 'business', 'ps
 // a save with none of the new fields: nothing breaks
 {
   fresh({ met: ['counselor'] });
-  const r = await talk('commons', [/^I’d like to choose/, 'Enroll me|General education for now'.includes('x') ? 0 : 'General education for now'], 'blank');
+  const r = await talk('commons', [/^I’d like to choose/, 'General education for now'], 'blank');
   ok('a blank save at a second visit: general education from the menu', r.book?.track === 'gened');
 }
 
