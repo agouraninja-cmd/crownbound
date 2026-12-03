@@ -4299,6 +4299,9 @@ headlessly; everything else covered by the regression suite below.
   move. `node scripts/bench/gait-node.mjs`: no hoof slides at any steady speed. The Hollin bench
   (rewritten to build the whole world): no errors, 34 draw calls over the town. Not yet seen on the
   owner's screen; the hoofbeats are untested by ear, and how the riding feels wants his hand.
+  Merged with `main` (General Education and Software Engineering): How to Play keeps both its
+  roads and its majors; `university`, `settings`, `map`, `ride` and `edge` pass on the merge, and
+  lessons-check, counselor.node.mjs, campus-node.mjs and libui.node.mjs are all good.
   Details: "The East Road" under Noted decisions.
 
 ### Session notes
