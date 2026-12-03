@@ -3859,8 +3859,13 @@ headlessly; everything else covered by the regression suite below.
   CROWNBOUND-Guide.docx (rebuilt) say so. New check `node scripts/ai-proxy-check.mjs` (34 checks
   against a fake Anthropic, the real SDK through the server: all pass); `sage` rewritten for it and
   passes, and `voices`, `chronicle`, `quests`, `tome` and `guide` pass after it (cloud container, headless
-  Chromium, `SMOKE_WAIT=load`, one at a time); `university` failed only on its check of the old
-  "set the key in the Tome" line (the game said the new one) and was taught the new words. NOT LIVE until the Render service exists with the key (see Session
+  Chromium, `SMOKE_WAIT=load`, one at a time). `university` was run twice: the first run failed only
+  on its check of the old "set the key in the Tome" line (the game said the new one; the check was
+  taught the new words), the second passed that and missed only the wading step at the beach (a
+  sampling race at ~3 frames a second; it passed in the first run, and nothing here touches the
+  player or the water). A real browser end to end — the built game (`VITE_AI_SERVER` set to a local
+  server.js) → the server → a fake Anthropic — passed: the preflight accepted, the deed named, the
+  server's key the one sent upstream, no console errors. NOT LIVE until the Render service exists with the key (see Session
   notes): until then the game falls back as it does offline. Never tried against the real API or
   a real Render deploy from here. Details: "The Sage's House" under Noted decisions.
 
