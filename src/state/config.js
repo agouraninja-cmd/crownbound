@@ -67,12 +67,22 @@ export const CONFIG = {
     opens: 8, // 8 AM
     closes: 17, // 5 PM
     pace: 1.2, // how fast she and the mule walk the road, units a second (he walks 4.2)
+    // Her stock turns over day by day (src/state/stock.js): bread every day,
+    // and of everything else a share, so that each ware comes round once in
+    // every `rotation` days. ?stock=all (and the test world's `stock all`)
+    // has her carry everything.
+    always: ['loaf'],
+    rotation: 3,
     items: [
       // wares for the hand (gear; damage/reach read by main.js)
       { id: 'cudgel', name: 'an oak cudgel', flavor: 'Twice the argument of a stick.',
         price: 300, category: 'hand', once: true, damage: 2, tier: 1 },
       { id: 'quarterstaff', name: 'a quarterstaff', flavor: 'Six feet of persuasion, squire-trained.',
         price: 1000, category: 'hand', once: true, damage: 3, reach: 0.25, tier: 2, minRank: 'Squire' },
+      { id: 'sword', name: 'an arming sword', flavor: 'A knight’s blade, forged by the smith in town and carried here in sacking.',
+        price: 2500, category: 'hand', once: true, damage: 4, reach: 0.3, tier: 3, minRank: 'Knight' },
+      { id: 'mace', name: 'a flanged mace', flavor: 'Iron and brass. A lord carries it as a sign that his word holds.',
+        price: 5000, category: 'hand', once: true, damage: 5, reach: 0.1, tier: 4, minRank: 'Lord' },
       // wares for the home (visible hovel upgrades)
       { id: 'rug', name: 'a wool rug', flavor: 'Dyed deep red with madder root. The floor forgives.',
         price: 250, category: 'home', once: true },
@@ -82,6 +92,12 @@ export const CONFIG = {
         price: 400, category: 'home', once: true },
       { id: 'garden', name: 'a garden plot', flavor: 'Seed, string, and somewhere for the mornings to go.',
         price: 600, category: 'home', once: true },
+      { id: 'bolster', name: 'a feather bolster', flavor: 'Goose down in striped linen, and a blue coverlet besides. Your back will thank you.',
+        price: 350, category: 'home', once: true },
+      { id: 'hens', name: 'a pair of hens', flavor: 'Two brown hens to scratch about your door. They come with opinions.',
+        price: 400, category: 'home', once: true },
+      { id: 'cloth', name: 'a painted cloth', flavor: 'Linen painted with a hunt in the greenwood, to hang on your wall.',
+        price: 500, category: 'home', once: true },
       // small comforts
       { id: 'loaf', name: 'a hearty loaf', flavor: 'Warm bread heals what the road takes out of you.',
         price: 10, category: 'comforts', once: false },

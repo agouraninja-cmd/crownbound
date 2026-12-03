@@ -125,6 +125,13 @@ export function renderGuide(guideBody) {
         road a little before she opens, and away down the west road when she closes. She sells comfort
         and swagger for coins — but virtue is not for sale, at any price. No XP, no streak and no stamina
         can be bought at her cart.</p>
+        <p class="muted">Her wares change from day to day. Bread she brings every day; everything
+        else comes round at least once in every ${CONFIG.shop.rotation} days, and her cart says what
+        is coming another day. The finest arms are kept for those who have earned the rank:
+        ${CONFIG.shop.items
+          .filter((i) => i.minRank)
+          .map((i) => `${i.name} for a ${i.minRank}`)
+          .join(', ')}.</p>
         ${
           CONFIG.chest
             ? `<p class="muted">Her bread keeps in the chest by your cot — it holds up to

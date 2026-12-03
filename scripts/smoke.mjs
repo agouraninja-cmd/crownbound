@@ -3088,8 +3088,9 @@ try {
     else if (!shown[0].includes('ball court')) errors.push('chronicle: Tome journal is not newest-first');
     await page.screenshot({ path: 'scripts/smoke-chronicle.png' });
   } else if (scenario === 'market') {
-    // 1) keep her stall open at every hour (market=1) and seed a fat purse
-    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
+    // 1) keep her stall open at every hour (market=1), carrying every ware
+    //    (stock=all: her day's share is checked at the end), and seed a fat purse
+    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1&stock=all${DAY}`, { waitUntil: WAIT });
     await new Promise((r) => setTimeout(r, 2000));
     if (!(await page.evaluate(() => !!window.__game.cart)))
       errors.push('market: cart absent though market=1');
@@ -3318,6 +3319,68 @@ try {
     console.log('off-day:', JSON.stringify({ cart: offDay.cart, promptHidden: offPrompt }));
     if (offDay.cart !== null) errors.push('market: cart present though market=0');
     if (!offPrompt) errors.push('market: something still prompts at the empty spot');
+
+    // 8) her stock turns over: bread every day; every other ware once in each
+    //    round of `rotation` days; the shop shows only today's share (what is
+    //    not owned) and lists the rest with the day it comes; a ware not on
+    //    her cart today is refused
+    await page.goto(`http://localhost:${PORT}/?smoke=market&market=1${DAY}`, { waitUntil: WAIT });
+    await new Promise((r) => setTimeout(r, 2000));
+    const turn = await page.evaluate(() => {
+      const g = window.__game;
+      const C = g.CONFIG.shop;
+      const bad = [];
+      const pool = C.items.map((i) => i.id).filter((id) => !C.always.includes(id));
+      const at = new Date(2026, 0, 1);
+      const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      for (let round = 0; round < 40; round++) {
+        const seen = {};
+        for (let k = 0; k < C.rotation; k++) {
+          const day = g.stock.stockOn(iso(at));
+          if (!day.includes('loaf')) bad.push(`no bread on ${iso(at)}`);
+          if (day.length < 2) bad.push(`only ${day.join(',')} on ${iso(at)}`);
+          for (const id of day) seen[id] = (seen[id] ?? 0) + 1;
+          at.setDate(at.getDate() + 1);
+        }
+        for (const id of pool) if (seen[id] !== 1) bad.push(`${id} came ${seen[id] ?? 0} times in round ${round}`);
+      }
+      const today = g.stock.stockOn();
+      const away = pool.find((id) => !today.includes(id) && !g.getState().shop.owned.includes(id));
+      const coins = g.getState().coins;
+      const refused = g.stock.buyItem(away);
+      return { bad: bad.slice(0, 5), today, away, refused: refused.why, coinsKept: g.getState().coins === coins, again: g.stock.stockOn() };
+    });
+    console.log('stock:', JSON.stringify(turn));
+    if (turn.bad.length) errors.push(`market: the stock does not turn over fairly: ${turn.bad.join('; ')}`);
+    if (turn.refused !== 'stock' || !turn.coinsKept) errors.push(`market: ${turn.away}, not on her cart today, was sold (${turn.refused})`);
+    if (turn.today.join() !== turn.again.join()) errors.push('market: the day\'s stock changed within the day');
+    await page.evaluate(() => {
+      const g = window.__game;
+      g.player.pos.x = 1.5;
+      g.player.pos.z = 9.0;
+    });
+    const cartPrompt = await promptOffered();
+    if (!cartPrompt.includes('peddler')) errors.push(`market: the cart not offered for the day's stock ("${cartPrompt}")`);
+    await page.keyboard.press('KeyE');
+    await new Promise((r) => setTimeout(r, 400));
+    const shown = await page.evaluate(() => {
+      const g = window.__game;
+      const owned = g.getState().shop.owned;
+      return {
+        rows: [...document.querySelectorAll('#shop-body .deed.ware .ware-pic')].map((b) => b.dataset.more),
+        later: [...document.querySelectorAll('#shop-body [data-stock-later]')].map((li) => li.dataset.stockLater),
+        want: g.stock.stockOn().filter((id) => !owned.includes(id)),
+        wantLater: g.CONFIG.shop.items.map((i) => i.id).filter((id) => !owned.includes(id) && !g.stock.stockOn().includes(id)),
+        tomorrow: document.getElementById('shop-body').textContent.includes('tomorrow'),
+      };
+    });
+    console.log('shop today:', JSON.stringify(shown));
+    if (shown.rows.join() !== shown.want.join()) errors.push(`market: the shop shows ${shown.rows.join()} for today's ${shown.want.join()}`);
+    if ([...shown.later].sort().join() !== [...shown.wantLater].sort().join())
+      errors.push(`market: "coming another day" lists ${shown.later.join()}, not ${shown.wantLater.join()}`);
+    if (!shown.tomorrow) errors.push('market: nothing in the shop says what comes tomorrow');
+    await (await page.$('#shop-panel')).screenshot({ path: 'scripts/smoke-shop-today.png' });
+    await page.keyboard.press('Escape');
   } else if (scenario === 'cart') {
     // The chapwoman's day, by the clock: up the east road a little before
     // she opens, her stall open till closing, off down the west road after.

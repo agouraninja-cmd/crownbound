@@ -57,10 +57,12 @@ export function createPlayer(scene, spawn) {
   laid.visible = false;
   scene.add(laid);
   let stowed = 'hand';
+  let weaponTier = 0; // which weapon is in the fist (player.setWeaponTier)
   function stowWeapon(where) {
     if (where === stowed) return;
     stowed = where;
     const w = m.weapon;
+    const model = m.weaponTiers[weaponTier] ?? m.weaponTiers[0];
     laid.visible = where === 'laid';
     if (where === 'laid') {
       // to his stick-hand side, as he will sit facing the flames
@@ -71,15 +73,17 @@ export function createPlayer(scene, spawn) {
       laid.position.set(x, player.groundAt(x, z, player.pos.y), z);
       laid.rotation.set(0, f + 0.25, 0); // along his side, angled a touch out
       laid.add(w);
-      w.position.set(0, 0.036 * w.scale.x, 0); // resting on the ground, not in it
-      w.rotation.set(Math.PI / 2, 0, 0);
+      w.position.set(0, model.rest, 0); // resting on the ground, not in it
+      w.rotation.set(...model.lie); // lying flat (a sword on its flat, not its edge)
     } else if (where === 'back') {
       m.back.add(w);
-      w.position.set(0, 0, -0.036 * w.scale.x); // a thicker weapon stands off his back by its own girth
-      w.rotation.set(0, 0, 0);
+      // its middle on his back (the weapon's origin is the fist), standing
+      // off it by its own girth; a sword lies flat to him, not edge-on
+      w.position.set(0, -model.mid, -model.rest);
+      w.rotation.set(...model.sling);
     } else {
       m.slot.add(w);
-      w.position.set(0, -RIG.stickDrop, 0);
+      w.position.set(0, 0, 0);
       w.rotation.set(0, 0, 0);
     }
   }
@@ -200,10 +204,8 @@ export function createPlayer(scene, spawn) {
     attackDamage: CONFIG.player.attackDamage,
     attackReach: CONFIG.player.attackRange,
     setWeaponTier(t) {
-      const tier = WEAPON_LOOKS[t] ?? WEAPON_LOOKS[0];
-      m.weapon.scale.set(...tier.scale);
-      // fresh material — the cached one is shared with other meshes of its color
-      m.weapon.material = new THREE.MeshLambertMaterial({ color: tier.color, flatShading: true });
+      weaponTier = WEAPON_LOOKS[t] ? t : 0;
+      m.weaponTiers.forEach((w, i) => (w.group.visible = i === weaponTier));
     },
     // the weapon hung on the rack at home: empty hands, and no swing
     unarmed: false,

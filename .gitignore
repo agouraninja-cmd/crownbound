@@ -22,6 +22,7 @@ scripts/smoke-sky-sunset.png
 scripts/smoke-sky-dusk.png
 scripts/smoke-sky-night.png
 scripts/smoke-shop.png
+scripts/smoke-shop-today.png
 scripts/smoke-hearth.png
 scripts/smoke-spent.png
 scripts/smoke-proving.png
@@ -86,3 +87,4 @@ scripts/smoke-uni-ask.png
 .claude/worktrees/
 scripts/smoke-voices.png
 scripts/smoke-voices-agnes.png
+scripts/smoke-uni-*.png

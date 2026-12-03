@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mesh, bake, tone } from '../scene/meshUtils.js';
+import { mesh, bake, tone, hull } from '../scene/meshUtils.js';
 
 const TUNIC = 0x9a8164; // humble, patched wool
 const TUNIC_DARK = 0x7a6650;
@@ -13,18 +13,85 @@ const STICK = 0x7a5a35;
 
 // how each weapon looks, by tier: 0 the trusty stick · 1 oaken cudgel ·
 // 2 ash quarterstaff — the stick's mesh scaled (girth, length, girth) and
-// recoloured. The hand (player.js) and the rack at home (world.js) share it.
+// recoloured — · 3 an arming sword · 4 a flanged mace, each built of its own
+// pieces (`build`). The hand (player.js) and the rack at home (structures.js)
+// both build theirs with weaponModel(tier).
+const IRON = 0x8b9097; // a worked edge, worn bright
 export const WEAPON_LOOKS = [
   { scale: [1, 1, 1], color: STICK },
   { scale: [1.7, 1.08, 1.7], color: 0x5a4028 },
   { scale: [1.3, 1.55, 1.3], color: 0x9a7a48 },
+  { build: buildSword, top: 0.13, mid: -0.28, rest: 0.03, lie: [0, Math.PI / 2, Math.PI / 2], sling: [0, Math.PI / 2, 0] },
+  { build: buildMace, top: 0.12, mid: -0.25, rest: 0.07 },
 ];
-const IRON = 0x8b9097; // a worked edge, worn bright
 const EYE = 0x241a12;
 
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 const cyl = (rt, rb, h, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg);
 const ball = (r) => new THREE.SphereGeometry(r, 6, 4);
+
+// The weapon of a tier as a Group whose origin is the fist: the grip there,
+// the rest running on down -y to the tip (the stick's own layout). `top` is
+// how far its butt stands above the fist (where it hangs from the rack's
+// pegs), `mid` where its middle is (slung on his back, that is what sits
+// there), `rest` how far its middle lies above the ground when laid down (and
+// stands off his back), `lie` how it is turned to lie flat and `sling` how it
+// is turned on his back (player.js stowWeapon).
+export function weaponModel(tier) {
+  const look = WEAPON_LOOKS[tier] ?? WEAPON_LOOKS[0];
+  const group = new THREE.Group();
+  if (look.build) {
+    look.build(group);
+    return { group, top: look.top, mid: look.mid, rest: look.rest, lie: look.lie ?? [Math.PI / 2, 0, 0], sling: look.sling ?? [0, 0, 0] };
+  }
+  // the stick and its two cousins: one shaft, scaled and recoloured, with a
+  // leather wrap where the hand goes, showing either side of the fist
+  const shaft = mesh(cyl(0.028, 0.036, 0.75), look.color, { y: -RIG.stickDrop });
+  shaft.add(mesh(cyl(0.039, 0.039, 0.17), LEATHER, { y: RIG.stickDrop }));
+  shaft.scale.set(...look.scale);
+  shaft.position.y = -RIG.stickDrop;
+  shaft.userData.keep = true; // its wrap is a child: bake() would skip it anyway
+  group.add(shaft);
+  const sy = look.scale[1];
+  return { group, top: 0.375 * sy - RIG.stickDrop, mid: -RIG.stickDrop, rest: 0.036 * look.scale[0], lie: [Math.PI / 2, 0, 0], sling: [0, 0, 0] };
+}
+
+// An arming sword, the knight's blade of its day: a wheel pommel, a grip
+// bound in leather, a straight cross, and a double-edged blade tapering to a
+// point with a fuller down its middle. The edges face the way the stick's
+// blows travel (±z), so the edge leads the chop.
+function buildSword(g) {
+  const STEEL = 0xa9b0b8;
+  g.add(mesh(cyl(0.03, 0.03, 0.025, 8), IRON, { y: 0.11, rx: Math.PI / 2 })); // the wheel pommel
+  g.add(mesh(cyl(0.017, 0.017, 0.03, 6), IRON, { y: 0.085 }));
+  g.add(mesh(cyl(0.027, 0.03, 0.15), 0x3a2416, { y: 0.0 })); // the grip, leather over wood
+  for (const y of [0.05, -0.05]) g.add(mesh(cyl(0.031, 0.031, 0.012), 0x2a1a10, { y, shadow: false })); // its bindings
+  g.add(mesh(box(0.034, 0.03, 0.22), IRON, { y: -0.09 })); // the cross
+  const blade = hull([
+    [-0.008, -0.105, -0.028], [0.008, -0.105, -0.028], [-0.008, -0.105, 0.028], [0.008, -0.105, 0.028],
+    [-0.006, -0.6, -0.022], [0.006, -0.6, -0.022], [-0.006, -0.6, 0.022], [0.006, -0.6, 0.022],
+    [0, -0.69, 0],
+  ]);
+  g.add(mesh(blade, STEEL, {}));
+  g.add(mesh(box(0.0175, 0.42, 0.012), 0x7d848c, { y: -0.33, shadow: false })); // the fuller, a dark groove down the middle
+}
+
+// A flanged mace, a lord's weapon and the sign of his authority: an ash
+// haft bound in leather at the hand, a brass collar, and an iron head of six
+// flanges round a core, with a knob at its crown.
+function buildMace(g) {
+  const BRASS = 0xb08d3c;
+  g.add(mesh(ball(0.032), BRASS, { y: 0.11 })); // the knob at the butt
+  g.add(mesh(cyl(0.034, 0.034, 0.17), LEATHER, { y: 0.0 }));
+  g.add(mesh(cyl(0.024, 0.028, 0.56), 0x5a4028, { y: -0.17 })); // the haft
+  g.add(mesh(cyl(0.036, 0.036, 0.03, 8), BRASS, { y: -0.43 })); // the collar
+  g.add(mesh(cyl(0.032, 0.038, 0.15, 8), IRON, { y: -0.52 })); // the head's core
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2;
+    g.add(mesh(box(0.012, 0.13, 0.042), IRON, { x: Math.cos(a) * 0.05, y: -0.52, z: Math.sin(a) * 0.05, ry: -a }));
+  }
+  g.add(mesh(ball(0.03), IRON, { y: -0.61 })); // the crown
+}
 
 // The skeleton's measurements, shared with playerAnim.js: it solves the knees
 // from the bone lengths and plants the feet from the heights. Reshape the
@@ -162,10 +229,9 @@ export function buildPlayerMesh() {
   arms[1].fore.add(mesh(box(0.104, 0.035, 0.09), tone(SKIN, 0.9), { y: -RIG.forearm - 0.055, z: 0.005 }));
   arms[1].fore.add(mesh(box(0.035, 0.05, 0.04), tone(SKIN, 0.95), { x: -0.045, y: -RIG.forearm - 0.03, z: 0.04 }));
 
-  // trusty stick (a sword, someday), turning in the fist at the grip (the
-  // wrist). It lies across the fist, not along the arm: `hold` turns it out of
-  // the thumb side. Kept out of the bake: the chapwoman's gear re-materials and
-  // re-scales it (player.js setWeaponTier).
+  // the trusty stick (or a sword, once he is a knight), turning in the fist at
+  // the grip (the wrist). It lies across the fist, not along the arm: `hold`
+  // turns it out of the thumb side.
   const grip = new THREE.Group();
   grip.position.y = -RIG.forearm;
   grip.rotation.order = 'YXZ'; // the forearm's twist first, then the wrist
@@ -177,9 +243,15 @@ export function buildPlayerMesh() {
   // the rack at home (player.setUnarmed), whatever else shows or hides it
   const slot = new THREE.Group();
   hold.add(slot);
-  const weapon = mesh(cyl(0.028, 0.036, 0.75), STICK, { y: -RIG.stickDrop, keep: true });
-  // a leather wrap where the hand goes, showing either side of the fist
-  weapon.add(mesh(cyl(0.039, 0.039, 0.17), LEATHER, { y: RIG.stickDrop }));
+  // every tier's weapon is built once and shown one at a time (player.js
+  // setWeaponTier); `weapon` is what is in the fist, whichever it is
+  const weapon = new THREE.Group();
+  const weaponTiers = WEAPON_LOOKS.map((_, t) => {
+    const w = weaponModel(t);
+    w.group.visible = t === 0;
+    weapon.add(w.group);
+    return w;
+  });
   slot.add(weapon);
 
   // Tools for the miller's strip, held in the same fist: hidden until he
@@ -263,5 +335,5 @@ export function buildPlayerMesh() {
   head.add(mesh(box(0.062, 0.012, 0.02), 0x8a5a44, { y: 0.1, z: 0.153, shadow: false })); // mouth
 
   bake(group);
-  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, back, weapon, tools: { hoe, sickle, seedlip } };
+  return { group, roller, hips, chest, head, legs, arms, grip, hold, slot, back, weapon, weaponTiers, tools: { hoe, sickle, seedlip } };
 }

@@ -176,7 +176,7 @@ s1 = para_after(h, BODY, "The moment stamina reaches zero, the day’s play is o
 s2 = para_after(s1, BODY, "From bed you can still open the Quest Board, the Tome and the Exchequer. If no daily deed is done yet today, completing one from bed **refills the pool and gets him up**. Once a daily deed is done, a second emptying is final until tomorrow. “Retire for the night” on the card marks your real bedtime; the walk home does not.")
 
 # ---- combat ----
-c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); the peddler sells a cudgel (damage {ITEM['cudgel']['damage']}) and, to a {ITEM['quarterstaff']['minRank']}, a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach).")
+c0 = para_after(P[20], BODY, f"Left click swings what is in your hand. Three blows chain when you swing in quick succession — a chop, a backhand, a sweep — and all three cost, reach and hit the same. You begin with a stick (damage {PL['attackDamage']}); the peddler sells a cudgel (damage {ITEM['cudgel']['damage']}), to a {ITEM['quarterstaff']['minRank']} a quarterstaff (damage {ITEM['quarterstaff']['damage']} and a longer reach), to a {ITEM['sword']['minRank']} an arming sword (damage {ITEM['sword']['damage']}) and to a {ITEM['mace']['minRank']} a flanged mace (damage {ITEM['mace']['damage']}).")
 
 steps = C['dummy']
 curve = f"**{steps[0]['xp']} XP** per hit for the first {steps[0]['upTo']} hits" + ''.join(f", **{s_['xp']} XP** until {s_['upTo']} hits" for s_ in steps[1:])
@@ -208,21 +208,26 @@ for kind, line in [
 
 # ---- the peddler's cart ----
 ch = para_after(w, H2, "The Peddler’s Cart")
-c1 = para_after(ch, BODY, f"The peddler keeps her cart by the path **every day from {OPENS} to {CLOSES}**, by your own clock. A little before she opens you can watch her lead her mule and cart up the east road into the village, and at closing she packs up and leads them on down the west road. If you are at her wares when she shuts, she waits for you to finish. Each ware has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule:** coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
+c1 = para_after(ch, BODY, f"The peddler keeps her cart by the path **every day from {OPENS} to {CLOSES}**, by your own clock. A little before she opens you can watch her lead her mule and cart up the east road into the village, and at closing she packs up and leads them on down the west road. If you are at her wares when she shuts, she waits for you to finish. **Her stock changes from day to day:** bread every day, and everything else at least once in every {C['shop']['rotation']} days — the cart lists what is coming another day, and when. Each ware has a picture; click it (or “Read more”) for what it is, how to use it and what it does for you. **The sacred rule:** coins buy comfort and swagger, never virtue — no XP, no streak repair and no stamina is ever for sale.")
 wares = table_after(c1, quests, [
     ["Ware", "Price", "What it does"],
     ["An oaken cudgel", coins(ITEM['cudgel']['price']), f"A weapon: damage {ITEM['cudgel']['damage']}"],
     ["A quarterstaff", coins(ITEM['quarterstaff']['price']), f"A weapon: damage {ITEM['quarterstaff']['damage']} and a longer reach. {ITEM['quarterstaff']['minRank']}s and above only"],
+    ["An arming sword", coins(ITEM['sword']['price']), f"A weapon: damage {ITEM['sword']['damage']} and a long reach. {ITEM['sword']['minRank']}s and above only"],
+    ["A flanged mace", coins(ITEM['mace']['price']), f"A weapon: damage {ITEM['mace']['damage']}, the heaviest. {ITEM['mace']['minRank']}s and above only"],
     ["A wool rug", coins(ITEM['rug']['price']), "Laid on the hovel floor"],
     ["Door paint", coins(ITEM['door']['price']), "An oxblood door for the hovel"],
     ["A glass pane", coins(ITEM['window']['price']), "A real window for the hovel"],
     ["A garden plot", coins(ITEM['garden']['price']), "A garden beside the hovel"],
+    ["A feather bolster", coins(ITEM['bolster']['price']), "A bolster and a blue coverlet on the cot"],
+    ["A pair of hens", coins(ITEM['hens']['price']), "Two hens pecking about the hovel"],
+    ["A painted cloth", coins(ITEM['cloth']['price']), "A painted hunting scene for the hovel wall"],
     ["A hearty loaf", coins(ITEM['loaf']['price']), "Goes to the chest’s larder; eaten there for a full heal"],
     ["A mounted rat", coins(ITEM['trophy']['price']), "A trophy for the wall"],
     ["A candle lantern", coins(ITEM['lantern']['price']), "A light for the doorpost"],
 ])
 c2h = para_after(wares, H3, "The chest")
-c2 = para_after(c2h, BODY, f"Your weapons hang on the peg rack by the hovel door (E, inside). You hold **one weapon** — the stick, the cudgel or the quarterstaff — and “Take up” swaps it; “Hang up” puts it on the rack too, so you walk about empty-handed (no swinging). A newly bought weapon goes straight to your hand. The chest beside your cot (E) is the larder: loaves wait there (**{C['chest']['larderCap']} at most**) and are eaten, when wounded, for a full heal. Bread mends HP and nothing else.")
+c2 = para_after(c2h, BODY, f"Your weapons hang on the peg rack by the hovel door (E, inside). You hold **one weapon** — the stick, the cudgel, the quarterstaff, the sword or the mace — and “Take up” swaps it; “Hang up” puts it on the rack too, so you walk about empty-handed (no swinging). A newly bought weapon goes straight to your hand. The chest beside your cot (E) is the larder: loaves wait there (**{C['chest']['larderCap']} at most**) and are eaten, when wounded, for a full heal. Bread mends HP and nothing else.")
 
 # ---- sleep ----
 set_text(P[32], f"You earn the **Well-Rested bonus** (+{SL['wisXp']} Wisdom XP, +{SL['coins']} coins, +{SL['staminaBonus']} stamina cap for the day, once per day) when:")
@@ -263,7 +268,7 @@ t3 = para_after(t2, BODY, "You can make commands of your own. Type **make fresh 
 fill(road, [
     ["Version", "What comes"],
     ["v2 — The Living Village", "**Complete.** The Sage, the Chronicler’s weekly entries, someone at home in every house, and three friends — the woman of the flax garth, the clerk’s wife and the thatcher — who talk freely, with the AI, about anything you like"],
-    ["v3 — Coin & Commerce", "Festival mini-games, rotating cart stock, more gear and home upgrades. Already here: the peddler’s cart"],
+    ["v3 — Coin & Commerce", "**Begun.** Here now: the peddler’s cart, her stock turning over day by day, a sword for a Knight and a mace for a Lord, and more for the hovel (a bolster, hens, a painted cloth). Still to come: festival mini-games"],
     ["v4 — Bonds & Bloodline", "Relationships, courtship, marriage, family — gated by sustained streaks"],
     ["v5 — The Ascension Arc", "Squire, Knight, and Lord chapters, real enemies, the militia, and the Coronation ceremony (the crowning itself already happens at King)"],
 ])
