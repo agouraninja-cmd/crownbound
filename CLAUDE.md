@@ -3876,8 +3876,13 @@ headlessly; everything else covered by the regression suite below.
   under the owner's 0.005¢; the player can tick them instead. New: src/state/substats.js,
   `CONFIG.substats`, `substats` and a deed's `subs` (no saveVersion bump), the Tome's sheet, the
   Charter's section, the Proving Ground's `sub`. CROWNBOUND-Guide.docx rebuilt. New smoke scenario
-  `substats`; `sage` updated (its request, a deed named in full by hand). Details: "The Finer
-  Virtues" under Noted decisions.
+  `substats`; `sage` updated (its request, a deed named in full by hand). `substats`, `sage`,
+  `quests`, the render, `combat`, `walk`, `body`, `farm`, `market`, `tome`, `guide`, `proving`,
+  `undone`, `crown`, `rollover`, `reckoning`, `house`, `spent` and `households` all pass, first time
+  (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at a time). Never tried against the
+  real Anthropic API (no key here — the stub answers as Haiku 5.5 would); seen in the suite's stills
+  of the board and the Tome, not yet on the owner's screen. Details: "The Finer Virtues" under
+  Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
