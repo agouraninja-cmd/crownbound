@@ -1566,7 +1566,7 @@ try {
       const k = window.__keys;
       k.down('ArrowLeft');
       k.run(0.3);
-      g.openPanel('guide');
+      g.openPanel('settings');
       const opened = g.orbitCam.getView().yaw;
       k.run(0.6); // held on under the parchment
       k.up('ArrowLeft');
@@ -1576,8 +1576,8 @@ try {
       return { opened, after };
     });
     if (panel.after !== panel.opened) errors.push(`keys: the view turned ${(panel.after - panel.opened).toFixed(3)} rad under an open panel`);
-    const charter = await page.evaluate(() => document.body.innerText);
-    if (!/left click or F/.test(charter) || !/arrows turn the camera/.test(charter)) errors.push('keys: the Charter does not list F and the arrows');
+    const keyList = await page.evaluate(() => document.getElementById('settings-body').textContent);
+    if (!/left click or F/.test(keyList) || !/arrows turn the camera/.test(keyList)) errors.push('keys: the settings do not list F and the arrows');
     await page.keyboard.press('Escape');
   } else if (scenario === 'body') {
     // The Living Body: weight, knees and feet. Each check drives player.update
@@ -2357,55 +2357,125 @@ try {
       g.player.pos.z = 1.3;
       g.orbitCam.setView(-0.4, 0.25, 3.5);
     });
-  } else if (scenario === 'guide') {
-    // the Village Charter: prompt at the post, E opens the guide panel, and
-    // the rules on it are drawn live from config — not hardcoded prose
+  } else if (scenario === 'settings') {
+    // Settings (Esc), where the Village Charter's post stood till 2026-12-02:
+    // the post gone (no prompt, nothing solid, off the layout); Esc with nothing
+    // open opens the settings (headless Chrome grants no pointer lock, so this
+    // is the keydown path — the lock-loss path, camera.js setOnLockLost, is not
+    // tried here); what is in them, How to Play's rules drawn live from config;
+    // a fold kept open across a redraw; Esc and "Return to the game" shut them;
+    // Esc with another panel open shuts only that; the Tome no longer carries them.
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const want = (ok, what) => {
+      if (!ok) errors.push(`settings: ${what}`);
+    };
+    const which = () => page.evaluate(() => window.__game.openPanelId());
+    const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+    // 1) no post where it stood
     await page.evaluate(() => {
       const g = window.__game;
       g.player.pos.x = 1.2;
-      g.player.pos.z = 1.4; // by the charter post, out of the quest board's reach
+      g.player.pos.z = 1.4;
     });
-    // the prompt is set on the next sim step — at ~3fps in a cloud container
-    // that can be well past a fixed wait, so wait for it (up to 3s)
-    await page
-      .waitForFunction(() => document.getElementById('interact-prompt').textContent !== '', { timeout: 3000 })
-      .catch(() => {});
-    const prompt = await page.evaluate(
-      () => document.getElementById('interact-prompt').textContent
-    );
-    console.log('prompt:', JSON.stringify(prompt));
-    if (!prompt.includes('Charter')) errors.push(`guide: prompt "${prompt}" does not offer the charter`);
-    await page.keyboard.press('KeyE');
-    await new Promise((r) => setTimeout(r, 300));
-    const charter = await page.evaluate(() => {
-      const C = window.__game.CONFIG;
-      const text = document.getElementById('guide-body').textContent;
+    await frames();
+    await wait(600);
+    const where = await page.evaluate(() => {
+      const g = window.__game;
+      const p = document.getElementById('interact-prompt');
       return {
-        opened: !document.getElementById('guide-panel').classList.contains('hidden'),
-        sections: document.querySelectorAll('#guide-body .sheet-section').length,
-        daily: text.includes(`+${C.rewards.daily.xpPer15} XP for every 15 minutes`),
-        caps: text.includes(`${C.stamina.baseCap}`) && text.includes(`${C.stamina.questCap}`),
-        king: text.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
-        market: !C.shop || (text.includes('Peddler') && text.includes(window.__game.cartday.hourWords(C.shop.opens)) && text.includes(window.__game.cartday.hourWords(C.shop.closes))),
+        prompt: p.classList.contains('hidden') ? '' : p.textContent,
+        solid: g.colliders.some((c) => Math.hypot(c.x - 1.2, c.z - 0.4) < 0.05),
+        layout: 'charter' in g.layout.LAYOUT,
       };
     });
-    console.log('charter:', JSON.stringify(charter));
-    await page.screenshot({ path: 'scripts/smoke-guide.png' });
-    if (!charter.opened) errors.push('guide: E at the post did not open the charter');
-    if (charter.sections < 8) errors.push(`guide: only ${charter.sections} sections render`);
-    if (!charter.daily) errors.push('guide: daily reward not drawn from config');
-    if (!charter.caps) errors.push('guide: stamina caps not drawn from config');
-    if (!charter.king) errors.push('guide: rank ladder not drawn from config');
-    if (!charter.market) errors.push('guide: shop is configured but the charter does not give the peddler’s hours');
+    console.log('where the post stood:', JSON.stringify(where));
+    want(!where.prompt, `something is offered where the post stood: "${where.prompt}"`);
+    want(!where.solid && !where.layout, `the post is still solid or on the layout ${JSON.stringify(where)}`);
+
+    // 2) Esc with nothing open: the settings, the keys let go
     await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 300));
-    // frame the post from the northwest so the parchment faces the camera
-    await page.evaluate(() => {
+    want(await page.waitForFunction(() => window.__game.openPanelId() === 'settings', { timeout: 15000, polling: 200 }).then(() => true, () => false), `Esc opened "${await which()}", not the settings`);
+    const st = await page.evaluate(() => {
       const g = window.__game;
-      g.player.pos.x = 1.9;
-      g.player.pos.z = -0.3;
-      g.orbitCam.setView(-0.85, 0.18, 4.1);
+      const C = g.CONFIG;
+      const body = document.getElementById('settings-body');
+      const text = body.textContent;
+      const rules = body.querySelector('[data-rules]')?.textContent ?? '';
+      return {
+        shown: !document.getElementById('settings-panel').classList.contains('hidden'),
+        title: document.querySelector('#settings-panel h1').textContent,
+        enabled: g.player.isEnabled(),
+        feels: body.querySelectorAll('[data-feel]').length,
+        resume: !!body.querySelector('[data-resume]'),
+        sage: !!body.querySelector('[data-sage-set], [data-sage-clear]'),
+        scribe: !!body.querySelector('[data-export]') && !!body.querySelector('[data-import-pick]'),
+        world: body.querySelector('[data-world]')?.dataset.world,
+        folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
+        keys: /left click or F/.test(text) && /these settings/.test(text),
+        sections: body.querySelectorAll('[data-rules] .sheet-section').length,
+        daily: rules.includes(`+${C.rewards.daily.xpPer15} XP for every 15 minutes`),
+        caps: rules.includes(`${C.stamina.baseCap}`) && rules.includes(`${C.stamina.questCap}`),
+        king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
+        market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
+        charter: /Charter/.test(text),
+      };
     });
+    console.log('settings:', JSON.stringify(st));
+    want(st.shown && st.title === 'Settings' && !st.enabled, `the panel ${JSON.stringify({ shown: st.shown, title: st.title, enabled: st.enabled })}`);
+    want(st.feels === 3 && st.resume && st.sage && st.scribe && st.world === 'test', `what is in it ${JSON.stringify(st)}`);
+    want(st.folds === 'keys:false,rules:false', `the folds stand ${st.folds}`);
+    want(st.keys, 'the keys are not listed (or Esc is not named)');
+    want(st.sections >= 8, `How to Play has only ${st.sections} sections`);
+    want(st.daily && st.caps && st.king, 'the rules are not drawn from config');
+    want(st.market, 'a shop is configured but How to Play does not give the peddler’s hours');
+    want(!st.charter, 'the settings still speak of the Charter');
+
+    // 3) How to Play unfolds, and stays unfolded across a redraw (a feel chosen)
+    await page.click('#settings-body [data-fold="rules"] summary');
+    const before = await page.evaluate(() => document.querySelector('#settings-body [data-feel].chosen')?.dataset.feel);
+    const other = await page.evaluate((was) => [...document.querySelectorAll('#settings-body [data-feel]')].find((b) => b.dataset.feel !== was).dataset.feel, before);
+    await page.click(`#settings-body [data-feel="${other}"]`);
+    await wait(200);
+    const kept = await page.evaluate(() => ({
+      open: document.querySelector('#settings-body [data-fold="rules"]').open,
+      chosen: document.querySelector('#settings-body [data-feel].chosen')?.dataset.feel,
+    }));
+    want(kept.open && kept.chosen === other, `a feel chosen: ${JSON.stringify(kept)}`);
+    await page.click(`#settings-body [data-feel="${before}"]`); // put back as it was
+    await wait(200);
+    await page.evaluate(() => (document.getElementById('settings-panel').scrollTop = 0));
+    await page.screenshot({ path: 'scripts/smoke-settings.png' });
+
+    // 4) Esc shuts them and hands back the keys; opened again, the folds are shut
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `Esc left "${await which()}" open`);
+    await page.keyboard.press('Escape');
+    await wait(300);
+    want((await which()) === 'settings', 'a second Esc did not open them again');
+    want(!(await page.evaluate(() => document.querySelector('#settings-body [data-fold="rules"]').open)), 'How to Play was still unfolded on opening afresh');
+
+    // 5) "Return to the game" shuts them
+    await page.click('#settings-body [data-resume]');
+    await wait(300);
+    want((await which()) === null && (await page.evaluate(() => window.__game.player.isEnabled())), `"Return to the game" left "${await which()}"`);
+
+    // 6) Esc with another panel open shuts only that one
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await page.keyboard.press('Escape');
+    await wait(400);
+    want((await which()) === null, `Esc over the board left "${await which()}" open`);
+
+    // 7) the Tome is his character only
+    await page.evaluate(() => window.__game.openPanel('tome'));
+    const tome = await page.evaluate(() => {
+      const b = document.getElementById('tome-body');
+      return { moved: !!b.querySelector('[data-feel], [data-export], [data-world], [data-sage-key], [data-sage-clear]'), told: b.textContent.includes('in the settings') };
+    });
+    want(!tome.moved && tome.told, `the Tome ${JSON.stringify(tome)}`);
+    await page.keyboard.press('Escape');
+    await wait(300);
   } else if (scenario === 'sky') {
     // the sky keeps the hour: the pinned clock, the sun's road east → south →
     // west, the looks of noon, dusk and night, the seasons, the moon's phase,
@@ -2610,16 +2680,16 @@ try {
     await new Promise((r) => setTimeout(r, 300));
     if ((await mapState()).opened) errors.push('map: Esc did not close the map');
 
-    // M does nothing under another panel; the Charter lists the key
-    await page.evaluate(() => window.__game.openPanel('guide'));
+    // M does nothing under another panel; the settings list the key
+    await page.evaluate(() => window.__game.openPanel('settings'));
     await page.keyboard.press('KeyM');
     await new Promise((r) => setTimeout(r, 300));
     const under = await page.evaluate(() => ({
       which: window.__game.openPanelId(),
-      charter: document.getElementById('guide-body').textContent.includes(window.__game.CONFIG.realm.village),
+      listed: document.getElementById('settings-body').textContent.includes(window.__game.CONFIG.realm.village),
     }));
-    if (under.which !== 'guide') errors.push(`map: M under the Charter opened "${under.which}"`);
-    if (!under.charter) errors.push('map: the Charter does not list the map key');
+    if (under.which !== 'settings') errors.push(`map: M under the settings opened "${under.which}"`);
+    if (!under.listed) errors.push('map: the settings do not list the map key');
     await page.keyboard.press('Escape');
   } else if (scenario === 'reckoning') {
     // month keys computed the same way dates.js does, offset in months
@@ -3006,7 +3076,7 @@ try {
     // 1d) what he cost, in the Tome: the limit and the last judgment's true cost
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
-    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.openPanel('settings'));
     const costLine = await page.evaluate(() => document.querySelector('[data-sage-cost]')?.textContent.replace(/\s+/g, ' ') ?? '');
     console.log('the Tome:', costLine);
     if (!costLine.includes('under 0.005¢') || !costLine.includes('0.0022¢') || !costLine.includes('200 + 4 tokens')) errors.push(`sage: the cost line "${costLine}"`);
@@ -3063,10 +3133,10 @@ try {
     await page.click('[data-deed="4"]'); // taken down: the day holds five, and one more is tried below
     await page.click('[data-deed-detail="4"] [data-strike]');
 
-    // 3) dismissed at the Tome, the key is gone and the player names every virtue at once
+    // 3) dismissed in the settings, the key is gone and the player names every virtue at once
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
-    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.openPanel('settings'));
     await page.click('[data-sage-clear]');
     const keyGone = await page.evaluate(() => localStorage.getItem('crownbound_sage_key'));
     if (keyGone !== null) errors.push('sage: key survived dismissal');
@@ -3076,7 +3146,7 @@ try {
     await page.click('[data-cal-add="16"]');
     await fill('[data-cal-text]', 'March a mile in the rain');
     const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (manual.set !== true || !manual.ask.includes('Appoint the Sage')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
+    if (manual.set !== true || !manual.ask.includes('Set up the Sage in the settings')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -3969,14 +4039,14 @@ try {
     const xp = await page.evaluate(() => Object.values(window.__game.getState().stats).map((s) => `${s.level}:${s.xp}`).join());
     if (xp !== '1:0,1:0,1:0,1:0') errors.push(`farm: field work trained a virtue (${xp})`);
 
-    // 8) the Charter knows the strip and its pay
-    await page.evaluate(() => window.__game.openPanel('guide'));
-    const charter = await page.evaluate(() => {
+    // 8) How to Play (the settings) knows the strip and its pay
+    await page.evaluate(() => window.__game.openPanel('settings'));
+    const rulesKnow = await page.evaluate(() => {
       const C = window.__game.CONFIG;
-      const text = document.getElementById('guide-body').textContent;
+      const text = document.getElementById('settings-body').textContent;
       return text.includes('Miller’s Strip') && text.includes(`${C.farm.wage} coins`) && text.includes(`${C.farm.harvestPay} coins`);
     });
-    if (!charter) errors.push('farm: the Charter is silent on the strip or its pay');
+    if (!rulesKnow) errors.push('farm: How to Play is silent on the strip or its pay');
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 300));
 
@@ -4334,13 +4404,13 @@ try {
     const left = await read();
     if (left.haul || !left.stick) errors.push('plough: E with no ridge wanting it did not set the plough down');
 
-    // 11) the Charter tells of it
+    // 11) How to Play (the settings) tells of it
     const told = await page.evaluate(() => {
-      window.__game.openPanel('guide');
-      const text = document.getElementById('panel-body')?.textContent ?? document.body.textContent;
+      window.__game.openPanel('settings');
+      const text = document.getElementById('settings-body').textContent;
       return /plough left outside the gate/.test(text) && /C sets the plough down/.test(text);
     });
-    if (!told) errors.push('plough: the Charter does not tell of the plough');
+    if (!told) errors.push('plough: How to Play does not tell of the plough');
     await page.keyboard.press('Escape');
 
     // 12) spent with the plough in his hands: he lets go of it and walks home
@@ -4891,12 +4961,12 @@ try {
     }));
     want(!plain.box && !plain.banner, 'the true world has a command line or a banner');
 
-    // 2) the Tome's door leads to the test world, keeping the rest of the address
-    await page.evaluate(() => window.__game.openPanel('tome'));
+    // 2) the settings' door leads to the test world, keeping the rest of the address
+    await page.evaluate(() => window.__game.openPanel('settings'));
     await Promise.all([page.waitForNavigation({ waitUntil: WAIT, timeout: 40000 }), page.click('[data-world="test"]')]);
     await booted();
     const url = page.url();
-    want(url.includes('test=1') && url.includes('smoke=proving') && url.includes('hour=13'), `the Tome's door led to ${url}`);
+    want(url.includes('test=1') && url.includes('smoke=proving') && url.includes('hour=13'), `the settings' door led to ${url}`);
 
     // mark the true save, so it is known again at the end: from here on it must not change by a letter
     const TRUE = await page.evaluate(() => {
@@ -5184,7 +5254,7 @@ try {
       // 2) each on ground of its own
       const things = [
         ['thy hovel', L.hovel, 2.3], ['the granary', L.granary, 2.6], ['the Exchequer', L.exchequer, 1.9], ['the Quest Board', L.questBoard, 1.2],
-        ['the Tome', L.tome, 0.6], ['the Charter', L.charter, 0.4], ['the campfire', L.campfire, 0.7], ['the dummy', L.dummy, 0.5],
+        ['the Tome', L.tome, 0.6], ['the campfire', L.campfire, 0.7], ['the dummy', L.dummy, 0.5],
         ['the chapman’s pitch', L.cart, 2.6], ['the spawn', L.playerSpawn, 0.5],
       ];
       for (const h of L.houses) {
@@ -5881,12 +5951,12 @@ try {
     });
     await load(NOON);
     want(!(await met()), 'the older save was not put in place');
-    await page.evaluate(() => window.__game.openPanel('guide'));
+    await page.evaluate(() => window.__game.openPanel('settings'));
     await standBy(2.5);
     await wait(1500);
-    want((await panel()) === 'guide' && !(await page.evaluate(() => window.__game.folk.talking())), `the introduction did not wait for the Charter to be shut (${await panel()})`);
+    want((await panel()) === 'settings' && !(await page.evaluate(() => window.__game.folk.talking())), `the introduction did not wait for the settings to be shut (${await panel()})`);
     await page.keyboard.press('Escape');
-    want(await talkUp(), 'an older save was not introduced once the Charter was shut');
+    want(await talkUp(), 'an older save was not introduced once the settings were shut');
     await wait(500);
     await page.keyboard.press('Escape'); // left part-way: the meeting still stands
     want(await keysBack(), 'Esc did not end his talk and hand back the keys');
@@ -7386,7 +7456,7 @@ try {
     const spent = await page.evaluate(() => window.__game.voices.spentToday());
     console.log('spent today:', JSON.stringify(spent));
     want(spent.replies === 3 && spent.cents > 0, `the day's replies ${JSON.stringify(spent)}`);
-    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.openPanel('settings'));
     const tomeLine = await page.evaluate(() => document.querySelector('[data-voices-line]')?.textContent ?? '');
     want(/Talk about something else/.test(tomeLine) && /3 so far today/.test(tomeLine), `the Tome's line "${tomeLine.replace(/\s+/g, ' ')}"`);
     await page.keyboard.press('Escape');
@@ -7449,7 +7519,7 @@ try {
     // what instead), burned down by the clock and given in to, an if-then plan,
     // the pattern, sleep and coin side by side, Agnes asking after the coin —
     // and nothing paid or taken, nothing in the history, nothing in a copy
-    // unless asked, a copy restored without it leaving it be; the Charter, and
+    // unless asked, a copy restored without it leaving it be; How to Play, and
     // the test world's `vow` command with the true save unchanged.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const until = (fn, arg, ms = 15000) => page.waitForFunction(fn, { timeout: ms, polling: 200 }, arg).then(() => true, () => false);
@@ -7696,12 +7766,10 @@ try {
       return { history: JSON.stringify(g.getState().history).includes('old habit'), plain: g.exportSave().includes('"vow"'), asked: g.exportSave({ vow: true }).includes('old habit') };
     });
     want(!priv.history && !priv.plain && priv.asked, `the vow in the history or a copy ${JSON.stringify(priv)}`);
-    await page.evaluate(() => window.__game.openPanel('tome'));
+    await page.evaluate(() => window.__game.openPanel('settings'));
     await wait(300);
     want(await shown('[data-export-vow]'), 'the Scribe does not offer to put the vow in the copy');
-    await page.evaluate(() => window.__game.openPanel('guide'));
-    await wait(300);
-    want((await text('#guide-body')).includes('light the candle'), 'the Charter does not tell of the vow');
+    want((await text('#settings-body')).includes('light the candle'), 'How to Play does not tell of the vow');
     await page.keyboard.press('Escape');
     const copy = await page.evaluate(() => window.__game.exportSave());
     await page.evaluate((text) => window.__game.importSave(text), copy);

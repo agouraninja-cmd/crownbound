@@ -142,7 +142,6 @@ function places(world) {
     candle: world.interactables.find((i) => i.id === 'vow'), // indoors, before the vow candle on the shelf
     board: { x: 4, z: -0.5 },
     tome: { x: -2.2, z: -4.3 },
-    charter: { x: 0.2, z: 1.5 },
     exchequer: { x: 4.4, z: 3.3 },
     cart: { x: 1.3, z: 9.1 },
     dummy: { x: -7.2, z: 8.5 },
@@ -409,7 +408,7 @@ export const COMMANDS = [
     also: ['goto'],
     group: 'The village',
     usage: 'tp <place>',
-    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, charter, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
+    about: `Go somewhere else: spawn, fire, home, bed, candle, board, tome, exchequer, cart, dummy, granary, field, plough, neighbor, thatcher, clerk (his house), wife (his wife’s bench) — or in front of any other house: ${HOUSEHOLDS.map((h) => h.id).join(', ')}.`,
     run([word], game) {
       if (game.place?.() && game.place() !== 'village') fail('“tp” goes about Brackenley. Here, use “at” (at hall, at lantern, at ivy…), or “go village” first.');
       const all = places(game.world);

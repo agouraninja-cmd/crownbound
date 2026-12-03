@@ -20,7 +20,10 @@ function keepClear(scatter) {
     { x: L.campfire.x, z: L.campfire.z, r: 1.3 },
     { x: L.questBoard.x, z: L.questBoard.z, r: 1.2 },
     { x: L.tome.x, z: L.tome.z, r: 0.85 },
-    { x: L.charter.x, z: L.charter.z, r: 0.5 },
+    // where the Village Charter's post stood until 2026-12-02: kept bare, because
+    // the meadow is drawn from one stream of chance and a tuft no longer refused
+    // here would move every tuft and flower after it
+    { x: 1.2, z: 0.4, r: 0.5 },
     { x: L.exchequer.x, z: L.exchequer.z, r: 2.0 },
     { x: L.dummy.x, z: L.dummy.z, r: 0.75 },
     { x: L.miller.x, z: L.miller.z, r: 0.8 },

@@ -158,8 +158,8 @@ async function ask(teacher, messages) {
 
 // What the classroom says when there is no answer to give (why → words)
 export const NO_ANSWER = {
-  nokey: 'I can only hear questions once the Sage’s key is set in the Tome. Write it in your notebook — it’s a good question.',
-  key: 'The Sage’s key was refused. Check it in the Tome; meanwhile, write the question in your notebook.',
+  nokey: 'I can only hear questions once the Sage’s key is set in the settings (Esc). Write it in your notebook — it’s a good question.',
+  key: 'The Sage’s key was refused. Check it in the settings (Esc); meanwhile, write the question in your notebook.',
   busy: 'Too many questions at once — give it a moment and ask again.',
   offline: 'I can’t hear you over the wind just now (no connection). Write it down and ask me again in a minute.',
   refused: 'That one I won’t answer. Ask me something about the lesson.',

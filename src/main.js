@@ -412,6 +412,17 @@ orbitCam.setOnTap(() => {
   if (player.isEnabled()) player.attack();
 });
 
+// Esc opens the settings (panels.js) wherever the keys are his, or abed under
+// the rest card — never over the opening, across a talk, mid-tuck-in, on the
+// walk home or in a fall (the map's M asks the same, less the rest card).
+const settingsAllowed = () => !deedLock && !introPlaying() && !visiting && !talkShown() && !sleeping && (player.isEnabled() || resting);
+// With the mouse held to the scene a browser keeps the Esc for itself: it lets
+// go of the mouse and the page hears no key. So a lock lost that the game did
+// not let go of opens the settings too — unless the window simply lost focus.
+orbitCam.setOnLockLost(() => {
+  if (document.hasFocus() && !isPanelOpen() && settingsAllowed()) openPanel('settings');
+});
+
 initHud();
 initDamage();
 initPanels(
@@ -449,6 +460,8 @@ initPanels(
       looks: farmRowLooks(),
       travel: roadsFromHere(),
     }),
+    settingsAllowed,
+    onResume: () => orbitCam.lock(), // "Return to the game" is a click: the mouse may be taken at once
   }
 );
 
