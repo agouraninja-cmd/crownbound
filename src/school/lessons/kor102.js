@@ -121,7 +121,7 @@ export const LESSONS = [
               ask: 'How do you say “he comes”?',
               replies: ['와요', '오아요', '오어요'],
               right: 0,
-              why: 'The vowels ㅗ + ㅏ merge into ㅘ: 와요. You pronounced this one in lesson two of KOR 101.',
+              why: 'The vowels ㅗ + ㅏ merge into ㅘ: 와요. You met ㅘ in KOR 101, lesson two.',
             },
             { do: 'Okja points at you: “뭐 해요?”', see: 'She is asking what you are doing. You answer “공부해요” and she nods. The short answer is the natural one.' },
           ],
@@ -153,8 +153,8 @@ export const LESSONS = [
           why: 'The ㅣ + ㅓ merge into ㅕ: 마셔요, said ma-syeo-yo.',
         },
       },
-      { translate: { ask: 'Write the polite verb for “eat” in Korean (hangul or romanization)', accept: ['먹어요', 'meogeoyo', 'meokeoyo'], hint: 'The stem is 먹, and its last vowel ㅓ takes …' } },
-      { translate: { ask: 'Write “I’m studying” in Korean (hangul or romanization)', accept: ['공부해요', 'gongbuhaeyo', 'gongbu haeyo'], hint: 'the noun 공부 + the 하다 verb in polite form' } },
+      { translate: { ask: 'Write the polite verb for “eat” in Korean (hangul or romanization)', accept: ['먹어요', 'meogeoyo', 'meokeoyo', 'mogeoyo'], hint: 'The stem is 먹, and its last vowel ㅓ takes …' } },
+      { translate: { ask: 'Write “I’m studying” in Korean (hangul or romanization)', accept: ['공부해요', '저는 공부해요', 'gongbuhaeyo', 'gongbu haeyo', 'jeoneun gongbuhaeyo'], hint: 'the noun 공부 + the 하다 verb in polite form' } },
       {
         listen: {
           text: '와요',
@@ -182,13 +182,13 @@ export const LESSONS = [
     words: [
       { term: '가다 / 가요 (gada / gayo)', means: 'to go / goes', say: 'gah-dah / gah-yoh' },
       { term: '오다 / 와요 (oda / wayo)', means: 'to come / comes', say: 'oh-dah / wah-yoh' },
-      { term: '먹다 / 먹어요 (meokda / meogeoyo)', means: 'to eat / eats', say: 'muk-dah / muh-guh-yoh' },
+      { term: '먹다 / 먹어요 (meokda / meogeoyo)', means: 'to eat / eats', say: 'muk-ttah / muh-guh-yoh' },
       { term: '마시다 / 마셔요 (masida / masyeoyo)', means: 'to drink / drinks', say: 'mah-shee-dah / mah-shuh-yoh' },
       { term: '보다 / 봐요 (boda / bwayo)', means: 'to see, watch / sees', say: 'boh-dah / bwah-yoh' },
       { term: '자다 / 자요 (jada / jayo)', means: 'to sleep / sleeps', say: 'jah-dah / jah-yoh' },
       { term: '만나다 / 만나요 (mannada / mannayo)', means: 'to meet / meets', say: 'mahn-nah-dah / mahn-nah-yoh' },
       { term: '사다 / 사요 (sada / sayo)', means: 'to buy / buys', say: 'sah-dah / sah-yoh' },
-      { term: '읽다 / 읽어요 (ikda / ilgeoyo)', means: 'to read / reads', say: 'ik-dah / il-guh-yoh' },
+      { term: '읽다 / 읽어요 (ikda / ilgeoyo)', means: 'to read / reads', say: 'ik-ttah / il-guh-yoh' },
       { term: '하다 / 해요 (hada / haeyo)', means: 'to do / does', say: 'hah-dah / heh-yoh' },
       { term: '공부하다 / 공부해요 (gongbuhada / gongbuhaeyo)', means: 'to study / studies', say: 'gohng-boo-hah-dah / gohng-boo-heh-yoh' },
       { term: '일하다 / 일해요 (ilhada / ilhaeyo)', means: 'to work / works', say: 'il-hah-dah / il-heh-yoh' },
@@ -266,9 +266,9 @@ export const LESSONS = [
         },
       },
       { say: 'Use 에 after verbs of going and coming: 가요, 와요. Use 에서 when someone does something somewhere: eating, studying, working.' },
-      { phrase: { text: '학교에 가요', say: 'hakgyoe gayo · hahk-kyo-eh gah-yoh', means: 'I go to school' } },
+      { phrase: { text: '학교에 가요', say: 'hakgyoe gayo · hahk-kkyo-eh gah-yoh', means: 'I go to school' } },
       { phrase: { text: '카페에서 공부해요', say: 'kapeeseo gongbuhaeyo · kah-peh-eh-suh gohng-boo-heh-yoh', means: 'I study at a café' } },
-      { speak: { text: '학교에서 공부해요', say: 'hakgyoeseo gongbuhaeyo · hahk-kyo-eh-suh gohng-boo-heh-yoh', means: 'I study at school' } },
+      { speak: { text: '학교에서 공부해요', say: 'hakgyoeseo gongbuhaeyo · hahk-kkyo-eh-suh gohng-boo-heh-yoh', means: 'I study at school' } },
       { speak: { text: '밥을 먹어요', say: 'babeul meogeoyo · bah-beul muh-guh-yoh', means: 'I eat rice' } },
       { speak: { text: '친구를 만나요', say: 'chingureul mannayo · chin-goo-reul mahn-nah-yoh', means: 'I meet a friend' } },
       { say: 'Recycle your sound rule. 책을 is written chaek, eul, but said chae-geul, because the floor moves over. And 밥을 is ba-beul.' },
@@ -327,8 +327,8 @@ export const LESSONS = [
           why: 'Reading is an action that happens at the library, so 에서. 책을 marks the book as the object.',
         },
       },
-      { translate: { ask: 'Write in Korean (hangul or romanization): I drink coffee', accept: ['커피를 마셔요', '저는 커피를 마셔요', 'keopireul masyeoyo', 'jeoneun keopireul masyeoyo'], hint: 'keopi + the object tag after a vowel + masyeoyo' } },
-      { translate: { ask: 'Write in Korean (hangul or romanization): I go to school', accept: ['학교에 가요', '저는 학교에 가요', 'hakgyoe gayo', 'jeoneun hakgyoe gayo'], hint: 'hakgyo + the destination tag + gayo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): I drink coffee', accept: ['커피를 마셔요', '저는 커피를 마셔요', '커피 마셔요', 'keopireul masyeoyo', 'jeoneun keopireul masyeoyo', 'keopi masyeoyo', 'kopireul masyeoyo'], hint: 'keopi + the object tag after a vowel + masyeoyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): I go to school', accept: ['학교에 가요', '저는 학교에 가요', 'hakgyoe gayo', 'hakkyoe gayo', 'jeoneun hakgyoe gayo'], hint: 'hakgyo + the destination tag + gayo' } },
       {
         listen: {
           text: '카페에서 친구를 만나요',
@@ -355,7 +355,7 @@ export const LESSONS = [
       '도 means “also” and replaces 은/는/이/가/을/를: 저도 학생이에요.',
     ],
     words: [
-      { term: '학교 (hakgyo)', means: 'school', say: 'hahk-kyoh' },
+      { term: '학교 (hakgyo)', means: 'school', say: 'hahk-kkyoh' },
       { term: '카페 (kape)', means: 'café', say: 'kah-peh' },
       { term: '회사 (hoesa)', means: 'company; office', say: 'hweh-sah' },
       { term: '도서관 (doseogwan)', means: 'library', say: 'doh-suh-gwahn' },
@@ -527,7 +527,7 @@ export const LESSONS = [
           why: 'Phone numbers, prices, dates and minutes use Sino-Korean numbers. Native numbers are for hours, age and counting things.',
         },
       },
-      { translate: { ask: 'Write in Korean (hangul or romanization): It’s two o’clock', accept: ['두 시예요', '두시예요', 'du siyeyo', 'dusiyeyo', 'du si yeyo'], hint: 'native 2 before 시 is 두, then 시예요' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): It’s two o’clock', accept: ['두 시예요', '두시예요', '두 시', 'du siyeyo', 'dusiyeyo', 'du si yeyo', 'du si'], hint: 'native 2 before 시 is 두, then 시예요' } },
       { translate: { ask: 'Write in Korean (hangul or romanization): five minutes', accept: ['오 분', '오분', 'o bun', 'obun'], hint: 'Sino 5 + the minute word' } },
       {
         listen: {
@@ -617,7 +617,7 @@ export const LESSONS = [
       { say: 'Korean answers a yes-or-no question by repeating the verb. 동생이 있어요? “네, 있어요.” There is no word like “I do.”' },
       { phrase: { text: '동생이 있어요', say: 'dongsaengi isseoyo · dohng-saeng-ee ee-ssuh-yoh', means: 'I have a younger sibling' } },
       { phrase: { text: '시간이 없어요', say: 'sigani eopseoyo · shee-gah-nee uhp-ssuh-yoh', means: 'I have no time' } },
-      { say: '있어요 also means “be at a place.” 집에 있어요 is “I’m at home.” The place takes 에, as when you say where something exists.' },
+      { say: '있어요 also means “be at a place.” 집에 있어요 is “I’m at home.” The place takes 에, not 에서, because nothing is being done there.' },
       { speak: { text: '집에 있어요', say: 'jibe isseoyo · jee-beh ee-ssuh-yoh', means: 'I’m at home' } },
       {
         say: 'To say you like something, use 좋아해요. The thing liked takes 을 or 를. 좋아요 is different. It says something is good.',
@@ -632,6 +632,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: '커피를 좋아해요', say: 'keopireul joahaeyo · kuh-pee-reul joh-ah-heh-yoh', means: 'I like coffee' } },
+      { say: '좋 has a ㅎ floor. Before a vowel it goes silent, so 좋아해요 is said jo-a-hae-yo. 싫어해요 hides its ㅎ the same way.' },
       { speak: { text: '저는 한국어를 좋아해요', say: 'jeoneun hangugeoreul joahaeyo · juh-neun hahn-goo-guh-reul joh-ah-heh-yoh', means: 'I like Korean' } },
       {
         say: 'Now “not.” For verbs, put 안 in front: 안 가요, “I don’t go.” For a 하다 verb, 안 goes between the noun and 하다: 공부 안 해요.',
@@ -647,9 +648,9 @@ export const LESSONS = [
         },
       },
       { say: 'For “am” and “is,” the not is 이/가 아니에요. A noun gets 아니에요, and a verb gets 안. You are not a student: 학생이 아니에요.' },
-      { phrase: { text: '학생이 아니에요', say: 'haksaengi anieyo · hahk-saeng-ee ah-nee-eh-yoh', means: 'I’m not a student' } },
+      { phrase: { text: '학생이 아니에요', say: 'haksaengi anieyo · hahk-ssaeng-ee ah-nee-eh-yoh', means: 'I’m not a student' } },
       { speak: { text: '안 먹어요', say: 'an meogeoyo · ahn muh-guh-yoh', means: 'I don’t eat' } },
-      { say: 'Be careful with 좋아요 and 좋아해요. 커피가 좋아요 says the coffee is good. 커피를 좋아해요 says you like coffee. 싫어해요 is the opposite.' },
+      { say: 'Be careful with 좋아요 and 좋아해요. 커피가 좋아요 says the coffee is good. 커피를 좋아해요 says you like coffee. Alone, 좋아요 also means “sounds good.”' },
       { say: '좋아하다 is one whole verb, so 안 goes right before it: 안 좋아해요. Only 공부하다-type verbs, noun + 하다, split around 안.' },
       {
         lab: {
@@ -683,7 +684,7 @@ export const LESSONS = [
               ask: 'How do you say “I don’t study”?',
               replies: ['안 공부해요', '공부 안 해요', '공부해요 안'],
               right: 1,
-              why: 'With a noun + 하다 verb, 안 goes between: 공부 안 해요. “안 공부해요” sounds wrong to Korean ears.',
+              why: 'With a noun + 하다 verb, 안 goes between: 공부 안 해요. “안 공부해요” is not the standard form.',
             },
           ],
           record: 'Write four sentences about your own family and likes, using 있어요 / 없어요, 좋아해요 and 안.',
@@ -706,8 +707,8 @@ export const LESSONS = [
           why: 'A noun uses 이/가 아니에요: 학생이 아니에요. 안 is for verbs.',
         },
       },
-      { translate: { ask: 'Write in Korean (hangul or romanization): I like dogs', accept: ['개를 좋아해요', '저는 개를 좋아해요', 'gaereul joahaeyo', 'jeoneun gaereul joahaeyo'], hint: 'gae + the object tag after a vowel + joahaeyo' } },
-      { translate: { ask: 'Write in Korean (hangul or romanization): I have a friend', accept: ['친구가 있어요', '저는 친구가 있어요', 'chinguga isseoyo', 'jeoneun chinguga isseoyo'], hint: 'chingu + the subject tag after a vowel + isseoyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): I like dogs', accept: ['개를 좋아해요', '저는 개를 좋아해요', '강아지를 좋아해요', 'gaereul joahaeyo', 'jeoneun gaereul joahaeyo', 'gangajireul joahaeyo'], hint: 'gae + the object tag after a vowel + joahaeyo' } },
+      { translate: { ask: 'Write in Korean (hangul or romanization): I have a friend', accept: ['친구가 있어요', '저는 친구가 있어요', '친구 있어요', 'chinguga isseoyo', 'jeoneun chinguga isseoyo', 'chingu isseoyo'], hint: 'chingu + the subject tag after a vowel + isseoyo' } },
       {
         listen: {
           text: '고양이를 안 좋아해요',
@@ -770,8 +771,8 @@ export const EXAM = [
   },
   {
     ask: 'Which tag goes in 커피___ 마셔요 (“I drink coffee”)?',
-    replies: ['을', '를', '가', '에서'],
-    right: 1,
+    replies: ['를', '을', '가', '에서'],
+    right: 0,
     why: '커피 ends in a vowel, and the coffee is the object: 를. 을 follows a word that ends in a floor.',
   },
   {

@@ -323,7 +323,7 @@ export const LESSONS = [
             },
             {
               do: 'Add a curb extension and island',
-              see: 'The crossing shrinks from 60 feet to about 36, and a refuge in the middle lets a child cross one direction at a time. Drivers see her sooner too.',
+              see: 'The crossing shrinks from 48 feet to about 36, and a refuge in the middle lets a child cross one direction at a time. Drivers see her sooner too.',
             },
           ],
           record: 'In your own words: which one change would you make first on a street you know, and why?',
@@ -445,7 +445,7 @@ export const LESSONS = [
             'Cycle time is the round trip plus the layover.',
             '54 + 6 = 60 minutes. Divide by the 10-minute headway.',
           ],
-          solution: 'Cycle time = 54 + 6 = 60 min. Buses needed = 60 ÷ 10 = 6. To run every 5 minutes it would need 12 buses, so doubling frequency doubles the fleet and drivers.',
+          solution: 'Cycle time = 54 + 6 = 60 min. Buses needed = 60 ÷ 10 = 6 (round up if it is not a whole number). To run every 5 minutes it would need 12 buses, so doubling frequency doubles the fleet and drivers.',
           after: 'That doubling is why frequency is expensive, and why agencies fight over where to spend it.',
         },
       },
@@ -485,7 +485,7 @@ export const LESSONS = [
                 'Income does not matter for transit',
               ],
               right: 0,
-              why: 'A stop on the map is not the same as a service people can use. An hourly bus means long waits and a two-hour round trip for an errand.',
+              why: 'A stop on the map is not the same as a service people can use. An hourly bus means waits of up to an hour, each way, for a simple errand.',
             },
             {
               do: 'Check the span',
@@ -549,7 +549,7 @@ export const LESSONS = [
         },
       },
       { say: 'Every car trip ends in a parking space, and a car sits parked most of the day. Zoning codes decide how many spaces each new building must have.' },
-      { say: 'These are parking minimums. A code might ask for two spaces per house, one and a half per apartment, or one per 250 square feet of restaurant.' },
+      { say: 'These are parking minimums. A code might ask for two spaces per house, one and a half per apartment, or one per 250 square feet of shop floor.' },
       {
         say: 'Spaces take room. One space, with its share of the aisle, uses about 300 to 350 square feet. A space costs thousands on a lot, far more in a garage.',
         board: {
@@ -600,14 +600,14 @@ export const LESSONS = [
           lines: [
             'Wider road → trips cheaper and faster',
             'People drive more, farther, and at new times',
-            'Some switch back from transit; new homes appear farther out',
+            'Some switch from transit to driving; homes appear farther out',
             'Traffic returns to about where it was',
           ],
         },
       },
       { say: 'It has been measured. A well-known study of U.S. metro areas found miles driven rise about one for one with new lane-miles. Drivers fill capacity.' },
       { say: 'Congestion is demand meeting limited road at the peak hour. Roads that are free at the point of use get filled. A price makes drivers weigh the trip.' },
-      { say: 'London began a congestion charge in 2003, Stockholm in 2006 and New York in 2025. Where it works, traffic falls, and the money can fund transit.' },
+      { say: 'London began a congestion charge in 2003, Stockholm tried one in 2006, New York began in 2025. Where it works, traffic falls and money funds transit.' },
       {
         say: 'Who pays for all of this? A mix. The federal gas tax is 18.4 cents a gallon and has not changed since 1993, so it buys less every year.',
         board: {
@@ -643,7 +643,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Measure the lot',
-              see: 'The lot holds 90 cars and covers about two-thirds of an acre. It sits empty most of the day, and the building’s door is a long walk away.',
+              see: 'The lot holds 90 cars and covers about two-thirds of an acre. Much of it sits empty during the day, and the building’s door is a long walk away.',
             },
             {
               do: 'Count what the space could hold',

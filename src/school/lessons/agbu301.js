@@ -166,11 +166,11 @@ export const LESSONS = [
               do: 'Judge the second plan',
               ask: 'Why does Nell like that line?',
               replies: [
-                'It names the limiting resource and gives a plan for it',
                 'It uses fewer words',
+                'It names the limiting resource and gives a plan for it',
                 'It promises growth',
               ],
-              right: 0,
+              right: 1,
               why: 'It looks at a real constraint and fixes the weak link before spending money elsewhere. That is what management means.',
             },
           ],
@@ -305,11 +305,11 @@ export const LESSONS = [
               do: 'Check what is left out',
               ask: 'Which cost is NOT in that $560?',
               replies: [
-                'Fence and pasture-land payments',
                 'Hay',
                 'Vet bills',
+                'Fence and pasture-land payments',
               ],
-              right: 0,
+              right: 2,
               why: 'Fixed costs such as fence, land payments and equipment wear stay out of the gross margin. They come off later, at the whole-farm level.',
             },
           ],
@@ -641,7 +641,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The average U.S. farmer is in his late 50s. Many have no plan for who takes over. They put it off: it means talking about age, money and death.' },
+      { say: 'The average U.S. farmer is in their late 50s. Many have no plan for who takes over. They put it off: it means talking about age, money and death.' },
       {
         say: 'Three different things pass from one generation to the next. People mix them up.',
         board: {
@@ -676,7 +676,7 @@ export const LESSONS = [
           lines: [
             'Estate: farm $2,400,000 + other assets $600,000',
             'Three children, one of them farms',
-            'An equal split would be $1,000,000 each',
+            'Equal is $1,000,000 each; other assets give each $300,000',
             'But the farm is one lump, and selling it ends the farm',
             'The farming child can’t pay each sibling $700,000 in cash',
           ],
@@ -737,7 +737,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two tax points. The federal estate tax hits only very large estates; some states have their own, so check. Gift or inheritance changes tax basis.' },
+      { say: 'Two tax points. The federal estate tax hits only very large estates; some states have their own, so check yours.' },
+      { say: 'Tax basis is the starting value for figuring a gain when land is sold. A gift keeps the giver’s basis; an inheritance usually resets it. Ask an accountant.' },
       {
         lab: {
           title: 'A family’s succession file',
@@ -763,22 +764,22 @@ export const LESSONS = [
               do: 'Open the emergency page',
               ask: 'If Dad died next month, what should the farm already have on paper?',
               replies: [
-                'A will and a plan others could follow',
                 'Nothing: the family will know',
+                'A will and a plan others could follow',
                 'A new tractor',
               ],
-              right: 0,
+              right: 1,
               why: 'Early death or disability is the risk most families skip. A will and written instructions let the farm keep running while grief settles.',
             },
             {
               do: 'Decide who sits at the table',
               ask: 'Who should be in the room to work out the plan?',
               replies: [
-                'The whole family, with a lawyer, an accountant and a lender nearby',
                 'Only the oldest child',
                 'Only the lawyer',
+                'The whole family, with a lawyer, an accountant and a lender nearby',
               ],
-              right: 0,
+              right: 2,
               why: 'Everyone affected should be heard. A plan one person writes and others find out about is a recipe for a fight.',
             },
           ],
@@ -821,6 +822,7 @@ export const LESSONS = [
       { term: 'off-farm heir', means: 'an heir who does not work in the farm business' },
       { term: 'retirement income gap', means: 'what the older generation needs a year minus what they have from other sources' },
       { term: 'estate', means: 'everything a person owns at death' },
+      { term: 'tax basis', means: 'the starting value used to figure the taxable gain when property is sold' },
     ],
     homework: {
       deed: 'Have a succession-planning talk, or write a model one',
@@ -893,10 +895,10 @@ export const EXAM = [
     replies: [
       'It is complete',
       'It has not begun',
-      'Labor and management have mostly moved; ownership has not',
       'Ownership has moved but management has not',
+      'Labor and management have mostly moved; ownership has not',
     ],
-    right: 2,
+    right: 3,
     why: 'Labor, management and ownership pass separately. That stage is common and fine, as long as the plan says how ownership will follow.',
   },
   {

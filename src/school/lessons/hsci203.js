@@ -88,7 +88,7 @@ export const LESSONS = [
             {
               do: 'Check how people were assigned',
               ask: 'The words “randomly assigned” appear. What does that protect against?',
-              replies: ['Sicker people ending up in one group on purpose or by chance habits', 'The placebo being too expensive', 'People forgetting to take the pill'],
+              replies: ['Sicker people ending up mostly in one group', 'The placebo being too expensive', 'People forgetting to take the pill'],
               right: 0,
               why: 'Random assignment spreads known and unknown differences between people evenly across the groups, so the groups start out alike.',
             },
@@ -125,9 +125,9 @@ export const LESSONS = [
         board: {
           title: 'Confounding',
           lines: [
-            'Coffee drinkers might also smoke less or more',
+            'Coffee drinkers may differ in smoking, diet and income',
             'Smoking changes lifespan too',
-            'So “coffee → longer life” may really be smoking',
+            'So “coffee → longer life” may really be one of those',
             'Randomization balances confounders, even unknown ones',
           ],
         },
@@ -162,7 +162,7 @@ export const LESSONS = [
         explain: {
           ask: 'A friend says, “That study found coffee drinkers live longer, so coffee extends life.” What would you ask or tell them?',
           look: ['observational', 'confound', 'randomized', 'cause'],
-          model: 'It sounds observational, so I would ask what else differs between coffee drinkers and others. Confounders like smoking or income could explain the link. Only a randomized trial can really show cause.',
+          model: 'It sounds observational, so I would ask what else differs between coffee drinkers and others. Confounders like smoking or income could explain the link. A randomized trial is the best way to show cause.',
         },
       },
       { say: 'Next time: sensitivity, specificity and risk, the arithmetic of tests and treatments. Bring a calculator or a pencil.' },
@@ -274,7 +274,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is the surprise. PPV depends on how common the disease is. Sensitivity and specificity are properties of the test. PPV is not.' },
+      { say: 'Here is the surprise. PPV depends on how common the disease is, its prevalence. Sensitivity and specificity belong to the test. PPV does not.' },
       {
         solve: {
           title: 'A rare disease',
@@ -340,7 +340,7 @@ export const LESSONS = [
             },
             {
               do: 'Find the number needed to treat',
-              ask: 'NNT = 1 ÷ ARR. With ARR = 0.05, how many patients must be treated for five years to prevent one stroke?',
+              ask: 'NNT = 1 ÷ ARR. With ARR = 0.05, how many patients must be treated for the length of the trial to prevent one stroke?',
               replies: ['5', '20', '50'],
               right: 1,
               why: '1 ÷ 0.05 = 20. Treat 20 people and, on average, one avoids a stroke.',
@@ -350,7 +350,7 @@ export const LESSONS = [
           after: 'Notice the same trial said “halved the risk” and “20 treated per stroke avoided.” Both are true. Ask which one you are being told.',
         },
       },
-      { say: 'One more ratio you will meet: case-control studies report an odds ratio. When the event is rare, read it like a rough relative risk.' },
+      { say: 'One more ratio: the odds ratio, which compares odds, not risks. Case-control studies report it. For a rare event it is close to relative risk.' },
       {
         explain: {
           ask: 'A friend tested positive on a test that is “95% accurate” for a rare disease and panics. What would you say to calm and inform them?',
@@ -453,7 +453,7 @@ export const LESSONS = [
         board: {
           title: 'Reading an interval for a ratio',
           lines: [
-            'RR 0.60 (95% CI 0.45 to 0.80): excludes 1 → a real effect',
+            'RR 0.60 (95% CI 0.45 to 0.80): excludes 1 → an effect is likely',
             'RR 0.80 (95% CI 0.60 to 1.05): includes 1 → unclear',
             'For a difference (ARR), “no effect” is 0',
             'A wide interval says the study is imprecise',
@@ -466,7 +466,7 @@ export const LESSONS = [
         board: {
           title: 'The p-value',
           lines: [
-            'Assume there is truly NO effect',
+            'Assume there is truly NO effect (the null hypothesis)',
             'p = how likely results at least this extreme would be',
             'p < 0.05 is the common cutoff for “statistically significant”',
             'It is NOT the chance the result is wrong',
@@ -492,7 +492,7 @@ export const LESSONS = [
               why: '56 ÷ 1,024 = 0.055, about 5.5%. A fair coin gives 8 or more heads about one time in eighteen.',
             },
             {
-              do: 'Count both tails of the result',
+              do: 'Count both ends of the result',
               see: 'Eight or more heads and eight or more tails are equally surprising, so a two-sided p-value doubles it: about 0.11.',
             },
             {
@@ -522,7 +522,7 @@ export const LESSONS = [
         },
       },
       { say: 'A p-value below 0.05 and a confidence interval that excludes “no effect” usually go together. They are two views of the same data.' },
-      { say: 'Finally, “significant” is a statistics word, not a praise word. A huge trial can make a one-hour shorter hospital stay significant. Is it important?' },
+      { say: 'Finally, “significant” is a statistics word, not praise. A huge trial can make a one-hour shorter stay significant. Is it clinically important?' },
       { pause: PAUSE },
       {
         check: {
@@ -649,10 +649,10 @@ export const LESSONS = [
             },
             {
               do: 'Weigh benefit and harm',
-              ask: 'If 1 in 1,000 avoids a heart attack and 3 in 1,000 have serious bleeding, what is the fair summary?',
-              replies: ['The drug is clearly worth it', 'More people are harmed than helped, so the benefit is doubtful', 'Bleeding does not count'],
+              ask: 'Suppose 1 in 1,000 avoids a heart attack and 3 in 1,000 have serious bleeding, each about as harmful as a heart attack. What is the fair summary?',
+              replies: ['The drug is clearly worth it', 'More people are harmed than helped, so the trade looks poor', 'Bleeding does not count'],
               right: 1,
-              why: 'Benefit has to be set against harm. Here the harm is more common than the benefit, so for most patients the trade is poor.',
+              why: 'Benefit has to be set against harm, and how serious each is. Here harm is three times as common as benefit, so the trade looks poor for most patients.',
             },
           ],
           record: 'In your own words: what two questions would you ask of any “cuts risk by X%” claim?',
@@ -711,10 +711,10 @@ export const LESSONS = [
           starter: 'The headline sounds great, so people should start taking the vitamin.',
           tests: [
             { name: 'Between 3 and 6 sentences', sentences: [3, 6] },
-            { name: 'Names the design (randomized, observational, cohort, trial)', uses: 'randomi[sz]ed|observational|cohort|trial|design' },
-            { name: 'Asks for the absolute risk or baseline', uses: 'absolute|baseline|how many|per 1,?000|per 100' },
-            { name: 'Mentions bias, a confounder or who paid', uses: 'bias|confound|funded|funding|dropout|sponsor' },
-            { name: 'Does not say the headline is proven', lacks: 'proven|definitely|for sure' },
+            { name: 'Names the design (randomized, observational, cohort, trial)', uses: 'randomi[sz]ed|observational|cohort|trial|design', flags: 'i' },
+            { name: 'Asks for the absolute risk or baseline', uses: 'absolute|baseline|how many|per 1,?000|per 100', flags: 'i' },
+            { name: 'Mentions bias, a confounder or who paid', uses: 'bias|confound|funded|funding|dropout|sponsor', flags: 'i' },
+            { name: 'Does not treat the headline as settled', lacks: 'definitely|for sure|is proven|must be true', flags: 'i' },
           ],
           hints: [
             'Start with the question: was this a randomized trial, or people simply asked about their habits?',
@@ -760,8 +760,8 @@ export const EXAM = [
   },
   {
     ask: 'Why does random assignment make a trial stronger than an observational study for showing cause?',
-    replies: ['It makes the sample larger', 'It balances confounders, known and unknown, across the groups', 'It guarantees the drug works', 'It removes the need for a comparison group'],
-    right: 1,
+    replies: ['It makes the sample larger', 'It guarantees the drug works', 'It removes the need for a comparison group', 'It balances confounders, known and unknown, across the groups'],
+    right: 3,
     why: 'Chance decides who gets the treatment, so the groups start out alike apart from the treatment. Size and results are separate matters.',
   },
   {
@@ -778,8 +778,8 @@ export const EXAM = [
   },
   {
     ask: 'Why is a positive result on a good screening test often a false alarm when the disease is very rare?',
-    replies: ['The test stops working in rare diseases', 'Healthy people greatly outnumber sick ones, so even a few false positives outnumber the true ones', 'Rare diseases cannot be tested', 'Sensitivity falls to zero'],
-    right: 1,
+    replies: ['The test stops working in rare diseases', 'Rare diseases cannot be tested', 'Healthy people greatly outnumber sick ones, so even a few false positives outnumber the true ones', 'Sensitivity falls to zero'],
+    right: 2,
     why: 'A small false positive rate applied to a very large healthy group gives many false positives, while true positives come from a tiny sick group. PPV falls.',
   },
   {
@@ -790,8 +790,8 @@ export const EXAM = [
   },
   {
     ask: 'A trial reports a relative risk of 0.85 with a 95% confidence interval of 0.70 to 1.04. What is the fair reading?',
-    replies: ['The treatment clearly works', 'The treatment clearly harms', 'The data fit both a benefit and no effect; the result is unclear', 'The p-value must be zero'],
-    right: 2,
+    replies: ['The data fit both a benefit and no effect; the result is unclear', 'The treatment clearly works', 'The treatment clearly harms', 'The p-value must be zero'],
+    right: 0,
     why: 'The interval includes 1.0, which means no effect. The best estimate is a 15% reduction, but the data are compatible with no benefit or a small harm.',
   },
   {
@@ -808,8 +808,8 @@ export const EXAM = [
   },
   {
     ask: 'A drug lowers a lab value in a short trial, but no trial has shown fewer deaths or strokes. What is this lab value called, and what is the caution?',
-    replies: ['A confounder: it proves harm', 'A surrogate outcome: it may not mean patients do better', 'A placebo: it should be ignored', 'A blinded result: it is the strongest evidence'],
-    right: 1,
+    replies: ['A confounder: it proves harm', 'A placebo: it should be ignored', 'A blinded result: it is the strongest evidence', 'A surrogate outcome: it may not mean patients do better'],
+    right: 3,
     why: 'A surrogate outcome stands in for what patients care about. It sometimes predicts real outcomes and sometimes does not, so look for proof that real outcomes changed.',
   },
 ];

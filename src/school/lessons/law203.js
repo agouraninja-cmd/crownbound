@@ -34,7 +34,7 @@ export const LESSONS = [
         },
       },
       { say: 'Say Maya texts Dev, “I’ll sell you my bike for $80.” Dev texts back, “Deal.” Most people feel that is a contract. They’re right. Let’s see why.' },
-      { say: 'A contract is a promise, or a set of promises, that the law will enforce. Not every promise. “I’ll bring dessert Friday” is a promise, but no court cares.' },
+      { say: 'A contract is a promise, or set of promises, the law will enforce. Not every promise: no court cares about “I’ll bring dessert Friday.”' },
       {
         say: 'Courts look for three things before they step in.',
         board: {
@@ -48,8 +48,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'An offer is a statement that lets the other person close the deal just by saying yes. It shows a willingness to be bound, on terms definite enough to enforce.' },
-      { say: 'Definite means the basics are there: who, what, how much, and usually when. “Would you maybe sell your bike?” is only an inquiry. So is “I’m thinking about $80.”' },
+      { say: 'An offer lets the other person close the deal just by saying yes. It shows willingness to be bound, on terms definite enough to enforce.' },
+      { say: 'Definite means the basics are there: who, what, how much, and usually when. “Would you sell your bike?” is only an inquiry.' },
       {
         check: {
           ask: 'A seller says, “I might sell my car for around $5,000, but I haven’t decided.” Is that an offer?',
@@ -71,9 +71,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The counteroffer is the one that trips people up. If Dev answers “How about $60?”, Maya’s $80 offer is dead. His $60 is a new offer, hers to take or refuse.' },
-      { say: 'An offeror can usually revoke any time before acceptance — even if she said she would hold it open — as long as the revocation reaches the other side first.' },
-      { say: 'One timing rule: if the offer allows a reasonable means like mail or email, an acceptance takes effect when it is sent. A revocation takes effect only when received.' },
+      { say: 'The counteroffer trips people up. If Dev answers “How about $60?”, Maya’s $80 offer is dead. His $60 is a new offer, hers to take or refuse.' },
+      { say: 'An offeror can usually revoke before acceptance — even after saying she’d hold it open — if the revocation reaches the other side first.' },
+      { say: 'One timing rule: an acceptance by a reasonable means, like mail or email, takes effect when sent. A revocation takes effect when received.' },
       {
         check: {
           ask: 'Maya offers the bike at $80. Dev says, “How about $60?” Maya says no. Dev then says, “OK, $80.” Is there a contract?',
@@ -94,9 +94,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Look at the peppercorn under the glass. Courts don’t weigh whether a trade was fair. A peppercorn for a house can be consideration, if the bargain was real.' },
+      { say: 'Look at the peppercorn under the glass. Courts don’t weigh whether a trade was fair. A peppercorn can be consideration, if the bargain was real.' },
       { say: 'What fails is the one-sided promise. “I’ll give you $100 next week” asks nothing back. It’s a gift promise, and in general a court won’t enforce it.' },
-      { say: 'Two more that fail. Past consideration: “Since you helped me move last month, I’ll pay you $50” — the help wasn’t given for the promise, so it wasn’t a trade.' },
+      { say: 'Past consideration fails too: “Since you helped me move last month, I’ll pay you $50.” The help wasn’t given for the promise, so it wasn’t a trade.' },
       { say: 'And a duty you already owe: a contractor who must finish a $600 repair cannot demand an extra $200 for finishing it. He gave nothing new.' },
       {
         check: {
@@ -132,7 +132,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the third page',
-              ask: 'Mr. Park owes his mechanic $600 for a repair, and now adds, “I’ll pay $200 more if you finish it on time.” The date was already in the deal. Enforceable?',
+              ask: 'Mr. Park owes his mechanic $600 for a repair, and adds, “I’ll pay $200 more if you finish on time.” The date was already agreed. Enforceable?',
               replies: ['Yes — a promise is a promise', 'Generally no — the mechanic gave nothing new for the extra $200', 'Yes — the mechanic can always demand more'],
               right: 1,
               why: 'The pre-existing duty rule: promising to do what you already must do isn’t new consideration. Real changes to a deal need something fresh on each side, or a good reason.',
@@ -143,7 +143,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One safety net. If a promise lacks consideration but someone reasonably relied on it and was hurt, a court may still enforce it. That is promissory estoppel, and it is limited.',
+        say: 'One safety net: if someone reasonably relied on a promise and was hurt, a court may enforce it anyway. That is promissory estoppel. It is limited.',
         board: {
           title: 'The three questions',
           lines: [
@@ -206,9 +206,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A defense says, “Yes, there was an offer, acceptance and consideration. But I shouldn’t be held to it.” Each defense is a reason the deal was unfair at its birth.' },
-      { say: 'First, capacity: the ability to understand what you’re signing. In most states a person under 18 can cancel a contract. The law protects young people from bad deals.' },
-      { say: 'The minor, not the other side, holds the choice. That’s a voidable contract: valid unless the protected person cancels it. Cancelling is called disaffirming.' },
+      { say: 'A defense says, “Yes, there was an offer, acceptance and consideration. But I shouldn’t be held to it.” Each is a reason the deal was unfair.' },
+      { say: 'First, capacity: the ability to understand what you sign. In most states a person under 18 can cancel a contract. The law protects the young.' },
+      { say: 'The minor, not the other side, holds the choice. That’s a voidable contract: valid unless she cancels it. Cancelling is called disaffirming.' },
       {
         say: 'Minors have one limit. For necessities — food, clothing, shelter, medical care — they still owe the reasonable value, not the contract price.',
         board: {
@@ -222,8 +222,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Fraud is next. It needs a false statement of a material fact, made knowingly or recklessly, to get you to sign, which you reasonably relied on, and it cost you.' },
-      { say: 'Fact, not opinion. “This is the best little car in the county” is puffery — salesman talk. “Never in an accident,” when it was in two, is a false fact.' },
+      {
+        say: 'Fraud is next. Here are its parts, and each one must be there.',
+        board: {
+          title: 'Fraud: five parts',
+          lines: [
+            '1. A false statement of a material fact',
+            '2. Made knowingly, or recklessly',
+            '3. To get you to sign',
+            '4. You reasonably relied on it',
+            '5. It cost you — remedy: cancel, and damages',
+          ],
+        },
+      },
+      { say: 'Fact, not opinion. “Best little car in the county” is puffery, just sales talk. “Never in an accident,” when it was in two, is a false fact.' },
       {
         check: {
           ask: 'A seller says all of these about a used car. Which one could be fraud if false?',
@@ -232,10 +244,21 @@ export const LESSONS = [
           why: 'A specific, checkable fact about mileage can be a fraud if false. The others are opinion and sales talk: puffery. Courts expect buyers to discount those.',
         },
       },
-      { say: 'Mistake is about the world, not the seller’s words. If both sides are wrong about a basic fact — both think a painting is a copy and it’s the original — the deal can be undone.' },
-      { say: 'But if only one side is mistaken, usually they’re stuck. A buyer who simply misjudges a stock’s value can’t cancel. Bad judgment is a risk everyone carries.' },
-      { say: 'Duress is a wrongful threat that leaves no reasonable choice: “Sign or I’ll hurt you.” Hard bargaining isn’t duress. Neither is “Pay or I’ll sue,” if the claim is real.' },
-      { say: 'Two more. Unconscionability: a deal so one-sided, made unfairly, that a court won’t enforce it. And illegality: a contract to do something unlawful is void.' },
+      { say: 'Mistake is about the world. If both sides are wrong about a basic fact — a “copy” is really the original painting — the deal can be undone.' },
+      { say: 'But if only one side is mistaken, usually she’s stuck. A buyer who misjudges a stock’s value can’t cancel. Bad judgment is everyone’s own risk.' },
+      {
+        say: 'Duress is a wrongful threat that leaves no reasonable choice: “Sign or I’ll hurt you.” Hard bargaining isn’t duress, nor is a real “Pay or I’ll sue.”',
+        board: {
+          title: 'The rest of the defenses',
+          lines: [
+            'Duress: a wrongful threat, no reasonable choice',
+            'Undue influence: abusing a relationship of trust',
+            'Unconscionable: shockingly one-sided, unfairly made',
+            'Illegality: a deal to do something unlawful (void)',
+          ],
+        },
+      },
+      { say: 'Two more. Unconscionability: a deal so one-sided and unfairly made that a court won’t enforce it. Illegality: a deal to do something unlawful is void.' },
       {
         code: {
           title: 'Cleo and the gaming PC',
@@ -272,8 +295,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'These contracts need a writing signed by the person being sued. A writing can be informal: a few emails or a text with the key terms. A typed name counts as a signature.' },
-      { say: 'The one-year rule asks if it’s possible to finish within a year, not whether it will. A two-year job can’t be. A deal “for life” can — a person might die in a month.' },
+      { say: 'These need a writing signed by the person being sued. It can be informal: a few emails or texts with the key terms. A typed name can be a signature.' },
+      { say: 'The one-year rule asks whether it’s possible to finish within a year. A two-year job can’t be. A deal “for life” can: a person might die next month.' },
       {
         check: {
           ask: 'Kim orally agrees to sell her friend a used couch for $300. The friend backs out. Does Kim need a signed writing to enforce it?',
@@ -305,7 +328,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Defenses undo a contract that was formed: a minor’s age, fraud, mistake, duress, unconscionability. Most make the contract voidable, at the protected side’s choice.',
+      'Defenses undo a contract that was formed: age, fraud, mistake, duress, unfairness. Most make it voidable, at the protected side’s choice.',
       'Fraud needs a false fact, not puffery. A shared mistake about a basic fact can be a defense. One side’s bad judgment can’t.',
       'Under the statute of frauds, MY LEGS contracts need a writing signed by the person being sued. An oral contract outside it is still enforceable.',
     ],
@@ -373,8 +396,9 @@ export const LESSONS = [
       },
       { say: 'When words are unclear, courts begin with plain meaning, read the whole document, and treat a specific clause as stronger than a general one.' },
       { say: 'If a clause is truly ambiguous, courts often read it against the side who wrote it. Writers of contracts should take care.' },
+      { say: 'Every contract also carries a promise nobody wrote: to act in good faith and deal fairly. You can’t sabotage the deal and then hide behind its words.' },
       { say: 'Now the parol evidence rule. A final written contract can’t be contradicted by earlier oral promises or drafts. The writing wins.' },
-      { say: 'That’s why many contracts say “This is the entire agreement.” It’s an integration clause, or merger clause. The salesperson’s talk before signing is out.' },
+      { say: 'So many contracts say “This is the entire agreement.” That’s an integration, or merger, clause. The salesperson’s talk before signing is out.' },
       {
         lab: {
           title: 'A gym contract at the signing table',
@@ -413,7 +437,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last piece: not all contracts follow the same rulebook. Sales of goods follow Article 2 of the Uniform Commercial Code, the UCC. Nearly every state has adopted it.',
+        say: 'Last piece: contracts follow different rulebooks. Sales of goods follow Article 2 of the Uniform Commercial Code, the UCC, in nearly every state.',
         board: {
           title: 'Common law or UCC?',
           lines: [
@@ -438,7 +462,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That last one is the warranty of merchantability. A seller who deals in such goods promises they work for their normal purpose, unless the contract clearly disclaims it.' },
+      { say: 'That last one is the warranty of merchantability: a merchant’s goods work for their normal purpose, unless the contract clearly disclaims it.' },
       {
         check: {
           ask: 'You hire a contractor to build you a deck: lumber and labor. Which rulebook governs?',
@@ -481,7 +505,7 @@ export const LESSONS = [
     ],
     recap: [
       'A broken promise is a breach. A condition not met means a duty never arises. Look for “if,” “provided that” and “subject to.”',
-      'Courts read plain meaning and the whole document. An integration clause plus the parol evidence rule keep earlier oral promises out of a final writing.',
+      'Courts read plain meaning and the whole document. An integration clause and the parol evidence rule keep earlier talk out of a final writing.',
       'Sales of goods follow the UCC: firm offers, flexible replies, open prices, an implied warranty. Services and land follow the common law.',
     ],
     words: [
@@ -523,7 +547,7 @@ export const LESSONS = [
         },
       },
       { say: 'A breach is a failure, without a legal excuse, to perform a duty in the contract. The first question is how bad it was.' },
-      { say: 'A material breach takes away most of the benefit you bargained for. You may stop performing and sue for everything. A minor breach lets you sue for damages, but you keep performing.' },
+      { say: 'A material breach takes away the benefit you bargained for: you may stop and sue for all of it. A minor breach: sue for damages, but keep performing.' },
       { say: 'A contractor who builds a $20,000 kitchen but picks the wrong knob finish has substantially performed. The owner pays, less the cost to fix the knobs.' },
       {
         check: {
@@ -533,7 +557,7 @@ export const LESSONS = [
           why: 'Total failure to perform is the clearest material breach. The couple is excused from paying, may hire someone else, and can sue for the extra cost.',
         },
       },
-      { say: 'Ahead of time works too. An anticipatory repudiation is a clear statement “I won’t perform.” The other side may wait a reasonable time or sue right away.' },
+      { say: 'Ahead of time works too. Anticipatory repudiation is a clear “I won’t perform.” The other side may wait a reasonable time or sue right away.' },
       {
         say: 'The main remedy is money damages, and the goal is expectation: put the wronged side where they would be if the contract had been performed.',
         board: {
@@ -548,7 +572,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First example, worked by me. A baker is hired for a $1,200 cake order. The customer cancels. The baker sells the cake for $900. Damages: $1,200 minus $900 is $300.',
+        say: 'First example, worked by me. A baker’s $1,200 cake order is cancelled. She resells the cake for $900. Damages: $1,200 minus $900 is $300.',
         board: {
           title: 'Worked: the baker',
           lines: [
@@ -574,7 +598,7 @@ export const LESSONS = [
           after: 'Cover is the buyer’s remedy: buy the substitute fast, keep the receipts, and the seller pays the gap.',
         },
       },
-      { say: 'Now a limit. Mitigation: the wronged side must take reasonable steps to keep losses down. You can’t sit back and let damages pile up, then bill for them.' },
+      { say: 'Now a limit. Mitigation: the wronged side must take reasonable steps to keep losses down. You can’t let damages pile up and then bill for them.' },
       {
         solve: {
           title: 'The fired employee: mitigation',
@@ -590,11 +614,11 @@ export const LESSONS = [
           after: 'Had she refused a comparable job, a court could have cut her damages by what she could have earned.',
         },
       },
-      { say: 'Other losses count only if foreseeable when the contract was made. Hadley v. Baxendale, England, 1854: a mill’s shaft broke and the shipper’s delay shut it down; the lost profits weren’t foreseeable.' },
+      { say: 'Other losses count only if foreseeable when the contract was made. In Hadley v. Baxendale (England, 1854), a mill’s lost profits were not.' },
       {
         check: {
           ask: 'A seller delivers an oven late. The baker claims lost wedding-cake profits, but the seller was never told about wedding orders. Likely result?',
-          replies: ['Recover all lost profits, however large', 'Recover nothing at all', 'Recover only what was foreseeable at contract time, which doesn’t clearly include those profits', 'Recover triple damages'],
+          replies: ['Recover all lost profits, however large', 'Recover nothing at all', 'Recover only what was foreseeable then, which may not include those profits', 'Recover triple damages'],
           right: 2,
           why: 'Consequential damages must have been foreseeable to the seller when the contract was made. Tell the other side what rides on the deal, and it may become foreseeable.',
         },
@@ -613,6 +637,7 @@ export const LESSONS = [
         },
       },
       { say: 'And a courtroom reminder: in the U.S., each side usually pays its own lawyer, unless the contract or a statute says the loser pays.' },
+      { say: 'Last, proof. Damages must be shown with reasonable certainty: invoices, pay stubs, receipts. “I think I lost a lot” is not evidence.' },
       {
         check: {
           ask: 'A one-of-a-kind antique clock is sold, then the seller refuses to hand it over. What can a court order?',

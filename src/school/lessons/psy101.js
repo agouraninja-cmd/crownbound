@@ -92,7 +92,7 @@ export const LESSONS = [
             'Sleep and grades are unrelated',
           ],
           right: 1,
-          why: 'It is a correlation. Sleep might help grades, studying might cost sleep less for good students, or something else like stress might affect both. Only an experiment can settle cause.',
+          why: 'It is a correlation. Sleep might help grades, good grades might bring calm and better sleep, or something else, like a stable home life, might affect both. Only an experiment can settle cause.',
         },
       },
       { say: 'Who is in the study matters too. A sample is the group you test. The population is everyone you want to say something about.' },
@@ -155,7 +155,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How well did the observers agree?',
-          prompt: 'Tomas and you each marked 20 one-minute intervals, ticking whether the child shared. You gave the same mark in 17 of the 20. What is the percent agreement?',
+          prompt: 'Tomas and you each marked 20 half-minute intervals (ten minutes in all), ticking whether the child shared. You gave the same mark in 17 of the 20. What is the percent agreement?',
           answer: 85,
           unit: 'percent',
           hints: [
@@ -274,6 +274,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Rods work in dim light and see no color. Cones need brighter light and give color and fine detail. Keep that in mind.' },
       {
         check: {
           ask: 'At dusk, a red rose looks dark gray. Which explains it?',
@@ -282,7 +283,6 @@ export const LESSONS = [
           why: 'Cones give color but need brighter light. In dim light rods take over, and they signal only light and dark, so colors fade.',
         },
       },
-      { say: 'Rods work in dim light and see no color. Cones need brighter light and give color and fine detail. That is why colors fade at dusk.' },
       {
         check: {
           ask: 'Phineas Gage-type damage to the frontal lobe is most likely to affect which of these?',
@@ -456,6 +456,7 @@ export const LESSONS = [
           why: 'Retrieval practice, also called the testing effect, beats rereading. Rereading feels easy, which fools you into thinking you know it. Spacing sessions out helps too.',
         },
       },
+      { say: 'Spacing helps too. Three short sessions across a week beat one long night before the test. Practice questions plus spacing is a strong plan.' },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
       {
         lab: {
@@ -596,15 +597,15 @@ export const LESSONS = [
         },
       },
       { say: 'Now motivation. Intrinsic motivation is doing something because you enjoy it. Extrinsic is doing it for a reward or to avoid a penalty.' },
+      { say: 'Rewards can backfire. In a classic study, children who loved drawing were promised a prize for it. Later they drew less on their own.' },
       {
         check: {
-          ask: 'A child loves drawing. A teacher starts paying her for each drawing; when the pay stops she draws less than before. What best explains it?',
-          replies: ['Her skill declined', 'The reward turned play into work, weakening intrinsic motivation', 'Extinction of a conditioned fear', 'Reaching the exhaustion stage'],
+          ask: 'A boy reads for fun. His school pays him a coupon for each book; when the program ends he reads less than before. What best explains it?',
+          replies: ['His reading skill declined', 'The reward turned reading into work, weakening intrinsic motivation', 'Extinction of a conditioned fear', 'Reaching the exhaustion stage'],
           right: 1,
-          why: 'Rewards can shift a reason from "I enjoy it" to "I do it for pay". When the pay stops, so does the reason. This is called the overjustification effect.',
+          why: 'Rewards can shift a reason from "I enjoy it" to "I do it for the prize". When the prize stops, so does the reason. This is the overjustification effect.',
         },
       },
-      { say: 'Rewards can backfire. Pay a child for drawing she already loves, and later she may draw less when the pay stops. Control can replace interest.' },
       {
         say: 'Self-determination theory says people thrive when three needs are met. It is a good checklist for any job or habit.',
         board: {
@@ -645,7 +646,7 @@ export const LESSONS = [
             { name: 'At least 35 words', words: [35, null] },
             { name: 'Suggests a real person to talk to', uses: 'counselor|therapist|doctor|professional|nurse|clinic' },
             { name: 'Takes it seriously, no brush-off', lacks: 'snap out|get over it|cheer up|just be happy' },
-            { name: 'Offers your own support', uses: "\\bI('m| am| will|'ll| can)\\b" },
+            { name: 'Offers your own support', uses: "\\bI(['’]m| am| will|['’]ll| can)\\b" },
           ],
           hints: [
             'Start by thanking them for telling you. Embarrassment is common, and there is nothing to be ashamed of.',

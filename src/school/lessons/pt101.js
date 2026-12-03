@@ -384,7 +384,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Movements happen in planes, like slicing a body three ways. Say "sagittal" the first time and it sounds hard. It is just left-and-right.',
+        say: 'Movements happen in planes, like slicing a body three ways. "Sagittal" sounds hard, but it only names the slice that divides left from right.',
         board: {
           title: 'The three planes',
           lines: [
@@ -457,7 +457,7 @@ export const LESSONS = [
             },
             {
               do: 'Time ten meters with the stopwatch',
-              see: 'Priya marks ten meters on the floor. Walt covers it in 12.5 seconds.',
+              see: 'Walt steps out of the bars with Priya guarding him at the belt. She has marked ten meters on the floor. He covers it in 12.5 seconds.',
             },
             {
               do: 'Work out his walking speed',
@@ -474,7 +474,7 @@ export const LESSONS = [
       {
         say: 'Speed is the simplest number you can get: a stopwatch and a marked floor. It changes as people heal. Cadence, steps per minute, helps too.',
         board: {
-          title: 'Two numbers from a walk',
+          title: 'Numbers from a walk',
           lines: [
             'Speed = distance ÷ time',
             'Cadence = steps per minute (adults often about 100–120)',
@@ -582,7 +582,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Before you move anyone, prepare. Most accidents happen in the thirty seconds before the move, not in the move itself.' },
+      { say: 'Before you move anyone, prepare. Much of the danger is in the setup: a rolling chair, a slippery floor, the wrong shoes. Fix those first.' },
       {
         say: 'Here is a standing transfer, from bed or chair, with the setup before the lift.',
         board: {
@@ -673,7 +673,7 @@ export const LESSONS = [
             },
             {
               do: 'Set her feet and her position',
-              see: 'You help her scoot to the edge, feet flat and a little behind her knees, the chair angled, brakes locked. She leans her nose over her toes.',
+              see: 'You help her scoot to the edge, feet flat and a little behind her knees. The wheelchair waits at an angle beside the table, brakes locked. She leans her nose over her toes.',
             },
             {
               do: 'Count and stand',

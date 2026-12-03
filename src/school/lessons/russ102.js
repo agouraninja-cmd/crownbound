@@ -35,7 +35,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Russian has no “a” and no “the.” Дом means a house or the house. And there is no “is” in the present tense: Это дом is “this house.”' },
+      { say: 'Russian has no “a” and no “the.” Дом means a house or the house. And there is no “is” in the present tense: Это дом is “this is a house.”' },
       { phrase: { text: 'Это дом.', say: 'EH-tah dohm', means: 'This is a house.' } },
       { say: 'You already know the sounds. Now the grammar of a sentence, in small pieces: gender first, then he, she and it, then “my.”' },
       { say: 'Это points at things and never changes: Это стол. Это книга. Ask Кто это? for a person, “who is this?”, and Что это? for a thing, “what is this?”' },
@@ -75,7 +75,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So Russians say “he” of a table and “she” of a book. It is a habit, not a mistake. Even кофе is masculine: мой кофе.' },
+      { say: 'So Russians say “he” of a table and “she” of a book. One trap: кофе ends in -е but is masculine: мой кофе. (Casual talk may say моё кофе.)' },
       { phrase: { text: 'Вот книга. Она тут.', say: 'voht KNEE-gah. ah-NAH toot', means: 'Here is a book. It is here.' } },
       { speak: { text: 'Вот стол. Он тут.', say: 'voht stohl. ohn toot', means: 'Here is a table. It is here.' } },
       {
@@ -152,7 +152,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: my book', accept: ['моя книга', 'moya kniga', 'moia kniga'], hint: 'Feminine: use моя.' } },
-      { translate: { ask: 'Write in Russian: This is my house.', accept: ['Это мой дом', 'eto moy dom', 'eto moi dom'], hint: 'Это + мой + the noun. No word for “is.”' } },
+      { translate: { ask: 'Write in Russian: This is my house.', accept: ['Это мой дом', 'eto moy dom', 'eto moi dom', 'eto moj dom'], hint: 'Это + мой + the noun. No word for “is.”' } },
       {
         listen: {
           text: 'моё окно',
@@ -247,7 +247,7 @@ export const LESSONS = [
       },
       { say: 'To say you do not have something Russian changes the noun too. That belongs to RUSS 103. For now, say only what you do have.' },
       {
-        say: 'Now the family. Learn each with мой, моя or моё, because the gender shows. Бабушка and дедушка end in -а, but both are right.',
+        say: 'Now the family. Learn each with мой, моя or моё, because the gender shows. Бабушка is feminine. Дедушка ends in -а but is masculine, like папа.',
         board: {
           title: 'The family: моя семья',
           lines: [
@@ -259,7 +259,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Бабушка and дедушка are warm words, and Russians use them kindly for any older woman or man too.' },
+      { say: 'Бабушка and дедушка are warm words, said with love. Use them for your own grandparents, not for strangers. Мой дедушка, моя бабушка.' },
       { phrase: { text: 'бабушка, дедушка', say: 'BAH-boo-shkah, DYEH-doo-shkah', means: 'grandmother, grandfather' } },
       { phrase: { text: 'родители, семья', say: 'rah-DEE-tee-lee, see-MYAH', means: 'parents, family' } },
       { speak: { text: 'Это моя семья.', say: 'EH-tah mah-YAH see-MYAH', means: 'This is my family.' } },
@@ -284,7 +284,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Names come with зовут, just as with “my name is.” Его зовут Антон: “they call him Anton.” Её зовут Анна: “they call her Anna.”' },
+      { say: 'Names come with зовут, as in “my name is.” Его зовут Антон: “they call him Anton.” Её зовут Анна: “they call her Anna.”' },
+      { say: 'A spelling trap: the г in его is said like a v, so его is yee-VOH. The ё in её is said yo: yee-YOH.' },
       { phrase: { text: 'Его зовут Антон.', say: 'yee-VOH zah-VOOT ahn-TOHN', means: 'His name is Anton.' } },
       { phrase: { text: 'Её зовут Анна.', say: 'yee-YOH zah-VOOT AH-nah', means: 'Her name is Anna.' } },
       { speak: { text: 'Это мой брат. Его зовут Антон.', say: 'EH-tah moy braht. yee-VOH zah-VOOT ahn-TOHN', means: 'This is my brother. His name is Anton.' } },
@@ -333,14 +334,14 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Russian: I have a brother.', accept: ['У меня есть брат', 'u menya yest brat', 'u menya est brat', 'u menia est brat'], hint: 'У + меня + есть + the noun.' } },
       { translate: { ask: 'Write in Russian: Do you have a sister? (to a friend)', accept: ['У тебя есть сестра', 'u tebya yest sestra', 'u tebya est sestra', 'u tebia est sestra'], hint: 'Same as I have, with тебя for “you.”' } },
-      { translate: { ask: 'Write in Russian: His name is Anton.', accept: ['Его зовут Антон', 'yego zovut anton', 'ego zovut anton', 'evo zovut anton'], hint: 'его + зовут + the name.' } },
+      { translate: { ask: 'Write in Russian: His name is Anton.', accept: ['Его зовут Антон', 'yego zovut anton', 'ego zovut anton', 'evo zovut anton', 'yevo zovut anton'], hint: 'его + зовут + the name.' } },
       {
         listen: {
           text: 'У меня есть сестра',
           ask: 'What did you hear?',
           replies: ['I have a sister', 'I have a brother', 'Do you have a sister?'],
           right: 0,
-          why: 'oo mee-NYAH yest sees-TRAH is “I have a sister.” Брат, a brother, would end in a different sound, and the question would rise at the end.',
+          why: 'oo mee-NYAH yest sees-TRAH is “I have a sister.” Брат, a brother, would be a different word, and a question would be said with a lifted voice.',
         },
       },
       {
@@ -353,7 +354,7 @@ export const LESSONS = [
       { say: 'Now you can say who is in your life. Next time you will say what each of them, and you, do all day.' },
     ],
     recap: [
-      'Russian says “at me there is”: У меня есть брат. Ask with the same words and a rising voice.',
+      'Russian says “at me there is”: У меня есть брат. Ask with the same words and a lifted voice.',
       'Chunks: у меня, у тебя, у вас, у него, у неё, у нас, у них, then есть and the thing you have.',
       'Family: мама, папа, брат, сестра, сын, дочь, бабушка, дедушка, муж, жена, родители, семья.',
       'Его, её and их (his, her, their) never change. Мой, моя, мои copy the noun.',
@@ -457,10 +458,8 @@ export const LESSONS = [
           why: 'For он, она the ending is -ит: говорит. Говорю is “I speak” and говорят is “they speak.”',
         },
       },
-      {
-        say: 'Russians usually drop я and ты, because the ending already says who it is. So just Читаю, “I read,” or Что делаешь? “What are you doing?”',
-      },
-      { say: 'Russians drop я and ты when the ending already says who it is. Say Читаю alone for “I read,” or Что делаешь? for “what are you doing?”' },
+      { say: 'In quick, casual talk Russians often drop я and ты, since the ending says who it is: Читаю. Что делаешь? As a learner, keep the pronoun.' },
+      { say: 'One form covers “I read” and “I am reading.” Add каждый день, “every day,” to mean the habit: Я читаю каждый день.' },
       {
         say: 'One more verb to preview: любить, “to love, to like.” It is a pattern-two verb, with an extra л in я: люблю, любишь, любит, любим, любите, любят.',
         board: {
@@ -508,9 +507,9 @@ export const LESSONS = [
           after: 'You built twelve verb forms. Two patterns are all of Russian’s present tense that you need for months.',
         },
       },
-      { translate: { ask: 'Write in Russian: I read', accept: ['читаю', 'Я читаю', 'chitayu', 'ya chitayu', 'chitaiu'], hint: 'Stem читА- plus the ending for я.' } },
-      { translate: { ask: 'Write in Russian: I do not understand.', accept: ['Я не понимаю', 'не понимаю', 'ya ne ponimayu', 'ne ponimayu', 'ya ne ponimaiu'], hint: 'не goes before the verb понимаю.' } },
-      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем', 'my rabotayem', 'my rabotaem'], hint: 'мы + работать with the -ем ending.' } },
+      { translate: { ask: 'Write in Russian: I read', accept: ['читаю', 'Я читаю', 'chitayu', 'ya chitayu', 'chitaiu', 'ya chitaiu', 'ia chitaiu'], hint: 'Stem читА- plus the ending for я.' } },
+      { translate: { ask: 'Write in Russian: I do not understand.', accept: ['Я не понимаю', 'не понимаю', 'ya ne ponimayu', 'ne ponimayu', 'ya ne ponimaiu', 'ia ne ponimaiu', 'ne ponimaiu'], hint: 'не goes before the verb понимаю.' } },
+      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем', 'my rabotayem', 'my rabotaem', 'my rabotaiem'], hint: 'мы + работать with the -ем ending.' } },
       {
         listen: {
           text: 'Он говорит по-русски',
@@ -533,7 +532,7 @@ export const LESSONS = [
     recap: [
       'Russian has one present tense: я читаю is “I read” and “I am reading.”',
       'Pattern one: -ю, -ешь, -ет, -ем, -ете, -ют (читаю). Pattern two: -ю, -ишь, -ит, -им, -ите, -ят (говорю).',
-      'Put не before the verb to negate: Я не понимаю. Drop я or ты when the ending says it.',
+      'Put не before the verb to negate: Я не понимаю. In casual talk you may drop я or ты.',
       'Use ты for a friend, вы for politeness or for more than one person.',
     ],
     words: [
@@ -616,15 +615,16 @@ export const LESSONS = [
           why: 'Neuter nouns take -ое: большое. Большой is masculine and большая is feminine.',
         },
       },
+      { say: 'Say вкусный as FKOOS-nih. The в sounds like ф before к, the way a final б sounds like п. You still write the в.' },
       { say: 'Очень means “very.” Очень вкусный хлеб is “very tasty bread.” It goes in front of the adjective and never changes.' },
-      { say: 'Чёрный чай and чёрный кофе are black tea and black coffee, the way many Russians drink them. Чёрный is masculine here, because both nouns are.' },
-      { say: 'Place matters little. Новый дом is “a new house.” Дом новый is “the house is new.” Russian skips the word for “is.”' },
+      { say: 'Чёрный чай is black tea, and чёрный кофе is black coffee. Чёрный is masculine here, because both nouns are, even кофе.' },
+      { say: 'Position tells the job. Новый дом is “a new house.” Дом новый is “the house is new.” Russian skips the word for “is.”' },
       { phrase: { text: 'Дом большой.', say: 'dohm bahl-SHOY', means: 'The house is big.' } },
       { speak: { text: 'Книга интересная.', say: 'KNEE-gah een-tee-RYES-nah-yah', means: 'The book is interesting.' } },
       { say: 'To turn an adjective around, add не: вкусный is tasty and невкусный is not tasty. It is written together as one word.' },
-      { say: 'Words like хороший, “good,” spell their endings a little differently: хорошая, хорошее, хорошие. Just memorize them as a set for now.' },
+      { say: 'Words like хороший, “good,” and маленький, “small,” spell some endings differently: хорошая, хорошее, хорошие. Memorize them as a set for now.' },
       {
-        say: 'Now liking. Я люблю is “I love” and “I like.” Use a verb, a masculine or neuter noun, or a plural after it. Other nouns change: RUSS 103.',
+        say: 'Now liking. Я люблю is “I love” and “I like.” Use a verb or a plural or masculine or neuter thing: чай, молоко, книги. Others change: RUSS 103.',
         board: {
           title: 'I love … : Я люблю …',
           lines: [
@@ -684,8 +684,8 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: a new book', accept: ['новая книга', 'novaya kniga', 'novaia kniga'], hint: 'Книга is feminine, so новая.' } },
-      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Я люблю чай', 'люблю чай', 'ya lyublyu chay', 'ya lyublyu chai', 'lyublyu chay'], hint: 'я люблю + the noun.' } },
-      { translate: { ask: 'Write in Russian: The window is big.', accept: ['Окно большое', 'okno bolshoe', 'okno bolshoye'], hint: 'Окно is neuter, so the adjective ends -ое.' } },
+      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Я люблю чай', 'люблю чай', 'ya lyublyu chay', 'ya lyublyu chai', 'lyublyu chay', 'lyublyu chai', 'ya liubliu chai', 'liubliu chai'], hint: 'я люблю + the noun.' } },
+      { translate: { ask: 'Write in Russian: The window is big.', accept: ['Окно большое', 'okno bolshoe', 'okno bolshoye', 'okno bolshoie'], hint: 'Окно is neuter, so the adjective ends -ое.' } },
       {
         listen: {
           text: 'Это красивая книга',
@@ -706,8 +706,8 @@ export const LESSONS = [
     ],
     recap: [
       'Adjectives copy the noun: новый (m), новая (f), новое (n), новые (plural).',
-      'An adjective goes before a noun (новый дом) or after it (дом новый, “the house is new”).',
-      'Я люблю is “I like” and “I love.” Use it with a verb, a masculine or neuter noun, or a plural.',
+      'Before its noun, an adjective describes it (новый дом); after it, it is the statement (дом новый, “the house is new”).',
+      'Я люблю is “I like” and “I love.” Use it with a verb, or a thing that is masculine, neuter or plural: чай, молоко, книги.',
       'Ask Ты любишь …? and answer Да, люблю or Нет, не люблю.',
     ],
     words: [
@@ -727,7 +727,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Describe ten things in your room and say five likes in Russian',
-      how: 'Pick ten objects in your room or kitchen. For each, say it with a describing word and its right ending, such as «новая книга» or «большое окно». Then say five sentences with «Я люблю …» or «Я не люблю …» (use a verb, a masculine or neuter noun, or a plural). Write them down and read them aloud twice.',
+      how: 'Pick ten objects in your room or kitchen. For each, say it with a describing word and its right ending, such as «новая книга» or «большое окно». Then say five sentences with «Я люблю …» or «Я не люблю …» (use a verb, or a thing that is masculine, neuter or plural, such as чай, хлеб, молоко or книги). Write them down and read them aloud twice.',
     },
   },
 ];
@@ -747,7 +747,7 @@ export const EXAM = [
   },
   {
     ask: 'How do you say “I have a brother”?',
-    replies: ['Я есть брат', 'Меня брат есть', 'У меня брат?', 'У меня есть брат'],
+    replies: ['Я есть брат', 'Меня брат есть', 'У я есть брат', 'У меня есть брат'],
     right: 3,
     why: 'Russian says “at me there is a brother”: У меня есть брат. There is no verb “to have” in this sentence.',
   },

@@ -28,7 +28,7 @@ export const LESSONS = [
         },
       },
       { say: `Visit it, if you can. Stand there at different times of day. A drawing shows what is on a site. Standing there shows what it is like.` },
-      { say: `Walk the site if you can, at different hours. A drawing shows what is on a site. Standing there shows what it is like, and what a map leaves out.` },
+      { say: `Photograph what is around it too: the neighbors’ windows, the street, the big trees, and any view worth keeping or hiding. A map leaves all that out.` },
       {
         say: `Start with the sun. In the northern hemisphere it stands in the southern sky at noon: high in summer, low in winter. That decides where glass goes.`,
         board: {
@@ -136,7 +136,7 @@ export const LESSONS = [
           steps: [
             {
               do: `Set the lamp low in the south, like winter noon`,
-              see: `The tree line on the south edge throws a long shadow across the northern half of the lot. A house there would sit in shade all day in winter.`,
+              see: `The tree line on the south edge throws a long shadow north across the lot. A house built close behind those trees would sit in shade all day in winter.`,
             },
             {
               do: `Raise the lamp for summer`,
@@ -152,9 +152,9 @@ export const LESSONS = [
             {
               do: `Choose a spot for the house`,
               ask: `Where is the best place for a south-facing house on this site?`,
-              replies: [`Mid-slope, north of the trees, out of the low corner`, `In the low corner by the road`, `Directly under the south tree line`],
+              replies: [`Mid-slope, set back past the trees’ shadow, out of the low corner`, `In the low corner by the road`, `Directly under the south tree line`],
               right: 0,
-              why: `Mid-slope is drier than the low corner, and being north of the tree line leaves room to get low winter sun on the south face.`,
+              why: `Mid-slope is drier than the low corner, and set back beyond the trees’ winter shadow, the south face still gets low winter sun.`,
             },
           ],
           record: `In your own words: three things the model told you about the site that a flat plan did not.`,
@@ -268,7 +268,7 @@ export const LESSONS = [
           after: `Thirty-four and a half feet by 24. That is the footprint you must fit inside the setbacks you found last time.`,
         },
       },
-      { say: `Clients rarely say "program." They say what they do. Ask what happens in the building from morning to night, and write down the spaces.` },
+      { say: `To build a program, ask what happens in the building from morning to night. Write down a space for every activity, and how big each one needs to be.` },
       {
         say: `Next, relationships. The kitchen wants to be near the dining area, and the bedrooms far from the noise. Draw a bubble diagram before any walls.`,
         board: {
@@ -306,7 +306,7 @@ export const LESSONS = [
       { say: `Draw a path with a colored pencil from the front door to every room. If it cuts through a bedroom or the whole living room, fix the plan.` },
       {
         check: {
-          ask: `On a plan, the only way to the bathroom is through a bedroom. What is the problem?`,
+          ask: `On a plan, the house’s only bathroom can be reached only through a bedroom. What is the problem?`,
           replies: [`The bathroom is too small`, `The path passes through a private room`, `The bedroom has no window`, `Nothing; bathrooms are always private`],
           right: 1,
           why: `Movement should not force anyone through a private room. Move the bathroom door to the hall, or add a hall, so the path from the entry stays clear.`,
@@ -430,7 +430,7 @@ export const LESSONS = [
         say: `You lay out the structure and an engineer sizes it. Sketch the grid and walls so a licensed engineer can check them and size each piece.`,
       },
       {
-        say: `Stairs are the most regulated part of a house. Every step must be the same height, or people trip. These are common U.S. limits.`,
+        say: `Stairs are among the most regulated parts of a house. Every step must be the same height, or people trip. These are common U.S. limits.`,
         board: {
           title: `Stairs: common U.S. limits`,
           lines: [
@@ -468,7 +468,7 @@ export const LESSONS = [
           solution: `108 ÷ 7.75 = 13.94, so 13 risers would each be 8.3 in, too tall. 14 risers gives 108 ÷ 14 = 7.71 in, which is within the limit.`,
         },
       },
-      { say: `Not everyone can climb stairs, so accessible routes matter too. Under the ADA, the steepest ramp is 1 to 12: one inch of rise per foot of run.` },
+      { say: `Not everyone can climb stairs. In public buildings the ADA sets the steepest ramp at 1 to 12: one inch of rise for every foot of run.` },
       {
         say: `Accessible routes need more. Doors need a clear opening of at least 32 inches, and wheelchair users need space to turn around.`,
         board: {
@@ -505,7 +505,7 @@ export const LESSONS = [
           why: `The codes require sleeping rooms to have an escape and rescue opening, since the hall may be full of smoke. The size is set by code. Check yours.`,
         },
       },
-      { say: `Go to the drafting tables and lay out a stair for a public building, with a larger riser and tread count than a house stair.` },
+      { say: `Go to the drafting tables and lay out a public stair. Its riser is lower and its tread deeper than a house stair’s, so it has more steps.` },
       {
         lab: {
           title: `Laying out a public stair`,
@@ -552,7 +552,7 @@ export const LESSONS = [
           example: `A clear load path, stairs with equal risers and good headroom, an accessible route with a gentle ramp, and an escape from every bedroom. I will check the riser limit.`,
         },
       },
-      { pause: `Questions? Code can seem dry, but every number came from an accident. Ask about any you don’t see the reason for.` },
+      { pause: `Questions? Code can seem dry, but many of these numbers exist because of past accidents. Ask about any you don’t see the reason for.` },
       { say: `One more step. You have a site, a plan and a structure. Next, we tell the project’s story on the final boards.` },
     ],
     recap: [
@@ -587,7 +587,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: `You have a site, a program, a plan and a structure. Now the work nobody sees you do: making a stranger understand it in two minutes at a wall.`,
+        say: `You have a site, a program, a plan and a structure. Now the work nobody sees you do: making a stranger understand it in a few minutes at a wall.`,
         board: {
           title: `The Final Boards`,
           lines: [
@@ -598,8 +598,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Your reviewers have seen forty projects today. They give each one about two minutes. The boards must work even when you’re not standing beside them.` },
-      { say: `Reviewers see many projects fast. Make yours easy: lead with one strong image, keep every drawing readable, and let the story run in a clear order.` },
+      { say: `Your reviewers will see many projects today. They glance at each board before you speak, so it must work even when you’re not standing beside it.` },
+      { say: `Be ruthless about what goes up. Show the few drawings that carry the idea, and keep the rest in a folder for the questions.` },
       {
         say: `Think of it as a story. It has a beginning, the place and the need. A middle, the idea. And an end, the proof that the idea works.`,
         board: {
@@ -679,8 +679,8 @@ export const LESSONS = [
             `Each foot is 1/8 inch, which is 0.125 inch.`,
             `60 × 0.125 is the answer.`,
           ],
-          solution: `60 ft × 0.125 in per foot = 7.5 inches, so it fits in 12 inches. At 1/4" it would be 15 inches and would not fit. 1/8" is the bigger scale that works here.`,
-          after: `Seven and a half inches. Choose the biggest scale that fits, since bigger drawings show more detail.`,
+          solution: `60 ft × 0.125 in per foot = 7.5 inches, so it fits in 12 inches. At 1/4" it would be 15 inches and would not fit. At 3/16" it would be 11.25 inches and just fit, so that is the largest standard scale here.`,
+          after: `Seven and a half inches, with room to spare. Choose the biggest scale that fits, since bigger drawings show more detail.`,
         },
       },
       {
@@ -728,7 +728,7 @@ export const LESSONS = [
             },
           ],
           record: `In your own words: what order would you pin your own boards in, and why?`,
-          after: `Four boards in order, with a place to begin. A stranger can follow it without you, and that is the test.`,
+          after: `Every sheet in order, with a clear place to begin. A stranger can follow it without you, and that is the test.`,
         },
       },
       {
@@ -830,7 +830,7 @@ export const EXAM = [
     ask: `A ramp must rise 24 inches at the steepest allowed ADA slope of 1:12. How long must the ramp run be, not counting landings?`,
     replies: [`12 feet`, `20 feet`, `24 feet`, `30 feet`],
     right: 2,
-    why: `Run = 24 × 12 = 288 inches = 24 feet. Landings add more. Note the ADA also limits the rise of a single ramp run, so a long ramp has a landing.`,
+    why: `Run = 24 × 12 = 288 inches = 24 feet. Landings at the top and bottom add more, and the ADA limits one ramp run to 30 inches of rise.`,
   },
   {
     ask: `A first-floor room is to be open, but the second floor has a bearing wall directly above it. What is needed?`,

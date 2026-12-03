@@ -125,7 +125,7 @@ export const LESSONS = [
           lines: [
             'sudo useradd -m alice  ·  sudo passwd alice',
             'sudo groupadd hr',
-            'sudo usermod -aG hr alice   (the -a means “add”)',
+            'sudo usermod -aG hr alice   (the -a means “append”)',
             'id alice  ·  groups alice',
           ],
         },
@@ -364,7 +364,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: the order of what you did, from ssh to a working site.',
-          after: 'Connect, read the status, read the log, fix with a copy, test, restart. Slow is smooth, and smooth is fast.',
+          after: 'Connect, check the status, test the config, fix with a copy, test again, restart. Slow is smooth, and smooth is fast.',
         },
       },
       {
@@ -422,7 +422,7 @@ export const LESSONS = [
       },
       { say: 'The answer is a directory: one central list of users, groups and computers. Sign in anywhere with the same account.' },
       {
-        say: 'Microsoft’s is Active Directory. Linux uses LDAP, a standard way to talk to a directory. In the cloud, Microsoft Entra ID does the job.',
+        say: 'Microsoft’s is Active Directory. Linux systems often use LDAP, a standard way to talk to a directory. In the cloud, Microsoft Entra ID does the job.',
         board: {
           title: 'Directories in the real world',
           lines: [
@@ -613,7 +613,7 @@ export const LESSONS = [
       },
       { say: 'With two or three identical servers behind a load balancer, patch one at a time. The others carry the load, and users never notice.' },
       { say: 'On Debian or Ubuntu: apt update, then apt upgrade. A new kernel needs a reboot. The unattended-upgrades tool can install security fixes alone.' },
-      { say: 'On Windows servers, you manage updates with a tool such as WSUS or Intune, in rings: a small group first, then everyone.' },
+      { say: 'On Windows, a tool such as WSUS, Intune or Azure Update Manager rolls updates out in rings: a small group first, then everyone.' },
       {
         check: {
           ask: 'Four identical web servers sit behind a load balancer. A patch needs a reboot. What is the safest plan?',
@@ -844,10 +844,10 @@ export const EXAM = [
     why: 'AD relies on DNS to find a controller. A PC with the wrong DNS server cannot find the domain, which is behind many join failures.',
   },
   {
-    ask: 'Policies conflict: the domain says the wallpaper is blue, the OU says green. A computer is in the OU. What does the user see?',
+    ask: 'Policies conflict: one linked to the domain sets the wallpaper blue, one linked to an OU sets it green. The user’s account is in that OU. What does she see?',
     replies: ['Blue', 'Green', 'Both, flickering', 'Neither; the conflict is an error'],
     right: 1,
-    why: 'Group Policy applies in order Local, Site, Domain, OU, and the last applied wins a conflict. The OU’s setting is nearest the computer, so green.',
+    why: 'Group Policy applies in order Local, Site, Domain, OU, and the last applied wins a conflict. The OU’s policy comes last, so green.',
   },
   {
     ask: 'A server’s uptime promise is 99.9% in a 365-day year. About how much downtime is that?',
@@ -856,11 +856,11 @@ export const EXAM = [
     why: '0.1 percent of 8,760 hours is 8.76 hours. Five minutes is 99.999 percent, 52 minutes is 99.99, and 3.65 days is 99 percent.',
   },
   {
-    ask: 'A full backup runs Sunday, and a differential runs each night. On Thursday you must restore. What do you need?',
+    ask: 'A full backup runs Sunday night, and a differential each night after. On Thursday morning you restore the latest state. What do you need?',
     replies: [
       'Every night’s differential, in order',
-      'Only Thursday’s differential',
-      'Sunday’s full plus Thursday’s differential',
+      'Only Wednesday night’s differential',
+      'Sunday’s full plus Wednesday night’s differential',
       'Only Sunday’s full',
     ],
     right: 2,

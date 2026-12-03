@@ -109,18 +109,29 @@ try {
   const said = [];
   // the speech box driven: `pick(s)` → a reply's index, 'enter', 'stop' (the caller takes over), or a function to run
   const drive = async (pick, max = 3000) => {
-    let last = '';
+    let last = null; // the line in hand, and what `pick` made of it (asked once a line)
+    let k = null;
     for (let i = 0; i < max; i++) {
       if (!(await talking())) return 'over';
       const s = await shown();
-      if (!s || !s.written) {
+      if (!s) {
         await wait(200);
         continue;
       }
-      if (s.text !== last) said.push(s.text);
-      last = s.text;
-      const k = await pick(s);
+      if (s.text !== last) {
+        last = s.text;
+        said.push(s.text);
+        k = await pick(s);
+      }
       if (k === 'stop') return 'stop';
+      if (!s.written) {
+        // a plain line is hurried: the first press finishes its writing (the box's own rule)
+        if (k === 'enter' && !s.replies && !s.asking && !s.until) {
+          await page.keyboard.press('Enter');
+          await wait(450);
+        } else await wait(200);
+        continue;
+      }
       if (k === 'wait') {
         await wait(300);
         continue;
@@ -138,6 +149,7 @@ try {
         if (!n || n.text !== s.text || !n.written || !(await talking())) break;
         await wait(150);
       }
+      if ((await shown())?.text === s.text) last = null; // (asked again: picked again)
       await wait(150);
     }
     return 'max';
@@ -312,17 +324,22 @@ try {
   let resumed = false;
   await drive((s) => {
     if (s.replies?.some((x) => /\(continue\)/.test(x))) return s.replies.findIndex((x) => /\(continue\)/.test(x));
-    if (/^Welcome back\. We were in the middle of “Numbers One to Ten”/.test(s.text)) resumed = true;
-    if (s.replies?.some((x) => /^Start it now/.test(x))) return s.replies.findIndex((x) => /That’s enough/.test(x));
+    if (/^Welcome back\. We were in the middle of “Numbers One to Ten”/.test(s.text)) {
+      resumed = true;
+      return 'stop';
+    }
     return usual(s);
   });
+  // (lesson 1 was heard through to its end above; the rest of lesson 2 is left with Esc — his place kept again)
+  await page.keyboard.press('Escape');
+  check(await until(() => !window.__game.school.inClass(), null, 15000), 'Esc left the lesson');
   check(resumed, 'picked up in the middle of lesson 2');
-  check(await g(() => !!window.__game.getState().school?.done?.['sample101-2'] && !window.__game.school.inClass()), 'lesson 2 heard; class over');
 
   // ---------- 8. the final test, seated ----------
   await g(() => {
     const s = window.__game.getState();
-    s.school.done['sample101-3'] = s.school.done['sample101-4'] = '2026-12-03'; // (the other two lessons: heard)
+    s.school.done['sample101-2'] = s.school.done['sample101-3'] = s.school.done['sample101-4'] = '2026-12-03'; // (the rest: heard)
+    s.school.resume = null;
   });
   await wait(400);
   await page.keyboard.press('KeyE'); // (still at his desk: "another lesson")

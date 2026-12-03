@@ -125,7 +125,7 @@ export const LESSONS = [
       { pause: PAUSE },
       { say: 'GDP misses unpaid work like childcare at home, the underground economy, and pollution. It measures output well. It does not measure well-being.' },
       {
-        say: 'Now jobs. Each month the Bureau of Labor Statistics surveys about 60,000 households. Everyone age 16 or over lands in one of three boxes.',
+        say: 'Now jobs. Each month the Bureau of Labor Statistics surveys about 60,000 households. Every civilian adult, 16 or older, lands in one of three boxes.',
         board: {
           title: 'Three boxes (age 16 and over)',
           lines: [
@@ -385,7 +385,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'In your own words: why 3 percent raise in a year of 5 percent inflation is a pay cut.',
+          prompt: 'In your own words: why a 3 percent raise in a year of 5 percent inflation is a pay cut.',
           example: 'Prices rose faster than my pay, so my paycheck buys about 2 percent less than before. My nominal wage rose but my real wage fell.',
         },
       },
@@ -493,7 +493,7 @@ export const LESSONS = [
       { say: 'Its main lever is the federal funds rate: what banks charge each other for overnight loans. The Fed sets a target range for it, then steers to it.' },
       { say: 'It steers mostly by the rate it pays banks on reserves. Banks rarely lend for less than they can earn there, so other short rates follow.' },
       {
-        say: 'Then the change travels. Banks, credit cards, car loans and mortgages all move with it, so the Fed’s one rate touches nearly every borrower.',
+        say: 'Then the change travels. Bank loans, credit cards, car loans and mortgages tend to follow it, so the Fed’s one rate touches nearly every borrower.',
         board: {
           title: 'How a rate hike travels',
           lines: [
@@ -680,7 +680,7 @@ export const LESSONS = [
       },
       { say: 'Is debt a problem? A country is not a household: it lasts and borrows in its own currency. But more debt means more interest to pay.' },
       {
-        say: 'Economists judge debt against the size of the economy. U.S. debt is over $30 trillion, so the ratio to GDP is the standard measure.',
+        say: 'Economists judge debt against the size of the economy. U.S. debt is in the tens of trillions of dollars, so the ratio to GDP is the standard measure.',
         board: {
           title: 'Judging the debt',
           lines: [
@@ -805,7 +805,7 @@ export const EXAM = [
     ask: 'Consumption is 500, investment 120, government purchases 160, exports 90 and imports 110 (billions of dollars). What is GDP?',
     replies: ['740', '760', '780', '870'],
     right: 1,
-    why: 'Net exports are 90 − 110 = −20. GDP = 500 + 120 + 160 − 20 = 760. Forgetting to subtract imports gives 870; adding them instead of subtracting gives 780.',
+    why: 'Net exports are 90 − 110 = −20. GDP = 500 + 120 + 160 − 20 = 760. Leaving out net exports gives 780; counting exports but forgetting to subtract imports gives 870.',
   },
   {
     ask: 'Nominal GDP grew 7% this year while the price level rose 4%. About how much did real GDP grow?',

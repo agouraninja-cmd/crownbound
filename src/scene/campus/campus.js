@@ -612,7 +612,6 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     agora: P(-32.25, -3, 38.2, Math.PI),
     herald: P(-46.2, -3, 26, -Math.PI / 2),
     'herald-stair': P(-53, -3, 46.6, 0),
-    theater: P(-12, GATE_Y, 52, -Math.PI / 2),
     greenhouse: P(15.4, -3, 35, Math.PI / 2),
     alembic: P(15.6, -3, 38.5, Math.PI / 2),
     'south-terrace': P(30, -3, 59, 0),
@@ -620,8 +619,12 @@ export function buildCampus({ clock, horse = null, theater = null } = {}) {
     atheneum: P(50.5, 8, -33.8, Math.PI),
     'observatory-stair': P(39, 0, -19, Math.PI),
     seminar: P(40.5, HALL.floor1, 29.4, 0),
-    ...commons.places,
   };
+  // the Commons' own (dock, blimp, gate:west, gate:east, glasshouse, hall:<id>, and the Great Theater's): a name the
+  // campus already has keeps the campus's meaning, and the theater's is kept beside it as theater-<name> (its
+  // inner `landing` is the theater's landing, not the grand stair's)
+  for (const [k, p] of Object.entries(commons.places)) places[k in places ? `theater-${k}` : k] = p;
+  places.theater ??= P(-12, GATE_Y, 52, -Math.PI / 2); // before the theater's doors (the theater names its own when it is built)
 
   // ---------- what the game asks of a place ----------
   const sight = boxSight(boxes);

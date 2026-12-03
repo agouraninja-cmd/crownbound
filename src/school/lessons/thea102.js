@@ -20,7 +20,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back to the Stage. In THEATER 101 you watched. Today you act. Do not worry. We begin with the easiest thing in the world: standing still.',
+        say: 'Welcome back to the Stage. In THEA 101 you watched. Today you act. Do not worry. We begin with the easiest thing in the world: standing still.',
         board: {
           title: 'THEA 102 · Lesson 1: Presence and listening',
           lines: [
@@ -111,14 +111,14 @@ export const LESSONS = [
               ask: 'Where did the changing feeling in the exercise come from?',
               replies: [
                 'From you deciding the emotion beforehand',
-                'From really hearing and watching your partner',
                 'From speaking louder each time',
+                'From really hearing and watching your partner',
               ],
-              right: 1,
+              right: 2,
               why: 'In repetition the feeling is not planned. It comes from paying attention to what your partner actually does. That is the skill: real listening makes real reactions.',
             },
           ],
-          record: 'In your own words: how did the same four words change as you and Marcus repeated them?',
+          record: 'In your own words: how did the same few words change as you and Marcus repeated them?',
           after: 'That is a big lesson in a small exercise. If you listen, you do not have to invent anything.',
         },
       },
@@ -326,7 +326,7 @@ export const LESSONS = [
           tests: [
             { name: '3 to 4 sentences', sentences: [3, 4] },
             { name: 'States an objective (wants to + verb)', uses: '\\bwants? to \\w+', flags: 'i' },
-            { name: 'Names an obstacle', uses: '\\b(but|refuses?|will not|won\'t|blocks?|stands in|in the way|obstacle)\\b', flags: 'i' },
+            { name: 'Names an obstacle', uses: '\\b(but|refuses?|will not|won[\'’]t|blocks?|stands in|in the way|obstacle)\\b', flags: 'i' },
             { name: 'Gives two tactics (then / next / when that fails)', uses: '\\b(then|next|when that fails|so (he|she|they|I) tries|instead)\\b', flags: 'i' },
           ],
           hints: [
@@ -395,7 +395,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Beat one: Kim dodges it with a cheerful hello. Beat two: Lee finds out. The turn is Lee\'s last line, and Kim can no longer joke.' },
+      { say: 'Beat one: Kim dodges with a cheerful hello. Beat two: Lee finds the empty box. The big turn is Lee\'s last line: Kim can no longer joke.' },
       {
         check: {
           ask: 'In "The Cake", where does the biggest turn, the start of a new beat, happen?',
@@ -412,12 +412,12 @@ export const LESSONS = [
         check: {
           ask: 'Mia says her lines well but stares at the floor the whole scene. What is the best note for her?',
           replies: [
-            'Speak louder',
             'Look at your partner; the scene lives between the two of you',
+            'Speak louder',
             'Memorize faster',
             'Walk more',
           ],
-          right: 1,
+          right: 0,
           why: 'Scene work is a live exchange. Eye contact lets you receive what your partner gives and respond truthfully. Volume and memorizing do not fix the missing connection.',
         },
       },
@@ -456,11 +456,11 @@ export const LESSONS = [
               do: 'Choose Kim\'s next move',
               ask: 'After that last line, what is the most believable new tactic for Kim?',
               replies: [
-                'Keep joking as if nothing happened',
                 'Drop the jokes and speak sincerely: "I am so sorry"',
+                'Keep joking as if nothing happened',
                 'Leave without a word',
               ],
-              right: 1,
+              right: 0,
               why: 'The line changed the stakes, so a joking tactic would ignore what Kim just heard. Sincerity answers it. Leaving is possible, but a sincere apology best fits Kim\'s objective of being forgiven.',
             },
           ],
@@ -563,7 +563,7 @@ export const LESSONS = [
           why: 'A piece that is one long feeling gives the actor nothing to do. A strong monologue has a want, a listener and a turn. The piece is not too happy, and the problem is not the vocabulary.',
         },
       },
-      { say: 'Prepare it like a scene with one invisible partner. Pick a specific person, place them just above the audience, and decide what you want from them.' },
+      { say: 'Prepare it like a scene with one invisible partner. Pick a specific person, place them just beside the panel, and decide what you want from them.' },
       {
         check: {
           ask: 'Where should an actor look while performing an audition monologue to an imaginary listener?',
@@ -578,7 +578,7 @@ export const LESSONS = [
         },
       },
       { say: 'Mark the turn, where the character realizes something or changes tactics. Let your voice, pace and body change there, so the piece has shape.' },
-      { say: 'Auditions follow a pattern: check in, fill out a form, get called in, slate, perform, leave. Knowing the steps calms the nerves.' },
+      { say: 'Auditions follow a pattern: check in, fill out a form, get called in, slate, perform, leave. A callback may follow. Knowing the steps calms nerves.' },
       {
         say: 'To slate is to say your name and the piece you will perform, looking at the panel. Keep it simple and warm, then take a breath before you begin.',
         board: {
@@ -614,10 +614,10 @@ export const LESSONS = [
               ask: 'You forget a line in the middle. What is the best choice?',
               replies: [
                 'Stop and start over, apologizing',
-                'Take a breath, stay in character, and find the next thought',
                 'Walk off the mark',
+                'Take a breath, stay in character, and find the next thought',
               ],
-              right: 1,
+              right: 2,
               why: 'Panels expect small slips. Staying calm and in the moment shows professionalism. Apologizing and starting over breaks the piece and makes the slip larger.',
             },
           ],
@@ -655,7 +655,7 @@ export const LESSONS = [
           starter: 'I will do a piece. It is about a person who is sad.',
           tests: [
             { name: '3 to 4 sentences', sentences: [3, 4] },
-            { name: 'Slate names the piece ("I\'ll be doing" or "I will be doing")', uses: '\\b(I\'ll|I will|I am going to) be (doing|performing|reading)\\b', flags: 'i' },
+            { name: 'Slate names the piece ("I\'ll be doing" or "I will be doing")', uses: '\\b(I[\'’]ll|I will|I am going to) be (doing|performing|reading)\\b', flags: 'i' },
             { name: 'Says who the character speaks to or wants something from', uses: '\\b(speaks? to|talking to|wants? to|wants? (him|her|them)|listener)\\b', flags: 'i' },
             { name: 'Names the turn', uses: '\\b(turn|changes?|realizes?|realises?|shifts?)\\b', flags: 'i' },
           ],
@@ -769,7 +769,7 @@ export const EXAM = [
     why: 'Actors usually understand the scene first, then get on their feet with the script, and memorize last, by objective. Memorizing before understanding leads to flat, rote lines.',
   },
   {
-    ask: 'Which monologue is the best choice for an audition that asks for about two minutes?',
+    ask: 'Which monologue is the best choice for an audition that asks for one to two minutes?',
     replies: [
       'A piece about 150 to 300 words, with a want, a listener, and a turn',
       'A long piece of about 1,500 words that you can cut on the spot',
@@ -777,7 +777,7 @@ export const EXAM = [
       'Any piece, as long as it is famous',
     ],
     right: 0,
-    why: 'Two minutes is roughly 150 to 300 words. A good choice has a want, a listener, and a turn, so there is something to play. A famous piece is no better if it does not fit you.',
+    why: 'One to two minutes is roughly 150 to 300 words. A good choice has a want, a listener, and a turn, so there is something to play. A famous piece is no better if it does not fit you.',
   },
   {
     ask: 'At an audition, what is "slating"?',

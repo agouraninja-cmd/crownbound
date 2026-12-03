@@ -122,7 +122,7 @@ export const LESSONS = [
             },
             {
               do: `Measure a wall`,
-              ask: `A wall's end falls on the 18 foot mark plus six small ticks past zero. How long is it?`,
+              ask: `A wall's end lines up with the 18 mark, and its start falls on the sixth small tick of the inch stretch past zero. How long is it?`,
               replies: [`18.6 feet`, `24 feet`, `18 feet 6 inches`],
               right: 2,
               why: `The small ticks are inches, not tenths: 6 inches. So 18'-6". Writing 18.6 ft would mean about 18 feet 7 inches.`,
@@ -153,7 +153,7 @@ export const LESSONS = [
       {
         solve: {
           title: `Reading a wall off a plan`,
-          prompt: `On a plan at 1/4" = 1'-0", a wall measures 7-1/2 inches with the architect's scale ruler edge. How long is the real wall, in feet?`,
+          prompt: `On a plan at 1/4" = 1'-0", a wall measures 7-1/2 inches long on the sheet, using an ordinary ruler. How long is the real wall, in feet?`,
           answer: 30,
           unit: `feet`,
           hints: [
@@ -230,7 +230,7 @@ export const LESSONS = [
       },
       { say: `Plans are drawn with north up whenever it's practical, and the north arrow tells you if they are not. Check it before you describe a wall as east.` },
       { say: `Line weight carries meaning. The thickest line is anything the cut slices through. Thinner lines are things you see below the cut, like fixtures.` },
-      { say: `Things above the cut, like a high window or a hanging beam, show as dashed lines. Dashed always means it is there but out of the cut.` },
+      { say: `Things above the cut, like a high window or a hanging beam, show as dashed lines. Dashed usually means it is there but out of the cut.` },
       {
         check: {
           ask: `On a plan, you see a thick outline and a thin line. Which one is the wall the cut passes through?`,
@@ -408,7 +408,7 @@ export const LESSONS = [
             `Concrete: dots and small triangles`,
             `Brick and other masonry: diagonal lines`,
             `Batt insulation: loops or wavy lines`,
-            `Earth: a solid or dotted fill`,
+            `Earth: short slanted lines and dots (it varies)`,
             `Wood blocking: a box with an X`,
           ],
         },
@@ -446,7 +446,7 @@ export const LESSONS = [
         },
       },
       { say: `A section marker works the same way: its bubble gives the section's number and sheet, and its arrows show which way you look.` },
-      { say: `A builder is mostly looking at details. That is where a roof meets a wall and a floor meets the ground, and where leaks and cracks begin.` },
+      { say: `A builder spends a lot of time in the details. That is where a roof meets a wall and a floor meets the ground, and where leaks and cracks begin.` },
       {
         solve: {
           title: `A flashing at detail scale`,
@@ -463,10 +463,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: `A detail is drawn at 3" = 1'-0". A 1-inch line on that sheet stands for how many real inches?`,
-          replies: [`3 inches`, `4 inches`, `12 inches`],
+          ask: `A sill is 6 real inches wide. Drawn at 3" = 1'-0", how wide is it on the sheet?`,
+          replies: [`6 inches`, `1-1/2 inches`, `24 inches`],
           right: 1,
-          why: `12 real inches ÷ 3 sheet inches = 4 real inches per sheet inch. The detail is enlarged, so the line stands for less building than at plan scale.`,
+          why: `Each sheet inch stands for 4 real inches, so 6 real inches ÷ 4 = 1-1/2 inches on the sheet. Going from building to sheet, you divide.`,
         },
       },
       {
@@ -597,8 +597,8 @@ export const LESSONS = [
           title: `MasterFormat divisions you'll meet most`,
           lines: [
             `00 Procurement and contracting · 01 General requirements`,
-            `03 Concrete · 04 Masonry · 05 Metals · 06 Wood and plastics`,
-            `07 Roofing, insulation, waterproofing, sealants`,
+            `03 Concrete · 04 Masonry · 05 Metals · 06 Wood, composites`,
+            `07 Thermal and moisture: roofing, insulation, sealants`,
             `08 Openings (doors, windows) · 09 Finishes`,
             `22 Plumbing · 23 HVAC · 26 Electrical · 31 Earthwork`,
           ],
@@ -622,7 +622,7 @@ export const LESSONS = [
       {
         check: {
           ask: `You need the requirements for the wood doors in a hallway. Which division do you open?`,
-          replies: [`06, Wood and plastics`, `08, Openings`, `09, Finishes`],
+          replies: [`06, Wood, plastics and composites`, `08, Openings`, `09, Finishes`],
           right: 1,
           why: `Doors and windows are Division 08, Openings, even when they're made of wood. Division 06 is for framing and cabinetry, and finishes apply paint.`,
         },
@@ -647,7 +647,7 @@ export const LESSONS = [
           why: `Part 2 names the products: materials, acceptable makes and the standards they meet. Part 1 is scope and submittals, and Part 3 is installation.`,
         },
       },
-      { say: `Specs name products three ways: by performance (what it must do), by a standard like ASTM's, or by brand name.` },
+      { say: `Specs name products in a few ways: by performance (what it must do), by a standard like ASTM's, or by brand name.` },
       { say: `Division 01, General Requirements, applies to every trade: how submittals work, the schedule rules, temporary facilities, testing and closeout.` },
       {
         solve: {
@@ -681,8 +681,8 @@ export const LESSONS = [
               why: `Painting is a finish: Division 09, section 09 91 00. Division 07 is weatherproofing, and 10 is specialties like signs and lockers.`,
             },
             {
-              do: `Open section 09 29 00`,
-              see: `Part 1 lists submittals and delivery. Part 2 names the board: 5/8-inch Type X gypsum board at fire-rated walls. Part 3 says how to tape and finish the joints, and to what level.`,
+              do: `Open the gypsum board section`,
+              see: `Paint goes on the board, so check Section 09 29 00 too. Part 1 lists submittals. Part 2 names the board: 5/8-inch Type X at fire-rated walls. Part 3 says how to tape and finish the joints, and to what level.`,
             },
             {
               do: `Compare it with the drawings`,
@@ -746,8 +746,8 @@ export const EXAM = [
   },
   {
     ask: `What does a floor plan show?`,
-    replies: [`A vertical slice through the building`, `A horizontal cut, seen from above`, `A face of the building, seen straight on`, `A table of doors`],
-    right: 1,
+    replies: [`A vertical slice through the building`, `A face of the building, seen straight on`, `A table of doors`, `A horizontal cut, seen from above`],
+    right: 3,
     why: `A plan is a horizontal cut, usually about four feet above the floor, seen from above. A vertical cut is a section, and a face is an elevation.`,
   },
   {
@@ -758,8 +758,8 @@ export const EXAM = [
   },
   {
     ask: `A section cut line on a plan has arrowheads pointing north. What do they mean?`,
-    replies: [`The cut runs north to south`, `You are looking north at the cut face`, `North is up on the sheet`, `The section is at 1/4 scale`],
-    right: 1,
+    replies: [`You are looking north at the cut face`, `The cut runs north to south`, `North is up on the sheet`, `The section is at 1/4 scale`],
+    right: 0,
     why: `The arrowheads point in the direction of view. They say you are looking north from the cut.`,
   },
   {
@@ -776,8 +776,8 @@ export const EXAM = [
   },
   {
     ask: `The plan shows a door tagged 112. Where do you look to learn its size, fire rating and frame?`,
-    replies: [`The title block`, `Row 112 of the door schedule`, `The north arrow`, `Division 01 of the specs`],
-    right: 1,
+    replies: [`The title block`, `The north arrow`, `Division 01 of the specs`, `Row 112 of the door schedule`],
+    right: 3,
     why: `The tag on the plan matches a row in the door schedule, which lists the door's size, type, frame and rating.`,
   },
   {

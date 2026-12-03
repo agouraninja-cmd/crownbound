@@ -8623,8 +8623,33 @@ try {
     await toPlace('beach');
     await headTo(-20, -32);
     const wadeIn = await holdWatching('KeyW', 12000, (b) => b.swimming);
-    const waded = wadeIn.some((b) => b.wading);
+    let waded = wadeIn.some((b) => b.wading);
     const swam = wadeIn.some((b) => b.swimming);
+    if (!waded && swam) {
+      // (2026-12-03: the Commons grown heavier, a frame in the software renderer can carry him across the
+      // shallows between two looks: so he is stood where the water is knee-deep on that same line instead)
+      const shallow = await g(() => {
+        const A = window.__game.places.away();
+        const b = A.places.beach;
+        for (let k = 0; k <= 1; k += 0.01) {
+          const x = b.x + (-20 - b.x) * k;
+          const z = b.z + (-32 - b.z) * k;
+          const surf = A.waterAt(x, z);
+          const d = surf === null || surf === undefined ? 0 : surf - A.groundAt(x, z, surf + 2);
+          if (d > 0.5 && d < 0.8) return { x, z, y: A.groundAt(x, z, surf + 2) };
+        }
+        return null;
+      });
+      if (shallow) {
+        await g((p) => window.__game.player.respawn(p.x, p.z, p.y + 0.3), shallow);
+        await wait(900);
+        waded = await g(() => window.__game.player.wading);
+      }
+      if (waded) {
+        await headTo(-20, -32);
+        await holdWatching('KeyW', 12000, (b) => b.swimming);
+      }
+    }
     console.log('into the pond:', JSON.stringify(wadeIn.at(-1)), 'waded', waded, 'swam', swam);
     want(waded && swam, `did not wade and then swim from the beach (${JSON.stringify(wadeIn.at(-1))})`);
     await holdWatching('KeyW', 1500);

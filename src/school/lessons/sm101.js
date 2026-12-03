@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pro sport is the part you see on TV. But look at how many people play: millions are in youth leagues, rec leagues and gyms, and that is a business too.' },
+      { say: 'Pro sport is the part you see on TV. But look at how many people play: millions are in youth leagues, rec leagues and gyms. That is a business too.' },
       { say: 'College and school sport is a huge segment in the U.S. Most countries don’t run their top sport through universities. We do.' },
       { say: 'Goods and services surround all of it: the company that makes the cleats, the one that cuts the turf, the one that sells the tickets online.' },
       { say: 'Sports betting is part of it too. In the U.S. it is legal in many states, regulated state by state, and leagues now take its sponsorship money.' },

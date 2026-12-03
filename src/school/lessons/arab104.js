@@ -52,6 +52,10 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'You can ask about people too: أَيْنَ أَنْتَ؟ is “Where are you?” (to a man), and the answer is أَنَا هُنَا, “I am here.” Same pattern, no “am.”' },
+      { phrase: { text: 'أَيْنَ أَنْتَ؟', say: 'ayna anta · AY-na AN-ta', means: 'Where are you? (to a man)' } },
+      { speak: { text: 'أَنَا هُنَا', say: 'anā hunā · a-NAA hu-NAA', means: 'I am here' } },
+      { say: 'Use هُنَا for what is close and هُنَاك for what is farther. Point as you say it: Arabic speakers do, and it saves a hundred words.' },
       { speak: { text: 'هِيَ هُنَاك', say: 'hiya hunāk · HI-ya hu-NAAK', means: 'It is there (a feminine thing)' } },
       { speak: { text: 'أَيْنَ الْمَطْعَم؟', say: 'ayna l-maṭʿam · AY-na l-MAT-ʿam', means: 'Where is the restaurant?' } },
       {
@@ -67,9 +71,32 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A name needs no ال. You say بِجَانِب مُحَمَّد, next to Muhammad, but بِجَانِب الْبَيْت, next to the house. Names are already specific.' },
       { say: 'Remember the sun letters from ARAB 102. In عَلَى الطَّاوِلَة, the l of ال melts into the ط: you say ʿalā ṭ-ṭāwila, not ʿalā al-ṭāwila.' },
       { phrase: { text: 'الْمَطْعَم أَمَام الْفُنْدُق', say: 'al-maṭʿam amām al-funduq · al-MAT-ʿam a-MAAM al-FUN-dooq', means: 'The restaurant is in front of the hotel' } },
       { phrase: { text: 'الْمَخْبَز بِجَانِب الْمَكْتَبَة', say: 'al-makhbaz bi-jānib al-maktaba · al-MAKH-baz bi-JAA-nib al-MAK-ta-ba', means: 'The bakery is next to the library' } },
+      { say: 'Learn the words in pairs: أَمَام in front and خَلْف behind, فِي in and عَلَى on. Each pair gives you the opposite for free.' },
+      {
+        say: 'Add the endings you know and the place word points at you: أَمَامِي, in front of me. The -ī is the same “my” as in أَخِي.',
+        board: {
+          title: 'Place words and “me”',
+          lines: [
+            'أَمَامِي   amāmī — in front of me',
+            'بِجَانِبِي   bi-jānibī — next to me',
+            'خَلْفِي   khalfī — behind me',
+          ],
+        },
+      },
+      { phrase: { text: 'الْمَطْعَم أَمَامِي', say: 'al-maṭʿam amāmī · al-MAT-ʿam a-MAA-mee', means: 'The restaurant is in front of me' } },
+      {
+        check: {
+          ask: 'You stand with a bakery right beside you. Which sentence says “the bakery is next to me”?',
+          replies: ['الْمَخْبَز أَمَامِي', 'الْمَخْبَز بِجَانِبِي', 'الْمَخْبَز خَلْفِي'],
+          right: 1,
+          why: 'Bi-jānibī is “next to me.” أَمَامِي would put the bakery in front of you, and خَلْفِي behind you.',
+        },
+      },
+      { say: 'A quick rule before the lab: a word ending in ة is usually feminine, so هِيَ. A word with no ة is usually masculine, so هُوَ. Usually.' },
       {
         check: {
           ask: 'Which sentence says “the pen is on the table”?',
@@ -228,7 +255,23 @@ export const LESSONS = [
           why: 'The first noun takes no ال, and ال on the second makes it “the.” مِفْتَاح سَيَّارَة, with neither, is “a car key.”',
         },
       },
-      { say: 'Do not confuse this with noun plus adjective. “The big house” is الْبَيْت الْكَبِير, with ال on both. Two nouns are different: only the second takes it.' },
+      { say: 'Do not confuse this with noun plus adjective. “The big house” is الْبَيْت الْكَبِير, with ال on both. With two nouns, only the second has it.' },
+      { say: 'An idafa acts like one noun, so it can follow a place word: أَمَام مَحَطَّة الْقِطَار, in front of the train station. Last lesson meets this one.' },
+      { phrase: { text: 'أَمَام مَحَطَّة الْقِطَار', say: 'amām maḥaṭṭat al-qiṭār · a-MAAM ma-ha-TTAT al-qi-TAAR', means: 'in front of the train station' } },
+      { say: 'Remember how ة turns into an open ت before an ending, as in مَدِينَتِي? The same happens here: مَحَطَّة becomes maḥaṭṭat before the second noun.' },
+      { say: 'Cities are named this way too: مَدِينَة الْقَاهِرَة is “the city of Cairo,” and مَطَار الْقَاهِرَة is Cairo’s airport. Watch for it on maps.' },
+      { say: 'Everyday compounds work the same: مَحَطَّة بَنْزِين is a gas station. Next time you meet سَيَّارَة أُجْرَة, “the car of the fare”: a taxi.' },
+      { say: 'You can chain them: بَاب بَيْت أَخِي is the door of my brother’s house. Each noun but the last has no ال, and the last one decides.' },
+      { phrase: { text: 'بَاب بَيْت أَخِي', say: 'bāb bayt akhī · BAAB BAYT a-KHEE', means: 'the door of my brother’s house' } },
+      {
+        check: {
+          ask: 'The first noun in an idafa never takes ال. Which phrase breaks that rule?',
+          replies: ['بَاب الْبَيْت', 'الْمَحَطَّة الْقِطَار', 'كِتَاب الطَّالِب', 'مِفْتَاح السَّيَّارَة'],
+          right: 1,
+          why: 'In الْمَحَطَّة الْقِطَار the first noun has an ال, which an idafa does not allow. The other three are all correct.',
+        },
+      },
+      { speak: { text: 'أَيْنَ مَحَطَّة الْقِطَار؟', say: 'ayna maḥaṭṭat al-qiṭār · AY-na ma-ha-TTAT al-qi-TAAR', means: 'Where is the train station?' } },
       {
         lab: {
           title: 'The stall’s shelf',
@@ -327,7 +370,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'With عَلَى, on, you get “on the right” and “on the left.” Far and near are adjectives, and they take ة for a feminine thing, as you saw with مَدِينَة كَبِيرَة.',
+        say: 'With عَلَى, on, you get “on the right” and “on the left.” Near and far are adjectives, and a feminine thing takes ة: قَرِيبَة, بَعِيدَة.',
         board: {
           title: 'On the right, on the left',
           lines: [
@@ -384,10 +427,12 @@ export const LESSONS = [
             'One ticket to Cairo, please.',
             'إِلَى الْمَطَار، مِنْ فَضْلِكَ   To the airport, please.',
             'بِكَمْ إِلَى الْمَطَار؟   How much to the airport?',
-            'هَلْ هَذَا الْقِطَار إِلَى الْقَاهِرَة؟   Is this train to Cairo?',
           ],
         },
       },
+      { say: 'To ask whether a vehicle goes there, use هَلْ: هَلْ هَذَا الْقِطَار إِلَى الْقَاهِرَة؟ is “Is this train to Cairo?” You know every word of it.' },
+      { say: 'Ticket is feminine, so it is تَذْكِرَة وَاحِدَة, with the ة on “one.” For two tickets Arabic uses a special ending, which you will meet later.' },
+      { say: 'In a taxi, say where first, then please. With no meter, agree the price before you ride: بِكَمْ إِلَى الْمَطَار؟ Check what is normal locally.' },
       { speak: { text: 'إِلَى الْمَطَار، مِنْ فَضْلِكَ', say: 'ilā l-maṭār, min faḍlak · i-LAA l-ma-TAAR, min FAD-lak', means: 'To the airport, please' } },
       {
         check: {
@@ -397,6 +442,12 @@ export const LESSONS = [
           why: 'Hal opens a yes-or-no question. Ḥāfila is feminine, so hādhihi, and ilā means “to.” The others do not say this.',
         },
       },
+      { say: 'To ask if it is far: هَلْ هِيَ بَعِيدَة؟ Answer نَعَم or لَا, then say قَرِيبَة or بَعِيدَة. A feminine thing, so the ة is back.' },
+      { phrase: { text: 'هَلْ هِيَ بَعِيدَة؟', say: 'hal hiya baʿīda · HAL HI-ya ba-ʿEE-da', means: 'Is it far? (a feminine thing)' } },
+      { speak: { text: 'لَا، هِيَ قَرِيبَة', say: 'lā, hiya qarība · LAA, HI-ya qa-REE-ba', means: 'No, it is near' } },
+      { say: 'People often give directions by landmarks, not street names: at the bakery, next to the bank. عِنْد is “at,” as in ʿindī. Listen for the landmark.' },
+      { say: 'And when you miss it, you have the lifeline from ARAB 103. Say مَرَّة ثَانِيَة، مِنْ فَضْلِكَ and the person will say it again, more slowly.' },
+      { phrase: { text: 'مَرَّة ثَانِيَة، مِنْ فَضْلِكَ', say: 'marra thāniya, min faḍlak · MAR-ra thaa-NI-ya, min FAD-lak', means: 'Once more, please' } },
       {
         lab: {
           title: 'Asking Abu Karim the way',
@@ -500,6 +551,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Today is الْيَوْم and tomorrow is غَدًا. “Today is Friday and tomorrow is Saturday” is الْيَوْم الْجُمُعَة وَغَدًا السَّبْت. No “is,” as always.' },
       {
         say: 'The days first. Sunday is the first day of the week in Arabic, and the names are numbers: one, two, three, four, five. Hear it in each name.',
         board: {
@@ -529,7 +581,7 @@ export const LESSONS = [
       { say: 'To say “on Friday,” use يَوْم, day, in an idafa: يَوْم الْجُمُعَة. “We meet on Friday” uses the ن from lesson 1: نَلْتَقِي يَوْم الْجُمُعَة.' },
       { phrase: { text: 'نَلْتَقِي يَوْم الْخَمِيس', say: 'naltaqī yawm al-khamīs · nal-TA-qee YOWM al-kha-MEES', means: 'We meet on Thursday' } },
       {
-        say: 'Now the clock. السَّاعَة means the hour, and the hour is feminine, so you say “the third,” الثَّالِثَة, with a ة. Half is وَالنِّصْف, a quarter is وَالرُّبْع.',
+        say: 'Now the clock. السَّاعَة is the hour, a feminine word, so you say “the third,” الثَّالِثَة. Half is وَالنِّصْف, a quarter is وَالرُّبْع.',
         board: {
           title: 'What time is it?',
           lines: [
@@ -554,7 +606,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Add صَبَاحًا for the morning and مَسَاءً for the evening. In friendly talk many people just say the plain number, السَّاعَة ثَلَاثَة. Both are understood.' },
+      { say: 'Add صَبَاحًا for morning and مَسَاءً for evening. In friendly talk many just say the plain number: السَّاعَة ثَلَاثَة. Both are understood.' },
+      { phrase: { text: 'كَمِ السَّاعَة؟', say: 'kam as-sāʿa · KAM as-SAA-ʿa', means: 'What time is it?' } },
       { phrase: { text: 'السَّاعَة الثَّامِنَة صَبَاحًا', say: 'as-sāʿa ath-thāmina ṣabāḥan · as-SAA-ʿa ath-THAA-mi-na sa-BAA-han', means: 'Eight o’clock in the morning' } },
       { speak: { text: 'السَّاعَة الْخَامِسَة مَسَاءً', say: 'as-sāʿa al-khāmisa masāʾan · as-SAA-ʿa al-KHAA-mi-sa ma-SAA-ʾan', means: 'Five o’clock in the evening' } },
       {
@@ -578,19 +631,7 @@ export const LESSONS = [
           ],
         },
       },
-      {
-        say: 'Real signs have no vowel marks, so you must read the letters bare. You can, because you know them. You will train for it fully in ARAB 301.',
-        board: {
-          title: 'Real signs: no marks',
-          lines: [
-            'مدخل · مخرج · شارع',
-            'ممنوع الدخول   no entry',
-            'ممنوع التدخين   no smoking',
-            'مفتوح · مغلق',
-            'The same letters, the same words. Only the marks are gone.',
-          ],
-        },
-      },
+      { say: 'Real signs have no vowel marks: you will see مدخل, مخرج, ممنوع and مغلق bare. You can read them, because you know the letters. ARAB 301 trains this.' },
       { speak: { text: 'مَمْنُوع التَّدْخِين', say: 'mamnūʿ at-tadkhīn · mam-NOOʿ at-tad-KHEEN', means: 'No smoking' } },
       { speak: { text: 'أَيْنَ الْمَخْرَج؟', say: 'ayna l-makhraj · AY-na l-MAKH-raj', means: 'Where is the exit?' } },
       {

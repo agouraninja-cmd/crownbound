@@ -167,7 +167,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
     if (k === 2) continue; // the gap toward the plaza
     P.put(PR.bench({ len: 1.5, back: true, color: C.oak }), { x: -18 + Math.sin(a) * 3.4, z: 6 + Math.cos(a) * 3.4, ry: a });
   }
-  P.exhibit({ x: -18, z: 10.8, label: 'the great oak', title: 'The Great Oak', text: 'An oak this size drinks over a hundred gallons of water on a summer day and drops tens of thousands of acorns in a good year. Farmers once fattened their pigs on acorns in the woods each autumn.' });
+  P.exhibit({ x: -18, z: 10.8, label: 'the great oak', title: 'The Great Oak', text: 'An oak this size drinks over a hundred gallons of water on a summer day and can drop thousands of acorns in a good year. Farmers once fattened their pigs on acorns in the woods each autumn.' });
   for (const [x, z] of [[-28, 3], [-8, 3]]) P.put(PR.tree({ kind: 'cherry', rng, h: 3.8 }), { x, z });
 
   // the herb garden (north-west green) and the bookcase under its awning
@@ -273,7 +273,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
     });
   });
   P.person({ id: 'farming:beekeeper', role: 'worker', x: -58.4, z: 20.4, facing: -HALF, look: BEEKEEPER, chore: 'tend', name: 'Silas', title: 'the beekeeper', lines: ['Most apple varieties cannot set fruit on their own pollen. The bees carry it from one tree to the next.', 'A strong hive in summer holds twenty to sixty thousand bees. Only one of them is the queen.'] });
-  P.exhibit({ x: -56.6, z: 22.2, y: -1.5, label: 'the apiary', title: 'The Apiary', text: 'Honey bees pollinate a third of what farms grow for food, from apples to almonds. A worker bee makes about a twelfth of a teaspoon of honey in her whole life.' });
+  P.exhibit({ x: -56.6, z: 22.2, y: -1.5, label: 'the apiary', title: 'The Apiary', text: 'Bees and other pollinators are needed for about a third of the food we eat, from apples to almonds. A worker bee makes about a twelfth of a teaspoon of honey in her whole life.' });
 
   // the mid walk: a bench and a sign at the fork
   P.put(PR.bench({ len: 1.8, back: true, color: C.oak }), { x: -4, z: 22.5, ry: HALF });
@@ -381,7 +381,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   for (const [x, z] of [[46, 13.6], [80, -4]]) P.put(PR.lampPost({ h: 3.2, color: C.oakDark }), { x, z });
   P.put(PR.barrel({ r: 0.35, h: 0.9, color: 0x5a6a4a }), { x: 76, z: 13.4 });
   P.put(PR.barrel({ r: 0.35, h: 0.9, color: 0x5a6a4a }), { x: 76.9, z: 13.0 });
-  P.put(PR.timberStack ? PR.timberStack({}) : PR.crate({}), { x: 80, z: 7.6, ry: HALF });
+  P.put(PR.timberStack({}), { x: 80, z: 7.6, ry: HALF });
 
   // the waterwheel, fed by a flume from the mill pond on the knoll, and its tail race
   waterworks(P, rng);
@@ -491,7 +491,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.sign({ x: 8.4, z: -25, y: 3, ry: Math.PI, title: 'The Barnyard', lines: [hallName('barn'), 'The silo and the stack yard', 'East up the knoll: the windmill'] });
 
   P.view({ id: 'north', label: 'look out over the fells', x: 0, z: -59.8, y: 3, at: [0, -40, -400], line: 'North the Grimfells run on into haze, and down in the valleys the farms lie in their patchwork of fields.' });
-  P.view({ id: 'east', label: 'look out from the knoll', x: 83.6, z: -46, y: 4.5, at: [400, -30, -60], line: `East across the gulf of cloud stands ${peakName(E)}, the heart of the university, its domes catching the light.` });
+  P.view({ id: 'east', label: 'look out from the knoll', x: 83.6, z: -46, y: 4.5, at: [400, -30, -60], line: `East across the gulf of cloud stands ${peakName(E)}, the heart of the university, where every road between the peaks begins.` });
   P.view({ id: 'west', label: 'look out to the west', x: -83.6, z: -10, y: 1.5, at: [-400, -40, -80], line: `West, the bridge runs out to ${peakName(W)}: its playing fields green on the next summit.` });
   P.view({ id: 'south', label: 'look out over the terraces', x: -43.6, z: 44, y: -3, at: [-120, -60, 300], line: 'The field terraces step down the slope like a staircase for giants — the oldest trick there is for farming a mountain.' });
 
@@ -578,8 +578,6 @@ function machineShedRoof(H) {
 function glasshouseDress(H, rng) {
   const g = H.group;
   const p = H.plan;
-  const xl = p.x0 + (p.stair && p.sx < 0 ? 10.2 : 0);
-  const xr = -p.L / 2 - 0.25 + p.L + 0.5;
   const zb = p.zBack - 0.25;
   // the ribs on the back wall and the ends, painted green iron, to the eaves
   for (let x = -p.L / 2; x <= p.L / 2 + 0.01; x += 2.6) add(g, box(0.16, p.top - 0.2, 0.16), C.frame, { x, y: (p.top - 0.2) / 2 + 0.1, z: zb - 0.12, shadow: false });
@@ -595,8 +593,6 @@ function glasshouseDress(H, rng) {
     const n = 1 + Math.floor(rng() * 3);
     for (let k = 0; k < n; k++) add(g, lump(0.3 + rng() * 0.12), tone(C.leaf, 0.75 + rng() * 0.35), { x: x + (rng() - 0.5) * 0.4, y: 4.2 - k * 0.45, z: p.gz1 + 0.12, shadow: false });
   }
-  void xl;
-  void xr;
 }
 
 // ======================================================================================

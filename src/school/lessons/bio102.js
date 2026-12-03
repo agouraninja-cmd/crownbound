@@ -203,7 +203,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'All life falls into three domains. Bacteria and Archaea are both prokaryotes, but they are as different from each other as either is from you.',
+        say: 'All life falls into three domains. Bacteria and Archaea are both prokaryotes, but they differ a lot. Archaea are closer kin to you than to bacteria.',
         board: {
           title: 'Three domains',
           lines: [
@@ -278,7 +278,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: which one question would you ask to separate a fern from a conifer?',
-          after: 'Spores or seeds, cones or flowers. Four questions sort most of the plant kingdom.',
+          after: 'Vascular tissue or not, spores or seeds, cones or flowers. Three questions sort most of the plant kingdom.',
         },
       },
       {
@@ -311,7 +311,7 @@ export const LESSONS = [
       },
       { say: 'Do not read a tree as a ladder. Humans are not at the top. Every tip alive today has had the same time to change.' },
       {
-        say: 'Now the animals. They are multicellular eukaryotes that eat other organisms and move at some stage of life. The first sorting step is simple.',
+        say: 'Now the animals. They are multicellular eukaryotes that eat other organisms and move at some stage of life. A few big groups cover most of them.',
         board: {
           title: 'The animal tree',
           lines: [
@@ -415,8 +415,8 @@ export const LESSONS = [
       { say: 'Blood surprises people. It is a connective tissue: cells floating in liquid that connects your organs by carrying things between them.' },
       {
         check: {
-          ask: 'The stomach has a lining that covers its inside, muscle in its wall, and nerves running through it. How many of the four tissue types is that?',
-          replies: ['One', 'Two', 'Three', 'Four, if you count the connective tissue that holds it together'],
+          ask: 'A stomach has a lining, muscle in its wall and nerves running through it. How many of the four tissue types does it contain?',
+          replies: ['One', 'Two', 'Three', 'All four, including the connective tissue that holds it together'],
           right: 3,
           why: 'Epithelium lines it, muscle churns it, nerves control it, and connective tissue holds it all together. An organ is a team of all four, which is why it can do a complex job.',
         },
@@ -534,7 +534,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Sort ten grocery plants by the organ you eat',
-      how: 'At a kitchen or grocery store, pick ten plant foods. For each, write which plant organ you are eating: root (carrot), stem (celery, asparagus), leaf (spinach), flower (broccoli), fruit (tomato) or seed (rice, peas). Note any that surprised you. Then slice a celery stalk and find the tiny strings that run along it: those are bundles of xylem and phloem.',
+      how: 'At a kitchen or grocery store, pick ten plant foods. For each, write which plant organ you are eating: root (carrot), stem (asparagus), leaf (spinach, celery stalks), flower (broccoli), fruit (tomato) or seed (rice, peas). Note any that surprised you. Then slice a celery stalk and find the tiny strings that run along it: those are bundles of xylem and phloem.',
     },
   },
 

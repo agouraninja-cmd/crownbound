@@ -88,11 +88,11 @@ export const LESSONS = [
               do: 'Pin the price at $7.00',
               ask: 'Farmers offer 90 million, buyers want 50. What happens?',
               replies: [
-                'A surplus builds, and sellers cut their price to move it',
                 'Buyers pay $7 anyway',
+                'A surplus builds, and sellers cut their price to move it',
                 'Farmers offer even more',
               ],
-              right: 0,
+              right: 1,
               why: 'Forty million bushels have no buyer at $7. Sellers with grain on their hands cut the price until buyers will take it.',
             },
             {
@@ -496,11 +496,11 @@ export const LESSONS = [
               do: 'Weigh it against your costs',
               ask: 'Storing costs 5¢ a month. Is waiting seven months for July worth it?',
               replies: [
-                'Barely: 37¢ against 35¢ of cost',
                 'Yes, it pays a lot more than it costs',
+                'Barely: 37¢ against 35¢ of cost',
                 'No, it loses 35¢',
               ],
-              right: 0,
+              right: 1,
               why: '7 × 5¢ = 35¢. You gain 2¢ a bushel, and you took on price risk for it. The market was paying only about what storage costs.',
             },
             {

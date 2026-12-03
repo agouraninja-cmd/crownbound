@@ -132,7 +132,7 @@ export const LESSONS = [
             'oi = wah       moi = mwah, voilà = vwah-lah',
             'eu = uh, lips rounded: deux = duh, peu = puh',
             'ch = sh: chat = shah   j, ge, gi = zh: je = zhuh',
-            'gn = ny: montagne = mohN-tah-nyuh   h is silent',
+            'gn = ny: montagne = mohN-tahny   h is silent',
             'ç = s: français   é = ay: café   è, ê = eh: très',
           ],
         },
@@ -151,7 +151,7 @@ export const LESSONS = [
               right: 1,
               why: 'Both an and en are the nasal ahN, and the final t is silent. So enfant is ahN-fahN, with no n and no t.',
             },
-            { do: 'Turn over “montagne” (mountain)', see: 'mohN-tah-nyuh. On is nasal, gn says ny as in “canyon,” and the final e is silent. I am smiling: that is the one that trips everyone.' },
+            { do: 'Turn over “montagne” (mountain)', see: 'mohN-tahny. On is nasal, gn says ny as in “canyon,” and the final e is silent. I am smiling: that is the one that trips everyone.' },
             {
               do: 'Turn over “petite” (small, feminine)',
               ask: 'Which letter do you say at the end?',
@@ -159,7 +159,7 @@ export const LESSONS = [
               right: 1,
               why: 'The silent final e lets the t speak: puh-teet. Without the e, petit ends in a silent t.',
             },
-            { do: 'Turn over “café”', see: 'kah-fay. The accent on é tells you the sound: ay. Without the accent it would be a different word.' },
+            { do: 'Turn over “café”', see: 'kah-fay. The accent on é tells you the sound: ay. A café without its accent is simply misspelled, and the sound is no longer marked.' },
           ],
           record: 'In your own words: which final letters do you say, which do you skip, and what does a final e do?',
           after: 'That is the whole trick. With that code you can read a French menu aloud today, even before you understand it.',
@@ -358,7 +358,7 @@ export const LESSONS = [
       },
       { pause: 'Des questions ? Any questions about tu and vous? Ask me — hold V to talk, or type it.' },
       { say: 'Use s’il vous plaît and merci more than feels natural in English. In France, small courtesies are the glue of every exchange.' },
-      { say: 'When in doubt, be polite and say vous. The French will almost always invite you to say tu themselves. That is a small, kind moment.' },
+      { say: 'When in doubt, be polite and say vous. The French will often invite you to say tu themselves. That is a small, kind moment.' },
     ],
     recap: [
       'Bonjour until evening, bonsoir after, bonne nuit at bedtime. Salut is for friends only.',
@@ -429,7 +429,7 @@ export const LESSONS = [
       { phrase: { text: 'Comment vous appelez-vous ?', say: 'koh-mahN voo zah-puh-lay-voo', means: 'What’s your name? (polite)' } },
       { speak: { text: 'Je m’appelle Sam. Et vous ?', say: 'zhuh mah-pehl sahm. ay voo', means: 'My name is Sam. And you?' } },
       { say: 'You can also just say je suis Sam. It is shorter and also correct. Je m’appelle is the classic, and the one you will hear most.' },
-      { say: 'Say enchanté with a final e if you are a woman: enchantée. The sound does not change, only the spelling. A man writes enchanté.' },
+      { say: 'Spell it enchantée, with a final e, if you are a woman. It sounds the same, and only the spelling changes. A man writes enchanté.' },
       { phrase: { text: 'Enchanté. — Moi aussi.', say: 'ahN-shahN-tay. — mwah oh-see', means: 'Nice to meet you. — Me too.' } },
       {
         say: 'To say more about yourself you need the most important verb in French: être, to be. It is irregular. Learn the six forms by heart.',
@@ -444,7 +444,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice that je m’appelle drops the e of me: it is m’appelle, said as one word. French does this whenever a vowel follows. That is elision.' },
+      { say: 'Notice that me drops its e: m’appelle, said as one word. French does this with short words like je, me, le and de before a vowel. That is elision.' },
       { speak: { text: 'Je suis, tu es, il est', say: 'zhuh swee, tew eh, eel eh', means: 'I am, you are, he is' } },
       { speak: { text: 'nous sommes, vous êtes, ils sont', say: 'noo suhm, voo zeht, eel sohN', means: 'we are, you are, they are' } },
       {
@@ -468,11 +468,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And one more point. With a job or a student, French uses no a or an: je suis étudiant, not “je suis un étudiant.” Just the word.' },
+      { say: 'And one more point. To say what you do or what you study, French uses no a or an: je suis étudiant, not “je suis un étudiant.” Just the word.' },
       { phrase: { text: 'Je suis américaine.', say: 'zhuh swee-zah-may-ree-kehn', means: 'I’m American. (a woman)' } },
       { phrase: { text: 'Je suis étudiant.', say: 'zhuh swee-zay-tew-dyahN', means: 'I’m a student. (a man)' } },
       {
-        say: 'Now where you are from. D’où means “from where,” and de becomes d’ before a vowel. Elision, as it is called, is everywhere in French.',
+        say: 'Now where you are from. D’où means “from where,” and de becomes d’ before a vowel. The same elision as before, and it is everywhere in French.',
         board: {
           title: 'Where are you from?',
           lines: [
@@ -493,7 +493,7 @@ export const LESSONS = [
           why: 'A woman uses the feminine form, which adds ne: canadienne. Canadien is the masculine form.',
         },
       },
-      { say: 'Il, elle and on all take est, and ils and elles take sont. On is a casual we that you will hear a lot: on est, said just like il est.' },
+      { say: 'Il, elle and on all take est, and ils and elles take sont. On is a casual we you will hear a lot. On est is said ohN-neh.' },
       {
         lab: {
           title: 'Meeting Bastien',
@@ -511,7 +511,7 @@ export const LESSONS = [
             { do: 'Ask where he is from', see: 'You say “Vous êtes d’où ?” Bastien laughs: “Je suis de Lyon. Et vous ?” He asks you right back, which is how French conversation works.' },
             {
               do: 'Answer him',
-              ask: 'You are from Boston and you are a student. Which sentence is right?',
+              ask: 'You are a man from Boston, and a student. Which sentence is right?',
               replies: ['Je suis de Boston. Je suis étudiant.', 'Je suis d’Boston. Je suis étudiants.', 'Je suis à Boston. Je suis étudiante homme.'],
               right: 0,
               why: 'De stays de before a consonant, and étudiant is the masculine form. A man says étudiant, a woman étudiante.',
@@ -529,9 +529,9 @@ export const LESSONS = [
           why: 'Je m’appelle Claire is her name, and canadienne is the feminine form of Canadian.',
         },
       },
-      { translate: { ask: 'Write in French: My name is Marc.', accept: ['je m’appelle marc', 'je m’appelle Marc'], hint: 'Je m’… and your name.' } },
-      { translate: { ask: 'Write in French: We are students.', accept: ['nous sommes étudiants', 'nous sommes étudiantes'], hint: 'Nous … étudiants.' } },
-      { translate: { ask: 'Write in French: I am from Boston.', accept: ['je suis de boston'], hint: 'Je … de Boston.' } },
+      { translate: { ask: 'Write in French: My name is Marc.', accept: ['je m’appelle marc', 'je suis marc'], hint: 'Je m’… and your name.' } },
+      { translate: { ask: 'Write in French: We are students.', accept: ['nous sommes étudiants', 'nous sommes étudiantes', 'nous sommes des étudiants', 'nous sommes des étudiantes'], hint: 'Nous … étudiants.' } },
+      { translate: { ask: 'Write in French: I am from Boston.', accept: ['je suis de boston', 'je viens de boston'], hint: 'Je … de Boston.' } },
       {
         explain: {
           ask: 'Explain how French shows that a person is a man or a woman in words like étudiant and américain.',
@@ -622,6 +622,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'In 21 to 29 you say the t of vingt: vingt-deux is vaNt-duh, and vingt et un is vaN-tay-uhN. On its own, twenty is just vaN.' },
       { phrase: { text: 'vingt, trente, quarante', say: 'vaN, trahNt, kah-rahNt', means: 'twenty, thirty, forty' } },
       { speak: { text: 'cinquante, soixante', say: 'saN-kahNt, swah-sahNt', means: 'fifty, sixty' } },
       {

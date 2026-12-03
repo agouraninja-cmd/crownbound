@@ -90,7 +90,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Timetables use the 24-hour clock. You say the hour, Uhr, then the minutes: 14:30 is vierzehn Uhr dreißig. In talk you can still say halb drei.' },
+      { say: 'Timetables use the 24-hour clock, as you saw in GERM 102. Say the hour, Uhr, then the minutes: 14:30 is vierzehn Uhr dreißig. In talk you can say halb drei.' },
       { phrase: { text: 'Von welchem Gleis fährt der Zug?', say: 'fon VEL-hhem GLICE fairt dair TSOOK', means: 'From which platform does the train leave?' } },
       { phrase: { text: 'Der Zug fährt um vierzehn Uhr dreißig ab.', say: 'dair TSOOK fairt oom FEER-tsayn OOR DRY-tsikh AHP', means: 'The train leaves at 2:30 p.m.' } },
       { say: 'Abfahren is a separable verb, like aufstehen. It splits: fährt … ab. The little ab goes to the end of the sentence, so listen for it.' },
@@ -162,7 +162,7 @@ export const LESSONS = [
           after: 'Gute Reise! You bought a ticket, found the platform and read the time. Trains are the best place to practice numbers.',
         },
       },
-      { translate: { ask: 'Write in German: A ticket to Berlin, please.', accept: ['eine fahrkarte nach berlin, bitte', 'eine fahrkarte nach berlin bitte', 'eine fahrkarte nach berlin'], hint: 'Eine Fahrkarte nach …' } },
+      { translate: { ask: 'Write in German: A ticket to Berlin, please.', accept: ['eine fahrkarte nach berlin', 'eine fahrkarte nach berlin bitte', 'einmal nach berlin', 'einmal nach berlin bitte', 'ein ticket nach berlin', 'ein ticket nach berlin bitte'], hint: 'Eine Fahrkarte nach …' } },
       { translate: { ask: 'Write in German: Do you have a room free?', accept: ['haben sie ein zimmer frei', 'haben sie ein zimmer frei?'], hint: 'Haben Sie … frei? Zimmer is neuter.' } },
       {
         listen: {
@@ -354,8 +354,8 @@ export const LESSONS = [
           after: 'Gute Besserung! A little German at the pharmacy goes a long way. Pharmacists are usually patient and helpful.',
         },
       },
-      { translate: { ask: 'Write in German: My head hurts.', accept: ['mein kopf tut weh', 'mir tut der kopf weh', 'mein kopf tut weh.'], hint: 'Mein Kopf … weh. One thing, so which verb form?' } },
-      { translate: { ask: 'Write in German: I need a doctor.', accept: ['ich brauche einen arzt', 'ich brauche einen arzt.'], hint: 'Ich brauche … Arzt is masculine, and brauchen takes the accusative.' } },
+      { translate: { ask: 'Write in German: My head hurts.', accept: ['mein kopf tut weh', 'mir tut der kopf weh', 'der kopf tut mir weh'], hint: 'Mein Kopf … weh. One thing, so which verb form?' } },
+      { translate: { ask: 'Write in German: I need a doctor.', accept: ['ich brauche einen arzt', 'ich brauche einen doktor'], hint: 'Ich brauche … Arzt is masculine, and brauchen takes the accusative.' } },
       {
         listen: {
           text: 'Mein Hals tut weh, und ich habe Fieber.',
@@ -545,7 +545,7 @@ export const LESSONS = [
               why: 'The best of all is am + -sten: am billigsten. Billiger would compare two things, and billigsten alone needs am.',
             },
             { do: 'Frau Meinert holds up the biggest pretzel', see: 'She laughs: “Die Brezel ist so groß wie ein Teller!” So … wie says two things are equal: as big as a plate.' },
-            { do: 'Look out the window', see: 'Rain on the glass. She says: “Heute regnet es, und es ist kälter als gestern.” You say the same back, and she nods.' },
+            { do: 'Talk about the weather', see: 'A customer comes in shaking off the rain. Frau Meinert says: “Heute regnet es, und es ist kälter als gestern.” You say the same back, and she nods.' },
           ],
           record: 'Write three comparisons from your own kitchen or desk, using größer als, teurer als and so … wie.',
           after: 'Sehr gut! Bakers compare everything: size, price, weather. You just did the same in German.',
@@ -650,7 +650,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Ich bin in der Stadt.', say: 'ihh bin in dair SHTAHT', means: 'I am in the city.' } },
       { phrase: { text: 'Ich fahre in die Stadt.', say: 'ihh FAH-ruh in dee SHTAHT', means: 'I am driving into the city.' } },
-      { say: 'Hear the difference? Der says “staying,” and die says “going.” In die Stadt, you arrive; in der Stadt, you are there. Say both slowly.' },
+      { say: 'Hear the difference? With a feminine noun like Stadt, der says “staying” and die says “going.” In die Stadt, you arrive; in der Stadt, you are there.' },
       {
         say: 'Here the articles in action. The masculine and neuter forms change in the accusative, and the feminine stays die. Keep the dative table close.',
         board: {
@@ -721,7 +721,7 @@ export const LESSONS = [
           ask: 'Which question asks about movement?',
           replies: ['Wohin gehst du?', 'Wo bist du?', 'Woher kommst du?'],
           right: 0,
-          why: 'Wohin means where to, so it asks about movement and takes the accusative. Wo is where you are, and woher is where you come from.',
+          why: 'Wohin means where to, so it asks about movement; after a two-way word the answer is accusative. Wo is where you are, and woher is where you come from.',
         },
       },
       {
@@ -730,7 +730,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. The wall map has a red pin and a green arrow. Say where they are and where they point.',
           steps: [
-            { do: 'Look at the red pin', see: 'It sits in the middle of the park. “Wo ist der Stift?” “Im Park.” In dem Park, the dative, because the pin only sits there.' },
+            { do: 'Look at the red pin', see: 'It sits in the middle of the park. “Wo ist die Stecknadel?” (the pin) “Im Park.” In dem Park, the dative, because the pin only sits there.' },
             { do: 'Follow the green arrow', see: 'It points from the station into the café. “Wohin zeigt der Pfeil?” “Ins Café.” In das Café, the accusative, because the arrow is moving in.' },
             {
               do: 'The arrow now points into the church',
@@ -741,7 +741,7 @@ export const LESSONS = [
             },
             {
               do: 'The pin now sits behind the church',
-              ask: 'Complete: Der Stift ist hinter ___ Kirche.',
+              ask: 'Complete: Die Stecknadel ist hinter ___ Kirche.',
               replies: ['der', 'die', 'den'],
               right: 0,
               why: 'The pin is not moving, so the dative. Feminine dative is der: hinter der Kirche. Die would suggest it is going behind it.',
@@ -817,7 +817,7 @@ export const EXAM = [
   },
   {
     ask: 'The timetable says 18:45. How do you say the time?',
-    replies: ['achtzehn Uhr fünfundvierzig', 'achtundvierzig Uhr fünf', 'sechs Uhr fünfundvierzig', 'halb sieben'],
+    replies: ['achtzehn Uhr fünfundvierzig', 'achtundvierzig Uhr fünf', 'sechzehn Uhr fünfundvierzig', 'halb sieben'],
     right: 0,
     why: 'On the 24-hour clock 18 is achtzehn, so it is achtzehn Uhr fünfundvierzig. Halb sieben would be 6:30.',
   },
@@ -841,9 +841,9 @@ export const EXAM = [
   },
   {
     ask: 'You have been ill for three days. How do you answer “Seit wann haben Sie Fieber?”',
-    replies: ['Seit drei Tage.', 'Seit drei Tagen.', 'Vor drei Tagen.', 'Für drei Tagen.'],
+    replies: ['Seit drei Tage.', 'Seit drei Tagen.', 'Nach drei Tagen.', 'Für drei Tagen.'],
     right: 1,
-    why: 'Seit takes the dative, and the dative plural adds -n: Seit drei Tagen. Vor drei Tagen means three days ago.',
+    why: 'Seit takes the dative, and the dative plural adds -n: Seit drei Tagen. Nach drei Tagen would mean after three days, and für is not used this way.',
   },
   {
     ask: 'Which sentence is correct?',

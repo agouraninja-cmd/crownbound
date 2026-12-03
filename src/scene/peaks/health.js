@@ -170,7 +170,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // THE NORTH TERRACE: the ambulance porch, the cupola, the theatre's glass gallery, Nightingale's lamp
   // ==================================================================================
   ambulancePorch(P, H.infirmary);
-  P.exhibit({ x: -5.2, z: -15.6, y: 3, label: 'the ambulance', title: 'The Ambulance', text: 'The first vehicles built to carry the wounded were the "flying ambulances" of Dominique-Jean Larrey, a French army surgeon, in the 1790s: light, sprung carts that drove out onto the battlefield while the fighting went on. Before them, the wounded often lay where they fell until the battle was over.' });
+  P.exhibit({ x: -5.2, z: -15.6, y: 3, label: 'the ambulance', title: 'The Ambulance', text: 'The first carts built to carry the wounded were the "flying ambulances" of Dominique-Jean Larrey, an army surgeon: light, sprung carts that drove out onto the battlefield while the fighting went on. Before them, the wounded often lay where they fell until the battle was over.' });
   P.person({ id: 'health:orderly', role: 'worker', x: 9.5, z: -16.6, facing: -2.4, woman: false, chore: 'oversee', look: { tunic: COPPER_GREEN, hose: 0x4a6a5a, cape: false, apron: null }, name: 'Bram', title: 'the orderly', lines: ['When the bell rings I have this cart rolling before it stops. Seconds matter at the door.', 'Lift with your legs, and never lift a patient alone. Ask for a second pair of hands.'] });
   infirmaryCrown(P, H.infirmary);
   // birches and cypresses on the lawns either side of the steps; flower beds along the balustrade
@@ -179,13 +179,15 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   }
   // Nightingale's lamp on its pedestal, west of the porch
   lampOfNightingale(P, -24, -17.2);
-  P.exhibit({ x: -24, z: -15.4, y: 3, label: 'the lamp', title: 'The Lamp', text: 'Florence Nightingale is remembered as "the lady with the lamp," walking the wards at night in the army hospital at Scutari. She was also a gifted statistician: her rose diagrams of 1858 showed that far more soldiers were dying of preventable disease than of their wounds, and they helped win reforms in hospital sanitation.' });
+  P.exhibit({ x: -24, z: -15.4, y: 3, label: 'the lamp', title: 'The Lamp', text: 'Florence Nightingale is remembered as "the lady with the lamp," walking the wards of an army hospital at night. She was also a gifted statistician: her rose diagrams showed that far more soldiers were dying of preventable disease than of their wounds, and they helped win reforms in hospital sanitation.' });
   for (const [x, z] of [[-40, -24], [40, -24], [-30, -40], [30, -40]]) P.put(PR.lampPost({ h: 3.3, color: IRON }), { x, z });
 
   // ==================================================================================
   // THE GARDEN OF REST, behind the infirmary
   // ==================================================================================
   labyrinth(P, -18, -54, 3);
+  // an avenue of cypresses up the gravel path to the north look-out
+  for (const z of [-46.5, -53, -59.5]) for (const sx of [-1, 1]) P.put(PR.tree({ kind: 'cypress', rng, h: 6.5 }), { x: sx * 4.6, z });
   P.place('labyrinth', -18, 3, -46.4, Math.PI);
   for (const [x, z, kind] of [[-38, -46, 'maple'], [-36, -62, 'cherry'], [-8, -62, 'maple'], [38, -50, 'cherry'], [34, -62, 'olive']]) {
     P.put(PR.tree({ kind, rng, h: kind === 'maple' ? 6.5 : 5.2 }), { x, z, solid: false });
@@ -195,14 +197,14 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // the pergola over a bench, a vine climbing each post
   pergola(P, 30, -56, 3);
   P.person({ id: 'health:rest-patient', role: 'patient', x: 14.4, z: -52, seat: 0.3, facing: 0, woman: true, name: 'Mrs. Okonkwo', title: 'a patient', lines: ['They let me out here every afternoon. The doctor says the garden is part of the treatment.', 'After my operation I could only look at the trees. Now I walk the labyrinth twice a day.'] });
-  P.exhibit({ x: 18, z: -50.2, y: 3, label: 'the view of trees', title: 'A View of Trees', text: 'In a study published in 1984, Roger Ulrich compared surgery patients whose hospital windows looked out on trees with patients whose windows faced a brick wall. Those with the view of trees went home sooner, on average, and needed fewer doses of strong pain medicine. Hospitals have been planting gardens ever since.' });
-  for (const [x, z] of [[-30, -46], [0, -60], [30, -46]]) P.put(PR.lampPost({ h: 3.0, color: IRON }), { x: x + (x === 0 ? 4 : 0), z });
+  P.exhibit({ x: 18, z: -50.2, y: 3, label: 'the view of trees', title: 'A View of Trees', text: 'In a well-known study, Roger Ulrich compared surgery patients whose hospital windows looked out on trees with patients whose windows faced a brick wall. Those with the view of trees went home sooner, on average, and needed fewer doses of strong pain medicine. Hospitals have been planting gardens ever since.' });
+  for (const [x, z] of [[-30, -46], [8.5, -56], [30, -46]]) P.put(PR.lampPost({ h: 3.0, color: IRON }), { x, z });
 
   // ==================================================================================
   // THE ANATOMY TERRACE: the caduceus over the door, the garden of thanks behind
   // ==================================================================================
   caduceus(P, H.anatomy);
-  P.exhibit({ x: -66.5, z: -42.4, y: 6, label: 'the caduceus', title: 'The Caduceus', text: 'The bronze sign over the door is a caduceus: two snakes and a pair of wings on a staff, the wand of the Greek god Hermes. Medicine\'s own older symbol is the rod of Asclepius, the god of healing, with a single snake on a plain staff. The two got mixed up, and the caduceus spread on medical badges after the U.S. Army\'s Medical Department adopted it in 1902.' });
+  P.exhibit({ x: -66.5, z: -42.4, y: 6, label: 'the caduceus', title: 'The Caduceus', text: 'The bronze sign over the door is a caduceus: two snakes and a pair of wings on a staff, the wand of the messenger god Hermes. Medicine\'s own older symbol is the rod of Asclepius, the god of healing, with a single snake on a plain staff. The two got mixed up long ago, and the caduceus spread on medical badges once an army medical service adopted it.' });
   gardenOfThanks(P, -72, -67);
   P.exhibit({ x: -72, z: -64.4, y: 6, label: 'the stone of thanks', title: 'The Stone of Thanks', text: 'Many medical students learn anatomy from people who chose to give their bodies to science when they died. Schools hold a ceremony of thanks every year, where the students read letters and poems to the donors and their families. Students often call the donor their first patient.' });
   for (const [x, z] of [[-86, -38], [-58, -38], [-86, -50], [-58, -50]]) P.put(PR.tree({ kind: 'cypress', rng, h: 7 }), { x, z, solid: false });
@@ -212,13 +214,13 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // THE WEST TERRACE: the physic garden, the willow and its pond, the beehives
   // ==================================================================================
   physicGarden(P);
-  P.exhibit({ x: -73.5, z: 8.2, y: 1.5, label: 'the foxglove bed', title: 'Foxglove', text: 'Foxglove is beautiful and poisonous. In 1785 an English doctor, William Withering, published ten years of careful notes on treating patients with swollen, failing hearts with foxglove leaf. Its compound digoxin is still prescribed for some heart conditions today.' });
-  P.exhibit({ x: -68, z: 19.6, y: 1.5, label: 'the physic garden', title: 'The Physic Garden', text: 'A physic garden grows medicinal plants so that students can learn to know them on sight. The Chelsea Physic Garden in London was founded by the city\'s apothecaries in 1673, and it still grows its beds of healing herbs today.' });
+  P.exhibit({ x: -73.5, z: 8.2, y: 1.5, label: 'the foxglove bed', title: 'Foxglove', text: 'Foxglove is beautiful and poisonous. A country doctor, William Withering, spent ten years keeping careful notes on treating patients with swollen, failing hearts with foxglove leaf, and published them. Its compound digoxin is still prescribed for some heart conditions today.' });
+  P.exhibit({ x: -68, z: 19.6, y: 1.5, label: 'the physic garden', title: 'The Physic Garden', text: 'A physic garden grows medicinal plants so that students can learn to know them on sight. One of the oldest, the Chelsea Physic Garden, was founded by a city\'s guild of apothecaries to train their apprentices, and it still grows its beds of healing herbs today.' });
   willowPond(P, -78, -14);
-  P.exhibit({ x: -73.2, z: -10.2, y: 1.5, label: 'the white willow', title: 'The White Willow', text: 'People chewed willow bark for pain and fever for thousands of years. Its active compound, salicin, led chemists to salicylic acid, and in 1897 a chemist at Bayer made a gentler form of it. It went on sale in 1899 under the name aspirin.' });
+  P.exhibit({ x: -73.2, z: -10.2, y: 1.5, label: 'the white willow', title: 'The White Willow', text: 'People chewed willow bark for pain and fever for thousands of years. Its active compound, salicin, led chemists to salicylic acid, and then to a gentler form of it that stomachs could bear. That gentler form went on sale under the name aspirin.' });
   // the beehives in the garden's south-west corner
   P.put(PR.skep({ n: 3 }), { x: -82, z: 25.5, ry: HALF });
-  P.exhibit({ x: -79.2, z: 25.5, y: 1.5, label: 'the beehives', title: 'The Beehives', text: 'Honey has dressed wounds since ancient Egypt. Hospitals today still use sterilized, medical-grade honey on some burns and slow-healing wounds: its sugar and mild acid help hold back bacteria while the wound heals.' });
+  P.exhibit({ x: -79.2, z: 25.5, y: 1.5, label: 'the beehives', title: 'The Beehives', text: 'Honey has dressed wounds since the ancient world. Hospitals today still use sterilized, medical-grade honey on some burns and slow-healing wounds: its sugar and mild acid help hold back bacteria while the wound heals.' });
   P.person({ id: 'health:gardener', role: 'worker', x: -61.2, z: 5.2, facing: Math.PI, woman: false, chore: 'tend', name: 'Old Tobin', title: 'the physic gardener', lines: ['Every bed has its label. Never pick what you cannot name. Half of these will heal you and half will stop your heart.', 'The willow drinks from the pond. I let it. It earns its keep.'] });
   for (const [x, z] of [[-50, -2], [-74, 14 - 4.2], [-62, 14 + 4.2]]) P.put(PR.lampPost({ h: 3.0, color: IRON }), { x, z });
   for (const [x, z, ry] of [[-60, 16.2, Math.PI], [-76, 11.8, 0]]) benchAt(x, z, ry);
@@ -232,9 +234,9 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // ==================================================================================
   clockTower(P, 58, -27, 1.5, clock);
   pumpSquare(P);
-  P.exhibit({ x: 68, z: 21.2, y: 1.5, label: 'the pump', title: 'The Pump Without a Handle', text: 'This pump stands with its handle taken off, as one did in London in 1854. John Snow had shown the city\'s officials that the cholera deaths clustered around the pump on Broad Street, and its handle was removed on September 8. His work helped prove that cholera spreads through dirty water, not bad air.' });
+  P.exhibit({ x: 68, z: 21.2, y: 1.5, label: 'the pump', title: 'The Pump Without a Handle', text: 'This pump stands with its handle taken off, as one did on Broad Street in a great city during an outbreak of cholera. John Snow had shown the officials that the deaths clustered around that pump, and they removed its handle. His work helped prove that cholera spreads through dirty water, not bad air.' });
   P.put(PR.noticeBoard({ w: 2.2, h: 1.3, notes: 9, roof: true, colors: { primary: LEAF, accent: STONE_LIGHT } }), { x: 47.2, z: 16, ry: HALF });
-  P.exhibit({ x: 48.6, z: 16, y: 1.5, label: 'the bills of mortality', title: 'The Bills of Mortality', text: 'In 1662 John Graunt, a London shopkeeper, studied the city\'s weekly Bills of Mortality, the printed lists of who had died and of what. He found steady patterns in them, such as more boys born than girls, and his book is counted as the beginning of vital statistics.' });
+  P.exhibit({ x: 48.6, z: 16, y: 1.5, label: 'the bills of mortality', title: 'The Bills of Mortality', text: 'John Graunt, a shopkeeper, once studied his city\'s weekly Bills of Mortality, the printed lists of who had died and of what. He found steady patterns in them, such as more boys born than girls, and his book is counted as the beginning of vital statistics.' });
   P.person({ id: 'health:sampler', role: 'worker', x: 70.5, z: 18.6, facing: -2.2, woman: true, chore: 'pail', name: 'Hester', title: 'the water inspector', lines: ['I take a sample from every public tap in the district each month. Most months, nothing. That is the point.', 'Clean water has saved more lives than any medicine. It just never gets the credit.'] });
   for (const [x, z] of [[48, -2], [62, 10], [80, 26]]) P.put(PR.lampPost({ h: 3.2, color: IRON }), { x, z });
   for (const [x, z] of [[70, -6], [78, -20], [76, 2]]) P.put(PR.tree({ kind: 'maple', rng, h: 6 }), { x, z });
@@ -288,7 +290,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.place('rest-garden', 0, 3, -48, Math.PI);
   P.place('anatomy-terrace', -66, 6, -40, Math.PI);
   P.place('thanks', -72, 6, -64.2, Math.PI);
-  P.place('physic-garden', -68, 1.5, 14, -HALF);
+  P.place('physic-garden', -61.5, 1.5, 14, -HALF);
   P.place('foxglove', -73.5, 1.5, 9.4, Math.PI);
   P.place('willow', -73.2, 1.5, -9.4, Math.PI);
   P.place('apothecary-front', -47, 1.5, -16, -HALF);
@@ -403,8 +405,8 @@ function ambulancePorch(P, I) {
   add(g, box(x1 - x0 + 0.2, 0.5, 0.18), STONE, { x: (x0 + x1) / 2, y: top - 0.05, z: z1 + 0.05 });
   for (const x of [x0, x1]) add(g, box(0.18, 0.5, z1 - z0), STONE, { x, y: top - 0.05, z: (z0 + z1) / 2 });
   add(g, box(x1 - x0, 0.06, z1 - z0 - 0.3), STONE_LIGHT, { x: (x0 + x1) / 2, y: top - 0.32, z: (z0 + z1) / 2, shadow: false }); // its ceiling
-  // the leaf on the fascia, over the steps
-  leaf(g, { len: 1.2, wid: 0.7, color: LEAF, x: 0, y: top - 0.55, z: z1 + 0.18, rz: 0.0, depth: 0.08 });
+  // the leaf standing as a crest on the canopy's front edge, over the steps (clear of the hall's name board)
+  leaf(g, { len: 1.3, wid: 0.75, color: LEAF, x: 0, y: top + 0.2, z: z1 - 0.12, depth: 0.08 });
   // the columns
   for (const x of [x0 + 0.4, -7.2, 7.2, x1 - 0.4]) {
     add(g, cyl(0.42, 0.46, 0.3, 10), STONE_DARK, { x, y: Y + 0.15, z: z1 - 0.45 });
@@ -557,7 +559,7 @@ function infirmaryCrown(P, I) {
   }
 }
 
-// Nightingale's lamp: a slender pedestal of white stone and on it a bronze oil lamp of the Turkish kind, lit
+// Nightingale's lamp: a slender pedestal of white stone and on it a bronze oil lamp, lit
 function lampOfNightingale(P, x, z) {
   const Y = P.groundAt(x, z);
   const g = new THREE.Group();
@@ -843,7 +845,7 @@ function pumpSquare(P) {
   P.g.add(hdl);
   // the water cart, its barrel and its shafts down
   P.put(PR.cart({ load: 'barrels', w: 1.6, d: 1.0 }), { x: 76, z: 22, ry: -0.5 });
-  P.put(PR.well({ r: 0.8, roof: true }), { x: 60, z: 24 });
+  for (const [tx, tz] of [[59.5, 25], [83, 27]]) P.put(PR.tree({ kind: 'maple', rng: P.rng, h: 6.5 }), { x: tx, z: tz });
   for (const [bx, bz, ry] of [[62.5, 12, 0], [74, 12, 0]]) P.put(PR.bench({ len: 1.8, back: true, color: P.palette.wood }), { x: bx, z: bz, ry });
   P.put(PR.tree({ kind: 'oak', rng: P.rng, h: 7 }), { x: 80, z: 26.5 });
 }

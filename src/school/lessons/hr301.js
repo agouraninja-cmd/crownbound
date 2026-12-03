@@ -453,10 +453,10 @@ export const LESSONS = [
         code: {
           title: 'Write two behavioral questions',
           kind: 'write',
-          prompt: 'Write two interview questions for a customer-service job. Each must begin “Tell me about a time” and ask about a real job skill.',
+          prompt: 'Write two interview questions for a customer-service job. Each must begin “Tell me about a time” and ask about a real job skill. A short follow-up is fine.',
           starter: '',
           tests: [
-            { name: 'Two questions ending in a question mark', count: '\\?', min: 2, max: 3 },
+            { name: 'Two to six sentences', sentences: [2, 6] },
             { name: 'Both begin with “Tell me about a time”', count: 'tell me about a time', min: 2, flags: 'i' },
             { name: 'Mentions a job skill (customer, upset, listen, deadline, team…)', uses: '\\b(customer|upset|angry|listen|deadline|team|mistake|difficult|busy|pressure)\\w*', flags: 'i' },
             { name: 'Does not ask about family, age or religion', lacks: '\\b(married|children|kids|pregnan\\w*|religio\\w*|church|how old|your age)\\b', flags: 'i' },
@@ -593,6 +593,8 @@ export const LESSONS = [
       },
       { say: 'Feedback is the daily tool. A simple model has three parts: the situation, the behavior you saw, and the impact it had.' },
       { say: 'Not “you’re careless.” Instead: “In Tuesday’s meeting, the report had three wrong totals. The client saw them and asked for a corrected copy.”' },
+      { say: 'Reviews have predictable errors. Recency bias: the latest events outweigh the whole year. Halo: one strength colors everything.' },
+      { say: 'Leniency: rating everyone high. Central tendency: rating everyone “average.” Notes kept all year help against all of these.' },
       {
         lab: {
           title: 'A review at the interview table',
@@ -601,7 +603,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read Jo’s notes',
-              see: 'Jo met 8 of 10 goals. She trained two new hires and caught a billing error. But last month she missed a deadline and the whole team stayed late. Last week she helped a rival team.',
+              see: 'Jo met 8 of 10 goals. She trained two new hires and caught a billing error. But last month she missed a deadline and the whole team stayed late. Last week she helped another team finish a rush job.',
             },
             {
               do: 'Notice the bias',
@@ -633,7 +635,6 @@ export const LESSONS = [
           after: 'Good. A fair review is built on notes, goals and examples. And it ends with a plan, not a verdict.',
         },
       },
-      { say: 'Reviews have predictable errors. Halo: one strength colors everything. Leniency: rating everyone high. Central tendency: rating everyone “average.”' },
       {
         code: {
           title: 'Write feedback on a real behavior',

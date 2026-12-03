@@ -325,7 +325,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Balance, contrast, a clear focal point, and room to breathe. Next we add color, the strongest contrast of all.' },
+      { say: 'Balance, contrast, a clear focal point, and room to breathe. Next we add color, the loudest element of all.' },
     ],
     recap: [
       'Balance can be symmetrical, asymmetrical or radial, and weight comes from size, darkness, color and detail.',
@@ -382,14 +382,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Saturation is also called chroma or intensity. A tomato is highly saturated. Dust on a windowsill, the same red with gray mixed in, is not.' },
+      { say: 'Saturation is also called chroma or intensity. A tomato is highly saturated. Mix gray into that same red and you get a dull, dusty red.' },
       {
         say: 'Painters arrange hues on a wheel. The primaries are red, yellow and blue. Mix two and you get a secondary: orange, green or violet.',
         board: {
           title: 'The painter’s color wheel',
           lines: [
             'Primary: red, yellow, blue',
-            'Secondary: orange (red+yellow), green (yellow+blue), violet',
+            'Secondary: orange, green, violet (each mixes two primaries)',
             'Tertiary: in-between hues, like red-orange or blue-green',
             'Opposite across the wheel = complement',
           ],
@@ -437,15 +437,15 @@ export const LESSONS = [
         lab: {
           title: 'Mixing paint on the palette',
           at: 0,
-          intro: 'Come to the demonstration table. Four tubes of paint sit beside a white palette. Let’s see what theory predicts.',
+          intro: 'Come to the demonstration table. Tubes of red, yellow, blue and white sit by a palette. Let’s see what theory predicts.',
           steps: [
             {
               do: 'Mix blue and yellow',
               see: 'A green appears. A cool lemon yellow with a blue gives a bright green; a warm golden yellow gives a duller, olive green. The primaries you choose matter.',
             },
             {
-              do: 'Stir a little orange into the blue',
-              see: 'The blue loses its brightness and slides toward a gray-brown. Orange is blue’s complement, and complements cancel each other’s intensity when mixed.',
+              do: 'Mix some orange, then stir a bit into the blue',
+              see: 'Red and yellow make orange. Stirred into blue, it dulls the blue to a grayer, muted blue. Orange is blue’s complement; complements cancel each other’s intensity.',
             },
             {
               do: 'Dull a pure red',
@@ -463,7 +463,7 @@ export const LESSONS = [
               see: 'Pink. The hue is still red, but the value is higher. That is a tint.',
             },
             {
-              do: 'Mix all four tubes together',
+              do: 'Mix red, yellow and blue together',
               see: 'A dull brownish-gray mud. Too many hues cancel each other out. Mixing with a plan beats stirring everything together.',
             },
           ],
@@ -472,6 +472,7 @@ export const LESSONS = [
         },
       },
       { say: 'Screens work differently. A screen starts dark and adds light. Red, green and blue light together make white, the opposite of paint.' },
+      { say: 'Screens have their own wheel, too: there, red’s opposite is cyan, not green. The complements in this lesson belong to the painter’s wheel.' },
       {
         say: 'So digital colors are three numbers from 0 to 255: how much red, green and blue light. Web pages write them as six-digit hex codes.',
         board: {
@@ -489,13 +490,13 @@ export const LESSONS = [
           title: 'Reading a hex code',
           prompt: 'A web color is `#FF8000`. Each pair of digits is one channel in base 16, in the order red, green, blue, and `FF` is 255. How much green light is in it, from 0 to 255?',
           answer: 128,
-          accept: ['80', '0x80'],
+          accept: ['0x80'],
           hints: [
             'The code splits into three pairs: FF, 80, 00. Green is the middle pair.',
             'The middle pair is 80 in base 16: 8 × 16 + 0 = ?',
           ],
           solution: 'FF 80 00 means red 255, green 128, blue 0. In base 16, 80 = 8 × 16 + 0 = 128. Full red plus half green makes an orange.',
-          after: 'Now you can read any hex code. Nine of ten web colors are written this way.',
+          after: 'Now you can read any hex code. You can now read the color of any web page.',
         },
       },
       {
@@ -686,7 +687,7 @@ export const LESSONS = [
             { name: 'A headline of six words or fewer on its own first line', uses: '^(?:\\S+[ \\t]+){0,5}\\S+\\n' },
             { name: 'A day of the week', uses: '\\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b', flags: 'i' },
             { name: 'A time, such as 10 AM', uses: '\\b\\d{1,2}(?::\\d\\d)?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.)', flags: 'i' },
-            { name: 'A place', uses: '\\b(?:room|hall|library|gym|cafeteria|lawn|center|building|commons|street|avenue|park|courtyard)\\b', flags: 'i' },
+            { name: 'A place', uses: '\\b(?:room|hall|library|gym|gymnasium|cafeteria|lawn|quad|field|church|auditorium|plaza|garden|steps|entrance|yard|lot|center|centre|building|commons|street|avenue|park|courtyard)\\b', flags: 'i' },
             { name: 'Short: 12 to 40 words', words: [12, 40] },
           ],
           hints: [

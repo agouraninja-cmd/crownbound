@@ -102,7 +102,7 @@ export const LESSONS = [
               ask: 'Where does most of a wheat plant’s carbon come from?',
               replies: ['The soil', 'Carbon dioxide in the air', 'The water it drinks'],
               right: 1,
-              why: 'Photosynthesis pulls carbon dioxide from the air and builds it into sugar. Most of a plant’s dry weight started as air. That surprises most people.',
+              why: 'Photosynthesis pulls carbon dioxide from the air and builds it into sugar. Roughly half of a plant’s dry weight is carbon that started as air. That surprises most people.',
             },
           ],
           record: 'In your own words: name one cycle you saw a piece of, and say what moved from where to where.',
@@ -135,7 +135,7 @@ export const LESSONS = [
         board: {
           title: 'The nitrogen cycle',
           lines: [
-            'Fixation: bacteria (and lightning) turn N₂ into ammonia',
+            'Fixation: bacteria (and lightning) turn N₂ into usable forms',
             'Nitrification: other bacteria turn ammonia into nitrate',
             'Assimilation: plants take up nitrate and build protein',
             'Ammonification: decomposers return ammonia from waste',
@@ -448,7 +448,7 @@ export const LESSONS = [
           title: 'Air pollutants to know',
           lines: [
             'Particles (PM2.5): under 2.5 µm; deep in the lungs',
-            'Ground-level ozone: smog, from NOₓ plus sunlight',
+            'Ground-level ozone: smog, made from NOₓ and fumes in sunlight',
             'SO₂ and NOₓ: from burning fuel; they form acid rain',
             'Carbon monoxide: from incomplete burning',
             'Lead: banned from U.S. gasoline; air levels fell sharply',
@@ -456,7 +456,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not confuse ozone’s two roles. High in the sky it shields us from ultraviolet light. Near the ground it is a harmful pollutant.' },
-      { say: 'Some pollutants build up in food chains. DDT, once a common pesticide, weakened eagle eggshells. The U.S. banned it in 1972, and eagles recovered.' },
+      { say: 'Some pollutants build up along food chains: biomagnification. DDT, a pesticide, thinned eagle eggshells. The U.S. banned it in 1972; eagles recovered.' },
       { say: 'Water brings in a different problem. Rain on a farm carries fertilizer, mostly nitrogen and phosphorus, to streams, and then to a lake or the sea.' },
       {
         say: 'Those nutrients feed algae. When algae die, bacteria decompose them and use up oxygen. The chain has a name: eutrophication.',
@@ -686,7 +686,7 @@ export const LESSONS = [
         code: {
           title: 'Answering a claim',
           kind: 'write',
-          prompt: 'A friend says, “It snowed in April, so global warming is fake.” Answer them kindly in three to six sentences. Use the words weather and climate, and say what an average over many years shows.',
+          prompt: 'A friend says, “It snowed in April, so global warming is fake.” Answer them kindly in three to six sentences. Use the words weather and climate, and say what an average over many years shows. Aim for at least 35 words.',
           starter: 'It snowed once, so it is fake.',
           tests: [
             { name: 'Three to six sentences', sentences: [3, 6] },

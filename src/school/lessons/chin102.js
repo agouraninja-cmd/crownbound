@@ -139,8 +139,8 @@ export const LESSONS = [
           why: '山 shān is the mountain, three peaks. 人 is person, 口 mouth and 日 sun.',
         },
       },
-      { translate: { ask: 'Type the pinyin for 三 (three), with the tone mark or number.', accept: ['sān', 'san1'], hint: 's + a + n, high and level' } },
-      { translate: { ask: 'What does 山 mean? Type it in English.', accept: ['mountain', 'a mountain', 'hill'], hint: 'It has three peaks' } },
+      { translate: { ask: 'Type the pinyin for 三 (three), with the tone mark or number.', accept: ['sān', 'san1', 'san 1'], lenient: false, hint: 's + a + n, high and level' } },
+      { translate: { ask: 'What does 山 mean? Type it in English.', accept: ['mountain', 'a mountain', 'the mountain', 'mountains'], hint: 'It has three peaks' } },
       { listen: { text: '山', ask: 'Which character’s sound did you hear?', replies: ['Mountain (shān)', 'Three (sān)', 'Person (rén)'], right: 0, why: 'It began with a curled sh and was high and level: shān, mountain. Sān, three, begins with a plain s.' } },
       { pause: PAUSE },
       { note: { prompt: 'Write the ten characters, their sounds and stroke counts, as neatly as you can.', example: '一 yī 1 · 二 èr 2 · 三 sān 3 · 十 shí 2 · 人 rén 2 …' } },
@@ -321,7 +321,7 @@ export const LESSONS = [
           why: '日 sun and 月 moon together: bright. The sun-and-moon picture makes it easy to remember.',
         },
       },
-      { translate: { ask: 'Type the pinyin for 好 (good).', accept: ['hǎo', 'hao3', '好'], hint: 'h + a + o, low tone' } },
+      { translate: { ask: 'Type the pinyin for 好 (good), with the tone mark or a number.', accept: ['hǎo', 'hao3', 'hao 3'], lenient: false, hint: 'h + a + o, low tone' } },
       { translate: { ask: 'Type “hello” in pinyin, or in the two characters.', accept: ['nǐ hǎo', 'ni hao', 'ní hǎo', '你好', 'nihao'], hint: 'you + good' } },
       { listen: { text: '你好', ask: 'What did she say?', replies: ['Thank you', 'Goodbye', 'Hello'], right: 2, why: 'Nǐ hǎo is hello, said with the first syllable rising: ní hǎo.' } },
       { pause: PAUSE },
@@ -419,7 +419,8 @@ export const LESSONS = [
         },
       },
       { say: 'This is a rule worth memorizing: 不 negates most verbs, but not 有. For “have”, the “not” is méi, so méiyǒu.' },
-      { say: 'Questions work as before: add ma. Nǐ yǒu mèimei ma? You answer yǒu, or méiyǒu. There is no word for yes or no, only the verb.' },
+      { say: 'Questions work as before: add ma. Nǐ yǒu mèimei ma? You answer with the verb: yǒu, or méiyǒu.' },
+      { say: 'Watch the tones: wǒ yǒu and nǐ yǒu are two third tones in a row. The first rises, as in nǐ hǎo: wó yǒu, ní yǒu.' },
       { phrase: { text: '你有妹妹吗？', say: 'Nǐ yǒu mèimei ma? · nee yoh may-may mah', means: 'Do you have a younger sister?' } },
       { speak: { text: '你有妹妹吗？', say: 'Nǐ yǒu mèimei ma? · nee yoh may-may mah', means: 'Do you have a younger sister?' } },
       { speak: { text: '我没有哥哥', say: 'Wǒ méiyǒu gēge · wuh may-yoh guh-guh', means: 'I do not have an older brother' } },
@@ -490,7 +491,7 @@ export const LESSONS = [
           ask: 'You have no younger brother. Which sentence is correct?',
           replies: ['Wǒ méiyǒu dìdi', 'Wǒ bù yǒu dìdi', 'Wǒ yǒu méi dìdi', 'Wǒ méi dìdi yǒu'],
           right: 0,
-          why: 'The “no” of 有 is méi: méiyǒu. Bù yǒu is never said.',
+          why: 'The “no” of 有 is méi: méiyǒu. Bù yǒu is not used.',
         },
       },
       {
@@ -548,7 +549,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Time for numbers, dates and your day. Chinese numbers are the most regular in the world. Learn ten, and you have a hundred.',
+        say: 'Time for numbers, dates and your day. Chinese numbers are very regular. Learn ten, and you have a hundred.',
         board: {
           title: 'Numbers 0–10',
           lines: [
@@ -563,7 +564,7 @@ export const LESSONS = [
       { phrase: { text: '四 五 六', say: 'sì wǔ liù · suh woo lyoh', means: 'four, five, six' } },
       { phrase: { text: '七 八 九 十', say: 'qī bā jiǔ shí · chee bah jyoh shrr', means: 'seven, eight, nine, ten' } },
       {
-        say: 'Past ten, say the tens digit, then 十, then the ones digit. Eleven is “ten-one”. Twenty-one is “two-ten-one”. Nothing special to memorize.',
+        say: 'Past ten: the tens digit, then 十, then the ones digit. Eleven to nineteen skip the first digit: “ten-one”. Twenty-one is “two-ten-one”.',
         board: {
           title: 'Numbers up to 99',
           lines: [
@@ -706,7 +707,7 @@ export const LESSONS = [
           model: 'The time comes before the verb: Wǒ qī diǎn qǐchuáng. A date goes from big to small: year, month, day.',
         },
       },
-      { say: 'That is the end of CHIN 102. You can read about forty characters, talk about your family and tell the time. Next, CHIN 103 gets things done.' },
+      { say: 'That is the end of CHIN 102. You can read more than forty characters, talk about your family and tell the time. Next, CHIN 103 gets things done.' },
     ],
     recap: [
       'Numbers are regular: 零 一 二 三 四 五 六 七 八 九 十, then tens-digit + 十 + ones-digit: 三十五.',
@@ -732,7 +733,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write your day’s schedule in Chinese with times',
-      how: 'List at least five things you do tomorrow, each as Wǒ + time + verb, for example Wǒ qī diǎn qǐchuáng. Use the numbers you know and the verbs in this lesson. Then say the list aloud and, if you can, text it to a friend learning with you.',
+      how: 'List at least five things you do tomorrow, each as Wǒ + time + verb, for example Wǒ qī diǎn qǐchuáng. Use the numbers you know and the verbs in this lesson. Then say the list aloud. Also write the numbers 一 to 十 in characters, checking each stroke order in a dictionary app.',
     },
   },
 ];
@@ -760,7 +761,7 @@ export const EXAM = [
     ask: 'You have no older brother. Which sentence is correct?',
     replies: ['Wǒ méiyǒu gēge', 'Wǒ bù yǒu gēge', 'Wǒ yǒu méi gēge', 'Wǒ gēge méiyǒu bù'],
     right: 0,
-    why: 'The “no” of 有 is méi, so méiyǒu. Bù yǒu is never said.',
+    why: 'The “no” of 有 is méi, so méiyǒu. Bù yǒu is not used.',
   },
   {
     ask: 'How do you say “two sisters, both older” in Mandarin?',

@@ -154,7 +154,7 @@ export const LESSONS = [
             '9,600 ÷ 480 is 20.',
           ],
           solution: 'Gross density = people ÷ land area = 9,600 ÷ 480 = 20 people per acre. Because it counts streets and parks, the net density on the lots alone would be higher.',
-          after: 'Twenty per acre is a lively neighborhood of rowhouses and small apartments, not a skyscraper district.',
+          after: 'Twenty per acre is a walkable neighborhood of small lots, duplexes and a few apartments, not a skyscraper district.',
         },
       },
       {
@@ -264,7 +264,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A plan has to guess how many people are coming. Planners project the population, usually with a steady yearly growth rate.',
+        say: 'A plan has to guess how many people are coming. Planners project the population, often with a steady yearly growth rate.',
         board: {
           title: 'Projecting growth',
           lines: [
@@ -292,7 +292,7 @@ export const LESSONS = [
         },
       },
       { say: 'Projections are guesses. A smart plan checks them every few years, because a recession, a new employer or a new law can bend the line.' },
-      { say: 'Plans are adopted in public. The planning commission holds hearings, then the council votes. Most cities rewrite theirs every five to ten years.' },
+      { say: 'Plans are adopted in public. The planning commission holds hearings, then the council votes. Most cities update theirs every five to ten years.' },
       {
         say: 'Here is the part people confuse. The plan says where the city wants to go. Zoning is the law that says what you may do on your lot today.',
         board: {
@@ -468,7 +468,7 @@ export const LESSONS = [
           ask: 'A lot is 5,000 sq ft and the district allows a FAR of 1.2. What is the most floor area the building may have?',
           replies: ['1,200 sq ft', '4,167 sq ft', '6,000 sq ft', '12,000 sq ft'],
           right: 2,
-          why: 'Floor area = FAR × lot area = 1.2 × 5,000 = 6,000 sq ft. Dividing by 1.2 turns the ratio upside down, and 12,000 is the wrong lot area.',
+          why: 'Floor area = FAR × lot area = 1.2 × 5,000 = 6,000 sq ft. Dividing by 1.2 turns the ratio upside down, and 12,000 would need a 10,000 sq ft lot.',
         },
       },
       { say: 'Codes also set height, parking, signs and landscaping. Overlay districts lay extra rules on top: historic areas, floodplains, airport zones.' },
@@ -531,7 +531,7 @@ export const LESSONS = [
               ask: 'A third floor makes 12,000 sq ft. What is the FAR, and is it allowed?',
               replies: ['FAR 1.5, exactly at the cap: allowed', 'FAR 3.0, over the cap', 'FAR 0.5, under the cap'],
               right: 0,
-              why: '12,000 ÷ 8,000 = 1.5, the cap. Three floors on a 4,000 sq ft footprint is the most this lot allows, unless a height limit stops it first.',
+              why: '12,000 ÷ 8,000 = 1.5, the cap. Three floors on a 4,000 sq ft footprint reach the 12,000 sq ft this lot allows, unless a height limit stops it first.',
             },
             {
               do: 'Check the height limit',
@@ -669,8 +669,8 @@ export const LESSONS = [
               see: 'A builder wants a duplex in an R-3 district where the use table shows P. Setbacks, height and FAR all fit. It is by right: staff review it and issue permits.',
             },
             {
-              do: 'Read card two: a bakery in a C-2 district',
-              ask: 'The use table shows the bakery as C in this district. What happens?',
+              do: 'Read card two: a taproom in a C-2 district',
+              ask: 'The use table shows the taproom as C in this district. What happens?',
               replies: ['A hearing, and the board may add conditions', 'It is by right', 'It needs a rezoning'],
               right: 0,
               why: 'C means conditional use: allowed only after a hearing. The board may set hours, deliveries or screening to protect neighbors.',
@@ -680,7 +680,7 @@ export const LESSONS = [
               ask: 'A developer wants a 40-unit apartment building in an R-1 district. What is the path?',
               replies: ['Variance', 'Rezoning (and maybe a plan change)', 'By right'],
               right: 1,
-              why: 'Apartments are not allowed in R-1, so this is a use change on a larger scale. That calls for a rezoning, and the plan’s map will matter.',
+              why: 'Apartments are not allowed in R-1. A variance relaxes a dimension, not a use, so this calls for a rezoning, and the plan’s map will matter.',
             },
             {
               do: 'Read card four: a porch on a nonconforming house',

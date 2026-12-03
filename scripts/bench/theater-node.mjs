@@ -126,22 +126,22 @@ function walk(name, from, pts, wantY = null) {
   return p;
 }
 const door = L(31.5, 0, 10);
-const inFoyer = [L(29.6, 0.3, 10), L(26.5, 0.3, 10), L(26.5, 0.3, 6.5), L(20.4, 0.3, 6.5)];
+const inFoyer = [L(29.6, 0.3, 10), L(27.35, 0.3, 10), L(27.35, 0.3, 6.5), L(20.4, 0.3, 6.5)];
 const toHouseN = [...inFoyer, L(20.0, 0.3, 1.25), L(18.0, 0.3, 1.25)];
-const toHouseS = [L(29.6, 0.3, 10), L(26.5, 0.3, 13.5), L(20.4, 0.3, 13.5), L(20.0, 0.3, 18.75), L(18.0, 0.3, 18.75)];
+const toHouseS = [L(29.6, 0.3, 10), L(27.35, 0.3, 10), L(27.35, 0.3, 13.5), L(20.4, 0.3, 13.5), L(20.0, 0.3, 18.75), L(18.0, 0.3, 18.75)];
 const upstairs = [L(29.6, 0.3, 10), L(27.6, 0.3, 10), L(20.8, 4.5, 10), L(19.8, 4.5, 10)];
 const rowY = (r) => 0.3 + 0.2 * (r + 1);
-walk('door → back-row seat', door, [...toHouseN, L(17.4, 0.3, 1.25), L(17.2, rowY(4), 4.0), L(17.2, rowY(4), 6.5)], O.y + rowY(4));
+walk('door → back-row seat', door, [...toHouseN, L(11.2, 0.3, 1.25), L(11.2, 0.3, 10), L(16.95, rowY(4), 10), L(16.95, rowY(4), 6.5)], O.y + rowY(4));
 walk('door → front-row seat', door, [...toHouseS, L(11.2, 0.3, 18.75), L(11.2, 0.3, 12.0), L(12.65, rowY(0), 12.0)], O.y + rowY(0));
 walk('door → stage (north stair)', door, [...toHouseN, L(11.2, 0.3, 1.25), L(9.9, 0.3, 1.4), L(9.9, 1.3, 3.6), L(6.0, 1.3, 10)], O.y + 1.3);
 walk('door → stage (south stair)', door, [...toHouseS, L(11.2, 0.3, 18.75), L(9.9, 0.3, 18.6), L(9.9, 1.3, 16.4), L(6.0, 1.3, 10)], O.y + 1.3);
-walk('stage → lighting gallery', L(6.0, 1.3, 10), [L(7.8, 1.3, 17.0), L(7.8, 1.3, 18.95), L(3.0, 4.3, 18.95), L(2.2, 4.3, 17.6)], O.y + 4.3);
+walk('stage → lighting gallery', L(6.0, 1.3, 10), [L(7.8, 1.3, 15.0), L(7.8, 1.3, 18.95), L(3.0, 4.3, 18.95), L(2.2, 4.3, 17.6)], O.y + 4.3);
 walk('stage → wings (north)', L(6.0, 1.3, 10), [L(6.2, 1.3, 2.4), L(5.2, 1.3, 2.0)], O.y + 1.3);
 walk('door → landing', door, upstairs, O.y + 4.5);
 walk('landing → balcony seat', upstairs.at(-1), [L(18.0, 4.5, 10), L(18.0, 4.5, 6.0), L(16.8, 4.2, 6.0)], O.y + 4.2);
 walk('landing → balcony front', upstairs.at(-1), [L(18.0, 4.5, 10), L(18.0, 4.5, 14.0), L(15.45, 3.9, 14.0)], O.y + 3.9);
-walk('landing → studio', upstairs.at(-1), [L(19.95, 4.5, 8.1), L(19.95, 4.5, 6.0), L(24.0, 4.5, 5.3)], O.y + 4.5);
-walk('landing → music room', upstairs.at(-1), [L(19.95, 4.5, 11.9), L(19.95, 4.5, 14.0), L(24.0, 4.5, 14.7)], O.y + 4.5);
+walk('landing → studio', upstairs.at(-1), [L(19.95, 4.5, 7.6), L(24.95, 4.5, 7.6), L(24.85, 4.5, 4.6)], O.y + 4.5);
+walk('landing → music room', upstairs.at(-1), [L(19.95, 4.5, 12.4), L(21.4, 4.5, 12.4), L(21.4, 4.5, 15.3), L(24.9, 4.5, 15.3)], O.y + 4.5);
 // nobody walks off the balcony's edge or onto the stage from the house floor
 {
   const p = walk('balcony rail holds', L(17.0, 4.2, 10.6), [L(13.5, 4.2, 10.6)]);
@@ -166,22 +166,52 @@ problems.splice(problems.findIndex((s) => s.startsWith('walk balcony rail holds'
   console.log(`  the rail: stopped at x ${(p.x - O.x).toFixed(2)} y ${(p.y - O.y).toFixed(2)} · the apron's face: x ${(q.x - O.x).toFixed(2)} y ${(q.y - O.y).toFixed(2)}`);
 }
 // every room's desks and stations, from the door of the room
+// every room's desks, stations and the theater's spots, found by a search over the floor (a grid of 0.1,
+// 8 ways, a step no higher than 0.45, never a drop) from the great door
+const reachable = (() => {
+  const STEP = 0.1;
+  const seen = new Map();
+  const key = (x, z, y) => `${Math.round(x / STEP)},${Math.round(z / STEP)},${Math.round(y * 4)}`;
+  const start = { x: door.x, z: door.z, y: G(door.x, door.z, door.y + 0.3) };
+  const queue = [start];
+  seen.set(key(start.x, start.z, start.y), start);
+  const free = (x, z, y) => th.colliders.every((c) => {
+    if (!reaches(c, y)) return true;
+    if (c.r !== undefined) return Math.hypot(x - c.x, z - c.z) >= c.r + RADIUS;
+    return !(x > c.minX - RADIUS && x < c.maxX + RADIUS && z > c.minZ - RADIUS && z < c.maxZ + RADIUS);
+  });
+  while (queue.length) {
+    const p = queue.shift();
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      const x = p.x + dx * STEP;
+      const z = p.z + dz * STEP;
+      if (x < O.x - 3 || x > O.x + 33 || z < O.z - 2 || z > O.z + 22) continue;
+      const y = G(x, z, p.y);
+      if (Math.abs(y - p.y) > 0.45) continue;
+      const k = key(x, z, y);
+      if (seen.has(k)) continue;
+      if (!free(x, z, y)) continue;
+      const q = { x, z, y };
+      seen.set(k, q);
+      queue.push(q);
+    }
+  }
+  const pts = [...seen.values()];
+  console.log(`  the floor searched from the door: ${pts.length} places`);
+  // a seat or a desk: the nearest reached place within its reach (the chairs are not solid), at its height
+  return (s, r = 0.6) => pts.some((q) => Math.hypot(q.x - s.x, q.z - s.z) < r && Math.abs(q.y - s.y) < 0.2);
+})();
 for (const [id, c] of Object.entries(th.classrooms)) {
-  const start = id === 'ibarguen' ? [...toHouseN, L(11.2, 0.3, 1.25), L(11.2, 0.3, 6.5)] : id === 'barzegar' ? [...upstairs, L(19.95, 4.5, 8.1), L(20.4, 4.5, 4.4), L(21.2, 4.5, 4.4)] : [...upstairs, L(19.95, 4.5, 11.9), L(20.4, 4.5, 15.6), L(21.2, 4.5, 15.6)];
-  const from = walk(`door → ${id}`, door, start);
-  let bad = 0;
-  for (const s of c.seats) {
-    // a desk's chair: walk to the aisle beside it, then sideways in
-    const p = walk(`  ${id} desk`, from, id === 'ibarguen' ? [L(11.2, 0.3, s.z - O.z), { x: s.x, z: s.z }] : [{ x: from.x, z: s.z }, { x: s.x + 0.4, z: s.z }], s.y);
-    if (Math.abs(p.y - s.y) > 0.15) bad++;
-  }
-  for (const s of c.stations) {
-    const path = id === 'ibarguen'
-      ? s.index === 2 ? [L(9.9, 0.3, 18.6), L(9.9, 1.3, 16.4), L(7.8, 1.3, 17.0), L(7.8, 1.3, 18.95), L(3.0, 4.3, 18.95), { x: s.x, z: s.z }] : [L(9.9, 0.3, 1.4), L(9.9, 1.3, 3.6), L(7.0, 1.3, s.z - O.z < 5 ? 3.2 : 10), { x: s.x, z: s.z }]
-      : [{ x: from.x, z: s.z }, { x: s.x, z: s.z }];
-    walk(`  ${id} station ${s.index}`, from, path, s.y);
-  }
-  void bad;
+  const seats = c.seats.filter((s) => reachable(s, 0.45)).length;
+  const stations = c.stations.filter((s) => reachable(s, 0.5)).length;
+  const teacher = reachable({ ...c.teacher, y: c.teacher.y }, 1.6);
+  console.log(`  ${id.padEnd(12)} desks reached ${seats}/${c.seats.length} · stations ${stations}/${c.stations.length} · the professor ${teacher}`);
+  say(seats === c.seats.length && stations === c.stations.length && teacher, `${id}: desks ${seats}/${c.seats.length}, stations ${stations}/${c.stations.length}, professor ${teacher}`);
+}
+{
+  const missed = th.spots.filter((s) => !reachable(s, Math.min(s.radius, 1.2) * (s.kind === 'sit' ? 1.6 : 0.95)));
+  console.log(`  spots reached from the door: ${th.spots.length - missed.length}/${th.spots.length}${missed.length ? ' — missed ' + missed.map((s) => s.id).join(', ') : ''}`);
+  say(missed.length === 0, `spots not reached: ${missed.map((s) => s.id).join(', ')}`);
 }
 
 // ---------- every show at 60 Hz ----------
@@ -227,9 +257,10 @@ for (const show of shows) {
     let maxCurtain = 0;
     let caps = 0;
     const dt = 1 / 60;
+    const ms0 = now.getTime();
     const steps = Math.round(comp.cycle / dt) + 30;
     for (let i = 0; i < steps; i++) {
-      now = new Date(now.getTime() + dt * 1000);
+      now = new Date(ms0 + (i + 1) * dt * 1000);
       th.update(dt, at);
       maxCurtain = Math.max(maxCurtain, th.current().curtain);
       if (th.shows.caption()) caps++;

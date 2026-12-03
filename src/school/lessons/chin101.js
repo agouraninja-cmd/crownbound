@@ -132,8 +132,8 @@ export const LESSONS = [
           why: 'The mark in shù is a falling one, ˋ: tone four. Read the mark, and your voice follows it.',
         },
       },
-      { translate: { ask: 'Type the pinyin for “horse”, with the tone mark or a number (tone 1 to 4).', accept: ['mǎ', 'ma3'], hint: 'm + a, with the low, dipping tone' } },
-      { translate: { ask: 'Type the pinyin for “mother”, with the tone mark or a number.', accept: ['mā', 'ma1'], hint: 'm + a, high and level' } },
+      { translate: { ask: 'Type the pinyin for “horse”, with the tone mark or a number (tone 1 to 4).', accept: ['mǎ', 'ma3', 'ma 3'], lenient: false, hint: 'm + a, with the low, dipping tone' } },
+      { translate: { ask: 'Type the pinyin for “mother”, with the tone mark or a number.', accept: ['mā', 'ma1', 'ma 1'], lenient: false, hint: 'm + a, high and level' } },
       { listen: { text: '马', ask: 'Which word did you hear?', replies: ['Horse (mǎ)', 'Mother (mā)', 'To scold (mà)'], right: 0, why: 'It dipped low and lifted a little: tone three, mǎ, horse. Mother is level and scold falls.' } },
       { pause: PAUSE },
       { note: { prompt: 'Describe each tone in your own words, and give one example word for each.', example: 'Tone 1 is high and level, like mā, mother.' } },
@@ -260,7 +260,7 @@ export const LESSONS = [
       { phrase: { text: '吃', say: 'chī · chrr (tongue curled)', means: 'to eat' } },
       { phrase: { text: '水', say: 'shuǐ · shway (low tone)', means: 'water' } },
       { speak: { text: '七', say: 'qī · chee (smile, tongue flat)', means: 'seven' } },
-      { speak: { text: '中国', say: 'Zhōngguó · jong-gwoh (tongue curled)', means: 'China' } },
+      { speak: { text: '中国', say: 'Zhōngguó · joong-gwoh (tongue curled)', means: 'China' } },
       {
         say: 'Now the finals. Six simple vowels first, then the combinations. Note that e is not English “e”: say “uh”, as in “duh”.',
         board: {
@@ -269,7 +269,7 @@ export const LESSONS = [
             'a ah · o oh · e uh · i ee · u oo · ü ew (rounded)',
             'ai (eye) · ei (ay) · ao (ow) · ou (oh)',
             'an ahn · en uhn · ang ahng · eng uhng',
-            'ong: a short “oong”, as in “look” + ng',
+            'ong: “oong”, with the short “oo” of “book”',
             'ian sounds like “yen”: tiān',
           ],
         },
@@ -285,7 +285,7 @@ export const LESSONS = [
           title: 'Where the tone mark goes',
           lines: [
             '1. a or e always takes it: hǎo, měi',
-            '2. In ou, the o takes it: dōu',
+            '2. Otherwise o takes it: dōu, guó',
             '3. In iu and ui, the second one: liú, shuǐ',
             '4. Otherwise the one vowel: nǐ, kè',
             'i loses its dot when it takes the mark: nǐ',
@@ -308,8 +308,8 @@ export const LESSONS = [
           why: 'Sh is curled. J, q and x are the flat, smiling set. That is the biggest mix-up for new learners.',
         },
       },
-      { translate: { ask: 'Type the pinyin for “water” (tone three). The tone mark goes on the second vowel.', accept: ['shuǐ', 'shui3'], hint: 'sh + u + i, with the low tone' } },
-      { translate: { ask: 'Type the pinyin for “tea”: ch + a, with the rising tone.', accept: ['chá', 'cha2'], hint: 'ch, then a with a rising mark' } },
+      { translate: { ask: 'Type the pinyin for “water”, with the tone mark or a number. It is tone three, and the mark goes on the second vowel.', accept: ['shuǐ', 'shui3', 'shui 3'], lenient: false, hint: 'sh + u + i, with the low tone' } },
+      { translate: { ask: 'Type the pinyin for “tea”: ch + a, with the rising tone. Use the tone mark or a number.', accept: ['chá', 'cha2', 'cha 2'], lenient: false, hint: 'ch, then a with a rising mark' } },
       { listen: { text: '七', ask: 'Which syllable did you hear?', replies: ['xī', 'chī', 'qī'], right: 2, why: 'It began with a smiling “ch”, not a curled one: qī, seven. Xī begins like “sh”, and chī with a curled ch.' } },
       { pause: PAUSE },
       {
@@ -325,7 +325,7 @@ export const LESSONS = [
       'A pinyin syllable is an initial, a final and a tone. Y and w start syllables that begin with i, u or ü.',
       'Pairs differ by a puff of air: b/p, d/t, g/k, j/q, zh/ch, z/c. The first of each is not puffed.',
       'J, q, x are flat-tongued and smiling. Zh, ch, sh, r are curled. Ü is “ee” with rounded lips.',
-      'The tone mark goes on a or e first, o in ou, the second vowel in iu and ui, and otherwise on the only vowel.',
+      'The tone mark goes on a or e first, then o, then the second vowel in iu and ui, and otherwise on the only vowel.',
     ],
     words: [
       { term: '拼音 (pīnyīn)', means: 'pinyin, the spelling of sounds', say: 'peen-yeen' },
@@ -334,7 +334,7 @@ export const LESSONS = [
       { term: '吃 (chī)', means: 'to eat', say: 'chrr (curled)' },
       { term: '水 (shuǐ)', means: 'water', say: 'shway' },
       { term: '茶 (chá)', means: 'tea', say: 'chah' },
-      { term: '中国 (Zhōngguó)', means: 'China', say: 'jong-gwoh' },
+      { term: '中国 (Zhōngguó)', means: 'China', say: 'joong-gwoh' },
       { term: '女 (nǚ)', means: 'woman, female', say: 'nyew (rounded lips)' },
       { term: '九 (jiǔ)', means: 'nine', say: 'jyoh (low tone)' },
       { term: '请 (qǐng)', means: 'please', say: 'cheeng' },
@@ -426,7 +426,7 @@ export const LESSONS = [
           steps: [
             { do: 'Greet Uncle Bao with 你好', see: 'Uncle Bao beams: “你好！你要什么？” He is asking what you would like. Say the rising ní first, then hǎo.' },
             {
-              do: 'He hands you an apple and says 谢谢',
+              do: 'You pay for an apple, and Uncle Bao says 谢谢',
               ask: 'He says xièxie to you. What do you answer?',
               replies: ['Bú kèqi', 'Duìbuqǐ', 'Zàijiàn', 'Nǐ hǎo'],
               right: 0,
@@ -474,8 +474,8 @@ export const LESSONS = [
           why: 'Méi guānxi: it’s okay. Bú kèqi answers a thank-you, not a sorry.',
         },
       },
-      { translate: { ask: 'Type the pinyin for “thank you”.', accept: ['xièxie', 'xiexie', 'xie4xie'], hint: 'xiè, then a light xie' } },
-      { translate: { ask: 'Type the pinyin for “goodbye” (it is two syllables).', accept: ['zàijiàn', 'zaijian'], hint: 'zài…, then jiàn' } },
+      { translate: { ask: 'Type the pinyin for “thank you”.', accept: ['xièxie', 'xiexie', 'xie4xie', 'xie4xie5', '谢谢'], hint: 'xiè, then a light xie' } },
+      { translate: { ask: 'Type the pinyin for “goodbye” (it is two syllables).', accept: ['zàijiàn', 'zaijian', 'zai4jian4', '再见'], hint: 'zài…, then jiàn' } },
       { listen: { text: '没关系', ask: 'Which reply is this?', replies: ['Thank you', 'It’s okay, never mind', 'Goodbye'], right: 1, why: 'Méi guānxi: it’s okay. You say it after someone apologizes to you.' } },
       { pause: PAUSE },
       { note: { prompt: 'Write the two tone changes in your own words, with one example each.', example: 'Two thirds: nǐ hǎo is said ní hǎo. Bù before a fourth tone: bú kèqi.' } },
@@ -517,14 +517,14 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Time for real sentences. Mandarin sentences are shorter than English ones, because the verbs never change form.',
+        say: 'Time for real sentences. They are simple to build in Mandarin, because verbs never change form: no tenses, no am, are, is.',
         board: {
           title: 'First sentences',
           lines: [
             '我是… wǒ shì… — I am…',
             '我叫… wǒ jiào… — my name is…',
             '你是…吗？ nǐ shì…ma? — are you…?',
-            '是 shì — yes / am · 不是 bú shì — no',
+            '是 shì — am, is, are, or “yes” · 不是 bú shì — “no”',
           ],
         },
       },
@@ -570,13 +570,14 @@ export const LESSONS = [
             '你是老师。 Nǐ shì lǎoshī.  You are a teacher.',
             '你是老师吗？ Nǐ shì lǎoshī ma?  Are you a teacher?',
             'Answer: 是 shì. Or: 不是 bú shì.',
-            'There is no word for “yes”: repeat the verb',
+            'No one word means “yes”: repeat the verb',
           ],
         },
       },
       { phrase: { text: '你好吗？', say: 'Nǐ hǎo ma? · nee how mah', means: 'How are you?' } },
-      { say: 'The standard answer is “wǒ hěn hǎo”, I’m very well. Hěn means very, and with a word like hǎo you almost always need it.' },
+      { say: 'The standard answer is “wǒ hěn hǎo”: I’m well. Hěn means very, but here it is light. With a word like hǎo, a plain statement needs it.' },
       { speak: { text: '我很好', say: 'Wǒ hěn hǎo · wuh hun how', means: 'I’m well' } },
+      { say: 'Hěn hǎo is two third tones in a row, so hěn rises, just as in nǐ hǎo: wǒ hén hǎo. The page keeps the original marks.' },
       // the second lab: the introduction at the stall
       {
         lab: {
@@ -632,8 +633,8 @@ export const LESSONS = [
           why: 'Bú shì: 不 turns into bú before the fourth tone of shì.',
         },
       },
-      { translate: { ask: 'Type in pinyin: I am a student.', accept: ['wǒ shì xuésheng', 'wo shi xuesheng', '我是学生'], hint: 'wǒ shì + student' } },
-      { translate: { ask: 'Type in pinyin: Are you a teacher? (use ma)', accept: ['nǐ shì lǎoshī ma', 'ni shi laoshi ma', '你是老师吗'], hint: 'nǐ shì … ma' } },
+      { translate: { ask: 'Type in pinyin: I am a student.', accept: ['wǒ shì xuésheng', 'wo shi xuesheng', 'wo3 shi4 xue2sheng', '我是学生'], hint: 'wǒ shì + student' } },
+      { translate: { ask: 'Type in pinyin: Are you a teacher? (use ma)', accept: ['nǐ shì lǎoshī ma', 'ni shi laoshi ma', 'ni3 shi4 lao3shi1 ma', '你是老师吗'], hint: 'nǐ shì … ma' } },
       { listen: { text: '你叫什么名字？', ask: 'What did she ask?', replies: ['Where are you?', 'What is your name?', 'Are you a student?'], right: 1, why: 'Nǐ jiào shénme míngzi? asks for your name, with jiào, “to be called”.' } },
       { pause: PAUSE },
       {
@@ -691,7 +692,7 @@ export const EXAM = [
     why: 'Ma turns a statement into a yes-or-no question, and it is neutral: light and short.',
   },
   {
-    ask: 'Which pinyin syllable is said with the lips rounded as you say “ee”?',
+    ask: 'Which syllable has ü, the sound you make by saying “ee” with your lips rounded?',
     replies: ['nǐ', 'nù', 'něi', 'nǚ'],
     right: 3,
     why: 'Ü is “ee” with rounded lips, as in nǚ, woman. Plain i is not rounded.',
@@ -721,7 +722,7 @@ export const EXAM = [
     why: 'Two third tones in a row: the first becomes a second tone, so you say ní hǎo.',
   },
   {
-    ask: 'Which is correct before kè in “you’re welcome”?',
+    ask: 'How do you say “you’re welcome”, 不客气, in pinyin?',
     replies: ['Bú kèqi', 'Bù kèqi', 'Bū kèqi', 'Bǔ kèqi'],
     right: 0,
     why: '不 becomes bú before a fourth tone, so it is bú kèqi.',

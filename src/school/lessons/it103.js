@@ -224,7 +224,7 @@ export const LESSONS = [
       },
       { say: 'The summary line is the part everyone reads. “Printer offline, Accounting 2nd floor” is useful. “HELP” and “computer problem” are not.' },
       {
-        say: 'A ticket moves through statuses. The most important one is waiting: it means the ball is in the user’s court, not yours.',
+        say: 'A ticket moves through statuses. Watch “pending”: it means the ball is in the user’s court, not yours, and it pauses the clock.',
         board: {
           title: 'The life of a ticket',
           lines: [
@@ -271,7 +271,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Business hours matter. If support runs 8 to 5, a business hour at 4:55 PM Friday is the next one on Monday at 8:00 AM.' },
+      { say: 'Business hours matter. If support runs 8 to 5 on weekdays, a ticket opened at 5:05 PM Friday starts its clock Monday at 8. Weekends never count.' },
       { say: 'The clock pauses when the ticket waits on the user. And you warn people early: if a deadline is slipping, say so before it passes.' },
       {
         check: {
@@ -291,7 +291,7 @@ export const LESSONS = [
           prompt: 'A P2 ticket opens Tuesday at 2:00 PM. The SLA is 8 business hours. Support hours are 8 AM to 5 PM, Monday to Friday. It is due on Wednesday at what hour, PM? Type just the number.',
           answer: 1,
           unit: 'PM',
-          accept: ['1 PM', '1:00 PM', '1pm', '13:00'],
+          accept: ['1 PM', '1:00 PM', '1pm', '13:00', '1:00', '1:00 PM Wednesday', '1 PM Wednesday'],
           hints: [
             'Count the business hours left on Tuesday: from 2 PM to 5 PM is how many?',
             'That is 3 hours, so 5 more are owed. Wednesday starts at 8 AM. Add 5 hours.',
@@ -753,7 +753,7 @@ export const LESSONS = [
             },
             {
               do: 'Update the ticket',
-              see: 'You set it to Pending with tier 2, paste the note in, and add the time you promised the user. The ticket now tells its whole story.',
+              see: 'You assign it to tier 2, leave it In progress (not Pending: the user is not the one we wait on), paste the note in, and add the promised time.',
             },
           ],
           record: 'In your own words: the four parts of a good hand-off note.',

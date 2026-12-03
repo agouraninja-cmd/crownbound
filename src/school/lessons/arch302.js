@@ -134,7 +134,7 @@ export const LESSONS = [
         lab: {
           title: `Which phase is this sheet?`,
           at: 2,
-          intro: `Come over to the pin-up wall. Imani has four items pinned up with no labels, and she is arguing with herself about which phase each is.`,
+          intro: `Come over to the pin-up wall. Imani has three items pinned up with no labels, and she is arguing with herself about which phase each is.`,
           steps: [
             {
               do: `Look at the napkin sketch`,
@@ -148,7 +148,7 @@ export const LESSONS = [
               why: `Testing a few big ideas, with no commitments yet, is Schematic Design. Imani is at her best here.`,
             },
             {
-              do: `Look at the 80-page book and set of sheets`,
+              do: `Look at the big set of sheets`,
               see: `A door schedule, flashing details, dimension strings on every wall, and a stamped title block. Beside it is a thick bound book of specifications.`,
             },
             {
@@ -160,7 +160,7 @@ export const LESSONS = [
             },
             {
               do: `Read the last pinned page`,
-              see: `A form titled Request for Information. A bricklayer asks: Drawing A-301 and the spec disagree on the brick color. Which governs? It is dated three weeks into construction.`,
+              see: `A form titled Request for Information, sent in by the contractor for her bricklayer: Drawing A-301 and the spec disagree on the brick color. Which governs? It is dated three weeks into construction.`,
             },
             {
               do: `Place the RFI`,
@@ -216,7 +216,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: `Every project starts with a handshake and has to end in a contract. This lesson is about the paper that keeps a handshake honest.`,
+        say: `Every project starts with a handshake and needs a contract before the work does. This lesson is about the paper that keeps a handshake honest.`,
         board: {
           title: `ARCH 302 · Lesson 2: Clients, contracts, fees`,
           lines: [
@@ -314,14 +314,14 @@ export const LESSONS = [
             },
             {
               do: `Read the additional services clause`,
-              see: `A list: a redesign after approval, more than four site visits, a building addition, and an environmental certification. Next to it: only with the owner's written authorization.`,
+              see: `A list: a redesign after approval, more than four site visits during construction, a building addition, and an environmental certification. Next to it: only with the owner's written authorization.`,
             },
             {
               do: `Judge a request`,
-              ask: `At month 8 the owner asks for a fifth site visit each week. Basic or additional?`,
+              ask: `At month 8 the owner asks you to visit the site every week until the end. Basic or additional?`,
               replies: [`Basic: visits are part of CA`, `Additional: it goes beyond the visits listed`, `A reimbursable expense`],
               right: 1,
-              why: `The agreement counts the visits the fee pays for. More than that is additional, so you ask for written authorization and a fee.`,
+              why: `The agreement counts the visits the fee pays for, and weekly visits for months go well past four. That is additional: ask for written authorization and a fee.`,
             },
             {
               do: `Read the fee clause`,
@@ -488,18 +488,18 @@ export const LESSONS = [
             },
             {
               do: `Look at the front door`,
-              see: `The sidewalk is 18 inches below the café's floor, and Imani drew three steps. A person in a wheelchair cannot get in.`,
+              see: `The sidewalk is 21 inches below the café's floor, and Imani drew three steps. A person in a wheelchair cannot get in.`,
             },
             {
               do: `Size a ramp`,
-              ask: `An accessible ramp slopes no more than 1:12. For an 18-inch rise, what's its minimum length?`,
-              replies: [`6 feet`, `18 feet`, `36 feet`],
+              ask: `An accessible ramp slopes no more than 1:12. For a 21-inch rise, what's its minimum length?`,
+              replies: [`7 feet`, `21 feet`, `42 feet`],
               right: 1,
-              why: `One inch of rise needs 12 inches of run, so 18 inches of rise needs 216 inches, or 18 feet. A short ramp would be too steep to climb.`,
+              why: `One inch of rise needs 12 inches of run, so 21 inches of rise needs 252 inches, or 21 feet. A short ramp would be too steep to climb.`,
             },
           ],
           record: `In your own words: what would you change on Imani's plan, and in what order?`,
-          after: `Three fixes: move a door, add a ramp, check the width. That is a code check, and it takes ten minutes with a pencil.`,
+          after: `Two fixes so far: move a door and add a ramp. Next you would check the door and route widths. A code check takes ten minutes with a pencil.`,
         },
       },
       {
@@ -519,15 +519,15 @@ export const LESSONS = [
       {
         solve: {
           title: `A ramp to the porch`,
-          prompt: `A porch floor is 24 inches above the walk. What's the shortest 1:12 ramp, in feet? (The rise is under 30 inches, so one run is enough.)`,
-          answer: 24,
+          prompt: `A porch floor is 27 inches above the walk. What's the shortest 1:12 ramp, in feet? (The rise is under 30 inches, so one run is enough.)`,
+          answer: 27,
           unit: `feet`,
           hints: [
             `Run = rise × 12.`,
-            `24 inches × 12 = 288 inches. Divide by 12 to get feet.`,
+            `27 inches × 12 = 324 inches. Divide by 12 to get feet.`,
           ],
-          solution: `Run = 24 in × 12 = 288 in = 24 ft. Add landings at the top and bottom, each at least 60 inches long.`,
-          after: `Twenty-four feet of ramp for two feet of rise. That is why access must be planned early.`,
+          solution: `Run = 27 in × 12 = 324 in = 27 ft. Add landings at the top and bottom, each at least 60 inches long.`,
+          after: `Twenty-seven feet of ramp for under two and a half feet of rise. That is why access must be planned early.`,
         },
       },
       {
@@ -538,7 +538,7 @@ export const LESSONS = [
             `Standard of care: what a reasonably careful architect would do`,
             `Negligence: a duty, a breach, harm caused, and damages`,
             `Experts usually testify to what is normal practice`,
-            `Insurance: professional liability, written claims-made`,
+            `Insurance: professional liability, usually claims-made`,
             `Time limits vary by state: check yours`,
           ],
         },
@@ -642,7 +642,7 @@ export const LESSONS = [
       { say: `A company structure never shields you from your own negligence. That is why firms carry professional liability insurance.` },
       { say: `Ethics next. Licensing exists for the public's health, safety and welfare. People can't judge a building's safety, so the state vouches for you.` },
       {
-        say: `The AIA's Code of Ethics has six canons, from your duty to the public to your duty to the planet.`,
+        say: `The AIA's Code of Ethics has six canons, running from general obligations to your duty to the environment.`,
         board: {
           title: `AIA Code of Ethics: six canons`,
           lines: [
@@ -662,7 +662,7 @@ export const LESSONS = [
           why: `Life safety can't be waived by a client. You stay honest with the client, explain, and look for savings that don't put people at risk.`,
         },
       },
-      { say: `Now the license. In every U.S. state it rests on three legs, and NCARB, the national council of architectural boards, tracks them.` },
+      { say: `Now the license. In every U.S. state it rests on three legs, and NCARB, the national council of the state licensing boards, tracks them.` },
       {
         say: `Education means a degree, traditionally from a NAAB-accredited program. Experience is logged hours. Examination is a set of tests.`,
         board: {
@@ -700,7 +700,7 @@ export const LESSONS = [
             },
             {
               do: `Read her exam line`,
-              see: `ARE 5.0: four of six divisions passed. Each division is a separate test, with a clock that limits how long the set can take (check NCARB's current rule).`,
+              see: `ARE 5.0: four of six divisions passed. Each division is a separate test. NCARB has set time limits for finishing the whole set, and the rule has changed before, so check its current one.`,
             },
             {
               do: `Plan the next step`,

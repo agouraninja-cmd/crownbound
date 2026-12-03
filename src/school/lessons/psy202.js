@@ -51,7 +51,7 @@ export const LESSONS = [
           ask: 'A coworker snaps at you in a meeting. You think, "What a rude person." You snapped at someone last week and thought, "I was swamped." Which pattern?',
           replies: ['Self-fulfilling prophecy', 'Fundamental attribution error and actor-observer difference', 'Confirmation of a stereotype', 'The spotlight effect'],
           right: 1,
-          why: 'You explained her behavior by character and yours by the situation. That asymmetry is the actor-observer difference, driven by the fundamental attribution error.',
+          why: 'You explained their behavior by character and yours by the situation. That asymmetry is the actor-observer difference, alongside the fundamental attribution error.',
         },
       },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
@@ -74,7 +74,7 @@ export const LESSONS = [
             },
             {
               do: 'See what real observers guessed in studies like this',
-              see: 'In experiments of this kind, Jones and Harris (1967), observers who knew the side was assigned still guessed that the writer leaned toward the position argued.',
+              see: 'In the classic version, by Jones and Harris (1967), observers who knew the side was assigned still guessed the writer leaned toward the position argued.',
             },
             {
               do: 'Name the error',
@@ -88,21 +88,9 @@ export const LESSONS = [
           after: 'We underestimate situations when watching others. Remember that before you judge.',
         },
       },
-      { say: 'Stereotypes work the same way. They are schemas about groups. They save effort, and they are wrong about individuals more often than we think.' },
+      { say: 'Stereotypes work the same way: a shortcut that saves effort and gets individuals wrong. The person in front of you is not an average.' },
       {
-        say: 'Now the mirror. How do we see ourselves? Mostly kindly, and the kindness is a bias.',
-        board: {
-          title: 'Biases about the self',
-          lines: [
-            'Self-serving bias: credit for success, excuses for failure',
-            'Social comparison: judging myself against others',
-            'Spotlight effect: thinking others notice me more than they do',
-            'Self-fulfilling prophecy: expecting changes behavior',
-          ],
-        },
-      },
-      {
-        say: 'One more tool for judging fairly. Before you decide about a person, run this short check.',
+        say: 'One more tool for judging others fairly. Before you decide about a person, run this short check.',
         board: {
           title: 'Judge more fairly',
           lines: [
@@ -113,9 +101,21 @@ export const LESSONS = [
           ],
         },
       },
+      {
+        say: 'Now the mirror. How do we see ourselves? Mostly kindly, and the kindness is a bias.',
+        board: {
+          title: 'The self and expectations',
+          lines: [
+            'Self-serving bias: credit for success, excuses for failure',
+            'Social comparison: judging myself against others',
+            'Spotlight effect: thinking others notice me more than they do',
+            'Self-fulfilling prophecy: expecting changes how you act',
+          ],
+        },
+      },
       { say: 'In a famous study students wore an embarrassing T-shirt. They guessed about half the room would notice. About a quarter did.' },
       { say: 'Most people are too busy worrying about themselves to study you. The spotlight is smaller than it feels.' },
-      { say: 'Expectations can steer behavior. In a classic study, teachers told some students would "bloom" seemed to treat them differently, and some improved.' },
+      { say: 'Expectations can steer others. Teachers were told some random students would "bloom." Those children gained more, though later work finds it modest.' },
       {
         solve: {
           title: 'The spotlight, in numbers',
@@ -189,9 +189,9 @@ export const LESSONS = [
         },
       },
       { say: 'An attitude is a lasting like or dislike, made of feelings, beliefs and actions. Strong, specific attitudes predict behavior better.' },
-      { say: 'It works the other way too. What we do changes what we believe. The classic proof is the study of cognitive dissonance.' },
-      { say: 'It happens to everyone. Buy an expensive phone, and you soon find reasons it was a smart buy. Our minds protect our sense of being sensible.' },
+      { say: 'It works the other way too. What we do can change what we believe. One reason is cognitive dissonance.' },
       { say: 'Dissonance is the discomfort of holding two clashing thoughts, like "I am honest" and "I just lied". We usually fix it by changing a thought.' },
+      { say: 'It happens to everyone. Buy an expensive phone, and you soon find reasons it was a smart buy. Our minds protect our sense of being sensible.' },
       {
         say: 'Festinger and Carlsmith, 1959. Students did a dull task, then were paid to tell the next student it was fun.',
         board: {
@@ -204,7 +204,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Twenty dollars explained the lie. One dollar did not, so they changed their view of the task. Small pressure changes belief more than big pressure.' },
+      { say: 'Twenty dollars, a lot in 1959, explained the lie. One dollar did not, so they changed their view. Less outside reason, more inner change.' },
       {
         check: {
           ask: 'You tell friends you hate fast food, then eat it every week. You start saying it is "not that bad". What explains the shift?',
@@ -225,7 +225,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two famous commitment tricks. Foot-in-the-door: a small request first, then a larger one. Door-in-the-face: a huge request, then a smaller one.' },
+      { say: 'Two famous request tricks. Foot-in-the-door: a small request first, then a larger one. Door-in-the-face: a huge request, then a smaller one.' },
       {
         check: {
           ask: 'A website adds "Over 50,000 happy customers!" beside the Buy button. Which principle does it use?',
@@ -291,7 +291,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Name the technique',
-          prompt: 'A volunteer asks you to sign a petition for a park. A week later she asks you to give $50 and a Saturday. Which technique is this? (three words)',
+          prompt: 'A volunteer asks you to sign a petition for a park. A week later she asks you to give $50 and a Saturday. Which technique is this? (a short phrase)',
           answer: 'foot in the door',
           accept: ['foot-in-the-door', 'foot in door'],
           hints: [
@@ -346,7 +346,7 @@ export const LESSONS = [
         board: {
           title: 'PSY 202 · Lesson 3: Going along',
           lines: [
-            'Conformity: Sherif and Asch',
+            'Conformity: Asch\'s line study',
             'Obedience: Milgram',
             'What helps people say no',
             'How groups work, and fail',
@@ -384,7 +384,7 @@ export const LESSONS = [
               ask: 'Dana has to answer next. In the real study, about how many people would go along with the group at least once?',
               replies: ['Almost none', 'About three in four', 'About one in ten'],
               right: 1,
-              why: 'About 75% of the people in the original study conformed at least once across the critical trials, even though the answer was obvious.',
+              why: 'About 75% conformed at least once in the original, which used seven or eight confederates. Two pull less, but the answer was obvious.',
             },
             {
               do: 'Change the group: one confederate says "B"',
@@ -416,7 +416,7 @@ export const LESSONS = [
       },
       { say: 'Many obeyed while sweating and protesting. What mattered was the setting: a legitimate authority, a gradual climb, and a push of "please continue".' },
       { say: 'The study is criticized for the stress it caused and how the sessions varied. It still shows how strongly situations can pull ordinary people.' },
-      { say: 'You may know the Stanford prison study. Its lessons are now widely questioned, because the guards were coached. Treat it with care.' },
+      { say: 'You may know the Stanford prison study. It is now widely questioned: the guards were coached, and many played a part. Treat it with care.' },
       {
         solve: {
           title: 'The Milgram percentage',
@@ -440,7 +440,7 @@ export const LESSONS = [
         },
       },
       { say: 'Groups change how we act too. Social facilitation: an audience helps on easy or well-practiced tasks, and hurts on hard new ones.' },
-      { say: 'Social loafing: people pull less when effort is pooled. In rope-pulling, each person pulled less as the team grew. Name each part.' },
+      { say: 'Social loafing: people pull less when effort is pooled. In rope-pulling, each person pulled less as the team grew. Give each person a named job.' },
       {
         say: 'Groupthink, Irving Janis: a cohesive group so wants harmony that it stops testing its ideas, and decisions suffer.',
         board: {
@@ -623,7 +623,7 @@ export const LESSONS = [
         },
       },
       { say: 'Aggression has causes too. Frustration, pain and heat can raise it. Learning matters: children copied adults hitting a doll in Bandura\'s 1961 study.' },
-      { say: 'What helps? Cool off, name the feeling, model calm behavior, and remove cues for it. Aggression is learned, so it can be unlearned.' },
+      { say: 'What helps? Cool off, name the feeling, model calm behavior, and remove cues for it. Much of aggression is learned, so it can be unlearned.' },
       {
         code: {
           title: 'Ask a crowd for help',
@@ -635,7 +635,7 @@ export const LESSONS = [
             { name: 'At least 25 words', words: [25, null] },
             { name: 'Gives a clear task, like calling 911', uses: '911|ambulance|emergency' },
             { name: 'Speaks to a specific person with "you"', uses: '\\byou\\b', flags: 'i' },
-            { name: 'Says what you yourself will do', uses: "\\bI('ll| will| am)\\b" },
+            { name: 'Says what you yourself will do', uses: "\\bI(['’]ll|['’]m| will| am)\\b" },
           ],
           hints: [
             'Point and name: "You in the blue coat" works better than a shout to nobody.',

@@ -172,7 +172,7 @@ export const LESSONS = [
       { term: 'вот', means: 'here it is', say: 'voht' },
       { term: 'рука', means: 'hand, arm', say: 'roo-KAH' },
       { term: 'хор', means: 'choir', say: 'khohr' },
-      { term: 'нет', means: 'no', say: 'nyet' },
+      { term: 'вот, там', means: 'here it is, there', say: 'voht, tahm' },
     ],
     homework: {
       deed: 'Make twelve letter cards and read them aloud, then read seven words',
@@ -188,7 +188,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Read the rest of the Cyrillic alphabet: 21 more letters',
-      'Say the hissing sounds ж, ц, ч, ш and щ, and the y-vowels э, ю, я and ё',
+      'Say the hissing sounds ж, ц, ч, ш and щ, and the vowels э, ю, я and ё',
       'Read signs and labels such as хлеб, чай, сыр and огурцы',
     ],
     steps: [
@@ -197,10 +197,10 @@ export const LESSONS = [
         board: {
           title: 'RUSS 101 · Lesson 2: New shapes',
           lines: [
-            'Four groups: easy ones, hissers, y-vowels, odd signs',
+            'Four groups: easy ones, hissers, more vowels, silent signs',
             'Easy: Б Г Д З Л П Ф И',
             'Hissers: Ж Ц Ч Ш Щ',
-            'Y-vowels: Э Ю Я Ё Й  ·  and ы ь ъ',
+            'More vowels: Э Ю Я Ё ы  ·  the short y: Й  ·  signs: ь ъ',
           ],
         },
       },
@@ -235,7 +235,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'жук, чек, шок', say: 'zhook, chek, shohk', means: 'a beetle, a receipt, shock' } },
       { phrase: { text: 'цирк', say: 'tsirk', means: 'a circus' } },
-      { say: 'Ж and Ш look alike, and Ц and Щ each have a little tail. Щ is Ш made longer and softer. Say “fresh cheese” fast: shch.' },
+      { say: 'Ш and Щ look alike: Щ is Ш with a little tail, made longer and softer. Ц has a tail too. Say “fresh cheese” fast: shch.' },
       { speak: { text: 'жук, чек, шок', say: 'zhook, chek, shohk', means: 'a beetle, a receipt, shock' } },
       { say: 'A tidy rule: Ж, Ц and Ш are always firm, and Ч and Щ are always soft. They never change, whatever vowel follows.' },
       {
@@ -247,9 +247,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Group three. Five letters with a y in them. Э is a plain eh. Ю, Я and Ё are yoo, yah and yoh. Й is a short y, as in “boy.”',
+        say: 'Group three. More vowels, and Й. Э is a plain eh. Ю, Я and Ё are yoo, yah and yoh. Й is a short y, as in “boy.”',
         board: {
-          title: 'The y-vowels and the odd letters',
+          title: 'More vowels, the short y, and ы',
           lines: [
             'Э э = eh, as in “met”              это (this is)',
             'Ю ю = yoo  юг (south)    Я я = ya  я (I)',
@@ -259,7 +259,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Е, Ё, Ю and Я are paired with а, о, у and э. They are the same vowel with a y in front. Ё is almost always printed as plain Е, as in books and news.' },
+      { say: 'Я, Ё, Ю and Е are paired with а, о, у and э. They are the same vowel with a y in front. Ё is almost always printed as plain Е, as in books and news.' },
       { phrase: { text: 'это, я, мы', say: 'EH-tah, yah, mih', means: 'this is, I, we' } },
       { phrase: { text: 'чай, мой, юг', say: 'chigh, moy, yook', means: 'tea, my, the south' } },
       { say: 'The sound ы has no English letter. Say “ee,” then pull your tongue straight back. It is a short, flat “ih.” It never starts a word.' },
@@ -335,7 +335,7 @@ export const LESSONS = [
     ],
     recap: [
       'Easy letters: Б b, Г g, Д d, З z, Л l, П p, Ф f, И ee. The hissers: Ж zh, Ц ts, Ч ch, Ш sh, Щ long soft shch.',
-      'Y-vowels: Э eh, Ю yoo, Я ya, Ё yo (always stressed). Й is a short y. ы is a flat “ih.”',
+      'More vowels: Э eh, Ю yoo, Я ya, Ё yo (always stressed). Й is a short y. ы is a flat “ih.”',
       'ь softens the letter before it; ъ is a rare hard sign. Neither has a sound.',
       'You can now read every Russian letter: хлеб, чай, сыр, мёд, огурцы.',
     ],
@@ -432,7 +432,7 @@ export const LESSONS = [
         board: {
           title: 'The quiet end',
           lines: [
-            'б → п    хлеб = khlyep     в → ф    (rare)',
+            'б → п    хлеб = khlyep     в → ф    лев = lyef',
             'г → к    друг = drook      д → т    сад = saht',
             'ж → ш    нож = nohsh       з → с    газ = gahs',
             'City: город ends in д, so GOH-raht',
@@ -469,7 +469,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. I have word cards with the stress written as a capital letter. Say each one as it is printed.',
           steps: [
-            { do: 'Read the card молокО', see: 'mah-lah-KOH. Two weak о’s, then one strong one. Say the first two like a lazy “ah,” not “oh.”' },
+            { do: 'Read the card молокО', see: 'mah-lah-KOH. Two weak о’s, then one strong one. Say the first two short and lazy, like “ah,” not “oh.”' },
             {
               do: 'Read the card хорошО',
               ask: 'How many о’s of хорошо say “oh”?',
@@ -577,7 +577,7 @@ export const LESSONS = [
           lines: [
             'Здравствуйте = ZDRAST-vooy-tyeh (formal)',
             'Привет = pree-VYET (casual)',
-            'Доброе утро = DOH-bra-ye OO-tra (good morning)',
+            'Доброе утро = DOH-brah-yeh OO-trah (good morning)',
             'Добрый день = DOH-brih dyen (good day)',
             'Добрый вечер = DOH-brih VYEH-cheer (good evening)',
           ],
@@ -623,14 +623,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Then, how are you? Как дела? Literally “how are things?” Answer хорошо, spasibo, and send it back with А вы? Easy.',
+        say: 'Then, how are you? Как дела? Literally “how are things?” Answer хорошо, спасибо, and send it back with А вы? Easy.',
         board: {
           title: 'How are you?',
           lines: [
             'Как дела? = kahk dee-LAH (how are things?)',
             'Хорошо, спасибо. = khah-rah-SHOH, spah-SEE-bah',
             'А вы? / А ты? = ah vih / ah tih (and you?)',
-            'Пожалуйста = pah-ZHAH-loo-sta (please; you’re welcome)',
+            'Пожалуйста = pah-ZHAH-loo-stah (please; you’re welcome)',
             'Извините = eez-vee-NEE-tyeh (excuse me, sorry)',
           ],
         },
@@ -662,9 +662,9 @@ export const LESSONS = [
             {
               do: 'Take the bread. She says «Пожалуйста.»',
               ask: 'What does пожалуйста mean here?',
-              replies: ['Goodbye', 'Please sit down', 'You’re welcome'],
+              replies: ['Goodbye', 'I am sorry', 'Here you go'],
               right: 2,
-              why: 'Handing something over, пожалуйста is “here you go” and “you’re welcome.” It also means please. You answer спасибо.',
+              why: 'Handing something over, пожалуйста is “here you go.” It also means please, and, after спасибо, you’re welcome. You answer спасибо.',
             },
             {
               do: 'Say goodbye to Aunt Zina',
@@ -678,7 +678,7 @@ export const LESSONS = [
           after: 'You greeted someone, told her your name and thanked her, all in Russian. That is a real conversation.',
         },
       },
-      { translate: { ask: 'Write in Russian: Hello (formal)', accept: ['Здравствуйте', 'zdravstvuyte', 'zdravstvuite', 'zdravstvujte'], hint: 'Start with the letter З. The first в is silent in speech but written.' } },
+      { translate: { ask: 'Write in Russian: Hello (formal)', accept: ['Здравствуйте', 'zdravstvuyte', 'zdravstvuite', 'zdravstvujte', 'zdrastvuyte', 'zdrastvuite'], hint: 'Start with the letter З. The first в is silent in speech but written.' } },
       { translate: { ask: 'Write in Russian: Thank you', accept: ['Спасибо', 'spasibo'], hint: 'Starts with с and ends in -ибо.' } },
       { translate: { ask: 'Write in Russian: My name is Anna.', accept: ['Меня зовут Анна', 'menya zovut anna', 'menia zovut anna'], hint: 'Меня зовут + the name.' } },
       {
@@ -724,12 +724,12 @@ export const LESSONS = [
       { term: 'очень приятно', means: 'nice to meet you', say: 'OH-chyen pree-YAHT-nah' },
       { term: 'как дела?', means: 'how are things?', say: 'kahk dee-LAH' },
       { term: 'спасибо', means: 'thank you', say: 'spah-SEE-bah' },
-      { term: 'пожалуйста', means: 'please; you’re welcome', say: 'pah-ZHAH-loo-sta' },
+      { term: 'пожалуйста', means: 'please; you’re welcome', say: 'pah-ZHAH-loo-stah' },
       { term: 'до свидания', means: 'goodbye', say: 'dah svee-DAH-nee-yah' },
       { term: 'пока', means: 'bye (casual)', say: 'pah-KAH' },
       { term: 'извините', means: 'excuse me; sorry', say: 'eez-vee-NEE-tyeh' },
       { term: 'спокойной ночи', means: 'good night', say: 'spah-KOY-nigh NOH-chee' },
-      { term: 'да', means: 'yes', say: 'dah' },
+      { term: 'да, нет', means: 'yes, no', say: 'dah, nyet' },
     ],
     homework: {
       deed: 'Record yourself introducing yourself in Russian three times',

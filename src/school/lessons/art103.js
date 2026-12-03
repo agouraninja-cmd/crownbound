@@ -2,7 +2,7 @@
 // Commons). A tour of art from the caves to today, in Europe and beyond: what artists made, for whom,
 // and what it meant in its time, ending in how to look at one work and write about it. Its stations:
 // 0 the demonstration table (the pinned prints, the dabs of paint), 1 the model’s stand (Cosmo, posed
-// like the old masters’ figures), 2 the kiln (Lena, the Greek pots’ three firings). The shape of a
+// like the old masters’ figures), 2 the kiln (Lena, the Greek pots’ three stages of firing). The shape of a
 // lesson is in ./index.js.
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
@@ -66,17 +66,17 @@ export const LESSONS = [
           lines: [
             'Composite view: head and legs in profile, eye and torso front',
             'Hierarchy of scale: the pharaoh is drawn larger than others',
-            'A grid fixed the proportions: 18 squares, sole to hairline',
+            'Early canon: a grid of 18 squares from sole to hairline',
             'Colors were symbolic; tombs and temples were the main sites',
           ],
         },
       },
       { say: 'These rules were not a failure to draw “realistically.” They showed each part of the body from its clearest angle, so it would be complete forever.' },
-      { say: 'There was one famous break. Around 1350 BCE the pharaoh Akhenaten changed the style, with softer, stretched bodies, for a few years only.' },
+      { say: 'There was one famous break. Around 1350 BCE the pharaoh Akhenaten changed the style, with softer, stretched bodies, for only a short time.' },
       {
         solve: {
           title: 'The Egyptian grid',
-          prompt: 'A scribe lays out a standing figure on a grid of squares, 18 squares from the soles of the feet to the hairline. Each square is 2 inches. How tall, in inches, is the figure from sole to hairline?',
+          prompt: 'A draftsman lays out a standing figure on a grid of squares, 18 squares from the soles of the feet to the hairline. Each square is 2 inches. How tall, in inches, is the figure from sole to hairline?',
           answer: 36,
           unit: 'inches',
           hints: [
@@ -88,13 +88,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now Greece, around 600 to 30 BCE. Greek sculptors went from copying Egypt’s stiff stance to carving bodies that seem to breathe.',
+        say: 'Now Greece, around 650 to 30 BCE. Greek sculptors went from copying Egypt’s stiff stance to carving bodies that seem to breathe.',
         board: {
           title: 'Greek sculpture in three steps',
           lines: [
             'Archaic: stiff, frontal, a smile. Left foot forward (kouros)',
             'Classical: ideal, calm. Weight on one leg (contrapposto)',
-            'Hellenistic: drama, motion, emotion',
+            'Hellenistic: drama, motion, emotion (the Winged Victory)',
             'The Parthenon, 447–432 BCE, honors the goddess Athena',
           ],
         },
@@ -112,15 +112,15 @@ export const LESSONS = [
               see: 'Lena brushes a thin, runny mix of fine clay and water, the slip, in the shape of runners. On the pot it looks dull brown, nothing like black yet.',
             },
             {
-              do: 'First firing: plenty of air',
+              do: 'First stage: plenty of air',
               see: 'With air flowing, the whole pot turns orange-red, the slip areas too. Iron in the clay reacts with oxygen, the way rust forms.',
             },
             {
-              do: 'Second firing: the air is cut off',
+              do: 'Second stage: the air is cut off',
               see: 'Lena closes the vents, and the whole pot turns black. With little oxygen, the iron changes to a black form.',
             },
             {
-              do: 'Third firing: the vents reopen',
+              do: 'Third stage: the vents reopen',
               ask: 'The vents open and air returns. The slip stays black, but the plain clay turns orange again. Why?',
               replies: [
                 'The slip is dense and sealed, so the air cannot reach its iron; the plain clay is porous',
@@ -131,7 +131,7 @@ export const LESSONS = [
               why: 'The fine slip melts into a dense skin that air cannot get into, so it stays black. The plain clay takes in air and turns orange again. Fire, not paint, made the picture.',
             },
           ],
-          record: 'In your own words: how do three firings turn one brush stroke into a black figure on an orange pot?',
+          record: 'In your own words: how do three stages of one firing turn one brush stroke into a black figure on an orange pot?',
           after: 'Greek potters worked this way for centuries. The pots tell stories of gods, athletes and daily life.',
         },
       },
@@ -144,7 +144,7 @@ export const LESSONS = [
             'Prehistoric: the hand stencil',
           ],
           right: 0,
-          why: 'Standing with the weight on one leg is contrapposto, a Classical Greek idea, from around 480 BCE. Egyptian figures stand with both feet planted and stiff, one foot forward.',
+          why: 'Standing with the weight on one leg is contrapposto, a Classical Greek idea, from around 480 BCE. Egyptian standing figures keep their weight even on both feet, stiff, with one foot ahead.',
         },
       },
       { say: 'Rome came next and loved Greek art. We know many Greek masterpieces only through Roman marble copies, because the bronze originals were melted down.' },
@@ -209,7 +209,7 @@ export const LESSONS = [
           lines: [
             'Byzantine icons and mosaics: gold backgrounds for heaven',
             'Illuminated manuscripts: hand-copied books with painted pages',
-            'Book of Kells: a Gospel book made in Ireland around 800',
+            'Book of Kells: a Gospel book by Irish monks, about 800',
             'Cathedrals: stone, and stained glass with stories',
           ],
         },
@@ -254,7 +254,7 @@ export const LESSONS = [
               see: 'Cosmo stands tall, arms straight out to the sides. You hold a cord from fingertip to fingertip.',
             },
             {
-              do: 'Fold the cord against his height',
+              do: 'Hold the cord against his height',
               see: 'The cord is almost exactly as long as he is tall. That is a rough rule of thumb for adults, and not exact for everyone.',
             },
             {
@@ -300,9 +300,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In the Sistine Chapel, Michelangelo painted a vast ceiling in Rome. Patrons were popes. His David, 17 feet tall, was made for the city of Florence.' },
+      { say: 'In the Sistine Chapel in Rome, Michelangelo painted a vast ceiling in fresco, on wet plaster. His 17-foot David was made for Florence.' },
       { say: 'About 1450 Gutenberg’s printing press in Germany began to spread books, and prints too. Dürer’s engravings carried the new ideas far.' },
-      { say: 'Raphael’s School of Athens puts Greek thinkers in a grand building drawn in perfect perspective. It is the Renaissance’s favorite idea in one picture.' },
+      { say: 'Raphael’s School of Athens puts Greek thinkers in a grand building drawn in careful perspective. It is the Renaissance’s favorite idea in one picture.' },
       {
         check: {
           ask: 'Which pairing shows a Renaissance invention at work?',
@@ -379,20 +379,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Dutch painters sold to ordinary rich buyers, not just popes and kings. So we get portraits, still lifes and landscapes by Rembrandt and Vermeer.' },
+      { say: 'Dutch painters sold to merchants and townspeople, not just popes and kings. So we get portraits, still lifes and landscapes by Rembrandt and Vermeer.' },
       {
         say: 'Then reactions pile up. Neoclassicism, about 1780, wanted order and Greek virtue. Romanticism wanted feeling and nature. Realism, ordinary life.',
         board: {
           title: 'Reactions, 1780–1860',
           lines: [
-            'Neoclassical: calm, Greek and Roman themes (David)',
+            'Neoclassical: calm, Greek/Roman themes (Jacques-Louis David)',
             'Romantic: storms, passion, nature (Delacroix, Turner, Goya)',
             'Realist: workers and farmers, unflattering truth (Courbet)',
             'Each style answered the one before',
           ],
         },
       },
-      { say: 'Goya’s Third of May 1808 shows soldiers shooting villagers by lantern light. Romantic art could be a protest as well as a mood.' },
+      { say: 'Goya’s Third of May 1808 shows French soldiers shooting Madrid citizens by lantern light. Romantic art could be a protest as well as a mood.' },
       {
         check: {
           ask: 'A huge painting shows a stormy sea, a tiny boat and a feeling of awe. Which style does that suggest?',
@@ -406,7 +406,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two inventions then changed everything. In 1839 the first practical photograph was announced. In 1841 an American painter patented the paint tube.',
+        say: 'Two inventions then changed everything. In 1839 the first practical photo process was announced. In 1841 an American painter patented the paint tube.',
         board: {
           title: 'Two inventions',
           lines: [
@@ -453,11 +453,11 @@ export const LESSONS = [
                 'Because the government banned smooth painting',
               ],
               right: 0,
-              why: 'Light changes in minutes. Working fast with separate strokes caught the moment, and color mixed in the viewer’s eye stays brighter than paint blended on a palette.',
+              why: 'Light changes in minutes. Working fast with separate strokes caught the moment, and side-by-side strokes of color can look livelier than the same paints blended smooth.',
             },
             {
               do: 'Compare the smooth panel',
-              see: 'It shows no brushstrokes. The edges are crisp and everything is in careful detail. This is what the official art shows in Paris preferred in those years.',
+              see: 'It shows no brushstrokes. The edges are crisp and everything is in careful detail. This is what the official Paris Salon preferred in those years.',
             },
           ],
           record: 'In your own words: why might a viewer in the 1870s have called the dabbed panel unfinished?',

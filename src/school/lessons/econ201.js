@@ -49,7 +49,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Marginal utility is the extra utility from one more unit: a partial derivative. Their ratio is the marginal rate of substitution, the MRS.',
+        say: 'Marginal utility is the extra utility from one more unit: a partial derivative, taken in one good with the other held fixed. Their ratio is the MRS.',
         board: {
           title: 'MU and MRS',
           lines: [
@@ -83,6 +83,7 @@ export const LESSONS = [
             'U = x(m − px·x) ÷ py',
             'dU/dx = (m − 2·px·x) ÷ py = 0',
             'x = m ÷ (2px)    y = m ÷ (2py)',
+            'd²U/dx² = −2px ÷ py < 0, so it is a maximum.',
           ],
         },
       },
@@ -107,7 +108,7 @@ export const LESSONS = [
               ask: 'Of the three markers, which gives the most utility?',
               replies: ['(10, 40)', '(15, 30)', '(20, 20)'],
               right: 1,
-              why: '(15, 30) gives 450, against 400 at each of the others. That is the derivative’s answer, x = 15 and y = 30.',
+              why: '(15, 30) gives 450, against 400 at each of the others. That is the derivative’s answer, x = 15 and y = 30. There MRS = 30 ÷ 15 = 2, the price ratio.',
             },
             {
               do: 'Test the rule at (10, 40)',
@@ -727,7 +728,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A change makes Ann much better off and makes Bob slightly worse off. Is it a Pareto improvement?',
-          replies: ['Yes, since the gain is bigger than the loss', 'No, since Bob is worse off', 'Yes, if Bob agrees to it', 'Only if Ann pays tax'],
+          replies: ['Yes, since the gain is bigger than the loss', 'No, since Bob is worse off', 'Yes, if Ann could in theory repay Bob', 'Only if Ann pays tax'],
           right: 1,
           why: 'A Pareto improvement requires that no one be worse off. Big gains for Ann do not make up for Bob’s loss unless he is compensated, and then it is a different outcome.',
         },

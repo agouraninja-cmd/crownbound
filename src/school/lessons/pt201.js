@@ -276,10 +276,10 @@ export const LESSONS = [
             },
             {
               do: 'Name the lowering',
-              ask: 'As the leg lowers slowly, how is the thigh muscle working?',
+              ask: 'As the leg lowers slowly, how are the muscles that lifted it working?',
               replies: ['Eccentrically', 'Isometrically only', 'Concentrically'],
               right: 0,
-              why: 'The muscle is lengthening under load while it controls the lowering: eccentric. Lifting was concentric, and the pause at the top was isometric.',
+              why: 'Those muscles lengthen under load while they control the lowering: eccentric. Lifting was concentric, and the pause at the top was isometric.',
             },
             {
               do: 'Show a hamstring stretch',
@@ -329,7 +329,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Walt’s leg press',
-          prompt: 'Walt’s one-rep max on the leg press is 90 lb. His first program uses 50% of that. Two sessions later he meets the two-for-two rule. You add 10% of his load. What is the new load?',
+          prompt: 'Walt’s estimated one-rep max on the leg press is 90 lb. His first program uses 50% of that. Two sessions later he meets the two-for-two rule. You add 10% of his load. What is the new load?',
           answer: 49.5,
           tolerance: 1,
           unit: 'lb',
@@ -486,7 +486,7 @@ export const LESSONS = [
           lines: [
             'Up: the stronger leg steps first',
             'Down: the weaker leg steps first',
-            'A rail or the cane goes with the weaker leg',
+            'The cane moves with the weaker leg. Use a rail if there is one',
             'Guard behind and below going up, in front going down',
           ],
         },
@@ -546,7 +546,7 @@ export const LESSONS = [
             'Find how many seconds faster she is: 18 minus 13.5.',
             'She improved 4.5 seconds. Divide by her first time, 18, and multiply by 100.',
           ],
-          solution: '18 − 13.5 = 4.5 seconds. 4.5 ÷ 18 = 0.25, which is 25%. She is still just over the 12-second marker, so the work continues.',
+          solution: '18 − 13.5 = 4.5 seconds. 4.5 ÷ 18 = 0.25, which is 25%. She is still above the 12-second marker, so the work continues.',
           after: 'Numbers like these show a patient that she is improving even when it does not feel like it.',
         },
       },
@@ -715,7 +715,7 @@ export const LESSONS = [
                 'Hold your breath so you stay still',
               ],
               right: 0,
-              why: 'A short, positive cue tells her what to do. Lifting as high as possible encourages the back arch. Breath-holding raises pressure, so we want breathing.',
+              why: 'A short, positive cue tells her what to do. Lifting as high as possible encourages the back arch. Breath-holding raises blood pressure, so we want breathing.',
             },
             {
               do: 'Check her understanding',

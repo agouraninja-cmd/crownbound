@@ -96,10 +96,10 @@ export const LESSONS = [
               ask: 'Your hand on your belly barely moves, but your shoulders rise. What does that tell you?',
               replies: [
                 'You are breathing low and well',
-                'You are breathing high; let the breath drop lower',
                 'You are not breathing at all',
+                'You are breathing high; let the breath drop lower',
               ],
-              right: 1,
+              right: 2,
               why: 'Rising shoulders and a still belly mean a high, shallow breath. Let the air drop low so the belly and ribs move instead.',
             },
           ],
@@ -111,7 +111,7 @@ export const LESSONS = [
       { say: 'A relaxed voice is not a weak voice. Relaxed means free of extra effort, so all your energy goes into the sound and the meaning.' },
       { say: 'Now release. Tension hides in three places: the jaw, the tongue and the neck. Tight there, and your voice sounds pinched and tired.' },
       {
-        say: 'A few releases. Massage your jaw hinge. Stick your tongue out and let it hang. Roll your head slowly. Then yawn and sigh on a low "haaah".',
+        say: 'A few releases. Massage your jaw hinge. Let your tongue hang out. Make slow half-circles with your head. Then yawn and sigh on a low "haaah".',
         board: {
           title: 'Release tension',
           lines: [
@@ -264,8 +264,8 @@ export const LESSONS = [
               see: 'You aim the line at Bea\'s face. T, K and P pop, and the words are suddenly clear. You did not get any louder, but the sound arrives.',
             },
             {
-              do: 'Shout the same line, straining',
-              see: 'You tense your neck and push. It is loud but harsh, and your throat feels scratchy after three tries. Bea says the words are not clearer, just uglier.',
+              do: 'Push the same line from your throat, just once',
+              see: 'You tense your neck and push. It is loud but harsh, and you can feel the strain in your throat. Bea says the words are not clearer, just uglier.',
             },
             {
               do: 'Compare the three tries',
@@ -355,6 +355,7 @@ export const LESSONS = [
       { term: 'pitch', means: 'how high or low a voice sounds' },
       { term: 'pace', means: 'the speed at which you speak' },
       { term: 'monotone', means: 'a voice that stays on one pitch and speed' },
+      { term: 'resonance', means: 'the richness a voice gets from the open spaces of the chest, mouth and head' },
     ],
     homework: {
       deed: 'Record yourself reading one page twice, flat and then varied',
@@ -404,11 +405,11 @@ export const LESSONS = [
           ask: 'You are playing a tired old night watchman who has walked the same halls for forty years. Which weight and speed fit best?',
           replies: [
             'Light and quick, bouncing on the toes',
-            'Heavy and slow, weight low in the feet',
             'Light and frantic, darting about',
             'Sharp, fast, and tense',
+            'Heavy and slow, weight low in the feet',
           ],
-          right: 1,
+          right: 3,
           why: 'Weight low, a heavy, slow walk shows tiredness and long habit. Light, quick movement suggests youth or nerves, which would send a different message.',
         },
       },
@@ -433,14 +434,14 @@ export const LESSONS = [
               see: 'Your head pushes forward, your steps are slow and planted, and your shoulders round. You look like someone carrying worry or a heavy load.',
             },
             {
-              do: 'Read the two walks',
+              do: 'Predict a new walk',
               ask: 'Which walk would suit a nervous, shy student who hopes not to be noticed?',
               replies: [
-                'Chest leading, bold and high',
                 'Light and quick, shoulders drawn in, head slightly down',
+                'Chest leading, bold and high',
                 'Heavy and slow, stomping each step',
               ],
-              right: 1,
+              right: 0,
               why: 'Quick, light steps with shoulders drawn in and head down read as shy and wary. The bold, chest-first walk reads as confident, and a stomp reads as angry or determined.',
             },
           ],
@@ -580,11 +581,11 @@ export const LESSONS = [
           ask: 'The fight is working in slow motion. The director says, "Now run it at full speed!" Which is the safe choice?',
           replies: [
             'Do it at full speed right away to save time',
-            'Build speed in steps, checking each time that both partners feel safe',
             'Skip the warm-up to start sooner',
+            'Build speed in steps, checking each time that both partners feel safe',
             'Add a few new moves on the spot',
           ],
-          right: 1,
+          right: 2,
           why: 'Speed builds a little at a time, and both partners confirm they are comfortable at each step. Jumping to full speed, or improvising, is how people get hurt.',
         },
       },
@@ -636,7 +637,7 @@ export const LESSONS = [
           after: 'Safe, slow, agreed. That is how professionals fight eight shows a week without injury.',
         },
       },
-      { say: 'Never practice a fight alone with a friend after class for fun. Real stage combat is learned in a class with a trained fight director in the room.' },
+      { say: 'Never practice a fight with a friend on your own, just for fun. Real stage combat is learned in a class with a trained fight director in the room.' },
       { say: 'Fights end, too. Plan the ending as carefully as the blow: who wins, who falls, who exits. An unplanned ending is where accidents happen.' },
       { say: 'Professional shows hold a "fight call" before each performance: a short, slow run-through of every fight to check footing and timing.' },
       { say: 'With weapons, props are checked before every show and the floor is cleared. Only trained actors handle them, under a trained fight director.' },
@@ -656,12 +657,12 @@ export const LESSONS = [
         check: {
           ask: 'You must show in silence that a character finds a letter, reads it, and is crushed by the news. Which plan tells the story best?',
           replies: [
-            'Stand still and stare into space the whole time',
             'Reach for it eagerly, read it, then your body crumples as you sink slowly',
+            'Stand still and stare into space the whole time',
             'Wave your arms constantly',
             'Walk off immediately',
           ],
-          right: 1,
+          right: 0,
           why: 'A clear beginning (eager reach), middle (reading), and end (crumpling) shows the change, so the audience follows the story without a word.',
         },
       },
@@ -677,7 +678,7 @@ export const LESSONS = [
         code: {
           title: 'Plan a safe fight in writing',
           kind: 'write',
-          prompt: 'In 3 to 5 sentences, plan a short, safe stage push or slap. Include a warm-up, a stop word, working slowly first, and how the partner who is hit reacts.',
+          prompt: 'In 3 to 5 sentences, plan a short, safe stage push. Include a warm-up, a stop word, working slowly first, and how the partner who is hit reacts.',
           starter: 'We will just do the fight and see how it goes.',
           tests: [
             { name: '3 to 5 sentences', sentences: [3, 5] },

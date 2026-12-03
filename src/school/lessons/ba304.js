@@ -79,7 +79,7 @@ export const LESSONS = [
       { say: 'Software can find groups for you, with methods like clustering. But a human still has to check the groups mean something and name them.' },
       {
         lab: {
-          title: 'Sorting customers by RFM',
+          title: 'Finding segments in customer data',
           at: 1,
           intro: 'Come over to the data wall. Corinne has plotted purchases against spend for two thousand customers, made-up numbers.',
           steps: [
@@ -363,7 +363,7 @@ export const LESSONS = [
     recap: [
       'Revenue is price times quantity. Profit uses the margin: price minus unit cost.',
       'Elasticity = % change in quantity ÷ % change in price. Inelastic demand means a price rise raises revenue.',
-      'A price cut of d needs a volume gain of margin ÷ new margin: it can be far larger than d.',
+      'To hold profit, a price cut needs volume of old margin ÷ new margin times the old: a gain far larger than the cut.',
       'Judge a price test by profit per visitor, with a random split, enough data and a look at repeat buying.',
     ],
     words: [
@@ -434,8 +434,8 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Wrong size is 240 returns at $8 each. Damaged is 90 returns at $40 each. Which cause costs the most in total?',
-          replies: ['Wrong size: it has the most returns', 'Damaged: 90 × $40 = $3,600 beats 240 × $8 = $1,920', 'Arrived late: it is the smallest', 'There is no way to tell'],
+          ask: 'Wrong size is 240 returns at $8 each. Damaged is 90 returns at $40 each. Which of these two causes costs more in total?',
+          replies: ['Wrong size: it has more returns', 'Damaged: 90 × $40 = $3,600 beats 240 × $8 = $1,920', 'They cost the same', 'There is no way to tell'],
           right: 1,
           why: 'Counting is not costing. Damaged returns are fewer but cost five times as much each. Rank causes by total cost, then by how hard they are to fix.',
         },
@@ -690,7 +690,7 @@ export const LESSONS = [
       },
       { say: 'Five points is an estimate from one sample. Break-even is $10,000 ÷ $300: about 33 saved, or 3.3 points. How far could the true gap be from 5?' },
       {
-        say: 'A 95% interval for the gap is about 0.9 to 9.1 points. Test the decision at both ends. This is called sensitivity.',
+        say: 'The standard error of the gap is about 2.1 points, so the 95% interval is 0.9 to 9.1. Test the decision at both ends: sensitivity.',
         board: {
           title: 'Sensitivity',
           lines: [
@@ -838,8 +838,8 @@ export const EXAM = [
   },
   {
     ask: 'A survey of a product was sent only to current customers and shows high satisfaction. Which problem does this most resemble?',
-    replies: ['Survivors only: customers who left are missing from the data', 'Overfitting a model', 'Too small a margin of error', 'Using the mean instead of the median'],
-    right: 0,
+    replies: ['Overfitting a model', 'Too small a margin of error', 'Survivors only: customers who left are missing from the data', 'Using the mean instead of the median'],
+    right: 2,
     why: 'Like the bomber map, the missing group, customers who already left, holds the bad news. Surveying only survivors makes the product look better than it is.',
   },
 ];

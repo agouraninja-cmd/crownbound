@@ -40,7 +40,7 @@ export const LESSONS = [
           lines: [
             'Contour = the edge of a shape, drawn as a line',
             'Your eye follows the edge; your pencil follows your eye',
-            'Go slowly: a few inches of edge a second, no faster',
+            'Go slowly: slower than feels natural',
             'Draw what you see, not what you know',
           ],
         },
@@ -378,7 +378,7 @@ export const LESSONS = [
           title: 'Light on a round form',
           lines: [
             'Highlight: the brightest spot, facing the light',
-            'Light and halftone: the main body of the form',
+            'Light, then halftone: the main body of the form',
             'Core shadow: the darkest band on the object itself',
             'Reflected light: a little bounce inside the shadow',
             'Cast shadow: what the object throws on the table',
@@ -391,7 +391,7 @@ export const LESSONS = [
         check: {
           ask: 'A ball on a table is lit from the upper left. Where will its cast shadow fall?',
           replies: [
-            'On the table to the lower right of the ball',
+            'On the table, to the right of the ball',
             'On the table to the upper left of the ball',
             'Directly under the ball only',
           ],
@@ -491,7 +491,7 @@ export const LESSONS = [
             'Start with the lamp: say it is on the left, and the highlight faces it.',
             'Next, describe the darkest band on the egg itself (the core shadow) and the shadow on the table (the cast shadow).',
           ],
-          solution: 'The lamp is on the left, so the highlight is a small bright patch on the egg’s upper left. The light then fades across the body into a soft halftone. The core shadow is a darker band on the far side, with a thin strip of reflected light along the bottom edge. The cast shadow falls on the table to the right, away from the lamp. It is darkest where the egg touches the table and fades as it stretches out.',
+          solution: 'The lamp is on the left, so the highlight is a small bright patch on the egg’s upper left. The light then fades across the body into a soft halftone. The core shadow is a darker band on the far side, with a thin strip of reflected light between it and the egg’s edge. The cast shadow falls on the table to the right, away from the lamp. It is darkest where the egg touches the table and fades as it stretches out.',
           review: 'Look for the correct order from light to dark, a cast shadow that falls away from the light, and mention of reflected light as a bonus.',
           after: 'Good. If you can say where the light goes, you can draw it.',
         },
@@ -602,12 +602,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'To see perspective plainly, artists have long drawn on glass. A German artist, Albrecht Dürer, printed a picture of a man doing it in the 1500s.' },
+      { say: 'To see perspective plainly, artists have long drawn through a frame or a glass pane. Albrecht Dürer printed pictures of artists doing it in the 1500s.' },
       {
         lab: {
           title: 'Tracing a room on glass',
           at: 0,
-          intro: 'Come to the demonstration table. A pane of glass stands in a frame. We will trace the room onto it, the way Dürer’s artists did.',
+          intro: 'Come to the demonstration table. A pane of glass stands in a frame. We will trace the room onto it, the way artists have for centuries.',
           steps: [
             {
               do: 'Close one eye and keep your head still',
@@ -615,7 +615,7 @@ export const LESSONS = [
             },
             {
               do: 'Trace the floor’s tile lines with a marker',
-              see: 'The tile lines run away from you, but on the glass they lean toward each other. All of them tilt toward a single spot on the far wall.',
+              see: 'The tile lines that run straight away from you lean toward each other on the glass. All of them tilt toward a single spot.',
             },
             {
               do: 'Mark the spot where they meet',
@@ -629,12 +629,12 @@ export const LESSONS = [
               why: 'Lines that are parallel in the room meet at a vanishing point on the horizon line, which is at your eye level. The glass just lets you see it.',
             },
             {
-              do: 'Crouch and trace the wall again',
+              do: 'Crouch and trace the floor again',
               see: 'The vanishing point moves down the glass with your eyes. The horizon moved because you did. The room did not change at all.',
             },
           ],
           record: 'In your own words: what stayed the same and what changed when you crouched?',
-          after: 'Drawing in perspective is just copying what the glass shows. Dürer’s artists did it in the 1500s; a phone camera does it now.',
+          after: 'Drawing in perspective is just copying what the glass shows. Artists have done it for centuries; a phone camera does it now.',
         },
       },
       {
@@ -650,6 +650,7 @@ export const LESSONS = [
         },
       },
       { say: 'Circles follow the same law. A round plate seen from the side is an ellipse, and the lower your eye is to it, the thinner the ellipse.' },
+      { say: 'Forms that point at you are squashed the same way: foreshortening. Draw the short shape you see, not the long arm or foot you know is there.' },
       {
         check: {
           ask: 'You draw two identical trees, one near and one far. Which setup shows depth best?',
@@ -665,7 +666,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Where the horizon crosses a person',
-          prompt: 'You sit with your eyes 4 feet above the floor. A standing person 6 feet tall is across the room, on the same floor. How many feet up their body does your horizon line cross them?',
+          prompt: 'You sit on a tall stool, your eyes 4 feet above the floor. A standing person 6 feet tall is across the room, on the same floor. How many feet up their body does your horizon line cross them?',
           answer: 4,
           unit: 'feet',
           hints: [
@@ -748,7 +749,7 @@ export const EXAM = [
     why: 'An adult is about seven and a half heads tall, and the eyes sit about halfway between the top of the skull and the chin.',
   },
   {
-    ask: 'A sphere is lit from the upper right. Which spot is the darkest on the table?',
+    ask: 'A sphere is lit from the upper right. Which of these spots is the darkest?',
     replies: [
       'The highlight on the sphere',
       'The middle of the lit side',

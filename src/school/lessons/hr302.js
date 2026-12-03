@@ -41,13 +41,14 @@ export const LESSONS = [
             'Title VII: race, color, religion, sex, national origin (15+)',
             'ADEA: age 40 and over (20+ staff)',
             'ADA: disability; reasonable accommodation (15+ staff)',
-            'Equal Pay Act: equal pay for equal work, any size',
+            'Equal Pay Act: equal pay for equal work by sex, any size',
             'GINA: genetic information · PWFA: pregnancy limits',
           ],
         },
       },
       { say: 'Sex discrimination covers pregnancy. In 2020, Bostock v. Clayton County held that it covers sexual orientation and gender identity too.' },
       { say: 'Numbers are the employer’s headcount. Many states cover smaller employers and add more protected traits. Always check your state’s law as well.' },
+      { say: 'That is why interviews stay on the job. Never ask about kids or plans for them, age, religion, national origin, health or disability.' },
       { say: 'Now the two ways a claim works. Disparate treatment: an employer treats someone worse because of the trait. It is intentional.' },
       { say: 'Disparate impact: a neutral rule hits one group harder and is not job-related. Griggs v. Duke Power, in 1971, was the case. No bad intent is needed.' },
       {
@@ -340,7 +341,7 @@ export const LESSONS = [
           after: 'Good. Check all three tests every time: tenure, hours and employer size. Then check your state, which may give more.',
         },
       },
-      { say: 'No federal law requires paid vacation or paid sick days. But many states and cities require paid sick leave, so check where you work.' },
+      { say: 'No general federal law requires paid vacation or paid sick days. But many states and cities require paid sick leave, so check where you work.' },
       {
         code: {
           title: 'Explain to an employee',
@@ -477,7 +478,7 @@ export const LESSONS = [
           after: 'Four. Compare it with your industry’s average and with last year’s. The trend matters most.',
         },
       },
-      { say: 'Workers’ compensation is separate: state-run, no-fault insurance. An injured worker gets medical care and part of lost pay, and usually can’t sue.' },
+      { say: 'Workers’ comp is separate: no-fault insurance set by state law. An injured worker gets medical care and part of lost pay, and usually can’t sue.' },
       { say: 'Filing a workers’ comp claim or an OSHA complaint is protected. Firing for it is retaliation. An OSHA retaliation complaint is due within 30 days.' },
       {
         say: 'Now privacy. At work, expectations are thinner than at home. But the law is firm in some places.',
@@ -570,7 +571,7 @@ export const LESSONS = [
       { term: 'general duty clause', means: 'the duty to keep the workplace free of recognized serious hazards' },
       { term: 'recordable injury', means: 'a work-related case beyond first aid that must go on the injury log' },
       { term: 'TRIR', means: 'total recordable incident rate: cases × 200,000 ÷ hours worked' },
-      { term: 'workers’ compensation', means: 'state no-fault insurance for work injuries' },
+      { term: 'workers’ compensation', means: 'no-fault insurance, set up by state law, for work injuries' },
       { term: 'retention period', means: 'how long a record must be kept by law' },
     ],
     homework: {
@@ -736,8 +737,8 @@ export const LESSONS = [
       { say: 'The meeting itself is short, private and plain. One clear reason, no debate, a witness from HR, and a plan for belongings, access and next steps.' },
       { say: 'Final pay timing is set by state law, and some states require it at once. Plan for it before the meeting, not after.' },
       { say: 'Two federal laws add duties. COBRA lets people keep group health coverage, often up to 18 months, at their own cost. It covers firms of 20+.' },
-      { say: 'WARN: employers with 100 or more employees must give 60 days’ notice of a plant closing or a mass layoff. It does not apply to small firings.' },
-      { say: 'If you offer severance for a signed release, a worker age 40 or over must get at least 21 days to consider it, and 7 days to change their mind.' },
+      { say: 'WARN: employers with 100 or more employees give 60 days’ notice of a plant closing or mass layoff, generally 50+ workers at one site.' },
+      { say: 'If you offer severance for a signed release, a worker 40 or older must get 21 days to consider it (45 for a group layoff) and 7 days to revoke.' },
       {
         check: {
           ask: 'An employee files a harassment complaint Monday. Friday her manager, unaware, writes her up for a minor issue he long ignored. What should HR do?',
@@ -817,7 +818,7 @@ export const EXAM = [
     ask: 'Which employee is eligible for FMLA leave? (Each works for a company with 200 employees at one site.)',
     replies: ['Worked 18 months, 1,300 hours in the last 12', 'Worked 8 months, 1,600 hours', 'Worked 14 months, 900 hours in the last 12', 'Worked 6 months, full time'],
     right: 0,
-    why: 'Eligibility needs 12 months of service and at least 1,250 hours in the last 12 months. Only the third meets both.',
+    why: 'Eligibility needs 12 months of service and at least 1,250 hours in the last 12 months. Only the first meets both.',
   },
   {
     ask: 'A plant had 5 recordable cases while its workers logged 250,000 hours. What is its total recordable incident rate?',

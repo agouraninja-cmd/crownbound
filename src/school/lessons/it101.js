@@ -72,7 +72,7 @@ export const LESSONS = [
       },
       { say: "Look at the ladder of storage on the wall. A floppy disk held 1.44 megabytes. A card the size of a fingernail now holds a terabyte." },
       { say: 'Sizes: a megabyte, then a gigabyte (1,000 megabytes), then a terabyte (1,000 gigabytes). Drive makers count in thousands.' },
-      { say: 'Your system may show a little less than the label. It counts in 1,024s, so a 1 TB drive shows as about 931 GB. Nothing is missing.' },
+      { say: 'Windows counts in 1,024s, so a 1 TB drive shows as about 931 GB there. Nothing is missing. A Mac counts in thousands and shows 1 TB.' },
       {
         solve: {
           title: 'How many photos fit?',
@@ -117,7 +117,7 @@ export const LESSONS = [
         lab: {
           title: 'Open the case',
           at: 0,
-          intro: 'Come over to the demonstration table. An opened slate is laid out in front of you. Unplugged, of course. Always unplug first.',
+          intro: 'Come over to the demonstration table. An opened slate lies in front of you, unplugged. Always unplug before you touch the parts.',
           steps: [
             {
               do: 'Open the side panel and look in',
@@ -131,8 +131,8 @@ export const LESSONS = [
               why: 'RAM is the working desk. The SSD keeps files for good, and the power supply only delivers power.',
             },
             {
-              do: 'Type a paragraph, save, type another, pull the plug',
-              see: 'The screen goes black at once. You plug in and boot. Your saved document is there. The paragraph you typed after saving is gone.',
+              do: 'Close up, power on, type, save, type more, pull the plug',
+              see: 'You close the case and power on. You type a paragraph, save it, type another, and pull the plug. The screen goes black at once. You plug in and boot. The saved paragraph is there. The last one is gone.',
             },
             {
               do: 'Explain what you saw',
@@ -185,7 +185,7 @@ export const LESSONS = [
     recap: [
       'The CPU does the work, RAM is the fast desk that empties without power, and storage keeps files for good.',
       'An SSD has no moving parts and is far faster than a hard drive. It is the best upgrade for an old machine.',
-      'Drive makers count 1 GB as 1,000 MB, so a drive shows a little less than its label.',
+      'Drive makers count 1 GB as 1,000 MB, so Windows shows a drive as a little less than its label.',
       'USB-C is only a shape. Check what a port can really do before you buy a cable.',
     ],
     words: [
@@ -242,7 +242,7 @@ export const LESSONS = [
       { say: 'A driver is a small piece of software that knows how to talk to one device. No driver, no printer. That is why drivers are so often the fix.' },
       { say: 'The three you will meet: Windows, macOS and Linux. Each runs on the same kind of hardware, and each has its place.' },
       {
-        say: 'Windows is on most business desktops. macOS is Apple’s, on Macs only. Linux is free, runs most servers, and its kernel runs Android.',
+        say: 'Windows is on most business desktops. macOS is Apple’s, on Macs only. Linux is free, runs most servers, and is the base of Android.',
         board: {
           title: 'Three operating systems',
           lines: [
@@ -253,8 +253,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Linux comes as distributions, or distros: a kernel plus tools, packaged by a group. Ubuntu is the friendly one, Debian the steady one.' },
       { say: 'The kernel is the core of any OS, the part that actually controls the hardware. Everything else is built on top of it.' },
+      { say: 'Linux comes as distributions, or distros: a kernel plus tools, packaged by a group. Ubuntu is the friendly one, Debian the steady one.' },
       {
         say: 'A file system is how an OS keeps track of where every file sits on a drive. Without one, a drive is just a field of numbers.',
       },
@@ -285,13 +285,13 @@ export const LESSONS = [
           lines: [
             '1. Back up everything you need, and test the backup',
             '2. Get the installer from the maker; put it on a USB drive',
-            '3. Boot from that drive (a boot menu key: F12, F2, Esc)',
+            '3. Boot from it (boot-menu key at power-on: F12, F9, Esc)',
             '4. Choose the disk, create a partition, format it',
             '5. Create the first account, then install all updates',
           ],
         },
       },
-      { say: 'The computer’s first software is firmware, called UEFI, stored on the motherboard. It wakes the hardware and hands over to the OS.' },
+      { say: 'The first software to run is firmware, UEFI (older machines: BIOS), stored on the motherboard. It wakes the hardware and hands over to the OS.' },
       { say: 'A partition is a section of a disk. Formatting a partition builds a file system in it. Only then can the OS save a file there.' },
       {
         lab: {
@@ -414,8 +414,8 @@ export const LESSONS = [
         },
       },
       { say: 'A package manager installs from a trusted list with one command and can update everything later. It is how servers are managed.' },
-      { say: 'Cracked software and “download” buttons in ads are the way most malware gets in. Malware is software built to harm or spy.' },
-      { say: 'To remove software, use the system’s uninstaller, in Settings, Apps. Dragging the folder to the trash leaves bits behind.' },
+      { say: 'Cracked software and “download” buttons in ads are a common way malware gets in. Malware is software built to harm or spy.' },
+      { say: 'On Windows, remove software in Settings, Apps; deleting its folder leaves bits behind. On a Mac, dragging the app to the Trash is normal.' },
       {
         say: 'Updates fix problems. Most important are security updates, called patches, which close holes that attackers know about.',
         board: {
@@ -545,7 +545,7 @@ export const LESSONS = [
       { say: 'Next time we put it all to work: a method for finding out what is wrong with a machine, in any situation.' },
     ],
     recap: [
-      'Install only from the maker, an official store or a package manager, and remove software with the uninstaller.',
+      'Install only from the maker, an official store or a package manager, and remove software the proper way, not by deleting folders.',
       'Updates matter most for security. Attackers go after machines that have not installed a patch yet. Restart when asked.',
       'A healthy machine has automatic updates, 15 to 20 percent free space, a short startup list and antivirus.',
       '3-2-1: three copies, two kinds of storage, one off-site. A backup is real only after you have restored from it.',
@@ -747,15 +747,15 @@ export const EXAM = [
     why: 'A hard drive is the slowest part. An SSD has no moving parts and is far faster, so startup and opening programs speed up a lot.',
   },
   {
-    ask: 'A 2 TB drive is marked as 2 TB, but the OS shows about 1.8 TB. What explains this?',
+    ask: 'A 2 TB drive is marked as 2 TB, but Windows shows about 1.8 TB. What explains this?',
     replies: [
-      'Makers count in thousands, and the OS in 1,024s, so it shows less',
+      'Makers count in thousands, and Windows in 1,024s, so it shows less',
       'Half of it is reserved for Windows',
       'The drive is defective',
       'The drive is partly full of malware',
     ],
     right: 0,
-    why: 'Makers count 1 TB as a trillion bytes. The OS counts in 1,024s, so the same bytes display as about 1.8 TB. Nothing is wrong.',
+    why: 'Makers count 1 TB as a trillion bytes. Windows counts in 1,024s, so the same bytes display as about 1.8 TB. Nothing is wrong.',
   },
   {
     ask: 'Your coworker needs one USB stick that both his Windows PC and his Mac can read and write. Which format fits?',

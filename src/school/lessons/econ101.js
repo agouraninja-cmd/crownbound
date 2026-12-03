@@ -794,7 +794,7 @@ export const EXAM = [
   },
   {
     ask: 'A seller raises a price from $10 to $12. Quantity falls from 55 to 45. By the midpoint method, the elasticity of demand is about:',
-    replies: ['0.5', '1.0', '1.1', '2.0'],
+    replies: ['0.5', '0.9', '1.1', '2.0'],
     right: 2,
     why: 'Q: change 10, average 50, so 20%. P: change 2, average 11, so about 18.2%. E = 20 ÷ 18.2, about 1.1. Roughly unit elastic, a little above.',
   },

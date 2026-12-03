@@ -40,7 +40,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Где ты?', say: 'gdyeh ty', means: 'Where are you? (to a friend)' } },
       {
-        say: 'The answer starts with a small word, в or на, and the noun takes the prepositional case. For most nouns that is just -е added or put in place of the last letter.',
+        say: 'The answer starts with в or на, and the noun takes the prepositional case. For most nouns that means -е at the end.',
         board: {
           title: 'The ending -е',
           lines: [
@@ -52,9 +52,13 @@ export const LESSONS = [
         },
       },
       { say: 'The word is called prepositional because it only ever appears after a preposition, like в and на. It answers “where?” and a few other questions.' },
+      { say: 'Questions and answers can be tiny. Где вокзал? Там. Где ты? Здесь. Where is Mom? Мама дома. Здесь is “here” and там is “there.”' },
+      { say: 'Try it with a new place. Парк, the park, becomes в парке. Рынок, the market, takes на: на рынке. Я в парке. Мы на рынке.' },
+      { say: 'Notice there is no “am” in Я в магазине. Russian leaves out the present tense of “to be,” so the sentence is just I, in, shop.' },
       { phrase: { text: 'Я в магазине.', say: 'ya v mah-gah-ZEE-nyeh', means: 'I am in the shop.' } },
       { phrase: { text: 'Я живу в Москве.', say: 'ya zhee-VOO v mahsk-VYEH', means: 'I live in Moscow.' } },
       { speak: { text: 'Мама на работе.', say: 'MAH-mah nah rah-BOH-tyeh', means: 'Mom is at work.' } },
+      { speak: { text: 'Где мой телефон? Он на столе.', say: 'gdyeh moy tee-lee-FOHN. ohn nah stah-LYEH', means: 'Where is my phone? It is on the table.' } },
       {
         say: 'Why в sometimes and на other times? Roughly: в is “inside” something with walls, and на is a surface, an open place, or an event.',
         board: {
@@ -68,6 +72,7 @@ export const LESSONS = [
         },
       },
       { say: 'It is not always logical. You learn each place with its little word: в школе, на работе, на почте. After a while they sound right on their own.' },
+      { say: 'Do not translate “at,” “in” and “on” word for word from English. Learn each place with its own little word, в школе, на работе, as a pair.' },
       {
         check: {
           ask: 'Where is Mom? She is at work. «Мама ___.»',
@@ -218,6 +223,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Куда usually goes with a verb of motion. You have иду and идёшь now, and Lesson 3 adds the second verb, ехать, for riding.' },
       { phrase: { text: 'Куда ты идёшь?', say: 'koo-DAH ty ee-DYOSH', means: 'Where are you going? (to a friend)' } },
       { say: 'For now treat иду, “I am going,” as one chunk. You will learn the whole verb next lesson. Today the ending after в and на is the point.' },
       {
@@ -233,6 +239,8 @@ export const LESSONS = [
         },
       },
       { say: 'It is the same rule as хочу. Feminine nouns change: работа becomes работу, школа becomes школу. Masculine and neuter ones stay the same.' },
+      { say: 'English separates “at school” from “to school” with a word. Russian separates в школе from в школу with the ending, so the ending is the signal.' },
+      { say: 'A feminine place that ends in -у or -ю after в or на means someone is on the way there. If it ends in -е, they are already there. Listen for it.' },
       { phrase: { text: 'Я иду в магазин.', say: 'ya ee-DOO v mah-gah-ZEEN', means: 'I am going to the shop.' } },
       { phrase: { text: 'Я иду на работу.', say: 'ya ee-DOO nah rah-BOH-too', means: 'I am going to work.' } },
       { speak: { text: 'Я иду в школу.', say: 'ya ee-DOO f-SHKOH-loo', means: 'I am going to school.' } },
@@ -256,6 +264,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'На also covers events: на концерт, на урок, on the way to a concert or a lesson. Concert and lesson are masculine, so they do not change.' },
       { phrase: { text: 'Я иду на почту.', say: 'ya ee-DOO nah POHCH-too', means: 'I am going to the post office.' } },
       {
         say: 'Home is special. At home is дома, and going home is домой. Each is a single word, with no в or на. Here and there pair up the same way.',
@@ -271,6 +280,8 @@ export const LESSONS = [
       },
       { phrase: { text: 'Я иду домой.', say: 'ya ee-DOO dah-MOY', means: 'I am going home.' } },
       { speak: { text: 'Я иду туда.', say: 'ya ee-DOO too-DAH', means: 'I am going there.' } },
+      { speak: { text: 'Куда ты идёшь? Я иду домой.', say: 'koo-DAH ty ee-DYOSH. ya ee-DOO dah-MOY', means: 'Where are you going? I am going home.' } },
+      { say: 'Here is a mini-chat to say out loud. Где ты? Я дома. Куда ты идёшь? Я иду на работу. Notice that дома is Где and the work trip is Куда.' },
       {
         check: {
           ask: 'Which means “I am going home”?',
@@ -384,7 +395,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Привет! English has one verb for going. Russian makes you say whether you walk or ride. Two verbs, and one little question to choose: on foot, or on wheels?',
+        say: 'Привет! English has one verb for going. Russian makes you say whether you walk or ride. Two verbs: on foot, or on wheels?',
         board: {
           title: 'RUSS 104 · Lesson 3: идти and ехать',
           lines: [
@@ -417,13 +428,13 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Stress helps. Ехать stresses the first syllable: Е́ду, Е́дешь. Идти stresses the ending: иду́, идёшь. The stress gives away which verb you hear.' },
       { phrase: { text: 'Я иду пешком.', say: 'ya ee-DOO pyesh-KOM', means: 'I am going on foot.' } },
       { phrase: { text: 'Мы едем домой.', say: 'my YEH-dyem dah-MOY', means: 'We are going home (by vehicle).' } },
+      { say: 'Same trip, different transport. Walking is идти, and any wheel or rail is ехать. If you step into a taxi, you switch from иду to еду.' },
+      { say: 'Practice a mini-chat. Ты едешь на автобусе? Нет, я иду пешком. It is a real exchange you may hear on any street, and each verb fits its answer.' },
       {
-        say: 'Same verb, different transport. Walking is идти, and any wheel or rail is ехать. If you step into a taxi, you switch from иду to еду.',
-      },
-      {
-        say: 'You say what you ride on with на, and the noun takes the prepositional, just as in Lesson 1: на автобусе, on a bus. Words like метро and такси never change.',
+        say: 'You say what you ride on with на and the prepositional, as in Lesson 1: на автобусе, on a bus. Метро and такси never change.',
         board: {
           title: 'на + vehicle',
           lines: [
@@ -457,7 +468,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A heads-up. Buses and trains are also said to “walk” along their route: Автобус идёт в центр. And a habit, as in “I walk every day,” has its own verbs.' },
+      { say: 'A heads-up. A bus is also said to “walk” along its route: Автобус идёт в центр. And a habit, “I walk every day,” has its own verbs.' },
       { say: 'Those are for RUSS 201. For now, one trip at a time: right now, I am going, by foot or by wheels.' },
       {
         say: 'At a ticket window you ask for a ticket to somewhere with до, “as far as.” After до the noun takes the genitive, the case you used after нет.',
@@ -608,6 +619,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A map on your phone is fine, but people still ask, and asking is how you hear the language. Stand tall, smile, and say Извините.' },
       { say: 'Start by asking. Скажите, пожалуйста, you know. Add где and the place, and you have the plainest question in any city.' },
       { phrase: { text: 'Скажите, пожалуйста, где вокзал?', say: 'skah-ZHEE-tyeh pah-ZHAHL-stah gdyeh vahk-ZAHL', means: 'Tell me, please, where is the station?' } },
       { say: 'Another favorite is Как пройти …? “How do I get to …?” After в or на the place takes the accusative, because you are going there.' },
@@ -627,6 +639,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Идите прямо, потом направо.', say: 'ee-DEE-tyeh PRYAH-mah pah-TOHM nah-PRAH-vah', means: 'Go straight, then turn right.' } },
       { speak: { text: 'Поверните налево.', say: 'pah-veer-NEE-tyeh nah-LYEH-vah', means: 'Turn left.' } },
+      { say: 'Дальше means further, so Идите дальше is “keep going.” Близко is close, and далеко is far: Это близко is a happy answer for a walker.' },
       { speak: { text: 'Это далеко?', say: 'EH-tah dah-lee-KOH', means: 'Is it far?' } },
       {
         check: {
@@ -637,6 +650,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sometimes the answer is too fast. Do not be shy. Say «Извините, я не понимаю» and then «Повторите, пожалуйста,» which is “please repeat.”' },
+      { say: 'Say thanks when they finish: Спасибо большое. They will answer Пожалуйста or Не за что, and you already know both of those.' },
       { phrase: { text: 'Повторите, пожалуйста.', say: 'pahf-tah-REE-tyeh pah-ZHAHL-stah', means: 'Please repeat that.' } },
       { speak: { text: 'Говорите медленно, пожалуйста.', say: 'gah-vah-REE-tyeh MYEHD-lyen-nah pah-ZHAHL-stah', means: 'Please speak slowly.' } },
       {
@@ -793,8 +807,8 @@ export const EXAM = [
   },
   {
     ask: 'You are getting on the metro. Which sentence is right?',
-    replies: ['Я иду на метро', 'Я еду на метро', 'Я еду в метро на', 'Я иду метро'],
-    right: 1,
+    replies: ['Я еду на метро', 'Я иду на метро', 'Я еду в метро на', 'Я иду метро'],
+    right: 0,
     why: 'The metro is a vehicle, so ехать: Я еду на метро. Метро never changes its form.',
   },
   {
@@ -805,8 +819,8 @@ export const EXAM = [
   },
   {
     ask: 'Which sign shows you where to leave a station?',
-    replies: ['ВХОД', 'КАССА', 'ЗАКРЫТО', 'ВЫХОД'],
-    right: 3,
+    replies: ['ВХОД', 'КАССА', 'ВЫХОД', 'ЗАКРЫТО'],
+    right: 2,
     why: 'Выход is the exit. Вход is the entrance, and касса is the ticket office.',
   },
   {
@@ -823,8 +837,8 @@ export const EXAM = [
   },
   {
     ask: 'How do you say “I am going home”?',
-    replies: ['Я дома', 'Я иду домой', 'Я иду дома', 'Я иду в домой'],
-    right: 1,
+    replies: ['Я дома', 'Я иду дома', 'Я иду в домой', 'Я иду домой'],
+    right: 3,
     why: 'Домой is the going-home word. Дома means at home, and it would answer Где, not Куда.',
   },
 ];

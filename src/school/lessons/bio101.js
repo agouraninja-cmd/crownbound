@@ -53,9 +53,9 @@ export const LESSONS = [
           title: 'Two kinds of cell',
           lines: [
             'Prokaryote: no nucleus; DNA loose in the cell (bacteria)',
-            'Prokaryotes are small, about 1–5 µm, with no organelles',
+            'Prokaryotes: about 1–5 µm, no membrane-bound organelles',
             'Eukaryote: DNA inside a nucleus (you, a fern, yeast)',
-            'Eukaryotes are larger, about 10–100 µm, with organelles',
+            'Eukaryotes: usually 10–100 µm, with organelles',
           ],
         },
       },
@@ -77,7 +77,7 @@ export const LESSONS = [
             'Ribosome: builds proteins (also in bacteria)',
             'Mitochondrion: releases energy from food as ATP',
             'ER and Golgi: fold, sort and ship proteins',
-            'Chloroplast (plants only): captures light for sugar',
+            'Chloroplast (plants, algae): captures light for sugar',
           ],
         },
       },
@@ -167,7 +167,7 @@ export const LESSONS = [
             'First turn the field of view into micrometers. 1 mm is 1,000 µm.',
             '2.0 mm is 2,000 µm. Five cells fill it, so divide 2,000 by 5.',
           ],
-          solution: '2.0 mm = 2,000 µm. Five cells span it, so one cell is 2,000 ÷ 5 = 400 µm, which is 0.4 mm. A cheek cell is far smaller, around 50 µm.',
+          solution: '2.0 mm = 2,000 µm. Five cells span it, so one cell is 2,000 ÷ 5 = 400 µm, which is 0.4 mm. Onion cells are unusually big; a cheek cell is far smaller, around 50 µm.',
           after: 'Four tenths of a millimeter. You could just see one with your own eye if you knew where to look.',
         },
       },
@@ -226,7 +226,7 @@ export const LESSONS = [
         },
       },
       { say: 'First the currency. A cell cannot spend sugar directly. It turns it into a small molecule called ATP, and ATP is what powers work.' },
-      { say: 'Think of sugar as a savings account and ATP as cash. Your cells make and use roughly your body weight in ATP every day.' },
+      { say: 'Think of sugar as a savings account and ATP as cash. Cells recycle ATP so fast that you turn over about your own body weight of it daily.' },
       { say: 'Two machines then. One builds sugar by capturing light. The other releases the sugar’s energy as ATP. They sit in different organelles.' },
       {
         say: 'Photosynthesis happens in the chloroplast. A plant takes in carbon dioxide and water, uses light, and builds sugar. Oxygen is the byproduct.',
@@ -234,8 +234,8 @@ export const LESSONS = [
           title: 'Photosynthesis',
           lines: [
             '6 CO₂ + 6 H₂O + light → C₆H₁₂O₆ + 6 O₂',
-            'Light reactions: light splits water, makes ATP, releases O₂',
-            'Calvin cycle: uses that ATP to build sugar from CO₂',
+            'Light reactions: light splits water, stores energy, frees O₂',
+            'Calvin cycle: uses that stored energy to build sugar from CO₂',
             'Chlorophyll absorbs red and blue light, reflects green',
           ],
         },
@@ -311,7 +311,7 @@ export const LESSONS = [
         board: {
           title: 'Fermentation (no oxygen)',
           lines: [
-            'Glycolysis still gives 2 ATP; the rest of the sugar is not used',
+            'Glycolysis still gives 2 ATP; most of the sugar’s energy is left',
             'Muscle cells: pyruvate becomes lactate (sprinting)',
             'Yeast: becomes ethanol + CO₂ (bread, beer)',
             'Far less ATP than respiration with oxygen',
@@ -426,7 +426,7 @@ export const LESSONS = [
       { say: 'It is two divisions in a row, one cell into four. Each ends with 23 chromosomes. Egg plus sperm is 23 plus 23, a zygote with 46.' },
       { say: 'Because of crossing over and the shuffling of chromosomes, no two of the four cells are alike. That is why siblings differ.' },
       {
-        say: 'Now the instructions themselves. DNA is a double helix. In 1953 Watson and Crick built the model, using an X-ray picture taken by Rosalind Franklin.',
+        say: 'Now the instructions themselves. DNA is a double helix. In 1953 Watson and Crick built the model, using X-ray images from Rosalind Franklin’s lab.',
         board: {
           title: 'DNA',
           lines: [
@@ -493,7 +493,7 @@ export const LESSONS = [
             'AUG: start, and the amino acid methionine (Met)',
             'CCU: proline (Pro) · GGA: glycine (Gly)',
             'UAA, UAG, UGA: stop. They name no amino acid',
-            '64 codons code for just 20 amino acids',
+            '61 codons name just 20 amino acids, so most have several',
           ],
         },
       },
@@ -590,8 +590,8 @@ export const LESSONS = [
       { say: 'Be careful with dominant. It does not mean common or stronger. It means the allele shows when only one copy is present.' },
       {
         check: {
-          ask: 'A pea plant is tall. Its genotype could be TT or Tt. What does that tell you about the phenotype?',
-          replies: ['Nothing, you cannot tell the alleles from the look alone', 'It must be TT, since it is tall', 'It must be Tt, since it came from two plants', 'It has two different phenotypes'],
+          ask: 'A pea plant is tall, so its genotype is TT or Tt. What can you tell about its alleles just by looking at it?',
+          replies: ['Nothing more: you cannot tell TT from Tt by sight', 'It must be TT, since it is tall', 'It must be Tt, since it came from two plants', 'It has two different phenotypes'],
           right: 0,
           why: 'Phenotype is what you see, and both TT and Tt look tall. The two genotypes can only be told apart by crossing the plant and counting its offspring.',
         },

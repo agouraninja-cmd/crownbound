@@ -446,7 +446,7 @@ export const LESSONS = [
             'The bias is β2 × δ = 0.5 × 0.1.',
             'Add the bias to the true value, 0.06.',
           ],
-          solution: 'Bias = β2 × δ = 0.5 × 0.1 = 0.05. Estimated coefficient = 0.06 + 0.05 = 0.11. Schooling gets credit for about half of the ability effect, nearly doubling its apparent payoff.',
+          solution: 'Bias = β2 × δ = 0.5 × 0.1 = 0.05. Estimated coefficient = 0.06 + 0.05 = 0.11. Schooling takes credit for the ability that comes with it, nearly doubling its apparent payoff.',
           after: 'An estimate of 0.11 against a truth of 0.06. A precise answer to the wrong question.',
         },
       },
@@ -626,7 +626,7 @@ export const LESSONS = [
             'Σ(dx × dy) = 3 + 3 + 6 + 6 = 18. Σ(dx²) = 4.',
           ],
           solution: 'Worker A demeaned: dx = −1, 0, 1; dy = −3, 0, 3. Worker B: dx = −1, 0, 1; dy = −6, 0, 6. Σ(dx·dy) = 3 + 3 + 6 + 6 = 18. Σ(dx²) = 4. Slope = 18 ÷ 4 = 4.5.',
-          after: 'The pooled answer is the average of the two workers\' own slopes, 3 and 6. B\'s higher level of pay washed out.',
+          after: 'The fixed-effects slope here is the average of the two workers\' own slopes, 3 and 6. B\'s higher level of pay washed out.',
         },
       },
       {

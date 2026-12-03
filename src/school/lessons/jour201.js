@@ -25,7 +25,7 @@ export const LESSONS = [
         board: {
           title: 'JOUR 201 · Lesson 1: The interview',
           lines: [
-            'Prepare: research, a goal, ten questions',
+            'Prepare: research, a goal, 8 to 10 questions',
             'Ask open questions, in a good order',
             'Listen, follow up, let silence work',
             'Close well, and check facts afterward',
@@ -130,7 +130,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Take notes even if you record. Write the best quotes word for word and mark them. Recorders fail, and notes show what struck you.' },
+      { say: 'Take notes even if you record. Write the best quotes word for word, verbatim, and mark them. Recorders fail, and notes show what struck you.' },
       { say: 'About recording: laws differ by state, and some need everyone to agree. Check your state, and always say you are recording.' },
       {
         say: 'At the end, ask two questions every time. They have rescued more of my stories than anything else I know.',
@@ -167,11 +167,11 @@ export const LESSONS = [
         code: {
           title: 'Turn closed questions into open ones',
           kind: 'write',
-          prompt: 'You are interviewing the baker Hana Brooks. Rewrite the three closed questions as three open questions, one per line, each ending in a question mark and none starting with a yes-or-no verb.',
+          prompt: 'You are interviewing the baker Hana Brooks. Rewrite the three closed questions as three open questions, one per line, each ending in a question mark. Begin each with What, How, Why, Tell me or Walk me through.',
           starter: 'Is it hard to run a bakery?\nDo you like your job?\nDid you always want to be a baker?',
           tests: [
             { name: 'Three questions', count: '\\?', min: 3, max: 3 },
-            { name: 'None starts with Is, Are, Do, Does, Did, Was, Were, Can, Could, Have, Has or Will', lacks: '^(Is|Are|Do|Does|Did|Was|Were|Can|Could|Have|Has|Will|Would)\\b', flags: 'im' },
+            { name: 'None starts with Is, Are, Do, Does, Did, Was, Were, Can, Could, Have, Has, Will or Would', lacks: '^(Is|Are|Do|Does|Did|Was|Were|Can|Could|Have|Has|Will|Would)\\b', flags: 'im' },
             { name: 'Each begins with What, How, Why, Tell me, Walk me through or Describe', count: '^(What|How|Why|Tell me|Walk me through|Describe)\\b', min: 3, flags: 'im' },
           ],
           hints: [
@@ -194,7 +194,7 @@ export const LESSONS = [
       { term: 'open question', means: 'a question that cannot be answered with yes or no and invites a story' },
       { term: 'closed question', means: 'a question answered with yes, no or a fact, useful for confirming details' },
       { term: 'follow-up', means: 'a question that goes deeper into what the person just said' },
-      { term: 'on the record', means: 'what a person says that you may use with their name' },
+      { term: 'goal', means: 'what you need to leave an interview with, set before you ask anything' },
       { term: 'verbatim', means: 'in the exact words someone used' },
     ],
     homework: {
@@ -369,13 +369,13 @@ export const LESSONS = [
         code: {
           title: 'Pitch the bike stand',
           kind: 'write',
-          prompt: 'Facts: Marcus Bell, a junior, runs a free bike repair stand outside the library each night. His log shows 412 repairs since August. The nearest shop is two miles away. Winter starts in November. Write a 2 to 3 sentence pitch.',
+          prompt: 'Facts: Marcus Bell, a junior, runs a free bike repair stand outside the library each night. His log shows 412 repairs since August. The nearest shop is two miles away. Winter starts in November. Write a pitch in exactly three sentences.',
           starter: 'I want to write about bikes on campus.',
           tests: [
-            { name: 'Two or three sentences', sentences: [2, 3] },
+            { name: 'Three sentences', sentences: [3, 3] },
             { name: '25 to 70 words', words: [25, 70] },
             { name: 'Names the person, Marcus Bell', uses: 'Marcus Bell' },
-            { name: 'Says why now (now, because, since, this fall, before winter)', uses: '\\b(now|because|since|this (fall|semester|winter)|before winter|as winter)\\b', flags: 'i' },
+            { name: 'Says why now (now, before winter, as winter comes)', uses: '\\b(now|this (fall|semester|winter)|before winter|as winter|with winter|when winter|winter (is|starts|comes|arrives))\\b', flags: 'i' },
             { name: 'Does not start with "I want to write about"', lacks: '^I want to write about', flags: 'i' },
           ],
           hints: [
@@ -383,7 +383,7 @@ export const LESSONS = [
             'Sentence two: what is at stake, like the two-mile walk to a shop. Sentence three: why now, before winter.',
           ],
           solution: 'Marcus Bell, a junior, fixes bikes for free outside the library every night, and his log shows 412 repairs since August. The nearest repair shop is two miles from campus, so his stand is how many students stay on two wheels. Now, with winter coming, we can ask what happens when he can no longer work outside.',
-          review: 'The pitch should name the person, show a scene, give the stakes, and say why the story is timely. It should not be a topic ("bikes on campus"), and it should be two or three sentences.',
+          review: 'The pitch should name the person, show a scene, give the stakes, and say why the story is timely. It should not be a topic ("bikes on campus"), and it should be three sentences.',
           after: 'Now an editor can say yes or no in ten seconds. That is what a pitch is for.',
         },
       },
@@ -401,6 +401,7 @@ export const LESSONS = [
       { term: 'source', means: 'a person or a document that gives you information' },
       { term: 'access', means: 'the ability to reach a person or place so you can report the story' },
       { term: 'ground rules', means: 'the agreement about what you may use and how, set before an interview' },
+      { term: 'on the record', means: 'what a person says that you may use with their name, the default' },
     ],
     homework: {
       deed: 'Find one story near you and pitch it in three sentences',
@@ -468,9 +469,9 @@ export const LESSONS = [
           why: 'It says what the story is about, a last baker and a handoff, and why it matters. The others are a fact with no story and a label with no detail.',
         },
       },
-      { say: 'The nut paragraph sits near the top, usually the third to sixth paragraph. A feature without one wanders, and readers can feel it.' },
+      { say: 'The nut paragraph sits near the top, usually a few paragraphs in, sooner in a short piece. A feature without one wanders, and readers can feel it.' },
       { say: 'The body alternates: a scene, a quote, some context, back to a scene. Pay the reader with something new in every section.' },
-      { say: 'The ending is what a reader keeps. Do not summarize, and do not write "only time will tell." Return to the opening image or a detail.' },
+      { say: 'The ending, or kicker, is what a reader keeps. Do not summarize or write "only time will tell." Return to the opening image or a detail.' },
       {
         lab: {
           title: 'Rosalind edits a feature draft',
@@ -526,7 +527,7 @@ export const LESSONS = [
         },
       },
       { say: 'Cut clichés like "a roller coaster of emotions." If you have heard a phrase a hundred times, your reader has too. Find the fresh, exact word.' },
-      { say: 'Use past tense for events and present tense for what is still true. Stay out of the story yourself unless you are part of it.' },
+      { say: 'Keep your tense steady. A scene you watched can run in the present, but earlier events stay in the past. Stay out of the story yourself.' },
       {
         say: 'One hard rule, because features tempt writers to cheat. Everything in a feature is reported. Never invent a scene, quote or person.',
         board: {
@@ -786,7 +787,7 @@ export const LESSONS = [
             'Paragraph one is the scene: 5:10 a.m., the flashlight, the bag of gloves. Show, do not label.',
             'Paragraph two is the nut: her quote with said, then 31 years and 48 riders, and what the story is about.',
           ],
-          solution: 'At 5:10 a.m., before the sun is up, Delia Reyes walks the length of Bus 12 with a flashlight, checking every seat. Behind the driver’s seat sits a plastic bag of spare gloves.\n\n"Cold hands can’t hold a pencil," she said. For 31 years she has driven Route 12, and she knows all 48 of her riders by name. This is a story about what the front seat of a school bus shows a driver about a town and its children.',
+          solution: 'At 5:10 a.m., Delia Reyes walks her bus with a flashlight. By her seat is a bag of spare gloves.\n\n"Cold hands can’t hold a pencil," she said. For 31 years she has driven a school bus, and she knows all 48 riders on Route 12 by name. This is a profile of a driver who knows each of her riders, and of what she sees from the front seat of the bus.',
           review: 'The first paragraph should be a scene built from the notes with no labels. The second should say what the profile is about and why it matters, and give her quote with said.',
           after: 'Scene, quote, a number, and a promise of what the piece is about. A reader will turn the page.',
         },
@@ -897,7 +898,7 @@ export const EXAM = [
       'It lists every source quoted',
       'It ends the story with a summary',
       'It repeats the headline',
-          ],
+    ],
     right: 0,
     why: 'After the scene pulls the reader in, the nut paragraph answers "so what?" and promises what the piece will deliver.',
   },
@@ -908,7 +909,7 @@ export const EXAM = [
       'Left out, since only events you saw can appear',
       'Told as the source remembers it, attributed to him, using only the details he gave',
       'As a composite with another source’s memory',
-          ],
+    ],
     right: 2,
     why: 'Features can reconstruct scenes from sources if they attribute them and stick to what was said. Imagined details and composites are fabrication.',
   },

@@ -88,10 +88,10 @@ export const LESSONS = [
             },
             {
               do: 'Look at the prize pool',
-              ask: 'For most teams, which is usually the SMALLER part of yearly revenue?',
-              replies: ['Prize money from winning events', 'Sponsorship', 'Money paid to be in the league'],
+              ask: 'On a typical team’s books, which is usually the SMALLEST of these three parts of yearly revenue?',
+              replies: ['Prize money from winning events', 'Sponsorship', 'Payments from the publisher or league'],
               right: 0,
-              why: 'Prizes are uncertain and are split with players. Most organizations count on sponsors and league payments first. A few champions can still earn a lot from prizes.',
+              why: 'Prizes are uncertain and are split with players. Most organizations count on sponsors first, then on publisher or league payments where they exist. A few champions can still earn a lot from prizes.',
             },
             {
               do: 'Look at the fan side',
@@ -199,7 +199,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most people picture prize money. For most pro players, though, the biggest piece is a salary from the team.' },
+      { say: 'Most people picture prize money. For many pro players, though, the biggest piece is a salary from the team.' },
       {
         say: 'A player’s income has several parts. Which parts a player gets depends on the game and the team.',
         board: {
@@ -277,7 +277,7 @@ export const LESSONS = [
           ask: 'A 16-year-old player signs a three-year contract with no parent or guardian signature. Why might a team still worry?',
           replies: ['Teams never worry about that', 'In the U.S. a minor can often cancel a contract, so it may not hold', 'Minors cannot play at all', 'The contract becomes longer'],
           right: 1,
-          why: 'Contract law lets a minor back out of many agreements. A guardian’s signature, and a lawyer’s check of your state’s rules, make a contract more dependable.',
+          why: 'Contract law lets a minor back out of many agreements. A parent or guardian who also signs gives the team someone bound to the deal, and a lawyer can check your state’s rules.',
         },
       },
       { say: 'Let’s add up a made-up player’s year. It will show you where the money comes from.' },
@@ -297,7 +297,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now the length of the career. In esports it is short compared with most work. Many players reach the top in their late teens or early twenties.' },
-      { say: 'Quick reactions favor the young, and many players retire from top-level play by their late twenties. Some roles and games last longer.' },
+      { say: 'Quick reactions favor the young, and many players step back from top-level play in their late twenties or early thirties. It varies by game and role.' },
       { say: 'Burnout ends careers, too. Constant practice, travel and online criticism wear people down. Teams that take care of players keep them longer.' },
       {
         say: 'The good news is that the skills carry over. A player’s career does not end when they stop competing.',
@@ -324,7 +324,7 @@ export const LESSONS = [
     recap: [
       'A player’s income can include salary, a prize share, bonuses, streaming and sponsors, and perks. Pay varies enormously by level.',
       'Read the term, pay, exclusivity, streaming and image rights and buyout clauses. Minors need a guardian to sign, and a lawyer should read the contract.',
-      'Top-level careers are short, often ending by the late twenties. Skills carry over into coaching, content, operations and other fields.',
+      'Top-level careers are short, often ending in the late twenties or early thirties, and vary by game. Skills carry over into other work.',
     ],
     words: [
       { term: 'salary', means: 'a fixed amount a team pays a player over time' },
@@ -380,7 +380,7 @@ export const LESSONS = [
       { say: 'Single elimination is quick and dramatic. But one bad game ends a team’s run, which can be unfair to the better team.' },
       { say: 'Double elimination gives a second life. A team that loses drops to a lower bracket, and can still win the event by beating everyone there.' },
       { say: 'Round robin is the fairest test. Every team plays every other. It also takes the most matches, so it is used in small groups.' },
-      { say: 'Swiss format pairs teams with similar records each round. Counter-Strike’s big events have used it. It avoids early knockouts but is hard to schedule.' },
+      { say: 'Swiss format pairs teams with similar records each round. Counter-Strike’s big events use it. Pairings come round by round, so planning is harder.' },
       {
         check: {
           ask: 'An organizer has only one day for a 32-team event, and wants dramatic matches. Which format fits best?',
@@ -415,7 +415,7 @@ export const LESSONS = [
             },
             {
               do: 'Predict what the format hides',
-              see: 'The best team meets a strong team early, loses one match, and goes home in the first round. The format is fast, and it can punish the favorite.',
+              see: 'The best team has one bad day against any opponent, loses a single match, and goes home. The format is fast, and it can punish the favorite.',
             },
           ],
           record: 'In your own words: when would you pick double elimination over single?',
@@ -423,6 +423,7 @@ export const LESSONS = [
         },
       },
       { say: 'Here is the counting rule. In an elimination event, every match produces exactly one loss. That is the key to the arithmetic.' },
+      { say: 'In double elimination, every team but the champion takes two losses. That is 2 × (N − 1) losses, so 2N − 2 matches.' },
       {
         say: 'Put the rules together.',
         board: {
@@ -445,7 +446,7 @@ export const LESSONS = [
             'Double elimination uses 2N − 2, where N is the number of teams.',
             '2 × 16 = 32. Subtract 2.',
           ],
-          solution: '2N − 2 = 2 × 16 − 2 = 30 matches. Check with 4 teams: 2 × 4 − 2 = 6. Winners’ side has 3 matches, the lower bracket 2, the grand final 1: six. With a reset match it could be 31.',
+          solution: '2N − 2 = 2 × 16 − 2 = 30 matches. Or count losses: 15 teams each lose twice, so 30 losses, and each match makes one. A reset match, if the final needs one, makes it 31.',
           after: 'Thirty matches, and a single-elimination event with the same 16 teams would need only fifteen. A second life costs about double the time.',
         },
       },
@@ -468,7 +469,7 @@ export const LESSONS = [
             'Peak concurrent viewers: the most watching at once',
             'Average viewers: the typical number over the show',
             'Hours watched: viewers × time they watched',
-            'Peaks flatter an event. Averages tell the truth.',
+            'Peaks flatter an event. Averages tell more.',
           ],
         },
       },
@@ -610,7 +611,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Breaks in a practice block',
-          prompt: 'A team practices in a 3-hour block. Using the 20-20-20 habit, there is an eye break at the end of every 20 minutes of play. How many eye breaks does the block include?',
+          prompt: 'A team practices in a 3-hour block. Using the 20-20-20 habit, there is an eye break at the end of every 20 minutes of play, counting the one at the very end. How many eye breaks does the block include?',
           answer: 9,
           unit: 'breaks',
           hints: [
@@ -701,7 +702,7 @@ export const EXAM = [
     why: 'Total is $4.0 million. Sponsorship share is 3.0 ÷ 4.0 = 0.75, or 75%. A team that leans this hard on sponsors is exposed if some leave.',
   },
   {
-    ask: 'A player’s contract says: “either side may end this agreement early if the new team pays $80,000.” Which clause is this?',
+    ask: 'A contract says: “The player may leave before the term ends if a new team pays this team $80,000.” Which clause is this?',
     replies: ['Exclusivity', 'Image rights', 'Prize split', 'Buyout'],
     right: 3,
     why: 'A buyout sets the price of leaving a contract early. It compensates the team for the player it paid to find and develop.',

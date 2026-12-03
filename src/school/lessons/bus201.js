@@ -537,8 +537,8 @@ export const LESSONS = [
           after: 'That is how product teams decide. Run it, measure the gap, ask how sure you are.',
         },
       },
-      { say: 'Significant is not the same as important. With a million customers a gap of 0.01 point can be significant. With 20, a large gap may not be.' },
-      { say: 'Two habits. Do not stop a test the moment it looks good. And remember: run twenty tests at the 5% level and about one will fire by chance alone.' },
+      { say: 'Significant is not important. With a million customers, a gap of a quarter of a percentage point can be significant. With 20, a large gap may not be.' },
+      { say: 'Two habits. Do not stop a test the moment it looks good. Run twenty tests where nothing is going on and about one will fire at 5% by chance.' },
       {
         note: {
           prompt: 'In your own words: what a 95% confidence interval means, and what a p-value is.',

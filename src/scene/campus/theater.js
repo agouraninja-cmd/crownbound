@@ -7,7 +7,7 @@ import {
 } from './stone.js';
 import { createBoard } from '../../school/board.js';
 import { createPerson, lookFor, personSeed } from '../peaks/people.js';
-import { easel, stool as propStool, table as propTable, cabinet, shelf, rug, rack, bench as propBench, lectern as propLectern } from '../peaks/props.js';
+import { easel, stool as propStool, table as propTable, cabinet, shelf, rug, rack, bench as propBench } from '../peaks/props.js';
 import { buildMan, createManAnimator, MAN } from '../../folk/man.js';
 import { buildWoman, createWomanAnimator, FIGURE } from '../../folk/figure.js';
 import { createChores } from '../../folk/chores.js';
@@ -813,8 +813,8 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   lamps.add(new THREE.IcosahedronGeometry(0.07, 0), 0x8ac8ff, { x: 8.25, y: S + 1.45, z: 1.0 }); // its blue cue light
   solid(7.75, 8.45, 0.9, 1.6, S - 0.3, S + 1.2);
   // the props table in the south wing
-  put(propTable({ w: 1.6, d: 0.7, seed: 5 }), 6.6, S, 18.9, 0);
-  solid(5.75, 7.45, 18.5, 19.3, S - 0.3, S + 0.9);
+  put(propTable({ w: 1.6, d: 0.6, seed: 5 }), 5.6, S, 17.3, 0);
+  solid(4.75, 6.45, 16.95, 17.65, S - 0.3, S + 0.9);
   // backstage: a rack of costumes and crates in the north wing
   put(rack({ w: 1.6, with: 'coats', seed: 21 }), 2.0, S, 2.2, HALF);
   solid(1.8, 2.25, 1.35, 3.05, S - 0.3, S + 1.7);
@@ -909,7 +909,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     post(x, z, 0.32, y - 0.3, y + 1.7);
     return face;
   };
-  const roomPerson = (roomId, n, x, y, z, facing, { chore = null, seat = null } = {}) => {
+  const roomPerson = (roomId, n, x, y, z, facing, { chore = null, seat = null, ground = null } = {}) => {
     const who = ROOMS[roomId]?.people?.[n];
     if (!who) return null;
     const p = createPerson({ parent: furn, id: `${roomId}:${n}`, role: 'assistant', woman: who.woman ?? null, x, y, z, facing, chore, seat, colors: COLORS });
@@ -920,7 +920,8 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     roomPeople.push({ person: p, face, entry, room: roomId });
     people.push(face);
     if (!seat) post(x, z, 0.3, y - 0.3, y + 1.7);
-    spots.push({ id: `person:${roomId}:${n}`, kind: 'person', room: roomId, label: who.title ?? who.name, name: who.name, title: who.title, lines: [...(who.lines ?? [])], x: X(x), y: Y(y), z: Z(z), radius: 1.4, person: face });
+    const off = seat ? 0.75 : 0; // one seated is spoken to from before them
+    spots.push({ id: `person:${roomId}:${n}`, kind: 'person', room: roomId, label: who.title ?? who.name, name: who.name, title: who.title, lines: [...(who.lines ?? [])], x: X(x + Math.sin(facing) * off), y: Y(ground ?? y), z: Z(z + Math.cos(facing) * off), radius: 1.4, person: face });
     return face;
   };
   const station = (index, label, sx, sz, sy, facing, tx, tz, tFacing) => ({ index, label, x: X(sx), z: Z(sz), y: Y(sy), radius: 1.3, facing, teacherAt: { x: X(tx), z: Z(tz), y: Y(sy), facing: tFacing } });
@@ -975,23 +976,21 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     const R = T.studio;
     const y = F1;
     const seatsHere = [];
-    for (const x of [21.8, 23.2]) for (const z of [2.6, 4.4, 6.2]) seatsHere.push(deskWest(x, z, y));
+    for (const x of [22.35, 24.15]) for (const z of [2.6, 4.4, 6.2]) seatsHere.push(deskWest(x, z, y));
     const deskSeats = seatsHere.map((s) => ({ x: X(s.x), z: Z(s.z), y: Y(s.y), facing: s.facing }));
     deskSeats.forEach((s, i) => spots.push({ id: `desk:${id}:${i}`, kind: 'desk', room: id, seat: i, label: 'sit at a desk', x: s.x, z: s.z, y: s.y, radius: 0.9 }));
     const tp = { x: 20.1, z: 1.3 };
     const tFacing = Math.atan2(23 - tp.x, 4.4 - tp.z);
     spots.push({ id: `teacher:${id}`, kind: 'teacher', room: id, label: 'the professor', x: X(tp.x + Math.sin(tFacing) * 0.6), z: Z(tp.z + Math.cos(tFacing) * 0.6), y: Y(y), radius: 1.8 });
-    put(propLectern({ seed: 31 }), 19.6, y, 2.05, HALF);
-    solid(19.3, 19.9, 1.75, 2.35, y - 0.2, y + 1.2);
-    // the demonstration table by the door; the model's stand under the skylight, the easels about it; the kiln
-    furn.add(demoTable(20.4, 6.8, y, true));
-    solid(19.65, 21.15, 6.4, 7.2, y - 0.2, y + 1.0);
+    // the demonstration table before the board; the model's stand under the skylight, the easels about it; the kiln
+    furn.add(demoTable(20.35, 3.0, y, false));
+    solid(19.93, 20.77, 2.22, 3.78, y - 0.2, y + 1.0);
     furn.add(mesh(cyl(0.85, 0.9, 0.2, 12), OAK_DARK, { x: 26.6, y: y + 0.1, z: 2.4 }));
     furn.add(mesh(cyl(0.86, 0.86, 0.02, 12), 0x7a2e3a, { x: 26.6, y: y + 0.21, z: 2.4, shadow: false }));
     put(propStool({ h: 0.4, r: 0.2, seed: 2 }), 26.75, y + 0.2, 2.4);
     furn.add(mesh(box(0.05, 0.9, 0.7), 0xd8cfae, { x: 27.05, y: y + 0.6, z: 2.4, rz: 0.1, shadow: false })); // the drape over its back
     post(26.6, 2.4, 0.9, y - 0.2, y + 0.4);
-    for (const [ex, ez, picture] of [[25.0, 1.25, 0xd8b48a], [25.0, 3.55, 0x9ab8c8], [27.2, 4.1, 0xc8a89a]]) {
+    for (const [ex, ez, picture] of [[25.0, 1.25, 0xd8b48a], [25.0, 3.55, 0x9ab8c8], [27.3, 3.75, 0xc8a89a]]) {
       put(easel({ h: 1.6, picture, seed: Math.round(ex * 10 + ez) }), ex, y, ez, Math.atan2(26.6 - ex, 2.4 - ez));
       post(ex, ez, 0.3, y - 0.2, y + 1.6);
     }
@@ -1001,21 +1000,21 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     lamps.add(box(0.02, 0.36, 0.5), 0xff8a3a, { x: 26.49, y: y + 0.55, z: 6.9 }); // the glow at its peephole
     solid(26.5, 27.75, 6.3, 7.5, y - 0.2, y + 2.0);
     // the potter's wheel, the pigment cabinet, the still-life table, a shelf of pots
-    furn.add(mesh(cyl(0.3, 0.34, 0.6, 10), OAK_DARK, { x: 24.7, y: y + 0.3, z: 7.55 }));
-    furn.add(mesh(cyl(0.26, 0.26, 0.05, 12), 0x8a8a8a, { x: 24.7, y: y + 0.63, z: 7.55 }));
-    furn.add(mesh(cyl(0.12, 0.15, 0.18, 8), 0xb07a52, { x: 24.7, y: y + 0.75, z: 7.55 }));
-    post(24.7, 7.55, 0.38, y - 0.2, y + 0.8);
+    furn.add(mesh(cyl(0.3, 0.34, 0.6, 10), OAK_DARK, { x: 27.25, y: y + 0.3, z: 5.2 }));
+    furn.add(mesh(cyl(0.26, 0.26, 0.05, 12), 0x8a8a8a, { x: 27.25, y: y + 0.63, z: 5.2 }));
+    furn.add(mesh(cyl(0.12, 0.15, 0.18, 8), 0xb07a52, { x: 27.25, y: y + 0.75, z: 5.2 }));
+    post(27.25, 5.2, 0.38, y - 0.2, y + 0.8);
     put(cabinet({ w: 1.2, h: 1.7, seed: 7 }), 22.6, y, 0.78, 0);
     solid(21.95, 23.25, 0.5, 1.05, y - 0.2, y + 1.8);
     for (const [k, col] of [[0, 0x2f4fa0], [1, 0xc0392b], [2, 0xe0b23a], [3, 0x3a8a4a]]) furn.add(mesh(box(0.12, 0.14, 0.04), col, { x: 22.2 + k * 0.27, y: y + 1.25, z: 1.06, shadow: false }));
-    put(propTable({ w: 0.9, d: 0.9, round: true, cloth: 0xe8dcc0, seed: 12 }), 24.9, y, 4.85);
-    furn.add(mesh(cyl(0.16, 0.1, 0.14, 8), 0x7a5a8a, { x: 24.8, y: y + 0.82, z: 4.8 }));
-    for (const [dx, dz, col] of [[0.18, 0.12, 0xd04a2a], [0.05, 0.24, 0xe0b23a], [0.22, -0.1, 0x6a9a3a]]) furn.add(mesh(new THREE.IcosahedronGeometry(0.07, 0), col, { x: 24.8 + dx, y: y + 0.82, z: 4.8 + dz }));
-    post(24.9, 4.85, 0.5, y - 0.2, y + 0.9);
+    put(propTable({ w: 0.9, d: 0.9, round: true, cloth: 0xe8dcc0, seed: 12 }), 26.0, y, 5.1);
+    furn.add(mesh(cyl(0.16, 0.1, 0.14, 8), 0x7a5a8a, { x: 25.9, y: y + 0.82, z: 5.05 }));
+    for (const [dx, dz, col] of [[0.18, 0.12, 0xd04a2a], [0.05, 0.24, 0xe0b23a], [0.22, -0.1, 0x6a9a3a]]) furn.add(mesh(new THREE.IcosahedronGeometry(0.07, 0), col, { x: 25.9 + dx, y: y + 0.82, z: 5.05 + dz }));
+    post(26.0, 5.1, 0.5, y - 0.2, y + 0.9);
     put(shelf({ w: 1.6, h: 1.8, with: 'jars', seed: 13 }), 25.8, y, 0.72, 0);
     solid(24.95, 26.65, 0.5, 0.95, y - 0.2, y + 1.9);
     const stations = [
-      station(0, labels[0], 20.4, 7.75, y, Math.PI, 20.4, 5.85, 0),
+      station(0, labels[0], 21.55, 3.0, y, -HALF, 19.55, 3.0, HALF),
       station(1, labels[1], 25.55, 2.4, y, HALF, 25.7, 1.35, Math.atan2(0.9, 1.05)),
       station(2, labels[2], 25.9, 6.6, y, HALF, 25.95, 5.55, Math.atan2(1.15, 1.35)),
     ];
@@ -1024,13 +1023,13 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     const c = { id, name: ROOMS[id]?.name ?? 'the Art Studio', floor: 1, y: Y(y), seats: deskSeats, teacher: { x: X(tp.x), z: Z(tp.z), y: Y(y), facing: tFacing }, stations, box: roomBox, hall: 'theater', lamp: W(23.4, y + 2.9, 4.4) };
     Object.defineProperty(c, 'board', { get: board.ensure, enumerable: true });
     classrooms[id] = c;
-    exhibitSpot(id, 0, 24.85, y, 5.85); // the still-life table
+    exhibitSpot(id, 0, 25.2, y, 5.9); // the still-life table
     exhibitSpot(id, 1, 26.95, y, 5.55); // the kiln
     exhibitSpot(id, 2, 22.6, y, 1.75); // the pigment cabinet
     professor(id, tp.x, y, tp.z, tFacing);
-    roomPerson(id, 0, 26.75, y + 0.2, 2.4, -HALF, { seat: 0.4 }); // Cosmo, sitting for the class
+    roomPerson(id, 0, 26.75, y + 0.2, 2.4, -HALF, { seat: 0.4, ground: y }); // Cosmo, sitting for the class
     roomPerson(id, 1, 26.2, y, 7.75, HALF + 0.3, { chore: 'stoke' }); // Lena, at the kiln
-    for (const x of [21.8, 24.6]) {
+    for (const x of [21.6, 24.6]) {
       lantern(furn, { x, y: y + 2.95, z: 4.4, chain: 0.45 });
       lamps.add(cyl(0.12, 0.12, 0.28, 6), 0xffd48a, { x, y: y + 2.95, z: 4.4 });
     }
@@ -1044,16 +1043,14 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     const R = T.music;
     const y = F1;
     const seatsHere = [];
-    for (const x of [21.8, 23.2]) for (const z of [13.8, 15.6, 17.4]) seatsHere.push(deskWest(x, z, y));
+    for (const x of [22.35, 24.15]) for (const z of [14.4, 16.2, 18.0]) seatsHere.push(deskWest(x, z, y));
     const deskSeats = seatsHere.map((s) => ({ x: X(s.x), z: Z(s.z), y: Y(s.y), facing: s.facing }));
     deskSeats.forEach((s, i) => spots.push({ id: `desk:${id}:${i}`, kind: 'desk', room: id, seat: i, label: 'sit at a desk', x: s.x, z: s.z, y: s.y, radius: 0.9 }));
     const tp = { x: 20.1, z: 18.7 };
-    const tFacing = Math.atan2(23 - tp.x, 15.6 - tp.z);
+    const tFacing = Math.atan2(23 - tp.x, 16.2 - tp.z);
     spots.push({ id: `teacher:${id}`, kind: 'teacher', room: id, label: 'the professor', x: X(tp.x + Math.sin(tFacing) * 0.6), z: Z(tp.z + Math.cos(tFacing) * 0.6), y: Y(y), radius: 1.8 });
-    put(propLectern({ seed: 32 }), 19.6, y, 17.95, HALF);
-    solid(19.3, 19.9, 17.65, 18.25, y - 0.2, y + 1.2);
-    furn.add(demoTable(20.4, 13.2, y, true));
-    solid(19.65, 21.15, 12.8, 13.6, y - 0.2, y + 1.0);
+    furn.add(demoTable(20.35, 16.6, y, false));
+    solid(19.93, 20.77, 15.82, 17.38, y - 0.2, y + 1.0);
     // the grand piano, its lid up and its strings shown; the accompanist's bench
     {
       const g = new THREE.Group();
@@ -1070,6 +1067,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       furn.add(g);
       solid(25.2, 27.5, 12.7, 14.1, y - 0.2, y + 1.6);
       furn.add(mesh(box(0.4, 0.45, 1.0), 0x1e1a1c, { x: 24.75, y: y + 0.225, z: 13.4 }));
+      solid(24.5, 25.2, 12.85, 13.95, y - 0.2, y + 0.9); // the bench and the accompanist on it
     }
     // the drum corner, the tuning fork on its stand, the rack of the students' instruments
     for (const [dx, dz, r, h] of [[0, 0, 0.32, 0.6], [0.6, 0.45, 0.26, 0.5], [-0.15, 0.72, 0.22, 0.75], [0.55, -0.3, 0.2, 0.42]]) {
@@ -1077,32 +1075,32 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       furn.add(mesh(cyl(r * 1.02, r * 1.02, 0.03, 10), 0xe8dcc0, { x: 27.0 + dx, y: y + h, z: 18.4 + dz, shadow: false }));
     }
     solid(26.6, 27.75, 17.9, 19.5, y - 0.2, y + 0.8);
-    furn.add(mesh(box(0.5, 1.0, 0.5), SAND_LIGHT, { x: 24.9, y: y + 0.5, z: 16.4 }));
-    furn.add(mesh(box(0.06, 0.32, 0.04), 0xc0c0c8, { x: 24.85, y: y + 1.17, z: 16.4 }));
-    furn.add(mesh(box(0.06, 0.32, 0.04), 0xc0c0c8, { x: 24.95, y: y + 1.17, z: 16.4 }));
-    post(24.9, 16.4, 0.36, y - 0.2, y + 1.3);
+    furn.add(mesh(box(0.5, 1.0, 0.5), SAND_LIGHT, { x: 26.3, y: y + 0.5, z: 16.5 }));
+    furn.add(mesh(box(0.06, 0.32, 0.04), 0xc0c0c8, { x: 26.25, y: y + 1.17, z: 16.5 }));
+    furn.add(mesh(box(0.06, 0.32, 0.04), 0xc0c0c8, { x: 26.35, y: y + 1.17, z: 16.5 }));
+    post(26.3, 16.5, 0.36, y - 0.2, y + 1.3);
     put(rack({ w: 1.4, with: 'staves', seed: 17 }), 27.45, y, 16.3, -HALF);
     solid(27.2, 27.75, 15.5, 17.1, y - 0.2, y + 1.7);
     // a lute and a fiddle hung on the wall
     furn.add(mesh(new THREE.SphereGeometry(0.22, 8, 6), 0xa8703a, { x: 27.62, y: y + 1.9, z: 14.9 }));
     furn.add(mesh(box(0.05, 0.6, 0.08), 0x5a3a20, { x: 27.62, y: y + 2.3, z: 14.9 }));
     const stations = [
-      station(0, labels[0], 20.4, 12.25, y, 0, 20.4, 14.15, Math.PI),
+      station(0, labels[0], 21.55, 16.6, y, -HALF, 19.55, 16.6, HALF),
       station(1, labels[1], 25.6, 14.85, y, Math.PI, 24.6, 14.7, Math.PI * 0.75),
       station(2, labels[2], 25.85, 18.35, y, HALF, 25.7, 17.3, Math.atan2(1.3, 1.1)),
     ];
     const roomBox = { ...rect(R.x0, R.x1, R.z0, R.z1), minY: Y(y - 0.1), maxY: Y(H.ceilingFront) };
-    const board = newBoard(roomBox, R.x0 + 0.06, y + 2.15, 15.6, HALF, 4.0, 1.9);
-    const c = { id, name: ROOMS[id]?.name ?? 'the Music Room', floor: 1, y: Y(y), seats: deskSeats, teacher: { x: X(tp.x), z: Z(tp.z), y: Y(y), facing: tFacing }, stations, box: roomBox, hall: 'theater', lamp: W(23.4, y + 2.9, 15.6) };
+    const board = newBoard(roomBox, R.x0 + 0.06, y + 2.15, 16.2, HALF, 4.0, 1.9);
+    const c = { id, name: ROOMS[id]?.name ?? 'the Music Room', floor: 1, y: Y(y), seats: deskSeats, teacher: { x: X(tp.x), z: Z(tp.z), y: Y(y), facing: tFacing }, stations, box: roomBox, hall: 'theater', lamp: W(23.4, y + 2.9, 16.2) };
     Object.defineProperty(c, 'board', { get: board.ensure, enumerable: true });
     classrooms[id] = c;
-    exhibitSpot(id, 0, 24.9, y, 17.3); // the tuning fork
+    exhibitSpot(id, 0, 25.6, y, 17.2); // the tuning fork
     exhibitSpot(id, 1, 27.2, y, 15.0); // the open piano
     professor(id, tp.x, y, tp.z, tFacing);
     roomPerson(id, 0, 24.75, y, 13.4, HALF, { seat: 0.45, chore: 'plait' }); // Ravi, at the piano
-    for (const x of [21.8, 24.6]) {
-      lantern(furn, { x, y: y + 2.95, z: 15.6, chain: 0.45 });
-      lamps.add(cyl(0.12, 0.12, 0.28, 6), 0xffd48a, { x, y: y + 2.95, z: 15.6 });
+    for (const x of [21.6, 24.6]) {
+      lantern(furn, { x, y: y + 2.95, z: 16.2, chain: 0.45 });
+      lamps.add(cyl(0.12, 0.12, 0.28, 6), 0xffd48a, { x, y: y + 2.95, z: 16.2 });
     }
     banner(furn, { x: R.x0, z: 18.8, y: y + 3.4, face: 'px', h: 1.6, w: 0.7 });
   }
@@ -1139,6 +1137,8 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   solid(PB.x - 0.15, PB.x + 0.15, PB.z - 0.95, PB.z + 0.95, PB.y - 0.3, PB.y + 2.6);
   let playbillBoard = null;
   let playbillText = '';
+  const playbillSpot = { id: 'playbill', kind: 'playbill', label: 'read the playbill', title: 'The Playbill', x: X(29.75), z: Z(PB.z), y: Y(F0), radius: 1.4 };
+  spots.push(playbillSpot);
 
   // ====================================================================
   // THE STAGE: the curtain, the backdrops, the set
@@ -1339,23 +1339,27 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
   const poolMat = lightMat(0xffe0a0, 0.16);
   const beams = new THREE.Group();
   beams.name = 'stage-light';
-  for (const [z, zz] of [[6.5, 8.6], [13.5, 11.4], [10, 10]]) {
-    const top = new THREE.Vector3(8.4, 9.5, z);
-    const foot = new THREE.Vector3(5.6, S, zz);
-    const len = top.distanceTo(foot);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, len, 12, 1, true), beamMat);
-    cone.position.copy(top).add(foot).multiplyScalar(0.5);
-    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), foot.clone().sub(top).normalize());
-    beams.add(cone);
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(1.6, 16), poolMat);
-    pool.rotation.x = -HALF;
-    pool.position.set(foot.x, S + 0.02, foot.z);
-    beams.add(pool);
+  {
+    const cones = [];
+    const pools = [];
+    const flat = (geo, x, z) => geo.toNonIndexed().applyMatrix4(new THREE.Matrix4().makeRotationX(-HALF)).translate(x, S + 0.02, z);
+    for (const [z, zz] of [[6.5, 8.6], [13.5, 11.4], [10, 10]]) {
+      const top = new THREE.Vector3(8.4, 9.5, z);
+      const foot = new THREE.Vector3(5.6, S, zz);
+      const len = top.distanceTo(foot);
+      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), foot.clone().sub(top).normalize());
+      const mid = top.clone().add(foot).multiplyScalar(0.5);
+      cones.push(new THREE.ConeGeometry(1.5, len, 12, 1, true).toNonIndexed().applyMatrix4(new THREE.Matrix4().compose(mid, q, new THREE.Vector3(1, 1, 1))));
+      pools.push(flat(new THREE.CircleGeometry(1.6, 16), foot.x, foot.z));
+    }
+    pools.push(flat(new THREE.PlaneGeometry(1.2, 12), 9.9, 10));
+    const strip = (geos) => geos.map((g) => {
+      for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k);
+      return g;
+    });
+    beams.add(new THREE.Mesh(mergeGeometries(strip(cones), false), beamMat));
+    beams.add(new THREE.Mesh(mergeGeometries(strip(pools), false), poolMat));
   }
-  const apronPool = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 12), poolMat);
-  apronPool.rotation.x = -HALF;
-  apronPool.position.set(9.9, S + 0.02, 10);
-  beams.add(apronPool);
   beams.visible = false;
   stage.add(beams);
   const ghostPool = new THREE.Mesh(new THREE.CircleGeometry(1.2, 14), lightMat(0xfff0d0, 0.1));
@@ -1396,7 +1400,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
       while (out.length < n && pool.length) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
       return out;
     };
-    const chosen = [...pickN(want.filter((s) => s.tier !== 'r0'), 13), ...pickN(want.filter((s) => s.tier === 'r0'), 2), ...pickN(free.filter((s) => s.tier.startsWith('b')), 3)];
+    const chosen = [...pickN(want.filter((s) => s.tier !== 'r0'), 11), ...pickN(want.filter((s) => s.tier === 'r0'), 2), ...pickN(free.filter((s) => s.tier.startsWith('b')), 3)];
     chosen.forEach((s, i) => {
       const p = createPerson({ parent: furn, id: `theater:audience:${i}`, role: r() < 0.6 ? 'student' : 'visitor', x: s.x, y: s.y, z: s.z, facing: s.facing, seat: 0.33, colors: COLORS });
       p.setHidden(true);
@@ -1519,6 +1523,9 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     programme: () => programmeLines(),
     compiled,
   };
+  playbillSpot.playbill = () => shows.playbill();
+  playbillSpot.shows = shows;
+
   // the week's programme in a few lines
   function programmeLines() {
     return (CONFIG.theater?.shows ?? []).map((s) => {
@@ -1527,7 +1534,7 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
     });
   }
   function programmeLine() {
-    const evening = (CONFIG.theater?.shows ?? []).flatMap((s) => [].concat(s.hour)).filter((h) => h >= 17);
+    const evening = (CONFIG.theater?.shows ?? []).flatMap((s) => [s, ...(s.also ?? [])].flatMap((sl) => [].concat(sl.hour))).filter((h) => h >= 18);
     const lo = Math.min(...evening);
     const hi = Math.max(...evening);
     return `A show every evening at ${clockWords(new Date(2000, 0, 1, lo))} and on the hour until ${clockWords(new Date(2000, 0, 1, hi))}, and matinees on the weekend.`;
@@ -1795,12 +1802,13 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
         if (!board) continue;
         const bx = Math.max(b.box.minX - pp.x, 0, pp.x - b.box.maxX);
         const bz = Math.max(b.box.minZ - pp.z, 0, pp.z - b.box.maxZ);
-        board.group.visible = bx * bx + bz * bz < 81 && Math.abs(pp.y - b.box.minY) < 3.5;
+        const pad = b.box.minY > O.y + 2 ? 1.0 : 9; // the rooms upstairs: from within; the stage's: from the house
+        board.group.visible = bx * bx + bz * bz < pad * pad && Math.abs(pp.y - b.box.minY) < 3.5;
         if (board.group.visible) board.update(dt);
       }
       for (const b of extraBoards) {
         const board = b.get();
-        if (board) board.group.visible = Math.hypot(pp.x - X(b.x), pp.z - Z(b.z)) < 14 && Math.abs(ly - b.y) < 4;
+        if (board) board.group.visible = lx > T.house.x1 - 0.2 && lx < T.front.x0 + 0.3 && Math.hypot(pp.x - X(b.x), pp.z - Z(b.z)) < 14 && Math.abs(ly - b.y) < 4; // from the foyer
       }
     }
     // the playbill, written afresh when what it says changes
@@ -1827,7 +1835,8 @@ export function buildTheater({ floors = null, origin = { x: 0, z: 0, y: 0 }, clo
         playbillBoard.write({ title: 'The Playbill', lines: lines.length ? lines : ['Nothing tonight'] }, { atOnce: true });
       }
     }
-    if (playbillBoard) playbillBoard.group.visible = pbNear;
+    if (playbillBoard) playbillBoard.group.visible = pbNear && lx > T.front.x0;
+    nameBoard.group.visible = lx > T.front.x0; // the name over the door, from outside
 
     stepStage(dt, date, near, pp);
     stepPeople(dt, pp, near);

@@ -122,14 +122,14 @@ export const LESSONS = [
             },
             {
               do: 'Sort the acres column',
-              ask: 'Sorted, “9.5” sits above “120.” What is the likely problem?',
+              ask: 'Sorted smallest first, “120” sits above “9.5.” What is the likely problem?',
               replies: [
                 'The field is stored as text, not a number',
                 'The map is out of date',
                 'Some lots overlap',
               ],
               right: 0,
-              why: 'Text sorts letter by letter, and “9” comes after “1.” Changing the field to a decimal number fixes the sort, and also lets you add and average it.',
+              why: 'Text sorts character by character, and “1” comes before “9,” so “120” lands above “9.5.” A decimal number field sorts right, and lets you add and average it.',
             },
             {
               do: 'Select where zone = R-3',
@@ -287,7 +287,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Web Mercator keeps local shapes right and compass lines straight. The price is area: Greenland, near the pole, looks as big as Africa.' },
+      { say: 'Web Mercator keeps local shapes right and compass lines straight. The price is area: Greenland, near the pole, is stretched to rival Africa.' },
       { say: 'In truth Africa is about 14 times bigger than Greenland. If you compare areas, never use Web Mercator. Use an equal-area projection.' },
       {
         check: {
@@ -708,7 +708,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Buffer the bus stops by 800 meters',
-              see: 'Circles appear around each stop and merge into blobs along the two bus streets. A half mile is about 805 m, so 800 is close enough. The layer is in a projected CRS in meters.',
+              see: 'Circles appear around each stop. With dissolve ticked they merge into blobs along the two bus streets, so no one is counted twice. A half mile is about 805 m; the layer is in meters.',
             },
             {
               do: 'Intersect the buffers with the tracts',
@@ -786,7 +786,7 @@ export const EXAM = [
     why: 'Vector features are points (a stop), lines (a street) and polygons (a parcel). They are shapes, not formats or coordinate systems.',
   },
   {
-    ask: 'An attribute table sorts the field “rent” so that “950” appears above “1,200.” The most likely cause?',
+    ask: 'Sorted smallest first, an attribute table shows the field “rent” with 1200 above 950. The most likely cause?',
     replies: [
       'The values are in the wrong projection',
       'Rent is stored as text, so it sorts letter by letter',
@@ -794,7 +794,7 @@ export const EXAM = [
       'The layer is a raster',
     ],
     right: 1,
-    why: 'Text sorts character by character, so “950” sorts after “1,200” in one direction and surprises you in the other. Convert the field to a number.',
+    why: 'Text sorts character by character, and “1” comes before “9,” so “1200” lands above “950.” Convert the field to a number and the order is right.',
   },
   {
     ask: 'Parcels: P1 R1 0.4 acres; P2 R3 0.9; P3 R3 0.3; P4 C1 1.5. How many features does zone = R3 AND acres > 0.5 select?',

@@ -32,7 +32,7 @@ export const OAK_DARK = 0x45301e;
 export const OAK_LIGHT = 0x8a6440;
 export const BRASS = 0xc9a14a;
 export const GILT = 0xd8b048;
-export const BRONZE = 0x7e5e34;
+export const BRONZE = 0x9a7440;
 export const IRON = 0x34343a;
 export const PAPER = 0xf0e8d4;
 export const PARCHMENT = 0xe2cf9e;
@@ -249,21 +249,21 @@ function judgesBench(rng) {
   const g = new THREE.Group();
   add(g, box(3.3, 0.35, 1.3), OAK_DARK, { y: 0.175 }); // the dais
   add(g, box(3.4, 0.05, 1.36), tone(OAK_DARK, 0.85), { y: 0.36, shadow: false });
-  add(g, box(3.2, 1.2, 0.14), OAK, { y: 0.95, z: 0.5 }); // the front, panelled
+  add(g, box(3.2, 1.0, 0.14), OAK, { y: 0.85, z: 0.5 }); // the front, panelled
   for (const x of [-1.2, -0.4, 0.4, 1.2]) {
-    add(g, box(0.64, 0.82, 0.03), OAK_LIGHT, { x, y: 0.98, z: 0.585, shadow: false });
-    add(g, box(0.5, 0.66, 0.02), tone(OAK, 1.05), { x, y: 0.98, z: 0.6, shadow: false });
+    add(g, box(0.64, 0.7, 0.03), OAK_LIGHT, { x, y: 0.86, z: 0.585, shadow: false });
+    add(g, box(0.5, 0.56, 0.02), tone(OAK, 1.05), { x, y: 0.86, z: 0.6, shadow: false });
   }
-  for (const sx of [-1, 1]) add(g, box(0.12, 1.24, 0.9), OAK, { x: sx * 1.6, y: 0.97, z: 0.12 }); // its ends
-  add(g, box(3.4, 0.07, 0.66), OAK_DARK, { y: 1.585, z: 0.3 }); // the desk top
-  add(g, box(3.0, 0.02, 0.45), LEATHER, { y: 1.63, z: 0.25, shadow: false });
-  gavel(g, 0.7, 1.64, 0.32);
-  add(g, box(0.36, 0.06, 0.26), PAPER, { x: -0.3, y: 1.66, z: 0.24, ry: 0.1, shadow: false }); // the file
-  add(g, box(0.32, 0.02, 0.24), 0xd0c8b0, { x: -0.3, y: 1.7, z: 0.24, ry: 0.06, shadow: false });
-  add(g, box(0.5, 0.1, 0.05), BRASS, { x: 0.1, y: 1.68, z: 0.56, rx: -0.4 }); // the nameplate
+  for (const sx of [-1, 1]) add(g, box(0.12, 1.04, 0.9), OAK, { x: sx * 1.6, y: 0.87, z: 0.12 }); // its ends
+  add(g, box(3.4, 0.07, 0.66), OAK_DARK, { y: 1.385, z: 0.3 }); // the desk top
+  add(g, box(3.0, 0.02, 0.45), LEATHER, { y: 1.43, z: 0.25, shadow: false });
+  gavel(g, 0.7, 1.44, 0.32);
+  add(g, box(0.36, 0.06, 0.26), PAPER, { x: -0.3, y: 1.46, z: 0.24, ry: 0.1, shadow: false }); // the file
+  add(g, box(0.32, 0.02, 0.24), 0xd0c8b0, { x: -0.3, y: 1.5, z: 0.24, ry: 0.06, shadow: false });
+  add(g, box(0.5, 0.1, 0.05), BRASS, { x: 0.1, y: 1.48, z: 0.56, rx: -0.4 }); // the nameplate
   // the judge's high-backed chair
-  add(g, box(0.62, 0.08, 0.55), 0x3a2418, { y: 0.35 + 0.48, z: -0.3 });
-  for (const sx of [-0.27, 0.27]) add(g, box(0.06, 0.48, 0.06), OAK_DARK, { x: sx, y: 0.35 + 0.24, z: -0.3, shadow: false });
+  add(g, box(0.62, 0.08, 0.55), 0x3a2418, { y: 0.35 + 0.58, z: -0.3 });
+  for (const sx of [-0.27, 0.27]) add(g, box(0.06, 0.58, 0.06), OAK_DARK, { x: sx, y: 0.35 + 0.29, z: -0.3, shadow: false });
   add(g, box(0.66, 1.55, 0.1), 0x3a2418, { y: 0.35 + 1.15, z: -0.58 });
   add(g, box(0.72, 0.1, 0.12), OAK_DARK, { y: 0.35 + 1.95, z: -0.58 });
   // the carved seal on the wall behind: an oak panel, a gilt ring, the scales on a field of navy
@@ -401,10 +401,10 @@ export function mootCourt(R, rng) {
   R.station(0).clear();
   R.add(judgesBench(rng), 12.1, 5.0, 0, 'board');
   solid(R, 12.1, 5.0, { hu: 0.65, hv: 1.65 }, 1.7);
-  moveStation(R, 0, { stand: { u: 10.55, v: 5.0 }, table: { u: 12.1, v: 5.0 }, top: 1.6, keeper: { u: 12.45, v: 2.6 }, teacher: { u: 10.35, v: 3.95 } });
+  moveStation(R, 0, { stand: { u: 10.55, v: 5.0 }, table: { u: 12.1, v: 5.0 }, top: 1.4, keeper: { u: 12.45, v: 2.6 }, teacher: { u: 10.35, v: 3.95 } });
   // a student sits as the judge today, in a black robe
   R.person('student', 12.42, 5.0, 'board', {
-    seat: 0.5, y: R.y + 0.35, look: ROBED_MAN, id: 'student:zamudio:judge', name: 'Tobias', title: 'a student, judging today',
+    seat: 0.6, y: R.y + 0.35, look: ROBED_MAN, id: 'student:zamudio:judge', name: 'Tobias', title: 'a student, judging today',
     lines: ['I’m the judge for today’s practice trial. Mostly I listen, and rule when someone objects: “Sustained” or “Overruled.”', 'A judge decides what the law is. The jury decides what happened. Today that split is the whole lesson.'],
   });
 

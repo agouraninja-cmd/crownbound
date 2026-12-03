@@ -36,20 +36,20 @@ export const LESSONS = [
         board: {
           title: 'Prenatal development',
           lines: [
-            'Germinal: fertilization to about 2 weeks',
+            'Germinal: conception to about 2 weeks',
             'Embryonic: weeks 3 to 8, the organs form',
             'Fetal: week 9 to birth, growth and fine-tuning',
-            'A full-term pregnancy is about 40 weeks',
+            'Full term: 38 weeks after conception, 40 from last period',
           ],
         },
       },
       { say: 'Timing matters. The embryonic stage is when the heart, brain and limbs take shape, so harm then can cause the most serious defects.' },
       { say: 'A teratogen is anything that can harm a developing baby. Alcohol is the best known. No amount in pregnancy has been shown safe.' },
       { say: 'Alcohol can cause fetal alcohol spectrum disorders, which affect growth, learning and behavior. So can tobacco and infections like rubella.' },
-      { say: 'Prevention works too. In the U.S., the CDC advises 400 micrograms of folic acid a day for anyone who could become pregnant. It cuts spine defects.' },
+      { say: 'Prevention helps too. In the U.S., the CDC advises 400 micrograms of folic acid daily for anyone able to become pregnant. It lowers spine-defect risk.' },
       {
         check: {
-          ask: 'A woman drank heavily in week 5 of pregnancy, before she knew she was pregnant. Why is that timing so worrying?',
+          ask: 'A woman drank heavily five weeks after conception, before she knew she was pregnant. Why is that timing so worrying?',
           replies: [
             'Week 5 falls in the embryonic stage, when the organs are forming',
             'The baby is fully formed by then and is unaffected',
@@ -57,7 +57,7 @@ export const LESSONS = [
             'The germinal stage is when most organs form',
           ],
           right: 0,
-          why: 'Weeks 3 to 8 are the embryonic stage, when the organs are forming. A teratogen is most damaging during that sensitive period.',
+          why: 'Weeks 3 to 8 after conception are the embryonic stage, when the organs are forming. A teratogen is most damaging during that sensitive period.',
         },
       },
       { say: 'Newborns arrive with reflexes. Touch a cheek and the baby turns to feed (rooting). Put a finger in a palm and the hand closes tight (grasp).' },
@@ -127,13 +127,13 @@ export const LESSONS = [
           ask: 'An 11-month-old watches you hide a toy under a blanket, then immediately lifts the blanket to get it. What does this show?',
           replies: ['Object permanence', 'Egocentrism', 'Conservation', 'Stranger anxiety'],
           right: 0,
-          why: 'Reaching for a hidden toy shows she knows it still exists. Conservation and egocentrism come later, in the preoperational stage.',
+          why: 'Reaching for a hidden toy shows she knows it still exists. Egocentrism belongs to the preoperational stage, and conservation comes later still.',
         },
       },
       {
         solve: {
           title: 'Early or on time?',
-          prompt: 'A full-term pregnancy is about 40 weeks. A baby born at 34 weeks is how many weeks early?',
+          prompt: 'A full-term pregnancy is about 40 weeks, counted from the last period. A baby born at 34 weeks is how many weeks early?',
           answer: 6,
           unit: 'weeks',
           hints: [
@@ -157,7 +157,7 @@ export const LESSONS = [
       'Infants learn through senses and action. Object permanence and language grow in a steady order, at varying speeds.',
     ],
     words: [
-      { term: 'embryonic stage', means: 'weeks 3 to 8, when the organs form' },
+      { term: 'embryonic stage', means: 'weeks 3 to 8 after conception, when the organs form' },
       { term: 'teratogen', means: 'a substance or infection that can harm a developing baby' },
       { term: 'reflex', means: 'an automatic response, such as rooting or grasping' },
       { term: 'sensorimotor stage', means: 'Piaget\'s first stage, learning through senses and action' },
@@ -250,7 +250,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Parenting styles. Diana Baumrind looked at two things: how warm parents are, and how much they expect and enforce.',
+        say: 'Parenting styles. Diana Baumrind, and later Maccoby and Martin, sorted parents by warmth and by how much they expect and enforce.',
         board: {
           title: 'Four parenting styles',
           lines: [
@@ -303,7 +303,7 @@ export const LESSONS = [
     ],
     recap: [
       'Attachment grows from responsive comfort, not just feeding. Ainsworth found secure, avoidant, ambivalent and disorganized patterns.',
-      'Baumrind\'s styles combine warmth and control. Authoritative is warm and firm.',
+      'The four parenting styles combine warmth and control. Authoritative is warm and firm.',
       'Piaget describes stages of thinking; Vygotsky stresses learning with help, called scaffolding.',
     ],
     words: [
@@ -616,7 +616,7 @@ export const LESSONS = [
             { name: 'At least 30 words', words: [30, null] },
             { name: 'Says you are sorry', uses: 'sorry' },
             { name: 'Offers a specific help', uses: 'bring|call|come|drive|stop by|sit with|listen|dinner|walk|errand' },
-            { name: 'No cliches', lacks: 'at least|everything happens for a reason|time heals|move on|in a better place|he would want you' },
+            { name: 'No cliches', lacks: 'at least (he|she|they|it|you)|everything happens for a reason|time heals|move on|in a better place|would want you' },
           ],
           hints: [
             'Start plainly: "I am so sorry about your dad." Do not look for a silver lining.',
@@ -624,7 +624,7 @@ export const LESSONS = [
           ],
           solution: 'I am so sorry about your dad. I do not have the right words, but I am here. I would like to bring dinner on Thursday, and I can sit with you or just listen. You do not have to answer; I will check in again next week.',
           review: 'The professor looks for a plain condolence, no cliche or silver lining, one specific, doable offer, and no pressure on the friend to reply.',
-          after: 'Plain, specific and patient. That is what most grieving people say helped.',
+          after: 'Plain, specific and patient. That kind of support tends to help more than advice does.',
         },
       },
       {
@@ -636,7 +636,7 @@ export const LESSONS = [
     ],
     recap: [
       'Body and fluid ability slow gradually, while crystallized knowledge holds or grows. Dementia is not normal aging.',
-      'Erikson\'s adult tasks are intimacy, generativity and integrity. Close relationships best predict a good late life.',
+      'Erikson\'s adult tasks are intimacy, generativity and integrity. Close relationships are among the best predictors of a good late life.',
       'Grief has no fixed stages. It comes in waves, most people cope, and specific, steady support helps.',
     ],
     words: [

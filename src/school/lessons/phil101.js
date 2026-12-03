@@ -144,7 +144,7 @@ export const LESSONS = [
           tests: [
             { name: 'At least 25 words', words: [25, null] },
             { name: 'A conclusion marked with Therefore, So or Thus', uses: '\\b(therefore|so|thus|hence)\\b', flags: 'i' },
-            { name: 'Gives a reason with because, since or as a premise', uses: '\\b(because|since|given that|first|second)\\b', flags: 'i' },
+            { name: 'Gives a reason (because, since, given that, first, second)', uses: '\\b(because|since|given that|first|second)\\b', flags: 'i' },
             { name: 'At least three sentences', sentences: [3, null] },
           ],
           hints: [
@@ -248,8 +248,8 @@ export const LESSONS = [
             },
             {
               do: 'Look for what survives',
-              ask: 'Suppose a demon is deceiving you about everything. What must still be true?',
-              replies: ['That the table is real', 'That you exist, since someone is being deceived', 'That the demon exists'],
+              ask: 'Suppose a demon is deceiving you about everything. What can you still be sure of?',
+              replies: ['That the table in front of you is real', 'That you exist, since someone is being deceived', 'That 2 + 3 = 5'],
               right: 1,
               why: 'To be deceived, there must be someone being deceived. Even in doubt, you are thinking. Descartes: “I think, therefore I am.” That one claim survives every doubt.',
             },
@@ -487,7 +487,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last stop in the course’s first loop: two questions everyone meets sooner or later. Am I free? And what is all this for?',
+        say: 'Last stop in this course: two questions everyone meets sooner or later. Am I free? And what is all this for?',
         board: {
           title: 'Lesson 4: Freedom and Meaning',
           lines: [
@@ -512,6 +512,7 @@ export const LESSONS = [
       },
       { say: 'Three answers. Hard determinists say all is determined, so free will is an illusion. Libertarians say we are free, so choices are not determined.' },
       { say: 'The third group, compatibilists, includes many philosophers. They say free will and determinism can both be true, given what “free” means.' },
+      { say: 'Careful: “libertarian” here is about free will, not about the political party. The two ideas are unrelated.' },
       {
         say: 'Compatibilism changes the question. Free does not mean uncaused. It means caused in the right way: by your own reasons and desires, without force.',
         board: {

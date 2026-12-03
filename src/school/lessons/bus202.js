@@ -124,14 +124,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sales of goods, like machines or inventory, fall under the Uniform Commercial Code, the UCC. Every state has adopted it, in some form.' },
+      { say: 'Sales of goods, like machines or inventory, fall under the Uniform Commercial Code, the UCC. Nearly every state has adopted its sales rules.' },
       { say: 'A signed contract can still fail. Fraud, duress (a threat), or a serious mistake can let the harmed side cancel it.' },
       {
         say: 'When a contract is broken, the usual remedy is money. The court tries to put the injured side where the contract would have left it.',
         board: {
           title: 'Remedies for breach',
           lines: [
-            'Expectation damages: the profit the deal would have paid',
+            'Expectation damages: the benefit of the bargain',
             '  = price − the costs you did not have to spend',
             'Specific performance: a court orders the deed done',
             '  (rare; mostly for land and unique goods)',
@@ -183,7 +183,7 @@ export const LESSONS = [
       { term: 'consideration', means: 'the value each side gives in a bargained-for exchange' },
       { term: 'capacity', means: 'the legal ability to make a contract; a minor can usually cancel' },
       { term: 'statute of frauds', means: 'the rule that certain contracts must be in a signed writing' },
-      { term: 'UCC', means: 'the Uniform Commercial Code, the law of sales of goods, adopted in every state' },
+      { term: 'UCC', means: 'the Uniform Commercial Code, the law of sales of goods, adopted in nearly every state' },
       { term: 'breach', means: 'breaking a contract by failing to do what it promised' },
       { term: 'expectation damages', means: 'money that puts the injured side where the contract would have left it' },
     ],
@@ -333,10 +333,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A clerk at a hardware store, dressed in its apron, tells you a $400 tool is $40 “by mistake of the system.” You buy it. Which idea is in play?',
+          ask: 'A clerk in a store apron promises you $20 off a $400 tool. He had no power to discount. You rely on it. Which idea decides if the store is bound?',
           replies: ['Veil piercing', 'The statute of frauds', 'Apparent authority', 'Expectation damages'],
           right: 2,
-          why: 'The clerk’s apron makes it reasonable to think he speaks for the store. Whether the store is bound is a close call, but apparent authority is the question.',
+          why: 'The apron makes it reasonable to think he speaks for the store. A small discount is the kind of thing a clerk might offer, so apparent authority is the question.',
         },
       },
       {
@@ -427,7 +427,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Copyright starts the moment you put your work in a fixed form, like writing it down. No registration is needed to own it, though it helps in court.' },
+      { say: 'Copyright starts the moment you put your work in a fixed form, like writing it down. No registration is needed to own it.' },
+      { say: 'But a U.S. work must be registered before its owner can sue over a copy. Registering early also helps with damages.' },
       { say: 'Copyright protects expression, not ideas. For works by an individual, it lasts for the author’s life plus 70 years in the U.S.' },
       { say: 'A work made for hire is different. If an employee makes it as part of the job, the employer owns the copyright, not the employee.' },
       { say: 'A utility patent covers a new, useful and non-obvious invention. It lasts 20 years from filing, and you must apply to the patent office.' },
@@ -444,7 +445,7 @@ export const LESSONS = [
               ask: 'A baker writes a cookbook with her own recipes’ instructions and photos. What protects the book as a work?',
               replies: ['Copyright', 'A patent', 'A trademark'],
               right: 0,
-              why: 'The text and photos are creative expression, so they are copyrighted the moment they are fixed. A bare list of ingredients is thinly protected.',
+              why: 'The text and photos are creative expression, so they are copyrighted the moment they are fixed. A bare list of ingredients is not protected by copyright.',
             },
             {
               do: 'Pick up the swoosh',
@@ -717,7 +718,7 @@ export const LESSONS = [
     recap: [
       'The law is a minimum. Ethics asks what you owe to the people your choice affects.',
       'Look through outcomes, duties and character, and use the six steps: facts, people, options, tests, decide, review.',
-      'Pressure, opportunity and rationalization lead good people wrong. Decide before the pressure arrives.',
+      'Pressure, opportunity and rationalization together lead good people wrong. Remove one side and the wrong choice gets harder.',
     ],
     words: [
       { term: 'ethics', means: 'thinking about what we owe one another, beyond what the law demands' },

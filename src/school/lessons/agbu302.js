@@ -63,7 +63,7 @@ export const LESSONS = [
         board: {
           title: 'A futures contract (corn)',
           lines: [
-            'Standard: 5,000 bushels, one grade, a delivery month',
+            'Standard: 5,000 bushels, a set grade, a delivery month',
             'Corn months: Mar, May, Jul, Sep, Dec',
             'Traded on an exchange (the Chicago Board of Trade)',
             'A clearinghouse stands behind both sides',
@@ -140,7 +140,7 @@ export const LESSONS = [
           answer: -0.65,
           tolerance: 0.005,
           unit: 'dollars',
-          accept: ['-65', '-65 cents', '65 under'],
+          accept: ['-65', '-65 cents', '-65¢', '65 under', '65 cents under', '65¢ under', '0.65 under'],
           hints: [
             'Basis = cash − futures.',
             '11.20 − 11.85 = −0.65.',
@@ -555,7 +555,7 @@ export const LESSONS = [
         lab: {
           title: 'Choosing a contract',
           at: 1,
-          intro: 'Come to the price board. It is October, and the elevator has put three offers up. Read each as a marketer would.',
+          intro: 'Come to the price board. It is October, and the elevator has put two offers up. Read each as a marketer would.',
           steps: [
             {
               do: 'Read the forward contract',
@@ -746,11 +746,11 @@ export const LESSONS = [
               do: 'Question the labor line',
               ask: 'A friend says leave out the labor because it is your own time. What happens?',
               replies: [
-                'The price is too low: you would work for nothing',
                 'The price is just right',
+                'The price is too low: you would work for nothing',
                 'Customers would pay more',
               ],
-              right: 0,
+              right: 1,
               why: 'Your time has value. Leave it out and you can look profitable while paying yourself nothing, which is how small direct sellers fail.',
             },
             {

@@ -144,6 +144,7 @@ export const LESSONS = [
       },
       { say: 'Ratios are clues: 3:1 suggests one gene, 9:3:3:1 two genes, 9:3:4 epistasis, and 1:2:1 incomplete dominance.' },
       { say: 'Many traits are polygenic: dozens of genes each add a little. Height and skin color work that way and show a smooth bell curve.' },
+      { say: 'Environment matters too. Identical twins share their genes, but not their fingerprints, and not always their illnesses.' },
       {
         say: 'Last, sex linkage. Girls carry genes on the X in pairs, boys singly. A son with a recessive X allele has no second X to cover it.',
         board: {
@@ -156,8 +157,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Environment matters too. Identical twins share their genes, but not their fingerprints, and not always their illnesses.' },
-      { say: 'This is why color blindness, about 1 man in 12, is much rarer in women, about 1 in 200. A woman needs two copies. A man needs one.' },
+      { say: 'This is why red-green color blindness, about 1 man in 12 but 1 woman in 200 in some groups, is rarer in women. She needs two copies; he needs one.' },
       {
         check: {
           ask: 'A color-blind man (XᶜY) has children with a woman who is not a carrier (XX). What is true of their children?',
@@ -192,7 +192,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Solve five two-gene problems with the product rule',
-      how: 'Without drawing a 16-box square, find these, using the product rule, for AaBb × AaBb: A_B_ (9/16), A_bb (3/16), aaB_ (3/16), aabb (1/16), and the chance of a child with exactly one dominant trait (6/16). Then do Labrador BbEe × bbEe: find the fraction yellow (1/4) and chocolate (1/4 × 3/4 = 3/16). Check your answers in the brackets.',
+      how: 'Without drawing a 16-box square, find these, using the product rule, for AaBb × AaBb: A_B_ (9/16), A_bb (3/16), aaB_ (3/16), aabb (1/16), and the chance of a child with exactly one dominant trait (6/16). Then do Labrador BbEe × bbEe: find the fraction yellow (1/4) and chocolate (1/2 × 3/4 = 3/8). Check your answers in the brackets.',
     },
   },
 
@@ -459,7 +459,7 @@ export const LESSONS = [
               why: 'Losing one base shifts the reading frame, so every codon after it is read wrong. That is a frameshift, and it usually ruins the protein.',
             },
           ],
-          record: 'In your own words: why did the same kind of change, one base, do so little in one case and so much in another?',
+          record: 'In your own words: how can one changed letter in a gene end up changing the shape of a whole cell?',
           after: 'Carriers with one copy of the sickle allele are partly protected from malaria. That is why the allele stayed common in some places.',
         },
       },
@@ -478,7 +478,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Where do mutations come from? Copying errors, and damage. DNA polymerase proofreads, so its final error rate is roughly one in a billion bases.',
+        say: 'Where do mutations come from? Copying errors and damage. Proofreading and repair cut the final copying error rate to about one in a billion bases.',
         board: {
           title: 'Damage and repair',
           lines: [
@@ -490,8 +490,8 @@ export const LESSONS = [
         },
       },
       { say: 'Repair is why you are not covered in mutations. People who inherit broken repair genes, such as BRCA1 or BRCA2, face a much higher cancer risk.' },
-      { say: 'You were born with dozens of new mutations that neither parent had. Almost all fall in DNA that does nothing, so you never notice them.' },
-      { say: 'One more distinction. A mutation in a skin cell is somatic and ends with that person. Only a mutation in an egg or sperm cell can be inherited.' },
+      { say: 'You were born with dozens of new mutations that neither parent had. Almost all fall where a change makes no difference, so you never notice them.' },
+      { say: 'One more distinction. A mutation in a skin cell is somatic and ends with that person. Only a germline one, in an egg or sperm cell, is inherited.' },
       {
         say: 'Now expression. Every cell has all your genes. A cell makes only some of them, and the switch is usually at transcription.',
         board: {
@@ -627,7 +627,7 @@ export const LESSONS = [
             },
             {
               do: 'Compare the suspects',
-              see: 'Suspect 1 has bands at 750 and 250. Suspect 2 has bands at 500 and 250. Each lane is DNA cut at the same site and spread by size.',
+              see: 'Suspect 1 has bands at 750 and 250. Suspect 2 has bands at 500 and 250. Each sample was cut with the same restriction enzyme, a molecular scissors that cuts at one set sequence.',
             },
             {
               do: 'Decide who matches the scene',
@@ -651,12 +651,12 @@ export const LESSONS = [
           lines: [
             'Human genome: about 3.1 billion base pairs',
             'About 20,000 protein-coding genes, 1–2% of the DNA',
-            'First draft 2003 cost billions of dollars',
+            'Project declared done in 2003, at about $3 billion',
             'Now: well under $1,000 and a day or two',
           ],
         },
       },
-      { say: 'The Human Genome Project finished its first version in 2003. A truly gap-free human genome was only finished in 2022.' },
+      { say: 'The Human Genome Project announced its work done in 2003, with gaps left. A truly gap-free human genome was only finished in 2022.' },
       {
         check: {
           ask: 'A PCR with a very short extension step makes only short, partial copies. Which cycle step failed to finish its job?',

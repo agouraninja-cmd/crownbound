@@ -146,7 +146,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Off the pier',
+          title: 'Off the bridge',
           prompt: 'A stone is thrown horizontally at 12 m/s from a bridge 45 m above the water. How far from the bridge, horizontally, does it land? Use g = 9.81 m/s².',
           answer: 36.3,
           tolerance: 0.3,

@@ -54,7 +54,7 @@ for (const s of campus.spots) {
   let ok = false;
   for (let k = 0; k < 24 && !ok; k++) {
     const a = (k / 24) * Math.PI * 2;
-    for (const d of [0, 0.4, 0.8, 1.2]) {
+    for (const d of [0, 0.15, 0.3, 0.4, 0.8, 1.2]) {
       if (d > s.radius * 0.9) break;
       const p = { x: s.x + Math.sin(a) * d, z: s.z + Math.cos(a) * d, y: s.y ?? 0 };
       const q = { ...p };
@@ -335,7 +335,7 @@ void through;
 // walks it (pushed out of colliders, no rise of more than a stair's tread), on every storey.
 {
   const t2 = Date.now();
-  const STEP = 0.6;
+  const STEP = Number(process.env.FLOOD_STEP) || 0.3; // fine enough for the aisle between two columns of desks (0.8 wide)
   const CELL = 4;
   const grid = new Map();
   for (const c of campus.colliders) {

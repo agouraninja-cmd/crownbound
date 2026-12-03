@@ -60,7 +60,7 @@ export function tableOn(g, { w = 1.4, d = 0.7, h = 0.76, x = 0, z = 0, top = K.w
     add(g, cyl(0.24, 0.28, 0.04, 6), legs, { x, y: 0.02, z });
   } else {
     add(g, box(w, 0.05, d), top, { x, y: h - 0.025, z });
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, box(0.05, h - 0.05, 0.05), legs, { x: x + sx * (w / 2 - 0.06), y: (h - 0.05) / 2, z: z + sz * (d / 2 - 0.06), shadow: false });
+    for (const sx of [-1, 1]) add(g, box(0.05, h - 0.05, d - 0.1), legs, { x: x + sx * (w / 2 - 0.06), y: (h - 0.05) / 2, z, shadow: false }); // trestle ends
   }
   return h;
 }
@@ -75,7 +75,7 @@ export function counterOn(g, { w = 1.6, d = 0.55, h = 1.0, x = 0, z = 0, body = 
 export function chairAt(g, x, z, ry = 0, color = K.wood) {
   const c = new THREE.Group();
   add(c, box(0.42, 0.05, 0.42), color, { y: 0.45 });
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(c, box(0.04, 0.45, 0.04), tone(color, 0.8), { x: sx * 0.18, y: 0.225, z: sz * 0.18, shadow: false });
+  for (const sx of [-1, 1]) add(c, box(0.04, 0.45, 0.38), tone(color, 0.8), { x: sx * 0.18, y: 0.225, shadow: false });
   add(c, box(0.42, 0.45, 0.04), color, { y: 0.7, z: -0.19 });
   c.position.set(x, 0, z);
   c.rotation.y = ry;
@@ -86,20 +86,24 @@ export function stoolAt(g, x, z, h = 0.62, color = K.woodDark) {
   add(g, cyl(0.04, 0.06, h - 0.05, 5), K.iron, { x, y: (h - 0.05) / 2, z, shadow: false });
 }
 export function cupAt(g, x, y, z, color = K.white, r = 0.035, h = 0.06) {
-  add(g, cyl(r, r * 0.8, h, 6), color, { x, y: y + h / 2, z, shadow: false });
+  add(g, cyl(r, r * 0.8, h, 5), color, { x, y: y + h / 2, z, shadow: false });
 }
 export function plateAt(g, x, y, z, color = K.white, r = 0.11) {
-  add(g, cyl(r, r * 0.8, 0.02, 6), color, { x, y: y + 0.01, z, shadow: false });
+  add(g, cyl(r, r * 0.8, 0.02, 5), color, { x, y: y + 0.01, z, shadow: false });
 }
 export function bottleAt(g, x, y, z, color = K.bottle, h = 0.3) {
-  add(g, cyl(0.04, 0.045, h * 0.7, 6), color, { x, y: y + h * 0.35, z, shadow: false });
-  add(g, cyl(0.015, 0.03, h * 0.3, 5), color, { x, y: y + h * 0.85, z, shadow: false });
+  add(g, cyl(0.04, 0.045, h * 0.7, 5), color, { x, y: y + h * 0.35, z, shadow: false });
+  add(g, cyl(0.015, 0.03, h * 0.3, 4), color, { x, y: y + h * 0.85, z, shadow: false });
 }
 // a heap of fruit (or anything round) in a shallow crate tilted toward the buyer
 export function crateOf(g, rng, { x = 0, y = 0.8, z = 0, w = 0.5, d = 0.36, color = K.orange, r = 0.055, n = 7, tilt = 0.25, wood = K.woodPale } = {}) {
   const c = new THREE.Group();
   add(c, box(w, 0.1, d), wood);
-  for (let k = 0; k < n; k++) add(c, fruitGeo(r * (0.85 + rng() * 0.3)), tone(color, 0.9 + rng() * 0.2), { x: (rng() - 0.5) * (w - 2 * r), y: 0.07 + r * 0.6 + (k > n * 0.6 ? r : 0), z: (rng() - 0.5) * (d - 2 * r), shadow: false });
+  // the heap: one low mound of the fruit's colour, and a few whole ones on top of it
+  const heap = mesh(fruitGeo(0.5), tone(color, 0.85), { y: 0.07 + r * 0.5, shadow: false });
+  heap.scale.set((w - r) * 0.95, r * 2.2, (d - r) * 0.95);
+  c.add(heap);
+  for (let k = 0; k < Math.min(n, 4); k++) add(c, fruitGeo(r * (0.85 + rng() * 0.3)), tone(color, 0.9 + rng() * 0.2), { x: (rng() - 0.5) * (w - 3 * r), y: 0.07 + r * 1.6, z: (rng() - 0.5) * (d - 3 * r), shadow: false });
   c.position.set(x, y + 0.05, z);
   c.rotation.x = tilt;
   g.add(c);
@@ -110,7 +114,7 @@ export function papersOn(g, rng, { x = 0, y = 1.0, z = 0, w = 1.4, n = 6, tilt =
   for (let k = 0; k < n; k++) {
     const c = colors[Math.floor(rng() * colors.length)];
     add(g, box(pw - 0.03, h, 0.012), c, { x: x - w / 2 + pw * (k + 0.5), y, z, rx: tilt, shadow: false });
-    if (c === K.paper) add(g, box(pw - 0.08, 0.04, 0.005), K.ink, { x: x - w / 2 + pw * (k + 0.5), y: y + h * 0.3, z: z + 0.01, rx: tilt, shadow: false }); // its headline
+    if (c === K.paper && k % 2 === 0) add(g, box(pw - 0.08, 0.04, 0.005), K.ink, { x: x - w / 2 + pw * (k + 0.5), y: y + h * 0.3, z: z + 0.01, rx: tilt, shadow: false }); // its headline
   }
 }
 // a flat sheet on the wall or on a stand: a map, a poster, a menu (front toward +z)
@@ -144,7 +148,7 @@ export function bookShelf(g, rng, { w = 1.4, h = 1.8, x = 0, z = 0, rows = 4, co
     const y = 0.12 + (r * (h - 0.2)) / rows;
     let bx = x - w / 2 + 0.06;
     while (bx < x + w / 2 - 0.12) {
-      const bw = 0.12 + rng() * 0.16;
+      const bw = 0.24 + rng() * 0.26; // a run of books of one colour
       const bh = 0.24 + rng() * 0.12;
       add(g, box(Math.min(bw, x + w / 2 - 0.06 - bx), bh, 0.22), spines[Math.floor(rng() * spines.length)], { x: bx + bw / 2, y: y + bh / 2, z: z + 0.2, shadow: false });
       bx += bw + 0.01;
@@ -192,7 +196,7 @@ function produceStall(rng, { produce = [K.orange, K.tomato, K.pepperG], awning =
   }
   // the awning: two posts at the back, a striped canvas sloping out over the crates
   for (const s of [-1, 1]) add(g, box(0.05, 2.1, 0.05), K.woodDark, { x: s * 0.8, y: 1.05, z: -0.45 });
-  for (let k = 0; k < 6; k++) add(g, box(0.29, 0.02, 0.95), awning[k % 2], { x: -0.72 + k * 0.29, y: 2.0, z: 0.0, rx: 0.28 });
+  for (let k = 0; k < 4; k++) add(g, box(0.435, 0.02, 0.95), awning[k % 2], { x: -0.6525 + k * 0.435, y: 2.0, z: 0.0, rx: 0.28 });
   if (extra) extra(g, h);
   return g;
 }
@@ -261,7 +265,7 @@ function writingDesk(rng, { h = 0.72, top = K.woodDark, sheets = 4, sheet = K.pa
   for (let k = 0; k < sheets; k++) {
     const x = -0.5 + k * 0.33;
     add(g, box(0.24, 0.004, 0.32), sheet, { x, y: y + 0.003, z: 0.05, ry: (rng() - 0.5) * 0.15, shadow: false });
-    if (grid) for (let q = 0; q < 3; q++) add(g, box(0.2, 0.004, 0.006), 0xc0302a, { x, y: y + 0.006, z: -0.05 + q * 0.1, shadow: false });
+    if (grid) add(g, box(0.2, 0.004, 0.006), 0xc0302a, { x, y: y + 0.006, z: 0.05, shadow: false });
   }
   if (fill) fill(g, y);
   return g;
@@ -295,11 +299,11 @@ const bread = (g, y, rng, { n = 6, color = K.bread, long = true, x0 = -0.65, x1 
   for (let k = 0; k < n; k++) {
     const x = x0 + ((x1 - x0) * (k + 0.5)) / n;
     if (long) add(g, cyl(0.04, 0.04, 0.45, 6), tone(color, 0.9 + rng() * 0.2), { x, y: y + 0.04, z, rx: HALF, ry: (rng() - 0.5) * 0.3, shadow: false });
-    else add(g, ball(0.08, 6, 4), tone(color, 0.9 + rng() * 0.2), { x, y: y + 0.05, z, shadow: false });
+    else add(g, ball(0.08), tone(color, 0.9 + rng() * 0.2), { x, y: y + 0.05, z, shadow: false });
   }
 };
 const loavesOnShelves = (g, rng, color, ys = [1.3, 1.72]) => {
-  for (const y of ys) for (let k = 0; k < 6; k++) add(g, ball(0.1, 6, 4), tone(color, 0.85 + rng() * 0.3), { x: -0.62 + k * 0.25, y: y + 0.06, z: -0.42, shadow: false });
+  for (const y of ys) for (let k = 0; k < 6; k++) add(g, ball(0.1), tone(color, 0.85 + rng() * 0.3), { x: -0.62 + k * 0.25, y: y + 0.06, z: -0.42, shadow: false });
 };
 const pretzel = (g, x, y, z) => add(g, new THREE.TorusGeometry(0.07, 0.022, 4, 8), K.crust, { x, y: y + 0.03, z, rx: -HALF + 0.2, shadow: false });
 
@@ -659,7 +663,7 @@ export const ROOMS = {
       const g = lowTable(rng, {
         top: K.woodDark, w: 0.75, d: 0.55, h: 0.3,
         fill(gg, y) {
-          add(gg, ball(0.08, 6, 4), 0x4a5a4a, { x: 0.15, y: y + 0.07, z: 0.05 }); // the iron pot
+          add(gg, ball(0.08), 0x4a5a4a, { x: 0.15, y: y + 0.07, z: 0.05 }); // the iron pot
           for (let k = 0; k < 3; k++) cupAt(gg, -0.05 + k * 0.15, y, 0.22, 0xd8d0b8, 0.035, 0.05);
         },
       });
@@ -1028,7 +1032,7 @@ export const ROOMS = {
       add(g, box(1.7, 0.35, 0.75), 0x3a7a5a, { y: 2.22, z: -0.2 });
       add(g, box(1.85, 0.08, 0.9), 0x2a5a40, { y: 2.43, z: -0.18 });
       add(g, box(1.12, 0.05, 0.4), K.woodPale, { y: 1.02, z: 0.08 }); // the window's sill
-      for (let k = 0; k < 4; k++) add(g, ball(0.08, 6, 4), K.rye, { x: -0.45 + k * 0.14, y: 1.1, z: 0.05, shadow: false });
+      for (let k = 0; k < 4; k++) add(g, ball(0.08), K.rye, { x: -0.45 + k * 0.14, y: 1.1, z: 0.05, shadow: false });
       for (let k = 0; k < 5; k++) {
         add(g, cyl(0.06, 0.06, 0.16, 7), k % 2 ? 0x8aa03a : 0xe0a020, { x: -0.45 + k * 0.22, y: 1.5, z: -0.35 }); // pickles and honey
         add(g, cyl(0.062, 0.062, 0.03, 7), K.brass, { x: -0.45 + k * 0.22, y: 1.6, z: -0.35, shadow: false });
@@ -1060,7 +1064,7 @@ export const ROOMS = {
       add(g, cyl(0.1, 0.13, 0.08, 7), K.brass, { x: -0.2, y: h + 0.04 });
       add(g, cyl(0.16, 0.12, 0.34, 7), K.brass, { x: -0.2, y: h + 0.25 });
       add(g, cyl(0.08, 0.14, 0.06, 7), K.brass, { x: -0.2, y: h + 0.45 });
-      add(g, ball(0.08, 6, 4), 0xe8e0d0, { x: -0.2, y: h + 0.55 });
+      add(g, ball(0.08), 0xe8e0d0, { x: -0.2, y: h + 0.55 });
       add(g, box(0.06, 0.03, 0.08), K.brass, { x: -0.2, y: h + 0.18, z: 0.17 }); // its tap
       for (const s of [-1, 1]) add(g, box(0.08, 0.03, 0.03), K.woodDark, { x: -0.2 + s * 0.19, y: h + 0.35 });
       for (let k = 0; k < 4; k++) {
@@ -1126,7 +1130,9 @@ function tileFloor(R, colors) {
   const t = new THREE.Group();
   const n = 5;
   const m = 8;
-  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) add(t, box(0.42, 0.01, 0.42), colors[(i + j) % colors.length], { x: (i - (n - 1) / 2) * 0.44, y: 0.006, z: (j - (m - 1) / 2) * 0.44, shadow: false });
+  // a ground of the plain tile, the coloured ones set in it every other place
+  add(t, box(n * 0.44, 0.01, m * 0.44), colors[1], { y: 0.005, shadow: false });
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if ((i + j) % 2 === 0 && (i * 3 + j) % 4 < 2) add(t, box(0.42, 0.006, 0.42), colors[(i + j) % colors.length], { x: (i - (n - 1) / 2) * 0.44, y: 0.012, z: (j - (m - 1) / 2) * 0.44, shadow: false });
   R.add(t, R.W - 1.4, 5.8, 0, 'front');
 }
 

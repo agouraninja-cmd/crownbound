@@ -86,14 +86,6 @@ const HOUSE_COLORS = {
 export function buildPeak({ clock = () => new Date() } = {}) {
   const P = createPeak({ id: 'languages', clock, bridge: 'stone' });
   const rng = P.rng;
-  if (globalThis.__TRI) {
-    const T = globalThis.__TRI;
-    const cnt = (o) => { let n = 0; o.traverse((m) => { if (m.isMesh && m.geometry) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3; }); return n; };
-    const gadd = P.g.add.bind(P.g);
-    P.g.add = (o) => { T[T.cur] = (T[T.cur] || 0) + cnt(o); const st = new Error().stack.split('\n').slice(2, 5).map((l) => (l.match(/:(\d+):\d+\)?$/) || [])[1]).join('/'); const key = 'g:' + (o.name || o.userData?.kind || st); T[key] = (T[key] || 0) + cnt(o); return gadd(o); };
-    const put = P.put.bind(P);
-    P.put = (prop, o) => { const n = cnt(prop); T['put:' + (prop.name || prop.userData?.kind || '?')] = (T['put:' + (prop.name || prop.userData?.kind || '?')] || 0) + n; T[T.cur] = (T[T.cur] || 0) + n; return put(prop, o); };
-  }
   const Y = (x, z) => P.groundAt(x, z);
   // a static group of my own, stood in the world (the chunk bakes it)
   const stand = (g, x, z, ry = 0, y = null) => {
@@ -169,7 +161,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
     // dark timber under a gray tile roof of deep eaves, a veranda of posts
     japanese: { roof: 'pagoda', arcade: 'post', windows: 'square', palette: { wall: 0x5a4030, wallLight: 0xe8e0cc, wallDark: 0x3a281c, roof: 0x5a5e64, roofDark: 0x3e4248, wood: 0x3a281c } },
     // red columns, green tiles, upturned eaves
-    chinese: { roof: 'pagoda', arcade: 'column', windows: 'round', palette: { wall: 0xb8322e, wallLight: 0xe8d8b0, wallDark: 0x8a2420, roof: JADE, roofDark: 0x2c5a40, wood: RED } },
+    chinese: { roof: 'pagoda', arcade: 'column', windows: 'square', palette: { wall: 0xb8322e, wallLight: 0xe8d8b0, wallDark: 0x8a2420, roof: JADE, roofDark: 0x2c5a40, wood: RED } },
     // a hanok: wooden posts, white paper walls, a heavy gray roof whose corners are turned up below (koreanCorners)
     korean: { roof: 'hip', arcade: 'post', windows: 'square', palette: { wall: 0xf0ebe0, wallLight: 0xfaf6ee, wallDark: 0x7a5534, roof: 0x5a5e64, roofDark: 0x3e4248, wood: 0x7a5534 } },
     // red sandstone trimmed with white marble, scalloped arches, a white dome; its kiosks are built below
@@ -238,7 +230,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
     P.put(PR.flagPole({ h: 6.2, w: 1.3, pattern: k % 2 ? 'band' : 'pennant', colors: [c1, c2, c1], color: 0xd8d0c0, stone: STONE }), { x: Math.sin(a) * 7.6, z: -12 + Math.cos(a) * 7.6, ry: a + HALF });
   });
   // a mosaic ring in the paving round the pool
-  stand(mosaicRing(5.0, 6.2, 22), 0, -12);
+  stand(mosaicRing(5.0, 6.2, 16), 0, -12);
   for (const [x, z, ry] of [[-9.6, -12, HALF], [9.6, -12, -HALF], [-4.2, -21.8, 0.4], [4.2, -21.8, -0.4]]) P.put(PR.bench({ len: 1.8, back: true, stone: true }), { x, z, ry });
 
   // the Word Line under the great oak of the west lawn: words of the world's languages hung on tags
@@ -247,7 +239,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.block([-27.6, -20.4, -11.75, -11.25], { y1: 2.4 });
   P.exhibit({ x: -24, z: -9.8, label: 'the Word Line', title: 'Borrowed Words', text: 'Every language borrows. English took "algebra" from Arabic, "tycoon" from Japanese, "pajamas" from Hindi and Urdu, "kindergarten" from German, "cookie" from Dutch and "ketchup" from a southern Chinese language. Each tag on this line is a word one language lent another.' });
   for (const [x, z, ry] of [[-30.5, -14, HALF], [-21, -21.5, 0.6], [-31, -22, -0.7]]) P.put(PR.bench({ len: 1.6, back: true, color: K.wood }), { x, z, ry });
-  for (const [x, z] of [[-34, -27.5], [-17, -27.5], [-34, -4]]) P.put(PR.flowerBed({ w: 3, d: 1.2, n: 9, blooms: [0xe0679a, 0xf2c94a, 0xf4efe2, MARIGOLD] }), { x, z });
+  for (const [x, z] of [[-34, -27.5], [-17, -27.5]]) P.put(PR.flowerBed({ w: 3, d: 1.2, n: 9, blooms: [0xe0679a, 0xf2c94a, 0xf4efe2, MARIGOLD] }), { x, z });
 
   // the Rosetta Stone and the recitation circle on the east lawn
   stand(rosetta(), 24, -8.5, Math.PI);
@@ -258,7 +250,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   for (const [sx, sz] of circle.solids) P.solid(26 + sx, -21 + sz, 0.42, { y1: 0.5 });
   P.solid(26, -24.2, 0.45, { y1: 1.4 });
   P.exhibit({ x: 26, z: -19.6, label: 'the recitation circle', title: 'The Recitation Circle', text: 'Students stand at the lectern and say a poem aloud in the language they are learning, while the others listen from the steps. Saying words out loud, not just reading them, is one of the surest ways to remember them: learners recall more of what they have spoken than of what they have only read.' });
-  for (const [x, z] of [[34, -27.5], [34, -3.5]]) P.put(PR.flowerBed({ w: 3, d: 1.2, n: 9, blooms: [0xb86ad0, 0xf4efe2, 0xe0679a] }), { x, z });
+  for (const [x, z] of [[34, -27.5]]) P.put(PR.flowerBed({ w: 3, d: 1.2, n: 9, blooms: [0xb86ad0, 0xf4efe2, 0xe0679a] }), { x, z });
   P.put(PR.tree({ kind: 'maple', rng, h: 6.2 }), { x: 16.5, z: -16 });
 
   // the bookcase under an awning against the north terrace's wall
@@ -273,13 +265,13 @@ export function buildPeak({ clock = () => new Date() } = {}) {
     P.put(PR.planter({ w: 1.0, d: 1.0, h: 0.5, plant: null, color: STONE }), { x, z });
     P.put(PR.tree({ kind: 'cypress', rng, h: 5.5 }), { x, z, y: 0.5, solid: false });
   }
-  for (const [x, z] of [[-4.6, 9], [4.6, -20], [-4.6, -20], [-36, -3], [36, -3]]) lamp(P, x, z);
+  for (const [x, z] of [[-4.6, 9], [4.6, -20], [-4.6, -20]]) lamp(P, x, z);
 
   // the Italian House's piazza: its fountain
   P.put(PR.fountain({ r: 1.7, tiers: 1, color: 0xd8c8a8 }), { x: -8.6, z: 12.6 });
   P.exhibit({ x: -8.6, z: 15.2, label: 'the piazza fountain', title: 'Coins in the Fountain', text: 'In Rome people toss a coin over their shoulder into the Trevi Fountain, which is said to bring them back to the city one day. About 3,000 euros are thrown in every single day; the city collects them and gives them to charity. Every Italian town has its piazza, and nearly every piazza has its fountain.' });
   for (const [x, z] of [[-11, 21]]) P.put(PR.tree({ kind: 'cypress', rng, h: 6.5 }), { x, z });
-  for (const [x, z] of [[-32, 4], [-32, 16], [-35.5, 10]]) P.put(PR.tree({ kind: 'cypress', rng, h: 6 + rng() * 1.5 }), { x, z });
+  for (const [x, z] of [[-32, 6], [-34, 15]]) P.put(PR.tree({ kind: 'cypress', rng, h: 6 + rng() * 1.5 }), { x, z });
 
   // the Jasmine Court's long still pool, myrtle hedges along it, a jet at each end
   stand(poolKerb(5, 10, 3, 17), 0, 0, 0, 0);
@@ -287,7 +279,6 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   for (const z of [6.6, 13.4]) P.put(PR.hedge({ len: 5.6, h: 0.9, w: 0.55, color: 0x3a6a34 }), { x: 10.75, z, ry: HALF });
   for (const z of [3.9, 16.1]) stand(jet(), 7.5, z, 0, -0.2);
   P.exhibit({ x: 2.6, z: 10, label: 'the long pool', title: 'Still Water', text: 'A long, still pool in a walled court, edged with myrtle, is copied from the Court of the Myrtles in the Alhambra, the palace in Granada. The water lies so flat that the arches stand twice, once in stone and once upside down in the pool. In dry country, water you could look at was a sign of wealth and calm.' });
-  P.put(PR.tree({ kind: 'orange', rng, h: 4.2 }), { x: 30, z: 20 });
   P.put(PR.tree({ kind: 'palm', rng, h: 7 }), { x: 33, z: 3 });
 
   // ==================================================================================
@@ -317,7 +308,6 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   }
   for (const z of [-44, -20]) P.put(PR.tree({ kind: 'maple', rng, h: 7.5, color: 0x6a8f3e }), { x: -44.6, z });
   P.exhibit({ x: -46.4, z: -28, label: 'the café terrace', title: 'The Café Terrace', text: 'A café terrace faces the street, so the chairs face outward: watching people go by is half the point. The oldest café in Paris, Le Procope, has been serving coffee for more than three hundred years. Order "un café" and you get a small, strong black coffee, not a big cup with milk.' });
-  P.person({ id: 'languages:waiter', role: 'worker', x: -49.8, z: -35.2, facing: HALF + 0.4, chore: 'wipe', look: { tunic: 0x1e1e22, apron: WHITE }, name: 'Gaston', title: 'the waiter', lines: ['Monsieur would like a table on the terrace? Of course. Everyone would.', 'Say "s’il vous plaît" and the coffee comes faster. That part is not in your book.'] });
 
   // the Spanish patio: low white walls, an arched gate toward the plaza, orange trees round a fountain
   const patio = spanishPatio();
@@ -342,7 +332,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.exhibit({ x: -46.4, z: 22, label: 'the wave pavement', title: 'Calçada', text: 'This black-and-white pavement is calçada. Paviors set every small cube of limestone and basalt by hand, tapping each one into a bed of sand. The wave pattern copies one laid in Lisbon’s Rossio square, which was copied again along the beach at Copacabana in Rio de Janeiro.' });
 
   // the olive grove behind the houses, and the west look-out
-  for (const [x, z] of [[-74, -46], [-79, -38], [-75, -21], [-74, 20], [-79, 30], [-60, 35]]) P.put(PR.tree({ kind: 'olive', rng, h: 4.5 + rng() * 1.2 }), { x, z });
+  for (const [x, z] of [[-74, -46], [-77, -24], [-74, 22], [-62, 35]]) P.put(PR.tree({ kind: 'olive', rng, h: 4.5 + rng() * 1.2 }), { x, z });
   for (const [x, z] of [[-44.6, -16.6], [-44.6, 4.6]]) lamp(P, x, z);
 
   // ==================================================================================
@@ -353,9 +343,8 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.solid(-24, -36, 2.0, { y1: 4.5 + 0.6 });
   P.exhibit({ x: -24, z: -32.6, label: 'the linden', title: 'The Linden', text: 'The linden, or lime tree, stood at the heart of many German villages: people met, danced and even held court under it. Berlin’s grand avenue, Unter den Linden, is named for the lindens along it. Its flowers make a sweet, calming tea.' });
   for (const [x, z] of [[-34, -32.5], [-14, -32.5]]) P.put(PR.flowerBed({ w: 3.2, d: 1.2, n: 9, blooms: [0xd8323a, 0xf4efe2] }), { x, z });
-  for (const [x, z] of [[-6, -66], [-1, -69.5], [4.5, -65.8], [10, -68.6]]) P.put(PR.tree({ kind: 'birch', rng, h: 7 + rng() * 2 }), { x, z });
+  for (const [x, z] of [[-5, -66.5], [1.5, -69.4], [7.5, -66]]) P.put(PR.tree({ kind: 'birch', rng, h: 7 + rng() * 2 }), { x, z });
   P.exhibit({ x: 0, z: -64.2, label: 'the birches', title: 'Letters on Birch Bark', text: 'Birch bark is tough and waterproof, and people once wrote on it. More than a thousand birch-bark letters dug up in Novgorod, some over 900 years old, show ordinary people writing to each other in Old Russian: shopping lists, love notes, a boy’s school exercises.' });
-  for (const [x, z] of [[-31, -67], [29, -67]]) P.put(PR.tree({ kind: 'pine', rng, h: 6.5 + rng() * 2 }), { x, z });
   for (const [x, z] of [[-10.5, -43.4], [10.5, -43.4]]) lamp(P, x, z);
 
   // the Chinese courtyard: a white wall with its moon gate on the west, lanterns, the lotus pond and its bridge
@@ -364,7 +353,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.block([8.8, 9.2, -47, -39.6], { y1: 4.5 + 2.8, sight: true });
   P.block([8.8, 9.2, -37.9, -30.5], { y1: 4.5 + 2.8, sight: true });
   stand(zigzag(), 0, 0, 0, 4.5);
-  for (const [x, z] of [[12, -44.5], [36.5, -44.5], [12, -31.6], [36.5, -31.6]]) {
+  for (const [x, z] of [[12, -44.5], [36.5, -31.6]]) {
     stand(lanternPost(), x, z);
     P.solid(x, z, 0.2, { y1: 4.5 + 2.4 });
   }
@@ -389,7 +378,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   stand(torii(), 46.5, -6, HALF);
   for (const z of [-7.85, -4.15]) P.solid(46.5, z, 0.3, { y1: 1.5 + 4 });
   P.exhibit({ x: 45, z: -9, label: 'the torii', title: 'The Torii', text: 'A torii marks the way into a sacred place: walking under it, you leave the everyday world behind. The Fushimi Inari shrine in Kyoto has about ten thousand of them, standing so close together up its mountain paths that they make tunnels of orange.' });
-  for (const [x, z] of [[47, -15.5], [47, 4.5], [44, -18.5]]) P.put(PR.tree({ kind: 'cherry', rng, h: 5 }), { x, z });
+  for (const [x, z] of [[47, -15.5], [47, 4.5]]) P.put(PR.tree({ kind: 'cherry', rng, h: 5 }), { x, z });
   stand(stoneLantern(), 49.6, -9.6);
   P.solid(49.6, -9.6, 0.45, { y1: 1.5 + 2 });
   // the raked garden behind the Sakura Pavilion, and the five-storey pagoda at its head
@@ -400,15 +389,11 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.block([77.1, 80.9, -19.3, -15.5], { y1: 1.5 + 12, sight: true });
   P.exhibit({ x: 75.4, z: -14.4, label: 'the pagoda', title: 'The Swaying Pagoda', text: 'Tall wooden pagodas have stood through earthquakes for more than a thousand years. A heavy central post, the shinbashira, hangs almost free inside, and each storey sways against the next like a snake, which soaks up the shaking. The builders of the Tokyo Skytree borrowed the idea.' });
   P.exhibit({ x: 76, z: -4, label: 'the raked garden', title: 'The Dry Garden', text: 'In a dry garden the raked gravel stands for water and the rocks for islands. Monks rake the lines fresh each morning as a quiet practice. The most famous, at Ryōan-ji in Kyoto, sets fifteen stones so that from any one spot on its veranda you can never see all fifteen at once.' });
-  P.person({ id: 'languages:raker', role: 'worker', x: 73.6, z: -8.4, facing: HALF, chore: 'sweep', name: 'Kenji', title: 'the gardener', lines: ['The rake leaves the lines. The lines leave the mind quiet.', 'In Japanese you can leave out "I" almost always. Here, I leave out talking.'] });
   // the stepwell before the Marigold Pavilion: stone steps down into it, garlands strung over it
   stand(stepwellDress(44, 50, 15, 29), 0, 0, 0, 1.5);
   for (const [x, z] of [[43.6, 14.6], [50.4, 14.6], [43.6, 29.4], [50.4, 29.4]]) P.solid(x, z, 0.2, { y1: 1.5 + 3 });
   P.exhibit({ x: 51.6, z: 19, label: 'the stepwell', title: 'The Stepwell', text: 'A stepwell is a pool reached by flights of steps going down to water that rises and falls with the seasons. In dry country it kept water close all year, and its shaded steps were a cool place to meet. The deepest, Chand Baori in Rajasthan, has about 3,500 steps on thirteen levels.' });
   P.exhibit({ x: 51.6, z: 26, label: 'the marigold garlands', title: 'Marigolds', text: 'Strings of orange and yellow marigolds are hung for weddings, festivals and welcomes. Hindi is written in the Devanagari script, where most letters hang from a line drawn along the top of the whole word, like these garlands from their string.' });
-  P.person({ id: 'languages:garlands', role: 'worker', x: 51.8, z: 30.8, facing: -2.6, chore: 'plait', seat: 0.42, woman: true, name: 'Priya', title: 'the garland maker', lines: ['Orange, yellow, orange, yellow. One string for every door by evening.', 'In Hindi, "namaste" works for hello and for goodbye. Very efficient.'] });
-  stand(stoolOf(0.42), 51.8, 30.8);
-  P.solid(51.8, 30.8, 0.32, { y1: 1.5 + 1.2 });
   for (const [x, z] of [[77, 12], [76, 30]]) P.put(PR.tree({ kind: 'palm', rng, h: 6.5 + rng() * 1.5 }), { x, z });
   for (const [x, z] of [[44.6, -16.6], [44.6, 4.6]]) lamp(P, x, z);
 
@@ -526,7 +511,7 @@ function spanishFront(g, plan) {
     for (let i = 0; i < 6; i++) add(g, box(0.04, 1.95, 0.04), IRON, { x: x - 0.6 + i * 0.24, y: 2.25, z: zf + 0.22 });
     add(g, box(1.42, 0.05, 0.05), IRON, { x, y: 3.2, z: zf + 0.22 });
     add(g, box(1.42, 0.06, 0.3), IRON, { x, y: 1.26, z: zf + 0.12 });
-    for (let i = 0; i < 3; i++) potAt(g, x - 0.45 + i * 0.45, zf + 0.16, { y: 1.29, r: 0.1, pot: TERRA, bloom: K.geranium });
+    for (let i = 0; i < 2; i++) potAt(g, x - 0.3 + i * 0.6, zf + 0.16, { y: 1.29, r: 0.1, pot: TERRA, bloom: K.geranium });
   }
   for (const x of [-8.6, 0.6]) azulejo(g, { x, y: 1.5, z: zf + 0.02, cols: 3, rows: 5, s: 0.22, blue: BLUE });
   add(g, box(18.6, 0.18, 0.08), YELLOW, { y: 3.65, z: zf + 0.04 });
@@ -545,7 +530,7 @@ function frenchFront(g, plan) {
   add(g, box(r.x1 - r.x0 + 0.5, 0.22, r.z1 - r.z0 + 0.5), 0xd8ccb0, { x: (r.x0 + r.x1) / 2, y: y + 0.05, z: (r.z0 + r.z1) / 2 });
   // dormers on the front and back slopes
   for (const x of [-7, -2.3, 2.3, 7]) {
-    for (const [z, dir] of [[r.z1 - 0.55, 1], [r.z0 + 0.55, -1]]) {
+    for (const [z, dir] of [[r.z1 - 0.55, 1]]) {
       add(g, box(1.0, 1.1, 0.9), 0xe6dcc4, { x, y: y + 1.2, z });
       add(g, box(0.56, 0.72, 0.04), 0x2a3440, { x, y: y + 1.18, z: z + dir * 0.46, shadow: false });
       g.add(mesh(hull([[x - 0.62, y + 1.72, z - 0.5], [x + 0.62, y + 1.72, z - 0.5], [x - 0.62, y + 1.72, z + 0.5], [x + 0.62, y + 1.72, z + 0.5], [x, y + 2.25, z - 0.5], [x, y + 2.25, z + 0.5]]), roof));
@@ -614,8 +599,8 @@ function russianFront(g, plan) {
   const y = r.y;
   const zf = -4;
   // the log courses on the front wall, round the openings
-  for (let k = 0; k < 9; k++) {
-    const ly = 0.42 + k * 0.42;
+  for (let k = 0; k < 6; k++) {
+    const ly = 0.5 + k * 0.62;
     let spans = [[-9.25, 9.25]];
     const cut = (a, b) => { spans = spans.flatMap(([s0, s1]) => (b <= s0 || a >= s1 ? [[s0, s1]] : [[s0, a], [b, s1]].filter(([p, q]) => q - p > 0.2))); };
     if (ly < 2.75) for (const x of [-7.1, 1.9]) cut(x - 0.75, x + 0.75);
@@ -623,7 +608,7 @@ function russianFront(g, plan) {
     for (const [a, b] of spans) add(g, box(b - a, 0.07, 0.06), 0x5e3c22, { x: (a + b) / 2, y: ly, z: zf + 0.04, shadow: false });
   }
   // the log ends crossing at the front corners
-  for (const x of [-9.4, 9.4]) for (let k = 0; k < 9; k++) add(g, box(0.5, 0.36, 0.36), 0x9a6a40, { x, y: 0.25 + k * 0.42, z: zf - 0.1 });
+  for (const x of [-9.4, 9.4]) for (let k = 0; k < 6; k++) add(g, box(0.5, 0.5, 0.4), 0x9a6a40, { x, y: 0.3 + k * 0.62, z: zf - 0.1 });
   // the window frames: blue and white, a peaked crown over each
   for (const x of [-4.4, 4.6]) {
     for (const s of [-1, 1]) add(g, box(0.2, 2.2, 0.1), BLUE, { x: x + s * 0.84, y: 2.22, z: zf + 0.08 });
@@ -678,7 +663,7 @@ function hindiFront(g, plan) {
   const r = plan.roofRect;
   const y = r.y + 0.3;
   for (const x of [r.x0 + 1.2, r.x1 - 1.2]) {
-    for (const z of [r.z0 + 1.2, r.z1 - 1.2]) {
+    for (const z of [r.z1 - 1.2]) {
       for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) add(g, box(0.12, 1.2, 0.12), MARBLE, { x: x + dx, y: y + 0.6 + 0.3, z: z + dz });
       add(g, box(1.4, 0.14, 1.4), SANDSTONE, { x, y: y + 1.55, z });
       add(g, new THREE.SphereGeometry(0.6, 8, 3, 0, Math.PI * 2, 0, Math.PI / 2), MARBLE, { x, y: y + 1.62, z });
@@ -686,11 +671,11 @@ function hindiFront(g, plan) {
     }
   }
   // marigolds swagged across the arcade's front
-  for (let s = 0; s < 6; s++) {
-    const xa = -9 + s * 3;
-    for (let i = 0; i <= 5; i++) {
-      const t = i / 5;
-      add(g, fruitGeo(0.085), i % 2 ? MARIGOLD : YELLOW, { x: xa + t * 3, y: 3.35 - Math.sin(t * Math.PI) * 0.55, z: 0.12, shadow: false });
+  for (let s = 0; s < 5; s++) {
+    const xa = -9 + s * 3.6;
+    for (let i = 0; i <= 4; i++) {
+      const t = i / 4;
+      add(g, fruitGeo(0.085), i % 2 ? MARIGOLD : YELLOW, { x: xa + t * 3.6, y: 3.35 - Math.sin(t * Math.PI) * 0.55, z: 0.12, shadow: false });
     }
   }
   add(g, box(18.8, 0.16, 0.12), MARBLE, { y: 3.95, z: 0.08 });
@@ -704,7 +689,7 @@ function arabicFront(g, rng) {
     const tall = rng() < 0.3;
     add(g, box(w, tall ? 0.44 : 0.08, 0.03), GOLD, { x, y: tall ? 3.62 : 3.46 + rng() * 0.1, z: 0.16, shadow: false });
     if (rng() < 0.25) add(g, box(0.05, 0.05, 0.03), GOLD, { x: x + 0.05, y: 3.82, z: 0.16, shadow: false });
-    x += w + 0.06 + rng() * 0.18;
+    x += w + 0.12 + rng() * 0.26;
   }
   for (const s of [-1, 1]) {
     for (const z of [-7, -11.5]) {
@@ -716,9 +701,9 @@ function arabicFront(g, rng) {
   }
   // jasmine climbing the two end piers: dark leaves starred with white
   for (const xs of [-9.1, 9.1]) {
-    for (let i = 0; i < 7; i++) {
-      add(g, fruitGeo(0.32), 0x3a6a30, { x: xs + (rng() - 0.5) * 0.3, y: 0.5 + i * 0.5, z: 0.15 });
-      add(g, fruitGeo(0.06), WHITE, { x: xs + (rng() - 0.5) * 0.5, y: 0.6 + i * 0.5, z: 0.42, shadow: false });
+    for (let i = 0; i < 5; i++) {
+      add(g, fruitGeo(0.38), 0x3a6a30, { x: xs + (rng() - 0.5) * 0.3, y: 0.5 + i * 0.7, z: 0.15 });
+      add(g, fruitGeo(0.07), WHITE, { x: xs + (rng() - 0.5) * 0.5, y: 0.6 + i * 0.7, z: 0.48, shadow: false });
     }
   }
 }
@@ -726,7 +711,7 @@ function arabicFront(g, rng) {
 function chineseFront(g) {
   for (const x of [-7.5, -2.5, 2.5, 7.5]) {
     add(g, box(0.02, 0.5, 0.02), IRON, { x, y: 3.6, z: -0.4, shadow: false });
-    g.add(glowing(new THREE.SphereGeometry(0.3, 7, 5), 0xd83a2a, { x, y: 3.15, z: -0.4 }));
+    g.add(glowing(new THREE.SphereGeometry(0.3, 6, 4), 0xd83a2a, { x, y: 3.15, z: -0.4 }));
     add(g, cyl(0.12, 0.12, 0.08, 6), GOLD, { x, y: 3.47, z: -0.4 });
     add(g, cyl(0.04, 0.08, 0.28, 5), GOLD, { x, y: 2.75, z: -0.4 });
   }
@@ -773,7 +758,7 @@ function globeOf(P, x, z) {
   add(base, cyl(0.9, 1.1, 0.3, 10), STONE_DARK, { y: 1.35 });
   add(base, cyl(0.12, 0.12, 1.2, 6), GOLD, { y: 1.9 });
   // the brass meridian ring, standing still
-  add(base, new THREE.TorusGeometry(2.75, 0.07, 4, 28), GOLD, { y: 4.6, rz: 0.41 });
+  add(base, new THREE.TorusGeometry(2.75, 0.07, 3, 22), GOLD, { y: 4.6, rz: 0.41 });
   add(base, cyl(0.05, 0.05, 6.0, 5), GOLD, { y: 4.6, rz: 0.41 });
   base.position.set(x, P.groundAt(x, z), z);
   P.g.add(base);
@@ -784,12 +769,12 @@ function globeOf(P, x, z) {
   root.add(tilt);
   const spin = new THREE.Group();
   tilt.add(spin);
-  add(spin, new THREE.SphereGeometry(2.5, 16, 10), 0x2f6aa0, {});
+  add(spin, new THREE.SphereGeometry(2.5, 14, 8), 0x2f6aa0, {});
   // the lands: low swellings of green and sand on the sea
   const lands = [[0.3, 0.6, 1.3, 0x6a9a4a], [2.4, 0.2, 1.5, 0x8aa050], [2.9, -0.4, 0.9, 0xc8a868], [4.1, 0.5, 1.6, 0x6a9a4a], [4.6, -0.3, 0.8, 0x8aa050], [5.6, -0.6, 0.9, 0xc8a868], [1.0, -0.5, 0.9, 0x6a9a4a], [3.6, 0.95, 0.9, 0xe8ece8]];
   for (const [lon, lat, s, color] of lands) {
     const d = [Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)];
-    const m = mesh(new THREE.SphereGeometry(s, 6, 4), color);
+    const m = mesh(new THREE.SphereGeometry(s, 5, 3), color);
     m.position.set(d[0] * 2.25, d[1] * 2.25, d[2] * 2.25);
     m.quaternion.setFromUnitVectors(UP, new THREE.Vector3(...d));
     m.scale.set(1, 0.32, 0.8);
@@ -815,9 +800,9 @@ function wordLine(rng) {
   const g = new THREE.Group();
   for (const x of [-3.4, 3.4]) add(g, box(0.16, 2.4, 0.16), K.woodDark, { x, y: 1.2 });
   const tags = [0xf4f1ea, 0xf2c230, 0xe0679a, 0x7ab0e0, 0x9ad08a, 0xf0a060];
-  for (const sy of [2.25, 1.75, 1.25]) {
+  for (const sy of [2.2, 1.5]) {
     add(g, box(6.8, 0.015, 0.015), 0xe8e0cc, { y: sy, shadow: false });
-    for (let x = -3.1; x <= 3.1; x += 0.36 + rng() * 0.12) {
+    for (let x = -3.1; x <= 3.1; x += 0.5 + rng() * 0.2) {
       add(g, box(0.2, 0.28, 0.015), tags[Math.floor(rng() * tags.length)], { x, y: sy - 0.18, ry: (rng() - 0.5) * 0.5, shadow: false });
     }
   }
@@ -922,8 +907,8 @@ function spanishPatio() {
 function calcada(x0, x1, z0, z1) {
   const g = new THREE.Group();
   add(g, box(x1 - x0, 0.02, z1 - z0), 0xece8de, { x: (x0 + x1) / 2, y: 0.01, z: (z0 + z1) / 2, shadow: false });
-  for (let k = 0; k < 7; k++) {
-    const xc = x0 + 0.8 + k * ((x1 - x0 - 1.6) / 6);
+  for (let k = 0; k < 5; k++) {
+    const xc = x0 + 1.0 + k * ((x1 - x0 - 2.0) / 4);
     const pts = [];
     for (let i = 0; i <= 24; i++) {
       const z = z0 + 0.3 + (i / 24) * (z1 - z0 - 0.6);
@@ -1017,7 +1002,7 @@ function lanternPost() {
   const g = new THREE.Group();
   add(g, box(0.22, 2.4, 0.22), RED, { y: 1.2 });
   add(g, box(0.9, 0.1, 0.1), RED, { x: 0.35, y: 2.35 });
-  g.add(glowing(new THREE.SphereGeometry(0.26, 7, 5), 0xd83a2a, { x: 0.65, y: 1.95 }));
+  g.add(glowing(new THREE.SphereGeometry(0.26, 6, 4), 0xd83a2a, { x: 0.65, y: 1.95 }));
   add(g, cyl(0.1, 0.1, 0.07, 6), GOLD, { x: 0.65, y: 2.22 });
   return g;
 }
@@ -1039,9 +1024,9 @@ function stoneLion(flip) {
 function jarYard(rng) {
   const g = new THREE.Group();
   add(g, box(2.4, 0.16, 2.0), 0x8f887c, { x: 1.0, y: 0.08, z: 1.0 });
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
-    const s = 0.75 + rng() * 0.45;
-    const x = 0.2 + i * 0.8;
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+    const s = 0.85 + rng() * 0.45;
+    const x = 0.4 + i * 1.1;
     const z = 0.45 + j * 1.05;
     add(g, cyl(0.24 * s, 0.17 * s, 0.5 * s, 7), 0x5a3420, { x, y: 0.16 + 0.25 * s, z });
     add(g, cyl(0.15 * s, 0.24 * s, 0.18 * s, 7), 0x4a2a18, { x, y: 0.16 + 0.59 * s, z });
@@ -1101,7 +1086,7 @@ function zenGarden(rng) {
     const m = mesh(new THREE.DodecahedronGeometry(r, 0), 0x7a766c, { x, y: r * 0.45, z, ry: rng() * 3 });
     m.scale.set(1, 0.9 + rng() * 0.5, 0.8);
     g.add(m);
-    for (const k of [2.3, 2.9, 3.5]) {
+    for (const k of [2.4, 3.3]) {
       const pts = [];
       for (let i = 0; i <= 18; i++) {
         const a = (i / 18) * Math.PI * 2;
@@ -1156,8 +1141,8 @@ function stepwellDress(x0, x1, z0, z1) {
     add(g, ball(0.14), GOLD, { x, y: 3.08 });
   }
   for (const x of [x0 - 0.4, x1 + 0.4]) {
-    for (let i = 1; i < 11; i++) {
-      const t = i / 11;
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8;
       add(g, fruitGeo(0.09), i % 2 ? MARIGOLD : YELLOW, { x, y: 2.8 - Math.sin(t * Math.PI) * 0.9, z: z0 - 0.4 + t * (z1 - z0 + 0.8), shadow: false });
     }
   }

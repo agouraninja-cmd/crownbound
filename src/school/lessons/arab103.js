@@ -65,6 +65,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'أَنَا أَشْرَب مَاء', say: 'anā ashrab māʾ · a-NAA ASH-rab MAA-ʾ', means: 'I drink water' } },
       { speak: { text: 'أَشْرَب شَاي', say: 'ashrab shāy · ASH-rab SHAAY', means: 'I drink tea' } },
+      { say: 'In books you will see a small ـُ on the end of verbs: أَشْرَبُ. People leave it off when they talk, so that is how I say it, and how I write it here.' },
       {
         check: {
           ask: 'You are describing your sister: “she drinks tea.” Which verb do you need?',
@@ -86,9 +87,14 @@ export const LESSONS = [
         },
       },
       { say: 'Only the I-form of “eat” is odd. Everyone else is regular, so learn ākul by heart and the rest takes care of itself.' },
+      { say: 'To say you do not, put لَا in front of the verb. Nothing else changes: لَا أَشْرَب قَهْوَة means “I do not drink coffee.”' },
+      { phrase: { text: 'لَا أَشْرَب قَهْوَة', say: 'lā ashrab qahwa · LAA ASH-rab QAH-wa', means: 'I do not drink coffee' } },
       { speak: { text: 'آكُل خُبْز', say: 'ākul khubz · AA-kul KHUBZ', means: 'I eat bread' } },
       { say: 'To say how often, add كُلَّ يَوْم, every day. You know يَوْم, day, from last time. The verb comes first, then the thing, then when.' },
       { phrase: { text: 'أَدْرُس الْعَرَبِيَّة كُلَّ يَوْم', say: 'adrus al-ʿarabiyya kull yawm · AD-rus al-ʿa-ra-BEE-ya kull YOWM', means: 'I study Arabic every day' } },
+      { say: 'One more question before the stall. مَاذَا is “what.” مَاذَا تُرِيد؟ is “What do you want?” and you answer with أُرِيد and the thing.' },
+      { phrase: { text: 'مَاذَا تُرِيد؟', say: 'mādhā turīd · MAA-dha tu-REED', means: 'What do you want?' } },
+      { speak: { text: 'أَدْرُس الْعَرَبِيَّة', say: 'adrus al-ʿarabiyya · AD-rus al-ʿa-ra-BEE-ya', means: 'I study Arabic' } },
       {
         lab: {
           title: 'Verbs at the spice stall',
@@ -214,7 +220,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two notes. Many countries use these digits, but much of North Africa uses the same 0 to 9 as English. Check what is on the sign in front of you.' },
+      { say: 'One note. Many countries use these digits, but much of North Africa uses the same 0 to 9 as English. Check what is on the sign in front of you.' },
       {
         check: {
           ask: 'A price tag says ٧٥. Which number is it?',
@@ -280,6 +286,10 @@ export const LESSONS = [
         },
       },
       { say: 'The dinar is the money of Jordan, Kuwait, Iraq and some other countries. Others use the riyal or the dirham. The numbers work the same.' },
+      { phrase: { text: 'ثَلَاثَة دَنَانِير', say: 'thalātha danānīr · tha-LAA-tha da-naa-NEER', means: 'three dinars' } },
+      { phrase: { text: 'دِينَار وَاحِد، دِينَارَان', say: 'dīnār wāḥid, dīnārān · dee-NAAR WAA-hid, dee-naa-RAAN', means: 'one dinar, two dinars' } },
+      { say: 'Phone numbers are read one digit at a time, as in English. And صِفْر, zero, is the very word English borrowed for “zero” and “cipher.”' },
+      { say: 'Practice by reading everything with digits: a price, a bus number, a page. Your eye learns ٥ and ٦ faster than any chart can teach them.' },
       {
         check: {
           ask: 'How do you say “five dinars”?',
@@ -410,7 +420,10 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A request without مِنْ فَضْلِكَ can sound abrupt. With it, even a one-word order is met with real warmth, whatever your accent.' },
       { speak: { text: 'أُرِيد شَاي مَعَ سُكَّر', say: 'urīd shāy maʿa sukkar · oo-REED SHAAY MA-ʿa SUK-kar', means: 'I want tea with sugar' } },
+      { say: 'You may like to know this: English “coffee” comes from قَهْوَة, and “sugar” from سُكَّر. Both traveled from Arabic through other languages.' },
+      { say: 'One means “one”: وَاحِدَة with a feminine thing, وَاحِد with a masculine one. قَهْوَة is feminine, خُبْز is masculine, so the word follows the ة.' },
       { speak: { text: 'قَهْوَة بِدُون سُكَّر مِنْ فَضْلِكَ', say: 'qahwa bidūn sukkar min faḍlak · QAH-wa bi-DOON SUK-kar min FAD-lak', means: 'Coffee without sugar, please' } },
       {
         check: {
@@ -433,7 +446,10 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'بِكَمْ هَذَا؟', say: 'bikam hādhā · bi-KAM HAA-dhaa', means: 'How much is this?' } },
+      { say: 'If you do not catch the price, do not guess. Say مَرَّة ثَانِيَة، مِنْ فَضْلِكَ: once more, please. It is the most useful phrase for a learner.' },
+      { phrase: { text: 'مَرَّة ثَانِيَة، مِنْ فَضْلِكَ', say: 'marra thāniya, min faḍlak · MAR-ra thaa-NI-ya, min FAD-lak', means: 'Once more, please' } },
       { speak: { text: 'بِكَمْ هَذِهِ؟', say: 'bikam hādhihi · bi-KAM HAA-dhi-hi', means: 'How much is this one? (a feminine thing)' } },
+      { say: 'Milk is حَلِيب, ḥalīb, and juice is عَصِير. With a coffee you might add حَلِيب, or ask for a cold juice. You can already order all of it.' },
       { say: 'In many markets and souks, bargaining is a friendly game. In shops with fixed price tags, it is not. Watch what the people around you do.' },
       {
         lab: {
@@ -469,6 +485,7 @@ export const LESSONS = [
           after: 'You ordered, asked the price and thanked him. That is a real market conversation.',
         },
       },
+      { say: 'Two tiny words carry a whole order: مَعَ, with, and بِدُون, without. Listen for them in the next one, because the rest you already know.' },
       {
         listen: {
           text: 'أُرِيد شَاي بِدُون سُكَّر',
@@ -563,6 +580,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'And for yes and no: نَعَم is yes and لَا is no. To be clear, repeat what you have: نَعَم، عِنْدِي, yes, I have it.' },
       { phrase: { text: 'عِنْدِي أَخ وَأُخْت', say: 'ʿindī akh wa-ukht · ʿIN-dee AKH wa-OOKHT', means: 'I have a brother and a sister' } },
       { say: 'There is no word for “a.” عِنْدِي سَيَّارَة is “I have a car.” Arabic does not say the little word at all, and neither should you.' },
       {
@@ -602,6 +620,7 @@ export const LESSONS = [
       { phrase: { text: 'هَلْ عِنْدَكَ مَاء؟', say: 'hal ʿindak māʾ · HAL ʿIN-dak MAA-ʾ', means: 'Do you have water?' } },
       { phrase: { text: 'نَعَم، عِنْدِي', say: 'naʿam, ʿindī · NA-ʿam, ʿIN-dee', means: 'Yes, I have (it)' } },
       { speak: { text: 'هَلْ عِنْدَكُمْ غُرْفَة؟', say: 'hal ʿindakum ghurfa · HAL ʿin-DA-kum GHUR-fa', means: 'Do you have a room?' } },
+      { say: 'Compare أُرِيد مَاء, “I want water,” which is direct, and مُمْكِن مَاء؟, which is softer. Both work, but مُمْكِن sounds gentler with a stranger.' },
       { speak: { text: 'لَا، لَيْسَ عِنْدِي', say: 'lā, laysa ʿindī · LAA, LAY-sa ʿIN-dee', means: 'No, I do not have (it)' } },
       {
         say: 'One more tool: مُمْكِن, “possible.” Say it with the thing you want and you have a polite request: “is water possible?” It works almost anywhere.',
@@ -616,6 +635,9 @@ export const LESSONS = [
           ],
         },
       },
+      { phrase: { text: 'مُمْكِن مَاء، مِنْ فَضْلِكَ؟', say: 'mumkin māʾ, min faḍlak · MUM-kin MAA-ʾ, min FAD-lak', means: 'Could I have water, please?' } },
+      { speak: { text: 'مُمْكِن الْحِسَاب؟', say: 'mumkin al-ḥisāb · MUM-kin al-hi-SAAB', means: 'Could I have the bill?' } },
+      { say: 'When someone says طَبْعًا or تَفَضَّل, answer شُكْرًا. When you cannot help, say آسِف. Those few words keep every exchange kind.' },
       {
         check: {
           ask: 'The waiter has brought your food but forgot the water. Which request is politest?',
@@ -734,7 +756,7 @@ export const EXAM = [
     ask: 'The seller says “خَمْسَة وَعِشْرُون.” Which number is that?',
     replies: ['52', '25', '15', '205'],
     right: 1,
-    why: 'Arabic puts the units first: five and twenty is 25. Fifty-two would put twenty first in English but five first in Arabic’s way of reading it.',
+    why: 'Arabic puts the units first: five and twenty is 25. Fifty-two would be اِثْنَان وَخَمْسُون, two and fifty.',
   },
   {
     ask: 'You point at a tray of dates (تَمْر, masculine) and want the price. Which question do you ask?',

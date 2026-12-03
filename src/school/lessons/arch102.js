@@ -11,7 +11,7 @@ export const LESSONS = [
     goals: [
       `Explain why stone shaped the first great buildings: strong squeezed, weak stretched`,
       `Tell post-and-beam, arch, vault and dome apart, and say what each solves`,
-      `Read the Pantheon from its plan and section`,
+      `Read the Pantheon’s section: a dome on a drum`,
     ],
     steps: [
       {
@@ -322,14 +322,14 @@ export const LESSONS = [
             },
             {
               do: `Read the third photo`,
-              ask: `A timber chalet with a steep, deep-eaved roof carrying snow. Why is the roof so steep?`,
+              ask: `A timber house in a snowy mountain village has a steep, deep-eaved roof. Why is the roof so steep?`,
               replies: [`To look taller`, `So snow slides off before its weight builds up`, `To catch more sunlight`],
               right: 1,
               why: `Snow is heavy. A steep roof sheds much of it before it piles up, and a deep eave keeps the slide away from the walls.`,
             },
             {
               do: `Read the fourth photo`,
-              see: `A courtyard house in a hot, dry city, with a tall wind tower. The tower catches breezes and draws hot air up and out: cooling with no machine.`,
+              see: `A courtyard house in a hot, dry city, with a tall wind tower. The tower catches breezes and sends air through the house, and on still days lets hot air rise out: cooling with no machine.`,
             },
           ],
           record: `In your own words: pick one house and say which two clues told you the climate.`,
@@ -460,7 +460,7 @@ export const LESSONS = [
           why: `The five points depend on a frame doing the structural work, so walls are freed. Bearing masonry walls are exactly what the frame replaced.`,
         },
       },
-      { say: `Mies pushed furthest. His motto was "less is more": a glass box on a steel frame, no ornament. His Seagram Building rose in New York in 1958.` },
+      { say: `Mies van der Rohe pushed furthest. His motto was "less is more": a glass box on a steel frame. His Seagram Building rose in New York in 1958.` },
       {
         say: `Pull those threads together. These are the ideas people mean by the modern movement, in architecture.`,
         board: {
@@ -604,15 +604,14 @@ export const LESSONS = [
             `Passive design: sun, shade and air before machines`,
             `Mass timber: wood panels as structure, tall`,
             `Reuse: the Tate Modern, a power station (2000)`,
-            `Universal design: for every body (ADA, 1990)`,
+            `Access for all: the ADA (1990), universal design`,
             `LEED rating system launched in 1998`,
           ],
         },
       },
-      { say: `Mass timber means thick wood panels, glued in layers, used as structure. Mjøstårnet in Norway (2019) is 18 stories and about 280 feet tall.` },
-      { say: `Now, how do you actually analyze a building? Architects look for one thing first: the parti, the big idea, drawn as one simple diagram.` },
+      { say: `Mass timber means thick wood panels and beams, glued in layers, used as structure. Mjøstårnet in Norway (2019) is 18 stories and about 280 feet tall.` },
       {
-        say: `The Pantheon’s parti is a circle behind a rectangle: a round room behind a porch. Fallingwater’s is concrete terraces reaching out over a waterfall.`,
+        say: `Now, how do you analyze a building? Ask five questions. The first looks for the parti: the big idea, drawn as one simple diagram.`,
         board: {
           title: `Five questions for any building`,
           lines: [
@@ -624,6 +623,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: `The Pantheon’s parti is a circle behind a rectangle: a round room behind a porch. Fallingwater’s is concrete terraces reaching out over a waterfall.` },
       {
         check: {
           ask: `Which question is asking for a building’s parti?`,
@@ -655,7 +655,7 @@ export const LESSONS = [
             },
             {
               do: `Sketch Fallingwater in section`,
-              see: `Concrete terraces stack and reach out over a stream in Pennsylvania, anchored to rock behind. Frank Lloyd Wright, 1935–37. The house sits over the waterfall, not facing it.`,
+              see: `Concrete terraces stack and reach out over a stream in Pennsylvania, anchored to rock behind. Frank Lloyd Wright designed it in 1935. The house sits over the waterfall, not facing it.`,
             },
             {
               do: `Draw the parti of a building you know`,
@@ -670,7 +670,7 @@ export const LESSONS = [
         code: {
           title: `Connect a building to an idea`,
           kind: 'write',
-          prompt: `Pick a building you know, or one from this course. In 4 to 8 sentences, state its big idea and connect it to one idea you learned in these four lessons.`,
+          prompt: `Pick a building you know, or one from this course. In 4 to 8 sentences (50 to 140 words), state its big idea and connect it to one idea you learned in these four lessons.`,
           starter: `The building I chose is a library near me.`,
           tests: [
             { name: `50 to 140 words`, words: [50, 140] },
@@ -682,7 +682,7 @@ export const LESSONS = [
             `Name the building and state its big idea in one sentence.`,
             `Then say how it connects: its structure, climate, materials or movement. Use "because" to give the reason.`,
           ],
-          solution: `The building I chose is the Pantheon in Rome. Its big idea is a perfect sphere of space under a dome, lit by one opening. It works because the Romans used concrete, which resists squeezing, and shaped the dome to carry its weight down into thick walls. The oculus is the only light, so the sun draws a moving circle across the floor all day. Few buildings use a single idea so strongly.`,
+          solution: `The building I chose is the Pantheon in Rome. Its big idea is a perfect sphere of space under a dome, lit by one opening. It works because the Romans used concrete, which resists squeezing, and shaped the dome to carry its weight down into thick walls. The oculus is the main light, so the sun draws a moving circle across the floor all day. Few buildings use a single idea so strongly.`,
           review: `Look for a clear big idea, a real connection to something from the course (structure, material, climate, movement), and a reason, not just a description.`,
           after: `Idea first, then the connection, then the reason. That is the shape of every good piece of architecture writing.`,
         },
@@ -775,8 +775,8 @@ export const EXAM = [
   },
   {
     ask: `You are asked for a building’s parti. What do you give?`,
-    replies: [`The building’s cost`, `Its single organizing idea, as a simple diagram`, `A list of its materials`, `Its date and architect`],
-    right: 1,
+    replies: [`The building’s cost`, `A list of its materials`, `Its single organizing idea, as a simple diagram`, `Its date and architect`],
+    right: 2,
     why: `The parti is the big idea you could sketch in a few lines, such as a circle behind a rectangle. Facts like cost and date describe the building, but not its idea.`,
   },
 ];

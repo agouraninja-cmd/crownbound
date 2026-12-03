@@ -745,19 +745,22 @@ function biochem(R, rng) {
 // --- the Compounding Room: shelves of jars, the brass balance, the mortars ---
 function jarShelf(rng, { w = 1.4, h = 2.0, rows = 5 } = {}) {
   const g = new THREE.Group();
-  add(g, box(w, h, 0.34), 0x6a5038, { y: h / 2, z: -0.05 });
+  // an open case: a back, two sides and a top (the jars stand inside it, in front of the back)
+  add(g, box(w, h, 0.03), 0x5a4230, { y: h / 2, z: -0.2 });
+  for (const sx of [-1, 1]) add(g, box(0.04, h, 0.36), 0x6a5038, { x: (sx * (w - 0.04)) / 2, y: h / 2, z: -0.03 });
+  add(g, box(w, 0.04, 0.38), 0x6a5038, { y: h - 0.02, z: -0.03 });
   const salts = [0x4fa391, 0xc84a3a, 0xe0c040, 0x3a6ab0, 0xf2f1ea, 0x8a4ab0, 0xe08a3a, 0x7ac070];
   for (let r = 0; r < rows; r++) {
     const y = 0.12 + (r * (h - 0.2)) / rows;
-    add(g, box(w - 0.06, 0.03, 0.32), 0x7a5a40, { y, z: 0.0 });
+    add(g, box(w - 0.06, 0.03, 0.34), 0x7a5a40, { y, z: -0.03 });
     const n = Math.floor((w - 0.1) / 0.17);
     for (let k = 0; k < n; k++) {
       const x = -w / 2 + 0.12 + k * 0.17;
       const c = salts[Math.floor(rng() * salts.length)];
       const jh = 0.16 + rng() * 0.1;
-      add(g, cyl(0.06, 0.06, jh, 5), tone(c, 0.95), { x, y: y + 0.015 + jh / 2, z: 0.04 });
-      add(g, box(0.1, 0.03, 0.1), 0x3a2a1c, { x, y: y + 0.03 + jh, z: 0.04 });
-      if (k % 2 === 0) add(g, box(0.07, 0.05, 0.005), PAPER, { x, y: y + 0.02 + jh * 0.5, z: 0.101, shadow: false }); // the label
+      add(g, cyl(0.06, 0.06, jh, 5), tone(c, 0.95), { x, y: y + 0.015 + jh / 2, z: 0.0 });
+      add(g, box(0.1, 0.03, 0.1), 0x3a2a1c, { x, y: y + 0.03 + jh, z: 0.0 });
+      if (k % 2 === 0) add(g, box(0.07, 0.05, 0.005), PAPER, { x, y: y + 0.02 + jh * 0.5, z: 0.061, shadow: false }); // the label
     }
   }
   return g;
@@ -1030,11 +1033,15 @@ function water(R, rng) {
 // --- the Records Room: rolling shelves of paper charts, the coding desk and its code book ---
 function chartShelf(rng, { w = 1.4, h = 2.0, rows = 5 } = {}) {
   const g = new THREE.Group();
-  add(g, box(w, h, 0.4), 0xc8ccc8, { y: h / 2 + 0.08, z: -0.05 });
+  // a steel stack open at the front: its back, its two ends, its top; the charts stand on its shelves
+  add(g, box(w, h, 0.03), 0xb8bcb8, { y: h / 2 + 0.08, z: -0.23 });
+  for (const sx of [-1, 1]) add(g, box(0.04, h, 0.42), 0xc8ccc8, { x: (sx * (w - 0.04)) / 2, y: h / 2 + 0.08, z: -0.04 });
+  add(g, box(w, 0.04, 0.44), 0xc8ccc8, { y: h + 0.08, z: -0.04 });
   for (const s of [-1, 1]) add(g, box(0.05, 0.06, 0.44), IRON, { x: s * (w / 2 - 0.1), y: 0.03 });
   const tabs = [0xd04a3a, 0x3a6ab0, 0xe0c040, 0x3aa05a, 0x8a4ab0, 0xe08a3a];
   for (let r = 0; r < rows; r++) {
     const y = 0.16 + (r * (h - 0.15)) / rows;
+    add(g, box(w - 0.08, 0.025, 0.4), 0xb8bcb8, { y: y - 0.005, z: -0.04, shadow: false });
     // the charts in bundles of three, a coloured tab standing proud of each bundle
     const n = Math.floor((w - 0.1) / 0.15);
     for (let k = 0; k < n; k++) {

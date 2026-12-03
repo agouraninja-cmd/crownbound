@@ -128,7 +128,7 @@ export const LESSONS = [
             },
             {
               do: 'Cross the king to the queen',
-              see: 'The king travels diagonally from the back-left to the front-right. Even on a model, that diagonal cross feels more dramatic than a straight line.',
+              see: 'The king travels diagonally from upstage left to downstage right. Even on a model, that diagonal cross feels more dramatic than a straight line.',
             },
           ],
           record: 'In your own words: why do actors need a shared language for directions like "downstage"?',
@@ -212,7 +212,7 @@ export const LESSONS = [
       { say: 'Thousands watched. The actors, all men, wore masks so the far seats could read the character. A chorus of singers and dancers commented on the action.' },
       { say: 'Greek playwrights wrote two main kinds of play. Tragedy dealt with serious suffering and fate. Comedy poked fun at politics and people.' },
       {
-        say: 'Three great tragedians survive: Aeschylus, Sophocles and Euripides. Aristophanes wrote the comedies we still have. Sophocles wrote Oedipus the King.',
+        say: 'Three great tragedians survive: Aeschylus, Sophocles and Euripides. Aristophanes was the great comic playwright. Sophocles wrote Oedipus the King.',
         board: {
           title: 'Greek theater, 5th century BCE',
           lines: [
@@ -653,7 +653,8 @@ export const LESSONS = [
           tests: [
             { name: '4 to 7 sentences', sentences: [4, 7] },
             { name: '50 to 130 words', words: [50, 130] },
-            { name: 'Gives a verdict with a reason (because, so, which, made)', uses: '\\b(because|since|so that|which made|made me|made the)\\b', flags: 'i' },
+            { name: 'Gives a verdict with a reason (because, since, made me...)', uses: '\\b(because|since|so that|which made|made me|made the)\\b', flags: 'i' },
+            { name: 'Names something from the show', uses: '\\b(scene|actor|actress|light|lighting|set|costume|music|sound|stage|moment|song|character|cast)\\b', flags: 'i' },
             { name: 'Not just "good" and "liked"', lacks: '^(It was good\\. I liked it\\.?)$', flags: 'i' },
           ],
           hints: [
@@ -700,7 +701,7 @@ export const EXAM = [
     why: 'Theater depends on a live exchange between performers and audience. Recordings and silent reading remove that, and a concert may have no play at all.',
   },
   {
-    ask: 'A small company stages a play in a bare room where the audience sits on all four sides. What kind of stage is this?',
+    ask: 'A company stages a play with the audience seated on all four sides of the acting area. What kind of stage is this?',
     replies: [
       'Proscenium',
       'Thrust',
@@ -730,7 +731,7 @@ export const EXAM = [
       'Printed tickets sold for each seat',
     ],
     right: 1,
-    why: 'Greek plays used masks and a chorus at an outdoor festival, with an all-male cast. Electric light and modern ticketing came millennia later.',
+    why: 'Greek plays used masks and a chorus at an outdoor festival, with an all-male cast. Electric light and printed tickets came millennia later.',
   },
   {
     ask: 'Why did Shakespeare\'s characters often describe the scene in their lines?',

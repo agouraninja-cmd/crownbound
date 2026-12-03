@@ -111,7 +111,7 @@ export const LESSONS = [
           title: 'Two checks, four outcomes',
           lines: [
             'Valid + true premises: SOUND, so accept the conclusion',
-            'Valid + a false premise: UNSOUND, so no reason to accept',
+            'Valid + a false premise: UNSOUND, conclusion unproven',
             'Invalid: the premises don’t guarantee it',
             'Invalid arguments can still be good inductive ones',
           ],
@@ -268,7 +268,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Two more that hide inside the argument itself.',
+        say: 'Three more patterns hide inside the argument itself. You met two of them at the table.',
         board: {
           title: 'Hidden inside',
           lines: [
@@ -386,7 +386,7 @@ export const LESSONS = [
       },
       { say: 'The “or” of logic is inclusive: true if either is true or both are. Think of “Do you want coffee or tea?” answered with “both, please.”' },
       { say: 'The surprising one is “if–then.” Promise: “If you pass, I’ll buy dinner.” The promise is broken in exactly one case: you pass and I don’t buy.' },
-      { say: 'If you fail, I did not break it, whether I buy dinner or not. So when P is false, P → Q counts as true. That feels odd, but it is the only fair rule.' },
+      { say: 'If you fail, I broke nothing, dinner or not. So when P is false, P → Q counts as true. That feels odd, but it is the standard rule.' },
       {
         check: {
           ask: 'Sam says, “If it snows, school is closed.” It does not snow, and school is open. Was Sam’s statement false?',
@@ -585,7 +585,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Independent events multiply. Two heads in a row is one half times one half. Keep that rule for later.',
+        say: 'Independent events multiply. Two heads in a row is one half times one half. Remember that rule.',
         board: {
           title: 'Probability basics',
           lines: [
@@ -636,7 +636,8 @@ export const LESSONS = [
           title: 'The positive result',
           prompt: 'Using the crowd of 10,000 (100 sick, 90 true positives, 990 false positives), what percent of positive tests are truly sick? Round to one decimal place.',
           answer: 8.3,
-          tolerance: 0.2,
+          accept: ['8.33'],
+          tolerance: 0.05,
           unit: '%',
           hints: [
             'Divide the true positives by all the positives.',
@@ -819,10 +820,10 @@ export const EXAM = [
     replies: [
       'More than one half, because tails is hot',
       'Less than one half, because heads is due',
-      'Exactly one half',
       'One quarter',
+      'Exactly one half',
     ],
-    right: 2,
+    right: 3,
     why: 'Flips are independent, so the coin has no memory. Expecting heads to be due is the gambler’s fallacy.',
   },
   {

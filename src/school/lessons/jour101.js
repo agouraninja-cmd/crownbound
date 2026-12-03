@@ -39,7 +39,7 @@ export const LESSONS = [
           lines: [
             'Timeliness: it just happened or is about to',
             'Proximity: it happened close to your readers',
-            'Impact: it changes how many people live or spend',
+            'Impact: it affects many people’s lives or money',
             'Prominence: well-known people or places',
             'Conflict, the unusual and human interest',
           ],
@@ -242,11 +242,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read Jun’s first lead aloud',
-              see: 'It runs forty-six words: a date, a name, a place, the room number and the vote, with the news last. You run out of breath before you reach it.',
+              see: 'It runs forty-six words: a calendar date, the time, a name, a place, the room number and the vote, with the news last. You run out of breath before you reach it.',
             },
             {
               do: 'Choose the cut Rosalind makes',
-              ask: 'Rosalind strikes the room number, the time and the date. Why those?',
+              ask: 'Rosalind strikes the room number, the time and the calendar date. Why those?',
               replies: [
                 'They are details a reader can find lower down. They do not carry the news.',
                 'Every number in a lead must go, always.',
@@ -350,7 +350,7 @@ export const LESSONS = [
           tests: [
             { name: 'One sentence', sentences: [1, 1] },
             { name: 'About 30 words (15 to 35)', words: [15, 35] },
-            { name: 'Has the vote, 5-2', uses: '5-2' },
+            { name: 'Has the vote, 5-2', uses: '5\\s*[-–]\\s*2|\\b5 to 2\\b' },
             { name: 'Has the day, Tuesday', uses: '\\bTuesday\\b' },
             { name: 'Does not start with There, On, At or After', lacks: '^(There|On|At|After)\\b' },
           ],
@@ -428,7 +428,7 @@ export const LESSONS = [
           title: 'Sources, from best to weakest',
           lines: [
             'Primary: the document, the data, the eyewitness',
-            'Secondary: a news story, a summary, a press release',
+            'Secondary: a news story or summary about it',
             'Hearsay: "somebody told me what he said"',
             'Go to the primary source whenever you can',
           ],
@@ -554,12 +554,12 @@ export const LESSONS = [
           starter: 'The new Riverside Park is the biggest in the county, and everyone loves it. It is amazing.',
           tests: [
             { name: 'Two sentences', sentences: [2, 2] },
-            { name: 'Two attributions: said or according to', count: '\\b(said|according to)\\b', min: 2, flags: 'i' },
+            { name: 'Two attributions: said, says, according to or found', count: '\\b(said|says|according to|found)\\b', min: 2, flags: 'i' },
             { name: 'Names the source, Lena Ruiz', uses: 'Ruiz' },
             { name: 'No cheering words', lacks: '\\b(everyone|amazing|best|beautiful|loves?)\\b', flags: 'i' },
           ],
           hints: [
-            'Each sentence needs a source: Ruiz said, and a city survey. Use said or according to.',
+            'Each sentence needs a source: Ruiz said, and a city survey found. Use said or according to.',
             'Drop everyone loves it and amazing. Those are opinions with no source.',
           ],
           solution: 'Parks Director Lena Ruiz said Riverside Park, which opened Saturday, is the largest in the county at 42 acres. According to a city survey of 300 residents, 71% approve of the park.',
@@ -750,7 +750,7 @@ export const LESSONS = [
             'First paragraph: Lakeview council voted 4-1 Monday to rebuild the Elm Street pool. Then the cost and the reopening.',
             'Second paragraph: Torres’s quote with said. Third paragraph: Hale’s objection and the background (closed since 2023).',
           ],
-          solution: 'The Lakeview City Council voted 4-1 Monday to rebuild the Elm Street pool, closed since 2023, at a cost of $1.8 million.\n\nThe pool is expected to reopen next summer. "Kids in this town have nowhere to swim, and that ends now," said council member Ana Torres.\n\nCouncil member Pete Hale, who voted no, said the money should go to fixing roads instead. The pool closed in 2023 after repeated leaks, and the new facility will replace it on the same site.',
+          solution: 'The Lakeview City Council voted 4-1 Monday to rebuild the Elm Street pool, closed since 2023, at a cost of $1.8 million.\n\nThe pool is expected to reopen next summer. "Kids in this town have nowhere to swim, and that ends now," said council member Ana Torres.\n\nCouncil member Pete Hale, who cast the only no vote, said the money should go to fixing roads instead. The other four members voted to approve the rebuilding.',
           review: 'The first paragraph should lead with the vote. Torres’s quote should be exact and attributed with said. The no vote should be reported fairly. The story should have a pyramid shape, news first and background last.',
           after: 'That is a filed story: lead, quote, dissent, background. Now go read it aloud before you send it.',
         },

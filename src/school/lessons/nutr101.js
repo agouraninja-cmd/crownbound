@@ -83,7 +83,7 @@ export const LESSONS = [
       },
       { say: 'Protein is built of amino acids. Nine of them are essential: the body cannot make them, so food must supply them. Animal foods and soy have all nine.' },
       { say: 'Beans, grains and nuts each lack some. Eaten across a day, they add up. You do not need to combine them at every meal.' },
-      { say: 'Some fats are essential too. Linoleic and alpha-linolenic acids cannot be made, so they must come from food, like fish, walnuts and vegetable oils.' },
+      { say: 'Some fats are essential too. Linoleic and alpha-linolenic acids cannot be made, so food must supply them: walnuts, flaxseed and vegetable oils.' },
       {
         check: {
           ask: 'Which choice supplies all nine essential amino acids in a single food?',
@@ -92,6 +92,20 @@ export const LESSONS = [
           why: 'Eggs, like meat, fish, dairy and soy, are complete proteins. Rice and fruit lack some essential amino acids, and olive oil has no protein.',
         },
       },
+      {
+        say: 'How much of each should you eat? There are ranges, called the Acceptable Macronutrient Distribution Ranges, for the share of daily calories from each.',
+        board: {
+          title: 'Ranges for adults (share of calories)',
+          lines: [
+            'Carbohydrate: 45–65%',
+            'Fat: 20–35%',
+            'Protein: 10–35%',
+            'Protein RDA: 0.8 g per kg of body weight a day',
+            'Example: 70 kg × 0.8 = 56 g protein',
+          ],
+        },
+      },
+      { say: 'Notice the wide ranges. There is no single right split. Many eating patterns are healthy if the foods inside them are sound.' },
       {
         lab: {
           title: 'The plate, in grams',
@@ -125,20 +139,6 @@ export const LESSONS = [
           after: 'Grams and calories tell different stories. Learn to move between them quickly.',
         },
       },
-      {
-        say: 'How much of each should you eat? There are ranges, called the Acceptable Macronutrient Distribution Ranges, for the share of daily calories from each.',
-        board: {
-          title: 'Ranges for adults (share of calories)',
-          lines: [
-            'Carbohydrate: 45–65%',
-            'Fat: 20–35%',
-            'Protein: 10–35%',
-            'Protein RDA: 0.8 g per kg of body weight a day',
-            'Example: 70 kg × 0.8 = 56 g protein',
-          ],
-        },
-      },
-      { say: 'Notice the wide ranges. There is no single right split. Many eating patterns are healthy if the foods inside them are sound.' },
       {
         solve: {
           title: 'Carbohydrate in grams',
@@ -251,12 +251,12 @@ export const LESSONS = [
         lab: {
           title: 'Which nutrient is missing?',
           at: 0,
-          intro: 'Come to the demonstration table. Dev has three patient cards, each describing a diet and a problem. Name the missing nutrient for each.',
+          intro: 'Come to the demonstration table. Dev has four patient cards, each describing a diet and a problem. Name the missing nutrient for each.',
           steps: [
             {
               do: 'Read the first card',
               ask: 'A sailor on a long voyage with no fresh fruit or vegetables has bleeding gums and old wounds that will not heal. Which vitamin is lacking?',
-              replies: ['Vitamin D', 'Vitamin C', 'Vitamin K'],
+              replies: ['Vitamin D', 'Vitamin C', 'Vitamin A'],
               right: 1,
               why: 'Scurvy is vitamin C deficiency. It is needed to make collagen, which holds skin and gums together. It is why sailors once carried citrus.',
             },
@@ -269,7 +269,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the third card',
-              see: 'A child raised indoors, with no vitamin D source, has bowed legs and soft bones. The word wall lists it: rickets, from a shortage of vitamin D (and sometimes calcium).',
+              see: 'A child raised indoors, with no vitamin D source, has bowed legs and soft bones. This is rickets, from a shortage of vitamin D (and sometimes calcium).',
             },
             {
               do: 'Read the fourth card',
@@ -290,8 +290,8 @@ export const LESSONS = [
           lines: [
             'Adults: stay under 2,300 mg sodium a day (Dietary Guidelines)',
             'Most sodium comes from processed and restaurant food',
-            'Water: about 60% of an adult’s body weight',
-            'Thirst plus pale yellow urine: simple hydration checks',
+            'Water: about 50–60% of an adult’s body weight',
+            'Thirst and urine color: simple hydration checks',
             'Dark urine and little of it: drink more',
           ],
         },
@@ -402,7 +402,7 @@ export const LESSONS = [
       { say: 'Children eat small amounts, so each bite should count. They need growth foods: protein, calcium, iron, and plenty of fruit and vegetables.' },
       { say: 'In the teen years growth speeds up again, and bone is laid down fast. Most people reach their peak bone mass by their late twenties.' },
       {
-        say: 'That is why teens need the most calcium of any age. Missing calcium now cannot be fully made up later.',
+        say: 'That is why teens need the most calcium of any age. Calcium missed now can be hard to make up later.',
         board: {
           title: 'Calcium needs (RDA)',
           lines: [
@@ -435,7 +435,7 @@ export const LESSONS = [
             'Extra calories: none in trimester 1, about 340 in 2, 450 in 3',
             'Folate: 400 mcg folic acid daily before and early in pregnancy',
             'Iron and protein needs rise',
-            'No alcohol. Limit high-mercury fish. Follow food-safety rules',
+            'No alcohol. Avoid high-mercury fish. Follow food-safety rules',
           ],
         },
       },
@@ -583,6 +583,18 @@ export const LESSONS = [
         },
       },
       {
+        say: 'To plan a balanced day, picture a plate. The government’s MyPlate shows the proportions. Aim for these at each meal, and add variety across the day.',
+        board: {
+          title: 'A balanced plate (MyPlate)',
+          lines: [
+            'Half the plate: fruits and vegetables, in many colors',
+            'About a quarter: grains, at least half of them whole',
+            'About a quarter: protein, such as fish, beans, eggs, poultry',
+            'Dairy or a fortified alternative alongside',
+          ],
+        },
+      },
+      {
         solve: {
           title: 'The sugar limit',
           prompt: 'Added sugars should stay under 10% of calories. For a 2,000 kcal day, how many grams of added sugar is that limit? (4 kcal per gram)',
@@ -612,8 +624,8 @@ export const LESSONS = [
       { say: 'Every number on the label is for ONE serving. A bag with 2.5 servings and 150 calories a serving is 375 calories if you finish it.' },
       {
         check: {
-          ask: 'A label lists 200 mg sodium per serving, 5% DV. Is that high or low in sodium?',
-          replies: ['High, because 200 is a big number', 'Low, because 5% DV or less counts as low', 'Neither; DV does not apply to sodium', 'It cannot be told'],
+          ask: 'A label lists 110 mg sodium per serving, 5% DV. Is that high or low in sodium?',
+          replies: ['High, because 110 is a big number', 'Low, because 5% DV or less counts as low', 'Neither; DV does not apply to sodium', 'It cannot be told'],
           right: 1,
           why: '% Daily Value tells you if a serving is a lot or a little of a day’s amount. 5% or less is low; 20% or more is high.',
         },
@@ -638,7 +650,7 @@ export const LESSONS = [
               ask: 'Ingredients are listed from most to least by weight. What does “sugar” first on Box A tell you?',
               replies: ['There is more sugar than any other ingredient', 'It contains no sugar', 'Sugar is the smallest ingredient'],
               right: 0,
-              why: 'Ingredients are listed by weight, heaviest first. Sugar leading the list means the box is mostly sugar by weight.',
+              why: 'Ingredients are listed by weight, heaviest first. Sugar leading the list means there is more sugar by weight than any other single ingredient.',
             },
             {
               do: 'Compare per serving',
@@ -683,10 +695,10 @@ export const LESSONS = [
           starter: 'The granola says natural and low fat, so it is healthy.',
           tests: [
             { name: 'Between 3 and 5 sentences', sentences: [3, 5] },
-            { name: 'Mentions the Nutrition Facts or ingredient list', uses: 'nutrition facts|ingredient|label' },
-            { name: 'Mentions sugar or calories', uses: 'sugar|calorie' },
+            { name: 'Mentions the Nutrition Facts or ingredient list', uses: 'nutrition facts|ingredient|label', flags: 'i' },
+            { name: 'Mentions sugar or calories', uses: 'sugar|calorie', flags: 'i' },
             { name: 'Says what “natural” or “low fat” does or does not mean', uses: 'natural|low fat', flags: 'i' },
-            { name: 'Does not call it healthy just from the front', lacks: 'so it is healthy' },
+            { name: 'Does not call it healthy just from the front', lacks: 'so it is healthy|definitely healthy', flags: 'i' },
           ],
           hints: [
             'Start with where the truth is: the back of the box, not the front.',
@@ -702,7 +714,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words, how would you teach a patient with high blood pressure to shop?',
           look: ['sodium', 'label', 'DV', 'potassium'],
-          model: 'Check the sodium per serving and the servings per container, aiming for 5% DV or less when possible. Choose fresh fruit, vegetables and whole grains, which supply potassium, and watch processed foods.',
+          model: 'Check the sodium per serving and the servings per container, choosing foods at 5% DV or less when possible and avoiding those at 20% or more. Choose fresh fruit, vegetables and whole grains, which supply potassium, and watch processed foods.',
         },
       },
       { say: 'That is NUTR 101. You know what food is made of, what the body needs at each age, and how to read the claims. Now go eat well, and help others do it.' },

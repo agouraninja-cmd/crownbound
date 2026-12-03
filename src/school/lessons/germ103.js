@@ -94,7 +94,7 @@ export const LESSONS = [
             '200 zweihundert · 350 dreihundertfünfzig',
             '375 dreihundertfünfundsiebzig',
             '1.000 tausend · 2.400 zweitausendvierhundert',
-            'No “und” after hundert or tausend — only inside 21–99',
+            'Usually no “und” after hundert or tausend; only in 21–99',
           ],
         },
       },
@@ -185,7 +185,7 @@ export const LESSONS = [
           answer: 6.4,
           tolerance: 0.01,
           unit: 'euros',
-          accept: ['6,40', '6.40', '6,4'],
+          accept: ['6,40'],
           hints: [
             'First find the price of the five rolls: five times 0,60.',
             'Five rolls cost 3,00 €. Now add the loaf at 3,40 €.',
@@ -195,8 +195,8 @@ export const LESSONS = [
           after: 'Sechs Euro vierzig. If you can add it in euros, you can pay for it in German.',
         },
       },
-      { translate: { ask: 'Write in German: How much is the bread?', accept: ['was kostet das brot', 'was kostet das brot?'], hint: 'Was … das Brot? One thing, so which verb ending?' } },
-      { translate: { ask: 'Write in German: 250 grams of cheese', accept: ['zweihundertfünfzig gramm käse', 'zweihundertfünfzig gramm käse, bitte'], hint: 'One word for 250. Then Gramm, then the thing.' } },
+      { translate: { ask: 'Write in German: How much is the bread?', accept: ['was kostet das brot', 'wie viel kostet das brot', 'wieviel kostet das brot'], hint: 'Was … das Brot? One thing, so which verb ending?' } },
+      { translate: { ask: 'Write in German: 250 grams of cheese', accept: ['zweihundertfünfzig gramm käse', 'zweihundertfünfzig gramm käse bitte', '250 gramm käse', '250 gramm käse bitte'], hint: 'One word for 250. Then Gramm, then the thing.' } },
       {
         listen: {
           text: 'Das macht neun Euro neunzig.',
@@ -213,7 +213,7 @@ export const LESSONS = [
     recap: [
       'Was kostet das? for one thing, Was kosten die …? for several. Das macht … Euro gives the total.',
       '3,50 € is drei Euro fünfzig. A comma splits euros from cents; Euro and Cent take no -s after a number.',
-      '100 hundert, 200 zweihundert, 1.000 tausend. Written as one word, with no und after the hundred.',
+      '100 hundert, 200 zweihundert, 1.000 tausend. Written as one word, usually with no und after the hundred.',
       'Amount, then thing, no “of”: ein Kilo Äpfel. Pay with Bar oder mit Karte? and Stimmt so.',
     ],
     words: [
@@ -569,7 +569,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come over to the ticket window. Herr Petersen has a calendar page and a day trip to plan. Read the dates with him.',
           steps: [
-            { do: 'Look at the calendar page', see: 'It says Mai. The first is marked in red: Tag der Arbeit, Labor Day, a public holiday in Germany. Saturdays are shaded blue.' },
+            { do: 'Look at the calendar page', see: 'It says Mai. The first is marked in red: Tag der Arbeit, May Day, a public holiday in Germany. Saturdays are shaded blue.' },
             {
               do: 'He asks: “Wann möchten Sie fahren?”',
               ask: 'You want to go on the 4th. What do you say?',
@@ -587,7 +587,7 @@ export const LESSONS = [
             },
             {
               do: 'Plan a trip: “Nächste Woche fahre ich nach Wien.”',
-              ask: 'When does she go?',
+              ask: 'When are you going?',
               replies: ['Last week', 'Next week', 'This week'],
               right: 1,
               why: 'Nächste means next, so it is next week, nächste Woche. The present tense fahre is doing the work of the future.',
@@ -597,8 +597,8 @@ export const LESSONS = [
           after: 'Prima! Plans, a date and a day trip. That is how most German conversations about the week sound.',
         },
       },
-      { translate: { ask: 'Write in German: Tomorrow I am going to Cologne.', accept: ['morgen fahre ich nach köln', 'morgen gehe ich nach köln', 'morgen fahre ich nach koeln'], hint: 'Morgen first, then the verb, then ich.' } },
-      { translate: { ask: 'Write in German: On Saturday I am meeting friends.', accept: ['am samstag treffe ich freunde', 'am samstag treffe ich meine freunde'], hint: 'Am Samstag, then the verb treffen with ich.' } },
+      { translate: { ask: 'Write in German: Tomorrow I am going to Cologne.', accept: ['morgen fahre ich nach köln', 'ich fahre morgen nach köln', 'morgen gehe ich nach köln', 'ich gehe morgen nach köln', 'morgen fahre ich nach koeln', 'ich fahre morgen nach koeln'], hint: 'Morgen first, then the verb, then ich.' } },
+      { translate: { ask: 'Write in German: On Saturday I am meeting friends.', accept: ['am samstag treffe ich freunde', 'am samstag treffe ich meine freunde', 'ich treffe am samstag freunde', 'ich treffe am samstag meine freunde', 'am samstag treffe ich mich mit freunden', 'am samstag treffe ich mich mit meinen freunden', 'ich treffe mich am samstag mit freunden'], hint: 'Am Samstag, then the verb treffen with ich.' } },
       {
         listen: {
           text: 'Mein Geburtstag ist am dritten Oktober.',
@@ -727,7 +727,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A separable verb stays whole at the end: Ich will früh aufstehen. A motion verb can drop out: Ich muss nach Hause, with gehen understood.',
+        say: 'Modals also make requests and polite refusals, so they are the most useful verbs for a traveler. Here are the sentences you will use most.',
         board: {
           title: 'Asking for help',
           lines: [
@@ -739,6 +739,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A separable verb stays whole at the end: Ich will früh aufstehen. A motion verb can drop out: Ich muss nach Hause, with gehen understood.' },
       { say: 'Mir means to me. It is a dative word, like dem and der. Können Sie mir helfen? is the most useful sentence a traveler owns.' },
       { phrase: { text: 'Können Sie mir bitte helfen?', say: 'KUH-nen zee meer BIT-tuh HEL-fen', means: 'Can you help me, please?' } },
       { phrase: { text: 'Ich möchte ein Brot kaufen.', say: 'ihh MUHHH-tuh ine BROHT KOW-fen', means: 'I would like to buy a loaf of bread.' } },
@@ -779,7 +780,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in German: I have to work today.', accept: ['ich muss heute arbeiten', 'heute muss ich arbeiten'], hint: 'Ich muss … The other verb goes last.' } },
-      { translate: { ask: 'Write in German: Can you help me, please?', accept: ['können sie mir bitte helfen', 'koennen sie mir bitte helfen', 'können sie mir helfen'], hint: 'The modal starts the question. Helfen goes last.' } },
+      { translate: { ask: 'Write in German: Can you help me, please?', accept: ['können sie mir bitte helfen', 'können sie mir helfen', 'koennen sie mir bitte helfen', 'kannst du mir bitte helfen', 'kannst du mir helfen'], hint: 'The modal starts the question. Helfen goes last.' } },
       {
         listen: {
           text: 'Am Samstag kann ich leider nicht kommen. Ich muss arbeiten.',
@@ -836,9 +837,9 @@ export const EXAM = [
   },
   {
     ask: 'Which is the number 375 in German?',
-    replies: ['dreihundertundfünfundsiebzig', 'dreihundertsiebenundfünfzig', 'dreihundertfünfundsiebzig', 'dreiundsiebzighundertfünf'],
+    replies: ['dreihundertsiebzigfünf', 'dreihundertsiebenundfünfzig', 'dreihundertfünfundsiebzig', 'dreiundsiebzighundertfünf'],
     right: 2,
-    why: 'Three hundred, then five-and-seventy, written as one word: dreihundertfünfundsiebzig. No und follows hundert.',
+    why: 'Three hundred, then five-and-seventy, written as one word: dreihundertfünfundsiebzig. Everyday German adds no und after hundert.',
   },
   {
     ask: 'How do you ask for two liters of milk?',

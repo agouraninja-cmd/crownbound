@@ -50,14 +50,14 @@ export const LESSONS = [
             },
             {
               do: 'Change the case',
-              ask: 'Now there is no lever. The only way to stop the trolley is to push one large man off a footbridge. Do you push?',
-              replies: ['Yes, it is the same five-for-one trade', 'No, pushing a person feels different', 'It depends on what you mean by “different”'],
-              right: 2,
-              why: 'There is no single right pick here. Most people pull the lever but will not push. A good theory has to say whether the cases truly differ, or whether our feeling is wrong.',
+              see: 'Now there is no lever. The only way to stop the trolley is to push one large man off a footbridge. Most people say no, even though it is still five lives for one.',
             },
             {
               do: 'Count only the outcomes',
-              see: 'If you count only outcomes, both cases are five lives for one. That is the utilitarian view, and it says the cases are morally the same.',
+              ask: 'If you count only outcomes, how do the lever case and the footbridge case compare?',
+              replies: ['Identical: five lives saved, one lost, in both', 'Pushing saves more people', 'Pulling saves more people'],
+              right: 0,
+              why: 'Both cases save five and lose one. A theory that counts only outcomes must call them morally the same, though many people feel they differ. A good theory has to explain that gap.',
             },
           ],
           record: 'In your own words: is pushing the man really different from pulling the lever? Why?',
@@ -254,7 +254,7 @@ export const LESSONS = [
             },
             {
               do: 'Read card three',
-              see: '“I will use people as tools for my own gain without telling them.” Jun: “That passes a first look. It fails the second test, which we do next.”',
+              see: '“I will use people as tools for my own gain without telling them.” Jun: “That one needs a different test, and we do it next.”',
             },
           ],
           record: 'In your own words: what makes a rule fail the universal-law test?',
@@ -398,7 +398,7 @@ export const LESSONS = [
           title: 'Find the mean',
           prompt: 'Courage is the mean between cowardice and which vice of excess? Type the one word.',
           answer: 'recklessness',
-          accept: ['rashness', 'foolhardiness'],
+          accept: ['rashness', 'foolhardiness', 'reckless'],
           hints: [
             'Cowardice is too much fear and too little daring. The excess is the opposite.',
             'It begins with “r” and means charging in without thought of danger.',
@@ -542,7 +542,7 @@ export const LESSONS = [
       },
       { say: 'Now medicine. Many hospitals teach four principles, from Beauchamp and Childress’s 1979 textbook. They are a checklist, not a theory.' },
       {
-        say: 'Here they are, with where each came from.',
+        say: 'Here they are.',
         board: {
           title: 'Four medical principles',
           lines: [

@@ -243,7 +243,7 @@ export const LESSONS = [
           why: `The arc is the swing. It tells you which way the door opens and how much floor it needs. Furniture placed in that arc blocks the door.`,
         },
       },
-      { say: `Why four feet? Walls and windows must show in the cut. A plan draws each door as an open leaf with its swing, so you can see how it works.` },
+      { say: `Why four feet? Windows usually start about three feet up, so a cut at four slices through them as well as the walls. Anything above the cut is dashed.` },
       {
         say: `An elevation is a face of the building seen straight on, with no perspective. Lines that are parallel in life stay parallel on paper.`,
         board: {
@@ -283,7 +283,7 @@ export const LESSONS = [
         board: {
           title: `Project between drawings`,
           lines: [
-            `Plan corners: drop light lines up to the elevation`,
+            `Plan corners: carry light lines straight to the elevation`,
             `Heights from the section: run light lines across`,
             `Same scale on every drawing`,
             `A window in the elevation must be in the plan`,
@@ -331,8 +331,8 @@ export const LESSONS = [
               see: `The room is 3 inches by 4 inches. Walls go in heavy, the door as an open leaf with its arc, and the east window as three thin lines. North arrow in the corner.`,
             },
             {
-              do: `Project up to the south elevation`,
-              see: `Light lines drop from the plan’s corners. Add a 9 ft wall height and a roof peak, and the south elevation appears, with the door where the plan said.`,
+              do: `Project down to the south elevation`,
+              see: `With south at the bottom of the plan, light lines drop from its corners. Add a 9 ft wall height and a roof peak, and the south elevation appears, with the door where the plan said.`,
             },
             {
               do: `Check the elevation against the plan`,
@@ -376,7 +376,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: `Draw one room as a plan, a section and an elevation`,
-      how: `Use the room you measured last time, or a new one. Add the ceiling height with a tape measure. On one sheet at 1/4" = 1'-0", draw the plan, then project up to one elevation and across to a section through the longest wall. Add a north arrow, the scale, and a person in the section. Check that the door and window match in all three.`,
+      how: `Use the room you measured last time, or a new one. Add the ceiling height with a tape measure. On one sheet at 1/4" = 1'-0", draw the plan, then carry light lines to one elevation and across to a section through the longest wall. Add a north arrow, the scale, and a person in the section. Check that the door and window match in all three.`,
     },
   },
 
@@ -519,10 +519,10 @@ export const LESSONS = [
             },
             {
               do: `Shine the lamp through the window`,
-              ask: `The lamp is low and to the left of the window. Where does the bright patch land inside?`,
-              replies: [`On the right wall and floor, across from the opening`, `On the wall that holds the window`, `Nowhere, because light stops at the opening`],
+              ask: `The lamp is high, off to the left of the window as you face it from outside. Where does the bright patch land inside?`,
+              replies: [`On the floor and the side wall farthest from the lamp`, `On the wall that holds the window`, `Nowhere, because light stops at the opening`],
               right: 0,
-              why: `Light travels in straight lines. It enters low from the left and crosses the room, landing on the surfaces opposite and to the right.`,
+              why: `Light travels in straight lines. It enters high from the lamp’s side, slopes down across the room, and lands on the floor and the side wall farthest from the lamp.`,
             },
             {
               do: `Cut the window larger with a steel ruler`,
@@ -530,7 +530,7 @@ export const LESSONS = [
             },
             {
               do: `Lift off the roof and look straight down`,
-              ask: `Looking straight down into the open room, what kind of drawing have you made in three dimensions?`,
+              ask: `Looking straight down into the open room, which drawing does this view most resemble?`,
               replies: [`A section`, `An elevation`, `A plan`],
               right: 2,
               why: `A plan is a view looking down on a building with its top cut away. Lift off the roof and you are looking at one.`,
@@ -652,7 +652,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `When you present, tell a story. Start with the problem, then your idea, then walk through the drawings in the order a visitor would meet the building.` },
+      { say: `Keep it short. If you need ten minutes to explain a drawing, the drawing is not yet doing its job. Fix the drawing, not the speech.` },
       { say: `Keep everything: the sketches, the failed plans, photos of every model. A portfolio is not a gallery of finished work. It shows how you think.` },
       { say: `Come over to the pin-up wall. Imani is about to have a critique, and she’s asked for your help.` },
       {
@@ -802,8 +802,8 @@ export const EXAM = [
   },
   {
     ask: `A 6-foot person is drawn in a section at 1/4" = 1'-0". How tall is the figure?`,
-    replies: [`1 inch`, `1 1/2 inches`, `2 inches`, `3 inches`],
-    right: 1,
+    replies: [`1 inch`, `2 inches`, `1 1/2 inches`, `3 inches`],
+    right: 2,
     why: `6 ft × 1/4 inch per foot = 1 1/2 inches. A figure in a section lets the eye judge the room’s height at once.`,
   },
 ];

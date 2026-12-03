@@ -33,10 +33,10 @@ export const LESSONS = [
         },
       },
       { say: 'The colonists brought English habits. A sheriff (from "shire reeve") kept a county in order. Constables served papers. Watchmen walked at night.' },
-      { say: 'In the South, patrols were also set up to stop enslaved people from escaping. Historians count them as one root of Southern policing.' },
+      { say: 'In the South, patrols also controlled enslaved people and caught those who fled. Many historians count them as one root of Southern policing.' },
       { say: 'Cities grew fast, and night watches could not cope with crowds and riots. London formed its Metropolitan Police in 1829, and American cities followed.' },
       {
-        say: 'The first big-city departments came in the 1830s and 1840s, in Boston, New York and Philadelphia. Historians group what followed into three eras.',
+        say: 'The first big-city departments came in the 1830s to 1850s, in Boston, New York and Philadelphia. Historians group what followed into three eras.',
         board: {
           title: 'Era 1: The political era',
           lines: [
@@ -127,7 +127,7 @@ export const LESSONS = [
             },
             {
               do: 'Read card 3: a fake twenty-dollar bill',
-              ask: 'A clerk finds a counterfeit $20. Who is a federal agency that investigates counterfeit money?',
+              ask: 'A clerk finds a counterfeit $20. Which federal agency investigates counterfeit money?',
               replies: ['Only the city police', 'The state highway patrol', 'The U.S. Secret Service'],
               right: 2,
               why: 'The Secret Service, founded in 1865, was created to fight counterfeiting. It also protects the President. Local police usually take the first report.',
@@ -364,7 +364,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Police are the one group the public lets use force against other citizens. That power is why the rules and the reviews are so strict.' },
+      { say: 'The law gives police a power few others have: force against other citizens, for the state. That is why the rules and the reviews are so strict.' },
       {
         say: 'Think of force as a range of options, not one switch. Officers are trained to use the least force that works, and to step down as things change.',
         board: {
@@ -463,6 +463,13 @@ export const LESSONS = [
               replies: ['Yes, he ignored the order', 'No sign of one: no weapon, no one in danger', 'Impossible to say'],
               right: 1,
               why: 'Walking away is not a threat. Graham\'s second factor is an immediate danger to someone, and nothing here shows it.',
+            },
+            {
+              do: 'Question 3: is he resisting or fleeing?',
+              ask: 'Is he fighting the officer or running away?',
+              replies: ['No: he walks on, with no struggle and no sprint', 'Yes: he is fighting the officer', 'Yes: he is sprinting away'],
+              right: 0,
+              why: 'Graham\'s third factor is active resistance or flight. Walking on after an order is at most passive, and it does not outweigh a minor crime and no threat.',
             },
             {
               do: 'Choose a response',
@@ -731,8 +738,8 @@ export const EXAM = [
   },
   {
     ask: 'Which pair is two parts of procedural justice?',
-    replies: ['Speed and force', 'Voice and respect', 'Rank and uniform', 'Arrests and citations'],
-    right: 1,
+    replies: ['Speed and force', 'Rank and uniform', 'Voice and respect', 'Arrests and citations'],
+    right: 2,
     why: 'Procedural justice has four parts: voice, neutrality, respect and trustworthiness. People judge police by how they are treated, not only by outcomes.',
   },
   {
@@ -755,8 +762,8 @@ export const EXAM = [
   },
   {
     ask: 'After the academy, a new officer rides with an experienced officer who teaches and grades them. What is that program called?',
-    replies: ['Roll call', 'Field training', 'A civilian review board', 'Probable cause'],
-    right: 1,
+    replies: ['Roll call', 'A civilian review board', 'Probable cause', 'Field training'],
+    right: 3,
     why: 'Field training, led by a field training officer, is the supervised stretch of on-the-job learning before an officer works alone.',
   },
 ];

@@ -59,13 +59,13 @@ export const LESSONS = [
           lines: [
             'le père (pehr) · la mère (mehr) · les parents (pah-rahN)',
             'le frère (frehr) · la sœur (suhr) · les enfants',
-            'le fils (fees) · la fille (fee-yuh)',
+            'le fils (fees) · la fille (feey)',
             'le grand-père · la grand-mère',
             'le mari · la femme (fahm) · le chien · le chat',
           ],
         },
       },
-      { say: 'Beware: les parents means your mother and father, not all your relatives. Relatives are the family, la famille, or les proches.' },
+      { say: 'Beware: les parents usually means your mother and father, not your relatives. For the wider family, say la famille.' },
       { phrase: { text: 'la mère, le père, les parents', say: 'lah mehr, luh pehr, lay pah-rahN', means: 'the mother, the father, the parents' } },
       { speak: { text: 'le frère, la sœur', say: 'luh frehr, lah suhr', means: 'the brother, the sister' } },
       {
@@ -104,7 +104,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Brothers and sisters together are les frères et sœurs. Ask a new friend: tu as des frères et sœurs ? French has no single word for siblings.' },
+      { say: 'Brothers and sisters together are les frères et sœurs. Ask a new friend: tu as des frères et sœurs ? Everyday French has no single word for siblings.' },
       {
         check: {
           ask: 'Complete: “Elle n’a pas ___ enfants.”',
@@ -156,9 +156,9 @@ export const LESSONS = [
           why: 'Deux frères is two brothers, and une sœur is one sister. Mind the order of the numbers.',
         },
       },
-      { translate: { ask: 'Write in French: I have a sister.', accept: ['j’ai une sœur', 'j’ai une soeur', 'j’ai une sœur.'], hint: 'J’ai … sœur.' } },
-      { translate: { ask: 'Write in French: my father', accept: ['mon père', 'mon pere'], hint: 'Père is masculine.' } },
-      { translate: { ask: 'Write in French: We have two children.', accept: ['nous avons deux enfants'], hint: 'Nous … deux enfants.' } },
+      { translate: { ask: 'Write in French: I have a sister.', accept: ['j’ai une sœur'], hint: 'J’ai … sœur.' } },
+      { translate: { ask: 'Write in French: my father', accept: ['mon père'], hint: 'Père is masculine.' } },
+      { translate: { ask: 'Write in French: We have two children.', accept: ['nous avons deux enfants', 'on a deux enfants'], hint: 'Nous … deux enfants.' } },
       {
         explain: {
           ask: 'Explain how you choose between mon, ma and mes, and what changes before a vowel.',
@@ -182,7 +182,7 @@ export const LESSONS = [
       { term: 'le frère', means: 'the brother', say: 'luh frehr' },
       { term: 'la sœur', means: 'the sister', say: 'lah suhr' },
       { term: 'le fils', means: 'the son', say: 'luh fees' },
-      { term: 'la fille', means: 'the daughter; the girl', say: 'lah fee-yuh' },
+      { term: 'la fille', means: 'the daughter; the girl', say: 'lah feey' },
       { term: 'les enfants', means: 'the children', say: 'lay zahN-fahN' },
       { term: 'la grand-mère', means: 'the grandmother', say: 'lah grahN-mehr' },
       { term: 'le mari', means: 'the husband', say: 'luh mah-ree' },
@@ -220,7 +220,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In a French café, “I want” is too blunt. Je veux sounds like a child. The polite word is je voudrais: I would like. Learn it as one chunk.' },
+      { say: 'In a French café, “I want” is too blunt. Je veux sounds blunt, like a demand. The polite word is je voudrais: I would like. Learn it as one chunk.' },
       { phrase: { text: 'Je voudrais un café, s’il vous plaît.', say: 'zhuh voo-dreh uhN kah-fay, seel voo pleh', means: 'I’d like a coffee, please.' } },
       {
         say: 'And what is on the menu? Note that un café in France is a small strong espresso. For a big milky one, ask for a café crème.',
@@ -324,7 +324,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'L’addition, s’il vous plaît.', say: 'lah-dee-syohN, seel voo pleh', means: 'The check, please.' } },
       { speak: { text: 'C’est combien ?', say: 'seh kohN-byaN', means: 'How much is it?' } },
-      { translate: { ask: 'Write in French: I would like a tea, please.', accept: ['je voudrais un thé, s’il vous plaît', 'je voudrais un thé s’il vous plaît', 'je voudrais un the s’il vous plait'], hint: 'Je voudrais un …' } },
+      { translate: { ask: 'Write in French: I would like a tea, please.', accept: ['je voudrais un thé, s’il vous plaît', 's’il vous plaît, je voudrais un thé'], hint: 'Je voudrais un …' } },
       { translate: { ask: 'Write in French: some bread', accept: ['du pain'], hint: 'Pain is masculine.' } },
       {
         note: {
@@ -415,7 +415,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'After half past, French counts to the next hour: four o’clock minus ten, not fifty past three. That is the same logic as 70 and 80.' },
+      { say: 'After half past, French usually counts toward the next hour: four o’clock minus ten, more often than fifty past three. A new route, like 70 and 80.' },
       { phrase: { text: 'Il est huit heures et quart.', say: 'eel eh wee-tuhr ay kahr', means: 'It’s a quarter past eight.' } },
       { speak: { text: 'Il est neuf heures moins le quart.', say: 'eel eh nuh-vuhr mwaN luh kahr', means: 'It’s a quarter to nine.' } },
       {
@@ -435,7 +435,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. I have a brass clock whose hands I can move. Tell me the time each time I set it.',
           steps: [
-            { do: 'Set it to 3:00', see: 'The hands stand straight up and down. You say “Il est trois heures.” Easy.' },
+            { do: 'Set it to 3:00', see: 'The minute hand points straight up at the 12 and the hour hand at the 3. You say “Il est trois heures.” Easy.' },
             {
               do: 'Set it to 3:15',
               ask: 'What time is it?',
@@ -481,7 +481,7 @@ export const LESSONS = [
         board: {
           title: 'Les jours de la semaine',
           lines: [
-            'lundi (lahN-dee) · mardi (mahr-dee)',
+            'lundi (luhN-dee) · mardi (mahr-dee)',
             'mercredi (mehr-kruh-dee) · jeudi (zhuh-dee)',
             'vendredi (vahN-druh-dee)',
             'samedi (sahm-dee) · dimanche (dee-mahNsh)',
@@ -489,7 +489,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'lundi, mardi, mercredi', say: 'lahN-dee, mahr-dee, mehr-kruh-dee', means: 'Monday, Tuesday, Wednesday' } },
+      { phrase: { text: 'lundi, mardi, mercredi', say: 'luhN-dee, mahr-dee, mehr-kruh-dee', means: 'Monday, Tuesday, Wednesday' } },
       { speak: { text: 'jeudi, vendredi, samedi, dimanche', say: 'zhuh-dee, vahN-druh-dee, sahm-dee, dee-mahNsh', means: 'Thursday, Friday, Saturday, Sunday' } },
       {
         say: 'A small word changes everything. Lundi alone means this coming Monday. Le lundi, with le, means every Monday: it is a habit.',
@@ -520,8 +520,8 @@ export const LESSONS = [
           why: 'Deux heures et demie is half past two: 2:30. Et quart would be 2:15.',
         },
       },
-      { translate: { ask: 'Write in French: It is two o’clock.', accept: ['il est deux heures'], hint: 'Il est deux …' } },
-      { translate: { ask: 'Write in French: Today is Friday.', accept: ['aujourd’hui, c’est vendredi', 'aujourd’hui c’est vendredi', 'c’est vendredi aujourd’hui', 'aujourd’hui, nous sommes vendredi', 'aujourd’hui nous sommes vendredi'], hint: 'Aujourd’hui, c’est …' } },
+      { translate: { ask: 'Write in French: It is two o’clock.', accept: ['il est deux heures', 'il est 2 heures'], hint: 'Il est deux …' } },
+      { translate: { ask: 'Write in French: Today is Friday.', accept: ['aujourd’hui, c’est vendredi', 'aujourd’hui c’est vendredi', 'c’est vendredi aujourd’hui', 'aujourd’hui, nous sommes vendredi', 'aujourd’hui, on est vendredi'], hint: 'Aujourd’hui, c’est …' } },
       {
         explain: {
           ask: 'Explain the difference between “lundi” and “le lundi,” and how you say half past the hour.',
@@ -547,7 +547,7 @@ export const LESSONS = [
       { term: 'et quart', means: 'quarter past', say: 'ay kahr' },
       { term: 'et demie', means: 'half past', say: 'ay duh-mee' },
       { term: 'moins le quart', means: 'quarter to', say: 'mwaN luh kahr' },
-      { term: 'lundi', means: 'Monday', say: 'lahN-dee' },
+      { term: 'lundi', means: 'Monday', say: 'luhN-dee' },
       { term: 'vendredi', means: 'Friday', say: 'vahN-druh-dee' },
       { term: 'dimanche', means: 'Sunday', say: 'dee-mahNsh' },
       { term: 'aujourd’hui', means: 'today', say: 'oh-zhoor-dwee' },
@@ -585,7 +585,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Good news. Most French verbs, about nine in ten, end in -er, and nearly all follow one pattern. Learn one, and you have hundreds.' },
+      { say: 'Good news. The great majority of French verbs end in -er, and nearly all of them follow one pattern. Learn one, and you have hundreds.' },
       {
         say: 'Take parler, to speak. Drop the -er and you keep the stem: parl-. Then add one of six endings, depending on who is speaking.',
         board: {
@@ -643,7 +643,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Je vais à l’université.', say: 'zhuh vay zah lew-nee-vehr-see-tay', means: 'I go to the university.' } },
+      { phrase: { text: 'Je vais à l’université.', say: 'zhuh vay ah lew-nee-vehr-see-tay', means: 'I go to the university.' } },
       { speak: { text: 'Qu’est-ce que vous faites ?', say: 'kehs-kuh voo feht', means: 'What are you doing? (polite)' } },
       {
         check: {
@@ -669,7 +669,7 @@ export const LESSONS = [
               why: 'Mon mari et moi is we, so the verb takes -ons: nous préparons. Prépare is I, he or she, and préparent is they.',
             },
             {
-              do: 'Ask about her employees',
+              do: 'Ask about her children',
               ask: 'She says “Les enfants ___ à l’école.” (étudier)',
               replies: ['étudie', 'étudient', 'étudions'],
               right: 1,

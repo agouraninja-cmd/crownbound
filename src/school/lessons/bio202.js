@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A single teaspoon of garden soil holds more microbes than there are people on Earth. You walk among them every day and see none.' },
+      { say: 'A single teaspoon of garden soil holds billions of microbes, about as many as there are people on Earth. You walk among them every day and see none.' },
       {
         say: 'To see them you need the right scale. A micrometer, written µm, is a thousandth of a millimeter. One µm is 1,000 nanometers.',
         board: {
@@ -60,7 +60,7 @@ export const LESSONS = [
         },
       },
       { say: 'At 1,000× you drop a bead of oil on the slide, because oil bends light almost like glass and keeps the image sharp. That is the limit for light.' },
-      { say: 'Viruses are too small for any light microscope. They are seen with electron microscopes, which use beams of electrons instead.' },
+      { say: 'Most viruses are too small for a light microscope. They are seen with electron microscopes, which use beams of electrons instead.' },
       {
         check: {
           ask: 'A student uses a 10× eyepiece with the 40× objective. What is the total magnification?',
@@ -93,10 +93,10 @@ export const LESSONS = [
           steps: [
             {
               do: 'Find the smear on low power',
-              see: 'At 40× you see a faint, speckled patch of color. You cannot tell what any dot is yet. Always find the sample on low power first.',
+              see: 'At 40× total you see a faint, speckled patch of color. You cannot tell what any dot is yet. Always find the sample on low power first.',
             },
             {
-              do: 'Switch to 100× with oil',
+              do: 'Switch to the oil lens (1,000× total)',
               see: 'Now the dots become cells. Purple spheres sit in grape-like clusters, and among them lie slender pink rods, each about twice as long as a sphere is wide.',
             },
             {
@@ -178,7 +178,7 @@ export const LESSONS = [
       { say: 'Today you saw, stained and counted. Next time: what bacteria are built from, how fast they grow, and how we keep them in check.' },
     ],
     recap: [
-      'Total magnification is eyepiece × objective. Light microscopes stop near 0.2 µm, so viruses need an electron microscope.',
+      'Total magnification is eyepiece × objective. Light microscopes stop near 0.2 µm, so most viruses need an electron microscope.',
       'Gram stain: crystal violet, iodine, alcohol, then safranin. Purple is Gram-positive (thick wall), pink is Gram-negative.',
       'On agar, one cell grows into one visible colony. Shape and arrangement (cocci, bacilli, chains, clusters) are read with the stain.',
       'CFU per mL = colonies ÷ (mL plated × dilution), counted on a plate with 30 to 300 colonies.',
@@ -194,7 +194,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Look up the bacteria in a live-culture yogurt',
-      how: 'Read the label of any yogurt that lists live and active cultures. Write down the species named, for example Lactobacillus bulgaricus and Streptococcus thermophilus. For each, look up its shape (cocci or bacilli) and its Gram reaction. Write one line saying how you would expect each to look on a Gram-stained slide.',
+      how: 'Read the label of any yogurt that lists live and active cultures. Write down the species named, for example Streptococcus thermophilus and Lactobacillus bulgaricus (its full name is Lactobacillus delbrueckii subsp. bulgaricus). For each, look up its shape (cocci or bacilli) and its Gram reaction. Write one line saying how you would expect each to look on a Gram-stained slide.',
     },
   },
 
@@ -206,7 +206,7 @@ export const LESSONS = [
     goals: [
       'Name the parts of a bacterial cell and what each one does',
       'Predict how fast a population grows and what slows it',
-      'Choose between sterilizing, disinfecting and sanitizing',
+      'Choose between sterilizing, disinfecting and using an antiseptic',
     ],
     steps: [
       {
@@ -269,7 +269,7 @@ export const LESSONS = [
           why: 'Steady doubling is the log, or exponential, phase. In lag the cells are still adjusting, and in stationary the count levels off.',
         },
       },
-      { say: 'Microbes like different places. Some love cold, thermophiles thrive in high heat, and mesophiles, like most that infect us, like body temperature.' },
+      { say: 'Microbes like different places. Psychrophiles love cold, thermophiles thrive in heat, and mesophiles, like most that infect us, like body temperature.' },
       { say: 'For oxygen: obligate aerobes need it, obligate anaerobes are poisoned by it, and facultative ones, like E. coli, grow with or without it.' },
       {
         lab: {
@@ -315,11 +315,12 @@ export const LESSONS = [
           lines: [
             'Danger zone: 40 °F to 140 °F (4 °C to 60 °C)',
             'Refrigerator: 40 °F or below',
-            'Poultry and leftovers reheated: 165 °F inside',
+            'Poultry, and reheated leftovers: 165 °F inside',
             'Do not leave food out over 2 hours (1 hour above 90 °F)',
           ],
         },
       },
+      { say: 'Cooking kills the bacteria but not always what they left behind. Some make toxins that survive heat, and spores survive a simmer.' },
       {
         check: {
           ask: 'Soup was cooked, then left on the counter for five hours and put in the fridge. Why is it not safe to eat even if you reheat it?',
@@ -346,6 +347,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Spores explain home canning. Botulism bacteria grow in sealed, low-acid jars with no air, and boiling cannot kill their spores. Pressure canners can.' },
       {
         solve: {
           title: 'How fast does it multiply?',
@@ -508,7 +510,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Yeast has been our partner for thousands of years. Starved of oxygen, it ferments sugar into ethanol and carbon dioxide.',
+        say: 'Yeast has been our partner for thousands of years. With little or no oxygen, it ferments sugar into ethanol and carbon dioxide.',
         board: {
           title: 'Fermentation',
           lines: [
@@ -522,7 +524,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A baker’s dough rises, and the bread comes out with holes in it. What made the holes?',
-          replies: ['Ethanol turning to steam', 'Carbon dioxide from the yeast', 'Oxygen from the air'],
+          replies: ['Chunks of sugar melting away', 'Carbon dioxide from the yeast', 'Oxygen from the air'],
           right: 1,
           why: 'Yeast ferments the dough’s sugar and gives off CO₂, which is trapped in the sticky dough as bubbles. The small amount of ethanol bakes off.',
         },
@@ -597,6 +599,7 @@ export const LESSONS = [
         },
       },
       { say: 'A pathogen is a microbe that causes disease. Virulence is how severe it is: how well it enters, sticks, evades defenses and damages the host.' },
+      { say: 'Germs travel by touch, by droplets in the air, in dirty food or water, and on the bites of ticks and mosquitoes. Cut the route, stop the disease.' },
       { say: 'Robert Koch tested which microbe causes which disease in the 1880s. His rules are still taught, and still the way you start.' },
       {
         say: 'Koch asked four things. They show you what it means to prove a cause.',
@@ -690,7 +693,7 @@ export const LESSONS = [
               ask: 'Which antibiotic is working best against this bacterium?',
               replies: ['A', 'B', 'C'],
               right: 0,
-              why: 'The drug spreads out from the disk. Where it is strong enough to stop growth, the lawn stays clear. A wide clear zone means the bacteria are very sensitive.',
+              why: 'The drug spreads out from the disk. Where it is strong enough to stop growth, the lawn stays clear. A wide clear zone means this bacterium is sensitive to that drug.',
             },
             {
               do: 'Read disk C',
