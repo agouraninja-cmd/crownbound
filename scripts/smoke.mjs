@@ -1312,13 +1312,14 @@ try {
         athXp: st.stats.ath.xp,
         hits: st.counters.dummyHits,
         stamina: st.stamina.current,
+        staminaWant: window.__game.CONFIG.stamina.baseCap - 2 * window.__game.CONFIG.stamina.attackCost, // two swings off a fresh pool
         wobble: Math.abs(window.__game.dummy ? 1 : 0),
       };
     });
     console.log('dummy:', JSON.stringify(afterDummy));
     if (afterDummy.athXp !== 4) errors.push(`combat: dummy athXp ${afterDummy.athXp} != 4`);
     if (afterDummy.hits !== 2) errors.push(`combat: dummyHits ${afterDummy.hits} != 2`);
-    if (afterDummy.stamina !== 230) errors.push(`combat: stamina ${afterDummy.stamina} != 230`);
+    if (afterDummy.stamina !== afterDummy.staminaWant) errors.push(`combat: stamina ${afterDummy.stamina} != ${afterDummy.staminaWant}`);
 
     // 2) rats: walk into the granary yard, get bitten, then slay one
     await page.evaluate(() => {
