@@ -850,6 +850,8 @@ a.tr-link:hover { background: rgba(43, 32, 20, 0.07); color: var(--ink); }
 
 /* the chapwoman's wares (and the chest's), each with its picture (ink and wash, drawn in wares.js) */
 .deed.ware { align-items: center; padding: 5px 0; flex-wrap: wrap; }
+.stock-later { margin: 4px 0 0; padding-left: 18px; }
+.stock-later li { margin: 2px 0; }
 .deed.ware .deed-tag { align-self: center; }
 .ware-pic,
 .deed .ware-pic {

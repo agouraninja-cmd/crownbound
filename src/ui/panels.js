@@ -47,6 +47,7 @@ import { hourWords } from '../scene/cartday.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
+import { stockOn, daysUntil } from '../state/stock.js';
 import { renderGuide } from './guide.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, WHERE_MAX } from '../state/plans.js';
 import { placeIcon } from './placeIcons.js';
@@ -1341,19 +1342,26 @@ const SHOP_SECTIONS = [
 function renderShop() {
   const s = getState();
   const rankIdx = (title) => CONFIG.ranks.findIndex((r) => r.title === title);
+  const today = todayStr();
+  const carried = stockOn(today);
+  const owned = (item) => item.once && s.shop.owned.includes(item.id);
+  // the wares still to be had that are not on her cart today, soonest first
+  const later = CONFIG.shop.items
+    .filter((i) => !owned(i) && !carried.includes(i.id))
+    .map((i) => ({ item: i, days: daysUntil(i.id, today) }))
+    .filter((w) => w.days !== null)
+    .sort((a, b) => a.days - b.days);
+  const whenWords = (d) => (d === 1 ? 'tomorrow' : `in ${d} days`);
 
   const sections = SHOP_SECTIONS.map(([cat, title]) => {
     const rows = CONFIG.shop.items
-      .filter((i) => i.category === cat)
+      .filter((i) => i.category === cat && carried.includes(i.id) && !owned(i))
       .map((item) => {
-        const owned = item.once && s.shop.owned.includes(item.id);
         const locked = item.minRank && rankIdx(s.rank) < rankIdx(item.minRank);
         const larderFull = item.id === 'loaf' && s.chest.loaves >= CONFIG.chest.larderCap;
-        let action;
-        if (owned) action = `<span class="deed-tag tag-gold">owned</span>`;
-        else if (locked) action = `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`;
-        else
-          action = `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
+        const action = locked
+          ? `<span class="deed-tag tag-grim">for a ${item.minRank}</span>`
+          : `<button data-buy="${item.id}" ${s.coins < item.price || larderFull ? 'disabled' : ''}
             title="${larderFull ? 'The larder in your chest is full.' : ''}">${item.price}c</button>`;
         return `<div class="deed ware${locked ? ' locked' : ''}">
           ${warePic(item)}
@@ -1364,8 +1372,22 @@ function renderShop() {
         </div>`;
       })
       .join('');
-    return `<div class="sheet-section"><h2>${title}</h2>${rows}</div>`;
+    const none = `<p class="muted" data-shop-none="${cat}">Nothing of this kind on her cart today.</p>`;
+    return `<div class="sheet-section"><h2>${title}</h2>${rows || none}</div>`;
   }).join('');
+
+  const laterRows = later
+    .map(
+      ({ item, days }) =>
+        `<li data-stock-later="${item.id}"><b>${item.name}</b> <span class="muted">— ${whenWords(days)}, ${item.price}c</span></li>`
+    )
+    .join('');
+  const laterSection = later.length
+    ? `<div class="sheet-section"><h2>Coming Another Day</h2>
+        <p class="muted">Her wares change from day to day, and each one comes round at least once every
+          ${CONFIG.shop.rotation} days. Bread she brings every day.</p>
+        <ul class="stock-later">${laterRows}</ul></div>`
+    : '';
 
   shopBody.innerHTML = `
     <div class="sheet-section">
@@ -1373,7 +1395,8 @@ function renderShop() {
       <p class="muted">The peddler sells comfort and swagger. Virtue is not for sale, at any price.
         Click an item&#8217;s picture to read more about it.</p>
     </div>
-    ${sections}`;
+    ${sections}
+    ${laterSection}`;
 
   bindWareToggles(shopBody, renderShop);
 
@@ -1387,6 +1410,8 @@ function renderShop() {
         shopActions.onPurchase(res.item);
       } else if (res.why === 'coins') {
         toast('You don’t have enough coins for that.', 'grim');
+      } else if (res.why === 'stock') {
+        toast('She hasn’t that on her cart today — look for it another day.', 'grim');
       }
       renderShop();
     });
