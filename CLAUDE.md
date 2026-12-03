@@ -3956,8 +3956,13 @@ headlessly; everything else covered by the regression suite below.
   it, until it is marked done or its time is over — never at Highstrand. Stamina caps 480 / 960. New:
   src/ui/lock.js, src/ui/notify.js, src/ai/motivator.js, `CONFIG.lock`, `CONFIG.motivator`, a deed's
   `at` / `mins` / `reminded` / `quote` (no saveVersion bump), the test world's `lock`. How to Play and
-  CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `lock`. Details: "A Deed's Time" under
-  Noted decisions.
+  CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `lock`. On the merge with `main` (The
+  Settings): `lock`, `quests` (on its second run, its check taught the form's new pointer to the
+  settings), `sage`, `crown`, `rollover`, `spent`, `fire`, `house`, `undone`, `proving`, `settings`,
+  `intro`, the render and `tome` pass (cloud container, headless Chromium, `SMOKE_WAIT=load`, one at
+  a time). Never tried against the real Anthropic API (the stub answers as Haiku 5.5 would) or a real
+  device's notifications (stubbed); seen in stills of the calendar and the sheet, not yet on the
+  owner's screen. Details: "A Deed's Time" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
