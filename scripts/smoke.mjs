@@ -132,10 +132,14 @@ try {
       el.value = v;
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }, text);
-  const setDeed = async (text, { hour = 9, virtues = ['ath'], where = '' } = {}) => {
-    await page.click(`[data-cal-add="${hour}"]`);
+  // (The quarter is pressed in the page, not clicked at a point: a deed already
+  // set may stand over that hour on the day's column, as on Google's.) `mins`:
+  // how long it is set for (the form offers an hour; 5 XP each quarter hour).
+  const setDeed = async (text, { hour = 9, mins = null, virtues = ['ath'], where = '' } = {}) => {
+    await page.$eval(`[data-cal-add="${hour}"]`, (el) => el.click());
     await fill('[data-cal-text]', text);
     if (where) await fill('[data-cal-where]', where);
+    if (mins) await page.select('[data-cal-len]', String(mins));
     for (const k of virtues) await page.click(`[data-cal-pick="${k}"]`);
     await page.click('[data-cal-set]');
   };
@@ -227,7 +231,7 @@ try {
 
   if (scenario === 'crown') {
     // a Lord one daily quest from the throne: 69 total levels once migrated
-    // (24 + Intelligence's fresh 1 + 22 + 22), str 25 XP
+    // (24 + Intelligence's fresh 1 + 22 + 22), str 20 XP
     // short of its next level (v5 save — the migration must also delete the
     // old epic deadline)
     const eve = {
@@ -237,7 +241,7 @@ try {
       lastQuestDate: dstr(-1),
       rank: 'Lord',
       stats: {
-        str: { level: 24, xp: 2375 },
+        str: { level: 24, xp: 2380 },
         agi: { level: 15, xp: 40 }, // dropped by v11: Intelligence begins at level 1
         wis: { level: 22, xp: 0 },
         inf: { level: 22, xp: 0 },
@@ -500,7 +504,39 @@ try {
     });
   }
 
-  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}`, {
+  if (scenario === 'lock') {
+    // a deed's time (2026-12-03): the sage's key appointed and the Anthropic API
+    // stubbed at the fetch layer (the motivator's line, or a one-word verdict),
+    // and the device's notifications stubbed and allowed, to be read back
+    await page.evaluateOnNewDocument(() => {
+      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      window.__notes = [];
+      window.Notification = class {
+        static permission = 'granted';
+        static requestPermission() {
+          return Promise.resolve('granted');
+        }
+        constructor(title, opts) {
+          window.__notes.push({ title, body: opts?.body ?? '', tag: opts?.tag ?? '' });
+        }
+        close() {}
+      };
+      const realFetch = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input.url;
+        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        const req = JSON.parse(init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '{}'));
+        (window.__lockReqs ??= []).push(req);
+        const text = /Reply with only the keys/.test(req.system ?? '') ? 'ath' : '"Lace up now — the first mile is the only hard one."';
+        return new Response(
+          JSON.stringify({ id: 'msg_smoke', type: 'message', role: 'assistant', model: req.model, content: [{ type: 'text', text }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 150, output_tokens: 20 } }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      };
+    });
+  }
+
+  await page.goto(`http://localhost:${PORT}/?smoke=${scenario}${scenario === 'intro' ? NOON : DAY}${scenario === 'lock' ? '&lock=1' : ''}`, {
     waitUntil: WAIT,
     timeout: 40000,
   });
@@ -534,7 +570,7 @@ try {
     if (s1.monthlyText !== '' || s1.monthlyDone) errors.push('rollover: monthly not reset');
     if (s1.streak !== 0) errors.push(`rollover: streak ${s1.streak} != 0 (fire should die)`);
     if (s1.best !== 9) errors.push(`rollover: best streak ${s1.best} != 9`);
-    if (s1.stamina !== 240) errors.push(`rollover: stamina ${s1.stamina} != 240`);
+    if (s1.stamina !== 480) errors.push(`rollover: stamina ${s1.stamina} != 480`);
     if (s1.dummyHits !== 0) errors.push('rollover: day counters not reset');
     if (s1.daysPlayed !== 4) errors.push(`rollover: daysPlayed ${s1.daysPlayed} != 4`);
     if (s1.coins !== 42) errors.push('rollover: coins not preserved');
@@ -587,7 +623,7 @@ try {
     // the calendar: today's hours, the days ahead, the colours' key; no sage here,
     // so a deed cannot be set until its virtue is named
     const cal0 = await page.evaluate(() => ({
-      hours: document.querySelectorAll('[data-cal-hours] [data-cal-hour]').length,
+      hours: document.querySelectorAll('[data-cal-hours] [data-cal-line]').length,
       days: [...document.querySelectorAll('[data-cal-day]')].map((b) => b.textContent.trim()),
       legend: document.querySelector('.cal-legend')?.textContent ?? '',
     }));
@@ -599,7 +635,7 @@ try {
     await page.type('[data-cal-text]', 'Bench press session');
     await page.type('[data-cal-where]', 'the gym');
     const unnamed = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (unnamed.set !== true || !unnamed.ask.includes('Appoint the Sage')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
+    if (unnamed.set !== true || !unnamed.ask.includes('Set up the Sage in the settings')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
     await page.click('[data-cal-pick="ath"]');
     await page.click('[data-cal-set]');
     // set at its hour, the place under it in the same box, the box Athleticism red
@@ -645,10 +681,10 @@ try {
     if (gutterBefore >= 1) errors.push('fire-warn: campfire not guttering before the daily');
     if (s.gutter !== 1) errors.push(`fire-warn: campfire still guttering (${s.gutter}) after the daily`);
     if (s.coins !== 10) errors.push(`quests: coins ${s.coins} != 10`);
-    if (s.athXp !== 25) errors.push(`quests: athXp ${s.athXp} != 25`);
+    if (s.athXp !== 20) errors.push(`quests: athXp ${s.athXp} != 20 (an hour's deed: 5 XP a quarter)`);
     if (s.streak !== 1) errors.push(`quests: streak ${s.streak} != 1`);
     if (!s.done) errors.push('quests: daily not completed');
-    if (s.stamina !== 480) errors.push(`quests: stamina ${s.stamina} != 480`);
+    if (s.stamina !== 960) errors.push(`quests: stamina ${s.stamina} != 960`);
     if (s.history !== 1 || s.planned !== true) errors.push(`quests: history ${s.history} != 1, or the deed set at an hour not marked planned`);
     b0 = await box(0);
     if (!b0 || !b0.tag.includes('Done') || !b0.cls.includes('done')) errors.push(`calendar: the done deed's box ${JSON.stringify(b0)}`);
@@ -728,8 +764,9 @@ try {
     if (m.history !== 3) errors.push(`monthly: history ${m.history} != 3`);
     if (m.type !== 'monthly') errors.push(`monthly: history type ${m.type} != monthly`);
 
-    // a second deed the same day, of two virtues: the XP is shared (13 + 12), the
-    // coins paid in full, and the day — streak, stamina — is not claimed twice
+    // a second deed the same day, an hour and a half of two virtues: 30 XP (5 a
+    // quarter hour) shared 15 + 15, the coins paid in full, and the day — streak,
+    // stamina — not claimed twice
     const board = () =>
       page.evaluate(() => {
         const st = window.__game.getState();
@@ -750,8 +787,8 @@ try {
           text: daily.textContent,
         };
       });
-    await page.evaluate(() => window.__game.spendStamina(30)); // 480 -> 450
-    await setDeed('Tennis with a client', { hour: 16, virtues: ['ath', 'inf'], where: 'the courts' });
+    await page.evaluate(() => window.__game.spendStamina(30)); // 960 -> 930
+    await setDeed('Tennis with a client', { hour: 16, mins: 90, virtues: ['ath', 'inf'], where: 'the courts' });
     const b1 = await box(1);
     console.log('two virtues:', JSON.stringify(b1));
     if (b1?.bg !== 'rgb(184, 56, 42)' || b1.band !== 'rgb(107, 58, 140)' || !b1.tag.includes('Athleticism · Influence'))
@@ -759,14 +796,14 @@ try {
     await page.click('[data-deed="1"]');
     let d = await board();
     console.log('two virtues shown:', JSON.stringify({ claim: d.claim, share: d.share }));
-    if (d.claim !== false || d.share !== 'Athleticism +13 · Influence +12') errors.push(`deeds: the share shown is "${d.share}"`);
+    if (d.claim !== false || d.share !== 'Athleticism +15 · Influence +15') errors.push(`deeds: the share shown is "${d.share}"`);
     await page.click('[data-deed-detail="1"] [data-complete]');
     d = await board();
     console.log('second deed:', JSON.stringify({ ...d, text: undefined }));
-    if (d.ath !== 38 || d.inf !== 12) errors.push(`deeds: the XP was not shared 13 + 12 (ath ${d.ath}, inf ${d.inf})`);
+    if (d.ath !== 35 || d.inf !== 15) errors.push(`deeds: the XP was not shared 15 + 15 (ath ${d.ath}, inf ${d.inf})`);
     if (d.coins !== 220) errors.push(`deeds: coins ${d.coins} != 220`);
     if (d.streak !== 1) errors.push(`deeds: the second deed moved the streak to ${d.streak}`);
-    if (d.stamina !== 450) errors.push(`deeds: the second deed refilled stamina (${d.stamina})`);
+    if (d.stamina !== 930) errors.push(`deeds: the second deed refilled stamina (${d.stamina})`);
     if (d.last.statTrained !== 'ath' || d.last.virtues?.join() !== 'ath,inf' || d.last.type !== 'daily')
       errors.push(`deeds: the history deed ${JSON.stringify(d.last)}`);
     if (d.deeds.length !== 2 || !d.deeds[1].completed || d.deeds[1].virtues?.join() !== 'ath,inf')
@@ -784,11 +821,32 @@ try {
     await page.click('[data-deed-detail="2"] [data-deed-virtue="int"]');
     const intBg = (await box(2))?.bg;
     if (intBg !== 'rgb(47, 85, 151)') errors.push(`calendar: an Intelligence deed is not blue (${intBg})`);
-    await page.select('[data-deed-detail="2"] [data-move-hour]', '13');
+    await page.select('[data-deed-detail="2"] [data-move-start]', '780');
+    await page.select('[data-deed-detail="2"] [data-move-len]', '45');
     await page.click('[data-deed-detail="2"] [data-move-save]');
     const moved = await box(2);
     d = await board();
-    if (moved?.hour !== '13' || d.deeds[2].hour !== 13 || d.deeds[2].plan !== 'at 1 PM') errors.push(`calendar: the deed not moved to 1 PM (${JSON.stringify(moved)}, ${JSON.stringify(d.deeds[2])})`);
+    if (moved?.hour !== '13' || d.deeds[2].hour !== 13 || d.deeds[2].at !== 780 || d.deeds[2].mins !== 45 || d.deeds[2].plan !== 'at 1 PM')
+      errors.push(`calendar: the deed not moved to 1 PM for 45 minutes (${JSON.stringify(moved)}, ${JSON.stringify(d.deeds[2])})`);
+    // as on Google's calendar: the box dragged down an hour, then its foot a quarter hour
+    await page.evaluate(() => document.querySelector('[data-deed="2"]').scrollIntoView({ block: 'center' }));
+    const drag = async (sel, dy, fromFoot = false) => {
+      const r = await (await page.$(sel)).boundingBox();
+      const y = fromFoot ? r.y + r.height - 2 : r.y + 6;
+      await page.mouse.move(r.x + r.width / 2, y);
+      await page.mouse.down();
+      await page.mouse.move(r.x + r.width / 2, y + dy / 2, { steps: 3 });
+      await page.mouse.move(r.x + r.width / 2, y + dy, { steps: 3 });
+      await page.mouse.up();
+      await new Promise((r) => setTimeout(r, 150));
+    };
+    await drag('[data-deed="2"]', 56);
+    await drag('[data-deed="2"]', 14, true);
+    d = await board();
+    const dragged = { at: d.deeds[2].at, mins: d.deeds[2].mins, plan: d.deeds[2].plan, open: !!(await page.$('[data-deed-detail]')) };
+    console.log('dragged:', JSON.stringify(dragged));
+    if (dragged.at !== 840 || dragged.mins !== 60 || dragged.plan !== 'at 2 PM' || dragged.open)
+      errors.push(`calendar: dragging moved it to ${dragged.at} for ${dragged.mins} min (${dragged.plan}), not 2 PM for an hour${dragged.open ? ' — and a drag opened its box' : ''}`);
     await page.keyboard.press('Escape'); // closing the board forgets the open box
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('board'));
@@ -799,7 +857,7 @@ try {
     d = await board();
     if (d.deeds.length !== 2 || d.history !== 4 || d.text.includes('A slip of the quill')) errors.push(`deeds: the deed was not taken down (${JSON.stringify(d.deeds)})`);
 
-    // the board takes five deeds a day and no more; three virtues share 9 + 8 + 8 (and the purple of Influence)
+    // the board takes five deeds a day and no more; three virtues share an hour's 20 XP 7 + 7 + 6 (and the purple of Influence)
     for (const [i, text] of ['Read a chapter', 'Call home', 'Plan the week'].entries()) await setDeed(text, { hour: 18 + i, virtues: [['wis'], ['inf'], ['int', 'wis', 'inf']][i] });
     d = await board();
     if (d.deeds.length !== 5 || d.add !== 0) errors.push(`deeds: the board took ${d.deeds.length} deeds, ${d.add} hours still offered`);
@@ -808,8 +866,8 @@ try {
     await completeDeed(4);
     d = await board();
     console.log('three virtues:', JSON.stringify({ wis: d.wis, inf: d.inf, coins: d.coins, last: d.last }));
-    if (d.wis !== 8 || d.inf !== 20 || d.coins !== 230) errors.push(`deeds: three virtues did not share 9 + 8 + 8 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
-    await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-hour="16"]')?.scrollIntoView({ block: 'start' }));
+    if (d.wis !== 7 || d.inf !== 21 || d.coins !== 230) errors.push(`deeds: three virtues did not share 7 + 7 + 6 (wis ${d.wis}, inf ${d.inf}, coins ${d.coins})`);
+    await page.evaluate(() => document.querySelector('[data-cal-hours] [data-cal-line="16"]')?.scrollIntoView({ block: 'start' }));
     await page.screenshot({ path: 'scripts/smoke-quests.png' });
 
     // a deed set for tomorrow: kept ahead, not to be marked done today
@@ -850,7 +908,7 @@ try {
     });
     console.log('the morrow:', JSON.stringify(morrow));
     if (morrow.undone.join() !== 'Read a chapter:wis,Call home:inf') errors.push(`deeds: the deeds left undone on the morrow ${JSON.stringify(morrow.undone)}`);
-    if (morrow.deeds.length !== 1 || morrow.deeds[0].text !== 'Long run before class' || morrow.deeds[0].hour !== 6 || morrow.ahead !== null || morrow.streak !== 1 || morrow.stamina !== 240)
+    if (morrow.deeds.length !== 1 || morrow.deeds[0].text !== 'Long run before class' || morrow.deeds[0].hour !== 6 || morrow.ahead !== null || morrow.streak !== 1 || morrow.stamina !== 480)
       errors.push(`deeds: the morrow ${JSON.stringify(morrow)}`);
   } else if (scenario === 'undone') {
     // a blank save is made by the load; then yesterday is written into it by hand
@@ -966,7 +1024,7 @@ try {
       }, i);
     let dt = await detail();
     if (dt.i !== 0 || !dt.note.includes('slipped once') || !dt.tray) errors.push(`hour: the carried deed was not asked its hour (${JSON.stringify(dt)})`);
-    await page.select('[data-deed-detail="0"] [data-move-hour]', '15');
+    await page.select('[data-deed-detail="0"] [data-move-start]', '900');
     await fill('[data-deed-detail="0"] [data-move-where]', '  the   library ');
     await page.click('[data-deed-detail="0"] [data-move-save]');
     u = await look();
@@ -2134,7 +2192,7 @@ try {
     if (boon.again) errors.push('house: boon granted twice in one day');
     if (boon.dCoins !== 10) errors.push(`house: boon coins ${boon.dCoins} != 10`);
     if (boon.dWis !== 10) errors.push(`house: boon wis xp ${boon.dWis} != 10`);
-    if (boon.stamina !== 280) errors.push(`house: stamina ${boon.stamina} != 280 (240 + rested cap)`);
+    if (boon.stamina !== 560) errors.push(`house: stamina ${boon.stamina} != 560 (480 + rested cap)`);
     if (boon.histType !== 'sleep') errors.push(`house: history type ${boon.histType} != sleep`);
     if (!boon.rested) errors.push('house: wellRestedDate not set');
 
@@ -2356,7 +2414,7 @@ try {
         folds: [...body.querySelectorAll('details[data-fold]')].map((d) => `${d.dataset.fold}:${d.open}`).join(),
         keys: /left click or F/.test(text) && /these settings/.test(text),
         sections: body.querySelectorAll('[data-rules] .sheet-section').length,
-        daily: rules.includes(`+${C.rewards.daily.xp} XP`),
+        daily: rules.includes(`+${C.rewards.daily.xpPer15} XP for every 15 minutes`),
         caps: rules.includes(`${C.stamina.baseCap}`) && rules.includes(`${C.stamina.questCap}`),
         king: rules.includes(`${C.ranks[C.ranks.length - 1].totalLevels}`),
         market: !C.shop || (rules.includes('Peddler') && rules.includes(g.cartday.hourWords(C.shop.opens)) && rules.includes(g.cartday.hourWords(C.shop.closes))),
@@ -2995,7 +3053,7 @@ try {
     await completeDeed(0);
     const daily = await page.evaluate(() => ({ done: window.__game.getState().quests.daily.deeds[0].completed, athXp: window.__game.getState().stats.ath.xp, picker: !!document.querySelector('[data-pick]') }));
     console.log('sage daily:', JSON.stringify(daily));
-    if (!daily.done || daily.athXp !== 25 || daily.picker) errors.push(`sage: the deed not done as Athleticism (${JSON.stringify(daily)})`);
+    if (!daily.done || daily.athXp !== 20 || daily.picker) errors.push(`sage: the deed not done as Athleticism (${JSON.stringify(daily)})`);
     if ((await calls()) !== before) errors.push('sage: asked again at completion');
 
     // 1b) a deed of two virtues: he names both, and the XP is shared between them
@@ -3005,7 +3063,7 @@ try {
     await completeDeed(1);
     const two = await page.evaluate(() => ({ ath: window.__game.getState().stats.ath.xp, inf: window.__game.getState().stats.inf.xp, virtues: window.__game.getState().history.at(-1).virtues }));
     console.log('sage, two virtues:', JSON.stringify(two));
-    if (two.ath !== 38 || two.inf !== 12 || two.virtues?.join() !== 'ath,inf') errors.push(`sage: two virtues not shared 13 + 12 (${JSON.stringify(two)})`);
+    if (two.ath !== 30 || two.inf !== 10 || two.virtues?.join() !== 'ath,inf') errors.push(`sage: two virtues not shared 10 + 10 (${JSON.stringify(two)})`);
 
     // 1c) a virtue named by hand: the sage is not asked at all
     const handBefore = await calls();
@@ -4501,8 +4559,8 @@ try {
     });
     const card2 = await restCard();
     console.log('deed from bed:', JSON.stringify(deed));
-    if (!deed.done || deed.streak !== 1 || deed.xp !== 25) errors.push('spent: the daily from bed did not count');
-    if (deed.stamina !== 480 || deed.flag) errors.push(`spent: the daily from bed did not refill the pool (${deed.stamina}, spent ${deed.flag})`);
+    if (!deed.done || deed.streak !== 1 || deed.xp !== 20) errors.push('spent: the daily from bed did not count');
+    if (deed.stamina !== 960 || deed.flag) errors.push(`spent: the daily from bed did not refill the pool (${deed.stamina}, spent ${deed.flag})`);
     if (deed.resting || deed.mode !== 'normal' || !deed.enabled) errors.push(`spent: the daily from bed did not get him up (${JSON.stringify(deed)})`);
     if (card2.shown || deed.abedClass) errors.push('spent: the rest card stayed up after he rose');
 
@@ -4540,7 +4598,7 @@ try {
     const card4 = await restCard();
     console.log('next day:', JSON.stringify(morning));
     if (morning.resting || !morning.enabled || card4.shown) errors.push('spent: still abed on a new day');
-    if (morning.stamina.spent || morning.stamina.current !== 480) errors.push(`spent: the new day's pool is ${JSON.stringify(morning.stamina)}`);
+    if (morning.stamina.spent || morning.stamina.current !== 960) errors.push(`spent: the new day's pool is ${JSON.stringify(morning.stamina)}`);
 
     // 8) E hurries the walk home
     await page.evaluate(() => {
@@ -4685,7 +4743,7 @@ try {
     want(v.epic === 'Earn the degree, mew' && v.panel === null, `the great work was not inscribed ("${v.epic}", panel ${v.panel})`);
     await wait(600);
     const oath2 = await page.evaluate(() => ({ step: document.querySelector('.intro-oath').dataset.oath, text: document.querySelector('.intro-oath').textContent }));
-    want(oath2.step === 'daily' && oath2.text.includes('what will you do today?') && oath2.text.includes('+25 XP, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
+    want(oath2.step === 'daily' && oath2.text.includes('what will you do today?') && oath2.text.includes('+5 XP for every 15 minutes it takes, +10 coins'), `the second question reads "${oath2.text.slice(0, 200)}"`);
     await page.type('[data-oath-input]', 'Lift for forty minutes');
     await page.click('[data-oath-swear]');
 
@@ -4953,10 +5011,10 @@ try {
     await cmd('stamina 10');
     want((await st()).stamina.current === 10, 'stamina 10 did not set the pool');
     await cmd('stamina full');
-    want((await st()).stamina.current === 240, 'stamina full did not fill the pool');
+    want((await st()).stamina.current === 480, 'stamina full did not fill the pool');
     await cmd('stamina 3');
     await cmd('reset stamina');
-    want((await st()).stamina.current === 240, 'reset stamina did not fill the pool');
+    want((await st()).stamina.current === 480, 'reset stamina did not fill the pool');
 
     // 5) rank and virtues — "level me up to sage" is answered, not obeyed
     const squire = await cmd('rank squire');
@@ -4991,16 +5049,16 @@ try {
     const daily = await cmd('daily wis');
     s = await st();
     console.log('daily:', JSON.stringify(daily));
-    want(s.quests.daily.deeds.some((d) => d.completed) && s.stats.wis.xp === 25 && s.streak.current === 9 && s.stamina.current === 480, `daily wis: ${JSON.stringify({ q: s.quests.daily, wis: s.stats.wis, streak: s.streak, st: s.stamina })}`);
+    want(s.quests.daily.deeds.some((d) => d.completed) && s.stats.wis.xp === 20 && s.streak.current === 9 && s.stamina.current === 960, `daily wis: ${JSON.stringify({ q: s.quests.daily, wis: s.stats.wis, streak: s.streak, st: s.stamina })}`);
     // a second deed the same day: two virtues share the XP, and the day is not claimed twice
     await cmd('daily ath inf');
     s = await st();
-    want(s.quests.daily.deeds.length === 2 && s.stats.ath.xp === 13 && s.stats.inf.xp === 12 && s.streak.current === 9, `daily ath inf: ${JSON.stringify({ q: s.quests.daily, ath: s.stats.ath, inf: s.stats.inf, streak: s.streak })}`);
+    want(s.quests.daily.deeds.length === 2 && s.stats.ath.xp === 10 && s.stats.inf.xp === 10 && s.streak.current === 9, `daily ath inf: ${JSON.stringify({ q: s.quests.daily, ath: s.stats.ath, inf: s.stats.inf, streak: s.streak })}`);
     for (let i = 0; i < 3; i++) await cmd('daily');
     want((await cmd('daily')).bad, 'a sixth daily deed was not refused');
     await cmd('reset daily');
     s = await st();
-    want(s.quests.daily.deeds.length === 0 && s.stamina.current === 240, 'reset daily did not clear the board');
+    want(s.quests.daily.deeds.length === 0 && s.stamina.current === 480, 'reset daily did not clear the board');
 
     // 8) wares
     await cmd('give cudgel');
@@ -5100,7 +5158,7 @@ try {
     const night = await page.evaluate(() => ({ h: new Date().getHours(), log: document.querySelector('#proving-console .pc-log').textContent }));
     console.log('next day:', JSON.stringify({ date: s.counters.date, days: s.daysPlayed, streak: s.streak, daily: s.quests.daily, stamina: s.stamina, h: night.h }));
     want(s.counters.date === dstr(1), `nextday: the game's day is ${s.counters.date}, not ${dstr(1)}`);
-    want(!s.quests.daily.deeds.some((d) => d.completed) && s.streak.current === 5 && s.stamina.current === 240, 'nextday: no new day (daily, streak or stamina)');
+    want(!s.quests.daily.deeds.some((d) => d.completed) && s.streak.current === 5 && s.stamina.current === 480, 'nextday: no new day (daily, streak or stamina)');
     want(night.h === 21 && night.log.includes('A night passes'), 'nextday: the hour moved, or nothing was said');
     await cmd('fresh');
     want((await st()).coins === 1000, 'an own command did not outlast a reload');
@@ -7748,6 +7806,182 @@ try {
     want(!(await cmd('vow forget')).bad && (await vow()) === null, '"vow forget" left a vow');
     want((await page.evaluate(() => localStorage.getItem('crownbound_save'))) === TRUE, 'the test world wrote the true save');
     await page.keyboard.press('Escape');
+  }
+
+  if (scenario === 'lock') {
+    // A deed's time (2026-12-03): a deed set for now locks the game — the board
+    // shut, the keys dead, a sheet with the deed and a line the AI wrote for it —
+    // with a reminder in the game and on the device; its time over, the sheet
+    // lifts; at Highstrand it never comes down; "Mark it done" lifts it and pays
+    // by the length; a deed minutes off is a reminder only; a deed with no virtue
+    // asks for one before it can be marked done.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`lock: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const nowMin = () => page.evaluate(() => {
+      const n = new Date();
+      return n.getHours() * 60 + n.getMinutes();
+    });
+    const sheet = () =>
+      page.evaluate(() => {
+        const el = document.getElementById('deed-lock');
+        return {
+          shown: !el.classList.contains('hidden'),
+          text: el.innerText,
+          line: el.querySelector('[data-lock-line]')?.textContent ?? '',
+          ai: !!el.querySelector('.lock-line.ai'),
+          done: el.querySelector('[data-lock="done"]')?.disabled ?? null,
+          school: !!el.querySelector('[data-lock="school"]'),
+          lock: window.__game.lock.state()?.deed.text ?? null,
+          enabled: window.__game.player.isEnabled(),
+          panel: window.__game.openPanelId(),
+        };
+      });
+    const purse = () => page.evaluate(() => {
+      const s = window.__game.getState();
+      return { ath: s.stats.ath.xp, wis: s.stats.wis.xp, coins: s.coins, stamina: s.stamina.current, streak: s.streak.current };
+    });
+    const check = () => page.evaluate(() => window.__game.lock.check());
+
+    // 1) a deed set on the board for the quarter hour now, half an hour long
+    const m = await nowMin();
+    const at = Math.min(24 * 60 - 30, Math.floor(m / 15) * 15);
+    await page.evaluate(() => window.__game.openPanel('board'));
+    await page.$eval(`[data-cal-add="${Math.floor(at / 60)}"]`, (el) => el.click());
+    await page.select('[data-cal-start]', String(at));
+    await page.select('[data-cal-len]', '30');
+    await fill('[data-cal-text]', 'Run two miles');
+    await fill('[data-cal-where]', 'the park');
+    await page.click('[data-cal-pick="ath"]');
+    await page.click('[data-cal-set]');
+    const set = await page.evaluate(() => window.__game.getState().quests.daily.deeds[0]);
+    want(set?.at === at && set.mins === 30 && set.where === 'the park', `the deed was set ${JSON.stringify(set)}`);
+
+    // 2) its time: the lock comes down over the board, the keys dead
+    await check();
+    await wait(300);
+    let sh = await sheet();
+    console.log('locked:', JSON.stringify({ ...sh, text: sh.text.slice(0, 160) }));
+    want(sh.shown && sh.lock === 'Run two miles', 'no lock in the deed’s time');
+    want(sh.panel === null, 'the board stayed open under the lock');
+    want(!sh.enabled, 'the keys were still his under the lock');
+    want(sh.text.includes('Run two miles') && sh.text.includes('the park') && sh.text.includes('The game opens again at'), `the sheet reads "${sh.text.slice(0, 200)}"`);
+    want(sh.school && sh.done === false, 'the sheet offers no way out (done, or the university)');
+    // the line: written for the deed by Haiku 5.5, no thinking, and kept on the deed
+    await page.waitForFunction(() => document.querySelector('.lock-line.ai'), { timeout: 15000 }).catch(() => {});
+    sh = await sheet();
+    const req = await page.evaluate(() => (window.__lockReqs ?? []).find((r) => /motivating line/.test(r.system ?? '')));
+    want(sh.ai && sh.line.startsWith('Lace up now') && !sh.line.includes('"'), `the line on the sheet "${sh.line}" (ai ${sh.ai})`);
+    want(req?.model === 'claude-haiku-5-5' && req.thinking?.type === 'disabled' && /Run two miles/.test(req.messages?.[0]?.content) && /the park/.test(req.messages?.[0]?.content), `the motivator's request ${JSON.stringify(req ? { model: req.model, thinking: req.thinking, content: req.messages?.[0]?.content } : null)}`);
+    want((await page.evaluate(() => window.__game.getState().quests.daily.deeds[0].quote ?? '')).startsWith('Lace up now'), 'the line was not kept on the deed');
+    // the reminder: in the game and on the device
+    const notes = await page.evaluate(() => window.__notes);
+    want(notes.some((n) => n.title.includes('Run two miles')), `no notification on the device (${JSON.stringify(notes)})`);
+    want((await seenToasts()).includes('It’s time for “Run two miles”'), 'no reminder in the game as its time came');
+    // nothing moves under it: W walks no one, M opens no map
+    const p0 = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z }));
+    await page.keyboard.down('KeyW');
+    await wait(900);
+    await page.keyboard.up('KeyW');
+    await page.keyboard.press('KeyM');
+    await wait(300);
+    const p1 = await page.evaluate(() => ({ x: window.__game.player.pos.x, z: window.__game.player.pos.z, panel: window.__game.openPanelId() }));
+    want(Math.hypot(p1.x - p0.x, p1.z - p0.z) < 0.05, 'he walked under the lock');
+    want(p1.panel === null, 'the map opened under the lock');
+    await page.screenshot({ path: 'scripts/smoke-lock.png' });
+
+    // 3) its time over, not done: the sheet lifts, with a word
+    await page.evaluate((at) => {
+      const q = window.__game.getState().quests.daily.deeds[0];
+      if (at >= 30) {
+        q.at = at - 30; // ended a quarter hour before it had begun
+        q.mins = 15;
+      } else q.at = at + 60; // (just after midnight: not begun yet)
+    }, at);
+    await check();
+    await wait(300);
+    sh = await sheet();
+    want(!sh.shown && sh.lock === null && sh.enabled, `the sheet did not lift when its time was over ${JSON.stringify({ ...sh, text: undefined })}`);
+    if (at >= 30) want((await seenToasts()).includes('is over'), 'no word that its time was over');
+
+    // 4) in its time again — and off to Highstrand: the road lifts it, and there it never comes down
+    await page.evaluate((at) => {
+      const q = window.__game.getState().quests.daily.deeds[0];
+      q.at = at;
+      q.mins = 30;
+    }, at);
+    await check();
+    await wait(300);
+    want((await sheet()).shown, 'the lock did not come down again in its time');
+    await page.click('[data-lock="school"]');
+    await wait(400);
+    sh = await sheet();
+    want(!sh.shown && (await page.evaluate(() => window.__game.places.travelling())), 'the road to Highstrand did not lift the sheet');
+    try {
+      await page.waitForFunction(() => window.__game.places.place() === 'campus' && !window.__game.places.travelling(), { timeout: 120000, polling: 500 });
+    } catch {
+      want(false, `the road did not reach Highstrand (at ${await page.evaluate(() => window.__game.places.place())})`);
+    }
+    await check();
+    await wait(300);
+    sh = await sheet();
+    want(!sh.shown && sh.enabled, 'the lock came down at Highstrand University');
+    // home again: it comes down once he is back
+    await page.evaluate(() => window.__game.places.travelTo('village', 'walk'));
+    try {
+      await page.waitForFunction(() => window.__game.places.place() === 'village' && !window.__game.places.travelling(), { timeout: 120000, polling: 500 });
+    } catch {
+      want(false, 'the road home did not arrive');
+    }
+    await check();
+    await wait(300);
+    sh = await sheet();
+    want(sh.shown && sh.lock === 'Run two miles' && sh.ai, 'no lock (or not its kept line) back home in its time');
+
+    // 5) Mark it done: lifted, paid by its length (half an hour: 10 XP), the day claimed
+    const before = await purse();
+    await page.click('[data-lock="done"]');
+    await wait(500);
+    sh = await sheet();
+    const after = await purse();
+    console.log('done from the lock:', JSON.stringify({ before, after }));
+    want(!sh.shown && sh.enabled, 'the sheet did not lift once it was marked done');
+    want(after.ath - before.ath === 10 && after.coins - before.coins === 10, `half an hour paid ${after.ath - before.ath} XP and ${after.coins - before.coins} coins, not 10 and 10`);
+    want(after.stamina === 960 && after.streak === 1, `the day not claimed (stamina ${after.stamina}, streak ${after.streak})`);
+
+    // 6) a deed minutes off: a reminder, in the game and on the device — no lock
+    const m2 = await nowMin();
+    if (m2 <= 24 * 60 - 20) {
+      await page.evaluate((n) => {
+        window.__game.getState().quests.daily.deeds.push({ text: 'Call the bank', completed: false, at: n + 6, mins: 15, hour: Math.floor((n + 6) / 60), where: '', plan: '' });
+      }, m2);
+      await check();
+      await wait(300);
+      sh = await sheet();
+      const soon = await page.evaluate(() => window.__notes.at(-1));
+      want(!sh.shown, 'a deed six minutes off locked the game');
+      want((await seenToasts()).includes('“Call the bank”. Get ready to go.') && soon?.title.startsWith('In ') && soon.title.includes('Call the bank'), `no reminder ahead of its time (${JSON.stringify(soon)})`);
+      // 7) its time come, set with no virtue: the sheet asks which first
+      await page.evaluate((n) => {
+        const q = window.__game.getState().quests.daily.deeds.find((d) => d.text === 'Call the bank');
+        q.at = Math.floor(n / 15) * 15;
+        q.hour = Math.floor(n / 60);
+      }, m2);
+      await check();
+      await wait(300);
+      sh = await sheet();
+      want(sh.shown && sh.lock === 'Call the bank' && sh.done === true && sh.text.includes('Which virtue did it train?'), `a deed with no virtue: ${JSON.stringify({ ...sh, text: sh.text.slice(0, 120) })}`);
+      await page.click('[data-lock-pick="wis"]');
+      sh = await sheet();
+      want(sh.done === false, 'a virtue picked did not free "Mark it done"');
+      const b2 = await purse();
+      await page.click('[data-lock="done"]');
+      await wait(500);
+      const a2 = await purse();
+      want(!(await sheet()).shown && a2.wis - b2.wis === 5, `a quarter hour of Wisdom paid ${a2.wis - b2.wis} XP, not 5`);
+    }
+    console.log(`lock check: locked at ${at}, line kept, lifted when over, none at Highstrand, done paid 10, a reminder ahead, a virtue asked`);
   }
 
   if (scenario === 'edge') {

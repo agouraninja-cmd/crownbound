@@ -28,6 +28,7 @@ import {
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
+import { timeLabel, spanLabel } from '../state/plans.js';
 import { passDays, setHour, realClock, clockMoved, reloadWith, worldUrl } from './proving.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { CLASSES, classById } from '../school/catalogue.js';
@@ -431,6 +432,35 @@ export const COMMANDS = [
       else url.searchParams.set('market', word === 'on' ? '1' : '0');
       reloadWith({ on: 'The peddler stays by the path at every hour.', off: 'The peddler is sent on her way.', auto: 'The peddler keeps her own hours again.' }[word], url.toString());
       return 'Sending word to the peddler…';
+    },
+  },
+  {
+    name: 'lock',
+    group: 'Quests',
+    usage: 'lock | lock on | off | now [minutes] [words]',
+    about: 'A deed’s time: say how the lock stands, stop it for this sitting (off) or start it again (on), or set a deed that starts now (now 15 Run a mile) to see the lock and its line.',
+    run([word, ...rest], game) {
+      const L = game.lock;
+      if (!word) {
+        const on = L.state();
+        return `The lock is ${L.mode() === 'off' ? 'off for this sitting' : 'on'}${on ? ` — “${on.deed.text}” has the game until ${timeLabel(on.at + on.mins)}` : ' — no deed’s time is running'}.`;
+      }
+      if (word === 'off' || word === 'on') {
+        L.mode(word === 'off' ? 'off' : 'auto');
+        L.check();
+        return word === 'off' ? 'The lock is off until the page is loaded again.' : 'The lock follows the clock again.';
+      }
+      if (word !== 'now') fail('lock, lock on, lock off, or lock now [minutes] [words].');
+      let mins = 15;
+      if (/^\d+$/.test(rest[0] ?? '')) mins = Number(rest.shift());
+      const text = rest.join(' ').trim() || 'A test deed';
+      const now = new Date();
+      const at = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+      const q = postDaily(text, { at, mins, virtues: ['ath'] });
+      if (!q) fail('Today’s board is full.');
+      L.mode('auto');
+      L.check();
+      return `Set “${q.text}” for ${spanLabel(q.at, q.mins)} — its time is now.`;
     },
   },
   {

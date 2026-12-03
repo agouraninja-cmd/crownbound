@@ -21,7 +21,11 @@ export const CONFIG = {
   ],
 
   rewards: {
-    daily: { xp: 25, coins: 10 },
+    // A daily deed pays by how long it is set for on the calendar (2026-12-03, the
+    // owner: "every 15 minute of a task is 5xp"): xpPer15 for each quarter hour —
+    // an hour is 20 XP. A deed with no length (set before the calendar, or not yet
+    // given a time) counts as `minutes`. The coins are the same for every deed.
+    daily: { xpPer15: 5, coins: 10, minutes: 60 },
     weekly: { xp: 100, coins: 50 },
     monthly: { xp: 300, coins: 150 },
     ratCoins: 2,
@@ -32,11 +36,36 @@ export const CONFIG = {
   quests: {
     dailyMax: 5, // deeds the board will take in one day; each pays the daily reward in full
     calendarDays: 7, // days the Quest Board's calendar offers: today and the six after it
+    quarter: 15, // the calendar's step: a deed starts on a quarter hour and lasts so many of them
+    maxMinutes: 480, // the longest one deed may be set for (8 hours)
+  },
+
+  // The deed's hour (2026-12-03, the owner: "add a reminder when a deed's hour comes
+  // and make it so you cant play the game during that hour unless you are at school
+  // in the game"). While a deed's time runs and it is not done, the game is locked —
+  // anywhere but at Highstrand University — until it is marked done or its time is
+  // over. A reminder comes `ahead` minutes before (in the game, and on the device
+  // when its notifications are allowed) and again as it starts.
+  lock: {
+    ahead: 10, // minutes before a deed starts that the first reminder comes
+    every: 5, // seconds between looks at the clock (a hidden tab is slowed to one a minute)
+  },
+
+  // The lock's words of encouragement: one line written for the deed by the AI,
+  // under the sage's key (src/ai/motivator.js), asked once a deed and kept on it.
+  // Without a key, or if it fails, a written line stands in. About 0.003¢ a line.
+  motivator: {
+    model: 'claude-haiku-5-5',
+    thinking: { type: 'disabled' },
+    maxTokens: 90,
+    timeoutMs: 8000,
   },
 
   stamina: {
-    baseCap: 240,
-    questCap: 480, // cap for the rest of the day once the day's first deed is done
+    // doubled 2026-12-03 (the owner: "double stamina overall now to make up for not
+    // being able to play during your task hour" — the deed lock, CONFIG.lock)
+    baseCap: 480,
+    questCap: 960, // cap for the rest of the day once the day's first deed is done
     attackCost: 5,
     dodgeCost: 8,
     // the legs draw on the pool too, per second of moving on the ground
@@ -54,7 +83,7 @@ export const CONFIG = {
     wakeByHour: 8, // back at the game by 08:00 local to count as rising with the dawn
     wisXp: 10,
     coins: 10,
-    staminaBonus: 40, // extra cap (and pool) for the rest of the day
+    staminaBonus: 80, // extra cap (and pool) for the rest of the day (doubled with the caps, 2026-12-03)
   },
 
   // The Chapwoman's Cart. The sacred rule: coins buy comfort and swagger,

@@ -618,27 +618,61 @@ function tidyAhead() {
   if (!Object.keys(a).length) delete state.quests.ahead;
 }
 
-// set (or, hour null, take away) a deed's hour and place, and its plan with them
-function setWhen(q, hour, where) {
-  const h = Number.isInteger(hour) && hour >= 0 && hour < 24 ? hour : null;
-  const w = tidyWhere(where);
-  if (h === null) {
-    delete q.hour;
-    delete q.where;
-    delete q.plan;
+// A deed's time on the calendar (2026-12-03, "like Google Calendar"): `at`, its
+// start in minutes from midnight on a quarter hour, and `mins`, how long it is
+// set for (a quarter hour to CONFIG.quests.maxMinutes, never past midnight).
+// `hour` (its start's hour) is written beside them for whatever reads only that.
+// A deed set before lengths came has only `hour`: it starts on the hour and is
+// an hour long. Returns { at, mins }, or null for a deed with no time.
+export function deedTime(q) {
+  const at = Number.isInteger(q?.at) ? q.at : Number.isInteger(q?.hour) ? q.hour * 60 : null;
+  if (at === null) return null;
+  return { at, mins: Number.isInteger(q.mins) ? q.mins : CONFIG.rewards.daily.minutes };
+}
+
+// what a daily deed pays in XP: CONFIG.rewards.daily.xpPer15 for each quarter hour it is
+// set for (an hour is 20), or for `minutes` if it has no length
+export function deedXp(q) {
+  const D = CONFIG.rewards.daily;
+  const mins = Number.isInteger(q?.mins) ? q.mins : D.minutes;
+  return D.xpPer15 * Math.max(1, Math.round(mins / CONFIG.quests.quarter));
+}
+
+// a start and a length made good: on quarter hours, inside the day, no longer than the most
+function fitTime(at, mins) {
+  const Q = CONFIG.quests.quarter;
+  let a = Math.round(at / Q) * Q;
+  a = Math.min(Math.max(a, 0), 1440 - Q);
+  let m = Math.round((Number.isFinite(mins) ? mins : CONFIG.rewards.daily.minutes) / Q) * Q;
+  m = Math.min(Math.max(m, Q), CONFIG.quests.maxMinutes, 1440 - a);
+  return { at: a, mins: m };
+}
+
+// set (or, with no start, take away) a deed's time and place, and its plan with
+// them. `hour` stands for a start on the hour; `where` left undefined keeps the place.
+function setWhen(q, { at = null, hour = null, mins = null, where } = {}) {
+  const start = Number.isFinite(at) ? at : Number.isInteger(hour) && hour >= 0 && hour < 24 ? hour * 60 : null;
+  if (start === null) {
+    for (const k of ['at', 'mins', 'hour', 'where', 'plan']) delete q[k];
     return;
   }
-  q.hour = h;
+  const t = fitTime(start, mins ?? (Number.isInteger(q.mins) ? q.mins : null));
+  const w = where === undefined ? q.where ?? '' : tidyWhere(where);
+  q.at = t.at;
+  q.mins = t.mins;
+  q.hour = Math.floor(t.at / 60);
   if (w) q.where = w;
   else delete q.where;
-  q.plan = deedPlan(h, w);
+  q.plan = deedPlan(t.at, w);
+  delete q.reminded; // a deed moved is reminded of afresh
   learnWhere(w);
 }
 
-// Another deed on the calendar: today's list (or a day ahead), at an hour and a
-// place, with its virtues if they are already known. Returns the deed, or null
-// (blank words, a day off the calendar, or that day full — CONFIG.quests.dailyMax).
-export function postDaily(text, { date = todayStr(), hour = null, where = '', virtues = null } = {}) {
+// Another deed on the calendar: today's list (or a day ahead), at a time and for a
+// length (`at` in minutes, or `hour`; `mins`), at a place, with its virtues if they
+// are already known. Returns the deed, or null (blank words, a day off the
+// calendar, or that day full — CONFIG.quests.dailyMax).
+export function postDaily(text, { date = todayStr(), at = null, hour = null, mins = null, where = '', virtues = null } = {}) {
   const t = String(text ?? '').trim();
   if (!t) return null;
   const list = listFor(date);
@@ -647,7 +681,7 @@ export function postDaily(text, { date = todayStr(), hour = null, where = '', vi
     return null;
   }
   const q = { text: t, completed: false };
-  setWhen(q, hour, where);
+  setWhen(q, { at, hour, mins, where });
   const keys = virtueList(virtues);
   if (keys.length) q.virtues = keys;
   list.push(q);
@@ -656,11 +690,12 @@ export function postDaily(text, { date = todayStr(), hour = null, where = '', vi
   return q;
 }
 
-// give an undone deed its hour and place (or move it to another hour)
-export function scheduleDeed(date, which, { hour, where = '' }) {
+// give an undone deed its time and place, or move it, or change how long it is
+// (`at` or `hour`; `mins` left out keeps its length; `where` left out keeps its place)
+export function scheduleDeed(date, which, { at = null, hour = null, mins = null, where } = {}) {
   const q = deedAt(date, which);
-  if (!q || !Number.isInteger(hour)) return false;
-  setWhen(q, hour, where);
+  if (!q || !(Number.isFinite(at) || Number.isInteger(hour))) return false;
+  setWhen(q, { at, hour, mins, where });
   save();
   emit('quests');
   return true;
@@ -689,6 +724,59 @@ export function removeDeed(date, index) {
   save();
   emit('quests');
   return true;
+}
+
+// ---------- the deed's hour (2026-12-03) ----------
+//
+// The owner: "add a reminder when a deed's hour comes and make it so you cant play
+// the game during that hour unless you are at school in the game". These only READ
+// the day's list and keep two small notes on a deed (`reminded`, `quote`, both
+// optional — no saveVersion bump); main.js locks the game and ui/lock.js shows it.
+
+const minutesOf = (now) => now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+
+// The deed whose time is running now — set for today, not done — or null. When
+// two overlap, the one begun first. { deed, index, at, mins }
+export function lockingDeed(now = new Date()) {
+  const m = minutesOf(now);
+  let found = null;
+  dailyDeeds().forEach((q, index) => {
+    const t = !q.completed && deedTime(q);
+    if (!t || m < t.at || m >= t.at + t.mins) return;
+    if (!found || t.at < found.at) found = { deed: q, index, ...t };
+  });
+  return found;
+}
+
+// The reminders owed now: a deed starting within CONFIG.lock.ahead minutes ('soon'),
+// or begun and still running ('now'), each said once (`reminded` on the deed).
+export function remindersDue(now = new Date()) {
+  const m = minutesOf(now);
+  const out = [];
+  dailyDeeds().forEach((q, index) => {
+    const t = !q.completed && deedTime(q);
+    if (!t) return;
+    if (m >= t.at && m < t.at + t.mins) {
+      if (q.reminded !== 'now') out.push({ deed: q, index, kind: 'now', ...t });
+    } else if (m < t.at && m >= t.at - CONFIG.lock.ahead && !q.reminded) {
+      out.push({ deed: q, index, kind: 'soon', ...t });
+    }
+  });
+  return out;
+}
+
+// a reminder said ('soon' or 'now'), kept so a reload does not say it again
+export function markReminded(q, kind) {
+  if (!dailyDeeds().includes(q)) return;
+  q.reminded = kind;
+  save();
+}
+
+// the lock's line of encouragement for a deed, kept on it once written
+export function keepDeedQuote(q, text) {
+  if (!dailyDeeds().includes(q) || !text) return;
+  q.quote = String(text).slice(0, 300);
+  save();
 }
 
 // ---------- left undone (the morning's settling) ----------
@@ -869,8 +957,10 @@ export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.
     // deed gets him up again (a fresh pool carries no `spent` flag)
     state.stamina = { current: staminaCap(), date: today };
   }
-  // `planned`: it had a when & where — the Tome's pattern weighs whether plans help
-  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
+  // `planned`: it had a when & where — the Tome's pattern weighs whether plans help.
+  // It pays by its length (deedXp); the coins are the same for every deed.
+  const reward = { xp: deedXp(q), coins: CONFIG.rewards.daily.coins };
+  return { ...rewardQuest('daily', q.text, keys, reward, q.plan ? { planned: true } : {}), first };
 }
 
 export function postWeekly(text) {

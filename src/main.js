@@ -14,7 +14,7 @@ import { createOrbitCamera } from './player/camera.js';
 import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.js';
 import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setName, setRank, setRankProgress, setStreak, setCandleLeft } from './ui/hud.js';
 import { terrainHeight } from './scene/terrain.js';
-import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
+import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
 import { initMirror } from './state/mirror.js';
@@ -23,6 +23,10 @@ import { charge as voiceCharge, intoLines, spentToday } from './ai/voices.js';
 import { keepChronicle } from './ai/chronicler.js';
 import { toast } from './ui/toasts.js';
 import { initRest, showRest, setRestVisible } from './ui/rest.js';
+import { initLock, showLock, setLockLine, tickLock, redrawLock, hideLock } from './ui/lock.js';
+import { notify, askNotify } from './ui/notify.js';
+import { motivate, writtenLine } from './ai/motivator.js';
+import { spanLabel } from './state/plans.js';
 import { initIntro, playIntro, introPlaying, introBeat, hurryIntro, caption } from './ui/intro.js';
 import { initTalk, runTalk, callOut, hush, talking, talkShown, leave as leaveTalk } from './ui/talk.js';
 import { flaxwifeOut } from './folk/flaxwife.js';
@@ -253,7 +257,8 @@ let place = 'village'; // where he is: 'village' (Brackenley), 'hollin' (Hollin 
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
 const abed = () => resting || homeward || spentPending;
 // the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road, or in class
-const keysWithheld = () => abed() || introPlaying() || visiting || travelling || inClass();
+let deedLock = null; // a deed's time in force — the game covered (see "a deed's time", below)
+const keysWithheld = () => abed() || introPlaying() || visiting || travelling || inClass() || !!deedLock;
 let lastHomeward = null; // how the last walk home ended: 'walked' | 'hurried' (smoke tests)
 const watch = { t: 0, x: 0, z: 0 }; // a stall on the way home: hurried there instead
 
@@ -398,8 +403,8 @@ function stepSpent(dt) {
 }
 
 // the card's buttons — the panels stay usable abed; Esc and the map do not wake him
-const isUiOpen = isPanelOpen;
-const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || inClass() || notebookOpen());
+const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
+const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || inClass() || notebookOpen() || !!deedLock);
 orbitCam.setInterior(world.hovelInterior);
 orbitCam.setGuard(world.village.sight); // the eye stops at a neighbour's wall rather than pass behind it
 // where pointer lock is refused, a plain click on the scene is the swing
@@ -410,7 +415,7 @@ orbitCam.setOnTap(() => {
 // Esc opens the settings (panels.js) wherever the keys are his, or abed under
 // the rest card — never over the opening, across a talk, mid-tuck-in, on the
 // walk home or in a fall (the map's M asks the same, less the rest card).
-const settingsAllowed = () => !introPlaying() && !visiting && !talkShown() && !sleeping && (player.isEnabled() || resting);
+const settingsAllowed = () => !deedLock && !introPlaying() && !visiting && !talkShown() && !sleeping && (player.isEnabled() || resting);
 // With the mouse held to the scene a browser keeps the Esc for itself: it lets
 // go of the mouse and the page hears no key. So a lock lost that the game did
 // not let go of opens the settings too — unless the window simply lost focus.
@@ -2164,6 +2169,7 @@ if (PROVING) {
     player,
     world,
     rouse,
+    lock: { check: () => checkDeedTime(), state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode) },
     applyPurchases,
     abed,
     // the neighbour made a stranger again: she may call to him afresh
@@ -2195,7 +2201,7 @@ if (PROVING) {
 
 // headless smoke-test hook, harmless in normal play
 if (new URLSearchParams(location.search).has('smoke')) {
-  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } } };
+  window.__game = { scene, camera, renderer, sky: world.sky, skyAt, clockHour, compass, colliders: world.colliders, village: world.village, mapMarks: world.mapMarks, planPath, layout: { LAYOUT, pathX, fieldGap, trackGap, doorstep }, orbitCam, player, openPanel, openPanelId, getState, spendStamina, drainStamina, spent: () => ({ resting, homeward, pending: spentPending, last: lastHomeward }), intro: { beat: introBeat, hurry: hurryIntro, playing: introPlaying, waymark: () => waymark, fireCold: () => fireCold }, exportSave, importSave, rats, dummy, damageShown, flaxwife: her, clerkwife: agnes, thatcher, householders: world.householders, households: { HOUSEHOLDS, householderDay, WORDS: HOUSEHOLD_WORDS, ANSWERS: HOUSEHOLD_ANSWERS, facts: householdFacts, words: (id) => neighbour(id).words, knockAt: (id) => knockAt(neighbour(id)) }, folk: { flaxwifeOut, clerkwifeOut, clerkwifeAsleep, thatcherWants, visitHer, visitFolk, visitThatcher: (how) => visit(neighbour('thatcher'), how), visiting: () => visiting, talking, talkShown, leaveTalk, heroName, folkMet, hailed: () => neighbour('flaxwife').hailed, callLeft: () => neighbour('flaxwife').callLeft, thatcherHailed: () => neighbour('thatcher').hailed, thatcherCall: () => neighbour('thatcher').callLeft, thatchLaid, roofReport: thatcherWords.roofReport, notice: flaxwifeWords.notice }, campfire: world.campfire, door: world.door, chest: world.chest, cart: world.cart, cartday: { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT }, exchequer: world.exchequer, clerk: world.exchequer.clerk, clerkDay, clerkAbed, miller: world.miller, millerAbed, field, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, homeUpgrades: world.homeUpgrades, stock: { stockOn, daysUntil, buyItem }, sleepAtCot, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, judgeDeed, sageEstimate: estimateCents, voices: { charge: voiceCharge, intoLines, spentToday }, wakeSpot: world.wakeSpot, CONFIG, vow: { getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked, read: vowRead, candle: world.candle, agnesVisit: agnesTalk.visit, step: () => { candleCheck = 0; stepCandle(0); } }, lock: { check: checkDeedTime, state: () => deedLock, mode: (m) => (m ? (lockMode = m) : lockMode), lockingDeed, remindersDue } };
 }
 
 // …and the roads and the university, for the `university` scenario
@@ -2270,6 +2276,131 @@ function stepCandle(dt) {
   setCandleLeft(left);
   world.setCandle(left === null ? null : left / (CONFIG.vow.candleMinutes * 60));
 }
+
+// ---------- a deed's time ----------
+// (2026-12-03, the owner: "add a reminder when a deed's hour comes and make it so
+// you cant play the game during that hour unless you are at school in the game.")
+// The wall clock is looked at every few seconds — by a timer, not the frame loop,
+// so a reminder still comes from a hidden tab — and:
+//   · CONFIG.lock.ahead minutes before a daily deed starts, a reminder (a toast and
+//     a chime, and the device's own notification if allowed), and the line for the
+//     lock screen asked of the AI ahead of time;
+//   · as it starts, a second reminder, and the lock: the game covered by the deed
+//     (ui/lock.js) until it is marked done or its time is over — except at
+//     Highstrand University, where the game may be played (school is the point),
+//     over the opening, and on the road.
+// ?lock=0 never locks; under the smoke suite (?smoke=) it is off unless ?lock=1
+// (its deeds are set by the hour on the real date, whatever the real clock says).
+// The test world's `lock` command sets it for a sitting.
+const lockWord = new URLSearchParams(location.search).get('lock');
+let lockMode = lockWord === '0' || (new URLSearchParams(location.search).has('smoke') && lockWord !== '1') ? 'off' : 'auto';
+const lockExempt = () => place === 'campus' || introPlaying() || travelling;
+const clipDeed = (t) => (t.length > 48 ? `${t.slice(0, 47).trimEnd()}…` : t);
+
+// the line written for a deed: kept on it once the AI has written it
+function fetchLockLine(deed) {
+  return motivate(deed).then((words) => {
+    if (words.ai) keepDeedQuote(deed, words.text);
+    if (deedLock?.deed === deed) setLockLine(words);
+    return words;
+  });
+}
+
+function remindOf({ deed, kind, at, mins }) {
+  const where = deed.where ? ` · ${deed.where}` : '';
+  const span = spanLabel(at, mins);
+  if (kind === 'soon') {
+    const now = new Date();
+    const inMin = Math.max(1, Math.round(at - (now.getHours() * 60 + now.getMinutes())));
+    toast(`In ${inMin} minute${inMin === 1 ? '' : 's'}: “${clipDeed(deed.text)}”${where}. Get ready to go.`, 'gold');
+    notify(`In ${inMin} min: ${deed.text}`, `${span}${where} — Crownbound`, `deed-${todayKey()}-${at}`);
+    if (!deed.quote) fetchLockLine(deed); // ready for the lock screen
+  } else {
+    toast(
+      lockExempt() && place === 'campus'
+        ? `It’s time for “${clipDeed(deed.text)}”. You’re at Highstrand, so the game stays open — study on, or go and do it.`
+        : `It’s time for “${clipDeed(deed.text)}”${where}. Go do it.`,
+      'gold'
+    );
+    notify(`It’s time: ${deed.text}`, `${span}${where} — the game waits until it’s done`, `deed-${todayKey()}-${at}`);
+  }
+  sfx.remind();
+}
+const todayKey = () => new Date().toDateString();
+
+function engageLock(due) {
+  const first = !deedLock;
+  deedLock = due;
+  if (first) {
+    if (isPanelOpen()) closePanel();
+    if (talking()) leaveTalk();
+    hush();
+    player.setEnabled(false);
+    orbitCam.unlock(); // the mouse is wanted for the sheet's buttons
+  }
+  const deed = due.deed;
+  showLock({ deed, at: due.at, mins: due.mins, abed: abed() }, deed.quote ? { text: deed.quote, ai: true } : { text: writtenLine(deed), ai: false });
+  if (!deed.quote) fetchLockLine(deed);
+}
+
+// the sheet lifted: the deed done, its time over, or he went to school
+function liftLock(why) {
+  const was = deedLock;
+  deedLock = null;
+  hideLock();
+  if (!was) return;
+  if (why === 'over') toast(`The time for “${clipDeed(was.deed.text)}” is over. If you did it, mark it done at the Quest Board.`, '');
+  player.setEnabled(!isPanelOpen() && !keysWithheld());
+}
+
+function checkDeedTime() {
+  if (lockMode === 'off') {
+    if (deedLock) liftLock('off');
+    return;
+  }
+  const now = new Date();
+  for (const r of remindersDue(now)) {
+    markReminded(r.deed, r.kind);
+    remindOf(r);
+  }
+  const due = lockingDeed(now);
+  if (due && !lockExempt()) {
+    if (deedLock?.deed !== due.deed) engageLock(due);
+    else tickLock();
+  } else if (deedLock) {
+    liftLock(deedLock.deed.completed ? 'done' : due ? 'school' : 'over');
+  }
+}
+
+initLock({
+  done(shown, picked) {
+    if (!shown) return;
+    const i = dailyDeeds().indexOf(shown.deed);
+    const res = completeDaily(picked.length ? picked : null, i);
+    if (!res) return;
+    const xp = res.gains.map((g) => `+${g.xp} ${STAT_NAMES[g.stat]} XP`).join(' · ');
+    toast(`Well done. ${xp} · +${res.coins} coins`, 'gold');
+    sfx.questDone();
+    for (const g of res.gains) for (const lvl of g.levelUps) {
+      toast(`${STAT_NAMES[g.stat]} rises to level ${lvl}!`, 'gold');
+      sfx.levelUp();
+    }
+    checkDeedTime(); // lifts it (or puts up the next deed whose time it is)
+  },
+  school() {
+    if (abed() || sleeping) return;
+    travelTo('campus', ownsHorse() ? 'ride' : 'walk');
+    checkDeedTime(); // on the road now: the sheet lifts for the journey
+  },
+  notify() {
+    askNotify().then(redrawLock);
+  },
+});
+setInterval(checkDeedTime, CONFIG.lock.every * 1000);
+document.addEventListener('visibilitychange', () => !document.hidden && checkDeedTime());
+onChange((reason) => {
+  if (reason === 'quests' && deedLock) checkDeedTime(); // done (or moved) at the board: lift at once
+});
 
 // Shed pixels before frames: a machine that holds under ~45fps for two
 // straight seconds is asked to draw at a lower pixel ratio (never below 1).
