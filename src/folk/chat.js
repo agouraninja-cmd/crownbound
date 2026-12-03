@@ -61,7 +61,7 @@ export async function chat(t, id, { at, now }) {
     if (!said) return w.back;
     const reply = await t.wait(name, speak(id, { said, history, at, now }), { aside: w.thinking, hint: `${name} is thinking…` });
     if (!reply?.lines) {
-      if (reply?.keyTrouble) toast('The Sage’s key was rejected — check it in the Tome.', '');
+      if (reply?.keyTrouble) toast('The Sage’s key was rejected — check it in the settings (Esc).', '');
       return reply?.spent ? w.tired : w.lost;
     }
     history.push({ you: said, them: reply.text });

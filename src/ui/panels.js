@@ -34,36 +34,32 @@ import {
   xpToNext,
   totalLevels,
   STAT_NAMES,
-  exportSave,
-  isSaveText,
-  importSave,
   heroName,
   setHeroName,
   folkMet,
-  getVow,
 } from '../state/state.js';
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
-import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
-import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr, yesterdayStr } from '../state/dates.js';
 import { stockOn, daysUntil } from '../state/stock.js';
-import { renderGuide } from './guide.js';
+import { renderSettings, resetSettings } from './settings.js';
 import { sameWords, chipLabel, calendarUrl, hourLabel, WHERE_MAX } from '../state/plans.js';
 import { placeIcon } from './placeIcons.js';
 import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
-import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost, setSageKey } from '../ai/sage.js';
-import { spentToday } from '../ai/voices.js';
+import { judgeDeed, sageEnabled, sageWillJudge } from '../ai/sage.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
 
-let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, guidePanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, guideBody, chestBody, rackBody, mapBody, vowBody;
+let overlay, boardPanel, tomePanel, ledgerPanel, treasuryPanel, shopPanel, settingsPanel, chestPanel, rackPanel, mapPanel, vowPanel, boardBody, tomeBody, ledgerBody, treasuryBody, shopBody, settingsBody, chestBody, rackBody, mapBody, vowBody;
 let open = null;
 let onOpenChange = () => {};
-let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null }; // wired by main.js
+// main.js's hooks: the shop's and the map's, and the settings' — whether Esc
+// may open them now (settingsAllowed) and what returning to the game does (onResume)
+let shopActions = { isWounded: () => false, onPurchase: () => {}, onEat: () => {}, onWield: () => {}, mapView: null, settingsAllowed: () => false, onResume: () => {} };
+let settingsAt = -1e9; // when the settings last opened (performance.now())
 // The weekly and the monthly quest are known on the board by their slot: 'weekly' or 'monthly'
 // (the daily deeds are on the calendar, below, and known by their day and place in it)
 let pickFor = null; // the slot whose virtues are being chosen
@@ -72,8 +68,6 @@ let judgingFor = null; // the slot awaiting the sage's verdict
 let judgeSeq = 0; // bumped to orphan any in-flight verdict (cancel, close, dismiss)
 let editingEpic = false;
 let editingName = false; // the Tome's name is being rewritten
-let pendingImport = null; // { name, text } awaiting the player's confirmation
-let copyVow = false; // the Scribe's copy to carry the vow too (left out unless ticked)
 // a deed left undone, being settled: its reason ticked, and whether it is being
 // made smaller (and the smaller words typed so far) — keyed by `from|text`
 const settling = new Map();
@@ -298,7 +292,7 @@ function addForm(h) {
     ? 'The sage will name its virtue — its color here. Or name it yourself:'
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
-      : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for you.)';
+      : 'Which virtue does it train? (Set up the Sage in the settings — Esc — and he will name it for you.)';
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -333,7 +327,7 @@ function askSage(date, q) {
     } else
       toast(
         keyTrouble
-          ? 'The sage rejected your key — check it in the Tome.'
+          ? 'The sage rejected your key — check it in the settings (Esc).'
           : tooDear
             ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
             : 'The sage is silent. Name its virtue yourself.',
@@ -812,7 +806,7 @@ function bindBoard() {
         } else {
           toast(
             keyTrouble
-              ? 'The sage rejected your key — check it in the Tome.'
+              ? 'The sage rejected your key — check it in the settings (Esc).'
               : tooDear
                 ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
                 : 'The sage is silent. Choose yourself.',
@@ -966,25 +960,6 @@ function patternSection() {
   return `<div data-pattern>${rows.join('')}</div>`;
 }
 
-// what a judgment of the sage's costs: the limit he is held to, and the last one's true cost
-function sageCostLine() {
-  const last = lastJudgmentCost();
-  return `<p class="muted" data-sage-cost>He is asked only while a judgment costs under ${CONFIG.sage.maxCents}¢ (${CONFIG.sage.model})${
-    last ? ` — his last cost ${last.cents.toFixed(4)}¢ (${last.inTok} + ${last.outTok} tokens).` : '.'
-  }</p>`;
-}
-
-// the neighbours' free talk, under the same key: the day's replies against the day's limit, and what they cost
-function voicesLine() {
-  const v = CONFIG.voices;
-  const s = spentToday();
-  return `<p class="muted" data-voices-line>With the key, ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
-    ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
-    whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
-      sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
-    }.</p>`;
-}
-
 function renderTome() {
   const s = getState();
 
@@ -1057,77 +1032,12 @@ function renderTome() {
           : `<p class="muted">${
               sageEnabled()
                 ? 'The chronicler has not written anything yet. He writes about each week once it has ended.'
-                : 'Set up the sage (below) and the chronicler will write about your weeks in his own hand.'
+                : 'Set up the sage in the settings (Esc) and the chronicler will write about your weeks in his own hand.'
             }</p>`
       }
     </div>
     <div class="sheet-section">
-      <h2>The Scribe <span class="sub">back up your save</span></h2>
-      <p class="muted">Your save lives only in this browser. Keep a backup copy in case something goes wrong.</p>
-      ${
-        getVow() && !pendingImport
-          ? `<label class="scribe-vow"><input type="checkbox" data-export-vow ${copyVow ? 'checked' : ''} /> Put your vow in the copy too</label>
-            <p class="muted">Left out unless ticked. Restoring a copy without it leaves your vow as it is.</p>`
-          : ''
-      }
-      ${
-        pendingImport
-          ? `<p>Replace your current save with “${esc(pendingImport.name)}”? All your current progress will be replaced by the copy.</p>
-            <div class="row">
-              <button class="primary" data-import-confirm>Restore the copy</button>
-              <button data-import-cancel>Keep mine</button>
-            </div>`
-          : `<div class="row">
-              <button data-export>Download a copy</button>
-              <button data-import-pick>Restore from a copy</button>
-              <input type="file" accept=".json,application/json" data-import-file class="hidden" />
-            </div>`
-      }
-    </div>
-    <div class="sheet-section">
-      <h2>The Reins <span class="sub">camera speed</span></h2>
-      <p class="muted">How quickly the camera turns with your mouse, touchpad and arrow keys. Kept in this browser, outside your save.</p>
-      <div class="stat-pick">
-        ${CONFIG.mouse.feels
-          .map(
-            (f) =>
-              `<button data-feel="${f.id}"${f.id === mouseFeelId() ? ' class="chosen"' : ''}>${f.name}</button>`
-          )
-          .join('')}
-      </div>
-    </div>
-    <div class="sheet-section">
-      <h2>The Sage</h2>
-      ${
-        sageEnabled()
-          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
-              on the calendar (its color there), and of each bounty and campaign you complete.
-              Whenever he can’t, you choose by hand.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
-          : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
-              virtue of each deed you set on the calendar — its color there. The key stays in this
-              browser, outside your save.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row">
-              <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
-              <button data-sage-set>Use this key</button>
-            </div>`
-      }
-    </div>
-    <div class="sheet-section">
-      <h2>The Proving Ground</h2>
-      ${
-        PROVING
-          ? `<p class="muted">You are in the test world. Nothing done here touches your real
-              save. Press / for its commands.</p>
-            <div class="row right"><button data-world="true">Return to the real game</button></div>`
-          : `<p class="muted">A second world for trying things out: its own save, commands to set
-              anything, and days that pass when you tell them to. Nothing done there touches this save.</p>
-            <div class="row right"><button data-world="test">Enter the test world</button></div>`
-      }
+      <p class="muted tome-foot">Camera speed, the sage, backing up your save and the test world are in the settings — press Esc.</p>
     </div>`;
 
   tomeBody.querySelector('[data-name-edit]')?.addEventListener('click', () => {
@@ -1159,76 +1069,6 @@ function renderTome() {
     nameInput.focus();
     nameInput.select();
   }
-  tomeBody.querySelector('[data-export]')?.addEventListener('click', () => {
-    const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `crownbound-save-${todayStr()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    toast('Your save was copied to a file.', 'gold');
-  });
-
-  tomeBody.querySelector('[data-export-vow]')?.addEventListener('change', (e) => {
-    copyVow = e.target.checked;
-  });
-
-  const fileInput = tomeBody.querySelector('[data-import-file]');
-  tomeBody.querySelector('[data-import-pick]')?.addEventListener('click', () => fileInput.click());
-  fileInput?.addEventListener('change', async () => {
-    const f = fileInput.files[0];
-    if (!f) return;
-    const text = await f.text();
-    if (!isSaveText(text)) {
-      toast('That file isn’t a save from this game.', 'grim');
-      fileInput.value = '';
-      return;
-    }
-    pendingImport = { name: f.name, text };
-    renderTome();
-  });
-  tomeBody.querySelector('[data-import-confirm]')?.addEventListener('click', () => {
-    if (importSave(pendingImport.text)) {
-      toast('Your save is restored. The game is reloading.', 'gold');
-      setTimeout(() => location.reload(), 900);
-    } else {
-      toast('That file isn’t a save from this game.', 'grim');
-      pendingImport = null;
-      renderTome();
-    }
-  });
-  tomeBody.querySelector('[data-import-cancel]')?.addEventListener('click', () => {
-    pendingImport = null;
-    renderTome();
-  });
-
-  for (const btn of tomeBody.querySelectorAll('[data-feel]')) {
-    btn.addEventListener('click', () => {
-      if (btn.dataset.feel === mouseFeelId()) return;
-      setMouseFeel(btn.dataset.feel);
-      toast(`Camera speed set to ${btn.textContent.toLowerCase()}.`, '');
-      renderTome();
-    });
-  }
-
-  tomeBody.querySelector('[data-sage-set]')?.addEventListener('click', () => {
-    const k = tomeBody.querySelector('[data-sage-key]').value.trim();
-    if (!k) return;
-    setSageKey(k);
-    toast('The sage is now working for you.', 'gold');
-    renderTome();
-  });
-  tomeBody.querySelector('[data-sage-clear]')?.addEventListener('click', () => {
-    setSageKey(null);
-    toast('The sage leaves the village.', '');
-    renderTome();
-  });
-
-  // the other world is this same page with ?test=1 on its address (or off it)
-  tomeBody.querySelector('[data-world]').addEventListener('click', (e) => {
-    location.href = worldUrl(e.target.dataset.world === 'test');
-  });
-
   for (const inp of tomeBody.querySelectorAll('input')) {
     inp.addEventListener('keydown', (e) => e.stopPropagation());
   }
@@ -1525,8 +1365,6 @@ function close() {
   judgingFor = null;
   editingEpic = false;
   editingName = false;
-  pendingImport = null;
-  copyVow = false;
   settling.clear();
   calDay = calAdd = calOpen = calMove = calFocus = null;
   calNote = '';
@@ -1534,13 +1372,14 @@ function close() {
   openWares.clear();
   resetTreasury();
   resetVow();
+  resetSettings();
   overlay.classList.add('hidden');
   boardPanel.classList.add('hidden');
   tomePanel.classList.add('hidden');
   ledgerPanel.classList.add('hidden');
   treasuryPanel.classList.add('hidden');
   shopPanel.classList.add('hidden');
-  guidePanel.classList.add('hidden');
+  settingsPanel.classList.add('hidden');
   chestPanel.classList.add('hidden');
   rackPanel.classList.add('hidden');
   mapPanel.classList.add('hidden');
@@ -1549,6 +1388,13 @@ function close() {
 }
 
 export { close as closePanel };
+
+// "Return to the game": the settings shut, and the mouse taken up again (a click
+// is the gesture a browser wants before it will lock the pointer)
+function resumeGame() {
+  close();
+  shopActions.onResume();
+}
 
 // which panel is open ('board', 'map', …), or null
 export function openPanelId() {
@@ -1564,7 +1410,7 @@ export function openPanel(id) {
   ledgerPanel.classList.toggle('hidden', id !== 'ledger');
   treasuryPanel.classList.toggle('hidden', id !== 'treasury');
   shopPanel.classList.toggle('hidden', id !== 'shop');
-  guidePanel.classList.toggle('hidden', id !== 'guide');
+  settingsPanel.classList.toggle('hidden', id !== 'settings');
   chestPanel.classList.toggle('hidden', id !== 'chest');
   rackPanel.classList.toggle('hidden', id !== 'rack');
   mapPanel.classList.toggle('hidden', id !== 'map');
@@ -1573,7 +1419,10 @@ export function openPanel(id) {
   else if (id === 'ledger') renderLedger();
   else if (id === 'treasury') renderTreasury(treasuryBody);
   else if (id === 'shop') renderShop();
-  else if (id === 'guide') renderGuide(guideBody);
+  else if (id === 'settings') {
+    settingsAt = performance.now();
+    renderSettings(settingsBody, resumeGame);
+  }
   else if (id === 'chest') renderChest();
   else if (id === 'rack') renderRack();
   else if (id === 'map') renderMap(mapBody, shopActions.mapView());
@@ -1595,7 +1444,7 @@ export function initPanels(openChangeCallback, shopHooks) {
   ledgerPanel = document.getElementById('ledger-panel');
   treasuryPanel = document.getElementById('treasury-panel');
   shopPanel = document.getElementById('shop-panel');
-  guidePanel = document.getElementById('guide-panel');
+  settingsPanel = document.getElementById('settings-panel');
   chestPanel = document.getElementById('chest-panel');
   rackPanel = document.getElementById('rack-panel');
   mapPanel = document.getElementById('map-panel');
@@ -1605,14 +1454,30 @@ export function initPanels(openChangeCallback, shopHooks) {
   ledgerBody = document.getElementById('ledger-body');
   treasuryBody = document.getElementById('treasury-body');
   shopBody = document.getElementById('shop-body');
-  guideBody = document.getElementById('guide-body');
+  settingsBody = document.getElementById('settings-body');
   chestBody = document.getElementById('chest-body');
   rackBody = document.getElementById('rack-body');
   mapBody = document.getElementById('map-body');
   vowBody = document.getElementById('vow-body');
 
+  // an Esc pressed with nothing in particular in focus — not in a box, nor in
+  // one of the school's overlays (the notebook, the library, the slate), which
+  // take Esc to shut themselves
+  const atLarge = (t) => !t || t === document.body || t === document.documentElement || t instanceof HTMLCanvasElement;
+  // Esc: whatever is open shuts; with nothing open, the settings open. Not
+  // over the opening, a talk or the command line (each takes its own Esc —
+  // the opening's and a talk's say so by preventDefault), and not where
+  // main.js says the moment is not his (settingsAllowed).
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && open) close();
+    if (e.key !== 'Escape' || e.repeat) return;
+    if (open) {
+      // where a browser hands on the very Esc that let go of the mouse, the
+      // settings it opened (main.js, on losing the lock) are not shut by it
+      if (open === 'settings' && performance.now() - settingsAt < 300) return;
+      close();
+    } else if (!e.defaultPrevented && atLarge(e.target) && shopActions.settingsAllowed()) {
+      openPanel('settings');
+    }
   });
   overlay.addEventListener('mousedown', (e) => {
     if (e.target === overlay) close();

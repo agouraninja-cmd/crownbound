@@ -383,7 +383,7 @@ async function exercise(say, lesson, i, x, c, n) {
 // the professor reads what he wrote (teacher.js reviewWriting); kept in the notebook's questions
 async function readDraft(T, lesson, x, text) {
   const r = await reviewWriting({ teacher: T, lesson: lessonFacts(), exercise: x, text });
-  if (r.why === 'nokey') return { text: null, said: 'I can read your drafts once the Sage’s key is set in the Tome. Until then, the checks and the model answer will guide you.' };
+  if (r.why === 'nokey') return { text: null, said: 'I can read your drafts once the Sage’s key is set in the settings (Esc). Until then, the checks and the model answer will guide you.' };
   if (!r.text) return { text: null, said: NO_ANSWER[r.why] ?? NO_ANSWER.error };
   keepQuestion({ lesson: lesson.id, q: `Please read my draft of “${x.title}”.`, a: r.text });
   if (prefs.readAloud) speak(r.text, { woman: T.woman });

@@ -589,33 +589,6 @@ export function buildQuestBoard() {
   return bake(g);
 }
 
-// The Village Charter: a post by the path bearing the rules of the realm —
-// E opens the guide panel. The parchment faces local +z; world.js turns it
-// toward the walker coming up the path.
-export function buildCharter() {
-  const g = new THREE.Group();
-  const add = (geo, color, opts) => g.add(mesh(geo, color, opts));
-  // post sunk below grade, wedged with stones
-  add(cyl(0.07, 0.09, 2.3, 6), WOOD_DARK, { y: 0.75 });
-  add(box(0.2, 0.16, 0.16), STONE, { x: 0.12, y: 0.03, z: 0.05, ry: 0.4 });
-  add(box(0.16, 0.13, 0.18), STONE_DARK, { x: -0.11, y: 0.02, z: -0.06, ry: -0.3 });
-  // notice board, framed, with a little rain cap
-  add(box(0.92, 1.02, 0.07), WOOD, { y: 1.42 });
-  add(box(1.0, 0.07, 0.1), WOOD_DARK, { y: 1.95 });
-  add(box(1.0, 0.07, 0.1), WOOD_DARK, { y: 0.89 });
-  add(box(0.07, 1.0, 0.1), WOOD_DARK, { x: -0.47, y: 1.42 });
-  add(box(0.07, 1.0, 0.1), WOOD_DARK, { x: 0.47, y: 1.42 });
-  add(box(1.1, 0.05, 0.28), THATCH_DARK, { y: 2.02, rx: 0.1 });
-  // the charter itself, slightly askew, ink lines scratched down the page
-  add(box(0.68, 0.82, 0.02), PARCHMENT, { y: 1.42, z: 0.045, rz: 0.03, shadow: false });
-  add(box(0.4, 0.05, 0.012), INK, { y: 1.76, z: 0.062, rz: 0.03, shadow: false }); // the heading, writ large
-  scribble(g, { x: 0, y: 1.64, z: 0.062, width: 0.46, rows: 5, gap: 0.1 });
-  // the reeve's wax seal beneath the text, on its ribbon
-  add(box(0.05, 0.14, 0.012), 0x7a2a20, { x: 0.17, y: 1.14, z: 0.06, shadow: false });
-  add(cyl(0.05, 0.05, 0.02, 7), 0x8a2418, { x: 0.17, y: 1.08, z: 0.066, rx: Math.PI / 2, shadow: false });
-  return bake(g);
-}
-
 export function buildTome() {
   const g = new THREE.Group();
   const add = (geo, color, opts) => g.add(mesh(geo, color, opts));
