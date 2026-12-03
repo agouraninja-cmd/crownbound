@@ -6,7 +6,9 @@
 // box; one he missed goes back to the first, and is due again at once — so
 // what he missed comes back soonest. Words only: loads in plain node.
 //
-//   studyCards(done)                       → [CARD]   every card his heard lessons make
+//   loadStudyCards(done)                   → Promise<[CARD]>   the heard lessons fetched, then their cards
+//   studyCards(done)                       → [CARD]   every card his heard lessons make — AT ONCE, from
+//                                             the lessons loaded (lessonLoader.js): one not loaded makes none
 //   drawSession(cards, progress, today, { size, rand, ahead })
 //                                          → { cards, due, fresh, ahead }
 //   grade(prev, ok, today)                 → the card's next entry for the save
@@ -19,7 +21,7 @@
 // progress (the save's library.study.cards) = { [card id]: { box, due, seen, right, miss } }
 //   box   1–5 (absent: never studied)   due  'YYYY-MM-DD'   right / miss  how often
 
-import { lessonById } from './lessons/index.js';
+import { lessonById, loadAll, classOfLesson } from './lessons/index.js';
 
 export const SESSION = 10; // cards a sitting (8–12 asked; 10 is about three minutes)
 // days a card waits in each box before it is due again (box 1 is "tomorrow")
@@ -67,6 +69,9 @@ export function studyCards(done = []) {
   }
   return cards;
 }
+
+// the same, the heard lessons' classes fetched first: what the carrel deals from
+export const loadStudyCards = (done = []) => loadAll(done.map(classOfLesson)).then(() => studyCards(done));
 
 const shuffle = (list, rand) => {
   const a = [...list];

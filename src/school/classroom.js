@@ -4,7 +4,7 @@ import { toast } from '../ui/toasts.js';
 import { sfx } from '../ui/audio.js';
 import { esc, rich } from './rich.js';
 import { CLASSES, ROOMS, classById } from './catalogue.js';
-import { lessonsOf } from './lessons/index.js';
+import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll } from './lessons/index.js';
 import { writeNote, openNotebook, notebookOpen, setRoomNames } from './notebook.js';
 import { openAsk, askOpen, holdV, closeAsk } from './askbox.js';
 import { speak, hush, canSpeak } from './voice.js';
@@ -18,7 +18,9 @@ import {
 // The classroom: a lesson taught, start to finish. He sits at a desk (main.js
 // seats him and turns the eye to the front); the professor greets him, asks
 // which class and which lesson, and teaches it from its script
-// (./lessons/): a line at a time in the speech box, the slate board at the
+// (./lessons/ — a class's file is fetched as he sits down in its room, and
+// waited for only if he chooses faster than it comes; what the menus count is
+// read from the manifest): a line at a time in the speech box, the slate board at the
 // front written up as she goes (and copied, readable, onto the board card at
 // the side of the screen), quick questions to answer, notes to write in his
 // own words, an idea to explain back, problems worked on the slate on his
@@ -292,6 +294,9 @@ async function teach(t, lesson, from = 0) {
       await explain(say, lesson, s.explain, T);
     } else if (s.code) {
       await exercise(say, lesson, i, s.code, c, n);
+    } else {
+      // a kind of step this classroom does not run (yet): passed over, never a stop
+      console.warn(`${lesson.id}, step ${i + 1}: the classroom does not know this kind of step (${Object.keys(s).join(', ') || 'empty'}) — passed over`);
     }
   }
   await finish(say, lesson, c, n);
@@ -435,9 +440,10 @@ function classMenuItems(room) {
   return CLASSES.filter((c) => c.room === room);
 }
 
+// how far he is through a class, from the manifest: no lesson is fetched to say it
 function progressWord(c) {
-  const all = lessonsOf(c.id);
-  const done = all.filter((l) => lessonDone(l.id)).length;
+  const all = lessonIds(c.id);
+  const done = all.filter((id) => lessonDone(id)).length;
   return done === all.length && all.length ? 'finished ✓' : `${done}/${all.length}`;
 }
 
@@ -449,6 +455,8 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
   const name = heroName();
   let ended = false;
   let ok = false;
+  // the room's lessons are sent for as he sits down: by the time he has been greeted they are in
+  loadAll(classMenuItems(room).map((c) => c.id));
   try {
   ok = await runTalk(
     async (t) => {
@@ -470,15 +478,19 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
           if (r === classes.length) return;
           cls = classes[r];
         }
-        const missing = cls.needs.filter((id) => !lessonsOf(id).every((l) => lessonDone(l.id)));
+        const missing = cls.needs.filter((id) => !lessonIds(id).every((l) => lessonDone(l)));
         if (missing.length) {
           const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You may sit in — it will just make more sense after.`, { replies: ['Sit in anyway', 'Choose another class'] });
           if (r === 1) continue;
         }
-        const all = lessonsOf(cls.id);
+        // its lessons: here already, most times — else she thinks a moment while they come
+        const written = lessonCount(cls.id) > 0;
+        const all = !written ? [] : lessonsOf(cls.id).length ? lessonsOf(cls.id) : (await t.wait(T.short, loadLessons(cls.id))) ?? [];
         if (!all.length) {
-          // (a class in the catalogue whose lessons are not on the shelf yet)
-          const r = await say(`${cls.code}’s lessons are still being written. Come back to it soon.`, { replies: classes.length > 1 ? ['Choose another class', 'Nothing today — I’ll get up'] : ['Nothing today — I’ll get up'] });
+          // a class in the catalogue whose lessons are not on the shelf yet — or whose
+          // file would not come just now (the console says why; the next asking tries again)
+          const line = written ? `I can’t get at ${cls.code}’s lessons just now. Give it a moment, then ask me again.` : `${cls.code}’s lessons are still being written. Come back to it soon.`;
+          const r = await say(line, { replies: classes.length > 1 ? ['Choose another class', 'Nothing today — I’ll get up'] : ['Nothing today — I’ll get up'] });
           if (r === 0 && classes.length > 1) continue;
           return;
         }

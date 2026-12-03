@@ -1,6 +1,6 @@
 import { runTalk } from '../ui/talk.js';
 import { classById, ROOMS, HALLS } from './catalogue.js';
-import { compileBook, currentClass, nextChapter, furtherFor } from './books.js';
+import { loadBook, currentClass, nextChapter, furtherFor } from './books.js';
 import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
 // The librarian of the Library under the Falls: Aldous Penn, an old scholar
@@ -16,15 +16,19 @@ import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../s
 //   talkWithLibrarian({ onVoice }) → Promise<point | null>   the same, run in the speech box
 //   point: where he sent the player — a shelf id ('cs101' … 'cs303', 'further'),
 //          'carrel', 'computer' — or null (main.js may waymark it)
-//   librarianLines(state) → the lines he would say, for the suite to measure
+//   librarianLines() → Promise: the lines he would say, for the suite to measure
+//
+// What he should read next names a chapter, and a class's lessons are fetched
+// only when wanted (lessonLoader.js): readNext() waits for that class's book,
+// and in the talk Aldous thinks a moment while it comes.
 
 export const LIBRARY = { name: 'the Library under the Falls', short: 'the Library' };
 export const LIBRARIAN = { name: 'Aldous Penn', short: 'Aldous', title: 'the librarian' };
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// what to read next, by how far he has got: { lines, point }
-export function readNext({ done = lessonsDone(), book = school() } = {}) {
+// what to read next, by how far he has got: { lines, point } — once that class's book is in
+export async function readNext({ done = lessonsDone(), book = school() } = {}) {
   const cid = currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null });
   if (!cid) {
     return {
@@ -32,9 +36,14 @@ export function readNext({ done = lessonsDone(), book = school() } = {}) {
       point: 'further',
     };
   }
-  const b = compileBook(cid);
+  const b = await loadBook(cid);
   const i = nextChapter(cid, done);
-  const ch = b.chapters[i ?? 0];
+  const ch = b?.chapters[i ?? 0];
+  if (!ch) {
+    // (its book would not come just now: he can still say which shelf)
+    const c = classById(cid);
+    return { lines: [`The ${c.code} shelf has your next book, “${c.title}”. Start where you left off.`], point: cid };
+  }
   const lines = [];
   if (!done.length) {
     lines.push(`Start with the ${b.code} book, chapter 1: “${ch.title}”. A few pages, and you’ll know your way in.`);
@@ -83,6 +92,8 @@ export async function librarianTalk(t) {
     for (const line of lines) await say(line);
     if (p) point = p;
   };
+  // (the book he names is fetched first: an ellipsis under his name while it comes)
+  const tellNext = async () => tell((await t.wait(LIBRARIAN.short, readNext())) ?? { lines: [], point: null });
 
   if (meetProfessor('librarian')) {
     await t.say('The librarian', `Welcome to ${LIBRARY.name}${you ? `, ${you}` : ''}! Mind the mist on the steps — the falls never stop.`);
@@ -92,7 +103,7 @@ export async function librarianTalk(t) {
     await say('The computers are yours to use: write code, build a page, write a letter. Press Print, collect it from the tray.');
     await say('And the further-reading shelf holds real books and courses, free online — to take into the real world.');
     const r = await say('Have a look around. Ask me anything.', { replies: ['Thank you — I’ll look around', 'Where should I start?'] });
-    if (r === 1) await tell(readNext());
+    if (r === 1) await tellNext();
     return point;
   }
 
@@ -104,7 +115,7 @@ export async function librarianTalk(t) {
       const k = await say('What are you looking for?', { replies: w.replies });
       await tell(w.answers[k]);
     } else if (r === 1) {
-      await tell(readNext());
+      await tellNext();
     } else if (r === 2) {
       for (const line of PRINTERS) await say(line);
       point = point ?? 'computer';
@@ -129,9 +140,9 @@ export function talkWithLibrarian({ onVoice } = {}) {
 }
 
 // every fixed line he can say, and the ones he would say now (for a check of their lengths)
-export function librarianLines() {
+export async function librarianLines() {
   const lines = [...PRINTERS, ...GOODBYES];
-  lines.push(...readNext().lines);
+  lines.push(...(await readNext()).lines);
   for (const a of whereTo().answers) lines.push(...a.lines);
   return lines;
 }

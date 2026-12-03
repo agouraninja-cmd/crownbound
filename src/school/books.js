@@ -7,8 +7,14 @@
 // of every chapter is its summary: what to remember, the words, the homework.
 // Words only — this loads in plain node, as the lessons do.
 //
-//   compileBook(classId) → BOOK | null        (cached)
-//   chapterOf(lessonId)  → { book, chapter } | null
+// A class's lessons are fetched when they are wanted (lessonLoader.js), so a
+// book is too: loadBook() waits for them. compileBook() and chapterOf() answer
+// AT ONCE from what is loaded — call them after a load. Where he is in his
+// studies (currentClass, nextChapter) is read from the manifest and never waits.
+//
+//   loadBook(classId)    → Promise<BOOK | null>   the class's lessons fetched, then its book
+//   compileBook(classId) → BOOK | null        (cached) from the lessons loaded: no chapters until they are
+//   chapterOf(lessonId)  → { book, chapter } | null      (null, too, for a lesson not loaded yet)
 //   chapterMarkdown(book, chapter) → text      the chapter's summary as Markdown (printed, downloaded)
 //   currentClass({ done, resume, track, major })  the class he is on, or should take next
 //   nextChapter(classId, done) → chapter index  the first chapter he has not heard (or null)
@@ -27,7 +33,7 @@
 //   { kind: 'explain', ask, model }
 
 import { CLASSES, ROOMS, classById, programOf } from './catalogue.js';
-import { lessonsOf, lessonById } from './lessons/index.js';
+import { lessonsOf, lessonById, lessonIds, lessonCount, loadLessons, classOfLesson } from './lessons/index.js';
 
 // every shelf in the library: one a class, and the further-reading shelf
 export const SHELVES = [...CLASSES.map((c) => c.id), 'further'];
@@ -109,14 +115,18 @@ export function compileBook(classId) {
     world: c.world,
     chapters: lessonsOf(c.id).map(compileChapter),
   };
-  books.set(classId, book);
+  // kept once its lessons are in (asked for before they are, it has no chapters yet and is made again)
+  if (book.chapters.length || !lessonCount(c.id)) books.set(classId, book);
   return book;
 }
+
+// a class's book, its lessons fetched first
+export const loadBook = (classId) => loadLessons(classId).then(() => compileBook(classId));
 
 export function chapterOf(lessonId) {
   const lesson = lessonById(lessonId);
   if (!lesson) return null;
-  const book = compileBook(String(lessonId).split('-')[0]);
+  const book = compileBook(classOfLesson(lessonId));
   const chapter = book?.chapters.find((ch) => ch.id === lessonId);
   return chapter ? { book, chapter } : null;
 }
@@ -140,10 +150,11 @@ export function chapterMarkdown(book, chapter) {
 }
 
 // ---------- where he is in his studies ----------
+// (all of it from the manifest — a lesson's id is its class's id and its number — so nothing is fetched)
 
 const finished = (classId, heard) => {
-  const list = lessonsOf(classId);
-  return list.length > 0 && list.every((l) => heard.has(l.id));
+  const list = lessonIds(classId);
+  return list.length > 0 && list.every((id) => heard.has(id));
 };
 
 // The class he is on: the one he left a lesson of; else one begun and not
@@ -153,10 +164,10 @@ const finished = (classId, heard) => {
 // with no open major, general education first. null: every class heard.
 export function currentClass({ done = [], resume = null, track = null, major = null } = {}) {
   const heard = new Set(done);
-  const left = resume?.lesson ? String(resume.lesson).split('-')[0] : null;
+  const left = resume?.lesson ? classOfLesson(resume.lesson) : null;
   if (left && classById(left)) return left;
   for (const c of CLASSES) {
-    const n = lessonsOf(c.id).filter((l) => heard.has(l.id)).length;
+    const n = lessonIds(c.id).filter((id) => heard.has(id)).length;
     if (n > 0 && !finished(c.id, heard)) return c.id;
   }
   const all = CLASSES.map((c) => c.id);
@@ -165,7 +176,7 @@ export function currentClass({ done = [], resume = null, track = null, major = n
   for (const id of order) {
     const c = classById(id);
     // (a class whose lessons are not on the shelf yet is nobody's class now)
-    if (c && lessonsOf(id).length && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
+    if (c && lessonCount(id) && !finished(id, heard) && c.needs.every((n) => finished(n, heard))) return id;
   }
   return null;
 }
@@ -173,7 +184,7 @@ export function currentClass({ done = [], resume = null, track = null, major = n
 // the index of the first chapter of a class he has not heard (null: all heard)
 export function nextChapter(classId, done = []) {
   const heard = new Set(done);
-  const i = lessonsOf(classId).findIndex((l) => !heard.has(l.id));
+  const i = lessonIds(classId).findIndex((id) => !heard.has(id));
   return i < 0 ? null : i;
 }
 

@@ -21,12 +21,17 @@
 //   ?scene=papers-chapter           …a chapter's summary
 //   ?scene=notebook                 the notebook's Papers tab
 // When it is done, window.__bench holds what happened (libui.mjs reads it).
+//
+// A class's lessons are fetched only when wanted (src/school/lessonLoader.js).
+// The two classes this bench's save has heard are fetched before any scene
+// opens, so that the scenes' short waits time the sheets and not the fetching.
 import '../../src/ui/ui.css';
 import { loadState, getState, save, addPaper, keepDraft, papers, drafts, notes, setHeroName } from '../../src/state/state.js';
 import { openShelf, openStudy, openPapers } from '../../src/school/library.js';
 import { openWorkbench } from '../../src/school/workbench.js';
 import { openNotebook } from '../../src/school/notebook.js';
 import { compileBook, chapterOf, chapterName, chapterMarkdown } from '../../src/school/books.js';
+import { loadAll } from '../../src/school/lessons/index.js';
 import { paperFromDraft, paperFromPage, paperFromChapter, paperFromNotes } from '../../src/school/papers.js';
 
 const q = new URLSearchParams(location.search);
@@ -38,6 +43,8 @@ const $$ = (sel) => [...document.querySelectorAll(sel)];
 // the game listens on window: while a sheet is open none of these may arrive
 window.__gameKeys = [];
 for (const type of ['keydown', 'keyup']) window.addEventListener(type, (e) => window.__gameKeys.push(`${type} ${e.key}`));
+
+await loadAll(['cs101', 'cs102']);
 
 // ---------- a save of the bench's own ----------
 localStorage.clear();
@@ -238,8 +245,12 @@ const SCENES = {
     await tick(100);
     $('[data-print="chapter"]').click();
     await tick(250);
-    report.options = $$('.wb-root select option').length;
-    report.selected = $('.wb-root select').value;
+    // (the class, then its chapter: two lists since the lessons are fetched a class at a time)
+    report.classes = $$('.wb-root [data-ref="chapterClass"] option').length;
+    report.selectedClass = $('.wb-root [data-ref="chapterClass"]').value;
+    report.options = $$('.wb-root [data-ref="chapter"] option').length;
+    report.selected = $('.wb-root [data-ref="chapter"]').value;
+    report.titled = $$('.wb-root [data-ref="chapter"] option').every((o) => / — /.test(o.textContent));
   },
   async 'wb-sent'() {
     openWorkbench({ printerName: 'the printer', onPrint: (p) => (report.printed = p) });

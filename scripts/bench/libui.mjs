@@ -64,7 +64,10 @@ const SCENES = {
   ],
   'wb-print': (r) => [['four things to print', r.choices?.join('|') === 'This draft|A page|My notes|A chapter’s summary']],
   'wb-page': () => [],
-  'wb-chapter': (r) => [['every chapter offered', r.options === 101 && r.selected === 'cs102-1']],
+  'wb-chapter': (r) => [
+    ['every class with lessons offered, on the class he heard last', r.classes >= 26 && r.selectedClass === 'cs102'],
+    ['its chapters offered by title, on the lesson he heard last', r.options === 5 && r.selected === 'cs102-1' && r.titled === true],
+  ],
   'wb-sent': (r) => [
     ['the paper sent to onPrint', r.printed?.kind === 'code' && r.printed.title === 'Rent math' && r.printed.author === 'Wat' && r.printed.where === 'Highstrand Library'],
     ['“collect it from the tray”', /collect it from the tray/.test(r.sentLine ?? '')],

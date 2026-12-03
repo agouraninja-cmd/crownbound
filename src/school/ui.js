@@ -1,9 +1,12 @@
 // The school, all of it, for main.js to load the first time he goes up to
-// Highstrand (a dynamic import: the lessons alone are most of a megabyte).
+// Highstrand (a dynamic import). The lessons themselves are not in it: they
+// are most of the school's weight — a file a class, each fetched when it is
+// wanted (lessonLoader.js: await loadLessons / loadLesson, then lessonsOf /
+// lessonById answer at once; lessonCount / lessonIds never wait).
 export { holdClass } from './classroom.js';
-export { lessonById, lessonsOf } from './lessons/index.js';
+export { loadLessons, loadLesson, loadAll, lessonById, lessonsOf, examOf, lessonCount, lessonIds, classOfLesson } from './lessons/index.js';
 export { counsel, counselorTalk } from './counselorTalk.js';
-export { openNotebook, openCatalogue, notebookMarkdown } from './notebook.js';
+export { openNotebook, openCatalogue, notebookMarkdown, loadNotebook } from './notebook.js';
 // the halls and their rooms, for the waymark and the prompts: HALLS[id].name,
 // ROOMS[room].teacher.short, hallFor(school()) → 'cs' | 'en' (the hall of the
 // first class he should take — where the counselor points him)
@@ -15,6 +18,6 @@ export { HALLS, ROOMS, hallFor, hallOfClass, classesOfHall, roomsOfHall } from '
 export { openShelf, openStudy, openPapers, paperStack, paperHtml, librarySheetOpen } from './library.js';
 export { openWorkbench, workbenchOpen } from './workbench.js';
 export { librarianTalk, talkWithLibrarian, readNext, LIBRARIAN, LIBRARY } from './librarianTalk.js';
-export { compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
-export { studyCards, drawSession } from './study.js';
+export { loadBook, compileBook, chapterOf, chapterMarkdown, currentClass, FURTHER, SHELVES } from './books.js';
+export { loadStudyCards, studyCards, drawSession } from './study.js';
 export { makePaper, paperFile, PAPER_KINDS } from './papers.js';

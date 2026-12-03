@@ -46,8 +46,12 @@ export function stoneTone(rng, base = SAND, spread = 0.05) {
 //              arch: the top rounded (its spring is a half-width below b1), with a ring of
 //              light dressed stones round it
 //   color, rng   the stone, and the run of chance that shades it piece by piece
+//   dress        the colour of the dressed stones round an arch
+//   ring         false: no ring of dressed stones round the arches (a back wall's windows, where
+//                nobody looks closely: a ring is eighteen little stones an arch) — or say so
+//                for one opening with { …, ring: false }
 // Returns the boxes it laid, as { minX, maxX, minY, maxY, minZ, maxZ } — the camera's guard.
-export function wall(g, { axis, at, from, to, y0, y1, t = 0.6, openings = [], color = SAND, rng = Math.random, dress = SAND_LIGHT }) {
+export function wall(g, { axis, at, from, to, y0, y1, t = 0.6, openings = [], color = SAND, rng = Math.random, dress = SAND_LIGHT, ring = true }) {
   const boxes = [];
   const lay = (a0, a1, b0, b1, c = color, inset = 0) => {
     if (a1 - a0 < 1e-3 || b1 - b0 < 1e-3) return;
@@ -95,7 +99,7 @@ export function wall(g, { axis, at, from, to, y0, y1, t = 0.6, openings = [], co
           }
         }
         // the dressed ring of voussoirs on both faces
-        for (const side of [-1, 1]) {
+        for (const side of ring && o.ring !== false ? [-1, 1] : []) {
           for (let i = 0; i <= 8; i++) {
             const ang = Math.PI * (i / 8);
             const u = o.a0 + r - Math.cos(ang) * (r + 0.09);

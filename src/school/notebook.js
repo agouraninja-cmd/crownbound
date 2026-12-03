@@ -2,7 +2,7 @@ import './school.css';
 import { esc, rich } from './rich.js';
 import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school } from '../state/state.js';
 import { HALLS, ROOMS, UNIVERSITY, MAJORS, GEN_ED, classById, classesOfHall, roomsOfHall, hallFor, isGenEd, majorById, codeRange } from './catalogue.js';
-import { lessonById, lessonsOf } from './lessons/index.js';
+import { lessonById, lessonsOf, lessonIds, lessonCount, loadAll, classOfLesson } from './lessons/index.js';
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
 import { paperStack } from './library.js';
@@ -20,6 +20,15 @@ import { paperStack } from './library.js';
 //       tab: 'notes' | 'words' | 'asked' | 'homework' | 'papers' (the papers printed at the library)
 //   openCatalogue({ hall }) → Promise                  the course catalogue, a hall at a time (below)
 //   notebookOpen()
+//   notebookMarkdown() → text      the whole notebook as Markdown — AT ONCE, from the lessons loaded
+//   loadNotebook() → Promise       every class the notebook reads from, fetched
+//
+// A class's lessons are fetched when they are wanted (lessonLoader.js), and the
+// notebook reads from every class he has heard a lesson of: it opens at once
+// with what is loaded, sends for the rest, and draws its page again when they
+// are in (till then a lesson not yet loaded is named by its number: "CS 101 ·
+// Lesson 2"). Copy and Download wait for them. The course catalogue counts
+// from the manifest and fetches nothing.
 //
 // While a sheet is open the speech box keeps its keys to itself (body.talk-held).
 
@@ -123,11 +132,22 @@ export function writeNote({ prompt, example = '', lesson = null, title = 'Your n
 // ---------- the whole notebook ----------
 
 const lessonName = (id) => {
-  const l = id ? lessonById(id) : null;
-  if (!l) return 'Loose notes';
-  const c = classById(id.split('-')[0]);
-  return `${c?.code ?? ''} · ${l.title}`;
+  if (!id) return 'Loose notes';
+  const cid = classOfLesson(id);
+  const c = classById(cid);
+  const l = lessonById(id);
+  if (l) return `${c?.code ?? ''} · ${l.title}`;
+  // its class's lessons are not loaded (yet): by its number — a lesson nobody knows is a loose note, as ever
+  const n = Number(String(id).slice(cid.length + 1));
+  return c && n >= 1 && n <= lessonCount(cid) ? `${c.code} · Lesson ${n}` : 'Loose notes';
 };
+
+// the classes the notebook reads from: of every lesson he has heard, written in or asked about
+const classesRead = () => [...new Set([...lessonsDone(), ...notes().map((n) => n.lesson), ...askedQuestions().map((q) => q.lesson)].filter(Boolean).map(classOfLesson))];
+// are any of them still to fetch?
+const lessonsOwed = () => classesRead().some((id) => lessonCount(id) && !lessonsOf(id).length);
+// all of them fetched: after it the notebook is whole (its words, its homework, every lesson's name)
+export const loadNotebook = () => loadAll(classesRead());
 
 function notesHtml() {
   const all = notes();
@@ -183,7 +203,7 @@ function homeworkHtml() {
     .join('');
 }
 
-// the whole notebook as Markdown, to take anywhere
+// the whole notebook as Markdown, to take anywhere (from the lessons loaded: loadNotebook() first makes it whole)
 export function notebookMarkdown() {
   const out = [`# ${heroName() ? `${heroName()}'s` : 'My'} notebook — Highstrand University`, ''];
   const all = notes();
@@ -260,6 +280,12 @@ export function openNotebook({ tab = 'notes' } = {}) {
       body.innerHTML = t === 'words' ? glossaryHtml() : t === 'asked' ? askedHtml() : t === 'homework' ? homeworkHtml() : notesHtml();
     };
     show(tab);
+    // lessons still to fetch: the page is drawn again when they are in (his papers have no need of them)
+    if (lessonsOwed()) {
+      loadNotebook().then(() => {
+        if (open?.root === root && current !== 'papers') show(current);
+      });
+    }
     const close = () => {
       unmount(root);
       open = null;
@@ -298,6 +324,7 @@ export function openNotebook({ tab = 'notes' } = {}) {
         return;
       }
       if (e.target.closest('[data-copy]')) {
+        await loadNotebook();
         try {
           await navigator.clipboard.writeText(notebookMarkdown());
           said.textContent = 'Copied — paste it anywhere.';
@@ -307,6 +334,7 @@ export function openNotebook({ tab = 'notes' } = {}) {
         return;
       }
       if (e.target.closest('[data-download]')) {
+        await loadNotebook();
         const blob = new Blob([notebookMarkdown()], { type: 'text/markdown' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -353,15 +381,15 @@ const deptOf = (c) => String(c.code).replace(/\s*\d+$/, '');
 const DEPT = { CS: 'Computer Science', SE: 'Software Engineering', ENG: 'English' };
 
 function classHtml(c, done) {
-  const list = lessonsOf(c.id);
-  const heard = list.filter((l) => done.has(l.id)).length;
+  const list = lessonIds(c.id);
+  const heard = list.filter((id) => done.has(id)).length;
   const needs = c.needs.map((n) => classById(n)?.code).filter(Boolean);
   return `<div class="sc-class">
       <span class="sc-code-tag">${esc(c.code)}</span>
       <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}</span>
       <span class="sc-where">${esc(roomName(c.room))}</span>
       <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : 'Its lessons are still being written'}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
     </div>`;
 }
 
@@ -391,16 +419,17 @@ function programRow(ids, done) {
   return ids
     .map((id) => {
       const c = classById(id);
-      const list = lessonsOf(id);
-      const heard = list.filter((l) => done.has(l.id)).length;
+      if (!c) return ''; // (a degree may name a class the catalogue does not hold yet)
+      const list = lessonIds(id);
+      const heard = list.filter((l) => done.has(l)).length;
       const state = list.length && heard === list.length ? 'done' : heard ? 'begun' : '';
-      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${heard}/${list.length || c.lessons} heard">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
+      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${list.length ? `${heard}/${list.length} heard` : 'its lessons are still being written'}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
     })
     .join('');
 }
 const finishedOf = (ids, done) => ids.filter((id) => {
-  const list = lessonsOf(id);
-  return list.length && list.every((l) => done.has(l.id));
+  const list = lessonIds(id);
+  return list.length && list.every((l) => done.has(l));
 }).length;
 
 // the Degrees tab: general education, then every open degree

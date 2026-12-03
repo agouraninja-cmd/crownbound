@@ -5,6 +5,11 @@
 // and the librarian's talk run against a stub speech box (every line within
 // the box's two rows, at every point of every class).
 //   node scripts/bench/libui.node.mjs        exits 1 on any failure
+//
+// A class's lessons are fetched only when wanted (src/school/lessonLoader.js),
+// so every class that has any is loaded here first; a book is then compiled,
+// and a study deck dealt, without waiting — and what the library itself waits
+// on (loadBook, loadStudyCards, the librarian's "read next") is tried as well.
 const W = new URL('../../src', import.meta.url).href;
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
@@ -18,19 +23,35 @@ const ok = (name, cond, extra = '') => {
 };
 
 const { CLASSES } = await import(`${W}/school/catalogue.js`);
-const { lessonsOf } = await import(`${W}/school/lessons/index.js`);
+const { lessonsOf, lessonCount, lessonIds, loadAll, loadLessons, lessonById } = await import(`${W}/school/lessons/index.js`);
+const { FIRST_CLASSES } = await import('../lessons-check.mjs');
 const books = await import(`${W}/school/books.js`);
 const study = await import(`${W}/school/study.js`);
 const P = await import(`${W}/school/papers.js`);
 const S = await import(`${W}/state/state.js`);
 S.loadState();
 
+// ---- the lessons, fetched a class at a time ----
+// the classes that have lessons written (a class in the catalogue with none yet has an empty book)
+const WRITTEN = CLASSES.filter((c) => lessonCount(c.id) > 0);
+ok('before a class is fetched it has no lessons in hand, and its book no chapters', lessonsOf('cs101').length === 0 && lessonById('cs101-1') === null && books.compileBook('cs101').chapters.length === 0);
+ok('…but the manifest knows how many it has, and their ids', lessonCount('cs101') > 0 && lessonIds('cs101')[0] === 'cs101-1' && lessonIds('cs101').length === lessonCount('cs101'));
+const fetched101 = await books.loadBook('cs101');
+ok('loadBook fetches the class and compiles its book', fetched101?.chapters.length === lessonCount('cs101') && lessonsOf('cs101').length === lessonCount('cs101') && lessonById('cs101-1')?.id === 'cs101-1');
+ok('a class with no file loads as no lessons (and no error)', (await loadLessons('nope999')).length === 0 && lessonCount('nope999') === 0);
+await loadAll(WRITTEN.map((c) => c.id));
+const short = WRITTEN.filter((c) => lessonsOf(c.id).length !== lessonCount(c.id) || lessonsOf(c.id).some((l, i) => l.id !== lessonIds(c.id)[i] || lessonById(l.id) !== l));
+ok(`every class with lessons loads, each lesson under its own id (${WRITTEN.length} of ${CLASSES.length} classes)`, !short.length, short.map((c) => c.id).slice(0, 6).join(','));
+ok('the catalogue and the manifest count the same lessons', CLASSES.every((c) => c.lessons === lessonCount(c.id)), CLASSES.filter((c) => c.lessons !== lessonCount(c.id)).map((c) => c.id).slice(0, 6).join(','));
+
 // ---- the books ----
 let chapters = 0;
 let pages = 0;
 let extras = 0;
 const bad = [];
-for (const c of CLASSES) {
+const emptyBad = CLASSES.filter((c) => !lessonCount(c.id) && books.compileBook(c.id)?.chapters.length !== 0);
+if (WRITTEN.length < CLASSES.length) ok(`${CLASSES.length - WRITTEN.length} classes have no lessons yet: each has a book with no chapters`, !emptyBad.length, emptyBad.map((c) => c.id).slice(0, 6).join(','));
+for (const c of WRITTEN) {
   const b = books.compileBook(c.id);
   ok(`book ${c.id} compiles with ${c.lessons} chapters`, b && b.chapters.length === c.lessons && b.chapters.length === lessonsOf(c.id).length);
   for (const ch of b.chapters) {
@@ -91,7 +112,9 @@ const furtherBad = books.FURTHER.filter((f) => {
   return !fresh || !u || u.protocol !== 'https:' || !f.title || !f.author || !f.why || f.why.length > 120 || !CLASSES.some((c) => c.id === f.goes) || !f.kind;
 });
 ok(`the further shelf: ${books.FURTHER.length} entries, all https, each with title/author/why/class`, !furtherBad.length, furtherBad.map((f) => f.id).join(','));
-ok('every class has further reading', CLASSES.every((c) => books.furtherFor(c.id).length > 0), CLASSES.filter((c) => !books.furtherFor(c.id).length).map((c) => c.id).join(','));
+// (the further shelf was stocked for the first classes, and stays as it is: a class added since has its book alone)
+const shelved = CLASSES.filter((c) => FIRST_CLASSES.has(c.id));
+ok(`every one of the first ${shelved.length} classes has further reading`, shelved.length === FIRST_CLASSES.size && shelved.every((c) => books.furtherFor(c.id).length > 0), shelved.filter((c) => !books.furtherFor(c.id).length).map((c) => c.id).join(','));
 
 // ---- the study deck ----
 const today = '2026-12-02';
@@ -101,6 +124,8 @@ const cards = study.studyCards(heard);
 const words = cards.filter((c) => c.kind === 'word');
 const checks = cards.filter((c) => c.kind === 'check');
 ok(`cards from heard lessons (${words.length} words, ${checks.length} checks)`, words.length > 20 && checks.length === 3 + 3 + 2);
+const dealt = await study.loadStudyCards(heard);
+ok('loadStudyCards fetches the classes heard and deals the same deck', dealt.length === cards.length && dealt.every((c, i) => c.id === cards[i].id));
 ok('a word card once only', new Set(words.map((w) => w.term.toLowerCase())).size === words.length);
 ok('card ids are unique', new Set(cards.map((c) => c.id)).size === cards.length);
 let seed = 7;
@@ -216,6 +241,11 @@ function stubT(answers) {
       return undefined;
     },
     pause: async () => {},
+    // (talk.js: an ellipsis under the speaker while the promise is out; its value, or null if it fails)
+    wait: async (who, promise) => {
+      said.waits = (said.waits ?? 0) + 1;
+      return Promise.resolve(promise).catch(() => null);
+    },
     left: () => false,
   };
 }
@@ -227,7 +257,7 @@ const t1 = stubT([1]);
 const p1 = await L.librarianTalk(t1);
 ok('first time: he introduces himself, names the library, and is met', S.metProfessor('librarian') && t1.said.some((s) => /Aldous Penn/.test(s.text)) && t1.said.some((s) => /Library under the Falls/.test(s.text)), `${t1.said.length} lines`);
 ok('…says what the library is for (shelves, carrels, computers, further reading)', ['shelf', 'carrels', 'computers', 'further-reading'].every((w) => t1.said.some((s) => s.text.includes(w))));
-ok('…and where to start (CS 101)', p1 === 'cs101' && t1.said.some((s) => /CS 101 book, chapter 1/.test(s.text)));
+ok('…and where to start (CS 101), the book fetched while he thinks', p1 === 'cs101' && t1.said.some((s) => /CS 101 book, chapter 1/.test(s.text)) && t1.said.waits === 1);
 ok(`first-time lines fit the box (longest ${longest(t1.said)})`, !tooLong(t1.said).length, tooLong(t1.said).map((s) => s.text).join(' | '));
 // after: every branch of the menu
 const t2 = stubT([0, 0, 0, 1, 0, 2, 0, 3, 1, 2, 3]);
@@ -237,17 +267,17 @@ ok(`menu lines fit the box (longest ${longest(t2.said)})`, !tooLong(t2.said).len
 // further along: what to read next names the next chapter and a further book
 S.finishLesson('cs101-1');
 S.finishLesson('cs101-2');
-const rn = L.readNext();
+const rn = await L.readNext();
 ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'cs101' && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
 const longLines = [];
 for (const c of CLASSES) for (let i = 0; i < c.lessons; i++) {
   const done = [...CLASSES.slice(0, CLASSES.indexOf(c)).flatMap((x) => lessonsOf(x.id).map((l) => l.id)), ...lessonsOf(c.id).slice(0, i).map((l) => l.id)];
-  for (const line of L.readNext({ done, book: { track: null } }).lines) if (line.length > MAX) longLines.push(line);
+  for (const line of (await L.readNext({ done, book: { track: null } })).lines) if (line.length > MAX) longLines.push(line);
 }
 ok('every "read next" line, at every point of every class, fits', !longLines.length, longLines.slice(0, 3).join(' | '));
-const allDone = L.readNext({ done: everything, book: {} });
+const allDone = await L.readNext({ done: everything, book: {} });
 ok('every class heard: the further shelf', allDone.point === 'further' && allDone.lines.every((l) => l.length <= MAX));
-const fixed = L.librarianLines();
+const fixed = await L.librarianLines();
 ok(`his fixed lines fit (${fixed.length})`, fixed.every((l) => l.length <= MAX), fixed.filter((l) => l.length > MAX).join(' | '));
 const plain = [...t1.said, ...t2.said].map((s) => s.text).join(' ');
 ok('plain modern English (no thee/thou/thy)', !/\b(thee|thou|thy|thine|hast|dost|art thou)\b/i.test(plain));

@@ -3,9 +3,9 @@ import { esc, rich } from './rich.js';
 import { highlightCode } from './computer.js';
 import { SCHOOL } from './session.js';
 import { CLASSES, classById } from './catalogue.js';
-import { lessonById, lessonsOf } from './lessons/index.js';
-import { compileBook, chapterOf, chapterName, currentClass, nextChapter, FURTHER } from './books.js';
-import { studyCards, drawSession, grade, tally, suggestion, deckSummary } from './study.js';
+import { lessonById, lessonsOf, lessonCount, loadLessons } from './lessons/index.js';
+import { loadBook, chapterOf, chapterName, currentClass, nextChapter, FURTHER } from './books.js';
+import { loadStudyCards, drawSession, grade, tally, suggestion, deckSummary } from './study.js';
 import { paperFile, KIND_NAME } from './papers.js';
 import {
   lessonsDone, school, notes, addNote, papers, removePaper, renamePaper,
@@ -34,6 +34,10 @@ import { todayStr } from '../state/dates.js';
 //       the papers drawn into an element of someone else's (the notebook's Papers tab)
 //
 // (The computers are workbench.js; the librarian is librarianTalk.js.)
+//
+// A class's lessons are fetched when they are wanted (lessonLoader.js): a
+// shelf waits for its book's, a carrel for the lessons he has heard, before
+// its sheet is laid out — main.js keeps the keys from the game meanwhile.
 
 // ---------- a sheet ----------
 
@@ -115,10 +119,10 @@ const LEVEL_NAME = { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Ad
 
 // ---------- a class's shelf: its book ----------
 
-export function openShelf(shelfId, { lesson = null } = {}) {
+export async function openShelf(shelfId, { lesson = null } = {}) {
   if (shelfId === 'further') return openFurther();
-  const book = compileBook(shelfId);
-  if (!book) return Promise.resolve();
+  const book = await loadBook(shelfId);
+  if (!book) return undefined;
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
@@ -176,10 +180,16 @@ export function openShelf(shelfId, { lesson = null } = {}) {
             return `<li><button class="lib-ch${was ? ' heard' : ''}" data-ch="${i}"><span class="lib-ch-n">${c.n}</span><span class="lib-ch-t">${esc(c.title)}</span><span class="lib-ch-m">${c.minutes ? `${c.minutes} min` : ''}</span>${tag}</button></li>`;
           })
           .join('')}</ol>
-        <p class="lib-hint">Read in any order — reading ahead of class is a fine idea. <span class="sc-kbd">←</span> <span class="sc-kbd">→</span> turn the pages.</p>`;
+        ${
+          book.chapters.length
+            ? '<p class="lib-hint">Read in any order — reading ahead of class is a fine idea. <span class="sc-kbd">←</span> <span class="sc-kbd">→</span> turn the pages.</p>'
+            : // a class whose lessons are not on the shelf yet — or whose file would not come just now
+              `<p class="lib-hint">${lessonCount(book.id) ? 'This book could not be fetched just now. Close it and try again in a moment.' : 'This book’s chapters are still being written. Come back to it soon.'}</p>`
+        }`;
       btn('prev').hidden = true;
       btn('contents').hidden = true;
       btn('copy').hidden = true;
+      btn('next').hidden = !book.chapters.length;
       btn('next').textContent = `${h.size && next !== null ? `Read chapter ${next + 1}` : 'Start reading'} ›`;
       page.scrollTop = 0;
     }
@@ -282,7 +292,7 @@ export function openShelf(shelfId, { lesson = null } = {}) {
     const start = lesson ? book.chapters.findIndex((c) => c.id === lesson) : -1;
     if (start >= 0) show(start, 0);
     else contents();
-    setTimeout(() => btn('next').focus({ preventScroll: true }), 40);
+    setTimeout(() => (book.chapters.length ? btn('next') : btn('close')).focus({ preventScroll: true }), 40);
   });
 }
 
@@ -455,7 +465,12 @@ const lessonLabel = (id) => {
 
 const CHEERS = ['That is real progress.', 'Every card you study now is one you won’t forget later.', 'Short and often is how memory works. Nicely done.'];
 
-export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
+export async function openStudy({ today = todayStr(), rand = Math.random } = {}) {
+  // the deck is dealt from the lessons he has heard: their classes are fetched first
+  // (and for a newcomer CS 101's, to tell him how long his first lesson is)
+  const done = lessonsDone();
+  const cards = await loadStudyCards(done);
+  if (!done.length) await loadLessons('cs101');
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
@@ -474,8 +489,6 @@ export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
     const title = $('[data-title]');
     const pips = $('[data-pips]');
 
-    const done = lessonsDone();
-    const cards = studyCards(done);
     let s = null; // the sitting: { queue, i, total, results: Map(id → { card, ok }) in the order answered, again: Set, card, phase }
     let cleanup = null;
     let after = null; // what to open once this sheet has closed (a chapter to re-read)
@@ -488,6 +501,15 @@ export function openStudy({ today = todayStr(), rand = Math.random } = {}) {
 
     function nothingYet() {
       kicker.textContent = 'A study carrel';
+      if (done.length) {
+        // lessons heard, and not a card from them: their files would not come just now (the console says why)
+        title.textContent = 'Nothing to study just now';
+        body.innerHTML = `<p class="lib-lead">The lessons you’ve heard could not be fetched just now, so there are no cards to deal.</p>
+          <p>Close this and sit down again in a moment.</p>`;
+        foot.innerHTML = `<button class="sc-btn primary" data-act="close">Close</button>`;
+        focusFirst('[data-act="close"]');
+        return;
+      }
       title.textContent = 'Nothing to study yet';
       body.innerHTML = `<p class="lib-lead">Studying here works on what you’ve heard in class — and you haven’t heard a lesson yet.</p>
         <p>Head to the <b>Hall of Computer Science</b> and sit at any desk in the Lantern Room: Professor Wren’s first lesson takes about ${lessonsOf('cs101')[0]?.minutes ?? 15} minutes.</p>

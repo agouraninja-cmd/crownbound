@@ -215,6 +215,14 @@ export const CONFIG = {
     timeoutMs: 45000,
   },
 
+  // A class's final test at Highstrand, taken seated at a desk: `questions` of
+  // them drawn from the class's EXAM (ten written for each class — their shape
+  // is at the top of src/school/lessons/index.js), `pass` of those right to
+  // pass, and any number of tries.
+  school: {
+    test: { questions: 8, pass: 6 },
+  },
+
   // The roads of the kingdom (src/ui/journey.js): the places he can go now —
   // Brackenley, Hollin Cross (the market town to the east, where the horse
   // dealer is) and Highstrand University on the summit of the Grimfells, by
