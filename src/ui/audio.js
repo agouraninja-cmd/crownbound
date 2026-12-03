@@ -131,6 +131,12 @@ export const sfx = {
     noise({ dur: 0.1, gain: 0.22 * weight, freq: 320 });
     noise({ dur: 0.06, gain: 0.1 * weight, freq: 900, when: 0.02 });
   },
+  // a hoof coming down on earth, as loud as it is near (vol 0…1): a hollow knock with a little grit, a forefoot a touch higher
+  hoof: (vol = 0.5, fore = false) => {
+    const f = (fore ? 150 : 120) + Math.random() * 30;
+    tone({ freq: f, to: f * 0.45, type: 'triangle', dur: 0.07, gain: 0.18 * vol });
+    noise({ dur: 0.04, gain: 0.08 * vol, freq: 420 + Math.random() * 160 });
+  },
   hurt: () => tone({ freq: 200, to: 90, type: 'sawtooth', dur: 0.15, gain: 0.3 }),
   // field work: the hoe biting earth, seed pattering down, the sickle through straw
   dig: () => {

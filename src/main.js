@@ -14,6 +14,9 @@ import { createOrbitCamera } from './player/camera.js';
 import { initDamage, showDamage, updateDamage, damageShown } from './ui/damage.js';
 import { initHud, showPrompt, placePrompt, showWaymark, placeWaymark, setHp, setStamina, setCoins, setName, setRank, setRankProgress, setStreak, setCandleLeft } from './ui/hud.js';
 import { terrainHeight } from './scene/terrain.js';
+import { REALM_BOUND, regionAt, toWorld, mapToWorldFacing, ROAD, roadGap, walkGap } from './scene/realm.js';
+import { RAIL } from './scene/hollinLand.js';
+import { buildHorse, HORSE } from './scene/horse.js';
 import { loadState, getState, onChange, introOwed, introDone, noDeedYet, hasMet, meet, heroName, folkMet, KEYS_LINE, staminaCap, spendStamina, drainStamina, staminaSpent, exportSave, importSave, dailyDoneToday, recordBedtime, evaluateSleep, applySleepReward, judgeReckoning, closeMonths, monthTally, loggedToday, logMoney, unlogMoney, recount, layIn, setPledge, setSummit, wieldedWeapon, ownedWeapons, weaponHungUp, buyItem, FARM_JOBS, farmJob, farmRowLooks, farmRowParts, workFarmRow, workFarmStretch, thatchLaid, lockingDeed, remindersDue, markReminded, keepDeedQuote, getVow, swearVow, markVowDay, settleSlip, lightCandle, noteUrge, putOutCandle, tendCandle, candleLeft, gaveInAfter, addVowPlan, putVowCoinBy, vowCoinUnbanked } from './state/state.js';
 import * as vowRead from './state/vow.js';
 import { initPanels, openPanel, closePanel, openPanelId, isPanelOpen } from './ui/panels.js';
@@ -115,6 +118,7 @@ const world = buildWorld(scene, market, skyClock, cartClock, {
   today: { thatcher: { laid: thatchLaid() } }, // his roof, as far as it has got today
 });
 const player = createPlayer(scene, LAYOUT.playerSpawn);
+player.bound = REALM_BOUND; // the village's clearing, the east road and Hollin Cross: one walkable land (realm.js)
 player.hearth = LAYOUT.campfire; // stand still by it and he sits to warm himself
 
 // the weapon in hand (chosen at the chest) and the home comforts bought from
@@ -253,7 +257,7 @@ let bedtimeIso = null; // a bedtime marked from the rest card since he lay down
 let restTimer = null; // the last moments before the rest card: the tuck-in, or the hurry's fade
 let visiting = false; // a talk with one of the folk is being staged (see "the folk", below)
 let travelling = false; // on the road between places (see "beyond the village", below)
-let place = 'village'; // where he is: 'village' (Brackenley), 'hollin' (Hollin Cross) or 'campus' (Highstrand)
+let place = 'village'; // where he is: 'village' (Brackenley, the east road and Hollin Cross — one world since 2026-12-03) or 'campus' (Highstrand)
 let away = null; // the place he is in when it is not the village: its scene, ground, colliders, spots…
 const abed = () => resting || homeward || spentPending;
 // the keys are not his: abed for the day, the opening is still playing, he is in talk with a neighbour, on the road, or in class
@@ -273,8 +277,8 @@ function beginHomeward() {
   watch.t = 0;
   watch.x = player.pos.x;
   watch.z = player.pos.z;
-  if (place !== 'village') {
-    // far from home: the long road back is told in a fade, and he wakes in his own bed
+  if (place !== 'village' || player.riding || Math.hypot(player.pos.x, player.pos.z) > 72) {
+    // far from home (out along the road, at Hollin Cross, at the university): the long road back is told in a fade, and he wakes in his own bed
     toast('You’re out of strength. You make the long way home to bed.', 'grim');
     hurryHome();
     return;
@@ -320,7 +324,9 @@ function hurryHome() {
   player.route = null;
   fadeEl.classList.add('show');
   restTimer = setTimeout(() => {
-    if (place !== 'village') enterPlace('village', null); // (spent at Hollin Cross or the university: home first)
+    if (place !== 'village') enterPlace('village', null); // (spent at the university: home first)
+    if (player.riding) player.dismount({ atOnce: true });
+    if (steed && Math.hypot(steed.x - TETHER_HOME.x, steed.z - TETHER_HOME.z) > 40) standSteed(TETHER_HOME); // she knows her own way home
     player.lieDownAt(world.bedRest);
     fadeEl.classList.remove('show');
     goToRest();
@@ -406,7 +412,9 @@ function stepSpent(dt) {
 const isUiOpen = () => isPanelOpen() || !!deedLock; // (under a deed's lock the world waits, as under a panel)
 const orbitCam = createOrbitCamera(camera, renderer.domElement, () => isPanelOpen() || resting || introPlaying() || visiting || travelling || inClass() || notebookOpen() || !!deedLock);
 orbitCam.setInterior(world.hovelInterior);
-orbitCam.setGuard(world.village.sight); // the eye stops at a neighbour's wall rather than pass behind it
+// the eye stops at a neighbour's wall rather than pass behind it — or at a wall of Hollin Cross's
+const homeSight = (x, y, z, dx, dy, dz, length) => Math.min(world.village.sight(x, y, z, dx, dy, dz, length), world.hollin.sight(x, y, z, dx, dy, dz, length));
+orbitCam.setGuard(homeSight);
 // where pointer lock is refused, a plain click on the scene is the swing
 orbitCam.setOnTap(() => {
   if (player.isEnabled()) player.attack();
@@ -688,7 +696,16 @@ function haulAction() {
 }
 
 // the door and the panel-interactables all share the E key; nearest wins
+const getDown = { id: 'dismount', x: 0, z: 0, y: 0, raise: 1.9 };
 function nearestAction() {
+  if (player.riding) {
+    // in the saddle E does one thing: gets him down
+    if (player.gettingDown()) return null;
+    getDown.x = player.pos.x;
+    getDown.z = player.pos.z;
+    getDown.y = player.pos.y;
+    return getDown;
+  }
   if (player.haul) return haulAction();
   // a neighbour's call standing, E answers it — whatever else lies nearer (the plough may be set down at her bench)
   for (const n of NEIGHBOURS) {
@@ -723,6 +740,8 @@ function folkPrompt(a) {
 function promptText(a) {
   const label =
     a.id === 'door' ? (world.door.isOpen ? 'close the door' : 'open the door')
+    : a.id === 'horse' ? `ride ${horseName() ? escHtml(horseName()) : 'your horse'}`
+    : a.id === 'dismount' ? 'get down'
     : neighbour(a.id) ? folkPrompt(a)
     : a.label;
   return `Press <b>E</b> — ${label}`;
@@ -1505,21 +1524,167 @@ function finishRidge(row, end) {
   }
 }
 
-// ---------- beyond the village: the roads, Hollin Cross and Highstrand ----------
-// Two places besides Brackenley, each a scene of its own with its own sky:
-// Hollin Cross (the horse dealer's yard at the north edge of the market town)
-// and Highstrand University on the summit of the Grimfells (its Hall of
-// Computer Science, its classes). He goes between them by the Map's roads
-// (M), on foot or — once he has bought one at Hollin Cross — on his horse,
-// the fastest way; the road is told on the map itself (ui/journey.js). Each
-// place is built the first time he goes there. While he is away the village's
-// own life is not stepped (the folk keep their days by the clock, and are
-// where the clock says when he comes home). The save keeps where he was, and
-// a load begins him there (state.travel).
+// ---------- his horse, in the world (2026-12-03) ----------
+// Bought from the dealer at Hollin Cross, she is no longer only a faster
+// journey on the Map: she stands in the world, and E beside her puts him up in
+// the saddle (player.js's ride mode — the keys steer her, Shift gallops, C walks
+// her, E gets him down). Where she stands is not saved: at a load she is tied by
+// the hovel (at Hollin Cross's rail if he left the game there); bought, she is
+// led out to the rail; after a ride home from Highstrand she is beside him; and
+// should he be carried home spent, she finds her own way back to the hovel.
+// Standing, she is solid (three circles along her) and breathes, looks about and
+// shifts her weight (horse.js); ridden, her colliders are parked and player.js
+// bumps her body through the world itself. She costs him what walking would:
+// the horse buys time, never stamina (CONFIG.travel.ride).
+const RIDING = CONFIG.travel.ride;
+const MARE = { coat: 0x7a4a2a, mane: 0x2a1a10, saddled: true, seed: 3 }; // the bay mare from the end stall (hollin.js inStalls[0])
+const TETHER_HOME = { x: -9.5, z: 5.6, facing: Math.PI / 2 }; // along the hovel's south wall, her nose toward the path (clear of everything by 1.5)
+function tetherRail() {
+  // at Hollin Cross's tie rail, beside the dealer's own saddled horse, her head to the rail
+  const w = toWorld(RAIL.x + 1.38, RAIL.z - 1.75);
+  return { x: w.x, z: w.z, facing: mapToWorldFacing(-Math.PI / 2) };
+}
+let steed = null;
+function makeSteed() {
+  if (steed) return steed;
+  const s = {
+    x: 0, y: 0, z: 0, facing: 0, pitch: 0, speed: 0, turn: 0, rider: null,
+    colliders: HORSE.collide.map((c) => ({ x: 1e6, z: 1e6, r: c.r })),
+    spot: { id: 'horse', label: 'your horse', x: 1e6, z: 1e6, radius: RIDING.reach },
+  };
+  s.body = buildHorse({
+    ...MARE,
+    onStep: (weight, fore) => {
+      if (introPlaying()) return;
+      const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
+      const vol = (0.35 + 0.65 * weight) * Math.max(0, 1 - d / 28);
+      if (vol > 0.03) sfx.hoof(vol, fore);
+    },
+  });
+  s.group = s.body.group;
+  s.group.rotation.order = 'YXZ';
+  scene.add(s.group);
+  // her body carried to where she stands (or where player.js has ridden her), its gait or its idling
+  s.step = (dt) => {
+    s.body.update(dt, s.rider || Math.abs(s.speed) > 0.01 ? { speed: s.speed, turn: s.turn } : undefined);
+    s.group.position.set(s.x, s.y, s.z);
+    s.group.rotation.set(s.pitch, s.facing, 0);
+  };
+  world.colliders.push(...s.colliders);
+  world.interactables.push(s.spot);
+  steed = s;
+  return s;
+}
+// stood (and her colliders laid) where the ground is, at { x, z, facing }
+function standSteed(at) {
+  const s = makeSteed();
+  s.x = at.x;
+  s.z = at.z;
+  s.facing = at.facing;
+  s.speed = s.turn = 0;
+  settleSteed(s);
+  s.step(0.001);
+}
+function settleSteed(s) {
+  const sin = Math.sin(s.facing);
+  const cos = Math.cos(s.facing);
+  s.y = villageGround(s.x, s.z);
+  const fore = villageGround(s.x + sin * HORSE.hooves.front, s.z + cos * HORSE.hooves.front);
+  const hind = villageGround(s.x + sin * HORSE.hooves.hind, s.z + cos * HORSE.hooves.hind);
+  s.pitch = Math.atan2(hind - fore, HORSE.hooves.front - HORSE.hooves.hind);
+  HORSE.collide.forEach((c, i) => {
+    const k = s.colliders[i];
+    k.x = s.rider ? 1e6 : s.x + sin * c.z;
+    k.z = s.rider ? 1e6 : s.z + cos * c.z;
+  });
+}
+// each step, ridden or not (not paused by a panel: she breathes on): her prompt follows her
+function stepSteed(dt) {
+  if (!steed) return;
+  const s = steed;
+  if (!s.rider) {
+    if (s.colliders[0].x > 1e5 || s.speed !== 0) {
+      s.speed = s.turn = 0;
+      settleSteed(s); // just got down: she stands, solid again
+    }
+    s.step(dt);
+  }
+  s.spot.x = s.x;
+  s.spot.z = s.z;
+  s.spot.off = !!s.rider || place !== 'village';
+  s.group.visible = place === 'village';
+}
+const horseHere = () => !!steed;
+// bought: the dealer's lad brings her out of her stall to the rail
+function bringHorseOut() {
+  standSteed(tetherRail());
+  world.hollin.setSold(true);
+  toast(`The dealer’s lad leads ${horseName() ?? 'your mare'} out of her stall to the rail, saddled. Press E beside her to ride.`, 'gold');
+}
+// up into the saddle: round to her near side first if he stands elsewhere
+let ridingTold = false;
+function mountHorse() {
+  const s = steed;
+  if (!s || player.riding || !player.isEnabled()) return;
+  const sin = Math.sin(s.facing);
+  const cos = Math.cos(s.facing);
+  // the nearer of her two sides that a man can stand at (else straight up from where he is)
+  const sides = [0.85, -0.85]
+    .map((side) => ({ x: s.x + side * cos + HORSE.seat.z * sin, z: s.z - side * sin + HORSE.seat.z * cos }))
+    .filter((p) => clearOf(p.x, p.z, 0.36, s.colliders));
+  const near = sides.sort((a, b) => Math.hypot(a.x - player.pos.x, a.z - player.pos.z) - Math.hypot(b.x - player.pos.x, b.z - player.pos.z))[0] ?? player.pos;
+  const up = () => {
+    if (!player.mount(s)) return;
+    settleSteed(s); // (her colliders parked: she goes where he rides her)
+    if (orbitCam.getView().dist < 5.4) orbitCam.zoomTo(5.4); // a horse wants a little more room in the view
+    if (!ridingTold) {
+      ridingTold = true;
+      toast('W A S D to ride where you look · Shift to gallop · C to walk her · E to get down.', '');
+    }
+  };
+  if (Math.hypot(near.x - player.pos.x, near.z - player.pos.z) > 0.5) player.walkRoute([near], up, { yields: true, facing: s.facing });
+  else up();
+}
+// whether a circle of radius r at (x, z) stands clear of every collider (but those in `except`)
+function clearOf(x, z, r, except = []) {
+  for (const c of world.colliders) {
+    if (except.includes(c)) continue;
+    if (c.r !== undefined) {
+      if (Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
+    } else if (c.cos !== undefined) {
+      const dx = x - c.x;
+      const dz = z - c.z;
+      if (Math.abs(dx * c.cos - dz * c.sin) < c.halfX + r && Math.abs(dx * c.sin + dz * c.cos) < c.halfZ + r) return false;
+    } else if (x > c.minX - r && x < c.maxX + r && z > c.minZ - r && z < c.maxZ + r) return false;
+  }
+  return true;
+}
+
+// after a journey home from Highstrand: she is beside him wherever he was set down
+function horseAfterJourney(from) {
+  if (from !== 'campus' || place !== 'village' || !ownsHorse()) return;
+  const sin = Math.sin(player.facing);
+  const cos = Math.cos(player.facing);
+  standSteed({ x: player.pos.x + 1.1 * cos + 0.4 * sin, z: player.pos.z - 1.1 * sin + 0.4 * cos, facing: player.facing });
+}
+
+// ---------- beyond the village: the roads and Highstrand ----------
+// Brackenley, the east road and Hollin Cross (the horse dealer's yard at the
+// north edge of the market town) are one world, walked or ridden (since
+// 2026-12-03 — until then Hollin Cross was a scene of its own, reached by a
+// journey on the Map). Highstrand University, on the summit of the Grimfells,
+// is still a place of its own, a scene with its own sky: he goes there by the
+// Map's roads (M), from the signpost on the road north out of Hollin Cross,
+// or by walking off the village's north edge — on foot or on his horse, the
+// road told on the map itself (ui/journey.js). It is built the first time he
+// goes. While he is there the village's own life is not stepped (the folk keep
+// their days by the clock, and are where the clock says when he comes home).
+// The save keeps where he was — at Hollin Cross or the university — and a
+// load begins him there (state.travel).
 const villageGround = player.groundAt; // the land, with the miller's ridges stood up on it
 const noWater = player.waterAt; // Brackenley has no water to swim in (player.js's own default, kept so the village skips the water checks)
-const VILLAGE_BOUND = { ...player.bound };
-const built = {}; // the places beyond, once built: { hollin, campus }
+const VILLAGE_BOUND = REALM_BOUND;
+const built = {}; // the places beyond, once built: { campus }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let counselorSpeaking = false;
 let dealerSpeaking = false;
@@ -1544,18 +1709,15 @@ async function buildPlace(id) {
   if (id === 'campus') {
     const [{ buildCampus }, horseMod] = await Promise.all([import('./scene/campus/campus.js'), import('./scene/horse.js').catch(() => null)]);
     built.campus = buildCampus({ clock: skyClock, horse: horseMod ? () => horseMod.buildHorse({ saddled: true, seed: 5 }) : null });
-  } else if (id === 'hollin') {
-    const { buildHollin } = await import('./scene/hollin.js');
-    built.hollin = buildHollin({ clock: skyClock });
-    built.hollin.id = 'hollin';
   }
   renderer.compile(built[id].scene, camera); // the shaders made now, behind the fade, not on the first frame there
   return built[id];
 }
 
 // Set him down in a place: its scene, its ground, its walls, its camera's rooms.
-// from: where he has come from (the village takes him in at the east road from Hollin Cross)
-function enterPlace(id, p, from = null) {
+// from: where he has come from (the village takes him in on the east road, as from Hollin Cross)
+// setDown: { x, z, facing } — where in the village's world to set him down instead (Hollin Cross's north road)
+function enterPlace(id, p, from = null, setDown = null) {
   const hp = player.hp;
   place = id;
   away = p;
@@ -1586,13 +1748,16 @@ function enterPlace(id, p, from = null) {
     player.groundAt = villageGround;
     player.waterAt = noWater;
     orbitCam.setWater(null);
-    player.bound = { ...VILLAGE_BOUND };
+    player.bound = VILLAGE_BOUND;
     player.ledges = false;
     player.hearth = LAYOUT.campfire;
     orbitCam.setGround(null);
     orbitCam.setInterior(world.hovelInterior);
-    orbitCam.setGuard(world.village.sight);
-    if (from) {
+    orbitCam.setGuard(homeSight);
+    if (setDown) {
+      player.respawn(setDown.x, setDown.z);
+      player.faceToward(setDown.x + Math.sin(setDown.facing), setDown.z + Math.cos(setDown.facing));
+    } else if (from) {
       // in from the east road, as the peddler comes
       const z = 70;
       player.respawn(pathX(z), z);
@@ -1605,44 +1770,68 @@ function enterPlace(id, p, from = null) {
   player.onHpChange(hp, player.maxHp);
   orbitCam.snap();
   orbitCam.setView(player.facing + Math.PI, 0.3, p ? 4.6 : 6);
-  setWhereAmI(id);
+  setWhereAmI(p ? id : regionHere());
+  horseAfterJourney?.(from);
 }
 
-// Where he may go from here, for the map's roads row
+// which part of the world he stands in, as the save and the Map's roads say it:
+// 'campus', or in the one world 'hollin' (in the town and the yard) or 'village' (anywhere else)
+function regionHere() {
+  if (place === 'campus') return 'campus';
+  return regionAt(player.pos.x, player.pos.z) === 'hollin' ? 'hollin' : 'village';
+}
+// kept up as he walks, so that a load begins him at Hollin Cross if he left the game there
+let regionClock = 0;
+function stepRegion(dt) {
+  if ((regionClock += dt) < 1) return;
+  regionClock = 0;
+  const at = regionHere();
+  if (at !== whereAmI() && !travelling) setWhereAmI(at);
+}
+
+// Where he may go from here, for the map's roads row: from home or Hollin Cross
+// only Highstrand (the east road between them is walked); from Highstrand, home or Hollin Cross
 function roadsFromHere() {
   const NAMES = { village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' };
+  const here = regionHere();
   return {
-    at: place,
+    at: here,
     horse: ownsHorse(),
     horseName: horseName(),
-    destinations: ['village', 'hollin', 'campus']
-      .filter((id) => id !== place)
-      .map((id) => ({ id, name: NAMES[id], walk: Math.round(secondsFor(place, id, 'walk')), ride: Math.round(secondsFor(place, id, 'ride')) })),
+    destinations: (place === 'campus' ? ['village', 'hollin'] : ['campus'])
+      .map((id) => ({ id, name: NAMES[id], walk: Math.round(secondsFor(here, id, 'walk')), ride: Math.round(secondsFor(here, id, 'ride')) })),
     go: (to, how) => travelTo(to, how),
   };
 }
 
 // The road: the screen fades, the place ahead is built behind it, the journey is
 // told on the map, and he is set down there.
+// to: 'campus', or from there 'village' (set down on the east road) or 'hollin' (at its north road) —
+// between home and Hollin Cross there is no journey: the road is walked
 async function travelTo(to, how = 'walk') {
-  if (travelling || to === place || abed() || sleeping || introPlaying()) return;
+  if (travelling || abed() || sleeping || introPlaying()) return;
+  if (place === 'campus' ? to === 'campus' : to !== 'campus') return;
   if (how === 'ride' && !ownsHorse()) how = 'walk';
   travelling = true;
   if (isPanelOpen()) closePanel();
   leaveTalk();
   hush();
+  if (player.riding) {
+    player.dismount({ atOnce: true }); // (she goes with him: the journey is ridden)
+    how = 'ride';
+  }
   player.setEnabled(false);
   player.route = null;
   player.leaveDesk?.();
   showPrompt(null);
   orbitCam.unlock();
   fadeEl.classList.add('show');
-  const from = place;
+  const from = regionHere();
   try {
     await wait(750);
-    const p = to === 'village' ? null : await buildPlace(to);
+    const p = to === 'campus' ? await buildPlace(to) : null;
     await journey(from, to, how);
-    enterPlace(to, p, from);
+    enterPlace(p ? to : 'village', p, from, to === 'hollin' ? world.hollin.marks.northRoad : null);
     await wait(120);
   } catch (e) {
     console.error('[travel] the road failed:', e);
@@ -1653,23 +1842,36 @@ async function travelTo(to, how = 'walk') {
     player.setEnabled(!isPanelOpen() && !keysWithheld());
   }
   if (place === 'campus' && from !== 'campus') arriveAtCampus();
-  if (place === 'hollin' && from !== 'hollin') toast(ownsHorse() ? 'Hollin Cross. The road north to the Grimfells leaves past the signpost.' : 'Hollin Cross. The horse dealer keeps his yard here — a horse is the fastest way up to the university.', '');
-  if (place === 'village' && from !== 'village') toast(`Home to ${CONFIG.realm.village}.`, '');
+  else if (from === 'campus' && to === 'hollin') toast(`Hollin Cross. ${CONFIG.realm.village} is west down the east road; the horse dealer’s yard is just south of here.`, '');
+  else if (from === 'campus') toast(`Home to ${CONFIG.realm.village}.`, '');
 }
 
-// Walking off the edge (2026-12-03, the owner: "there's still a boundary"): the
-// edge of a place is no wall. Pressed into for EDGE_PUSH seconds, it sets him on
-// the road, as the Map's roads row would — walking, or riding if he owns a horse.
-// From Brackenley, out to the north is the road to Highstrand (the Grimfells lie
-// north); every other way out is the road to Hollin Cross. At Hollin Cross, the
-// nearer of its two roads; at Highstrand, home.
+// Walking off the edge (2026-12-03, the owner: "there's still a boundary"). Two
+// edges are roads: pressed into for EDGE_PUSH seconds they set him on the road
+// to Highstrand, as the Map's roads row would (walking, or riding if he owns a
+// horse) — the village's north edge (the Grimfells lie north) and the road north
+// out of Hollin Cross, past its signpost. From Highstrand, any edge is the road
+// home. Every other edge of the one world — the village's woods, the verges of
+// the east road, the fields about Hollin Cross — is the thick of the woods and
+// the fields of other men, and says so: the road to Hollin Cross is walked.
 const EDGE_PUSH = 0.6;
 let edgeTime = 0;
 let edgeWarned = false;
+let edgeToldAt = -Infinity;
 function stepEdge(dt) {
-  const free = player.atEdge && player.isEnabled() && player.mode === 'normal' && !player.route && !visiting && !travelling;
+  const free = player.atEdge && player.isEnabled() && (player.mode === 'normal' || (player.mode === 'ride' && !player.gettingDown())) && !player.route && !visiting && !travelling;
   if (!free) {
     edgeTime = 0;
+    return;
+  }
+  const road = edgeRoad();
+  if (!road) {
+    // no road this way: a word, now and then, of where the roads are
+    const now = performance.now();
+    if (now - edgeToldAt > 25000) {
+      edgeToldAt = now;
+      toast(edgeWords(), '');
+    }
     return;
   }
   if (player.haul) {
@@ -1680,35 +1882,42 @@ function stepEdge(dt) {
   edgeTime += dt;
   if (edgeTime < EDGE_PUSH) return;
   edgeTime = 0;
-  travelTo(edgeRoad(), ownsHorse() ? 'ride' : 'walk');
+  travelTo(road, ownsHorse() ? 'ride' : 'walk');
 }
+// the road an edge leads to, or null for no road
 function edgeRoad() {
   const { x, z } = player.pos;
-  if (place === 'village') {
+  if (place === 'campus') return 'village';
+  const at = regionAt(x, z);
+  if (at === 'village') {
     const r = Math.hypot(x, z) || 1;
     const north = (x * Math.cos(NORTH) + z * Math.sin(NORTH)) / r; // 1 straight north, -1 straight south
-    return north > Math.cos(0.7) ? 'campus' : 'hollin';
+    return north > Math.cos(0.7) ? 'campus' : null;
   }
-  if (place === 'hollin') {
-    const near = (id) => {
-      const s = away.spots.find((p) => p.id === id);
-      return s ? Math.hypot(x - s.x, z - s.z) : Infinity;
-    };
-    return near('north-road') < near('south-road') ? 'campus' : 'village';
+  if (at === 'hollin') {
+    const n = world.hollin.marks.northRoad;
+    return Math.hypot(x - n.x, z - n.z) < 14 ? 'campus' : null;
   }
-  return 'village';
+  return null;
+}
+function edgeWords() {
+  const at = regionAt(player.pos.x, player.pos.z);
+  if (at === 'village') return `Thick woods. The east road to Hollin Cross leaves ${CONFIG.realm.village} past the peddler’s pitch; walk out to the north for the long road to Highstrand.`;
+  if (at === 'hollin') return 'Other men’s fields and closes. The road north to Highstrand leaves the yard past the signpost; the road south goes home.';
+  return 'The wood is thick off the road. Keep to it — east to Hollin Cross, west home.';
 }
 
 // the test world's "go": the same as the road, but with no journey told on the map
+// ('hollin' sets him down in its yard, in the one world)
 async function goAtOnce(to) {
-  if (travelling || to === place) return;
+  if (travelling || to === regionHere()) return;
   travelling = true;
   player.setEnabled(false);
   fadeEl.classList.add('show');
-  const from = place;
+  const from = regionHere();
   try {
-    const p = to === 'village' ? null : await buildPlace(to);
-    enterPlace(to, p, from);
+    const p = to === 'campus' ? await buildPlace(to) : null;
+    enterPlace(p ? to : 'village', p, from, to === 'hollin' ? world.hollin.marks.spawn : to === 'village' && place !== 'campus' ? { x: LAYOUT.playerSpawn.x, z: LAYOUT.playerSpawn.z, facing: 0 } : null);
   } finally {
     fadeEl.classList.remove('show');
     travelling = false;
@@ -1780,7 +1989,7 @@ function nearestAway() {
     if (s.y !== undefined && Math.abs(player.pos.y - s.y) > 1.3) continue;
     if (s.id === 'horse' && !ownsHorse()) continue;
     // the road he came in by is not offered back to him till he has walked away from where he was set down
-    if ((s.id === 'south-road' || s.id === 'gate') && arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) < 3) continue;
+    if (s.id === 'gate' && arrivedAt && Math.hypot(player.pos.x - arrivedAt.x, player.pos.z - arrivedAt.z) < 3) continue;
     const d = Math.hypot(player.pos.x - s.x, player.pos.z - s.z);
     if (d < s.radius && d < bestD) {
       bestD = d;
@@ -1817,7 +2026,7 @@ function actAway(a) {
   else if (a.id === 'campus-map') {
     orbitCam.unlock();
     openPanel('map');
-  } else if (a.id === 'horse' || a.id === 'gate' || a.id === 'north-road' || a.id === 'south-road') chooseRoad(a.id);
+  } else if (a.id === 'horse' || a.id === 'gate') chooseRoad(a.id);
   else if (a.id === 'dealer') talkWithDealer();
   else if (a.kind === 'view') lookOut(a);
   else if (a.kind === 'shelf') overlay(() => schoolUi.openShelf(a.shelf));
@@ -2045,16 +2254,16 @@ function logLessonDeed(text) {
 // the roads out of a place, asked at the signpost, at the gate, or at his horse
 async function chooseRoad(where) {
   const horse = ownsHorse();
-  const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(place, to, how))}s`;
+  const here = regionHere();
+  const R = (to, how) => `${how === 'ride' ? 'Ride' : 'Walk'} to ${{ village: CONFIG.realm.village, hollin: 'Hollin Cross', campus: 'Highstrand University' }[to]} · ${Math.round(secondsFor(here, to, how))}s`;
   const options = [];
-  const dests = place === 'hollin' ? (where === 'north-road' ? ['campus'] : ['village']) : place === 'campus' ? ['village', 'hollin'] : [];
+  const dests = place === 'campus' ? ['village', 'hollin'] : ['campus']; // (at home's end of the world only the signpost asks: the road north)
   for (const to of dests) {
     if (horse) options.push({ to, how: 'ride' });
     options.push({ to, how: 'walk' });
   }
   const say = {
     'north-road': 'The road north: up the west shore of Lake Laney, and into the Grimfells to Highstrand’s gate.',
-    'south-road': `The road home: west through the Brackenwood to ${CONFIG.realm.village}.`,
     gate: 'The road down the mountain, past the lake to Hollin Cross — and home beyond it.',
     horse: `${horseName() ?? 'Your horse'} lifts her head from the trough, ready for the road.`,
   }[where];
@@ -2069,7 +2278,7 @@ async function chooseRoad(where) {
 }
 
 async function talkWithDealer() {
-  const d = away.dealer;
+  const d = world.hollin.dealer;
   await talkTo(d, () =>
     dealerTalk({
       onVoice: (who, on) => {
@@ -2080,11 +2289,20 @@ async function talkWithDealer() {
     })
   );
   dealerSpeaking = false;
-  away.setHorse?.(ownsHorse());
+  if (ownsHorse() && !horseHere()) bringHorseOut(); // bought: the dealer's lad brings her out to the rail
 }
 
-// a load begins him where he was (not abed for the day, not in the opening)
-if (whereAmI() !== 'village') {
+// a load begins him where he was (not abed for the day, not in the opening): at Hollin Cross, in its yard; at the university
+if (whereAmI() === 'hollin') {
+  if (staminaSpent() || opening) setWhereAmI('village');
+  else {
+    const s = world.hollin.marks.spawn;
+    player.respawn(s.x, s.z);
+    player.faceToward(s.x + Math.sin(s.facing), s.z + Math.cos(s.facing));
+    orbitCam.snap();
+    orbitCam.setView(player.facing + Math.PI, 0.3, 6);
+  }
+} else if (whereAmI() !== 'village') {
   const at = whereAmI();
   if (staminaSpent() || opening) setWhereAmI('village');
   else {
@@ -2105,11 +2323,34 @@ if (whereAmI() !== 'village') {
   }
 }
 
+// his horse, if he has one: tied by the hovel — or at Hollin Cross's rail, if he begins there
+if (ownsHorse()) {
+  world.hollin.setSold(true);
+  standSteed(whereAmI() === 'hollin' ? tetherRail() : TETHER_HOME);
+}
+// (the test world's `horse give | take`: she is brought to him, or taken away)
+function horseChangedHere() {
+  world.hollin.setSold(ownsHorse());
+  if (ownsHorse()) {
+    if (place !== 'village') return; // (she is at the university's rail there; at home she is set by him on the way back)
+    const sin = Math.sin(player.facing);
+    const cos = Math.cos(player.facing);
+    if (!steed || Math.hypot(steed.x - player.pos.x, steed.z - player.pos.z) > 12) standSteed({ x: player.pos.x + 1.4 * cos + 0.6 * sin, z: player.pos.z - 1.4 * sin + 0.6 * cos, facing: player.facing });
+  } else if (steed) {
+    if (player.riding) player.dismount({ atOnce: true });
+    scene.remove(steed.group);
+    for (const c of steed.colliders) c.x = c.z = 1e6;
+    steed.spot.off = true;
+    world.interactables.splice(world.interactables.indexOf(steed.spot), 1);
+    steed = null;
+  }
+}
+
 // once, the first time the game is opened after the roads were made: where they are
 try {
   if (!localStorage.getItem('crownbound_roads_told') && !opening) {
     localStorage.setItem('crownbound_roads_told', '1');
-    setTimeout(() => toast('New roads: open the Map (M) to travel to Hollin Cross and up to Highstrand University.', 'gold'), 2500);
+    setTimeout(() => toast('New roads: the east road runs out of the village to Hollin Cross, and the Map (M) takes you on up to Highstrand University.', 'gold'), 2500);
   }
 } catch {
   // the word is only lost
@@ -2149,6 +2390,14 @@ window.addEventListener('keydown', (e) => {
     takeThePlough();
   } else if (a.id === 'plough-leave') {
     player.dropHaul();
+  } else if (a.id === 'dealer') {
+    talkWithDealer();
+  } else if (a.id === 'north-road') {
+    chooseRoad('north-road');
+  } else if (a.id === 'horse') {
+    mountHorse();
+  } else if (a.id === 'dismount') {
+    player.dismount();
   } else {
     orbitCam.unlock();
     openPanel(a.id);
@@ -2191,11 +2440,15 @@ if (PROVING) {
     },
     busy: () => isPanelOpen() || sleeping || introPlaying() || visiting || travelling || inClass(), // no command line under a panel, mid-nap, over the opening, across a talk, on the road or in class
     // the roads and Highstrand
-    place: () => place,
+    place: () => regionHere(), // 'village' | 'hollin' (the same world, at its far end) | 'campus'
+    steed: () => steed, // his horse in the world, if he has one (tp horse)
     places: () => away?.places ?? {}, // the place's named spots ({ x, y, z, facing }), for "at"
     face: (x, z) => player.faceToward(x, z),
     go: (to) => goAtOnce(to),
-    horseChanged: () => away?.setHorse?.(ownsHorse()),
+    horseChanged: () => {
+      away?.setHorse?.(ownsHorse());
+      horseChangedHere();
+    },
   });
 }
 
@@ -2206,7 +2459,9 @@ if (new URLSearchParams(location.search).has('smoke')) {
 
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
-  window.__game.places = { place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
+  window.__game.realm = { ROAD, roadGap, walkGap, regionAt, toWorld, HOLLIN: world.hollin.marks, dealer: world.hollin.dealer, hollin: world.hollin };
+  window.__game.horse = { steed: () => steed, mount: mountHorse, stand: standSteed, home: TETHER_HOME, rail: tetherRail, bringOut: bringHorseOut, changed: horseChangedHere };
+  window.__game.places = { region: regionHere, place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
   window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI };
 }
 
@@ -2234,6 +2489,7 @@ function step(dt) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), world.colliders);
     stepEdge(dt);
+    stepRegion(dt);
     rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
     dummy.update(dt);
     aimFieldSpot();
@@ -2256,6 +2512,7 @@ function step(dt) {
   thatcher.update(dt, player.pos);
   agnes.update(dt, player.pos);
   for (const h of world.householders) h.update(dt, player.pos);
+  stepSteed(dt);
   stepWaits(dt);
   orbitCam.update(dt, talkFocus ?? player.pos); // (in talk with her, the eye turns about the two of them)
   // his back to a neighbour's wall, the eye has nowhere to stand but in the back of his head: he is not drawn then

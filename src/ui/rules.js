@@ -60,6 +60,7 @@ export function keysHtml() {
     ['← → ↑ ↓', 'no mouse? the arrows turn the camera and tilt it'],
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
+    ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
     ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
@@ -317,12 +318,17 @@ export function rulesHtml() {
     ${folkSection}
     <div class="sheet-section">
       <h2>The Roads &amp; Highstrand University</h2>
-      <p class="muted">The Map (M) shows the roads: east to Hollin Cross, the market town, and from there north
-      up the west shore of ${CONFIG.realm.lake} to Highstrand University on the summit of the Grimfells. You can walk
-      every road — home to the university takes ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds
-      on foot — but a horse is the fastest way: Hugh, the horse dealer at Hollin Cross, sells one for
-      ${CONFIG.travel.horse.price} coins. Coins buy the horse; they never buy virtue. You can also just walk off the edge
-      of ${CONFIG.realm.village}: head north and you're on the road to Highstrand; any other way takes you to Hollin Cross.</p>
+      <p class="muted">The east road leaves ${CONFIG.realm.village} past the peddler's pitch and runs through the
+      Brackenwood and over open country to Hollin Cross, the market town — walk it, or ride it, the whole way. At
+      Hollin Cross, Hugh the horse dealer sells a horse for ${CONFIG.travel.horse.price} coins: she is led out to the
+      rail, saddled, and stands by your hovel after that. Press E beside her to ride. W A S D send her where you
+      look — a canter, a gallop with Shift (about ${Math.round(CONFIG.travel.ride.gallop / CONFIG.player.walkSpeed)} times a man's walk), a walk with C held —
+      and E gets you down. She buys time, never strength: every pace ridden costs the same stamina as a pace
+      walked. Coins buy the horse; they never buy virtue.</p>
+      <p class="muted">Highstrand University is further: up the west shore of ${CONFIG.realm.lake} into the
+      Grimfells. Take the road north at the signpost past Hollin Cross's yard, walk off the north edge of
+      ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
+      faster on horseback.</p>
       <p class="muted">At the university the counselor at the gate helps you choose a major. The Hall of Computer
       Science is open: sit at any desk and your professor teaches — real programming, done on the slate on your desk,
       with homework for your own computer. Write notes in your notebook; ask anything, any time. A lesson heard

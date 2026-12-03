@@ -50,7 +50,7 @@ export function dealerTalk({ onVoice, buy }) {
         return;
       }
       await say(`${name ? `${name} — a fine name.` : 'She’ll tell you her name in time.'} Take care of her, ${heroName() || 'friend'}, and she’ll take care of you.`);
-      await say('The road north to the Grimfells leaves past the signpost. Ride safe.');
+      await say('My lad will bring her out to the rail, saddled. Home is an easy canter; the road north leaves past the signpost.');
     },
     { onVoice, you: () => heroName() || 'You' }
   );

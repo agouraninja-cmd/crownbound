@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { makeRng, makeBatch, soup, roughen, tintFaces, tintVerts, setSway, raggedCone, smoothstep, hash2 } from './meshUtils.js';
 import { terrainHeight, distToPath, surfaceHeight } from './terrain.js';
 import { withWind } from './wind.js';
+import { walkGap, roadGap } from './realm.js';
 
 // Woodland and stone: pines, oaks and birches ringing the clearing, boulders,
 // roadside pebbles, and the forest that climbs the hills beyond the walkable
@@ -308,7 +309,7 @@ export function buildScatter() {
     addPebble(near, shapeRng, x, z, 0.05 + shapeRng() * 0.1);
   }
 
-  // The forest beyond the walkable world (the player is held to radius 78).
+  // The forest beyond the village's clearing (radius 78; the walkable way along the east road excepted).
   // Thick at its edge, thinning as it climbs into the haze; the road keeps a
   // corridor through it. Simpler trees the farther they stand.
   const woodRng = makeRng(31337);
@@ -321,7 +322,9 @@ export function buildScatter() {
       const rad = Math.sqrt(rMin * rMin + woodRng() * (rMax * rMax - rMin * rMin));
       const x = Math.cos(ang) * rad;
       const z = Math.sin(ang) * rad;
-      if (distToPath(x, z) < 7) continue;
+      // (out along the east road, which bends away from the village path's line, the road's own corridor —
+      // and nothing in the walkable way to Hollin Cross: roadside.js plants that, with colliders)
+      if ((z > 0 ? roadGap(x, z) : distToPath(x, z)) < 7 || walkGap(x, z) < 2) continue;
       const t = { x, z, s: opts.s0 + woodRng() * opts.s1, ry: woodRng() * Math.PI * 2 };
       const y = surfaceHeight(x, z) - 0.1;
       if (woodRng() < opts.oaks) addOak(batch, woodRng, t, y, opts.oak);

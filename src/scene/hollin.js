@@ -4,257 +4,67 @@ import { mesh, bakeDeep, tone, hull, makeRng, makeBatch, soup, roughen, tintFace
 import { WOOD_DARK, WOOD, WOOD_PALE, STONE, STONE_DARK, STRAW, IRON, ROPE, LEATHER, INK, box, cyl, boards, footing } from './kit.js';
 import { raiseCottage, raiseHouse, houseColliders, turnedRect, WASH, TIMBER } from './cottage.js';
 import { span, cone, lump } from './toft.js';
-import { createSky } from './sky.js';
-import { grassTint } from './terrain.js';
-import { withWind, windTime } from './wind.js';
+import { withWind } from './wind.js';
+import { grassTint } from './grass.js';
 import { daylight } from './daylight.js';
 import { openingColour } from './village.js';
-import { NORTH, houseToWorld } from './layout.js';
+import { houseToWorld } from './layout.js';
 import { createPuffs } from './particles.js';
 import { buildHorse, HORSE } from './horse.js';
 import { buildMan, createManAnimator } from '../folk/man.js';
 import { skinFigure } from '../folk/skin.js';
 
 // Hollin Cross: the horse dealer's yard at the north edge of the market town,
-// a walkable place of its own — not a part of Brackenley's world but a scene
-// beside it, with its own ground, its own sky and its own life. The player
-// comes in by the road from Brackenley at the south edge, between the town's
-// last houses, past the old market cross and the great holly it is named for;
-// before him the yard opens — the stable on the left, its stalls open to the
-// yard, the paddock on the right with horses at grass, the dealer at its gate
-// with his tally of prices on a board — and the road goes on north out of the
-// yard past a signpost, toward Lake Laney and the Grimfells.
+// out along the east road from Brackenley in the same world (since 2026-12-03:
+// until then it was a scene of its own, reached by a journey on the Map). The
+// road from the village comes up into the town from the south, between its
+// last houses and up the street, past the old market cross and the great holly
+// it is named for; before him the yard opens — the stable on the left, its
+// stalls open to the yard, the paddock on the right with horses at grass, the
+// dealer at its gate with his tally of prices on a board — and the road goes
+// on north out of the yard past a signpost, toward Lake Laney and the Grimfells.
 //
-//   buildHollin({ clock }) → {
-//     scene      its own THREE.Scene (render it in place of the village's while he is here)
-//     sky        createSky(scene, clock): the same sky that keeps the hour, lighting this scene
-//     spawn      { x, z, facing } where he arrives from Brackenley (on the road at the south edge, facing in)
-//     bound      { x, z, r } the walkable circle
-//     groundAt   (x, z) → the ground's height (gentle: nowhere steeper than ~0.1 within the bound)
-//     colliders  the player's collider shapes: circles { x, z, r } and turned rects (cottage.js turnedRect)
-//     spots      [{ id, label, x, z, radius }]: 'dealer' · 'north-road' (the signpost) · 'south-road' (the way home)
+//   buildHollin({ scene }) → {
+//     root       its group in the scene (Hollin Cross's map, laid down and turned: realm.js HOLLIN)
+//     colliders  the player's collider shapes, in the world: circles { x, z, r } and turned rects (cottage.js turnedRect)
+//     spots      [{ id, label, x, z, radius }]: 'dealer' · 'north-road' (the signpost)
 //     dealer     { group, head, x, z, facing, update(dt, playerPos), nod(), speaking(on), anim }
 //     horses     every horse here (horse.js): { group, update(dt), hold(pose), grazing, where }
 //     sight      (x, y, z, dx, dy, dz, length) → how much of that line runs clear of the buildings (the camera's guard)
 //     marks      named places in the world ({ x, z, facing }) — for a bench, a cut-scene, a waymark
-//     update     (dt, playerPos, camera): horses, dealer, sky, wind, the hearths' smoke, the windows after dark
+//     setSold    (on) the bay mare in the end stall sold to him: she is gone from her stall (his horse is main.js's)
+//     update     (dt, playerPos): horses, dealer, the hearths' smoke, the windows after dark
 //   }
-// Everything is in world units and the world's own axes: north lies where the
-// sky puts it (layout.js NORTH), so the sun stands over the town at noon and
-// the road north runs toward the fells under the pole star.
+// The ground is the world's (terrain.js draws it, from hollinLand.js about the
+// yard); the sky, the wind and the light are the village's own.
 //
 // The place is laid out on its own map (x east, z south, so north is -z) and
-// carried into the world by one turn (MAP_TURN); toWorld / toMap go between.
+// carried into the world by realm.js's toWorld / toMap.
 
-// ---------- the map and the world ----------
+import { terrainHeight, surfaceHeight } from './terrain.js';
+import { HOLLIN, toWorld, toMap, mapToWorldFacing as turnFacing, walkGap, roadGap } from './realm.js';
+import { roadX, STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN, inPaddock, dirtAt } from './hollinLand.js';
 
-// a group turned this far about the upright has its +z to the south and its +x to the east
-const MAP_TURN = Math.atan2(-Math.cos(NORTH), -Math.sin(NORTH));
-const MC = Math.cos(MAP_TURN);
-const MS = Math.sin(MAP_TURN);
-const toWorld = (x, z) => ({ x: x * MC + z * MS, z: -x * MS + z * MC });
-const toMap = (x, z) => ({ x: x * MC - z * MS, z: x * MS + z * MC });
+const MAP_TURN = HOLLIN.turn;
 
-const BOUND = 26; // the walkable circle about the map's middle (the world's origin)
-
-// The road: in from Brackenley at the south between the town's last houses,
-// through the market place and the yard, and away north to wind up into the hills.
-const roadX = (z) => 1.1 * Math.sin(z * 0.075 + 0.6) + 7 * smoothstep(-z, 14, 75) - 3 * smoothstep(-z, 70, 150);
-
-// where everything stands, on the map
-const STABLE = { x: -12.6, z: -4.4, rotY: Math.PI / 2, length: 8.8, depth: 3.6, eave: 2.2 }; // its front, the stalls' open side, looks east into the yard
-const PADDOCK = { x0: 5.2, x1: 17.6, z0: -17.4, z1: -3.6, gate: -7.4, gateW: 2.2 }; // the gate is on its west side, toward the yard
-const DEALER = { x: 3.95, z: -5.55, face: -0.62 }; // by the paddock gate, watching the road in
-const BOOTH = { x: 3.4, z: -1.3 };
-const TROUGH = { x: -8.3, z: -1.7 };
-const RAIL = { x: -6.7, z: 3.5 }; // the tie rail, with the mounting block at its south end
-const CROSS = { x: -3.3, z: 10.6 };
-const HOLLY = { x: -7.4, z: 12.7 };
-const SIGN = { x: roadX(-20.5) + 2.0, z: -20.5 };
-const SPAWN = { x: roadX(23.6), z: 23.6 };
-
-// ---------- the ground ----------
-
-// The walkable ground: a gentle fall from the town north across the yard, and a long slow swell.
-function hMap(x, z) {
-  return z * 0.024 + (fbm2(x * 0.045 + 7.3, z * 0.045 - 2.1, 2) - 0.5) * 0.9 + Math.sin(x * 0.6) * Math.cos(z * 0.55) * 0.02;
-}
-
-// The land as drawn: the walkable ground, then low hills round about, the town's
-// ground staying level to the south, the road keeping a broad vale north into the
-// hills, and far off the Grimfells standing up blue to the north.
-function landMap(x, z) {
-  const h = hMap(x, z);
-  const d = Math.hypot(x, z);
-  if (d < 30) return h;
-  const town = smoothstep(z, 14, 26) * (1 - smoothstep(Math.abs(x), 18, 40)) * (1 - smoothstep(d, 55, 85));
-  const vale = z < 10 ? 0.3 + 0.7 * smoothstep(Math.abs(x - roadX(z)), 6, 34) : 1;
-  const hills = smoothstep(d, 32, 140) * (2 + 8 * fbm2(x * 0.017 + 40.3, z * 0.017 - 7.1, 3) + 3 * fbm2(x * 0.05 - 3.3, z * 0.05 + 9.1, 2)) * (1 - town * 0.9) * vale;
-  const north = smoothstep(-z / d, 0.1, 0.8);
-  const fells = smoothstep(d, 230, 380) * (25 + 125 * Math.pow(fbm2(x * 0.0068 - 13.2, z * 0.0068 + 29.6, 3), 1.25)) * (0.2 + 0.8 * north);
-  const rim = smoothstep(d, 330, 450) * (12 + 36 * fbm2(x * 0.009 + 3.1, z * 0.009 - 8.8, 2));
-  return h + hills + fells + rim;
-}
-
-const inPaddock = (x, z, pad = 0) => x > PADDOCK.x0 - pad && x < PADDOCK.x1 + pad && z > PADDOCK.z0 - pad && z < PADDOCK.z1 + pad;
-
-// How bare the ground is, 0 grass … 1 trodden earth: the road, the yard, the market place, the street.
-function dirtAt(x, z) {
-  const fray = (fbm2(x * 0.5 + 9.1, z * 0.5 + 4.3, 2) - 0.5) * 0.9;
-  const d = Math.hypot(x, z);
-  const off = Math.abs(x - roadX(z));
-  let a = (1 - smoothstep(off + fray, 1.2, 2.5)) * (1 - smoothstep(d, 90, 150));
-  // the yard, between the stable and the paddock
-  const yard = Math.hypot((x + 2.8) / 8.8, (z + 4.4) / 8.2) + fray * 0.09;
-  a = Math.max(a, 1 - smoothstep(yard, 0.8, 1.02));
-  // the market place about the cross
-  const market = Math.hypot((x + 1.2) / 9.5, (z - 13.2) / 6.6) + fray * 0.09;
-  a = Math.max(a, 1 - smoothstep(market, 0.78, 1.0));
-  // the street between the town's houses
-  if (z > 13) a = Math.max(a, (1 - smoothstep(off + fray, 2.8, 4.4)) * smoothstep(z, 13, 17));
-  // worn before the paddock's gate, and round the hay rack within
-  a = Math.max(a, 0.85 * (1 - smoothstep(Math.hypot(x - PADDOCK.x0, z - PADDOCK.gate) + fray * 0.6, 1.0, 2.6)));
-  a = Math.max(a, 0.7 * (1 - smoothstep(Math.hypot(x - 13.2, z + 14.8) + fray * 0.6, 0.8, 2.0)));
-  return Math.min(1, a);
-}
-
-const DIRT = new THREE.Color(0x8a7052);
-const DIRT_DARK = new THREE.Color(0x6a553d);
-const DUST = new THREE.Color(0xa58e6a);
-const MUD = new THREE.Color(0x56452f);
-const GRAZED = new THREE.Color(0x6f9a42);
-const WOODS = new THREE.Color(0x4a6a3a);
-const ROCK = new THREE.Color(0x8a8590);
-const SNOW = new THREE.Color(0xe6eaee);
-
-function groundColour(x, y, z, out) {
-  const d = Math.hypot(x, z);
-  grassTint(x, z, out);
-  if (inPaddock(x, z)) out.lerp(GRAZED, 0.4);
-  out.lerp(WOODS, smoothstep(d, 50, 110) * 0.75);
-  if (d > 150) out.lerp(ROCK, smoothstep(y, 40, 110) * 0.85);
-  if (d > 200) out.lerp(SNOW, smoothstep(y, 125, 150));
-  const dirt = dirtAt(x, z);
-  if (dirt > 0) {
-    const grit = fbm2(x * 0.7, z * 0.7 + 50, 2);
-    const c = _dirt.copy(DIRT).lerp(DIRT_DARK, grit * 0.8).lerp(DUST, (1 - smoothstep(Math.abs(x - roadX(z)), 0.2, 1.4)) * 0.5);
-    out.lerp(c, dirt);
-  }
-  // mud where the horses drink and stand at the rail; earth worn under the stable's eaves
-  const mud = Math.max(1 - smoothstep(Math.hypot(x - TROUGH.x, z - TROUGH.z), 1.0, 2.2), 1 - smoothstep(Math.hypot(x - RAIL.x - 1.4, z - RAIL.z), 0.8, 2.0));
-  if (mud > 0) out.lerp(MUD, mud * 0.6);
-  return out;
-}
-const _dirt = new THREE.Color();
-
-// The ground's mesh: one-unit-or-so cells over a square about the walkable
-// ground, and beyond it rings that grow as they run out to the far fells (a
-// square grid's long thin cells would streak the hills). The rings begin inside
-// the square and are sunk a hair there, so the fine ground lies over them.
-const FINE = 32;
-const CELL = 1.2;
-const SEGMENTS = 96;
-const RINGS = (() => {
-  const r = [27];
-  let step = 1.5;
-  while (r[r.length - 1] < 470) {
-    r.push(r[r.length - 1] + step);
-    step *= 1.18;
-  }
-  return r;
-})();
-const sunk = (r) => 0.09 * (1 - smoothstep(r, 44, 50));
-
-function buildGround() {
-  const pos = [];
-  const col = [];
-  const c = new THREE.Color();
-  // one flat colour a triangle, wound to face up
-  const tri = (a, b, cc) => {
-    const ux = b[0] - a[0];
-    const uz = b[2] - a[2];
-    const vx = cc[0] - a[0];
-    const vz = cc[2] - a[2];
-    if (uz * vx - ux * vz < 0) [b, cc] = [cc, b];
-    const cx = (a[0] + b[0] + cc[0]) / 3;
-    const cz = (a[2] + b[2] + cc[2]) / 3;
-    groundColour(cx, (a[1] + b[1] + cc[1]) / 3, cz, c);
-    const k = 1 + (hash2(Math.round(cx * 31), Math.round(cz * 31)) - 0.5) * 0.085;
-    for (const v of [a, b, cc]) {
-      pos.push(v[0], v[1], v[2]);
-      col.push(c.r * k, c.g * k, c.b * k);
-    }
-  };
-  // the fine square
-  const n = Math.round((FINE * 2) / CELL);
-  const grid = [];
-  for (let j = 0; j <= n; j++) {
-    for (let i = 0; i <= n; i++) {
-      let x = -FINE + i * CELL;
-      let z = -FINE + j * CELL;
-      if (i > 0 && i < n && j > 0 && j < n) {
-        x += (hash2(i * 3 + 11, j * 5 + 2) - 0.5) * CELL * 0.55;
-        z += (hash2(i * 9 + 4, j * 2 + 17) - 0.5) * CELL * 0.55;
-      }
-      grid.push([x, landMap(x, z), z]);
-    }
-  }
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const a = grid[j * (n + 1) + i];
-      const b = grid[j * (n + 1) + i + 1];
-      const cc = grid[(j + 1) * (n + 1) + i];
-      const d = grid[(j + 1) * (n + 1) + i + 1];
-      if (hash2(i * 7 + 3, j * 13 + 1) > 0.5) {
-        tri(a, cc, d);
-        tri(a, d, b);
-      } else {
-        tri(a, cc, b);
-        tri(b, cc, d);
-      }
-    }
-  }
-  // the rings, out to the fells
-  const H = RINGS.map((r) => Array.from({ length: SEGMENTS }, (_, k) => {
-    const a = (k / SEGMENTS) * Math.PI * 2;
-    const x = Math.cos(a) * r;
-    const z = Math.sin(a) * r;
-    return [x, landMap(x, z) - sunk(r), z];
-  }));
-  for (let r = 0; r < RINGS.length - 1; r++) {
-    for (let k = 0; k < SEGMENTS; k++) {
-      const k1 = (k + 1) % SEGMENTS;
-      tri(H[r][k], H[r][k1], H[r + 1][k1]);
-      tri(H[r][k], H[r + 1][k1], H[r + 1][k]);
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.computeVertexNormals();
-  const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  ground.receiveShadow = true;
-  ground.name = 'hollin-ground';
-
-  // the drawn ground's own height, for planting far trees on its big facets
-  const surface = (x, z) => {
-    if (Math.max(Math.abs(x), Math.abs(z)) < FINE - 1) return landMap(x, z);
-    const r = Math.hypot(x, z);
-    let i = 0;
-    while (i < RINGS.length - 2 && RINGS[i + 1] <= r) i++;
-    const t = (((Math.atan2(z, x) / (Math.PI * 2)) % 1) + 1) % 1 * SEGMENTS;
-    const k = Math.floor(t) % SEGMENTS;
-    const u = t - Math.floor(t);
-    const v = Math.min(1, Math.max(0, (r - RINGS[i]) / (RINGS[i + 1] - RINGS[i])));
-    const k1 = (k + 1) % SEGMENTS;
-    const h00 = H[i][k][1];
-    const h01 = H[i][k1][1];
-    const h10 = H[i + 1][k][1];
-    const h11 = H[i + 1][k1][1];
-    return u >= v ? h00 + u * (h01 - h00) + v * (h11 - h01) : h00 + v * (h10 - h00) + u * (h11 - h10);
-  };
-  return { ground, surface };
-}
+// the ground under a spot of the map: the world's own (hollinLand.js's hMap within the round)
+const ground = (x, z) => {
+  const w = toWorld(x, z);
+  return terrainHeight(w.x, w.z);
+};
+const surface = (x, z) => {
+  const w = toWorld(x, z);
+  return surfaceHeight(w.x, w.z);
+};
+// how far a spot of the map is outside the walkable land, and from the east road
+const walkGapMap = (x, z) => {
+  const w = toWorld(x, z);
+  return walkGap(w.x, w.z);
+};
+const roadGapMap = (x, z) => {
+  const w = toWorld(x, z);
+  return roadGap(w.x, w.z);
+};
 
 // ---------- the stable ----------
 
@@ -532,7 +342,7 @@ const BACKDROP = [
 // ---------- the yard's furniture ----------
 
 // a post-and-rail fence along a run of points, its posts every `pace`; returns the turned rects that stop a man
-function railFence(g, ground, pts, { pace = 2.1, rails = [0.5, 0.98], post = 1.28 } = {}, rng) {
+export function railFence(g, ground, pts, { pace = 2.1, rails = [0.5, 0.98], post = 1.28 } = {}, rng) {
   const solid = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, z0] = pts[i];
@@ -587,7 +397,7 @@ function blob(batch, place, { x, y, z, r, shade, light, sway, detail = 1, seed }
   setSway(g, sway);
   batch.add(g, place);
 }
-function oak(batch, rng, t, y, { detail = 1, blobs = 0, bole = true, seg = 6 } = {}) {
+export function oak(batch, rng, t, y, { detail = 1, blobs = 0, bole = true, seg = 6 } = {}) {
   const [shade, light] = LEAF[Math.floor(rng() * LEAF.length)];
   const stem = 1.9 + rng() * 0.6;
   const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
@@ -602,7 +412,7 @@ function oak(batch, rng, t, y, { detail = 1, blobs = 0, bole = true, seg = 6 } =
   }
   blob(batch, place, { x: 0, y: stem + 2.0, z: 0, r: 1.15 + rng() * 0.3, shade, light, sway, detail, seed: seed + 9 });
 }
-function pine(batch, rng, t, y, { boughs = 5, spokes = 7, bole = true, seg = 5 } = {}) {
+export function pine(batch, rng, t, y, { boughs = 5, spokes = 7, bole = true, seg = 5 } = {}) {
   const [shade, light] = PINE[Math.floor(rng() * PINE.length)];
   const height = 5.0 + rng() * 1.3;
   const reach = 1.25 + rng() * 0.4;
@@ -625,7 +435,7 @@ function pine(batch, rng, t, y, { boughs = 5, spokes = 7, bole = true, seg = 5 }
     at += h * 0.5;
   }
 }
-function birch(batch, rng, t, y, { detail = 1 } = {}) {
+export function birch(batch, rng, t, y, { detail = 1 } = {}) {
   const stem = 3.0 + rng() * 0.8;
   const place = { x: t.x, y, z: t.z, ry: t.ry, s: t.s };
   const sway = swayBy(stem + 1.9);
@@ -666,7 +476,7 @@ function holly(batch, rng, t, y) {
 }
 
 // grass: one tuft, a fan of single-triangle blades (dark at the root, light at the tip); bend gives tall seeded grass
-function tuftGeometry(rng, { blades, height, width, splay, bend = 0 }) {
+export function tuftGeometry(rng, { blades, height, width, splay, bend = 0 }) {
   const p = [];
   const c = [];
   const sway = [];
@@ -705,7 +515,7 @@ function tuftGeometry(rng, { blades, height, width, splay, bend = 0 }) {
   return { position: p, color: c, sway };
 }
 const STRAWY = col(0xb5a763);
-function plantTufts(tuft, material, spots, ground) {
+export function plantTufts(tuft, material, spots, ground) {
   const n = tuft.sway.length;
   const position = new Float32Array(spots.length * n * 3);
   const color = new Float32Array(spots.length * n * 3);
@@ -738,7 +548,7 @@ function plantTufts(tuft, material, spots, ground) {
   m.receiveShadow = true;
   return m;
 }
-const FLOWERS = [
+export const FLOWERS = [
   [col(0xf6f1e4), col(0xe9b93a)], // daisy
   [col(0xf2cc3c), col(0xd28f24)], // buttercup
   [col(0xcf4a32), col(0x3a241c)], // poppy
@@ -746,7 +556,7 @@ const FLOWERS = [
   [col(0xdc8fab), col(0xf2d58a)], // campion
 ];
 const STEM = col(0x5f8a3c);
-function flowerGeometry(rng, [petal, heart]) {
+export function flowerGeometry(rng, [petal, heart]) {
   const p = [];
   const c = [];
   const sway = [];
@@ -902,23 +712,15 @@ function buildDealer(world) {
 
 // ---------- the place ----------
 
-export function buildHollin({ clock = () => new Date() } = {}) {
-  const scene = new THREE.Scene();
-  scene.name = 'hollin';
-  const sky = createSky(scene, clock);
+export function buildHollin({ scene }) {
   const rng = makeRng(1249);
 
-  // the map, turned into the world: everything still is built on it
+  // the map, laid down out along the east road and turned into the world: everything still is built on it
   const root = new THREE.Group();
   root.name = 'hollin-map';
+  root.position.set(HOLLIN.x, 0, HOLLIN.z);
   root.rotation.y = MAP_TURN;
   scene.add(root);
-  const groundAt = (x, z) => {
-    const m = toMap(x, z);
-    return landMap(m.x, m.z);
-  };
-  const { ground, surface } = buildGround();
-  root.add(ground);
 
   const built = new THREE.Group(); // everything that never moves again, baked to two meshes at the end
   built.name = 'hollin-built';
@@ -938,14 +740,14 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     colliders.push(k);
     return k;
   };
-  const mapToWorldFacing = (f) => f + MAP_TURN;
+  const mapToWorldFacing = turnFacing;
 
   // ----- the stable -----
   let stalls = null;
   {
     const S = STABLE;
     const plot = { id: 'hollin-stable', x: S.x, z: S.z, rotY: S.rotY, length: S.length, width: S.depth, seed: 31, door: ['front', 0] };
-    const { c, floor } = raiseHouse(plot, { build: (c) => (stalls = buildStable(c)) }, hMap);
+    const { c, floor } = raiseHouse(plot, { build: (c) => (stalls = buildStable(c)) }, ground);
     built.add(c.g);
     S.floor = floor;
     mapRect(S.x + 0.2 * Math.sin(S.rotY), S.z + 0.2 * Math.cos(S.rotY), S.length / 2 + 0.15, S.depth / 2 + 0.4, S.rotY);
@@ -960,7 +762,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   const hearths = []; // world { x, y, z }: where a lit hearth's smoke leaves a roof
   const houseOf = (spec, build) => {
     const plot = { id: spec.id, x: spec.x, z: spec.z, rotY: spec.rotY, length: spec.length, width: spec.width, seed: Math.round(hash2(spec.x * 10, spec.z * 10) * 1e6), door: ['front', 0] };
-    const { c, floor } = raiseHouse(plot, { build }, hMap);
+    const { c, floor } = raiseHouse(plot, { build }, ground);
     built.add(c.g);
     for (const sm of c.smokes) {
       const p = houseToWorld(plot, sm.u, sm.v);
@@ -989,7 +791,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     blocks.push({ ...turnedRect(w.x, w.z, spec.length / 2 + 0.3, spec.width / 2 + 0.3, spec.rotY + MAP_TURN), wallX: spec.length / 2, wallZ: spec.width / 2, eave: floor + c.eave + 0.5, top: floor + c.peak + 0.45 });
   }
   for (const b of BACKDROP) {
-    houseOf(b, (c) => {
+    const { c, plot, floor } = houseOf(b, (c) => {
       // (cob, no frame: they are seen only from afar, and should cost little)
       c.shell({ eave: b.eave, pitch: 50, walls: 'cob', wash: b.wash, roof: b.eave > 2.3 ? 'gable' : 'halfhip', thatch: b.thatch, ridge: Array.isArray(b.thatch) ? 'none' : 'roll', thick: Array.isArray(b.thatch) ? 0.1 : undefined });
       if (Array.isArray(b.thatch)) tileCourses(c, b.length / 2);
@@ -998,14 +800,21 @@ export function buildHollin({ clock = () => new Date() } = {}) {
       if (b.eave > 2.3) c.window('front', -b.length * 0.2, { y: b.eave - 0.5 });
       c.smoke('hole', 0.5, { lit: false });
     });
+    // (seen only from afar once; the road from Brackenley comes up the street between them now, so they are solid)
+    for (const k of houseColliders(plot, c)) {
+      if (k.r !== undefined) mapCircle(k.x, k.z, k.r);
+      else mapRect(k.x, k.z, k.halfX, k.halfZ, Math.atan2(k.sin, k.cos));
+    }
     keepClear.push({ x: b.x, z: b.z, hx: b.length / 2 + 0.8, hz: b.width / 2 + 0.9, rotY: b.rotY });
+    const w = toWorld(b.x, b.z);
+    blocks.push({ ...turnedRect(w.x, w.z, b.length / 2 + 0.3, b.width / 2 + 0.3, b.rotY + MAP_TURN), wallX: b.length / 2, wallZ: b.width / 2, eave: floor + c.eave + 0.5, top: floor + c.peak + 0.45 });
   }
   // the church's tower, over the roofs to the south: the town has its parish
   {
     const g = new THREE.Group();
     const x = -10;
     const z = 47;
-    const y = landMap(x, z) - 0.5;
+    const y = ground(x, z) - 0.5;
     g.position.set(x, y, z);
     g.rotation.y = 0.15;
     g.add(mesh(box(4.0, 12, 4.0), tone(STONE, 1.02), { y: 6 }));
@@ -1018,12 +827,21 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     g.add(mesh(box(7.5, 5.5, 6.5), tone(STONE, 0.98), { y: 2.5, z: -6.0 }));
     g.add(mesh(hull([[-3.9, 5.2, -9.4], [3.9, 5.2, -9.4], [-3.9, 5.2, -2.6], [3.9, 5.2, -2.6], [0, 8.4, -9.4], [0, 8.4, -2.6]]), 0x7a6a5a));
     built.add(g);
+    // the tower and the nave stop a man walking up from the road
+    const nave = { x: x - 6.0 * Math.sin(0.15), z: z - 6.0 * Math.cos(0.15) };
+    mapRect(x, z, 2.2, 2.2, 0.15);
+    mapRect(nave.x, nave.z, 3.85, 3.35, 0.15);
+    keepClear.push({ x, z, r: 3.4 }, { x: nave.x, z: nave.z, hx: 4.4, hz: 3.9, rotY: 0.15 });
+    for (const [cx, cz, hx, hz] of [[x, z, 2.1, 2.1], [nave.x, nave.z, 3.75, 3.25]]) {
+      const w = toWorld(cx, cz);
+      blocks.push({ ...turnedRect(w.x, w.z, hx + 0.2, hz + 0.2, 0.15 + MAP_TURN), wallX: hx, wallZ: hz, eave: y + (hx > 3 ? 5.2 : 12), top: y + (hx > 3 ? 8.4 : 16.4) });
+    }
   }
 
   // ----- the market cross on its steps, and the holly beside it -----
   {
     const g = new THREE.Group();
-    const y = hMap(CROSS.x, CROSS.z);
+    const y = ground(CROSS.x, CROSS.z);
     g.position.set(CROSS.x, y, CROSS.z);
     g.rotation.y = 0.2;
     const crng = makeRng(88);
@@ -1047,7 +865,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   }
 
   // ----- the yard's things -----
-  const yard = raiseCottage({ id: 'hollin-yard', length: 0, width: 0 }, { ground: hMap, seed: 4711 });
+  const yard = raiseCottage({ id: 'hollin-yard', length: 0, width: 0 }, { ground: ground, seed: 4711 });
   built.add(yard.g);
   // the water trough before the stable: a long stone trough, a pail beside it
   {
@@ -1187,12 +1005,12 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     ];
     const frng = makeRng(512);
     for (const pts of runs) {
-      for (const k of railFence(built, hMap, pts, {}, frng)) mapRect(k.x, k.z, k.half + 0.1, 0.13, -k.rotY);
+      for (const k of railFence(built, ground, pts, {}, frng)) mapRect(k.x, k.z, k.half + 0.1, 0.13, -k.rotY);
     }
     // the gate: two heavy posts, the leaf shut on its hinges: five bars and a brace
-    for (const z of [gz0, gz1]) built.add(mesh(box(0.18, 1.7, 0.18), tone(0x5e5242, 1.0), { x: P.x0, y: hMap(P.x0, z) + 0.6, z }));
+    for (const z of [gz0, gz1]) built.add(mesh(box(0.18, 1.7, 0.18), tone(0x5e5242, 1.0), { x: P.x0, y: ground(P.x0, z) + 0.6, z }));
     const gate = new THREE.Group();
-    gate.position.set(P.x0, hMap(P.x0, gz1), gz1 - 0.1);
+    gate.position.set(P.x0, ground(P.x0, gz1), gz1 - 0.1);
     for (let k = 0; k < 5; k++) gate.add(mesh(box(0.06, 0.09, P.gateW - 0.24), tone(WOOD_PALE, 0.92 + k * 0.03), { y: 0.25 + k * 0.22, z: -(P.gateW - 0.2) / 2 }));
     for (const z of [-0.06, -(P.gateW - 0.26)]) gate.add(mesh(box(0.08, 1.15, 0.1), WOOD, { y: 0.66, z }));
     span(gate, [0, 0.27, -0.1], [0, 1.1, -(P.gateW - 0.3)], 0.08, 0.06, WOOD);
@@ -1252,7 +1070,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     const srng = makeRng(77);
     for (let i = 0; i < 18; i++) {
       const p = stableAt((srng() - 0.5) * STABLE.length, STABLE.depth / 2 + 0.6 + srng() * 3.0);
-      built.add(mesh(box(0.14 + srng() * 0.2, 0.015, 0.1 + srng() * 0.12), tone(0xa08a58, 0.8 + srng() * 0.25), { x: p.x, y: hMap(p.x, p.z) + 0.035, z: p.z, ry: srng() * 3.14, shadow: false }));
+      built.add(mesh(box(0.14 + srng() * 0.2, 0.015, 0.1 + srng() * 0.12), tone(0xa08a58, 0.8 + srng() * 0.25), { x: p.x, y: ground(p.x, p.z) + 0.035, z: p.z, ry: srng() * 3.14, shadow: false }));
     }
   }
   // a few more signs of life: a barrow by the stable, a basket and a sack set down in the market, hens scratching there
@@ -1285,7 +1103,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
         const turn = (crng() - 0.5) * 0.25;
         const corners = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([a, b]) => {
           const p = stableAt(u + a * Math.cos(turn) - b * Math.sin(turn), v + a * Math.sin(turn) + b * Math.cos(turn));
-          return [p.x, hMap(p.x, p.z) + 0.03, p.z];
+          return [p.x, ground(p.x, p.z) + 0.03, p.z];
         });
         const mid = stableAt(u, v);
         if (Math.hypot(mid.x - TROUGH.x, mid.z - TROUGH.z) < 1.15) continue;
@@ -1304,7 +1122,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   const near = makeBatch({ sway: true });
   const far = makeBatch({ sway: true });
   const trng = makeRng(2024);
-  holly(near, trng, { x: HOLLY.x, z: HOLLY.z, s: 1.0, ry: 0.4 }, hMap(HOLLY.x, HOLLY.z) - 0.05);
+  holly(near, trng, { x: HOLLY.x, z: HOLLY.z, s: 1.0, ry: 0.4 }, ground(HOLLY.x, HOLLY.z) - 0.05);
   mapCircle(HOLLY.x, HOLLY.z, 0.55);
   keepClear.push({ x: HOLLY.x, z: HOLLY.z, r: 1.4 });
   const NEAR_TREES = [
@@ -1316,7 +1134,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     { x: -19.4, z: 7.5, s: 0.95, kind: 'birch' },
   ];
   for (const t of NEAR_TREES) {
-    const y = hMap(t.x, t.z) - 0.08;
+    const y = ground(t.x, t.z) - 0.08;
     const tt = { ...t, ry: trng() * 6.28 };
     if (t.kind === 'oak') oak(near, trng, tt, y);
     else birch(near, trng, tt, y);
@@ -1332,13 +1150,14 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     const r = 29 + trng() * 30;
     const x = Math.cos(a) * r;
     const z = Math.sin(a) * r;
-    if (!clearOfTown(x, z) || !clearOfRoad(x, z, 6)) continue;
+    if (!clearOfTown(x, z) || !clearOfRoad(x, z, 6) || roadGapMap(x, z) < 7) continue;
     const t = { x, z, s: 0.85 + trng() * 0.8, ry: trng() * 6.28 };
     const k = trng();
     const y = surface(x, z) - 0.15;
     if (k < 0.45) oak(near, trng, t, y, { detail: 0, blobs: 3 });
     else if (k < 0.85) pine(near, trng, t, y, { boughs: 4, spokes: 6 });
     else birch(near, trng, t, y, { detail: 0 });
+    if (walkGapMap(x, z) < 1) mapCircle(x, z, 0.45 * t.s); // within his reach now: solid, as every tree he can walk to is
     planted++;
   }
   planted = 0;
@@ -1349,6 +1168,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     const z = Math.sin(a) * r;
     if (!clearOfTown(x, z) || !clearOfRoad(x, z, 9)) continue;
     if (fbm2(x * 0.02 + 5, z * 0.02 - 3, 2) < 0.42) continue; // in woods and copses, not evenly
+    if (walkGapMap(x, z) < 3 || roadGapMap(x, z) < 9) continue; // (none where he walks: they have no trunks to stop him)
     const t = { x, z, s: 1.4 + trng() * 1.4, ry: trng() * 6.28 };
     const y = surface(x, z) - 0.3;
     if (trng() < 0.35) oak(far, trng, t, y, { detail: 0, blobs: 2, seg: 4 });
@@ -1394,7 +1214,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     const grazed = inPaddock(x, z);
     tufts.push({ x, z, ry: grng() * 6.28, size: 0.8 + grng() * 0.6, tall: (grazed ? 0.55 : 0.8) + grng() * 0.5, dry: Math.min(1, dirt * 1.6) * 0.7, tone: 0.9 + grng() * 0.2 });
   }
-  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts, hMap);
+  const grass = plantTufts(tuftGeometry(grng, { blades: 4, height: 0.34, width: 0.05, splay: 0.42 }), bladeMat, tufts, ground);
   grass.name = 'hollin-grass';
   const meadow = [];
   for (let tries = 0; tries < 20000 && meadow.length < 130; tries++) {
@@ -1406,7 +1226,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
     if (grng() > smoothstep(fbm2(x * 0.08 + 100.5, z * 0.08 - 60.2, 2), 0.45, 0.7)) continue;
     meadow.push({ x, z, ry: grng() * 6.28, size: 0.85 + grng() * 0.5, tall: 0.8 + grng() * 0.5, dry: 0.25 + grng() * 0.3, tone: 0.95 + grng() * 0.15 });
   }
-  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow, hMap);
+  const tall = plantTufts(tuftGeometry(grng, { blades: 5, height: 0.72, width: 0.045, splay: 0.3, bend: 0.5 }), bladeMat, meadow, ground);
   tall.name = 'hollin-meadow';
   const blooms = makeBatch({ sway: true });
   for (let n = 0; n < 22; n++) {
@@ -1425,7 +1245,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
       const s = 0.85 + grng() * 0.6;
       const ry = grng() * 6.28;
       if (dirtAt(x, z) > 0.25 || cleared(x, z) || inPaddock(x, z, 0.3)) continue;
-      blooms.add(geo, { x, y: hMap(x, z), z, ry, s });
+      blooms.add(geo, { x, y: ground(x, z), z, ry, s });
     }
   }
   const flowers = blooms.build(bladeMat, { cast: false });
@@ -1463,7 +1283,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   const stand = (opts, x, z, face) => {
     const h = buildHorse(opts);
     const w = toWorld(x, z);
-    h.group.position.set(w.x, opts.floor ?? hMap(x, z), w.z);
+    h.group.position.set(w.x, opts.floor ?? ground(x, z), w.z);
     h.group.rotation.y = mapToWorldFacing(face);
     h.where = { x: w.x, z: w.z, facing: h.group.rotation.y };
     scene.add(h.group);
@@ -1491,7 +1311,7 @@ export function buildHollin({ clock = () => new Date() } = {}) {
 
   // ----- the dealer, at his gate -----
   const dw = toWorld(DEALER.x, DEALER.z);
-  const dealer = buildDealer({ x: dw.x, y: hMap(DEALER.x, DEALER.z), z: dw.z, facing: mapToWorldFacing(DEALER.face) });
+  const dealer = buildDealer({ x: dw.x, y: ground(DEALER.x, DEALER.z), z: dw.z, facing: mapToWorldFacing(DEALER.face) });
   scene.add(dealer.group);
   mapCircle(DEALER.x, DEALER.z, 0.35);
   const paddockHorses = horses.slice(4);
@@ -1505,9 +1325,8 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   const spawn = { x: sp.x, z: sp.z, facing: mapToWorldFacing(Math.PI) }; // facing north, up the street into the yard
   const north = toWorld(roadX(-21.2), -21.2);
   const spots = [
-    { id: 'dealer', label: 'the horse dealer', x: dealer.x, z: dealer.z, radius: 2.2 },
-    { id: 'north-road', label: 'the road north', x: north.x, z: north.z, radius: 2.6 },
-    { id: 'south-road', label: 'the road home', x: sp.x, z: sp.z, radius: 2.6 },
+    { id: 'dealer', label: 'talk with the horse dealer', x: dealer.x, z: dealer.z, radius: 2.2 },
+    { id: 'north-road', label: 'the road north to Highstrand', x: north.x, z: north.z, radius: 2.6 },
   ];
   const mark = (x, z, face) => ({ ...toWorld(x, z), facing: mapToWorldFacing(face) });
   const marks = {
@@ -1591,15 +1410,25 @@ export function buildHollin({ clock = () => new Date() } = {}) {
   }
   for (let t = 0; t < 7; t += 0.2) hearthSmoke(0.2); // the fires were lit long before he came: the smoke is up already
 
-  function update(dt, playerPos, camera) {
-    windTime.value += dt;
+  // (the wind and the sky are the village's, stepped by world.js; the horses
+  // and the dealer are only stirred while he is near enough to see them)
+  // the bay mare in the end stall, once sold to him (main.js): gone from her stall — she is his horse now
+  let sold = false;
+  const setSold = (on) => {
+    sold = !!on;
+  };
+  function update(dt, playerPos) {
     hearthSmoke(dt);
-    for (const h of horses) h.update(dt);
-    dealer.update(dt, playerPos);
-    if (camera) sky.update(dt, playerPos, camera);
+    const near = Math.hypot(playerPos.x - HOLLIN.x, playerPos.z - HOLLIN.z) < 180;
+    for (const h of horses) h.group.visible = near && !(sold && h === horses[0]);
+    dealer.group.visible = near;
+    if (near) {
+      for (const h of horses) h.update(dt);
+      dealer.update(dt, playerPos);
+    }
     relight();
   }
 
-  scene.updateMatrixWorld(true);
-  return { scene, sky, spawn, bound: { x: 0, z: 0, r: BOUND }, groundAt, colliders, spots, dealer, horses, sight, marks, update };
+  root.updateMatrixWorld(true);
+  return { root, spawn, colliders, spots, dealer, horses, sight, marks, setSold, update };
 }

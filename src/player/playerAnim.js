@@ -243,6 +243,17 @@ const DESK = {
   feet: [{ x: -0.1, z: 0.27, pitch: 0 }, { x: 0.1, z: 0.27, pitch: 0 }],
 };
 
+// ---------- in the saddle: astride, the reins gathered in both hands over the withers ----------
+// (player.js's ride mode, 2026-12-03). His frame is stood so that his hips sit
+// on the saddle's seat (horse.js HORSE.seat); the feet here are in the body's
+// own frame, from each hip — down and out round the horse's barrel to the
+// stirrup irons (HORSE.stirrup), the knees bent forward over the flaps.
+const RIDE = {
+  pose: { drop: 0, pitch: 0, bank: 0, shift: 0, hipYaw: 0, hipRoll: 0, chestPitch: 0.1, chestYaw: 0, chestRoll: 0,
+    headPitch: -0.08, headYaw: 0, swing0: -0.62, spread0: 0.2, elbow0: -1.1, swing1: -0.62, spread1: -0.2, elbow1: -1.1, grip: 0 },
+  feet: [{ x: -0.13, y: -0.39, z: 0.06, pitch: 0.05 }, { x: 0.13, y: -0.39, z: 0.06, pitch: 0.05 }],
+};
+
 // ---------- in the water ----------
 // player.js lays the body in the water — pl.tilt, its pitch about the waist,
 // and pl.lift, how high the waist rides, by pl.float01 — as it lays him on
@@ -830,6 +841,24 @@ export function createPlayerAnimator(m) {
       mixFeet(ground, seat, desk);
     }
 
+    // ---- in the saddle: sat astride, carried as the horse goes ----
+    const ride = pl.ride01 ?? 0;
+    if (ride > 0.001) {
+      mix(pose, RIDE.pose, ride);
+      const s = pl.riding;
+      const sd = s?.body?.saddle;
+      const pace = s ? clamp(Math.abs(s.speed) / CONFIG.travel.ride.gallop, 0, 1) : 0;
+      if (sd) {
+        const tip = (s.pitch ?? 0) + sd.pitch; // the saddle's own tip, nose down +
+        pose.pitch += tip * ride; // his seat goes with it...
+        pose.bank += sd.roll * ride;
+        pose.chestPitch += (0.24 * pace - tip * 0.75) * ride; // ...his back stays upright over it, forward over the withers at speed
+        pose.chestRoll -= sd.roll * 0.6 * ride;
+        pose.headPitch -= tip * 0.25 * ride;
+      }
+      pose.chestPitch += breath * 0.012 * ride;
+    }
+
     // ---- the leap ----
     let bodyFeet = 0; // how far the feet have left the ground's keeping
     for (let i = 0; i < 2; i++) mix(body[i], REACH.feet[i], 1);
@@ -951,6 +980,12 @@ export function createPlayerAnimator(m) {
       pose.swing1 += breath * 0.024 * lie;
       mixFeet(body, ABED.feet, lie / Math.max(lie + bodyFeet, 1e-3));
       bodyFeet = 1 - (1 - bodyFeet) * (1 - lie);
+    }
+
+    // ---- in the saddle: the feet in the stirrups ----
+    if (ride > 0.001) {
+      mixFeet(body, RIDE.feet, ride / Math.max(ride + bodyFeet, 1e-3));
+      bodyFeet = 1 - (1 - bodyFeet) * (1 - ride);
     }
 
     // reeling from a blow, on top of whatever he was doing

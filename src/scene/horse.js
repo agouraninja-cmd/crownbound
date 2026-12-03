@@ -18,7 +18,8 @@ import { skinFigure } from '../folk/skin.js';
 // from the rig, not the body, so the barrel can breathe and roll over planted
 // hooves without dragging them.
 //
-//   buildHorse({ coat, mane, saddled, halter, graze, dips, seed }) → { group, update(dt), hold(pose), grazing, parts }
+//   buildHorse({ coat, mane, saddled, halter, graze, dips, seed, onStep })
+//     → { group, update(dt, motion), hold(pose), grazing, saddle, stance, parts }
 //     coat     the body's colour (0x7a4a2a a bay · 0x9a5428 chestnut · 0xb8b2a6 grey · 0x3a2a20 near black · 0xb08d5a dun)
 //     mane     mane and tail; when it is darker than the coat the legs darken toward it below the knee (a bay's points)
 //     saddled  saddle, blanket, girth, stirrups, breast strap and crupper; a bridle, reins over the neck
@@ -26,14 +27,30 @@ import { skinFigure } from '../folk/skin.js';
 //     graze    at grass: head down cropping most of the time, up now and then to look about
 //     dips     false keeps his head up (a horse in a stall, over its bar): he never lowers it to sniff the ground
 //     seed     his own white socks and face marking, his own tempo: no two stand in step
-//   update(dt)   idle life: breathing, the head dipping and lifting (or grazing), an ear flicked or turned, a
-//                swish of the tail, now and then the weight shifted onto three legs, a hind hoof rested on its toe
+//     onStep   onStep(weight, fore): called once each time a hoof comes down while he goes — weight 0…1, rising
+//              with his speed; fore true for a forefoot — for the hoofbeats. None by default.
+//   update(dt, motion)
+//                motion left out, or { speed: 0 }: idle life — breathing, the head dipping and lifting (or
+//                grazing), an ear flicked or turned, a swish of the tail, now and then the weight shifted onto
+//                three legs, a hind hoof rested on its toe.
+//                motion { speed, turn }: he goes. speed is in the game's units a second along his own facing (+z
+//                of his group; down to -1.5 backing), turn in radians a second (+ to his left: the way a rising
+//                group.rotation.y turns him). The caller moves and turns the group itself; he only moves his
+//                joints — walk, trot, canter or gallop by the speed (GAITS), the hooves planted where they come
+//                down, leaning into a turn. When the speed comes back to 0 he steps square and stands, and his
+//                idling comes back to him a little after.
 //   hold(pose)   pin a pose ({ graze 0…1, dip 0…1, rest -1 | 0 | 1, look -1…1 }) for a bench or a cut-scene —
 //                rest -1 rests his near (left, +x) hind hoof, 1 his off (right) one; look turns his head to his
 //                left (+) or right (−); hold(null) lets him go back to his own idling
 //   grazing      true while his head is down at the grass
+//   saddle       where the saddle's seat (HORSE.seat, a rider's hips) is now, against where it is when he stands at
+//                rest — kept by every update, for a rider to be carried on: { lift, sway, surge, pitch, roll }.
+//                lift (up +), sway (to his left +) and surge (forward +) in the game's units; pitch and roll are
+//                his body's own turn (rotation.x, + nose down; rotation.z, + leaning to his right), Euler order XYZ
+//   stance       which hooves are on the ground, in the order of parts.legs (true down): for dust, a bench, a test
 //   parts        his joints, by name (body, neck, crest, head, ears, dock, tail, tailEnd, legs, skin): for a rider's
-//                reins, a cut-scene, a test
+//                reins, a cut-scene, a test. Each of legs also carries toe and heel: the hoof's sole, fore and aft,
+//                in the rig's frame as he stands (a point the low joint carries)
 //
 // HORSE is his measure, for whoever stands a rider or a tether beside him.
 
@@ -76,6 +93,41 @@ export const HORSE = {
 
 // head down at the grass: how far each joint of the neck turns, the head opened out on it, the forehand let down
 const GRAZE = { neck: 1.5, crest: 0.45, head: -1.4, body: 0.08 };
+
+// His gaits, slowest first: each row is the gait up to its `to` (the game's units a second), and across BAND
+// either side of a change he goes part the one, part the next. The gallop's `to` is only the top of its table:
+// faster than that he goes on as at 14. In a row:
+//   stride  the ground a whole stride covers (every hoof down once), at the gait's slowest and fastest (the
+//           game's units). A hoof's stride is counted off by the distance he goes, so a planted hoof keeps its
+//           place on the ground however fast he is going
+//   duty    the share of a stride each hoof is on the ground, slowest … fastest: a walk always has two or three
+//           down; under a half there are moments with none (the trot's float, the canter's and gallop's leap)
+//   beats   when in the stride each hoof comes down — right fore, left fore, right hind, left hind (the order of
+//           `legs`) — in strides. The walk goes left hind, left fore, right hind, right fore; the trot in
+//           diagonal pairs; the canter (on the left lead) right hind, then the left hind with the right fore,
+//           then the left fore; the gallop right hind, left hind, right fore, left fore. Each row's beats are
+//           written near the last row's, so a change of gait slides each hoof's beat only a little way
+//   lift    how high a hoof is picked up (fore, hind; in the drawing's measure, 1.55 to the withers)
+//   flex    how far the hoof is folded up under him in the air (fore, hind; radians)
+//   roll    how far a hoof rolls over its toe as it leaves the ground (radians)
+//   crouch  how much lower he carries his forehand and quarters (fore, hind; drawing measure)
+//   rock    the forehand up and down against the quarters once a stride (the canter's and gallop's rocking)
+//   bounce  the quarters let down at each diagonal's middle (the trot's spring)
+//   nod     the head down and up with each forefoot (the walk's)
+//   neck    how the neck takes the body's rocking: −1 holds the head still against it, + swings with it
+//   reach   the neck let out and down, the nose pushed forward (a horse running)
+//   tail    the tail lifted from its dock
+export const GAITS = [
+  { name: 'walk', to: 2.6, stride: [0.45, 1.25], duty: [0.74, 0.6], beats: [0.75, 1.25, 0.5, 1.0], lift: [0.1, 0.08], flex: [0.95, 0.75], roll: 0.55, crouch: [0, 0.01], rock: 0, bounce: 0, nod: 0.05, neck: -0.4, reach: 0.03, tail: 0.04 },
+  { name: 'trot', to: 6, stride: [1.35, 2.5], duty: [0.44, 0.38], beats: [1.0, 1.5, 0.5, 1.0], lift: [0.2, 0.16], flex: [1.65, 1.2], roll: 0.65, crouch: [0, 0.04], rock: 0, bounce: 0.025, nod: 0, neck: -1, reach: 0.06, tail: 0.16 },
+  { name: 'canter', to: 11, stride: [2.4, 3.6], duty: [0.32, 0.27], beats: [0.97, 1.2, 0.7, 0.97], lift: [0.26, 0.22], flex: [1.75, 1.3], roll: 0.75, crouch: [0, 0.06], rock: 0.03, bounce: 0, nod: 0, neck: 0.6, reach: 0.12, tail: 0.3 },
+  { name: 'gallop', to: 14, stride: [3.6, 4.6], duty: [0.25, 0.21], beats: [1.05, 1.17, 0.7, 0.8], lift: [0.3, 0.26], flex: [1.85, 1.4], roll: 0.85, crouch: [0.02, 0.08], rock: 0.025, bounce: 0, nod: 0, neck: 0.45, reach: 0.22, tail: 0.42 },
+];
+// backing: short steps in diagonal pairs, as a horse backs, at no more than BACK.to
+const BACK = { name: 'back', to: 1.5, stride: [0.4, 0.8], duty: [0.74, 0.64], beats: [1.0, 1.5, 0.5, 1.0], lift: [0.07, 0.06], flex: [0.7, 0.6], roll: 0.4, crouch: [0, 0.03], rock: 0, bounce: 0, nod: 0, neck: -0.4, reach: 0, tail: 0.02 };
+const BAND = 0.35;
+const STEP_MIN = 0.9; // creeping, he still steps this often a second (strides), only shorter
+const SETTLE = 1.4; // and coming to a stand, he steps his hooves square at this pace
 
 // One material for every horse: colour rides on the vertices, and every horse is a skin.
 const HIDE = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
@@ -179,7 +231,7 @@ const lerp3 = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 
 
 // ---------- one horse ----------
 
-export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, graze = false, dips = true, seed = 1 } = {}) {
+export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, halter = false, graze = false, dips = true, seed = 1, onStep = null } = {}) {
   const rng = makeRng(seed * 7919 + 101);
   const group = new THREE.Group();
   group.name = 'horse';
@@ -558,6 +610,7 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   const between = (a, b) => a + dice() * (b - a);
   const ease = (now, want, rate, dt) => now + (want - now) * (1 - Math.exp(-dt * rate));
   let t = dice() * 100;
+  let bt = t; // the breath's own clock: it runs with t, and quicker while he is blown
   const breath = between(3.2, 4.4);
   const now = { graze: graze ? 1 : 0, dip: 0, rest: [0, 0], look: 0, tailLift: 0 };
   const want = { graze: now.graze, dip: 0, rest: [0, 0], look: 0 };
@@ -611,10 +664,25 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     }
   }
 
-  function update(dt) {
+  // going, his idling is put by: head up, square on all four, ears to the front, no swishing — and it comes back
+  // to him CALM seconds after he has stood
+  function quiet() {
+    want.graze = 0;
+    want.dip = 0;
+    want.look = 0;
+    want.rest[0] = want.rest[1] = 0;
+    earWant[0] = earWant[1] = 0;
+  }
+
+  function update(dt, motion) {
     t += dt;
+    bt += dt * (1 + 0.8 * gait.blow);
+    const moving = stride(dt, motion);
+    if (!moving && gait.w === 0 && gait.calm > 0) gait.calm -= dt;
     if (held) {
       Object.assign(want, { graze: held.graze ?? 0, dip: held.dip ?? 0, look: held.look ?? 0, rest: [held.rest === -1 ? 1 : 0, held.rest === 1 ? 1 : 0] });
+    } else if (gait.calm > 0) {
+      quiet();
     } else {
       schedule(dt);
     }
@@ -625,9 +693,10 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     const g = now.graze;
     const up = 1 - g;
 
-    // breathing: the barrel swells and settles
-    const b = Math.sin((t * TAU) / breath);
-    body.scale.set(1 + 0.012 * b, 1 + 0.005 * b, 1);
+    // breathing: the barrel swells and settles (deeper and quicker while he is blown from a gallop)
+    const b = Math.sin((bt * TAU) / breath);
+    const heave = 1 + 2 * gait.blow;
+    body.scale.set(1 + 0.012 * b * heave, 1 + 0.005 * b * heave, 1);
     // the weight on three legs: the rested side's hip lets down a little
     const [rl, rr] = now.rest;
     body.rotation.z = (rl - rr) * 0.028;
@@ -676,6 +745,523 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
     tail.rotation.z = Math.sin(t * 0.7 + seed) * 0.025 + swish.side * Math.sin(swish.t * 7 - 0.5) * w;
     tailEnd.rotation.z = Math.sin(t * 0.7 + seed - 0.6) * 0.03 + swish.side * Math.sin(swish.t * 7 - 1.2) * w * 1.2;
     tail.rotation.x = -0.05 * w;
+
+    if (gait.w > 0) going(dt);
+    else if (gait.dirty) stood();
+    keepSaddle();
+  }
+
+  // ---------- going ----------
+  // His legs are set by where his hooves are, not swung by a clock. A hoof is put down on the ground and left
+  // there — carried back under him as he goes on over it — until its turn to be picked up; then it is carried
+  // forward through the air to where it will come down, and each leg is bent to reach its hoof: a fore leg at the
+  // knee, a hind at the hock (a two-bone reach, as the player's legs are solved). The stride's clock is counted
+  // off by the ground he covers, so a hoof on the ground never slides. His body rides on the legs that are down:
+  // a fore leg on the ground is kept straight, as a horse's is, and the forehand is let down as far as it must be
+  // for the hooves to reach the ground (the walk's and the trot's rise and fall come of it).
+  const BODY = new THREE.Vector3(...PLACE(0, 1.12, 0)); // the body's joint as he stands (the rig's frame)
+  const SEAT = new THREE.Vector3(...PLACE(0, 1.56, 0.16)); // the saddle's seat as he stands
+  const seatOnBody = SEAT.clone().sub(BODY);
+  const seatNow = new THREE.Vector3();
+  const saddle = { lift: 0, sway: 0, surge: 0, pitch: 0, roll: 0 };
+  const CALM = 3; // seconds stood before his idling comes back to him
+  const SQUARE = 0.045; // a hoof this near its place as he stands is square (drawing measure)
+  const GIVE = 0.06; // how far a fore leg's top may sink into the shoulder before the forehand must come down
+  const RISE = 2.5; // how fast the body comes back up to its carriage when the legs let it (drawing measure a second)
+  const SCAPULA = { fore: [0.38, 0.2], hind: [0.28, 0.15] }; // the leg's top carried with its hoof (share, at most)
+  const SOFT = 0.05; // the last of a leg's length eased into as it straightens in the air (drawing measure)
+  const BREAKOVER = 0.09; // seconds a hoof takes to roll over its toe before it leaves the ground
+  const LAND_EASE = 12; // how quickly a hoof in the air takes up a new place to come down (a second)
+  const landNow = new THREE.Vector3();
+  const m1Now = new THREE.Vector3();
+  const SWING_EASE = 0.8; // how much of the ground's going a hoof keeps as it leaves it and takes up as it meets it
+
+  const feet = legs.map((leg, i) => {
+    const x = leg.top.userData.at[0];
+    leg.toe = new THREE.Vector3(...PLACE(x, 0, leg.hind ? -0.73 : 0.756));
+    leg.heel = new THREE.Vector3(...PLACE(x, 0, leg.hind ? -0.858 : 0.624));
+    // swung fore and aft first, then the whole leg leaned out: with nothing leaned (z and y both 0, as ever while
+    // he idles) this is the same turn as the order he was built with
+    leg.top.rotation.order = 'ZXY';
+    const root = leg.top.position.clone();
+    const knee = leg.mid.position; // the knee (hock) from the leg's top
+    const fet = leg.low.position; // the fetlock from the knee
+    const F0 = root.clone().add(knee).add(fet);
+    return {
+      leg,
+      i,
+      fore: !leg.hind,
+      root, // the leg's top as he stands
+      onBody: root.clone().sub(BODY), // where that is on his body
+      a: knee.length(),
+      b: fet.length(),
+      phi1: Math.atan2(knee.z, -knee.y), // each bone's lean forward from plumb, as he stands
+      phi2: Math.atan2(fet.z, -fet.y),
+      toeToFet: [F0.y - leg.toe.y, F0.z - leg.toe.z], // the fetlock from the toe (y, z), as he stands
+      N: leg.toe.clone(), // where the toe stands when he stands square
+      down: true, // on the ground
+      k: 1, // how far through its time down, or in the air (0…1)
+      hold: true, // down and square, staying put while the others come square
+      toe: leg.toe.clone(), // where the toe is now
+      from: leg.toe.clone(), // where it was picked up from (carried with the ground)
+      target: new THREE.Vector3(), // where it will come down
+      psi: 0, // the hoof's turn: + rolled over its toe, its sole to the back
+      psiFrom: 0,
+      p0: leg.toe.clone(), // where it left the ground, as it was under him then
+      m0: new THREE.Vector3(), // and the ground's way under it then, over its time in the air
+      m1: new THREE.Vector3(), // the ground's way under where it will come down, over its time in the air
+      at: root.clone(), // the leg's top now
+      F: new THREE.Vector3(), // the fetlock, where it is wanted
+      th: [0, 0, 0], // the joints' turns that put it there
+      soft: 0, // how far its straightening is eased (0 on the ground, where the hoof must be reached exactly)
+      lean: 0, // and the leg's lean out to the side
+    };
+  });
+  const FORE_Z = feet[0].root.z;
+  const HIND_Z = feet[2].root.z;
+  const SPAN = FORE_Z - HIND_Z; // from the fore legs' tops to the hind's
+
+  const gait = {
+    w: 0, // how far he is going: 0 stood (all idling), 1 going (all gait)
+    dirty: false, // the gait has had his joints, and they have not been put back
+    phase: 0, // the stride's clock, in strides
+    v: 0, // his speed and turn, eased: what the gait is chosen by
+    turn: 0,
+    f: 0, // strides a second, now
+    speed: 0, // and the speed and turn he was last told
+    turnRate: 0,
+    calm: 0,
+    blow: 0, // blown from a gallop: 0 … 1
+    Sf: 0, // how far the forehand and the quarters are let down below their carriage for the hooves to reach
+    Sh: 0,
+    df: 0, // the gait's own carriage of the forehand and quarters, before that
+    dh: 0,
+    pitchLag: 0,
+    mix: { stride: 0, duty: 0, beats: [0, 0, 0, 0], lift: [0, 0], flex: [0, 0], roll: 0, crouch: [0, 0], rock: 0, bounce: 0, nod: 0, neck: 0, reach: 0, tail: 0 },
+  };
+  const idleBody = { y: 0, rx: 0, rz: 0 };
+  const tmp = new THREE.Vector3();
+  const lerp = (a, c, k) => a + (c - a) * k;
+  const clamp = (x, a, c) => Math.min(c, Math.max(a, x));
+  const frac = (x) => x - Math.floor(x);
+  const wrapHalf = (x) => x - Math.round(x);
+  const square = (ft) => ft.down && Math.hypot(ft.toe.x - ft.N.x, ft.toe.z - ft.N.z) < SQUARE;
+
+  // the gait at speed v (backing when v is under 0), blended across a change: into gait.mix
+  const MIX_ONE = ['roll', 'rock', 'bounce', 'nod', 'neck', 'reach', 'tail'];
+  function addRow(row, from, v, w) {
+    const m = gait.mix;
+    const k = clamp((v - from) / (row.to - from), 0, 1);
+    m.stride += w * lerp(row.stride[0], row.stride[1], k);
+    m.duty += w * lerp(row.duty[0], row.duty[1], k);
+    for (let i = 0; i < 4; i++) m.beats[i] += w * row.beats[i];
+    for (let i = 0; i < 2; i++) {
+      m.lift[i] += w * row.lift[i];
+      m.flex[i] += w * row.flex[i];
+      m.crouch[i] += w * row.crouch[i];
+    }
+    for (const key of MIX_ONE) m[key] += w * row[key];
+  }
+  function gaitAt(v) {
+    const m = gait.mix;
+    m.stride = m.duty = 0;
+    m.beats.fill(0);
+    m.lift.fill(0);
+    m.flex.fill(0);
+    m.crouch.fill(0);
+    for (const key of MIX_ONE) m[key] = 0;
+    const s = Math.abs(v);
+    if (v < 0) {
+      const w = smoothstep(s, 0, 0.3);
+      addRow(GAITS[0], 0, s, 1 - w);
+      addRow(BACK, 0, s, w);
+      return m;
+    }
+    let i = 0;
+    while (i < GAITS.length - 1 && s > GAITS[i].to + BAND) i++;
+    const w = i < GAITS.length - 1 ? smoothstep(s, GAITS[i].to - BAND, GAITS[i].to + BAND) : 0;
+    addRow(GAITS[i], i ? GAITS[i - 1].to : 0, s, 1 - w);
+    if (w > 0) addRow(GAITS[i + 1], GAITS[i].to, s, w);
+    return m;
+  }
+
+  // the ground under him carried back as he goes forward dz and turns yaw: what is fixed on the ground, in his frame
+  function carry(p, dz, yaw) {
+    p.z -= dz;
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const x = p.x * c - p.z * s;
+    p.z = p.x * s + p.z * c;
+    p.x = x;
+  }
+  // the ground's way under a point p of his frame over `seconds`, as he goes v and turns `turn` (a second)
+  function ground(p, v, turn, seconds, out) {
+    return out.set(-p.z * turn * seconds, 0, (p.x * turn - v / S) * seconds);
+  }
+  // the fetlock, for a toe at `toe` with the hoof rolled psi over it
+  function fetlock(ft, toe, psi, out) {
+    const [y, z] = ft.toeToFet;
+    const c = Math.cos(psi);
+    const s = Math.sin(psi);
+    return out.set(toe.x, toe.y + y * c - z * s, toe.z + y * s + z * c);
+  }
+  // how high the leg's top may stand over the fetlock F and still reach it, the leg straight
+  function reachY(ft, F) {
+    const dx = ft.at.x - F.x;
+    const dz = ft.at.z - F.z;
+    const L = (ft.a + ft.b) * (ft.fore ? 0.998 : 0.985);
+    const h2 = L * L - dx * dx - dz * dz;
+    return F.y + (h2 > 0 ? Math.sqrt(h2) : 0);
+  }
+
+  function lift(ft) {
+    ft.down = false;
+    ft.hold = false;
+    ft.k = 0;
+    ft.from.copy(ft.toe);
+    ft.psiFrom = ft.psi;
+    ft.p0.copy(ft.toe);
+    ft.m0.set(0, 0, 0);
+  }
+  function land(ft, weight) {
+    ft.down = true;
+    ft.hold = false;
+    ft.k = 0;
+    ft.toe.set(ft.target.x, 0, ft.target.z);
+    ft.psi = 0;
+    if (onStep) onStep(weight, ft.fore);
+  }
+
+  // The stride: carry the ground under him, choose the gait, move each hoof on through its time down or in the
+  // air. Returns whether he is going (or turning) at all.
+  function stride(dt, motion) {
+    const v = motion?.speed ?? 0;
+    const turn = motion?.turn ?? 0;
+    const moving = Math.abs(v) > 0.02 || Math.abs(turn) > 0.02;
+    if (!moving && gait.w === 0) return false; // stood, as ever: the gait has nothing to do
+
+    const m = gaitAt(gait.v);
+    if (gait.w === 0) {
+      // setting off from a stand: every hoof down where it stands, the stride's clock put where a hind hoof
+      // is first to lift (a horse moves off from behind)
+      gait.phase = m.beats[0] + 0.001;
+      for (const ft of feet) {
+        ft.toe.copy(ft.N);
+        ft.down = true;
+        ft.hold = false;
+        ft.psi = 0;
+        const p = frac(gait.phase - m.beats[ft.i]);
+        if (p < m.duty) ft.k = p / m.duty;
+        else {
+          lift(ft);
+          ft.k = (p - m.duty) / (1 - m.duty);
+        }
+      }
+    }
+    gait.v = ease(gait.v, v, 5, dt);
+    gait.turn = ease(gait.turn, turn, 6, dt);
+    gaitAt(gait.v);
+    const D = m.duty;
+
+    // the ground under him, carried back
+    const dz = (v * dt) / S;
+    const yaw = turn * dt;
+    for (const ft of feet) {
+      if (ft.down) carry(ft.toe, dz, yaw);
+      else carry(ft.from, dz, yaw);
+    }
+
+    // how many strides a second: by the ground passing under his hooves, never slower than STEP_MIN while he
+    // goes; stood, SETTLE while any hoof is not yet square under him, else none
+    const travel = Math.hypot(v, 0.6 * turn);
+    let f;
+    if (moving) f = Math.max(travel / m.stride, STEP_MIN);
+    else f = feet.every(square) ? 0 : SETTLE;
+    gait.f = f;
+    gait.speed = v;
+    gait.turnRate = turn;
+    gait.phase += f * dt;
+    const weight = moving ? Math.min(1, 0.15 + (0.85 * Math.abs(v)) / 14) : 0.1;
+
+    for (const ft of feet) {
+      const want = frac(gait.phase - m.beats[ft.i]); // where in its stride this hoof should be
+      const now = ft.down ? ft.k * D : D + ft.k * (1 - D); // and where it is
+      const late = wrapHalf(want - now); // + behind its beat: it hurries a little to catch it up
+      if (ft.down) {
+        if (ft.hold) continue;
+        ft.k += ((f * dt) / D) * clamp(1 + 1.5 * late, 0.6, 1.6);
+        // left too far behind (or before) the leg's top, it is picked up whatever the clock says
+        const over = moving && Math.hypot(ft.at.x - ft.toe.x, ft.at.z - ft.toe.z) > (ft.a + ft.b) * 0.92;
+        if (ft.k >= 1 || over) {
+          if (!moving && square(ft)) {
+            ft.k = 1;
+            ft.hold = true;
+          } else {
+            lift(ft);
+            ground(ft.p0, v, turn, ((1 - D) / f) * SWING_EASE, ft.m0);
+            aim(ft, f, v, turn, D, ft.target, 1);
+            ground(ft.target, v, turn, ((1 - D) / f) * SWING_EASE, ft.m1);
+          }
+        }
+      } else {
+        ft.k += ((f * dt) / (1 - D)) * clamp(1 + 3 * late, 0.5, 2.2);
+        if (ft.k >= 1) {
+          ft.k = 1;
+          land(ft, weight);
+        }
+      }
+    }
+
+    // where each hoof is now, and how it is rolled
+    const fore = (ft) => (ft.fore ? 0 : 1);
+    for (const ft of feet) {
+      if (ft.down) {
+        // rolling over the toe as it is about to leave the ground: over the stance's last BREAKOVER seconds (but
+        // from no earlier than a fifth of the way through it, at the gallop's short stance)
+        const from = f > 0 ? clamp(1 - (BREAKOVER * f) / D, 0.2, 0.55) : 0.55;
+        ft.psi = ft.hold ? 0 : m.roll * smoothstep(ft.k, from, 1) * Math.min(1, gait.f / 1.2);
+        continue;
+      }
+      // from where it left the ground to where it will come down: a curve under him that leaves the ground and
+      // meets it again going as the ground goes, so the hoof neither skids off nor skids on. Where it will come
+      // down is followed a moment behind, so a sudden stop or start or turn moves it smoothly, never at a jump.
+      const r = 1 - Math.exp(-dt * LAND_EASE);
+      ft.target.lerp(aim(ft, f, v, turn, D, landNow, 1), r);
+      ft.m1.lerp(ground(landNow, v, turn, ((1 - D) / f) * SWING_EASE, m1Now), r);
+      const u = ft.k;
+      const reach = Math.hypot(ft.target.x - ft.from.x, ft.target.z - ft.from.z);
+      const big = clamp(reach / 0.45, 0.35, 1); // a short step is a low one
+      const u2 = u * u;
+      const u3 = u2 * u;
+      const h00 = 2 * u3 - 3 * u2 + 1;
+      const h10 = u3 - 2 * u2 + u;
+      const h01 = 3 * u2 - 2 * u3;
+      const h11 = u3 - u2;
+      ft.toe.x = h00 * ft.p0.x + h10 * ft.m0.x + h01 * ft.target.x + h11 * ft.m1.x;
+      ft.toe.z = h00 * ft.p0.z + h10 * ft.m0.z + h01 * ft.target.z + h11 * ft.m1.z;
+      // up off the ground gently (a leg straight under him cannot snatch its hoof up), highest early, down to it
+      ft.toe.y = m.lift[fore(ft)] * big * Math.sin(Math.PI * Math.pow(u, 0.85)) * smoothstep(u, 0, 0.3);
+      // folded up under him, then let out to reach, the toe a little up as it comes down
+      const up = smoothstep(u, 0, 0.3);
+      const out = smoothstep(u, 0.4, 0.92);
+      ft.psi = lerp(ft.psiFrom, m.flex[fore(ft)] * big, up) * (1 - out) - 0.08 * out * (1 - smoothstep(u, 0.92, 1));
+    }
+
+    // the gait's own carriage of the body: crouched, rocked fore and aft, the quarters sprung
+    const rock = Math.cos(TAU * (gait.phase - m.beats[1] - D / 2)); // the forehand lowest as the leading fore bears
+    const spring = 0.5 + 0.5 * Math.cos(2 * TAU * (gait.phase - m.beats[3] - D / 2));
+    gait.df = -m.crouch[0] - m.rock * rock;
+    gait.dh = -m.crouch[1] + m.rock * rock * 0.5 - m.bounce * spring;
+
+    // blown: a while at the gallop, and it takes a while to pass
+    const s = Math.abs(v);
+    if (s > 9) gait.blow = Math.min(1, gait.blow + (dt * (s - 9)) / 40);
+    else gait.blow = Math.max(0, gait.blow - dt / 25);
+
+    // (taken up the quicker the faster he is asked to go: half done, a planted hoof would be seen to slide)
+    if (moving || f > 0) gait.w = Math.min(1, gait.w + dt * (5 + 3 * Math.abs(v)));
+    else gait.w = Math.max(0, gait.w - dt * 2.5);
+    if (moving) gait.calm = CALM;
+    return moving;
+  }
+
+  // where a hoof in the air will come down: the spot on the ground that will be under its place as he stands by
+  // the middle of its next time down, as far as he will have gone and turned by then
+  // (`k` 1: where it comes down as it will be under him then, rather than as it is from him now)
+  function aim(ft, f, v, turn, D, out = ft.target, k = ft.k) {
+    const remain = (1 - k) * (1 - D) + D / 2; // strides till then
+    const ahead = f > 0 ? remain / f : 0; // seconds
+    const yaw = turn * ahead;
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    return out.set(ft.N.x * c + ft.N.z * s, 0, -ft.N.x * s + ft.N.z * c + (v * ahead) / S);
+  }
+
+  // the body set on the gait's carriage, less what it is let down by (Sf, Sh), leaned into the turn; and every
+  // leg's top found on it, carried a little with its hoof (the shoulder blade's swing, the thigh's)
+  function placeBody(roll) {
+    const w = gait.w;
+    const df = gait.df - gait.Sf;
+    const dh = gait.dh - gait.Sh;
+    const pitch = Math.atan2(dh - df, SPAN); // + the forehand lower: nose down
+    const y0 = dh + ((df - dh) * -HIND_Z) / SPAN; // at the body's joint
+    body.position.y = idleBody.y + w * (y0 + BODY.y * (Math.cos(roll) - 1));
+    body.position.x = w * -(BODY.y + y0) * Math.sin(roll); // leaned about the ground, his hooves where they are
+    body.rotation.x = idleBody.rx + w * pitch;
+    body.rotation.z = idleBody.rz + w * roll;
+    body.updateMatrix();
+    for (const ft of feet) {
+      const [share, most] = ft.fore ? SCAPULA.fore : SCAPULA.hind;
+      const swing = clamp((ft.toe.z - ft.N.z) * share, -most, most);
+      tmp.copy(ft.onBody);
+      tmp.z += swing;
+      tmp.y += (swing * swing) / 1.0; // round an arc from the top of the shoulder blade
+      ft.at.copy(tmp).applyMatrix4(body.matrix);
+      ft.at.lerp(ft.root, 1 - w);
+    }
+    return pitch;
+  }
+
+  // a leg bent to put its toe at ft.toe, the hoof rolled ft.psi, from its top at ft.at: knee forward for a fore
+  // leg, hock back for a hind. The whole leg leans out in one plane through its top, the toe in that plane too.
+  function solve(ft) {
+    const lean = Math.atan2(ft.toe.x - ft.at.x, ft.at.y - ft.toe.y);
+    ft.lean = lean;
+    // the toe, and the fetlock over it, in the leg's own plane: up that plane, and forward
+    const up = -(ft.toe.x - ft.at.x) * Math.sin(lean) + (ft.toe.y - ft.at.y) * Math.cos(lean);
+    const [y, z] = ft.toeToFet;
+    const c = Math.cos(ft.psi);
+    const s = Math.sin(ft.psi);
+    const drop = -(up + y * c - z * s); // plumb down the plane to the fetlock
+    const dz = ft.toe.z - ft.at.z + y * s + z * c;
+    const { a, b } = ft;
+    let d = Math.hypot(drop, dz);
+    // in the air, a leg let out toward a hoof beyond its reach straightens smoothly into it, never with a snap at
+    // the last (a straight leg's knee is quickest at the very end): the last SOFT of its length eased in
+    const soft = SOFT * ft.soft;
+    const knee = a + b - soft;
+    if (soft > 0 && d > knee) d = knee + soft * (1 - Math.exp((knee - d) / soft));
+    d = clamp(d, Math.abs(a - b) + 1e-4, (a + b) * 0.9999);
+    const toward = Math.atan2(dz, drop); // the line from the top to the fetlock: its lean forward from plumb
+    const bend = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+    const phi1 = ft.fore ? toward + bend : toward - bend;
+    const ky = -a * Math.cos(phi1);
+    const kz = a * Math.sin(phi1);
+    const phi2 = Math.atan2(d * Math.sin(toward) - kz, -(-d * Math.cos(toward) - ky));
+    ft.th[0] = ft.phi1 - phi1;
+    ft.th[1] = ft.phi2 - phi2 - ft.th[0];
+    ft.th[2] = ft.psi - (ft.phi2 - phi2);
+  }
+
+  const Fland = new THREE.Vector3();
+  // the gait laid over his idling, by how far he is going
+  function going(dt) {
+    const m = gait.mix;
+    const w = gait.w;
+    gait.dirty = true;
+    idleBody.y = body.position.y;
+    idleBody.rx = body.rotation.x;
+    idleBody.rz = body.rotation.z;
+    // leaned into a turn, the more the faster he goes
+    const roll = clamp(-gait.turn * Math.abs(gait.v) * 0.014, -0.12, 0.12);
+
+    // let the body down as far as the hooves on the ground need, and no further; come back up as they let it
+    for (const ft of feet) fetlock(ft, ft.toe, ft.psi, ft.F);
+    placeBody(roll);
+    let lo = -Infinity; // the forehand must come down at least this much more (or a hoof would hang)
+    let hi = Infinity; // and no more than this (or a fore leg on the ground would bend at the knee)
+    let loH = -Infinity;
+    for (const ft of feet) {
+      let F = ft.F;
+      let share = 1;
+      if (!ft.down) {
+        // a hoof about to come down counts already, more as it nears the ground
+        share = smoothstep(ft.k, 0.6, 1);
+        if (share === 0) continue;
+        F = fetlock(ft, ft.target, 0, Fland);
+      }
+      const gap = ft.at.y - reachY(ft, F);
+      if (ft.fore) {
+        lo = Math.max(lo, (gap - GIVE) * share);
+        if (ft.down) hi = Math.min(hi, gap);
+      } else loH = Math.max(loH, gap * share);
+    }
+    const back = (S0) => clamp(-S0, -RISE * dt, RISE * dt); // toward the gait's own carriage
+    // (the forehand comes down at once as far as a hoof needs, but rises no quicker than RISE: a fore leg on the
+    // ground left a little slack meanwhile rides up in the shoulder, below)
+    const dSf = Math.max(lo, -RISE * dt, Math.min(back(gait.Sf), hi));
+    gait.Sf = clamp(gait.Sf + dSf, -0.03, 0.4);
+    gait.Sh = clamp(gait.Sh + Math.max(back(gait.Sh), loH), 0, 0.4);
+    const pitch = placeBody(roll);
+
+    // a fore leg on the ground stands straight: its top sinks into the shoulder as far as it must, or — with the
+    // forehand let down for the other fore leg — rides up in it (the chest hangs between the shoulder blades), and
+    // past that the shoulder blade swings it further from its hoof, to stand straight still rather than bend at
+    // the knee under him. So it goes on a moment after the hoof leaves the ground, and the sinking comes on as it
+    // reaches to come down.
+    for (const ft of feet) {
+      const after = ft.down ? 1 : 1 - smoothstep(ft.k, 0, 0.35);
+      const bear = ft.down ? 1 : Math.max(after, smoothstep(ft.k, 0.5, 1));
+      if (ft.fore) {
+        if (!ft.down) fetlock(ft, ft.toe, ft.psi, ft.F);
+        const gap = reachY(ft, ft.F) - ft.at.y;
+        ft.at.y += (clamp(gap, -1.5 * GIVE, 0) * bear + clamp(gap, 0, GIVE) * after) * w;
+        if (gap > GIVE && after > 0) {
+          const L = (ft.a + ft.b) * 0.998;
+          const h = ft.at.y - ft.F.y;
+          const dx = ft.at.x - ft.F.x;
+          const dz = ft.at.z - ft.F.z;
+          const want = Math.sqrt(Math.max(0, L * L - h * h - dx * dx));
+          const more = clamp(want - Math.abs(dz), 0, 0.14);
+          ft.at.z += more * Math.tanh(dz / 0.1) * w * after;
+        }
+      }
+      ft.soft = ft.down ? 0 : 1 - smoothstep(ft.k, 0.8, 1);
+      solve(ft);
+      const sh = ft.th;
+      const { top, mid, low } = ft.leg;
+      top.position.set(ft.root.x, ft.fore ? ft.root.y : top.position.y, ft.root.z).lerp(ft.at, w);
+      top.rotation.x += (sh[0] - top.rotation.x) * w;
+      top.rotation.z = ft.lean * w;
+      mid.rotation.x += (sh[1] - mid.rotation.x) * w;
+      low.rotation.x += (sh[2] - low.rotation.x) * w;
+    }
+
+    // the head and neck: nodding at the walk, held still at the trot against the body's rise and fall, swung with
+    // the canter's rocking, let out and down at speed; turned into a turn
+    gait.pitchLag = ease(gait.pitchLag, pitch, 7, dt);
+    const steady = Math.max(0, -m.neck);
+    const swings = Math.max(0, m.neck);
+    const fall = gait.df - gait.Sf; // how far the forehand is let down
+    const nod = m.nod * Math.cos(2 * TAU * (gait.phase - m.beats[1] - 0.05));
+    const look = clamp(gait.turn * 0.35, -0.35, 0.35) * Math.min(1, 0.4 + Math.abs(gait.v) / 3);
+    neck.rotation.x += w * (m.reach + nod + steady * (fall / 0.6 - pitch) - swings * 1.6 * gait.pitchLag);
+    crest.rotation.x += w * m.reach * 0.25;
+    head.rotation.x += w * -m.reach * 0.8;
+    neck.rotation.y += w * look * 0.35;
+    crest.rotation.y += w * look * 0.45;
+    head.rotation.y += w * look * 0.4;
+    // the ears pricked to the front, and toward a turn
+    for (let i = 0; i < 2; i++) {
+      const e = ears[i].rotation;
+      e.set(lerp(e.x, 0.2, w), lerp(e.y, look * 0.5, w), lerp(e.z, 0, w), e.order);
+    }
+    // the tail lifted from the dock, its hair streaming
+    dock.rotation.x += w * m.tail;
+    tail.rotation.x += w * m.tail * 0.7;
+    tailEnd.rotation.x = w * m.tail * 0.5; // (the idling never turns it this way)
+    tail.rotation.z += w * Math.sin(t * 9) * 0.06 * m.tail;
+    tailEnd.rotation.z += w * Math.sin(t * 14 - 0.8) * 0.14 * m.tail;
+  }
+
+  // stood again and his joints his own: what the gait moved that the idling does not set, put back as built
+  function stood() {
+    gait.dirty = false;
+    gait.Sf = gait.Sh = gait.pitchLag = 0;
+    body.position.x = 0;
+    body.position.z = 0;
+    tailEnd.rotation.x = 0;
+    for (const ft of feet) {
+      ft.leg.top.position.x = ft.root.x;
+      ft.leg.top.position.z = ft.root.z;
+      if (ft.fore) ft.leg.top.position.y = ft.root.y;
+      ft.leg.top.rotation.z = 0;
+      ft.toe.copy(ft.N);
+      ft.down = ft.hold = true;
+      ft.k = 1;
+      ft.psi = 0;
+    }
+  }
+
+  // where the saddle's seat has gone, from the body as it now stands
+  function keepSaddle() {
+    body.updateMatrix();
+    seatNow.copy(seatOnBody).applyMatrix4(body.matrix);
+    saddle.lift = (seatNow.y - SEAT.y) * S;
+    saddle.sway = seatNow.x * S;
+    saddle.surge = (seatNow.z - SEAT.z) * S;
+    saddle.pitch = body.rotation.x;
+    saddle.roll = body.rotation.z;
   }
 
   update(0);
@@ -684,6 +1270,11 @@ export function buildHorse({ coat = 0x7a4a2a, mane = 0x2a1a10, saddled = false, 
   return {
     group,
     update,
+    saddle,
+    // which hooves are on the ground (the order of legs): for dust, a test
+    get stance() {
+      return feet.map((ft) => ft.down);
+    },
     hold(pose) {
       held = pose;
       if (pose) {

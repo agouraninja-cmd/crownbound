@@ -3731,8 +3731,14 @@ try {
     if (held - blockAt > 0.15) errors.push(`cart: she walked on into him (${blockAt} → ${held})`);
     if (!(freed > held + 0.5)) errors.push(`cart: she did not walk on once he stepped aside (${held} → ${freed})`);
 
-    // 7) quicker feet for the rest of the walk: onto her pitch, a few steps
-    //    to her place, and the stall opens with a word of it
+    // 7) on along the road to half a minute short of her pitch (her road from
+    //    Hollin Cross is four minutes' walk: quickened feet would run more than
+    //    the three minutes ahead of her clock she waits out), then quicker feet
+    //    for the rest of the walk: onto her pitch, a few steps to her place, and
+    //    the stall opens with a word of it
+    const near = tt.T.pitched - 30;
+    await pin(`${Math.floor(near / 3600)}:${Math.floor(near / 60) % 60}:${Math.floor(near % 60)}`);
+    await new Promise((r) => setTimeout(r, 600));
     await page.evaluate(() => window.__game.cart.hurry(25));
     const opened = await waitPhase('stall', 20000);
     const o = await cartNow();
@@ -8021,9 +8027,10 @@ try {
   }
 
   if (scenario === 'edge') {
-    // Walking off the edge (2026-12-03): the edge of a place is a way out, not a
-    // wall. Which road each way out takes; then a walk off the east road, held
-    // W for real, that arrives at Hollin Cross; and Hollin's south edge home.
+    // The edges of the one world (2026-12-03): Brackenley, the east road and
+    // Hollin Cross are walked; two edges are roads to Highstrand (the village's
+    // north edge, and the road north out of Hollin Cross past its signpost);
+    // every other edge holds, with a word of where the roads are.
     const want = (ok, what) => {
       if (!ok) errors.push(`edge: ${what}`);
     };
@@ -8036,44 +8043,193 @@ try {
       }, [x, z]);
     const N = 0.45; // layout.js NORTH
     want((await roadAt(76 * Math.cos(N), 76 * Math.sin(N))) === 'campus', 'north out of the village is not the road to Highstrand');
-    want((await roadAt(0, 76)) === 'hollin', 'the east road out is not the road to Hollin Cross');
-    want((await roadAt(0, -76)) === 'hollin', 'the west way out is not the road to Hollin Cross');
-    want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === 'hollin', 'south out is not the road to Hollin Cross');
-    // walk off the east road
+    want((await roadAt(0, -76)) === null, 'the west edge of the village is a road (it is the wood)');
+    want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === null, 'the south edge of the village is a road (it is the wood)');
+    const sign = await page.evaluate(() => window.__game.realm.HOLLIN.northRoad);
+    want((await roadAt(sign.x, sign.z)) === 'campus', 'the road north out of Hollin Cross is not the road to Highstrand');
+    const verge = await page.evaluate(() => { const R = window.__game.realm; const p = R.ROAD.at(R.ROAD.length * 0.5); return { x: p.x - p.dz * 19.5, z: p.z + p.dx * 19.5 }; });
+    want((await roadAt(verge.x, verge.z)) === null, 'the verge of the east road is a road');
+    // the walkable land itself: the clearing, the whole of the road, the town — and not beyond them
+    const land = await page.evaluate(() => {
+      const R = window.__game.realm;
+      let off = 0;
+      for (let d = 0; d <= R.ROAD.length; d += 4) {
+        const p = R.ROAD.at(d);
+        if (R.walkGap(p.x, p.z) > -10) off++; // the road's middle is well inside the land, all the way
+      }
+      return { off, beyond: R.walkGap(-60, 200), town: R.walkGap(R.HOLLIN.spawn.x, R.HOLLIN.spawn.z) };
+    });
+    want(land.off === 0, `${land.off} stretches of the east road are near or past the land's edge`);
+    want(land.beyond > 30, `the wood off the road is walkable (gap ${land.beyond})`);
+    want(land.town < -5, `Hollin Cross's street is not walkable (gap ${land.town})`);
+    // walked into the west edge: held there, a word said, no road taken
     await page.evaluate(() => {
       const g = window.__game;
-      const z = 74;
-      g.player.respawn(g.layout.pathX(z), z);
-      g.player.faceToward(g.layout.pathX(z + 6), z + 6);
+      g.player.respawn(0.5, -74);
+      g.player.faceToward(0.5, -90);
       g.orbitCam.setView(g.player.facing + Math.PI, 0.3, 6);
     });
     await new Promise((r) => setTimeout(r, 800));
     await page.keyboard.down('KeyW');
-    try {
-      await page.waitForFunction(() => window.__game.places.travelling() || window.__game.places.place() !== 'village', { timeout: 30000, polling: 200 });
-    } catch {
-      want(false, 'walking off the east road set him on no road');
-    }
+    await new Promise((r) => setTimeout(r, 4000));
     await page.keyboard.up('KeyW');
-    try {
-      await page.waitForFunction(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), { timeout: 90000, polling: 500 });
-    } catch {
-      want(false, `the road off the east edge did not arrive at Hollin Cross (at ${await page.evaluate(() => window.__game.places.place())})`);
-    }
-    // Hollin Cross: the south edge (the road he came in by) leads home
-    const home = await page.evaluate(() => {
-      const g = window.__game;
-      const s = g.places.away().spots.find((p) => p.id === 'south-road');
-      const b = g.places.away().bound;
-      const dx = s.x - b.x;
-      const dz = s.z - b.z;
-      const L = Math.hypot(dx, dz) || 1;
-      g.player.pos.x = b.x + (dx / L) * (b.r - 0.05);
-      g.player.pos.z = b.z + (dz / L) * (b.r - 0.05);
-      return g.places.edgeRoad();
+    const held = await page.evaluate(() => ({ r: Math.hypot(window.__game.player.pos.x, window.__game.player.pos.z), travelling: window.__game.places.travelling(), place: window.__game.places.place(), toasts: (window.__seen?.toasts ?? []).join(' | ') }));
+    want(held.r < 78.5 && held.r > 76, `the west edge did not hold him at the clearing's rim (r ${held.r.toFixed(2)})`);
+    want(!held.travelling && held.place === 'village', 'walking into the west wood set him on a road');
+    want(/Thick woods\. The east road to Hollin Cross/.test(held.toasts), 'no word of where the roads are at the west edge');
+    console.log(`edge check: north → campus, west/south/verge → none, Hollin's north road → campus, held at r ${held.r.toFixed(2)}`);
+  }
+
+  if (scenario === 'ride') {
+    // His horse, and the road to Hollin Cross walked and ridden (2026-12-03):
+    // the horse given (as if bought), tied by the hovel; E at her mounts him;
+    // the east road galloped all the way to Hollin Cross; stamina paid as for
+    // walking; a wall takes her pace; E gets him down beside her, and she is
+    // solid again; the walk back to her and up again; the save says Hollin Cross.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`ride: ${what}`);
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const g = (fn, arg) => page.evaluate(fn, arg);
+    const until = async (test, arg, ms = 60000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (await g(test, arg)) return true;
+        await wait(250);
+      }
+      return false;
+    };
+    const RC = await g(() => ({ gallop: window.__game.CONFIG.travel.ride.gallop, toll: window.__game.CONFIG.stamina.walkDrain / window.__game.CONFIG.player.walkSpeed }));
+    // a horse, as if bought: she stands by the hovel
+    await g(() => {
+      const G = window.__game;
+      G.getState().horse = { bought: '2026-12-03', name: 'Bess' };
+      G.horse.changed();
+      G.horse.stand(G.horse.home);
     });
-    want(home === 'village', `Hollin Cross's south edge is the road to "${home}", not home`);
-    console.log(`edge check: north → campus, east/west/south → hollin, walked off the east road to ${await page.evaluate(() => window.__game.places.place())}, Hollin's south edge → ${home}`);
+    const tied = await g(() => { const s = window.__game.horse.steed(); const h = window.__game.horse.home; return { d: Math.hypot(s.x - h.x, s.z - h.z), solid: s.colliders.every((c) => c.x < 1e5) }; });
+    want(tied.d < 0.01 && tied.solid, `she is not tied, solid, by the hovel (${JSON.stringify(tied)})`);
+    // E beside her: "ride Bess"
+    await g(() => {
+      const G = window.__game;
+      const s = G.horse.steed();
+      G.player.respawn(s.x + Math.cos(s.facing) * 1.3, s.z - Math.sin(s.facing) * 1.3);
+      G.player.faceToward(s.x, s.z);
+    });
+    await wait(400);
+    const offer = await promptOffered();
+    want(/ride Bess/.test(offer), `the prompt beside her says "${offer}"`);
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'ride' && window.__game.player.ride01 > 0.99, null, 15000), 'E beside her did not put him in the saddle');
+    const seat = await g(() => { const G = window.__game; const s = G.horse.steed(); return { y: G.player.pos.y - s.y, parked: s.colliders.every((c) => c.x > 1e5), prompt: G.places.nearest()?.id }; });
+    want(seat.y > 0.5 && seat.y < 0.95, `he does not sit at the saddle's height (${seat.y.toFixed(2)} above her hooves)`);
+    want(seat.parked, 'her colliders were not parked while ridden');
+    want(seat.prompt === 'dismount', `E in the saddle offers "${seat.prompt}", not getting down`);
+    await page.screenshot({ path: 'scripts/smoke-ride-mounted.png' });
+    // no swing from the saddle, and nothing bites
+    const st0 = await g(() => window.__game.getState().stamina.current);
+    await page.keyboard.press('KeyF');
+    await wait(500);
+    want((await g(() => window.__game.player.mode)) === 'ride' && (await g(() => window.__game.getState().stamina.current)) === st0, 'a swing was thrown from the saddle');
+    // on to the east road, and gallop it to Hollin Cross: the eye kept looking down the road ahead (W rides where he looks)
+    await g(() => {
+      const G = window.__game;
+      const s = G.horse.steed();
+      const p = G.realm.ROAD.at(30);
+      s.x = p.x;
+      s.z = p.z;
+      s.facing = Math.atan2(p.dx, p.dz);
+    });
+    const from = await g(() => { const s = window.__game.horse.steed(); return { x: s.x, z: s.z, st: window.__game.getState().stamina.current, fat: window.__game.player.fatigue }; });
+    await page.keyboard.down('KeyW');
+    await page.keyboard.down('ShiftLeft');
+    let top = 0;
+    let travelled = 0;
+    let last = { x: from.x, z: from.z };
+    const lifts = [];
+    const stances = new Set();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 120000) {
+      const now = await g(() => {
+        const G = window.__game;
+        const R = G.realm;
+        const s = G.horse.steed();
+        // the nearest point of the road, and the road a little ahead of it: look that way
+        let best = 0;
+        let bd = Infinity;
+        for (let d = 0; d <= R.ROAD.length; d += 2) {
+          const p = R.ROAD.at(d);
+          const e = Math.hypot(p.x - s.x, p.z - s.z);
+          if (e < bd) {
+            bd = e;
+            best = d;
+          }
+        }
+        const a = R.ROAD.at(Math.min(best + 14, R.ROAD.length));
+        const yaw = Math.atan2(a.x - s.x, a.z - s.z) + Math.PI;
+        G.orbitCam.setView(yaw, 0.25, 6);
+        return { x: s.x, z: s.z, speed: s.speed, region: G.places.region(), off: bd, mode: G.player.mode, lift: s.body.saddle?.lift ?? 0, stance: JSON.stringify(s.body.stance ?? null) };
+      });
+      top = Math.max(top, now.speed);
+      if (now.speed > 4) {
+        lifts.push(now.lift);
+        stances.add(now.stance);
+      }
+      travelled += Math.hypot(now.x - last.x, now.z - last.z);
+      last = now;
+      if (now.region === 'hollin') break;
+      await wait(300);
+    }
+    await page.keyboard.up('ShiftLeft');
+    await page.keyboard.up('KeyW');
+    const there = await g(() => { const G = window.__game; return { region: G.places.region(), where: G.school.whereAmI(), st: G.getState().stamina.current, fat: G.player.fatigue, mode: G.player.mode }; });
+    console.log(`ride: galloped ${travelled.toFixed(0)} paces in ${((Date.now() - t0) / 1000).toFixed(0)} s (top speed ${top.toFixed(1)}), stamina ${from.st} → ${there.st}`);
+    want(there.region === 'hollin', `the east road, galloped, never reached Hollin Cross (${JSON.stringify(last)})`);
+    want(top > RC.gallop * 0.85, `she never reached a gallop (top ${top.toFixed(1)})`);
+    // her gait: hooves down and up in turn, the saddle rising and falling under him
+    const liftSpan = lifts.length ? Math.max(...lifts) - Math.min(...lifts) : 0;
+    want(stances.size >= 3 && liftSpan > 0.01, `her legs did not go (${stances.size} stances, the saddle moved ${liftSpan.toFixed(3)})`);
+    // the toll: a walker's, a pace at a time
+    const toll = travelled * RC.toll;
+    const paid = from.st - there.st + (there.fat - from.fat);
+    want(Math.abs(paid - toll) < 1.5 + toll * 0.08, `the ride cost ${paid.toFixed(1)} stamina, not a walker's toll of ${toll.toFixed(1)}`);
+    await wait(1600);
+    want((await g(() => window.__game.school.whereAmI())) === 'hollin', 'the save does not say Hollin Cross');
+    await g(() => { const G = window.__game; G.orbitCam.setView(G.player.facing + 1.9, 0.2, 6); });
+    await wait(900);
+    await page.screenshot({ path: 'scripts/smoke-ride-hollin.png' });
+    // reined in and down: E, beside her on the ground, she solid again, "ride Bess" offered
+    await wait(2500); // (she comes to a stand)
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'normal', null, 15000), 'E did not get him down');
+    const down = await g(() => { const G = window.__game; const s = G.horse.steed(); const p = G.player.pos; return { d: Math.hypot(p.x - s.x, p.z - s.z), onGround: Math.abs(p.y - G.player.groundAt(p.x, p.z)) < 0.05, solid: s.colliders.every((c) => c.x < 1e5) }; });
+    want(down.d > 0.6 && down.d < 1.6 && down.onGround && down.solid, `not down beside her on the ground, she solid (${JSON.stringify(down)})`);
+    await wait(600);
+    want(/ride Bess/.test(await promptOffered()), 'beside her afoot, she is not offered to ride');
+    // up again, and into a wall: the dealer's stable takes her pace
+    await page.keyboard.press('KeyE');
+    want(await until(() => window.__game.player.mode === 'ride' && window.__game.player.ride01 > 0.99, null, 15000), 'not up again');
+    const wall = await g(() => {
+      const G = window.__game;
+      const s = G.horse.steed();
+      const w = G.realm.hollin.marks.stable; // its front, the stalls' open side
+      // a few paces off its back wall, facing it
+      const bx = w.x - Math.sin(w.facing) * 6.5;
+      const bz = w.z - Math.cos(w.facing) * 6.5;
+      s.x = bx;
+      s.z = bz;
+      s.facing = w.facing;
+      G.orbitCam.setView(w.facing + Math.PI, 0.25, 6);
+      return { x: bx, z: bz };
+    });
+    await page.keyboard.down('KeyW');
+    await wait(3500);
+    const stopped = await g(() => { const s = window.__game.horse.steed(); return { speed: s.speed, x: s.x, z: s.z }; });
+    await page.keyboard.up('KeyW');
+    want(stopped.speed < 2 && Math.hypot(stopped.x - wall.x, stopped.z - wall.z) < 6.5, `the stable's wall did not stop her (${JSON.stringify(stopped)})`);
+    await page.keyboard.press('KeyE');
+    await until(() => window.__game.player.mode === 'normal', null, 15000);
+    console.log(`ride check: mounted at the hovel, galloped to Hollin Cross (top ${top.toFixed(1)}), toll ${paid.toFixed(1)} of ${toll.toFixed(1)}, down beside her, a wall stopped her`);
   }
 
   if (scenario === 'university') {
@@ -8158,7 +8314,7 @@ try {
     const boxedIn = await g(() => window.__game.orbitCam.indoors());
     want(boxedIn > 0.5, `the camera never went indoors in the hovel (${boxedIn.toFixed(2)}), so the road from inside was not tried`);
 
-    // the map's roads: two places to go, riding refused without a horse
+    // the map's roads: one place to go from home (Highstrand: Hollin Cross is down the east road, walked), riding refused without a horse
     await page.keyboard.press('KeyM');
     await wait(500);
     const roads = await g(() => ({
@@ -8168,12 +8324,19 @@ try {
       here: document.querySelector('#map-body .m-here')?.textContent,
     }));
     console.log('roads:', JSON.stringify(roads));
-    want(roads.rows === 2, `the map offers ${roads.rows} roads, not 2`);
+    want(roads.rows === 1, `the map offers ${roads.rows} roads from home, not 1`);
+    want(!(await g(() => !!document.querySelector('#map-body [data-go="hollin"]'))), 'the map still offers a journey to Hollin Cross (it is walked now)');
     want(roads.ride, 'riding is offered without a horse');
     want(roads.uni, 'Highstrand is not on the map');
     want(roads.here === 'you are here', 'no "you are here" on the map');
-    await page.click('#map-body [data-go="hollin"][data-how="walk"]');
-    want(await until(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), null, 90000), 'never arrived at Hollin Cross');
+    await page.keyboard.press('KeyM');
+    await wait(300);
+    // Hollin Cross is out along the east road in the same world (the walk itself is the `ride` scenario's)
+    await g(() => {
+      const s = window.__game.realm.HOLLIN.spawn;
+      window.__game.player.respawn(s.x, s.z);
+    });
+    want(await until(() => window.__game.places.region() === 'hollin' && window.__game.school.whereAmI() === 'hollin', null, 15000), 'Hollin Cross is not known as such (region / the save)');
     const atHollin = await g(() => ({ y: window.__game.player.pos.y, enabled: window.__game.player.isEnabled(), where: window.__game.school.whereAmI(), indoors: window.__game.orbitCam.indoors() }));
     console.log('at Hollin Cross:', JSON.stringify(atHollin));
     want(atHollin.enabled, 'the keys were not handed back at Hollin Cross');
@@ -8183,9 +8346,9 @@ try {
 
     // the dealer: met, the horse bought and named
     await g(() => {
-      const d = window.__game.places.away().dealer;
+      const d = window.__game.realm.dealer;
       const p = window.__game.player;
-      p.respawn(d.x + Math.sin(d.facing) * 1.4, d.z + Math.cos(d.facing) * 1.4, 0.5);
+      p.respawn(d.x + Math.sin(d.facing) * 1.4, d.z + Math.cos(d.facing) * 1.4);
     });
     await wait(400);
     const offered = await promptOffered();
@@ -8196,6 +8359,8 @@ try {
     console.log('the dealer said:', dealt.map((l) => l.text).join(' / '));
     const horse = await g(() => ({ owns: window.__game.school.ownsHorse(), name: window.__game.getState().horse?.name, coins: window.__game.getState().coins }));
     want(horse.owns && horse.name === 'Bay' && horse.coins === 400 - 150, `the horse was not bought and named as asked (${JSON.stringify(horse)})`);
+    const led = await g(() => { const s = window.__game.horse.steed(); const r = window.__game.horse.rail(); return s && Math.hypot(s.x - r.x, s.z - r.z); });
+    want(led !== null && led < 0.5, `the bought mare was not led out to the rail (${led})`);
 
     // the ride north
     await g(() => window.__game.places.travelTo('campus', 'ride'));
