@@ -107,7 +107,7 @@ export function rulesHtml() {
         climbs down his ladders. In the evening he sits at his door sharpening spars (the wooden pins that hold
         thatch down), and at night a knock brings him to the door. He has sayings, not rewards — talking with him
         earns nothing either.</p>` : ''}
-        ${CONFIG.voices ? `<p class="muted">Give the Sage a key in the settings (Esc) and these three friends —
+        ${CONFIG.voices ? `<p class="muted">These three friends —
         ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife?.name ?? 'the clerk’s wife'} and
         ${CONFIG.folk.thatcher?.name ?? 'the thatcher'} — will talk about anything: on a visit, choose
         &#8220;Talk about something else&#8230;&#8221; and type what you like. They know how your day is going,
@@ -195,7 +195,7 @@ export function rulesHtml() {
       set for. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
-      Sage, if appointed, names the virtue as the deed is set (he is asked only while a judgment costs
+      Sage names the virtue as the deed is set (he is asked only while a judgment costs
       under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to change its time or length,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
       A deed set for a later day comes onto the board when that day arrives.</p>
@@ -203,7 +203,7 @@ export function rulesHtml() {
       again as it starts, the game reminds you (and so does your phone or computer, if you allow
       reminders on the board — while the game is open in a tab). While its time runs and it isn&#8217;t done,
       the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
-      by the AI, if the Sage is appointed). Mark it done and play on, or wait until its time is over. The one
+      by the AI when it can be reached). Mark it done and play on, or wait until its time is over. The one
       place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
       To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
       once the day&#8217;s first deed is done.</p>

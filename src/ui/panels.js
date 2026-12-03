@@ -352,7 +352,7 @@ function addForm(at) {
     ? 'The sage will name its virtue — its color here. Or name it yourself:'
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
-      : 'Which virtue does it train? (Set up the Sage in the settings — Esc — and he will name it for you.)';
+      : 'Which virtue does it train? (The sage can’t be reached just now, so name it yourself.)';
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -382,7 +382,7 @@ function askSage(date, q) {
   if (calJudging.has(q) || calAsked.has(q)) return;
   calAsked.add(q);
   calJudging.add(q);
-  judgeDeed(q.text).then(({ virtues, keyTrouble, tooDear }) => {
+  judgeDeed(q.text).then(({ virtues, tooDear }) => {
     if (!calJudging.has(q)) return; // named by hand, or taken down, while he read
     calJudging.delete(q);
     if (virtues) {
@@ -390,11 +390,9 @@ function askSage(date, q) {
       toast(`The sage names it ${virtueNames(virtues)}.`, '');
     } else
       toast(
-        keyTrouble
-          ? 'The sage rejected your key — check it in the settings (Esc).'
-          : tooDear
-            ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
-            : 'The sage is silent. Name its virtue yourself.',
+        tooDear
+          ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
+          : 'The sage is silent. Name its virtue yourself.',
         'grim'
       );
     if (open === 'board') renderBoard();
@@ -1047,7 +1045,7 @@ function bindBoard() {
       pickFor = null;
       const seq = ++judgeSeq;
       renderBoard();
-      judgeDeed(slotQuest(slot).text).then(({ virtues, keyTrouble, tooDear }) => {
+      judgeDeed(slotQuest(slot).text).then(({ virtues, tooDear }) => {
         if (seq !== judgeSeq || judgingFor !== slot) return; // cancelled, closed, or superseded
         judgingFor = null;
         if (virtues) {
@@ -1058,11 +1056,9 @@ function bindBoard() {
           }
         } else {
           toast(
-            keyTrouble
-              ? 'The sage rejected your key — check it in the settings (Esc).'
-              : tooDear
-                ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
-                : 'The sage is silent. Choose yourself.',
+            tooDear
+              ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
+              : 'The sage is silent. Choose yourself.',
             'grim'
           );
           openPicker(slot);
@@ -1285,7 +1281,7 @@ function renderTome() {
           : `<p class="muted">${
               sageEnabled()
                 ? 'The chronicler has not written anything yet. He writes about each week once it has ended.'
-                : 'Set up the sage in the settings (Esc) and the chronicler will write about your weeks in his own hand.'
+                : 'The chronicler can’t be reached just now. Once he can, he will write about each week after it ends.'
             }</p>`
       }
     </div>

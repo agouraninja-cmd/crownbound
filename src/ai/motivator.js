@@ -6,14 +6,14 @@
 // It is asked once a deed — at the ten-minute warning if the game is open
 // then, else as the lock comes down — and the line is kept on the deed
 // (state.js keepDeedQuote), so a reload during the hour shows the same words
-// and never pays twice. Under the Sage's key; no key, no call. Every failure
+// and never pays twice. Through the game's server (line.js), as the Sage is;
+// none to be reached, no call. Every failure
 // (the network, a timeout, a refusal, an empty answer) gives back a written
 // line by the deed's virtue, so the lock screen is never left without words.
 //
 // Plain Speech holds: plain modern American English, no thee/thou.
-import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
-import { sageKey } from './sage.js';
+import { aiClient, aiReady, noteTrouble } from './line.js';
 import { STAT_NAMES } from '../state/state.js';
 
 const CHARGE = `You write ONE short motivating line for someone about to do a real-life task they planned. They are a student using a life-RPG to build good habits; while this task's hour runs, the game locks itself so they will go and do it.
@@ -69,18 +69,12 @@ const asking = new Map(); // deed text → the promise in flight, so one deed is
 // { text, ai } — the line, and whether it came from the AI. Never throws.
 export async function motivate(deed) {
   const fallback = { text: writtenLine(deed), ai: false };
-  const key = sageKey();
-  if (!key || !deed?.text) return fallback;
+  if (!aiReady() || !deed?.text) return fallback;
   const id = `${deed.text}|${deed.at ?? ''}`;
   if (asking.has(id)) return asking.get(id);
   const ask = (async () => {
     try {
-      const client = new Anthropic({
-        apiKey: key,
-        dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
-        timeout: CONFIG.motivator.timeoutMs,
-        maxRetries: 0,
-      });
+      const client = aiClient({ timeout: CONFIG.motivator.timeoutMs, maxRetries: 0 });
       const virtue = (deed.virtues ?? []).map((k) => STAT_NAMES[k] ?? k).join(' and ');
       const about = [
         `Task: ${deed.text}`,
@@ -98,6 +92,7 @@ export async function motivate(deed) {
       const line = tidyLine(block?.text);
       return line.length >= 12 ? { text: line, ai: true } : fallback;
     } catch (err) {
+      noteTrouble(err);
       console.warn('[motivator] no line:', err);
       return fallback;
     } finally {

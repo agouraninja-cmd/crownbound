@@ -2,7 +2,7 @@
 // is thy character. The realm waits while they are open, as under any panel.
 //   Return to the game · The Reins (how the camera answers) · The Keys (a fold)
 //   · How to Play (a fold: the rules of the realm, once the Village Charter)
-//   · The Sage (his key) · The Scribe (a copy of the save) · The Proving Ground
+//   · The Sage (what he costs; nothing to set up) · The Scribe (a copy of the save) · The Proving Ground
 // The Reins, the Sage, the Scribe and the Proving Ground's door lived at the
 // bottom of the Tome until 2026-12-02; their data-* hooks are unchanged.
 import { exportSave, isSaveText, importSave, getVow } from '../state/state.js';
@@ -10,7 +10,7 @@ import { CONFIG } from '../state/config.js';
 import { mouseFeelId, setMouseFeel } from '../state/prefs.js';
 import { PROVING, worldUrl } from '../proving/proving.js';
 import { todayStr } from '../state/dates.js';
-import { sageEnabled, setSageKey, lastJudgmentCost } from '../ai/sage.js';
+import { sageEnabled, lastJudgmentCost } from '../ai/sage.js';
 import { spentToday } from '../ai/voices.js';
 import { keysHtml, rulesHtml } from './rules.js';
 import { toast } from './toasts.js';
@@ -31,11 +31,11 @@ function sageCostLine() {
   }</p>`;
 }
 
-// the neighbours' free talk, under the same key: the day's replies against the day's limit, and what they cost
+// the neighbours' free talk, through the same server: the day's replies against the day's limit, and what they cost
 function voicesLine() {
   const v = CONFIG.voices;
   const s = spentToday();
-  return `<p class="muted" data-voices-line>With the key, ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
+  return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
     ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
     whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
       sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
@@ -83,24 +83,16 @@ function draw() {
     </div>
     <div class="sheet-section">
       <h2>The Sage <span class="sub">names each deed&#8217;s virtue</span></h2>
-      ${
+      <p class="muted" data-sage-line>${
         sageEnabled()
-          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
-              on the calendar (its color there), and of each bounty and campaign you complete.
-              Whenever he can’t, you choose by hand.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
-          : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
-              virtue of each deed you set on the calendar — its color there. The key stays in this
-              browser, outside your save.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row">
-              <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
-              <button data-sage-set>Use this key</button>
-            </div>`
-      }
+          ? `The sage is working for you — he names the virtue of each deed you set on the calendar
+              (its color there), and of each bounty and campaign you complete. Whenever he can’t, you
+              choose by hand.`
+          : `The sage can’t be reached just now, so you name each deed’s virtue by hand. He will be back
+              on a later visit.`
+      } Nothing to set up: the sage works for every player.</p>
+      ${sageCostLine()}
+      ${voicesLine()}
     </div>
     <div class="sheet-section">
       <h2>The Scribe <span class="sub">back up your save</span></h2>
@@ -159,19 +151,6 @@ function bind() {
       draw();
     });
   }
-
-  body.querySelector('[data-sage-set]')?.addEventListener('click', () => {
-    const k = body.querySelector('[data-sage-key]').value.trim();
-    if (!k) return;
-    setSageKey(k);
-    toast('The sage is now working for you.', 'gold');
-    draw();
-  });
-  body.querySelector('[data-sage-clear]')?.addEventListener('click', () => {
-    setSageKey(null);
-    toast('The sage leaves the village.', '');
-    draw();
-  });
 
   body.querySelector('[data-export]')?.addEventListener('click', () => {
     const blob = new Blob([exportSave({ vow: copyVow })], { type: 'application/json' });

@@ -24,7 +24,7 @@
 //     → Promise<{ error, friendly, errorLine, timedOut, logs, entries, results }>
 //     Renders his page into `frame` (an <iframe> he can look at: it IS the
 //     output) with sandbox="allow-scripts" and nothing more — never
-//     allow-same-origin, because the game's save and an API key live in the
+//     allow-same-origin, because the game's save lives in the
 //     parent's localStorage. A one-line script is slipped in at the top of the
 //     page that catches console lines and uncaught errors, runs the DOM tests
 //     once the page has loaded (and settled: see SETTLE_* below), and posts

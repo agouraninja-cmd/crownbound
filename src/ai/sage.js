@@ -3,11 +3,12 @@
 // trains — or the two, seldom more, when a deed truly trains several. Since
 // The Calendar (2026-12-02) he is asked when a daily deed is SET on the
 // calendar (its colour is his verdict), and still when a weekly bounty or a
-// monthly campaign is completed. His key lives OUTSIDE the save (a Scribe
-// export can never leak it), and every failure path — no key, network
-// trouble, timeout, refusal, an answer off the list, a judgment that would
-// cost too much — resolves to null so the player chooses. The game never
-// blocks on the network.
+// monthly campaign is completed. He is asked through the game's own server
+// (line.js), which holds the key — no player gives one (2026-12-03) — and
+// every failure path — the server resting or unreachable, a timeout, a
+// refusal, an answer off the list, a judgment that would cost too much —
+// resolves to null so the player chooses. The game never blocks on the
+// network.
 //
 // The owner's limit (2026-12-02): the AI is used "only if that costs less than
 // 0.005 cents per use of determining a task". So every judgment is priced
@@ -15,11 +16,10 @@
 // it would reach `CONFIG.sage.maxCents`; what each one truly cost is read
 // from the reply's usage afterwards and kept (outside the save) for the Tome
 // and for the next estimate.
-import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
+import { aiClient, aiReady, noteTrouble } from './line.js';
 
-const KEY_STORAGE = 'crownbound_sage_key';
-const COST_STORAGE = 'crownbound_sage_cost'; // the last judgment's true cost (the device's, like the key)
+const COST_STORAGE = 'crownbound_sage_cost'; // the last judgment's true cost (the device's, outside the save)
 export const VIRTUES = ['ath', 'int', 'wis', 'inf'];
 
 // Kept short on purpose: the prompt is most of what a judgment costs.
@@ -37,18 +37,9 @@ Reply with only the keys, separated by spaces.`;
 const tokensFor = (chars) => Math.ceil(chars / 3);
 const FRAMING = 16;
 
+// Is the sage in? (the game's server answers, and is not resting)
 export function sageEnabled() {
-  return !!localStorage.getItem(KEY_STORAGE);
-}
-
-// the chronicler writes under the same key (see src/ai/chronicler.js)
-export function sageKey() {
-  return localStorage.getItem(KEY_STORAGE);
-}
-
-export function setSageKey(key) {
-  if (key) localStorage.setItem(KEY_STORAGE, key);
-  else localStorage.removeItem(KEY_STORAGE);
+  return aiReady();
 }
 
 // What so many tokens cost, in cents (CONFIG.sage.price is dollars a million).
@@ -93,30 +84,23 @@ export function estimateCents(text) {
   return centsFor(inTok, CONFIG.sage.maxTokens);
 }
 
-// May the sage be asked about these words at all? (a key, and under the limit)
+// May the sage be asked about these words at all? (he is in, and under the limit)
 export function sageWillJudge(text) {
   return sageEnabled() && estimateCents(text) < CONFIG.sage.maxCents;
 }
 
-// { virtues: ['ath', …] | null, keyTrouble, tooDear, cents } — the virtues
-// named, most-trained first, each once. virtues null = the player chooses;
-// keyTrouble true = the key itself was refused (invalid, or an API account
-// without credits) so the player should be told to fix the key, not blame the
-// weather; tooDear true = it was never asked, the judgment being dearer than
-// the limit; cents = what it cost (or, too dear, would have).
+// { virtues: ['ath', …] | null, tooDear, cents } — the virtues named,
+// most-trained first, each once. virtues null = the player chooses; tooDear
+// true = it was never asked, the judgment being dearer than the limit; cents =
+// what it cost (or, too dear, would have).
 export async function judgeDeed(text) {
-  const key = localStorage.getItem(KEY_STORAGE);
-  if (!key) return { virtues: null, keyTrouble: false, tooDear: false, cents: 0 };
+  if (!aiReady()) return { virtues: null, tooDear: false, cents: 0 };
   const words = String(text ?? '');
   const estimate = estimateCents(words);
-  if (estimate >= CONFIG.sage.maxCents) return { virtues: null, keyTrouble: false, tooDear: true, cents: estimate };
+  if (estimate >= CONFIG.sage.maxCents) return { virtues: null, tooDear: true, cents: estimate };
   try {
-    const client = new Anthropic({
-      apiKey: key,
-      dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
-      timeout: CONFIG.sage.timeoutMs,
-      maxRetries: 0, // one shot — the player's own choice is the retry
-    });
+    // one shot — the player's own choice is the retry
+    const client = aiClient({ timeout: CONFIG.sage.timeoutMs, maxRetries: 0 });
     const response = await client.messages.create({
       model: CONFIG.sage.model,
       max_tokens: CONFIG.sage.maxTokens,
@@ -133,13 +117,10 @@ export async function judgeDeed(text) {
     const named = [...new Set(verdict.split(/[\s,]+/).filter(Boolean))];
     // one word off the list and the whole answer is not trusted
     const sound = named.length > 0 && named.every((k) => VIRTUES.includes(k));
-    return { virtues: sound ? named : null, keyTrouble: false, tooDear: false, cents };
+    return { virtues: sound ? named : null, tooDear: false, cents };
   } catch (err) {
     console.warn('[sage] judgment failed:', err); // full detail for the console
-    const keyTrouble =
-      err instanceof Anthropic.AuthenticationError ||
-      err instanceof Anthropic.PermissionDeniedError ||
-      (err instanceof Anthropic.BadRequestError && /credit|billing/i.test(err.message));
-    return { virtues: null, keyTrouble, tooDear: false, cents: 0 };
+    noteTrouble(err);
+    return { virtues: null, tooDear: false, cents: 0 };
   }
 }

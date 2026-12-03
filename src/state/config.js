@@ -52,8 +52,8 @@ export const CONFIG = {
   },
 
   // The lock's words of encouragement: one line written for the deed by the AI,
-  // under the sage's key (src/ai/motivator.js), asked once a deed and kept on it.
-  // Without a key, or if it fails, a written line stands in. About 0.003¢ a line.
+  // through the game's server (src/ai/motivator.js), asked once a deed and kept on it.
+  // If the server can't be reached, or it fails, a written line stands in. About 0.003¢ a line.
   motivator: {
     model: 'claude-haiku-5-5',
     thinking: { type: 'disabled' },
@@ -145,11 +145,19 @@ export const CONFIG = {
     stick: { id: 'stick', name: 'the trusty stick', flavor: 'It has never let you down. It has never impressed anyone either.' },
   },
 
-  // The Sage: AI judgment of which virtue a deed trains (the Anthropic API —
-  // his key is granted in the Tome and lives OUTSIDE the save). He names a
-  // daily deed's virtue when it is set on the calendar (its colour), and a
-  // bounty's or a campaign's when it is completed. Every failure path falls
-  // back to the player's own choice.
+  // The game's server, where the AI's key lives (server.js; src/ai/line.js).
+  // Every AI call below goes there, and the server asks Anthropic under the
+  // owner's key: no player gives one (since 2026-12-03). The server keeps a
+  // day's budget of its own (render.yaml).
+  ai: {
+    server: 'https://crownbound-sage.onrender.com', // the Render service's address (render.yaml) — change both together
+    restMs: 5 * 60 * 1000, // a server that says "not now" (its budget spent) is left alone this long
+  },
+
+  // The Sage: AI judgment of which virtue a deed trains (the Anthropic API,
+  // through the game's server). He names a daily deed's virtue when it is set
+  // on the calendar (its colour), and a bounty's or a campaign's when it is
+  // completed. Every failure path falls back to the player's own choice.
   sage: {
     model: 'claude-haiku-5-5', // haiku is the thrifty choice — a one-word verdict needs no Opus
     // The owner's limit (2026-12-02): a judgment is asked only while it costs
@@ -163,8 +171,8 @@ export const CONFIG = {
   },
 
   // The neighbours' own words (src/ai/voices.js): Mabel, Agnes and Roger talk
-  // freely with him — he types, they answer in character — under the sage's
-  // key. Every reply is priced before it is asked (as the sage's judgments
+  // freely with him — he types, they answer in character — through the
+  // game's server. Every reply is priced before it is asked (as the sage's judgments
   // are) and the day's replies are counted on the device, so a talk can never
   // run up a bill: at Haiku's prices a reply is about 0.03¢.
   voices: {
@@ -181,7 +189,7 @@ export const CONFIG = {
   },
 
   // The Chronicler: one short weekly entry of medieval prose from the ledgers
-  // (src/ai/chronicler.js). He serves under the sage's key and writes quietly
+  // (src/ai/chronicler.js). He writes through the game's server, quietly
   // after boot — prose gets more room and more patience than a verdict.
   chronicler: {
     model: 'claude-haiku-5-5',
@@ -191,7 +199,7 @@ export const CONFIG = {
   },
 
   // The professors of Highstrand University, when he asks them something
-  // (src/ai/teacher.js): under the Sage's key. A question is worth a good
+  // (src/ai/teacher.js): through the game's server. A question is worth a good
   // answer, so it goes to Sonnet 5.5 at medium effort (the owner's choice,
   // 2026-12-02) — about a cent an answer (the cost of each is shown in the
   // classroom). Sonnet 5.5 thinks before it answers unless told otherwise

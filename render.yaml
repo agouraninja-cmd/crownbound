@@ -1,0 +1,29 @@
+# Render Blueprint — Crownbound's server (server.js): it holds the Anthropic
+# API key so every player's Sage, Chronicler, villagers and professors work
+# without anyone typing a key. The game itself stays on GitHub Pages.
+# In Render: New + > Blueprint, connect this repo, and Render reads this file.
+# It asks for the key (it is NOT stored here).
+services:
+  - type: web
+    # The game looks for its server at https://crownbound-sage.onrender.com
+    # (CONFIG.ai.server in src/state/config.js). If Render gives the service
+    # another address, change that line to match and rebuild the game.
+    name: crownbound-sage
+    runtime: node
+    # The free plan sleeps after 15 idle minutes and takes ~a minute to wake:
+    # the first AI request after a sleep times out and the game falls back to
+    # its written words. Starter ($7/month) never sleeps.
+    plan: free
+    buildCommand: "true" # no packages to install: server.js uses only Node itself
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      # Your Anthropic API key. Required. Enter it in the Render dashboard.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      # All players together, a UTC day, in cents ($2). Raise it if the AI goes quiet too early.
+      - key: AI_DAILY_BUDGET_CENTS
+        value: "200"
+      # One player, a UTC day, in cents.
+      - key: AI_VISITOR_CENTS
+        value: "25"
