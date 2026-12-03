@@ -700,7 +700,7 @@ export const LESSONS = [
             'haan, kitne baje?',
             '7 baje. Main tickets book kar dunga.',
             'theek hai, main aa jaunga.',
-            'nahi = nahin = nhi · hai = hain = h · kar = kr',
+            'nahi = nahin = nhi · hai = h · kar = kr · haan = hn',
           ],
         },
       },

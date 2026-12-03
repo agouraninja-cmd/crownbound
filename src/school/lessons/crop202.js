@@ -48,7 +48,7 @@ export const LESSONS = [
         },
       },
       { say: 'Carbon, hydrogen and oxygen come free from air and water. The other 14 come from the soil, and those are the ones a farmer manages.' },
-      { say: 'The big six are needed in pounds per acre. Micronutrients are needed in ounces. A missing ounce stops a plant as hard as a missing pound.' },
+      { say: 'The big six are needed by the tens of pounds per acre. Micronutrients are needed in tiny amounts. A missing pinch stops a plant as hard as a pound.' },
       {
         say: 'The big three first. Each does a different job, so each shortage looks different.',
         board: {
@@ -78,7 +78,7 @@ export const LESSONS = [
           lines: [
             'Mobile: the plant moves it to new growth',
             '  N, P, K, Mg: signs show on OLDER, lower leaves',
-            'Immobile: once placed in a leaf, it stays',
+            'Immobile or slow to move: it stays in the leaf',
             '  Ca, S, Fe, Zn, Mn, B: signs show on NEW, upper leaves',
           ],
         },

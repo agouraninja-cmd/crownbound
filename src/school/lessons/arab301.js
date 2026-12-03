@@ -88,7 +88,7 @@ export const LESSONS = [
       { say: 'Where the alif sits changes the word. كاتب is a writer, and كتاب is a book. Train your eye to catch the alif before the consonants.' },
       { phrase: { text: 'كَاتِب', say: 'kātib · KAA-tib', means: 'writer' } },
       { phrase: { text: 'كِتَاب', say: 'kitāb · ki-TAAB', means: 'book' } },
-      { say: 'Now the machine behind it. In ARAB 201 you met the root. Most words are a root of three consonants poured into a pattern, and the pattern tells you the kind of word.' },
+      { say: 'The machine behind it: you met the root in ARAB 201. A word is three consonants poured into a pattern, and the pattern tells the kind of word.' },
       {
         say: 'Grammarians use ف ع ل, the root of “to do,” as the stand-in for any root. Its letters mark where the three root letters go.',
         board: {
@@ -102,7 +102,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So the pattern is a clue. مفعول is something that has been done: مفتوح, opened; مطلوب, wanted; مكتوب, written. Learn the pattern once and you know many words.' },
+      { say: 'So the pattern is a clue. مفعول is something that has been done: مفتوح, opened; مطلوب, wanted; مكتوب, written. Learn it once, read many words.' },
       { phrase: { text: 'مَطْلُوب كَاتِب', say: 'maṭlūb kātib · maṭ-LOOB KAA-tib', means: 'Writer wanted (a sign in a shop door)' } },
       {
         check: {
@@ -264,7 +264,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Compare كتاب and كتب. The long ā is gone and the vowels changed. The word was “broken” and rebuilt. The grammarians’ name is جمع تكسير, “plural of breaking.”' },
+      { say: 'Compare كتاب and كتب. The long ā is gone and the vowels changed. The word was “broken” and rebuilt: جمع تكسير, the grammarians’ “plural of breaking.”' },
       {
         say: 'There are only a handful of plural shapes, and they repeat. Meet five. You will not predict them all, but you will start to recognize them.',
         board: {
@@ -508,6 +508,7 @@ export const LESSONS = [
       },
       { say: 'Watch the pairs: worked, عمل, and used, استعمل; served, خدم, and used, استخدم. Form X often means something is put to work, or asked to work.' },
       { phrase: { text: 'اِسْتَعْمَلْتُ الْقَامُوس', say: 'istaʿmaltu l-qāmūs · is-taʿ-MAL-tu l-qaa-MOOS', means: 'I used the dictionary' } },
+      { phrase: { text: 'اِسْتَخْدَمَ الطُّلَّاب الْقَامُوس', say: 'istakhdama ṭ-ṭullāb al-qāmūs · is-takh-DA-ma ṭ-ṭul-LAAB al-qaa-MOOS', means: 'The students used the dictionary' } },
       {
         check: {
           ask: 'Which verb means “he learned”?',
@@ -530,7 +531,7 @@ export const LESSONS = [
         },
       },
       { say: 'Without marks, many forms look alike. يعلم can be “he knows,” “he teaches” or “he informs.” Check the front letters, then check what follows.' },
-      { say: 'Little words after the verb help too. استعلم is followed by عن, “about”: استعلم عن السعر, “he asked about the price.” تعلم takes the thing learned straight on.' },
+      { say: 'Little words after the verb help too. استعلم is followed by عن, “about”: استعلم عن السعر, “he asked about the price.” تعلم takes its thing directly.' },
       {
         check: {
           ask: 'The page says استخدم الطلاب القاموس. Which meaning fits best?',
@@ -687,6 +688,7 @@ export const LESSONS = [
       },
       { say: 'Take ممنوع الدخول, “no entry.” الدخول is the noun for entering, from the same root as مدخل. The sign forbids the act. ممنوع التدخين is “no smoking.”' },
       { phrase: { text: 'مَمْنُوع الدُّخُول', say: 'mamnūʿ ad-dukhūl · mam-NOOʿ ad-du-KHOOL', means: 'No entry' } },
+      { phrase: { text: 'الْمَكْتَب مُغْلَق الْيَوْم', say: 'al-maktab mughlaq al-yawm · al-MAK-tab mugh-LAQ al-YAWM', means: 'The office is closed today' } },
       {
         check: {
           ask: 'A door has two signs: مدخل on one side, مخرج on the other. Which is the way OUT?',
@@ -726,13 +728,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The dictionary. Arabic dictionaries, and Hans Wehr’s, the classic English one for modern written Arabic, are sorted by root. You look up the root, never the word.',
+        say: 'The dictionary. Arabic dictionaries, and Hans Wehr’s classic English one, are sorted by root. You look up the root, never the word.',
         board: {
           title: 'Looking a word up',
           lines: [
             '1. Peel the small words, the endings and the pattern',
             '2. Find the three root letters',
-            '3. Go to the root, in alphabet order: ... ب ت ث ... د ... ع ... ك',
+            '3. Go to the root, in alphabet order: ب ت ث ... د ... ع ... ك',
             '4. Under it: Form I, then II, III... then the nouns',
             'Plurals come with the word, marked ج: كتاب ج كتب',
           ],
@@ -893,10 +895,10 @@ export const EXAM = [
     why: 'The dual ends in ـين after a preposition or as an object: baytayn. بيوت is the broken plural, بيتي is “my house,” and بيت is one house.',
   },
   {
-    ask: 'The page says الأستاذ يدرّس الطلاب, with the shadda added here only to help you. How would the page print the verb?',
-    replies: ['يدرس, the same as “he studies,” and the persons after it tell you', 'يدرّس, the shadda is always printed', 'يتدرس, with an extra ت', 'يستدرس, with است'],
+    ask: 'The shadda of Form II is not printed. So how does the page show يُدَرِّس, “he teaches,” compared with يَدْرُس, “he studies”?',
+    replies: ['Both print يدرس, so the object that follows decides', 'يتدرس, with an extra ت', 'يستدرس, with است', 'يدرّس, since the shadda is always printed'],
     right: 0,
-    why: 'The shadda of Form II is not printed, so yudarris looks like yadrus. A person after the verb, الطلاب, points to “teaches.” Forms V and X would show a ت or است.',
+    why: 'Forms I and II look alike in print, because the shadda is missing. A person after the verb points to “teaches.” A ت or است in front would mean Form V or X.',
   },
   {
     ask: 'The page says استخدمت الشركة مهندسا جديدا. What did the company do?',

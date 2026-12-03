@@ -27,7 +27,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Buongiorno! Welcome to ITAL 302, the last class of the series. You can read now. Today we start making you sound like yourself, with the smallest word of all.',
+        say: 'Buongiorno! Welcome to ITAL 302. You can read now. Today we start making you sound like yourself, with the smallest word of all.',
         board: {
           title: 'ITAL 302 · Lesson 1: Diamoci del tu',
           lines: [
@@ -52,7 +52,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Young people say tu to nearly everyone their own age at once. A small-town shop may stay formal for years. Watch what the other person does and follow.' },
+      { say: 'Young people say tu to nearly everyone their own age at once. A small-town shop may stay formal for years. Watch the other person and follow.' },
       {
         say: 'Remember: Lei is not the pronoun “she.” It is a polite “you,” and it takes the verb form of lui or lei. Every tu sentence has a Lei twin.',
         board: {
@@ -101,6 +101,7 @@ export const LESSONS = [
           ],
         },
       },
+      { phrase: { text: 'Si accomodi, prego.', say: 'see ahk-KOH-moh-dee, PREH-goh', means: 'Please, make yourself comfortable. (Lei)' } },
       { speak: { text: 'Mi scusi, può aiutarmi?', say: 'mee SKOO-zee, PWOH ah-yoo-TAHR-mee', means: 'Excuse me, can you help me? (Lei)' } },
       {
         say: 'Now the switch. The person who is older or higher in rank usually offers it. If you are the younger or junior one, wait.',
@@ -115,6 +116,7 @@ export const LESSONS = [
           ],
         },
       },
+      { phrase: { text: 'Preferirei continuare con il Lei.', say: 'preh-feh-ree-REH-ee kohn-tee-noo-AH-reh kohn eel LEH-ee', means: 'I’d prefer to keep using Lei.' } },
       { say: 'Diamoci is diamo, “let’s give,” plus ci, “each other.” You will hear the same idea as ci diamo del tu? Both are friendly, and both are correct.' },
       { phrase: { text: 'Possiamo darci del tu?', say: 'pohs-SYAH-moh DAHR-chee dehl TOO', means: 'Can we use tu with each other?' } },
       {
@@ -125,7 +127,7 @@ export const LESSONS = [
           why: 'It is a warm invitation to use tu. Accept it with volentieri or grazie, and then use tu. Staying at Lei would sound cold.',
         },
       },
-      { say: 'Once you are on tu, you do not go back. And you can decline, politely: Preferirei continuare con il Lei, se non Le dispiace. It is allowed, and it is rare.' },
+      { say: 'Once you are on tu, you do not go back. You can decline politely: Preferirei continuare con il Lei, se non Le dispiace. It is allowed, and rare.' },
       { say: 'For two or more people use voi, formal or friendly: Come state? Di dove siete? There is no polite plural that is different, at least in everyday talk.' },
       {
         lab: {
@@ -265,6 +267,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Waiters say ecco, “here you are,” as they put your plate down. It also means “there it is” or “that’s it.” You say it back with a nod: Ecco, grazie.' },
       { speak: { text: 'Boh, non lo so.', say: 'BOH, nohn loh SOH', means: 'No idea, I don’t know.' } },
       { speak: { text: 'Com’è andato l’esame? — Insomma.', say: 'koh-MEH ahn-DAH-toh leh-ZAH-meh? een-SOHM-mah', means: 'How did the exam go? — So-so.' } },
       {
@@ -298,7 +301,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now idioms. An idiom is a phrase that means something other than its words. Learn each one whole, with its meaning, and never translate it word for word.',
+        say: 'Now idioms. An idiom means something other than its words. Learn each one whole, with its meaning, and never translate it word for word.',
         board: {
           title: 'Idioms for every day',
           lines: [
@@ -320,6 +323,7 @@ export const LESSONS = [
           why: 'The reply is crepi, “may the wolf die.” It keeps the luck. A plain grazie is said to bring bad luck.',
         },
       },
+      { phrase: { text: 'Non vedo l’ora di vederti!', say: 'nohn VEH-doh LOH-rah dee veh-DEHR-tee', means: 'I can’t wait to see you!' } },
       { say: 'Mi raccomando is useful everywhere: “please make sure,” “I’m counting on you.” You hear it at every goodbye: Ciao, e mi raccomando!' },
       { say: 'Use fillers sparingly: one a sentence at most. Young people add tipo, “like.” Italians joke about cioè. Do not open every sentence with one.' },
       {
@@ -357,6 +361,7 @@ export const LESSONS = [
           after: 'Listen to yourself: a few small words made you sound like someone who lives here.',
         },
       },
+      { speak: { text: 'Allora, che cosa prendiamo?', say: 'ahl-LOH-rah, keh KOH-zah prehn-DYAH-moh', means: 'So, what are we having?' } },
       { translate: { ask: 'Write in Italian: Good luck! (the idiom)', accept: ['in bocca al lupo'], hint: 'in bocca … lupo' } },
       { translate: { ask: 'Write in Italian: I can’t wait to see you.', accept: ['non vedo l’ora di vederti', 'non vedo l\'ora di vederti', 'non vedo lora di vederti'], hint: 'Non vedo l’ora di + the infinitive' } },
       {
@@ -445,8 +450,10 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Ma che dici?', say: 'mah keh DEE-chee', means: 'What are you saying? / What do you mean?' } },
+      { phrase: { text: 'Che c’è? Che vuoi?', say: 'keh CHEH? keh VWOH-ee', means: 'What is it? What do you want?' } },
+      { phrase: { text: 'Vieni qui!', say: 'VYEH-nee KWEE', means: 'Come here!' } },
       { say: 'Careful with the last one. Palm down and fingers scooping means “come here.” To an American it can look like “go away.” Watch the direction.' },
-      { say: 'The horns, index and little finger raised, are an insult when pointed at a person. Pointed at the ground, they ward off bad luck. Skip them until you are sure.' },
+      { say: 'The horns, index and little finger raised, insult a person they point at. Pointed down, they ward off bad luck. Skip them until you are sure.' },
       {
         check: {
           ask: 'After your first bite of the soup, you twist a finger into your cheek. What are you saying?',
@@ -490,7 +497,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the map. Italy has twenty regions, and each has its own food, accent and pride. Italians even have a word for pride in your own town: campanilismo.',
+        say: 'Now the map. Italy has twenty regions, each with its own food, accent and pride. Italians even have a word for it: campanilismo.',
         board: {
           title: 'North to south',
           lines: [
@@ -599,8 +606,8 @@ export const LESSONS = [
       { say: 'Next time is the last: a long dinner at the trattoria. Everything you have learned in the series, and what to do when you get stuck.' },
     ],
     recap: [
-      'Gestures: pinched fingertips ask what you want, a finger in the cheek is delicious, kissed fingertips are perfect, a chin flick is I don’t care, palm down scooping is come here.',
-      'Italy has twenty regions: the North (Milano, Torino, Venezia), the Centre (Firenze, Roma), the South (Napoli, Bari) and the islands. Il Mezzogiorno is the South.',
+      'Gestures: pinched fingertips ask what you want, a cheek twist is delicious, a chin flick is I don’t care, palm-down scooping is come here.',
+      'Twenty regions: North (Milano, Torino, Venezia), Centre (Firenze, Roma), South (Napoli, Bari), the islands. Il Mezzogiorno is the South.',
       'Dishes follow places: risotto alla milanese, pesto alla genovese, carbonara in Roma, pizza in Napoli. Campanilismo is pride in your own town.',
       'Standard Italian grew from Florentine. Dialects are local languages beside it. Some words differ by region, like anguria and cocomero.',
     ],
@@ -639,7 +646,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Buonasera! This is the last lesson of the series. A long dinner is where Italians do much of their living, and nobody hurries. You will use everything.',
+        say: 'Buonasera! This is the last lesson of the series. A long dinner is where Italians do much of their living. Nobody hurries. Use everything.',
         board: {
           title: 'ITAL 302 · Lesson 4: A long dinner',
           lines: [
@@ -689,7 +696,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Cosa mi consiglia?', say: 'KOH-zah mee kohn-SEE-lyah', means: 'What do you recommend? (Lei)' } },
-      { say: 'Small talk at table is family, travel, work and, above all, food. Praise the food. Mopping the sauce with bread is called fare la scarpetta. It is a compliment.' },
+      { say: 'Small talk at table is family, travel, work and, above all, food. Mopping up sauce with bread, fare la scarpetta, is a compliment to the cook.' },
       {
         say: 'And you already have a toolbox from the whole series. Use it. Say one thing from each part, and you are in a real conversation.',
         board: {
@@ -712,6 +719,8 @@ export const LESSONS = [
           why: 'She asks about your day, so use the past: ho studiato, sono andato. The others are the future or a general opinion.',
         },
       },
+      { say: 'A good talk is half questions. Che ne pensi? E tu? Raccontami! Questions keep Italians talking, and they keep you learning.' },
+      { say: 'Fillers help when you are stuck too. Allora, cioè… buy you a second to find the word. Use them as a bridge, not a crutch.' },
       { say: 'Paying has its own manners. Someone may say Offro io, “it’s on me.” Argue lightly, accept, and say: La prossima volta offro io. Next time it’s mine.' },
       {
         check: {
@@ -783,11 +792,11 @@ export const LESSONS = [
           starter: 'Fiammetta: Siediti, siediti! Come stai?\nIo: ',
           tests: [
             { name: 'Between 45 and 160 words', words: [45, 160] },
-            { name: 'Orders or asks (vorrei, prendo, per me)', uses: '\\b(vorrei|prendo|per me)\\b' },
-            { name: 'Gives an opinion (secondo me, per me)', uses: '\\b(secondo me|per me)\\b' },
+            { name: 'Orders or asks (vorrei, prendo, per me)', uses: '\\b(vorrei|prendo|per me)\\b', flags: 'i' },
+            { name: 'Gives an opinion (secondo me, per me)', uses: '\\b(secondo me|per me)\\b', flags: 'i' },
             { name: 'Tells about your day in the past (ho studiato, sono andato)', uses: '\\b(ho|abbiamo|sono|siamo) \\w+(ato|uto|ito|ata|ita|uta)\\b' },
             { name: 'Gets unstuck (non ho capito, ripetere, vuol dire, come si dice)', uses: '(non ho capito|ripetere|vuol dire|come si dice)' },
-            { name: 'Stays in tu: no Lei, no mi scusi', lacks: '\\b(Lei|mi scusi)\\b' },
+            { name: 'Stays in tu: no Lei, no mi scusi', lacks: '\\b(Lei|mi scusi)\\b', flags: 'i' },
           ],
           hints: [
             'Start with an order: “Vorrei le lasagne, per favore.”',
@@ -822,7 +831,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Domande? Any last questions about the series, or about how to keep learning on your own? Ask me, hold V to talk or type it.' },
-      { say: 'That is the end of ITAL 302, and of the Italian series. From ciao to a long dinner. Go and have it, in Italy, with someone who will correct you. In bocca al lupo!' },
+      { say: 'That ends ITAL 302 and the Italian series, from ciao to a long dinner. Go and have one in Italy with someone who corrects you. In bocca al lupo!' },
     ],
     recap: [
       'Lifelines: Come si dice…? Non ho capito, puoi ripetere? Più lentamente, per favore. Che cosa vuol dire…? Describe a word with quella cosa che…',

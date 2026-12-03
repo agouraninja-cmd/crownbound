@@ -102,7 +102,7 @@ export const LESSONS = [
             {
               do: 'Work out the parent plants',
               ask: 'White seedlings need two copies of the recessive allele, a. The ear’s parent plants were green. What were their genotypes?',
-              replies: ['Both AA', 'Both Aa', 'Both aa'],
+              replies: ['Both homozygous dominant (AA)', 'Both heterozygous (Aa)', 'Both homozygous recessive (aa)'],
               right: 1,
               why: 'A green plant has at least one A. To have white children, both parents had to carry a hidden a, so both were Aa, and one quarter of seed came out aa.',
             },
@@ -193,7 +193,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Count the kernel colors on an ear of ornamental corn',
-      how: 'Find an ear of multicolored ornamental corn, common in autumn, or a photo of one online. Count 100 kernels, one color against another, such as purple against yellow. Work out the ratio. Is it near 3 to 1? Sketch a Punnett square that could explain it. No ear? Draw squares for three crosses of Tt × Tt, TT × tt and Tt × tt.',
+      how: 'Find an ear of multicolored ornamental corn, common in autumn, or a photo of one online. Count 100 kernels, one color against another, such as purple against yellow. Work out the ratio. Is it near 3 to 1, 1 to 1 or something else? Sketch a Punnett square that could explain it. No ear? Draw squares for three crosses of Tt × Tt, TT × tt and Tt × tt.',
     },
   },
 
@@ -398,7 +398,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Crossing has been used for ten thousand years. Mutation breeding has been used since the 1920s, and hundreds of varieties from it are grown today.' },
+      { say: 'Crossing and selecting have shaped crops for thousands of years. Mutation breeding dates from the 1920s, and many varieties came from it.' },
       { say: 'Genetic engineering, or GE, began in crops in the 1980s. A gene goes into a plant cell by a soil bacterium that inserts DNA, or by a gene gun.' },
       { say: 'The cell is grown into a plant. Thousands are tried, and only the few that carry the trait and behave well are kept and tested.' },
       {
@@ -715,14 +715,14 @@ export const EXAM = [
   },
   {
     ask: 'Two green corn plants are crossed and one quarter of the seedlings are albino. What does this say about the parents?',
-    replies: ['Both were AA', 'Both carried a hidden recessive allele', 'One was aa', 'Albino is dominant'],
-    right: 1,
+    replies: ['Both were AA', 'Albino is dominant', 'One was aa', 'Both carried a hidden recessive allele'],
+    right: 3,
     why: 'A quarter showing a recessive trait is the 3:1 sign of two heterozygous parents. Each green parent carried a hidden a, and only seedlings with two a alleles are albino.',
   },
   {
     ask: 'Which trait is most likely controlled by many genes and shaped strongly by the environment?',
-    replies: ['Purple or white flowers', 'Grain yield per acre', 'Albino seedlings', 'Round or wrinkled seed'],
-    right: 1,
+    replies: ['Grain yield per acre', 'Purple or white flowers', 'Albino seedlings', 'Round or wrinkled seed'],
+    right: 0,
     why: 'Yield varies smoothly from low to high and responds to weather and soil. Traits with clear either-or classes, like flower color and seed shape, are typically governed by a single gene.',
   },
   {
@@ -733,8 +733,8 @@ export const EXAM = [
   },
   {
     ask: 'In hybrid corn seed production, why are the tassels removed from the female rows?',
-    replies: ['To make the plants taller', 'So they take pollen only from the male parent rows', 'To prevent disease', 'To make the ears larger by weight'],
-    right: 1,
+    replies: ['To make the plants taller', 'To make the ears larger by weight', 'To prevent disease', 'So they take pollen only from the male parent rows'],
+    right: 3,
     why: 'Without tassels the female plants cannot shed their own pollen. They are pollinated only by the male inbred rows, so every seed on them is the intended cross.',
   },
   {

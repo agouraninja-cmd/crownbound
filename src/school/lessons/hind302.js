@@ -69,7 +69,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'तू is for the very closest: a small child, a brother or sister, a best friend, and God in a prayer. To a stranger it is rude, and it can start a fight.' },
+      { say: 'तू is for the very closest: a small child, a sibling, a best friend, and God in a prayer. To a stranger it is rude, and it can start a fight.' },
       { phrase: { text: 'तू कैसा है?', say: 'tū kaisā hai? · too kai-saa hai', means: 'How are you? (to a very close friend or a child)' } },
       { say: 'तुम is the everyday “you” between equals and to those younger: classmates, friends, a younger cousin, a worker. Many couples use it too.' },
       { phrase: { text: 'तुम कैसे हो?', say: 'tum kaise ho? · toom kai-seh ho', means: 'How are you? (to a friend or equal)' } },
@@ -77,6 +77,19 @@ export const LESSONS = [
       { say: 'आप is the respectful “you.” It goes to elders, strangers, teachers, bosses and customers. It takes the plural verb, even for one person.' },
       { phrase: { text: 'आप कैसे हैं?', say: 'āp kaise haiṅ? · aap kai-seh hai(n)', means: 'How are you? (polite)' } },
       { speak: { text: 'आप कैसे हैं?', say: 'āp kaise haiṅ? · aap kai-seh hai(n)', means: 'How are you? (polite)' } },
+      {
+        say: 'Here is the whole map in one board. Copy it down. Families differ, so watch what the people around you do, and follow them.',
+        board: {
+          title: 'Who gets which “you”',
+          lines: [
+            'तू: a small child, a sibling, a best friend',
+            'तुम: a classmate, a friend, a younger relative',
+            'आप: elders, strangers, teachers, bosses, customers',
+            'A couple may use तुम or आप: families differ',
+          ],
+        },
+      },
+      { say: 'Hindi often drops the word “you” and lets the verb carry it. बैठिए already means आप. Listen for the ending, and you will know who is being spoken to.' },
       {
         say: 'Commands change too. तू takes the bare root, तुम adds ओ, and आप adds इए. A few verbs are irregular: कीजिए, दीजिए, लीजिए, पीजिए.',
         board: {
@@ -99,7 +112,16 @@ export const LESSONS = [
         },
       },
       { say: 'The rule of safety: when you are unsure, use आप. Nobody is offended by too much respect. You may drop it, but only when invited. Never start with तू.' },
+      {
+        check: {
+          ask: 'A young cashier, about your age, serves you at a shop you have never visited. Which “you” is the safe choice?',
+          replies: ['तू', 'तुम', 'आप'],
+          right: 2,
+          why: 'With a stranger, आप is always safe, even when the person is your age. तू would be rude, and तुम is for people you already know well.',
+        },
+      },
       { say: 'You may hear even a stranger use तू in a song, or in a fight. In a song it is love or prayer, and in a fight it is an insult. The word is the same.' },
+      { say: 'Practice makes this automatic. Come to the swing, where Sarla Aunty’s visitors are arriving. Choose the right “you” for each.' },
       {
         lab: {
           title: 'Guests at the swing: who gets which “you”?',
@@ -211,6 +233,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'जी हाँ, बिल्कुल', say: 'jī hāṅ, bilkul · jee haa(n), bil-kool', means: 'Yes, of course (polite)' } },
       { phrase: { text: 'जी नहीं, धन्यवाद', say: 'jī nahīṅ, dhanyavād · jee na-hee(n), dhun-yuh-vaad', means: 'No, thank you (polite)' } },
+      { say: 'Answer a call with जी?, “yes, I’m listening.” A bare हाँ to an elder can sound abrupt, and जी fixes it. A polite “yes” is जी हाँ.' },
       {
         say: 'Now the verb. For a friend, वह आ रहा है. For one respected person, Hindi uses the plural: वे आ रहे हैं. A mother is feminine plural: आ रही हैं.',
         board: {
@@ -223,7 +246,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Look at the word “my.” It is मेरे, plural, with पिताजी, and the verb is हैं, not है. The whole sentence agrees in the plural. That is how it sounds respectful.' },
+      { say: 'Look at “my.” It is मेरे, plural, with पिताजी, and the verb is हैं, not है. The whole sentence agrees in the plural. That is what makes it respectful.' },
+      { say: 'The plural also works for “he” and “she” about a respected person: वे कहाँ हैं? You know वे as “they.” For an elder it also means one person.' },
       { phrase: { text: 'मेरे पिताजी घर पर हैं', say: 'mere pitājī ghar par haiṅ · may-reh pi-taa-jee ghur pur hai(n)', means: 'My father is at home' } },
       { speak: { text: 'मेरे पिताजी घर पर हैं', say: 'mere pitājī ghar par haiṅ · may-reh pi-taa-jee ghur pur hai(n)', means: 'My father is at home' } },
       { phrase: { text: 'माँ बाज़ार गई हैं', say: 'māṅ bāzār gaī haiṅ · maa(n) baa-zaar ga-ee hai(n)', means: 'Mother has gone to the market' } },
@@ -248,7 +272,16 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'At work, use a surname plus जी: शर्मा जी. Use first names only for people your age or younger. Teachers and bosses are सर or मैडम.' },
       { say: 'Shopkeepers, drivers and waiters are often called भैया, and a woman at the counter दीदी. It sounds warm and a bit familial. It is polite, not casual.' },
+      {
+        check: {
+          ask: 'A woman a few years older than you serves you at a shop. What is a warm, polite way to call her?',
+          replies: ['दीदी', 'बेटी', 'आंटी'],
+          right: 0,
+          why: 'दीदी is the warm word for a woman a little older than you. बेटी is what an elder calls a girl, and आंटी fits a parent’s age.',
+        },
+      },
       { phrase: { text: 'भैया, ज़रा सुनिए', say: 'bhaiyā, zarā sunie · bhai-yaa, zuh-raa su-ni-eh', means: 'Excuse me, brother, please listen' } },
       { speak: { text: 'भैया, ज़रा सुनिए', say: 'bhaiyā, zarā sunie · bhai-yaa, zuh-raa su-ni-eh', means: 'Excuse me, brother, please listen' } },
       { speak: { text: 'दीदी, यह कितने का है?', say: 'dīdī, yah kitne kā hai? · dee-dee, yuh kit-neh kaa hai', means: 'Sister, how much is this?' } },
@@ -292,6 +325,7 @@ export const LESSONS = [
           after: 'Every relation has its own word. A guest who gets them right makes a family smile.',
         },
       },
+      { say: 'Count the signals in one sentence: आपके दादा जी कैसे हैं? आप, a title, जी and the plural हैं. Four signs of respect, and it still sounds natural.' },
       { say: 'Now you can answer a classic question. “आपके पिताजी कैसे हैं?” asks after your father. It is the polite plural all the way: आपके, हैं.' },
       { listen: { text: 'मेरे पिताजी आज बाहर गए हैं', ask: 'What did you hear?', replies: ['My father has gone out today', 'My father came home today', 'My father is sleeping today'], right: 0, why: 'गए हैं, “have gone,” is the plural form of respect, with मेरे to match. The sentence is about पिताजी, a respected person.' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): My mother is coming. (with respect)', accept: [...dv('मेरी माँ आ रही हैं', 'मेरी माँ आ रही हैं।', 'मेरी माँ आ रही हैँ', 'मेरी माता जी आ रही हैं', 'माँ आ रही हैं'), ...rom('meri|meree', 'maa|ma|maan|maa|mataji', 'aa', 'rahi|rahee', HAIN), ...rom('maa|ma|maan', 'aa', 'rahi|rahee', HAIN)], hint: 'meri maa aa rahi …' } },
@@ -350,7 +384,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In many homes you take off your shoes at the door, and a small box of sweets (मिठाई) is a good gift. Check what others do, and follow the family’s lead.' },
+      { say: 'In many homes you take off your shoes at the door, and a box of sweets (मिठाई) is a good gift. Check what others do, and follow the family’s lead.' },
       {
         say: 'A host offers with the future: आप क्या लेंगे? It sounds plain, but लेंगे is the polite “will you have.” You can offer “this or that.”',
         board: {
@@ -381,7 +415,9 @@ export const LESSONS = [
       { phrase: { text: 'नहीं-नहीं, रहने दीजिए', say: 'nahīṅ-nahīṅ, rahne dījie · na-hee(n) na-hee(n), reh-nay dee-jee-eh', means: 'No, no, please don’t trouble yourself' } },
       { speak: { text: 'नहीं-नहीं, रहने दीजिए', say: 'nahīṅ-nahīṅ, rahne dījie · na-hee(n) na-hee(n), reh-nay dee-jee-eh', means: 'No, no, please don’t trouble yourself' } },
       { say: 'The little words do the work. तो means “at least” and softens. ना is a gentle plea: लीजिए ना, “do take it.” Hosts use them to insist without pushing.' },
+      { say: 'Chai is usually brewed with milk and sugar, often with ginger or cardamom. The host asks: चीनी कितनी? How much sugar? Answer कम, ज़्यादा or बिना चीनी.' },
       { phrase: { text: 'थोड़ी चाय तो लीजिए', say: 'thoṛī cāy to līje · tho-ree chaay to lee-jeh', means: 'Do take a little tea' } },
+      { say: 'बस means “enough, stop.” A guest says it with a raised hand: बस, बस. “ज़रा सा” is “just a little”: ज़रा सी चाय, please.' },
       {
         check: {
           ask: 'You say “नहीं-नहीं, रहने दीजिए.” The host answers “थोड़ी तो लीजिए!” What is she doing?',
@@ -412,7 +448,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Festivals next. Dates move each year with the moon’s calendar, so ask someone. Each has its own greeting, and there is a stock answer for all of them: आपको भी.',
+        say: 'Festivals next. Each has its own greeting, and there is one stock answer for all of them: आपको भी, “to you too.”',
         board: {
           title: 'Festival greetings',
           lines: [
@@ -424,10 +460,11 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Diwali, the festival of lamps, is usually in October or November. Holi, the festival of colors, is in late winter or spring. Check each year.' },
       { phrase: { text: 'आपको दिवाली की शुभकामनाएँ', say: 'āpko divālī kī śubhkāmnāeṅ · aap-ko di-vaa-lee kee shubh-kaam-naa-eh(n)', means: 'Best wishes for Diwali to you' } },
       { phrase: { text: 'ईद मुबारक!', say: 'īd mubārak! · eed mu-baa-ruk', means: 'Happy Eid!' } },
       { speak: { text: 'आपको भी!', say: 'āpko bhī! · aap-ko bhee', means: 'To you too!' } },
-      { say: 'In many families, a younger person greets an elder first, and may touch the elder’s feet as a sign of respect. Follow the family’s lead, and a smile is never wrong.' },
+      { say: 'In many families, a younger person greets an elder first and may touch the elder’s feet as respect. Follow the family’s lead. A smile is never wrong.' },
       { say: 'Now Aunty is waiting on the swing with a tray of tea and sweets. This is the real exam of this lesson. Remember: refuse once, then accept.' },
       {
         lab: {
@@ -518,8 +555,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In everyday speech, Hindi and Urdu are very close. “कैसे हो?”, “खाना खाया?” and “कहाँ जा रहे हो?” are the same in both. Speakers understand each other easily.' },
-      { say: 'They part in two places. The script: Devanagari for Hindi, an Arabic-based script for Urdu. And the formal words: Hindi reaches for Sanskrit, Urdu for Persian and Arabic.' },
+      { say: 'In everyday speech Hindi and Urdu are very close. “कैसे हो?” and “कहाँ जा रहे हो?” are the same in both. Speakers understand each other easily.' },
+      { say: 'They part in two places. Script: Devanagari, or an Arabic-based one for Urdu. Formal words: Hindi reaches for Sanskrit, Urdu for Persian and Arabic.' },
       {
         say: 'You met this in HIND 301. Here are four more pairs, Hindi formal on the left, Urdu-leaning on the right. In daily life, speakers use both kinds.',
         board: {
@@ -533,7 +570,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Greetings can tell you something too. Many Hindi speakers say नमस्ते, and many Urdu speakers आदाब. But a greeting is not a label: answer in kind and be warm.' },
+      { say: 'Greetings tell you something. Many Hindi speakers say नमस्ते, many Urdu speakers आदाब. But a greeting is not a label. Answer in kind, warmly.' },
+      { say: 'Urdu is written right to left in an Arabic-based script. A Hindi reader must learn it to read it, so the spoken word is the common ground.' },
       { phrase: { text: 'अपना ख़याल रखिए', say: 'apnā khayāl rakhie · up-naa kha-yaal rukh-i-eh', means: 'Take care of yourself' } },
       { phrase: { text: 'आपकी बड़ी मेहरबानी', say: 'āpkī baṛī mehrbānī · aap-kee bu-ree meh-ruh-baa-nee', means: 'That is very kind of you' } },
       { speak: { text: 'अपना ख़याल रखिए', say: 'apnā khayāl rakhie · up-naa kha-yaal rukh-i-eh', means: 'Take care of yourself' } },
@@ -550,11 +588,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'English nouns get a Hindi gender by habit. फ़ोन and टिकट are masculine: फ़ोन आया. बस, ट्रेन and मीटिंग are feminine: ट्रेन आई. If you are unsure, copy what you hear.' },
+      { say: 'English nouns get a Hindi gender by habit. फ़ोन and टिकट are masculine: फ़ोन आया. बस and ट्रेन are feminine: ट्रेन आई. If unsure, copy what you hear.' },
       { say: 'English verbs come in with करना or होना: फ़ोन करना, ऑर्डर करना, लेट होना, बोर हो जाना. The English word is just a noun, and Hindi does the verb work.' },
       { phrase: { text: 'ट्रेन दस मिनट लेट है', say: 'ṭren das miniṭ leṭ hai · train dus mi-nit let hai', means: 'The train is ten minutes late' } },
       { phrase: { text: 'मैंने तुम्हें फ़ोन किया था', say: 'maiṅne tumheṅ fon kiyā thā · mai(n)-nay toom-heh(n) fon ki-yaa taa', means: 'I phoned you' } },
       { speak: { text: 'ट्रेन दस मिनट लेट है', say: 'ṭren das miniṭ leṭ hai · train dus mi-nit let hai', means: 'The train is ten minutes late' } },
+      { speak: { text: 'मैंने तुम्हें फ़ोन किया था', say: 'maiṅne tumheṅ fon kiyā thā · mai(n)-nay toom-heh(n) fon ki-yaa taa', means: 'I phoned you' } },
       {
         check: {
           ask: 'Which sentence puts an English word into Hindi with करना?',
@@ -564,7 +603,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'When should you mix, and when not? With friends, at work, on TV and in film songs, mix freely. In a formal speech or a letter to an elder, speak fuller Hindi.',
+        check: {
+          ask: 'Which pair gives the Sanskrit-based word first and the Urdu-leaning word second?',
+          replies: ['वजह / कारण', 'विचार / ख़याल', 'उम्मीद / आशा'],
+          right: 1,
+          why: 'विचार is Sanskrit-based and ख़याल Persian-Arabic. In the other two pairs the order is reversed.',
+        },
+      },
+      {
+        say: 'When to mix? With friends, at work, on TV and in film songs, mix freely. In a formal speech or a letter to an elder, speak fuller Hindi.',
         board: {
           title: 'How much to mix',
           lines: [
@@ -576,7 +623,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not invent Hindi words for English things. No one says “लौहपथगामिनी” for a train in daily life. Use ट्रेन, and save your effort for the grammar.' },
-      { say: 'Imran paints film posters, and film writers mix on purpose. Come to the poster wall and read the taglines. Count which words are English, and which are Persian-Arabic.' },
+      { say: 'Film writers mix on purpose. Come to the poster wall and read Imran’s taglines. Count which words are English and which are Persian-Arabic.' },
       {
         lab: {
           title: 'Mixed-up taglines on the poster wall',
@@ -617,7 +664,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'Everyday Hindi and Urdu are very close. They part in script (Devanagari or an Arabic-based script) and in formal words (Sanskrit, or Persian and Arabic).',
+      'Everyday Hindi and Urdu are very close. They part in script and in formal words (Sanskrit, or Persian and Arabic).',
       'Speakers use both kinds of words as the mood needs: प्रश्न / सवाल, आशा / उम्मीद, विचार / ख़याल, कारण / वजह.',
       'Hinglish keeps Hindi grammar and drops in English nouns: फ़ोन आया, ट्रेन आई. English verbs come in with करना or होना: फ़ोन करना, लेट हो जाना.',
       'Mix freely with friends, at work and in texts. With elders you have just met, and in writing, lean on आप and fuller Hindi.',
