@@ -4129,6 +4129,26 @@ headlessly; everything else covered by the regression suite below.
   `sage`, `settings`, `lock` and `voices` pass on the merge (cloud container, `SMOKE_WAIT=load`,
   one at a time). Details: "The Sage's House" under Noted decisions.
 
+- [x] Post-v2 — "General Education and Software Engineering" (2026-12-03), the owner: "Move English to
+  the Gen Ed area. Add a software engineering degree." English stays a major, and ENG 101–104 are now
+  the general education every student takes (downstairs in the Scriptorium; the building not moved).
+  Software Engineering is a new open major in the Hall of Computer Science: CS 101–104 and 201–203
+  shared with Computer Science, and six classes of its own — SE 201 Software Design, 202 Testing &
+  Quality, 203 Requirements & User Experience (Professor Calder), SE 301 Teamwork & Agile, 302
+  Architecture & DevOps, 303 Capstone: Build It as a Team (Professor Okafor) — thirty lessons, written
+  by three agents and checked by the lead. The counselor offers it and tells every major of general
+  education; the course catalogue has a Degrees tab; the library a Software Engineering bay; the signs,
+  How to Play and the map name both. No save change. Checks (cloud container): lessons-check all good
+  (131 lessons, 222 exercises, 95 of them writing); every web exercise in the game (11) run in a real
+  browser through the slate's own runner — each model answer passes, each starter does not;
+  counselor.node.mjs, libui.node.mjs, enghall-node.mjs (the SE shelves reached from both doors) and
+  campus-node.mjs all good; the build. The `university` scenario (`SMOKE_WAIT=load`) was run twice: the
+  first run failed only on a fault in its own new check (it counted Computer Science's card for
+  Software Engineering's), the second passed every new check and missed only the beach's wade-then-swim
+  step (the sampling race noted under The Sage's House; it passed in the first run). Not yet seen on
+  the owner's screen; the further-reading links were not fetched (no network). Details: "General
+  Education and Software Engineering" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
