@@ -361,7 +361,7 @@ function classHtml(c, done) {
       <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}</span>
       <span class="sc-where">${esc(roomName(c.room))}</span>
       <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
     </div>`;
 }
 

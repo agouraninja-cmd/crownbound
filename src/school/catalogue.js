@@ -225,7 +225,7 @@ export const CLASSES = [
     world: 'This is how real products stay up while they keep changing — the same shape as the small server behind this very game.',
   },
   {
-    id: 'se303', lessons: 5, code: 'SE 303', title: 'Capstone: Build It as a Team', level: 'advanced', room: 'okafor', needs: ['se201', 'se202', 'se301'],
+    id: 'se303', lessons: 5, code: 'SE 303', title: 'Capstone: Build It as a Team', level: 'advanced', room: 'okafor', needs: ['se202', 'se301', 'se302'],
     blurb: 'Take a product from idea to launch the way a software team does: a spec, a backlog, tested code in small slices, reviews, a release, and a retrospective.',
     learn: ['Write a one-page spec and a backlog', 'Build in small, tested, reviewed slices', 'Release it with notes and a way to roll back', 'Look back honestly and plan the next version'],
     world: 'You leave with a shipped product and the whole paper trail of how it was built — exactly what employers and co-founders want to see.',

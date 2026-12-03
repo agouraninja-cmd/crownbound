@@ -472,7 +472,7 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed }
         }
         const missing = cls.needs.filter((id) => !lessonsOf(id).every((l) => lessonDone(l.id)));
         if (missing.length) {
-          const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(' and ')}. You may sit in — it will just make more sense after.`, { replies: ['Sit in anyway', 'Choose another class'] });
+          const r = await say(`${cls.code} builds on ${missing.map((id) => classById(id).code).join(', ').replace(/, ([^,]*)$/, ' and $1')}. You may sit in — it will just make more sense after.`, { replies: ['Sit in anyway', 'Choose another class'] });
           if (r === 1) continue;
         }
         const all = lessonsOf(cls.id);

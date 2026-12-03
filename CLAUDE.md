@@ -2936,7 +2936,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     so in `about` / `hello`. All six are intermediate or advanced, so the floor rule (basic
     downstairs, the rest upstairs) holds; their rooms each have six classes now (the class menu
     goes to two columns). `needs`: SE 201 and 202 need CS 101; 203 CS 102; 301 CS 104; 302 CS 203
-    and SE 201; 303 SE 201, 202 and 301. The professors' AI charge (teacher.js) names software
+    and SE 201; 303 SE 202, 301 and 302 (302 needing 201). The professors' AI charge (teacher.js) names software
     engineering among what a CS professor teaches; the classroom's homework line says "for real"
     for an SE class (its homework is as often a person, a sketch or a team as a computer).
   - The counselor offers Software Engineering (open) after Computer Science — ten majors now — and
