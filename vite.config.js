@@ -59,9 +59,21 @@ function saveMirror() {
   };
 }
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
   // relative asset paths: the build works at a domain root (vite preview) and
   // under a sub-path alike (GitHub Pages serves it from /crownbound/)
   base: './',
   plugins: [saveMirror()],
+  build: {
+    rollupOptions: {
+      // two pages: the game, and the phone's Quest Board beside it at app/
+      // (src/app/ — its icon, manifest and service worker are public/app/)
+      input: {
+        main: path.join(here, 'index.html'),
+        app: path.join(here, 'app/index.html'),
+      },
+    },
+  },
 });

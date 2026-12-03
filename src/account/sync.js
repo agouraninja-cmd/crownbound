@@ -54,8 +54,12 @@ function textOf(s, withVow = carriesVow()) {
   return JSON.stringify(rest);
 }
 
-// a short mark of a save's text, to tell whether it has changed since it was last sent
-export function hashOf(text) {
+// A short mark of a save's text, to tell whether it has changed since it was last
+// sent. The hour it was last opened is left out of the mark: every load rewrites
+// it, and were that alone a change to send, two computers open on one account
+// would each take the other's save, load it, send it back and never rest.
+export function hashOf(whole) {
+  const text = whole.replace(/"lastPlayedAt":"[^"]*"/, '"lastPlayedAt":""');
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
@@ -237,7 +241,7 @@ async function reconcile() {
     setPhase('idle');
     return { linked: 'sent' };
   }
-  if (r.save === mine) {
+  if (hashOf(r.save) === hashOf(mine)) {
     keep({ rev: r.rev, hash: hashOf(mine), created: getState().createdAt });
     setPhase('idle');
     return { linked: 'same' };
@@ -245,6 +249,16 @@ async function reconcile() {
   if (isBlank(getState())) {
     adoptAndReload(r); // nothing here to lose
     return { linked: 'taken', reloading: true };
+  }
+  if (deedsOnly(r, 0)) {
+    // The account was made on the phone and has only ever held the phone's deeds
+    // (a blank save with them laid on it): nothing there to lose either. This
+    // browser's save becomes the account's, and those deeds are done over on it.
+    keep({ rev: 0, hash: null });
+    take(r);
+    if (!reloading) await push(localText());
+    setPhase('idle');
+    return { linked: 'joined', reloading };
   }
   // each holds a save: his to choose (the settings show the two)
   pendingRemote = r;
@@ -343,14 +357,21 @@ async function pull() {
   return true;
 }
 
+// Is everything the account has had since revision `from` the phone's deeds — a
+// list of ops for every revision, none of them a whole save from another game?
+function deedsOnly(r, from) {
+  const byRev = new Map((r.changes ?? []).map((c) => [c.rev, c]));
+  if (!(r.rev > from)) return false;
+  for (let v = from + 1; v <= r.rev; v++) if (!byRev.get(v)?.ops?.length) return false;
+  return true;
+}
+
 function take(r) {
   const s = session();
   const from = s.rev ?? 0;
   const byRev = new Map((r.changes ?? []).map((c) => [c.rev, c]));
-  let deedsOnly = r.rev > from;
-  for (let v = from + 1; deedsOnly && v <= r.rev; v++) if (!byRev.get(v)?.ops?.length) deedsOnly = false;
 
-  if (deedsOnly) {
+  if (deedsOnly(r, from)) {
     // The phone's deeds. A game left open past midnight has not yet begun the
     // new day (a day turns on a load): it loads first, and does them then.
     if (getState().counters.date !== todayStr()) {
@@ -361,15 +382,22 @@ function take(r) {
       }
       return;
     }
+    const level = hashOf(localText()) === s.hash; // nothing of this game's own was waiting to be sent
     for (let v = from + 1; v <= r.rev; v++) {
       for (const op of byRev.get(v).ops) {
         const res = applyOp(op);
         hooks.onRemoteOp?.(op, res);
       }
     }
-    keep({ rev: r.rev }); // level with the account — and, having deeds of its own to add to it, due to send
-    urgent = true;
-    schedule(A.promptMs);
+    if (level) {
+      // the same deeds done on the same save: this game stands where the account does, with nothing to send
+      keep({ rev: r.rev, hash: hashOf(localText()) });
+    } else {
+      // …or it had changes of its own, and now sends its save with the phone's deeds done on it
+      keep({ rev: r.rev });
+      urgent = true;
+      schedule(A.promptMs);
+    }
     return;
   }
   if (hashOf(localText()) === s.hash) {

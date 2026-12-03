@@ -168,6 +168,7 @@ export const CONFIG = {
     timeoutMs: 20 * 1000, // a background request given up on
     wakeMs: 75 * 1000, // signing in may wait out a sleeping server (a free host wakes in about a minute)
     passMin: 8, // a password's least length (the server's own rule)
+    gameUrl: 'https://agouraninja-cmd.github.io/crownbound/', // where the game is played (the phone board's "Open the game")
   },
 
   // The Sage: AI judgment of which virtue a deed trains (the Anthropic API,

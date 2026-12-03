@@ -92,3 +92,6 @@ scripts/smoke-voices.png
 scripts/smoke-voices-agnes.png
 scripts/smoke-uni-*.png
 scripts/smoke-ride-*.png
+scripts/smoke-account*.png
+# the phone board built by itself for the iOS app (npm run ios)
+dist-app/

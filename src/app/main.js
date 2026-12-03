@@ -135,27 +135,27 @@ function gateHtml() {
     </div>`;
   }
   const forgot = g.mode === 'forgot';
-  return `<div class="gate">
+  return `<form class="gate" data-gate-form novalidate>
       <div class="gate-mark">${ICON.crown}</div>
       <h1>Crownbound</h1>
       <p class="gate-sub">The Quest Board, in your pocket.</p>
       <div class="seg">
-        <button data-act="gate-mode" data-mode="in" class="${g.mode !== 'up' ? 'chosen' : ''}">Sign in</button>
-        <button data-act="gate-mode" data-mode="up" class="${g.mode === 'up' ? 'chosen' : ''}">Create account</button>
+        <button type="button" data-act="gate-mode" data-mode="in" class="${g.mode !== 'up' ? 'chosen' : ''}">Sign in</button>
+        <button type="button" data-act="gate-mode" data-mode="up" class="${g.mode === 'up' ? 'chosen' : ''}">Create account</button>
       </div>
       ${forgot ? '<p class="hint">Your email, the recovery code you were given when you made the account, and a new password.</p>' : ''}
       <input type="email" data-gate="email" autocomplete="email" inputmode="email" autocapitalize="off" maxlength="254" placeholder="Email" value="${esc(g.email)}" />
       ${forgot ? `<input type="text" data-gate="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="Recovery code" value="${esc(g.code)}" />` : ''}
       <input type="password" data-gate="pass" autocomplete="${g.mode === 'in' ? 'current-password' : 'new-password'}" maxlength="200"
         placeholder="${g.mode === 'in' ? 'Password' : `${forgot ? 'New password' : 'Password'} (${PASS_MIN} letters or more)`}" value="${esc(g.pass)}" />
-      <button class="primary" data-act="gate-go"${g.busy ? ' disabled' : ''}>${g.mode === 'up' ? 'Create my account' : forgot ? 'Set the new password' : 'Sign in'}</button>
+      <button type="submit" class="primary" data-gate-go${g.busy ? ' disabled' : ''}>${g.mode === 'up' ? 'Create my account' : forgot ? 'Set the new password' : 'Sign in'}</button>
       <p class="gate-note${g.note ? ' on' : ''}" data-gate-note>${esc(g.note)}</p>
-      ${g.mode === 'in' ? '<button class="link" data-act="gate-mode" data-mode="forgot">Forgot your password?</button>' : ''}
-      ${forgot ? '<button class="link" data-act="gate-mode" data-mode="in">Back to signing in</button>' : ''}
+      ${g.mode === 'in' ? '<button type="button" class="link" data-act="gate-mode" data-mode="forgot">Forgot your password?</button>' : ''}
+      ${forgot ? '<button type="button" class="link" data-act="gate-mode" data-mode="in">Back to signing in</button>' : ''}
       <p class="hint gate-foot">It is the same account as in the game: there, press Esc and look under Your Account.
         Sign in on both and your deeds are one board.</p>
       ${installHint()}
-    </div>`;
+    </form>`;
 }
 
 // On an iPhone in Safari (not yet on the Home Screen): how to put it there.
@@ -173,6 +173,7 @@ function installHint() {
 
 async function gateGo() {
   const g = gate;
+  if (g.busy) return;
   const email = g.email.trim();
   if (!email || !g.pass || (g.mode === 'forgot' && !g.code.trim())) {
     g.note = g.mode === 'forgot' ? 'Your email, your recovery code and a new password.' : 'Your email and a password.';
@@ -377,7 +378,6 @@ function syncLine(st) {
 
 function accountHtml() {
   const st = status();
-  if (sheet?.kind === 'never') return '';
   return `<section class="block" data-account>
       <h2>Your Account</h2>
       <p>Signed in as <b>${esc(st.email)}</b>.</p>
@@ -405,7 +405,8 @@ function accountHtml() {
 
 function render() {
   const st = status();
-  if (!st.signedIn) {
+  // signed out — or just signed up, and the recovery code not yet put away
+  if (!st.signedIn || gate.recovery) {
     closeSheet();
     $app.innerHTML = gateHtml();
     return;
@@ -561,7 +562,6 @@ const ACTIONS = {
     gate.pass = '';
     render();
   },
-  'gate-go': gateGo,
   'copy-code'() {
     navigator.clipboard?.writeText(gate.recovery).then(
       () => say('Copied. Paste it somewhere safe.'),
@@ -811,11 +811,15 @@ document.addEventListener('change', (e) => {
     if (set) set.textContent = `Set ${spanLabel(sheet.at, sheet.mins)}`;
   }
 });
+// the door is a form: its button, or Enter in a field, signs in
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ('gateForm' in e.target.dataset) gateGo();
+});
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && sheet) return closeSheet();
-  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
-  if (e.target.dataset.gate) gateGo();
-  else if (e.target.dataset.post) ACTIONS.post({ dataset: { kind: e.target.dataset.post } });
+  if (e.key !== 'Enter' || e.target.tagName !== 'INPUT' || e.target.dataset.gate) return;
+  if (e.target.dataset.post) ACTIONS.post({ dataset: { kind: e.target.dataset.post } });
   else e.target.blur(); // (a sheet's own button is pressed by hand: Enter only puts the keys away)
 });
 
@@ -828,11 +832,20 @@ onChange(() => {
   render();
   if (sheet?.kind === 'deed' || sheet?.kind === 'claim') drawSheet();
 });
+let shownAs = ''; // how the connection stood when the page was last drawn for it
 onStatus(() => {
-  if (!status().signedIn) return render();
-  // only the lines that tell of it are touched: a form half typed is left alone
+  const st = status();
+  if (!st.signedIn) return render();
+  // the bar that says "no connection" and the dot on Account come and go with it —
+  // but a box being typed in (the bounty's) is never redrawn under his thumbs
+  const as = `${st.phase === 'offline'}|${st.pending > 0}`;
+  const typing = $app.contains(document.activeElement) && document.activeElement.tagName === 'INPUT';
+  if (as !== shownAs && !typing) {
+    shownAs = as;
+    return render();
+  }
   const line = $app.querySelector('[data-sync-line]');
-  if (line) line.textContent = syncLine(status());
+  if (line) line.textContent = syncLine(st);
 });
 startBoardSync({
   onAdopt(messages) {
