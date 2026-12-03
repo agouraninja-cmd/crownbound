@@ -692,7 +692,7 @@ export const LESSONS = [
         },
       },
       { say: 'Other brain diseases are slow. Parkinson disease: dopamine-making neurons die. Alzheimer disease: amyloid plaques and tau tangles kill memory cells.' },
-      { say: 'Parkinson shows first as a tremor at rest, stiff limbs, slow shuffling steps. Alzheimer shows first as memory loss that worsens until daily life suffers.' },
+      { say: 'Parkinson starts with a resting tremor, stiff limbs and shuffling steps. Alzheimer starts with memory loss that worsens until daily life suffers.' },
       {
         solve: {
           title: 'Glasgow Coma Scale',

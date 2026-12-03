@@ -36,7 +36,7 @@ export const LESSONS = [
             'v = v₀ + a t',
             'x = x₀ + v₀ t + ½ a t²',
             'v² = v₀² + 2 a (x − x₀)',
-            'Pick the one that has the unknown and no unneeded variable',
+            'Pick the one with your unknown and no variable you lack',
           ],
         },
       },
@@ -74,7 +74,7 @@ export const LESSONS = [
             '0 = 900 − 12Δx, so 12Δx = 900.',
           ],
           solution: '0 = 30² + 2(−6)Δx = 900 − 12Δx. So Δx = 900 / 12 = 75 m. Check with time: t = 30/6 = 5 s, and the average speed 15 m/s × 5 s = 75 m ✓.',
-          after: 'That is about the length of a football field. Speed squared is a hard master.',
+          after: 'That is about 80 yards, most of a football field. Speed squared is a hard master.',
         },
       },
       {
@@ -155,7 +155,7 @@ export const LESSONS = [
             'First find the fall time from the height alone: t = √(2h / g).',
             't = √(90 / 9.81) = 3.03 s. Then multiply by the 12 m/s horizontal speed.',
           ],
-          solution: 't = √(2 × 45 / 9.81) = √9.174 = 3.03 s. Horizontal distance = 12 × 3.03 = 36.3 m. The 12 m/s never changes in flight, because nothing pushes sideways.',
+          solution: 't = √(2 × 45 / 9.81) = √9.174 = 3.03 s. Horizontal distance = 12 × 3.029 = 36.3 m. The 12 m/s never changes in flight, because nothing pushes sideways.',
         },
       },
       {
@@ -264,7 +264,7 @@ export const LESSONS = [
           solution: 'sin 25° = 0.4226, cos 25° = 0.9063. a = 9.81 × (0.4226 − 0.25 × 0.9063) = 9.81 × 0.1960 = 1.92 m/s². The mass dropped out, so a heavier crate slides the same way.',
         },
       },
-      { say: 'Notice what dropped out: the mass. Without air, a feather and a hammer would slide the same way down the same ramp.' },
+      { say: 'Notice what dropped out: the mass. A heavy crate and a light one with the same surfaces would slide the same way down the same ramp.' },
       {
         say: 'Force methods need time and acceleration. Sometimes you want speed after some distance and nothing in between. Energy is faster then.',
       },
@@ -338,7 +338,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain when you would pick the work-energy method over F = ma for a problem.',
           look: ['speed', 'distance', 'time', 'force', 'energy'],
-          model: 'Use work-energy when the question links speed and distance and does not ask about time or when forces change along the way. Use F = ma when you need acceleration or time.',
+          model: 'Use work-energy when the question links speed and distance and does not ask about time. It helps most when the forces change along the way. Use F = ma when you need acceleration or time.',
         },
       },
       { say: 'And friction? It turns kinetic energy into heat, so mechanical energy is not conserved. That heat is the doorway to Thermodynamics.' },
@@ -681,7 +681,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what makes a vibration faster, and what does not change it?',
-          after: 'Now you know why a guitar string retunes when you tighten it. Stiffer means faster.',
+          after: 'That is why tightening a guitar string raises its pitch: a stiffer restoring force means a faster vibration.',
         },
       },
       {
@@ -759,16 +759,16 @@ export const EXAM = [
     why: 'Δp = 0.5 × 10 − 0.5 × (−10) = 10 kg·m/s. F = Δp / Δt = 10 / 0.01 = 1,000 N. The reversal of direction counts double, which is why 500 is wrong.',
   },
   {
-    ask: 'A 3 kg cart at 4 m/s hits and sticks to a stationary 1 kg cart. What is the speed of the pair after the collision?',
-    replies: ['4 m/s', '3 m/s', '2 m/s', '1 m/s'],
+    ask: 'A 2 kg cart at 6 m/s hits and sticks to a stationary 4 kg cart. What is the speed of the pair after the collision?',
+    replies: ['3 m/s', '2 m/s', '4 m/s', '6 m/s'],
     right: 1,
-    why: 'Momentum is conserved: 3 × 4 = 12 = (3 + 1) v, so v = 3 m/s. Kinetic energy is not conserved here.',
+    why: 'Momentum is conserved: 2 × 6 = 12 = (2 + 4) v, so v = 2 m/s. Kinetic energy is not conserved here. The 3 m/s comes from averaging the two speeds, which ignores the masses.',
   },
   {
-    ask: 'A solid disk flywheel has mass 10 kg and radius 0.4 m. What is its moment of inertia about its center?',
-    replies: ['1.6 kg·m²', '4.0 kg·m²', '0.8 kg·m²', '0.4 kg·m²'],
+    ask: 'A solid disk flywheel has mass 6 kg and radius 0.5 m. What is its moment of inertia about its center?',
+    replies: ['1.5 kg·m²', '3.0 kg·m²', '0.75 kg·m²', '0.375 kg·m²'],
     right: 2,
-    why: 'For a solid disk I = ½ m r² = ½ × 10 × 0.16 = 0.8 kg·m². Using m r² gives 1.6, which is a hoop’s value.',
+    why: 'For a solid disk I = ½ m r² = ½ × 6 × 0.25 = 0.75 kg·m². Using m r² gives 1.5, which is a hoop’s value.',
   },
   {
     ask: 'A 4 kg mass hangs on a spring with stiffness 100 N/m. What is the natural frequency in rad/s?',

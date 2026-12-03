@@ -63,7 +63,7 @@ export const LESSONS = [
           ask: 'A potato is dug from the soil and has "eyes" that sprout new shoots. Which plant organ is it?',
           replies: ['A root, since it grows underground', 'A stem, swollen to store food', 'A seed, since it makes new plants'],
           right: 1,
-          why: 'A potato is a tuber, an underground stem. Its eyes are buds, which only stems have. A carrot is the real root of the two.',
+          why: 'A potato is a tuber, an underground stem. Its eyes are buds set in a pattern along it, as on any stem. A carrot is the real root of the two.',
         },
       },
       { say: 'Leaves are the factories. A flat blade catches light, and thousands of tiny pores called stomata let in carbon dioxide and let out water vapor.' },
@@ -122,8 +122,8 @@ export const LESSONS = [
           why: 'Grasses such as corn and wheat have fibrous roots. Carrot and soybean are taprooted. Root hairs grow on roots, not stems.',
         },
       },
-      { say: 'A seed starts its life with no leaves at all, so its first job is to feed itself. The stored food does that until the first leaves open.' },
-      { say: 'Plants also have flowers, the organs that make seeds. We come to those in lesson 3. For now, remember: no seed, no next crop.' },
+      { say: 'A seed starts its life with no working leaves, so its first job is to feed itself. The stored food does that until the first leaves open.' },
+      { say: 'Plants also have flowers, the organs that make seeds. We meet them again in lessons 3 and 4. For now, remember: no seed, no next crop.' },
       {
         explain: {
           ask: 'In your own words: how does a drop of water get from the soil to a leaf at the top of a tall corn plant?',
@@ -179,7 +179,7 @@ export const LESSONS = [
         },
       },
       { say: 'In the 1600s a man named Jan van Helmont grew a willow in a pot of weighed soil. After five years the tree weighed well over 150 pounds.' },
-      { say: 'The soil had lost only a couple of ounces. He thought the water had made the tree. He was only part right: most of the tree came out of the air.' },
+      { say: 'The soil had lost only a couple of ounces. He thought the water had made the tree. He was only part right: the carbon in the wood came out of the air.' },
       {
         say: 'Here is the whole process in one line. Leaves use light energy to turn carbon dioxide and water into sugar, and they release oxygen.',
         board: {
@@ -276,7 +276,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The fastest growth does not come from everything at once. It comes from the one thing that is scarcest. That thing is called the limiting factor.' },
+      { say: 'Growth is not set by everything a plant has. It is set by the one need in shortest supply. That need is called the limiting factor.' },
       {
         check: {
           ask: 'A greenhouse gives tomatoes plenty of water, nutrients and warmth, but the plants stay small and pale in a shady corner. What is likely limiting them?',
@@ -392,7 +392,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the warm tray (about 85°F)',
-              see: 'Fast, but a bit ragged. Roots are long, though a few seeds are mouldy and some shoots are thin and pale.',
+              see: 'Fast, but a bit ragged. Roots are long, though a few seeds are moldy and some shoots are thin and pale.',
             },
             {
               do: 'Draw the conclusion',
@@ -492,7 +492,7 @@ export const LESSONS = [
           lines: [
             'Related plants share traits and troubles',
             'Monocots and dicots: the first split',
-            'Five families that cover most crops',
+            'Five families to learn first',
             'A simple key to tell them apart',
           ],
         },
@@ -520,7 +520,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the families. Five of them give us most of the world’s food. Learn them by what you can see.',
+        say: 'Now the families. Here are five to learn first, and they cover a great deal of what is grown. Learn them by what you can see.',
         board: {
           title: 'Five crop families',
           lines: [
@@ -560,7 +560,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting specimens with a key',
           at: 0,
-          intro: 'Come over to the demonstration table. I have five labeled trays of specimens. We will use a plain key to sort each one into a family.',
+          intro: 'Come over to the demonstration table. I have four labeled trays of specimens. We will use a plain key to sort each one into a family.',
           steps: [
             {
               do: 'Pick up the first specimen: a stem with a head of seeds',
@@ -580,10 +580,10 @@ export const LESSONS = [
             },
             {
               do: 'Name the families',
-              ask: 'Match them in order: the grass-like one, the pod with nodules, the crowded flower.',
-              replies: ['Grass, legume, daisy', 'Daisy, grass, legume', 'Legume, daisy, grass', 'Grass, daisy, legume'],
+              ask: 'Match the four specimens, in the order you picked them up.',
+              replies: ['Grass, legume, daisy, mustard', 'Grass, legume, mustard, daisy', 'Legume, grass, daisy, mustard', 'Grass, daisy, legume, mustard'],
               right: 0,
-              why: 'Parallel veins and a jointed stem make a grass. A pod and nodules make a legume. A head of many tiny flowers is a daisy.',
+              why: 'Parallel veins and a jointed stem: grass. Pod and nodules: legume. A head of many tiny flowers: daisy. Four petals in a cross: mustard.',
             },
           ],
           record: 'In your own words: which one trait is the quickest way you know to recognize each family?',

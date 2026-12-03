@@ -144,7 +144,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Shops in Italy must give you an scontrino, a receipt. Take it. And the fruit is not for touching: you ask, and the seller picks it for you.' },
+      { say: 'Shops in Italy must give you a receipt, lo scontrino. Take it. And the fruit is not for touching: you ask, and the seller picks it for you.' },
       { phrase: { text: 'Basta così, grazie. Quant’è?', say: 'BAH-stah koh-ZEE, GRAHT-tsyeh. kwahn-TEH', means: 'That’s all, thank you. How much is it?' } },
       { speak: { text: 'Pago con la carta.', say: 'PAH-goh kohn lah KAHR-tah', means: 'I’ll pay by card.' } },
       {
@@ -315,9 +315,8 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'La banca è accanto alla posta.', say: 'lah BAHN-kah EH ahk-KAHN-toh AHL-lah POH-stah', means: 'The bank is next to the post office.' } },
-      { say: 'See alla in that sentence? When a goes in front of la, they join: a plus la makes alla. This happens all the time, so learn it now.' },
-      {
-        say: 'A joins with every article. In and da and di do the same: nel, nella, dal, dalla, del, della. The pattern is the one you already know.',
+      { say: 'See alla in that sentence? When a goes in front of la, they join: a plus la makes alla. This happens all the time, so learn it now.' },      {
+        say: 'A joins with every article. In and da and di do the same: nel, nella, dal, dalla, del, della. It is one pattern for all four words.',
         board: {
           title: 'A + the article',
           lines: [
@@ -353,7 +352,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Vada dritto, poi giri a sinistra.', say: 'VAH-dah DREET-toh, POH-ee JEE-ree ah see-NEE-strah', means: 'Go straight, then turn left.' } },
-      { say: 'Scusi is for strangers; scusa for friends. To pass someone, or enter a home, say Permesso? A local may reply Non sono di qui: I’m not from here.' },
+      { say: 'Scusi is for strangers; scusa for friends. To pass someone, say Permesso? If the person you ask says Non sono di qui, I’m not from here, ask someone else.' },
       { say: 'For the order of streets use la prima, la seconda, la terza: the first, second, third. Poi means then. Dopo means after.' },
       { say: 'Before you go on, here is the secret. Do not memorize the whole route. Listen for the landmarks, the direction words and the turns, and ask again.' },
       {
@@ -502,7 +501,7 @@ export const LESSONS = [
           why: 'Stasera is tonight and esco is I go out. A present verb with a time word in the future means a plan: I’m going out tonight.',
         },
       },
-      { say: 'If you are not sure of your plans, say Dipende, it depends, or Non lo so ancora, I don’t know yet. Italians often keep plans loose until the day.' },
+      { say: 'If you are not sure of your plans, say Dipende, it depends, or Non lo so ancora, I don’t know yet. Plans can stay loose until the day, and that is normal.' },
       {
         say: 'Here is a small trap with days. Sabato with no article is this coming Saturday. Il sabato with il is every Saturday, a habit.',
         board: {
@@ -536,7 +535,7 @@ export const LESSONS = [
         },
       },
       { say: 'Your birthday is a date too: Quando è il tuo compleanno? Il mio compleanno è il nove luglio. When you hear a birthday, say Auguri!, best wishes.' },
-      { say: 'Two Italian holidays use the date as their name: il due giugno is the Republic Day, and Ferragosto is on il quindici agosto, in the middle of summer.' },
+      { say: 'Two Italian holidays to know: il due giugno is Republic Day, and Ferragosto, on il quindici agosto, is the midsummer holiday.' },
       { speak: { text: 'Oggi è il dodici ottobre.', say: 'OHD-jee EH eel DOH-dee-chee oht-TOH-breh', means: 'Today is the twelfth of October.' } },
       {
         solve: {
@@ -603,8 +602,8 @@ export const LESSONS = [
       {
         listen: {
           text: 'Domani sera esco con Marco.',
-          ask: 'What are her plans?',
-          replies: ['Tomorrow evening she’s going out with Marco', 'Tomorrow morning she’s working with Marco', 'Last night she went out with Marco'],
+          ask: 'What is the speaker’s plan?',
+          replies: ['Going out with Marco tomorrow evening', 'Working with Marco tomorrow morning', 'Going out with Marco, as happened last night'],
           right: 0,
           why: 'Domani sera is tomorrow evening and esco is I go out. The present verb with a future time word is a plan.',
         },
@@ -682,7 +681,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Voglio imparare l’italiano.', say: 'VOH-lyoh eem-pah-RAH-reh lee-tah-LYAH-noh', means: 'I want to learn Italian.' } },
-      { say: 'With Lei, volere becomes vuole: Che cosa vuole? What would you like? It sounds direct in English, but in Italian it is a normal, polite question.' },
+      { say: 'With Lei it is vuole, but Che cosa vuole? sounds blunt. A waiter asks Che cosa prende? (What will you have?) or Che cosa desidera?' },
       { say: 'Notice the second verb stays in the infinitive: voglio imparare. There is no word for to in between. Never say voglio di imparare.' },
       { speak: { text: 'Non voglio lavorare oggi.', say: 'nohn VOH-lyoh lah-voh-RAH-reh OHD-jee', means: 'I don’t want to work today.' } },
       { say: 'A careful note. Voglio is direct. At a bar or a shop soften it with vorrei, I would like, which you know. Voglio is for friends and strong wishes.' },
@@ -766,7 +765,7 @@ export const LESSONS = [
           intro: 'Come to the espresso bar. You want a coffee, and Beppe has a rule for you. Use all three verbs.',
           steps: [
             { do: 'Say what you want', see: 'You say: “Voglio un caffè.” Beppe nods kindly: “Meglio: vorrei un caffè, per favore.” (Better.) Italians soften a want with vorrei.' },
-            { do: 'Ask if you can pay first', see: 'You ask: “Posso pagare alla cassa?” Beppe: “Certo! Prima si paga alla cassa, poi porta lo scontrino qui.” (First you pay at the register, then bring the receipt here.)' },
+            { do: 'Ask if you can pay first', see: 'You ask: “Posso pagare alla cassa?” Beppe: “Certo! Qui prima si paga alla cassa, poi porta lo scontrino al banco.” (Here you pay at the register first, then bring the receipt to the counter.)' },
             {
               do: 'Understand the rule',
               ask: 'Beppe says: “Senza scontrino non posso fare il caffè.” What can’t he do without a receipt?',
@@ -883,7 +882,7 @@ export const EXAM = [
   },
   {
     ask: 'How do you say “May 1” in Italian?',
-    replies: ['il uno maggio', 'il primo maggio', 'il primo di Maggio', 'l’uno maggio'],
+    replies: ['il uno maggio', 'il primo maggio', 'il maggio uno', 'l’uno maggio'],
     right: 1,
     why: 'The first of the month is the one date that is not a plain number: il primo maggio. Months take no capital letter in Italian.',
   },

@@ -136,7 +136,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Pore space of a field soil',
-          prompt: 'You pack a 100 cm³ core of dry field soil and it weighs 130 g, so its bulk density is 1.30 g/cm³. Particle density is 2.65 g/cm³. What percent of the volume is pore space?',
+          prompt: 'You take a 100 cm³ core of dry field soil and it weighs 130 g, so its bulk density is 1.30 g/cm³. Particle density is 2.65 g/cm³. What percent of the volume is pore space?',
           answer: 51,
           tolerance: 0.6,
           unit: '%',
@@ -269,8 +269,9 @@ export const LESSONS = [
           title: 'The feel test',
           lines: [
             'Won’t hold a ball, gritty: sand',
-            'Ball but no ribbon, or a very short one: sandy loam or loam',
-            'Ribbon about 1 to 2 inches, feels smooth: silt loam or loam',
+            'Holds a ball, no ribbon or a very short one: sandy loam',
+            'Ribbon under 1 inch: loam, or silt loam if it feels smooth',
+            'Ribbon 1 to 2 inches: clay loam',
             'Ribbon over 2 inches, sticky and shiny: clay',
           ],
         },
@@ -427,7 +428,7 @@ export const LESSONS = [
         lab: {
           title: 'Testing soil pH',
           at: 0,
-          intro: 'Come over to the demonstration table. We are going to test three soils from three fields with a pH meter, and check one for lime.',
+          intro: 'Come over to the demonstration table. We are going to test soil from two fields with a pH meter, and check one for lime.',
           steps: [
             {
               do: 'Mix soil 1:1 with distilled water',
@@ -639,7 +640,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: how could a farmer avoid compacting a field in a wet spring?',
-          after: 'Compaction can take years to repair, and the fix is not plowing it deeper. It is prevention: stay off wet soil.',
+          after: 'Compaction can take years to repair, and deep tillage is costly and often short-lived. Prevention is best: stay off wet soil.',
         },
       },
       {

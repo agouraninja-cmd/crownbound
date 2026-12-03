@@ -64,11 +64,11 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is a rule that surprises visitors. On regional trains, a paper ticket must be stamped in a small machine on the platform before you board.',
+        say: 'Here is a rule that surprises visitors. On regional trains, a paper ticket with no date and time printed on it must be stamped in a small machine on the platform.',
         board: {
           title: 'Convalidare il biglietto',
           lines: [
-            'Regional paper ticket: stamp it before you board',
+            'Open regional paper ticket: stamp it before you board',
             'convalidare = to validate · la convalida = the stamp',
             'No stamp: a fine, la multa',
             'Fast-train and app tickets name a train and a seat:',
@@ -76,7 +76,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So the sentence you need is: Devo convalidare il biglietto. You know devo from last class. And if you are unsure, ask: Posso convalidare qui?' },
+      { say: 'So the sentence you need is: Devo convalidare il biglietto. You know devo from last class. If you cannot find the machine, ask: Dove posso convalidare?' },
       {
         say: 'Now the big board with departures. Partenze are departures, arrivi are arrivals. Times are on the 24-hour clock, as you learned in ITAL 102.',
         board: {

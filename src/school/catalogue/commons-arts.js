@@ -107,7 +107,7 @@ export const ROOMS = {
   },
   // ——— the Great Theater ———
   barzegar: {
-    name: 'the Art Studio', hall: 'theater', floor: 0, lab: 'studio',
+    name: 'the Art Studio', hall: 'theater', floor: 1, lab: 'studio',
     labNote: 'Easels in a circle under a skylight, a model’s stand with a draped chair, a pigment cabinet, a potter’s wheel and a kiln; a model sits for drawing, a technician tends the kiln.',
     stations: ['the demonstration table', 'the model’s stand', 'the kiln'],
     teacher: { name: 'Professor Nilufar Barzegar', short: 'Professor Barzegar', woman: true, subject: 'Visual Arts',
@@ -128,7 +128,7 @@ export const ROOMS = {
     ],
   },
   fairbrother: {
-    name: 'the Music Room', hall: 'theater', floor: 0, lab: 'music',
+    name: 'the Music Room', hall: 'theater', floor: 1, lab: 'music',
     labNote: 'A grand piano with its lid open to show the strings, a tuning fork stand, a corner of hand drums and a rack of student instruments; an accompanist is at the piano.',
     stations: ['the demonstration table', 'the piano', 'the drum corner'],
     teacher: { name: 'Professor Callum Fairbrother', short: 'Professor Fairbrother', woman: false, subject: 'Music',

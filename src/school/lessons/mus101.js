@@ -258,7 +258,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each note has a rest of the same length: a silence you count but do not play. A rest is music too. Skipping it is the most common rhythm mistake.' },
+      { say: 'Each note has a rest of the same length: a silence you count but do not play. A rest is music too. Skipping one is a very common rhythm mistake.' },
       {
         say: 'Bar lines slice music into measures. The time signature says what a measure holds: top, beats a measure; bottom, which note is the beat.',
         board: {
@@ -516,11 +516,11 @@ export const LESSONS = [
             },
             {
               do: 'Play G major from G up to G, with the black key F♯',
-              see: 'It sounds the same kind of bright. With a white F it sounded wrong: the top note pulled the wrong way. The F♯ lifts it a half step to a leading tone.',
+              see: 'Bright, like C major. The F♯ is a half step under the top G, a leading tone that pulls up to it. A plain F there would sound wrong for this scale.',
             },
             {
               do: 'Play A minor, white keys from A up to A',
-              see: 'Same keys as C major, but starting lower. The mood turns darker and a little sad. The home note is now A.',
+              see: 'Same keys as C major, but starting on A. The mood turns darker and a little sad. The home note is now A.',
             },
             {
               do: 'Name which note is home in A minor',
@@ -641,9 +641,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Fourths, fifths and octaves are perfect and sound stable. Seconds, thirds, sixths and sevenths are major, or minor, a half step narrower.' },
+      { say: 'Fourths, fifths and octaves are called perfect. Seconds, thirds, sixths and sevenths come in two sizes: major, or minor, a half step narrower.' },
       { say: 'Quick example: G up to B is four half steps, a major third, and B up to D is three, a minor third. So G, B, D is G major. Same recipe, any root.' },
-      { say: 'Hear the tritone, six half steps, exactly halfway round the octave. It is the restless sound in a siren, and in blues it adds bite.' },
+      { say: 'The tritone is six half steps, exactly halfway round the octave. It sounds restless, and is an augmented fourth or diminished fifth. Blues uses it.' },
       {
         check: {
           ask: 'C up to E♭: it is a third by letters. How many half steps, and so what quality?',
@@ -684,7 +684,7 @@ export const LESSONS = [
         board: {
           title: 'Chord symbols',
           lines: [
-            'C  or  Cmaj: C major (C E G)',
+            'C: C major (C E G)',
             'Cm  or  C-: C minor (C E♭ G)',
             'C°  or  Cdim: C diminished',
             'C+  or  Caug: C augmented',
@@ -805,7 +805,7 @@ export const EXAM = [
     why: 'A dotted quarter is 1.5 beats and an eighth is 0.5. Tied together: 2 beats.',
   },
   {
-    ask: 'Which sets of notes spells the G major scale?',
+    ask: 'Which set of notes spells the G major scale?',
     replies: ['G A B C D E F G', 'G A B♭ C D E♭ F G', 'G A B C D E F♯ G', 'G A♭ B C D E F G'],
     right: 2,
     why: 'W W H W W W H from G needs F♯ as the seventh note: G A B C D E F♯ G. G major has exactly one sharp.',
@@ -818,8 +818,8 @@ export const EXAM = [
   },
   {
     ask: 'C up to A is a sixth by letters. In half steps it is 9. What interval is that?',
-    replies: ['Major sixth', 'Minor sixth', 'Perfect sixth', 'Minor seventh'],
-    right: 0,
+    replies: ['Minor sixth', 'Major sixth', 'Perfect sixth', 'Minor seventh'],
+    right: 1,
     why: 'Nine half steps above the root is a major sixth. Minor sixth would be 8, and a minor seventh 10. Sixths are never perfect.',
   },
   {

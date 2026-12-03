@@ -264,17 +264,11 @@ function wayToPeak(there, here) {
 const finishedOf = (book, ids) => ids.filter((id) => finishedClass(book, id));
 
 // The class he should go to next: the first of everything he has taken on that
-// he has not finished. A doctorate's degree attested on his word is done already
-// (its general education with it): only what his own major here — a different
-// one — and his minor still ask of him is left. (Attested in his own major, the
-// Graduate College is next, as she told him when he began.)
+// he has not finished (planOf leaves out a doctorate's degree attested on his
+// word — attested in his own major, the Graduate College is next, as she told
+// him when he began).
 function nextClassOf(book) {
-  const field = majorById(book?.phd?.field)?.id ?? null;
-  const major = majorById(book?.major)?.id ?? null;
-  const attested = book?.phd?.attested && field ? new Set(programOf(field)) : null;
-  const still = new Set([...(major && major !== field ? programOf(major) : []), ...minorOf(book?.minor)]);
-  const plan = planOf(book).filter((id) => !attested?.has(id) || still.has(id));
-  return plan.find((id) => classById(id) && !finishedClass(book, id)) ?? null;
+  return planOf(book).find((id) => classById(id) && !finishedClass(book, id)) ?? null;
 }
 
 // point him at a class's hall

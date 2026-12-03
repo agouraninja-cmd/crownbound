@@ -90,7 +90,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Ça fait combien, s’il vous plaît ?', say: 'sah feh kohN-byaN, seel voo pleh', means: 'How much is that, please?' } },
       {
-        say: 'To say a price, say the euros, then the centimes. No need for the word centimes. A comma on the page is just the word euro.',
+        say: 'To say a price, say the euros, then the centimes. No need for the word centimes. The comma on the page is spoken as the word euro.',
         board: {
           title: 'Saying prices',
           lines: [
@@ -114,7 +114,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Past 100 you only need a few words. Cent is a hundred, mille is a thousand. Only cent has a small trick with s.',
+        say: 'Past 100 you only need a few words. Cent is a hundred, mille is a thousand. Cent has a small trick with s.',
         board: {
           title: 'Big numbers',
           lines: [
@@ -127,14 +127,14 @@ export const LESSONS = [
         },
       },
       { say: 'Read a long number in chunks, left to right. 1 250 is mille deux cent cinquante: a thousand, two hundred, fifty. No need to translate it first.' },
-      { say: 'The trick: cents takes an s when it is multiplied and nothing follows it. Another number after it, and the s goes. Mille never has an s.' },
+      { say: 'The trick: cents takes an s when it is multiplied and no other number follows it. If another number follows, the s goes. Mille never has an s.' },
       { speak: { text: 'Deux cents grammes de fromage, s’il vous plaît.', say: 'duh sahN grahm duh froh-mahzh, seel voo pleh', means: 'Two hundred grams of cheese, please.' } },
       {
         check: {
           ask: 'Which one says 250 grams correctly?',
           replies: ['deux cent cinquante grammes', 'deux cents cinquante grammes', 'deux cents grammes cinquante'],
           right: 0,
-          why: 'Another number follows cent, so there is no s: deux cent cinquante. With nothing after it, it would be deux cents grammes.',
+          why: 'Another number follows cent, so there is no s: deux cent cinquante. With no number after it, it would be deux cents grammes (200 g).',
         },
       },
       {
@@ -158,7 +158,7 @@ export const LESSONS = [
               right: 2,
               why: 'Two at 1,50 € is 3,00 €. Add 1,20 € and you have 4,20 €: quatre euros vingt.',
             },
-            { do: 'Pay with a five-euro note', see: 'You say “Voilà.” She counts back: “Et quatre-vingts centimes.” Eighty centimes in change. Quatre-vingts keeps its s because nothing follows it but the noun.' },
+            { do: 'Pay with a five-euro note', see: 'You say “Voilà.” She counts back: “Et quatre-vingts centimes.” Eighty centimes in change. Quatre-vingts keeps its s because no other number follows it.' },
             { do: 'Say thank you and goodbye', see: 'You: “Merci, madame. Au revoir !” She: “Merci, bonne journée !” Walking out with a goodbye matters as much as walking in with a hello.' },
           ],
           record: 'Write your own bakery order for four items in French, with the total you expect to hear.',
@@ -166,12 +166,12 @@ export const LESSONS = [
         },
       },
       { say: 'Last piece: closing the deal. The baker may ask if that is everything, and then how you will pay. Here is what you will hear and say.' },
-      { say: 'Ce sera tout ? means will that be all. Answer oui, c’est tout. To pay, ask vous prenez la carte ? and say je paie par carte, or en espèces for cash.' },
+      { say: 'Ce sera tout ? is will that be all. Answer oui, c’est tout. To pay: vous prenez la carte ? (do you take cards?), then je paie par carte or en espèces.' },
       { say: 'Say the lines aloud. The bakery runs on a few sentences, and the first time you say them smoothly is a good day.' },
       { phrase: { text: 'Ce sera tout ?', say: 'suh suh-rah too', means: 'Will that be all?' } },
       { speak: { text: 'Oui, c’est tout, merci.', say: 'wee, seh too, mehr-see', means: 'Yes, that’s all, thank you.' } },
       { translate: { ask: 'Write in French: Two croissants, please.', accept: ['deux croissants, s’il vous plaît', 'deux croissants s’il vous plaît', 'deux croissants', 'je voudrais deux croissants', 'je voudrais deux croissants, s’il vous plaît'], hint: 'Deux …, s’il vous plaît. Add the plural s.' } },
-      { translate: { ask: 'Write in French, in words: 3,50 €', accept: ['trois euros cinquante'], hint: 'trois … cinquante' } },
+      { translate: { ask: 'Write in French, in words: 3,50 €', accept: ['trois euros cinquante', 'trois euros cinquante centimes', 'trois euros et cinquante centimes'], hint: 'trois … cinquante' } },
       { note: { prompt: 'In your own words: say 2,40 € and 350 g in French, and explain when cent takes an s.', example: 'Deux euros quarante. Trois cent cinquante grammes: no s, because cinquante follows.' } },
       { pause: 'Des questions ? Any questions about prices or the big numbers? Ask me — hold V to talk, or type it.' },
     ],
@@ -187,7 +187,7 @@ export const LESSONS = [
       { term: 'un euro', means: 'one euro', say: 'uhN nuh-roh' },
       { term: 'un kilo de', means: 'a kilo of', say: 'uhN kee-loh duh' },
       { term: 'une tranche de', means: 'a slice of', say: 'ewn trahNsh duh' },
-      { term: 'une bouteille de', means: 'a bottle of', say: 'ewn boo-tay duh' },
+      { term: 'une bouteille de', means: 'a bottle of', say: 'ewn boo-tehy duh' },
       { term: 'cent', means: 'a hundred', say: 'sahN' },
       { term: 'mille', means: 'a thousand', say: 'meel' },
       { term: 'un million', means: 'a million', say: 'uhN mee-lyohN' },
@@ -253,7 +253,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say it with the melt. Au is one sound, oh. Je vais au marché: zhuh vay oh mahr-shay, with no sound between vais and au.' },
+      { say: 'Say it with the melt. Au is one sound, oh. Je vais au marché: zhuh vay oh mahr-shay, usually with no sound between vais and au.' },
       { speak: { text: 'Je vais au marché.', say: 'zhuh vay oh mahr-shay', means: 'I’m going to the market.' } },
       {
         say: 'To place one thing near another, use these little words. The ones ending in de melt too: de plus le is du.',
@@ -336,7 +336,7 @@ export const LESSONS = [
               right: 1,
               why: 'Excusez-moi plus où est… plus s’il vous plaît. Pharmacie alone sounds abrupt, and je vais la pharmacie is not a question.',
             },
-            { do: 'Follow: “C’est à côté de la boulangerie.”', see: 'You find the pharmacy, with its green cross, right next to the bakery. Madame Odile waves from her counter: yes, she is neighbors with the pharmacist.' },
+            { do: 'Follow: “C’est à côté de la boulangerie.”', see: 'You find the pharmacy, with its green cross, right next to the bakery. Madame Odile waves from her counter: yes, she is the pharmacist’s neighbor.' },
           ],
           record: 'Write directions in French from your front door to the nearest shop, using tout droit, tournez, and one place word.',
           after: 'Good. That is the same skill as giving directions in any language: a start, a turn, a landmark.',
@@ -477,7 +477,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'For the question, ask quelle est la date ? or, more casually, on est le combien ? The answer is the same: c’est le vingt-deux avril.' },
+      { say: 'To ask the date: quelle est la date ? or, casually, on est le combien ? (on is an everyday we). Answer: c’est le vingt-deux avril.' },
       { phrase: { text: 'Aujourd’hui, c’est le vingt-deux avril.', say: 'oh-zhoor-dwee, seh luh vaN-duh ah-vreel', means: 'Today is April 22.' } },
       { speak: { text: 'C’est le premier mai.', say: 'seh luh pruh-myay meh', means: 'It’s May 1.' } },
       {
@@ -541,7 +541,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in French: I’m going to eat tonight.', accept: ['je vais manger ce soir', 'ce soir, je vais manger', 'ce soir je vais manger'], hint: 'Je … manger ce soir.' } },
-      { translate: { ask: 'Write in French: It’s July 14.', accept: ['c’est le quatorze juillet', 'c’est le 14 juillet', 'nous sommes le quatorze juillet', 'on est le quatorze juillet'], hint: 'C’est le … juillet.' } },
+      { translate: { ask: 'Write in French: It’s July 14.', accept: ['c’est le quatorze juillet', 'c’est le 14 juillet', 'nous sommes le quatorze juillet', 'nous sommes le 14 juillet', 'on est le quatorze juillet', 'on est le 14 juillet', 'le quatorze juillet', 'le 14 juillet'], hint: 'C’est le … juillet.' } },
       { note: { prompt: 'In your own words: how do you build the near future, and how do you write today’s date in French?', example: 'Aller + infinitive: je vais manger. Date: c’est le + number + month, no capital.' } },
       { pause: 'Des questions ? Any questions about plans, dates or invitations? Ask me — hold V to talk, or type it.' },
     ],
@@ -597,7 +597,7 @@ export const LESSONS = [
       },
       { say: 'All three are irregular, and all three follow the same pattern. Learn one and the others are easy. Start with vouloir.' },
       {
-        say: 'Here is vouloir. Notice that the three singular forms sound alike: veux, veux, veut. Only the nous and vous forms sound different.',
+        say: 'Here is vouloir. Notice that the three singular forms sound alike: veux, veux, veut. The plural forms sound different from them.',
         board: {
           title: 'vouloir — to want',
           lines: [
@@ -611,7 +611,7 @@ export const LESSONS = [
       { phrase: { text: 'Nous voulons un café.', say: 'noo voo-lohN zuhN kah-fay', means: 'We want a coffee.' } },
       { say: 'Careful with tone. Je veux sounds blunt, like a demand. In a shop, use je voudrais, which you know. It is the polite form of vouloir.' },
       {
-        say: 'Next, pouvoir. It means can, may and be able to. It follows the same pattern. Look at the pair peux and peut.',
+        say: 'Next, pouvoir. It means can, may and be able to. It follows the same pattern: peux, peux, peut, all said puh.',
         board: {
           title: 'pouvoir — can, may',
           lines: [
@@ -621,11 +621,10 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Je veux bien, merci.', say: 'zhuh vuh byaN, mehr-see', means: 'Yes, gladly, thank you.' } },
-      { phrase: { text: 'Je peux payer par carte ?', say: 'zhuh puh pay-ay pahr kahrt', means: 'Can I pay by card?' } },
+      { phrase: { text: 'Je peux payer par carte ?', say: 'zhuh puh pay-yay pahr kahrt', means: 'Can I pay by card?' } },
       { speak: { text: 'Pouvez-vous répéter, s’il vous plaît ?', say: 'poo-vay-voo ray-pay-tay, seel voo pleh', means: 'Can you repeat that, please?' } },
       {
-        say: 'And devoir: must, have to. The doubled s and v show up the same way. Dois, dois, doit in the singular.',
+        say: 'And devoir: must, have to. Same pattern again: dois, dois, doit in the singular, all said dwah.',
         board: {
           title: 'devoir — must, have to',
           lines: [
@@ -673,6 +672,7 @@ export const LESSONS = [
       {
         say: 'Another small word: je veux bien. Despite the veux, it is not a demand. It means gladly, or sure. A friendly yes to an offer.',
       },
+      { phrase: { text: 'Je veux bien, merci.', say: 'zhuh vuh byaN, mehr-see', means: 'Yes, gladly, thank you.' } },
       {
         lab: {
           title: 'A bakery visit with can and want',
@@ -713,7 +713,7 @@ export const LESSONS = [
           after: 'Three verbs, one pattern. With these you can ask, offer, accept and refuse, which is most of what a day needs.',
         },
       },
-      { translate: { ask: 'Write in French: I can’t come tomorrow.', accept: ['je ne peux pas venir demain', 'demain, je ne peux pas venir', 'demain je ne peux pas venir'], hint: 'Je ne … pas venir demain.' } },
+      { translate: { ask: 'Write in French: I can’t come tomorrow.', accept: ['je ne peux pas venir demain', 'demain, je ne peux pas venir', 'demain je ne peux pas venir', 'je peux pas venir demain'], hint: 'Je ne … pas venir demain.' } },
       { translate: { ask: 'Write in French: We have to leave.', accept: ['nous devons partir', 'on doit partir'], hint: 'Nous … partir.' } },
       {
         listen: {
@@ -788,16 +788,16 @@ export const EXAM = [
     why: 'À plus le becomes au: je vais au parc. À le is never written, and parc is masculine, so à la is wrong too.',
   },
   {
-    ask: 'The bank is “en face de la poste.” Where is it?',
-    replies: ['Next to the post office', 'Behind the post office', 'Across from the post office', 'Far from the post office'],
+    ask: 'At the bakery you want to ask how much you owe. Which sentence is right?',
+    replies: ['Je vous veux combien ?', 'Je vous peux combien ?', 'Je vous dois combien ?', 'Je vous voudrais combien ?'],
     right: 2,
-    why: 'En face de means facing, across from. Next to is à côté de, behind is derrière and far is loin de.',
+    why: 'Devoir with an amount means to owe: Je vous dois combien ? Vouloir and pouvoir cannot take combien this way, and je voudrais needs a thing to ask for.',
   },
   {
-    ask: 'Which sentence means “Tonight I’m going to eat out”?',
-    replies: ['Ce soir, je vais manger dehors.', 'Ce soir, je mange vais dehors.', 'Ce soir, je vais mangé dehors.', 'Ce soir, je manger dehors.'],
+    ask: 'Which sentence means “Tonight I’m going to work”?',
+    replies: ['Ce soir, je vais travailler.', 'Ce soir, je travaille vais.', 'Ce soir, je vais travaillé.', 'Ce soir, je travailler.'],
     right: 0,
-    why: 'Je vais plus the infinitive manger. Mangé and the other word orders break the rule: aller changes, the second verb stays infinitive.',
+    why: 'Je vais plus the infinitive travailler. Travaillé is a past form, and the other versions break the rule: aller changes, the second verb stays infinitive.',
   },
   {
     ask: 'How do you say “May 1” in French?',

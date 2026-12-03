@@ -105,7 +105,7 @@ export const LESSONS = [
               ask: '“Don’t you agree our friendly staff gives excellent service?” What is the flaw?',
               replies: ['It is leading: it pushes the answer', 'It is vague', 'It is double-barreled'],
               right: 0,
-              why: '“Don’t you agree” and “excellent” tell the person what to say. Most people go along, so the result flatters you and teaches you nothing.',
+              why: '“Don’t you agree” and “excellent” tell the person what to say. Many people go along, so the result flatters you and teaches you nothing.',
             },
             {
               do: 'Read card 2',
@@ -176,7 +176,7 @@ export const LESSONS = [
           starter: '',
           tests: [
             { name: 'Two questions', count: '\\?', min: 2, max: 2 },
-            { name: 'One asks about taste', uses: '\\b(taste|flavor)\\w*', flags: 'i' },
+            { name: 'One asks about taste', uses: '\\btast(e|es|ing|y)\\b', flags: 'i' },
             { name: 'One asks about price', uses: '\\b(price|cost|prices)\\b', flags: 'i' },
             { name: 'No pushing words', lacks: 'delicious|great|don.t you|wouldn.t you|agree|excellent', flags: 'i' },
             { name: 'Between 12 and 50 words', words: [12, 50] },
@@ -344,7 +344,7 @@ export const LESSONS = [
               ask: 'What risk is now showing in the room?',
               replies: ['The sample is too small to count', 'One loud voice is steering the group', 'The questions are too hypothetical'],
               right: 1,
-              why: 'Tom spoke first and strongly, and others are nodding along. In a group, a dominant voice can silence different views, which is called groupthink.',
+              why: 'Tom spoke first and strongly, and others are nodding along. In a group, a dominant voice can silence different views and pull everyone to one opinion, a risk called groupthink.',
             },
             {
               do: 'Bring in the quiet voice',
@@ -552,7 +552,7 @@ export const LESSONS = [
             'Both are equally popular, exactly',
           ],
           right: 2,
-          why: 'A 4-point gap is smaller than the ±4.9 margin, so chance alone could explain it. To call a winner you need a bigger gap or a bigger sample.',
+          why: 'A 4-point gap is inside the ±4.9 margin, so chance could explain it. Call a winner only with a bigger sample or a gap well past the margin, roughly twice it.',
         },
       },
       {
@@ -590,7 +590,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find a news poll and check its margin of error',
-      how: 'Find a recent poll (a news site, a Gallup or Pew report) that gives its sample size and margin of error. Write down both. Check the margin with 98 ÷ √n (it should be near). Then write one sentence on whether any gap the poll reports between two groups is bigger than the margin, and what the poll’s sampling method was.',
+      how: 'Find a recent poll (a news site, a Gallup or Pew report) that gives its sample size and margin of error. Write down both. Check the margin with 98 ÷ √n (it should be near, often a little below the poll’s own). Then write one sentence on whether any gap the poll reports between two groups is bigger than the margin, and what the poll’s sampling method was.',
       link: 'https://www.pewresearch.org/',
     },
   },
@@ -624,8 +624,8 @@ export const LESSONS = [
           title: 'Four steps up',
           lines: [
             'Data: 41 of 100 lapsed customers cite late delivery',
-            'Finding: late delivery is the top reason customers leave',
-            'Insight: price is not what is driving them away',
+            'Finding: late delivery is the top reason they gave for leaving',
+            'Insight: price is not the main thing driving them away',
             'Recommendation: fix delivery windows before cutting price',
           ],
         },
@@ -725,7 +725,7 @@ export const LESSONS = [
           ask: 'Which opening line is best for a one-page report?',
           replies: [
             'This study surveyed 100 people in March using an online panel.',
-            'We recommend fixing delivery first, because late delivery drove 41% of cancellations.',
+            'We recommend fixing delivery first, because 41% of lapsed customers cited late delivery.',
             'Results are below.',
             'There are many interesting findings.',
           ],

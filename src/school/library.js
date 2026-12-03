@@ -124,6 +124,7 @@ const LEVEL_NAME = { basic: 'Basic', intermediate: 'Intermediate', advanced: 'Ad
 export async function openShelf(shelfId, { lesson = null } = {}) {
   if (shelfId === 'further') return openFurther();
   if (String(shelfId).startsWith('campus:')) return openCampusShelf(String(shelfId).slice(7));
+  if (String(shelfId).startsWith('hall:')) return openCampusShelf(HALLS[String(shelfId).slice(5)]?.campus, String(shelfId).slice(5));
   const book = await loadBook(shelfId);
   if (!book) return undefined;
   return new Promise((resolve) => {
@@ -304,20 +305,22 @@ export async function openShelf(shelfId, { lesson = null } = {}) {
 // The bookcase in a peak's hall (spot shelf 'campus:<id>'): every class taught
 // on that peak, by hall and room, a book each. A book is fetched only when it
 // is taken down (loadBook); closed, the bookcase is shown again where he was.
-async function openCampusShelf(campus) {
+// A shelf in the Commons' library is one hall's (spot shelf 'hall:<id>'): the same
+// sheet, with only that hall's books on it.
+async function openCampusShelf(campus, hall = null) {
   if (!CAMPUSES[campus]) return undefined;
   let last = null;
   for (;;) {
-    const pick = await campusShelfSheet(campus, last);
+    const pick = await campusShelfSheet(campus, last, hall);
     if (!pick) return undefined;
     last = pick;
     await openShelf(pick);
   }
 }
 
-export function campusShelfHtml(campus, book = school()) {
+export function campusShelfHtml(campus, book = school(), hall = null) {
   const plan = new Set(planOf(book ?? {}));
-  const halls = hallsOfCampus(campus);
+  const halls = hallsOfCampus(campus).filter((h) => !hall || h === hall);
   const all = classesOfCampus(campus);
   return halls
     .map((h) => {
@@ -345,19 +348,21 @@ export function campusShelfHtml(campus, book = school()) {
     .join('');
 }
 
-function campusShelfSheet(campus, last) {
+function campusShelfSheet(campus, last, hall = null) {
   const C = CAMPUSES[campus];
-  const count = classesOfCampus(campus).length;
+  const H = hall ? HALLS[hall] : null;
+  const count = classesOfCampus(campus).filter((c) => !hall || ROOMS[c.room]?.hall === hall).length;
+  const hallName = H ? String(H.name ?? hall).replace(/^the /, 'The ') : '';
   return new Promise((resolve) => {
     const root = mountSheet(
       `<header class="lib-head">
-         <div class="lib-kicker">The bookcase of ${esc(C.name)}</div>
-         <h2>${esc(C.college ?? C.plain ?? C.name)}</h2>
-         <p class="sc-sub">${count} books, one a class taught here, made from the class’s own lessons. Take one down to read it.</p>
+         <div class="lib-kicker">${H ? `The shelves of ${esc(H.name ?? hall)}` : `The bookcase of ${esc(C.name)}`}</div>
+         <h2>${esc(H ? (H.subject ?? hallName) : (C.college ?? C.plain ?? C.name))}</h2>
+         <p class="sc-sub">${count} book${count === 1 ? '' : 's'}, one a class taught ${H ? 'in that hall' : 'here'}, made from the class’s own lessons. Take one down to read it.</p>
        </header>
-       <div class="sc-body lib-page">${campusShelfHtml(campus) || '<p class="lib-hint">No classes are taught here yet.</p>'}</div>
-       <div class="sc-foot"><span class="sc-left">Books for classes on another peak stand in that peak’s bookcase.</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
-      { cls: 'lib-further', label: `The bookcase of ${C.name}` }
+       <div class="sc-body lib-page">${campusShelfHtml(campus, school(), hall) || '<p class="lib-hint">No classes are taught here yet.</p>'}</div>
+       <div class="sc-foot"><span class="sc-left">${H ? 'The other halls have shelves of their own in this library.' : 'Books for classes on another peak stand in that peak’s bookcase.'}</span><button class="sc-btn primary" data-act="close">Close</button></div>`,
+      { cls: 'lib-further', label: H ? `The shelves of ${H.name ?? hall}` : `The bookcase of ${C.name}` }
     );
     let cleanup = null;
     const done = (pick) => {

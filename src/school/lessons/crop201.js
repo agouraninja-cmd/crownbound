@@ -93,7 +93,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the first ear: silks just out',
-              see: 'Long, moist, pale silks hang from the husk tip. Peeled back, the ear is small, and the kernels are tiny white blisters, hardly there.',
+              see: 'Long, moist, pale silks hang from the husk tip. Peeled back, the ear is small, with only tiny pale beads where the kernels will be.',
             },
             {
               do: 'Squeeze a kernel on the milk-stage ear',
@@ -197,13 +197,14 @@ export const LESSONS = [
       },
       { say: 'Why not plant earlier? Cold wet soil rots seed, and frost can kill a seedling. Why not later? Each week past the window tends to cost yield.' },
       { say: 'Late planting costs yield because the crop has less season. It silks in the hottest weather and can meet a fall frost before it matures.' },
+      { say: 'Wheat has a trap at both ends. Sown too early it grows big and feeds disease and the Hessian fly. Sown too late it cannot tiller before winter.' },
       {
         say: 'Farmers also measure warmth in growing degree days, GDD. A crop does not grow by days, it grows by heat added up.',
         board: {
           title: 'Growing degree days (corn)',
           lines: [
             'GDD = (Tmax + Tmin) ÷ 2 − 50',
-            'Cap Tmax at 86°F. Raise Tmin to 50°F if it is lower.',
+            'Cap Tmax at 86°F. Raise any Tmax or Tmin under 50°F to 50°F.',
             'Example: Tmax 80, Tmin 60 → 70 − 50 = 20 GDD',
             'Corn emerges after about 100 to 120 GDD',
             'A hybrid needs around 2,500 GDD from planting to maturity',
@@ -245,7 +246,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Wheat is the opposite. Sown too early it grows too big and invites disease and the Hessian fly. Sown too late it cannot tiller before winter.' },
       {
         check: {
           ask: 'Hail thins two fields to half their stand, one of corn and one of soybeans. Which is likely to recover better, and why?',
@@ -313,7 +313,7 @@ export const LESSONS = [
     ],
     recap: [
       'Plant corn and soybeans when soil is at least 50°F and warming, in much of the central U.S. late April to mid-May. Check your state.',
-      'GDD = (Tmax + Tmin) ÷ 2 − 50, with the high capped at 86°F and the low raised to 50°F.',
+      'GDD = (Tmax + Tmin) ÷ 2 − 50, with the high capped at 86°F and any reading under 50°F raised to 50°F.',
       'Seeds needed = target stand ÷ germination. Corn about 30,000 to 36,000, soybeans 120,000 to 140,000 per acre.',
       'Corn goes about 1.5 to 2 inches deep. Soybeans and wheat about 1 to 1.5 inches.',
     ],
@@ -371,7 +371,7 @@ export const LESSONS = [
       },
       { say: 'Residue differs too. Corn leaves heavy stalks that protect the soil. Soybean residue breaks down fast and leaves the ground bare to rain.' },
       { say: 'Corn after corn lets corn pests build up: rootworm, for example, lays eggs in cornfields. Rotate to soybeans and the larvae hatch with nothing to eat.' },
-      { say: 'Soybean roots carry nodules that fix nitrogen. Some stays in the residue, so corn after soybeans needs less fertilizer, often 30 to 40 pounds less.' },
+      { say: 'Soybean nodules fix nitrogen and some stays in the residue, so corn after soybeans needs less, often 30 to 40 lb. Your state sets the credit.' },
       {
         check: {
           ask: 'A field grew corn for five years and rootworm damage has risen each year. What is the best change?',
@@ -447,7 +447,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Nitrogen after soybeans',
-          prompt: 'A field of 80 acres of corn follows soybeans. The corn is advised 150 pounds of nitrogen per acre, minus a 40 pound per acre credit for the soybeans. How many pounds of nitrogen in total does the field need?',
+          prompt: 'In this example, a field of 80 acres of corn follows soybeans. The corn is advised 150 pounds of nitrogen per acre, minus a 40 pound per acre credit for the soybeans. How many pounds of nitrogen in total does the field need?',
           answer: 8800,
           unit: 'pounds',
           hints: [
@@ -485,7 +485,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Draw up a three-year rotation for a pretend 240-acre farm',
-      how: 'Split 240 acres into three fields of 80 acres. Write down which crop each field gets in years 1, 2 and 3 so every crop is grown every year. Then pick a cover crop for after soybeans, say why, and look up your state extension’s nitrogen credit for corn after soybeans.',
+      how: 'Split 240 acres into three fields of 80 acres. Write down which crop each field gets in years 1, 2 and 3 so every crop is grown every year. Then pick a cover crop for the field coming out of wheat, say why, and look up your state extension’s nitrogen credit for corn after soybeans.',
     },
   },
 
@@ -514,7 +514,7 @@ export const LESSONS = [
       },
       { say: 'A bushel is a measure of volume, but grain is sold by weight, so every crop has a standard weight per bushel at a standard moisture.' },
       {
-        say: 'Corn is 56 pounds at 15.5% moisture. Soybeans are 60 pounds at 13%. Wheat is 60 pounds at 13.5%. Sell wetter grain and you are paid for water.',
+        say: 'Corn is 56 pounds at 15.5% moisture. Soybeans are 60 pounds at 13%. Wheat is 60 pounds at 13.5%. Wetter grain gets docked for the water.',
         board: {
           title: 'Standard bushels',
           lines: [
@@ -534,7 +534,7 @@ export const LESSONS = [
             'In 1/1000 acre (17.4 ft of 30-in row), count:',
             'ears × kernel rows per ear × kernels per row',
             'Divide the total by 90 for bushels per acre',
-            '(90,000 kernels is a rule-of-thumb bushel)',
+            '(90,000 kernels a bushel; some guides use 85,000)',
             'Check several spots and average them',
           ],
         },
@@ -625,6 +625,7 @@ export const LESSONS = [
             'Bushels = cubic feet ÷ 1.244',
             '(or cubic feet × 0.8036)',
             'Depth is the grain depth, not the wall height',
+            'Grain heaped in a cone on top adds a little more',
           ],
         },
       },
@@ -731,8 +732,8 @@ export const EXAM = [
   },
   {
     ask: 'A bin is 20 feet across, and the grain is 10 feet deep. Volume is about 3,142 cubic feet. About how many bushels at 1.244 cubic feet per bushel?',
-    replies: ['About 253', 'About 2,526', 'About 3,908', 'About 31,420'],
+    replies: ['About 253', 'About 2,526', 'About 3,909', 'About 31,420'],
     right: 1,
-    why: '3,142 ÷ 1.244 = about 2,526 bushels. Always divide cubic feet by 1.244 to get bushels. Multiplying would give about 3,908, which is far too many.',
+    why: '3,142 ÷ 1.244 = about 2,526 bushels. Always divide cubic feet by 1.244 to get bushels. Multiplying would give about 3,909, which is far too many.',
   },
 ];

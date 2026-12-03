@@ -108,9 +108,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Four deals on the signing table',
+          title: 'Three deals on the signing table',
           at: 1,
-          intro: 'Come over to the signing table. Rosalind has four deals laid out. Her stamp proves who signed — you decide whether anything was formed.',
+          intro: 'Come over to the signing table. Rosalind has three deals laid out. Her stamp proves who signed — you decide whether anything was formed.',
           steps: [
             {
               do: 'Read the first text thread',
@@ -308,7 +308,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which oral deals need a writing?',
-          prompt: 'Six oral deals: (a) sell a guitar for $300; (b) promise to pay a friend’s $2,000 loan if he doesn’t; (c) a two-year consulting job starting next month; (d) buy a $750 couch; (e) a six-month job at $20 an hour; (f) sell a vacant lot. Assume nobody has started and no exception applies. How many need a writing to be enforced?',
+          prompt: 'Six oral deals: (a) sell a guitar for $300; (b) promise to pay a friend’s $2,000 loan if he doesn’t; (c) a two-year consulting job starting next month; (d) buy a $750 couch; (e) a six-month job at $20 an hour starting Monday; (f) sell a vacant lot. Assume nobody has started and no exception applies. How many need a writing to be enforced?',
           answer: 4,
           hints: [
             'Check each against MY LEGS. A $300 sale of goods is under $500, so (a) is out.',
@@ -572,7 +572,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First example, worked by me. A baker’s $1,200 cake order is cancelled. She resells the cake for $900. Damages: $1,200 minus $900 is $300.',
+        say: 'First example, worked by me. A baker’s $1,200 party-cake order is cancelled after baking. She resells the cakes for $900. Damages: $1,200 − $900 = $300.',
         board: {
           title: 'Worked: the baker',
           lines: [
@@ -614,7 +614,7 @@ export const LESSONS = [
           after: 'Had she refused a comparable job, a court could have cut her damages by what she could have earned.',
         },
       },
-      { say: 'Other losses count only if foreseeable when the contract was made. In Hadley v. Baxendale (England, 1854), a mill’s lost profits were not.' },
+      { say: 'Other losses, called consequential damages, count only if foreseeable when the contract was made. In Hadley v. Baxendale (England, 1854), a mill’s lost profits were not.' },
       {
         check: {
           ask: 'A seller delivers an oven late. The baker claims lost wedding-cake profits, but the seller was never told about wedding orders. Likely result?',

@@ -122,7 +122,7 @@ export const LESSONS = [
       },
       { say: 'A narrow therapeutic index means a small gap between a helpful dose and a harmful one. Those drugs get blood levels checked.' },
       { say: 'When things go wrong: a side effect is an expected, unwanted effect. An allergy is an immune reaction (hives, swelling). Toxicity is too much drug.' },
-      { say: 'Last idea: half-life, the time for the amount of a drug in the body to fall by half. After about four or five half-lives, it is nearly gone.' },
+      { say: 'Last idea: half-life, the time for the drug in the body to fall by half. After about five half-lives it is nearly gone, and regular doses level off.' },
       {
         solve: {
           title: 'How much drug is left?',
@@ -272,6 +272,7 @@ export const LESSONS = [
       { say: 'ACE inhibitors relax vessels and cut retained fluid. Watch for a dry cough, high potassium and rare face swelling. They are not for pregnancy.' },
       { say: 'Beta blockers slow the heart and lower pressure. Never stop one suddenly: the heart can race back. Use caution in asthma, as they can tighten airways.' },
       { say: 'Statins block the liver’s making of cholesterol; report muscle pain. Diuretics like furosemide flush salt and water, so potassium can fall.' },
+      { say: 'Calcium channel blockers, like amlodipine, relax vessels and slow the heart. Ankle swelling is a common side effect. Say it with the ending: -dipine.' },
       { say: 'Anticoagulants like warfarin and apixaban slow clotting. The danger is bleeding. Warfarin needs regular INR blood tests and has many interactions.' },
       {
         lab: {
@@ -345,7 +346,7 @@ export const LESSONS = [
     recap: [
       'Acetaminophen eases pain and fever and risks the liver. NSAIDs block COX and risk stomach and kidneys. Opioids slow breathing; naloxone reverses them.',
       'Name endings give the class: -pril ACE inhibitors, -olol beta blockers, -statin statins, -dipine calcium channel blockers.',
-      'Anticoagulants stop clotting and risk bleeding. Diuretics can lower potassium.',
+      'Calcium channel blockers relax vessels. Anticoagulants slow clotting and risk bleeding. Diuretics can lower potassium.',
       'Antibiotics treat bacteria, never viruses. Misuse breeds resistance, and allergies must be checked first.',
     ],
     words: [
@@ -625,8 +626,8 @@ export const LESSONS = [
               why: 'A sloppy “U” looks like a zero, which could turn 10 units into 100, a deadly error. “Units” is always written out in full.',
             },
             {
-              do: 'Give nothing yet, and document',
-              see: 'Odalys nods. You take the issues to the prescriber and pharmacist. Documentation is done after the dose is given, never before, so the record is true.',
+              do: 'Give nothing yet, and report the problems',
+              see: 'Odalys nods. You take the issues to the prescriber and the pharmacist. A dose is charted only after it is given, never before, so the record is true.',
             },
           ],
           record: 'In your own words: pick one of the three problems and say how a habit would have caught it.',
@@ -646,8 +647,9 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'High-alert drugs are not mistaken more often. They just do the most harm when they are. Insulin and opioids get an independent double check.' },
       {
-        say: 'High-alert drugs are not mistaken more often. They just do the most harm when they are. Insulin and opioids get an independent double check.',
+        say: 'Some abbreviations are unsafe because they get misread. The Joint Commission keeps a Do Not Use list. These are five of its items.',
         board: {
           title: 'Do not use (Joint Commission list)',
           lines: [
@@ -738,10 +740,10 @@ export const EXAM = [
     why: 'Blood from the gut goes to the liver first, which may break down part of the drug. This is the first-pass effect, and it is why oral and IV doses differ.',
   },
   {
-    ask: 'Why is nitroglycerin often given under the tongue?',
-    replies: ['To keep it from tasting bitter', 'It cannot be absorbed in the gut at all', 'It skips the first-pass breakdown and acts quickly', 'To slow its action'],
+    ask: 'Which of these orders is written in the safest way?',
+    replies: ['Insulin 8 U at bedtime', 'Digoxin .25 mg daily', 'Metoprolol 25 mg daily', 'Lisinopril 10.0 mg daily'],
     right: 2,
-    why: 'Blood from under the tongue drains straight into the general circulation, avoiding the liver’s first-pass breakdown. The drug acts within minutes.',
+    why: 'A U can be read as a 0, .25 can lose its dot, and 10.0 can be read as 100. Metoprolol 25 mg daily avoids all three traps.',
   },
   {
     ask: 'A drug has a half-life of 5 hours. A patient has 160 mg in the body and receives no more. How much remains after 15 hours?',

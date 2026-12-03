@@ -128,7 +128,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   }
   if (H.fieldhouse) barrelRoof(P, H.fieldhouse);
   if (H.clubhouse) pressBox(P, H.clubhouse);
-  if (H.trainers) redBanner(H.trainers);
+  if (H.trainers) firstAidBanner(H.trainers);
 
   // ==================================================================================
   // THE STADIUM: the stands, the track and the pitch, the floodlights, the runners
@@ -369,12 +369,13 @@ function pressBox(P, H) {
   }
 }
 
-// the Training Hall's banner over its door: red, with a white cross (the first-aid sign of a training room)
-function redBanner(H) {
+// the Training Hall's banner over its door: green, with a white cross — the first-aid sign of a training room
+// (green on purpose: a white cross on red is a country's flag, a red one on white is the Red Cross's own mark)
+function firstAidBanner(H) {
   const p = H.plan;
   const g = H.group;
   const z = p.gz1 + 0.1;
-  g.add(mesh(box(1.3, 2.2, 0.05), 0xc0302a, { x: 0, y: 4.3 + 1.25, z, shadow: false }));
+  g.add(mesh(box(1.3, 2.2, 0.05), 0x2f8f5b, { x: 0, y: 4.3 + 1.25, z, shadow: false }));
   g.add(mesh(box(0.7, 0.22, 0.02), C.white, { x: 0, y: 4.3 + 1.35, z: z + 0.035, shadow: false }));
   g.add(mesh(box(0.22, 0.7, 0.02), C.white, { x: 0, y: 4.3 + 1.35, z: z + 0.035, shadow: false }));
   g.add(mesh(box(1.5, 0.08, 0.08), C.woodDark, { x: 0, y: 4.3 + 2.38, z }));

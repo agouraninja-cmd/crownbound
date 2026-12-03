@@ -793,7 +793,7 @@ export const EXAM = [
       'We make good bread.',
       'Best bread, best price, best service.',
       'Our brand is for everyone who loves quality.',
-      'For new parents, Calm Cart is the grocery delivery that arrives without waking the baby, because drivers never ring the bell.',
+      'For new parents, Calm Cart is the grocery delivery that won’t wake the baby, because drivers skip the bell.',
     ],
     right: 3,
     why: 'Only the last has all four parts: a target (new parents), a category (grocery delivery), one benefit and a reason to believe. The others are vague or claim everything.',

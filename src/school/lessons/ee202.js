@@ -709,7 +709,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Several inputs through their own resistors into the minus node simply add. That is how a mixing desk combines microphones.' },
+      { say: 'Put the RC at the plus input of a non-inverting amplifier: an active low-pass with gain, and its cutoff is still 1 ÷ (2π R C).' },
+      { say: 'Several inputs through their own resistors into the minus node add, with the sign flipped. That is how a mixing desk combines microphones.' },
       {
         check: {
           ask: 'An op-amp runs on ±9 V and is set for a gain of 10. You feed it 2 V. What does the output do?',
@@ -842,7 +843,7 @@ export const EXAM = [
     ask: 'A linear regulator takes 12 V in and delivers 5 V at 0.2 A. About how much heat does it dissipate?',
     replies: ['1.0 W', '1.4 W', '2.4 W', '0.7 W'],
     right: 1,
-    why: 'The regulator drops 12 − 5 = 7 V while 0.2 A flows through it: 7 × 0.2 = 1.4 W. The load gets only 1 W of it, and the rest is heat.',
+    why: 'The regulator drops 12 − 5 = 7 V while 0.2 A flows through it: 7 × 0.2 = 1.4 W. The load gets 5 V × 0.2 A = 1 W. The other 1.4 W is heat.',
   },
   {
     ask: 'A 5 V pin must switch a 20 mA load through an NPN transistor with a forced beta of 10. What base resistor?',

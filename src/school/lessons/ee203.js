@@ -17,7 +17,7 @@ export const LESSONS = [
     goals: [
       'Read amplitude, frequency, period and phase from a sinusoid',
       'Describe the unit step and the unit impulse',
-      'Shift and scale a signal in time',
+      'Shift a signal in time and turn a delay into a phase',
     ],
     steps: [
       {
@@ -111,7 +111,7 @@ export const LESSONS = [
           why: 'Replacing t by t − 3 slides the step to the right, to 3 seconds. u(t + 3) switches on early, at −3 s, which is the common slip.',
         },
       },
-      { say: 'A delay is just a shift in time. Thunder is the lightning flash, delayed by distance over 343 meters a second. Three seconds is about a kilometer.' },
+      { say: 'A delay is just a shift in time. Thunder is lightning’s sound, delayed by distance ÷ 343 meters a second. Three seconds is about a kilometer.' },
       { say: 'One last fact. Any signal can be built from scaled and shifted impulses. Hold onto it. It is the seed of the whole next lesson.' },
       {
         lab: {
@@ -292,7 +292,7 @@ export const LESSONS = [
       },
       { say: 'A good check: the sum of y equals the sum of x times the sum of h. Here 6 times 2 is 12, and 1 + 3 + 5 + 3 is 12.' },
       {
-        say: 'In continuous time the sum becomes an integral. A circuit you know is the best example: the RC low-pass.',
+        say: 'In continuous time the sum becomes an integral. A circuit you know is the best example: the RC low-pass, read across the capacitor.',
         board: {
           title: 'Convolution in continuous time',
           lines: [
@@ -488,7 +488,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most of a square wave’s power is in its fundamental. That is why a low-pass filter set a little above f₀ leaves a nearly sinusoidal wave.' },
+      { say: 'Most of a square wave’s power is in its fundamental. That is why a sharp low-pass filter set a little above f₀ leaves a nearly sinusoidal wave.' },
       {
         check: {
           ask: 'In a square wave’s spectrum, how tall is the fifth-harmonic line compared with the fundamental?',
@@ -797,7 +797,7 @@ export const EXAM = [
     ask: 'For x(t) = 2t, what is the value of ∫ x(t) δ(t − 3) dt?',
     replies: ['6', '2', '0', '3'],
     right: 0,
-    why: 'The impulse sifts out the value of x at t = 3: x(3) = 2 × 3 = 6. The integral of an impulse is 1, so it contributes only that factor.',
+    why: 'The impulse sifts out the value of x at t = 3: x(3) = 2 × 3 = 6. A unit impulse has area 1, so it adds no extra scaling.',
   },
   {
     ask: 'Which of these systems is not time-invariant?',

@@ -45,8 +45,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A resident reports a toilet running constantly. The water is not overflowing. What is the first move?',
-          replies: ['Close its own small valve, then plan the repair', 'Ignore it until the bill arrives', 'Cap the water heater valve', 'Turn off the building’s main'],
-          right: 0,
+          replies: ['Ignore it until the bill arrives', 'Close its own small valve, then plan the repair', 'Cap the water heater valve', 'Turn off the building’s main'],
+          right: 1,
           why: 'A running toilet wastes water every minute, but it is not an emergency. Closing the toilet’s own valve stops it, and the usual fix is a worn flapper. No need to shut the building.',
         },
       },
@@ -94,13 +94,13 @@ export const LESSONS = [
             },
             {
               do: 'Read the tank’s label',
-              see: 'The label shows it was made in 2016. Tank heaters last about ten years, so this one is in its last few years. Time to budget for a replacement.',
+              see: 'The serial number’s date code shows it is nine years old. Tank heaters last about ten years, so this one is near the end. Time to budget for a replacement.',
             },
             {
               do: 'Look at the tank’s base',
               ask: 'A slow drip of water is forming at the base of the tank, not the valve. What does that mean?',
-              replies: ['The tank has failed and needs replacing soon', 'It is normal sweat', 'Someone spilled a glass'],
-              right: 0,
+              replies: ['It is normal sweat', 'Someone spilled a glass', 'The tank has failed and needs replacing soon'],
+              right: 2,
               why: 'A leak from the tank body means the steel has rusted through. It cannot be repaired. Replace it before it floods the closet.',
             },
             {
@@ -151,8 +151,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A top-floor ceiling stain appears under a bathroom. The roof is directly above, with a vent pipe through it. What should you check?',
-          replies: ['Both the bathroom plumbing and the vent’s flashing on the roof', 'Only the roof', 'Only the painter', 'Nothing until the stain grows'],
-          right: 0,
+          replies: ['Only the roof', 'Only the painter', 'Nothing until the stain grows', 'Both the bathroom plumbing and the vent’s flashing on the roof'],
+          right: 3,
           why: 'Water travels along framing, so the stain may not be where the leak is. A smart tech checks the plumbing and the roof, then confirms with a moisture meter.',
         },
       },
@@ -238,8 +238,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A resident reports a dripping bathroom faucet and says there is no hurry. How should it be sorted?',
-          replies: ['Routine, scheduled this week', 'Emergency', 'Urgent, within the hour', 'Ignore it'],
-          right: 0,
+          replies: ['Emergency', 'Urgent, within the hour', 'Routine, scheduled this week', 'Ignore it'],
+          right: 2,
           why: 'A drip wastes water but threatens no one and does no fast damage. It is routine. Still, log it: drips become ceilings.',
         },
       },
@@ -270,15 +270,15 @@ export const LESSONS = [
             {
               do: 'Pick the first call',
               ask: 'Which request does Hector handle first?',
-              replies: ['The smell of gas in 3B', 'The ceiling stain in 4A', 'No hot water in 1C', 'The dripping faucet in 2A'],
-              right: 0,
+              replies: ['The ceiling stain in 4A', 'The smell of gas in 3B', 'No hot water in 1C', 'The dripping faucet in 2A'],
+              right: 1,
               why: 'A gas smell is a danger to life right now. Evacuate, call the gas company, and warn the neighbors. Everything else waits.',
             },
             {
               do: 'Place the ceiling stain',
               ask: 'The stain in 4A is wet, brown and growing. Where does it go?',
-              replies: ['Next, as an emergency: water is damaging the building', 'Last, it is only cosmetic', 'With the light bulb'],
-              right: 0,
+              replies: ['Last, it is only cosmetic', 'With the light bulb', 'Next, as an emergency: water is damaging the building'],
+              right: 2,
               why: 'A growing wet stain means active water. Shut off any suspected supply, and send someone fast. Every hour adds damage.',
             },
             {
@@ -309,12 +309,12 @@ export const LESSONS = [
         check: {
           ask: 'A resident calls about a slow, dripping sink and is away until Friday. What is the best way to handle entry?',
           replies: [
-            'Give the required notice and go at a reasonable time, or wait for the resident’s okay',
             'Enter whenever convenient',
             'Skip notice because they asked for the repair',
+            'Give the required notice and go at a reasonable time, or wait for the resident’s okay',
             'Send Hector at midnight',
           ],
-          right: 0,
+          right: 2,
           why: 'A routine repair needs notice or permission. Emergencies are the exception, because waiting does harm.',
         },
       },
@@ -392,11 +392,11 @@ export const LESSONS = [
         board: {
           title: 'A starter calendar',
           lines: [
-            'Monthly: common-area lights, exits, walk the grounds',
+            'Monthly: common-area lights, exits, hall alarm tests',
             'Quarterly: furnace and air-handler filters',
             'Twice a year: gutters and downspouts',
             'Yearly: HVAC tune-up, water heater flush, roof check',
-            'Yearly: alarms, dryer vents, fire equipment',
+            'Yearly: dryer vents, fire gear, alarms in every unit',
           ],
         },
       },
@@ -414,8 +414,8 @@ export const LESSONS = [
             {
               do: 'Place the furnace tune-up',
               ask: 'When is the best time to service the furnace?',
-              replies: ['Early fall, before the heating season', 'Mid-winter, when it fails', 'Never, until it breaks'],
-              right: 0,
+              replies: ['Mid-winter, when it fails', 'Early fall, before the heating season', 'Never, until it breaks'],
+              right: 1,
               why: 'You want the tune-up done before the first cold week, when every repair company is booked and a failure is a crisis.',
             },
             {
@@ -431,7 +431,7 @@ export const LESSONS = [
             },
             {
               do: 'Place the roof walk and filters',
-              see: 'The roof walk goes up twice, in spring and after any big storm. Filters go on four dates through the year, one each quarter.',
+              see: 'The roof walk goes up in spring and again after any big storm. Filters go on four dates through the year, one each quarter.',
             },
           ],
           record: 'In your own words: why do you tune up heating before winter and cooling before summer?',
@@ -454,8 +454,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A water heater was installed 9 years ago, and it is a tank type with a 10-year life. What is the sensible move?',
-          replies: ['Plan and budget its replacement now', 'Wait until it leaks', 'Install a bigger valve', 'Ignore it until 15 years'],
-          right: 0,
+          replies: ['Wait until it leaks', 'Install a bigger valve', 'Ignore it until 15 years', 'Plan and budget its replacement now'],
+          right: 3,
           why: 'Rough lives are a planning tool. Replacing on a schedule costs less and avoids flooding a closet, a ceiling and a resident’s week.',
         },
       },
@@ -507,22 +507,22 @@ export const LESSONS = [
       { say: 'Be respectful. You are checking the building, not the resident’s life. A short checklist, the same for everyone, keeps it fair.' },
       {
         check: {
-          ask: 'During an annual inspection you notice a smoke alarm that beeps and has no battery. What is the right action?',
+          ask: 'During an annual inspection you find a smoke alarm with no battery, and it stays silent when tested. What is the right action?',
           replies: [
-            'Fix or replace it now, and note it on the checklist',
             'Skip it, it is the resident’s problem',
+            'Fix or replace it now, and note it on the checklist',
             'Mention it at lease renewal',
             'Remove it to stop the beeping',
           ],
-          right: 0,
-          why: 'A dead alarm is a life-safety problem, and the manager is responsible for alarms in rentals. Fix it at once and record the date.',
+          right: 1,
+          why: 'A dead alarm is a life-safety problem. Many states hold the landlord responsible for working alarms, and even where residents change batteries, you fix it now and record it.',
         },
       },
       { pause: 'Any questions on the calendar, equipment life or inspections?' },
       {
         note: {
           prompt: 'In your own words: list five tasks for a preventive maintenance calendar and how often each is done.',
-          example: 'Filters: quarterly. Gutters: spring and fall. HVAC tune-up: yearly before the season. Alarms: tested yearly. Water heater flush: yearly.',
+          example: 'Filters: quarterly. Gutters: spring and fall. HVAC tune-up: yearly before the season. Alarms: tested monthly. Water heater flush: yearly.',
         },
       },
     ],
@@ -588,12 +588,12 @@ export const LESSONS = [
         check: {
           ask: 'A crew shampoos the carpet and then repaints the walls. What went wrong?',
           replies: [
-            'The order: cleaning should come after painting and repairs',
             'Nothing, order does not matter',
             'The carpet should never be shampooed',
+            'The order: cleaning should come after painting and repairs',
             'Paint should come last, after cleaning',
           ],
-          right: 0,
+          right: 2,
           why: 'Painting and repair drop dust, drips and tape residue. Cleaning goes last so the new resident sees a clean unit, not one the painters left behind.',
         },
       },
@@ -637,8 +637,8 @@ export const LESSONS = [
             {
               do: 'Sort the carpet',
               ask: 'The old stain by the window was in the move-in report. The burn mark and pet stain were not. Which does the resident pay for?',
-              replies: ['Only the burn and pet stain, not the old one', 'All three', 'None of them'],
-              right: 0,
+              replies: ['All three', 'None of them', 'Only the burn and pet stain, not the old one'],
+              right: 2,
               why: 'The report shows what was there before. Only new damage beyond normal wear can be charged, and state law decides how. Details are in PM 301.',
             },
             {
@@ -681,12 +681,12 @@ export const LESSONS = [
         check: {
           ask: 'Roof bids: $9,000 with a 10-year warranty; $7,400 with no warranty or insurance proof; $8,200 with a 5-year warranty and papers. Next step?',
           replies: [
-            'Compare the first and third, and give the owner the choices',
             'Take the lowest bid immediately',
+            'Compare the first and third, and give the owner the choices',
             'Take the highest, it must be best',
             'Skip bids and call a friend',
           ],
-          right: 0,
+          right: 1,
           why: 'The $7,400 bid has no proof of insurance, so it carries risk. The owner decides between the rest, and a written choice protects the manager.',
         },
       },

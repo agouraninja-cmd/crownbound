@@ -13,6 +13,19 @@
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
 
+// Typed Roman spellings of Hindi vary a lot (kahan / kahaan, paas / pas, mein / men / me).
+// spell() lays the usual ones side by side: each part is one word or a list of
+// spellings, and every way through is a form to accept.
+const spell = (...parts) =>
+  parts.reduce((all, part) => all.flatMap((a) => [].concat(part).map((b) => (a ? `${a} ${b}` : b))), ['']);
+const STATION = ['station', 'steshan', 'istation', 'stesan'];
+const KAHAN = ['kahan', 'kahaan', 'kahaa'];
+const MEIN = ['mein', 'men', 'me', 'mei'];
+const MAIN = ['main', 'mai', 'mein', 'mei'];
+const HOON = ['hoon', 'hun', 'hu', 'hoo'];
+const CHAI = ['chai', 'chay', 'chaay', 'chaai'];
+const HAIN = ['hain', 'hai', 'hein', 'hay'];
+
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
   {
@@ -153,9 +166,9 @@ export const LESSONS = [
         },
       },
       { listen: { text: 'बैंक स्टेशन के पास है', ask: 'Where is the bank?', replies: ['Near the station', 'In front of the station', 'Behind the station'], right: 0, why: 'के पास is “near.” In front would be के सामने, and behind के पीछे.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Where is the station?', accept: ['स्टेशन कहाँ है', 'station kahan hai', 'steshan kahan hai', 'station kahaan hai', 'steshan kahaan hai', 'steshan kahan hai', 'istation kahan hai'], hint: 'station … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): The bank is near the station.', accept: ['बैंक स्टेशन के पास है', 'bank station ke paas hai', 'bank station ke pas hai', 'baink station ke paas hai', 'bank steshan ke paas hai', 'baink steshan ke paas hai', 'baink steshan ke paas hai'], hint: 'bank … ke paas hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): The temple is behind the market.', accept: ['मंदिर बाज़ार के पीछे है', 'mandir bazaar ke peeche hai', 'mandir bazar ke peeche hai', 'mandir bazaar ke pichhe hai', 'mandir bazar ke pichhe hai', 'mandir baazaar ke peeche hai', 'mandir baazar ke peeche hai'], hint: 'mandir … ke peeche hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Where is the station?', accept: ['स्टेशन कहाँ है', 'स्टेशन कहां है', ...spell(STATION, KAHAN, ['hai', 'hay'])], hint: 'station … hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): The bank is near the station.', accept: ['बैंक स्टेशन के पास है', 'स्टेशन के पास बैंक है', ...spell(['bank', 'baink', 'baenk'], STATION, 'ke', ['paas', 'pas'], ['hai', 'hay']), ...spell(STATION, 'ke', ['paas', 'pas'], ['bank', 'baink', 'baenk'], ['hai', 'hay'])], hint: 'bank … ke paas hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): The temple is behind the market.', accept: ['मंदिर बाज़ार के पीछे है', 'मंदिर बाजार के पीछे है', 'मन्दिर बाज़ार के पीछे है', 'मन्दिर बाजार के पीछे है', ...spell(['mandir', 'mandeer'], ['bazaar', 'bazar', 'baazaar', 'baazar'], 'ke', ['peeche', 'piche', 'pichhe', 'peechhe'], ['hai', 'hay'])], hint: 'mandir … ke peeche hai' } },
       { speak: { text: 'मंदिर बाज़ार के पीछे है', say: 'mandir bāzār ke pīchhe hai · mun-dir baa-zaar keh pee-chheh hai', means: 'The temple is behind the market' } },
       { note: { prompt: 'Describe where five things are in your own room or street, in Hindi. Use कहाँ in one question and के पास, के सामने or के पीछे in the answers.', example: 'किताब कहाँ है? किताब मेज़ के ऊपर है।' } },
       { pause: PAUSE },
@@ -255,7 +268,7 @@ export const LESSONS = [
           lines: [
             'चाय मेज़ पर है।   The tea is on the table.',
             'किताब बैग में है।   The book is in the bag.',
-            'बच्चे कमरे में हैं।   The children are in the room.',
+            'पानी कमरे में है।   The water is in the room.',
             'मैं घर पर हूँ।   I am at home.',
             'दुकान बाज़ार में है।   The shop is in the market.',
           ],
@@ -335,9 +348,9 @@ export const LESSONS = [
       { phrase: { text: 'कमरे के पास', say: 'kamre ke pās · kam-reh keh paas', means: 'near the room' } },
       { say: 'Same with से and तक: घर से स्टेशन तक means “from home to the station.” Both are postpositions, so the nouns before them follow the rule.' },
       { listen: { text: 'दुकान बाज़ार में है', ask: 'Where is the shop?', replies: ['In the market', 'Behind the market', 'Near the market'], right: 0, why: 'में is “in.” Near would be के पास, and behind के पीछे.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): The tea is on the table.', accept: ['चाय मेज़ पर है', 'मेज़ पर चाय है', 'chai mez par hai', 'chai mej par hai', 'mez par chai hai', 'chaay mez par hai', 'chai mez pe hai', 'chay mez par hai', 'mej par chai hai'], hint: 'chai mez … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): The book is in the bag.', accept: ['किताब बैग में है', 'kitab bag mein hai', 'kitab bag men hai', 'kitab bag me hai', 'kitaab bag mein hai', 'kitab baig mein hai', 'kitaab baig mein hai'], hint: 'kitab bag … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I am in the room.', accept: ['मैं कमरे में हूँ', 'main kamre mein hoon', 'main kamre mein hun', 'mai kamre mein hoon', 'main kamre men hoon', 'mein kamre mein hoon', 'main kamre me hoon', 'mai kamre me hu'], hint: 'main kamre … hoon' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): The tea is on the table.', accept: ['चाय मेज़ पर है', 'चाय मेज पर है', 'मेज़ पर चाय है', 'मेज पर चाय है', 'चाय मेज़ पे है', ...spell(CHAI, ['mez', 'mej', 'maiz', 'mejh'], ['par', 'pe', 'pr'], ['hai', 'hay']), ...spell(['mez', 'mej', 'maiz'], ['par', 'pe'], CHAI, ['hai', 'hay'])], hint: 'chai mez … hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): The book is in the bag.', accept: ['किताब बैग में है', 'बैग में किताब है', ...spell(['kitab', 'kitaab'], ['bag', 'baig'], MEIN, ['hai', 'hay']), ...spell(['bag', 'baig'], MEIN, ['kitab', 'kitaab'], ['hai', 'hay'])], hint: 'kitab bag … hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I am in the room.', accept: ['मैं कमरे में हूँ', 'मैं कमरे में हूं', 'मै कमरे में हूँ', ...spell(MAIN, ['kamre', 'kamrey'], MEIN, HOON)], hint: 'main kamre … hoon' } },
       { note: { prompt: 'Write five sentences about where things are in your home, with में or पर, and bend the noun when it needs it.', example: 'चाय कमरे में है। किताब मेज़ पर है। मैं घर पर हूँ।' } },
       { pause: PAUSE },
     ],
@@ -464,6 +477,7 @@ export const LESSONS = [
       { speak: { text: 'यहीं रोकिए', say: 'yahīṅ rokiye · ya-heen ro-ki-yeh', means: 'Stop right here, please' } },
       { say: 'When you hand over money or a ticket, say ये लीजिए: “here you are.” It is लीजिए from the last class, “please take.”' },
       { say: 'The metro works the same: मेट्रो स्टेशन कहाँ है? to find it, एक टिकट दीजिए at the counter, and अगला स्टेशन for “the next station.”' },
+      { phrase: { text: 'एक टिकट दीजिए', say: 'ek ṭikaṭ dījiye · ek ti-kut dee-ji-yeh', means: 'One ticket, please' } },
       {
         check: {
           ask: 'You are in an auto and want to get out right here. What do you say to the driver?',
@@ -507,9 +521,9 @@ export const LESSONS = [
           after: 'You listened for three directions and a time, and you found the station. That is the real skill.',
         },
       },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Go straight.', accept: ['सीधे जाइए', 'sidhe jaiye', 'seedhe jaiye', 'sidhe jaaiye', 'seedhe jaaiye', 'sidhe jaie', 'seedhe jaie'], hint: 'sidhe …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Turn left at the crossing.', accept: ['चौराहे पर बाएँ मुड़िए', 'chauraahe par baayen mudiye', 'chaurahe par baen mudiye', 'chauraahe par baen mudiye', 'chaurahe par bayen mudiye', 'chaurahe par baayen mudiye', 'chauraahe par bayen mudiye', 'chaurahe par baen murhiye', 'chauraahe par baen murhiye'], hint: 'chauraahe par … mudiye' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Please stop here.', accept: ['यहीं रोकिए', 'यहाँ रोकिए', 'yahin rokiye', 'yahan rokiye', 'yahaan rokiye', 'yaheen rokiye', 'yahin rokie'], hint: 'yahin …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Go straight.', accept: ['सीधे जाइए', 'सीधे जाइये', 'सीधा जाइए', ...spell(['sidhe', 'seedhe', 'sidhey', 'seedhey', 'sidha', 'seedha'], ['jaiye', 'jaaiye', 'jaie', 'jaaie', 'jayiye'])], hint: 'sidhe …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Turn left at the crossing.', accept: ['चौराहे पर बाएँ मुड़िए', 'चौराहे पर बाएं मुड़िए', 'चौराहे पर बायें मुड़िए', 'चौराहे पर बाएँ मुड़िये', 'चौराहे पर बाएं मुड़िये', 'चौराहे पर बाएँ मुडिए', 'चौराहे पर बाएं मुडिए', ...spell(['chauraahe', 'chaurahe', 'chauraha', 'chaurahey'], ['par', 'pe'], ['baen', 'baaen', 'baayen', 'bayen', 'baayein', 'bayein', 'baein', 'baayen', 'baye'], ['mudiye', 'mudie', 'murhiye', 'mudiyeh', 'murhie'])], hint: 'chauraahe par … mudiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Please stop here.', accept: ['यहीं रोकिए', 'यहाँ रोकिए', 'यहां रोकिए', 'यहीं रोकिये', 'यहाँ रोकिये', 'यहीं रुकिए', 'यहाँ रुकिए', 'यहां रुकिए', 'यहीं रोक दीजिए', 'यहाँ रोक दीजिए', 'यहां रोक दीजिए', ...spell(['yahin', 'yahan', 'yahaan', 'yaheen', 'yahi'], ['rokiye', 'rokie', 'rukiye', 'rukie', 'rokiyeh']), ...spell(['yahin', 'yahan', 'yahaan', 'yaheen'], 'rok', ['dijiye', 'dijie', 'deejiye'])], hint: 'yahin …' } },
       { listen: { text: 'दाएँ मुड़िए', ask: 'Which way does he say to turn?', replies: ['Left', 'Right', 'Straight on'], right: 1, why: 'दाएँ is “right.” बाएँ is “left,” and सीधे is “straight.”' } },
       { note: { prompt: 'Write directions from your front door to the nearest shop or bus stop, in Hindi, with at least three of सीधे, दाएँ, बाएँ, मुड़िए and फिर.', example: 'घर से सीधे जाइए। चौराहे पर दाएँ मुड़िए। फिर दुकान सामने है।' } },
       { pause: PAUSE },
@@ -530,7 +544,7 @@ export const LESSONS = [
       { term: 'मोड़ (moṛ)', means: 'a turn; a bend', say: 'mor' },
       { term: 'दूर (dūr)', means: 'far', say: 'door' },
       { term: 'पैदल (paidal)', means: 'on foot', say: 'pai-dul' },
-      { term: 'ऑटो (ऑṭo)', means: 'auto-rickshaw', say: 'aw-to' },
+      { term: 'ऑटो (auto)', means: 'auto-rickshaw', say: 'aw-to' },
       { term: 'भैया (bhaiyā)', means: 'brother (to a man, politely)', say: 'bhai-yaa' },
       { term: 'यहीं रोकिए (yahīṅ rokiye)', means: 'stop right here', say: 'ya-heen ro-ki-yeh' },
     ],
@@ -579,8 +593,8 @@ export const LESSONS = [
       },
       { phrase: { text: 'मैं स्टेशन जा रहा हूँ', say: 'maiṅ sṭeshan jā rahā hūṅ · mai(n) stay-shun jaa ra-haa hoo(n)', means: 'I am going to the station (a man says)' } },
       { speak: { text: 'मैं स्टेशन जा रहा हूँ', say: 'maiṅ sṭeshan jā rahā hūṅ · mai(n) stay-shun jaa ra-haa hoo(n)', means: 'I am going to the station' } },
-      { say: 'Notice no “to” word for the place: मैं स्टेशन जा रहा हूँ. A man says रहा, a woman says रही, and आप always takes रहे हैं, even for one person.' },
-      { phrase: { text: 'आप कहाँ जा रहे हैं?', say: 'āp kahāṅ jā rahe haiṅ? · aap ka-haa(n) jaa ra-heh hai(n)', means: 'Where are you going? (polite)' } },
+      { say: 'Notice no “to” word for the place. A man says रहा and a woman रही. Polite आप takes a plural verb: रहे हैं to a man, रही हैं to a woman.' },
+      { phrase: { text: 'आप कहाँ जा रहे हैं?', say: 'āp kahāṅ jā rahe haiṅ? · aap ka-haa(n) jaa ra-heh hai(n)', means: 'Where are you going? (polite, to a man)' } },
       {
         check: {
           ask: 'A woman says she is going to the market right now. Which sentence is hers?',
@@ -589,8 +603,8 @@ export const LESSONS = [
           why: 'रही is the feminine and रहा the masculine, so a woman says जा रही हूँ. जाती हूँ is the habit: “I go to the market (usually).”',
         },
       },
-      { say: 'Compare. मैं चाय पीता हूँ is “I drink tea,” my habit. मैं चाय पी रहा हूँ is “I am drinking tea,” right now. One word of the verb changes the time.' },
-      { say: 'A reminder from HIND 103: आइए, बैठिए is how a host welcomes you, and चलिए means “let’s go.” You will hear both on the way to a station.' },
+      { say: 'Compare. मैं चाय पीता हूँ is “I drink tea,” my habit. मैं चाय पी रहा हूँ is “I am drinking tea,” right now. Small changes in the verb change the time.' },
+      { say: 'You have heard चलिए, “please go on,” said to a driver. Between friends it also means “let’s go.” You will hear it all the way to the station.' },
       { say: 'With this frame you can say: ट्रेन आ रही है, “the train is coming.” Or मैं रास्ते में हूँ, “I am on the way.” रास्ता bends to रास्ते before में.' },
       {
         say: 'Now the clock. You ask कितने बजे हैं? and answer with a number and बजे. बजे is the hour: तीन बजे हैं is “it is three o’clock.”',
@@ -680,9 +694,9 @@ export const LESSONS = [
       },
       { listen: { text: 'साढ़े आठ बजे हैं', ask: 'What time did she say?', replies: ['8:15', '8:30', '8:45'], right: 1, why: 'साढ़े is “plus a half,” so साढ़े आठ is 8:30. 8:15 would be सवा आठ and 8:45 पौने नौ.' } },
       { listen: { text: 'ट्रेन आ रही है', ask: 'What is happening?', replies: ['The train is leaving', 'The train is coming', 'The train is late'], right: 1, why: 'आ रही है is “is coming.” The train is feminine, so रही.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I am going to the station. (as a man)', accept: ['मैं स्टेशन जा रहा हूँ', 'main station ja raha hoon', 'main steshan ja raha hoon', 'mai station ja raha hu', 'main station jaa raha hoon', 'main steshan jaa raha hoon', 'mein station ja raha hoon', 'main steshan ja raha hun', 'mai steshan ja raha hoon'], hint: 'main station ja … hoon' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): What time is it?', accept: ['कितने बजे हैं', 'kitne baje hain', 'kitne baje hai', 'kitne baje haiṅ', 'kitne bajey hain', 'kitney baje hain'], hint: 'kitne … hain' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): It is half past three.', accept: ['साढ़े तीन बजे हैं', 'साढ़े तीन बजे', 'sadhe teen baje hain', 'saadhe teen baje hain', 'sarhe teen baje hain', 'sadhe teen baje', 'saadhe teen baje', 'sarhe teen baje'], hint: 'sadhe … baje hain' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I am going to the station. (as a man)', accept: ['मैं स्टेशन जा रहा हूँ', 'मैं स्टेशन जा रहा हूं', 'मै स्टेशन जा रहा हूँ', 'मैं स्टेशन को जा रहा हूँ', ...spell(MAIN, STATION, ['ja', 'jaa'], ['raha', 'rahaa'], HOON)], hint: 'main station ja … hoon' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): What time is it?', accept: ['कितने बजे हैं', 'कितने बजे है', 'कितना बजा है', 'क्या बजा है', ...spell(['kitne', 'kitney', 'kitane'], ['baje', 'bajey'], HAIN), ...spell(['kitna', 'kitnaa'], ['baja', 'bajaa'], ['hai', 'hay']), ...spell('kya', ['baja', 'bajaa'], ['hai', 'hay'])], hint: 'kitne … hain' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): It is half past three.', accept: ['साढ़े तीन बजे हैं', 'साढ़े तीन बजे', 'साढ़े तीन बजे है', 'साढे तीन बजे हैं', 'साढे तीन बजे', 'साढे तीन बजे है', ...spell(['sadhe', 'saadhe', 'sarhe', 'saarhe', 'sadhey', 'saadhey'], ['teen', 'tin'], ['baje', 'bajey'], ['hain', 'hai', 'hein', ''])], hint: 'sadhe … baje hain' } },
       { speak: { text: 'कितने बजे हैं?', say: 'kitne baje haiṅ? · kit-neh ba-jeh hai(n)', means: 'What time is it?' } },
       { note: { prompt: 'Write six lines in Hindi: three about what you usually do (… जाता हूँ) and three about what you are doing now (… रहा / रही हूँ), with a time.', example: 'मैं आठ बजे स्कूल जाता हूँ। मैं अभी चाय पी रहा हूँ।' } },
       { pause: PAUSE },
@@ -704,7 +718,7 @@ export const LESSONS = [
       { term: 'सुबह (subah)', means: 'morning', say: 'su-bah' },
       { term: 'शाम (shām)', means: 'evening', say: 'shaam' },
       { term: 'ट्रेन (ṭren)', means: 'train', say: 'tren' },
-      { term: 'प्लेटफ़ॉर्म (pleṭfārm)', means: 'platform', say: 'plet-form' },
+      { term: 'प्लेटफ़ॉर्म (pleṭform)', means: 'platform', say: 'plet-form' },
       { term: 'निकास (nikās)', means: 'exit', say: 'ni-kaas' },
       { term: 'प्रवेश (praveś)', means: 'entrance', say: 'pra-vesh' },
       { term: 'रास्ता (rāstā)', means: 'road; way', say: 'raa-staa' },
@@ -772,7 +786,7 @@ export const EXAM = [
     why: 'निकास is “exit.” प्रवेश is the entrance, टिकट घर is the ticket office and पूछताछ is inquiries.',
   },
   {
-    ask: 'Raju says: “दुकान बाज़ार में है, मंदिर के पीछे.” Where is the shop?',
+    ask: 'Raju says: “दुकान मंदिर के पीछे, बाज़ार में है.” Where is the shop?',
     replies: ['In the market, behind the temple', 'In the market, in front of the temple', 'Near the market, behind the temple', 'In the temple, behind the market'],
     right: 0,
     why: 'बाज़ार में is “in the market,” and मंदिर के पीछे is “behind the temple.”',

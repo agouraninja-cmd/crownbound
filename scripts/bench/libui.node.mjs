@@ -22,7 +22,8 @@ const ok = (name, cond, extra = '') => {
   console.log(`${cond ? 'ok  ' : 'FAIL'} ${name}${extra ? ` — ${extra}` : ''}`);
 };
 
-const { CLASSES } = await import(`${W}/school/catalogue.js`);
+const cat = await import(`${W}/school/catalogue.js`);
+const { CLASSES } = cat;
 const { lessonsOf, lessonCount, lessonIds, loadAll, loadLessons, lessonById } = await import(`${W}/school/lessons/index.js`);
 const { FIRST_CLASSES } = await import('../lessons-check.mjs');
 const books = await import(`${W}/school/books.js`);
@@ -302,7 +303,11 @@ ok('setMajor refuses a stranger', !S.setMajor('nope') && S.school().major === 'm
 S.setMinor('spanish');
 S.beginPhd({ field: 'japanese', attested: true });
 ok('a minor and a doctorate are kept', S.school().minor === 'spanish' && S.school().phd?.field === 'japanese' && S.school().phd.attested === true && !!S.school().phd.begun);
-ok('his program holds his major, general education, minor and doctorate', ['span101', 'jpn101', 'eng101'].every((id) => S.myProgram().includes(id)) && new Set(S.myProgram()).size === S.myProgram().length);
+// (the doctorate's degree is attested — done on his word — so only the Graduate College is left of it)
+ok('his program holds his major, general education, minor and the Graduate College', ['span101', 'eng101', 'grad601'].every((id) => S.myProgram().includes(id)) && !S.myProgram().includes('jpn101') && new Set(S.myProgram()).size === S.myProgram().length);
+ok('…and a doctorate not attested keeps its degree in the plan', (() => { const p = cat.planOf({ major: 'mechanical', phd: { field: 'japanese' } }); return p.includes('jpn101') && p.includes('grad601'); })());
+// (once GRAD 601's lessons are on the shelf)
+if (lessonCount('grad601')) ok('an attested doctorate in his own major: the Graduate College comes next', books.currentClass({ done: [], major: 'japanese', phd: { field: 'japanese', attested: true } }) === 'grad601');
 S.tickPath('professor', 2);
 S.tickPath('professor', 0);
 S.tickPath('professor', 2);

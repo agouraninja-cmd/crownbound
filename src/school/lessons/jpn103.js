@@ -333,7 +333,7 @@ export const LESSONS = [
               ask: 'The notebook is in my hand, not yours. Which word?',
               replies: ['これ', 'それ', 'あれ'],
               right: 1,
-              why: 'Near the listener, sore. When someone holds a thing near you, it is theirs: sore.',
+              why: 'It is near the listener, so sore. Kore is for things near you, the speaker.',
             },
             {
               do: 'Point at the scroll on the far wall',
@@ -344,10 +344,10 @@ export const LESSONS = [
             },
             {
               do: 'Play the shopkeeper’s part: I ask “どれに しますか”',
-              ask: 'I am asking which one you want. How do you take the umbrella?',
-              replies: ['それに します。', 'これを します。', 'その かさ。'],
+              ask: 'I am holding the umbrella and asking which one you want. How do you take it?',
+              replies: ['それに します。', 'これを します。', 'あれに します。'],
               right: 0,
-              why: 'Sore ni shimasu: “I’ll take that one.” Ni shimasu is how you choose, and I am holding it, so sore.',
+              why: 'Sore ni shimasu: “I’ll take that one.” Ni shimasu is how you choose, and I am holding it, so sore. Are is for things far from us both.',
             },
             { do: 'Ask for it politely', see: 'You say “この かさを ください。” and I hand it over: “どうぞ。” — here you are. You answer “ありがとう ございます。”' },
           ],
@@ -509,7 +509,7 @@ export const LESSONS = [
             {
               do: 'Order two bowls of ramen',
               ask: 'Which sentence orders them?',
-              replies: ['ラーメンを ふたり ください', 'ラーメンを ふたつ ください', 'ふたつの ラーメンを ください'],
+              replies: ['ラーメンを ふたり ください', 'ラーメンを ふたつ ください', 'ラーメンを ふたつを ください'],
               right: 1,
               why: 'Bowls are things, so futatsu: rāmen o futatsu kudasai. Futari is only for people.',
             },
@@ -806,7 +806,7 @@ export const EXAM = [
   },
   {
     ask: 'You want to order two bowls of ramen. What do you say?',
-    replies: ['ラーメンを ふたり ください', 'ふたつ ラーメン ください', 'ラーメンを ふたつ ください', 'ラーメンが ふたつ ください'],
+    replies: ['ラーメンを ふたり ください', 'ラーメンに ふたつ ください', 'ラーメンを ふたつ ください', 'ラーメンが ふたつ ください'],
     right: 2,
     why: 'Thing, を, number, ください. Futatsu counts things; futari counts people.',
   },

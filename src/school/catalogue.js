@@ -215,6 +215,11 @@ export const programOf = (majorId) => {
 // save's `school` ({ major, minor, phd: { field } }); a minor or a field the catalogue
 // does not hold adds nothing. (Added by the advising work, 2026-12-03: programOf knows
 // only the major.)
+// A doctorate's degree ATTESTED on his word (phd.attested: he finished it elsewhere) is
+// done already, its general education with it: those classes are left out, unless a
+// different major of his here or his minor still asks for them — so "what comes next"
+// is the Graduate College, everywhere the plan is read (the counselor, the notebook,
+// the library's "what to read next", the study deck).
 export function planOf(book = null) {
   const out = programOf(book?.major ?? null);
   const add = (ids) => {
@@ -222,7 +227,12 @@ export function planOf(book = null) {
   };
   if (book?.minor) add(minorOf(book.minor));
   if (book?.phd?.field) add(doctorateOf(book.phd.field));
-  return out;
+  const field = majorById(book?.phd?.field)?.id ?? null;
+  if (!book?.phd?.attested || !field) return out;
+  const major = majorById(book?.major)?.id ?? null;
+  const attested = new Set(programOf(field));
+  const still = new Set([...(major && major !== field ? programOf(major) : []), ...minorOf(book?.minor)]);
+  return out.filter((id) => !attested.has(id) || still.has(id));
 }
 // the open majors a class counts toward (general education counts toward every one)
 export const majorsOfClass = (id) => MAJORS.filter((m) => m.open && (isGenEd(id) || (m.degree ?? []).includes(id)));

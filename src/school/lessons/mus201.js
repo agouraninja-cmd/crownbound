@@ -109,7 +109,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Play C-E-G, then D-F-A, then E-G-B',
-              see: 'The first sounds bright. The second and third are softer, darker. All white keys, only the top and bottom notes in each triad moving up a step.',
+              see: 'The first sounds bright. The second and third are softer, darker. All white keys, each chord a step above the last, with a minor third at the bottom.',
             },
             {
               do: 'Play B-D-F',
@@ -419,7 +419,7 @@ export const LESSONS = [
       { say: 'Singers need to breathe, and every voice needs a melody. If your alto line is the same note six times, rewrite it. Each part should be worth singing.' },
       { pause: 'Questions? Parallel fifths are the first rule everybody breaks. It will not be the last time.' },
       {
-        say: 'Compare I to V in C. The leading tone B must go up to C. Keep the soprano G as the common tone, and move the others.',
+        say: 'Now I to V in C. The leading tone B will want to rise to C later. Keep the soprano G as the common tone, and move the others.',
         board: {
           title: 'I to V in C: smoothly',
           lines: [
@@ -470,7 +470,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One more rule. The leading tone rises to the tonic, and a chord seventh falls by step. Respect those pulls and the voices sing well.',
+        say: 'One more rule. The leading tone usually rises to the tonic, and a chord seventh falls by step. Respect those pulls and the voices sing well.',
       },
       {
         solve: {
@@ -586,7 +586,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The most common one is iv, the minor four. C, then F minor, then C. The sound is wistful, as if a cloud crosses the sun. Then it clears.' },
+      { say: 'A very common one is iv, the minor four. C, then F minor, then C. The sound is wistful, as if a cloud crosses the sun. Then it clears.' },
       { say: 'Radiohead\'s song Creep has this: G, B, C, then C minor. The C to C minor is the borrowed iv chord, in the key of G. That sad turn is what you hear.' },
       {
         lab: {

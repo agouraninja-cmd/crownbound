@@ -11,6 +11,18 @@
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
 
+// Typed Roman spellings of Hindi vary a lot (chahiye / chaahiye / chahie, nahin / nahi,
+// paani / pani). spell() lays the usual ones side by side: each part is one word or a
+// list of spellings, and every way through is a form to accept.
+const spell = (...parts) =>
+  parts.reduce((all, part) => all.flatMap((a) => [].concat(part).map((b) => (a ? `${a} ${b}` : b))), ['']);
+const MUJHE = ['mujhe', 'mujhey', 'mujhay'];
+const CHAHIYE = ['chahiye', 'chaahiye', 'chahie', 'chaahie', 'chaiye', 'chahiyae'];
+const PANI = ['paani', 'pani', 'paanee', 'panee'];
+const CHAI = ['chai', 'chay', 'chaay', 'chaai', 'chaye'];
+const DIJIYE = ['dijiye', 'dijie', 'deejiye', 'deejie', 'dijiyeh'];
+const KIJIYE = ['kijiye', 'kijie', 'keejiye', 'keejie', 'kijiyeh'];
+
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
   {
@@ -72,7 +84,7 @@ export const LESSONS = [
           ask: 'You are thirsty and want water. Which sentence is right?',
           replies: ['मैं पानी चाहिए', 'मुझे पानी चाहिए', 'मुझे पानी है'],
           right: 1,
-          why: 'The person comes first as मुझे, and चाहिए closes the sentence. मैं is the wrong form here, and है would mean “I have water.”',
+          why: 'The person comes first as मुझे, and चाहिए closes the sentence. मैं is the wrong form here, and है is only “is”: it does not ask for anything.',
         },
       },
       {
@@ -160,9 +172,9 @@ export const LESSONS = [
           after: 'Perfect. You asked for what you needed in three different ways, and nobody had to translate.',
         },
       },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I need water.', accept: ['मुझे पानी चाहिए', 'mujhe paani chahiye', 'mujhe pani chahiye', 'mujhe paanee chaahiye', 'mujhe pani chahie', 'mujhe paani chaahiye', 'mujhe panee chahiye'], hint: 'mujhe … chahiye' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Raju needs milk.', accept: ['राजू को दूध चाहिए', 'raju ko doodh chahiye', 'raju ko dudh chahiye', 'raaju ko doodh chaahiye', 'raju ko dūdh chāhiye', 'raaju ko dudh chaahiye'], hint: 'raju … doodh chahiye' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I do not need sugar.', accept: ['मुझे चीनी नहीं चाहिए', 'mujhe chini nahin chahiye', 'mujhe cheeni nahin chahiye', 'mujhe chinee nahi chahiye', 'mujhe chini nahi chahiye', 'mujhe cheeni nahi chahiye'], hint: 'mujhe chini … chahiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I need water.', accept: ['मुझे पानी चाहिए', 'मुझे पानी चाहिये', ...spell(MUJHE, PANI, CHAHIYE)], hint: 'mujhe … chahiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Raju needs milk.', accept: ['राजू को दूध चाहिए', 'राजू को दूध चाहिये', ...spell(['raju', 'raaju', 'rajoo', 'raajoo'], 'ko', ['doodh', 'dudh', 'dood'], CHAHIYE)], hint: 'raju … doodh chahiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I do not need sugar.', accept: ['मुझे चीनी नहीं चाहिए', 'मुझे चीनी नहीं चाहिये', 'मुझे चीनी नही चाहिए', ...spell(MUJHE, ['chini', 'cheeni', 'chinee', 'cheenee'], ['nahin', 'nahi', 'nahee', 'naheen'], CHAHIYE)], hint: 'mujhe chini … chahiye' } },
       { listen: { text: 'उसे पानी चाहिए', ask: 'Who needs water?', replies: ['He or she does', 'I do', 'You do'], right: 0, why: 'उसे is the को-form of वह: “to him” or “to her.” Hindi has the one word for both.' } },
       { note: { prompt: 'Write four sentences with मुझे … चाहिए about things you really want right now. Leave one out with नहीं.', example: 'मुझे चाय चाहिए। मुझे आराम चाहिए। मुझे किताब चाहिए। मुझे चीनी नहीं चाहिए।' } },
       { pause: PAUSE },
@@ -286,7 +298,7 @@ export const LESSONS = [
       { phrase: { text: 'माफ़ कीजिए', say: 'māf kījiye · maaf kee-ji-yeh', means: 'Excuse me; I’m sorry' } },
       { speak: { text: 'माफ़ कीजिए', say: 'māf kījiye · maaf kee-ji-yeh', means: 'Excuse me; I’m sorry' } },
       { say: 'सुनिए is also how you stop a stranger on the street: “Excuse me …” Then the question. Together with माफ़ कीजिए, it opens every request.' },
-      { say: 'To say don’t, put मत first: मत जाइए means “please don’t go.” Everything else stays the same.' },
+      { say: 'To say don’t, put मत before the verb: मत जाइए means “please don’t go.” Everything else stays the same.' },
       {
         check: {
           ask: 'You are at a stall and want the seller to hand you a pen. Which is right?',
@@ -328,9 +340,9 @@ export const LESSONS = [
       { say: 'Hosts do this all the time. They say आइए, बैठिए, and then चाय लीजिए: please, have some tea. You answer जी, धन्यवाद.' },
       { phrase: { text: 'चाय पीजिए', say: 'chāy pījiye · chaay pee-ji-yeh', means: 'Please have some tea' } },
       { speak: { text: 'ज़रा धीरे बोलिए', say: 'zarā dhīre boliye · za-raa dhee-reh bo-li-yeh', means: 'Please speak a little slowly' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Please sit.', accept: ['बैठिए', 'baithiye', 'baiThiye', 'baitiye', 'baithie', 'baithiyea'], hint: 'baith…' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Please give me water.', accept: ['मुझे पानी दीजिए', 'पानी दीजिए', 'mujhe paani dijiye', 'mujhe pani dijiye', 'paani dijiye', 'pani dijiye', 'mujhe pani dijie', 'mujhe paani deejiye', 'mujhe pani deejiye'], hint: 'mujhe pani …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Excuse me / I’m sorry.', accept: ['माफ़ कीजिए', 'माफ कीजिए', 'maaf kijiye', 'maf kijiye', 'maaf keejiye', 'maf kijie', 'maaf kijie'], hint: 'maaf …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Please sit.', accept: ['बैठिए', 'बैठिये', ...['baithiye', 'baithie', 'baithiyeh', 'baitiye', 'baithiyae']], hint: 'baith…' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Please give me water.', accept: ['मुझे पानी दीजिए', 'पानी दीजिए', 'मुझे पानी दीजिये', 'पानी दीजिये', ...spell(['mujhe', ''], PANI, DIJIYE)], hint: 'mujhe pani …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Excuse me / I’m sorry.', accept: ['माफ़ कीजिए', 'माफ कीजिए', 'माफ़ कीजिये', 'माफ कीजिये', ...spell(['maaf', 'maf'], KIJIYE)], hint: 'maaf …' } },
       { listen: { text: 'ज़रा धीरे बोलिए', ask: 'What is she asking you to do?', replies: ['Speak a little slowly', 'Sit down', 'Come in'], right: 0, why: 'धीरे is “slowly” and बोलिए is “please speak.” Useful the first time a Hindi speaker talks too fast.' } },
       { note: { prompt: 'Take five verbs you know (आना, जाना, खाना, बैठना, देना) and write each one’s polite request. Check them against the board.', example: 'आना → आइए · जाना → जाइए · खाना → खाइए · बैठना → बैठिए · देना → दीजिए' } },
       { pause: PAUSE },
@@ -339,7 +351,7 @@ export const LESSONS = [
       'Drop ना from the verb to get the stem, then add इए for a polite request: बैठिए, सुनिए, देखिए, जाइए.',
       'Four verbs are irregular: दीजिए, कीजिए, लीजिए, पीजिए. Learn them whole.',
       'मुझे एक चाय दीजिए puts “I want” and “please give” together. ज़रा and कृपया soften a request, and माफ़ कीजिए says “excuse me.”',
-      '-ओ is for a friend and the bare stem for someone very close. A stranger gets -इए, and मत first means “don’t.”',
+      '-ओ is for a friend and the bare stem for someone very close. A stranger gets -इए, and मत before the verb means “don’t.”',
     ],
     words: [
       { term: 'दीजिए (dījiye)', means: 'please give', say: 'dee-ji-yeh' },
@@ -415,7 +427,7 @@ export const LESSONS = [
       { say: 'Do not panic about all ninety-nine. Real prices mostly use round numbers, and you can look up the rest. Today we learn the ones you will hear most.' },
       { say: 'Watch out for one trap: चौदह is fourteen, but चालीस is forty. They sound alike to a beginner. The tens follow now.' },
       {
-        say: 'The tens and the hundreds. Twenty-five, पच्चीस, shows how in-between numbers get names of their own. Two hundred is simply दो सौ.',
+        say: 'Tens and hundreds. Two hundred is दो सौ, and 25 is पच्चीस, a word of its own. Also डेढ़ is 1½ and ढाई is 2½: डेढ़ सौ is 150.',
         board: {
           title: 'Tens, and the hundreds',
           lines: [
@@ -433,7 +445,7 @@ export const LESSONS = [
           ask: 'A seller says “चालीस रुपये.” How much is that?',
           replies: ['14 rupees', '40 rupees', '4 rupees'],
           right: 1,
-          why: 'चालीस is forty. चौदह (fourteen) sounds similar, but its ending is -ह, and चार is only four.',
+          why: 'चालीस is forty. चौदह is fourteen and चार is four. They sound alike to a beginner, so listen to the whole word.',
         },
       },
       {
@@ -482,6 +494,7 @@ export const LESSONS = [
           prompt: 'A tag says तीन सौ पचास रुपये. How many rupees is that? Type the number.',
           answer: 350,
           unit: 'rupees',
+          accept: ['₹350', '३५०'],
           hints: ['तीन सौ means three hundred (3 × 100).', 'पचास means fifty.', 'Three hundred plus fifty.'],
           solution: 'तीन सौ = 300 and पचास = 50, so तीन सौ पचास = 350 rupees.',
           after: 'Hindi prices read from the largest part down to the smallest, as in English.',
@@ -493,6 +506,7 @@ export const LESSONS = [
           prompt: 'Samosas cost पंद्रह रुपये each. You order तीन समोसे. How many rupees do you pay in all?',
           answer: 45,
           unit: 'rupees',
+          accept: ['₹45', '४५'],
           hints: ['पंद्रह is fifteen, and तीन is three.', 'Multiply: 15 × 3.', '10 × 3 is thirty, and 5 × 3 is fifteen.'],
           solution: 'पंद्रह = 15 and तीन = 3, so 15 × 3 = 45 rupees. Say it: पैंतालीस रुपये.',
           after: 'Number sense in a second language: say it in Hindi, then the sum.',
@@ -533,9 +547,9 @@ export const LESSONS = [
           after: 'You can read a price board now. That is half of every market.',
         },
       },
-      { translate: { ask: 'Write in Hindi (romanization is fine): ten rupees', accept: ['दस रुपये', 'दस रुपए', 'das rupaye', 'das rupae', 'dus rupaye', 'das rupey', 'das rupaiye'], hint: 'das …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): How much is this? (masculine thing)', accept: ['यह कितने का है', 'ये कितने का है', 'yah kitne ka hai', 'yeh kitne ka hai', 'ye kitne ka hai', 'yeh kitne kaa hai', 'yah kitne kaa hai'], hint: 'yeh kitne … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): two teas', accept: ['दो चाय', 'do chai', 'do chaay', 'do chaai', 'do chay'], hint: 'do …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): ten rupees', accept: ['दस रुपये', 'दस रुपए', ...spell(['das', 'dus'], ['rupaye', 'rupaiye', 'rupae', 'rupay', 'rupey', 'rupiye', 'rupees'])], hint: 'das …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): How much is this? (masculine thing)', accept: ['यह कितने का है', 'ये कितने का है', ...spell(['yah', 'yeh', 'ye'], ['kitne', 'kitney', 'kitane'], ['ka', 'kaa'], ['hai', 'hay'])], hint: 'yeh kitne … hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): two teas', accept: ['दो चाय', ...spell(['do', 'doh'], CHAI)], hint: 'do …' } },
       { listen: { text: 'पचास रुपये', ask: 'How much did she say?', replies: ['5 rupees', '15 rupees', '50 rupees'], right: 2, why: 'पचास is fifty. पाँच is five and पंद्रह is fifteen.' } },
       { note: { prompt: 'Write the prices of three things you buy in a normal week, first in digits and then in Hindi words (round them to numbers you know).', example: 'चाय ₹10 = दस रुपये · रोटी ₹20 = बीस रुपये' } },
       { pause: PAUSE },
@@ -592,7 +606,7 @@ export const LESSONS = [
       { say: 'A bargain has a rhythm: ask the price, look surprised, ask for less, name your price, then agree or leave. We practice all five today.' },
       { say: 'First, where. At a market stall or a street shop with no price tag, bargaining is normal. At a restaurant, or a fixed-price shop, it is not.' },
       {
-        say: 'Two adjectives do most of the work. They agree in gender, just like the nouns in HIND 102: महँगा for masculine things, महँगी for feminine.',
+        say: 'Two adjectives do most of the work. They agree with the thing, as मेरा and मेरी did: महँगा for masculine things, महँगी for feminine.',
         board: {
           title: 'Expensive and cheap',
           lines: [
@@ -707,11 +721,11 @@ export const LESSONS = [
           after: 'That is a real bargain, polite, short, and friendly. The smile does half the work.',
         },
       },
-      { listen: { text: 'डेढ़ सौ रुपये', ask: 'How much did she say?', replies: ['100 rupees', '150 rupees', '1,500 rupees'], right: 1, why: 'डेढ़ is one and a half, so डेढ़ सौ is 150. A thousand and a half would be a different word.' } },
+      { listen: { text: 'डेढ़ सौ रुपये', ask: 'How much did she say?', replies: ['100 rupees', '150 rupees', '1,500 rupees'], right: 1, why: 'डेढ़ is one and a half, so डेढ़ सौ is 150. डेढ़ हज़ार would be 1,500.' } },
       { listen: { text: 'थोड़ा कम कीजिए', ask: 'What is she asking for?', replies: ['More sugar', 'A lower price', 'The bill'], right: 1, why: 'थोड़ा कम कीजिए: “please make it a little less.” The bargainer’s sentence.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): This is very expensive.', accept: ['यह बहुत महँगा है', 'ये बहुत महँगा है', 'यह बहुत महंगा है', 'ये बहुत महंगा है', 'yah bahut mahanga hai', 'yeh bahut mehnga hai', 'ye bahut mehnga hai', 'yeh bahut mahanga hai', 'yeh bahut mahnga hai', 'ye bahut mahanga hai', 'yah bahut mahnga hai'], hint: 'yeh bahut … hai' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Please lower it a little.', accept: ['थोड़ा कम कीजिए', 'थोड़ा कम कीजिये', 'thoda kam kijiye', 'thoda kam kijie', 'thora kam kijiye', 'thoda kam keejiye', 'thoda kam kijiyea'], hint: 'thoda … kijiye' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Give me one cup of tea, please.', accept: ['मुझे एक कप चाय दीजिए', 'एक कप चाय दीजिए', 'mujhe ek cup chai dijiye', 'ek cup chai dijiye', 'mujhe ek kap chai dijiye', 'ek kap chai dijiye', 'ek cup chaay dijiye', 'ek cup chai dijie'], hint: 'ek … chai dijiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): This is very expensive.', accept: ['यह बहुत महँगा है', 'ये बहुत महँगा है', 'यह बहुत महंगा है', 'ये बहुत महंगा है', ...spell(['yah', 'yeh', 'ye'], 'bahut', ['mahanga', 'mehnga', 'mahnga', 'mehenga', 'mahenga', 'mahangaa', 'mehangaa'], 'hai')], hint: 'yeh bahut … hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Please lower it a little.', accept: ['थोड़ा कम कीजिए', 'थोड़ा कम कीजिये', 'थोडा कम कीजिए', 'थोड़ा कम कर दीजिए', 'थोडा कम कर दीजिए', ...spell(['thoda', 'thora', 'thodaa'], 'kam', KIJIYE), ...spell(['thoda', 'thora', 'thodaa'], 'kam', 'kar', DIJIYE)], hint: 'thoda … kijiye' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Give me one cup of tea, please.', accept: ['मुझे एक कप चाय दीजिए', 'एक कप चाय दीजिए', 'मुझे एक कप चाय दीजिये', 'एक कप चाय दीजिये', ...spell(['mujhe', ''], 'ek', ['cup', 'kap'], CHAI, DIJIYE)], hint: 'ek … chai dijiye' } },
       { speak: { text: 'ठीक है, धन्यवाद', say: 'ṭhīk hai, dhanyavād · theek hai, dhun-yuh-vaad', means: 'OK, thank you' } },
       { note: { prompt: 'Write a bargain between you and a seller in Hindi, five lines at least, from the first price to the end.', example: 'यह कितने का है? — तीन सौ रुपये। — थोड़ा कम कीजिए। — ठीक है, ढाई सौ।' } },
       { pause: PAUSE },
@@ -749,7 +763,7 @@ export const EXAM = [
     ask: 'You tell a seller you need milk. Which sentence is right?',
     replies: ['मैं दूध चाहिए', 'मुझे दूध है', 'मुझे दूध चाहिए', 'दूध मैं चाहिए'],
     right: 2,
-    why: 'Person with को first (मैं becomes मुझे), then the thing, then चाहिए. है would say “I have milk.”',
+    why: 'Person with को first (मैं becomes मुझे), then the thing, then चाहिए. है is only “is”; it does not ask for anything.',
   },
   {
     ask: 'The word को joins with मैं to make a single word, “to me.” Which is it?',
@@ -776,10 +790,10 @@ export const EXAM = [
     why: 'पीना is one of the four irregular verbs, with देना, करना and लेना: पीजिए.',
   },
   {
-    ask: 'A host says “आइए, चाय लीजिए.” What is the host doing?',
-    replies: ['Welcoming you in and offering tea', 'Asking the price of tea', 'Asking where you are going', 'Saying goodbye'],
-    right: 0,
-    why: 'आइए is “please come in” and लीजिए is “please take.” A guest answers जी, धन्यवाद.',
+    ask: 'You are bargaining and want to offer fifty rupees for the thing. Which sentence names your price?',
+    replies: ['पचास रुपये चाहिए', 'पचास रुपये में दीजिए', 'यह पचास रुपये महँगा है', 'पचास रुपये को दीजिए'],
+    right: 1,
+    why: 'में here means “for”: पचास रुपये में दीजिए is “please give it for fifty rupees.” पचास रुपये चाहिए says you need fifty rupees.',
   },
   {
     ask: 'You hear “चालीस रुपये.” How much is that?',

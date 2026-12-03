@@ -66,7 +66,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'You sing do re mi fa sol and stop on la. Which note does la lean toward most naturally?',
-          replies: ['Ti, going up', 'Sol, coming down', 'Re, jumping down', 'Do, at once'],
+          replies: ['Do, at once', 'Sol, a step down', 'Re, a leap down', 'Mi, a leap down'],
           right: 1,
           why: 'La is restless and leans down a step to sol, a stable note. It can also climb to ti, but its natural pull is down to rest.',
         },
@@ -184,7 +184,7 @@ export const LESSONS = [
       },
       { say: 'First sort. Is the second note close to the first (a step) or far (a leap)? Then up or down? That already cuts the answers in half.' },
       {
-        say: 'Now the hooks. These songs begin on the interval named. Hear them in your head, then sing the first two notes.',
+        say: 'Now the hooks. Each of these songs opens with the interval named. Hear it in your head, then sing the two notes.',
         board: {
           title: 'Song anchors, going up',
           lines: [
@@ -343,7 +343,7 @@ export const LESSONS = [
       },
       { say: 'The beat comes first. Always. Before you write anything, tap a steady pulse until you are sure of it. Every rhythm is measured against it.' },
       {
-        say: 'We name rhythms with syllables, so we can say them. A quarter note is ta. Two eighths together are ti-ti. A half note is ta-a.',
+        say: 'We name rhythms with syllables so we can say them. They are not pitch names. A quarter note is ta, two eighths are ti-ti, a half note is ta-a.',
         board: {
           title: 'Rhythm syllables',
           lines: [
@@ -535,7 +535,7 @@ export const LESSONS = [
       { say: 'The ending of a hymn, "Amen", is IV to I. A bluesy song builds tension on V before landing on I. Listen to a song you love and feel where it rests.' },
       { say: 'Roman numerals name the chord by its scale degree. Capital for major, as in I, IV and V. Lowercase for minor, as in vi. It works in every key.' },
       { say: 'Say the chord roots in solfege too: I is do, IV is fa, V is sol. Singing the roots is a quick way to hear where a progression is going.' },
-      { say: 'Practice with songs. Play a favorite and sing its bass notes. Most pop songs live on four chords, and your ear will begin to name them without help.' },
+      { say: 'Practice with songs. Play a favorite and sing its bass notes. Many pop songs use just four chords, and your ear will start to name them.' },
       { say: 'Do not worry if you cannot name a chord yet. Say whether it sounds like home, away, or tension. That is already hearing harmony.' },
       { pause: 'Questions on chord colors or I, IV and V? These are the sounds under almost every song you know.' },
       {
@@ -595,7 +595,7 @@ export const LESSONS = [
           title: 'Dictation in another key',
           prompt: 'A melody in F major is heard as sol, fa, mi, re, do. F major has one flat, B♭. Write the note names in order, like `C B♭ A G F`.',
           answer: 'C B♭ A G F',
-          accept: ['C Bb A G F', 'CBbAGF', 'c bb a g f'],
+          accept: ['C Bb A G F', 'CBbAGF', 'c bb a g f', 'C B-flat A G F', 'C Bflat A G F'],
           hints: [
             'F major: F (do), G (re), A (mi), B♭ (fa), C (sol).',
             'Sol is C, fa is B♭, mi is A, re is G, do is F.',
@@ -654,7 +654,7 @@ export const EXAM = [
     why: 'Ti pulls up to do. A scale left hanging on ti sounds unfinished until the top do arrives.',
   },
   {
-    ask: 'Two notes sound the same letter, one pitch an octave higher than the other. Which interval is this?',
+    ask: 'Two notes have the same letter name, and the higher one vibrates twice as fast as the lower. Which interval is this?',
     replies: ['Perfect fifth', 'Minor sixth', 'Octave', 'Tritone'],
     right: 2,
     why: 'Two notes of the same name with double or half the frequency blend as one: the octave, 12 half steps.',

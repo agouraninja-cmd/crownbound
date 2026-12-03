@@ -118,7 +118,7 @@ export const LESSONS = [
             {
               do: 'You need the restroom. Ask him',
               ask: 'How do you ask where the restroom is?',
-              replies: ['トイレは どこ ですか。', 'トイレが いますか。', 'どこが トイレ ですか ね。'],
+              replies: ['トイレは どこ ですか。', 'トイレが いますか。', 'トイレを どこ ですか。'],
               right: 0,
               why: 'Toire wa doko desu ka: the thing, は, どこ, です, か. It is the standard way to ask where anything is.',
             },
@@ -264,8 +264,8 @@ export const LESSONS = [
           title: 'The te-form, part 2',
           lines: [
             'る う つ → って:  まがる → まがって   まつ → まって',
-            'む ぶ → んで:  のむ → のんで   よぶ → よんで',
-            'く → いて:  かく → かいて   あるく → あるいて',
+            'む ぶ ぬ → んで:  のむ → のんで   よぶ → よんで',
+            'く → いて (ぐ → いで):  かく → かいて   あるく → あるいて',
             'す → して:  はなす → はなして',
             'Exception: いく → いって (not いいて)',
           ],
@@ -513,7 +513,7 @@ export const LESSONS = [
               ask: 'They say “さんばんせん です。” Which platform?',
               replies: ['Platform 1', 'Platform 3', 'Platform 5'],
               right: 1,
-              why: 'San is three, so sanbansen: platform 3. Pick the one that the signs above you show.',
+              why: 'San is three, so sanbansen: platform 3.',
             },
             { do: 'Listen to the announcement', see: 'A calm voice says: “つぎは しぶや、しぶや です。” The next stop is Shibuya, repeated twice. Your station.' },
             {
@@ -586,7 +586,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You can now ride a train. This last lesson is about reading what you see. Station signs are full of kanji, and a few dozen cover nearly all of them.',
+        say: 'You can now ride a train. This last lesson is about reading what you see. Station signs are full of kanji, and a handful will take you far.',
         board: {
           title: 'JPN 104 · Station kanji',
           lines: [
@@ -775,8 +775,8 @@ export const EXAM = [
   },
   {
     ask: 'ほんは つくえの したに あります. Where is the book?',
-    replies: ['On the desk', 'Under the desk', 'Behind the desk', 'Next to the desk'],
-    right: 1,
+    replies: ['Under the desk', 'On the desk', 'Behind the desk', 'Next to the desk'],
+    right: 0,
     why: 'した shita is under. Ue would be on, ushiro behind and tonari next to.',
   },
   {
@@ -799,7 +799,7 @@ export const EXAM = [
   },
   {
     ask: 'At the ticket window you want one adult ticket to Shibuya. Which sentence works?',
-    replies: ['しぶやに おとな ひとり です', 'おとなが しぶやを ひとり ください', 'しぶやまで おとな ひとり おねがいします', 'おとなの しぶやで ひとり'],
+    replies: ['しぶやを おとな ひとり です', 'おとなが しぶやを ひとり ください', 'しぶやまで おとな ひとり おねがいします', 'おとなの しぶやで ひとり'],
     right: 2,
     why: 'Destination まで, adult, one person, おねがいします: shibuya made otona hitori onegaishimasu.',
   },

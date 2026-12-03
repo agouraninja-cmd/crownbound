@@ -45,8 +45,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A manager takes a $300 gift card from a roofer after hiring him for the owner’s building, and tells no one. What duty is broken?',
-          replies: ['Loyalty and disclosure', 'Obedience', 'Care only', 'None, a gift is not pay'],
-          right: 0,
+          replies: ['Obedience', 'Loyalty and disclosure', 'Care only', 'None, a gift is not pay'],
+          right: 1,
           why: 'A manager may not profit secretly from the owner’s business. The gift card should have been refused, or at least disclosed so the owner can decide.',
         },
       },
@@ -82,13 +82,13 @@ export const LESSONS = [
             {
               do: 'Read the fee clause',
               ask: 'The fee is 8% of “rents collected.” Which dollars is it paid on?',
-              replies: ['Rent actually paid by residents', 'Rent that is owed, paid or not', 'The building’s value'],
-              right: 0,
+              replies: ['Rent that is owed, paid or not', 'The building’s value', 'Rent actually paid by residents'],
+              right: 2,
               why: 'Collected rent is money that came in. A fee on collections gives the manager a reason to collect, and a reason to keep good residents.',
             },
             {
               do: 'Find where the money is kept',
-              see: 'Section 7: all rent and deposits go into a separate trust account in the owner’s name. The manager’s own money may never enter it.',
+              see: 'Section 7: all rent and deposits go into a separate trust account, held for the owner and the residents. The manager’s own money may never enter it.',
             },
             {
               do: 'Check who pays for what',
@@ -136,8 +136,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A manager deposits the owner’s rent into her own business account for “a few days,” then pays the owner. What is wrong?',
-          replies: ['Nothing, if the owner is paid', 'It is commingling, which is not allowed', 'She should have waited a month', 'Only the bank is at fault'],
-          right: 1,
+          replies: ['Nothing, if the owner is paid', 'She should have waited a month', 'Only the bank is at fault', 'It is commingling, which is not allowed'],
+          right: 3,
           why: 'Owner and resident funds belong in a trust account. Even short, honest use of that money for other things is commingling.',
         },
       },
@@ -193,7 +193,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'A vacancy is a leak. Each night an empty unit sits, rent runs out of the owner’s pocket. Today we price it right and fill it fast.',
+        say: 'A vacancy is a leak. Each night a unit sits empty, rent runs out of the owner’s pocket. We call it vacancy loss. Today we price it right.',
         board: {
           title: 'Pricing and Marketing a Vacancy',
           lines: [
@@ -235,8 +235,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Your unit has a new kitchen and in-unit laundry. The best comp has neither and rents for $1,500. What should you do with that number?',
-          replies: ['Adjust it upward for the features', 'Use $1,500 unchanged', 'Adjust it downward', 'Throw the comp away'],
-          right: 0,
+          replies: ['Use $1,500 unchanged', 'Adjust it downward', 'Adjust it upward for the features', 'Throw the comp away'],
+          right: 2,
           why: 'Your unit has features the comp lacks, so it is worth more. Comps are adjusted for each difference, and the adjustments should be small and reasoned.',
         },
       },
@@ -305,15 +305,15 @@ export const LESSONS = [
             {
               do: 'Check the price',
               ask: 'Three comps rent for $1,350, $1,400 and $1,450. This listing asks $1,650 with nothing special. What is the problem?',
-              replies: ['It is priced about $250 over the market', 'It is priced too low', 'The comps are wrong'],
-              right: 0,
+              replies: ['It is priced too low', 'It is priced about $250 over the market', 'The comps are wrong'],
+              right: 1,
               why: 'Comps average $1,400. Without a feature that earns $250 more, the price scares off callers before they ever see the unit.',
             },
             {
               do: 'Read the description',
               ask: 'Which line would a careful manager remove first?',
-              replies: ['“Ideal for a quiet young couple”', '“Two bedrooms, one bath, 950 sq ft”', '“Washer and dryer hookups”', '“Available June 1”'],
-              right: 0,
+              replies: ['“Two bedrooms, one bath, 950 sq ft”', '“Washer and dryer hookups”', '“Available June 1”', '“Ideal for a quiet young couple”'],
+              right: 3,
               why: 'It names who the home is for, which hints at who is unwelcome. Describe the home and let everyone decide for themselves.',
             },
             {
@@ -416,12 +416,12 @@ export const LESSONS = [
         check: {
           ask: 'A prospect asks, “Are there many families with kids here? I don’t want noise.” What is the best answer?',
           replies: [
-            '“I can’t say who lives here, but I can share our quiet hours and noise rules.”',
             '“Mostly adults, you’ll be fine.”',
             '“Not many kids, don’t worry.”',
+            '“I can’t say who lives here, but I can share our quiet hours and noise rules.”',
             '“Ask the neighbors.”',
           ],
-          right: 0,
+          right: 2,
           why: 'Describing who lives here steers by family status. Describe the building’s rules, which apply to everyone, and the answer is both honest and legal.',
         },
       },
@@ -470,8 +470,8 @@ export const LESSONS = [
           after: 'He passes by about $63 a month. The test is the test, so he is in.',
         },
       },
-      { say: 'Criminal history needs care. Federal guidance warns that a blanket ban can discriminate in effect, since arrests fall unevenly across groups.' },
-      { say: 'An arrest alone proves nothing. A policy that weighs convictions should consider the offense and how long ago, and let the applicant explain.' },
+      { say: 'Criminal history needs care. Federal guidance warns that a blanket ban can discriminate in effect, since records fall unevenly across groups.' },
+      { say: 'An arrest alone proves nothing. A fair policy weighs the offense and how long ago. Many states and cities set their own limits.' },
       {
         lab: {
           title: 'Three files at the leasing desk',
@@ -485,8 +485,8 @@ export const LESSONS = [
             {
               do: 'Check Dana’s file',
               ask: 'Dana earns $4,100 a month, has no evictions and no unpaid debts. What is the result?',
-              replies: ['She meets every criterion: approve', 'Deny: her income is too close', 'Ask for a larger deposit'],
-              right: 0,
+              replies: ['Deny: her income is too close', 'She meets every criterion: approve', 'Ask for a larger deposit'],
+              right: 1,
               why: 'Income $4,100 is above $3,900, and the other two criteria are met. The result is yes, because the policy says so.',
             },
             {
@@ -508,11 +508,11 @@ export const LESSONS = [
               do: 'Read the notice’s contents',
               ask: 'What must an adverse action notice say?',
               replies: [
-                'Which screening company reported it, and her right to a free copy and to dispute it',
                 'Only the word “denied”',
-                'Her credit score and a list of her debts',
+                'A list of her debts and her old landlord’s address',
+                'Which screening company reported it, and her right to a free copy and to dispute it',
               ],
-              right: 0,
+              right: 2,
               why: 'Under the Fair Credit Reporting Act the notice names the reporting company and says it did not make the decision. It also tells her she can get a free copy within 60 days and dispute errors.',
             },
           ],
@@ -526,12 +526,12 @@ export const LESSONS = [
         check: {
           ask: 'A manager approves an applicant with a lower deposit because “she reminds me of my niece.” What is the risk?',
           replies: [
-            'Unequal treatment that others could claim is discrimination',
             'None, it helps the applicant',
+            'Unequal treatment that others could claim is discrimination',
             'Only a tax issue',
             'The credit company will complain',
           ],
-          right: 0,
+          right: 1,
           why: 'Different terms for different people, without a written reason, is how discrimination claims start. Favorable treatment for one is unfavorable treatment for the rest.',
         },
       },
@@ -605,12 +605,12 @@ export const LESSONS = [
         check: {
           ask: 'A resident asks, “What if I need to leave early?” What is the best response?',
           replies: [
-            'Show the lease’s early-termination terms and explain them',
             '“You won’t need to.”',
             '“We’ll sort it out then.”',
+            'Show the lease’s early-termination terms and explain them',
             '“It’s not in the lease, but I’ll be flexible.”',
           ],
-          right: 0,
+          right: 2,
           why: 'Both sides are protected only by what is written and explained. Promises made outside the lease cause fights later.',
         },
       },
@@ -636,7 +636,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Test the smoke alarm',
-              see: 'You press the button and it shrieks. Hector turns the alarm over: the date on its back is 2019. Alarms are replaced ten years after that date.',
+              see: 'You press the button and it shrieks. Hector turns the alarm over: the date printed on its back is eleven years old. Alarms are replaced ten years after that date, so this one is overdue.',
             },
             {
               do: 'Look at the carpet',
@@ -646,11 +646,11 @@ export const LESSONS = [
               do: 'Write it down',
               ask: 'How should the stain go into the move-in report?',
               replies: [
-                'Describe it and photograph it, dated and signed by both',
                 'Leave it out, it will clean up',
                 'Mention it out loud only',
+                'Describe it and photograph it, dated and signed by both',
               ],
-              right: 0,
+              right: 2,
               why: 'At move-out, the report and photos show what was already there. Without them, the owner has no proof and the resident may be charged unfairly.',
             },
             {
@@ -718,29 +718,29 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'The cost of a push too far',
-          prompt: 'A turnover costs $2,700. Raising a $1,500 rent by 3% earns $540 more over twelve months. If the raise drives the resident out, how much does the owner lose, net?',
-          answer: 2160,
-          tolerance: 0.5,
-          unit: 'dollars',
+          title: 'Paying back a turnover',
+          prompt: 'A turnover costs $2,700. Raising a $1,500 rent by 3% earns $540 more over twelve months. If one raise drives a resident out, how many years of that extra $540 does it take to pay back the turnover?',
+          answer: 5,
+          tolerance: 0.05,
+          unit: 'years',
           hints: [
-            'The turnover costs $2,700, and the raise would have earned $540.',
-            'Subtract: 2,700 − 540.',
+            'Years to pay back = turnover cost ÷ extra rent earned each year.',
+            'Divide 2,700 by 540.',
           ],
-          solution: 'The owner pays the $2,700 turn and gives up the $540 gain they hoped for. Net lost: 2,700 − 540 = $2,160 compared with keeping the resident at the current rent.',
-          after: 'Keep a good resident at a fair rent. The owner wins more than from a perfect rent and an empty unit.',
+          solution: 'The turnover costs $2,700 and the raise earns $540 a year. 2,700 ÷ 540 = 5 years. One avoidable move-out wipes out five years of that raise.',
+          after: 'Keep a good resident at a fair rent. A modest raise is not worth a move-out.',
         },
       },
       {
         check: {
           ask: 'A reliable resident’s lease ends in 90 days. Comps now rent $120 above her rent. What is the best move?',
           replies: [
-            'Offer a renewal with a modest increase, and explain it',
             'Raise it the full $120 and say nothing else',
+            'Offer a renewal with a modest increase, and explain it',
             'Say nothing and let it go month-to-month',
             'Ignore her and market the unit',
           ],
-          right: 0,
+          right: 1,
           why: 'A fair, explained increase keeps her, and the owner gets more than the old rent. Silence or an overnight jump invites a move-out you can avoid.',
         },
       },
@@ -776,8 +776,8 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A manager must follow the owner’s instructions. The owner says to deny applicants with children. What does the manager do?',
-    replies: ['Refuse: fair housing law outranks the instruction', 'Follow it, since the owner is paying', 'Follow it for small buildings only', 'Ask applicants to hide that they have children'],
+    ask: 'A manager must follow the owner’s lawful instructions. The owner of an ordinary apartment building says to deny applicants with children. What does the manager do?',
+    replies: ['Refuse: fair housing law outranks the instruction', 'Follow it, since the owner is paying', 'Follow it only for families with several children', 'Ask applicants to hide that they have children'],
     right: 0,
     why: 'Obedience covers lawful instructions only. Refusing applicants because of family status is illegal, and a manager who does it is responsible too.',
   },
@@ -815,7 +815,7 @@ export const EXAM = [
     ask: 'Which listing line is safest under fair housing law?',
     replies: ['“Perfect for a young couple”', '“Great for singles”', '“No children, please”', '“Two bedrooms, updated kitchen, available July 1”'],
     right: 3,
-    why: 'It describes the home. The other lines say who the home is for, or who is not welcome, which can discriminate on family status, sex or age.',
+    why: 'It describes the home. The other lines say who the home is for, or who is not welcome, which can discriminate on family status, sex or other protected classes.',
   },
   {
     ask: 'The criteria require income of 3× the rent. Rent is $1,400 and an applicant earns $4,000 a month gross. What is the result?',
