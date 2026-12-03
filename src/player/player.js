@@ -195,6 +195,15 @@ export function createPlayer(scene, spawn) {
     onSwimStroke: () => {}, // (x, y, z, strength 0..1) each stroke stirring the surface: where, and how hard
     // wired up by later systems (stamina M5, combat M6)
     trySpend: () => true,
+    // What his substats and virtues do to his body (The Finer Virtues; main.js sets it
+    // from state.js perks() on load and at each level won). At level 1 each is as the
+    // body always was: pace × (Speed), quick × (Agility: gathering, shedding and
+    // turning), leap × the leap's height and roll × its reach (Athleticism), drain ×
+    // the legs' stamina (Discipline), combo + seconds to chain a swing (Discipline),
+    // work × the pace of field work (Discipline), regen × the mending (Clarity),
+    // steady × a bite's shove (Wisdom).
+    perks: { pace: 1, quick: 1, leap: 1, roll: 1, drain: 1, combo: 0, work: 1, regen: 1, steady: 1 },
+    rollEndedAt: -99, // when his last roll ended (Strategy: a blow straight out of one lands harder)
     tire: () => {}, // (whole points) the legs' toll on the stamina pool
     fatigue: 0, // the toll gathered so far, paid in whole points
     // a walk he takes on his own (spent for the day, the way home):
@@ -263,7 +272,7 @@ export function createPlayer(scene, spawn) {
     // swings thrown in quick succession chain: chop, backhand, sweep, and
     // round again; a pause starts over with the chop. Looks only — every
     // swing costs, reaches and hits the same.
-    player.swing = player.time - player.lastSwingAt < P.comboWindow ? (player.swing + 1) % 3 : 0;
+    player.swing = player.time - player.lastSwingAt < P.comboWindow + player.perks.combo ? (player.swing + 1) % 3 : 0;
     player.lastSwingAt = player.time;
     player.mode = 'attack';
     player.modeT = 0;
@@ -1030,8 +1039,8 @@ export function createPlayer(scene, spawn) {
     const dx = player.pos.x - srcX;
     const dz = player.pos.z - srcZ;
     const d = Math.hypot(dx, dz) || 1;
-    player.vel.x += (dx / d) * 5;
-    player.vel.y += (dz / d) * 5;
+    player.vel.x += (dx / d) * 5 * player.perks.steady; // a steadier man is shoved less (Wisdom)
+    player.vel.y += (dz / d) * 5 * player.perks.steady;
     anim.reel(dx / d, dz / d, player.facing, player.vel);
     flash(m.group);
     player.onHurt();
@@ -1071,7 +1080,7 @@ export function createPlayer(scene, spawn) {
 
   player.update = function update(dt, camYaw, colliders) {
     player.atEdge = false;
-    player.modeT += dt;
+    player.modeT += player.mode === 'work' ? dt * player.perks.work : dt; // Discipline works the field faster
     player.time += dt;
     if (player.knocking >= 0 && (player.knocking += dt) > 0.8) player.knocking = -1;
 
@@ -1094,7 +1103,7 @@ export function createPlayer(scene, spawn) {
 
     // a peasant mends: slow regen once out of danger
     if (player.hp > 0 && player.hp < player.maxHp && player.time - player.lastHurtAt > P.regenDelay) {
-      player.hp = Math.min(player.maxHp, player.hp + P.regenPerSecond * dt);
+      player.hp = Math.min(player.maxHp, player.hp + P.regenPerSecond * player.perks.regen * dt); // Clarity mends faster
       player.onHpChange(player.hp, player.maxHp);
     }
 
@@ -1192,7 +1201,7 @@ export function createPlayer(scene, spawn) {
         player.jumpIn = 0;
       } else if ((player.jumpIn -= dt) <= 0) {
         player.jumpIn = 0;
-        player.vy = P.jumpSpeed;
+        player.vy = P.jumpSpeed * Math.sqrt(player.perks.leap); // Athleticism: the leap's height (height goes as the square of the speed)
         player.airborne = true;
         airFrom = player.pos.y;
         leapt = true;
@@ -1204,9 +1213,10 @@ export function createPlayer(scene, spawn) {
       if (t >= 1) {
         player.mode = 'normal';
         player.invulnerable = false;
+        player.rollEndedAt = player.time;
       } else {
-        // dive in fast, bleed speed through the tumble; dodgeSpeed is the average
-        const pace = P.dodgeSpeed * (1.35 - 0.7 * t);
+        // dive in fast, bleed speed through the tumble; dodgeSpeed is the average (Athleticism rolls him further)
+        const pace = P.dodgeSpeed * player.perks.roll * (1.35 - 0.7 * t);
         player.vel.set(player.rollDir.x * pace, player.rollDir.z * pace);
       }
     }
@@ -1269,7 +1279,7 @@ export function createPlayer(scene, spawn) {
           job.strokes += 1;
           player.onWorkStroke(job.kind);
         }
-        const pace = W.ploughPace * Math.min(1, 0.25 + player.modeT * 2.5); // leaning into it as the share bites
+        const pace = W.ploughPace * player.perks.work * Math.min(1, 0.25 + player.modeT * 2.5); // leaning into it as the share bites
         const step = Math.min(pace, (job.len - along) / Math.max(dt, 1e-4));
         player.vel.set(job.dx * step - offX * 6, job.dz * step - offZ * 6);
         if (player.modeT > job.len / W.ploughPace * 1.6 + 4) {
@@ -1290,7 +1300,7 @@ export function createPlayer(scene, spawn) {
         // ...and between blows he steps on: still while the blow lands, his
         // feet moving most as the tool is drawn back for the next
         const beat = (player.modeT / W.strokeTime) % 1;
-        const pace = W.workPace * (1 + Math.cos(Math.PI * 2 * (beat - 0.05)));
+        const pace = W.workPace * player.perks.work * (1 + Math.cos(Math.PI * 2 * (beat - 0.05)));
         const left = (job.len - along) / Math.max(dt, 1e-4);
         const step = Math.min(pace, left);
         player.vel.set(job.dx * step - offX * 6, job.dz * step - offZ * 6); // and kept to his line
@@ -1332,7 +1342,7 @@ export function createPlayer(scene, spawn) {
           const gait = player.route ? CONFIG.stamina.homewardPace : 1;
           want = P.walkSpeed * W.haulPace * gait * lined * (back ? -0.6 : 1);
           if (!player.route) {
-            player.fatigue += CONFIG.stamina.walkDrain * dt;
+            player.fatigue += CONFIG.stamina.walkDrain * player.perks.drain * dt;
             if (player.fatigue >= 1) {
               const whole = Math.floor(player.fatigue);
               player.fatigue -= whole;
@@ -1363,21 +1373,21 @@ export function createPlayer(scene, spawn) {
       const gait = player.route ? CONFIG.stamina.homewardPace : player.crouching ? P.crouchMult : sprinting ? P.sprintMult : 1;
       // wading: the deeper, the slower (shin-deep costs little, chest-deep half his pace)
       const wade = player.wading ? 1 - (1 - S.wadeMult) * smooth(player.depth, S.wadeDepth * 0.5, S.swimDepth) : 1;
-      const pace = P.walkSpeed * gait * (1 - player.sit01) * wade;
+      const pace = P.walkSpeed * gait * (1 - player.sit01) * wade * player.perks.pace; // Speed
       if (player.airborne) {
         // nothing to push against: momentum carries the leap, the keys only nudge it
-        if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel, dt);
+        if (len > 0) steer(dirX * pace, dirZ * pace, P.airAccel * player.perks.quick, dt);
       } else {
         // a climb costs speed, a descent lends a little
         const grade = len > 0 ? clamp(player.slope.x * dirX + player.slope.z * dirZ, -0.6, 0.6) : 0;
         const want = len > 0 ? pace * (1 - grade * (grade > 0 ? P.climbDrag : P.descentGain)) : 0;
         // pushing off toward the wanted pace, or braking: easing off, or turning back on himself
         const turnedBack = player.vel.x * dirX + player.vel.y * dirZ < 0;
-        steer(dirX * want, dirZ * want, len > 0 && !turnedBack ? P.accel : P.brake, dt);
+        steer(dirX * want, dirZ * want, (len > 0 && !turnedBack ? P.accel : P.brake) * player.perks.quick, dt); // Agility
         // walking and running wear on the stamina pool (the walk home is free)
         if (len > 0 && !player.route) {
           const ST = CONFIG.stamina;
-          player.fatigue += (sprinting && !player.crouching ? ST.sprintDrain : ST.walkDrain) * dt;
+          player.fatigue += (sprinting && !player.crouching ? ST.sprintDrain : ST.walkDrain) * player.perks.drain * dt; // Discipline
           if (player.fatigue >= 1) {
             const whole = Math.floor(player.fatigue);
             player.fatigue -= whole;
@@ -1479,7 +1489,7 @@ export function createPlayer(scene, spawn) {
     } else if (player.mode === 'normal' && (player.haul || haulTurn !== 0)) {
       player.facing += haulTurn; // the plough's turn, or the turn at a walk's end, worked out above
     } else if (player.mode === 'normal' && len > 0) {
-      player.facing = lerpAngle(player.facing, Math.atan2(dirX, dirZ), 1 - Math.exp(-dt * P.turnLerp));
+      player.facing = lerpAngle(player.facing, Math.atan2(dirX, dirZ), 1 - Math.exp(-dt * P.turnLerp * player.perks.quick));
     } else if (player.mode === 'normal' && player.attend) {
       // stood talking with someone: he turns to face them
       player.facing = lerpAngle(player.facing, Math.atan2(player.attend.x - px, player.attend.z - pz), 1 - Math.exp(-dt * 6));

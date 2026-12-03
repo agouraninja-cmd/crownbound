@@ -445,6 +445,8 @@ function siteNotes() {
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
     bounds: 'The edge of the village. Walk off it and you are on the road: north to Highstrand, any other way to Hollin Cross. Or take the roads below.',
     you: 'You — and the way you are facing.',
+    rat: 'A granary rat — your Intelligence reads where they run.',
+    job: 'What the miller’s strip wants next — your Intelligence reads it off the field.',
     road: 'The road east, to Hollin Cross and on to Kingsholt.',
     roadWest: 'The road west, over Blackmoor toward the Marches.',
   };
@@ -576,6 +578,8 @@ function drawPlan(view, info) {
   // the neighbours' houses, each turned as it stands
   for (const h of L.houses) marks.push(site(`house-${h.id}`, `<path d="${rect(h.x, h.z, h.length / 2, h.width / 2, h.rotY)}" class="m-roof"/>`));
   if (info.market) marks.push(site('cart', `<path d="${rect(L.cart.x, L.cart.z, 1.1, 0.7, L.cart.rotY)}" fill="#a0703c" stroke="${INK}" stroke-width="0.8"/>`));
+  // Intelligence (The Finer Virtues): where the rats run, read off the world as the map opens
+  for (const r of info.rats ?? []) marks.push(site('rat', dot(r.x, r.z, Math.max(0.3 * k, 1.8), '#5b4636')));
   out.push(marks.join(''));
 
   // names
@@ -609,6 +613,7 @@ function drawPlan(view, info) {
       out.push(label('hovel', L.hovel.x, L.hovel.z, 'Your hovel', 0, 16) + label('granary', L.granary.x, L.granary.z, 'Granary', 22, 14));
     }
     out.push(label('field', fc.x, fc.z, 'the miller’s strip', 0, 4 + fw * k + 10));
+    if (info.nextJob) out.push(label('job', fc.x, fc.z, info.nextJob, 0, 4 + fw * k + 24, 'm-name m-small m-faint'));
     // where the road leaves: east toward Hollin Cross, west toward the Marches
     const far = wide ? 92 : 46;
     const east = P(pathX(far), far);

@@ -22,13 +22,23 @@ export function initDamage() {
   document.getElementById('hud').appendChild(layer);
 }
 
-// A blow landed at world (x, y, z) for `amount` damage.
-export function showDamage(x, y, z, amount) {
+// A blow landed at world (x, y, z) for `amount` damage. `left`: the health the
+// struck thing has left, shown small beside it (a rat's, read by Strategy);
+// `word`: a word in place of a number (a bite read and stepped aside).
+export function showDamage(x, y, z, amount, { left = null, word = null } = {}) {
   if (!layer) return;
   const el = document.createElement('div');
-  el.className = 'dmg';
-  el.dataset.tier = String(Math.min(amount, 3)); // heavier weapons, bigger numbers
-  el.textContent = String(amount);
+  el.className = word ? 'dmg dmg-word' : 'dmg';
+  el.dataset.tier = String(Math.min(amount, 5)); // heavier blows, bigger numbers
+  el.dataset.amount = String(amount);
+  el.textContent = word ?? String(amount);
+  if (left !== null && !word) {
+    const s = document.createElement('span');
+    s.className = 'dmg-left';
+    s.textContent = left > 0 ? `${left} left` : 'down';
+    el.dataset.left = String(left);
+    el.appendChild(s);
+  }
   el.style.visibility = 'hidden'; // until the next frame places it
   layer.appendChild(el);
   // a little scatter so a flurry doesn't stack every number on one spot
@@ -67,5 +77,5 @@ export function updateDamage(dt, camera) {
 
 // how many numbers are in the air (the smoke suite reads this)
 export function damageShown() {
-  return live.map((n) => Number(n.el.textContent));
+  return live.filter((n) => !n.el.classList.contains('dmg-word')).map((n) => Number(n.el.dataset.amount));
 }

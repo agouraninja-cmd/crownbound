@@ -3,6 +3,23 @@
 // game can never leave the charter lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
+import { VIRTUE_KEYS, describe } from '../state/substats.js';
+
+const VIRTUE_NAMES = { ath: 'Athleticism', int: 'Intelligence', wis: 'Wisdom', inf: 'Influence' };
+
+// The Finer Virtues: each virtue's three substats — what grows them, what they
+// do (every number from config.js) — and what the virtue's own level does
+function substatRows() {
+  const SB = CONFIG.substats;
+  return VIRTUE_KEYS.map(
+    (v) => `<div class="charter-virtue" data-charter-virtue="${v}">
+      <p><b>${VIRTUE_NAMES[v]}</b> <span class="muted">— ${describe(v).rule}</span></p>
+      ${SB.list[v]
+        .map((x) => `<div class="kv" data-charter-sub="${x.id}"><span><b>${x.name}</b><br><span class="muted">from ${x.grows}</span></span><span class="v">${describe(x.id).rule}</span></div>`)
+        .join('')}
+    </div>`
+  ).join('');
+}
 
 
 const FIRE_LINES = {
@@ -183,8 +200,8 @@ export function renderGuide(guideBody) {
       where you will do it — the place is written under the deed, in the same box. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
-      Sage, if appointed, names the virtue as the deed is set (he is asked only while a judgment costs
-      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to move it to another hour,
+      Sage, if appointed, names the virtue and its substats as the deed is set (he is asked only while a
+      judgment costs under ${CONFIG.sage.maxCents}¢); otherwise you name them. Open a deed to move it to another hour,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
       A deed set for a later day comes onto the board when that day arrives.</p>
       <p class="muted">The board holds up to ${CONFIG.quests.dailyMax} daily deeds a day, each done
@@ -215,6 +232,18 @@ export function renderGuide(guideBody) {
       ${rankRows}
       <p class="muted">${king.title} at ${king.totalLevels} levels is the Coronation itself —
       not given, not scheduled. Earned.</p>
+    </div>
+    <div class="sheet-section" data-charter-substats>
+      <h2>The Finer Virtues</h2>
+      <p class="muted">Under each virtue are three substats, and the kind of deed decides which grow: two
+      people at the same Athleticism can be different athletes — a runner is fast, a tennis player is quick
+      on his feet. A deed&#8217;s XP goes to its virtue and, the same points again, to the substats it
+      trained. The Sage names them as the deed is set (&#8220;Agility 70%, Speed 30%&#8221; for tennis), or
+      you tick them; name none and the virtue&#8217;s three share its XP evenly. Every substat starts at
+      level 1, and the next level costs ${CONFIG.substats.xpPerLevel} × its current level. Each one changes
+      what you can do in the game — coins and comfort only; no substat ever buys XP, the streak or
+      stamina back.</p>
+      ${substatRows()}
     </div>
     <div class="sheet-section">
       <h2>The Streak &amp; the Fire</h2>

@@ -1,7 +1,8 @@
 import { CONFIG, rankForTotalLevels } from './config.js';
 import { PROVING, SAVE_KEY } from '../proving/proving.js';
 import { todayStr, yesterdayStr, weekStartStr, monthStartStr, monthKey, prevMonthKey, nextMonthKey } from './dates.js';
-import { carriesOn } from './stock.js';
+import { carriesOn, setAsideOn } from './stock.js';
+import { naming, deedShares, subsOfVirtue, SUB_IDS, VIRTUE_KEYS, perksFor, priceWith, apportion } from './substats.js';
 import { learnChip, chipRow, DEFAULT_WHERE, CHIPS_SHOWN, deedPlan, tidyWhere } from './plans.js';
 import {
   dayVerdict, shiftDay, slipsToLookAt, coinKept, candleLeft as candleSecondsLeft,
@@ -265,7 +266,7 @@ export function applySleepReward() {
     statTrained: 'wis',
     type: 'sleep',
   });
-  addXp('wis', S.wisXp); // saves + emits
+  addXp('wis', S.wisXp, 'clarity'); // saves + emits (a night's sleep is Clarity's)
   emit('sleep');
   return true;
 }
@@ -335,6 +336,10 @@ function rollover() {
     });
     state.sleep.retiredAt = null;
   }
+  // Leadership: a neighbour has worked a ridge or two of today's job already
+  const helped = helpOnStrip();
+  if (helped) messages.push({ text: `${STRIP_HELPER} worked ${helped === 1 ? 'a ridge' : `${helped} ridges`} of the miller's strip for you this morning.`, style: '' });
+
   // the clerk closes every finished month from the day book — nothing to remember, nothing to file
   for (const res of closeMonths()) {
     const v = { fat: 'a strong month', held: 'a steady month', bled: 'a losing month' }[res.roll.verdict];
@@ -430,9 +435,13 @@ export function totalLevels() {
   return Object.values(state.stats).reduce((a, s) => a + s.level, 0);
 }
 
-export function addXp(statKey, amount) {
+// `toSubs`: which of the virtue's substats the same points go to — a substat
+// id (all of it), or { id: weight } (cut by weight). Left out, its three share
+// them evenly (see spreadToSubs). A virtue's XP is always its substats' too.
+export function addXp(statKey, amount, toSubs = null) {
   const st = state.stats[statKey];
   st.xp += amount;
+  spreadToSubs(statKey, amount, toSubs);
   const levelUps = [];
   while (st.xp >= CONFIG.xpPerLevel * st.level) {
     st.xp -= CONFIG.xpPerLevel * st.level;
@@ -455,6 +464,83 @@ export function addXp(statKey, amount) {
   emit('stats');
   if (crowned) emit('coronation');
   return levelUps;
+}
+
+// ---------- the substats (The Finer Virtues, 2026-12-03) ----------
+// state.substats { [id]: { level, xp } } — three under each virtue (CONFIG.substats,
+// src/state/substats.js). An id absent (and a save without them) is level 1 with
+// nought XP: optional, no saveVersion bump. Every substat begins at level 1 —
+// what is done from the day they came grows them; nothing earlier is guessed at.
+
+export function subStat(id) {
+  return state.substats?.[id] ?? { level: 1, xp: 0 };
+}
+
+export const subXpToNext = (id) => CONFIG.substats.xpPerLevel * subStat(id).level;
+
+// all a substat has earned since it began (an even share's odd points go to the one with least)
+function subEarned(id) {
+  const s = subStat(id);
+  return (CONFIG.substats.xpPerLevel * s.level * (s.level - 1)) / 2 + s.xp;
+}
+
+// substats risen since main.js last asked (it toasts them, whatever raised them)
+const subRisen = [];
+export function takeSubLevelUps() {
+  return subRisen.splice(0);
+}
+
+function addSubXp(id, amount) {
+  if (!(amount > 0) || !SUB_IDS.includes(id)) return [];
+  state.substats ??= {};
+  const st = (state.substats[id] ??= { level: 1, xp: 0 });
+  st.xp += amount;
+  const ups = [];
+  while (st.xp >= CONFIG.substats.xpPerLevel * st.level) {
+    st.xp -= CONFIG.substats.xpPerLevel * st.level;
+    st.level += 1;
+    ups.push(st.level);
+    subRisen.push({ id, level: st.level });
+  }
+  return ups;
+}
+
+// A virtue's points into its substats: all to one (an id), cut by weight ({ id: w }),
+// or — none named — shared evenly among its three, the odd points to whoever has had least.
+function spreadToSubs(statKey, amount, toSubs) {
+  if (!(amount > 0)) return;
+  const mine = subsOfVirtue(statKey);
+  if (typeof toSubs === 'string' && mine.includes(toSubs)) {
+    addSubXp(toSubs, amount);
+    return;
+  }
+  const weighed = toSubs && typeof toSubs === 'object' ? Object.entries(toSubs).filter(([id, w]) => mine.includes(id) && w > 0) : [];
+  if (weighed.length) {
+    const cut = apportion(amount, weighed.map(([, w]) => w));
+    weighed.forEach(([id], i) => addSubXp(id, cut[i]));
+    return;
+  }
+  const order = [...mine].sort((a, b) => subEarned(a) - subEarned(b));
+  const cut = apportion(amount, order.map(() => 1));
+  order.forEach((id, i) => addSubXp(id, cut[i]));
+}
+
+// What his levels do in the game now (src/state/substats.js perksFor)
+export function perks() {
+  const levels = {};
+  for (const id of SUB_IDS) levels[id] = subStat(id).level;
+  for (const k of VIRTUE_KEYS) levels[k] = state.stats[k]?.level ?? 1;
+  return perksFor(levels);
+}
+
+// The test world's hand on a substat: set its level (nought XP). Proving Ground only.
+export function setSubLevel(id, level) {
+  if (!PROVING || !SUB_IDS.includes(id)) return false;
+  state.substats ??= {};
+  state.substats[id] = { level: Math.max(1, Math.min(99, Math.floor(level) || 1)), xp: 0 };
+  save();
+  emit('stats');
+  return true;
 }
 
 export function addCoins(n) {
@@ -525,31 +611,29 @@ export function shareXp(total, keys) {
   return keys.map((stat, i) => ({ stat, xp: each + (i < odd ? 1 : 0) }));
 }
 
-// one key or a list → the virtues named, each once, in the order given
-function virtueList(virtues) {
-  const keys = [].concat(virtues ?? []).filter((k) => k in STAT_NAMES);
-  return [...new Set(keys)];
-}
-
 // the virtues a deed in the history trained (older deeds name only one)
 export function deedVirtues(h) {
   return h.virtues ?? (h.statTrained ? [h.statTrained] : []);
 }
 
 // The reward of a quest done: its deed written in the history, its coins, and
-// its XP shared among the virtues. Returns { xp, coins, gains }, gains being
-// one { stat, xp, levelUps } per virtue.
-function rewardQuest(type, text, keys, reward, extra = {}) {
+// its XP shared among the virtues — and, the same points, among the substats
+// named for it (src/state/substats.js deedShares). `named` is { virtues, subs }.
+// Returns { xp, coins, gains }, gains being one { stat, xp, subs, levelUps } per
+// virtue (subs: { id: xp } of those named, or null — its three shared evenly).
+function rewardQuest(type, text, named, reward, extra = {}) {
+  const keys = named.virtues;
   state.coins += reward.coins;
   state.history.push({
     date: todayStr(),
     questText: text,
     statTrained: keys[0], // the virtue named first
     ...(keys.length > 1 ? { virtues: keys } : {}),
+    ...(named.subs ? { subs: named.subs } : {}),
     type,
     ...extra,
   });
-  const gains = shareXp(reward.xp, keys).map((g) => ({ ...g, levelUps: addXp(g.stat, g.xp) })); // addXp saves + emits
+  const gains = deedShares(reward.xp, keys, named.subs).map((g) => ({ ...g, levelUps: addXp(g.stat, g.xp, g.subs) })); // addXp saves + emits
   emit('quests');
   return { xp: reward.xp, coins: reward.coins, gains };
 }
@@ -638,7 +722,7 @@ function setWhen(q, hour, where) {
 // Another deed on the calendar: today's list (or a day ahead), at an hour and a
 // place, with its virtues if they are already known. Returns the deed, or null
 // (blank words, a day off the calendar, or that day full — CONFIG.quests.dailyMax).
-export function postDaily(text, { date = todayStr(), hour = null, where = '', virtues = null } = {}) {
+export function postDaily(text, { date = todayStr(), hour = null, where = '', virtues = null, subs = null } = {}) {
   const t = String(text ?? '').trim();
   if (!t) return null;
   const list = listFor(date);
@@ -648,8 +732,7 @@ export function postDaily(text, { date = todayStr(), hour = null, where = '', vi
   }
   const q = { text: t, completed: false };
   setWhen(q, hour, where);
-  const keys = virtueList(virtues);
-  if (keys.length) q.virtues = keys;
+  setNaming(q, naming(virtues, subs));
   list.push(q);
   save();
   emit('quests');
@@ -666,14 +749,22 @@ export function scheduleDeed(date, which, { hour, where = '' }) {
   return true;
 }
 
+// a deed's virtues and substats, as named (none: unnamed)
+function setNaming(q, n) {
+  if (n.virtues.length) q.virtues = n.virtues;
+  else delete q.virtues;
+  if (n.subs) q.subs = n.subs;
+  else delete q.subs;
+}
+
 // the virtues an undone deed trains — its colour on the calendar (the Sage's
-// verdict when it is set, or the player's own choice); an empty list unnames it
-export function nameDeedVirtues(date, which, virtues) {
+// verdict when it is set, or the player's own choice); an empty list unnames it.
+// `subs` ({ id: weight }, or a list of ids): its substats; left out, the ones it
+// had are kept, as far as they belong to the virtues still named.
+export function nameDeedVirtues(date, which, virtues, subs) {
   const q = deedAt(date, which);
   if (!q) return false;
-  const keys = virtueList(virtues);
-  if (keys.length) q.virtues = keys;
-  else delete q.virtues;
+  setNaming(q, naming(virtues, subs === undefined ? q.subs : subs));
   save();
   emit('quests');
   return true;
@@ -726,6 +817,7 @@ function turnDailyList(today) {
       days: (d.missed ?? 0) + 1,
       ...(d.plan ? { plan: d.plan } : {}),
       ...(d.virtues?.length ? { virtues: d.virtues } : {}),
+      ...(d.subs ? { subs: d.subs } : {}),
     });
     left += 1;
   };
@@ -763,7 +855,7 @@ export function settleUnfinished(index, fate, { text = '', reason = null } = {})
     // carried, it remembers the days it has gone undone; made smaller, it starts afresh.
     // Either way it keeps its virtues (its colour): a smaller piece of a deed trains
     // what the deed did. It comes without an hour, and is given one on the calendar.
-    const kept = u.virtues?.length ? { virtues: u.virtues } : {};
+    const kept = u.virtues?.length ? { virtues: u.virtues, ...(u.subs ? { subs: u.subs } : {}) } : {};
     state.quests.daily.deeds.push(fate === 'carry' ? { text: t, completed: false, missed: u.days, ...kept } : { text: t, completed: false, ...kept });
   }
   list.splice(index, 1);
@@ -848,17 +940,18 @@ export function removeDaily(index) {
 }
 
 // `index` picks the deed; left out, the first one still waiting. `virtues`
-// left empty, the deed is done as training the virtues it was set with.
-export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.completed)) {
+// left empty, the deed is done as training the virtues (and substats) it was
+// set with. `virtues` may name substats too (['lore']), and `subs` weigh them.
+export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.completed), subs = null) {
   const q = dailyDeeds()[index];
   if (!q || q.completed) return null;
-  let keys = virtueList(virtues);
-  if (!keys.length) keys = virtueList(q.virtues);
-  if (!keys.length) return null;
+  let named = naming(virtues, subs);
+  if (!named.virtues.length) named = naming(q.virtues, q.subs);
+  if (!named.virtues.length) return null;
   const today = todayStr();
   const first = !dailyDoneToday(); // the deed that claims the day
   q.completed = true;
-  q.virtues = keys;
+  setNaming(q, named);
 
   if (first) {
     if (state.lastQuestDate === yesterdayStr()) state.streak.current += 1;
@@ -870,7 +963,7 @@ export function completeDaily(virtues, index = dailyDeeds().findIndex((d) => !d.
     state.stamina = { current: staminaCap(), date: today };
   }
   // `planned`: it had a when & where — the Tome's pattern weighs whether plans help
-  return { ...rewardQuest('daily', q.text, keys, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
+  return { ...rewardQuest('daily', q.text, named, CONFIG.rewards.daily, q.plan ? { planned: true } : {}), first };
 }
 
 export function postWeekly(text) {
@@ -892,12 +985,12 @@ export function removeWeekly() {
   return true;
 }
 
-export function completeWeekly(virtues) {
-  const keys = virtueList(virtues);
+export function completeWeekly(virtues, subs = null) {
+  const named = naming(virtues, subs);
   const q = state.quests.weekly;
-  if (!q.text || q.completed || !keys.length) return null;
+  if (!q.text || q.completed || !named.virtues.length) return null;
   q.completed = true;
-  return rewardQuest('weekly', q.text, keys, CONFIG.rewards.weekly);
+  return rewardQuest('weekly', q.text, named, CONFIG.rewards.weekly);
 }
 
 export function postMonthly(text) {
@@ -919,12 +1012,12 @@ export function removeMonthly() {
   return true;
 }
 
-export function completeMonthly(virtues) {
-  const keys = virtueList(virtues);
+export function completeMonthly(virtues, subs = null) {
+  const named = naming(virtues, subs);
   const q = state.quests.monthly;
-  if (!q.text || q.completed || !keys.length) return null;
+  if (!q.text || q.completed || !named.virtues.length) return null;
   q.completed = true;
-  return rewardQuest('monthly', q.text, keys, CONFIG.rewards.monthly);
+  return rewardQuest('monthly', q.text, named, CONFIG.rewards.monthly);
 }
 
 export function setEpicText(text) {
@@ -967,17 +1060,38 @@ export function ownsItem(id) {
   return state.shop.owned.includes(id);
 }
 
+// a ware's price to him: Thrift brings the peddler's prices down
+export function priceOf(item) {
+  return priceWith(item.price, perks().priceCut);
+}
+
+// loaves the chest's larder holds: Thrift makes room for more
+export function larderCap() {
+  return CONFIG.chest.larderCap + perks().larder;
+}
+
+// the wares the peddler has set aside for him today, beyond her day's stock (Charisma)
+export function waresSetAside(date = todayStr()) {
+  return setAsideOn(date, perks().wares, state.shop.owned);
+}
+
+// does she have it for him today — on her cart, or set aside?
+export function carriedForHim(id, date = todayStr()) {
+  return carriesOn(id, date) || waresSetAside(date).includes(id);
+}
+
 // Why a purchase was refused, or { ok: true, item } on success. Purchases land
 // in history (type 'purchase') so the future Chronicler can gossip about them.
 export function buyItem(id) {
   const item = CONFIG.shop.items.find((i) => i.id === id);
   if (!item) return { ok: false, why: 'unknown' };
   if (item.once && ownsItem(id)) return { ok: false, why: 'owned' };
-  if (!carriesOn(id, todayStr())) return { ok: false, why: 'stock' }; // not on her cart today
+  if (!carriedForHim(id)) return { ok: false, why: 'stock' }; // not on her cart today, nor set aside for him
   if (item.minRank && rankIndex(state.rank) < rankIndex(item.minRank)) return { ok: false, why: 'rank' };
-  if (id === 'loaf' && state.chest.loaves >= CONFIG.chest.larderCap) return { ok: false, why: 'larder' };
-  if (state.coins < item.price) return { ok: false, why: 'coins' };
-  state.coins -= item.price;
+  if (id === 'loaf' && state.chest.loaves >= larderCap()) return { ok: false, why: 'larder' };
+  const price = priceOf(item);
+  if (state.coins < price) return { ok: false, why: 'coins' };
+  state.coins -= price;
   if (item.once) state.shop.owned.push(id);
   if (item.category === 'hand') {
     state.chest.wielded = id; // new gear goes straight to hand
@@ -1122,7 +1236,8 @@ export function workFarmRow(row, now = new Date()) {
   let coins = 0;
   const done = f.done.length >= CONFIG.farm.rows;
   if (done) {
-    coins = job === 'reap' ? CONFIG.farm.harvestPay : CONFIG.farm.wage;
+    const pk = perks(); // Enterprise: his work earns more
+    coins = job === 'reap' ? CONFIG.farm.harvestPay + pk.harvest : CONFIG.farm.wage + pk.wage;
     f.done = [];
     f.part = {};
     f.stage = (f.stage + 1) % FARM_JOBS.length;
@@ -1141,6 +1256,26 @@ export function workFarmRow(row, now = new Date()) {
   if (done) emit('coins');
   emit('farm');
   return { job, done, coins };
+}
+
+// Leadership: a neighbour works ridges of the day's job for him before he gets
+// there — once a day, as the day's job is first looked at (each load: rollover).
+// The ridges from the far end, never one he has begun, and never the last: the
+// job is still his to finish (and to be paid for). Returns how many were worked.
+// `farm.helpedOn` is the day it was last done (absent = never: no saveVersion bump).
+export const STRIP_HELPER = 'Stephen the ploughman';
+export function helpOnStrip(now = new Date()) {
+  const f = state.farm;
+  const today = todayStr(now);
+  const n = perks().helpRidges;
+  if (!n || f.helpedOn === today || !farmJob(now)) return 0;
+  const open = Array.from({ length: CONFIG.farm.rows }, (_, i) => i).filter((r) => !f.done.includes(r) && !f.part[r]);
+  const k = Math.min(n, open.length, Math.max(0, CONFIG.farm.rows - f.done.length - 1));
+  f.helpedOn = today;
+  f.done.push(...open.slice(open.length - k));
+  save();
+  emit('farm');
+  return k;
 }
 
 // ---------- treasury (the day book and the monthly rolls) ----------
@@ -1327,7 +1462,7 @@ export function closeMonths(now = new Date()) {
     // the one thing the Treasury ever pays: a goal won is a great deed of judgment, and earns
     // Intelligence XP (never coins). At most one goal a month — one close, one goal.
     const xp = conquered ? CONFIG.rewards.goalXp : 0;
-    const levelUps = conquered ? addXp('int', xp) : [];
+    const levelUps = conquered ? addXp('int', xp, 'thrift') : []; // money well kept: Thrift's
     results.push({ roll, conquered, xp, levelUps });
   }
   if (results.length) {
@@ -1753,11 +1888,53 @@ export function dummyHitXp() {
 }
 
 export function recordRatKill() {
+  const coins = CONFIG.rewards.ratCoins + perks().tail; // Enterprise: a little more a tail
   state.counters.ratsKilled += 1;
-  state.coins += CONFIG.rewards.ratCoins;
+  state.coins += coins;
   save();
   emit('coins');
-  return CONFIG.rewards.ratCoins;
+  return coins;
+}
+
+// ---------- the day's crafts and finds (Craft, Clarity) ----------
+// Once a day each (counters, which the day's turn empties): a loaf baked with
+// Lettice, a salve mixed with Sibyl, the weapon mended with Adam, a dropped coin
+// found. None of it is virtue: bread and salve mend HP, a mended weapon hits a
+// little harder today, a coin is a coin (the sacred rule holds).
+export function craftedToday(kind) {
+  return state.counters.craft?.[kind] === true;
+}
+
+export function markCrafted(kind) {
+  state.counters.craft = { ...state.counters.craft, [kind]: true };
+  save();
+  emit('chest');
+}
+
+// a loaf baked with the baker goes into the larder (false if it is full, or baked today already)
+export function bakeLoaf() {
+  if (craftedToday('bake') || state.chest.loaves >= larderCap()) return false;
+  state.chest.loaves += 1;
+  markCrafted('bake');
+  return true;
+}
+
+// the weapon mended today: +1 damage a blow till the day turns (main.js applyPurchases reads it)
+export const mendedToday = () => craftedToday('mend');
+
+// The coin that glints somewhere in the village for a clear-eyed man (Clarity):
+// where it lies today is the world's to say (world.js); here, whether it is found, and what it holds.
+export const coinFoundToday = () => state.counters.found === true;
+export function findCoin() {
+  if (coinFoundToday()) return 0;
+  const [lo, hi] = CONFIG.substats.clarity.glint;
+  const d = todayStr().split('-').map(Number);
+  const coins = lo + ((d[0] * 7 + d[1] * 31 + d[2] * 17) % (hi - lo + 1)); // the day's own sum
+  state.counters.found = true;
+  state.coins += coins;
+  save();
+  emit('coins');
+  return coins;
 }
 
 // ---------- the roads, and Highstrand University ----------

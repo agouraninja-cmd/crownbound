@@ -41,6 +41,7 @@ src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
+src/state/substats.js the twelve substats (pure, plain node): SUBSTATS, parseVerdict (the Sage's "agility 70 speed 30"), naming, deedShares (a deed's XP among its virtues and substats), perksFor (what the levels do in play), priceWith, describe (each one's rule and its "now" in words, numbers from config)
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
 src/state/plans.js    a deed's when & where (pure): hourLabel / deedPlan (the calendar's hour and place as words, "at 3 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
@@ -141,6 +142,11 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   rank: "Peasant",
   stats: { ath|int|wis|inf: { level, xp } },     // Athleticism, Intelligence, Wisdom, Influence;
                                                  //   next level costs 100 × current level XP
+  substats: { <id>: { level, xp } },             // the twelve under the virtues (speed agility strength ·
+                                                 //   strategy discipline thrift · lore craft clarity ·
+                                                 //   charisma leadership enterprise); next level costs
+                                                 //   50 × current level XP; an id absent = level 1, nought
+                                                 //   (no version bump). NOT counted toward the rank.
   coins,
   treasury: {                                    // real savings, manual, never converts with coins
     name, current, goal,                         // the named cumulative summit (goal 0 = none raised)
@@ -156,7 +162,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, hour?, where?, plan?, virtues?, missed? } ] },  // today's deeds
+    daily:  { date, deeds: [ { text, completed, hour?, where?, plan?, virtues?, subs?, missed? } ] },  // today's deeds
                                                  //   (≤ quests.dailyMax), each paid on its own, set on the
                                                  //   board's calendar; the list turns over each local day.
                                                  //   hour = 0–23 on the calendar (absent: not yet given one);
@@ -174,7 +180,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     monthly:{ text, completed, monthStart },     // resets the 1st of each month (local)
     epic:   { text, progressPct }                // no deadline — the crown is earned, not dated
   },
-  history: [ { date, questText, statTrained, virtues?, type, planned? } ],  // append-only; the Chronicler reads this.
+  history: [ { date, questText, statTrained, virtues?, subs?, type, planned? } ],  // append-only; the Chronicler reads this.
+                                                 //   subs: { id: weight } the substats a deed trained, as named
+                                                 //   (deeds of quests and bounties too; absent = none named)
                                                  //   planned: a daily done that had a when & where (an hour)
                                                  //   statTrained = the first virtue named; virtues only when
                                                  //   a deed named more than one (deedVirtues(h) reads both)
@@ -183,7 +191,9 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   daysPlayed,                                    // incremented on first login of each local day
   stamina: { current, date, spent },             // daily pool, persisted within the day; spent: true once
                                                  //   it hit 0 today (abed till the morrow; absent = false)
-  counters: { date, dummyXp, ratsKilled },       // per-day scratch: dummy diminishing returns, rat respawn
+  counters: { date, dummyXp, ratsKilled, craft?, found? },  // per-day scratch: dummy diminishing returns, rat respawn;
+                                                 //   craft: { bake|salve|mend: true } a trade learned today (Craft),
+                                                 //   found: the day's dropped coin picked up (Clarity)
   sleep: { retiredAt, lastRewardDate, wellRestedDate,   // cot bedtime + Well-Rested boon bookkeeping
            log: [ { bed, wake, verdict } ] },           // every judged night, append-only (kept in full
                                                         //   for the v2 Chronicler; ledger shows last 7)
@@ -194,14 +204,15 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   the chest's larder; hungUp: true while the one in
                                                         //   hand hangs on the rack too (empty hands; absent =
                                                         //   in hand, no version bump)
-  farm: { stage, done, workedOn, part },                // the miller's strip: the job owed (0 till · 1 sow ·
+  farm: { stage, done, workedOn, part, helpedOn? },     // the miller's strip: the job owed (0 till · 1 sow ·
                                                         //   2 tend · 3 reap), the ridges done of it, the local
                                                         //   day the last job was finished (one job a day);
                                                         //   part: { [row]: { end: ±1, k } } the ridges begun —
                                                         //   worked from that end for k (0..1) of the length;
                                                         //   emptied when the job is done (absent = {}, no
                                                         //   version bump); a harvest also lands in history
-                                                        //   as type "harvest"
+                                                        //   as type "harvest"; helpedOn: the day a neighbor last
+                                                        //   worked ridges of the job for him (Leadership)
   coronationAt,                                         // ISO timestamp, set once at rank King (else null)
   name,                                                 // the character's name: given to the first neighbour who asks it (the
                                                         //   flax garth's), his to rewrite in the Tome. Absent = unnamed (no version bump)
@@ -282,6 +293,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   player. See "The Calendar" under Noted decisions.
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
+- The Finer Virtues: under each virtue three substats (Athleticism: Speed, Agility, Strength ·
+  Intelligence: Strategy, Discipline, Thrift · Wisdom: Lore, Craft, Clarity · Influence:
+  Charisma, Leadership, Enterprise). A deed names its substats with weights ("Agility 70%, Speed
+  30%" — the Sage as it is set, or the player ticking them); the virtue's XP also goes, the same
+  points again, to those substats by weight (none named: its three evenly). Each changes play —
+  pace, blows, prices, the larder, the neighbors, the strip's pay — never XP, the streak or
+  stamina. See "The Finer Virtues" under Noted decisions.
 - Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
   Epic: manual progress %, logged to history.
 - Streak: daily completion counts the day. Missing a full day resets to 0 → "The fire died in the night."
@@ -2688,6 +2706,71 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): roads drawn on the ground beyond the bound, a road west to the Marches,
     walking the road itself instead of the journey on the map.
 
+- The Finer Virtues (2026-12-03), the owner: "Add all of the subset categories and mechanics into the
+  game and once I have crowbound automatically use Claude's API key. Have it automatilly choose the
+  catigory and substat for you in the taskboard." The substats of IDEAS.md (his for Athleticism and
+  Intelligence; Wisdom's and Influence's drawn up with him the same day) are in the game, each with a
+  mechanic. No rule of the four virtues, the rank or the sacred rule changed; `substats`, a deed's
+  `subs`, `farm.helpedOn` and `counters.craft` / `found` are new optional fields (no saveVersion bump).
+  What a future session must know:
+  - The twelve and what each changes (all numbers in `CONFIG.substats`; `describe(id)` says them in
+    words, and the Tome and the Charter print those words, so a re-tune can never leave them stale):
+    - Athleticism's own level: the leap a little higher, the roll a little further.
+      Speed: walking and sprinting faster. Agility: up to speed, stopped and turned quicker (accel,
+      brake, air control, turning). Strength: +1 damage a blow at 4, 7, 10 … (the owner's "strength
+      gives your character a boost in damage").
+    - Intelligence's own level: the Map marks the rats (3) and what the strip wants next (5).
+      Strategy: a rat's bite read and stepped aside (a chance), its health shown as it is struck (2),
+      a blow straight out of a roll +1 (3; +2 from 7). Discipline: walking and running cost less
+      stamina, the swings chain over a longer pause, the strip worked faster. Thrift: the peddler's
+      prices lower (`priceOf`), the larder a loaf bigger at 4, 7, 10 … (`larderCap`). The Treasury is
+      real money and NEVER changes with it.
+    - Wisdom's own level: a bite shoves him less. Lore: all of a householder's news at once (3).
+      Craft: a trade taught by a neighbor once a day — a loaf baked with Lettice (2), a salve mixed
+      with Sibyl that heals him (3), his weapon mended with Adam, +1 damage for the day (5)
+      (householdTalk.js `TRADES`). Clarity: health back faster, the night less dark to him
+      (sky.js `setSight`), and from 3 a dropped coin glints by a lane once a day (main.js `GLINT`).
+    - Influence's own level: from 3 strangers know his name and nod (`knownBy`). Charisma: the
+      peddler keeps back a ware she isn't carrying today for him (3, 6: stock.js `setAsideOn`,
+      state.js `waresSetAside` / `carriedForHim`; "set aside for you" in the shop, named in her
+      arrival toast). Leadership: Stephen the ploughman works a ridge of the day's field job before
+      he gets there, at 4, 7, 10 (`helpOnStrip`, on load; never the last ridge — the job and its pay
+      stay his). Enterprise: the miller pays more a day's field work, more at harvest, a coin more a
+      rat's tail at 5, 9, 13.
+    Every perk is exactly neutral at level 1, so a save without substats plays as before (the suite's
+    numbers did not move).
+  - How they grow: `rewardQuest` → `deedShares(total, virtues, subs)`: among the virtues as before,
+    then within each virtue by the weights of its substats named, else evenly among its three (the odd
+    points to whichever has earned least). `addXp(stat, n, toSubs)` takes a substat id or weights. Next
+    level costs `xpPerLevel` (50) × the level; every substat starts at level 1 — nothing from before
+    is guessed at. Fixed homes for the game's own XP: the dummy → Strength, the Well-Rested bonus →
+    Clarity, a savings goal won → Thrift, a lesson heard → Lore 70 / Craft 30 (its homework Lore 50 /
+    Craft 50). A substat's level-up is toasted (`takeSubLevelUps`). They do NOT count toward the rank.
+  - The Sage names them (sage.js `JUDGMENT`: the twelve with examples; the reply "agility 70 speed 30",
+    `parseVerdict` — one word off the list and it is not trusted; a bare virtue's key is still an
+    answer). `maxTokens` 16 now; the prompt is longer, and a judgment is still priced under the
+    owner's 0.005¢ before it is asked (~0.0038¢ for a short deed, ~0.0042¢ for the longest, 120 letters, at
+    Haiku 5.5's price — if `maxCents` is ever lowered, shorten the prompt first). A deed set with
+    nothing ticked is named in full; a virtue ticked by hand with no substat is sent once for its
+    substats only (the virtue is kept, a substat outside it ignored); a substat ticked by hand is
+    never sent. The board's form, an open deed and the bounty's picker have a row of substat chips
+    under each virtue ticked (`data-cal-sub`, `data-deed-sub`, `data-pick-sub`); the box's tag reads
+    "Athleticism: Agility 70% · Speed 30%"; the share is shown before a deed is marked done.
+  - The API key (the owner's "automatically use Claude's API key"): the game already does — pasted
+    ONCE into the Tome's Sage section, it is kept in the browser (outside the save) and used for every
+    judgment, the Chronicler and the folk's talk from then on. It is NOT built into the game: the
+    site is public, and a key in its code could be taken and spent by anyone. Kept as it was.
+  - The Tome: "Virtues and their substats" — each virtue with its three under it, a bar each (XP on
+    hover), and a line of what it does for him now (`describe(id, level).now`). The Charter: "The
+    Finer Virtues", every substat's rule from config. The Proving Ground: `sub` (lists them), `sub <id>
+    <level>` (also `substat`).
+  - Claude's choices (the owner may revisit any): Wisdom's and Influence's substats (Lore, Craft,
+    Clarity; Charisma, Leadership, Enterprise) and every mechanic and number; 50 XP a substat level;
+    starting everyone at level 1; the fixed homes above; substats left out of the rank.
+  - Not done (ask first): substats gating anything (a rank, a ware, a class), a substat's level shown
+    in the HUD, the Chronicler or the folk speaking of them, more than three under a virtue, abilities
+    that unlock beyond the numbers above (IDEAS.md's "unlock certain abilities later on").
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -2707,7 +2790,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   fires at King; v5 builds the event around it).
 
 Ideas not yet on this roadmap live in `IDEAS.md`, each under its own name (The Finer Virtues —
-substats; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns).
+substats, built 2026-12-03; Kingdoms — multiplayer, in two rival shapes, The Homelands and The Four Crowns).
 They are the owner's notes, not plans — never build from that file unasked, and add new loose
 ideas there, named, rather than here.
 
@@ -3782,6 +3865,20 @@ headlessly; everything else covered by the regression suite below.
   and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `edge`. Details: "No Wall" under
   Noted decisions.
 
+- [x] Post-v1 — "The Finer Virtues" (2026-12-03), the owner: "Add all of the subset categories and
+  mechanics into the game … Have it automatilly choose the catigory and substat for you in the
+  taskboard." Twelve substats under the four virtues — Speed, Agility, Strength · Strategy,
+  Discipline, Thrift · Lore, Craft, Clarity · Charisma, Leadership, Enterprise — each changing play
+  (pace and footwork, damage, reading a rat's bite, stamina, prices and the larder, news, trades
+  learned from the neighbors, healing and night sight and a coin to find, a ware set aside, a
+  neighbor's help on the strip, the miller's pay); each virtue's own level does something too. The
+  Sage names a deed's virtue AND substats as it is set on the calendar ("Agility 70%, Speed 30%"),
+  under the owner's 0.005¢; the player can tick them instead. New: src/state/substats.js,
+  `CONFIG.substats`, `substats` and a deed's `subs` (no saveVersion bump), the Tome's sheet, the
+  Charter's section, the Proving Ground's `sub`. CROWNBOUND-Guide.docx rebuilt. New smoke scenario
+  `substats`; `sage` updated (its request, a deed named in full by hand). Details: "The Finer
+  Virtues" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -4036,6 +4133,7 @@ headlessly; everything else covered by the regression suite below.
   east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
+  `substats` the Finer Virtues (the API stubbed): the verdict read ("agility 70 speed 30", "speed 60 lore" sharing what is left, a bare virtue, a garble refused) and 25 XP shared 18 / 7; a deed set with nothing named — the form saying he names the substats, the Sage's verdict on the deed and its box, his word, the request (16 tokens, the twelve in the prompt) — done: Athleticism 25, Agility 18, Speed 7, the history keeping the weights; a substat ticked by hand not sent and Lore taking all 25; a virtue ticked by hand and its substat filled in (Thrift), Strategy ticked on the open deed; the Tome's 12 rows (Agility 18 / 50 XP) and its Sage line, the Charter's 12 and 4 with config's number; every perk neutral at level 1, then raised — pace, footwork, +1 damage, a price cut, a bigger larder, a coin more a tail, a ware set aside she will sell him, a loaf baked once, the coin found once, the rats on the Map, the ploughman's one ridge once — no XP from any of it, kept across a reload (screenshots → scripts/smoke-substats-board.png, -tome.png) ·
   `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's

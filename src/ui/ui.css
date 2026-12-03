@@ -1732,6 +1732,10 @@ body.opening #hud { opacity: 0; }
 
 .dmg[data-tier='2'] { font-size: 50px; color: #f7c45a; }
 .dmg[data-tier='3'] { font-size: 56px; color: #ffad4a; }
+.dmg[data-tier='4'], .dmg[data-tier='5'] { font-size: 60px; color: #ff9a3a; }
+/* Strategy (The Finer Virtues): a rat's health left, small beside the blow; a bite read, in words */
+.dmg .dmg-left { font-size: 20px; margin-left: 6px; color: #f3ead2; vertical-align: middle; }
+.dmg.dmg-word { font-size: 26px; color: #cfe6f5; font-style: italic; }
 
 /* ---------- the speech box (src/ui/talk.js: a talk with one of the folk) ---------- */
 
@@ -2017,3 +2021,20 @@ button.vow-day { display: flex; flex-direction: column; align-items: center; gap
 #talk .talk-thinking { display: inline-block; animation: talk-think 1.2s ease-in-out infinite; }
 @keyframes talk-think { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #talk .talk-thinking { animation: none; } }
+
+/* The Finer Virtues (2026-12-03): substats under each virtue — on the calendar's
+   deed forms (a row of three toggles under each virtue named, edged in its colour)
+   and in the Tome (three rows under each virtue, with what each does now). */
+.cal-subs { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 4px; }
+.cal-subrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.cal-subrow .cal-label { min-width: 92px; }
+button.cal-sbtn { font-size: 12px; padding: 2px 8px; border-left: 5px solid var(--vc); }
+button.cal-sbtn.chosen { background: var(--vc); color: var(--vt); font-weight: bold; }
+
+.virtue-group { margin: 4px 0 10px; }
+.virtue-group > .stat-row:first-child { font-weight: bold; }
+.virtue-group > .stat-row:first-child > span:first-child { border-left: 6px solid var(--vc); padding-left: 6px; }
+.stat-row .sub-now { grid-column: 2 / -1; font-size: 13px; color: var(--ink-faded); font-style: italic; margin-top: -5px; }
+.stat-row.sub-row { margin: 3px 0 3px 16px; font-size: 14px; }
+.stat-row.sub-row .xpbar { height: 9px; }
+.stat-row.sub-row .xpbar > div { background: linear-gradient(var(--vc), var(--vc)); opacity: 0.85; }

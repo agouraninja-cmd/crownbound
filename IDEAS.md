@@ -8,7 +8,7 @@ Each entry has a name, the idea as the owner gave it, then the questions it leav
 
 | Name | What it is |
 | --- | --- |
-| **The Finer Virtues** | Substats under the four main virtues |
+| **The Finer Virtues** | Substats under the four main virtues — **built 2026-12-03** (see CLAUDE.md) |
 | **Kingdoms** | Multiplayer as a whole — the throne, won by vote or duel |
 | **The Homelands** | Kingdoms shape A: kingdoms are real-life places |
 | **The Four Crowns** | Kingdoms shape B: four kingdoms you choose between, for good |
@@ -38,6 +38,12 @@ kingdom *is*. They are alternatives; the owner has not picked one.
 ## The Finer Virtues — substats under the four virtues
 
 *Noted 2026-11-15; grown 2026-11-27 and 2026-12-03.*
+
+**Built 2026-12-03**, at the owner's word ("Add all of the subset categories and mechanics into
+the game"): the twelve substats below — Speed, Agility, Strength; Strategy, Discipline, Thrift;
+Lore, Craft, Clarity; Charisma, Leadership, Enterprise — each with a mechanic, the Sage naming
+them as a deed is set. What was chosen, and what is still open, is in CLAUDE.md under
+"The Finer Virtues". The notes below are kept as they were written.
 
 Each main virtue (Athleticism, Intelligence, Wisdom, Influence) gets substats beneath it.
 Substats affect what the player can do in the game: they change his ability to do certain

@@ -15,6 +15,7 @@
 //   only the prose is fixed.
 
 import { CONFIG } from '../state/config.js';
+import { larderCap } from '../state/state.js';
 
 const INK = '#2b2014';
 const WOOD_DARK = '#4f3a25'; // kit.js WOOD_DARK
@@ -480,7 +481,7 @@ const LORE = {
   loaf: {
     about: 'A round loaf of brown bread from the peddler&#8217;s basket, scored and dusted with flour. Bread keeps.',
     use: () =>
-      `Each loaf goes into the larder of the chest by your cot, which holds ${CONFIG.chest.larderCap}; ` +
+      `Each loaf goes into the larder of the chest by your cot, which holds ${larderCap()}; ` +
       'the peddler won&#8217;t sell bread to a full larder. When you are hurt, go into your hovel, ' +
       'stand at the chest, press E to open it, and choose &#8220;Eat a loaf&#8221;.',
     boon: () =>
