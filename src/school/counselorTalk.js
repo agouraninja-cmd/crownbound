@@ -1,5 +1,5 @@
 import { runTalk } from '../ui/talk.js';
-import { MAJORS, PICKING, GEN_ED, UNIVERSITY, COUNSELOR, HALLS, ROOMS, majorById, classById, hallFor, firstClassFor, codeRange } from './catalogue.js';
+import { MAJORS, PICKING, GEN_ED, UNIVERSITY, COUNSELOR, HALLS, ROOMS, majorById, classById, hallFor, firstClassFor, genEdCodes } from './catalogue.js';
 import { school, enroll, heroName, metProfessor, meetProfessor } from '../state/state.js';
 
 // The counselor at the gate of Highstrand University: the first person he
@@ -113,13 +113,13 @@ async function directions(say, book) {
     await genEdNote(say, m);
     return;
   }
-  await say(`Your first classes are general education: ${codeRange(GEN_ED.classes)}, ${GEN_ED.where}.`);
+  await say(`Your first classes are general education: ${genEdCodes()}, ${GEN_ED.where}.`);
   await genEdWhere(say);
 }
 
 // every major takes general education: where it is, and what it is to this major
 async function genEdNote(say, m) {
-  const range = codeRange(GEN_ED.classes);
+  const range = genEdCodes();
   if (m.hallId === ROOMS[classById(GEN_ED.classes[0]).room].hall) {
     await say(`${range} are your general education too — every student takes them, whatever the major.`);
     return;
@@ -155,7 +155,7 @@ async function settle(say, m) {
   } else {
     await sayFit(say, `${m.name} — a fine choice.`, m.about);
     await say(`${cap(m.hall)} is still being built — you’ll see its scaffolding on the way in.`);
-    await say(`Until it opens, start with general education: ${codeRange(GEN_ED.classes)} count toward every major.`);
+    await say(`Until it opens, start with general education: ${genEdCodes()} count toward every major.`);
     await genEdWhere(say);
   }
 }

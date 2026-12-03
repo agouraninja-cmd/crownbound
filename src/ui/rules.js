@@ -5,7 +5,7 @@
 // game can never leave the rules lying. Only the prose is fixed.
 import { CONFIG } from '../state/config.js';
 import { hourWords } from '../scene/cartday.js';
-import { MAJORS, GEN_ED, codeRange } from '../school/catalogue.js';
+import { MAJORS, GEN_ED, genEdCodes } from '../school/catalogue.js';
 
 // the open majors, as a sentence: "Three majors are open: Computer Science and Software Engineering, in the
 // Hall of Computer Science, and English & Writing, in the Scriptorium." (read from the catalogue)
@@ -345,7 +345,7 @@ export function rulesHtml() {
       ${CONFIG.realm.village}, or use the roads on the Map (M) — ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds on foot from home,
       faster on horseback.</p>
       <p class="muted">At the university the counselor at the gate helps you choose a major. ${openMajors()}
-      Every major also takes <b>general education</b>: ${codeRange(GEN_ED.classes)}, ${GEN_ED.where}. Sit at any desk
+      Every major also takes <b>general education</b>: ${genEdCodes()}, ${GEN_ED.where}. Sit at any desk
       and your professor teaches — real programming on the slate on your desk, real writing at your writing desk,
       with homework for your own life. Write notes in your notebook; ask anything, any time. The course catalogue's
       Degrees tab shows what each degree is made of and how far you've got. A lesson heard through can be logged on
