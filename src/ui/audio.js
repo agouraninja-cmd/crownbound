@@ -97,6 +97,11 @@ export const sfx = {
     tone({ freq: 784, dur: 0.25, gain: 0.35, when: 0.27 });
   },
   page: () => noise({ dur: 0.15, gain: 0.12, freq: 2400 }),
+  // a deed's time coming: two soft bell notes, falling
+  remind: () => {
+    tone({ freq: 988, dur: 0.5, gain: 0.22 });
+    tone({ freq: 740, dur: 0.8, gain: 0.2, when: 0.28 });
+  },
   // a door on its hinges. vol: how near it is (1 his own door in his hand,
   // less a neighbour's across the green)
   creak: (vol = 1) => {

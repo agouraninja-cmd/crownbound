@@ -179,14 +179,26 @@ export function renderGuide(guideBody) {
       A deed that truly trained more than one virtue can name each of them: its XP is split evenly between
       them, so naming more never pays more. The game never makes up tasks for you.</p>
       <p class="muted">The daily deeds live on the board&#8217;s <i>calendar</i>: today and the
-      ${CONFIG.quests.calendarDays - 1} days after it, hour by hour. Pick an hour, write the deed and
-      where you will do it — the place is written under the deed, in the same box. Each box is the
+      ${CONFIG.quests.calendarDays - 1} days after it, laid out like Google Calendar. Click a time (or
+      drag down over the time it takes), write the deed and where you will do it — the place is written
+      under the deed, in the same box. Every deed starts on a quarter hour and lasts ${CONFIG.quests.quarter}
+      minutes to ${CONFIG.quests.maxMinutes / 60} hours; drag a box to move it, or drag its bottom edge to
+      make it longer or shorter. It pays <b>${CONFIG.rewards.daily.xpPer15} XP for every 15 minutes</b> it is
+      set for. Each box is the
       color of the virtue it trains: <b>Athleticism red, Intelligence blue, Wisdom yellow,
       Influence purple</b> (a deed with two virtues shows the second as a stripe down its edge). The
       Sage, if appointed, names the virtue as the deed is set (he is asked only while a judgment costs
-      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to move it to another hour,
+      under ${CONFIG.sage.maxCents}¢); otherwise you name it. Open a deed to change its time or length,
       change its virtue, take it down, send it to Google Calendar, or — on its day — mark it done.
       A deed set for a later day comes onto the board when that day arrives.</p>
+      <p class="muted"><b>A deed&#8217;s time.</b> ${CONFIG.lock.ahead} minutes before a deed starts, and
+      again as it starts, the game reminds you (and so does your phone or computer, if you allow
+      reminders on the board — while the game is open in a tab). While its time runs and it isn&#8217;t done,
+      the game is locked: a sheet covers it with the deed and a line to get you going (written for that deed
+      by the AI, if the Sage is appointed). Mark it done and play on, or wait until its time is over. The one
+      place the lock never reaches is <i>Highstrand University</i> — studying there is the point of it.
+      To make up for the time the game waits, stamina is doubled: ${CONFIG.stamina.baseCap} a day, ${CONFIG.stamina.questCap}
+      once the day&#8217;s first deed is done.</p>
       <p class="muted">The board holds up to ${CONFIG.quests.dailyMax} daily deeds a day, each done
       and paid on its own. The first one you finish claims the day — it feeds the fire and refills your
       stamina; the rest pay their XP and coins and nothing more.</p>
@@ -202,7 +214,7 @@ export function renderGuide(guideBody) {
     </div>
     <div class="sheet-section">
       <h2>Rewards of the Realm</h2>
-      <div class="kv"><span>Daily Quest</span><span class="v">+${R.daily.xp} XP · +${R.daily.coins} coins each · the day&#8217;s first refills stamina (even from bed, when spent) and feeds the fire</span></div>
+      <div class="kv"><span>Daily Quest</span><span class="v">+${R.daily.xpPer15} XP for every 15 minutes it is set for · +${R.daily.coins} coins each · the day&#8217;s first refills stamina (even from bed, when spent) and feeds the fire</span></div>
       <div class="kv"><span>Weekly Bounty</span><span class="v">+${R.weekly.xp} XP · +${R.weekly.coins} coins · resets Monday</span></div>
       <div class="kv"><span>Monthly Campaign</span><span class="v">+${R.monthly.xp} XP · +${R.monthly.coins} coins · resets the 1st</span></div>
       <div class="kv"><span>The Epic Quest</span><span class="v">the year&#8217;s great work, tracked by you</span></div>

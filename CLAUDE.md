@@ -42,7 +42,7 @@ src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, c
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
 src/state/state.js    save/load/migrate, rollover, XP/coins/streak/stamina mutations, pub/sub events
 src/state/stock.js    what the peddler carries each day (pure): stockOn(date) — bread always, every other ware once in each round of CONFIG.shop.rotation days, by a seeded shuffle of the round; daysUntil(id); setStockAll (?stock=all)
-src/state/plans.js    a deed's when & where (pure): hourLabel / deedPlan (the calendar's hour and place as words, "at 3 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
+src/state/plans.js    a deed's when & where (pure): hourLabel / timeLabel / spanLabel / lengthLabel, deedPlan (its start and place as words, "at 3:15 PM, at the library"), splitPlan / composePlan, the chips' rows, planStart (an hour guessed from old free-text plans) and calendarUrl (Google Calendar's new-event link)
 src/state/vow.js      the vow read (pure): a day's verdict (dayVerdict), the month's tally, the pattern of the pulls (urgePattern / patternWords), sleep and coin side by side (sleepSideBySide / coinKept), the triggers and their hints, the if-then plan's words; loads in plain node
 src/state/prefs.js    device preferences (mouse feel), own localStorage slot outside the save
 src/state/mirror.js   dev-only save mirror: pushes each change to /__save; an empty boot adopts the file
@@ -113,6 +113,9 @@ src/ui/vow.js         the Vow panel (E at the candle on the hovel's shelf): swea
 src/ui/treasury.js    the Treasury panel: the coffer that fills, the track to the goal, the opening questions, the day book (money in / out / into savings), the seals and the climb chart (all SVG built here)
 src/ui/guide.js       the Village Charter: in-game rule sheet, numbers rendered live from config.js
 src/ui/rest.js        the rest card shown abed once stamina is spent: his line, "come back tomorrow", ledger buttons
+src/ui/lock.js        a deed's time: the sheet over the game while an undone deed's time runs (the deed, its line, the time left, Mark it done, the road to Highstrand); main.js decides when
+src/ui/notify.js      the device's notifications: notifyState / askNotify (from a click) / notify — only while the game is open in a tab
+src/ai/motivator.js   the lock sheet's line: one or two sentences written for the deed by Haiku 5.5 under the sage's key (motivate), kept on the deed; writtenLine, the fallback by virtue
 src/ui/intro.js       the opening a blank save begins with: the title, the dream of the crown, the waking, the oath; caption() — a line of ink over the scene
 src/ui/map.js         the Map of the Kingdom (M): the realm drawn once as SVG + the village plan drawn live from LAYOUT (three zooms; every neighbour's house reads its own line)
 src/ui/placeIcons.js  a small ink mark for each planned place (book, racket, weights, roof, quill, bowl, purse, candle, tree; else a waymark), chosen by its words
@@ -156,10 +159,17 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   },
   streak: { current, best },
   quests: {
-    daily:  { date, deeds: [ { text, completed, hour?, where?, plan?, virtues?, missed? } ] },  // today's deeds
+    daily:  { date, deeds: [ { text, completed, at?, mins?, hour?, where?, plan?, virtues?, missed?,
+                               reminded?, quote? } ] },  // today's deeds
                                                  //   (≤ quests.dailyMax), each paid on its own, set on the
                                                  //   board's calendar; the list turns over each local day.
-                                                 //   hour = 0–23 on the calendar (absent: not yet given one);
+                                                 //   at = its start in minutes from midnight, on a quarter hour;
+                                                 //   mins = how long (15…480; absent = 60) — it pays 5 XP a
+                                                 //   quarter hour; hour = floor(at / 60), kept for older
+                                                 //   readers (a deed with only `hour` starts on that hour);
+                                                 //   absent all three: not yet given a time;
+                                                 //   reminded = 'soon' | 'now', the reminders already given;
+                                                 //   quote = the line the AI wrote for its lock screen;
                                                  //   where = the place, shown under it; plan = the two as words
                                                  //   ("at 3 PM, at the library" — older saves: free text);
                                                  //   virtues = named when it is SET (the Sage or the player:
@@ -272,14 +282,17 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   (toasts in main.js). Once only — the timestamp guards re-triggering. Board and Tome show the
   road to the crown ("N of 70 virtue levels won"), then the crowning date ever after. The full
   Coronation ceremony (visuals, the event itself) remains v5 scope.
-- Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +25 XP and +10 coins in full.
+- Daily quests: up to `CONFIG.quests.dailyMax` (5) a day, each +5 XP for every 15 minutes it is set
+  for (`CONFIG.rewards.daily.xpPer15`; an hour is 20 XP — `deedXp`) and +10 coins, in full.
   Only the FIRST done each day claims it: refills stamina and raises its cap for the day (even
   from bed, spent — it gets him up; see below) and feeds the streak. Later deeds pay XP and coins
   only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
   calendar — at an hour of today or one of the next six days, with a place — and each wears the
   colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
   purple), named as it is set by the Sage (if appointed, and only under 0.005¢ a judgment) or the
-  player. See "The Calendar" under Noted decisions.
+  player. See "The Calendar" under Noted decisions. While a deed's time runs and it is not done the
+  game is LOCKED (anywhere but Highstrand University) until it is marked done or its time is over,
+  with reminders 10 minutes before and as it starts — see "A Deed's Time".
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
 - Weekly bounty: +100 XP to chosen stat, +50 coins. Monthly campaign: +300 XP, +150 coins.
@@ -288,7 +301,8 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - Campfire tiers by streak: 0 embers / 1–6 small flame / 7–29 healthy fire / 30+ roaring blaze.
   Until today's daily is done the fire gutters (45% size/light, unsteady flicker) as a living
   reminder; it swells to full tier the moment the deed is logged.
-- Stamina: base cap 240 (attack 5, dodge 8). Daily completion → refill + cap 480 for that day.
+- Stamina: base cap 480 (attack 5, dodge 8). Daily completion → refill + cap 960 for that day.
+  (Doubled 2026-12-03, to make up for the deed lock — see "A Deed's Time".)
   The legs draw on it too: 0.25/s walking (crouched included), 1/s sprinting, on the ground
   only — a leap and standing still are free (`walkDrain`/`sprintDrain`). Too little for a
   swing/roll: "Your arms are spent. Earn your strength — the board awaits." At exactly 0 the
@@ -297,7 +311,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   home — the keys let go, a path is found round everything (out through the field gate if need
   be), the door opens, he lies down on the cot — and the rest card says play resumes tomorrow,
   with a motivational line he says to himself. E hurries the walk (fade, abed). The Quest Board,
-  Tome and Exchequer open from the card; today's daily posted from bed refills the pool (480),
+  Tome and Exchequer open from the card; today's daily posted from bed refills the pool (960),
   clears `spent` and gets him up beside the cot (`wakeFromRest`, main.js) — once the daily is
   done, a second emptying is final till tomorrow. "Retire for the night" marks the real bedtime
   (the walk home never does). Opening the game again that day finds him abed; the next day's
@@ -384,7 +398,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - The hovel is enterable: E opens/closes the hinged door (closed = solid collider), furnished
   one-room peasant interior, indoor camera pulls in close. E on the cot sleeps: fade out, full heal,
   and the bedtime is recorded. On the next load, if ≥7h passed (≤13h, so it was last night) and it is
-  8:00 AM local or earlier → Well-Rested boon: +10 WIS XP, +10 coins, +40 stamina cap for the day,
+  8:00 AM local or earlier → Well-Rested boon: +10 WIS XP, +10 coins, +80 stamina cap for the day,
   history entry type "sleep". Once per day; after 8:00 a grim flavor line and no boon. Honor system —
   "wake time" is when the game is next opened, which doubles as the morning check-in habit.
 - The Sleep Ledger (plank board on the hovel's -z interior wall, E to read): every judged night is
@@ -2688,6 +2702,85 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): roads drawn on the ground beyond the bound, a road west to the Marches,
     walking the road itself instead of the journey on the map.
 
+- A Deed's Time (2026-12-03), the owner: "add a reminder when a deed's hour comes and make it so you
+  cant play the game during that hour unless you are at school in the game. Double stamina for all
+  classes." Asked what he meant, he answered: school is Highstrand University ("Theirs allready a
+  university in the game"); "You just have double stamina overall now to make up for not being able to
+  play during your task hour. Also make a calender editing option like Google Calender every 15 minute
+  of a task is 5xp"; the way out of the lock is "mark it done and have a motivational quote tailored to
+  that task … use haiku 5.5"; and "Also a phone/PC notification". What a future session must know:
+  - Time and length. A daily deed has `at` (minutes from midnight, a multiple of
+    `CONFIG.quests.quarter`, 15) and `mins` (15 to `maxMinutes`, 480; absent = `rewards.daily.minutes`,
+    60). `hour` is still written (`floor(at / 60)`) for older readers; a deed with only `hour` starts on
+    that hour (`deedTime(q)`, state.js, reads either). `postDaily` / `scheduleDeed` take `{ at, mins }`
+    (or the old `hour`), snapped and kept within the day (`fitTime`); `plan` is "at 3:15 PM, at the gym"
+    (plans.js `deedPlan(at, where)` — minutes now — with `timeLabel`, `spanLabel`, `lengthLabel`).
+  - The pay. `deedXp(q)` = `rewards.daily.xpPer15` (5) × its quarter hours: an hour is 20 XP (it was a
+    flat 25), half an hour 10, eight hours 160. Coins are a flat 10 a deed. It is paid by the length the
+    deed was SET for — honor system, as everything else. A lesson logged as a deed (main.js
+    `logLessonDeed`) is an hour.
+  - Stamina doubled: base 480, after the day's first deed 960, Well-Rested +80 (config `stamina`,
+    `sleep.staminaBonus`). Walking and fighting cost what they did, so a day goes twice as far.
+  - The calendar (panels.js) is laid out like Google Calendar: the day a column of 24 hours, 56 px an
+    hour (`HOUR_PX`; 14 px a quarter), each deed a box at its start as tall as its length, deeds that
+    overlap side by side (`layoutDay`: clusters, columns). Every quarter hour is an invisible button
+    (`data-cal-q` = its minute; the hour's own also `data-cal-add` = the hour): click it for a deed an
+    hour long, or press and drag down over the time it takes (a ghost shows the span) for that length.
+    A box is dragged to move it (snapped to quarters) and its bottom edge (`.cal-grip`) dragged to make
+    it longer or shorter (`dragFrom`: a press that travels under 4 px is a click; the click a drag ends
+    in is swallowed, `calSwallow`). Clicked, a box opens the editor ABOVE the column (not inside it):
+    Starts and For selects (every quarter hour; every length with its XP), the place, the virtues, Close,
+    Take down, Google Calendar (with its real length now), Mark Complete. The new deed's form is the same
+    card. A deed with no time yet sits in the tray above. On a touch screen a box takes the drag
+    (`touch-action: none`); the empty column still scrolls (the quarters `pan-y`).
+  - The lock (main.js "a deed's time", ui/lock.js). Every `CONFIG.lock.every` (5) seconds, by a
+    `setInterval` — not the frame loop, so a hidden tab still reminds (browsers slow it to about once a
+    minute there) — and on the tab coming back into view: `remindersDue(now)` (state.js) gives each
+    reminder once (`reminded`: 'soon' within `lock.ahead`, 10, minutes before the start, 'now' as it
+    runs), and `lockingDeed(now)` the undone deed of TODAY whose time runs now (the earliest start if
+    several). With one, and not exempt, the sheet comes down (`engageLock`): any panel is shut, a talk
+    left, the keys withheld (`keysWithheld` and `isUiOpen` both include `deedLock`, so the world waits as
+    under a panel), the mouse freed. It lifts (`liftLock`) when the deed is done (from the sheet or —
+    the next look — anywhere), when its time is over (a toast says to mark it done at the board if it
+    was), or when he is exempt. Exempt: at Highstrand (`place === 'campus'`), over the opening, and on
+    the road (`travelling`) — the sheet's "Go to Highstrand University" sets him on the road there
+    (riding if he owns a horse), and nothing comes down at the university. Abed and spent, the sheet
+    covers the rest card; "Mark it done" from it refills the pool and gets him up as the board does.
+    The sheet asks which virtue a deed set without one trained before it may be marked done. Its z-index
+    (25) is over the panels, the talk, the rest card and the road, under the opening; the test world's
+    command line is raised over it.
+  - The line (src/ai/motivator.js): one or two sentences written for the deed by Claude Haiku 5.5
+    (`CONFIG.motivator`: thinking disabled, `maxTokens` 90, 8 s), under the Sage's key, plain modern
+    English, specific to the deed (the words, the place, its virtue). Asked at the ten-minute reminder
+    (or as the lock comes down) and kept on the deed (`quote`, state.js `keepDeedQuote`) — a reload in
+    the hour shows the same line and never pays twice; at most one asked a deed a sitting. No key, or any
+    failure: a written line by the deed's first virtue (`writtenLine`, the same line for the same
+    words). About 0.003¢ a line (~150 tokens in, ~40 out). It is NOT held to the Sage's 0.005¢-a-judgment
+    limit (the owner said only "you can use api credits"), and it is not counted in voices' daily cap.
+  - Reminders: a toast and `sfx.remind` (two soft falling notes) in the game, and the device's own
+    notification (ui/notify.js `notify`) when allowed — "Remind me on this device" on the board's
+    calendar and on the sheet asks (a page may ask only from a click). Notifications come only while the
+    game is open in a tab: a closed game can send nothing, and this game has no server or service worker
+    to push from. Google Calendar's link (each deed's editor) remains the reminder that reaches a phone
+    with the game shut — the board and the Charter say so.
+  - `?lock=0` never locks; under the smoke suite (`?smoke=`) the lock is OFF unless `&lock=1` (every
+    scenario sets deeds by the hour on the real date, whatever the real clock reads). The test world's
+    `lock` command: `lock` (how it stands), `lock off | on` (for the sitting), `lock now [minutes]
+    [words]` (a deed set to start now). `__game.lock` { check, state, mode, lockingDeed, remindersDue }.
+  - Charter (the Law of the Land) and CROWNBOUND-Guide.docx (rebuilt) tell of it. New smoke scenario
+    `lock`; `quests`, `sage`, `crown`, `rollover`, `spent`, `house`, `undone`, `proving`, `guide` and
+    `intro` were moved to the new XP and stamina (a 60-minute deed 20 XP, shares 10 + 10 and 7 + 7 + 6;
+    caps 480 / 960; the crown's seed 20 XP short).
+  - Claude's choices (the owner may revisit): only DAILY deeds lock (the weekly and monthly have no
+    time); the earliest of overlapping deeds holds the lock; a deed's time over lifts the lock with no
+    penalty (it waits at the board as any undone deed); the lock also covers the rest card abed; the
+    reminder ten minutes ahead; the line not held to the Sage's limit; deeds of 15 minutes to 8 hours;
+    56 px an hour; the editor above the column rather than a popover.
+  - Not done (ask first): a lock for the weekly or monthly; reminders with the game shut (it would need
+    a server and push); dragging a deed to another day; repeating deeds; a penalty for a deed's time
+    let pass; a tab left open across midnight (the day's list turns over only on a load, as every
+    rollover does — until the page is loaded again that day's deeds neither remind nor lock).
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -3782,6 +3875,19 @@ headlessly; everything else covered by the regression suite below.
   and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `edge`. Details: "No Wall" under
   Noted decisions.
 
+- [x] Post-v1 — "A Deed's Time" (2026-12-03), the owner: a reminder when a deed's time comes, the game
+  locked during it except at Highstrand University, double stamina, a calendar edited like Google
+  Calendar with 5 XP each 15 minutes, a tailored motivational line from Haiku 5.5, and a phone/PC
+  notification. Deeds have a start on any quarter hour and a length (15 minutes to 8 hours), dragged
+  to move and to stretch on a day-column calendar; they pay 5 XP a quarter hour (an hour 20). Ten
+  minutes before a deed and as it starts, a reminder (in the game, and on the device if allowed);
+  while its time runs and it is not done, a sheet covers the game with the deed and a line written for
+  it, until it is marked done or its time is over — never at Highstrand. Stamina caps 480 / 960. New:
+  src/ui/lock.js, src/ui/notify.js, src/ai/motivator.js, `CONFIG.lock`, `CONFIG.motivator`, a deed's
+  `at` / `mins` / `reminded` / `quote` (no saveVersion bump), the test world's `lock`. Charter and
+  CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `lock`. Details: "A Deed's Time" under
+  Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -4036,6 +4142,7 @@ headlessly; everything else covered by the regression suite below.
   east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
+  `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
   `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's

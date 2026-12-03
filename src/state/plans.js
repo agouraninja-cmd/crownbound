@@ -82,9 +82,33 @@ export const placeWords = (w) => {
   return !t || PLACE_WORD.test(t) ? t : `at ${t}`;
 };
 
-// A deed's plan, written from its hour and place: "at 3 PM, at the library".
-export function deedPlan(hour, where = '') {
-  return composePlan({ when: `at ${hourLabel(hour)}`, where: placeWords(where) });
+// A time of day as the calendar says it: 915 (minutes from midnight) → "3:15 PM",
+// 900 → "3 PM", 0 or 1440 → "12 AM".
+export function timeLabel(min) {
+  const h = Math.floor(min / 60) % 24;
+  const m = min % 60;
+  return `${((h + 11) % 12) + 1}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+// A deed's span: "3:15 – 4:15 PM", or "11:30 AM – 12:30 PM" across noon.
+export function spanLabel(at, mins) {
+  const a = timeLabel(at);
+  const b = timeLabel(at + mins);
+  return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`;
+}
+
+// How long: "15 min", "1 hr", "1 hr 30 min", "2 hrs".
+export function lengthLabel(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const hrs = h ? `${h} hr${h > 1 ? 's' : ''}` : '';
+  return [hrs, m ? `${m} min` : ''].filter(Boolean).join(' ');
+}
+
+// A deed's plan, written from its start (minutes from midnight) and place:
+// "at 3:15 PM, at the library".
+export function deedPlan(at, where = '') {
+  return composePlan({ when: `at ${timeLabel(at)}`, where: placeWords(where) });
 }
 
 // ---------- Google Calendar ----------
@@ -146,15 +170,15 @@ const pad = (n) => String(n).padStart(2, '0');
 // Google's floating local time: YYYYMMDDTHHMMSS, read in the calendar's own zone
 const stamp = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
 
-export const EVENT_MINUTES = 60;
+export const EVENT_MINUTES = 60; // a plan's event, when nothing says how long
 
 // A link that opens Google Calendar's new-event page with the deed filled in.
 // Nothing is sent anywhere until he follows it; nothing is saved until he
 // presses Save there. No key, no account of ours. `start` is the deed's own
 // hour on the calendar when it has one; else the plan's words are read for one.
-export function calendarUrl(deedText, { plan = '', where = '', start = null, now = new Date() } = {}) {
+export function calendarUrl(deedText, { plan = '', where = '', start = null, minutes = EVENT_MINUTES, now = new Date() } = {}) {
   const from = start ?? planStart(plan, now);
-  const end = new Date(from.getTime() + EVENT_MINUTES * 60000);
+  const end = new Date(from.getTime() + minutes * 60000);
   const p = new URLSearchParams({
     action: 'TEMPLATE',
     text: tidy(deedText),
