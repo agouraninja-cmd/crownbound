@@ -7682,6 +7682,62 @@ try {
     await page.keyboard.press('Escape');
   }
 
+  if (scenario === 'edge') {
+    // Walking off the edge (2026-12-03): the edge of a place is a way out, not a
+    // wall. Which road each way out takes; then a walk off the east road, held
+    // W for real, that arrives at Hollin Cross; and Hollin's south edge home.
+    const want = (ok, what) => {
+      if (!ok) errors.push(`edge: ${what}`);
+    };
+    const roadAt = (x, z) =>
+      page.evaluate(([x, z]) => {
+        const g = window.__game;
+        g.player.pos.x = x;
+        g.player.pos.z = z;
+        return g.places.edgeRoad();
+      }, [x, z]);
+    const N = 0.45; // layout.js NORTH
+    want((await roadAt(76 * Math.cos(N), 76 * Math.sin(N))) === 'campus', 'north out of the village is not the road to Highstrand');
+    want((await roadAt(0, 76)) === 'hollin', 'the east road out is not the road to Hollin Cross');
+    want((await roadAt(0, -76)) === 'hollin', 'the west way out is not the road to Hollin Cross');
+    want((await roadAt(-76 * Math.cos(N), -76 * Math.sin(N))) === 'hollin', 'south out is not the road to Hollin Cross');
+    // walk off the east road
+    await page.evaluate(() => {
+      const g = window.__game;
+      const z = 74;
+      g.player.respawn(g.layout.pathX(z), z);
+      g.player.faceToward(g.layout.pathX(z + 6), z + 6);
+      g.orbitCam.setView(g.player.facing + Math.PI, 0.3, 6);
+    });
+    await new Promise((r) => setTimeout(r, 800));
+    await page.keyboard.down('KeyW');
+    try {
+      await page.waitForFunction(() => window.__game.places.travelling() || window.__game.places.place() !== 'village', { timeout: 30000, polling: 200 });
+    } catch {
+      want(false, 'walking off the east road set him on no road');
+    }
+    await page.keyboard.up('KeyW');
+    try {
+      await page.waitForFunction(() => window.__game.places.place() === 'hollin' && !window.__game.places.travelling(), { timeout: 90000, polling: 500 });
+    } catch {
+      want(false, `the road off the east edge did not arrive at Hollin Cross (at ${await page.evaluate(() => window.__game.places.place())})`);
+    }
+    // Hollin Cross: the south edge (the road he came in by) leads home
+    const home = await page.evaluate(() => {
+      const g = window.__game;
+      const s = g.places.away().spots.find((p) => p.id === 'south-road');
+      const b = g.places.away().bound;
+      const dx = s.x - b.x;
+      const dz = s.z - b.z;
+      const L = Math.hypot(dx, dz) || 1;
+      g.player.pos.x = b.x + (dx / L) * (b.r - 0.05);
+      g.player.pos.z = b.z + (dz / L) * (b.r - 0.05);
+      return g.places.edgeRoad();
+    });
+    want(home === 'village', `Hollin Cross's south edge is the road to "${home}", not home`);
+    console.log(`edge check: north → campus, east/west/south → hollin, walked off the east road to ${await page.evaluate(() => window.__game.places.place())}, Hollin's south edge → ${home}`);
+  }
+
   if (scenario === 'university') {
     // Highstrand University and the roads to it (2026-12-02): the map's roads,
     // a journey on foot to Hollin Cross, the dealer's horse, the ride north,

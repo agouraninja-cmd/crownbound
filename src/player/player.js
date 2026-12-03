@@ -161,6 +161,8 @@ export function createPlayer(scene, spawn) {
     // side, a landing's edge) — he drops off it instead of being set straight
     // down onto whatever is below. The village has none.
     ledges: false,
+    // atEdge: true for a step in which he walked into the edge of the place (`bound`)
+    atEdge: false,
     // sat at a desk (the university's classrooms): { x, z, y, facing } — the
     // chair's place, the floor's height and the way the desk faces (sitAtDesk)
     desk: null,
@@ -590,6 +592,7 @@ export function createPlayer(scene, spawn) {
       p.z = B.z + (bz * B.r) / r;
       const out = (v.x * bx + v.y * bz) / r;
       if (out > 0) {
+        if (p === player.pos) player.atEdge = true; // walking into the edge of the world: main.js takes him on down the road
         v.x -= (bx / r) * out;
         v.y -= (bz / r) * out;
       }
@@ -1067,6 +1070,7 @@ export function createPlayer(scene, spawn) {
   };
 
   player.update = function update(dt, camYaw, colliders) {
+    player.atEdge = false;
     player.modeT += dt;
     player.time += dt;
     if (player.knocking >= 0 && (player.knocking += dt) > 0.8) player.knocking = -1;

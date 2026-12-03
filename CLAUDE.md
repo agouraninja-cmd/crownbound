@@ -2668,6 +2668,26 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): festivals (the rest of v3), wares that sell out, prices that change,
     the smith himself, armour or clothes for the player, more for the home.
 
+- No Wall (2026-12-03), the owner, after the roads were built: "There are still bounderies I cant
+  leave brackenly", then "theres still a boundry". The edge of a place is no longer a wall: walked
+  into, it sets him on the road. What a future session must know:
+  - player.js still holds him inside `bound`, but sets `player.atEdge` for any step in which he
+    walked into it (cleared at the top of `update`). main.js `stepEdge` (called after
+    `player.update` in the village and away) counts how long he presses into it, keys his own (on his
+    feet, mode `normal`, no `route`, not in a talk or on the road already); at `EDGE_PUSH` (0.6 s)
+    it calls `travelTo(edgeRoad(), ownsHorse() ? 'ride' : 'walk')` — the Map's own journey.
+  - `edgeRoad()`: from Brackenley, within 0.7 rad of north (layout.js `NORTH`) is the road to
+    Highstrand, every other way out the road to Hollin Cross (it is the crossroads; the Marches and
+    the Brackenwood lead nowhere yet). At Hollin Cross, the nearer of its two road spots
+    (`north-road` → Highstrand, `south-road` → home). At Highstrand, home (its walls and cliffs stop
+    him long before its bound).
+  - With the plough in hand he is not taken: a toast says to set it down first (once a sitting).
+  - The Map's note on the bounds, the Charter's Roads section and CROWNBOUND-Guide.docx (rebuilt; its
+    "Only the village can be walked" line was stale) say so. Smoke scenario `edge`;
+    `__game.places.edgeRoad()`.
+  - Not done (ask first): roads drawn on the ground beyond the bound, a road west to the Marches,
+    walking the road itself instead of the journey on the map.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -3756,6 +3776,12 @@ headlessly; everything else covered by the regression suite below.
   rack, the cot, the cloth, the hens, the sword and mace in hand, the shop), not yet on the owner's
   screen. Festivals are next. Details: "The Turning Stock" under Noted decisions.
 
+- [x] Fix — "No Wall" (2026-12-03), the owner: "theres still a boundry". Walking into the edge of
+  Brackenley sets him on the road — north to Highstrand, any other way to Hollin Cross — and the
+  same at Hollin Cross (north to Highstrand, south home). No rule or save change. Map note, Charter
+  and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `edge`. Details: "No Wall" under
+  Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -4010,6 +4036,7 @@ headlessly; everything else covered by the regression suite below.
   east road (screenshots → scripts/smoke-hollin.png, -uni-gate.png, -uni-upstairs.png,
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
+  `edge` walking off the edge: which road each way out of Brackenley takes (north → Highstrand, east, west and south → Hollin Cross), W held off the east road for real arriving at Hollin Cross, and Hollin's south edge the road home ·
   `aerial`/`front` screenshots.
 - The house bench (2026-11-28): `npx vite --port 5180 --strictPort` serves it beside the game's
   own dev server, and `node scripts/bench/shot.mjs <id> [out.png] [hour=21] [marks=1] [man=0]

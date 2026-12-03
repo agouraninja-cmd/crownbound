@@ -443,7 +443,7 @@ function siteNotes() {
     dummy: 'The training dummy — honest sweat for a little Athleticism.',
     cart: `The peddler’s spot — her cart stands here from ${hourWords(CONFIG.shop.opens)} to ${hourWords(CONFIG.shop.closes)}.`,
     field: `The miller’s strip — ${CONFIG.farm.rows} ridges of wheat, one job a day, paid in coin.`,
-    bounds: 'The edge of where you can go. The woods beyond are thick — to go further, take the roads below.',
+    bounds: 'The edge of the village. Walk off it and you are on the road: north to Highstrand, any other way to Hollin Cross. Or take the roads below.',
     you: 'You — and the way you are facing.',
     road: 'The road east, to Hollin Cross and on to Kingsholt.',
     roadWest: 'The road west, over Blackmoor toward the Marches.',

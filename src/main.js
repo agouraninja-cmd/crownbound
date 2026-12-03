@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import './ui/ui.css';
 import { buildWorld } from './scene/world.js';
 import { skyAt, clockHour, compass } from './scene/daylight.js';
-import { LAYOUT, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
+import { LAYOUT, NORTH, pathX, fieldGap, trackGap, doorstep } from './scene/layout.js';
 import { cartDay, timetable, hourWords, ROAD_IN, ROAD_OUT } from './scene/cartday.js';
 import { clerkDay, clerkAbed } from './scene/clerk.js';
 import { createPlayer } from './player/player.js';
@@ -1639,6 +1639,48 @@ async function travelTo(to, how = 'walk') {
   if (place === 'village' && from !== 'village') toast(`Home to ${CONFIG.realm.village}.`, '');
 }
 
+// Walking off the edge (2026-12-03, the owner: "there's still a boundary"): the
+// edge of a place is no wall. Pressed into for EDGE_PUSH seconds, it sets him on
+// the road, as the Map's roads row would — walking, or riding if he owns a horse.
+// From Brackenley, out to the north is the road to Highstrand (the Grimfells lie
+// north); every other way out is the road to Hollin Cross. At Hollin Cross, the
+// nearer of its two roads; at Highstrand, home.
+const EDGE_PUSH = 0.6;
+let edgeTime = 0;
+let edgeWarned = false;
+function stepEdge(dt) {
+  const free = player.atEdge && player.isEnabled() && player.mode === 'normal' && !player.route && !visiting && !travelling;
+  if (!free) {
+    edgeTime = 0;
+    return;
+  }
+  if (player.haul) {
+    if (!edgeWarned) toast('Set the plough down first (C) — it stays here when you leave.', '');
+    edgeWarned = true;
+    return;
+  }
+  edgeTime += dt;
+  if (edgeTime < EDGE_PUSH) return;
+  edgeTime = 0;
+  travelTo(edgeRoad(), ownsHorse() ? 'ride' : 'walk');
+}
+function edgeRoad() {
+  const { x, z } = player.pos;
+  if (place === 'village') {
+    const r = Math.hypot(x, z) || 1;
+    const north = (x * Math.cos(NORTH) + z * Math.sin(NORTH)) / r; // 1 straight north, -1 straight south
+    return north > Math.cos(0.7) ? 'campus' : 'hollin';
+  }
+  if (place === 'hollin') {
+    const near = (id) => {
+      const s = away.spots.find((p) => p.id === id);
+      return s ? Math.hypot(x - s.x, z - s.z) : Infinity;
+    };
+    return near('north-road') < near('south-road') ? 'campus' : 'village';
+  }
+  return 'village';
+}
+
 // the test world's "go": the same as the road, but with no journey told on the map
 async function goAtOnce(to) {
   if (travelling || to === place) return;
@@ -1682,6 +1724,7 @@ function stepAway(dt) {
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), away.colliders);
+    stepEdge(dt);
     promptFor = player.isEnabled() && !visiting && !player.swimming ? nearestAway() : null; // (a man swimming is offered nothing to do but swim)
     showPrompt(promptFor ? `Press <b>E</b> — ${promptFor.label}` : null);
   }
@@ -2144,7 +2187,7 @@ if (new URLSearchParams(location.search).has('smoke')) {
 
 // …and the roads and the university, for the `university` scenario
 if (window.__game) {
-  window.__game.places = { place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper } };
+  window.__game.places = { place: () => place, away: () => away, built, travelTo, travelling: () => travelling, nearest: () => promptFor, waymark: () => waymark, seatedRoom: () => seatedRoom, seatedAt: () => seatedAt, library: { printPaper, collectPaper }, edgeRoad };
   window.__game.school = { openSlate, lesson: (id) => schoolUi?.lessonById(id) ?? null, inClass, speakingNow, counselorTalk: talkWithCounselor, dealerTalk: talkWithDealer, act: (a) => actAway(a), runClass, logLessonDeed, openNotebook: () => schoolUi?.openNotebook(), notebookMarkdown: () => schoolUi?.notebookMarkdown() ?? null, ownsHorse, buyHorse, whereAmI };
 }
 
@@ -2171,6 +2214,7 @@ function step(dt) {
   if (!isUiOpen()) {
     stepSpent(dt);
     player.update(dt, orbitCam.getYaw(), world.colliders);
+    stepEdge(dt);
     rats.update(dt, player, (dmg, x, z) => player.takeDamage(dmg, x, z));
     dummy.update(dt);
     aimFieldSpot();

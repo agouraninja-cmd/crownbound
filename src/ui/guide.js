@@ -301,7 +301,8 @@ export function renderGuide(guideBody) {
       up the west shore of ${CONFIG.realm.lake} to Highstrand University on the summit of the Grimfells. You can walk
       every road — home to the university takes ${CONFIG.travel.seconds['village-hollin'].walk + CONFIG.travel.seconds['hollin-campus'].walk} seconds
       on foot — but a horse is the fastest way: Hugh, the horse dealer at Hollin Cross, sells one for
-      ${CONFIG.travel.horse.price} coins. Coins buy the horse; they never buy virtue.</p>
+      ${CONFIG.travel.horse.price} coins. Coins buy the horse; they never buy virtue. You can also just walk off the edge
+      of ${CONFIG.realm.village}: head north and you're on the road to Highstrand; any other way takes you to Hollin Cross.</p>
       <p class="muted">At the university the counselor at the gate helps you choose a major. The Hall of Computer
       Science is open: sit at any desk and your professor teaches — real programming, done on the slate on your desk,
       with homework for your own computer. Write notes in your notebook; ask anything, any time. A lesson heard
