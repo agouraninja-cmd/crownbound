@@ -55,7 +55,7 @@ import { renderMap } from './map.js';
 import { renderTreasury, resetTreasury } from './treasury.js';
 import { renderVow, resetVow } from './vow.js';
 import { warePicture, wareLore, hasWareLore } from './wares.js';
-import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost, setSageKey } from '../ai/sage.js';
+import { judgeDeed, sageEnabled, sageWillJudge, lastJudgmentCost } from '../ai/sage.js';
 import { spentToday } from '../ai/voices.js';
 import { toast } from './toasts.js';
 import { sfx } from './audio.js';
@@ -298,7 +298,7 @@ function addForm(h) {
     ? 'The sage will name its virtue — its color here. Or name it yourself:'
     : sageEnabled()
       ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢, so he is not asked. Which virtue does it train?`
-      : 'Which virtue does it train? (Appoint the Sage in the Tome and he will name it for you.)';
+      : 'Which virtue does it train? (The sage can’t be reached just now, so name it yourself.)';
   const places = whereChips()
     .map((w) => {
       const on = sameWords(calDraft.where, w);
@@ -324,7 +324,7 @@ function askSage(date, q) {
   if (calJudging.has(q) || calAsked.has(q)) return;
   calAsked.add(q);
   calJudging.add(q);
-  judgeDeed(q.text).then(({ virtues, keyTrouble, tooDear }) => {
+  judgeDeed(q.text).then(({ virtues, tooDear }) => {
     if (!calJudging.has(q)) return; // named by hand, or taken down, while he read
     calJudging.delete(q);
     if (virtues) {
@@ -332,11 +332,9 @@ function askSage(date, q) {
       toast(`The sage names it ${virtueNames(virtues)}.`, '');
     } else
       toast(
-        keyTrouble
-          ? 'The sage rejected your key — check it in the Tome.'
-          : tooDear
-            ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
-            : 'The sage is silent. Name its virtue yourself.',
+        tooDear
+          ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Name its virtue yourself.`
+          : 'The sage is silent. Name its virtue yourself.',
         'grim'
       );
     if (open === 'board') renderBoard();
@@ -800,7 +798,7 @@ function bindBoard() {
       pickFor = null;
       const seq = ++judgeSeq;
       renderBoard();
-      judgeDeed(slotQuest(slot).text).then(({ virtues, keyTrouble, tooDear }) => {
+      judgeDeed(slotQuest(slot).text).then(({ virtues, tooDear }) => {
         if (seq !== judgeSeq || judgingFor !== slot) return; // cancelled, closed, or superseded
         judgingFor = null;
         if (virtues) {
@@ -811,11 +809,9 @@ function bindBoard() {
           }
         } else {
           toast(
-            keyTrouble
-              ? 'The sage rejected your key — check it in the Tome.'
-              : tooDear
-                ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
-                : 'The sage is silent. Choose yourself.',
+            tooDear
+              ? `The sage’s judgment would cost more than ${CONFIG.sage.maxCents}¢. Choose yourself.`
+              : 'The sage is silent. Choose yourself.',
             'grim'
           );
           openPicker(slot);
@@ -974,11 +970,11 @@ function sageCostLine() {
   }</p>`;
 }
 
-// the neighbours' free talk, under the same key: the day's replies against the day's limit, and what they cost
+// the neighbours' free talk, through the same server: the day's replies against the day's limit, and what they cost
 function voicesLine() {
   const v = CONFIG.voices;
   const s = spentToday();
-  return `<p class="muted" data-voices-line>With the key, ${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
+  return `<p class="muted" data-voices-line>${CONFIG.folk.flaxwife.name}, ${CONFIG.folk.clerkwife.name} and
     ${CONFIG.folk.thatcher.name} can also talk freely: visit one and choose “Talk about something else…”, then type
     whatever you like. A reply costs about 0.03¢; they answer at most ${v.perDay} times a day${
       sageEnabled() ? ` — ${s.replies} so far today (${s.cents.toFixed(3)}¢)` : ''
@@ -1057,7 +1053,7 @@ function renderTome() {
           : `<p class="muted">${
               sageEnabled()
                 ? 'The chronicler has not written anything yet. He writes about each week once it has ended.'
-                : 'Set up the sage (below) and the chronicler will write about your weeks in his own hand.'
+                : 'The chronicler can’t be reached just now. Once he can, he will write about each week after it ends.'
             }</p>`
       }
     </div>
@@ -1098,24 +1094,16 @@ function renderTome() {
     </div>
     <div class="sheet-section">
       <h2>The Sage</h2>
-      ${
+      <p class="muted" data-sage-line>${
         sageEnabled()
-          ? `<p class="muted">The sage is working for you — he names the virtue of each deed you set
-              on the calendar (its color there), and of each bounty and campaign you complete.
-              Whenever he can’t, you choose by hand.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row right"><button data-sage-clear>Dismiss the sage</button></div>`
-          : `<p class="muted">Give the sage an API key (console.anthropic.com) and he will name the
-              virtue of each deed you set on the calendar — its color there. The key stays in this
-              browser, outside your save.</p>
-            ${sageCostLine()}
-            ${voicesLine()}
-            <div class="row">
-              <input type="password" class="grow" data-sage-key placeholder="sk-ant-..." />
-              <button data-sage-set>Use this key</button>
-            </div>`
-      }
+          ? `The sage is working for you — he names the virtue of each deed you set on the calendar
+              (its color there), and of each bounty and campaign you complete. Whenever he can’t, you
+              choose by hand.`
+          : `The sage can’t be reached just now, so you name each deed’s virtue by hand. He will be back
+              on a later visit.`
+      } Nothing to set up: the sage works for every player.</p>
+      ${sageCostLine()}
+      ${voicesLine()}
     </div>
     <div class="sheet-section">
       <h2>The Proving Ground</h2>
@@ -1210,19 +1198,6 @@ function renderTome() {
       renderTome();
     });
   }
-
-  tomeBody.querySelector('[data-sage-set]')?.addEventListener('click', () => {
-    const k = tomeBody.querySelector('[data-sage-key]').value.trim();
-    if (!k) return;
-    setSageKey(k);
-    toast('The sage is now working for you.', 'gold');
-    renderTome();
-  });
-  tomeBody.querySelector('[data-sage-clear]')?.addEventListener('click', () => {
-    setSageKey(null);
-    toast('The sage leaves the village.', '');
-    renderTome();
-  });
 
   // the other world is this same page with ?test=1 on its address (or off it)
   tomeBody.querySelector('[data-world]').addEventListener('click', (e) => {

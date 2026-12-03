@@ -8,7 +8,6 @@
 import { CONFIG } from '../state/config.js';
 import { heroName, rememberTalk } from '../state/state.js';
 import { speak, voicesReady } from '../ai/voices.js';
-import { toast } from '../ui/toasts.js';
 
 // what each says, written: the opening, back to the questions, when the thread
 // is lost, and when they have talked long enough for one visit
@@ -43,7 +42,7 @@ const tidy = (text) =>
     .trim()
     .slice(0, CONFIG.voices.maxSaid);
 
-// May this neighbour be talked with freely now? (a key, and today's replies not spent)
+// May this neighbour be talked with freely now? (the game's server in, and today's replies not spent)
 export const canChat = (id) => !!WORDS[id] && voicesReady();
 
 // The free talk. Answers the line the visit's own questions are asked under,
@@ -60,10 +59,7 @@ export async function chat(t, id, { at, now }) {
     });
     if (!said) return w.back;
     const reply = await t.wait(name, speak(id, { said, history, at, now }), { aside: w.thinking, hint: `${name} is thinking…` });
-    if (!reply?.lines) {
-      if (reply?.keyTrouble) toast('The Sage’s key was rejected — check it in the Tome.', '');
-      return reply?.spent ? w.tired : w.lost;
-    }
+    if (!reply?.lines) return reply?.spent ? w.tired : w.lost;
     history.push({ you: said, them: reply.text });
     if (history.length > CONFIG.voices.turns) history.shift();
     rememberTalk(id, said, reply.text);

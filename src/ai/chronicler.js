@@ -2,14 +2,14 @@
 // ledgers — the deed history and the sleep log — and writes one short entry
 // into the chronicle, in plain modern English with a storybook feel (changed
 // 2026-12-02 at the owner's request: no thee/thou or archaic words — the
-// village is medieval, the language is not). He serves under the sage's key (no
-// key, no chronicler) and lives by the sage's law of failure: any trouble —
-// no network, a timeout, an empty answer — writes nothing and is retried on
+// village is medieval, the language is not). He writes through the game's own
+// server, as the sage is asked (line.js: the key is there, not the player's),
+// and lives by the sage's law of failure: any trouble — the server resting or
+// unreachable, a timeout, an empty answer — writes nothing and is retried on
 // a later load. He works quietly after boot; the game never waits on him.
-import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
 import { STAT_NAMES, deedVirtues, getState, addChronicleEntry } from '../state/state.js';
-import { sageKey } from './sage.js';
+import { aiClient, aiReady, noteTrouble } from './line.js';
 import { todayStr, weekStartStr } from '../state/dates.js';
 
 // a week with an empty ledger costs no API call — the blank page IS the entry
@@ -69,12 +69,7 @@ function ledgerText(m) {
 
 async function writeProse(material) {
   try {
-    const client = new Anthropic({
-      apiKey: sageKey(),
-      dangerouslyAllowBrowser: true, // same terms as the sage: a local personal game
-      timeout: CONFIG.chronicler.timeoutMs,
-      maxRetries: 0, // a later load is the retry
-    });
+    const client = aiClient({ timeout: CONFIG.chronicler.timeoutMs, maxRetries: 0 }); // a later load is the retry
     const response = await client.messages.create({
       model: CONFIG.chronicler.model,
       max_tokens: CONFIG.chronicler.maxTokens,
@@ -88,6 +83,7 @@ async function writeProse(material) {
     return text || null;
   } catch (err) {
     console.warn('[chronicler] the pen faltered:', err); // full detail for the console
+    noteTrouble(err);
     return null;
   }
 }
@@ -97,7 +93,7 @@ async function writeProse(material) {
 // absence catches up a week per session, never in a burst of calls. Stops at
 // the first failure so entries always land in week order.
 export async function keepChronicle(now = new Date()) {
-  if (!sageKey()) return { entries: 0, prose: false };
+  if (!aiReady()) return { entries: 0, prose: false };
   const state = getState();
   let entries = 0;
   for (const week of weeksOwed(state, now)) {

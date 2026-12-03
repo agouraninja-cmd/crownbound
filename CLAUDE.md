@@ -13,8 +13,13 @@ happens the moment the character reaches King** (70 total virtue levels).
 
 ## Tech
 - Vite + vanilla JS + Three.js (^0.169). No frameworks. ES modules.
-- @anthropic-ai/sdk (browser-direct, `dangerouslyAllowBrowser`) — the Sage only, so far;
-  v2's villagers will reuse this plumbing. Model + tuning in CONFIG.sage.
+- @anthropic-ai/sdk in the browser, pointed at the game's OWN server (src/ai/line.js →
+  server.js, since The Sage's House, 2026-12-03): the server holds the Anthropic key, as
+  CompNinja's does, so no player gives one. The Sage, the Chronicler, the folk's free talk and
+  the professors all go through it. Models + tuning in CONFIG.sage / chronicler / voices /
+  teacher; the server's address in CONFIG.ai.
+- One small server (server.js + server/aiproxy.js): plain Node 18+, no npm packages, on Render
+  (render.yaml). It serves only the AI; the game itself is the static build on GitHub Pages.
 - All art is procedural low-poly geometry, flat-shaded, warm earth tones under a painterly sky.
   No model files and no image files — the few textures are drawn on a canvas at load: a soft
   round dot (sprites.js), the sun's disc and the moon's face (sky.js). Pictures in the UI
@@ -37,6 +42,9 @@ happens the moment the character reaches King** (70 total virtue levels).
 ## File structure
 ```
 index.html            DOM skeleton: canvas mount, HUD, panels
+server.js             the game's one server (npm start): a .env loader and Node's http, serving server/aiproxy.js — holds ANTHROPIC_API_KEY (the Sage's House)
+server/aiproxy.js     the Sage's House: POST /api/ai/v1/messages passed to Anthropic under the server's key, only as the game asks (CORS origins, the config's models and max_tokens, text only, no tools/stream), within a day's budget, a visitor's day and a visitor's minute; /healthz; / → the game
+render.yaml           the Render Blueprint for server.js (the service crownbound-sage; the key entered in Render)
 src/main.js           boot: state load, world build, systems, game loop
 src/state/config.js   all tuning constants (XP curve, ranks, rewards, stamina, combat, campfire tiers)
 src/state/dates.js    local-date helpers (YYYY-MM-DD, Monday week start)
@@ -100,9 +108,10 @@ src/folk/chat.js      free talk on a friend's visit ("Talk about something else�
 src/proving/proving.js   the Proving Ground (?test=1): which world this is, its save slot, the moved clock — must stay main.js's FIRST import
 src/proving/commands.js  the test world's commands, one table entry each (add a command = add an entry)
 src/proving/console.js   the test world's command line (/), the owner's own commands (make / forget)
-src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); key and last cost kept outside the save
-src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, under the sage's key; run once after boot
-src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, under the sage's key — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
+src/ai/line.js        the game's line to its server: aiReady() (a server, not resting, not switched off), aiClient() (the SDK pointed at CONFIG.ai.server/api/ai), noteTrouble() (a 429 / 502 / 503 rests the AI a while); clears an old Tome key from the browser
+src/ai/sage.js        the Sage: Anthropic API (Haiku 5.5) names a deed's virtue — a daily's as it is set on the calendar, a bounty's or campaign's at completion; priced before every call and never asked past CONFIG.sage.maxCents (0.005¢); the last cost kept outside the save
+src/ai/chronicler.js  the Chronicler: weekly prose entries from history + sleep log, through the game's server; run once after boot
+src/ai/voices.js      the folk's own words (v2): Mabel, Agnes and Roger answer what he types, in character, through the game's server — charge() (who they are, the village, his day, what they remember), speak(), intoLines() (a reply cut to the box's lines); priced before every call, capped a day on the device
 src/ui/ui.css         parchment styling
 src/ui/hud.js         HP/stamina bars, coins, his name over his rank, streak flame, interact prompt, the waymark (a newcomer shown the way)
 src/ui/talk.js        the speech box, for talk with the folk: runTalk(script) — a line said, his replies, a thing he writes — over a box that is NOT a panel; callOut(), its quiet form (a line called to him, the keys still his)
@@ -123,9 +132,10 @@ src/scene/horse.js    the horse (buildHorse: coat, mane, saddled, seed): a joint
 src/scene/hollin.js   Hollin Cross, the horse dealer's yard at the north edge of the market town: a scene of its own with its own sky (buildHollin: scene, spawn, bound, groundAt, colliders, spots, dealer, horses, sight, update)
 src/scene/campus/     Highstrand University, built into the summit of the Grimfells and mixed with its jungle, a scene of its own: campus.js (buildCampus — puts it all together: the gatehouse and the arrival terrace, the grand stair and its landing, the Great Lawn and its fountain, the halls still being built on their pads, the eight look-outs, the gardens, the counselor and the professors, the signs, `halls` (each open hall's door), `trail`, `waterAt` / `splash` / `ripple` / `inFalls` / `places`; CAMPUS), terrain.js (campusLand — PADS, the level pads every hall and walk stands on, the jungle floor between them (WILD), every stair and cliff, the Waterfall Trail's line (TRAIL, TRAIL_HW) cut into the hillside, the fork (FORK) and the top of the falls (FALLS_TOP), the pond's bed, the library's box (LIBRARY_BOX: the land there is ≤ 0.05, the library lays its own floors); the ground drawn), jungle.js (buildJungle — the trees and the undergrowth between the pads and along the trail, two swaying meshes, nothing solid; plantOn, one plant in a garden), trail.js (buildTrail — the trail's walls of hidden posts, its log steps, stones and roots; its line, its branch up to the falls' top, its length), signs.js (the signs at the stairs, the landing, the fork and each hall's door: which hall is this way and which classes are taught in which room, read from the catalogue; HALLS, roomsOf, hallLines, signpost), enghall.js (the Scriptorium — the Hall of English on its platform west of the lawn: two storeys about a cloister garden and its banyan, a rose window, a bell tower, four classrooms the CS hall's shape, its own signs; its floors, colliders with heights, the camera's rooms, classrooms, places), walls.js (what stands at every terrace's edge, read off the land: retaining walls, the crag's faces, parapets — their colliders stop a man below and, with the rail, a man above; where the rail is left off he may walk over), water.js (the falls out of the crag's cleft, the pond, the grotto's pool, the stream west and the long fall off the mountain's edge; spray and ripples), crag.js (what is cut into the crag: the falls' lip and the flat rocks either side of it where he may stand and jump, the stair up from the trail's fork, the grotto behind the falls with its ledge, pool and steps, the water gate, the dry door and its tunnel), view.js (the Kingdom laid out below, as the Map has it: Lake Laney and Kingsholt, the sea, the road to Hollin Cross, the river, the Brackenwood), library.js (the Library under the Falls: the reading hall in the rock, the gallery and its stair, the shelves (a bay a hall: the CS classes and the English), carrels, computers, printers (feed / waiting / take), the librarian, the light-well, the falls' light at the water gate), cshall.js (the Hall of Computer Science — two storeys, four classrooms, the grand stair and the gallery, the dome, the bridge to the Belvedere — the old Library Keep, a lookout tower with its reading room and a roof to look out from; HALL, its measurements; its floors, colliders with heights, the camera's rooms), stone.js (the sandstone kit: wall() with arched openings stacked by column, battlements, roundTower, stairs, balustrade, desk + chair + slate, bookcase, banner, lantern, flowerPot), vines.js (buildVines/drape: ivy hanging in strands, one swaying mesh), scholars.js (the counselor, the eight professors and the librarian: the village's figures in academic dress, LOOKS)
 src/school/           the university's teaching: catalogue.js (UNIVERSITY, LEVELS, HALLS — the open halls —, ROOMS — the eight classrooms, four a hall, and their professors —, CLASSES — the twenty classes, CS and ENG —, MAJORS, GEN_ED, PICKING, hallFor; words only, plain node), lessons/ (one file a class, 101 lessons; index.js is the FORMAT SPEC of a lesson, its steps, boards and exercises — code, web and write), classroom.js (holdClass: the professor's greeting, the class and lesson chosen, the lesson taught step by step, the lesson bar and the board card, Q / hold V / N / B, the end: recap, homework onto the Quest Board, the lesson logged as a deed), board.js (the slate board: a canvas texture written up as chalk is), counselorTalk.js (the counselor at the gate: the three ways in, and the way to the major's hall), notebook.js (writeNote, openNotebook — notes, words, questions, homework, the Markdown download —, openCatalogue), askbox.js (a question for the professor, typed or spoken), voice.js (push to talk: the Web Speech API; the professor's voice read aloud), runner.js (the slate's sandbox: runJs in a Web Worker with a timeout, runWeb in a sandboxed frame — lessons-check's judgment, kept in step), computer.js + computer.css (the slate: the full-screen editor, tests, hints, the solution, ask; a writing exercise it hands to the writing desk), writer.js + writer.css (the writing desk: the English slate — a sheet of paper full screen, the counts and checks ticking as he writes, a hint at a time, the model answer once he has had a go, the professor's reading of his draft), writecheck.js (judgeWriting: a piece of writing read against its tests — words, sentences, paragraphs, patterns; plain node, the very judge lessons-check uses), rich.js (escape, then `code` and fenced blocks), school.css; and the library's: books.js (a book a class, compiled from its lessons; FURTHER, the real books and courses to read beyond the game), library.js (openShelf — the book or the further-reading shelf —, openStudy, openPapers), study.js (the review cards from the lessons heard, Leitner boxes), workbench.js (openWorkbench: the slate in a free mode — drafts, Run, Print), papers.js (what is printed: a self-contained paper, made to be handed to another player one day), librarianTalk.js (Aldous Penn, the librarian)
-src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), under the Sage's key; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
+src/ai/teacher.js     the professors' answers: askTeacher (a question, with the lesson, the board and his code), reviewExplanation (his explain-it-back read), through the game's server; CONFIG.teacher; every failure a line the class can show (NO_ANSWER)
 src/folk/dealerTalk.js  Hugh, the horse dealer of Hollin Cross: met, the horse offered, bought and named (state.js buyHorse)
 src/ui/journey.js     a journey between places, told on the Map of the Kingdom: the road drawn, a red mark travelling it, the country named as it passes (routeFor, secondsFor; CONFIG.travel)
+scripts/ai-proxy-check.mjs  checks the Sage's House (server/aiproxy.js) against a fake Anthropic: the real SDK through it, the server's key sent and the browser's never, CORS, every refusal, the minute / visitor / day limits (`npm run ai-check`)
 scripts/lessons-check.mjs  checks every lesson's shape and lengths and RUNS every JavaScript exercise and JUDGES every writing exercise (writecheck.js): its solution must pass all its tests, its starter must not (`node scripts/lessons-check.mjs [class…]`)
 scripts/smoke.mjs     the headless regression suite (see Session notes)
 scripts/bench/        the benches (dev tools, not the game): house.html + house.js stand one neighbour's house on its real plot under the game's own sky, shot.mjs photographs it from four sides; folk.html + folk.js + folk.mjs do the same for the woman of the flax garth, posed at her own house; chore.* lays one chore out as a sheet of poses; household.* stands one householder at each of their stations, in the whole village; campus.* photographs Highstrand from named views (gate, hall, lantern, bridge, atrium, stair, air…); slate.* opens the slate on sample exercises and proves the runner (the timeout, the errors, web tests) against lessons-check's judgment; hollin.* photographs Hollin Cross and the horse; campus-node.mjs builds the campus in plain node and walks it (every place stood on, the routes and the trail, every cliff tried); enghall.* photographs the Scriptorium and enghall-node.mjs walks it in plain node; writer.* opens the writing desk on sample exercises (writer-samples.mjs); swim.* photographs the player in the water; library.* photographs the library's hall; libui.* opens every library sheet, libui.node.mjs checks the books, the deck, the papers and the librarian in plain node (see Session notes)
@@ -278,7 +288,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   only. See "Many Deeds, Many Virtues" under Noted decisions. They are SET on the Quest Board's
   calendar — at an hour of today or one of the next six days, with a place — and each wears the
   colour of the virtue it trains (Athleticism red, Intelligence blue, Wisdom yellow, Influence
-  purple), named as it is set by the Sage (if appointed, and only under 0.005¢ a judgment) or the
+  purple), named as it is set by the Sage (when he can be reached, and only under 0.005¢ a judgment) or the
   player. See "The Calendar" under Noted decisions.
 - Any quest may train more than one virtue: its XP is shared evenly among those named
   (`shareXp`, the odd points to the first named), so naming more never pays more.
@@ -573,9 +583,10 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   the manual picker is every failure's fallback — no key, network trouble, a timeout
   (CONFIG.sage.timeoutMs), refusal, or an off-list answer all resolve to the picker, so the game
   never blocks on the network. A "Choose thyself" button cancels a pending judgment (stale verdicts are orphaned
-  by a sequence guard, incl. on panel close). The key is granted/dismissed in the Tome, stored in
-  its own localStorage slot OUTSIDE the save — a Scribe export can never leak it. First Anthropic
-  API integration (v2 groundwork pulled forward); browser-direct SDK, no server. The sage smoke
+  by a sequence guard, incl. on panel close). The key was granted/dismissed in the Tome, stored in
+  its own localStorage slot OUTSIDE the save — a Scribe export can never leak it. (Since The
+  Sage's House, 2026-12-03, there is no key in the browser at all: the game's server holds it.)
+  First Anthropic API integration (v2 groundwork pulled forward). The sage smoke
   scenario stubs window.fetch with canned Claude responses — wiring tested without tokens.
 - The Breath of Life (2026-07-04): all three villagers run on `makeAlive()` (src/scene/alive.js) —
   layered breathing (amplitude ~3× the old sway, phase/tempo seeded from position so the village
@@ -1086,6 +1097,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     save's text is the same to the letter after every command has run.
   - Shared by both worlds, being the device's and not the save's: the Sage's key (so the
     Sage and the Chronicler work — and spend — in the test world too) and the mouse feel.
+    (Since The Sage's House the AI is the server's, in both worlds alike: it spends there too.)
   - The moved clock. The test world swaps `globalThis.Date` for `MovedDate`, which runs
     `shift` ms ahead for "now" only (`new Date()`, `Date.now()`); dates built from a value are
     untouched. So `nextday` is a stored count of days plus a reload, and the ordinary load
@@ -2688,6 +2700,62 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   - Not done (ask first): roads drawn on the ground beyond the bound, a road west to the Marches,
     walking the road itself instead of the journey on the map.
 
+- The Sage's House (2026-12-03), the owner: "Make the api key for crowbound for everyone like
+  compninja and remove the Required password from the tomb." The AI no longer runs on a key each
+  player pastes into the Tome: Crownbound has one small server of its own that holds the owner's
+  Anthropic key, as CompNinja's server holds its own, and every player's Sage, Chronicler, free
+  talk and professors go through it. The Tome's key box ("the password") and "Dismiss the sage"
+  are gone. No rule, reward or save change. What a future session must know:
+  - Where it runs. server.js (+ server/aiproxy.js) is plain Node 18+ with no npm packages — it
+    imports only Node and src/state/config.js (pure) — on Render as the service `crownbound-sage`
+    (render.yaml: build `true`, start `node server.js`, `/healthz`, the key entered in Render, plan
+    free). The game stays the static build on GitHub Pages and calls the server across origins:
+    `CONFIG.ai.server` (https://crownbound-sage.onrender.com — change it if Render gives the
+    service another address, and rebuild). `VITE_AI_SERVER` overrides it at build time (a local
+    server: `PORT=8787 npm start`, then `VITE_AI_SERVER=http://localhost:8787 npm run dev`).
+  - What it lets through (server/aiproxy.js `refuseBody`): POST /api/ai/v1/messages only, from an
+    allowed Origin (`ALLOWED_ORIGINS`; default the game on GitHub Pages and the local dev and
+    preview servers); only the fields the game sends (model, max_tokens, system, messages,
+    thinking, output_config with effort only, fallbacks 'default'); only the models CONFIG.sage /
+    voices / chronicler / teacher name, and never more max_tokens than the game asks of that
+    model (`modelRules`, read from the config so the two cannot drift); text only — no tools,
+    stream, images or documents; a body under 64 KB; the one beta the professors use. Add an AI
+    use with a new model or field and the server refuses it until `USES` / `FIELDS` learn it.
+  - The money (the owner's: the game is public). Every reply is counted at its true cost (its
+    usage at the config's prices) against a UTC day's budget for everyone (`AI_DAILY_BUDGET_CENTS`,
+    200), one visitor's day (`AI_VISITOR_CENTS`, 25) and one visitor's minute (`AI_PER_MINUTE`, 20);
+    over any: 429 with `x-should-retry: false`. The visitor is the LAST x-forwarded-for entry
+    (CompNinja's clientIp, the same host). The counts are in memory — a restart (a deploy) begins
+    the day afresh — so a monthly spend limit in the Anthropic Console is the backstop. The
+    client-side limits (the sage's 0.005¢ estimate, the folk's 60 replies a day on the device)
+    still stand; they are the polite half, the server's the real one.
+  - The server's key refused by Anthropic (401/403, or an account out of credit) is answered 502
+    "the Sage is away" and logged on the server: nothing a player can mend, so nothing about a
+    key is ever told in the game. The `keyTrouble` paths (sage, voices) and the "check it in the
+    Tome" toasts are gone; the professors' 'nokey' / 'key' lines became 'away'.
+  - The client (src/ai/line.js): `aiReady()` — a server, not resting, and not switched off on the
+    device (localStorage `crownbound_ai` = 'off'); `aiClient()` — the SDK with baseURL
+    `${server}/api/ai` and the placeholder key 'crownbound' (the server puts its own in its
+    place); `noteTrouble(err)` — a 429 rests the AI `CONFIG.ai.restMs` (5 min), a 502/503/403
+    three times that, so a spent budget is not asked at every deed (a network failure does not
+    rest it: a free Render server waking from its sleep answers the next time). `sageEnabled()`,
+    `teacherReady()`, `voicesReady()` and the Chronicler read `aiReady()`. An old key left in a
+    browser by the Tome (`crownbound_sage_key`) is removed at load.
+  - The smoke suite: every page switches the AI off (`crownbound_ai` = 'off') and refuses any
+    `/api/ai/` call with a 503, so no scenario can reach the real server or spend; `sage`,
+    `chronicle` and `voices` switch it back on and stub the server at the fetch layer (matching
+    `/api/ai/v1/messages`). `sage` checks the call went to `${CONFIG.ai.server}/api/ai/v1/messages`
+    with no key of the player's, a resting server (429) leaving the deed for the player and not
+    asked again, and a Tome with no key box; `voices` a resting server's written words and no
+    word of a key. `node scripts/ai-proxy-check.mjs` checks the server itself.
+  - Claude's choices (the owner may revisit): a server of Crownbound's own rather than a route on
+    CompNinja's (a game's traffic and its budget kept off the business site); Render's free plan
+    (it sleeps after 15 idle minutes — the first AI call after a sleep times out and falls back;
+    Starter, $7 a month, does not); the budgets ($2 a day for everyone, 25¢ a player); no switch
+    in the Tome to turn the AI off (a virtue ticked by hand is never sent anyway).
+  - Not done (ask first): accounts or sign-in for players (the budget is by IP), the budget kept
+    across restarts, the game itself served from the server.
+
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
   AI-driven dialogue via the Anthropic API; The Chronicler writes weekly journal entries in medieval
@@ -3782,6 +3850,20 @@ headlessly; everything else covered by the regression suite below.
   and CROWNBOUND-Guide.docx (rebuilt) say so. New smoke scenario `edge`. Details: "No Wall" under
   Noted decisions.
 
+- [x] Post-v2 — "The Sage's House" (2026-12-03), the owner: "Make the api key for crowbound for
+  everyone like compninja and remove the Required password from the tomb." The AI is everyone's:
+  a small server of the game's own (server.js, server/aiproxy.js, render.yaml) holds the Anthropic
+  key, and the Sage, the Chronicler, the folk's free talk and the professors all ask through it,
+  within a daily budget it keeps. The Tome's key box and "Dismiss the sage" are gone; an old key
+  is cleared from the browser. No rule, reward or save change. Charter, Tome and
+  CROWNBOUND-Guide.docx (rebuilt) say so. New check `node scripts/ai-proxy-check.mjs` (34 checks
+  against a fake Anthropic, the real SDK through the server: all pass); `sage` rewritten for it and
+  passes, and `voices`, `chronicle`, `quests`, `tome` and `guide` pass after it (cloud container, headless
+  Chromium, `SMOKE_WAIT=load`, one at a time); `university` failed only on its check of the old
+  "set the key in the Tome" line (the game said the new one) and was taught the new words. NOT LIVE until the Render service exists with the key (see Session
+  notes): until then the game falls back as it does offline. Never tried against the real API or
+  a real Render deploy from here. Details: "The Sage's House" under Noted decisions.
+
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
   sub-stepping keeps sim time real, so the suite's waits still hold. `render info` is captured
@@ -3792,6 +3874,13 @@ headlessly; everything else covered by the regression suite below.
   `npm run build`, copy dist/ to a temp folder, add an empty `.nojekyll`, `git init -b gh-pages`
   there, commit, and force-push that folder to the repo's `gh-pages` branch. Pages rebuilds in
   about a minute. Pushing `main` alone does NOT update the live site.
+- The server (The Sage's House, 2026-12-03) is a Render web service from render.yaml, deployed by
+  Render from `main` (Render auto-deploys on push once the Blueprint is connected). First time:
+  Render → New → Blueprint → this repo → enter ANTHROPIC_API_KEY. Check it with
+  `https://crownbound-sage.onrender.com/healthz` (`{"ok":true,"key":true}`). If Render named it
+  otherwise, change `CONFIG.ai.server` and rebuild Pages. Changing a model or a max_tokens in
+  config.js changes what the SERVER allows too — push `main` so Render redeploys, as well as
+  Pages. `npm run ai-check` before either.
 - The university's own checks, besides the `university` scenario: `node scripts/lessons-check.mjs`
   (every lesson's shape, and every JS exercise run: solution passes, starter fails — run it after
   touching a lesson); the slate's bench (`npx vite --port 5181 --strictPort`, then

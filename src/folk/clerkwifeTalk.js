@@ -201,7 +201,7 @@ export async function visit(t, { at, now, line = null }) {
     const asks = [
       ...Object.entries(KINDS).map(([id, k]) => ({ id, text: k.ask })),
       !explained && { id: 'tally', text: `What does ${F.husband} do with it?` },
-      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, with the Sage's key)
+      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, through the game's server)
       { id: 'bye', text: cuts || notchesToday() ? `That’s all. Goodbye, ${her}.` : `Nothing today. Goodbye, ${her}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(her, line, { replies: asks.map((a) => a.text) })];

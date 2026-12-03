@@ -158,7 +158,7 @@ export async function visit(t, { at, now }) {
       !asked.has('work') && { id: 'work', text: 'What are you making?' },
       !asked.has('help') && { id: 'help', text: 'I could use some advice.' },
       !asked.has('story') && { id: 'story', text: 'How did you come by this house?' },
-      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, with the Sage's key)
+      canChat(ID) && { id: 'chat', text: 'Talk about something else…' }, // (free talk: src/ai/voices.js, through the game's server)
       { id: 'bye', text: `Goodbye, ${her}.` },
     ].filter(Boolean);
     const pick = asks[await t.say(her, line, { replies: asks.map((a) => a.text) })];

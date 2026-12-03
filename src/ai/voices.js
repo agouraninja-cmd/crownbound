@@ -1,10 +1,11 @@
 // The neighbours' own words — v2's AI-driven dialogue. Mabel, Agnes and Roger
 // (the folk: src/folk/) answer whatever he types, in character, through the
-// Anthropic API under the sage's key (no key, no free talk: their written
-// words go on as ever). They know who they are, the village, how his real day
+// Anthropic API, through the game's own server as the sage is (line.js — the
+// key is there; with the server away, no free talk: their written words go
+// on as ever). They know who they are, the village, how his real day
 // stands, and what he has said to them before (state.folk[id].talk).
 //
-// The sage's laws hold here too: every failure — no key, the network, a
+// The sage's laws hold here too: every failure — the server away, the network, a
 // timeout, a refusal, an empty answer — comes back as `lines: null`, and the
 // talk carries on in their written words. A reply is priced BEFORE it is asked
 // (reckoned high, as the sage's judgments are: CONFIG.voices.maxCents) and the
@@ -14,14 +15,13 @@
 //
 // Plain Speech (2026-12-02) holds: they speak plain modern American English —
 // warm, a little old-fashioned in what they say, never in how they say it.
-import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
 import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, thatchLaid } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 import { HOUSEHOLDS } from '../folk/households.js';
-import { sageKey } from './sage.js';
+import { aiClient, aiReady, noteTrouble } from './line.js';
 
-const SPEND_STORAGE = 'crownbound_voices_spend'; // today's count and cost (the device's, like the key)
+const SPEND_STORAGE = 'crownbound_voices_spend'; // today's count and cost (the device's, outside the save)
 const LINE_MAX = 118; // what the speech box holds in its two rows
 
 // ---------- who they are ----------
@@ -148,8 +148,8 @@ function keepSpend(cents) {
   }
 }
 
-// May the neighbours talk freely now? (a key, and the day's replies not spent)
-export const voicesReady = () => !!sageKey() && spentToday().replies < CONFIG.voices.perDay;
+// May the neighbours talk freely now? (the server in, and the day's replies not spent)
+export const voicesReady = () => aiReady() && spentToday().replies < CONFIG.voices.perDay;
 
 // ---------- a reply ----------
 
@@ -188,22 +188,16 @@ export function intoLines(text) {
 }
 
 // One reply. said: what he typed now; history: this talk's earlier
-// exchanges [{ you, them }]. Answers { lines: [...] | null, keyTrouble,
-// tooDear, spent } — lines null and they fall back to their written words.
+// exchanges [{ you, them }]. Answers { lines: [...] | null, tooDear, spent }
+// — lines null and they fall back to their written words.
 export async function speak(id, { said, history = [], at, now }) {
-  const key = sageKey();
-  if (!key) return { lines: null };
+  if (!aiReady()) return { lines: null };
   if (spentToday().replies >= CONFIG.voices.perDay) return { lines: null, spent: true };
   const system = charge(id, { at, now });
   const messages = [...history.flatMap((h) => [{ role: 'user', content: h.you }, { role: 'assistant', content: h.them }]), { role: 'user', content: said }];
   if (estimateCents(system, messages) >= CONFIG.voices.maxCents) return { lines: null, tooDear: true };
   try {
-    const client = new Anthropic({
-      apiKey: key,
-      dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
-      timeout: CONFIG.voices.timeoutMs,
-      maxRetries: 0, // their written words are the retry
-    });
+    const client = aiClient({ timeout: CONFIG.voices.timeoutMs, maxRetries: 0 }); // their written words are the retry
     const response = await client.messages.create({
       model: CONFIG.voices.model,
       max_tokens: CONFIG.voices.maxTokens,
@@ -217,10 +211,7 @@ export async function speak(id, { said, history = [], at, now }) {
     return { lines, text: lines?.join(' ') ?? '' };
   } catch (err) {
     console.warn(`[voices] ${id} lost the thread:`, err); // full detail for the console
-    const keyTrouble =
-      err instanceof Anthropic.AuthenticationError ||
-      err instanceof Anthropic.PermissionDeniedError ||
-      (err instanceof Anthropic.BadRequestError && /credit|billing/i.test(err.message));
-    return { lines: null, keyTrouble };
+    noteTrouble(err);
+    return { lines: null };
   }
 }

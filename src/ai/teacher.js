@@ -5,13 +5,13 @@
 // at the writing desk, a reading of what he wrote. Each professor speaks for
 // the subject they teach (teacher.subject: Computer Science or English).
 //
-// It is the Anthropic API, browser-direct, under the Sage's key (sage.js: the
-// key lives outside the save, given in the Tome). Every failure resolves to
-// a plain line the classroom can show — no key, no network, a refusal, a
-// timeout — and the lesson goes on without it. What each answer cost is kept
+// It is the Anthropic API, through the game's own server as the Sage is
+// (line.js: the key is there — no player gives one). Every failure resolves
+// to a plain line the classroom can show — the server away, no network, a
+// refusal, a timeout — and the lesson goes on without it. What each answer cost is kept
 // beside the Sage's (CONFIG.teacher.price), so the Tome can say.
 //
-//   teacherReady()                         is there a key at all
+//   teacherReady()                         is the game's server in
 //   askTeacher({ teacher, lesson, step, question, code, history })
 //       → { text, cents } | { text: null, why }
 //   reviewExplanation({ teacher, lesson, ask, model, answer })
@@ -23,11 +23,11 @@
 // board says now), so the answer is about THIS lesson and pitched at his level.
 import Anthropic from '@anthropic-ai/sdk';
 import { CONFIG } from '../state/config.js';
-import { sageKey } from './sage.js';
+import { aiClient, aiReady, noteTrouble } from './line.js';
 
 const COST_STORAGE = 'crownbound_teacher_cost'; // the last answer's cost — outside the save, like the Sage's
 
-export const teacherReady = () => !!sageKey();
+export const teacherReady = () => aiReady();
 
 // The professor's charge follows the subject he or she teaches
 // (catalogue.js ROOMS[].teacher.subject): Computer Science, or English.
@@ -74,12 +74,7 @@ function lessonContext(lesson, step) {
 }
 
 function client() {
-  return new Anthropic({
-    apiKey: sageKey(),
-    dangerouslyAllowBrowser: true, // a local personal game; the key is the player's own
-    timeout: CONFIG.teacher.timeoutMs,
-    maxRetries: 1,
-  });
+  return aiClient({ timeout: CONFIG.teacher.timeoutMs, maxRetries: 1 });
 }
 
 function centsFor(usage) {
@@ -120,7 +115,7 @@ function request(teacher, messages, withFallbacks) {
 let fallbackRefused = false;
 
 async function ask(teacher, messages) {
-  if (!teacherReady()) return { text: null, why: 'nokey' };
+  if (!teacherReady()) return { text: null, why: 'away' };
   try {
     const T = CONFIG.teacher;
     let response;
@@ -149,7 +144,8 @@ async function ask(teacher, messages) {
     return { text, cents };
   } catch (err) {
     console.warn('[teacher] the question went unanswered:', err);
-    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { text: null, why: 'key' };
+    noteTrouble(err);
+    if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError || err?.status === 502 || err?.status === 503) return { text: null, why: 'away' };
     if (err instanceof Anthropic.RateLimitError) return { text: null, why: 'busy' };
     if (err instanceof Anthropic.APIConnectionError) return { text: null, why: 'offline' };
     return { text: null, why: 'error' };
@@ -158,9 +154,8 @@ async function ask(teacher, messages) {
 
 // What the classroom says when there is no answer to give (why → words)
 export const NO_ANSWER = {
-  nokey: 'I can only hear questions once the Sage’s key is set in the Tome. Write it in your notebook — it’s a good question.',
-  key: 'The Sage’s key was refused. Check it in the Tome; meanwhile, write the question in your notebook.',
-  busy: 'Too many questions at once — give it a moment and ask again.',
+  away: 'My answers can’t reach you just now. Write the question in your notebook — it’s a good one — and ask me again later.',
+  busy: 'That’s all the questions I can take for now — write the rest in your notebook and ask me later.',
   offline: 'I can’t hear you over the wind just now (no connection). Write it down and ask me again in a minute.',
   refused: 'That one I won’t answer. Ask me something about the lesson.',
   long: 'That needs a longer answer than I can give between steps. Ask me a narrower piece of it.',

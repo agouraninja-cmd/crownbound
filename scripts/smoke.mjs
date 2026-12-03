@@ -104,6 +104,20 @@ try {
       }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     watch(); // (the document itself is there from the first instant, before any element)
   });
+  // The game's AI goes to its own server (src/ai/line.js; server.js). No page of
+  // the suite ever reaches it: the AI is switched off on every page (the device
+  // switch the game reads, `crownbound_ai`), and a call made all the same is
+  // refused here, as a server with no key would. The scenarios that try the AI
+  // (sage, chronicle, voices) switch it back on and answer for the server.
+  await page.evaluateOnNewDocument(() => {
+    localStorage.setItem('crownbound_ai', 'off');
+    const realFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input?.url ?? input).includes('/api/ai/'))
+        return Promise.resolve(new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'no AI in the smoke suite' } }), { status: 503, headers: { 'content-type': 'application/json' } }));
+      return realFetch(input, init);
+    };
+  });
   // the whole log of toasts (or captions) since the page was loaded, as one string
   const seenToasts = () => page.evaluate(() => (window.__seen?.toasts ?? []).join(' | '));
   const seenCaptions = () => page.evaluate(() => (window.__seen?.captions ?? []).join(' | '));
@@ -123,8 +137,8 @@ try {
   };
 
   // The Quest Board's calendar (The Calendar, 2026-12-02): a daily deed is set
-  // at an hour, its virtue named (no sage on a page unless the scenario
-  // appoints one), and is marked done from its open box.
+  // at an hour, its virtue named (the AI is off on every page unless the scenario
+  // switches it on), and is marked done from its open box.
   // Words are put in the boxes whole, not typed (at ~3 frames a second a typed
   // deed takes a minute and more); the boxes' typing is tried in `quests`.
   const fill = (sel, text) =>
@@ -349,24 +363,29 @@ try {
   }
 
   if (scenario === 'sage') {
-    // appoint the sage and stub the Anthropic API at the fetch layer: the
+    // switch the AI on and stub the game's server at the fetch layer: the
     // verdict comes from the quest text, so the wiring is tested end-to-end
     // without network or tokens ('tennis' → ath; 'garble' → nonsense)
     await page.evaluateOnNewDocument(() => {
-      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      localStorage.removeItem('crownbound_ai'); // the AI on, and answered here for its server
       const realFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        if (!url.includes('/api/ai/v1/messages')) return realFetch(input, init);
         const bodyText = init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '');
         const req = JSON.parse(bodyText);
         window.__sageCalls = (window.__sageCalls ?? 0) + 1;
         window.__sageReq = req;
+        window.__sageUrl = url;
+        window.__sageKeySent = new Headers(init?.headers ?? {}).get('x-api-key');
         const deed = String(req.messages?.[0]?.content ?? '');
         let verdict = 'wis';
         if (deed.includes('tennis')) verdict = 'ath';
         if (deed.includes('client')) verdict = 'ath inf';
         if (deed.includes('garble')) verdict = 'the moon knows no virtue';
+        // the server resting, its day's budget spent: a 429, as server/aiproxy.js answers
+        if (deed.includes('resting'))
+          return new Response(JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'resting' } }), { status: 429, headers: { 'content-type': 'application/json', 'x-should-retry': 'false' } });
         // what a judgment truly costs is read from the usage: 200 + 4 tokens is
         // (200 × $0.10 + 4 × $0.50) a million = 0.0022¢; a "costly" one comes back at 600
         const usage = { input_tokens: deed.includes('costly') ? 600 : 200, output_tokens: 4 };
@@ -430,13 +449,13 @@ try {
         sessionStorage.setItem('smoke-injected', '1');
         localStorage.setItem('crownbound_save', JSON.stringify(save));
       }
-      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      localStorage.removeItem('crownbound_ai'); // the AI on, and answered here for its server
       const load = Number(sessionStorage.getItem('smoke-loads') || 0) + 1;
       sessionStorage.setItem('smoke-loads', String(load));
       const realFetch = window.fetch.bind(window);
       window.fetch = async (input, init) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        if (!url.includes('/api/ai/v1/messages')) return realFetch(input, init);
         sessionStorage.setItem('smoke-calls', String(Number(sessionStorage.getItem('smoke-calls') || 0) + 1));
         const headers = { 'content-type': 'application/json' };
         if (load === 1) {
@@ -468,25 +487,25 @@ try {
   }
 
   if (scenario === 'voices') {
-    // the neighbours' free talk (src/ai/voices.js): the sage's key appointed and
-    // the Anthropic API stubbed at the fetch layer, as the sage scenario does —
-    // what he says picks the answer: 'fail' (the server errs), 'badkey' (the key
-    // refused), 'slow' (three seconds' thought), else a reply written with the
+    // the neighbours' free talk (src/ai/voices.js): the AI switched on and the
+    // game's server stubbed at the fetch layer, as the sage scenario does —
+    // what he says picks the answer: 'fail' (the server errs), 'resting' (the
+    // server's day's budget spent), 'slow' (three seconds' thought), else a reply written with the
     // faults a model may make (an action in asterisks, her name in front, quotes)
     await page.evaluateOnNewDocument(() => {
-      localStorage.setItem('crownbound_sage_key', 'sk-ant-smoke-test');
+      localStorage.removeItem('crownbound_ai'); // the AI on, and answered here for its server
       const realFetch = window.fetch.bind(window);
       window.__voiceReqs = [];
       window.fetch = async (input, init) => {
         const url = typeof input === 'string' ? input : input.url;
-        if (!url.includes('api.anthropic.com')) return realFetch(input, init);
+        if (!url.includes('/api/ai/v1/messages')) return realFetch(input, init);
         const req = JSON.parse(init?.body ?? (typeof input !== 'string' ? await input.clone().text() : '{}'));
         const headers = { 'content-type': 'application/json' };
         const sort = String(req.system ?? '').startsWith('Sort a real-world task');
         if (!sort) window.__voiceReqs.push(req);
         const said = String(req.messages?.at(-1)?.content ?? '');
         if (said.includes('fail')) return new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'smoke' } }), { status: 500, headers });
-        if (said.includes('badkey')) return new Response(JSON.stringify({ type: 'error', error: { type: 'authentication_error', message: 'invalid x-api-key' } }), { status: 401, headers });
+        if (said.includes('resting')) return new Response(JSON.stringify({ type: 'error', error: { type: 'rate_limit_error', message: 'resting' } }), { status: 429, headers: { ...headers, 'x-should-retry': 'false' } });
         if (said.includes('slow')) await new Promise((r) => setTimeout(r, 3000));
         const who = (String(req.system).match(/^You are (\w+)/) ?? [])[1] ?? 'Someone';
         const text = sort
@@ -599,7 +618,7 @@ try {
     await page.type('[data-cal-text]', 'Bench press session');
     await page.type('[data-cal-where]', 'the gym');
     const unnamed = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (unnamed.set !== true || !unnamed.ask.includes('Appoint the Sage')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
+    if (unnamed.set !== true || !unnamed.ask.includes('can’t be reached')) errors.push(`calendar: a deed could be set with no virtue named and the sage away (${JSON.stringify(unnamed)})`);
     await page.click('[data-cal-pick="ath"]');
     await page.click('[data-cal-set]');
     // set at its hour, the place under it in the same box, the box Athleticism red
@@ -2920,6 +2939,10 @@ try {
     if (req?.model !== 'claude-haiku-5-5' || req.max_tokens !== 8 || req.thinking?.type !== 'disabled' || !/Reply with only the keys/.test(req.system ?? ''))
       errors.push(`sage: the request ${JSON.stringify({ model: req?.model, max_tokens: req?.max_tokens, thinking: req?.thinking })}`);
     if (!one?.toast.includes('The sage names it Athleticism')) errors.push(`sage: no word of his verdict ("${one?.toast}")`);
+    // asked of the game's own server, which holds the key: the browser sends none of its own
+    const asked = await page.evaluate(() => ({ url: window.__sageUrl, key: window.__sageKeySent, server: window.__game.CONFIG.ai.server }));
+    console.log('sage asked:', JSON.stringify(asked));
+    if (asked.url !== `${asked.server}/api/ai/v1/messages` || asked.key !== 'crownbound') errors.push(`sage: not asked through the game's server (${JSON.stringify(asked)})`);
     // done with the virtue he named: no picker, no second judgment
     const before = await calls();
     await completeDeed(0);
@@ -3005,20 +3028,33 @@ try {
     await page.click('[data-deed="4"]'); // taken down: the day holds five, and one more is tried below
     await page.click('[data-deed-detail="4"] [data-strike]');
 
-    // 3) dismissed at the Tome, the key is gone and the player names every virtue at once
+    // 3) the server resting (its day's budget spent: a 429): the deed is left for the player,
+    // the sage is not asked again this sitting, and the next deed must be named by hand
+    await setDeed('A resting deed', { hour: 16, virtues: [] });
+    await new Promise((r) => setTimeout(r, 1500));
+    const rested = await deedNow(4);
+    if (rested.deed?.virtues || !rested.tag.includes('no virtue named')) errors.push(`sage: the resting server's deed was coloured (${JSON.stringify(rested)})`);
+    await page.click('[data-deed="4"]'); // taken down: the day holds five
+    await page.click('[data-deed-detail="4"] [data-strike]');
+    const restBefore = await calls();
+    await page.click('[data-cal-add="17"]');
+    await fill('[data-cal-text]', 'March a mile in the rain');
+    const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
+    console.log('the sage resting:', JSON.stringify(manual));
+    if (manual.set !== true || !manual.ask.includes('can’t be reached')) errors.push(`sage: while the server rests the deed could be set unnamed (${JSON.stringify(manual)})`);
+    if ((await calls()) !== restBefore) errors.push('sage: asked again while the server rests');
+
+    // 4) the Tome asks for no key: nothing to type, nothing to dismiss
     await page.keyboard.press('Escape');
     await new Promise((r) => setTimeout(r, 200));
     await page.evaluate(() => window.__game.openPanel('tome'));
-    await page.click('[data-sage-clear]');
-    const keyGone = await page.evaluate(() => localStorage.getItem('crownbound_sage_key'));
-    if (keyGone !== null) errors.push('sage: key survived dismissal');
-    await page.keyboard.press('Escape');
-    await new Promise((r) => setTimeout(r, 200));
-    await page.evaluate(() => window.__game.openPanel('board'));
-    await page.click('[data-cal-add="16"]');
-    await fill('[data-cal-text]', 'March a mile in the rain');
-    const manual = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (manual.set !== true || !manual.ask.includes('Appoint the Sage')) errors.push(`sage: after dismissal the deed could be set unnamed (${JSON.stringify(manual)})`);
+    const tome = await page.evaluate(() => ({
+      input: !!document.querySelector('[data-sage-key], input[type="password"]'),
+      line: document.querySelector('[data-sage-line]')?.textContent.replace(/\s+/g, ' ') ?? '',
+      stored: localStorage.getItem('crownbound_sage_key'),
+    }));
+    console.log('the Tome, keyless:', JSON.stringify(tome));
+    if (tome.input || !tome.line.includes('Nothing to set up') || tome.stored !== null) errors.push(`sage: the Tome still asks for a key (${JSON.stringify(tome)})`);
   } else if (scenario === 'chronicle') {
     const read = () =>
       page.evaluate(() => {
@@ -7224,11 +7260,11 @@ try {
     await page.keyboard.press('Escape');
   } else if (scenario === 'voices') {
     // v2's last piece: the folk talk freely. A friend's visit offers "Talk
-    // about something else…" while the sage's key is appointed; what he types
+    // about something else…" while the game's server is in; what he types
     // is answered in character from a charge that knows his day and what he
     // said before; the answer is tidied into the box's lines and remembered;
     // every failure falls back to written words; it pays nothing; the day's
-    // replies are counted and capped; no key, no free talk.
+    // replies are counted and capped; the server resting, no free talk.
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const want = (ok, what) => {
       if (!ok) errors.push(`voices: ${what}`);
@@ -7359,29 +7395,29 @@ try {
     await page.keyboard.press('Escape');
     await ended();
 
-    // 9) the key refused: a word about the key, and her written words
-    await page.evaluate(() => { window.__game.folk.visitHer(); });
-    await line('Wat');
-    await page.keyboard.press('Digit4');
-    await line('on your mind');
-    await page.evaluate(() => (window.__toastSeen = []) && new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) window.__toastSeen.push(n.textContent); }).observe(document.getElementById('toasts'), { childList: true }));
-    await say('badkey');
-    await line('lost my thread');
-    want((await page.evaluate(() => window.__toastSeen.join(' | '))).includes('key was rejected'), 'a refused key was not told of');
-    await page.keyboard.press('Escape');
-    await ended();
-
-    // 10) the day's replies spent, then no key at all: free talk is not offered
+    // 9) the day's replies spent: free talk is not offered
     await page.evaluate((n) => localStorage.setItem('crownbound_voices_spend', JSON.stringify({ date: window.__game.voices.spentToday().date, replies: n, cents: 1 })), await page.evaluate(() => window.__game.CONFIG.voices.perDay));
     await page.evaluate(() => { window.__game.folk.visitHer(); });
     const capped = await line('Wat');
     want(capped?.replies?.length === 4 && !capped.replies.includes('Talk about something else…'), `offered past the day's limit ${JSON.stringify(capped?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
-    await page.evaluate(() => { localStorage.removeItem('crownbound_voices_spend'); localStorage.removeItem('crownbound_sage_key'); });
+    await page.evaluate(() => localStorage.removeItem('crownbound_voices_spend'));
+
+    // 10) the server resting (its day's budget spent: a 429): her written words, no word
+    // about any key, and free talk not offered again while it rests
     await page.evaluate(() => { window.__game.folk.visitHer(); });
-    const keyless = await line('Wat');
-    want(keyless?.replies?.length === 4, `offered with no key ${JSON.stringify(keyless?.replies)}`);
+    await line('Wat');
+    await page.keyboard.press('Digit4');
+    await line('on your mind');
+    await say('resting');
+    await line('lost my thread');
+    await page.keyboard.press('Escape');
+    await ended();
+    want(!(await seenToasts()).includes('key'), 'a word about a key was told');
+    await page.evaluate(() => { window.__game.folk.visitHer(); });
+    const resting = await line('Wat');
+    want(resting?.replies?.length === 4 && !resting.replies.includes('Talk about something else…'), `offered while the server rests ${JSON.stringify(resting?.replies)}`);
     await page.keyboard.press('Escape');
     await ended();
   } else if (scenario === 'vow') {
@@ -7742,7 +7778,7 @@ try {
     // Highstrand University and the roads to it (2026-12-02): the map's roads,
     // a journey on foot to Hollin Cross, the dealer's horse, the ride north,
     // the counselor's three ways in, a whole lesson heard at a desk (the
-    // board, a check answered, the slate opened, a question asked with no key,
+    // board, a check answered, the slate opened, a question asked with the AI away,
     // the homework onto the board, the lesson logged as a deed of Wisdom), the
     // stair and the gallery, the bridge over the path, the notebook's export,
     // a reload at the university, and the ride home.
@@ -7769,7 +7805,7 @@ try {
         const live = await g(() => window.__game.folk.talking());
         if (!live) return said;
         if (!shown) {
-          // between lines: a question box he opened is answered and closed (with no key: the gentle line)
+          // between lines: a question box he opened is answered and closed (the AI away: the gentle line)
           if (await g(() => !!document.getElementById('sc-ask'))) await askOnce();
           await wait(200);
           continue;
@@ -7794,7 +7830,7 @@ try {
       return said;
     };
 
-    // the question box in class: a question typed and sent, the professor's answer (no key here: the gentle line), closed
+    // the question box in class: a question typed and sent, the professor's answer (the AI is away in the suite: the gentle line), closed
     let asked = null;
     const askOnce = async () => {
       if (!asked) {
@@ -7937,7 +7973,7 @@ try {
       want(await until(() => !!document.querySelector('.slate-root'), null, 20000), 'the slate never opened');
       await wait(800);
       await page.screenshot({ path: 'scripts/smoke-uni-slate.png' });
-      // a question asked from the slate, with no key: the gentle line
+      // a question asked from the slate, with the AI away: the gentle line
       slate = true;
       // left without passing: Back to class, and yes to its question (the code is kept)
       await page.click('.slate-root [data-act="leave"]');
@@ -7959,7 +7995,7 @@ try {
       }, 800)));
     }
     console.log(`the lesson: ${heard.length} lines, ${checks} checks answered; first "${heard[0]?.text}"; asked → "${asked}"`);
-    want(asked && /Sage’s key/.test(asked), `the question with no key was answered "${asked}"`);
+    want(asked && /can’t reach you just now/.test(asked) && !/key/i.test(asked), `the question with the AI away was answered "${asked}"`);
     want(heard.some((l) => /Professor Wren/.test(l.who)), 'Professor Wren never spoke');
     want(checks >= 2, `only ${checks} quick questions were met`);
     const after = await g(() => {
