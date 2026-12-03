@@ -213,15 +213,15 @@ function heartModel(s = 1) {
   const g = new THREE.Group();
   add(g, cyl(0.03, 0.08, 0.2, 8), 0x8a6a44, { y: 0.1 });
   const y = 0.42 * s;
-  const lv = mesh(ball(0.2 * s, 10, 8), 0xb83a34, { x: 0.05 * s, y, z: 0 });
+  const lv = mesh(ball(0.2 * s, 8, 5), 0xb83a34, { x: 0.05 * s, y, z: 0 });
   lv.scale.set(0.9, 1.15, 0.9);
   g.add(lv);
-  const rv = mesh(ball(0.16 * s, 10, 8), 0x8a4a6a, { x: -0.1 * s, y: y + 0.02 * s, z: 0.05 * s });
+  const rv = mesh(ball(0.16 * s, 8, 5), 0x8a4a6a, { x: -0.1 * s, y: y + 0.02 * s, z: 0.05 * s });
   rv.scale.set(0.9, 1.1, 0.8);
   g.add(rv);
-  add(g, ball(0.1 * s, 8, 6), 0xc8504a, { x: 0.1 * s, y: y + 0.2 * s, z: -0.05 * s }); // the left atrium
-  add(g, ball(0.1 * s, 8, 6), 0x5a6ab0, { x: -0.13 * s, y: y + 0.2 * s, z: -0.02 * s }); // the right atrium
-  add(g, hoop(0.1 * s, 0.035 * s, 10, 6), 0xd0504a, { x: 0.02 * s, y: y + 0.32 * s, rx: 0, ry: HALF, rz: 0 }); // the aortic arch
+  add(g, ball(0.1 * s, 6, 4), 0xc8504a, { x: 0.1 * s, y: y + 0.2 * s, z: -0.05 * s }); // the left atrium
+  add(g, ball(0.1 * s, 6, 4), 0x5a6ab0, { x: -0.13 * s, y: y + 0.2 * s, z: -0.02 * s }); // the right atrium
+  add(g, hoop(0.1 * s, 0.035 * s, 8, 4), 0xd0504a, { x: 0.02 * s, y: y + 0.32 * s, rx: 0, ry: HALF, rz: 0 }); // the aortic arch
   add(g, cyl(0.035 * s, 0.035 * s, 0.22 * s, 6), 0x4a5aa8, { x: -0.16 * s, y: y + 0.32 * s }); // the vena cava
   add(g, cyl(0.03 * s, 0.03 * s, 0.18 * s, 6), 0x4a5aa8, { x: -0.03 * s, y: y + 0.3 * s, z: 0.06 * s, rz: 0.7 }); // the pulmonary trunk
   for (let k = 0; k < 3; k++) add(g, box(0.008, 0.2 * s, 0.008), 0xe0c040, { x: (k - 1) * 0.06 * s, y, z: 0.17 * s, rz: 0.3 - k * 0.3, shadow: false }); // the coronary vessels
@@ -296,7 +296,7 @@ function helixModel({ h = 1.6, r = 0.2, turns = 2.2, rungs = 22 } = {}) {
     const y = 0.12 + t * (h - 0.1);
     const [c1, c2] = pair[k % 2];
     for (const [s, c] of [[1, c1], [-1, c2]]) {
-      add(g, ball(0.035, 5, 3), BRASS, { x: Math.cos(a) * r * s, y, z: Math.sin(a) * r * s });
+      add(g, box(0.06, 0.06, 0.06), BRASS, { x: Math.cos(a) * r * s, y, z: Math.sin(a) * r * s, ry: -a });
       add(g, box(r * 0.95, 0.025, 0.025), c, { x: (Math.cos(a) * r * s) / 2, y, z: (Math.sin(a) * r * s) / 2, ry: -a });
     }
   }
@@ -467,8 +467,8 @@ function operating(R, rng) {
   for (let k = 0; k < 5; k++) add(demo, box(0.012, 0.01, 0.16 + (k % 2) * 0.04), CHROME, { x: -0.12 + k * 0.06, y: 0.01, z: 0.3, shadow: false });
   onDemo(R, demo);
   // the operating table in the bay, under the great lamp; a mannequin draped on it; the anaesthesia cart at its head
-  const tu = W - 3.6;
-  const tv = 5.95;
+  const tu = W - 4.0;
+  const tv = 5.6;
   const table = new THREE.Group();
   add(table, box(0.62, 0.08, 2.0), 0x3a4048, { y: 0.92 });
   add(table, box(0.66, 0.05, 2.04), DRAPE, { y: 0.98, shadow: false });
@@ -725,7 +725,7 @@ function biochem(R, rng) {
   add(cf, cyl(0.05, 0.05, 0.12, 6), 0x9fd0e0, { y: ctop + 0.06, z: 0.55 });
   atStation(R, 2, cf, { h: 1.3 });
   // the double helix, made real in its place on the back wall; the enzyme case keeps the kit's glass
-  showcase(R, 0, helixModel(), { h: 1.8, hu: 0.32, hv: 0.3 });
+  showcase(R, 0, helixModel({ rungs: 16 }), { h: 1.8, hu: 0.32, hv: 0.3 });
   // the fume hood against the back wall's far end
   const hood = new THREE.Group();
   add(hood, box(1.0, 0.85, 0.7), 0xd8dcd8, { y: 0.43 });
@@ -755,9 +755,9 @@ function jarShelf(rng, { w = 1.4, h = 2.0, rows = 5 } = {}) {
       const x = -w / 2 + 0.12 + k * 0.17;
       const c = salts[Math.floor(rng() * salts.length)];
       const jh = 0.16 + rng() * 0.1;
-      add(g, cyl(0.06, 0.06, jh, 7), tone(c, 0.95), { x, y: y + 0.015 + jh / 2, z: 0.04 });
-      add(g, cyl(0.045, 0.06, 0.03, 7), 0x3a2a1c, { x, y: y + 0.03 + jh, z: 0.04 });
-      add(g, box(0.07, 0.05, 0.005), PAPER, { x, y: y + 0.02 + jh * 0.5, z: 0.101, shadow: false }); // the label
+      add(g, cyl(0.06, 0.06, jh, 5), tone(c, 0.95), { x, y: y + 0.015 + jh / 2, z: 0.04 });
+      add(g, box(0.1, 0.03, 0.1), 0x3a2a1c, { x, y: y + 0.03 + jh, z: 0.04 });
+      if (k % 2 === 0) add(g, box(0.07, 0.05, 0.005), PAPER, { x, y: y + 0.02 + jh * 0.5, z: 0.101, shadow: false }); // the label
     }
   }
   return g;
@@ -1035,10 +1035,12 @@ function chartShelf(rng, { w = 1.4, h = 2.0, rows = 5 } = {}) {
   const tabs = [0xd04a3a, 0x3a6ab0, 0xe0c040, 0x3aa05a, 0x8a4ab0, 0xe08a3a];
   for (let r = 0; r < rows; r++) {
     const y = 0.16 + (r * (h - 0.15)) / rows;
-    const n = Math.floor((w - 0.1) / 0.05);
+    // the charts in bundles of three, a coloured tab standing proud of each bundle
+    const n = Math.floor((w - 0.1) / 0.15);
     for (let k = 0; k < n; k++) {
-      add(g, box(0.035, 0.3, 0.3), 0xe8d8a8, { x: -w / 2 + 0.07 + k * 0.05, y: y + 0.15, z: 0.02, shadow: false });
-      if (rng() < 0.7) add(g, box(0.037, 0.05, 0.02), tabs[Math.floor(rng() * tabs.length)], { x: -w / 2 + 0.07 + k * 0.05, y: y + 0.22, z: 0.18, shadow: false });
+      const x = -w / 2 + 0.12 + k * 0.15;
+      add(g, box(0.135, 0.28 + rng() * 0.03, 0.3), k % 2 ? 0xe8d8a8 : 0xdccb98, { x, y: y + 0.15, z: 0.02, shadow: false });
+      add(g, box(0.04, 0.05, 0.02), tabs[Math.floor(rng() * tabs.length)], { x: x + (rng() - 0.5) * 0.08, y: y + 0.22, z: 0.18, shadow: false });
     }
   }
   return g;

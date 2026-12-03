@@ -387,7 +387,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the stereocenters in a real medicine',
-      how: 'Look up ibuprofen on PubChem or MolView and draw its structure. Circle each carbon that has four different groups (it has one). Then find carvone or limonene and do the same. Write which is the S form and what the other smells of or does. Ibuprofen is sold as an equal mix of both forms.',
+      how: 'Look up ibuprofen on PubChem or MolView and draw its structure. Circle each carbon that has four different groups (it has one). Then find carvone or limonene and do the same. Write which form is R and which is S, and what each smells like. Ibuprofen is sold as an equal mix of both forms.',
       link: 'https://molview.org',
     },
   },
@@ -705,7 +705,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what does the acid do to the OH, and why does that help?',
-          after: 'A chemist can tell a 1°, 2° and 3° alcohol apart in minutes with three tubes. Simple tests were the first spectroscopy.',
+          after: 'A chemist can tell a 1°, 2° and 3° alcohol apart in minutes with three tubes. Tests like this sorted molecules long before instruments.',
         },
       },
       {

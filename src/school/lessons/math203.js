@@ -101,7 +101,7 @@ export const LESSONS = [
         },
       },
       { say: 'The coefficients of x, y and z are the normal vector. You can read a plane like 6x + 3y + 2z = 6 and know its normal is (6, 3, 2).' },
-      { say: 'Two planes with parallel normals are parallel. And the angle between two planes is the angle between their normals, found with the dot product.' },
+      { say: 'Two planes with parallel normals are parallel. The angle between two planes is the angle between their normals (the acute one), by the dot product.' },
       {
         check: {
           ask: 'A plane has normal (1, −2, 2) and contains the point (1, 2, 3). Which is its equation?',
@@ -129,6 +129,7 @@ export const LESSONS = [
           prompt: 'Find the angle in degrees between a = (1, 1, 0) and b = (0, 1, 1). Use `cos θ = (a · b)/(|a||b|)`.',
           answer: 60,
           unit: 'degrees',
+          accept: ['60°'],
           hints: [
             'a · b = 0 + 1 + 0 = 1. Both lengths are √2.',
             'cos θ = 1/(√2 · √2) = 1/2. What angle has cosine 1/2?',
@@ -445,7 +446,7 @@ export const LESSONS = [
           prompt: 'A disk of radius 2 has density `x² + y²` at each point. The mass is `∬ (x² + y²) dA`. In polar this is `∫ from 0 to 2π ∫ from 0 to 2 of r³ dr dθ`. Find the mass.',
           answer: 25.13,
           tolerance: 0.05,
-          accept: ['8π'],
+          accept: ['8π', '8pi'],
           hints: [
             'Inside: ∫ from 0 to 2 of r³ dr = r⁴/4 = 16/4 = 4.',
             'Outside: ∫ from 0 to 2π of 4 dθ = 8π.',
@@ -481,6 +482,7 @@ export const LESSONS = [
           title: 'Spherical coordinates',
           lines: [
             'dV = ρ² sin φ dρ dφ dθ',
+            'φ is the angle down from the +z axis, θ is around it',
             'φ from 0 to π,  θ from 0 to 2π,  ρ from 0 to R',
             '∫ρ² dρ = R³/3,  ∫sin φ dφ = 2,  ∫dθ = 2π',
             'Volume = (R³/3)(2)(2π) = 4πR³/3  ✓',
@@ -631,7 +633,7 @@ export const LESSONS = [
           prompt: 'Use Green’s theorem. F = (−y, x), and C is the circle of radius 2, counterclockwise. Find the line integral around C, as a decimal.',
           answer: 25.13,
           tolerance: 0.05,
-          accept: ['8π'],
+          accept: ['8π', '8pi'],
           hints: [
             'Q_x − P_y = 1 − (−1) = 2, so the integral is 2 times the area of the disk.',
             'The area is π · 2² = 4π, so the answer is 2 · 4π.',
@@ -641,7 +643,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In space there are two more quantities. Divergence says whether a field spreads out, like a spring, or pulls in, like a drain. Curl is the spin.',
+        say: 'In space there are two more quantities. Divergence says whether a field spreads out, like a fountain, or pulls in, like a drain. Curl is the spin.',
         board: {
           title: 'Divergence and curl',
           lines: [
@@ -657,7 +659,7 @@ export const LESSONS = [
           ask: 'What is div F at (1, 2, 3) for F = (x², y², z²)?',
           replies: ['6', '12', '14', '(2, 4, 6)'],
           right: 1,
-          why: 'div F = 2x + 2y + 2z. At (1, 2, 3) that is 2 + 4 + 6 = 12. The vector (2, 4, 6) is a gradient, not a divergence, and 14 is 1 + 4 + 9, which skips the derivative.',
+          why: 'div F = 2x + 2y + 2z. At (1, 2, 3) that is 2 + 4 + 6 = 12. The vector (2, 4, 6) is the derivatives left unadded, and 14 is 1 + 4 + 9, which skips the derivative.',
         },
       },
       {
@@ -672,6 +674,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Stokes needs a surface whose edge is the loop. Point your right thumb along the normal n, and your fingers curl the way the loop must run.' },
       {
         solve: {
           title: 'Flux out of a cube',
@@ -696,7 +699,7 @@ export const LESSONS = [
     ],
     recap: [
       'A line integral ∫F·dr adds up the push of a field along a path. If F = ∇f, it equals f(end) − f(start).',
-      'In 2D a field is conservative when Q_x = P_y. Green’s theorem: ∮P dx + Q dy = ∬(Q_x − P_y) dA, counterclockwise.',
+      'In 2D, on a region with no holes, a field is conservative when Q_x = P_y. Green’s theorem: ∮P dx + Q dy = ∬(Q_x − P_y) dA, counterclockwise.',
       'Divergence is how much a field spreads out; curl is its spin. Stokes: loop = curl through the surface. Divergence theorem: outward flux = ∭ div F dV.',
     ],
     words: [
@@ -721,7 +724,7 @@ export const EXAM = [
     ask: 'Which vector is perpendicular to (1, 2, −1)?',
     replies: ['(3, 0, 3)', '(1, 1, 1)', '(2, 1, 0)', '(1, 2, 1)'],
     right: 0,
-    why: 'Perpendicular means the dot product is 0. (1, 2, −1) · (3, 0, 3) = 3 + 0 − 3 = 0. The others give 2, 4 and 2.',
+    why: 'Perpendicular means the dot product is 0. (1, 2, −1) · (3, 0, 3) = 3 + 0 − 3 = 0. The others give 2, 4 and 4.',
   },
   {
     ask: 'A plane has normal vector (2, 1, −1) and passes through (1, 1, 2). Which is its equation?',
@@ -736,10 +739,10 @@ export const EXAM = [
     why: 'f_y = 3x²y², and at (1, 2) that is 3 · 1 · 4 = 12. The 16 is f_x = 2xy³, the other partial.',
   },
   {
-    ask: 'At a point ∇f = (3, 4). How fast does f increase in its fastest direction?',
-    replies: ['7', '12', '5', '1'],
+    ask: 'At a point ∇f = (5, 12). How fast does f increase in its fastest direction?',
+    replies: ['17', '60', '13', '7'],
     right: 2,
-    why: 'The fastest rate is the length of the gradient: √(9 + 16) = 5, in the direction of ∇f itself.',
+    why: 'The fastest rate is the length of the gradient: √(25 + 144) = 13, in the direction of ∇f itself.',
   },
   {
     ask: 'f(x, y) = x² − 4x + y² + 6y has a critical point at (2, −3). What is it?',
@@ -748,22 +751,22 @@ export const EXAM = [
     why: 'fₓ = 2x − 4 and f_y = 2y + 6 vanish at (2, −3). D = 2 · 2 − 0 = 4 > 0 and fₓₓ = 2 > 0, so it is a local minimum.',
   },
   {
-    ask: 'Evaluate the double integral ∫ from 0 to 2 ∫ from 0 to 1 of 6x²y dx dy.',
-    replies: ['2', '6', '4', '12'],
+    ask: 'Evaluate the double integral ∫ from 0 to 3 ∫ from 0 to 2 of xy dx dy.',
+    replies: ['3', '6', '9', '18'],
     right: 2,
-    why: 'Inside: ∫ 6x²y dx from 0 to 1 = 2y. Outside: ∫ 2y dy from 0 to 2 = 4.',
+    why: 'Inside: ∫ xy dx from 0 to 2 = 2y. Outside: ∫ 2y dy from 0 to 3 = 9. Because the integrand is a product, it is also (∫x dx)(∫y dy) = 2 · 9/2.',
   },
   {
-    ask: 'What is ∬ dA over the upper half of the disk x² + y² ≤ 4?',
-    replies: ['4π', '8π', '2π', 'π'],
+    ask: 'What is ∬ dA over the upper half of the disk x² + y² ≤ 9?',
+    replies: ['9π', '3π', '9π/2', '6π'],
     right: 2,
-    why: 'In polar, ∫ from 0 to π ∫ from 0 to 2 of r dr dθ = π · 2 = 2π, half the disk’s area of 4π. Without the r you would integrate dr dθ and get 2π by accident of these numbers; keep the r.',
+    why: 'In polar, ∫ from 0 to π ∫ from 0 to 3 of r dr dθ = π · 9/2 = 9π/2, half the disk’s area of 9π. Leaving out the r gives 3π.',
   },
   {
     ask: 'Which field is conservative?',
-    replies: ['(2xy, x²)', '(−y, x)', '(y, −x)', '(xy, xy)'],
+    replies: ['(3x²y, x³)', '(−y, x)', '(y, −x)', '(x²y, y)'],
     right: 0,
-    why: 'For (2xy, x²): Q_x = 2x and P_y = 2x, so Q_x = P_y. It is ∇(x²y). The others fail the test: Q_x − P_y is 2, −2 and y − x.',
+    why: 'For (3x²y, x³): Q_x = 3x² and P_y = 3x², so Q_x = P_y. It is ∇(x³y). The others fail the test: Q_x − P_y is 2, −2 and −x².',
   },
   {
     ask: 'F = (−y, x). What is ∮ F · dr around the boundary of a square of side 2, counterclockwise?',

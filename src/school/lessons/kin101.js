@@ -500,7 +500,7 @@ export const LESSONS = [
           lines: [
             'Muscular endurance: most push-ups in a row',
             'Muscular strength: one-rep max, or hand grip squeeze',
-            'Power: jump height on a force plate',
+            'Power (skill-related): jump height on a force plate',
             'Flexibility: sit-and-reach',
             'Compare to norms for your age and sex',
           ],
@@ -751,8 +751,8 @@ export const EXAM = [
   },
   {
     ask: 'While jogging, you can say only a few words before you need to breathe. Which intensity is that?',
-    replies: ['Light', 'Moderate', 'Vigorous', 'Resting'],
-    right: 2,
+    replies: ['Vigorous', 'Light', 'Moderate', 'Resting'],
+    right: 0,
     why: 'A few words per breath is the talk test for vigorous effort. At moderate effort you can talk but not sing.',
   },
   {

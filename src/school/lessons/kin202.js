@@ -257,11 +257,11 @@ export const LESSONS = [
               see: 'One foot is always on the belt. For a short moment at each footfall, both feet touch down together.',
             },
             {
-              do: 'Count her cadence for 30 seconds',
-              ask: 'Her left foot lands 42 times in 30 seconds. What is her cadence in steps per minute?',
-              replies: ['84 steps/min', '126 steps/min', '168 steps/min', '42 steps/min'],
-              right: 2,
-              why: 'Her left foot landed 84 times a minute (42 × 2), and her right foot lands as often. Both feet together: 168 steps a minute, a typical running cadence.',
+              do: 'Count her walking cadence for 30 seconds',
+              ask: 'Her left foot lands 28 times in 30 seconds. What is her cadence in steps per minute?',
+              replies: ['56 steps/min', '112 steps/min', '224 steps/min', '28 steps/min'],
+              right: 1,
+              why: 'Her left foot lands 56 times a minute (28 × 2), and her right foot lands as often. Both feet together: 112 steps a minute, a normal walking cadence.',
             },
             {
               do: 'Slow the replay of her run, 6 mph',
@@ -411,7 +411,7 @@ export const LESSONS = [
       { say: 'A force plate draws force against time. The area under that line is the impulse, so the trace holds the whole story of the jump.' },
       {
         lab: {
-          title: 'Reading a jump on the force plates',
+          title: 'A countermovement jump, phase by phase',
           at: 2,
           intro: 'Come to the force plates. Kofi will do a countermovement jump, and we will read the shape of the trace.',
           steps: [
@@ -572,7 +572,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Overuse injuries often come from raising the load too fast. People quote a "10 percent rule," but it is folklore. The sound advice is: build slowly.' },
+      { say: 'Overuse injuries often come from raising the load too fast. People quote a "10 percent rule," but there is little evidence for it. Build slowly.' },
       { say: 'Bone and tendon adapt more slowly than muscle. That is why a new runner can feel strong while the shins and heels complain.' },
       { say: 'Some movement patterns put more load on the body. Landing with a stiff leg, or with the knee collapsing inward, loads the knee’s ligaments heavily.' },
       { say: 'That knee-inward pattern is tied to non-contact ACL tears, which are more common in female athletes. Landing and cutting training lowers risk.' },
@@ -736,7 +736,7 @@ export const EXAM = [
   },
   {
     ask: 'In a first-class lever the fulcrum lies between the effort and the load. Which body example fits?',
-    replies: ['A calf raise', 'A biceps curl', 'Nodding the head', 'A shoulder shrug'],
+    replies: ['A calf raise', 'A biceps curl', 'Nodding the head', 'A push-up from the toes'],
     right: 2,
     why: 'In nodding, the neck joint is the fulcrum, with the neck muscles on one side and the weight of the face on the other. A calf raise is second class and a curl is third class.',
   },

@@ -5,7 +5,8 @@ import { windTime, withWind } from '../wind.js';
 import { mesh, bakeDeep, makeRng, makeBatch } from '../meshUtils.js';
 import { createFloors, boxSight } from '../floors.js';
 import { CONFIG } from '../../state/config.js';
-import { buildHall, HALL } from './cshall.js';
+import { buildHall, HALL, HALL_ID as MATH, SEMINAR_ID } from './cshall.js';
+import { buildCommons, THEATER_ORIGIN } from './commons.js';
 import { buildEnglishHall } from './enghall.js';
 import { buildVines, drape } from './vines.js';
 import { createScholar } from './scholars.js';
@@ -19,6 +20,7 @@ import { buildView } from './view.js';
 import { buildJungle, plantOn } from './jungle.js';
 import { buildTrail } from './trail.js';
 import { signpost, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
+import * as CAT from '../../school/catalogue.js';
 import {
   wall, battlements, roundTower, banner, lantern, flowerPot,
   SAND, SAND_LIGHT, SAND_DARK, OAK, OAK_DARK, WATER, CLOTH_GOLD, stoneTone,
@@ -74,6 +76,15 @@ export const CAMPUS = {
 
 export { campusLand, waterAt };
 
+// The Great Theater is built by its own module (theater.js) when it is there: found at build time by
+// Vite's glob (an empty glob when the file is absent); in plain node the caller hands it in (buildCampus({ theater })).
+let THEATER = null;
+try {
+  THEATER = Object.values(import.meta.glob('./theater.js', { eager: true }))[0]?.buildTheater ?? null;
+} catch {
+  THEATER = null; // (plain node: import.meta.glob is Vite's)
+}
+
 // ---------- small furniture ----------
 
 function bench(g, colliders, x, z, ry, y = 0) {
@@ -114,65 +125,6 @@ function flowerBed(g, garden, colliders, { x, z, w, d, y = 0, rng }) {
   colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, y0: y - 0.5, y1: y + 1.2 });
 }
 
-// A plot where a hall is still to rise: a course of foundations, scaffolding, stacked stone, a treadwheel crane
-function buildingSite(g, colliders, { x0, x1, z0, z1, rng, crane = true, y = 0 }) {
-  const CRS = 0.7;
-  const solid = (c) => colliders.push({ ...c, y0: y - 0.5, y1: y + 6 });
-  for (const [axis, at, from, to] of [['x', z0, x0, x1], ['x', z1, x0, x1], ['z', x0, z0, z1], ['z', x1, z0, z1]]) {
-    const laid = wall(g, { axis, at, from, to, y0: y, y1: y + CRS + rng() * 0.5, t: 0.7, rng });
-    for (const b of laid) solid({ minX: b.minX, maxX: b.maxX, minZ: b.minZ, maxZ: b.maxZ });
-  }
-  wall(g, { axis: 'x', at: z0, from: x0, to: x0 + 6, y0: y, y1: y + 3.2, t: 0.7, rng });
-  roundTower(g, { x: x0, z: z0, r: 2, y0: y, y1: y + 4.5, cap: 'flat', rng, slits: 1 });
-  solid({ x: x0, z: z0, r: 2.1 });
-  const POLE = 0x9a7a52;
-  for (let x = x0 + 1; x <= x0 + 6.5; x += 1.8) {
-    for (const dz of [1.0, 2.1]) g.add(mesh(new THREE.CylinderGeometry(0.05, 0.06, 5.5, 4), POLE, { x, y: y + 2.75, z: z0 + dz }));
-  }
-  for (const yy of [1.6, 3.2, 4.8]) {
-    for (const dz of [1.0, 2.1]) g.add(mesh(new THREE.BoxGeometry(6.0, 0.06, 0.06), POLE, { x: x0 + 3.7, y: y + yy, z: z0 + dz }));
-    g.add(mesh(new THREE.BoxGeometry(6.0, 0.05, 1.1), 0xb99a66, { x: x0 + 3.7, y: y + yy + 0.05, z: z0 + 1.55 }));
-  }
-  solid({ minX: x0 + 0.8, maxX: x0 + 6.8, minZ: z0 + 0.8, maxZ: z0 + 2.3 });
-  for (let i = 0; i < 3; i++) {
-    const bx = x0 + 3 + i * 2.6;
-    const bz = (z0 + z1) / 2 + 2;
-    for (let k = 0; k < 4; k++) g.add(mesh(new THREE.BoxGeometry(0.9, 0.5, 0.6), stoneTone(rng, SAND, 0.05), { x: bx + (k % 2) * 0.95 - 0.45, y: y + 0.25 + Math.floor(k / 2) * 0.5, z: bz }));
-    solid({ x: bx, z: bz, r: 1.1 });
-  }
-  if (crane) {
-    const cx = (x0 + x1) / 2 + 1;
-    const cz = (z0 + z1) / 2 - 2;
-    const cr = new THREE.Group();
-    cr.position.set(cx, y, cz);
-    cr.rotation.y = rng() * Math.PI;
-    for (const dz of [-0.7, 0.7]) {
-      cr.add(mesh(new THREE.TorusGeometry(1.6, 0.09, 4, 14), OAK, { y: 1.8, z: dz }));
-      cr.add(mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), OAK_DARK, { y: 1.7, z: dz * 1.25, rz: 0.25 }));
-      cr.add(mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), OAK_DARK, { y: 1.7, z: dz * 1.25, rz: -0.25 }));
-    }
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2;
-      cr.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 1.4), OAK, { x: Math.sin(a) * 1.6, y: 1.8 + Math.cos(a) * 1.6 }));
-    }
-    cr.add(mesh(new THREE.BoxGeometry(0.22, 0.22, 4.8), OAK_DARK, { x: 0.4, y: 3.9 }));
-    cr.add(mesh(new THREE.BoxGeometry(5.2, 0.24, 0.24), OAK_DARK, { x: 2.0, y: 4.6, rz: 0.35 }));
-    cr.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.6, 3), 0xb8a57a, { x: 4.3, y: 4.1 }));
-    cr.add(mesh(new THREE.BoxGeometry(0.7, 0.45, 0.5), SAND, { x: 4.3, y: 2.6 }));
-    g.add(cr);
-    solid({ x: cx, z: cz, r: 2.1 });
-  }
-}
-
-// a ring of foundations, where a round hall will stand (the Observatory, the Greenhouse)
-function ringSite(g, colliders, { cx, cz, r, y, rng }) {
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    g.add(mesh(new THREE.BoxGeometry(2.2 * (r / 5.5), 0.6 + (i % 4) * 0.25, 0.6), stoneTone(rng, SAND, 0.04), { x: cx + Math.sin(a) * r, y: y + 0.3, z: cz + Math.cos(a) * r, ry: a + Math.PI / 2 }));
-  }
-  colliders.push({ x: cx, z: cz, r: r + 0.5, y0: y - 0.5, y1: y + 3 });
-}
-
 // ---------- the views ----------
 // Eight places to stop and look out over Aldermere: a bench, a brass view-finder,
 // and a spot the game offers (kind 'view'): `at` is where far off the eye should
@@ -187,15 +139,15 @@ function viewpoints() {
     { id: 'falls', label: 'look out from the top of the falls', x: -25.4, y: FALLS_TOP.y, z: -45.0, bench: [-26.0, -47.1], finder: [-24.3, -44.6], at: [180, -205, 240], pitch: 0.3, line: `The pond far below you, the roofs of Highstrand in the trees, and ${R.lake} shining past it all.` },
     { id: 'gate', label: 'look down the road', x: 11.6, y: GATE_Y, z: 61.6, bench: [12.4, 58.2], finder: [13.9, 62.2], at: [30, -205, 420], pitch: 0.26, line: 'The road winding down the fells and away south along the lake toward Hollin Cross.' },
     { id: 'west', label: 'look down the river', x: -58.2, y: 0, z: -20.4, bench: [-55.4, -19.1], finder: [-59.5, -20.6], at: [-190, -205, 120], pitch: 0.3, line: `The stream leaps off the edge and comes down the mountain as a river, winding south to ${R.lake}.` },
-    { id: 'observatory', label: 'look out to the north-east', x: 45.2, y: 8, z: -44.6, bench: [41.6, -45.6], finder: [46.4, -45.8], at: [330, -120, -520], pitch: 0.06, line: 'The Grimfells running away to the north-east, bare and high, toward the Northern Wilds.' },
+    { id: 'observatory', label: 'look out to the east', x: 57.2, y: 8, z: -33.9, bench: [54.0, -33.8], finder: [59.4, -34.0], at: [520, -150, -160], pitch: 0.08, line: 'The Grimfells running away east from the Atheneum’s knob, bare and high, and the gray sea past them.' },
     { id: 'commerce', label: 'look out to the south-west', x: -58.4, y: 3, z: 13.4, bench: [-55.2, 14.6], finder: [-59.2, 14.4], at: [-420, -205, 420], pitch: 0.18, line: `Far to the south-west, the dark edge of the Brackenwood. ${R.village} is somewhere inside it.` },
-    { id: 'greenhouse', label: `look out over ${R.lake}`, x: 25.6, y: -3, z: 41.4, bench: [21.4, 41.6], finder: [27.2, 41.6], at: [150, -205, 240], pitch: 0.3, line: `${R.lake} below, and the road running down its western shore.` },
+    { id: 'greenhouse', label: `look out over ${R.lake}`, x: 45.6, y: -3, z: 51.4, bench: [46.4, 54.4], finder: [47.2, 50.6], at: [150, -205, 240], pitch: 0.3, line: `${R.lake} below, and the road running down its western shore.` },
   ];
 }
 
 // ---------- the campus ----------
 
-export function buildCampus({ clock, horse = null } = {}) {
+export function buildCampus({ clock, horse = null, theater = null } = {}) {
   const rng = makeRng(1250);
   const scene = new THREE.Scene();
   // the campus is laid out with north along −z (the crag and its falls to the north, the lake to
@@ -255,6 +207,12 @@ export function buildCampus({ clock, horse = null } = {}) {
   boxes.push(...library.boxes);
   spots.push(...library.spots);
   if (library.vines) vineStrands.push(...library.vines);
+
+  // ---------- Highstrand Commons: the new halls, the Great Theater, the sky dock, the bridges ----------
+  // (commons.js, with its own stream of chance; the halls are raised with the peak kit)
+  const commonsRooms = [];
+  const commons = buildCommons({ scene, floors, colliders, boxes, spots, signs, rooms: commonsRooms, g, vines: vineStrands, plant: (kind, x, y, z, opts) => vineStrands.push(...plantOn(garden, kind, x, y, z, opts)), theater: theater ?? THEATER, clock });
+  commons.bake();
 
   // ---------- the edges of every pad, the jungle's banks, the crag's faces, the stairs ----------
   edgeColliders(deriveEdges(false), colliders, boxes);
@@ -358,7 +316,7 @@ export function buildCampus({ clock, horse = null } = {}) {
   {
     campusMap.group.position.set(-6.2, Y + 1.85, 49.5);
     campusMap.group.rotation.y = Math.PI / 2 + 0.5;
-    campusMap.write({ title: 'Highstrand', lines: ['Computer Science — east of the Lawn', 'The Scriptorium — west of the Lawn', 'The Waterfall Trail — behind the Hall', 'The Library — behind the falls'] }, { atOnce: true });
+    campusMap.write({ title: 'Highstrand Commons', lines: ['Great Theater — west of this plaza', 'Agora, Herald House — west terrace', 'Math & Physics — east of the Lawn', 'Scriptorium — west of the Lawn', 'Alembic, sky dock — east terrace', 'Atheneum — up the viaduct', 'Library — behind the falls'] }, { atOnce: true });
     signs.push(campusMap);
     for (const dz of [-1.2, 1.2]) g.add(mesh(new THREE.BoxGeometry(0.16, 2.8, 0.16), OAK_DARK, { x: -6.2, y: Y + 1.4, z: 49.5 + dz }));
     colliders.push({ x: -6.2, z: 49.5, r: 0.9, y0: Y - 1, y1: Y + 3 });
@@ -382,11 +340,11 @@ export function buildCampus({ clock, horse = null } = {}) {
   // ---------- the grand stair, its landing, and the avenue up to the lawn ----------
   sign({
     x: 6.6, y: Y, z: 44.6, ry: 0, width: 2.6, title: 'Up the stairs',
-    lines: ['The Great Lawn and its halls:', HALLS.cs.sub, 'English · General Education', 'The Belvedere · The Waterfall Trail'],
+    lines: ['The Great Lawn: Math & Physics', 'English · General Education', 'The Graduate College (Belvedere)', 'The Waterfall Trail and the Library'],
   });
   sign({
     x: 6.0, y: -3, z: 34.0, ry: 0, width: 2.5, title: 'The Landing',
-    lines: ['Up: the Great Lawn and the halls', 'West: General Studies · Commerce', 'East: the Greenhouse', 'Down: the gate'],
+    lines: ['Up: the Lawn, Math, the Scriptorium', 'West: the Agora · the Herald House', 'East: the Alembic · the sky dock', 'Down: the gate · the Great Theater'],
   });
   {
     for (const [x, z] of [[-7.2, 36.2], [7.2, 36.2]]) {
@@ -435,9 +393,9 @@ export function buildCampus({ clock, horse = null } = {}) {
     }
     for (const [x, z] of [[8.8, -12.6], [-8.8, 12.4], [12.6, 6.6], [-12.6, -6.6]]) lampPost(g, x, z);
     // the signs: which hall is which way
-    sign({ x: 12.8, y: 0, z: 2.6, ry: -Math.PI / 2, width: 2.7, title: `${HALLS.cs.name} →`, lines: hallLines('cs') });
+    sign({ x: 12.8, y: 0, z: 2.6, ry: -Math.PI / 2, width: 2.9, title: `${HALLS.math.name} →`, lines: hallLines(MATH) });
     sign({ x: -12.8, y: 0, z: 2.6, ry: Math.PI / 2, width: 2.7, title: `← ${HALLS.en.name}`, lines: [`${HALLS.en.sub} — up the steps`, `${GEN_ED_LINE}, downstairs`, ...hallLines('en')] });
-    sign({ x: -6.6, y: 0, z: 11.4, ry: 0, width: 2.6, title: 'The Great Lawn', lines: ['East: Hall of Computer Science', 'West: the Scriptorium · Gen Ed', 'Behind the Hall: the Waterfall Trail', 'South: down the stairs to the gate'] });
+    sign({ x: -6.6, y: 0, z: 11.4, ry: 0, width: 2.6, title: 'The Great Lawn', lines: ['East: Mathematics & Physics', 'West: the Scriptorium · Gen Ed', 'Behind the Math hall: the trail', 'South: the landing, the gate'] });
   }
 
   // ---------- the Scriptorium's forecourt and its west terrace ----------
@@ -454,24 +412,11 @@ export function buildCampus({ clock, horse = null } = {}) {
     colliders.push({ x: -54.6, z: 4.4, r: 0.7, y0: 2.5, y1: 9 });
   }
 
-  // ---------- the halls still to come ----------
-  buildingSite(g, colliders, { x0: -55, x1: -47, z0: 25, z1: 35, rng, y: -3 });
-  sign({ x: -45.6, y: -3, z: 35.4, ry: Math.PI / 2, width: 2.4, title: 'Hall of Commerce', lines: ['Business · Economics', 'Being built — opening soon'] });
-  buildingSite(g, colliders, { x0: -37, x1: -23, z0: 26, z1: 37, rng, y: -3, crane: false });
-  sign({ x: -21.4, y: -3, z: 31.0, ry: Math.PI / 2, width: 2.2, title: 'General Studies', lines: ['Mathematics · History', 'Being built — opening soon'] });
-  ringSite(g, colliders, { cx: 39, cz: -41, r: 4.6, y: 8, rng });
-  sign({ x: 34.0, y: 8, z: -35.0, ry: 0.4, width: 2.3, title: 'The Observatory', lines: ['Mathematics · Physics', 'Being built'] });
-  ringSite(g, colliders, { cx: 21, cz: 38.4, r: 3.2, y: -3, rng });
-  sign({ x: 15.6, y: -3, z: 30.0, ry: -Math.PI / 2 + 0.25, width: 2.2, title: 'The Greenhouse', lines: ['Biology · Psychology', 'Being built'] });
+  // ---------- the new terraces of the Commons (their halls: commons.js, below) ----------
   {
-    for (const [x, z] of [[-41.6, 38.6], [-21.6, 25.6]]) padPalm(x, z, -3);
-    for (const [x, z] of [[15.4, 41.8], [29.0, 29.6]]) padPalm(x, z, -3);
-    for (const [x, z] of [[19.6, 29.2], [25.4, 29.2]]) flowerBed(g, garden, colliders, { x, z, w: 2.6, d: 1.2, y: -3, rng });
-    for (const [x, z] of [[31.6, -46.0], [46.4, -34.4]]) {
-      cypress(g, x, z, rng, 8);
-      colliders.push({ x, z, r: 0.7, y0: 7.5, y1: 14 });
-    }
-    sign({ x: 42.8, y: 0, z: -19.0, ry: -Math.PI / 2, width: 1.9, title: 'The Observatory', lines: ['Up the viaduct', 'Being built'] });
+    for (const [x, z] of [[-24, 19.4], [-10.2, 25.8], [-59.2, 46.8]]) padPalm(x, z, -3);
+    for (const [x, z] of [[15.4, 41.8], [15.8, 30.0]]) padPalm(x, z, -3);
+    sign({ x: 42.8, y: 0, z: -19.0, ry: -Math.PI / 2, width: 2.1, title: 'The Atheneum', lines: ['Up the viaduct', 'History · Philosophy · Religion'] });
   }
 
   // ---------- round the Hall ----------
@@ -481,14 +426,14 @@ export function buildCampus({ clock, horse = null } = {}) {
   }
   for (const z of [-5.4, 3.4]) padPalm(20.6, z, 0, 1.15);
   sign({ x: 20.0, y: 0, z: -10.6, ry: -Math.PI / 2, width: 2.3, title: 'The Waterfall Trail', lines: ['Round the north side of the Hall', 'To the pond and the Library'] });
-  sign({ x: 29.2, y: 0, z: 24.6, ry: -Math.PI / 2, width: 2.5, title: 'The Belvedere', lines: ['A lookout tower and a reading room', 'Over the bridge from upstairs,', 'or up the steps from the Greenhouse'] });
+  sign({ x: 29.2, y: 0, z: 24.6, ry: -Math.PI / 2, width: 2.6, title: 'The Belvedere', lines: ['The Graduate College: the Round Room', 'Over the bridge from the Math hall,', 'or up the steps from the sky dock'] });
   // round the Belvedere's foot
-  for (const [x, z] of [[33.0, 40.4], [33.4, 27.6]]) {
+  for (const [x, z] of [[33.0, 39.6], [33.4, 27.6]]) {
     flowerPot(g, { x, y: 0, z, r: 0.5, rng, bloom: rng() < 0.5 ? 0xe0679a : 0xf4efe2 });
     colliders.push({ x, z, r: 0.55, y0: -0.5, y1: 2 });
   }
   // inside the Hall, at the foot of its grand stair: what is upstairs
-  sign({ x: 29.8, y: HALL.floor0, z: -4.4, ry: -Math.PI / 2, width: 1.9, title: 'Upstairs', lines: [...hallLines('cs', { only: 1 }), 'Ground floor: ' + roomsOf('cs').filter((r) => !r.floor).map((r) => r.name.replace(/^the /, '')).join(' and ')] });
+  sign({ x: 29.8, y: HALL.floor0, z: -4.4, ry: -Math.PI / 2, width: 2.1, title: 'Upstairs', lines: [...hallLines(MATH, { only: 1 }), 'Ground floor: ' + roomsOf(MATH).filter((r) => !r.floor).map((r) => r.name.replace(/^the /, '')).join(' and ')] });
   // the Observatory's stair on its arches: ivy from its rails
   for (const x of [36.6, 41.4]) vineStrands.push(...drape([x, -32], [x, -21], 4.2, [x < 39 ? -1 : 1, 0], { every: 0.5, len: [1.5, 5.5], rng, gaps: 0.3 }));
 
@@ -569,14 +514,41 @@ export function buildCampus({ clock, horse = null } = {}) {
   const counselor = createScholar({ scene, kind: 'counselor', x: C.x, y: C.y, z: C.z, facing: Math.atan2(CAMPUS.spawn.x - C.x, CAMPUS.spawn.z - C.z), seed: 3 });
   colliders.push({ x: C.x, z: C.z, r: 0.38, y0: C.y - 0.5, y1: C.y + 2 });
   spots.push({ id: 'counselor', kind: 'person', label: 'the counselor', x: C.x, z: C.z, y: C.y, radius: 2.2 });
-  // the professors of both halls, each at the front of their own classroom
-  const classrooms = { ...hall.classrooms, ...english.classrooms };
-  const teachers = {};
-  Object.values(classrooms).forEach((c, i) => {
+  // the professors, each at the front of their own classroom: the Scriptorium's four as they always were
+  // (scholars.js), everyone else's raised as the peak kit raises them (peaks/people.js, the Commons' colours)
+  for (const c of Object.values(english.classrooms)) c.hall ??= 'en';
+  const classrooms = { ...hall.classrooms, ...english.classrooms, ...commons.classrooms };
+  const teachers = { ...commons.teachers };
+  Object.values(english.classrooms).forEach((c, i) => {
     const t = c.teacher;
-    teachers[c.id] = createScholar({ scene, kind: c.id, x: t.x, y: t.y, z: t.z, facing: t.facing, seed: 10 + i });
-    spots.push({ id: `teacher:${c.id}`, kind: 'teacher', room: c.id, label: 'the professor', x: t.x - 0.6, z: t.z, y: t.y, radius: 1.8 });
+    teachers[c.id] = createScholar({ scene, kind: c.id, x: t.x, y: t.y, z: t.z, facing: t.facing, seed: 14 + i });
   });
+  for (const c of Object.values(hall.classrooms)) {
+    const t = c.teacher;
+    teachers[c.id] = commons.person({ id: c.id, role: 'professor', woman: CAT.ROOMS?.[c.id]?.teacher?.woman ?? null, x: t.x, y: t.y, z: t.z, facing: t.facing, hall: c.hall, room: c.id, notice: 11, staff: true });
+    // the room's own people (the catalogue's), each at the station it names
+    (c.people ?? []).forEach((who, n) => {
+      const st = c.stations[Math.min(who.at ?? 0, c.stations.length - 1)];
+      const k = st.keeper ?? st;
+      const face = commons.person({ id: `${who.role ?? 'assistant'}:${c.id}:${n}`, role: who.role ?? 'assistant', woman: who.woman ?? null, chore: who.chore ?? (st.index ? 'tend' : 'setdown'), x: k.x, y: c.y, z: k.z, facing: k.facing ?? Math.atan2(st.x - k.x, st.z - k.z), hall: c.hall, room: c.id });
+      colliders.push({ x: k.x, z: k.z, r: 0.3, y0: c.y - 0.2, y1: c.y + 1.7 });
+      if (who.lines?.length) spots.push({ id: `person:${c.id}:${n}`, kind: 'person', room: c.id, label: who.title ?? who.name ?? 'someone', name: who.name ?? null, title: who.title ?? null, lines: [...who.lines], x: k.x, y: c.y, z: k.z, radius: 1.6, person: face });
+    });
+  }
+  for (const c of [...Object.values(hall.classrooms), ...Object.values(english.classrooms)]) {
+    const t = c.teacher;
+    spots.push({ id: `teacher:${c.id}`, kind: 'teacher', room: c.id, label: c.seminar ? 'the dean' : 'the professor', x: t.x - (c.seminar ? 0.4 : 0.6), z: t.z + (c.seminar ? 0.4 : 0), y: t.y, radius: 1.8 });
+  }
+
+  // the one room light, moved to the classroom he is in (as the peak kit does): the classrooms' own lamps are not lights
+  for (const c of Object.values(english.classrooms)) c.light?.parent?.remove(c.light);
+  const roomLight = new THREE.PointLight(0xffdcae, 0, 20, 1.0);
+  roomLight.name = 'room-light';
+  scene.add(roomLight);
+  const classroomList = Object.values(classrooms).filter((c) => c?.box);
+  const lampOf = (c) => c.lamp ?? { x: (c.box.minX + c.box.maxX) / 2, y: c.box.minY + 3.0, z: (c.box.minZ + c.box.maxZ) / 2 };
+  const classroomAt = (p) => classroomList.find((c) => p.x > c.box.minX && p.x < c.box.maxX && p.z > c.box.minZ && p.z < c.box.maxZ && p.y + 1 > c.box.minY && p.y + 1 < c.box.maxY) ?? null;
+  let litRoom = null;
 
   // his horse, tethered at the rail while he is here (horse.js) — shown only once he owns one (setHorse)
   let steed = null;
@@ -635,16 +607,25 @@ export function buildCampus({ clock, horse = null } = {}) {
     tunnel: P(-11, 0.05, -45.5, Math.PI),
     stream: P(-44, 0, -22.4, Math.PI),
     'west-fall': P(-57.6, 0, -20.6, -Math.PI / 2),
-    commerce: P(-45.6, -3, 31, -Math.PI / 2),
-    studies: P(-14, -3, 35, -Math.PI / 2),
-    greenhouse: P(17, -3, 35, Math.PI / 2),
-    observatory: P(39, 8, -34.6, Math.PI),
+    // the Commons' terraces and halls (and, from commons.js: dock, blimp, gate:west, gate:east, glasshouse, hall:<id>)
+    west: P(-10.4, -3, 33, -Math.PI / 2),
+    agora: P(-32.25, -3, 38.2, Math.PI),
+    herald: P(-46.2, -3, 26, -Math.PI / 2),
+    'herald-stair': P(-53, -3, 46.6, 0),
+    theater: P(-12, GATE_Y, 52, -Math.PI / 2),
+    greenhouse: P(15.4, -3, 35, Math.PI / 2),
+    alembic: P(15.6, -3, 38.5, Math.PI / 2),
+    'south-terrace': P(30, -3, 59, 0),
+    observatory: P(39, 8, -33.8, Math.PI),
+    atheneum: P(50.5, 8, -33.8, Math.PI),
     'observatory-stair': P(39, 0, -19, Math.PI),
+    seminar: P(40.5, HALL.floor1, 29.4, 0),
+    ...commons.places,
   };
 
   // ---------- what the game asks of a place ----------
   const sight = boxSight(boxes);
-  const rooms = [...hall.rooms, ...(english.rooms ?? []), ...(library.rooms ?? []), ...crag.rooms];
+  const rooms = [...hall.rooms, ...(english.rooms ?? []), ...(library.rooms ?? []), ...crag.rooms, ...commonsRooms];
   const roomAt = (x, y, z) => rooms.find((r) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ && y >= r.minY && y < r.maxY) ?? null;
 
   let t = 0;
@@ -656,15 +637,32 @@ export function buildCampus({ clock, horse = null } = {}) {
     english.update(dt, playerPos); // (its furnishing is left undrawn while he is far off)
     library.update(dt, playerPos);
     water.update(dt, playerPos);
+    commons.update(dt, playerPos);
     if (steed?.group.visible) steed.update(dt);
+    // the light of the classroom he is in
+    const c = classroomAt(playerPos);
+    if (c && c !== litRoom) {
+      const l = lampOf(c);
+      roomLight.position.set(l.x, l.y, l.z);
+    }
+    if (c) litRoom = c;
+    roomLight.intensity += ((c ? 14 : 0) - roomLight.intensity) * Math.min(1, dt * 6);
+    // a sign's board is drawn only from near enough to read it
+    for (const s of signs) s.group.visible = Math.hypot(s.group.position.x - playerPos.x, s.group.position.z - playerPos.z) < 40;
   }
+
+  // the walkable land: the summit's round, and the decks out over the drop (the dock, the bridges)
+  const bound = campusBound([...commons.rects, { minX: 30, maxX: 61, minZ: -51, maxZ: -33 }]); // (the knob's east end is past the round)
 
   return {
     id: 'campus',
     scene,
     sky,
+    peak: 'commons',
+    name: CAT.CAMPUSES?.commons?.name ?? 'Highstrand Commons',
     spawn: CAMPUS.spawn,
-    bound: { ...BOUND },
+    arrivals: { gate: { ...CAMPUS.spawn }, ...commons.arrivals },
+    bound,
     groundAt: floors.groundAt,
     floors,
     colliders,
@@ -678,8 +676,18 @@ export function buildCampus({ clock, horse = null } = {}) {
     counselor,
     campusMap,
     halls: {
-      cs: { door: { x: 20.5, y: 0, z: -1 }, name: HALLS.cs.name },
+      [MATH]: { door: { x: 20.5, y: 0, z: -1 }, name: CAT.HALLS?.[MATH]?.name ?? HALLS.math.name },
       en: { door: { x: -24, y: 3, z: -1 }, name: HALLS.en.name },
+      grad: { door: { x: 32, y: 0, z: 32 }, name: CAT.HALLS?.grad?.name ?? HALLS.grad.name },
+      ...commons.halls,
+    },
+    people: commons.allPeople.filter((e) => !e.staff).map((e) => e.face),
+    dock: commons.dock,
+    bridges: commons.bridges.map(({ to, gate, radius }) => ({ to, gate, radius })),
+    theater: commons.theater,
+    dispose() {
+      commons.dispose();
+      roomLight.dispose?.();
     },
     trail: trail.line,
     trailBranch: trail.branch,
@@ -696,3 +704,33 @@ export function buildCampus({ clock, horse = null } = {}) {
 }
 
 export { HALL };
+
+// The edge of the walkable land: the summit's round (BOUND), and beyond it only the decks out over the drop.
+// player.js asks clamp(p): null while he is within, else the nearest point within and the outward normal.
+function campusBound(rects) {
+  const R = BOUND;
+  const inRect = (r, p) => p.x >= r.minX && p.x <= r.maxX && p.z >= r.minZ && p.z <= r.maxZ;
+  return {
+    ...R,
+    rects: rects.map((r) => ({ ...r })),
+    clamp(p) {
+      const dx = p.x - R.x;
+      const dz = p.z - R.z;
+      const d = Math.hypot(dx, dz);
+      if (d <= R.r || rects.some((r) => inRect(r, p))) return null;
+      // the nearest point of the round, or of a deck
+      let best = { x: R.x + (dx / d) * R.r, z: R.z + (dz / d) * R.r, nx: dx / d, nz: dz / d };
+      let bestD = d - R.r;
+      for (const r of rects) {
+        const x = Math.min(r.maxX, Math.max(r.minX, p.x));
+        const z = Math.min(r.maxZ, Math.max(r.minZ, p.z));
+        const e = Math.hypot(p.x - x, p.z - z);
+        if (e < bestD) {
+          bestD = e;
+          best = { x, z, nx: (p.x - x) / (e || 1), nz: (p.z - z) / (e || 1) };
+        }
+      }
+      return best;
+    },
+  };
+}

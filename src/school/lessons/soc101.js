@@ -227,7 +227,7 @@ export const LESSONS = [
           title: 'Norms and sanctions',
           lines: [
             'Folkway: a mild custom (say thanks, wait in line)',
-            'More (MOR-ay): a norm with moral weight (betraying a trust)',
+            'Mores (MOR-ayz): norms with moral weight (betraying a trust)',
             'Law: a norm the state writes down and enforces',
             'Sanction: the reward or punishment for following a norm',
             'Formal (a fine, a prize) or informal (a glare, a smile)',
@@ -271,18 +271,18 @@ export const LESSONS = [
                 'The students were rude on purpose',
               ],
               right: 1,
-              why: 'Because the rules are unspoken, we notice them only when someone breaks them. Garfinkel used the reaction to measure how strong they were.',
+              why: 'Because the rules are unspoken, we notice them only when someone breaks them. Garfinkel used the reaction to bring the hidden rules to light.',
             },
             {
               do: 'Sort Tomas’s three cards',
-              ask: 'Which card is a more, a norm with moral weight?',
+              ask: 'Which card breaks one of the mores, the norms with moral weight?',
               replies: [
                 'Wearing mismatched socks to class',
-                'Driving through a red light',
-                'Spreading a friend’s secret as a joke',
+                'Parking in a spot marked No Parking',
+                'Telling everyone a secret a friend trusted you with',
               ],
               right: 2,
-              why: 'Socks are a folkway. The red light is a law. Betraying a friend’s trust carries moral weight, with no law needed: that is a more.',
+              why: 'Socks are a folkway. The parking rule is a law. Betraying a friend’s trust carries moral weight, with no law needed: that breaks the mores.',
             },
             {
               do: 'Look at the wedding ring on the table',
@@ -307,7 +307,7 @@ export const LESSONS = [
           lines: [
             'Family: the first and often the strongest',
             'Peers: friends teach styles, slang, and what is cool',
-            'School: knowledge, schedules, and a hidden curriculum',
+            'School: knowledge, schedules, and unwritten rules',
             'Media: stories and images about who to be',
             'Work and religion teach too, all through life',
           ],
@@ -380,7 +380,7 @@ export const LESSONS = [
       { term: 'culture', means: 'the shared beliefs, values, norms, symbols and things of a group' },
       { term: 'norm', means: 'a rule about how to act in a group' },
       { term: 'folkway', means: 'a mild custom that is expected but not strictly enforced' },
-      { term: 'more', means: 'a strong norm with moral weight; breaking it is seen as wrong' },
+      { term: 'mores', means: 'strong norms with moral weight; breaking one is seen as wrong' },
       { term: 'sanction', means: 'a reward or punishment that backs up a norm' },
       { term: 'socialization', means: 'the lifelong process of learning a culture and one’s place in society' },
       { term: 'looking-glass self', means: 'Cooley’s idea that we form our self-image from how we imagine others see us' },
@@ -400,7 +400,7 @@ export const LESSONS = [
     goals: [
       'Tell income from wealth, and read a median against a mean',
       'Explain why race and gender are social constructions that still have real effects',
-      'Tell personal prejudice from structural discrimination',
+      'Tell personal discrimination from structural discrimination',
     ],
     steps: [
       {
@@ -448,7 +448,7 @@ export const LESSONS = [
             'Low income and no wealth',
           ],
           right: 1,
-          why: 'Her yearly flow of money is small, but she owns an asset worth far more than she earns in a decade. Income and wealth are different measures.',
+          why: 'Her yearly flow of money is small, but she owns an asset worth as much as ten years of her pay. Income and wealth are different measures.',
         },
       },
       { say: 'Wealth is far more unevenly spread than income. And a few very high numbers can fool an average. So how do we describe a typical household?' },
@@ -482,7 +482,7 @@ export const LESSONS = [
       { say: 'Can a person move between layers? That is social mobility. Some move up, some down, and a child can end up in a different class than her parents.' },
       { say: 'Mobility is real, but starting points matter. Family wealth, schools and neighbors all make the climb easier for some than for others.' },
       {
-        say: 'Now race. Biologists find that human traits vary smoothly, with no clean lines between groups. Racial categories are lines that societies drew.',
+        say: 'Now race. Most human traits vary gradually from place to place, with no clean lines between groups. Racial categories are lines societies drew.',
         board: {
           title: 'Race as a social construction',
           lines: [
@@ -506,7 +506,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Lay out the two stacks',
-              see: 'Each résumé in stack A has a twin in stack B. Same school, same jobs, same skills, same layout. Only the first and last names at the top are different.',
+              see: 'Each résumé in stack A has a near-twin in stack B: the same kind of schooling, jobs and skills. Only the first and last names at the top are different.',
             },
             {
               do: 'Ask why the twins are identical',
@@ -562,7 +562,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In the 1930s a federal agency mapped neighborhoods by risk, and marked many Black neighborhoods in red. Lenders then denied loans there.' },
+      { say: 'In the 1930s a federal agency mapped neighborhoods by risk, and marked many Black neighborhoods in red as risky. Lenders often refused loans there.' },
       {
         check: {
           ask: 'A bank refuses loans in every neighborhood on an old risk map, whatever the applicant earns. Which kind of discrimination is it?',
@@ -603,9 +603,9 @@ export const LESSONS = [
       { term: 'intersectionality', means: 'the overlap of race, class, gender and other positions in one life' },
     ],
     homework: {
-      deed: 'Look up your county’s median household income and compare it to the mean',
-      how: 'On data.census.gov or the Census Bureau’s QuickFacts page, find the median household income for your county or city. Then find one other place nearby and compare. Write three sentences on what the difference might say about the two places, and one thing the median does not tell you.',
-      link: 'https://www.census.gov/quickfacts',
+      deed: 'Look up your county’s median and mean household income and compare them',
+      how: 'On data.census.gov, search for table S1901, Income in the Past 12 Months, for your county. It lists both the median and the mean household income. Write three sentences on why the two differ, and one thing the median does not tell you.',
+      link: 'https://data.census.gov',
     },
   },
 
@@ -759,7 +759,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Finally, government. Max Weber defined the state as the group that claims the right to use force within a territory. Why do people obey it?',
+        say: 'Finally, government. Max Weber defined the state as the body that claims the sole legitimate use of force in a territory. Why do people obey it?',
         board: {
           title: 'Three kinds of authority (Weber)',
           lines: [
@@ -859,15 +859,15 @@ export const EXAM = [
     why: 'When many lives are hit together, the cause lies in the setting, here the city’s housing market. That is the difference between a personal trouble and a public issue.',
   },
   {
-    ask: 'A student is given a scholarship for volunteering hundreds of hours. In sociological terms, this is…',
+    ask: 'Which is the best example of structural, rather than personal, discrimination?',
     replies: [
-      'A negative informal sanction',
-      'A folkway',
-      'A positive formal sanction',
-      'A latent function',
+      'A manager who will not hire women because he dislikes them',
+      'A rude comment at a party',
+      'A mortgage map that marks a neighborhood too risky, so every applicant there is refused',
+      'A shopkeeper who treats one customer unkindly',
     ],
     right: 2,
-    why: 'A sanction is a reward or punishment tied to a norm. A scholarship is a reward, and it comes from an organization, so it is a positive formal sanction.',
+    why: 'Structural discrimination is built into rules and systems and works whatever any one person feels. The other three are individual acts or attitudes.',
   },
   {
     ask: 'A teenager begins to see himself as "the funny one" because friends laugh at his jokes and call him that. Which idea describes this?',
@@ -881,15 +881,15 @@ export const EXAM = [
     why: 'He is forming his self-image from how he imagines others see him. That is Cooley’s looking-glass self.',
   },
   {
-    ask: 'A 300-person lecture class meets for one term, for credit, and then ends. Which kind of group is it?',
+    ask: 'A mother, father and two sisters have lived together for decades and eat dinner together every night. Which kind of group is this?',
     replies: [
-      'A secondary group',
       'A primary group',
-      'An in-group by definition',
-      'A reference group by definition',
+      'A secondary group',
+      'An out-group by definition',
+      'A formal organization',
     ],
     right: 0,
-    why: 'It is large, formal, goal-based and temporary. Those are the marks of a secondary group. A primary group is small, close and lasting.',
+    why: 'It is small, close and lasting. Those are the marks of a primary group. A secondary group is larger, goal-based and often temporary.',
   },
   {
     ask: 'On one street the household incomes are $20,000, $25,000, $30,000, $35,000 and $190,000. What is the median?',

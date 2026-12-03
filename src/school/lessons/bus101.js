@@ -188,7 +188,7 @@ export const LESSONS = [
       { term: 'cost of goods sold', means: 'The direct cost of the items actually sold: materials and labor that went into them. Also called COGS.' },
       { term: 'gross profit', means: 'Revenue minus cost of goods sold.' },
       { term: 'operating expenses', means: 'The costs of running a business that are not part of making one item: rent, ads, insurance, wages for office staff.' },
-      { term: 'net income', means: 'What is left after every cost is paid: the profit (or, if negative, the loss) for the period.' },
+      { term: 'net income', means: 'What is left after the costs are paid: the profit (or loss) for the period. Real statements also subtract interest and taxes.' },
       { term: 'fixed cost', means: 'A cost that stays the same however many units you sell, like a booth fee or rent.' },
       { term: 'variable cost', means: 'A cost that rises with each unit sold, like materials and packaging.' },
       { term: 'break-even', means: 'The sales volume at which total revenue equals total costs: no profit and no loss.' },
@@ -624,7 +624,7 @@ export const LESSONS = [
         lab: {
           title: 'One Saturday at the stall',
           at: 1,
-          intro: 'Come over to the stalls. Alderic is helping you run this one. Make each call, then we read the day.',
+          intro: 'Come over to the stalls. Sunniva is helping you run this one. Make each call, then we read the day.',
           steps: [
             {
               do: 'Plan the stock',

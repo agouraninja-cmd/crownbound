@@ -307,7 +307,7 @@ export const LESSONS = [
             'आइए   āiye   — please come in (polite)',
             'आओ = आ + ओ',
             'आइए = आ + इ + ए',
-            'In āiye you hear a y between ī and e; it is not written',
+            'In āiye you hear a y between i and e; it is not written',
           ],
         },
       },
@@ -346,7 +346,7 @@ export const LESSONS = [
       { say: 'One more mark: the dot in अं hums a vowel through the nose, as in the word मैं. We read nasal marks properly in HIND 102.' },
       {
         check: {
-          ask: 'The long vowel in आओ is ā, the “aa” of father. Which pair holds a short vowel and its long partner?',
+          ask: 'Which of these pairs is a short vowel and its long partner?',
           replies: ['अ and आ', 'आ and ए', 'इ and ओ', 'उ and ऐ'],
           right: 0,
           why: 'अ is short and आ is long. The other pairs are not partners: ए, ओ and ऐ are separate vowels.',
@@ -482,7 +482,7 @@ export const LESSONS = [
             'श  sha    ष  sha    स  sa',
             'ह  ha',
             'ङ ञ  almost never stand alone',
-            'ण  a curled n, in a few words',
+            'ण  a curled n, mostly in Sanskrit words',
           ],
         },
       },
@@ -574,7 +574,7 @@ export const LESSONS = [
       { term: 'फल (phal)', means: 'fruit', say: 'phul' },
       { term: 'तन (tan)', means: 'body', say: 'tun, tongue on the teeth' },
       { term: 'टन (ṭan)', means: 'a ton', say: 'tun, tongue curled back' },
-      { term: 'दर (dar)', means: 'rate; price level', say: 'dur, tongue on the teeth' },
+      { term: 'दर (dar)', means: 'rate', say: 'dur, tongue on the teeth' },
       { term: 'डर (ḍar)', means: 'fear', say: 'dur, tongue curled back' },
     ],
     homework: {
@@ -696,9 +696,9 @@ export const LESSONS = [
             {
               do: 'He points to the last word',
               ask: 'It is रोटी. How is it read?',
-              replies: ['rotī', 'ratī', 'rūṭā'],
+              replies: ['roṭī', 'raṭī', 'rūṭā'],
               right: 0,
-              why: 'र plus ो is ro, ट is ṭ, ती is the ī sign on ट: ro-ṭī, flatbread. The ि and ी are not the same: ी is long.',
+              why: 'र plus ो is ro, and टी is ट with the long ī sign: ro-ṭī, flatbread. The vowel after ट is long, not short.',
             },
             { do: 'Order a cup', see: 'Raju hands you a clay cup, a kulhar: “चाय। गरम चाय।” You read the words in his hand and drink. The clay smells of rain.' },
           ],

@@ -22,8 +22,16 @@ import { OAK_DARK, BRASS } from './stone.js';
 //     ry turns it as Object3D.rotation.y does: 0 faces +z (south), PI/2 faces +x (east)
 
 export const HALLS = {
-  cs: { name: 'Hall of Computer Science', short: 'Computer Science', sub: 'Computer Science · Software Engineering' },
   en: { name: 'The Scriptorium', short: 'English', sub: 'Hall of English' },
+  math: { name: 'Hall of Mathematics & Physics', short: 'Math & Physics', sub: 'Mathematics · Physics' },
+  grad: { name: 'The Graduate College', short: 'Graduate College', sub: 'In the Belvedere: the Round Room' },
+  alembic: { name: 'The Alembic', short: 'Natural Sciences', sub: 'Chemistry · Biology · Earth Science' },
+  agora: { name: 'The Agora', short: 'Social Sciences', sub: 'Psychology · Justice · Politics · Society' },
+  herald: { name: 'The Herald House', short: 'Communication', sub: 'Speaking · Journalism · Media' },
+  atheneum: { name: 'The Atheneum', short: 'Humanities', sub: 'History · Philosophy · Religion' },
+  theater: { name: 'The Great Theater', short: 'The Arts', sub: 'Art · Music · Theater' },
+  // (the Hall of Computer Science is on its own peak now: the kit signs it there)
+  cs: { name: 'Hall of Computer Science', short: 'Computer Science', sub: 'Computer Science · Software Engineering' },
 };
 
 // general education: taught downstairs in the Scriptorium, taken by every major

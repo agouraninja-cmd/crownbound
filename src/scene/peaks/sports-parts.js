@@ -415,7 +415,7 @@ function gym(R, rng, pal) {
     const col = routes[k % 5];
     const x = -1.5 + ((k % 5) * 0.72) + (rng() - 0.5) * 0.4;
     const y = 0.3 + rng() * 3.0;
-    add(wall, new THREE.DodecahedronGeometry(0.06 + rng() * 0.05, 0), col, { x, y, z: -0.43, shadow: false });
+    add(wall, new THREE.OctahedronGeometry(0.07 + rng() * 0.05, 0), col, { x, y, z: -0.43, shadow: false });
   }
   add(wall, box(0.2, 0.1, 0.12), C.steel, { x: -0.2, y: 3.45, z: -0.4 });
   for (const dx of [-0.25, -0.15]) beam(wall, [dx, 3.42, -0.37], [dx + 0.05, 0.9, -0.2], 0.022, C.red, { seg: 4, shadow: false });
@@ -453,7 +453,7 @@ function gym(R, rng, pal) {
   }));
 
   folk(R, { 0: { u: 10.1, v: 3.0, to: { u: 8.8, v: 4.8 }, chore: 'setdown', role: 'student' } });
-  R.person('student', st1.u, 6.0, { u: W - 0.6, v: 7.3 }, { woman: false, chore: 'lean', id: 'student:landreneau:belayer' });
+  R.person('student', st1.u, 6.0, { u: W - 0.6, v: 7.3 }, { woman: false, chore: 'oversee', id: 'student:landreneau:belayer' });
 }
 
 // ======================================================================================
@@ -610,7 +610,7 @@ function coaching(R, rng, pal) {
   }));
 
   folk(R, { 0: { chore: 'tally' } });
-  students(R, [[5.4, 3.6], [5.4, 6.4]]);
+  students(R, [[5.4, 6.4]]);
   void st1;
 }
 // a tennis racquet: its frame, its strings, its throat and grip (standing on its butt, or flat with flat: true)
@@ -674,7 +674,7 @@ function office(R, rng, pal) {
   R.add(pen, R.W / 2, R.D - 0.32, 0, 'front');
 
   folk(R, { 0: { chore: 'tally' } });
-  students(R, [[4.0, 6.4], [5.4, 3.6]]);
+  students(R, [[4.0, 6.4]]);
   void st1;
 }
 

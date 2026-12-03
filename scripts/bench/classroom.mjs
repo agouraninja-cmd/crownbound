@@ -99,7 +99,7 @@ try {
     Object.assign(cat.ROOMS.wren, { lang: room.lang, stations: room.stations });
   }, ROOM);
   await g(() => window.__game.school.goAtOnce('campus'));
-  check(await until(() => window.__game.places.place() === 'campus' && !!window.__game.places.away()?.classrooms?.wren, null, 180000), 'at Highstrand, the Lantern Room built');
+  check(await until(() => window.__game.places.place() === 'campus' && !!window.__game.places.away()?.classrooms?.wren, null, 180000), 'at Highstrand, the classroom built');
   await wait(1500);
 
   const shown = () => g(() => window.__game.folk.talkShown());
@@ -108,7 +108,7 @@ try {
   const prompt = () => g(() => window.__game.places.nearest()?.label ?? null);
   const said = [];
   // the speech box driven: `pick(s)` → a reply's index, 'enter', 'stop' (the caller takes over), or a function to run
-  const drive = async (pick, max = 600) => {
+  const drive = async (pick, max = 3000) => {
     let last = '';
     for (let i = 0; i < max; i++) {
       if (!(await talking())) return 'over';
@@ -302,7 +302,7 @@ try {
   const kept = await g(() => window.__game.getState().school?.resume);
   check(kept?.lesson === 'sample101-2' && kept.step > 5, `his place kept (${JSON.stringify(kept)})`);
   await wait(500);
-  check(await g(() => (window.__seen.toasts ?? []).some((t) => /You walked out of the Lantern Room/.test(t))), 'told so: "You walked out of the Lantern Room…"');
+  check(await g(() => (window.__seen.toasts ?? []).some((t) => /^You walked out of the \w+ Room\. Your place in “Numbers One to Ten” is kept/.test(t))), 'told so: "You walked out of the … Room. Your place … is kept"');
 
   // ---------- 7. back, picked up where it was left; lesson 2 to its end ----------
   await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, s.y + 0.3), seat);

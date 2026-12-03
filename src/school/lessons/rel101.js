@@ -99,7 +99,7 @@ export const LESSONS = [
         lab: {
           title: 'Reading a psalm in context',
           at: 0,
-          intro: 'Come to the demonstration table. I’ve set out one line of scripture. We’ll read it the way a scholar would: who, when, what kind.',
+          intro: 'Come to the demonstration table. I’ve set out one line of scripture. We’ll read it the way a scholar would: what kind, who uses it, when.',
           steps: [
             {
               do: 'Read the line',
@@ -127,8 +127,8 @@ export const LESSONS = [
               why: 'The scholar reads the image in its world. Tradition links many psalms to King David, while scholars date psalms across several centuries. Those are good questions to hold open.',
             },
           ],
-          record: 'In your own words: what four things did you check before deciding what the line means?',
-          after: 'Who wrote it, for whom, what kind of text, who uses it now. Those four checks work on any sacred text from any tradition.',
+          record: 'In your own words: what did you ask about the line before deciding what it means?',
+          after: 'What kind of text, who uses it now, when and in what world it was written, who wrote it. Those checks work on any sacred text.',
         },
       },
       { pause: PAUSE },
@@ -167,7 +167,7 @@ export const LESSONS = [
     recap: [
       'Scholars study religion from the outside: they describe what people believe and do, attribute claims, and set aside whether the claims are true.',
       'Ask of any tradition: what do they believe, do, belong to and read? And remember that every tradition has many voices.',
-      'Read a text in context: who wrote it, for whom, what kind of writing it is, and who uses it today.',
+      'Read a text in context: what kind of writing it is, who uses it today, and when, where and by whom it was written.',
     ],
     words: [
       { term: 'insider', means: 'a believer or member, speaking from within a tradition' },
@@ -221,14 +221,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Judaism is the oldest, about three thousand years. Its heart is a covenant: a bond between God and the Jewish people, with a way of life to match.' },
+      { say: 'Judaism is the oldest of the three, about three thousand years old. Its heart is a covenant: a bond between God and the Jewish people.' },
       {
         say: 'Here is Judaism at a glance. Dana’s Friday evening makes sense once you see Shabbat.',
         board: {
           title: 'Judaism',
           lines: [
             'Scripture: the Tanakh (Torah, Prophets, Writings)',
-            'Torah = five books: Genesis to Deuteronomy. Talmud = teaching',
+            'Torah = Genesis to Deuteronomy. Talmud = rabbis’ discussion',
             'Shabbat: Friday sunset to Saturday nightfall, a day of rest',
             'Synagogue, led by a rabbi (“teacher”); the Shema prayer',
             'Branches: Orthodox, Conservative, Reform and others',
@@ -252,7 +252,7 @@ export const LESSONS = [
             'Jesus: Christians believe he is the Messiah and the Son of God',
             'Scripture: the Bible, Old Testament and New Testament',
             'Easter: the resurrection. Christmas: the birth of Jesus',
-            'Worship: usually Sunday. Baptism and Communion are central',
+            'Worship: usually Sunday. Baptism and Communion for most',
             'Branches: Catholic, Eastern Orthodox, Protestant',
           ],
         },
@@ -272,7 +272,7 @@ export const LESSONS = [
         },
       },
       { say: 'Omar’s Friday break is the community prayer at the mosque. Muslims are mainly Sunni or Shia, a split that began over who should lead after Muhammad.' },
-      { say: 'Arabic “Allah” just means “God.” Arabic-speaking Christians and Jews use the same word for the God they worship.' },
+      { say: 'Arabic “Allah” just means “God.” Arabic-speaking Christians use the same word for the God they worship.' },
       {
         lab: {
           title: 'Three books on the round table',
@@ -281,19 +281,19 @@ export const LESSONS = [
           steps: [
             {
               do: 'Open the Torah scroll',
-              see: 'It is hand-written in Hebrew on parchment. The reader follows the text with a pointer, since touching the scroll is avoided. It holds the first five books of the Tanakh.',
+              see: 'It is hand-written in Hebrew on parchment. The reader follows the text with a pointer, since many communities avoid touching the parchment by hand. It holds the first five books of the Tanakh.',
             },
             {
               do: 'Open the Bible',
               ask: 'Its first part is called the Old Testament. How does it relate to the Tanakh?',
               replies: ['Not at all', 'It overlaps it: many of the same books', 'It is a copy with different laws'],
               right: 1,
-              why: 'The Christian Old Testament contains the same writings as the Tanakh, in a somewhat different order. The New Testament adds the Gospels, letters and other early Christian writings.',
+              why: 'The Christian Old Testament holds the Tanakh’s writings in a somewhat different order (Catholic and Orthodox Bibles add a few more). The New Testament adds the Gospels and letters.',
             },
             {
               do: 'Open the Qur’an',
-              ask: 'Muslims treat the Arabic text as the Qur’an itself. What are English editions called?',
-              replies: ['The Qur’an in English', 'Translations or interpretations of its meaning', 'Commentaries only'],
+              ask: 'Muslims treat the Arabic text as the Qur’an itself. How do many Muslims regard an English edition?',
+              replies: ['As the Qur’an itself, word for word', 'As a translation of its meaning, not the Qur’an itself', 'As a commentary by scholars only'],
               right: 1,
               why: 'Many Muslims consider the Arabic words themselves to be the revelation, so a translation conveys the meaning rather than being the Qur’an. That is why many learn some Arabic for prayer.',
             },
@@ -311,9 +311,9 @@ export const LESSONS = [
         board: {
           title: 'Where they differ',
           lines: [
-            'Jesus. Christians: Messiah, Son of God. Jews: a teacher, not',
-            '   the Messiah. Muslims: a great prophet, not divine.',
-            'Muhammad. Muslims: the final prophet. Others: a leader.',
+            'Jesus. Christians: Messiah, Son of God. Most Jews: a teacher,',
+            '   not the Messiah. Muslims: a great prophet, not divine.',
+            'Muhammad. Muslims: God’s final prophet. Others do not say so.',
             'Scripture: each sees its own as authoritative',
           ],
         },
@@ -324,6 +324,7 @@ export const LESSONS = [
           prompt: 'The Islamic calendar follows the moon: its year is about 354 days. A solar year is about 365 days. About how many days earlier, on the solar calendar, does Ramadan begin each year?',
           answer: 11,
           unit: 'days',
+          tolerance: 0.5,
           hints: [
             'Compare the two year lengths: one is longer, the other shorter.',
             'Subtract the lunar year from the solar year: 365 − 354.',
@@ -422,7 +423,7 @@ export const LESSONS = [
         },
       },
       { say: 'Karma is not luck or fate. It is moral cause and effect: what you intend and do shapes what you become, now and in future lives.' },
-      { say: 'Hinduism is also tied to the hereditary caste system. India’s constitution banned caste discrimination in 1950, yet its effects remain.' },
+      { say: 'Caste has long been tied to Hindu society, though it reaches other Indian communities too. India’s 1950 constitution bars caste discrimination.' },
       {
         check: {
           ask: 'A coworker says, “It’s just karma” when someone gets a parking ticket. How does the traditional idea differ?',
@@ -468,6 +469,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Buddhism does not center on a creator god. It teaches impermanence and no permanent self (anatta); many Hindu schools teach an eternal self (atman).' },
       {
         check: {
           ask: 'A friend says, “Hindus and Buddhists believe exactly the same things.” Which fact best shows otherwise?',
@@ -476,7 +478,6 @@ export const LESSONS = [
           why: 'Both speak of karma, rebirth and meditation, and Buddhism grew out of the same Indian world. But the self is a real dividing line: atman versus anatta.',
         },
       },
-      { say: 'Buddhism does not center on a creator god. It teaches impermanence and no permanent self (anatta); many Hindu schools teach an eternal self (atman).' },
       {
         lab: {
           title: 'Walking the Eightfold Path',
@@ -516,8 +517,9 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which truth says suffering can end?',
-          prompt: 'The Four Noble Truths are numbered 1 to 4: (1) suffering, (2) its cause, (3) its ending, (4) the path. A friend says, “Buddhism is gloomy: it only says life is suffering.” Which truth is the hopeful one that says suffering can end?',
+          prompt: 'The Four Noble Truths are numbered 1 to 4 in the order a doctor works: illness, cause, cure, treatment. A friend says, “Buddhism is gloomy: it only says life is suffering.” Which number is the hopeful truth that says suffering can end?',
           answer: 3,
+          accept: ['three', 'truth 3', 'the third'],
           hints: [
             'Think of a doctor: illness, cause, then what?',
             'The hopeful truth says the illness can be cured. It is neither the cause nor the treatment.',
@@ -530,7 +532,7 @@ export const LESSONS = [
         explain: {
           ask: 'A friend says, “Hindus worship many gods, and Buddhists worship the Buddha.” Correct it gently, in your own words.',
           look: ['many', 'one', 'teacher', 'creator'],
-          model: 'Many Hindus honor many deities, some as forms of one ultimate reality and some focusing on one deity. Buddhists honor the Buddha as an awakened teacher, not a creator, and bow to him out of respect and gratitude.',
+          model: 'Many Hindus honor several deities, some as forms of one ultimate reality and some focusing on one deity. Buddhists honor the Buddha as an awakened teacher rather than a creator, and many bow to him in respect and gratitude.',
         },
       },
       { pause: PAUSE },
@@ -597,9 +599,9 @@ export const LESSONS = [
       },
       { say: 'In many Indigenous languages there is no separate word for “religion.” Faith is woven into farming, family, healing and the seasons.' },
       {
-        say: 'Here are three examples. Each is one tradition among many, shared with permission to describe, not to copy.',
+        say: 'Here are four examples. Each is one tradition among many, and a few lines can only sketch it, never sum it up.',
         board: {
-          title: 'Three examples',
+          title: 'Four examples',
           lines: [
             'Diné (Navajo): hózhó, living in harmony, balance, beauty',
             'Lakota: “Mitákuye Oyás’iŋ”, all my relations',
@@ -608,7 +610,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'History matters. In the late 1800s U.S. policy banned many Native ceremonies and sent children to boarding schools. A 1978 law now protects worship.' },
+      { say: 'History matters. In the late 1800s U.S. policy banned many Native ceremonies and sent children to boarding schools.' },
+      { say: 'A 1978 law declared it national policy to protect Native religious freedom, though the law had little force on its own.' },
       { say: 'In 1990 the Native American Graves Protection and Repatriation Act required museums to return certain remains and sacred objects to tribes.' },
       {
         check: {
@@ -632,7 +635,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two lessons here. First, every big religion was once new: Christianity and Islam each began as a small movement.' },
-      { say: 'Second, scholars avoid the word “cult.” It is an insult, and it has no sharp edge. We describe a group by what it teaches and does.' },
+      { say: 'Second, many scholars avoid the word “cult.” It is an insult, and it has no sharp edge. We describe a group by what it teaches and does.' },
       { say: 'That does not mean anything goes. Scholars study abuse where it happens, and judge a group by its conduct, not by how new or odd it looks.' },
       {
         say: 'One more group: people with no religion. In recent Pew surveys roughly three in ten U.S. adults say they have none. They are called “nones.”',
@@ -680,7 +683,7 @@ export const LESSONS = [
             },
             {
               do: 'Note the law',
-              see: 'In the U.S., employers must reasonably accommodate an employee’s sincerely held religious practice unless it would cause substantial hardship. That covers any belief, large or small.',
+              see: 'In the U.S., employers must reasonably accommodate a sincerely held religious practice unless it causes undue hardship, a substantial cost. That covers any belief, large or small.',
             },
           ],
           record: 'In your own words: three habits that keep a conversation about religion respectful.',

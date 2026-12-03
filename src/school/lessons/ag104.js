@@ -63,13 +63,14 @@ export const LESSONS = [
         },
       },
       { say: 'Pork is the main product. But pigs give gelatin, leather and even heparin, a medicine used to thin blood, which is made from pig intestines.' },
-      { say: 'Sheep give lamb, wool and sometimes milk. A ewe is a female, a ram an intact male, and a lamb a young one. Goats give meat, milk and fiber.' },
+      { say: 'Sheep give lamb, wool and sometimes milk. Goats give meat, milk and fiber.' },
+      { say: 'In sheep, a ewe is a female, a ram an intact male, a wether a castrated male, and a lamb a young one. A young female is a ewe lamb.' },
       {
         check: {
-          ask: 'A young female sheep, born last spring, has not yet had a lamb. What is the best word for her?',
-          replies: ['A ewe lamb (or young ewe)', 'A ram', 'A wether'],
+          ask: 'A young female sheep, about six months old, has not yet had a lamb. What is the best word for her?',
+          replies: ['A ewe lamb', 'A ram', 'A wether'],
           right: 0,
-          why: 'Ewe means female sheep, and a young one that has not lambed is a ewe lamb. A ram is an intact male, and a wether is a castrated male.',
+          why: 'A young female sheep is a ewe lamb. A ram is an intact male, and a wether is a castrated male.',
         },
       },
       {
@@ -85,8 +86,8 @@ export const LESSONS = [
             {
               do: 'Name her correctly',
               ask: 'When this heifer grows up and has her first calf, what will she be called?',
-              replies: ['A cow', 'A steer', 'A bull', 'A wether'],
-              right: 0,
+              replies: ['A steer', 'A bull', 'A wether', 'A cow'],
+              right: 3,
               why: 'A heifer becomes a cow once she has a calf. A steer or a bull is a male, and a wether is a castrated sheep.',
             },
             {
@@ -96,8 +97,8 @@ export const LESSONS = [
             {
               do: 'Ask what a sheep can give',
               ask: 'Which pair of products can the same sheep farm sell?',
-              replies: ['Wool and lamb', 'Eggs and wool', 'Milk and feathers'],
-              right: 0,
+              replies: ['Eggs and wool', 'Wool and lamb', 'Milk and feathers'],
+              right: 1,
               why: 'Sheep give wool and lamb, and some are milked. Eggs and feathers come from poultry.',
             },
           ],
@@ -151,8 +152,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A hog weighing 250 lb live yields a 185 lb carcass. About what is the dressing percentage?',
-          replies: ['74%', '135%', '26%', '46%'],
-          right: 0,
+          replies: ['135%', '26%', '74%', '46%'],
+          right: 2,
           why: '185 ÷ 250 = 0.74, so 74%. A dressing percentage can never top 100, and carcass is always the top number divided by live weight.',
         },
       },
@@ -260,7 +261,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Grit is small stones a hen swallows on purpose. The gizzard uses it like teeth. A chicken kept inside needs grit as part of her diet.' },
+      { say: 'Grit is small stones a hen swallows on purpose. The gizzard uses it like teeth. Birds on whole grain or scraps need it. Ground feed needs little.' },
       {
         lab: {
           title: 'Three bellies on the table',
@@ -274,8 +275,8 @@ export const LESSONS = [
             {
               do: 'Find the true stomach',
               ask: 'A bite of grass has gone down and fermented. Which chamber is the true stomach, where acid begins to work?',
-              replies: ['The abomasum, the last chamber', 'The rumen, the biggest', 'The reticulum, the honeycomb'],
-              right: 0,
+              replies: ['The rumen, the biggest', 'The abomasum, the last chamber', 'The reticulum, the honeycomb'],
+              right: 1,
               why: 'Fermentation happens in the rumen first. The abomasum then works like a simple stomach with acid and enzymes.',
             },
             {
@@ -285,15 +286,15 @@ export const LESSONS = [
             {
               do: 'Open the hen model',
               ask: 'A hen has no teeth. Where does her food get ground up?',
-              replies: ['In the gizzard, with grit', 'In the crop', 'In the beak'],
-              right: 0,
+              replies: ['In the crop', 'In the beak', 'In the gizzard, with grit'],
+              right: 2,
               why: 'The crop only stores food. The gizzard is a thick muscle that grinds it, using small stones the hen has swallowed.',
             },
             {
               do: 'Compare the three',
               ask: 'Only one of the three can live well on hay and pasture alone. Which, and why?',
-              replies: ['The cow: microbes in her rumen digest fiber', 'The hen: her gizzard crushes hay', 'The pig: its teeth chew fiber'],
-              right: 0,
+              replies: ['The hen: her gizzard crushes hay', 'The pig: its teeth chew fiber', 'The cow: microbes in her rumen digest fiber'],
+              right: 2,
               why: 'Only the cow, a ruminant, has a vat of microbes to ferment fiber. Pigs and hens need feed that is dense in starch and protein.',
             },
           ],
@@ -304,8 +305,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A hobby farmer feeds her pigs nothing but good grass hay. What do you expect?',
-          replies: ['The pigs will not grow well, since fiber is hard for them to use', 'The pigs will thrive as cows do', 'The pigs will grow faster', 'The pigs will switch to chewing cud'],
-          right: 0,
+          replies: ['The pigs will thrive as cows do', 'The pigs will grow faster', 'The pigs will switch to chewing cud', 'The pigs will not grow well, since fiber is hard for them to use'],
+          right: 3,
           why: 'Pigs are monogastrics. They need dense feed with starch and protein, and they cannot get much energy from hay alone.',
         },
       },
@@ -427,15 +428,15 @@ export const LESSONS = [
             {
               do: 'Help the first buyer',
               ask: 'A farmer in hot, humid country wants meat lambs and dislikes shearing. Which ewe suits her?',
-              replies: ['Ewe B, the hair sheep', 'Ewe A, the wool sheep'],
-              right: 0,
+              replies: ['Ewe A, the wool sheep', 'Ewe B, the hair sheep'],
+              right: 1,
               why: 'A hair sheep needs no shearing and copes with heat better than a heavy fleece. Ewe A would be hot and would need shearing.',
             },
             {
               do: 'Help the second buyer',
               ask: 'A weaver wants wool to spin into yarn. Which ewe suits her?',
-              replies: ['Ewe A, the wool sheep', 'Ewe B, the hair sheep'],
-              right: 0,
+              replies: ['Ewe B, the hair sheep', 'Ewe A, the wool sheep'],
+              right: 1,
               why: 'Ewe A grows a fleece that can be sheared, washed and spun. Ewe B sheds a coat that is not made for yarn.',
             },
             {
@@ -479,8 +480,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Pig A gains 2.1 lb a day and Pig B gains 1.8 lb a day, on the same feed. Over 100 days, how much more does Pig A gain?',
-          replies: ['30 lb', '3 lb', '0.3 lb', '300 lb'],
-          right: 0,
+          replies: ['3 lb', '0.3 lb', '300 lb', '30 lb'],
+          right: 3,
           why: 'The gap is 0.3 lb a day. Over 100 days that is 0.3 × 100 = 30 lb. Mind the decimal place.',
         },
       },
@@ -536,7 +537,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'People are hurt by animals every year, nearly always through carelessness, not bad luck. Learn the rules and they will seldom be needed.' },
+      { say: 'People are hurt by animals every year, often through carelessness, not bad luck. Learn the rules and they will seldom be needed.' },
       {
         say: 'Cattle, sheep and pigs are prey animals. Their first idea about anything strange is that it might eat them, so they watch and they run.',
         board: {
@@ -563,7 +564,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'This was worked out by Dr. Temple Grandin, an animal scientist who designed handling facilities used across the U.S. Calm handling beats force.' },
+      { say: 'Dr. Temple Grandin, an animal scientist, brought these ideas into modern handling and designed facilities used across the U.S. Calm beats force.' },
       {
         lab: {
           title: 'Move the calf with your feet',
@@ -581,8 +582,8 @@ export const LESSONS = [
             {
               do: 'Step in, just behind her shoulder',
               ask: 'You step slowly inside the ring, a bit behind her shoulder. Which way does she move?',
-              replies: ['Forward, away from you', 'Backward, toward you', 'She does not move'],
-              right: 0,
+              replies: ['Backward, toward you', 'She does not move', 'Forward, away from you'],
+              right: 2,
               why: 'Pressure behind the point of balance sends an animal forward. Pressure in front of it would turn her or make her back up.',
             },
             {
@@ -642,8 +643,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'You must check on a ewe and her newborn lambs. What is the safest approach?',
-          replies: ['Approach calmly, keep clear of the lambs, and leave yourself an exit', 'Walk straight up and pick up a lamb quickly', 'Stand behind the ewe so she cannot see you', 'Run in so she has no time to react'],
-          right: 0,
+          replies: ['Walk straight up and pick up a lamb quickly', 'Stand behind the ewe so she cannot see you', 'Run in so she has no time to react', 'Approach calmly, keep clear of the lambs, and leave yourself an exit'],
+          right: 3,
           why: 'A mother protects her young. Move slowly, do not crowd the lambs, and keep an exit. A calm approach is safer for you and for her.',
         },
       },
@@ -703,10 +704,10 @@ export const EXAM = [
     why: 'The rumen is the fermentation vat. Microbes there digest the fiber the cow cannot break down herself.',
   },
   {
-    ask: 'A hen is kept in a pen with no soil or gravel. She seems to digest her feed poorly. Which part needs help?',
+    ask: 'A hen lives in a pen with no soil or gravel and is fed whole corn and kitchen scraps. She digests it poorly. Which part needs help?',
     replies: ['Her crop, which needs more water', 'Her rumen, which needs more microbes', 'Her beak, which needs teeth', 'Her gizzard, which needs grit to grind food'],
     right: 3,
-    why: 'A hen has no teeth, so the gizzard grinds food with grit. Hens kept without access to soil need grit supplied. She has no rumen.',
+    why: 'A hen has no teeth, so the gizzard grinds food with grit. Whole grain needs grinding, and this hen has no stones to do it with. She has no rumen.',
   },
   {
     ask: 'Why will a pig fed only on grass hay grow poorly?',

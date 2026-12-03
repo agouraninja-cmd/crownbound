@@ -71,7 +71,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A PT does not diagnose a disease the way a physician does. The PT names the movement problem: "weak hip muscles making her trip" is the sort of thing I mean.' },
+      { say: 'A PT does not diagnose a disease like a physician. The PT names the movement problem, such as "weak hip muscles making her trip".' },
       {
         check: {
           ask: 'A woman says her shoulder aches. The PT asks about her job, then measures how far she can lift her arm. Which step is this?',
@@ -92,8 +92,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A PTA, a physical therapist assistant, usually has a two-year associate degree. Priya, our aide, is not a PTA yet. She is learning the work from the floor up.' },
-      { say: "Can you see a PT without a doctor's referral? Every U.S. state now allows some form of that, called direct access, but the limits differ. Check your state." },
+      { say: 'A PTA, a physical therapist assistant, usually has a two-year associate degree. Priya, our aide, is learning the work from the floor up.' },
+      { say: "Can you see a PT without a doctor's referral? Every U.S. state allows some form of this, called direct access, but limits differ. Check yours." },
       {
         say: "Now let's use what you know. A good goal says what the patient will DO, how well, and by when. The board has an example and a test.",
         board: {
@@ -199,7 +199,13 @@ export const LESSONS = [
       'Plan the weeks it takes to reach an observation-hour goal',
     ],
     steps: [
-      { say: 'Priya, our aide, plans to apply to PT school. This lesson is the map she is using. Programs differ, so treat what I say as the typical route.' },
+      {
+        say: 'Priya, our aide, plans to apply to PT school. This lesson is the map she is using. Programs differ, so treat this as the typical route.',
+        board: {
+          title: 'The road to a DPT',
+          lines: ['Doctor of Physical Therapy', 'What it takes, stage by stage', 'And how to plan the first stage'],
+        },
+      },
       {
         say: 'To practice in the U.S. you need a license, and to get one you earn a Doctor of Physical Therapy, a DPT. Here are the stages.',
         board: {
@@ -227,8 +233,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Next, observation hours. Programs want proof that you spent time watching real PTs at work. The number varies by school, from a few dozen hours to over a hundred.' },
-      { say: 'They are not a hoop. They protect you. After thirty hours you know whether you like the work, the pace and the patients, before you borrow for a degree.' },
+      { say: 'Next, observation hours. Programs want proof you spent time watching real PTs work. The number varies, from a few dozen hours to over a hundred.' },
+      { say: 'They are not a hoop. They protect you. Soon you know if you like the work, the pace and the patients, before you borrow for a degree.' },
       {
         check: {
           ask: 'Dara has a bachelor’s degree in Spanish and loves helping people. Can she apply to a DPT program?',
@@ -242,7 +248,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Most programs take applications through one shared service, PTCAS. You send transcripts, essays and references once, and it goes to every school you choose.',
+        say: 'Most programs take applications through one shared service, PTCAS. You send transcripts, essays and references once, to every school you choose.',
         board: {
           title: 'The application',
           lines: [
@@ -254,18 +260,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Inside the program you get lectures and labs, then full-time clinical education: long placements in clinics, hospitals and other settings, supervised by licensed PTs.',
+        say: 'Inside the program: lectures and labs, then full-time clinical education, long placements in real settings supervised by licensed PTs.',
         board: {
           title: 'The DPT itself',
           lines: [
             'About three years',
             'Anatomy, movement science, examination skills, treatment',
-            'Clinical education: full-time placements, at least about 30 weeks',
+            'Clinical education: full-time placements, about 30+ weeks',
             'Must be an accredited program (CAPTE)',
           ],
         },
       },
-      { say: 'Accreditation matters. CAPTE is the body that accredits PT programs. In the U.S., you generally must graduate from an accredited program to take the licensing exam.' },
+      { say: 'Accreditation matters. CAPTE accredits PT programs. In the U.S., you generally must graduate from an accredited program to take the licensing exam.' },
       {
         check: {
           ask: 'You are comparing two DPT programs. One is not accredited by CAPTE. What is the risk?',
@@ -279,8 +285,8 @@ export const LESSONS = [
           why: 'Licensure in most states requires graduating from an accredited program. A program without accreditation can leave you with a degree you cannot use to practice.',
         },
       },
-      { say: 'After graduation you take the national exam, the NPTE, and meet your state’s rules. Some states add a law exam. Then you hold a license and may call yourself a PT.' },
-      { say: 'Learning continues: states require continuing education, and many PTs do a residency or earn board certification in areas like orthopedics, neurology or pediatrics.' },
+      { say: 'After graduation you take the national exam, the NPTE, and meet your state’s rules. Some states add a law exam. Then you are licensed.' },
+      { say: 'Learning continues. States require continuing education, and many PTs do a residency or earn board certification in a specialty.' },
       {
         solve: {
           title: 'Planning your observation hours',
@@ -356,7 +362,14 @@ export const LESSONS = [
       'Describe the gait cycle and work out walking speed',
     ],
     steps: [
-      { say: 'Therapists watch before they touch. A lot of the examination is simply looking, and looking well takes practice. We begin with a shared language.' },
+      {
+        say: 'Therapists watch before they touch. Much of the examination is simply looking, and looking well takes practice. First, a shared language.',
+        board: {
+          title: 'Observing movement and posture',
+          lines: ['The words of movement', 'Posture from the side', 'The gait cycle and walking speed'],
+        },
+      },
+      { say: 'Why words first? Because a record that says "knee bent a bit, sort of weak" helps no one. Exact terms let any therapist read your findings.' },
       {
         say: 'All directions start from one pose, the anatomical position: standing, facing forward, arms at your sides, palms forward.',
         board: {
@@ -406,9 +419,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Common departures: the head pushed forward of the shoulders, shoulders rounded, the back swayed. All of these are very common in people with no problem at all.' },
-      { say: 'Be careful. There is no single perfect posture, and research has not tied it neatly to pain. A therapist looks for what is NEW, what is uneven, and what changes with pain.' },
-      { say: 'From the front or back, look for level: ears, shoulders, hips, kneecaps. Compare the left side to the right. The patient’s own other side is your best reference.' },
+      { say: 'Common departures: head forward of the shoulders, shoulders rounded, back swayed. All are common in people with no problem at all.' },
+      { say: 'Be careful: there is no single perfect posture, and it is not neatly tied to pain. Look for what is new, uneven, or changes with pain.' },
+      { say: 'From front or back, look for level: ears, shoulders, hips, kneecaps. Compare left to right. The patient’s other side is your best reference.' },
       {
         say: 'Walking is the movement you will watch most. One full gait cycle runs from a foot touching down to that same foot touching down again.',
         board: {
@@ -425,7 +438,7 @@ export const LESSONS = [
         lab: {
           title: 'Watching Walt walk',
           at: 1,
-          intro: 'Come to the parallel bars. Walt, six weeks past a right knee replacement, will walk the bars. First rule: watch, say nothing, and look at one thing at a time.',
+          intro: 'Come to the parallel bars. Walt, six weeks past a right knee replacement, will walk them. Watch quietly, one thing at a time.',
           steps: [
             {
               do: 'Watch from the side',
@@ -459,7 +472,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Speed is the simplest number you can get. It is measured with a stopwatch and a marked floor, and it changes as people heal. Cadence, steps per minute, also helps.',
+        say: 'Speed is the simplest number you can get: a stopwatch and a marked floor. It changes as people heal. Cadence, steps per minute, helps too.',
         board: {
           title: 'Two numbers from a walk',
           lines: [
@@ -485,6 +498,8 @@ export const LESSONS = [
           after: 'Now you can turn a stopwatch and a step count into a real finding.',
         },
       },
+      { say: 'Notice what you did there. You never touched Walt. You looked, compared sides, and measured. Findings like these shape what the PT will treat.' },
+      { say: 'One more tip: watch from both sides and from the front and back, and ask the patient to walk at a comfortable pace first, then a bit faster.' },
       {
         check: {
           ask: 'A patient rushes off her sore left leg and lingers on her right. In which phase of the left leg is she cutting time short?',
@@ -534,7 +549,13 @@ export const LESSONS = [
       'Explain an exercise in plain words and notice when to stop',
     ],
     steps: [
-      { say: 'Rule one of therapy: nobody gets hurt, the patient or you. Today is about moving people safely and talking with them so they trust you.' },
+      {
+        say: 'Rule one of therapy: nobody gets hurt, the patient or you. Today is moving people safely and talking so they trust you.',
+        board: {
+          title: 'Safe handling and communication',
+          lines: ['Body mechanics and the gait belt', 'A sit-to-stand, set up safely', 'Plain words, pain, and stop signs'],
+        },
+      },
       {
         say: 'Rehab work is physical, and therapists get back injuries. The fix is how you stand and lift, every time. It is a habit, not a trick.',
         board: {
@@ -614,7 +635,8 @@ export const LESSONS = [
         },
       },
       { say: 'Plain words matter. "Flex your knee" is fine between therapists. To a patient, say "bend your knee". Then ask: "Can you show me what I asked?"' },
-      { say: 'Pain is information. Ask where it is, what it is like, and how bad from zero to ten, with zero none and ten the worst imaginable. Then compare it next time.' },
+      { say: 'Pain is information. Ask where it is, what it is like, and how bad from zero to ten, ten the worst imaginable. Compare it next time.' },
+      { say: 'Also respect the patient’s privacy. Close the curtain, cover what does not need to show, and talk about patients only with the people caring for them.' },
       { say: 'Know your stop signs. Dizziness, chest pain, trouble breathing, a pale sweaty face, or sudden severe pain: stop, sit the patient down, and get help.' },
       {
         check: {
@@ -680,7 +702,7 @@ export const LESSONS = [
           prompt: 'A therapist wrote: "Perform ten repetitions of bilateral ankle dorsiflexion." Rewrite it for a patient in plain words, in two or three sentences.',
           starter: 'Perform ten repetitions of bilateral ankle dorsiflexion.',
           tests: [
-            { name: 'Ten or fewer than sixty words', words: [10, 60] },
+            { name: 'Between 10 and 60 words', words: [10, 60] },
             { name: 'Two to three sentences', sentences: [2, 3] },
             { name: 'Says "ten" or 10', uses: '\\b(ten|10)\\b', flags: 'i' },
             { name: 'Mentions the ankle or foot', uses: 'ankle|foot|feet|toes' },
@@ -702,7 +724,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That is Physical Therapy 101: what we do, how you become one, how to see movement, and how to treat a person safely. Next, PT 201, we start prescribing exercise.' },
+      { say: 'That is PT 101: what we do, how you become one, how to see movement, and how to handle a person safely. Next, PT 201: prescribing exercise.' },
     ],
     recap: [
       'Protect yourself: wide base, load close, knees bent, no twisting.',

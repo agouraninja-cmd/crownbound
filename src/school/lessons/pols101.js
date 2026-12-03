@@ -141,6 +141,7 @@ export const LESSONS = [
           title: 'Which kind of legitimacy?',
           prompt: 'A king rules because his father was king, and his father before him. Which of Weber\'s three sources is this: traditional, charismatic or legal-rational? Type one word.',
           answer: 'traditional',
+          accept: ['traditional authority', 'tradition', 'traditional legitimacy'],
           hints: [
             'Think of the phrase "it has always been done this way."',
             'Authority passed down by custom and birth is the traditional kind.',
@@ -218,6 +219,7 @@ export const LESSONS = [
       },
       { say: 'Not every country uses one document. The United Kingdom\'s constitution is uncodified: laws, court decisions and customs never gathered into one text.' },
       { say: "The framers feared concentrated power. So they split it in three, and each branch can stop the others: separation of powers, checks and balances." },
+      { say: 'A second split runs between the nation and the states. That is federalism. The Tenth Amendment leaves other powers to the states or the people.' },
       {
         check: {
           ask: 'Congress passes a bill, and the President vetoes it. Which idea does this show?',
@@ -226,7 +228,6 @@ export const LESSONS = [
           why: 'A veto is the executive checking the legislature. Judicial review is courts voiding laws, federalism is the split between nation and states, and the Bill of Rights protects individuals.',
         },
       },
-      { say: 'A second split runs between the nation and the states. That is federalism. The Tenth Amendment leaves other powers to the states or the people.' },
       {
         say: 'Now the rights. The first ten amendments, ratified in 1791, mostly limit what government may do to you.',
         board: {
@@ -241,7 +242,7 @@ export const LESSONS = [
       },
       { say: 'These rights restrain government, not private parties. The First Amendment stops government punishing your speech. It does not bind your employer.' },
       { say: 'Rights have limits. Courts draw lines: true threats and fraud are not protected speech, for example. Big legal fights are about where the line falls.' },
-      { say: 'The Fourteenth Amendment (1868) added equal protection and due process. Courts later applied most of the Bill of Rights to the states.' },
+      { say: 'The Fourteenth Amendment (1868) added equal protection and bound the states to due process. Courts later applied most of the Bill of Rights to them.' },
       {
         say: 'Rights on paper mean little unless officials obey them. That is the rule of law, and a detective lives by it.',
         board: {
@@ -307,7 +308,7 @@ export const LESSONS = [
             '50 × 0.75 = 37.5. You cannot have half a state, so go up.',
           ],
           solution: '50 × 3/4 = 37.5. A state is either in or out, and 37 is not enough, so 38 states must ratify. Proposing is also hard: two-thirds of both houses of Congress, or a convention called by two-thirds of the states.',
-          after: 'That high bar is why the Constitution has only 27 amendments.',
+          after: 'That high bar is a big reason the Constitution has only 27 amendments.',
         },
       },
       {
@@ -400,6 +401,7 @@ export const LESSONS = [
         },
       },
       { say: 'The presidency adds a twist. A state\'s electors equal its House seats plus two senators. With three for D.C. there are 538, and a candidate needs 270.' },
+      { say: 'In nearly every state, the candidate who wins the state\'s vote takes all of its electors. So the presidential race is won state by state.' },
       { say: 'Before November, parties pick their nominees in primaries or caucuses. Then the general election pits the nominees against each other.' },
       {
         say: 'Parties are the machinery of politics. They do four jobs that voters rarely notice.',
@@ -433,7 +435,7 @@ export const LESSONS = [
           why: 'It seeks to shape policy without running for office. A party nominates candidates. An agency is part of government. Lobbying is the classic interest group tool.',
         },
       },
-      { say: 'Small groups with much at stake organize easily. A thousand makers lose thousands each to a rule. Millions of buyers lose pennies and rarely organize.' },
+      { say: 'Small groups with much at stake organize. A thousand makers who each lose thousands to a rule will lobby. Millions of buyers losing pennies rarely do.' },
       {
         lab: {
           title: 'Count the ballots',
@@ -506,8 +508,8 @@ export const LESSONS = [
       { term: 'interest group', means: 'an organization that tries to shape policy on an issue' },
     ],
     homework: {
-      deed: 'Look up your sample ballot and your representative',
-      how: 'Use vote.gov to find how to register in your state and the next election date. Then search for your U.S. House member. Write down their party, their district, and one interest group that you think tries to influence them.',
+      deed: 'Check your voter registration and find your representative',
+      how: 'Use vote.gov to find how to register or check your registration in your state, and the next election date. Then find your U.S. House member at house.gov. Write down their party, their district, and one interest group that you think tries to influence them.',
       link: 'https://vote.gov',
     },
   },
@@ -561,6 +563,7 @@ export const LESSONS = [
             'Cloture ends debate: 3/5 of all senators = 60 of 100',
             'Then a simple majority (51 with all voting) passes it',
             'So a determined minority of 41 can often stop a bill',
+            'Exceptions: nominations, budget reconciliation (majority)',
           ],
         },
       },
@@ -572,6 +575,7 @@ export const LESSONS = [
           why: 'Cloture needs three-fifths of the Senate, or 60 votes. A majority of 56 is not enough. The 67 figure is for overriding a veto.',
         },
       },
+      { say: 'Both chambers must pass the same text. If they differ, a conference committee or back-and-forth votes settle one version.' },
       {
         check: {
           ask: 'The House and Senate pass bills on the same topic, with different wording. What must happen before the President can sign one?',
@@ -580,10 +584,9 @@ export const LESSONS = [
           why: 'A bill goes to the President only after both chambers pass exactly the same text, by a conference committee or by one chamber accepting the other\'s version.',
         },
       },
-      { say: 'Both chambers must pass the same text. If they differ, a conference committee or back-and-forth votes settle one version.' },
       { say: 'The President then has ten days, not counting Sundays. Sign it, and it is law. Do nothing while Congress is in session and it becomes law anyway.' },
       {
-        say: 'Veto it, and it goes back. If Congress adjourns and he does nothing, that is a pocket veto. Overriding a veto takes two-thirds of each chamber.',
+        say: 'Veto it, and it goes back. If Congress adjourns and the President does nothing, that is a pocket veto. An override takes two-thirds of each house.',
         board: {
           title: 'The road, part two',
           lines: [
@@ -654,7 +657,7 @@ export const LESSONS = [
       'A member introduces a bill. A committee holds hearings and a markup, and most bills die there.',
       'The House passes by majority. In the Senate, cloture (60 votes) ends debate, and then a majority passes it.',
       'Both chambers must pass the same text. The President signs or vetoes.',
-      'A veto is overridden by two-thirds of each chamber: 290 in a full House, 67 in the Senate.',
+      'A veto is overridden by two-thirds of each chamber: 290 if all 435 House members vote, 67 if all 100 senators do.',
     ],
     words: [
       { term: 'bill', means: 'a proposed law, introduced by a member of Congress' },
@@ -706,8 +709,8 @@ export const EXAM = [
   },
   {
     ask: 'Officers want to search a home. Under the Fourth Amendment, what must they usually show a judge first?',
-    replies: ['Probable cause, naming the place and things sought', 'That the owner has a record', 'That a neighbor complained', 'That the home is large'],
-    right: 0,
+    replies: ['That the owner has a record', 'Probable cause, naming the place and things sought', 'That a neighbor complained', 'That the home is large'],
+    right: 1,
     why: 'Warrants require probable cause, supported by sworn statements, and a description of the place to be searched and the things to be seized. There are some exceptions.',
   },
   {
@@ -723,10 +726,10 @@ export const EXAM = [
     why: 'Because only the top finisher wins, a vote for a long shot may split their side. That pressure pushes voters toward two parties, as Duverger\'s law says.',
   },
   {
-    ask: 'A group of nurses lobbies Congress and endorses candidates, but does not nominate its own. What best describes it?',
-    replies: ['A political party', 'A branch of government', 'A coalition cabinet', 'An interest group'],
+    ask: 'Fifty-nine senators back a bill and 41 oppose it. Why can the 41 still keep it from passing?',
+    replies: ['The Vice President must side with the minority', 'The House can overrule the Senate', 'Bills need two-thirds of the Senate to pass', 'Cloture takes 60 votes, so they can keep debate going'],
     right: 3,
-    why: 'Interest groups seek to influence policy and do not put their own candidates on the ballot, while parties exist to nominate candidates and win office.',
+    why: 'Ending a filibuster takes three-fifths of the Senate, or 60 votes. Supporters have only 59, so debate can go on. Passing a bill takes just a majority; ending debate takes more.',
   },
   {
     ask: 'A bill is vetoed. All 100 senators vote on an override. How many yes votes are needed in the Senate?',

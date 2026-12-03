@@ -65,7 +65,7 @@ export const LESSONS = [
           ask: 'A runner goes all out for a 400-meter race, about 55 seconds. Which energy system leads?',
           replies: ['Phosphagen alone', 'Glycolytic, with the oxidative system helping', 'Oxidative alone', 'None of them'],
           right: 1,
-          why: 'An all-out effort of about 20 seconds to 2 minutes leans on glycolysis, though all three systems contribute. Phosphagen covers the first seconds, and the oxidative system grows each second.',
+          why: 'An all-out effort of about 10 seconds to 2 minutes leans on glycolysis, though all three systems contribute. Phosphagen covers the first seconds, and the oxidative system grows each second.',
         },
       },
       {
@@ -81,7 +81,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So you carry plenty of fat and a limited amount of carbohydrate. Carbs burn faster per breath of oxygen, so hard efforts lean on them.' },
+      { say: 'You carry plenty of fat and little carbohydrate. Carbs burn faster and pay more energy per liter of oxygen, so hard efforts lean on them.' },
       {
         say: 'You can read the mix in the breath. A mask measures oxygen in and carbon dioxide out, and their ratio says which fuel is burning.',
         board: {
@@ -124,11 +124,11 @@ export const LESSONS = [
               why: 'An RER of 0.70 is all fat and 1.00 is all carbohydrate. At 0.80 the mix leans toward fat. Easy exercise is a fat-heavy effort.',
             },
             {
-              do: 'Run stage 2 at 7 mph',
+              do: 'Run stage 2 at 6 mph',
               see: 'RER climbs to 0.88 and lactate to 1.4 mmol/L. She is breathing harder, and still talking in short sentences.',
             },
             {
-              do: 'Run stage 3 at 9 mph',
+              do: 'Run stage 3 at 7 mph',
               see: 'RER reads 0.98, nearly all carbohydrate. Lactate leaps to 4.6 mmol/L. Her breathing is loud and fast, and she cannot talk.',
             },
             {
@@ -147,15 +147,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Calories from oxygen',
-          prompt: 'Dana uses 3.0 liters of oxygen per minute for 20 minutes of running. Use about 5 kcal per liter of oxygen. How many kilocalories did she burn?',
+          prompt: 'Dana uses 2.0 liters of oxygen per minute for 30 minutes of running. Use about 5 kcal per liter of oxygen. How many kilocalories did she burn?',
           answer: 300,
           tolerance: 10,
           unit: 'kcal',
           hints: [
-            'First find the total oxygen: 3.0 L/min × 20 min.',
-            '3.0 × 20 = 60 liters of oxygen. Now multiply by 5 kcal per liter.',
+            'First find the total oxygen: 2.0 L/min × 30 min.',
+            '2.0 × 30 = 60 liters of oxygen. Now multiply by 5 kcal per liter.',
           ],
-          solution: 'Total oxygen = 3.0 L/min × 20 min = 60 L. Energy = 60 L × 5 kcal/L = 300 kcal. That is about the energy in a plain bagel.',
+          solution: 'Total oxygen = 2.0 L/min × 30 min = 60 L. Energy = 60 L × 5 kcal/L = 300 kcal. That is about the energy in a plain bagel.',
           after: 'Three hundred kilocalories. This is how a lab measures the cost of a workout.',
         },
       },
@@ -283,31 +283,31 @@ export const LESSONS = [
           intro: 'Come to the running frame. Dana will run a graded test, speeding up every two minutes, and we will read her numbers at each stage.',
           steps: [
             {
-              do: 'Run stage 1 at 8 km/h',
-              see: 'Dana reads HR 130 and oxygen use 2.2 L/min. She is breathing easily through the mask.',
+              do: 'Run stage 1 at 7 km/h',
+              see: 'Dana reads HR 128 and oxygen use 1.6 L/min. She is breathing easily through the mask.',
             },
             {
-              do: 'Run stages 2 and 3, at 10 and 12 km/h',
-              see: 'Stage 2: HR 148, 2.8 L/min. Stage 3: HR 166, 3.3 L/min. Her heart rate and oxygen use both climb steadily.',
+              do: 'Run stages 2 and 3, at 9 and 11 km/h',
+              see: 'Stage 2: HR 145, 2.0 L/min. Stage 3: HR 162, 2.4 L/min. Her heart rate and oxygen use both climb steadily.',
             },
             {
-              do: 'Run stage 4 at 14 km/h',
-              see: 'HR is 182 and oxygen use is 3.6 L/min. Her breathing turns hard and loud: she has passed her ventilatory threshold.',
+              do: 'Run stage 4 at 13 km/h',
+              see: 'HR is 180 and oxygen use is 2.7 L/min. Her breathing turns hard and loud: she has passed her ventilatory threshold.',
             },
             {
-              do: 'Run stage 5 at 16 km/h',
-              see: 'The belt is faster, and her HR reaches 190. Her oxygen use is still 3.6 L/min. She holds on for a minute and stops.',
+              do: 'Run stage 5 at 15 km/h',
+              see: 'The belt is faster, and her HR reaches 192. Her oxygen use is still 2.7 L/min. She holds on for a minute and stops.',
             },
             {
               do: 'Name the plateau',
-              ask: 'Speed rose from stage 4 to 5, but oxygen use stayed at 3.6 L/min. What does that show?',
+              ask: 'Speed rose from stage 4 to 5, but oxygen use stayed at 2.7 L/min. What does that show?',
               replies: ['She reached her VO₂max', 'The mask failed', 'She was resting'],
               right: 0,
-              why: 'When oxygen use stops rising even though the work gets harder, you have found the ceiling. That plateau is her VO₂max, 3.6 L/min.',
+              why: 'When oxygen use stops rising even though the work gets harder, you have found the ceiling. That plateau is her VO₂max, 2.7 L/min.',
             },
           ],
           record: 'In your own words: what changed in Dana from stage 1 to stage 5, and what stayed the same by the end?',
-          after: 'Her top number is 3.6 liters a minute. Divide by her 60 kg and you get 60 mL per kilogram each minute, a strong number for a runner.',
+          after: 'Her top number is 2.7 liters a minute. Divide by her 60 kg and you get 45 mL per kilogram each minute, a good number for a recreational runner.',
         },
       },
       {
@@ -445,14 +445,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the week 0 sheet',
-              see: 'Resting heart rate 72. Heart rate at a steady 7 mph: 170. Maximal heart rate: 192. VO₂max: 38 mL/kg/min.',
+              see: 'Resting heart rate 72. Heart rate at a steady 5 mph: 170. Maximal heart rate: 192. VO₂max: 38 mL/kg/min.',
             },
             {
               do: 'Read the week 12 sheet',
-              see: 'Resting heart rate 62. Heart rate at the same 7 mph: 156. Maximal heart rate: 192. VO₂max: 44 mL/kg/min.',
+              see: 'Resting heart rate 62. Heart rate at the same 5 mph: 156. Maximal heart rate: 192. VO₂max: 45 mL/kg/min.',
             },
             {
-              do: 'Explain the lower heart rate at 7 mph',
+              do: 'Explain the lower heart rate at 5 mph',
               ask: 'At the same pace, Dana’s heart now beats 14 times less per minute. Why?',
               replies: [
                 'Each beat pumps more blood, so fewer beats are needed',
@@ -627,7 +627,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last, fatigue itself. There is no single cause. Muscles tire when fuel runs low, when waste and heat build up and when the brain eases the effort.',
+        say: 'Last, fatigue itself. There is no single cause. Muscles tire when fuel runs low, when byproducts and heat build up, and when the brain eases off.',
         board: {
           title: 'Causes of fatigue',
           lines: [
@@ -706,7 +706,7 @@ export const EXAM = [
     why: 'Training raises stroke volume and blood volume, so the same cardiac output needs fewer beats. Heart rate at a set pace goes down.',
   },
   {
-    ask: 'A new lifter doubles the weight she can squat in two months, mostly through better muscle recruitment. What is this called?',
+    ask: 'A new lifter gains a lot of squat strength in her first two months, mostly through better muscle recruitment. What is this called?',
     replies: ['Hypertrophy', 'Reversibility', 'Detraining', 'Neural adaptation'],
     right: 3,
     why: 'Early strength gains come from the nervous system learning to recruit more fibers. Hypertrophy, growth in fiber size, takes longer.',
@@ -727,6 +727,6 @@ export const EXAM = [
     ask: 'An athlete flies from sea level to a camp at 3,000 meters. What is the main problem during her first workouts?',
     replies: ['The air pressure is lower, so less oxygen reaches her blood', 'The air is 10% oxygen', 'Gravity is stronger', 'The air is too dry to breathe'],
     right: 0,
-    why: 'Oxygen is still 20.9% of the air, but the pressure is lower, so each breath delivers less. VO₂max falls until her body acclimatizes.',
+    why: 'Oxygen is still 20.9% of the air, but the pressure is lower, so each breath delivers less. Her aerobic power drops at first, and her body adapts over days to weeks.',
   },
 ];

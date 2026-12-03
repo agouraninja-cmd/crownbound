@@ -342,16 +342,20 @@ export const LESSONS = [
             {
               do: 'Compare the four',
               ask: 'What do these four heartlands have in common?',
-              replies: ['All sit on the equator', 'All stand on islands far from neighbors', 'River valleys and farmland in a temperate belt'],
+              replies: ['All sit on the equator', 'All stand on islands far from neighbors', 'Good farmland near rivers or seas, in the middle latitudes'],
               right: 2,
-              why: 'All four sit between roughly 25 and 42 degrees north, on rivers or seas with good farmland. Farms feed armies and taxes. That is where early empires grew.',
+              why: 'All four sit between roughly 25 and 42 degrees north, with farmland watered by rivers, rain or irrigation, and rivers or seas to carry goods. Farms feed armies and taxes.',
+            },
+            {
+              do: 'Compare the globe with a flat map',
+              see: 'Dara holds a flat Mercator map beside the globe. On it Greenland looks as big as Africa. On the globe it is a small island; Africa is about fourteen times bigger. Flat maps stretch the poles.',
             },
             {
               do: 'Stretch a string from Rome to Chang’an',
-              see: 'It is thousands of miles, across mountains and deserts. No state ever ruled both ends. Silk crossed that gap in many hands, which is next week’s story.',
+              see: 'It is thousands of miles, across mountains and deserts. No state ever ruled both ends. Silk crossed that gap in many hands, which is the next lesson’s story.',
             },
           ],
-          record: 'In your own words: why do you think large empires first grew in river valleys with good farmland?',
+          record: 'In your own words: why do you think large empires grew where there was good farmland and water?',
           after: 'Geography does not decide history, but it sets the stage. Good maps make the cause and effect easier to see.',
         },
       },
@@ -652,7 +656,7 @@ export const LESSONS = [
       {
         say: 'Now Europe. Portugal sailed down the African coast. Dias rounded the southern tip in 1488. Da Gama reached India in 1498. Spain backed Columbus.',
         board: {
-          title: 'Four decades of voyages',
+          title: 'Seven decades that joined the world',
           lines: [
             '1453: Ottomans take Constantinople',
             '1488: Dias rounds southern Africa',
@@ -722,15 +726,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'The fleets that did not stay',
-          prompt: 'Zheng He’s last voyage ended in 1433, and Vasco da Gama reached India in 1498. How many years after China’s fleets reached East Africa did a Portuguese ship first reach India?',
+          prompt: 'Zheng He’s last voyage ended in 1433, and Vasco da Gama reached India in 1498. How many years passed between the end of China’s last treasure voyage and da Gama’s arrival in India?',
           answer: 65,
           unit: 'years',
           hints: [
             'Both dates are CE, so subtract the earlier from the later.',
             '1498 − 1433 = ?',
           ],
-          solution: '1498 − 1433 = 65 years. Chinese fleets had sailed the Indian Ocean decades before Portuguese ships did. The difference was not who could sail, but who kept going.',
-          after: 'Sixty-five years. The Ming turned inward; the Portuguese did not. Remember that for History II.',
+          solution: '1498 − 1433 = 65 years. Chinese fleets had crossed the Indian Ocean decades before Portuguese ships did. The difference was not who could sail, but who kept sending ships.',
+          after: 'Sixty-five years. The Ming court ended its treasure fleets; the Portuguese kept sending theirs. Remember that for History II.',
         },
       },
       {
@@ -809,7 +813,7 @@ export const EXAM = [
     ask: 'After the war at Kalinga, what did the Maurya emperor Ashoka do?',
     replies: ['Conquered China', 'Abandoned his throne and left India', 'Turned toward Buddhism and carved edicts urging kindness and tolerance', 'Built the Great Wall'],
     right: 2,
-    why: 'Ashoka regretted the bloodshed and inscribed edicts on rocks and pillars. They are some of the oldest surviving public writing in India.',
+    why: 'Ashoka regretted the bloodshed and inscribed edicts on rocks and pillars. They are among the oldest deciphered writing in India.',
   },
   {
     ask: 'The First Emperor of Qin ordered one script, one coinage and one set of weights. What was the main effect?',

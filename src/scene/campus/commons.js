@@ -50,9 +50,9 @@ const COPPER_GREEN_DARK = 0x467a66;
 
 // where each hall stands, and how it is dressed (hallkit's frame: front at z, facing `face`)
 export const COMMONS_HALLS = {
-  agora: { at: { x: -34.75, z: 37, face: 's', y: -3 }, style: { roof: 'dome', arcade: 'column', windows: 'arch', stair: 'right', palette: { roof: COPPER_GREEN, roofDark: COPPER_GREEN_DARK } } },
-  herald: { at: { x: -47.7, z: 26, face: 'e', y: -3 }, style: { roof: 'gable', arcade: 'none', windows: 'arch', stair: 'left' } },
-  alembic: { at: { x: 17, z: 38.5, face: 'w', y: -3 }, style: { roof: 'flat', arcade: 'arch', windows: 'square', stair: 'right' } },
+  agora: { at: { x: -32.25, z: 37, face: 's', y: -3 }, style: { roof: 'dome', arcade: 'column', windows: 'arch', stair: 'right', palette: { roof: COPPER_GREEN, roofDark: COPPER_GREEN_DARK } } },
+  herald: { at: { x: -47.7, z: 26, face: 'e', y: -3 }, style: { roof: 'gable', arcade: 'none', windows: 'arch', stair: 'left', palette: { roof: COPPER_GREEN, roofDark: COPPER_GREEN_DARK } } },
+  alembic: { at: { x: 17, z: 38.5, face: 'w', y: -3 }, style: { roof: 'flat', arcade: 'arch', windows: 'square', stair: 'right', palette: { roof: COPPER_GREEN, roofDark: COPPER_GREEN_DARK } } },
   atheneum: { at: { x: 50.5, z: -35, face: 's', y: 8 }, style: { roof: 'dome', arcade: 'arch', windows: 'arch', stair: 'left', palette: { roof: COPPER_GREEN, roofDark: COPPER_GREEN_DARK } } },
 };
 
@@ -284,11 +284,11 @@ export function buildCommons({ scene, floors, colliders, boxes, spots, signs, ro
       if (plant) {
         for (let z = z0 + 1.4; z < z1 - 1; z += 1.25) {
           const k = rng();
-          plant(k < 0.35 ? 'fern' : k < 0.6 ? 'ear' : k < 0.8 ? 'shrub' : 'banana', bx + (rng() - 0.5) * 0.8, y + 0.5, z, { size: 0.7, s: 0.75, bloom: k > 0.6 && k < 0.8 ? 0xd9468c : null });
+          plant(k < 0.35 ? 'fern' : k < 0.6 ? 'ear' : k < 0.8 ? 'shrub' : 'banana', bx + (rng() - 0.5) * 0.8, y + 0.5, z, { rng, size: 0.7, s: 0.75, bloom: k > 0.6 && k < 0.8 ? 0xd9468c : null });
         }
       }
     }
-    if (plant) plant('palm', cx, y, (z0 + z1) / 2 - 1.2, { tall: 0.7 });
+    if (plant) plant('palm', cx, y, (z0 + z1) / 2 - 1.2, { rng, tall: 0.7 });
     colliders.push({ x: cx, z: (z0 + z1) / 2 - 1.2, r: 0.3, y0: y - 0.5, y1: y + 3 });
     // every pane into one mesh (the glass is not the baked material: it would be a draw call apiece)
     gh.updateMatrixWorld(true);

@@ -38,7 +38,7 @@ export const LESSONS = [
       },
       { say: 'Look at the big canvas on the wall behind me. Alexander Osterwalder drew it. Nine boxes. Founders fill it in with pencil, because it will change.' },
       {
-        say: 'The right half of the page faces the customer. Start there, since everything else exists to serve them.',
+        say: 'The right side of the page faces the customer, with your offer in the middle. Start there; everything else exists to serve them.',
         board: {
           title: 'The customer side',
           lines: [
@@ -74,7 +74,7 @@ export const LESSONS = [
           lines: [
             'Segment: gift buyers at weekend markets. Value: warm, unique',
             'Channels: stall, Instagram. Relationship: knows repeat buyers',
-            'Revenue: $20 a scarf. Resources: her loom, her time',
+            'Revenue: $20 a scarf. Resources: needles, dye, her time',
             'Activities: dyeing, knitting. Partner: the yarn supplier',
             'Costs: yarn $8 a scarf, $50 stall fee',
           ],
@@ -160,7 +160,7 @@ export const LESSONS = [
             { name: 'Nine labeled lines', count: '^[A-Za-z ]+:', flags: 'm', min: 9, max: 9 },
             { name: 'All nine blocks are named', uses: '(?=[\\s\\S]*customer segments)(?=[\\s\\S]*value propositions)(?=[\\s\\S]*channels)(?=[\\s\\S]*customer relationships)(?=[\\s\\S]*revenue streams)(?=[\\s\\S]*key resources)(?=[\\s\\S]*key activities)(?=[\\s\\S]*key partner)(?=[\\s\\S]*cost structure)', flags: 'i' },
             { name: 'Gives a price in dollars in Revenue streams', uses: 'revenue streams:[^\\n]*\\$\\d', flags: 'i' },
-            { name: 'The segment is not “everyone”', lacks: '\\beveryone\\b', flags: 'i' },
+            { name: 'Does not say “everyone” anywhere', lacks: '\\beveryone\\b', flags: 'i' },
             { name: 'At least 60 words', words: [60, 300] },
           ],
           hints: [
@@ -495,8 +495,8 @@ export const LESSONS = [
             {
               do: 'Work out the rate',
               ask: '6 of 40 ordered. What is the conversion rate?',
-              replies: ['6%', '15%', '40%'],
-              right: 1,
+              replies: ['15%', '6%', '40%'],
+              right: 0,
               why: '6 ÷ 40 = 0.15, so 15%. Her hypothesis needed 10%, so this passes.',
             },
             {
@@ -508,10 +508,10 @@ export const LESSONS = [
               ask: 'What did the test just teach her that a survey could not?',
               replies: [
                 'People like scarves',
-                'Demand is there, but hand-making costs more time than priced',
                 'She should quit',
+                'Demand is there, but hand-making costs more time than priced',
               ],
-              right: 1,
+              right: 2,
               why: 'Demand passed, and a new risk showed up: time per scarf. The next test is price or process, not whether anyone wants it.',
             },
           ],
@@ -648,7 +648,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Look at the failure shelf by the wall. Most new businesses close, and most close because of cash or because no one wanted the product.' },
+      { say: 'Look at the failure shelf by the wall. About half of new businesses close within five years, often from no cash or a product no one wanted.' },
       { say: 'Persevere means your results are on track: the hypotheses hold, or are improving each round. Keep going, and test the next risk.' },
       {
         say: 'To pivot is to change a fundamental part of the business while keeping what you learned. The pivots usually fall into a few families.',
@@ -817,7 +817,7 @@ export const LESSONS = [
             'Add numbers from the review: students booked 3% against an 8% bar; 6 of 9 faculty asked.',
             'Say why with “because,” and mention the runway: 9 months, enough for two more tests.',
           ],
-          solution: 'I recommend we pivot to faculty customers, not stop. We missed our bar with students: only 3% booked, against the 8% we set. But 6 of the 9 faculty we asked wanted a repair, because their campus bike shop is booked for weeks. We have 9 months of runway, enough for two more tests aimed at faculty.',
+          solution: 'I recommend we pivot to faculty customers, not stop, because the student test missed our bar: only 3% booked, against the 8% we set. But 6 of the 9 faculty we asked wanted a repair at $60. We have 9 months of runway, enough for two more tests aimed at faculty.',
           review: 'The professor looks for a clear call, the key numbers from the evidence, a stated reason, a nod to runway, and no appeal to feelings.',
           after: 'A memo like that can be read by a partner, a mentor or an investor, and argued with. That’s what makes it useful.',
         },

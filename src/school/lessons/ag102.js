@@ -723,8 +723,8 @@ export const EXAM = [
   },
   {
     ask: 'A soil test shows a pH of 5.4 on a field you want to plant to alfalfa, which likes a neutral pH. What should you do?',
-    replies: ['Add elemental sulfur', 'Apply lime at the rate the lab recommends', 'Add more nitrogen fertilizer', 'Plow it deeper'],
-    right: 1,
+    replies: ['Add elemental sulfur', 'Add more nitrogen fertilizer', 'Plow it deeper', 'Apply lime at the rate the lab recommends'],
+    right: 3,
     why: 'Lime is the cure for acid soil. Sulfur would make it more acid, and fertilizer or deep plowing does not fix pH. The soil test sets the lime rate.',
   },
   {

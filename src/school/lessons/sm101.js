@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pro sport is the part you see on TV. But look at the numbers of people: far more people play in a rec league than ever watch a pro game in person.' },
+      { say: 'Pro sport is the part you see on TV. But look at how many people play: millions are in youth leagues, rec leagues and gyms, and that is a business too.' },
       { say: 'College and school sport is a huge segment in the U.S. Most countries don’t run their top sport through universities. We do.' },
       { say: 'Goods and services surround all of it: the company that makes the cleats, the one that cuts the turf, the one that sells the tickets online.' },
       { say: 'Sports betting is part of it too. In the U.S. it is legal in many states, regulated state by state, and leagues now take its sponsorship money.' },
@@ -86,7 +86,7 @@ export const LESSONS = [
             },
             {
               do: 'The fan watches the next game at home',
-              see: 'Nothing is paid for the TV by this fan at the game, but the network pays the league for the right to show it. That payment is called a media rights fee.',
+              see: 'This fan pays no one at the stadium for the broadcast, but the network pays the league for the right to show the game. That payment is called a media rights fee.',
             },
           ],
           record: 'In your own words: name three different businesses that earned money from this one fan.',
@@ -253,7 +253,7 @@ export const LESSONS = [
         lab: {
           title: 'Sort the organizations',
           at: 1,
-          intro: 'Come to the planning board. Priscilla has pinned up six organizations, and I want each one in the right column.',
+          intro: 'Come to the planning board. Priscilla has pinned up four organizations, and I want each one in the right column.',
           steps: [
             {
               do: 'Pin the NFL',
@@ -410,7 +410,7 @@ export const LESSONS = [
               see: 'Thousands of seats sit in rings around the field. Every seat sold is gate revenue. The seats closest to the field and in the suites sell at the highest price.',
             },
             {
-              do: 'Look at the signs on the outfield wall',
+              do: 'Look at the signs around the field',
               see: 'Rows of company names ring the field. Every one of them is a sponsor paying to be seen by the crowd and by the camera.',
             },
             {
@@ -509,7 +509,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson of the unit, and the one students want most: how do you actually get a job in sport? I will be honest with you.',
+        say: 'Last lesson of the class, and the one students want most: how do you actually get a job in sport? I will be honest with you.',
         board: {
           title: 'Lesson 4: Careers in Sport',
           lines: [
@@ -573,13 +573,13 @@ export const LESSONS = [
         },
       },
       { say: 'An informational conversation is a short chat where you ask someone about their job. You are not asking for a job. You are asking for advice.' },
-      { say: 'People in sport are used to this. Most of them got their first break because someone said yes to a short call.' },
+      { say: 'People in sport are used to this. Many of them remember a stranger who said yes to a short call early in their own careers.' },
       {
         check: {
-          ask: 'Two interns each worked a season of home games. Whose résumé line is stronger?',
+          ask: 'An intern worked a season of home games. Which résumé line is the strongest?',
           replies: ['“Helped with promotions”', '“Worked hard on game days”', '“Ran a giveaway night that raised attendance from 1,900 to 2,400”'],
           right: 2,
-          why: 'The second shows what changed because of the person, in numbers. The others say only that the person was there.',
+          why: 'It shows what changed because of the person, in numbers. The others say only that the person was there.',
         },
       },
       { say: 'Results beat duties on a résumé. “Sold $12,000 in group tickets in one season” says more than “helped with ticket sales.”' },

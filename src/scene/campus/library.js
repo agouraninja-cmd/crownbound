@@ -30,11 +30,11 @@ import { englishClasses } from './enghall.js';
 //                  by the water gate looking out at the falls
 //   the arcades    west, north and east, holding up the gallery. Behind each arch of
 //                  the west and north arcades is a class's own shelf, named on a plaque
-//                  over its arch (CS 101 … CS 303); behind the east arcade, the
+//                  over its arch (since Highstrand Commons, a hall's: Math & Physics … Communication); behind the east arcade, the
 //                  computers and the printers
 //   the gallery    round three sides: study carrels along the west wall, Further
 //                  Reading at the head of the stair, the Software Engineering bay along the
-//                  north wall west of it (a shelf for each of SE 201 … SE 303, a brass cog
+//                  north wall west of it (once Software Engineering's, now the Atheneum's and the Great Theater's; a brass cog
 //                  on its crown), the English bay in the north-east corner and down the
 //                  east side (a shelf for each of ENG 101 … ENG 303, a quill on its crown);
 //                  each bay's name on the architrave over it; books everywhere else
@@ -130,11 +130,34 @@ const ARCH_TOP = 3.6; // the arches' crowns
 // The catalogue holds every hall's classes; the shelves behind the arches are the Hall of
 // Computer Science's ten, in the catalogue's order. The Scriptorium's ten (enghall.js) have
 // their shelves up on the gallery (the English bay, below).
-const CS_CLASSES = CLASSES.filter((c) => /^cs\d/.test(c.id)).slice(0, 10);
+// Since Highstrand Commons (the Gen Ed & Liberal Arts campus) the shelves are a hall's, not a class's:
+// each is { kind: 'shelf', shelf: 'hall:<hall id>' } and opens that hall's books (school/library.js).
+// The ten behind the arches are the Commons' sciences and social sciences; the gallery bay that was
+// Software Engineering's is the humanities' and the arts'; the English bay is still the Scriptorium's.
+const SHELF_HALL = {
+  math: ['Mathematics & Physics', 'The Hall of Mathematics & Physics'],
+  grad: ['The Graduate College', 'The Round Room, in the Belvedere'],
+  alembic: ['Natural Sciences', 'The Alembic · chemistry, biology, the earth'],
+  agora: ['Social Sciences', 'The Agora · mind, justice, politics, society'],
+  herald: ['Communication', 'The Herald House · speaking, news, media'],
+  atheneum: ['History & Philosophy', 'The Atheneum · history, ideas, religions'],
+  theater: ['The Arts', 'The Great Theater · art, music, the stage'],
+  en: ['English', 'The Scriptorium'],
+};
+const levelOf = (k) => ['basic', 'intermediate', 'advanced'][k % 3];
+const hallShelves = (halls) => {
+  const seen = {};
+  return halls.map((hall) => {
+    const k = (seen[hall] = (seen[hall] ?? -1) + 1);
+    const [code, title] = SHELF_HALL[hall];
+    return { id: `${hall}:${k}`, hall, shelf: `hall:${hall}`, code, title, level: levelOf(k) };
+  });
+};
+const CS_CLASSES = hallShelves(['math', 'math', 'grad', 'alembic', 'alembic', 'alembic', 'agora', 'agora', 'herald', 'herald']);
 const ENG_CLASSES = englishClasses();
 // Software Engineering's six (2026-12-03), taught in the Hall of Computer Science: their
 // shelves are on the north gallery, west of Further Reading (the SE bay, below)
-const SE_CLASSES = CLASSES.filter((c) => /^se\d/.test(c.id)).slice(0, 6);
+const SE_CLASSES = hallShelves(['atheneum', 'atheneum', 'atheneum', 'theater', 'theater', 'theater']);
 // which class's shelf stands behind which arch: the basic classes along the west
 // wall (south to north), the intermediate north-west and the advanced north-east;
 // Further Reading upstairs, at the head of the stair
@@ -936,7 +959,7 @@ export function buildLibrary({ floors } = {}) {
       solid(b.mid - w / 2 - 0.05, b.mid + w / 2 + 0.05, IZ0, IZ0 + 0.62, -1, L.deck);
       boxes.push({ minX: b.mid - w / 2, maxX: b.mid + w / 2, minY: F, maxY: L.deck, minZ: IZ0, maxZ: IZ0 + 0.55 });
     }
-    spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.id, label: `browse the shelf — ${c.code}: ${c.title}`, x: spot.x, y: F, z: spot.z, radius: 1.3 });
+    spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.shelf, hall: c.hall, label: `browse the shelves — ${c.code}`, x: spot.x, y: F, z: spot.z, radius: 1.3 });
   });
   // the rest of the ground floor's walls under the gallery: a case behind the stair,
   // and wall lamps on the rock between the bays
@@ -1108,6 +1131,8 @@ export function buildLibrary({ floors } = {}) {
     K.add(mesh(box(0.34, 0.08, 0.24), 0xe9dfc6, { x: 0.2, y: 1.15, z: 0.05 })); // cards out on top
     solid(kx - 0.55, kx + 0.55, kz - 0.3, kz + 0.3, -1, F + 1.2);
     spots.push({ id: 'catalogue', kind: 'catalogue', label: 'the course catalogue', x: kx, y: F, z: kz - 0.95, radius: 1.3 });
+    // …and its drawers of cards: every book of the Commons, by its hall (school/library.js 'campus:<id>')
+    spots.push({ id: 'shelf:campus', kind: 'shelf', shelf: 'campus:commons', label: 'the card catalogue — every book of the Commons', x: kx + 1.05, y: F, z: kz - 0.7, radius: 0.9 });
   }
   // the librarian: an old scholar in wine and gold, spectacles on his nose and the keys at his belt
   const libAt = { x: (desk.x0 + desk.x1) / 2 - 0.2, z: desk.z1 + 0.4, facing: Math.PI - 0.12 };
@@ -1240,7 +1265,7 @@ export function buildLibrary({ floors } = {}) {
       }
       if (k === 3) ladder(x, G, IZ0 + 0.08, 0, { a: -w * 0.3, h: caseHG, w });
       shelfPlaques.push({ cell: SE_CELL + k, m: m.clone().multiply(M4(0, caseHG - 0.12, 0.55)), w: 1.0, h: 0.25 });
-      spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.id, label: `browse the shelf — ${c.code}: ${c.title}`, x, y: G, z: IZ0 + 1.35, radius: 1.2 });
+      spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.shelf, hall: c.hall, label: `browse the shelves — ${c.code}`, x, y: G, z: IZ0 + 1.35, radius: 1.2 });
     });
     // the bay's name on the architrave over it, facing the hall (clear of the great lantern at x −25.6)
     signs.push({ cell: SE_SIGN, m: frameM(-28.4, L.spring, L.north + 0.27, 0), w: 2.4, h: 0.32 });
@@ -1272,7 +1297,7 @@ export function buildLibrary({ floors } = {}) {
         if (k === 8) ladder(IX1 - 0.08, G, z, -Math.PI / 2, { a: -w * 0.3, h: caseHG, w });
         spot = { x: IX1 - 1.35, z };
       }
-      spots.push({ id: `shelf:${c.id}`, kind: 'shelf', shelf: c.id, label: `browse the shelf — ${c.code}: ${c.title}`, x: spot.x, y: G, z: spot.z, radius: 1.3 });
+      spots.push({ id: `shelf:en:${k}`, kind: 'shelf', shelf: 'hall:en', hall: 'en', label: `browse the shelves — English (${c.code})`, x: spot.x, y: G, z: spot.z, radius: 1.3 });
     });
     // the bay's name on the architrave over it, facing the hall
     signs.push({ cell: ENG_SIGN, m: frameM(ENG_NORTH.x1 - 1.4, L.spring, L.north + 0.27, 0), w: 2.4, h: 0.32 }); // (clear of the great lantern hung before it)
@@ -1994,9 +2019,9 @@ function plaqueAtlas() {
     ['Computers & Printers', 'Write, look things up, print what you need'],
     ['Highstrand Library', 'Quiet, please — the books are thinking'],
     ...Array.from({ length: 10 }, (_, i) => name(ENG_CLASSES[i])),
-    ['English', 'The Scriptorium’s shelves · ENG 101 to 303'],
+    ['English', 'The Scriptorium’s shelves · English and Gen Ed'],
     ...Array.from({ length: 6 }, (_, i) => name(SE_CLASSES[i])),
-    ['Software Engineering', 'Taught in the Hall of Computer Science · SE 201 to 303'],
+    ['History & the Arts', 'The Atheneum and the Great Theater'],
   ];
   // two cells a row, but a wide sign takes a row of its own
   const WIDE = new Set([12, 13, ENG_SIGN, SE_SIGN]);

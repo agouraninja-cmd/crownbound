@@ -223,7 +223,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'A shopper meets a thousand things in a store and sees a few. Today we follow a message from the shelf into the mind: what gets noticed, what is remembered, what is believed.',
+        say: 'A shopper meets a thousand things in a store and sees a few. Today a message travels from the shelf into the mind: noticed, remembered, believed.',
         board: {
           title: 'MKT 301 · Lesson 2: Perception, memory, attitudes',
           lines: [
@@ -246,7 +246,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Attention is selective. You do not notice truck ads until you are shopping for a truck. Then they are everywhere. The ads did not change. Your needs did.' },
+      { say: 'Attention is selective. You miss truck ads until you shop for a truck. Then they are everywhere. The ads did not change. Your needs did.' },
       { say: 'Things also win attention by contrast: a bright color among dull ones, a surprise, a face. That is why a package must stand out among its neighbors.' },
       {
         lab: {
@@ -281,20 +281,10 @@ export const LESSONS = [
           after: 'That is the job of a package: be seen, be understood in a glance, and be remembered. Imogen designs for those three seconds.',
         },
       },
+      { say: 'Interpretation comes next. Shoppers read cues: heavier feels better made, a darker color feels richer, a higher price suggests higher quality.' },
+      { say: 'Expectations color what people taste, too. The same juice in a plain cup or a fancy bottle can earn two verdicts. Packaging is part of the product.' },
       {
-        say: 'Interpretation comes next. Shoppers read cues: heavier feels better made, a darker color feels richer, a higher price suggests higher quality.',
-        board: {
-          title: 'Reading the cues',
-          lines: [
-            'Weight, color, type, shape: all send a message',
-            'Price can signal quality (when little else is known)',
-            'Expectations color what people see and taste',
-            'Same product, different package, different judgment',
-          ],
-        },
-      },
-      {
-        say: 'One more law of noticing. The smallest change a person can notice depends on what they started with. A dollar on a $5 sandwich shows. A dollar on a $500 phone does not.',
+        say: 'One more law of noticing. The smallest change you can notice depends on the starting level. A dollar on a $5 lunch shows. On a $500 phone, no.',
         board: {
           title: 'The just noticeable difference',
           lines: [
@@ -310,11 +300,11 @@ export const LESSONS = [
           ask: 'A snack maker wants a price rise shoppers will not notice. By Weber’s law, which is most likely to slip past them?',
           replies: ['10 cents on a $1 bar', '10 cents on a $10 box', '$1 on a $1 bar', '10 cents on a 50 cent bar'],
           right: 1,
-          why: 'A small share of the starting price is the hardest to notice. 10 cents is 1% of $10 but 10% of $1 and 20% of 50 cents. (Whether to raise prices quietly is an ethics question for lesson 4.)',
+          why: 'A small share of the starting price is the hardest to notice. 10 cents is 1% of $10 but 10% of $1 and 20% of 50 cents.',
         },
       },
       {
-        say: 'Memory has stages. A message enters short-term memory, which holds only a handful of items, and fades in seconds unless it is rehearsed. Repetition and meaning move it to long-term memory.',
+        say: 'Memory has stages. Short-term memory holds only a handful of items and fades in seconds. Repetition and meaning move a message into long-term memory.',
         board: {
           title: 'How a brand is remembered',
           lines: [
@@ -334,17 +324,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now attitudes. An attitude is a lasting overall judgment of a thing. It has three parts: what you believe, how you feel and what you are inclined to do.',
+        say: 'Now attitudes. An attitude is a lasting overall judgment of a thing. It has three parts: what you believe, feel and tend to do.',
         board: {
           title: 'The three parts of an attitude',
           lines: [
-            'Cognition: what I believe (it lasts all day)',
+            'Cognition: what I believe (this bag is sturdy)',
             'Affect: how I feel (I love it)',
             'Behavior: what I tend to do (I will buy it)',
             'Change any one and the attitude can move',
           ],
         },
       },
+      { say: 'Attitudes are built from beliefs, and beliefs can be measured. That lets us put a number on how a shopper sees a brand, and compare brands fairly.' },
       {
         say: 'A simple model scores an attitude from beliefs. Weigh each feature by how much the buyer cares, rate the brand on it from 1 to 10, then add it up.',
         board: {
@@ -438,9 +429,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'People do not weigh every brand. They hold a small shortlist, the consideration set, usually just a few names. If you are not on it, you are not in the contest.' },
+      { say: 'People do not weigh every brand. They keep a short list, the consideration set, of a few names. If you are not on it, you are not in the contest.' },
       {
-        say: 'When they compare, there are two styles. In a compensatory choice, a strength can make up for a weakness. In a non-compensatory choice, one dealbreaker ends it.',
+        say: 'They compare in two styles. In a compensatory choice, a strength can offset a weakness. In a non-compensatory one, a single dealbreaker ends it.',
         board: {
           title: 'Two ways to compare',
           lines: [
@@ -459,10 +450,10 @@ export const LESSONS = [
           why: 'No strength can make up for missing free cancellation, so hotels without it are out before price is looked at. That is a non-compensatory rule.',
         },
       },
-      { say: 'The fifth stage is where a brand is really judged. Satisfaction is what you got compared with what you expected. Beat expectations and you have a fan. Miss them and you have a critic.' },
-      { say: 'After a big purchase, many people feel a pang of doubt: did I choose right? Psychologists call it cognitive dissonance. A welcome note and a clear return policy ease it.' },
+      { say: 'The fifth stage is where a brand is judged. Satisfaction is what you got against what you expected. Beat it and win a fan. Miss it and meet a critic.' },
+      { say: 'After a big purchase, many people doubt: did I choose right? That is cognitive dissonance. A thank-you note and a clear return policy ease it.' },
       {
-        say: 'Psychologist Daniel Kahneman described two modes of thinking. System 1 is fast and automatic. System 2 is slow and deliberate. Most buying runs on System 1.',
+        say: 'Psychologist Daniel Kahneman described System 1, fast and automatic, and System 2, slow and deliberate. Most everyday buying runs on System 1.',
         board: {
           title: 'Shortcuts the fast mind takes',
           lines: [
@@ -473,16 +464,16 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Another is loss aversion: losing $20 stings more than finding $20 pleases. That is why “free trial” and “money-back guarantee” work. They remove the fear of loss.' },
+      { say: 'These shortcuts are not stupidity. A mind that checked every claim would never finish shopping. They usually work, so they can be abused.' },
+      { say: 'Another is loss aversion: losing $20 stings more than finding $20 pleases. “Free trial” and “money-back” offers remove the fear of loss.' },
       {
         say: 'Robert Cialdini studied why people say yes. His six principles are a list of the same shortcuts, seen from the persuader’s side.',
         board: {
           title: 'Cialdini’s six principles',
           lines: [
-            'Reciprocity: a free sample makes people want to give back',
+            'Reciprocity: a free sample invites a return favor',
             'Commitment: a small yes leads to a bigger one',
-            'Social proof: “Join 10,000 happy users”',
-            'Authority: a real expert’s recommendation',
+            'Social proof (“many chose it”) · Authority (a real expert)',
             'Liking: we say yes to people we like',
             'Scarcity: limited time or stock',
           ],
@@ -612,7 +603,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'So far we have looked inside one head. But nobody shops alone. Culture, friends and family are in every cart. And persuasion has limits. We end on both.',
+        say: 'So far we looked inside one head. But nobody shops alone. Culture, friends and family are in every cart. And persuasion has limits. We end on both.',
         board: {
           title: 'MKT 301 · Lesson 4: Culture, groups, ethics',
           lines: [
@@ -635,6 +626,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Subcultures matter at home, too. A gamer, a runner and a knitter in one town each have their own words, heroes and shops.' },
       { say: 'The lesson for a marketer: never assume your meaning travels. Test a name, color and slogan with people from the culture you are entering.' },
       {
         say: 'People also look to groups they are in, want to be in or want to avoid. Those are reference groups.',
@@ -656,7 +648,8 @@ export const LESSONS = [
           why: 'She wants to be like the pro, not part of the pro’s world today. That is an aspirational reference group. Brands pay for endorsements to borrow that pull.',
         },
       },
-      { say: 'Households have roles too. One person starts the idea, another influences, one decides, one buys and one uses. A cereal might be bought by a parent and chosen by a child.' },
+      { say: 'Word of mouth is the oldest reference group at work. People trust a friend’s tip far more than an ad, which is why brands court opinion leaders.' },
+      { say: 'Households have roles too: one starts the idea, one influences, one decides, one buys, one uses. A parent may buy the cereal a child chose.' },
       {
         check: {
           ask: 'A toy ad is aimed at a six-year-old, but a parent will pay. Which role is the child most likely to play?',
@@ -725,7 +718,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Be extra careful with the vulnerable. Children cannot judge ads as adults do, and in the U.S. a law, COPPA, limits collecting data from kids under 13 online.' },
+      { say: 'Take extra care with the vulnerable. Kids judge ads less well, and in the U.S. a law, COPPA, limits collecting data from kids under 13 online.' },
       {
         check: {
           ask: 'A cancel button is hidden five screens deep, while sign-up takes one click. Using the four questions, what is the problem?',
@@ -818,20 +811,15 @@ export const EXAM = [
   },
   {
     ask: 'A coffee shop loses regulars when its street is closed for months. Which idea best explains it?',
-    replies: ['Weber’s law', 'The cue that triggered the habit went away', 'Cognitive dissonance', 'Selective attention to rivals'],
-    right: 1,
+    replies: ['The cue that triggered the habit went away', 'Weber’s law', 'Cognitive dissonance', 'Selective attention to rivals'],
+    right: 0,
     why: 'The route past the shop was the cue. With no cue, the routine stops, and regulars may form a new habit elsewhere.',
   },
   {
-    ask: 'A $4 cup of coffee goes up by 10 cents, and a $400 bike goes up by $10. By Weber’s law which increase is shoppers most likely to miss?',
-    replies: [
-      'Both are equally easy to notice',
-      'The coffee, because 10 cents is small',
-      'The bike, because $10 is a small share of $400',
-      'Neither: shoppers notice all increases',
-    ],
+    ask: 'Four price rises: a $2 snack up 20 cents, a $2,000 laptop up $20, a $40 shirt up 20 cents, a $50 game up $20. By Weber’s law, which is shoppers most likely to miss?',
+    replies: ['The $2 snack up 20 cents', 'The $2,000 laptop up $20', 'The $40 shirt up 20 cents', 'The $50 game up $20'],
     right: 2,
-    why: '$10 is 2.5% of $400. 10 cents is 2.5% of $4 too — the same share. Weber’s law concerns the share, so the dollar size misleads. The question’s pair is close; the key is to compare the percentages, which tie.',
+    why: 'What counts is the change as a share of the start. The shirt’s is 0.5%, the laptop’s 1%, the snack’s 10% and the game’s 40%. The smallest share is the one least likely to be noticed.',
   },
   {
     ask: 'Asked to name sneaker brands, a shopper names one first and then two more. Shown a list, she recognizes six. What does the first name show?',
@@ -853,8 +841,8 @@ export const EXAM = [
   },
   {
     ask: 'A menu lists a $9 small, a $14 large, and a $13 medium that is barely bigger than the small. The medium is there mainly to push people to what?',
-    replies: ['The small', 'The medium', 'The large', 'Leaving without buying'],
-    right: 2,
+    replies: ['The small', 'The medium', 'Leaving without buying', 'The large'],
+    right: 3,
     why: 'The medium is a decoy. At $13 for little more than the small, it makes the $14 large look like a bargain.',
   },
   {

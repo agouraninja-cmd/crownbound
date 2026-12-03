@@ -42,7 +42,7 @@ export const LESSONS = [
             'Like charges repel; unlike charges attract',
             'Unit: the coulomb (C). Electron: −1.602 × 10⁻¹⁹ C',
             'Charge comes in whole units of e; it is quantized',
-            'Charge is conserved: it moves, it is never made or lost',
+            'Charge is conserved: the total never changes',
           ],
         },
       },
@@ -86,11 +86,11 @@ export const LESSONS = [
               see: 'The two thin metal leaves spring apart in a V. Each now carries the same sign of charge, so they repel each other.',
             },
             {
-              do: 'Hold the rod near it without touching, then pull it away',
-              ask: 'Do the leaves stay apart after the rod is taken away, if it never touched?',
+              do: 'Touch the knob to discharge it, then bring the rod near',
+              ask: 'The rod hovers close without touching, then is pulled away. Do the leaves stay apart afterward?',
               replies: ['Yes, they keep the charge', 'No, they fall back together'],
               right: 1,
-              why: 'The rod only shifted charge inside the metal. No charge was added, so when the rod leaves, the charge returns and the leaves relax.',
+              why: 'While the rod was near, the leaves spread as charge shifted inside the metal. None was added, so when the rod leaves, the charge returns and the leaves relax.',
             },
           ],
           record: 'In your own words: how did the electroscope show the same charge on both leaves?',
@@ -109,7 +109,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A coulomb is a huge amount of charge. A rubbed balloon carries at most about a microcoulomb, a millionth of one. So we write μC, and 1 μC is 10⁻⁶ C.' },
+      { say: 'A coulomb is a huge amount of charge. A rubbed balloon carries well under a microcoulomb, a millionth of one. So we write μC, and 1 μC is 10⁻⁶ C.' },
       { say: 'Two charges of 1.0 μC, 0.10 m apart: F = 8.99 × 10⁹ × 10⁻¹² ÷ 0.010 = 0.90 N. That is roughly the weight of a small apple, from two specks of charge.' },
       {
         check: {
@@ -146,16 +146,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Force between two charges',
-          prompt: 'Two small spheres, each carrying 1.0 μC (1.0 × 10⁻⁶ C), are 0.10 m apart. Use k = 8.99 × 10⁹ N·m²/C². What is the size of the force between them, in newtons?',
-          answer: 0.9,
-          tolerance: 0.01,
+          prompt: 'Two small spheres carry 2.0 μC and 5.0 μC (1 μC = 10⁻⁶ C) and are 0.30 m apart. Use k = 8.99 × 10⁹ N·m²/C². What is the size of the force between them, in newtons?',
+          answer: 1,
+          tolerance: 0.02,
           unit: 'N',
           hints: [
-            'F = k q₁ q₂ ÷ r². Square the distance first: 0.10² = 0.010.',
-            'q₁ q₂ = 10⁻¹² C². So F = 8.99 × 10⁹ × 10⁻¹² ÷ 0.010.',
+            'F = k q₁ q₂ ÷ r². Multiply the charges: 2.0 × 5.0 = 10, so q₁q₂ = 10 × 10⁻¹² = 10⁻¹¹ C². Square the distance: 0.30² = 0.090.',
+            'F = 8.99 × 10⁹ × 10⁻¹¹ ÷ 0.090.',
           ],
-          solution: 'F = k q₁ q₂ ÷ r² = 8.99 × 10⁹ × (1.0 × 10⁻⁶)² ÷ (0.10)² = 8.99 × 10⁻³ ÷ 0.010 = 0.899 N, about 0.90 N. Both charges are positive, so it is a push apart.',
-          after: 'Half a meter away it would be 25 times weaker, 0.036 N. Distance matters more than size.',
+          solution: 'F = k q₁ q₂ ÷ r² = 8.99 × 10⁹ × (2.0 × 10⁻⁶)(5.0 × 10⁻⁶) ÷ (0.30)² = 0.0899 ÷ 0.090 = 0.999 N, about 1.0 N. Both charges are positive, so it is a push apart.',
+          after: 'Move them twice as far apart, to 0.60 m, and the force drops to a quarter: 0.25 N. Distance matters a lot.',
         },
       },
       {
@@ -261,7 +261,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That is why plugs, wires and breakers are rated in amperes. Too much current heats a wire. A typical U.S. household circuit has a 15 amp breaker.' },
+      { say: 'That is why plugs, wires and breakers are rated in amperes. Too much current heats a wire. Many U.S. household circuits have a 15 amp breaker.' },
       { say: 'Resistance depends on the material and the wire. A longer or thinner wire resists more, and copper resists very little, so it carries power well.' },
       {
         say: 'Now two ways to connect things. In series, parts are in one chain, so the same current passes through each. In parallel, each has its own path.',
@@ -295,7 +295,7 @@ export const LESSONS = [
             },
             {
               do: 'Put the voltmeter across just one of the series bulbs',
-              see: 'It reads 3.0 V. The battery’s 6.0 V is shared between two equal bulbs. Across both it reads 6.0 V.',
+              see: 'It reads 3.0 V. The 6.0 V is shared between two equal bulbs; across both it reads 6.0 V. A voltmeter goes across a part, an ammeter in line.',
             },
             {
               do: 'Unscrew one bulb of the series pair',
@@ -373,7 +373,7 @@ export const LESSONS = [
       'Parallel paths lower the total resistance. That is why homes are wired in parallel.',
     ],
     words: [
-      { term: 'voltage', means: 'energy per unit charge; the push on charges, in volts' },
+      { term: 'voltage', means: 'energy per unit charge, or electric potential difference, in volts' },
       { term: 'current', means: 'the rate of flow of charge, in amperes (coulombs per second)' },
       { term: 'resistance', means: 'how much a part opposes current, in ohms' },
       { term: "Ohm's law", means: 'V = IR for a resistor' },
@@ -421,7 +421,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Earth is a giant magnet. A compass needle\'s north end points to geographic north, where the Earth\'s field lines dive into the planet.' },
+      { say: 'The Earth is a giant magnet. A compass needle\'s north end points to geographic north, where the field lines dive in. There sits a magnetic south pole.' },
       { say: 'Why does a magnet pick up a nail but not a copper coin? Iron, nickel and cobalt atoms act as tiny magnets and line up in a field. Copper\'s do not.' },
       {
         say: 'In 1820 Hans Christian Oersted found a compass needle twitch when a battery was connected to a wire nearby. A current makes a magnetic field.',
@@ -450,7 +450,7 @@ export const LESSONS = [
               see: 'The needle always lines up with the filing pattern, turning as you go from one side to the other. The field has direction at every point.',
             },
             {
-              do: 'Lay a wire along the compass needle; touch the battery',
+              do: 'Lay a wire along the needle; touch the battery briefly',
               see: 'The needle swings sideways, away from north, across the wire. This is Oersted’s discovery: a current makes a field of its own.',
             },
             {
@@ -532,7 +532,7 @@ export const LESSONS = [
             'F = 5.0 × 0.40 × 0.20.',
           ],
           solution: 'F = I L B sin θ = 5.0 A × 0.40 m × 0.20 T × sin 90° = 5.0 × 0.40 × 0.20 × 1 = 0.40 N, at a right angle to both the wire and the field.',
-          after: 'That is the weight of a small apple, from a wire, a battery and a magnet. A motor stacks up many turns of such wire.',
+          after: 'That is a bit less than the weight of an egg, from a wire, a battery and a magnet. A motor stacks up many turns of such wire.',
         },
       },
       {
@@ -648,7 +648,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why did the needle kick only while the magnet was moving?',
-          after: 'Every power plant on Earth does this: something turns a coil in a field. Only the thing that turns it differs, steam, water or wind.',
+          after: 'Nearly every plant that spins a turbine does this: something turns a coil in a field. Only the thing that turns it differs: steam, water or wind.',
         },
       },
       {
@@ -732,15 +732,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'The wavelength of a radio station',
-          prompt: 'An FM station broadcasts at 100 MHz (1.00 × 10⁸ Hz). Radio waves travel at 3.00 × 10⁸ m/s. What is the wavelength, in meters?',
-          answer: 3,
-          tolerance: 0.05,
+          prompt: 'An AM station broadcasts at 600 kHz (6.00 × 10⁵ Hz). Radio waves travel at 3.00 × 10⁸ m/s. What is the wavelength, in meters?',
+          answer: 500,
+          tolerance: 5,
           unit: 'm',
           hints: [
-            'Use c = f λ, so λ = c ÷ f.',
-            'λ = 3.00 × 10⁸ ÷ 1.00 × 10⁸.',
+            'Use c = f λ, so λ = c ÷ f. Convert first: 600 kHz = 600,000 Hz.',
+            'λ = 3.00 × 10⁸ ÷ 6.00 × 10⁵.',
           ],
-          solution: 'λ = c ÷ f = 3.00 × 10⁸ m/s ÷ 1.00 × 10⁸ Hz = 3.00 m. That is why car antennas are about a meter long, about a quarter of the wavelength.',
+          solution: 'λ = c ÷ f = 3.00 × 10⁸ m/s ÷ 6.00 × 10⁵ Hz = 500 m. Compare the 3 m of an FM station: a lower frequency means a longer wave.',
           after: 'A Wi-Fi signal at 2.4 GHz is much shorter: about 12 cm. Higher frequency means shorter wavelength.',
         },
       },
@@ -752,7 +752,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That closes the term: charge, circuits, magnets, induction and light. Maxwell\'s four equations tie them together. You will meet them in later classes.' },
+      { say: 'That closes the term: charge, circuits, magnets, induction and light. Maxwell\'s equations tie them together. You will meet them in later classes.' },
     ],
     recap: [
       "Faraday's law: emf = −NΔΦ ÷ Δt. A voltage appears only while the flux changes, and Lenz's law says it opposes the change.",

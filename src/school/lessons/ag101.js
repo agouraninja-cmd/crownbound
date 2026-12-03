@@ -72,8 +72,8 @@ export const LESSONS = [
             {
               do: 'Pick up the last tag',
               ask: 'Where do the farmer, the trucker, the plant and the store each get paid?',
-              replies: ['From the price you pay at the register', 'The government pays all of them', 'Only the store is paid'],
-              right: 0,
+              replies: ['The government pays all of them', 'Only the store is paid', 'From the price you pay at the register'],
+              right: 2,
               why: 'Everything paid along the chain comes out of what the shopper pays. Each link keeps a share, so the farmer gets only part of it.',
             },
           ],
@@ -84,8 +84,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A truck of milk sits in the sun for several hours before reaching the plant. What is the main danger?',
-          replies: ['Bacteria multiply in the warm milk', 'The milk turns into butter', 'The cow stops making milk'],
-          right: 0,
+          replies: ['The milk turns into butter', 'Bacteria multiply in the warm milk', 'The cow stops making milk'],
+          right: 1,
           why: 'Warm milk is a perfect home for bacteria. That is why the cold chain never breaks, from the farm tank all the way to your fridge.',
         },
       },
@@ -213,7 +213,7 @@ export const LESSONS = [
         board: {
           title: 'The main crop groups',
           lines: [
-            'Row crops: corn, soybeans, cotton, rice',
+            'Row crops: corn, soybeans, cotton, sorghum',
             'Small grains: wheat, oats, barley',
             'Forage: hay, alfalfa, pasture grass for animals',
             'Specialty crops: fruits, vegetables, nuts, flowers',
@@ -238,8 +238,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A farm grows alfalfa, cut and baled for cattle. What kind of crop is it?',
-          replies: ['Forage', 'A specialty crop', 'A small grain'],
-          right: 0,
+          replies: ['A specialty crop', 'A small grain', 'Forage'],
+          right: 2,
           why: 'Alfalfa is grown for animals to eat, which makes it forage. Specialty crops are foods like berries and almonds, and small grains are wheat and oats.',
         },
       },
@@ -291,8 +291,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Next spring, soybean prices jump and corn prices stay the same. What would a farmer weighing the two most likely do?',
-          replies: ['Plant more soybeans', 'Plant more corn', 'Plant neither'],
-          right: 0,
+          replies: ['Plant more corn', 'Plant more soybeans', 'Plant neither'],
+          right: 1,
           why: 'Soybean profit per acre rose while corn stayed put, so soybeans win on the numbers. Farmers shift acres toward whatever pays better.',
         },
       },
@@ -377,7 +377,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the label on each stave',
-              see: 'The staves read Water, Sunlight, Nitrogen, Phosphorus and Warmth. Four are tall. The one marked Nitrogen is cut about half as high as the rest.',
+              see: 'The staves read Water, Sunlight, Nitrogen, Phosphorus and Warmth. Nitrogen is cut about half as high as the rest, and Phosphorus is a little shorter than the other three.',
             },
             {
               do: 'Pour water into the barrel',
@@ -403,8 +403,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A field has plenty of sun, nutrients and warmth, but it gets only half the rain the crop needs. What limits the yield?',
-          replies: ['Water', 'Sunlight', 'Nitrogen'],
-          right: 0,
+          replies: ['Sunlight', 'Nitrogen', 'Water'],
+          right: 2,
           why: 'Water is the scarce stave in this field. Add fertilizer or sunlight and the crop still cannot grow past what the rain allows.',
         },
       },
@@ -453,8 +453,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A farmer plants three different crops instead of one. Which risk does that mainly protect against?',
-          replies: ['One crop failing and losing everything', 'Frost', 'Paying too much for seed'],
-          right: 0,
+          replies: ['Frost', 'One crop failing and losing everything', 'Paying too much for seed'],
+          right: 1,
           why: 'Different crops respond to weather and prices differently. If one fails or sells low, the others can carry the year.',
         },
       },
@@ -511,9 +511,9 @@ export const LESSONS = [
       },
       { say: 'Farming itself is a small slice of agricultural work. For every farmer, many more people work in what feeds, supplies and studies the farm.' },
       {
-        say: 'Think of it as four neighborhoods.',
+        say: 'Think of it as five neighborhoods.',
         board: {
-          title: 'Four neighborhoods of agriculture',
+          title: 'Five neighborhoods of agriculture',
           lines: [
             'Production: farmers, ranchers, farm managers, hands',
             'Science: agronomists, animal scientists, food scientists',
@@ -549,8 +549,8 @@ export const LESSONS = [
             {
               do: 'Decide who to call',
               ask: 'Cow 14 is slipping and Lorne is worried. Which job would he call first?',
-              replies: ['The veterinarian', 'The ag lender', 'The seed salesman'],
-              right: 0,
+              replies: ['The ag lender', 'The seed salesman', 'The veterinarian'],
+              right: 2,
               why: 'A drop in milk and feed is a sign she may be sick, and a veterinarian is the person to find out why. Lorne spotted it only because he keeps records.',
             },
             {
@@ -560,8 +560,8 @@ export const LESSONS = [
             {
               do: 'Think about who reads these numbers',
               ask: 'Which job reads records like these across hundreds of farms, to help farms make a profit?',
-              replies: ['A farm business consultant', 'A cattle hauler', 'A hay baler'],
-              right: 0,
+              replies: ['A cattle hauler', 'A farm business consultant', 'A hay baler'],
+              right: 1,
               why: 'A farm consultant compares numbers from many farms and spots where costs can come down. Farms use more data every year.',
             },
           ],
@@ -581,12 +581,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Land-grant universities were created by Congress in 1862 to teach agriculture. Almost every state has one, and many have a research farm.' },
+      { say: 'Land-grant universities were created by Congress in 1862 to teach agriculture. Every state has at least one, and many have a research farm.' },
       { say: 'FFA and 4-H are youth programs where students raise animals and grow crops for real. Judges, records and public speaking come with the ribbons.' },
       { say: 'Cooperative Extension is the land-grant schools\' outreach arm. A county extension agent answers questions and teaches classes, mostly free.' },
       {
         note: {
-          prompt: 'Which of the four neighborhoods, production, science, business or technology, pulls at you most? Write why in a sentence or two.',
+          prompt: 'Which of the five neighborhoods, production, science, business, technology or service, pulls at you most? Write why in a sentence or two.',
         },
       },
       { say: 'And you can come in through work. Many farm managers started as hired hands. Internships on farms and at companies are the best way to test a path.' },

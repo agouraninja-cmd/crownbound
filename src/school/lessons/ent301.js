@@ -509,8 +509,8 @@ export const LESSONS = [
       {
         lab: {
           title: 'A fake-door test at the stall',
-          at: 0,
-          intro: 'Come to the demonstration table. I made a sign for Sunniva’s idea: “Green scarves, pre-order for $22. Ships in two weeks.” Let’s run it.',
+          at: 1,
+          intro: 'Come over to the market stalls. I made a sign for Sunniva’s idea: “Green scarves, pre-order for $22. Ships in two weeks.” Let’s run it.',
           steps: [
             {
               do: 'Set the pass bar first',
@@ -923,14 +923,14 @@ export const EXAM = [
     why: 'A top-down slice is easy to claim and hard to defend. Bottom-up counts real, reachable customers and shows how you would win them.',
   },
   {
-    ask: '2,000 customers each buy 3 times a year at $25. What is the yearly market, and which input is most likely a guess?',
+    ask: '10,000 people live nearby. A founder guesses 20% would buy, 3 times a year at $25. What is the yearly market, and which input is shakiest?',
     replies: [
-      '$150,000; the share who would buy',
-      '$60,000; the price',
-      '$150,000; the count of 3 times',
-      '$6,000; the number of customers',
+      '$150,000; the 20% who “would” buy',
+      '$50,000; the $25 price',
+      '$150,000; the 10,000 people who live nearby',
+      '$6,000; the 20% who “would” buy',
     ],
     right: 0,
-    why: '2,000 × 3 × 25 = $150,000. The count of customers who truly would buy is the shakiest input, since stated intent runs higher than real buying.',
+    why: '10,000 × 0.20 × 3 × $25 = $150,000. The 20% who “would” buy is the shakiest input, since stated intent runs higher than real buying.',
   },
 ];

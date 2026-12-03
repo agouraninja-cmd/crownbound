@@ -121,7 +121,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'A definite integral by parts',
-          prompt: 'Find the exact value of ∫ from 0 to 2 of x eˣ dx, as a decimal to two places. (Hint: use the antiderivative you found today.)',
+          prompt: 'Evaluate ∫ from 0 to 2 of x eˣ dx. Give the value as a decimal to two places. (Hint: use the antiderivative you found today.)',
           answer: 8.39,
           tolerance: 0.02,
           hints: [
@@ -220,7 +220,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. I turned a wooden solid on a lathe, and it comes apart in slices.',
           steps: [
-            { do: 'Lift the solid and look at its outline', see: 'It is round, like a bell. Its edge is a curve, and the whole thing is that curve spun around a rod through the middle.' },
+            { do: 'Lift the solid and look at its outline', see: 'It is round, like a nose cone. Its edge is a curve, and the whole thing is that curve spun around a rod through the middle.' },
             { do: 'Slide the first slice off', see: 'It is a flat disk, thin as a coin. Every slice you pull off is a disk, but each has a different radius.' },
             { do: 'Measure the radius of a slice', ask: 'The curve is y = √x. A slice at x = 4 has what radius?', replies: ['4', '2', '16'], right: 1, why: 'The radius is the curve’s height there: √4 = 2. Its area is π(2)² = 4π, and the volume of the thin slice is that times its thickness dx.' },
             { do: 'Stack the disks back up', see: 'The volume is the sum of the slices. When the slices are thin enough, that sum is exactly the integral we wrote on the board.' },
@@ -238,7 +238,7 @@ export const LESSONS = [
           title: 'Volume by shells',
           lines: [
             'V = ∫ 2π (radius)(height) dx',
-            'y = x² from x = 0 to 2, about the y-axis',
+            'Region under y = x², x = 0 to 2, spun about the y-axis',
             'V = 2π ∫ from 0 to 2 of x · x² dx',
             '= 2π [x⁴/4] from 0 to 2 = 8π',
           ],
@@ -300,6 +300,7 @@ export const LESSONS = [
           prompt: 'A 20 m cable hangs straight down and weighs 2 N for each meter. How much work, in joules, to haul all of it up to the top? A piece at depth y must rise y meters: `W = ∫ 2y dy` from 0 to 20.',
           answer: 400,
           unit: 'joules',
+          accept: ['400 J'],
           hints: [
             'Each small piece of length dy weighs 2 dy and rises y, so the work is 2y dy.',
             '∫ 2y dy = y². At 20 it is 400; at 0 it is 0.',
@@ -430,7 +431,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Any questions? Which test to try first is the real skill, so ask if it is not clear yet.' },
-      { say: 'You can also compare. Terms smaller than a convergent series’ terms converge too. Terms bigger than a divergent series’ terms diverge.' },
+      { say: 'You can also compare, for positive terms. Smaller than a convergent series’ terms: converges too. Bigger than a divergent one’s: diverges.' },
       {
         say: 'One more kind. Alternating series flip sign each term. If the terms shrink to 0 and keep shrinking, the series converges.',
         board: {
@@ -450,6 +451,7 @@ export const LESSONS = [
           prompt: 'A ball is dropped from 10 ft. Each time it hits the floor it bounces back up to 60% of its last height. How far does it travel in total before it stops, in feet?',
           answer: 40,
           unit: 'feet',
+          accept: ['40 ft'],
           hints: [
             'The first drop is 10. After that, each bounce goes up and comes back down: 2 × (6 + 3.6 + …).',
             'Up-and-down distances: 12, 7.2, … ratio 0.6. Sum = 12/(1 − 0.6) = 30. Add the first drop.',
@@ -500,7 +502,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Here is the payoff of the course. Your calculator cannot look up sin 0.5. It computes it, using a polynomial. Today you see which one.',
+        say: 'Here is the payoff of the course. Your calculator cannot look up sin 0.5. It computes it, often with a polynomial. Today you see how that works.',
         board: {
           title: 'Power Series and Taylor Polynomials',
           lines: [
@@ -580,7 +582,7 @@ export const LESSONS = [
             { do: 'Read the cost of each fit at x = 0.5', see: 'P₁ gives 0.5. P₃ gives 0.47917. The true value is 0.47943. Two terms are already right to three decimals.' },
           ],
           record: 'In your own words: what does adding more terms do to a Taylor polynomial, and where does it still fail?',
-          after: 'That brass board is how a calculator works: a short polynomial, evaluated fast.',
+          after: 'That brass board is close to how many calculators work: a short polynomial, evaluated fast.',
         },
       },
       {
@@ -595,7 +597,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Inside the radius of convergence you may differentiate and integrate a power series one term at a time. That is a huge shortcut.' },
+      { say: 'Inside the radius you may differentiate and integrate a power series term by term. The arctan series even holds at the edge, x = 1.' },
       {
         say: 'How good is an estimate? For an alternating series, the error is at most the size of the first term you left out.',
         board: {
@@ -612,7 +614,7 @@ export const LESSONS = [
         solve: {
           title: 'Estimate cos 0.2',
           prompt: 'Use the Maclaurin polynomial 1 − x²/2 + x⁴/24 to estimate cos 0.2. Give your answer to four decimal places.',
-          answer: 0.9801,
+          answer: 0.98007,
           tolerance: 0.0001,
           hints: [
             'x = 0.2, so x² = 0.04 and x⁴ = 0.0016.',

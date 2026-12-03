@@ -46,7 +46,7 @@ export const LESSONS = [
         },
       },
       { say: 'Notice the last line. Fear and excitement feel almost the same in the body. Telling yourself "I am excited" is easier to believe than "calm down".' },
-      { say: 'Next, a comfort. Psychologists call it the spotlight effect: we think people notice our nerves far more than they do. They watch the message.' },
+      { say: 'Next, a comfort. Psychologists call it the illusion of transparency: we think our nerves show far more than they do. Listeners watch the message.' },
       {
         check: {
           ask: 'Wen says, "My hands shake, so the whole room can tell I am a mess." What is the most useful thing to tell him?',
@@ -56,7 +56,7 @@ export const LESSONS = [
             'He should hold perfectly still until the shaking stops',
           ],
           right: 0,
-          why: 'The spotlight effect is real: speakers feel their nerves much more than listeners see them. Shaking is not proof of poor preparation, and fighting it only adds stress.',
+          why: 'Research on the illusion of transparency shows speakers feel their nerves much more than listeners see them. Shaking is not proof of poor preparation, and fighting it only adds stress.',
         },
       },
       {
@@ -85,7 +85,7 @@ export const LESSONS = [
             },
             {
               do: 'Say your first sentence at a rushed pace',
-              see: 'You blast through it in two seconds. It sounds breathless, your voice jumps higher, and Fatima’s lamp is already yellow. Listeners missed half the words.',
+              see: 'You blast through it in two seconds. It sounds breathless, your voice jumps higher, and Fatima winces. Listeners missed half the words.',
             },
             {
               do: 'Pause, then say it slowly',
@@ -117,7 +117,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Wen told you earlier: reading it in his head did not help, saying it did. Saying it out loud shows you the places where the words trip you.' },
+      { say: 'Wen learned this the hard way: reading it in his head did not help, saying it did. Saying it out loud shows you the places where the words trip you.' },
       {
         check: {
           ask: 'You have a talk tomorrow. Which preparation helps your nerves most?',
@@ -167,7 +167,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'adrenaline', means: 'the hormone that speeds your heart and breathing when you feel a big moment coming' },
-      { term: 'spotlight effect', means: 'the habit of thinking other people notice your flaws far more than they do' },
+      { term: 'illusion of transparency', means: 'the habit of thinking your nerves show to others far more than they really do' },
       { term: 'long exhale', means: 'breathing out longer than you breathe in to slow your heart rate' },
       { term: 'pace', means: 'how fast you speak, usually counted in words per minute' },
       { term: 'pause', means: 'a deliberate silence that lets a point land and lets you breathe' },
@@ -210,7 +210,7 @@ export const LESSONS = [
           lines: [
             'Topic: sleep',
             'Point: Going to bed at the same time each night',
-            '   makes mornings easier within two weeks.',
+            '   makes mornings easier to face.',
             'A topic is a shelf. A point is a single idea.',
           ],
         },
@@ -258,14 +258,14 @@ export const LESSONS = [
               ask: 'Which opening would grab high-school seniors most?',
               replies: [
                 'Imagine you save $50 a month from your summer job starting now',
-                'Social Security provides about a third of income for many retirees',
+                'Picture the pension you will draw at sixty-five',
                 'Let me define the word "asset"',
               ],
               right: 0,
-              why: 'Seniors care about their own next few years. A near-term picture they can see themselves in works. The retiree fact and the jargon definition do not connect to their situation.',
+              why: 'Seniors care about their own next few years. A near-term picture they can see themselves in works. The retirement picture and the jargon definition do not connect to their situation.',
             },
             {
-              do: 'Choose a change for the retirees',
+              do: 'Adapt the talk for the retirees',
               see: 'You swap the summer job for a pension and a fixed income. The point stays the same. The example, the vocabulary and the stakes all change to fit the room.',
             },
             {
@@ -762,7 +762,7 @@ export const LESSONS = [
       { term: 'eye contact', means: 'looking at individual listeners, one at a time, for a whole thought' },
       { term: 'gesture', means: 'a movement of the hands or body that matches what you are saying' },
       { term: 'headline slide', means: 'a slide built around one idea written as a short sentence, often with one picture' },
-      { term: 'filler word', means: 'a sound like "um" or "like" used to fill a silence' },
+      { term: 'stress', means: 'extra volume or force on the one word in a sentence that matters most' },
       { term: 'rule of thumb', means: 'a handy guideline that is useful but not exact' },
     ],
     homework: {

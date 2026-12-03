@@ -126,7 +126,7 @@ export const LESSONS = [
               ask: 'The ball is dropped from 2.0 m. Using Δx = ½ g t², about how long does it fall?',
               replies: ['0.64 s', '0.20 s', '2.0 s'],
               right: 0,
-              why: 't = √(2Δx ÷ g) = √(4.0 ÷ 9.8) = √0.41 = 0.64 s. If you got 2.0 s, you may have forgotten to take the square root.',
+              why: 't = √(2Δx ÷ g) = √(4.0 ÷ 9.8) = √0.41 = 0.64 s. If you got 0.41 s, you forgot the square root. 2.0 s would mean a fall of about 20 m.',
             },
             {
               do: 'Drop the ball and a ball ten times heavier',
@@ -145,14 +145,14 @@ export const LESSONS = [
           title: 'The depth of a well',
           prompt: 'You drop a stone from rest into a dry well and hear it hit bottom 2.0 s later. Ignoring air, how many meters deep is the well? Use g = 9.8 m/s² and ignore the time the sound takes.',
           answer: 19.6,
-          tolerance: 0.1,
+          tolerance: 0.5,
           unit: 'm',
           hints: [
             'It starts from rest, so the distance is Δx = ½ g t².',
             'Put in t = 2.0 s: t² is 4.0. Then ½ × 9.8 × 4.0.',
           ],
           solution: 'Dropped from rest, Δx = ½ g t² = ½ × 9.8 m/s² × (2.0 s)² = 4.9 × 4.0 = 19.6 m. The well is about 20 meters deep.',
-          after: 'That is a six-story building. Half of that fall, one second in, is only 4.9 m: distance grows with the square of the time.',
+          after: 'That is about a six-story building. Halfway through the time, at 1.0 s, the stone has fallen only 4.9 m: distance grows with the square of the time.',
         },
       },
       {
@@ -235,7 +235,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Aristotle thought you need a force to keep something moving. You do — but only because friction is a force too. On ice, a puck glides almost forever.' },
+      { say: 'Aristotle thought it takes a force to keep something moving. On rough ground it does, but only to cancel friction. On ice, a puck glides on.' },
       { say: 'Seat belts are the first law. The car stops. You, with no net force on you, keep going at the old velocity until something pushes back.' },
       { say: 'Mass is how much stuff, in kilograms. Weight is a force, in newtons. Your mass is the same on the Moon. Your weight there is about a sixth.' },
       {
@@ -284,10 +284,22 @@ export const LESSONS = [
         },
       },
       {
+        say: "Third law, said exactly. When A pushes on B, B pushes back on A, equal in size and opposite in direction. The two forces act on different objects.",
+        board: {
+          title: "Newton's third law",
+          lines: [
+            'A on B equals B on A, in size; opposite in direction',
+            'The pair acts on two different objects',
+            'So the pair never cancels: each is in a different F_net',
+            'Hammer on nail = nail on hammer, in newtons',
+          ],
+        },
+      },
+      {
         lab: {
           title: 'Force, mass and acceleration',
           at: 1,
-          intro: "Come over to the dynamics track. Ingrid's cart rides on a cushion of air, so friction is tiny. She can pull it with a known force.",
+          intro: "Come over to the dynamics track. Ingrid's carts roll on low-friction wheels, so friction is tiny. She can pull a cart with a known force.",
           steps: [
             {
               do: 'Pull the 1.0 kg cart with a steady 2.0 N',
@@ -321,18 +333,6 @@ export const LESSONS = [
         },
       },
       {
-        say: "Third law, said exactly. When A pushes on B, B pushes back on A, equal in size and opposite in direction. The two forces act on different objects.",
-        board: {
-          title: "Newton's third law",
-          lines: [
-            'A on B equals B on A, in size; opposite in direction',
-            'The pair acts on two different objects',
-            'So the pair never cancels: each is in a different F_net',
-            'Hammer on nail = nail on hammer, in newtons',
-          ],
-        },
-      },
-      {
         check: {
           ask: 'A horse pulls a cart, and the cart pulls back on the horse equally hard. Why does the cart accelerate anyway?',
           replies: [
@@ -349,7 +349,7 @@ export const LESSONS = [
           title: 'Pushing a crate',
           prompt: 'A 20 kg crate sits on a floor with kinetic friction μ = 0.30. You push it horizontally with 100 N. What is its acceleration? Use g = 9.8 m/s².',
           answer: 2.06,
-          tolerance: 0.05,
+          tolerance: 0.1,
           unit: 'm/s²',
           hints: [
             'First find the friction: μ times the normal force, and the normal force is mg here.',
@@ -539,7 +539,7 @@ export const LESSONS = [
           title: 'Speed at the bottom of a drop',
           prompt: 'A ball is dropped from 5.0 m above the ground. Ignoring air, how fast is it moving, in m/s, just before it hits? Use v = √(2gh) with g = 9.8 m/s².',
           answer: 9.9,
-          tolerance: 0.1,
+          tolerance: 0.2,
           unit: 'm/s',
           hints: [
             'Energy conservation: m g h turns entirely into ½ m v².',
@@ -561,7 +561,7 @@ export const LESSONS = [
             'W = 60 × 9.8 × 4.0 = 2352 J. Now divide by the time.',
           ],
           solution: 'W = m g h = 60 × 9.8 × 4.0 = 2352 J. P = W ÷ t = 2352 ÷ 5.0 = 470 W, about two-thirds of a horsepower.',
-          after: 'That is about two-thirds of a horsepower, for five seconds. Nobody keeps it up for long.',
+          after: 'A 100 W light bulb uses about a fifth of that. Your legs briefly do real work: short bursts like this are far easier to manage than a steady pace.',
         },
       },
       {
@@ -675,7 +675,7 @@ export const LESSONS = [
           intro: 'Back to the dynamics track. Ingrid has two identical 1.0 kg carts, one with a spring bumper and one with a strip of hook-and-loop tape.',
           steps: [
             {
-              do: 'Roll a cart at 2.0 m/s into an identical cart at rest',
+              do: 'Roll a bumper cart at 2.0 m/s into an identical one at rest',
               see: 'The moving cart stops dead and the other rolls off at 2.0 m/s. The momentum was handed over completely, and the energy too.',
             },
             {
@@ -690,7 +690,7 @@ export const LESSONS = [
               see: 'Before: ½(1.0)(2.0)² = 2.0 J. After: ½(2.0)(1.0)² = 1.0 J. Half the energy has gone into the tape and the noise, so this is inelastic.',
             },
             {
-              do: 'Send the 1.0 kg cart into a 2.0 kg cart at rest, tape on',
+              do: 'Send the 1.0 kg cart at 2.0 m/s into a 2.0 kg cart, tape on',
               ask: 'Predict the speed of the stuck pair.',
               replies: ['1.0 m/s', '0.67 m/s', '0.5 m/s'],
               right: 1,
@@ -703,10 +703,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A 2.0 kg cart at 3.0 m/s hits a 1.0 kg cart at rest, and both stick. Is kinetic energy conserved?',
-          replies: ['Yes, since momentum is conserved', 'No: 9 J before, 6 J after, so 3 J was lost', 'Yes, they move together'],
+          ask: 'A 1.0 kg cart at 4.0 m/s hits a 3.0 kg cart at rest, and both stick. Is kinetic energy conserved?',
+          replies: ['Yes, since momentum is conserved', 'No: 8 J before, 2 J after, so 6 J was lost', 'Yes, they move together'],
           right: 1,
-          why: 'Before: ½(2.0)(9.0) = 9.0 J. After: v′ = 6.0 ÷ 3.0 = 2.0 m/s and ½(3.0)(4.0) = 6.0 J. Sticking is perfectly inelastic: momentum yes, energy no.',
+          why: 'Before: ½(1.0)(16) = 8.0 J. After: v′ = 4.0 ÷ 4.0 = 1.0 m/s and ½(4.0)(1.0) = 2.0 J. Sticking is perfectly inelastic: momentum yes, energy no.',
         },
       },
       {
@@ -726,16 +726,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Coupling railcars',
-          prompt: 'A 2000 kg railcar rolls at 3.0 m/s into a 1000 kg car at rest. They couple and move together. What is their speed afterward?',
-          answer: 2.0,
+          prompt: 'A 3000 kg railcar rolls at 2.0 m/s into a 2000 kg car at rest. They couple and move together. What is their speed afterward?',
+          answer: 1.2,
           tolerance: 0.02,
           unit: 'm/s',
           hints: [
-            'Total momentum before: 2000 × 3.0 plus 1000 × 0.',
-            'After, one 3000 kg object carries all 6000 kg·m/s.',
+            'Total momentum before: 3000 × 2.0 plus 2000 × 0.',
+            'After, one 5000 kg object carries all 6000 kg·m/s.',
           ],
-          solution: 'p before = 2000 × 3.0 = 6000 kg·m/s. After the coupling the combined mass is 3000 kg, so v′ = 6000 ÷ 3000 = 2.0 m/s.',
-          after: 'Check the energy as well: 9000 J before, 6000 J after. A third of it went into the bang of the coupling.',
+          solution: 'p before = 3000 × 2.0 = 6000 kg·m/s. After the coupling the combined mass is 5000 kg, so v′ = 6000 ÷ 5000 = 1.2 m/s.',
+          after: 'Check the energy as well: 6000 J before, 3600 J after. Two-fifths of it went into the bang of the coupling.',
         },
       },
       {
@@ -750,7 +750,7 @@ export const LESSONS = [
             'v² = 225. Then 1000 × 225 ÷ 50.',
           ],
           solution: 'F_c = m v² ÷ r = 1000 × (15)² ÷ 50 = 1000 × 225 ÷ 50 = 4500 N. Dry roads can give this; ice cannot, and the car goes straight on.',
-          after: 'Double the speed to 30 m/s and the force needed is four times as much, 18,000 N. Speed matters twice as hard on curves.',
+          after: 'Double the speed to 30 m/s and the force needed is four times as much, 18,000 N. The force grows with the square of the speed.',
         },
       },
       {
@@ -794,7 +794,7 @@ export const EXAM = [
     ask: 'A coin is dropped down a well and splashes 3.0 s later. Ignoring air and sound, about how deep is the well?',
     replies: ['44 m', '29 m', '88 m', '15 m'],
     right: 0,
-    why: 'Δx = ½ g t² = ½ × 9.8 × 9.0 = 44.1 m. The fall distance grows with the square of the time, so 3 s is not three times 15 m.',
+    why: 'Δx = ½ g t² = ½ × 9.8 × 9.0 = 44.1 m. The fall distance grows with the square of the time, so 3 s is not three times the 4.9 m of the first second.',
   },
   {
     ask: 'A 4.0 kg cart is pushed along a very smooth floor with a net force of 12 N. What is its acceleration?',
@@ -828,7 +828,7 @@ export const EXAM = [
   },
   {
     ask: 'A 1.0 kg ball slides without friction from rest down a ramp, dropping 0.80 m of height. About how fast is it going at the bottom? (g = 9.8 m/s²)',
-    replies: ['4.0 m/s', '7.8 m/s', '0.80 m/s', '3.9 m/s'],
+    replies: ['4.0 m/s', '7.8 m/s', '0.80 m/s', '2.8 m/s'],
     right: 0,
     why: 'v = √(2gh) = √(2 × 9.8 × 0.80) = √15.7 = 3.96, about 4.0 m/s. The 1.0 kg mass cancels from both sides of the energy equation.',
   },

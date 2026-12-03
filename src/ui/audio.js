@@ -187,4 +187,60 @@ export const sfx = {
     PEAL.forEach((freq, i) => bell(freq, i * 0.42, bus));
     return () => bus.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
   },
+  // The Great Theater (src/scene/campus/theater.js): a short tune from the stage, a hand of applause, the bell
+  // before the curtain. vol 0…1: the theater asks quietly, and more quietly the farther he is from the stage.
+  stageTune: (name, vol = 1) => {
+    const tune = STAGE_TUNES[name];
+    if (!tune || vol <= 0.01) return;
+    let at = 0;
+    for (const [note, beats, voice] of tune.notes) {
+      const dur = beats * tune.beat;
+      if (note) {
+        const freq = noteFreq(note);
+        tone({ freq, type: voice ?? tune.type, dur: dur * 1.6, gain: 0.22 * vol, when: at });
+        if (tune.under) tone({ freq: freq / 2, type: 'sine', dur: dur * 1.2, gain: 0.08 * vol, when: at });
+      }
+      if (tune.drum && Math.round(at / tune.beat) % 2 === 0) noise({ dur: 0.07, gain: 0.12 * vol, freq: 180, when: at });
+      at += dur;
+    }
+  },
+  applause: (vol = 1) => {
+    if (vol <= 0.01) return;
+    for (let i = 0; i < 26; i++) noise({ dur: 0.03 + Math.random() * 0.03, gain: (0.06 + Math.random() * 0.06) * vol, freq: 1400 + Math.random() * 2200, when: Math.random() * 2.2 * (0.5 + 0.5 * Math.random()) });
+  },
+  stageBell: (vol = 1) => {
+    if (vol <= 0.01) return;
+    for (let i = 0; i < 3; i++) tone({ freq: 880, dur: 0.7, gain: 0.12 * vol, when: i * 0.5 });
+  },
+};
+
+// The stage's tunes: [note, beats, voice?] — a note as 'C4', 'F#5', or null for a rest
+const NOTE = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+function noteFreq(n) {
+  const m = /^([A-G])(#|b)?(\d)$/.exec(n);
+  if (!m) return 440;
+  const semis = NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (Number(m[3]) - 4) * 12;
+  return 440 * Math.pow(2, semis / 12);
+}
+const STAGE_TUNES = {
+  // a jaunty lute for the play's scenes
+  play: { beat: 0.22, type: 'triangle', notes: [['G4', 1], ['B4', 1], ['D5', 2], ['B4', 1], ['C5', 1], ['A4', 2], ['F#4', 1], ['A4', 1], ['G4', 3], [null, 1]] },
+  // the curtain call
+  bow: { beat: 0.2, type: 'triangle', under: true, notes: [['C5', 1], ['E5', 1], ['G5', 2], ['E5', 1], ['G5', 1], ['C6', 4]] },
+  // the harp and fiddle's morning tune
+  lark: { beat: 0.26, type: 'triangle', under: true, notes: [['D5', 1], ['F#5', 1], ['A5', 1], ['F#5', 1], ['G5', 2], ['E5', 2], ['D5', 1], ['E5', 1], ['F#5', 1], ['E5', 1], ['D5', 4]] },
+  // a slow song by the river
+  river: { beat: 0.34, type: 'sine', under: true, notes: [['A4', 2], ['C5', 1], ['D5', 1], ['E5', 3], ['D5', 1], ['C5', 2], ['A4', 2], ['G4', 4]] },
+  // a fast jig, with the drum under it
+  jig: { beat: 0.15, type: 'square', drum: true, notes: [['D5', 1], ['E5', 1], ['F#5', 1], ['D5', 1], ['A5', 2], ['F#5', 1], ['D5', 1], ['G5', 1], ['F#5', 1], ['E5', 1], ['D5', 1], ['E5', 2], ['A4', 2], ['D5', 1], ['E5', 1], ['F#5', 1], ['G5', 1], ['A5', 2], ['D5', 2]] },
+  // the juggler's turn
+  circus: { beat: 0.14, type: 'square', notes: [['C5', 1], ['E5', 1], ['G5', 1], ['E5', 1], ['C5', 1], ['E5', 1], ['G5', 2], ['A5', 1], ['G5', 1], ['F5', 1], ['D5', 1], ['C5', 3], [null, 1]] },
+  // a sheep's song
+  sheep: { beat: 0.22, type: 'triangle', notes: [['C5', 1], ['C5', 1], ['G4', 1], ['A4', 1], ['C5', 2], ['D5', 1], ['E5', 1], ['D5', 2], ['C5', 3], [null, 1]] },
+  // under a poem
+  soft: { beat: 0.4, type: 'sine', notes: [['E4', 2], ['G4', 2], ['B4', 2], ['A4', 3], ['G4', 1], ['E4', 4]] },
+  // the dancers' tune, drummed
+  dance: { beat: 0.18, type: 'triangle', drum: true, notes: [['G4', 1], ['A4', 1], ['B4', 2], ['D5', 2], ['B4', 1], ['A4', 1], ['G4', 2], ['E4', 2], ['G4', 1], ['B4', 1], ['A4', 4]] },
+  // the debate's fanfare
+  fanfare: { beat: 0.16, type: 'square', notes: [['C5', 1], ['C5', 1], ['C5', 1], ['G5', 3], ['E5', 1], ['G5', 1], ['C6', 4]] },
 };

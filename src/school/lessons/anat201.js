@@ -84,7 +84,7 @@ export const LESSONS = [
       { say: "Think of bone, cartilage, fat, the tendons and ligaments, and even blood. Different matrices: hard mineral, rubbery gel, fibers, fluid." },
       { say: "Muscle and nervous tissue we meet later. For now, remember what they do: muscle shortens, and nerve cells carry electrical messages." },
       {
-        say: "Now an organ you can see: the skin. The integumentary system is the largest organ of the body, and it has three layers.",
+        say: "Now an organ you can see: the skin, the largest organ of the body. It has two layers of its own, with a third tissue anchoring it from below.",
         board: {
           title: "Layers of the skin",
           lines: [
@@ -160,15 +160,15 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: "Why does a paper cut that only breaks the epidermis hurt less than one that reaches the dermis, and not bleed?",
+          ask: "The cells on the surface of your skin are dead and full of keratin. Where are the new cells that replace them born?",
           replies: [
-            "The epidermis has no vessels and fewer nerve endings than the dermis",
-            "The epidermis is made of connective tissue",
-            "The dermis is made of dead cells",
-            "The hypodermis protects the epidermis from pain",
+            "At the bottom of the epidermis",
+            "In the dermis, then pushed up",
+            "In the hypodermis",
+            "On the surface itself",
           ],
           right: 0,
-          why: "Blood vessels and most nerve endings live in the dermis. The epidermis is mostly layers of cells with none of the vessels.",
+          why: "Epidermal cells are born at its base, rise over about a month, fill with keratin and die. The dermis below feeds them but does not make them.",
         },
       },
       {
@@ -311,6 +311,19 @@ export const LESSONS = [
       { say: "Now muscle. You have more than 600 skeletal muscles. A muscle is a bundle of long cells that can do one thing: shorten." },
       { say: "Inside each cell, filaments of actin and myosin slide past each other, like hands pulling a rope. Calcium switches it on and ATP powers it." },
       {
+        say: "Here are the big muscles to know. Each comes with a job, and the job is what you remember. You will find them on your own body in the homework.",
+        board: {
+          title: "Major muscles and what they do",
+          lines: [
+            "Deltoid: lifts the arm at the shoulder",
+            "Pectoralis major: chest, pulls the arm in · lats: pull it down",
+            "Rectus abdominis: the abdomen, bends the trunk forward",
+            "Gluteus maximus: extends the hip · quadriceps: straighten knee",
+            "Hamstrings: bend the knee · gastrocnemius: calf, lifts the heel",
+          ],
+        },
+      },
+      {
         say: "A muscle only pulls. So to move a joint back, you need a partner on the other side. Muscles come in opposing pairs.",
         board: {
           title: "Muscles act in pairs",
@@ -331,7 +344,7 @@ export const LESSONS = [
           why: "The hamstrings bend the knee. Those are the opposite action to the quadriceps, so they are the antagonists for this movement.",
         },
       },
-      { say: "Tip from Odalys: learn what a muscle does and the name makes sense. Gluteus maximus is the largest buttock muscle. Gastrocnemius is the calf." },
+      { say: "Tip from Odalys: learn what a muscle does and the name makes sense. Quadriceps means four heads, and the thigh muscle has four parts." },
       {
         solve: {
           title: "Counting the spine",
@@ -416,7 +429,7 @@ export const LESSONS = [
       { say: "At rest, a neuron is about 70 millivolts more negative inside than out. That charge difference is stored energy, like a battery." },
       { say: "A signal, an action potential, is a wave: sodium rushes in, then potassium flows out, all down the axon. It is all or nothing, never half a signal." },
       { say: "Myelin makes it faster. The signal jumps between gaps in the insulation, so a myelinated axon can carry a message at over 100 meters per second." },
-      { say: "Neurons never touch. At the synapse, the gap between two cells, the signal turns chemical. Neurotransmitters cross the gap and bind to the next cell." },
+      { say: "Neurons do not touch. At most synapses, the gap between two cells, the signal turns chemical. Neurotransmitters cross it and bind to the next cell." },
       {
         check: {
           ask: "A drug blocks the neurotransmitter from binding to the next neuron at a synapse. What happens to the message?",
@@ -444,6 +457,19 @@ export const LESSONS = [
         },
       },
       {
+        say: "A reflex is a loop of five parts that skips the brain on the way out, so it is fast. Test one on the table and name each part as it fires.",
+        board: {
+          title: "The reflex arc",
+          lines: [
+            "1. Receptor: senses the change (a stretch, heat)",
+            "2. Sensory neuron: carries the signal to the spinal cord",
+            "3. Integration center: the spinal cord decides",
+            "4. Motor neuron: carries the order out",
+            "5. Effector: the muscle or gland that acts",
+          ],
+        },
+      },
+      {
         lab: {
           title: "The knee-jerk reflex",
           at: 0,
@@ -467,13 +493,13 @@ export const LESSONS = [
             {
               do: "Decide what a missing reflex tells you",
               ask: "A patient's knee reflex is completely absent. What does that suggest?",
-              replies: ["A problem somewhere along the reflex arc", "The patient is just relaxed", "The muscle is too strong"],
+              replies: ["A problem somewhere along the reflex arc", "The cerebral cortex has taken over from the spinal cord", "The muscle is too strong"],
               right: 0,
               why: "A missing reflex means the loop is broken at a sensory nerve, the spinal cord or a motor nerve. Doctors use it to locate where the problem is.",
             },
           ],
           record: "In your own words: why does your hand pull back from a hot pan before you feel the pain?",
-          after: "A reflex arc has five parts: receptor, sensory neuron, integration center, motor neuron and effector. You just saw all five.",
+          after: "You just saw all five parts: receptor, sensory neuron, integration center, motor neuron and effector.",
         },
       },
       {
@@ -649,7 +675,7 @@ export const LESSONS = [
             "Insulin: cells absorb glucose, liver stores it",
             "Glucose low: pancreas releases glucagon",
             "Glucagon: liver releases stored glucose",
-            "Normal fasting glucose: below 100 mg/dL",
+            "Normal fasting glucose: about 70 to 99 mg/dL",
           ],
         },
       },
@@ -719,7 +745,7 @@ export const EXAM = [
   },
   {
     ask: "A cut on a hand bleeds freely and hurts a lot. What does that tell you about its depth?",
-    replies: ["It reached the dermis", "It stayed within the epidermis", "It reached only the stratum corneum", "It could not be through the skin"],
+    replies: ["It reached the dermis", "It stayed within the epidermis", "It only scraped dead surface cells", "Nothing: bleeding does not depend on depth"],
     right: 0,
     why: "The epidermis has no blood vessels. Blood and pain mean the cut passed into the dermis.",
   },

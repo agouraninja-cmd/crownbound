@@ -144,8 +144,6 @@ export function buildPeak({ clock = () => new Date() } = {}) {
 
   P.person({ id: 'engineering:pendulum', role: 'student', x: -3.8, z: -1.8, facing: Math.atan2(3.8, -4.2), woman: true, name: 'Ottilie', title: 'a student', lines: ['I mark where it swings when I come to class, and again when I leave. It has turned by lunch.', 'The pendulum does not turn. We do. That still gets me.'] });
   P.person({ id: 'engineering:basin', role: 'worker', x: 13.6, z: 5.0, facing: -2.4, chore: 'tally', look: OVERALL, name: 'Saoirse', title: 'the basin technician', lines: ['That model is a twenty-fifth the size of the real ship. Scale the speed right and the waves come out right too.', 'We drag it, measure the pull, and do it again a little faster. Most of the job is patience.'] });
-  P.person({ id: 'engineering:reader', role: 'student', x: 14.3, z: -12.6, facing: Math.PI - 0.3, chore: 'reach' });
-  P.person({ id: 'engineering:visitor', role: 'visitor', x: -9, z: 18.4, facing: Math.PI + 0.4, woman: true });
 
   // ==================================================================================
   // THE NORTH TERRACE: the Forge's yard (the truss under its crane), the rocket, the line, the engine bay
@@ -159,7 +157,6 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   assemblyLine(P, 24, -22.5, 4.5);
   P.exhibit({ x: 24, z: -18, y: 4.5, label: 'the assembly line', title: 'The Assembly Line', text: 'A moving line brings the work to the worker, and each station does one step over and over. Industrial engineers time every station, because the slowest one, the bottleneck, sets the pace of the whole line. Speeding up any other station gains nothing at all.' });
   P.person({ id: 'engineering:line-1', role: 'worker', x: 19, z: -25.2, facing: 0, chore: 'tinker', look: HARD_HAT, name: 'Benedikt', title: 'the line lead', lines: ['Station three is our bottleneck this week. Fix that and the whole line speeds up.', 'Every box that comes off the end gets measured. That is how you catch a drift before it is a defect.'] });
-  P.person({ id: 'engineering:line-2', role: 'worker', x: 29, z: -20.0, facing: Math.PI, chore: 'tinker', look: OVERALL, woman: true });
 
   engineBay(P, 53, -38, 4.5);
   P.person({ id: 'engineering:mechanic', role: 'worker', x: 50.2, z: -43.5, facing: HALF, chore: 'tinker', look: OVERALL, name: 'Imani', title: 'the shop mechanic', lines: ['She came in pulling to the left. Bent tie rod — the alignment tells you the story.', 'Torque every bolt to spec. Too loose rattles off; too tight stretches the bolt.'] });
@@ -219,7 +216,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   // THE DOCK AND THE DRY DOCK
   // ==================================================================================
   dryDock(P, -25.5, 36);
-  P.exhibit({ x: -12.4, z: 33.6, y: -3, label: 'the dry dock', title: 'The Dry Dock', text: 'A ship is floated in, the gate is shut, the water is pumped out, and the hull settles onto the keel blocks. The slanting timbers are shores that hold it upright. Ships come out of the water every few years to have their hulls cleaned, painted and inspected.' });
+  P.exhibit({ x: -8.2, z: 37.4, y: -3, label: 'the dry dock', title: 'The Dry Dock', text: 'A ship is floated in, the gate is shut, the water is pumped out, and the hull settles onto the keel blocks. The slanting timbers are shores that hold it upright. Ships come out of the water every few years to have their hulls cleaned, painted and inspected.' });
   P.person({ id: 'engineering:shipwright', role: 'worker', x: -21.6, z: 30.6, facing: -2.0, chore: 'hammer', look: HARD_HAT, name: 'Teodor', title: 'the shipwright', lines: ['A hull is one long curve that has to be the same on both sides. Measure from the keel, always.', 'She goes back in the water when the paint has cured. Never before.'] });
 
   P.dock({ x: 4, z: 46, face: 's' });
@@ -322,9 +319,9 @@ function pendulum(P, x, z) {
   // the dial: a stone drum, a brass ring of pegs, a compass rose
   add(g, cyl(2.6, 2.7, 0.24, 24), pal(P).wallDark ?? CONCRETE, { y: 0.12 });
   add(g, cyl(2.45, 2.45, 0.03, 24), 0xd8d0b8, { y: 0.255 });
-  for (let k = 0; k < 24; k++) {
-    const a = (k / 24) * Math.PI * 2;
-    add(g, cyl(0.035, 0.035, 0.16, 5), BRASS, { x: Math.cos(a) * 2.3, y: 0.34, z: Math.sin(a) * 2.3, shadow: false });
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    add(g, box(0.07, 0.16, 0.07), BRASS, { x: Math.cos(a) * 2.3, y: 0.34, z: Math.sin(a) * 2.3, shadow: false });
   }
   for (let k = 0; k < 4; k++) add(g, box(4.4, 0.012, 0.04), k % 2 ? 0x8a7a5a : 0xa8322a, { y: 0.275, ry: (k * Math.PI) / 4, shadow: false });
   add(g, hoop(2.75, 0.04, 28, 4), IRON, { y: 0.95, rx: HALF });
@@ -381,7 +378,7 @@ function towingBasin(P) {
     add(car, box(1.2, 0.5, 0.4), 0x3a5a7a, { y: 0.65, z });
     for (const x of [-0.4, 0.4]) add(car, cyl(0.16, 0.16, 0.1, 10), IRON, { x, y: 0.5, z, rx: HALF });
   }
-  ibeam(car, 8.2, { y: 1.15, h: 0.36, w: 0.2, color: ORANGE, ry: HALF });
+  ibeam(car, 8.2, { y: 1.15, z: 9.5, h: 0.36, w: 0.2, color: ORANGE, ry: HALF });
   add(car, box(1.0, 0.6, 1.6), 0x5a6068, { y: 1.5, z: 9.5 });
   add(car, box(0.6, 0.4, 0.04), 0x22262a, { y: 1.6, z: 8.68 });
   car.add(glowing(box(0.5, 0.3, 0.01), tone(GLOW_AMBER, 0.6), { y: 1.6, z: 8.66 }));
@@ -453,16 +450,16 @@ function trussYard(P, x, z) {
   const crane = new THREE.Group();
   const L = span + 8;
   for (const rz of [R0, R1]) {
-    for (const cx of [-L / 2, 0, L / 2]) {
+    for (const cx of [-L / 2, L / 2]) {
       latticeLeg(crane, [cx, 0, rz - z], [cx, 6.0, rz - z], 0.5, GIRDER, 6);
       add(crane, box(0.9, 0.3, 0.9), CONCRETE, { x: cx, y: 0.15, z: rz - z });
     }
-    ibeam(crane, L + 0.6, { y: 6.3, z: rz - z, h: 0.6, w: 0.36, color: GIRDER });
+    ibeam(crane, L + 0.6, { y: 6.3, z: rz - z, h: 0.8, w: 0.4, color: GIRDER });
     add(crane, box(L + 0.6, 0.08, 0.1), BRIGHT, { y: 6.64, z: rz - z });
   }
   crane.position.set(x, Y, z);
   P.g.add(crane);
-  for (const rz of [R0, R1]) for (const cx of [-L / 2, 0, L / 2]) P.solid(x + cx, rz, 0.55, { y1: Y + 6.2 });
+  for (const rz of [R0, R1]) for (const cx of [-L / 2, L / 2]) P.solid(x + cx, rz, 0.55, { y1: Y + 6.2 });
   const bridge = new THREE.Group();
   ibeam(bridge, R1 - R0 + 0.6, { y: 6.95, h: 0.6, w: 0.4, color: YELLOW, ry: HALF });
   for (const rz of [R0 - z, R1 - z]) add(bridge, box(1.2, 0.5, 0.6), YELLOW, { y: 6.85, z: rz });
@@ -535,7 +532,7 @@ function assemblyLine(P, x, z, y) {
   for (let k = 0; k <= 10; k++) add(g, box(0.08, 0.8, 1.1), IRON, { x: -len / 2 + k * 2, y: 0.4 });
   add(g, box(len, 0.1, 1.0), 0x2a2e32, { y: 0.86 });
   for (const dz of [-0.55, 0.55]) add(g, box(len, 0.16, 0.06), YELLOW, { y: 0.92, z: dz });
-  for (let k = 0; k < 40; k++) add(g, cyl(0.04, 0.04, 1.0, 5), BRIGHT, { x: -len / 2 + 0.25 + k * 0.5, y: 0.8, rx: HALF, shadow: false });
+  for (let k = 0; k < 20; k++) add(g, box(0.08, 0.08, 1.0), BRIGHT, { x: -len / 2 + 0.5 + k * 1.0, y: 0.8, shadow: false });
   // the housings at either end (the boxes come out of one and into the other)
   for (const s of [-1, 1]) {
     add(g, box(2.0, 2.2, 1.8), 0x5a6a72, { x: s * (len / 2 + 1), y: 1.1 });
@@ -697,14 +694,14 @@ function mineYard(P, ax, y) {
     if (Math.abs(cx) < 2) continue;
     g.add(mesh(hull(pts), tone(0x5c5f66, 0.85 + rand() * 0.25)));
   }
-  add(g, box(3.2, 3.0, 0.4), 0x5c5f66, { y: 3.7, z: -0.6 });
-  add(g, box(2.2, 2.6, 0.1), 0x0e0e10, { y: 1.3, z: -0.75, shadow: false });
+  add(g, box(2.2, 2.6, 0.1), 0x0e0e10, { y: 1.3, z: -0.52, shadow: false });
   for (let k = 0; k < 3; k++) {
     const dz = 0.3 - k * 0.5;
     for (const s of [-1, 1]) add(g, box(0.26, 2.7, 0.26), TIMBER, { x: s * 1.15, y: 1.35, z: dz });
     add(g, box(2.7, 0.3, 0.3), TIMBER, { y: 2.8, z: dz });
   }
-  add(g, box(1.6, 0.4, 0.06), 0xd8d0b8, { y: 3.3, z: 0.46 });
+  add(g, box(1.6, 0.36, 0.06), 0xd8d0b8, { y: 3.18, z: 0.46 });
+  for (const s of [-1, 1]) add(g, box(0.06, 0.5, 0.06), TIMBER, { x: s * 0.6, y: 3.0, z: 0.44 });
   // the rails, out to the tipple
   const railLen = 9.5;
   for (const s of [-1, 1]) add(g, box(0.06, 0.08, railLen), BRIGHT, { x: s * 0.45, y: 0.1, z: railLen / 2 - 0.4 });

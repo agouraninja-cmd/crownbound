@@ -21,8 +21,8 @@ import { glowing } from './kit.js';
 // tertulia regular, the dinner guest, the tea host, the grandmother, the aunt on her swing, the passenger.
 
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export const cyl = (rt, rb, h, seg = 8) => new THREE.CylinderGeometry(rt, rb, h, seg);
-export const ball = (r, w = 6, h = 4) => new THREE.SphereGeometry(r, w, h);
+export const cyl = (rt, rb, h, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg);
+export const ball = (r, w = 5, h = 3) => new THREE.SphereGeometry(r, w, h);
 export const fruitGeo = (r) => new THREE.IcosahedronGeometry(r, 0);
 export const HALF = Math.PI / 2;
 
@@ -55,9 +55,9 @@ export const K = {
 // a table top on legs: w along x, d along z; returns the top's height
 export function tableOn(g, { w = 1.4, d = 0.7, h = 0.76, x = 0, z = 0, top = K.wood, legs = K.woodDark, round = false } = {}) {
   if (round) {
-    add(g, cyl(w / 2, w / 2, 0.05, 12), top, { x, y: h - 0.025, z });
+    add(g, cyl(w / 2, w / 2, 0.05, 8), top, { x, y: h - 0.025, z });
     add(g, cyl(0.05, 0.07, h - 0.05, 6), legs, { x, y: (h - 0.05) / 2, z });
-    add(g, cyl(0.24, 0.28, 0.04, 8), legs, { x, y: 0.02, z });
+    add(g, cyl(0.24, 0.28, 0.04, 6), legs, { x, y: 0.02, z });
   } else {
     add(g, box(w, 0.05, d), top, { x, y: h - 0.025, z });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, box(0.05, h - 0.05, 0.05), legs, { x: x + sx * (w / 2 - 0.06), y: (h - 0.05) / 2, z: z + sz * (d / 2 - 0.06), shadow: false });
@@ -82,14 +82,14 @@ export function chairAt(g, x, z, ry = 0, color = K.wood) {
   g.add(c);
 }
 export function stoolAt(g, x, z, h = 0.62, color = K.woodDark) {
-  add(g, cyl(0.17, 0.17, 0.05, 8), color, { x, y: h - 0.025, z });
+  add(g, cyl(0.17, 0.17, 0.05, 6), color, { x, y: h - 0.025, z });
   add(g, cyl(0.04, 0.06, h - 0.05, 5), K.iron, { x, y: (h - 0.05) / 2, z, shadow: false });
 }
 export function cupAt(g, x, y, z, color = K.white, r = 0.035, h = 0.06) {
   add(g, cyl(r, r * 0.8, h, 6), color, { x, y: y + h / 2, z, shadow: false });
 }
 export function plateAt(g, x, y, z, color = K.white, r = 0.11) {
-  add(g, cyl(r, r * 0.8, 0.02, 8), color, { x, y: y + 0.01, z, shadow: false });
+  add(g, cyl(r, r * 0.8, 0.02, 6), color, { x, y: y + 0.01, z, shadow: false });
 }
 export function bottleAt(g, x, y, z, color = K.bottle, h = 0.3) {
   add(g, cyl(0.04, 0.045, h * 0.7, 6), color, { x, y: y + h * 0.35, z, shadow: false });
@@ -245,8 +245,8 @@ function ticketWindow(rng, { color = 0x6a4a2a, board = 0x1e2226, clock = false, 
     lit(g, box(0.18, 0.045, 0.01), 0xffd27a, { x: 0.62, y: 2.92 - r * 0.1, z: -0.41 });
   }
   if (clock) {
-    add(g, cyl(0.22, 0.22, 0.06, 14), K.white, { y: 2.72, x: 0, z: -0.38, rx: HALF });
-    add(g, cyl(0.24, 0.24, 0.04, 14), K.iron, { y: 2.72, z: -0.4, rx: HALF });
+    add(g, cyl(0.22, 0.22, 0.06, 8), K.white, { y: 2.72, x: 0, z: -0.38, rx: HALF });
+    add(g, cyl(0.24, 0.24, 0.04, 8), K.iron, { y: 2.72, z: -0.4, rx: HALF });
     add(g, box(0.02, 0.15, 0.01), K.ink, { y: 2.77, z: -0.345, shadow: false });
     add(g, box(0.1, 0.02, 0.01), K.ink, { x: 0.04, y: 2.72, z: -0.345, shadow: false });
   }
@@ -428,7 +428,7 @@ export const ROOMS = {
       fill(g, h) {
         // the brass espresso machine, its group heads and its eagle
         add(g, box(0.62, 0.42, 0.42), K.brass, { x: -0.3, y: h + 0.21, z: -0.02 });
-        add(g, cyl(0.16, 0.2, 0.22, 10), tone(K.brass, 1.1), { x: -0.3, y: h + 0.53, z: -0.02 });
+        add(g, cyl(0.16, 0.2, 0.22, 7), tone(K.brass, 1.1), { x: -0.3, y: h + 0.53, z: -0.02 });
         add(g, ball(0.07, 6, 4), tone(K.brass, 1.15), { x: -0.3, y: h + 0.7, z: -0.02 });
         for (const x of [-0.45, -0.15]) add(g, cyl(0.04, 0.04, 0.08, 6), K.iron, { x, y: h + 0.18, z: 0.22, shadow: false });
         for (let k = 0; k < 4; k++) {
@@ -538,7 +538,7 @@ export const ROOMS = {
       add(t, ball(0.2, 8, 4), 0xb87a3a, { y: 1.35, z: 0.06 });
       add(t, ball(0.15, 8, 4), 0xb87a3a, { y: 1.62, z: 0.06 });
       add(t, box(0.06, 0.5, 0.03), K.woodDark, { y: 1.98, z: 0.06 });
-      add(t, cyl(0.05, 0.05, 0.02, 8), K.ink, { y: 1.42, z: 0.15, rx: HALF, shadow: false });
+      add(t, cyl(0.05, 0.05, 0.02, 6), K.ink, { y: 1.42, z: 0.15, rx: HALF, shadow: false });
       azulejo(t, { x: 1.0, y: 1.4, cols: 4, rows: 4 });
       R.add(t, R.W - 0.27, 1.8, 0, 'board');
     },
@@ -632,13 +632,13 @@ export const ROOMS = {
         // the noren: a split cloth curtain hung over the counter
         add(g, box(1.6, 0.05, 0.05), K.woodDark, { y: 2.2, z: 0.3 });
         for (let k = 0; k < 4; k++) add(g, box(0.38, 0.55, 0.01), 0x2a3a6a, { x: -0.6 + k * 0.4, y: 1.9, z: 0.3, shadow: false });
-        add(g, cyl(0.12, 0.12, 0.6, 8), 0xa8323a, { x: 0.82, y: 2.05, z: 0.35 }); // the red lantern at its end
+        add(g, cyl(0.12, 0.12, 0.6, 6), 0xa8323a, { x: 0.82, y: 2.05, z: 0.35 }); // the red lantern at its end
         for (let k = 0; k < 3; k++) {
-          add(g, cyl(0.1, 0.06, 0.08, 8), 0x2a1e16, { x: -0.45 + k * 0.45, y: h + 0.04, z: 0.1 });
-          add(g, cyl(0.09, 0.09, 0.01, 8), 0xe8d8a0, { x: -0.45 + k * 0.45, y: h + 0.07, z: 0.1, shadow: false });
+          add(g, cyl(0.1, 0.06, 0.08, 6), 0x2a1e16, { x: -0.45 + k * 0.45, y: h + 0.04, z: 0.1 });
+          add(g, cyl(0.09, 0.09, 0.01, 6), 0xe8d8a0, { x: -0.45 + k * 0.45, y: h + 0.07, z: 0.1, shadow: false });
           add(g, cyl(0.005, 0.005, 0.22, 3), K.woodPale, { x: -0.4 + k * 0.45, y: h + 0.1, z: 0.1, rz: HALF, shadow: false });
         }
-        for (let k = 0; k < 4; k++) add(g, cyl(0.15, 0.15, 0.25, 8), 0x8a8d90, { x: -0.6 + k * 0.4, y: 1.4, z: -0.42 }); // the stock pots
+        for (let k = 0; k < 4; k++) add(g, cyl(0.15, 0.15, 0.25, 6), 0x8a8d90, { x: -0.6 + k * 0.4, y: 1.4, z: -0.42 }); // the stock pots
       },
     }),
     who: { 0: { chore: 'tend' }, 1: { chore: 'stir' } },
@@ -664,7 +664,7 @@ export const ROOMS = {
         },
       });
       add(g, new THREE.TorusGeometry(0.62, 0.07, 4, 16), K.woodDark, { y: 1.75, z: -0.52 });
-      add(g, cyl(0.6, 0.6, 0.02, 16), 0xe8e4d0, { y: 1.75, z: -0.55, rx: HALF, shadow: false });
+      add(g, cyl(0.6, 0.6, 0.02, 9), 0xe8e4d0, { y: 1.75, z: -0.55, rx: HALF, shadow: false });
       for (let k = -1; k <= 1; k++) add(g, box(0.02, 1.1, 0.01), K.woodDark, { x: k * 0.3, y: 1.75, z: -0.53, shadow: false });
       return g;
     },
@@ -745,7 +745,7 @@ export const ROOMS = {
     touch(R) {
       const t = new THREE.Group();
       for (const x of [-0.5, 0.5]) {
-        lit(t, cyl(0.2, 0.2, 0.36, 8), 0xe84a3a, { x, y: 2.6 });
+        lit(t, cyl(0.2, 0.2, 0.36, 6), 0xe84a3a, { x, y: 2.6 });
         add(t, cyl(0.08, 0.08, 0.05, 6), 0xd8a030, { x, y: 2.8 });
       }
       R.add(t, 6.6, 5.0, 0, 'front');
@@ -779,7 +779,7 @@ export const ROOMS = {
       // the snack cart: a cart under an orange awning, a hot plate of rice cakes in red sauce, steam
       const g = new THREE.Group();
       add(g, box(1.5, 0.75, 0.6), 0xd86a2a, { y: 0.5 });
-      for (const s of [-1, 1]) add(g, cyl(0.15, 0.15, 0.05, 10), K.iron, { x: s * 0.55, y: 0.15, z: 0.31, rx: HALF });
+      for (const s of [-1, 1]) add(g, cyl(0.15, 0.15, 0.05, 7), K.iron, { x: s * 0.55, y: 0.15, z: 0.31, rx: HALF });
       add(g, box(1.0, 0.06, 0.45), K.steel, { x: -0.15, y: 0.9 });
       for (let k = 0; k < 14; k++) add(g, cyl(0.022, 0.022, 0.12, 5), 0xe8402a, { x: -0.5 + (k % 7) * 0.12, y: 0.95, z: -0.1 + Math.floor(k / 7) * 0.16, rz: HALF, ry: k * 0.5, shadow: false });
       for (const s of [-1, 1]) add(g, box(0.05, 1.4, 0.05), K.woodDark, { x: s * 0.72, y: 1.55, z: -0.25 });
@@ -801,8 +801,8 @@ export const ROOMS = {
       fill(g, y) {
         // rice and soup, and the many small side dishes between
         for (const x of [-0.1, 0.35]) {
-          add(g, cyl(0.06, 0.04, 0.06, 8), K.steel, { x, y: y + 0.03, z: 0.25 });
-          add(g, cyl(0.07, 0.05, 0.06, 8), 0x6a3a1e, { x: x + 0.12, y: y + 0.03, z: 0.25 });
+          add(g, cyl(0.06, 0.04, 0.06, 6), K.steel, { x, y: y + 0.03, z: 0.25 });
+          add(g, cyl(0.07, 0.05, 0.06, 6), 0x6a3a1e, { x: x + 0.12, y: y + 0.03, z: 0.25 });
         }
         const dishes = [0xd8402a, 0x3f8a3a, 0xe8c87a, 0xd86a2a, 0x8a6a2a, 0x3f8a3a, 0xf2e8c0];
         dishes.forEach((c, k) => {
@@ -830,7 +830,7 @@ export const ROOMS = {
       R.add(t, R.W - 0.27, 2.0, 0, 'board');
     },
     demo: (g) => {
-      add(g, cyl(0.06, 0.04, 0.06, 8), K.steel, { y: 0.03 });
+      add(g, cyl(0.06, 0.04, 0.06, 6), K.steel, { y: 0.03 });
       add(g, box(0.01, 0.01, 0.22), K.steel, { x: 0.12, y: 0.01 });
       add(g, box(0.01, 0.01, 0.22), K.steel, { x: 0.14, y: 0.01 });
     },
@@ -855,7 +855,7 @@ export const ROOMS = {
       body: 0x2f7a6a, top: K.woodPale, shelf: false,
       fill(g, h) {
         add(g, box(0.36, 0.2, 0.3), K.iron, { x: -0.45, y: h + 0.1, z: 0 }); // the stove
-        add(g, cyl(0.12, 0.15, 0.2, 8), K.steel, { x: -0.45, y: h + 0.3, z: 0 }); // the kettle
+        add(g, cyl(0.12, 0.15, 0.2, 6), K.steel, { x: -0.45, y: h + 0.3, z: 0 }); // the kettle
         add(g, cyl(0.012, 0.02, 0.18, 4), K.steel, { x: -0.3, y: h + 0.35, z: 0, rz: -1.0 });
         for (let k = 0; k < 8; k++) cupAt(g, 0.05 + (k % 4) * 0.15, h, k < 4 ? -0.08 : 0.12, K.clay, 0.035, 0.07); // the clay cups
         for (const s of [-1, 1]) add(g, box(0.05, 1.3, 0.05), K.woodDark, { x: s * 0.78, y: 1.6, z: -0.2 });
@@ -952,7 +952,7 @@ export const ROOMS = {
         // the brass scales, hanging from their beam
         add(g, cyl(0.015, 0.015, 0.6, 4), K.brass, { x: 0.0, y: h + 0.75, z: 0.3 });
         add(g, box(0.5, 0.02, 0.02), K.brass, { x: 0.0, y: h + 1.05, z: 0.3 });
-        for (const s of [-1, 1]) add(g, cyl(0.09, 0.06, 0.03, 8), K.brass, { x: s * 0.24, y: h + 0.7, z: 0.3 });
+        for (const s of [-1, 1]) add(g, cyl(0.09, 0.06, 0.03, 6), K.brass, { x: s * 0.24, y: h + 0.7, z: 0.3 });
         add(g, box(0.5, 0.3, 0.35), 0xb8a57a, { x: -0.55, y: 0.15, z: 0.45 }); // a sack of coffee beans at its foot
       },
     }),
@@ -980,12 +980,12 @@ export const ROOMS = {
       add(g, box(1.7, 0.1, 0.5), 0xa8323e, { y: 0.37, z: -0.33 });
       add(g, box(1.7, 0.5, 0.12), 0xc0503a, { y: 0.65, z: -0.54 });
       add(g, cyl(0.05, 0.05, 0.3, 6), K.woodDark, { x: 0.3, y: 0.15, z: 0.3 });
-      add(g, cyl(0.32, 0.32, 0.03, 12), K.brass, { x: 0.3, y: 0.32, z: 0.3 });
-      add(g, cyl(0.06, 0.1, 0.18, 8), K.brass, { x: 0.3, y: 0.43, z: 0.3 }); // the long-spouted pot
+      add(g, cyl(0.32, 0.32, 0.03, 8), K.brass, { x: 0.3, y: 0.32, z: 0.3 });
+      add(g, cyl(0.06, 0.1, 0.18, 6), K.brass, { x: 0.3, y: 0.43, z: 0.3 }); // the long-spouted pot
       add(g, new THREE.ConeGeometry(0.05, 0.12, 8), K.brass, { x: 0.3, y: 0.58, z: 0.3 });
       add(g, cyl(0.01, 0.02, 0.2, 4), K.brass, { x: 0.42, y: 0.5, z: 0.3, rz: -1.0 });
       for (let k = 0; k < 4; k++) cupAt(g, 0.3 + Math.cos(k * 1.6) * 0.2, 0.335, 0.3 + Math.sin(k * 1.6) * 0.2, K.white, 0.02, 0.035);
-      add(g, cyl(0.07, 0.06, 0.03, 8), K.white, { x: 0.12, y: 0.35, z: 0.42 });
+      add(g, cyl(0.07, 0.06, 0.03, 6), K.white, { x: 0.12, y: 0.35, z: 0.42 });
       for (let k = 0; k < 4; k++) add(g, ball(0.02, 5, 3), 0x5a2a16, { x: 0.1 + k * 0.02, y: 0.37, z: 0.42, shadow: false });
       return g;
     },
@@ -1001,7 +1001,7 @@ export const ROOMS = {
       R.solid(4.4, 0.5, { hu: 1.3, hv: 0.25 }, 0.8);
     },
     demo: (g) => {
-      add(g, cyl(0.05, 0.08, 0.14, 8), K.brass, { y: 0.07 });
+      add(g, cyl(0.05, 0.08, 0.14, 6), K.brass, { y: 0.07 });
       add(g, new THREE.ConeGeometry(0.04, 0.1, 8), K.brass, { y: 0.19 });
     },
   },
@@ -1048,7 +1048,7 @@ export const ROOMS = {
     },
     demo: (g) => {
       add(g, box(0.13, 0.13, 0.13), 0xc0302a, { y: 0.065 });
-      add(g, cyl(0.05, 0.07, 0.16, 8), 0xc0302a, { x: 0.22, y: 0.08 }); // a nesting doll
+      add(g, cyl(0.05, 0.07, 0.16, 6), 0xc0302a, { x: 0.22, y: 0.08 }); // a nesting doll
       add(g, ball(0.05, 6, 4), 0xc0302a, { x: 0.22, y: 0.2 });
     },
   },
@@ -1057,9 +1057,9 @@ export const ROOMS = {
       const g = new THREE.Group();
       const h = tableOn(g, { w: 1.3, d: 0.7, h: 0.76, top: K.linen });
       // the samovar: a brass urn on its foot, a teapot warming on its crown
-      add(g, cyl(0.1, 0.13, 0.08, 10), K.brass, { x: -0.2, y: h + 0.04 });
-      add(g, cyl(0.16, 0.12, 0.34, 10), K.brass, { x: -0.2, y: h + 0.25 });
-      add(g, cyl(0.08, 0.14, 0.06, 10), K.brass, { x: -0.2, y: h + 0.45 });
+      add(g, cyl(0.1, 0.13, 0.08, 7), K.brass, { x: -0.2, y: h + 0.04 });
+      add(g, cyl(0.16, 0.12, 0.34, 7), K.brass, { x: -0.2, y: h + 0.25 });
+      add(g, cyl(0.08, 0.14, 0.06, 7), K.brass, { x: -0.2, y: h + 0.45 });
       add(g, ball(0.08, 6, 4), 0xe8e0d0, { x: -0.2, y: h + 0.55 });
       add(g, box(0.06, 0.03, 0.08), K.brass, { x: -0.2, y: h + 0.18, z: 0.17 }); // its tap
       for (const s of [-1, 1]) add(g, box(0.08, 0.03, 0.03), K.woodDark, { x: -0.2 + s * 0.19, y: h + 0.35 });
@@ -1088,7 +1088,7 @@ export const ROOMS = {
     who: { 0: { chore: 'pour' }, 1: { seat: 0.52, at: [-0.3, -0.12], face: 'room' } },
     demo: (g) => {
       cupAt(g, 0, 0, 0, 0xc8a050, 0.035, 0.1);
-      add(g, cyl(0.05, 0.07, 0.16, 8), 0xc0302a, { x: 0.22, y: 0.08 });
+      add(g, cyl(0.05, 0.07, 0.16, 6), 0xc0302a, { x: 0.22, y: 0.08 });
       add(g, ball(0.05, 6, 4), 0xc0302a, { x: 0.22, y: 0.2 });
     },
   },

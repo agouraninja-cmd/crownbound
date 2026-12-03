@@ -89,15 +89,15 @@ export const LESSONS = [
             {
               do: 'Open the soybean meal',
               ask: 'This pale meal has about 44 percent protein by weight. What is it mainly for?',
-              replies: ['Adding protein to a ration', 'Adding water', 'Adding fiber'],
-              right: 0,
+              replies: ['Adding water', 'Adding fiber', 'Adding protein to a ration'],
+              right: 2,
               why: 'Soybean meal is a protein supplement. Corn is low in protein, so the two are often mixed to make a feed with enough of both.',
             },
             {
               do: 'Look at the mineral tub',
               ask: 'Animals eat only a little of this each day. Why is it still needed?',
-              replies: ['Tiny amounts of minerals do big jobs in bones, blood and milk', 'It makes the feed taste worse', 'It replaces the need for water'],
-              right: 0,
+              replies: ['It makes the feed taste worse', 'Tiny amounts of minerals do big jobs in bones, blood and milk', 'It replaces the need for water'],
+              right: 1,
               why: 'Minerals are needed in small amounts, but without them animals get sick or grow poorly. Pasture and grain are often short in some.',
             },
           ],
@@ -141,15 +141,15 @@ export const LESSONS = [
             'Use the rule from the board: multiply the percent nitrogen by 6.25.',
             '3.2 × 6.25 = ? Think of 3 × 6.25 = 18.75, and add 0.2 × 6.25.',
           ],
-          solution: 'Crude protein = 3.2 × 6.25 = 20.0%. Alfalfa is a protein-rich legume hay, and 20 percent is the high end for good hay.',
+          solution: 'Crude protein = 3.2 × 6.25 = 20.0%. Alfalfa is a protein-rich legume hay, and 20 percent is on the rich side for hay.',
           after: 'Twenty percent. That is why alfalfa is called a protein hay.',
         },
       },
       {
         check: {
           ask: '200 lb of corn silage is 35% dry matter. How many pounds of dry matter is that?',
-          replies: ['70 lb', '35 lb', '130 lb', '165 lb'],
-          right: 0,
+          replies: ['35 lb', '130 lb', '165 lb', '70 lb'],
+          right: 3,
           why: '200 × 0.35 = 70 lb of dry matter. The other 130 lb is water. Always multiply by the DM fraction to get dry matter.',
         },
       },
@@ -246,8 +246,8 @@ export const LESSONS = [
             {
               do: 'Dip a pH strip',
               ask: 'The strip reads about 6.5. What does that tell you?',
-              replies: ['A normal, healthy rumen', 'The rumen is dangerously acidic', 'The rumen is too basic'],
-              right: 0,
+              replies: ['The rumen is dangerously acidic', 'The rumen is too basic', 'A normal, healthy rumen'],
+              right: 2,
               why: 'Healthy rumen pH runs about 6.0 to 6.8. Below about 5.5 means trouble, and cows start to go off feed.',
             },
             {
@@ -256,13 +256,13 @@ export const LESSONS = [
             },
             {
               do: 'Add a spoon of ground corn',
-              see: 'Within minutes the strip drifts down, toward 5.5, then lower. Starch ferments fast and makes acid faster than the saliva can buffer it.',
+              see: 'Dessa keeps it warm for an hour. The strip drifts down toward 5.5, then lower. Starch ferments fast, and with no saliva here nothing buffers the acid.',
             },
             {
               do: 'Think about a barn accident',
               ask: 'A cow breaks into the grain bin and eats all she can. What is the danger?',
-              replies: ['Acidosis, because acid builds up faster than she can buffer it', 'None, since grain is good for her', 'She will not be able to digest anything for a year'],
-              right: 0,
+              replies: ['None, since grain is good for her', 'Acidosis, because acid builds up faster than she can buffer it', 'She will not be able to digest anything for a year'],
+              right: 1,
               why: 'A sudden large dose of starch drops rumen pH. Severe acidosis can kill a cow, and mild cases still hurt her feed intake and health.',
             },
           ],
@@ -284,8 +284,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which pasture is most likely to cause bloat in hungry cattle?',
-          replies: ['Lush, wet clover or alfalfa', 'Dry, mature grass', 'Short winter stubble'],
-          right: 0,
+          replies: ['Dry, mature grass', 'Short winter stubble', 'Lush, wet clover or alfalfa'],
+          right: 2,
           why: 'Fresh legumes ferment into a stable foam that traps gas in the rumen. Dry grass and stubble are low risk, and cattle used to legumes are safer.',
         },
       },
@@ -346,7 +346,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Calculate a day of hay for one animal',
-      how: 'Pick an animal, such as a horse, a cow or a goat, and find its weight. Multiply by 2% for a horse or 2.5% for a cow or goat to get daily dry matter. Divide by 0.90 for hay as fed. Write the answer in pounds a day and pounds a month.',
+      how: 'Pick an animal, such as a horse, a cow or a goat, and find its weight. Multiply by 2% for a horse, 2.5% for a cow or 3% for a goat to get daily dry matter. Divide by 0.90 for hay as fed. Write the answer in pounds a day and pounds a month.',
     },
   },
 
@@ -405,8 +405,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Why not feed finisher feed to newly hatched chicks?',
-          replies: ['It is too low in protein for their fast early growth', 'It is too high in protein', 'It contains too much water'],
-          right: 0,
+          replies: ['It is too high in protein', 'It is too low in protein for their fast early growth', 'It contains too much water'],
+          right: 1,
           why: 'Young animals need dense, high-protein feed. Finisher diets are cut back on protein to save money, which is right only for older animals.',
         },
       },
@@ -434,15 +434,15 @@ export const LESSONS = [
             {
               do: 'Read the calcium line',
               ask: 'Why does this feed carry so much calcium?',
-              replies: ['A laying hen needs calcium to make eggshells', 'Calcium is a cheap filler', 'Calcium makes hens grow faster'],
-              right: 0,
+              replies: ['Calcium is a cheap filler', 'Calcium makes hens grow faster', 'A laying hen needs calcium to make eggshells'],
+              right: 2,
               why: 'An eggshell is mostly calcium carbonate. A laying hen has a high calcium need, and layer feed is made to meet it.',
             },
             {
               do: 'Imagine the wrong bag',
               ask: 'A farmer feeds this layer feed to three-week-old chicks. Why is that a mistake?',
-              replies: ['Too much calcium for growing chicks, and too little protein', 'The pellets are too small', 'The bag is the wrong color'],
-              right: 0,
+              replies: ['The pellets are too small', 'Too much calcium for growing chicks, and too little protein', 'The bag is the wrong color'],
+              right: 1,
               why: 'Chicks need a high-protein starter. The calcium in layer feed is far more than a growing chick needs, and it can harm its kidneys.',
             },
           ],
@@ -466,7 +466,7 @@ export const LESSONS = [
         },
       },
       { say: 'Poultry are the most efficient meat animals on the farm, at under two pounds of feed per pound of gain. Pigs are next, and cattle are lowest.' },
-      { say: 'Why? A bird is small, warm-blooded and turns over fast. A cow puts a lot of feed into keeping a huge body alive and into her rumen.' },
+      { say: 'Why? A bird reaches market in weeks, so little feed goes to upkeep. A steer takes many months and keeps a huge body alive the whole time.' },
       {
         say: 'FCR turns into dollars when you add the price of feed. Cost of gain is the money spent on feed for each pound the animal gains.',
         board: {
@@ -497,8 +497,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Flock A needs 1.7 lb of feed per lb of gain. Flock B needs 2.0 lb. At the same feed price, which is cheaper to raise?',
-          replies: ['Flock A', 'Flock B', 'Both are the same', 'It depends on the breed'],
-          right: 0,
+          replies: ['Flock B', 'Both are the same', 'It depends on the breed', 'Flock A'],
+          right: 3,
           why: 'A lower FCR uses less feed for each pound of gain. At the same feed price, Flock A has the lower feed cost.',
         },
       },
@@ -571,6 +571,7 @@ export const LESSONS = [
       { say: 'Step 2 comes from tables. The National Academies publish requirements for beef cattle, dairy cattle, pigs and poultry, based on research.' },
       { say: 'A growing steer, a pregnant cow and a milking cow are three different animals at three different needs. The stage matters as much as the species.' },
       { say: 'Step 3 comes from a feed analysis. For hay, send a sample to a lab. For grain and supplements, use the tag. Never judge hay by its look alone.' },
+      { say: 'Energy is balanced the same way, in a unit called TDN. Today we practice with protein, because the arithmetic is the same and quick to do on paper.' },
       {
         say: 'Start with the forage. Fill her dry matter intake with hay or pasture first, since it is cheapest and the rumen needs it. Then see what is short.',
         board: {
@@ -602,8 +603,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'The table says a cow needs 11% crude protein. Her ration tests at 8%. What is the best move?',
-          replies: ['Add a protein supplement', 'Add more of the same hay', 'Cut her water', 'Do nothing; 8% is enough'],
-          right: 0,
+          replies: ['Add more of the same hay', 'Cut her water', 'Do nothing; 8% is enough', 'Add a protein supplement'],
+          right: 3,
           why: 'She is below her protein need, so the fix is a feed richer in protein, such as a supplement or a legume hay. More of the same hay keeps her short.',
         },
       },
@@ -625,8 +626,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'You mix corn (9% protein) and soybean meal (44%). To raise the protein of the mix, what should you do?',
-          replies: ['Use a bigger share of soybean meal', 'Use a bigger share of corn', 'Add more of both equally', 'Add only salt'],
-          right: 0,
+          replies: ['Use a bigger share of corn', 'Add more of both equally', 'Add only salt', 'Use a bigger share of soybean meal'],
+          right: 3,
           why: 'The soybean meal carries the protein. The more of it in the mix, the higher the protein; the Pearson square gives the exact share for any target.',
         },
       },
@@ -669,8 +670,8 @@ export const LESSONS = [
             {
               do: 'Look at what is missing',
               ask: 'Corn and soybean meal hit the protein target. What else must go into the feed?',
-              replies: ['Calcium, phosphorus, salt, vitamins and trace minerals', 'Nothing; protein is all a pig needs', 'More water in the mix'],
-              right: 0,
+              replies: ['Nothing; protein is all a pig needs', 'More water in the mix', 'Calcium, phosphorus, salt, vitamins and trace minerals'],
+              right: 2,
               why: 'Protein is only one nutrient. Corn and soybean meal are short in calcium, salt and trace minerals, so a mineral and vitamin premix is added.',
             },
           ],
@@ -678,7 +679,7 @@ export const LESSONS = [
           after: 'That sheet is a real ration. Protein, energy, minerals, then cost: the order never changes.',
         },
       },
-      { say: 'Do not forget minerals. Grain is high in phosphorus and low in calcium, so a grain-heavy ration usually needs added limestone for calcium.' },
+      { say: 'Do not forget minerals. Grain has far more phosphorus than calcium, so a grain-heavy ration usually needs added limestone for calcium.' },
       { say: 'Cost is the last step. Among rations that meet needs, pick the cheapest. Never cut a nutrient to save money; the animal pays for it later.' },
       { say: 'Last, look at the animal. Tables are averages. Her body condition, her coat, her manure and her milk tell you whether the ration is truly working.' },
       {

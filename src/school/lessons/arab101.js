@@ -39,7 +39,7 @@ export const LESSONS = [
         },
       },
       { say: 'The Arabic taught in every school, and used in the news and in books, is called Modern Standard Arabic. That is the Arabic of this class.' },
-      { say: 'Arabic is spoken from Morocco to Iraq, and everywhere in that world the first words are the same. Learn the greeting and you can open any conversation.' },
+      { say: 'Arabic is spoken from Morocco to Iraq, and across that world the first words are the same. Learn the greeting and you can open any conversation.' },
       {
         say: 'The greeting means “peace be upon you.” You say it to one person or to many, and it is answered by turning it around.',
         board: {
@@ -156,7 +156,7 @@ export const LESSONS = [
       { phrase: { text: 'مَعَ السَّلَامَة', say: 'maʿa s-salāma · MA-a s-sa-LAA-ma', means: 'Goodbye (with peace)' } },
       { speak: { text: 'شُكْرًا', say: 'shukran · SHOOK-ran', means: 'Thank you' } },
       { translate: { ask: 'Say “thank you” in Arabic (letters or romanization).', accept: ['شكرا', 'شُكْرًا', 'shukran'], hint: 'shuk…' } },
-      { translate: { ask: 'Say “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مَعَ السَّلَامَة', 'maʿa salama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'ma… salāma' } },
+      { translate: { ask: 'Say “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مَعَ السَّلَامَة', 'maʿa salama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'it starts with ma…' } },
       {
         listen: {
           text: 'مَسَاءُ الخَيْر',
@@ -293,8 +293,9 @@ export const LESSONS = [
           after: 'The dots do the work. In a real word, a missing dot changes the word, so draw them every time.',
         },
       },
+      { say: 'One habit from the calligraphers: draw the body of the letters first and add the dots last. Dots are the finishing touch, and the easiest to forget.' },
       {
-        say: 'Two small families now. د and ذ share one shape, a little corner; ذ has a dot above. ر and ز share a little hook that dips below the line; ز has a dot.',
+        say: 'Two small families now. د and ذ share a little corner, and ذ has a dot above. ر and ز share a hook that dips below the line, and ز has a dot.',
         board: {
           title: 'Families 3 and 4',
           lines: [
@@ -308,6 +309,7 @@ export const LESSONS = [
       { phrase: { text: 'د   ذ   ر   ز', say: 'dāl  dhāl  rā’  zāy · daal, dhaal, raa, zaay', means: 'd, th (this), r, z' } },
       { say: 'The r is a quick tap of the tongue behind the teeth, like the middle of “butter” said fast in American English. Not the English r.' },
       { speak: { text: 'د   ذ   ر   ز', say: 'dāl  dhāl  rā’  zāy · daal, dhaal, raa, zaay', means: 'd, th (this), r, z' } },
+      { say: 'Say the names, too, not only the sounds: bā’, tā’, thā’, jīm, ḥā’, khā’. Arab children learn them in this order, almost like a song.' },
       { say: 'And ا, alif, is the first letter. It is not a consonant: it is a long ā. Put it between letters and you can already read words.' },
       {
         say: 'Spell it out, right to left, and you can read these words. I give each letter apart; real handwriting joins them, which is the next class.',
@@ -436,6 +438,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'These heavy letters give Arabic its deep sound. Do not worry about perfect. People will understand you and be glad you tried.' },
       { phrase: { text: 'ص   ض   ط   ظ', say: 'ṣād  ḍād  ṭā’  ẓā’ · saad, daad, taa, thaa (all deep)', means: 'the four heavy letters' } },
       { say: 'Try it: say “sad,” then say it with your tongue pulled back, as if there were a hot potato in your mouth. That is ص. Hear how the a goes dark.' },
       { speak: { text: 'ص   ض   ط   ظ', say: 'ṣād  ḍād  ṭā’  ẓā’ · saad, daad, taa, thaa', means: 'heavy s, d, t, th' } },
@@ -482,7 +485,7 @@ export const LESSONS = [
       { phrase: { text: 'ع   غ   ق   ء', say: 'ʿayn  ghayn  qāf  hamza · ayn, ghayn, qaaf, hamza', means: 'ʿayn, ghayn, qāf, hamza' } },
       { say: 'The 29th sign is ء, the hamza: the catch in the middle of “uh-oh.” It is not counted among the 28 letters, but it is on every page.' },
       { speak: { text: 'ع   غ   ق', say: 'ʿayn  ghayn  qāf · ayn, ghayn, qaaf', means: 'ʿayn, ghayn, qāf' } },
-      { say: 'A word about dialects. ق is “q” in the standard, but in Cairo and Beirut it is often only the catch of ء, and in the Gulf it can sound like g. Learn the standard first.' },
+      { say: 'A note on dialects: ق is “q” in the standard, but often a throat catch in Cairo and Beirut, and a g in parts of the Gulf. Learn the standard first.' },
       {
         check: {
           ask: 'Which pair is the difference between “dog” and “heart” in Arabic?',
@@ -586,13 +589,14 @@ export const LESSONS = [
         },
       },
       { say: 'Hold a long vowel for two beats and a short one for one. The length matters: it can change a word’s meaning.' },
+      { say: 'Say the three out loud: ā, ū, ī. Hold each for two beats, like a held note in a song. Then a short “a, u, i” for one beat.' },
       { phrase: { text: 'كِتَاب', say: 'kitāb · ki-TAAB', means: 'book' } },
       { phrase: { text: 'نُور', say: 'nūr · NOOR', means: 'light' } },
       { phrase: { text: 'فِيل', say: 'fīl · FEEL', means: 'elephant' } },
       { speak: { text: 'كِتَاب', say: 'kitāb · ki-TAAB', means: 'book' } },
       { speak: { text: 'سُوق', say: 'sūq · SOOQ', means: 'market' } },
       {
-        say: 'Short vowels are not letters. They are small marks above or below, and ordinary Arabic leaves them out. The next class teaches them. The long vowels are always written.',
+        say: 'Short vowels are small marks, not letters, and ordinary Arabic leaves them out. The next class teaches them. Long vowels are always written.',
         board: {
           title: 'Not every letter joins',
           lines: [
@@ -603,6 +607,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The alif can also carry the hamza, the catch in the throat, as in أَنَا (anā), “I.” That little ء on top is the “uh” at the front of the word.' },
       { say: 'Those six: ا د ذ ر ز و. Remember them: you met five already, and و is the sixth. That is why a word sometimes breaks into pieces on the page.' },
       {
         check: {
@@ -624,6 +629,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The ending -ī means “my.” The same slot also holds “your”: -ka to a man, -ki to a woman. You have already heard it in ḥāluka and ḥāluki.' },
       { phrase: { text: 'اِسْمِي سَام', say: 'ismī Sām · IS-mee SAAM', means: 'My name is Sam' } },
       { phrase: { text: 'مَا اسْمُكَ؟', say: 'mā ismuka? · maa IS-moo-ka', means: 'What is your name? (to a man)' } },
       { speak: { text: 'اِسْمِي سَام', say: 'ismī Sām · IS-mee SAAM', means: 'My name is Sam' } },
@@ -656,6 +662,7 @@ export const LESSONS = [
           after: 'An introduction is the most useful thing in any language. You can now do one in Arabic.',
         },
       },
+      { say: 'In the Arab world a guest is welcomed warmly and often offered tea or coffee. Accepting, or refusing politely with شكرًا, is part of the greeting.' },
       {
         say: 'Spell a name. “Sam” has a long a, so it is س + ا + م: سَام. “Tom” is تُوم, with و for the oo. “Dina” is دِينَا.',
         board: {
@@ -668,7 +675,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'English names are spelled by ear. Write the sounds you hear, with ا و ي where a vowel is long. Two people may spell one name differently, and that is fine.' },
+      { say: 'English names are spelled by ear. Write the sounds you hear, with ا و ي where a vowel is long. Two people may spell one name differently.' },
       { translate: { ask: 'Write in Arabic or romanization: “My name is Sam.”', accept: ['اسمي سام', 'اِسْمِي سَام', 'ismi sam', 'ismee sam', 'ismi saam', 'ismee saam'], hint: 'ism… and then your name' } },
       { translate: { ask: 'Write in Arabic or romanization: “What is your name?” (to a man)', accept: ['ما اسمك', 'مَا اسْمُكَ', 'ma ismuka', 'maa ismuka', 'ma ismak', 'maa ismak'], hint: 'mā ism…' } },
       {
@@ -744,8 +751,8 @@ export const EXAM = [
   },
   {
     ask: 'Someone greets you with صَبَاحُ الخَيْر in the morning. Which is the traditional reply?',
-    replies: ['مَسَاءُ النُّور', 'صَبَاحُ النُّور', 'مَسَاءُ الخَيْر', 'شُكْرًا جَزِيلًا'],
-    right: 1,
+    replies: ['صَبَاحُ النُّور', 'مَسَاءُ النُّور', 'مَسَاءُ الخَيْر', 'شُكْرًا جَزِيلًا'],
+    right: 0,
     why: 'Morning of goodness is answered with morning of light, ṣabāḥ an-nūr. The evening pair belongs to the evening.',
   },
   {
@@ -762,8 +769,8 @@ export const EXAM = [
   },
   {
     ask: 'Which letters are the three long vowels of Arabic, ā, ū and ī?',
-    replies: ['ب ت ث', 'ا و ي', 'ك ل م', 'س ش ص'],
-    right: 1,
+    replies: ['ا و ي', 'ب ت ث', 'ك ل م', 'س ش ص'],
+    right: 0,
     why: 'ا is ā, و is ū and ي is ī. They are letters, so the length of a vowel is always written down.',
   },
   {

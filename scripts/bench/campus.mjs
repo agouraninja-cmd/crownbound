@@ -3,10 +3,11 @@
 // Needs the dev server on BENCH_PORT (default 5183): npx vite --port 5183 --strictPort
 //   extra words: hour=21 (the sky's hour), t=4 (seconds of water running); views also view:east … (the look-outs)
 import puppeteer from 'puppeteer-core';
-const ALL = ['air', 'airtop', 'airsouth', 'airwest', 'airnorth', 'gate', 'grandstair', 'landing', 'signgate', 'signlanding', 'signcs', 'signen', 'signfork', 'signhall', 'avenue', 'lawn', 'lawnwest', 'scriptorium', 'scriptoriumair', 'hall', 'hallnorth', 'trailhead', 'trail1', 'trail2', 'trail3', 'trail4', 'trailmid', 'fork', 'descent', 'glade', 'falls', 'fallstop', 'fallslip', 'pond', 'ledge', 'grotto', 'door', 'stream', 'westfall', 'commerce', 'studies', 'greenhouse', 'observatory', 'knob', 'belvedere', 'roof', 'platform', 'view:east', 'view:belvedere', 'view:falls', 'view:gate', 'view:west', 'view:observatory', 'view:commerce', 'view:greenhouse'];
+const ALL = ['air', 'airtop', 'airsouth', 'airwest', 'airnorth', 'gate', 'grandstair', 'landing', 'signgate', 'signlanding', 'signcs', 'signen', 'signfork', 'signhall', 'avenue', 'lawn', 'lawnwest', 'scriptorium', 'scriptoriumair', 'hall', 'hallnorth', 'trailhead', 'trail1', 'trail2', 'trail3', 'trail4', 'trailmid', 'fork', 'descent', 'glade', 'falls', 'fallstop', 'fallslip', 'pond', 'ledge', 'grotto', 'door', 'stream', 'westfall', 'west', 'agora', 'herald', 'alembic', 'glasshouse', 'greenhouse', 'atheneum', 'dock', 'bridgewest', 'bridgeeast', 'theater', 'seminar', 'observatory', 'knob', 'belvedere', 'roof', 'platform', 'view:east', 'view:belvedere', 'view:falls', 'view:gate', 'view:west', 'view:observatory', 'view:commerce', 'view:greenhouse'];
 const views = process.argv.slice(2).filter((a) => !a.includes('=')).length ? process.argv.slice(2).filter((a) => !a.includes('=')) : ALL;
 const extra = process.argv.slice(2).filter((a) => a.includes('='));
 const port = process.env.BENCH_PORT || 5183;
+const out = process.env.BENCH_OUT || 'scripts/bench';
 const browser = await puppeteer.launch({
   executablePath: process.env.SMOKE_BROWSER || '/opt/pw-browsers/chromium',
   headless: true,
@@ -28,7 +29,7 @@ for (const view of views) {
   await new Promise((r) => setTimeout(r, 300));
   const report = await page.evaluate(() => window.__bench);
   const tag = extra.find((e) => e.startsWith('hour=')) ? `-h${extra.find((e) => e.startsWith('hour=')).slice(5)}` : '';
-  await page.screenshot({ path: `scripts/bench/campus-${view.replace(':', '-')}${tag}.png` });
+  await page.screenshot({ path: `${out}/campus-${view.replace(':', '-')}${tag}.png` });
   console.log(JSON.stringify({ ...report, errors }));
   if (errors.length) bad++;
   await page.close();

@@ -41,7 +41,7 @@ const camera = new THREE.PerspectiveCamera(55, W / H, 0.1, 1600);
 
 // views: [eye x, y, z, look x, y, z, where the man stands {x, z, y?, facing}]
 const C = campus.classrooms;
-const seat = C.wren.seats[2];
+const seat = C.tambunan.seats[2];
 const P = campus.places;
 const at = (p) => ({ ...p });
 const T = campus.trail;
@@ -100,11 +100,21 @@ const VIEWS = {
   stream: [-35.5, 3.0, -21.0, -52, -0.6, -26, at(P.stream)],
   westfall: [-51, 5, -37, -66, -14, -22, null],
   westfallbelow: [-92, -40, -6, -62, -18, -25, null],
-  commerce: [-36, 4, 44, -50, -3, 30, at(P.commerce)],
-  studies: [-4, 4, 18, -28, -3, 30, at(P.studies)],
+  // Highstrand Commons: the new halls, the dock and the bridges
+  west: [-4, 3, 40, -40, -2, 32, at(P.west)],
+  agora: [-22, 2.5, 52, -36, 1, 30, at(P.agora)],
+  herald: [-41.9, 2.0, 35, -50, 0.5, 22, at(P.herald)],
+  alembic: [3, 2.5, 46, 22, 0, 38, at(P.alembic)],
+  glasshouse: [17, 2.5, 64, 27, -1.5, 53, at(P.glasshouse)],
   greenhouse: [4, 3, 24, 24, -3, 38, at(P.greenhouse)],
+  atheneum: [44, 13, -17, 51, 10, -40, at(P.atheneum)],
   observatory: [45.5, 6.5, -22.5, 38, 5, -33, { x: 39, z: -24, y: 2.3, facing: Math.PI }],
   knob: [39, 13.5, -29, 39, 8, -44, at(P.observatory)],
+  dock: [27, 3, 72, 43, -2, 63, at(P.dock)],
+  bridgewest: [-52, 6, 20, -95, 1, 8, { x: -66, z: 9, y: 3, facing: -Math.PI / 2 }],
+  bridgeeast: [52, 5, 10, 95, -1, -1, { x: 66, z: -1, y: 0, facing: Math.PI / 2 }],
+  theater: [-6, 3, 60, -32, -4, 50, at(P.theater)],
+  seminar: [36.6, 6.4, 35.6, 43, 5.4, 28, at(P.seminar)],
   bridge: [26, 2.6, 22, 40, 4.6, 20, { x: 30, z: 20.5, facing: Math.PI / 2 }],
   bridgetop: [40, 6.2, 16, 40, 5, 27, { x: 40, z: 19, y: 4.3, facing: 0 }],
   belvedere: [22, 9, 50, 40, 6, 31, { x: 33, z: 37, facing: 2.5 }],
@@ -126,6 +136,7 @@ const VIEWS = {
   library: [-20, 2.6, -49.6, -20, 3.2, -62, { x: -20, z: -51, y: 0.6, facing: Math.PI }],
 };
 let v = VIEWS[view];
+let eyeFloor = 0; // the floor the camera stands over (what the halls read to draw their rooms)
 window.__views = Object.keys(VIEWS);
 if (!v && view.startsWith('view:')) {
   const s = campus.spots.find((p) => p.id === view);
@@ -141,6 +152,21 @@ if (!v && view.startsWith('view:')) {
     v = [ex, ey, ez, ex + dx * 100, ey - Math.tan(p) * 100, ez + dz * 100, null];
   }
 }
+if (!v && view.startsWith('room:')) {
+  // a classroom from its back corner, looking at the professor
+  const c = C[view.slice(5)];
+  if (c?.box && c.teacher) {
+    const b = c.box;
+    const t = c.teacher;
+    const cx = (b.minX + b.maxX) / 2;
+    const cz = (b.minZ + b.maxZ) / 2;
+    const clampTo = (a, lo, hi) => Math.min(hi - 0.7, Math.max(lo + 0.7, a));
+    const ex = clampTo(cx + (cx - t.x) * 0.55, b.minX, b.maxX);
+    const ez = clampTo(cz + (cz - t.z) * 0.55, b.minZ, b.maxZ);
+    v = [ex, b.minY + 2.5, ez, t.x, (t.y ?? b.minY) + 0.9, t.z, null];
+    eyeFloor = b.minY;
+  }
+}
 v ??= VIEWS.gate;
 camera.position.set(v[0], v[1], v[2]);
 camera.lookAt(v[3], v[4], v[5]);
@@ -152,14 +178,21 @@ if (v[6]) {
   scene.add(man.group);
 }
 // the board in the Lantern Room written, to see the chalk
-C.wren.board.write({ title: 'Variables', lines: ['A variable is a named box for a value', 'let can change · const cannot', 'Name things for what they mean'], code: 'let price = 2400000;\nconst sqft = 16000;\nconsole.log(price / sqft); // 150' }, { atOnce: true });
-const playerPos = new THREE.Vector3(v[6]?.x ?? v[0], v[6]?.y ?? 0, v[6]?.z ?? v[2]);
+C.tambunan.board.write({ title: 'Variables', lines: ['A variable is a named box for a value', 'let can change · const cannot', 'Name things for what they mean'], code: 'let price = 2400000;\nconst sqft = 16000;\nconsole.log(price / sqft); // 150' }, { atOnce: true });
+const playerPos = new THREE.Vector3(v[6]?.x ?? v[0], v[6]?.y ?? eyeFloor, v[6]?.z ?? v[2]);
 for (let i = 0, n = Math.round(run / 0.05); i < n; i++) campus.update(0.05, playerPos, camera);
 for (const t of Object.values(campus.teachers)) t.update(0.016, {});
 campus.counselor.update(0.016, {});
 renderer.render(scene, camera);
 renderer.render(scene, camera);
-const info = renderer.info.render;
-const outside = campus.spots.filter((s) => Math.hypot(s.x - campus.bound.x, s.z - campus.bound.z) > campus.bound.r);
-window.__bench = { view, calls: info.calls, triangles: info.triangles, colliders: campus.colliders.length, spots: campus.spots.length, spotsOutside: outside.map((s) => s.id) };
+const info = { ...renderer.info.render };
+// the main pass alone: the shadow map kept as it is, the scene drawn once more
+renderer.shadowMap.autoUpdate = false;
+renderer.render(scene, camera);
+const main = { ...renderer.info.render };
+renderer.shadowMap.autoUpdate = true;
+const outside = campus.spots.filter((s) => (campus.bound.clamp ? campus.bound.clamp({ x: s.x, z: s.z }) : Math.hypot(s.x - campus.bound.x, s.z - campus.bound.z) > campus.bound.r));
+let lights = 0;
+scene.traverse((o) => { if (o.isPointLight && o.visible && o.intensity > 0) lights++; });
+window.__bench = { view, calls: info.calls, triangles: info.triangles, mainCalls: main.calls, mainTriangles: main.triangles, colliders: campus.colliders.length, spots: campus.spots.length, pointLights: lights, spotsOutside: outside.map((s) => s.id) };
 document.getElementById('tag').textContent = `${view}  calls ${info.calls}  tris ${info.triangles}`;

@@ -34,7 +34,7 @@ export const LESSONS = [
       },
       { say: 'Here is a word that sounds frightening: pericarditis. You have never seen it. Watch how little it takes to read it.' },
       {
-        say: 'Three pieces. Peri means around. Card is the root, the heart. And itis, at the end, means inflammation.',
+        say: 'Three pieces. Peri means around. Card is the root, the heart (also written cardi/o). And itis, at the end, means inflammation.',
         board: {
           title: 'pericarditis',
           lines: [
@@ -56,7 +56,7 @@ export const LESSONS = [
             'Roots: cardi heart · gastr stomach · hepat liver · nephr kidney',
             'Roots: neur nerve · oste bone · derm skin · pulmon lung',
             'Suffixes: -itis inflamed · -ectomy removal · -megaly enlarged',
-            'Suffixes: -algia pain · -emia blood condition · -scopy looking',
+            'Suffixes: -algia pain · -emia blood · -scopy view · -logy study',
             'Prefixes: hyper- over · hypo- under · tachy- fast · brady- slow',
           ],
         },
@@ -64,8 +64,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Gastritis. Using the parts, what does it mean?',
-          replies: ['Removal of the stomach', 'Inflammation of the stomach', 'Pain in the liver', 'Enlargement of the stomach'],
-          right: 1,
+          replies: ['Removal of the stomach', 'Pain in the liver', 'Inflammation of the stomach', 'Enlargement of the stomach'],
+          right: 2,
           why: 'Gastr is stomach and -itis is inflammation. Removal would be -ectomy, pain -algia, and enlargement -megaly.',
         },
       },
@@ -82,15 +82,15 @@ export const LESSONS = [
             {
               do: 'Read the second card: tachy / card / ia',
               ask: 'Tachycardia. What is it?',
-              replies: ['A slow heartbeat', 'A fast heartbeat', 'Inflammation of the heart'],
-              right: 1,
+              replies: ['A fast heartbeat', 'A slow heartbeat', 'Inflammation of the heart'],
+              right: 0,
               why: 'Tachy- is fast, card is heart, and -ia marks a condition. Brady- would be slow: bradycardia.',
             },
             {
               do: 'Read the third card: nephr / o / megaly',
               ask: 'Nephromegaly. What is it?',
-              replies: ['Removal of a kidney', 'An enlarged kidney', 'Pain in the kidney'],
-              right: 1,
+              replies: ['Removal of a kidney', 'Pain in the kidney', 'An enlarged kidney'],
+              right: 2,
               why: 'Nephr is kidney and -megaly is enlargement. The o between them is the combining vowel, which we meet next.',
             },
             {
@@ -110,12 +110,12 @@ export const LESSONS = [
             'Keep the o before a suffix that starts with a CONSONANT',
             'cardi/o + megaly → cardiomegaly',
             'Drop the o before a suffix that starts with a VOWEL',
-            'cardi/o + itis → carditis',
+            'gastr/o + itis → gastritis',
             'Between two roots the o stays: gastr/o/enter/itis',
           ],
         },
       },
-      { say: 'The rule is about sound. Cardio-itis would put two vowels in a row, so the o drops. Cardio-megaly has a consonant next, so it stays.' },
+      { say: 'The rule is about sound. Gastro-itis would put two vowels in a row, so the o drops. Cardio-megaly has a consonant next, so it stays.' },
       {
         check: {
           ask: 'You join the root arthr (joint) and the suffix -scopy (looking inside with a scope). Which is the correct term?',
@@ -149,7 +149,7 @@ export const LESSONS = [
     recap: [
       'A term is built from a root (the body part), a suffix (what is happening to it) and sometimes a prefix.',
       'Read from the end first: suffix, prefix, then root. Pericarditis is inflammation around the heart.',
-      'The combining vowel, usually o, stays before a consonant (cardiomegaly) and drops before a vowel (carditis).',
+      'The combining vowel, usually o, stays before a consonant (cardiomegaly) and drops before a vowel (gastritis).',
     ],
     words: [
       { term: 'root', means: 'the core of a term, usually naming a body part' },
@@ -163,7 +163,7 @@ export const LESSONS = [
     homework: {
       deed: 'Take apart ten medical terms from a real source and write their meanings',
       how: 'Open a real discharge summary example, a health news story, or your own old after-visit summary. Pick ten terms. For each, write prefix, root, suffix and meaning, then check it in a medical dictionary. Keep the list.',
-      link: 'https://medlineplus.gov/medlineplus-medical-dictionary.html',
+      link: 'https://medlineplus.gov/medwords/medicalwords.html',
     },
   },
 
@@ -235,15 +235,15 @@ export const LESSONS = [
             {
               do: 'Lift out the large organ under the right ribs',
               ask: 'Its tag reads hepat/o. What is it?',
-              replies: ['The liver', 'The stomach', 'The kidney'],
-              right: 0,
+              replies: ['The stomach', 'The liver', 'The kidney'],
+              right: 1,
               why: 'Hepat/o is liver. The big organ under the right lower ribs is the liver, so hepatomegaly means it is enlarged.',
             },
             {
               do: 'Point to the J-shaped sac under the left ribs',
               ask: 'The tag reads gastr/o. Which term fits an operation to remove it?',
-              replies: ['Gastrectomy', 'Gastritis', 'Gastroscopy'],
-              right: 0,
+              replies: ['Gastritis', 'Gastroscopy', 'Gastrectomy'],
+              right: 2,
               why: 'Gastr is stomach, and -ectomy is removal. Gastritis is inflammation, and gastroscopy is looking inside with a scope.',
             },
             {
@@ -281,8 +281,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A patient has dyspnea. Which system is involved, and what is happening?',
-          replies: ['Urinary: painful urination', 'Respiratory: hard or labored breathing', 'Digestive: difficulty swallowing', 'Nervous: loss of feeling'],
-          right: 1,
+          replies: ['Urinary: painful urination', 'Digestive: difficulty swallowing', 'Nervous: loss of feeling', 'Respiratory: hard or labored breathing'],
+          right: 3,
           why: 'Dys- is difficult and -pnea is breathing. Difficult swallowing would be dysphagia, a different root (phag/o: eat or swallow).',
         },
       },
@@ -409,8 +409,8 @@ export const LESSONS = [
             {
               do: 'Read the plan: metoprolol 25 mg PO BID',
               ask: 'How often is this medicine given, and how?',
-              replies: ['Twice a day, by mouth', 'Once a day, into a vein', 'Three times a day, by mouth'],
-              right: 0,
+              replies: ['Once a day, into a vein', 'Twice a day, by mouth', 'Three times a day, by mouth'],
+              right: 1,
               why: 'PO is by mouth and BID is twice a day. If you are not sure of an abbreviation, you look it up. You never guess.',
             },
             {
@@ -440,12 +440,12 @@ export const LESSONS = [
         },
       },
       { say: 'The list also bans Q.O.D. for every other day, and MS, MSO4 and MgSO4, because morphine sulfate and magnesium sulfate get swapped. Spell out the drug.' },
-      { say: 'The Joint Commission requires hospitals it accredits to follow this list for handwritten and typed orders. Many others follow it by habit.' },
-      { say: 'Why the zeros? A trailing zero invites a tenfold overdose if the decimal is missed. A missing leading zero invites the same mistake the other way.' },
+      { say: 'The Joint Commission requires the hospitals it accredits to follow this list in orders and medication records. Many others follow it by habit.' },
+      { say: 'Why the zeros? A trailing zero invites a tenfold overdose if the decimal is missed. A missing leading zero does too: .5 mg misread as 5 mg.' },
       {
         check: {
           ask: 'Which of these is the SAFE way to write the order?',
-          replies: ['Insulin 10 U with breakfast', 'Warfarin 5.0 mg by mouth daily', 'Lasix 20 mg by mouth daily', 'Digoxin .25 mg by mouth daily'],
+          replies: ['Insulin 10 U with breakfast', 'Warfarin 5.0 mg by mouth daily', 'Furosemide 20 mg by mouth daily', 'Digoxin .25 mg by mouth daily'],
           right: 2,
           why: 'It has no U, no trailing zero, no missing leading zero and “daily” spelled out. The others break the list: U for unit, 5.0, and .25 without a leading zero.',
         },
@@ -453,8 +453,9 @@ export const LESSONS = [
       {
         solve: {
           title: 'Fix the dose',
-          prompt: 'An order says “warfarin .5 mg.” Rewrite the dose the safe way. Type the number of milligrams as the safe form would show it.',
-          answer: 0.5,
+          prompt: 'An order says “lorazepam .5 mg.” Rewrite the dose the safe way. Type the number of milligrams as the safe form would show it.',
+          answer: '0.5',
+          accept: ['0.5mg'],
           unit: 'mg',
           hints: ['The problem is the missing zero in front of the point.', 'A leading zero goes before the decimal point.', 'The safe form is 0.5.'],
           solution: 'A decimal alone can be missed and read as 5 mg, ten times too much. Writing 0.5 mg, with the leading zero, makes the decimal point hard to overlook.',
@@ -469,7 +470,7 @@ export const LESSONS = [
           starter: 'Pt c/o SOB x 2 d. Give 5.0 mg Rx PO BID.',
           tests: [
             { name: 'Spells out shortness of breath', uses: 'shortness of breath', flags: 'i' },
-            { name: 'Spells out twice a day', uses: 'twice (a|per) day|two times (a|per) day', flags: 'i' },
+            { name: 'Spells out twice a day', uses: 'twice (a|per|each) day|twice daily|two times (a|per|each) day|two times daily|2 times (a|per|each) day|every 12 hours', flags: 'i' },
             { name: 'Spells out by mouth', uses: 'by mouth|orally', flags: 'i' },
             { name: 'No trailing zero on the dose', lacks: '5\\.0' },
             { name: 'Gives the dose', uses: '5 mg|five milligrams', flags: 'i' },
@@ -508,7 +509,7 @@ export const LESSONS = [
     homework: {
       deed: 'Decode a sample chart and rewrite it in full words',
       how: 'Find a sample nursing or progress note online (search “sample SOAP note”). Rewrite it in full words, spell out every abbreviation, and circle any that are on the Do Not Use list. Look up two you do not know.',
-      link: 'https://www.jointcommission.org/resources/patient-safety-topics/patient-safety/',
+      link: 'https://www.jointcommission.org/resources/news-and-multimedia/fact-sheets/facts-about-do-not-use-list',
     },
   },
 
@@ -688,7 +689,7 @@ export const LESSONS = [
     homework: {
       deed: 'Make a sound-alike flashcard set of ten pairs',
       how: 'Write ten pairs of look-alike or sound-alike terms on cards, one side each, with a meaning and a memory trick. Include ileum/ilium and ureter/urethra. Quiz yourself or a friend for ten minutes.',
-      link: 'https://www.ismp.org/recommendations/tall-man-letters-list',
+      link: 'https://www.fda.gov/drugs/medication-errors-related-cder-regulated-drug-products/fda-name-differentiation-project',
     },
   },
 ];
@@ -701,8 +702,8 @@ export const EXAM = [
     why: 'Nephr is kidney, and -ectomy is surgical removal. Inflammation would be nephritis, pain nephralgia and enlargement nephromegaly.',
   },
   {
-    ask: 'You join the root cardi/o and the suffix -itis. What happens to the combining vowel?',
-    replies: ['It drops because -itis begins with a vowel: carditis', 'It stays: cardioitis', 'It becomes an a: cardiaitis', 'It moves to the front'],
+    ask: 'You join the root gastr/o and the suffix -itis. What happens to the combining vowel?',
+    replies: ['It drops because -itis begins with a vowel: gastritis', 'It stays: gastroitis', 'It becomes an a: gastraitis', 'It moves to the front'],
     right: 0,
     why: 'The combining vowel drops before a suffix beginning with a vowel. It stays before a suffix beginning with a consonant, as in cardiomegaly.',
   },
@@ -744,7 +745,7 @@ export const EXAM = [
   },
   {
     ask: 'The plural of “vertebra” in a medical record is which of these?',
-    replies: ['Vertebras only', 'Vertebrai', 'Vertebra', 'Vertebrae'],
+    replies: ['Vertebrums', 'Vertebrai', 'Vertebra', 'Vertebrae'],
     right: 3,
     why: 'Nouns ending in -a often change to -ae in the plural: vertebra, vertebrae.',
   },

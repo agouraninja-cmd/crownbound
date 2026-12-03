@@ -669,7 +669,8 @@ function robotics(R, rng, P) {
   const top = benchTop(rb, { h: 0.8, color: 0x3a3d42, top: 0x5a5f66 });
   for (const [x, z] of [[-0.7, -0.36], [0.7, -0.36], [-0.7, 0.36], [0.7, 0.36]]) add(rb, box(0.04, 1.4, 0.04), YELLOW, { x, y: top + 0.7, z });
   for (const z of [-0.36, 0.36]) add(rb, box(1.44, 0.04, 0.04), YELLOW, { y: top + 1.4, z });
-  add(rb, box(1.4, 1.36, 0.01), 0xd8d0a0, { y: top + 0.7, z: -0.37, shadow: false });
+  add(rb, box(1.4, 0.3, 0.01), YELLOW, { y: top + 0.15, z: -0.37, shadow: false });
+  for (let k = 1; k < 5; k++) add(rb, box(1.4, 0.015, 0.015), IRON, { y: top + 0.3 + k * 0.22, z: -0.37, shadow: false });
   add(rb, cyl(0.14, 0.16, 0.1, 10), 0x2a2e32, { y: top + 0.05 });
   for (let k = 0; k < 3; k++) add(rb, box(0.08, 0.08, 0.08), [0xc0583a, 0x3a7ad0, 0xe0c040][k], { x: 0.35 + (k % 2) * 0.1, y: top + 0.04, z: 0.1 - k * 0.1 });
   add(rb, box(0.22, 0.12, 0.16), 0x2a2e32, { x: -0.5, y: top + 0.06, z: 0.15 }); // the teach pendant

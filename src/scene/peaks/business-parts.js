@@ -81,7 +81,7 @@ export function ledger(g, { x = 0, y = 0, z = 0, w = 0.5, d = 0.36, ry = 0, rx =
 export function coins(g, x, y, z, rng, n = 4) {
   for (let k = 0; k < n; k++) {
     const h = 0.02 + rng() * 0.07;
-    add(g, cyl(0.024, 0.024, h, 8), rng() < 0.75 ? GOLD : 0xc8c8c0, { x: x + (k % 2) * 0.06 + (rng() - 0.5) * 0.02, y: y + h / 2, z: z + Math.floor(k / 2) * 0.06 + (rng() - 0.5) * 0.02, shadow: false });
+    add(g, cyl(0.024, 0.024, h, 6), rng() < 0.75 ? GOLD : 0xc8c8c0, { x: x + (k % 2) * 0.06 + (rng() - 0.5) * 0.02, y: y + h / 2, z: z + Math.floor(k / 2) * 0.06 + (rng() - 0.5) * 0.02, shadow: false });
   }
 }
 
@@ -128,7 +128,7 @@ export function abacus(g, { w = 0.7, h = 0.45, rows = 7, x = 0, y = 0, z = 0, r 
   add(g, box(w + 0.08, 0.05, 0.08), frame, { x, y: y + 0.025, z });
   add(g, box(w + 0.08, 0.05, 0.08), frame, { x, y: y + h - 0.025, z });
   for (const s of [-1, 1]) add(g, box(0.05, h, 0.08), frame, { x: x + s * (w / 2 + 0.015), y: y + h / 2, z });
-  const bead = cyl(r, r, r * 1.5, 6);
+  const bead = box(r * 1.5, r * 1.9, r * 1.9);
   for (let i = 0; i < rows; i++) {
     const yy = y + 0.06 + ((i + 0.5) * (h - 0.12)) / rows;
     add(g, box(w, 0.008, 0.008), BRASS, { x, y: yy, z, shadow: false });
@@ -159,7 +159,10 @@ export function chair(g, { x = 0, z = 0, ry = 0, color = OAK } = {}) {
 function atStation(R, i, group, { h = 1.4, hu = 0.42, hv = 0.77 } = {}) {
   const st = R.station(i).clear();
   R.add(group, st.table.u, st.table.v, 0, 'board');
-  R.solid(st.table.u, st.table.v, { hu, hv }, h);
+  // stations 1 and 2 stand by the far wall: their collider runs on to the wall, so no gap is left to squeeze into
+  const u0 = st.table.u - hu;
+  const u1 = st.table.u > R.W / 2 ? R.W : st.table.u + hu;
+  R.solid((u0 + u1) / 2, st.table.v, { hu: (u1 - u0) / 2, hv }, h);
   return st;
 }
 function onDemo(R, group) {
@@ -307,7 +310,6 @@ function counting(R, rng, P) {
   // brass and oak: a cabinet of the year's ledgers by the board wall's corner, and two students at their sums
   R.put(PR.shelf({ w: 1.2, h: 1.9, with: 'books', color: OAK, rng }), 6.6, 9.4, { turn: 'front' });
   student(R, P, 3, { woman: true, chore: null });
-  student(R, P, 4, { woman: false });
 }
 
 // ======================================================================================
@@ -389,7 +391,6 @@ function trading(R, rng, P) {
   R.add(post, 8.7, 5.5, 0, 'far');
   R.solid(8.7, 5.5, 0.86, 1.4);
   R.person('worker', 8.7, 4.25, { u: 8.7, v: 5.5 }, { woman: false, chore: 'tally', name: 'Theo', title: 'a trader at the post', lines: ['I buy when I can name the price I would pay, and I write down why before I trade. Then I read it after.', 'The hardest trade is selling a loser. Pride wants to wait for it to come back.'] });
-  R.person('worker', 8.7, 6.75, { u: 8.7, v: 5.5 }, { woman: true, chore: 'tally' });
 
   // over the door, the long ticker band on the front wall
   const band = new THREE.Group();
@@ -637,7 +638,6 @@ function boardroom(R, rng, P) {
   for (let k = 0; k < 4; k++) add(swot, box(0.3, 0.02, 0.22), quad[k], { x: -0.16 + (k % 2) * 0.32, y: 0.92 + (k < 2 ? 0.03 : -0.03), z: k < 2 ? -0.12 : 0.12, rx: 0.25 });
   asExhibit(R, 2, swot, { hu: 0.4, hv: 0.3, h: 1.1 });
   student(R, P, 2, { woman: false });
-  student(R, P, 5, { woman: true });
 }
 
 // ======================================================================================
@@ -826,7 +826,6 @@ function workshop(R, rng, P) {
   R.add(stall2, 8.8, 5.6, 0, 'far');
   R.solid(8.8, 5.6, { hu: 0.42, hv: 0.75 }, 2.3);
   R.person('student', 8.05, 5.6, { u: 8.8, v: 5.6 }, { woman: false, chore: 'tally', name: 'Ilan', title: 'a student selling candles', lines: ['Each candle costs me a dollar ten to make and sells for four. The jars of honey are my friend’s idea. We split the stall rent.', 'I count what sold every evening. Lavender outsells everything two to one, so I make more lavender.'] });
-  R.person('visitor', 9.95, 5.0, { u: 8.8, v: 5.6 }, { woman: true, chore: 'basket' });
 
   // the exhibits: the business model canvas, the failure shelf, the first sale framed
   const canvas = new THREE.Group();
@@ -855,7 +854,6 @@ function workshop(R, rng, P) {
   add(sale, box(0.42, 0.18, 0.005), 0x8aa880, { y: 1.33, z: 0.06, rx: -0.1, shadow: false });
   add(sale, ball(0.04, 6, 4), 0x5a7a50, { y: 1.33, z: 0.065 });
   asExhibit(R, 2, sale, { hu: 0.4, hv: 0.35, h: 1.6 });
-  student(R, P, 0, { woman: true });
 }
 
 // ======================================================================================
@@ -969,7 +967,6 @@ function curveRoom(R, rng, P) {
   add(basket, box(0.05, 0.12, 0.05), 0x3a8a4a, { x: 0.14, y: 1.18, z: 0.08 });
   asExhibit(R, 2, basket, { hu: 0.4, hv: 0.35, h: 1.3 });
   student(R, P, 0, { woman: false });
-  student(R, P, 5, { woman: true });
 }
 
 // The Talent Room (human resources): the interview table, the lamp of the Hawthorne study, the pyramid of needs
@@ -1007,7 +1004,6 @@ function talentRoom(R, rng, P) {
   const tiers = [0xc8402a, 0xe07a1f, GOLD, 0x3a8a4a, 0x2a5ab0];
   for (let k = 0; k < 5; k++) add(pyr, box(0.56 - k * 0.1, 0.12, 0.46 - k * 0.08), tiers[k], { y: 0.96 + k * 0.12 });
   asExhibit(R, 1, pyr, { hu: 0.35, hv: 0.3, h: 1.6 });
-  student(R, P, 1, { woman: true });
 }
 
 // The rooms' builders, by the catalogue's lab kind (and, for the rooms with none, by their own id)

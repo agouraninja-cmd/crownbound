@@ -74,7 +74,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'ㅇ at the start of a block is silent. It holds the place, because every block needs a consonant on top. At the end it says “ng”; that comes in lesson three.' },
+      { say: 'ㅇ at the start of a block is silent. It holds the place, since every block needs a consonant on top. At the end it says “ng,” in lesson three.' },
       { say: 'Let’s read real words. Each block is one beat, and every beat is even, like Japanese or Spanish. No stressed syllables.' },
       { phrase: { text: '아이', say: 'ai · ah-ee', means: 'child' } },
       { phrase: { text: '나무', say: 'namu · nah-moo', means: 'tree' } },
@@ -123,6 +123,7 @@ export const LESSONS = [
           after: 'You just wrote Korean. Two blocks, two rules. Every other block is a variation of that.',
         },
       },
+      { say: 'One more trick. ㅅ is “s” before most vowels, but before ㅣ it softens to “sh.” So 사 is sa, and 시 is shi, like “she.”' },
       {
         check: {
           ask: 'What does 지도 say? (It means “map.”)',
@@ -205,6 +206,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Plain letters also shift a little. ㄱ at the start of a word is close to “k,” and between vowels it is a soft “g.” It is the same letter either way.' },
       { say: 'English has only the breathy and the soft kind, and you hear them as one sound. Korean treats the three as different letters, so you need your ear.' },
       {
         say: 'Breathy letters are the plain letter plus a stroke, and a puff of air. ㄱ becomes ㅋ, ㄷ becomes ㅌ, ㅂ becomes ㅍ, ㅈ becomes ㅊ.',
@@ -218,6 +220,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'ㅊ is ㅈ plus a puff, like the ch in “chair” said with energy. So 자 is soft ja and 차 is a strong cha.' },
       { phrase: { text: '커피', say: 'keopi · kuh-pee', means: 'coffee' } },
       { phrase: { text: '포도', say: 'podo · poh-doh', means: 'grapes' } },
       { phrase: { text: '치마', say: 'chima · chee-mah', means: 'skirt' } },
@@ -256,6 +259,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'These differences carry meaning. 불 is fire, 풀 is grass and 뿔 is a horn. Plain, breathy, tight: three words from one letter shape.' },
       { speak: { text: '아빠', say: 'appa · ah-ppah', means: 'dad' } },
       { speak: { text: '커피', say: 'keopi · kuh-pee', means: 'coffee' } },
       {
@@ -271,6 +275,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'ㅐ and ㅔ are spelled differently but said the same by most Seoul speakers today. The spelling comes with the word: 개 is dog and 게 is crab.' },
       { say: 'ㅢ is the odd one. At the start of a word it is “ui,” as in 의사. Don’t worry about the rarer vowel pairs; you will meet them one word at a time.' },
       { phrase: { text: '사과', say: 'sagwa · sah-gwah', means: 'apple' } },
       { speak: { text: '사과', say: 'sagwa · sah-gwah', means: 'apple' } },
@@ -301,6 +306,7 @@ export const LESSONS = [
           why: 'Podo: poh-doh, with a puff on the p. 포도 is grapes. 커피 is coffee, and 치마 is a skirt.',
         },
       },
+      { say: 'Be patient with the tight ones. Native speakers took years to hear them as clearly as you hear the difference between “b” and “p.”' },
       { pause: PAUSE },
       {
         note: {
@@ -375,10 +381,13 @@ export const LESSONS = [
         },
       },
       { say: 'The k, t and p at the end are held. Your mouth closes and stops, with no puff. Say “bap” and keep your lips shut at the end.' },
+      { say: '밥 is “rice,” and also “a meal.” Koreans often ask “Have you eaten?” as a way of asking how you are. Food is the language of care.' },
       { phrase: { text: '밥', say: 'bap · bahp (lips closed)', means: 'rice; a meal' } },
       { phrase: { text: '물', say: 'mul · mool (tongue at the roof)', means: 'water' } },
+      { say: 'Final ㄹ is the l of “full,” with the tongue touching the roof of the mouth. Between two vowels, ㄹ is a quick tap, like the tt in “butter.”' },
       { phrase: { text: '한국', say: 'hanguk · hahn-gook', means: 'Korea' } },
       { phrase: { text: '집', say: 'jip · jeep (lips closed)', means: 'house; home' } },
+      { say: 'Final ㅇ is “ng,” as in “sing.” It never starts a word, because at the start ㅇ is silent. Same shape, two jobs, and the position tells you which.' },
       {
         say: 'Now the big rule. When a block has a floor and the next block starts with silent ㅇ, the floor moves over to be the next block’s consonant.',
         board: {
@@ -432,6 +441,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A few blocks have two floors, like 닭, “chicken.” They are rare. Learn them as whole words when you meet them.' },
       { phrase: { text: '감사합니다', say: 'gamsahamnida · gahm-sah-hahm-nee-dah', means: 'Thank you' } },
       { speak: { text: '감사합니다', say: 'gamsahamnida · gahm-sah-hahm-nee-dah', means: 'Thank you' } },
       { speak: { text: '한국', say: 'hanguk · hahn-gook', means: 'Korea' } },
@@ -526,6 +536,7 @@ export const LESSONS = [
       { speak: { text: '안녕하세요', say: 'annyeonghaseyo · ahn-nyuhng-hah-seh-yoh', means: 'Hello' } },
       { say: 'Bow your head a little as you say it. The older or more senior the person, the deeper the bow. For a shopkeeper, a small nod is plenty.' },
       { say: 'Goodbye depends on who is leaving. The word means “go in peace” or “stay in peace.” Say 가세요 to the person who goes, 계세요 to the one who stays.' },
+      { say: 'Koreans say hello even to neighbors in the elevator. A quiet 안녕하세요 is how you say “I see you.” Don’t save it for people you know.' },
       { phrase: { text: '안녕히 가세요', say: 'annyeonghi gaseyo · ahn-nyuhng-hee gah-seh-yoh', means: 'Goodbye (to the one leaving)' } },
       { phrase: { text: '안녕히 계세요', say: 'annyeonghi gyeseyo · ahn-nyuhng-hee gyeh-seh-yoh', means: 'Goodbye (to the one staying)' } },
       { speak: { text: '안녕히 계세요', say: 'annyeonghi gyeseyo · ahn-nyuhng-hee gyeh-seh-yoh', means: 'Goodbye (you leave, they stay)' } },
@@ -559,9 +570,25 @@ export const LESSONS = [
         },
       },
       { say: '지훈 ends in the floor ㄴ, so it takes 이에요. And remember the floor moves over: 지훈이에요 is said ji-hu-ni-e-yo.' },
+      {
+        say: 'You can say more than a name. The same pattern gives you a job, a role or where you are from.',
+        board: {
+          title: 'More ways to say who you are',
+          lines: [
+            '학생   haksaeng   student',
+            '대학생   daehaksaeng   college student',
+            '사람   saram   person',
+            '미국 사람   miguk saram   an American',
+            '저는 미국 사람이에요   I’m American',
+          ],
+        },
+      },
       { phrase: { text: '저는 지훈이에요', say: 'jeoneun jihunieyo · juh-neun jee-hoo-nee-eh-yoh', means: 'I’m Jihoon' } },
       { speak: { text: '저는 대학생이에요', say: 'jeoneun daehaksaengieyo · juh-neun deh-hahk-saeng-ee-eh-yoh', means: 'I’m a college student' } },
       { speak: { text: '저는 민서예요', say: 'jeoneun minseoyeyo · juh-neun meen-suh-yeh-yoh', means: 'I’m Minseo' } },
+      { say: 'Meeting someone for the first time? Say 만나서 반가워요, “nice to meet you.” And to ask a name: 이름이 뭐예요? You learned 뭐 last time.' },
+      { phrase: { text: '만나서 반가워요', say: 'mannaseo bangawoyo · mahn-nah-suh bahn-gah-wuh-yoh', means: 'Nice to meet you' } },
+      { phrase: { text: '이름이 뭐예요?', say: 'ireumi mwoyeyo · ee-reu-mee mwuh-yeh-yoh', means: 'What’s your name?' } },
       {
         check: {
           ask: 'Your name is Mike, written 마이크. It ends in the vowel ㅡ. Which is right?',
@@ -591,7 +618,7 @@ export const LESSONS = [
               right: 0,
               why: 'You are arriving, so 안녕하세요, and a little nod. 가세요 is for someone leaving.',
             },
-            { do: 'Tell her your name', see: 'You say “저는 지훈이에요” as a sample. Okja beams and says “아, 지훈 씨!” She has heard your name once and keeps it.' },
+            { do: 'Tell her your name', see: 'You say your own name, as in “저는 마이크예요.” Okja beams and repeats it back to you. She has heard it once and keeps it.' },
             {
               do: 'She hands you a steaming cup',
               ask: 'The cup is warm and she smiles. What do you say?',
@@ -612,6 +639,7 @@ export const LESSONS = [
           after: '잘했어요! That is a whole Korean conversation, with nods and bows, from hello to goodbye.',
         },
       },
+      { say: 'Everything today ends in -요 or -니다. Both are polite. 이에요 is the everyday one, and you will meet 입니다 in news and formal speeches.' },
       { translate: { ask: 'Write in Korean (hangul or romanization): Hello', accept: ['안녕하세요', 'annyeonghaseyo', 'annyeonghasaeyo'], hint: 'an-nyeong-ha-… —the last part is “seyo”' } },
       { translate: { ask: 'Write in Korean (hangul or romanization): I am a student', accept: ['저는 학생이에요', 'jeoneun haksaengieyo', 'jeoneun haksaeng ieyo'], hint: 'jeoneun haksaeng-… (the floor ㅇ takes 이에요)' } },
       { translate: { ask: 'Write in Korean (hangul or romanization): Thank you (formal)', accept: ['감사합니다', 'gamsahamnida'], hint: 'gam-sa-ham-… the ㅂ sounds like m' } },
@@ -652,6 +680,7 @@ export const LESSONS = [
       { term: '저는 (jeoneun)', means: 'as for me; I', say: 'juh-neun' },
       { term: '이에요 / 예요 (ieyo / yeyo)', means: 'am, is (after a floor / after a vowel)', say: 'ee-eh-yoh / yeh-yoh' },
       { term: '학생 (haksaeng)', means: 'student', say: 'hahk-saeng' },
+      { term: '만나서 반가워요 (mannaseo bangawoyo)', means: 'nice to meet you', say: 'mahn-nah-suh bahn-gah-wuh-yoh' },
     ],
     homework: {
       deed: 'Introduce yourself in Korean aloud, and write your name in hangul',

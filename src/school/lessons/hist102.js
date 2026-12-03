@@ -46,7 +46,7 @@ export const LESSONS = [
         },
       },
       { say: 'Magellan was killed in the Philippines in 1521. One ship of his fleet made it home in 1522: the first voyage all the way around the world.' },
-      { say: 'In Asia, Europeans mostly stayed on the coast as traders. Big inland states like the Mughals and Ming China stayed strong for a long time.' },
+      { say: 'For a long time Europeans in Asia mostly stayed on the coast as traders. Big inland states like the Mughals and Ming China stayed strong.' },
       {
         say: 'Now the biggest change. After 1492, plants, animals and diseases crossed the Atlantic in both directions. Historians call it the Columbian exchange.',
         board: {
@@ -269,7 +269,7 @@ export const LESSONS = [
         },
       },
       { say: 'Cotton spinning led: the spinning jenny, the water frame, the power loom. James Watt’s improved steam engine, patented in 1769, soon drove them.' },
-      { say: 'Most of the cotton came from plantations in the American South worked by enslaved people. Mills in Manchester and those fields were one economy.' },
+      { say: 'By the 1830s most of Britain’s cotton came from American plantations worked by enslaved people. Manchester’s mills and those fields were one economy.' },
       {
         check: {
           ask: 'Why did Britain’s factories burn so much coal?',
@@ -420,20 +420,21 @@ export const LESSONS = [
         board: {
           title: 'How World War I ended',
           lines: [
-            '1917: US enters; Russian Revolution, Russia leaves the war',
+            '1917: US enters; Russia’s revolution, and it quits in 1918',
             'Armistice: November 11, 1918',
             'Treaty of Versailles, 1919: Germany blamed, owes reparations',
             'Austrian, German, Russian and Ottoman empires collapse',
           ],
         },
       },
-      { say: 'Then came the Great Depression after 1929. Jobs vanished, and in Italy, Germany and Japan, dictators promised strength. Hitler took power in 1933.' },
+      { say: 'The Great Depression after 1929 wiped out jobs. Germany turned to Hitler, who took power in 1933. Italy had a dictator; Japan’s generals held power.' },
       {
         say: 'World War II began on September 1, 1939, when Germany invaded Poland. The Allies, among them Britain, the USSR, the US and China, fought the Axis.',
         board: {
           title: 'World War II',
           lines: [
-            '1939: Germany invades Poland. 1941: USSR and Pearl Harbor',
+            '1939: Germany invades Poland',
+            '1941: Germany attacks the USSR; Japan hits Pearl Harbor',
             'June 6, 1944: D-Day landings in France',
             'May 1945: Germany surrenders',
             'August 1945: atomic bombs; Japan surrenders',
@@ -533,8 +534,8 @@ export const LESSONS = [
             'Subtract the founding members from today’s total.',
             '193 − 51 = ?',
           ],
-          solution: '193 − 51 = 142 countries joined. A great share are former colonies that gained independence after 1945, mostly in Asia and Africa.',
-          after: 'Decolonization nearly quadrupled the number of countries. That is why the world map in your classroom looks nothing like the one from 1914.',
+          solution: '193 − 51 = 142 countries joined. A great share are former colonies that gained independence after 1945, mostly in Asia and Africa. The breakups of the USSR and Yugoslavia added more.',
+          after: 'Membership nearly quadrupled, and decolonization is the biggest reason. The world map in your classroom looks nothing like the one from 1914.',
         },
       },
       {
@@ -556,7 +557,7 @@ export const LESSONS = [
             { name: 'Between 50 and 170 words', words: [50, 170] },
             { name: 'Uses the word trigger', uses: 'trigger', flags: 'i' },
             { name: 'Uses the word causes (or cause)', uses: 'cause', flags: 'i' },
-            { name: 'Names at least two deeper causes from M-A-I-N', uses: 'militar|alliance|imperial|nationalis|arms race|rivalr', flags: 'i' },
+            { name: 'Names at least two deeper causes from M-A-I-N', count: 'militar|alliance|imperial|nationalis|arms race|rivalr', min: 2, flags: 'i' },
             { name: 'Names the assassination or Sarajevo', uses: 'assassinat|sarajevo|franz ferdinand|archduke', flags: 'i' },
           ],
           hints: [
@@ -649,7 +650,7 @@ export const LESSONS = [
           why: 'Cheap shipping, fast communication and open trade let companies move production where it costs less. That brings cheaper goods but can cost local jobs.',
         },
       },
-      { say: 'There were gains. By the World Bank’s count, extreme poverty fell from over a third of people in 1990 to under one in ten by 2019.' },
+      { say: 'There were gains. By the World Bank’s count, extreme poverty fell from well over a third of people in 1990 to about one in ten recently.' },
       { say: 'And shocks: September 11, 2001; wars in Afghanistan and Iraq; the crisis of 2008, which began in US housing and spread worldwide within months.' },
       { say: 'In 2020, COVID-19 crossed the world within weeks on airplanes. The Black Death took years to cross a continent. That is how connected we are.' },
       {
@@ -774,7 +775,7 @@ export const LESSONS = [
       { term: 'container', means: 'a standard steel box that makes shipping goods cheap and fast' },
       { term: 'pandemic', means: 'a disease outbreak that spreads across many countries' },
       { term: 'climate change', means: 'the long-term warming of Earth driven mostly by burning fossil fuels' },
-      { term: 'headline', means: 'a news item to which a historian can apply the question: what came before?' },
+      { term: 'headline', means: 'the title of a news story; a starting point for asking what came before' },
     ],
     homework: {
       deed: 'Trace one news story back three steps',
@@ -801,13 +802,13 @@ export const EXAM = [
     ask: 'What made the Haitian Revolution unusual?',
     replies: ['Haiti stayed a French colony', 'It was led by a king', 'It was a short rebellion that failed', 'Enslaved people overthrew colonial rule and founded a state'],
     right: 3,
-    why: 'Enslaved people in France’s richest colony defeated French rule and declared independence in 1804. It is the only slave revolt to found a state.',
+    why: 'Enslaved people in France’s richest colony defeated French rule and declared independence in 1804. It was the first nation founded by a successful slave revolt.',
   },
   {
     ask: 'Which condition does NOT help explain why industry began in Britain?',
-    replies: ['Coal and iron close together', 'Capital and a government that protected property', 'A complete lack of colonies', 'Inventors and a skilled workforce'],
+    replies: ['Coal and iron close together', 'Capital and a government that protected property', 'Little coal or iron anywhere in the country', 'Inventors and a skilled workforce'],
     right: 2,
-    why: 'Britain had colonies that supplied cotton and bought cloth. Coal, iron, capital and skilled inventors all helped. The missing colonies would have hurt, not helped.',
+    why: 'Britain had coal and iron close together and near ports, plus capital, secure property, inventors and colonies. A shortage of coal and iron would have held industry back.',
   },
   {
     ask: 'What did steam power do for factories?',

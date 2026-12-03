@@ -35,7 +35,7 @@ export const LESSONS = [
       },
       { say: 'Picture one patient: Mr. Alvarez, 72, in the hospital after a stroke. Count the people he will meet in a week. It is more than you think.' },
       {
-        say: 'Here are the core roles. Each has its own training, its own license and its own job.',
+        say: 'Here are the core roles. Each has its own training, its own credential and its own job.',
         board: {
           title: 'The core team',
           lines: [
@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Each of them is licensed, and each is accountable for what he or she does. A title tells you training and authority at a glance.' },
+      { say: 'Most are licensed by a state (CNAs are certified), and each is accountable for what he or she does. A title tells you training and authority.' },
       { say: 'MD and DO are both full physicians, licensed the same way. DOs also learn hands-on osteopathic manipulation. Patients rarely notice.' },
       { say: 'RNs earn an associate or bachelor’s degree and pass the NCLEX-RN. LPNs (LVNs in some states) train about a year and pass the NCLEX-PN.' },
       { say: 'NPs and PAs are advanced-practice clinicians. They diagnose and prescribe. How independently they may work is set by each state, and it varies.' },
@@ -81,8 +81,8 @@ export const LESSONS = [
             {
               do: 'Read card one: he cannot stand from the chair',
               ask: 'Who works on his walking and strength?',
-              replies: ['Physical therapist', 'Dietitian', 'Pharmacist'],
-              right: 0,
+              replies: ['Dietitian', 'Physical therapist', 'Pharmacist'],
+              right: 1,
               why: 'A physical therapist restores movement, balance and strength. A dietitian handles nutrition, and a pharmacist handles the drugs.',
             },
             {
@@ -109,7 +109,7 @@ export const LESSONS = [
         },
       },
       { say: 'So how do these people talk to each other? A common frame is SBAR. It keeps a call short and complete.' },
-      { say: 'Most errors in health care are not a lack of skill. They are a handoff that left something out. Clear frames fix that.' },
+      { say: 'Many errors in health care are not a lack of skill. They are a handoff that left something out. Clear frames fix that.' },
       {
         say: 'SBAR is four steps. Use it to call a doctor, report to the next shift, or raise any concern.',
         board: {
@@ -152,7 +152,7 @@ export const LESSONS = [
       { say: 'Next time we step back from roles and ask a harder question: when two good things pull apart, how do you decide what is right?' },
     ],
     recap: [
-      'The team has many licensed roles: physicians, NPs, PAs, RNs, LPNs, CNAs, therapists, pharmacists and more, each with its own scope.',
+      'The team has many credentialed roles: physicians, NPs, PAs, RNs, LPNs, CNAs, therapists, pharmacists and more, each with its own scope.',
       'Pick the person for the need: PT for movement, OT for daily tasks, speech therapy for swallowing, pharmacy for drugs.',
       'SBAR (situation, background, assessment, recommendation) keeps a message short, clear and complete.',
     ],
@@ -239,8 +239,8 @@ export const LESSONS = [
             {
               do: 'Read case one: a patient refuses a blood transfusion',
               ask: 'She is an adult and fully understands. Her team believes blood would save her. Which principles pull apart?',
-              replies: ['Autonomy and beneficence', 'Justice and nonmaleficence', 'Beneficence and nonmaleficence only'],
-              right: 0,
+              replies: ['Justice and nonmaleficence', 'Beneficence and nonmaleficence only', 'Autonomy and beneficence'],
+              right: 2,
               why: 'The team wants to help (beneficence), but she has the right to decide (autonomy). A capable adult may refuse treatment, even life-saving treatment.',
             },
             {
@@ -345,7 +345,7 @@ export const LESSONS = [
     homework: {
       deed: 'Work one real ethics case from the news with the four principles',
       how: 'Find a news story or a published case about a medical decision (a refused treatment, a shortage, a family disagreement). Write four short paragraphs: the facts, the principles in tension, the options, and what you would decide and why.',
-      link: 'https://depts.washington.edu/bioethx/',
+      link: 'https://depts.washington.edu/bhdept/ethics-medicine',
     },
   },
 
@@ -442,7 +442,7 @@ export const LESSONS = [
             {
               do: 'Read card one: you talk about a patient in the elevator',
               ask: 'Strangers are standing beside you. Is it okay?',
-              replies: ['Yes, if you leave out the name', 'No, never discuss patients where others can hear', 'Yes, it is only a hallway'],
+              replies: ['Yes, if you leave out the name', 'No, keep patient talk where strangers cannot hear', 'Yes, it is only a hallway'],
               right: 1,
               why: 'Even without a name, details can identify someone. Keep patient talk where it cannot be overheard.',
             },
@@ -473,11 +473,11 @@ export const LESSONS = [
       {
         solve: {
           title: 'How long to answer a records request?',
-          prompt: 'A patient asks for a copy of her medical records. Under HIPAA, within how many days must a provider generally respond, before any extension? Type the number.',
+          prompt: 'A patient asks for a copy of her medical records. Under the long-standing HIPAA rule, within how many days must a provider respond, before any extension? Type the number.',
           answer: 30,
           unit: 'days',
           hints: ['It is about one month.', 'One 30-day extension is allowed if the patient is told why.', 'The number is 30.'],
-          solution: 'HIPAA requires a covered entity to act on a records request within 30 days, with one 30-day extension if it gives a written reason. Some states set a shorter limit, so check yours.',
+          solution: 'HIPAA has long required action on a records request within 30 days, with one 30-day extension if a written reason is given. A rule shortening it to 15 days has been issued; check the HHS site for its date.',
           after: 'Her records are hers to see. A clinic that stalls is breaking the rule.',
         },
       },
@@ -537,7 +537,7 @@ export const LESSONS = [
       { say: 'A license is a legal permission to practice a profession. Without it, doing the work is against the law, however skilled you are.' },
       { say: 'In the U.S., licenses come from the states, not the federal government. A state board, such as a board of nursing, can issue or revoke one.' },
       {
-        say: 'A license usually needs three things.',
+        say: 'A license takes a few things to earn, and a few to keep.',
         board: {
           title: 'Getting and keeping a license',
           lines: [
@@ -583,8 +583,8 @@ export const LESSONS = [
             {
               do: 'Request three: a nurse is told to give an unknown drug',
               ask: 'What should she do first?',
-              replies: ['Give it, since the doctor ordered it', 'Look up the drug and clarify the order before giving it', 'Skip it and say nothing'],
-              right: 1,
+              replies: ['Give it, since the doctor ordered it', 'Skip it and say nothing', 'Look up the drug and clarify the order before giving it'],
+              right: 2,
               why: 'A nurse is accountable for what she gives. She must understand the drug and question an order that seems wrong, and may refuse an unsafe one while escalating.',
             },
             {
@@ -628,8 +628,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A nurse forgets to raise a bed rail, against unit rules. The patient does not fall and is fine. Which negligence element is clearly missing?',
-          replies: ['Duty', 'Breach', 'Damages', 'The standard of care'],
-          right: 2,
+          replies: ['Duty', 'Breach', 'The standard of care', 'Damages'],
+          right: 3,
           why: 'The nurse owed a duty and likely breached it, but nobody was harmed, so no damages. A near miss still deserves an incident report so the unit can learn.',
         },
       },
@@ -721,10 +721,10 @@ export const EXAM = [
     why: 'Access needs a work reason. Treatment, payment and operations are permitted uses, and patients may see their own records. Curiosity is not a permitted use.',
   },
   {
-    ask: 'A patient asks a clinic for a copy of her record. Generally, how long does HIPAA give the clinic to respond?',
+    ask: 'A patient asks a clinic for a copy of her record. Under the long-standing HIPAA rule, how long does the clinic have to respond?',
     replies: ['24 hours', '30 days, with one possible 30-day extension', 'One year', 'It has no time limit'],
     right: 1,
-    why: 'HIPAA generally requires action within 30 days, with one extension of up to 30 days if the patient is told why. Some states set shorter limits.',
+    why: 'The long-standing rule is 30 days, with one extension of up to 30 days if the patient is told why. A shorter federal limit has been issued, and some states set one too.',
   },
   {
     ask: 'Who issues licenses to practice nursing in the United States?',

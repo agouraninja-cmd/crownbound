@@ -155,7 +155,7 @@ export const LESSONS = [
           tests: [
             { name: 'Two or three sentences', sentences: [2, 3] },
             { name: 'Names the situation (a meeting, a day or a time)', uses: "\\b(yesterday|meeting|today|this morning|last week|when we)\\b", flags: 'i' },
-            { name: 'Names the impact (I felt, I lost, it made, we missed)', uses: "\\b(I felt|I lost|I could not|I couldn’t|I couldn't|it made|we missed|I was)\\b", flags: 'i' },
+            { name: 'Names the impact (I felt, I lost, it made me, we missed)', uses: "\\b(I felt|I lost|I could not|I couldn’t|I couldn't|it made|that made|made me|left me|we missed|I was|so I|so we)\\b", flags: 'i' },
             { name: 'No labels or "always/never"', lacks: "\\b(rude|always|never|selfish|disrespectful|jerk)\\b", flags: 'i' },
           ],
           hints: [
@@ -206,7 +206,7 @@ export const LESSONS = [
           lines: [
             'Words: specific beats vague',
             'Nonverbal: face, eyes, voice, body, space, time',
-            'When the two disagree, listeners trust the nonverbal',
+            'When the two clash, listeners tend to trust the nonverbal',
             'Read signals as clues, never as proof',
           ],
         },
@@ -257,7 +257,7 @@ export const LESSONS = [
         lab: {
           title: 'Same words, three tones',
           at: 0,
-          intro: 'Come to the demonstration table. Fatima will say the same four words three ways, and you tell me what the listener hears.',
+          intro: 'Come to the demonstration table. Fatima will say the same three words three ways, and you tell me what the listener hears.',
           steps: [
             {
               do: 'Hear "I am fine" with a warm smile',
@@ -265,7 +265,7 @@ export const LESSONS = [
             },
             {
               do: 'Hear "I am fine" with arms crossed',
-              see: 'Fatima says the same words flat and fast, arms crossed, eyes on the floor. Same four words, and you do not believe her.',
+              see: 'Fatima says the same words flat and fast, arms crossed, eyes on the floor. Same three words, and you do not believe her.',
             },
             {
               do: 'Decide which one a listener will trust',
@@ -550,9 +550,9 @@ export const LESSONS = [
           starter: 'You never help with the dishes.',
           tests: [
             { name: 'Three to five sentences', sentences: [3, 5] },
-            { name: 'Gives a feeling starting with "I" (I felt, I feel, I am, I was)', uses: "\\bI (felt|feel|am|was|get|got)\\b", flags: 'i' },
-            { name: 'Ends with a specific request (could, would, can we, will you)', uses: "(could|would|can we|can you|will you)[^.?!]*\\?", flags: 'i' },
-            { name: 'No "always," "never" or "you" blame labels', lacks: "\\b(never|always|lazy|selfish|inconsiderate)\\b|you (are|re) ", flags: 'i' },
+            { name: 'Gives a feeling starting with "I" (I felt, I feel, I am, I was)', uses: "\\bI(?: (?:felt|feel|am|was|get|got)|[’']m)\\b", flags: 'i' },
+            { name: 'Makes a specific request (could you, would you, please, I would like)', uses: "\\b(could|would|can we|can you|will you|please|I’d like|I'd like|I would like)\\b", flags: 'i' },
+            { name: 'No "always," "never", name-calling or "you are so…" blame', lacks: "\\b(never|always|lazy|selfish|inconsiderate|irresponsible|slob|messy)\\b|\\byou(?: are|’re|'re) (?:so|such|a|an|really|just|being)\\b|\\byou made me\\b", flags: 'i' },
           ],
           hints: [
             'Observation: "The dishes sat in the sink for two days." No judgment words.',
@@ -828,12 +828,12 @@ export const EXAM = [
   {
     ask: 'A friend says "I am fine" in a flat voice, arms crossed, eyes on the floor. What is the best response?',
     replies: [
+      'Notice the mismatch and ask gently if something is bothering her',
       'Take the words at face value and change the subject',
       'Tell her she is lying',
-      'Notice the mismatch and ask gently if something is bothering her',
       'Decide she is angry at you and leave',
     ],
-    right: 2,
+    right: 0,
     why: 'When words and nonverbals clash, listeners tend to trust the nonverbal. But it is a clue, not proof, so check with a kind question.',
   },
   {
@@ -878,12 +878,12 @@ export const EXAM = [
   {
     ask: 'During an argument your heart races and you feel unable to listen. According to Gottman, what helps most?',
     replies: [
+      'Take a break of at least twenty minutes and agree on when to resume',
       'Push through and say everything now',
       'Go silent and refuse to ever discuss it again',
-      'Take a break of at least twenty minutes and agree on when to resume',
       'Agree to whatever the other person says',
     ],
-    right: 2,
+    right: 0,
     why: 'Flooding makes listening hard. A named break gives the body time to settle, and a set time to return keeps the break from becoming avoidance.',
   },
   {

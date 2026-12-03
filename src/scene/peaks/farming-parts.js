@@ -246,7 +246,7 @@ export function gambrelRoof(H, rng) {
       add(leaf, box(0.1, 2.4, 0.1), C.trim, { x: s * 0.5, y: 1.1, rz: s * 0.42, shadow: false });
       add(leaf, box(0.1, 2.4, 0.1), C.trim, { x: s * 0.5, y: 1.1, rz: -s * 0.42, shadow: false });
       leaf.position.set(xm + s * 1.02, dy, z + 0.12);
-      leaf.rotation.y = s * 1.25; // swung open against the boards
+      leaf.rotation.y = -s * 1.25; // swung open, out against the boards
       g.add(leaf);
     }
     // the hay in the loft door, and the hood over it: a beam out from the peak, a pulley, a bale on its rope

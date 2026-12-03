@@ -8384,7 +8384,17 @@ try {
     want(/counselor/i.test(await promptOffered()), 'no prompt to talk with the counselor');
     await page.keyboard.press('KeyE');
     await wait(900);
-    const counsel = await talkThrough((s) => (s.replies.some((r) => /major in mind/.test(r)) ? 0 : s.replies.findIndex((r) => /Computer Science/.test(r))));
+    // (the ten peaks, 2026-12-03: a major in mind → which campus teaches it — Coppercrown, the Tech Campus,
+    // perhaps a page on — → Computer Science → make it my major)
+    const counselPick = (s) => {
+      for (const re of [/major in mind/, /^Coppercrown/, /^Computer Science$/, /^Make (Computer Science|it) my major/]) {
+        const i = s.replies.findIndex((r) => re.test(r));
+        if (i >= 0) return i;
+      }
+      const more = s.replies.findIndex((r) => /^More…/.test(r));
+      return more >= 0 ? more : s.replies.length - 1;
+    };
+    const counsel = await talkThrough(counselPick);
     console.log('the counselor said:', counsel.map((l) => l.text).join(' / '));
     want(counsel.some((l) => /Congratulations/.test(l.text)), 'the counselor did not congratulate him');
     want(counsel.some((l) => l.replies?.length === 3 && /major in mind/.test(l.replies[0]) && /pick/.test(l.replies[1]) && /general education/.test(l.replies[2])), 'the three ways in were not offered');
@@ -8394,27 +8404,31 @@ try {
     // (2026-12-03) Software Engineering is offered as an open major, and every major is told of general education
     want(counsel.some((l) => l.replies?.some((r) => r === 'Software Engineering')), 'Software Engineering was not offered as an open major');
     want(counsel.some((l) => /general education: ENG 101 and 102, downstairs in the Scriptorium/.test(l.text)), 'the counselor did not say where general education is');
-    // the course catalogue: its Degrees tab (general education and the three open degrees), the CS hall's two
-    // subjects, and general education's tag on the Scriptorium's tab
+    // the course catalogue (the ten peaks, 2026-12-03: a row of peaks, then a peak's halls or its degrees):
+    // the Degrees open on his major's peak, Coppercrown — Computer Science his, Software Engineering's thirteen —;
+    // Coppercrown's hall teaches both; the Commons' Scriptorium carries general education's tag on ENG 101 and 102
     await g(() => { window.__game.school.openCatalogue({ hall: 'degrees' }); });
     await page.waitForSelector('.sc-degree', { timeout: 15000 }).catch(() => {});
     const degrees = await g(() => ({
-      tabs: [...document.querySelectorAll('.sc-tabs [data-hall]')].map((b) => b.textContent),
+      peaks: document.querySelectorAll('.sc-peaks [data-peak]').length,
+      on: document.querySelector('.sc-peaks .on')?.dataset.peak ?? null,
+      peakTab: document.querySelector('.sc-tabs [data-degrees].on')?.dataset.degrees ?? null,
       heads: [...document.querySelectorAll('.sc-degree .sc-dept')].map((h) => h.textContent.trim()),
-      mine: document.querySelector('.sc-degree.mine .sc-dept')?.textContent ?? '',
+      mine: [...document.querySelectorAll('.sc-degree.mine .sc-dept')].map((h) => h.textContent).join(' | '),
       seChips: [...document.querySelectorAll('.sc-degree')].find((d) => /^Software Engineering/.test(d.querySelector('.sc-dept')?.textContent ?? ''))?.querySelectorAll('.sc-chip').length ?? 0,
-      shares: [...document.querySelectorAll('.sc-degree')].find((d) => /^Software Engineering/.test(d.querySelector('.sc-dept')?.textContent ?? ''))?.textContent ?? '',
     }));
-    console.log('the Degrees tab:', JSON.stringify(degrees));
-    want(degrees.tabs.length === 3 && degrees.tabs[2] === 'Degrees', `the catalogue's tabs (${degrees.tabs.join(' | ')})`);
-    want(/^General Education/.test(degrees.heads[0] ?? '') && ['Computer Science', 'Software Engineering', 'English & Writing'].every((n) => degrees.heads.some((h) => h.startsWith(n))), `the Degrees tab lists general education and the three open degrees (${degrees.heads.join(' | ')})`);
+    console.log('the Degrees:', JSON.stringify(degrees));
+    want(degrees.peaks === 11 && degrees.on === 'degrees' && degrees.peakTab === 'tech', `the catalogue's peaks and the Degrees (${JSON.stringify(degrees)})`);
+    want(['Computer Science', 'Software Engineering'].every((n) => degrees.heads.some((h) => h.startsWith(n))), `Coppercrown's degrees listed (${degrees.heads.join(' | ')})`);
     want(/Computer Science/.test(degrees.mine), `his major is not marked (${degrees.mine})`);
-    want(degrees.seChips === 13 && /Shares CS 101–104, CS 201–203 with Computer Science/.test(degrees.shares), `Software Engineering's thirteen classes and what it shares (${degrees.seChips})`);
+    want(degrees.seChips === 13, `Software Engineering's thirteen classes (${degrees.seChips})`);
     await page.screenshot({ path: 'scripts/smoke-uni-degrees.png' });
-    await page.click('.sc-tabs [data-hall="cs"]');
+    await page.click('.sc-peaks [data-peak="tech"]');
     await wait(300);
-    const csTab = await g(() => ({ depts: [...document.querySelectorAll('.sc-dept')].map((h) => h.textContent), se: [...document.querySelectorAll('.sc-code-tag')].filter((t) => /^SE /.test(t.textContent)).length }));
-    want(csTab.depts.join('|') === 'Computer Science|Software Engineering' && csTab.se === 6, `the CS hall's tab: its two subjects and six SE classes (${JSON.stringify(csTab)})`);
+    const csTab = await g(() => ({ tabs: [...document.querySelectorAll('.sc-tabs [data-hall]')].map((b) => b.textContent), depts: [...document.querySelectorAll('.sc-dept')].map((h) => h.textContent), se: [...document.querySelectorAll('.sc-code-tag')].filter((t) => /^SE /.test(t.textContent)).length }));
+    want(csTab.tabs.includes('Computer Science & Software Engineering') && csTab.depts.join('|').includes('Computer Science|Software Engineering') && csTab.se === 6, `Coppercrown's CS hall: its two subjects and six SE classes (${JSON.stringify(csTab)})`);
+    await page.click('.sc-peaks [data-peak="commons"]');
+    await wait(300);
     await page.click('.sc-tabs [data-hall="en"]');
     await wait(300);
     const geTags = await g(() => [...document.querySelectorAll('.sc-class')].filter((c) => c.querySelector('.sc-gened')).map((c) => c.querySelector('.sc-code-tag').textContent));
@@ -8443,9 +8457,14 @@ try {
     const under = await walk([{ x: 46, z: 20.5 }]);
     want(Math.abs(under.y) < 0.15 && under.x > 44, `the path under the bridge was not walked at ground level (${JSON.stringify(under)})`);
 
-    // a lesson: CS 101's first, heard through at a desk in the Lantern Room
+    // a lesson: CS 101's first, heard through at a desk in the Lantern Room — on Coppercrown, the Tech Campus,
+    // since the ten peaks (2026-12-03: the Commons' old CS hall is the Hall of Mathematics now)
+    await g(() => {
+      window.__game.places.enter('tech');
+    });
+    want(await until(() => window.__game.places.peak() === 'tech' && !window.__game.places.travelling(), null, 150000), 'never on Coppercrown for CS 101');
     const lesson = await g(() => window.__game.places.away().classrooms.wren.seats[1]);
-    await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, 0.5), lesson);
+    await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, (s.y ?? 0) + 0.5), lesson);
     await wait(500);
     want(/desk/.test(await promptOffered()), 'no desk offered in the Lantern Room');
     await page.keyboard.press('KeyE');
@@ -8515,6 +8534,12 @@ try {
     // the notebook: the board copied in, and the whole of it downloadable as Markdown
     const md = await g(() => window.__game.school.notebookMarkdown());
     if (md) want(/# .*notebook/i.test(md) && /## Words/.test(md) && /## Homework/.test(md), 'the notebook Markdown lacks its parts');
+
+    // back to the Commons for the rest
+    await g(() => {
+      window.__game.places.enter('commons');
+    });
+    want(await until(() => window.__game.places.peak() === 'commons' && !window.__game.places.travelling(), null, 150000), 'never back on the Commons');
 
     // ---- the campus built into the mountain (2026-12-02): a place of peace, its views, its water, its library ----
     const toPlace = async (name, dy = 0.2) => {
@@ -8779,7 +8804,9 @@ try {
     await g(() => {
       window.__game.getState().coins = 25;
     });
-    await g(() => window.__game.places.enter('tech'));
+    await g(() => {
+      window.__game.places.enter('tech');
+    });
     want(await settled('tech'), 'never set down on Coppercrown');
     const atTech = await g(() => {
       const a = window.__game.places.away();
@@ -8834,7 +8861,9 @@ try {
     await g(() => {
       window.__game.getState().coins = 4;
     });
-    await g(() => window.__game.places.blimp('languages'));
+    await g(() => {
+      window.__game.places.blimp('languages');
+    });
     await wait(600);
     want((await coins()) === 4 && (await g(() => window.__game.places.peak())) === 'tech', 'the blimp flew (or took coins) with the purse short');
     want(/The blimp is 10 coins a ride\. You have 4\. The bridges are free/.test(await seenToasts()), 'no word when the purse is short');
@@ -8937,7 +8966,10 @@ try {
     want(onCommons.edge === 'village' && onCommons.roads.join() === 'village,hollin', `the road down does not leave from the Commons (${JSON.stringify(onCommons)})`);
 
     // back to Coppercrown, a desk in the Lantern Room, and CS 101's final test begun seated
-    await g(() => window.__game.places.enter('tech'));
+    console.log(`peaks: back to Coppercrown at ${Math.round((Date.now() - t0) / 1000)} s`);
+    await g(() => {
+      window.__game.places.enter('tech');
+    });
     want(await settled('tech'), 'never back on Coppercrown');
     const desk = await g(() => {
       const a = window.__game.places.away();
@@ -8957,7 +8989,9 @@ try {
       await until(() => window.__game.folk.talking(), null, 10000);
       await g(() => window.__game.folk.leaveTalk());
       await until(() => !window.__game.school.inClass(), null, 10000);
-      await g(() => window.__game.school.runClass('wren', { test: 'cs101' }));
+      await g(() => {
+        window.__game.school.runClass('wren', { test: 'cs101' }); // (not awaited: it resolves when the class ends)
+      });
       let begun = false;
       for (let i = 0; i < 40 && !begun; i++) {
         const shown = await g(() => window.__game.folk.talkShown());

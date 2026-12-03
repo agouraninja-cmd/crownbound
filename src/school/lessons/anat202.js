@@ -114,7 +114,7 @@ export const LESSONS = [
         },
       },
       { say: "Blood pressure is two numbers. The top, systolic, is the pressure as the ventricles squeeze. The bottom, diastolic, is the pressure as they relax." },
-      { say: "In the U.S., normal is under 120 over 80. A reading of 130 over 80 or higher counts as high blood pressure, confirmed over several visits." },
+      { say: "In the U.S., normal is under 120 over 80. A top number of 130 or more, or a bottom number of 80 or more, is high, confirmed over several visits." },
       {
         say: "Cardiac output is how much blood the heart pumps each minute. Heart rate is beats per minute. Stroke volume is the blood ejected per beat.",
         board: {
@@ -138,7 +138,7 @@ export const LESSONS = [
             "50 × 100 = 5,000 mL. Convert to liters by dividing by 1,000.",
           ],
           solution: "CO = 50 beats/min × 100 mL/beat = 5,000 mL/min = 5 L/min. A fit heart moves the same blood with fewer, stronger beats.",
-          after: "Same output as an average person at 70 beats a minute. That is what training does.",
+          after: "About the same output as an average person at 70 beats a minute. That is what training does.",
         },
       },
       {
@@ -192,7 +192,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Blood is a tissue, the only liquid one. About five liters of it runs through an adult, and today you will learn what it is made of.",
+        say: "Blood is a connective tissue, and a liquid one. About five liters of it runs through an adult, and today you will learn what it is made of.",
         board: {
           title: "ANAT 202 · Lesson 2: Blood and immunity",
           lines: [
@@ -240,6 +240,19 @@ export const LESSONS = [
         },
       },
       {
+        say: "The ABO system is named for markers on red cells. You also make antibodies against the markers you lack. That is why mismatched blood is dangerous.",
+        board: {
+          title: "ABO and Rh",
+          lines: [
+            "Type A: A marker; makes anti-B",
+            "Type B: B marker; makes anti-A",
+            "Type AB: both markers; makes neither antibody",
+            "Type O: no markers; makes both antibodies",
+            "Rh+ has the Rh marker; Rh- does not",
+          ],
+        },
+      },
+      {
         lab: {
           title: "Reading a blood-typing card",
           at: 0,
@@ -272,19 +285,6 @@ export const LESSONS = [
           after: "Real labs use this exact logic, with automated machines. Type O negative red cells are given in emergencies with no time to test.",
         },
       },
-      {
-        say: "The ABO system is named for markers on red cells. You also make antibodies against the markers you lack. That is why mismatched blood is dangerous.",
-        board: {
-          title: "ABO and Rh",
-          lines: [
-            "Type A: A marker; makes anti-B",
-            "Type B: B marker; makes anti-A",
-            "Type AB: both markers; makes neither antibody",
-            "Type O: no markers; makes both antibodies",
-            "Rh+ has the Rh marker; Rh- does not",
-          ],
-        },
-      },
       { say: "Now defense. The immune system works in two layers. The first is innate. It is the same fast response every time, and it needs no training." },
       {
         say: "The second is adaptive. It learns a specific invader and remembers it. B cells make antibodies. T cells attack infected cells or direct the response.",
@@ -310,7 +310,7 @@ export const LESSONS = [
             "Hematocrit = red cell volume ÷ total blood volume × 100.",
             "4.5 ÷ 10 = 0.45. Turn that into a percent.",
           ],
-          solution: "4.5 mL ÷ 10 mL = 0.45, which is 45%. That is within the usual adult range, which is a little lower in women than in men.",
+          solution: "4.5 mL ÷ 10 mL = 0.45, which is 45%. That is within the usual adult range, roughly 36 to 50%, a little lower in women than in men.",
           after: "This is the quickest blood test there is, and still in use.",
         },
       },
@@ -552,7 +552,7 @@ export const LESSONS = [
         },
       },
       { say: "The stomach is acidic, about pH 1.5 to 3.5. Acid kills many germs and unfolds proteins so pepsin can cut them. Mucus protects the stomach itself." },
-      { say: "The small intestine, about six meters long, does the real work. Bile and pancreatic enzymes pour in. Folds called villi soak up nutrients." },
+      { say: "The small intestine, about six meters long, does the real work. Bile from the liver and enzymes like lipase from the pancreas pour in. Villi absorb." },
       {
         lab: {
           title: "Following a bite through the tract model",
@@ -655,7 +655,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The menstrual cycle averages about 28 days, though cycles vary. A surge of LH triggers ovulation near the middle. If none, the lining sheds." },
+      { say: "The menstrual cycle averages about 28 days, though cycles vary. A surge of LH triggers ovulation near the middle. With no pregnancy, the lining sheds." },
       { say: "If an egg is fertilized, the embryo implants in the lining about a week later. A full pregnancy lasts about 40 weeks, counted from the last period." },
       {
         explain: {
@@ -747,8 +747,8 @@ export const EXAM = [
   },
   {
     ask: "A drink contains 12 g of carbohydrate and nothing else. How many kilocalories is that?",
-    replies: ["48 kcal", "108 kcal", "12 kcal", "84 kcal"],
-    right: 0,
+    replies: ["108 kcal", "12 kcal", "48 kcal", "84 kcal"],
+    right: 2,
     why: "Carbohydrate gives 4 kcal per gram, so 12 × 4 = 48 kcal. 108 would be 12 g of fat at 9 kcal per gram.",
   },
 ];

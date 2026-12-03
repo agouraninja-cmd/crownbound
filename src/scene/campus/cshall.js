@@ -24,10 +24,12 @@ import { ROOMS, roomsOfHall } from '../../school/catalogue.js';
 //     colliders    walls and furniture, each with the height it stands to (floors.js)
 //     boxes        what the camera may not see through (boxSight)
 //     rooms        the camera's rooms: [{ id, minX, maxX, minZ, maxZ, minY, maxY, ceilY, dist }]
-//     classrooms   { [room id]: { id, floor, y, z0, z1, board, seats: [{ x, z, y, facing }], teacher: { x, z, y, facing }, light } }
+//     classrooms   { [room id]: { id, floor, y, z0, z1, board, seats: [{ x, z, y, facing }], teacher: { x, z, y, facing }, lamp, box, stations, hall, people } }
+//                  — the four of the Hall of Mathematics & Physics (catalogue hall 'math') and the Round Room
+//                  in the Belvedere (the Graduate College's seminar, hall 'grad': its chairs are the desks)
 //     spots        what E is offered here: the catalogue, the reading desk, the desks (one per seat)
 //     vines        ivy strands for buildVines()
-//     lights       the lamps within (PointLights), already in the group
+//     lights       the one lamp within that is a light (the entrance hall's great lantern), already in the group
 //     update(dt)   the boards' chalk
 //   }
 // floors (floors.js) is given the hall's floors, its stair and the bridge.
@@ -334,20 +336,21 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     // lesson — and its stations, as the catalogue names them: the open floor before the board, then a table
     // each against the windows' wall (the lab's end of the room), with a place for whoever keeps it
     const roomBox = { minX: inX0, maxX: inX1, minZ: at.z0, maxZ: at.z1, minY: y - 0.1, maxY: (at.floor ? H.ceil1 : H.ceil0) };
+    const away = at.south ? -1 : 1; // which way along z is away from the room's door
     const stations = at.stations.map((label, i) => {
       if (i === 0) return { index: 0, label, x: inX1 - 2.6, z: mid, y, radius: 1.3, facing: Math.PI / 2, teacherAt: { ...teacher }, keeper: { x: inX1 - 2.2, z: mid - 1.4, y, facing: Math.PI / 2 } };
-      const tz = mid + (i === 1 ? -2.4 : 2.4) * (at.south ? 1 : -1);
+      const tz = mid + away * (i === 1 ? 3.0 : 1.1); // in the half of the room away from its door
       const tx = 26.6;
       g.add(mesh(box(0.8, 0.07, 1.5), OAK, { x: tx, y: y + 0.86, z: tz }));
       for (const dz of [-0.65, 0.65]) g.add(mesh(box(0.7, 0.84, 0.07), OAK_DARK, { x: tx, y: y + 0.42, z: tz + dz }));
       // something on it: a brass instrument, a stack of papers, a slate of figures
       g.add(mesh(i === 1 ? new THREE.CylinderGeometry(0.18, 0.22, 0.3, 8) : box(0.5, 0.04, 0.4), i === 1 ? BRASS : 0xf1e9d2, { x: tx, y: y + 0.95 + (i === 1 ? 0.12 : 0), z: tz }));
       solid(tx - 0.42, tx + 0.42, tz - 0.77, tz + 0.77, y - 0.2, y + 1.0);
-      return { index: i, label, x: tx + 1.1, z: tz, y, radius: 1.3, facing: -Math.PI / 2, teacherAt: { x: tx + 1.7, z: tz - 1.0, y, facing: -Math.PI / 2 }, keeper: { x: 25.4, z: tz, y, facing: Math.PI / 2 } };
+      return { index: i, label, x: tx + 1.1, z: tz, y, radius: 1.3, facing: -Math.PI / 2, teacherAt: { x: tx + 1.7, z: tz - 1.0, y, facing: -Math.PI / 2 }, keeper: { x: tx, z: tz + away * (i === 1 ? 1.15 : -1.15), y, facing: i === 1 ? (away > 0 ? Math.PI : 0) : away > 0 ? 0 : Math.PI } };
     });
     // what is shown in the room (ROOMS[id].exhibits): a plinth apiece under the windows, and a spot before it
     at.exhibits.slice(0, 3).forEach((ex, i) => {
-      const ez = mid + (i - (Math.min(3, at.exhibits.length) - 1) / 2) * 1.0;
+      const ez = mid - away * (0.6 + i * 1.0); // in the door's half, clear of the stations
       const ex0 = inX0 + 0.45;
       g.add(mesh(box(0.5, 0.95, 0.7), SAND_LIGHT, { x: ex0, y: y + 0.475, z: ez }));
       g.add(mesh(box(0.42, 0.3, 0.3), i % 2 ? BRASS : CLOTH_TEAL, { x: ex0, y: y + 1.1, z: ez }));
@@ -363,9 +366,6 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
     l.position.set(30, 6.4, -1);
     lights.push(l);
     lantern(g, { x: 31, y: 6.2, z: -1, chain: 1.5 });
-    const l2 = new THREE.PointLight(0xffd8a0, 4, 10, 1.4);
-    l2.position.set(41, H.floor1 + 2.6, -1);
-    lights.push(l2);
   }
 
   // ---------- the bridge to the Belvedere ----------
@@ -495,28 +495,70 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
       colliders.push(roundTower(g, { x, z, r: 1.25, y0: 0, y1: 12.2, cap: 'cone', rng, slits: 3, seg: 10 }));
       boxes.push({ minX: x - 1.2, maxX: x + 1.2, minY: 0, maxY: 15, minZ: z - 1.2, maxZ: z + 1.2 });
     }
-    // the reading room: books on the walls, a reading desk, a window seat over the sea
+    // the Round Room: the Graduate College's seminar room (it was the reading room) — books on the
+    // walls, a round oak table with its chairs (they are the desks), a slate board by the north door,
+    // a window seat over the sea
     const y = H.floor1;
     bookcase(g, { x: 43.2, z: K.z1 - 0.65, y, w: 2.0, h: 3.0, face: 'nz', rng });
     bookcase(g, { x: 40.0, z: K.z1 - 0.65, y, w: 1.6, h: 0.9, face: 'nz', rng });
-    bookcase(g, { x: 43.4, z: K.z0 + 0.65, y, w: 1.7, h: 3.0, face: 'pz', rng });
     solid(39.1, K.x1 - 0.5, K.z1 - 1.1, K.z1 - 0.5, y - 0.2, y + 3);
-    solid(42.4, K.x1 - 0.5, K.z0 + 0.5, K.z0 + 1.1, y - 0.2, y + 3);
-    // the reading desk: wide, with an open book and a lamp
-    g.add(mesh(box(1.1, 0.08, 2.0), OAK, { x: 40, y: y + 0.62, z: 32 }));
-    for (const [dx, dz] of [[-0.45, -0.85], [0.45, -0.85], [-0.45, 0.85], [0.45, 0.85]]) g.add(mesh(box(0.08, 0.6, 0.08), OAK_DARK, { x: 40 + dx, y: y + 0.3, z: 32 + dz }));
-    g.add(mesh(box(0.45, 0.03, 0.6), 0xf1e9d2, { x: 40, y: y + 0.68, z: 32, rx: 0.04 }));
-    g.add(mesh(box(0.5, 0.04, 0.66), 0x6b3a26, { x: 40, y: y + 0.665, z: 32 }));
-    lantern(g, { x: 40.35, y: y + 0.85, z: 32.75, chain: 0 });
-    solid(39.4, 40.6, 30.9, 33.1, y - 0.2, y + 0.9);
-    spots.push({ id: 'reading-desk', label: 'your notebook, at the reading desk', x: 39.1, z: 32, y, radius: 1.4 });
-    // the window seat, cushioned in teal
+    const T0 = { x: 40.5, z: 32.3, r: 1.05 };
+    g.add(mesh(new THREE.CylinderGeometry(T0.r, T0.r, 0.08, 14), OAK, { x: T0.x, y: y + 0.72, z: T0.z }));
+    g.add(mesh(new THREE.CylinderGeometry(0.16, 0.3, 0.7, 8), OAK_DARK, { x: T0.x, y: y + 0.35, z: T0.z }));
+    g.add(mesh(box(0.45, 0.03, 0.6), 0xf1e9d2, { x: T0.x + 0.2, y: y + 0.775, z: T0.z - 0.1, ry: 0.4 }));
+    g.add(mesh(box(0.5, 0.04, 0.66), 0x6b3a26, { x: T0.x + 0.2, y: y + 0.765, z: T0.z - 0.1, ry: 0.4 }));
+    lantern(g, { x: T0.x - 0.4, y: y + 0.78, z: T0.z + 0.35, chain: 0 });
+    colliders.push({ x: T0.x, z: T0.z, r: T0.r + 0.05, y0: y - 0.2, y1: y + 0.9 });
+    // the chairs round it, each turned to the table: the seats a lesson is heard from
+    const seats = [];
+    for (const a of [0.35, 1.45, 2.55, 3.75, 4.85, 5.95]) {
+      const sx = T0.x + Math.sin(a) * 1.65;
+      const sz = T0.z + Math.cos(a) * 1.65;
+      const facing = Math.atan2(T0.x - sx, T0.z - sz);
+      const ch = new THREE.Group();
+      ch.position.set(sx, y, sz);
+      ch.rotation.y = facing;
+      ch.add(mesh(box(0.46, 0.06, 0.44), OAK, { y: 0.45 }));
+      ch.add(mesh(box(0.46, 0.55, 0.06), OAK_DARK, { y: 0.75, z: -0.22 }));
+      for (const [dx, dz] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) ch.add(mesh(box(0.05, 0.45, 0.05), OAK_DARK, { x: dx, y: 0.22, z: dz }));
+      g.add(ch);
+      seats.push({ x: sx, z: sz, y, facing });
+    }
+    seats.forEach((st, i) => spots.push({ id: `desk:${SEMINAR_ID}:${i}`, kind: 'desk', room: SEMINAR_ID, seat: i, label: 'sit at the round table', x: st.x, z: st.z, y, radius: 0.7 }));
+    // the board on the north wall, east of the bridge's door; the dean beside it
+    const board = createBoard({ width: 2.3, height: 1.5 });
+    board.group.position.set(43.1, y + 1.95, K.z0 + 0.66);
+    const teacher = { x: 44.0, z: 29.2, y, facing: Math.atan2(T0.x - 44.0, T0.z - 29.2) };
+    colliders.push({ x: teacher.x, z: teacher.z, r: 0.35, y0: y - 0.2, y1: y + 1.6 });
+    // the dissertations: a tall case on the west of the north wall's door
+    bookcase(g, { x: 37.9, z: K.z0 + 0.65, y, w: 1.0, h: 2.6, face: 'pz', rng });
+    solid(37.35, 38.45, K.z0 + 0.5, K.z0 + 1.1, y - 0.2, y + 2.7);
+    // the window seat, cushioned in teal; his notebook is kept there
     g.add(mesh(box(0.7, 0.45, 2.2), SAND_LIGHT, { x: K.x1 - 0.95, y: y + 0.22, z: 32 }));
     g.add(mesh(box(0.6, 0.12, 2.0), CLOTH_TEAL, { x: K.x1 - 0.95, y: y + 0.5, z: 32 }));
     solid(K.x1 - 1.3, K.x1 - 0.5, 30.9, 33.1, y - 0.2, y + 0.6);
-    const l = new THREE.PointLight(0xffd8a0, 6, 12, 1.3);
-    l.position.set(40, y + 2.8, 32);
-    lights.push(l);
+    spots.push({ id: 'reading-desk', label: 'your notebook, at the window seat', x: K.x1 - 1.55, z: 33.6, y, radius: 0.8 });
+    // the seminar, for the class runtime: its box, its stations as the catalogue names them, its lamp
+    const sem = ROOMS[SEMINAR_ID];
+    const names = sem?.stations?.length ? sem.stations : ['the demonstration table'];
+    const standAt = [
+      { x: 42.4, z: 29.6, facing: Math.atan2(43.1 - 42.4, 27.6 - 29.6), keeper: { x: 42.6, z: 30.8 } }, // before the board
+      { x: 42.6, z: 31.0, facing: Math.atan2(T0.x - 42.6, T0.z - 31.0), keeper: { x: 38.6, z: 30.2 } }, // at the round table
+      { x: 37.9, z: 29.6, facing: Math.PI, keeper: { x: 39.0, z: 29.0 } }, // at the dissertation shelves
+    ];
+    const stations = names.map((label, i) => {
+      const at = standAt[Math.min(i, standAt.length - 1)];
+      return { index: i, label, x: at.x, z: at.z, y, radius: 1.1, facing: at.facing, teacherAt: { ...teacher }, keeper: { ...at.keeper, y, facing: Math.atan2(T0.x - at.keeper.x, T0.z - at.keeper.z) } };
+    });
+    classrooms[SEMINAR_ID] = {
+      id: SEMINAR_ID, name: sem?.name ?? 'the Round Room', floor: 1, y, z0: K.z0 + 0.6, z1: K.z1 - 0.6, mid: 32, board, seats, teacher,
+      lamp: { x: T0.x, y: y + 2.9, z: T0.z }, stations, hall: 'grad', people: sem?.people ?? [], seminar: true,
+      box: { minX: K.x0 + 0.6, maxX: K.x1 - 0.6, minZ: K.z0 + 0.6, maxZ: K.z1 - 0.6, minY: y - 0.1, maxY: BELVEDERE.roof - 0.4 },
+    };
+    (sem?.exhibits ?? []).slice(0, 2).forEach((ex, i) => {
+      const ex0 = { x: i ? 38.2 : 37.9, z: i ? 35.4 : 31.0 };
+      spots.push({ id: `exhibit:${SEMINAR_ID}:${i}`, kind: 'exhibit', room: SEMINAR_ID, label: ex.name, title: ex.name, text: ex.text ?? '', x: ex0.x + (i ? 0 : 0.4), y, z: ex0.z - (i ? 0.6 : 0), radius: 0.8 });
+    });
   }
 
   // ivy on the hall too: from the parapets over the front and the sides, in patches
@@ -537,7 +579,7 @@ export function buildHall({ floors, rng = makeRng(2026) }) {
 
   // the camera's rooms: where the eye pulls in close and is kept within the walls
   const rooms = [
-    ...Object.values(classrooms).map((c) => ({ id: c.id, minX: inX0, maxX: inX1, minZ: c.z0, maxZ: c.z1, minY: c.floor ? H.ceil0 : -1, maxY: c.floor ? H.ceil1 : H.ceil0, ceilY: (c.floor ? H.ceil1 : H.ceil0) - 0.25, dist: 3.4 })),
+    ...Object.values(classrooms).filter((c) => !c.seminar).map((c) => ({ id: c.id, minX: inX0, maxX: inX1, minZ: c.z0, maxZ: c.z1, minY: c.floor ? H.ceil0 : -1, maxY: c.floor ? H.ceil1 : H.ceil0, ceilY: (c.floor ? H.ceil1 : H.ceil0) - 0.25, dist: 3.4 })),
     { id: 'hall', minX: inX0, maxX: inX1, minZ: H.south + H.part / 2, maxZ: H.north - H.part / 2, minY: -1, maxY: H.ceil1, ceilY: H.ceil1 - 0.3, dist: 4.5 },
     { id: 'keep', minX: K.x0 + 0.6, maxX: K.x1 - 0.6, minZ: K.z0 + 0.6, maxZ: K.z1 - 0.6, minY: H.ceil0, maxY: BELVEDERE.roof - 0.4, ceilY: BELVEDERE.roof - 0.65, dist: 3.2 },
   ];
