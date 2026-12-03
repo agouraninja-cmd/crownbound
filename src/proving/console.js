@@ -78,6 +78,7 @@ function help() {
   const lines = [];
   let group = null;
   for (const c of COMMANDS) {
+    if (c.hidden) continue; // (a command the list does not show: Bonds & Bloodline's, told nowhere in the game)
     if (c.group !== group) {
       group = c.group;
       lines.push({ text: group, head: true });

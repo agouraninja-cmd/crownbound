@@ -3,7 +3,7 @@
 ## Vision
 A third-person, low-poly 3D medieval life RPG — set in **England, around 1250** — that is also the owner's personal goal tracker.
 The player lives in **Brackenley**, a village in a clearing of the Brackenwood — his hovel and
-twenty-four neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
+twenty-six neighbours' houses about a green, someone at home in every one and his first friend among them — in the **Kingdom of Aldermere**
 (both fictional; names in `CONFIG.realm`, shown on the Map of the Kingdom). The east road runs out of the clearing to
 **Hollin Cross**, the market town, in the same world — walked, or ridden on the horse bought there.
 **Real life levels you up; the game is where you feel it.** The player completes real-world goals
@@ -64,8 +64,8 @@ src/scene/meshUtils.js  shared geometry tools: seeded rng, value noise, mesh() +
 src/scene/kit.js      the building kit: palette, thatch roofs, boarding, stone footings, villager heads/arms/robes
 src/scene/cottage.js  the cottage kit the neighbours' houses are raised from: walls (daub/cob/stone/turf, wattle/plank/open for outbuildings), frames (box/cruck/post), thatch in three courses (gable/hip/half-hip), doors (`live`: a real doorway and a leaf on a hinge of its own; `live: 'flat'`: no doorway cut — the leaf or hurdle hung on the wall's face, for walls that cannot be cut), windows, smoke holes, lean-tos, outbuildings, a lean, c.mark() (named places for whoever lives there); raiseHouse() stands one on its plot, turnedRect() is its collider
 src/scene/toft.js     the yard kit: fences and hedges, garden beds and their crops, vessels, woodpiles, ricks, tools, a pond, the beasts at rest
-src/scene/houses/     the neighbours' houses, one file each (24): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and farmer.js — the farmhouse at the wheat field's gate, the thatcher's cottage until The Farmer's Hand: a live door, his bench, a little barn, a rick and a dung heap behind)
-src/scene/village.js  the 24 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
+src/scene/houses/     the neighbours' houses, one file each (26; weaver.js and chandler.js, the two young women's, since Bonds & Bloodline — a live door each, and `seat` / `light` marks: the weaver's `seat` is marked { stands: true }): its name, its line on the map, and build(c) — its walls and roof and the touch that sets it apart; index.js lists them (every front door is live since The Householders — someone goes in and out at each; three have more: flaxwife.js — a live door, her bench, the marks `seat` and `light` — wayside.js, the clerk's and his wife's — a live door, her pea bench, the marks `seat` and `light` — and farmer.js — the farmhouse at the wheat field's gate, the thatcher's cottage until The Farmer's Hand: a live door, his bench, a little barn, a rick and a dung heap behind)
+src/scene/village.js  the 26 houses assembled: each built, stood on its plot (LAYOUT.houses) and baked into its row; their colliders, hearth smoke, doorways and windows lit after dark, and sight() — what the camera's guard may not pass; `live` (every door's leaf, lifted out of the bake and folded into ONE skin whose bones are the hinges), `doors` and `places` (a house's door and marks, in the world)
 src/scene/terrain.js  analytic terrain height fn (gameplay) + the drawn land: faceted vertex-colored ground, dirt path, the worn earth about the neighbours' houses and down the lanes, outer hills, far mountains — one land from Brackenley along the east road to Hollin Cross (the village's heights exactly as they were within 92; Hollin's from hollinLand.js; the road's country between, blended), drawn in 32-unit tiles fine along the way and coarse out to the mountains (buildTerrain); about the four masters' places (The Four Masters) the HOLLOW (the drawn hills let down onto the walked land within 14 of a place), their glades' earth and their paths' dirt, the CARVES (the WALKED land only, lowered under the workshop's room and stair) and the MOUTH (no drawn land over the stair's open part)
 src/scene/realm.js    the land between (pure): HOLLIN (where Hollin Cross's own map lies in the world, turned) and toWorld / toMap / mapToWorldFacing, ROAD (the east road as one curve: points, length, at(d)), nearestOnRoad / roadGap, walkGap / REALM_BOUND (the walkable land — the clearing, a way 20 either side of the road, the round about Hollin's yard — as player.js's `bound`, with clamp()), masterGap / underGap / MASTERS_REACH (the masters' places and paths, and the workshop's under pieces: REALM_BOUND and regionAt ask them beside walkGap, which is unchanged), regionAt ('village' | 'road' | 'hollin' | 'wood' — at a master's place or on the way there)
 src/scene/hollinLand.js  Hollin Cross's map (pure): roadX (its street and the road north), where its things stand (STABLE, PADDOCK, DEALER, BOOTH, TROUGH, RAIL, CROSS, HOLLY, SIGN, SPAWN), hMap (its ground), dirtAt / hollinColour
@@ -105,13 +105,18 @@ src/combat/artFx.js   what the arts look like (v5; createArtFx): two puff pools 
 src/combat/foes.js    the foes of the Ascension, and the militia (v5; createFoes): one machine for all — at ease about their ground → someone noticed → the chase → a WARNING held → the blow → a breath; the boar's straight charge; sides 'foe' and 'ally'; knock, stun, slow, burn, fear, root as each kind takes them (WEIGHT); a blow of his remembered a few seconds by the foe and its band (`roused`, CONFIG.arc.grudge: not lost for distance, not turned home at the leash, until it fades or they are frightened — and never past CONFIG.arc.reach, where it gives him up and goes home whole; a militiaman's blow is the militiaman's — `fx.by`); one of a band that sees him brings the rest (`rally`); a foe on its way home steps round him, and one that lost him out past its leash goes home and is whole there; a house or a wall in its way it goes round by a corner (`wayTo`), and one held fast, getting nowhere, tries the other way and then gives him up (`stall`); a rider let be, and a man who mounts amid a fight left (they go home and are whole); an ally, and a foe drawn out past its leash, held out of EVERY collider in the world; spawn / remove / hit / clear / truce / truced / send / flee / showBars; ready / forget / waiting (bodies made ahead of a muster, one a step); their HP bars (#foe-bars), placed each frame; each foe a target for the arts
 src/combat/foeMesh.js buildFoe(kind, { seed, look }) (v5): the wolf, the pack's leader ('alpha'), the great boar, a bandit, their chief, a militiaman — jointed low-poly bodies with their own gaits, each { group, radius, height, update(dt, { speed, alert, windup, … }) }; disposeFoe(body) (a body removed gives back its merged skin and its skeleton); FOE_KINDS
 src/combat/bump.js    solidAt / pushOut / angleBetween / rectOnLine / firstRect / rectCorner (v5): the world's colliders (circles, upright rects, turned rects) asked by things that are not the player — a foe's body, a foe's way round a house (firstRect: the first rect on its line; rectCorner: a corner of it, grown by a girth), a bolt in flight (rectOnLine: a line against the rects, worked out and not sampled — how far along it the first wall stands), a spot to stand a militiaman; since The Four Masters an optional last argument `floorY` on solidAt, rectOnLine, firstRect and pushOut (given, a collider with heights, y0/y1, that would not stop a man on that floor is passed by — floors.js reaches; not given, every answer as before)
-src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js); for the masters (The Four Masters) a lady's white barbette and light 'palm' (a flame upright in her open hand: Lady Basilia)
-src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one
+src/folk/figure.js    a woman of the village: the gowned, jointed figure (FIGURE, her measurements; WOMAN_LOOK: a kerchief or a wife's veil and wimple, sewing or shelling peas, a tally at her girdle; for the householders a hood, rolled sleeves, no apron, no plait; for the two young women a maiden's bare head, a fillet or a chaplet, a slim gown, peeling rushes; `child`: a girl, head scaled by CHILD_HEAD) + createWomanAnimator, the only thing that turns her joints — she stands, sits, walks, sews or shells, looks, nods, speaks, carries a light, and takes a chore layer (chores.js); for the masters (The Four Masters) a lady's white barbette and light 'palm' (a flame upright in her open hand: Lady Basilia)
+src/folk/housewife.js a woman of the folk at home, in the world (createHousewife): bench / within / doorway and the walk between, her day by the clock (outByClock), her door (shared: village.js shareDoor), her light after dark, her E-spot and collider — Mabel and Agnes are each one; a `seat` mark { stands: true } has her STAND at her work there (`F.chore`, chores.js — the weaver's daughter spins)
+src/folk/maiden.js    the two young women (Bonds & Bloodline): Isabel, the weaver's daughter (WEAVER_LOOK: a maiden's bare head and fillet, a plait down her back, a slim woad gown — she stands spinning) and Beatrice, the chandler's daughter (CHANDLER_LOOK: two plaits, a chaplet, rose madder — she sits peeling rushes); their hours and createWeaverMaid / createChandlerMaid, housewife.js told who they are
+src/folk/maidenTalk.js  their words, and the courtship told nowhere else: the introduction (he tells his name, never asked), a friend's visit (her work, her own story, a kind word worded afresh each day, the walk, the question), the walks (darkened under the box: ui/wedding.js veil), the proposal, the wedding day; ALL_LINES for the suite
+src/folk/wife.js      his wife at home (createWife): her bench outside the hovel's window by day, her stool by the hearth of an evening, asleep on her side of the cot at night — moved only while he is away from home, or as he lies down; her things (bench, stool, cradle); createChild — the babe in the cradle, the toddler at her side, the child at his heels near home
+src/folk/wifeTalk.js  her words: her news (a child on the way), the child's name asked, how today's deeds she set went, and of an evening what tomorrow holds (set on tomorrow's board, `wife: true`); childWord(), the child's
+src/ui/wedding.js     the walk's darkness under the speech box (veil) and the wedding told over black, bells and lines of ink (playWedding); bondSheet() for the suite
 src/folk/flaxwife.js  the first of the folk (the owner's "elite NPCs"): the woman of the flax garth — her hours (flaxwifeOut) and createFlaxwife, housewife.js told who she is
 src/folk/flaxwifeTalk.js  her words: the introduction (it asks his name), a friend's visit, the narrator's toasts about her
 src/folk/clerkwife.js the clerk's wife, Agnes, of the wayside house: her look (CLERKWIFE_LOOK), her hours (clerkwifeOut) and createClerkwife
 src/folk/clerkwifeTalk.js  her words: the introduction (asks his name if no one has), her tally — coin in / out / put by, cut straight into the Treasury's day book (logMoney) — and the narrator's toasts
-src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js) — the ladder, the thatching and the spars were the thatcher's, and nobody uses them since The Farmer's Hand
+src/folk/man.js       a man of the village: the tunicked, jointed figure on two solved legs (MAN, his measurements; MAN_LOOK: coif / bare head / hood / hat / cap, the beard's cut, an apron, rolled sleeves — the householders' looks; `child`: a boy) + createManAnimator — he walks, climbs a ladder rung by rung, lays and beats straw on a roof, stoops, carries a yealm, sits at his spars, looks, nods, speaks, and takes a chore layer (chores.js) — the ladder, the thatching and the spars were the thatcher's, and nobody uses them since The Farmer's Hand
 src/folk/farmer.js    the third of the folk: Roger the farmer (the thatcher until The Farmer's Hand) — FARMER, a householder's spec (his look, his hours, his stations: the wheat field's fence, his dung heap, his leek bed; his bench of an evening; `answers`: he comes to a knock), farmerWants(date) (pure), createFarmer — householder.js told who he is
 src/folk/millerTalk.js  the miller's introduction, said in the speech box the first time he is come near (main.js meetMiller stages it): who he is, the rat bounty, whose wheat he grinds (the farmer's) and what a hand is paid there, numbers from config.js
 src/folk/farmerTalk.js  his words: the introduction (never asks a name), the work offered and its terms told before the yes (takeOn), a lesson (teach: the rule his BEFORE its last line), a visit's menu (work today · teach me again · how do I stand · about my pay · advice · take me back), theCall(t, call) — the signs he finds at the ridge, his choice, Roger's word on it (answerFarmCall at once) —, and the narrator's lines (notHired, turnedOff, lessonFirst, fieldWaits, paid)
@@ -218,6 +223,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                  //   absent all three: not yet given a time;
                                                  //   reminded = 'soon' | 'now', the reminders already given;
                                                  //   quote = the line the AI wrote for its lock screen;
+                                                 //   wife = true: his wife set it of an evening (Bonds & Bloodline);
                                                  //   where = the place, shown under it; plan = the two as words
                                                  //   ("at 3 PM, at the library" — older saves: free text);
                                                  //   virtues = named when it is SET (the Sage or the player:
@@ -297,7 +303,7 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
   looks: { height, age },                               // his height (inches, 24–84) and age (13–99), set in the opening's
                                                         //   "Who Are You?" or the Tome; absent = 5′7″ and 25, as he always
                                                         //   looked (CONFIG.hero.looks; no version bump). Looks only
-  folk: { flaxwife|clerkwife|farmer|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
+  folk: { flaxwife|clerkwife|farmer|weaver|chandler|<a householder's house id>: { met, noticed? } },  // the villagers who know him; absent = none met (no version bump). A
                                                         //   meeting also lands in history as type "meeting" (statTrained null);
                                                         //   noticed: the day Mabel last remarked on his deeds;
                                                         //   talk: [ { date, you, them } ] — a friend's free talks
@@ -305,6 +311,13 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
                                                         //   An older save's `folk.thatcher` is carried to `folk.farmer` by
                                                         //   migrate() (the meeting kept, his talk about the roof dropped),
                                                         //   and its `thatch` (the roof's first day) is deleted
+                                                        //   court (weaver | chandler only — Bonds & Bloodline): { visits, last,
+                                                        //   stage: friend|fond|walking|betrothed|wed, fondOn, sinceFond, walks,
+                                                        //   lastWalk, walkingOn, yesOn, weddingOn }; absent = a friend, no more
+  family: { wife: 'weaver'|'chandler', wedOn,           // his household, once wed (Bonds & Bloodline); absent = unwed (no version
+            expectingOn?, child?: { born, sex: son|daughter, name? },   //   bump). The wedding and the birth also land in history as types
+            asked?: { today, tomorrow } },              //   "wedding" and "birth" (statTrained null); asked: the days she last
+                                                        //   asked how today went and what tomorrow holds
   met: { miller, warin, idonea, gervase, basilia },     // the mute villagers who have introduced themselves (true once
                                                         //   the card has been shown), and the four masters he has
                                                         //   talked with (The Four Masters; v5 had Sir Warin's alone);
@@ -4937,6 +4950,83 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
     that to settings").
   - Not done (ask first): XP or any reward for nights kept (the owner: "for right now"), a reminder at bedtime,
     a different plan for weekends, the plan on the Map or the HUD.
+- Bonds & Bloodline (2026-12-03), the owner: "Finish V4". His answers to the questions put to him:
+  "Add a couple of houses with hot single women around my age in brackenly"; "their shouldent be
+  anything indicating that in the game this is possible if the player likes the girl then they can
+  try and persue her. It should be like a suprise to the player that this is possible."; a wife and
+  then a child ("Wife + a child"); and love pays "Nothing" — instead his wife asks each evening what
+  tomorrow holds and holds him to it. What a future session must know:
+  - **IT IS NEVER TOLD.** No sheet, prompt, toast, map note, How to Play line, guide line or test-world
+    `help` entry says that courting is possible. The two women are, to anyone who has not tried, two
+    more neighbours who chat. Keep it so: the `bonds` scenario fails if How to Play says marry,
+    wedding, courting, sweetheart, romance, bride, pursue or flirt, and CROWNBOUND-Guide.docx says
+    nothing of the two women (its "some two dozen houses" covers the two new ones). A new line about it belongs in maidenTalk.js or
+    wifeTalk.js, said in a talk the player chose to have — nowhere else. The test world's two
+    commands are `hidden: true` (commands.js; `help` and P skip them).
+  - **Two new houses** (26 now): `weaver` — Hamo the weaver's: new linen pegged out to whiten on the
+    grass, skeins under the eave, a loom heard through the door — and `chandler` — Nicholas the
+    chandler's: green rushes heaped and peeled ones drying, tallow dips under the eaves, fat melting
+    over a fire in the yard. Plots in layout.js (seeds of their own; the meadow not re-rolled),
+    each a live front door, a `seat` and a `light` mark. Their map notes name no person.
+  - **The two women** (maiden.js on housewife.js; CONFIG.folk.weaver / .chandler): **Isabel**, the
+    weaver's daughter — quick and teasing; stands spinning at her door (a `seat` mark { stands: true }
+    has housewife.js keep her on her feet at a chore, `F.chore` 'spin', through chores.js); a maiden's
+    bare head with a fillet, a plait, a woad gown. **Beatrice**, the chandler's daughter — quieter,
+    wry; sits peeling rushes for rushlights (figure.js craft 'rush'); two plaits, a chaplet, rose
+    madder. Mabel's day and door (`outByClock`, their own salts), but they call to no one and never ask
+    his name — he tells it them, as with Agnes and Roger the farmer. `?weaver=` / `?chandler=` in | out pin them.
+  - **The courtship** (state.js "bonds & bloodline"; maidenTalk.js; CONFIG.bonds): `folk[id].court`.
+    Each day he talks with her counts once (`noteCourtVisit`). A kind word — one of her `kind` replies,
+    reworded each day — is laughed off until he has come by on `fond` (3) days; then it lands
+    (stage 'fond'). She will walk out with him once he has kept `walk` (3) days since and come by
+    `walkVisits` (2) more — and only on a day he has done a deed ("do that first"): the walk is a talk
+    with the scene darkened UNDER the speech box (ui/wedding.js `veil`), out past the houses and back
+    to her door (stage 'walking'). After `walks` (3) evenings out and `kept` (7) days kept since the
+    first, "There's something I want to ask you" offers the question, and she says yes ('betrothed');
+    the wedding is `banns` (3) days on. On the day (or any day after: it waits for him), her greeting
+    asks whether he is ready, and the wedding is told over black with bells (`playWedding`): the green,
+    Alice's barrel, Mabel crying, her father giving her away, a priest from Whitwold Abbey. While it is
+    dark she moves into the hovel. One courtship at a time: walking out with or promised to one, or wed,
+    the other answers a kind word with "Shouldn't you be saying that to …?" (`spokenFor`). "Days kept"
+    are DAYS ON WHICH A DAILY DEED WAS DONE (`daysKeptSince`, read from the history) — not the streak:
+    the roadmap said "gated by sustained streaks", and the owner had said streaks are not healthy
+    (Many Deeds), so a missed day slows it and never undoes it. Nothing ever goes backward.
+  - **His wife** (wife.js, wifeTalk.js; the NEIGHBOURS entry `wife`, `known()` standing in for a
+    meeting): by day on a bench outside the hovel's window at her work, from sunset on a stool by the
+    hearth, at night asleep on her side of the cot. She moves only while he is more than 9 from home,
+    or as he lies down (`wife.settle()`), so she is never seen to blink from place to place. Her father's
+    house keeps its door: a knock there is answered by him ("She lives at your house now, son. Go
+    home!" — NEIGHBOURS `gone()`). What she does, as the owner asked: of an evening (from `evening`,
+    17) she asks what tomorrow holds — up to `tomorrowMax` (3) deeds, each set on TOMORROW's board in
+    his words (`wifeSets` → `postDaily(…, { date: tomorrow })`, `wife: true` on the deed, kept when
+    `ahead` moves onto the board); the next day she asks how they went, glad of what was done, never
+    scolding what was not (`reviewToday`). Asked once a day each (`family.asked`). "Let's plan
+    tomorrow" asks it again. She talks freely too (voices.js persona `weaver` / `chandler` with
+    `bond(id)` — the charge knows she is his wife, or his sweetheart).
+  - **The child**: once he has kept `expecting` (14) days since the wedding she tells him, at a talk, that
+    a child is on the way; `born` (10) days later it is born in the night (rollover's gold message; its
+    sex by a hash of its birthday — the same on every load; history type 'birth'); she asks him to name
+    it. A babe in the cradle by the cot till `toddles` (21) days old, then a toddler at her side, from
+    `grown` (56) a child who follows him about out of doors near home (within `follow`, 9). E at it: a
+    word (`childWord`). The child's figure is figure.js / man.js scaled small (the agent's `child`
+    options); the babe is a swaddled bundle.
+  - **It pays nothing and takes nothing.** No XP, coin, stamina or streak for a kind word, a walk, the
+    wedding or the child — the owner's "Nothing". A deed his wife set pays exactly what any deed pays,
+    when he does it. The wedding and the birth go into the history (the Chronicler may tell of them).
+  - The Proving Ground, unlisted: `bond <weaver|chandler> <stranger|friend|fond|walking|betrothed|wed>`
+    (also `court`) and `family expecting | born | <days old>`; both reload. `tp weaver`,
+    `tp chandler`.
+  - The smoke suite keeps both women indoors on every address (`&weaver=in&chandler=in` beside the
+    other pins); only `bonds` brings them out. New scenario `bonds`.
+  - Claude's choices (the owner may revisit): their names, fathers, trades, looks and voices; the
+    numbers in CONFIG.bonds (about four weeks of play from meeting to wedding, two more to a child); days
+    kept rather than a streak; one courtship at a time and no way to undo a marriage; the walk needing
+    the day's deed done; the wedding told over black rather than staged in the world; the wife's places
+    in and about the hovel; a priest from the abbey; one child (not more).
+  - Not done (ask first): a second child, the child growing past a little one, the child's own talk
+    beyond a word, the wife walking about the village or visiting, a wedding staged on the green with the
+    villagers there, rings or gifts bought at the cart, jealousy or a falling-out, the householders
+    remarking on it, any reward.
 
 ## Roadmap (do NOT build before its phase)
 - **v2 — The Living Village** — **COMPLETE (2026-12-02, "Their Own Words")**: 2–3 NPC villagers with
@@ -4951,15 +5041,17 @@ scripts/guide.mjs     `npm run guide`: finds a real Python 3 (py -3 / python3 / 
 - **v3 — Coin & Commerce** — **BEGUN (2026-12-02, "The Turning Stock")**: festival mini-games,
   rotating cart stock, more gear tiers and home upgrades. (Done: the stock turns, a sword and a
   mace, three more home goods — see "The Turning Stock" under Noted decisions. To come: festivals.) (The chapman's cart itself arrived early, 2026-07-03 — coins already have their sink.)
-- **v4 — Bonds & Bloodline**: relationships, courtship, marriage, family — gated by sustained streaks.
+- **v4 — Bonds & Bloodline** — **COMPLETE (2026-12-03; carried onto `main` and deployed 2026-12-12)**: relationships, courtship, marriage, family — gated by
+  sustained streaks (built as days kept, not the streak — see "Bonds & Bloodline" under Noted decisions:
+  two young women, a courtship never told of, a wedding, a wife who holds him to tomorrow, a child).
 - **v5 — The Ascension Arc** — **BUILT (2026-12-06, "The Four Paths and the Ascension")**: Squire /
   Knight / Lord chapters, real enemies (wolves, boar, bandits), Wisdom-based alternate solutions,
   militia, the Coronation ceremony — and, at the owner's word, the Four Paths chosen at Squire, their
   outfits, Sir Warin who teaches them, and the Character page. See "The Four Paths and the Ascension"
   under Noted decisions. Merged with `main` as of 2026-12-06 (The Ten Peaks, The Four Units), reviewed and
   mended — on the branch `claude/wizardly-johnson-gz4czd`; merged into `main` and deployed on 2026-12-12 with The Four Masters. (Built on
-  a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two are still to be
-  merged — that entry says what to look for.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
+  a `main` WITHOUT v4: the owner's v4 was in a local checkout that had not been pushed. The two were merged
+  on 2026-12-12 — see "Bonds & Bloodline, carried onto main" in Build status.) **RESHAPED (2026-12-07, "The Four Masters")** at the owner's
   word: the styles combined, the title and outfit by the strongest virtue, and ONE mentor chosen at Squire for
   good among four masters at four places in the Brackenwood, who teaches every kind of art, gives the work and
   holds the Coronation. See "The Four Masters" under Noted decisions. Built on the integration branch
@@ -6417,6 +6509,27 @@ headlessly; everything else covered by the regression suite below.
   `spent`, `house`, `vow`, `farm`, `paths`, `lock` and the render pass; `intro` timed out loading with three
   browsers at once, then failed alone on its own check (it looked for "journal" in lower case in the cold fire's line,
   which now says "Journal") and passes since. Not yet seen on the owner's screen. Details: "The journal in the settings" under "The Journal" in Noted decisions.
+- [x] **v4 COMPLETE** — "Bonds & Bloodline" (2026-12-03), the owner: "Finish V4". Two more houses in Brackenley
+  (26 now): the weaver's and the chandler's, and their daughters at their doors — Isabel, standing at her
+  spindle, and Beatrice, peeling rushes on her bench — two more neighbours to chat with. What else a talk
+  with one of them may come to is NEVER told (the owner: "It should be like a suprise to the player that
+  this is possible"): kind words that land once he has come by on a few days, evening walks once he keeps
+  his days, a question asked, a wedding told over black with the bells, his wife at home (on a bench by
+  the hovel by day, by the hearth of an evening, asleep at night) who asks each evening what tomorrow holds,
+  sets it on tomorrow's board, and asks the next day how it went — and a child, born in the night, named
+  by him, in the cradle, then on its feet, then at his heels. Gated by days kept, not the streak. Love pays
+  nothing (the owner's choice). New: src/folk/maiden.js, maidenTalk.js, wife.js, wifeTalk.js, src/ui/wedding.js,
+  houses weaver.js and chandler.js, a standing housewife (a chore at her door), maiden and child looks in
+  figure.js and man.js, `CONFIG.bonds`, `folk[id].court` and `family` in the save (no saveVersion bump),
+  unlisted test-world commands `bond` and `family`. How to Play says "twenty-six houses" and nothing of it;
+  CROWNBOUND-Guide.docx is unchanged (its prose already says "some two dozen houses"). New smoke scenario
+  `bonds`; it and the render, `village`, `households`, `neighbour`, `clerkwife`, `thatcher`, `house`, `spent`,
+  `proving`, `settings`, `voices`, `map`, `clerk`, `cart`, `intro`, `alive`, `walk`, `sage` and `lock` pass
+  (owner's machine, headless Edge, one at a time). The two houses were built by agents on the house bench and
+  the maidens', child's and babe's looks by an agent on the folk bench. Seen in the suite's stills (Isabel
+  spinning, the walk's dark, the wedding's first line, his wife on her bench) and in the dev pane, not yet
+  played through by the owner; what the women say in free talk (the AI) has not been read against the real
+  server. Details: "Bonds & Bloodline" under Noted decisions.
 
 ### Session notes
 - Headless Chrome renders in software (SwiftShader) at ~9fps since the Renovation; the loop's
@@ -6464,6 +6577,10 @@ headlessly; everything else covered by the regression suite below.
   switches the field's schooling off (main.js `farmSchooling`: no hiring, lesson or call — the field worked
   as it was before the farmer), `farm`, `plough`, `spent` and `proving` work the field as they always did;
   `farmer` loads with `&farm=1` to have it.
+- And with `&weaver=in&chandler=in` (`NOON`, and on every load that builds its own address, 2026-12-03):
+  the weaver's and the chandler's daughters kept within, so no scenario meets them, takes their E or
+  photographs them by the hour. Only `bonds` brings them out. A new scenario with its own address must
+  carry it too.
 - And with `&village=in` (`NOON` again, and written onto the eight loads that build their own
   address — `cart`, `neighbour`, `miller`, `shed`, `clerk`, `clerkwife`, `farmer`): the
   householders kept indoors, so that nobody stands in a walk the suite takes, takes its E (nearest
@@ -6721,6 +6838,7 @@ headlessly; everything else covered by the regression suite below.
   -uni-slate.png, -uni-class.png) ·
   `voices` the folk's free talk (the API stubbed): Mabel's menu offers "Talk about something else…" (five replies), the talk opens on a question with a box, his words answered and tidied for the box (no asterisks, quotes or her name in front, ≤ 118 letters a line), the charge knowing her, his name, today's deed and its plan, the village and its rules (plain speech, 988), the model, thinking off, his words sent as said, her last line carrying the box, the exchange remembered in the save; a second word carrying the talk so far and the memory; the server erring → her written words and her questions, nothing remembered; an empty word back to her questions; Esc while she thinks ends the talk and her late answer is neither said nor kept; nothing paid; the day's replies counted and told in the Tome; Agnes's six replies in two columns and her charge (notches nothing), Roger's charge (his courses, never asks a name) and his menu; a refused key told of; not offered past the day's limit, nor with no key (screenshots → scripts/smoke-voices.png, -agnes.png) ·
   `lock` a deed's time (`&lock=1`, the API and the device's notifications stubbed): a deed set on the board for the quarter hour now, half an hour long; the lock comes down over the board (shut), the keys dead, the sheet with its words, place and time left, the way out offered; the line written by Haiku 5.5 (thinking off, the deed and place sent), tidied of its quotes and kept on the deed; the reminder in the game and on the device; W walks no one and M opens no map under it (screenshot → scripts/smoke-lock.png); its time over, the sheet lifts with a word; back in its time, "Go to Highstrand University" lifts it for the road and at Highstrand it never comes down; home, it comes down again with its kept line; Mark it done lifts it, pays half an hour 10 XP and 10 coins and claims the day (960, the streak); a deed six minutes off is a reminder only (toast and notification); its time come with no virtue named, the sheet asks which and Mark it done waits for one, then pays a quarter hour 5 XP ·
+  `bonds` Bonds & Bloodline (never told in the game — How to Play is checked for it): both women at their doors (Isabel standing at her spindle, Beatrice seated at her rushes, 26 houses), every line of theirs within the box and spelled the game's way; meeting Isabel (she never asks his name: his reply tells it), met and the day counted; a kind word too soon laughed off; after three days it lands (fond); the walk put off till his day's deed is done, then taken (the scene darkened under the box, lifted after); the question put after enough walks and days kept, and yes; Beatrice answering a kind word with "Shouldn't you be saying that to Isabel?"; the wedding day (her greeting, the wedding told over black, wed, she at home); his wife on her bench by day, her father answering a knock at her old door; of an evening tomorrow's deed set on tomorrow's board (`wife: true`) and the next day how it went; the child — her news, born in the night with the gold word, named, in the cradle, on its feet, at his heels; she abed at night; nothing paid (coins, streak, levels, XP unchanged) (screenshot → scripts/smoke-bonds-isabel.png) ·
   `edge` the land's edges (since The East Road): north out of Brackenley and Hollin Cross's north road lead to Highstrand; the west, the south and the east road's verge lead nowhere; the whole road lies inside the walkable land; W into the west edge holds him at the clearing's rim with the word of where the roads are ·
   `ride` his horse in the world: given (`horse give Bess`) she stands tied by the hovel, solid, offering "ride Bess"; E puts him in the saddle (seated at her saddle's height, her colliders parked, E then "get down", F swings nothing); galloped down the east road with the eye kept along it until the region is Hollin Cross (top speed near `gallop`, the stamina paid what the same distance walked costs, the save saying Hollin); E gets him down beside her and she is solid again with "ride Bess" offered; up again and into the stable's back wall, which takes her pace (screenshots → scripts/smoke-ride-mounted.png, -hollin.png) ·
   `paths` the Four Paths (every save seeded; every art stepped by hand, sixty steps a second, in the page): the tables (four paths and their virtues, six arts a path on the keys 1–6 taught in turn at rising levels, every lesson line within 118 letters, the outfits' shares rising by rank and the swordsman's the best, his long-range art and his air art, a wizard's lesser and great spells, every sorcerer's art a bare hand's); a peasant ("talk with the knight", the number keys doing nothing, his talk, `met.warin`, a stick's swing at a pell 1 for 5 stamina); a Squire's choosing of the Wizard (how a path grows heard first, "Let me think again" keeping nothing, the warning's lines said before the yes, then the path, the wand in hand, Firebolt learned, the two history deeds, the outfit worn, his path under his rank and the art bar, nothing paid, no second choosing), key 2 answered "Sir Warin can teach you Frost Shard now", a visit (what comes next, how the path grows, the wolves offered and left, Frost Shard taught), Firebolt through wand, book and staff with each one's own damage and stamina, a Spark on F, an art still cooling refused, a Squire's bare hand refused, the plain swing, X's toasts, a locked art's line; a Knight wizard (a bare-handed Firebolt at 70%, Fireball refused to bare hands, the Ward turning aside 60% of a blow of 10, Fireball through the wand bursting); a Lord swordsman with the arming sword (the swing 17.15, Lunge 27.44 and carried 2.65, Whirlwind's four blows on two pells, Rising Cut and then F in the air — the Falling Cut, 36.015 —, Wind's Edge from ten paces and begun in the air, Flash Step's 6.5 paces untouchable, Storm of Blades' seven blows, the outfit's 60%, each art's stamina); an artificer (the lesson, the Crossbow's tile reading "build at bench", Sir Warin visited again before it is built — "The Crossbow is not built yet. The bench is by the east rail.", and no second lesson —, the bench's "build the Crossbow", built, a shot of 6.875 with the crossbow shown and put away); a sorcerer (Wild Bolt, Force Push and Burning Hands from a Squire's bare hands, the plain swing); and Highstrand, a place of peace — set down on a real peak, the keys of his path cast nothing, spend nothing and SAY nothing, the art bar is put away, his outfit kept, F is turned away by the game's own "No fighting at Highstrand", and home again the Wild Bolt strikes (screenshots → scripts/smoke-paths-chosen.png, -wizard.png, -sword.png) ·

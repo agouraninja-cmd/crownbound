@@ -11,6 +11,14 @@
 //   &man=0                        leave the man out
 //   &views=20,8,3.2,0.8;…         views as bearing,elevation,distance,height — bearing in degrees from the house's
 //                                 front, all about HER (not the house)
+//   &look={"headdress":"maiden","plait":"back","gown":"0x3d5a8c"}   her look (WOMAN_LOOK keys; a "0x…" string is a colour)
+//   &away=1.6                     (pose=stand/walk/carry) stand her that much further out from her wall
+//   &size=0.6                     her scale (a girl: with "child":true in her look)
+//   &cast=[{"who":"man","look":{"child":true},"size":0.6,"u":0.7}, {"who":"babe","u":-0.6,"y":0.5}]
+//                                 others stood beside her, standing: who woman | man | babe; u along her wall and v out
+//                                 from her place (house frame); face, degrees from her facing; y, a babe's height off the
+//                                 ground; eyes, a babe's eyes' scale in y (0.15 shut)
+//   &at=0.7,0.35                  the views turn about that spot (u, v from her place) instead of her
 // One of the four masters instead (src/ascent/bodies.js), stood out before her house in the open, his station's
 // furniture stood before him (scripts/bench/chore.stations.js), under the same sky:
 //   folk.html?master=idonea       warin · idonea · gervase · basilia
@@ -26,13 +34,31 @@ import { openingColour } from '../../src/scene/village.js';
 import { daylight } from '../../src/scene/daylight.js';
 import { bakeDeep, hash2 } from '../../src/scene/meshUtils.js';
 import { buildPlayerMesh } from '../../src/player/playerMesh.js';
-import { buildWoman, createWomanAnimator, FIGURE } from '../../src/folk/figure.js';
+import { buildWoman, createWomanAnimator, buildBabe, FIGURE } from '../../src/folk/figure.js';
 import { buildMasterBody } from '../../src/ascent/bodies.js';
 import { standStation } from './chore.stations.js';
+import { buildMan, createManAnimator } from '../../src/folk/man.js';
 
 const q = new URLSearchParams(location.search);
 const master = q.get('master');
 const state = q.get('state') || 'idle';
+// JSON from the address, a "0x…" string read as a colour
+const fromJson = (s, empty) => (s ? JSON.parse(s, (k, v) => (typeof v === 'string' && /^0x[0-9a-f]+$/i.test(v) ? parseInt(v, 16) : v)) : empty);
+const look = fromJson(q.get('look'), {});
+const size = parseFloat(q.get('size') ?? '1');
+const cast = fromJson(q.get('cast'), []);
+const countOf = (root) => {
+  let tris = 0;
+  let meshes = 0;
+  const shown = (o) => o.visible && (!o.parent || o === root || shown(o.parent)); // drawn: itself and all it hangs from
+  root.traverse((o) => {
+    if (o.isMesh && shown(o)) {
+      meshes++;
+      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+    }
+  });
+  return { meshes, triangles: Math.round(tris) };
+};
 const pose = master ? `${master} ${state}` : q.get('pose') || 'sit';
 const hour = parseFloat(q.get('hour') ?? '13');
 const plot = LAYOUT.houses.find((h) => h.id === 'flaxwife');
@@ -161,15 +187,16 @@ function standHer(c, floor) {
   const door = c.doors[0];
   const at = (u, v) => houseToWorld(plot, u, v);
   const hz = plot.width / 2;
-  const rig = buildWoman();
+  const rig = buildWoman(look);
+  rig.group.scale.setScalar(size);
   // as the game does (src/folk/flaxwife.js): the seat's height above the ground her feet are on, and she herself
   // stood `seatBack` before its middle — sitting, only her hips go back onto it
   const stood = at(seat.u, seat.v + 0.24);
-  const anim = createWomanAnimator(rig, { seatHeight: floor + seat.y - terrainHeight(stood.x, stood.z), seed: 7 });
+  const anim = createWomanAnimator(rig, { seatHeight: (floor + seat.y - terrainHeight(stood.x, stood.z)) / size, seed: 7 });
   report.seatHeight = +(floor + seat.y - terrainHeight(stood.x, stood.z)).toFixed(3);
   const seated = pose === 'sit' || pose === 'rest';
   let u = seat.u;
-  let v = seat.v + anim.seatBack;
+  let v = seat.v + anim.seatBack * size;
   let y = null;
   let facing = plot.rotY;
   if (pose === 'door') {
@@ -177,12 +204,13 @@ function standHer(c, floor) {
     v = hz - 0.18;
     y = floor + 0.012;
   } else if (!seated) {
-    v = seat.v + anim.seatBack + (pose === 'walk' ? 0.3 : 0);
+    v = seat.v + anim.seatBack * size + (pose === 'walk' ? 0.3 : 0);
     if (pose === 'walk') {
       u = seat.u - 0.9;
       facing = plot.rotY - Math.PI / 2; // along her wall, toward her door
     }
   }
+  v += parseFloat(q.get('away') ?? '0'); // &away=1.5: stood further out from her wall (to be seen from behind)
   const p = at(u, v);
   rig.group.position.set(p.x, y ?? terrainHeight(p.x, p.z), p.z);
   rig.group.rotation.y = facing;
@@ -215,18 +243,46 @@ function standHer(c, floor) {
   anim.headAt(focus);
   report.head = focus.toArray().map((n) => +n.toFixed(2));
   report.height = FIGURE.height;
-  let tris = 0;
-  let meshes = 0;
-  const shown = (o) => o.visible && (!o.parent || o === rig.group || shown(o.parent)); // drawn: itself and all it hangs from
-  rig.group.traverse((o) => {
-    if (o.isMesh && shown(o)) {
-      meshes++;
-      tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+  Object.assign(report, countOf(rig.group));
+
+  // the others stood beside her (&cast=…), standing at their ease, turned as she is unless told otherwise
+  report.cast = [];
+  for (const one of cast) {
+    const c = at(u + (one.u ?? 0.7), v + (one.v ?? 0));
+    const ground = terrainHeight(c.x, c.z);
+    const turn = facing + ((one.face ?? 0) * Math.PI) / 180;
+    if (one.who === 'babe') {
+      const babe = buildBabe(one.look ?? {});
+      babe.group.position.set(c.x, ground + (one.y ?? 0), c.z);
+      babe.group.rotation.y = turn;
+      if (one.eyes != null) babe.eyes.scale.y = one.eyes;
+      scene.add(babe.group);
+      report.cast.push({ who: 'babe', ...countOf(babe.group) });
+      continue;
     }
-  });
-  report.meshes = meshes;
-  report.triangles = Math.round(tris);
+    const man = one.who === 'man';
+    const r = man ? buildMan(one.look ?? {}) : buildWoman(one.look ?? {});
+    r.group.scale.setScalar(one.size ?? 1);
+    r.group.position.set(c.x, ground, c.z);
+    r.group.rotation.y = turn;
+    scene.add(r.group);
+    const a = man ? createManAnimator(r, { seed: 11 }) : createWomanAnimator(r, { seed: 11 });
+    const walking = one.pose === 'walk';
+    const them = { work: !!one.work, pace: walking ? 0.7 : 0, gaze: one.gaze ? { x: manAt.x, y: terrainHeight(manAt.x, manAt.z) + 1.3, z: manAt.z } : null };
+    a.reset(them);
+    for (let s = 0; s < t - 1e-6; s += 1 / 60) {
+      if (walking && man) r.group.position.addScaledVector(new THREE.Vector3(Math.sin(turn), 0, Math.cos(turn)), (0.7 * (one.size ?? 1)) / 60); // (he measures his going from his moves)
+      a.update(1 / 60, them);
+    }
+    report.cast.push({ who: one.who ?? 'woman', ...countOf(r.group) });
+  }
   focus.set(p.x, rig.group.position.y, p.z);
+  if (q.get('at')) {
+    // &at=0.7,0.35: the views turn about that spot instead (u, v from her place, as the cast's), on the ground
+    const [du, dv] = q.get('at').split(',').map(Number);
+    const f2 = at(u + du, v + dv);
+    focus.set(f2.x, terrainHeight(f2.x, f2.z), f2.z);
+  }
 }
 
 // bearing, elevation (degrees), distance, and the height looked at above her feet

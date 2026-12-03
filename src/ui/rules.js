@@ -170,11 +170,11 @@ export function rulesHtml() {
     .join('');
 
 
-  // the neighbours: twenty-four houses, and the folk who are at home in them (src/folk/)
+  // the neighbours: twenty-six houses, and the folk who are at home in them (src/folk/)
   const folkSection = CONFIG.folk?.flaxwife
     ? `<div class="sheet-section">
         <h2>Your Neighbors</h2>
-        <p class="muted">Twenty-four houses stand around the green and along the lanes, and someone lives
+        <p class="muted">Twenty-six houses stand around the green and along the lanes, and someone lives
         in every one. At the flax garth, where dyed yarn hangs under the eaves, a woman sits sewing at her
         door. Come near and she will talk to you and ask your name — the only one in the village who will
         (you can change it later, in the Tome, where you can also change how tall and how old your character
@@ -198,7 +198,7 @@ export function rulesHtml() {
         &#8220;Talk about something else&#8230;&#8221; and type what you like. They know how your day is going,
         and they remember what you told them before. Leave the box empty to stop. At most
         ${CONFIG.voices.perDay} replies a day, all three together, and still no XP or coins.</p>` : ''}
-        <p class="muted">The rest of the village lives in the other houses, twenty-one of them: the reeve and
+        <p class="muted">Most of the rest of the village lives in the other houses: the reeve and
         the alewife, the potter and the wright (a woodworker), a ploughman, a dairymaid, a baker, a shepherd, a
         collier (a charcoal burner) up at the edge of the woods, and more. By day each is out working around
         their yard; in the evening they relax by the door; at night they are inside, and a knock only gets an

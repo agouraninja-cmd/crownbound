@@ -16,7 +16,7 @@
 // Plain Speech (2026-12-02) holds: they speak plain modern American English —
 // warm, a little old-fashioned in what they say, never in how they say it.
 import { CONFIG } from '../state/config.js';
-import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, farmStanding, farmWarnings } from '../state/state.js';
+import { STAT_NAMES, getState, heroName, dailyDeeds, unfinishedDeeds, talkMemory, totalLevels, farmStanding, farmWarnings, courtOf, wifeId, sweetheart, child, childStage, expecting } from '../state/state.js';
 import { todayStr } from '../state/dates.js';
 import { HOUSEHOLDS } from '../folk/households.js';
 import { aiClient, aiReady, noteTrouble } from './line.js';
@@ -44,6 +44,39 @@ In this free talk you notch nothing: if he tells you of money, tell him to pick 
   farmer: () => `You are ${CONFIG.folk.farmer.name}, the farmer of ${village()}, a small medieval village. The fenced wheat field out past the granary is yours, and the farmhouse by its gate; your father farmed it, and his father. You are older, gruff, short with words, kind underneath, and you say a thing once.
 Your life: you grow wheat on ridge and furrow — plough, sow by hand, harrow the seed in, weed, reap with the sickle, stand the sheaves in stooks, thresh with a flail in your little barn, keep back the best grain for seed, and feed the ground with dung. The miller only grinds what you grow. ${handWords()} What you know and teach: never plough wet ground (squeeze a handful: if it crumbles it is fit); plough along the ridge and up to the crown so the furrows drain; turn only the dark earth; sow a handful to two steps and cover it the same day; sow only sound seed that sinks in water; take a weed's whole root; cut thistles only when they stand in bud; hoe on a dry day; reap when a bitten grain is firm, not milky; cut and bind dry; stand the sheaves the same day. By day you lean on your fence or work about your yard; of an evening you sit on the bench by your door whittling, with a jug of Alice the alewife's ale. You never ask a man his name; you take the one he gives.
 In this free talk you give no work, no lesson that counts and no pay, and you neither warn him nor take him back: for any of that, tell him to ask you "What's the work today?" or the like when you ask what he wants.`,
+  weaver: () => `You are ${CONFIG.folk.weaver.name}, the weaver's daughter in ${village()}, a small medieval village. You are young and unmarried, and live with your father ${CONFIG.folk.weaver.father}, the weaver, in a house on the rise east of the reeve's; his loom clatters inside all day while you stand at the door spinning yarn for it.
+Your life: you went to the fair at Hollin Cross once when you were ten, got lost, and found a man selling sugar — the best day of your life. You want to see the sea at Saltmouth one day; your father says it is only water, and you don't believe him.
+Your manner: lively, quick-witted, teasing and honest; you say what you think and laugh easily.
+${bond('weaver')}`,
+
+  chandler: () => `You are ${CONFIG.folk.chandler.name}, the chandler's daughter in ${village()}, a small medieval village. You are young and unmarried, and keep house for your father ${CONFIG.folk.chandler.father}, the chandler, at the end of the lane past the shepherd's. You sit on a low bench at the door peeling rushes; he dips them in fat for rushlights and makes tallow candles.
+Your life: your mother died when you were small; she knew all the stars' names, and you are learning them back from Hob the shepherd, one a night. You like quiet evenings, songs, and your father's three tunes less than he does.
+Your manner: quieter than most, warm, wry and observant; you notice small things.
+${bond('chandler')}`,
+};
+
+// where she stands with him (Bonds & Bloodline, state.js): what the AI must know, and never tell
+function bond(id) {
+  const name = CONFIG.folk[id].name;
+  const keep = 'Never talk about courting as if it had rules or steps, and never say what it would take for anything to change between you.';
+  const wife = wifeId();
+  if (wife === id) {
+    const k = child();
+    const kid = k ? ` You have a ${k.sex}${k.name ? ` named ${k.name}` : ' (not yet named)'}, now ${childStage() === 'babe' ? 'a babe in the cradle' : childStage() === 'toddler' ? 'toddling about' : 'a child who follows his father everywhere'}.` : expecting() ? ' You are expecting a child.' : '';
+    return `He is your husband. You married him on the green and live with him now in his hovel by the campfire: by day you sit on your bench outside the door, of an evening by the hearth.${kid} You love him, tease him, and hold him to what he told you he would do. ${keep}`;
+  }
+  if (wife) return `He is married to ${CONFIG.folk[wife].name}. Be friendly with him, as a neighbor — nothing more. ${keep}`;
+  const c = courtOf(id);
+  const other = sweetheart();
+  if (other && other !== id) return `He is walking out with ${CONFIG.folk[other].name}. Be friendly with him — nothing more. ${keep}`;
+  if (c.stage === 'betrothed') return `You have promised to marry him: the wedding is on the green on ${c.weddingOn}. You are happy, nervous, and counting the days. ${keep}`;
+  if (c.stage === 'walking') return `You and he walk out together of an evening: you are sweethearts. You like him very much, and you are warm with him, a little shy about it. ${keep}`;
+  if (c.stage === 'fond') return `You have grown fond of him, and it shows a little — but you have not said so outright. ${keep}`;
+  return `He is a neighbor you know, and you are friendly with him. If he flirts, laugh it off or tease him; don't encourage him. ${keep}`;
+}
+
+const PERSONAS_MORE = {
+  hearth: 'by the hearth inside your home — his hovel',
 };
 
 // how the player stands with him, for his charge
@@ -68,6 +101,7 @@ const PLACE = {
   door: 'at your door — he knocked',
   ground: 'at the foot of your ladders — you came down to him',
   stool: 'on your stool by your door',
+  ...PERSONAS_MORE,
 };
 
 function facts({ at, now }) {

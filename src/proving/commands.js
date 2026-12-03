@@ -30,6 +30,7 @@ import {
   getVow, swearVow, markVowDay, forgetVow, candleLeft,
   sleepPlan, setSleepPlan, sleepAsks,
   setMajor, setMinor, dropMinor, beginPhd, leavePhd, tickPath, pathTicks, stoneShown,
+  BRIDES, courtOf, setBondStage, setFamilyStage, family, child, childStage,
 } from '../state/state.js';
 import { vowTally, shiftDay } from '../state/vow.js';
 import { hmLabel, nightToAsk } from '../state/sleep.js';
@@ -222,6 +223,8 @@ function places(world) {
     hollin: world.hollin.marks.spawn, // the street at the town's north end
     dealer: { x: world.hollin.dealer.x + Math.sin(world.hollin.dealer.facing) * 1.9, z: world.hollin.dealer.z + Math.cos(world.hollin.dealer.facing) * 1.9 }, // before the horse dealer, at his gate
     signpost: world.hollin.marks.northRoad, // the road north out of Hollin Cross, toward Highstrand
+    weaver: world.weaver.doorFront(4.5),
+    chandler: world.chandler.doorFront(4.5),
   };
 }
 
@@ -260,6 +263,47 @@ function forgetFolk(id) {
 }
 
 export const COMMANDS = [
+  // Bonds & Bloodline (v4): left out of `help` and every list — the game tells no one it can be done.
+  {
+    name: 'bond',
+    also: ['court'],
+    hidden: true,
+    group: 'The village',
+    usage: 'bond | bond weaver|chandler stranger|friend|fond|walking|betrothed|wed',
+    about: 'How things stand with the weaver’s and the chandler’s daughters; or set one of them to a stage, ready for the next step at once. Reloads.',
+    run([who, stage]) {
+      if (!who) {
+        const f = family();
+        const kid = child();
+        const lines = BRIDES.map((id) => {
+          const c = courtOf(id);
+          return `${CONFIG.folk[id].name}: ${folkMet(id) ? c.stage : 'stranger'} — ${c.visits} days talked${c.walks ? `, ${c.walks} walks` : ''}${c.weddingOn ? `, wedding ${c.weddingOn}` : ''}`;
+        });
+        if (f) lines.push(`Married to ${CONFIG.folk[f.wife].name} on ${f.wedOn}${f.expectingOn ? `; a child told of ${f.expectingOn}` : ''}${kid ? `; a ${kid.sex}${kid.name ? ` named ${kid.name}` : ''}, ${childStage()}` : ''}.`);
+        return lines.join(' · ');
+      }
+      if (!BRIDES.includes(who)) fail('bond weaver … or bond chandler …');
+      const stages = ['stranger', 'friend', 'fond', 'walking', 'betrothed', 'wed'];
+      if (!stages.includes(stage)) fail(`bond ${who} ${stages.join(' | ')}`);
+      setBondStage(who, stage);
+      reloadWith(`${CONFIG.folk[who].name}: ${stage}.`, location.href);
+      return 'A moment…';
+    },
+  },
+  {
+    name: 'family',
+    hidden: true,
+    group: 'The village',
+    usage: 'family expecting | born | <days old>',
+    about: 'Once married: the child told of today, born today, or so many days old. Reloads.',
+    run([word]) {
+      if (!family()) fail('Not married. bond weaver wed (or chandler) first.');
+      const step = word === 'expecting' || word === 'born' ? word : Number(word);
+      if (!setFamilyStage(step)) fail('family expecting, family born, or family <days old> (once born).');
+      reloadWith(`The family: ${word}.`, location.href);
+      return 'A moment…';
+    },
+  },
   // ----- body -----
   {
     name: 'stamina',

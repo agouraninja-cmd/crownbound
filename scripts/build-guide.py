@@ -54,7 +54,7 @@ OPENS, CLOSES = hour_words(C['shop']['opens']), hour_words(C['shop']['closes'])
 hm = lambda t: hour_words(int(t[:2]) + int(t[3:]) / 60)  # '22:30' -> "10:30 PM" (as sleep.js hmLabel)
 WORDS = {1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five'}
 # the prose below speaks of "two dozen" neighbors' houses: stop here if the village has changed
-assert C['houses'] == 24, f"the guide says two dozen houses; the layout has {C['houses']}"
+assert C['houses'] == 26, f"the guide says some two dozen houses; the layout has {C['houses']}"
 num = lambda n: f'{n:,}'
 plain = lambda n: f'{n:g}'  # 2.0 -> 2, 0.25 -> 0.25
 coins = lambda n: f'{n:,} coins'

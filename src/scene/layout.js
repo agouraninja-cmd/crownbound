@@ -74,6 +74,11 @@ export const LAYOUT = {
     // up on the hill, at the wood's edge
     { id: 'collier', row: 'hill', seed: 9883, x: 39.0, z: -12.0, rotY: -1.309, length: 4.2, width: 3.0, door: ['front', -0.3], yard: [-5.6, -3.4, 3.0, 3.2] },
     { id: 'woodward', row: 'hill', seed: 10014, x: 38.5, z: -3.5, rotY: -1.71, length: 5.2, width: 3.4, door: ['front', 0.6], yard: [-3.6, -3.4, 4.0, 3.2] },
+    // two more, raised after the rest (2026-12-03): one on the rise east of the
+    // reeve's, its door toward the green; one past the shepherd's, at the end of
+    // a lane of its own. Each found by a survey of free ground, as the rest were.
+    { id: 'weaver', row: 'hill', seed: 10145, x: 25.0, z: -14.5, rotY: -1.037, length: 5.2, width: 3.4, door: ['front', 0.5], yard: [-3.8, -3.2, 3.8, 3.8] },
+    { id: 'chandler', row: 'east', seed: 10276, x: -30.0, z: 24.5, rotY: 2.182, length: 5.2, width: 3.4, door: ['front', -0.5], yard: [-3.8, -3.2, 3.8, 3.8] },
   ],
   // The lanes between the houses, worn by feet: each a line of [x, z] points.
   // Paint only (terrain.js) — nothing collides, and the grass is thinned off
@@ -103,6 +108,8 @@ export const LAYOUT = {
     [[-3.3, 42.7], [4.6, 43.4]], // swineherd
     [[15.4, 26.8], [20.2, 23.3]], // the farmhouse
     [[9.5, 40], [4.9, 39.8]], // hayward
+    [[22.9, -12.7], [21.5, -12], [18.5, -12], [15.5, -10.5], [12.5, -7.5], [9.6, -5.0]], // weaver: round the reeve's and onto his lane
+    [[-27.5, 23.4], [-23.5, 25.8], [-17, 26.2], [-12.4, 25.8], [-9.1, 25.5]], // chandler: past the shepherd's to the east lane
   ],
   // dirt wear circles painted onto the terrain: {x, z, radius}
   dirtPatches: [

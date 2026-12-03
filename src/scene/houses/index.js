@@ -26,5 +26,7 @@ import farmer from './farmer.js';
 import hayward from './hayward.js';
 import collier from './collier.js';
 import woodward from './woodward.js';
+import weaver from './weaver.js';
+import chandler from './chandler.js';
 
-export const HOUSES = { reeve, alewife, wayside, potter, flaxwife, wright, turfhut, wellhouse, newhouse, goosewife, oxhouse, cruckhouse, dairy, cottar, beekeeper, shepherd, carter, widow, ovenwife, swineherd, farmer, hayward, collier, woodward };
+export const HOUSES = { reeve, alewife, wayside, potter, flaxwife, wright, turfhut, wellhouse, newhouse, goosewife, oxhouse, cruckhouse, dairy, cottar, beekeeper, shepherd, carter, widow, ovenwife, swineherd, farmer, hayward, collier, woodward, weaver, chandler };
