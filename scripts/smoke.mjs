@@ -8233,7 +8233,7 @@ try {
       tabs: [...document.querySelectorAll('.sc-tabs [data-hall]')].map((b) => b.textContent),
       heads: [...document.querySelectorAll('.sc-degree .sc-dept')].map((h) => h.textContent.trim()),
       mine: document.querySelector('.sc-degree.mine .sc-dept')?.textContent ?? '',
-      seChips: [...document.querySelectorAll('.sc-degree')].find((d) => /Software Engineering/.test(d.textContent))?.querySelectorAll('.sc-chip').length ?? 0,
+      seChips: [...document.querySelectorAll('.sc-degree')].find((d) => /^Software Engineering/.test(d.querySelector('.sc-dept')?.textContent ?? ''))?.querySelectorAll('.sc-chip').length ?? 0,
       shares: [...document.querySelectorAll('.sc-degree')].find((d) => /^Software Engineering/.test(d.querySelector('.sc-dept')?.textContent ?? ''))?.textContent ?? '',
     }));
     console.log('the Degrees tab:', JSON.stringify(degrees));
