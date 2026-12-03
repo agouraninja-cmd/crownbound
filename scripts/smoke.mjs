@@ -635,7 +635,7 @@ try {
     await page.type('[data-cal-text]', 'Bench press session');
     await page.type('[data-cal-where]', 'the gym');
     const unnamed = await page.evaluate(() => ({ set: document.querySelector('[data-cal-set]')?.disabled, ask: document.querySelector('.cal-ask')?.textContent ?? '' }));
-    if (unnamed.set !== true || !unnamed.ask.includes('Appoint the Sage')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
+    if (unnamed.set !== true || !unnamed.ask.includes('Set up the Sage in the settings')) errors.push(`calendar: a deed could be set with no virtue named and no sage (${JSON.stringify(unnamed)})`);
     await page.click('[data-cal-pick="ath"]');
     await page.click('[data-cal-set]');
     // set at its hour, the place under it in the same box, the box Athleticism red
