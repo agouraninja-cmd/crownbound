@@ -250,6 +250,19 @@
 .sc-hall-rooms { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
 .sc-hall-rooms b { font-weight: normal; font-variant: small-caps; letter-spacing: 1px; color: var(--sc-teal-dark); }
 .sc-hall-rooms i { color: var(--ink-faded); }
+/* the catalogue: a subject's heading in a hall that teaches two, general education's tag, the Degrees tab */
+.sc-dept { margin: 18px 0 0; font-size: 21px; font-weight: normal; border-bottom: 1px solid var(--parchment-edge); padding-bottom: 2px; }
+.sc-gened { display: inline-block; vertical-align: middle; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; padding: 1px 7px; border: 1px solid var(--sc-teal-dark); border-radius: 9px; color: var(--sc-teal-dark); }
+.sc-degree { padding: 4px 4px 12px; border-bottom: 1px dashed var(--parchment-edge); }
+.sc-degree.mine { background: rgba(43, 32, 20, 0.05); }
+.sc-degree .sc-blurb { font-size: 15px; margin: 4px 0; }
+.sc-degree .sc-meta { font-size: 14px; color: var(--ink-faded); }
+.sc-mine { font-size: 13px; font-style: italic; color: var(--sc-teal-dark); }
+.sc-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 4px; }
+.sc-chip { font-size: 14px; font-variant: small-caps; letter-spacing: 1px; padding: 1px 8px; border: 1px solid var(--parchment-edge); border-radius: 3px; background: var(--parchment); }
+.sc-chip.begun { border-color: var(--sc-teal); }
+.sc-chip.done { background: var(--sc-teal); color: var(--parchment); border-color: var(--sc-teal-dark); }
+.sc-soon { color: var(--ink-faded); }
 
 /* ---------- the Library under the Falls (library.js) ---------- */
 

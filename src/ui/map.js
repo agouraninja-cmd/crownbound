@@ -725,7 +725,7 @@ export function renderMap(body, info) {
   // (at Hollin Cross, out at the east road's end, the plan opens on the road)
   if (at === 'hollin' && !planViewChosen) planView = 'road';
   const AWAY = {
-    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science stands east of the Great Lawn; the Library is behind the waterfall.'],
+    campus: ['Highstrand University', 'The summit of the Grimfells, built into the mountain in terraces. The Hall of Computer Science (and Software Engineering) stands east of the Great Lawn, the Scriptorium (English and general education) west of it; the Library is behind the waterfall.'],
   };
   const paint = () => {
     const side = at !== 'campus'

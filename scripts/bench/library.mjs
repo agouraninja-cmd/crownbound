@@ -3,7 +3,7 @@
 // Needs the dev server on BENCH_PORT (default 5195): npx vite --port 5195 --strictPort
 // Pictures: scripts/bench/library-<view>.png
 import puppeteer from 'puppeteer-core';
-const ALL = ['gate', 'inside', 'dry', 'hall', 'west', 'bay', 'north', 'carrel', 'gallery', 'computers', 'printer', 'stair', 'librarian', 'well', 'nook', 'plan'];
+const ALL = ['gate', 'inside', 'dry', 'hall', 'west', 'bay', 'north', 'carrel', 'gallery', 'computers', 'printer', 'stair', 'librarian', 'well', 'nook', 'plan', 'sebay', 'sealong'];
 const args = process.argv.slice(2);
 const named = args.filter((a) => !a.includes('='));
 const views = named.length ? named : ALL;

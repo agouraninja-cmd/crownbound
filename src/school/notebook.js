@@ -1,7 +1,7 @@
 import './school.css';
 import { esc, rich } from './rich.js';
 import { notes, addNote, editNote, removeNote, askedQuestions, lessonsDone, heroName, school } from '../state/state.js';
-import { HALLS, ROOMS, UNIVERSITY, classById, classesOfHall, roomsOfHall, hallFor } from './catalogue.js';
+import { HALLS, ROOMS, UNIVERSITY, MAJORS, GEN_ED, classById, classesOfHall, roomsOfHall, hallFor, isGenEd, majorById, codeRange } from './catalogue.js';
 import { lessonById, lessonsOf } from './lessons/index.js';
 import { voiceSupported, holdToTalk } from './voice.js';
 import { SCHOOL } from './session.js';
@@ -329,9 +329,13 @@ export function openNotebook({ tab = 'notes' } = {}) {
 //
 //   openCatalogue({ hall }) → Promise    the catalogue, one hall at a time: a tab
 //       each (the Hall of Computer Science, the Scriptorium — the Hall of
-//       English), each hall's rooms and professors, then its classes by level.
-//       hall: 'cs' | 'en' — the tab it opens on (the hall whose board he is
-//       reading); by default the hall of his own studies (catalogue.js hallFor).
+//       English), each hall's rooms and professors, then its classes — by
+//       subject where a hall teaches more than one (Computer Science and
+//       Software Engineering), then by level; general education's are tagged.
+//       A last tab, Degrees, lists general education and every open degree
+//       with the classes it is made of and how far he has got (2026-12-03).
+//       hall: 'cs' | 'en' | 'degrees' — the tab it opens on (the hall whose
+//       board he is reading); by default the hall of his own studies (hallFor).
 
 const LEVEL = { basic: 'Basic — downstairs', intermediate: 'Intermediate — upstairs', advanced: 'Advanced — upstairs' };
 
@@ -344,28 +348,82 @@ function hallRooms(h) {
     .join('');
 }
 
+// a class's subject, by its code: 'CS 201' → 'CS'
+const deptOf = (c) => String(c.code).replace(/\s*\d+$/, '');
+const DEPT = { CS: 'Computer Science', SE: 'Software Engineering', ENG: 'English' };
+
+function classHtml(c, done) {
+  const list = lessonsOf(c.id);
+  const heard = list.filter((l) => done.has(l.id)).length;
+  const needs = c.needs.map((n) => classById(n)?.code).filter(Boolean);
+  return `<div class="sc-class">
+      <span class="sc-code-tag">${esc(c.code)}</span>
+      <span class="sc-title">${esc(c.title)}${isGenEd(c.id) ? ` <span class="sc-gened" title="${esc(GEN_ED.about)}">${esc(GEN_ED.short)}</span>` : ''}</span>
+      <span class="sc-where">${esc(roomName(c.room))}</span>
+      <p class="sc-blurb">${esc(c.blurb)}</p>
+      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.length > 2 ? `${needs.slice(0, -1).join(', ')} and ${needs[needs.length - 1]}` : needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
+    </div>`;
+}
+
 function hallHtml(h, done) {
   const H = HALLS[h];
   let html = `<div class="sc-hall-head"><h3>${esc(cap(H.name))}${H.also ? ` <span class="sc-hall-also">— ${esc(H.also)}</span>` : ''}</h3>
     <p class="sc-hall-where">${esc(cap(H.where))}${H.mark ? `, ${esc(H.mark)}` : ''}.</p>
     <p class="sc-hall-rooms">${hallRooms(h)}</p></div>`;
-  let level = null;
-  for (const c of classesOfHall(h)) {
-    if (c.level !== level) {
-      level = c.level;
-      html += `<p class="sc-level">${esc(LEVEL[level])}</p>`;
+  const classes = classesOfHall(h);
+  const depts = [...new Set(classes.map(deptOf))];
+  for (const d of depts) {
+    if (depts.length > 1) html += `<h4 class="sc-dept">${esc(DEPT[d] ?? d)}</h4>`;
+    let level = null;
+    for (const c of classes.filter((k) => deptOf(k) === d)) {
+      if (c.level !== level) {
+        level = c.level;
+        html += `<p class="sc-level">${esc(LEVEL[level])}${level === 'basic' && classes.filter((k) => deptOf(k) === d && k.level === 'basic').every((k) => isGenEd(k.id)) ? ` · ${esc(GEN_ED.name)}` : ''}</p>`;
+      }
+      html += classHtml(c, done);
     }
-    const list = lessonsOf(c.id);
-    const heard = list.filter((l) => done.has(l.id)).length;
-    const needs = c.needs.map((n) => classById(n)?.code).filter(Boolean);
-    html += `<div class="sc-class">
-      <span class="sc-code-tag">${esc(c.code)}</span>
-      <span class="sc-title">${esc(c.title)}</span>
-      <span class="sc-where">${esc(roomName(c.room))}</span>
-      <p class="sc-blurb">${esc(c.blurb)}</p>
-      <span class="sc-meta">${list.length ? `${list.length} lessons · ${heard}/${list.length} heard <span class="sc-progress"><i style="width:${(100 * heard) / list.length}%"></i></span>` : `${c.lessons} lessons · coming soon`}${needs.length ? ` · take ${esc(needs.join(' and '))} first` : ''} · ${esc(c.world)}</span>
-    </div>`;
   }
+  return html;
+}
+
+// a degree's (or general education's) classes, each with how far he has got
+function programRow(ids, done) {
+  return ids
+    .map((id) => {
+      const c = classById(id);
+      const list = lessonsOf(id);
+      const heard = list.filter((l) => done.has(l.id)).length;
+      const state = list.length && heard === list.length ? 'done' : heard ? 'begun' : '';
+      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${heard}/${list.length || c.lessons} heard">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
+    })
+    .join('');
+}
+const finishedOf = (ids, done) => ids.filter((id) => {
+  const list = lessonsOf(id);
+  return list.length && list.every((l) => done.has(l.id));
+}).length;
+
+// the Degrees tab: general education, then every open degree
+function degreesHtml(done) {
+  const mine = majorById(school()?.major);
+  let html = `<div class="sc-hall-head"><h3>Degrees</h3>
+    <p class="sc-hall-where">Each degree is the classes listed under it. Every student also takes general education, whatever the major.${mine?.open ? ` Your major: <b>${esc(mine.name)}</b>.` : ''}</p></div>`;
+  const ge = GEN_ED.classes;
+  html += `<div class="sc-degree">
+    <h4 class="sc-dept">${esc(GEN_ED.name)} <span class="sc-gened">${esc(GEN_ED.short)}</span></h4>
+    <p class="sc-blurb">${esc(GEN_ED.about)} Taught ${esc(GEN_ED.where)}; they count toward every degree.</p>
+    <p class="sc-chips">${programRow(ge, done)}</p>
+    <span class="sc-meta">${finishedOf(ge, done)} of ${ge.length} finished</span></div>`;
+  for (const m of MAJORS.filter((k) => k.open && k.degree?.length)) {
+    const shared = MAJORS.filter((o) => o !== m && o.open && o.degree?.length).map((o) => ({ o, ids: m.degree.filter((id) => o.degree.includes(id)) })).filter((x) => x.ids.length);
+    html += `<div class="sc-degree${mine === m ? ' mine' : ''}">
+      <h4 class="sc-dept">${esc(m.name)}${mine === m ? ' <span class="sc-mine">your major</span>' : ''}</h4>
+      <p class="sc-blurb">${esc(m.about)} Taught in ${esc(m.hall)}.${shared.map((x) => ` Shares ${esc(codeRange(x.ids))} with ${esc(x.o.name)}.`).join('')}</p>
+      <p class="sc-chips">${programRow(m.degree, done)}</p>
+      <span class="sc-meta">${finishedOf(m.degree, done)} of ${m.degree.length} finished · plus general education</span></div>`;
+  }
+  const soon = MAJORS.filter((k) => !k.open);
+  if (soon.length) html += `<p class="sc-level">Being built</p><p class="sc-blurb sc-soon">${soon.map((k) => `${esc(k.name)} <i>(${esc(k.hall)})</i>`).join(' · ')}</p>`;
   return html;
 }
 
@@ -374,13 +432,15 @@ const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 export function openCatalogue({ hall = null } = {}) {
   if (open) open.close();
   const done = new Set(lessonsDone());
-  const halls = Object.keys(HALLS).filter((h) => classesOfHall(h).length);
+  const halls = [...Object.keys(HALLS).filter((h) => classesOfHall(h).length), 'degrees'];
   let current = halls.includes(hall) ? hall : halls.includes(hallFor(school())) ? hallFor(school()) : halls[0];
+  const tabName = (h) => (h === 'degrees' ? 'Degrees' : HALLS[h].tab ?? HALLS[h].subject ?? cap(HALLS[h].short));
+  const tabTitle = (h) => (h === 'degrees' ? 'General education and every open degree' : cap(HALLS[h].name));
   return new Promise((resolve) => {
     const root = mount(`
       <h2>Course Catalogue</h2>
       <p class="sc-sub">${esc(UNIVERSITY.name)} — sit at any desk in a classroom to begin. Classes build on each other, but you may sit in on any of them.</p>
-      <div class="sc-tabs" role="tablist">${halls.map((h) => `<button data-hall="${h}" role="tab" title="${esc(cap(HALLS[h].name))}">${esc(HALLS[h].subject ?? cap(HALLS[h].short))}</button>`).join('')}</div>
+      <div class="sc-tabs" role="tablist">${halls.map((h) => `<button data-hall="${h}" role="tab" title="${esc(tabTitle(h))}">${esc(tabName(h))}</button>`).join('')}</div>
       <div class="sc-body" data-body></div>
       <div class="sc-foot"><button class="sc-btn primary" data-close>Close</button></div>`);
     const body = root.querySelector('[data-body]');
@@ -390,7 +450,7 @@ export function openCatalogue({ hall = null } = {}) {
         b.classList.toggle('on', b.dataset.hall === h);
         b.setAttribute('aria-selected', String(b.dataset.hall === h));
       });
-      body.innerHTML = hallHtml(h, done);
+      body.innerHTML = h === 'degrees' ? degreesHtml(done) : hallHtml(h, done);
       body.scrollTop = 0;
     };
     show(current);

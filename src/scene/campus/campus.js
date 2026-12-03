@@ -18,7 +18,7 @@ import { buildWater } from './water.js';
 import { buildView } from './view.js';
 import { buildJungle, plantOn } from './jungle.js';
 import { buildTrail } from './trail.js';
-import { signpost, hallLines, roomsOf, HALLS } from './signs.js';
+import { signpost, hallLines, roomsOf, HALLS, GEN_ED_LINE } from './signs.js';
 import {
   wall, battlements, roundTower, banner, lantern, flowerPot,
   SAND, SAND_LIGHT, SAND_DARK, OAK, OAK_DARK, WATER, CLOTH_GOLD, stoneTone,
@@ -380,7 +380,7 @@ export function buildCampus({ clock, horse = null } = {}) {
   // ---------- the grand stair, its landing, and the avenue up to the lawn ----------
   sign({
     x: 6.6, y: Y, z: 44.6, ry: 0, width: 2.6, title: 'Up the stairs',
-    lines: ['The Great Lawn', HALLS.cs.name, `${HALLS.en.name} — ${HALLS.en.sub}`, 'The Belvedere · The Waterfall Trail'],
+    lines: ['The Great Lawn and its halls:', HALLS.cs.sub, 'English · General Education', 'The Belvedere · The Waterfall Trail'],
   });
   sign({
     x: 6.0, y: -3, z: 34.0, ry: 0, width: 2.5, title: 'The Landing',
@@ -434,8 +434,8 @@ export function buildCampus({ clock, horse = null } = {}) {
     for (const [x, z] of [[8.8, -12.6], [-8.8, 12.4], [12.6, 6.6], [-12.6, -6.6]]) lampPost(g, x, z);
     // the signs: which hall is which way
     sign({ x: 12.8, y: 0, z: 2.6, ry: -Math.PI / 2, width: 2.7, title: `${HALLS.cs.name} →`, lines: hallLines('cs') });
-    sign({ x: -12.8, y: 0, z: 2.6, ry: Math.PI / 2, width: 2.7, title: `← ${HALLS.en.name}`, lines: [`${HALLS.en.sub} — up the steps`, ...hallLines('en')] });
-    sign({ x: -6.6, y: 0, z: 11.4, ry: 0, width: 2.6, title: 'The Great Lawn', lines: ['East: Hall of Computer Science', 'West: the Scriptorium', 'Behind the Hall: the Waterfall Trail', 'South: down the stairs to the gate'] });
+    sign({ x: -12.8, y: 0, z: 2.6, ry: Math.PI / 2, width: 2.7, title: `← ${HALLS.en.name}`, lines: [`${HALLS.en.sub} — up the steps`, `${GEN_ED_LINE}, downstairs`, ...hallLines('en')] });
+    sign({ x: -6.6, y: 0, z: 11.4, ry: 0, width: 2.6, title: 'The Great Lawn', lines: ['East: Hall of Computer Science', 'West: the Scriptorium · Gen Ed', 'Behind the Hall: the Waterfall Trail', 'South: down the stairs to the gate'] });
   }
 
   // ---------- the Scriptorium's forecourt and its west terrace ----------
