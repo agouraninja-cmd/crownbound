@@ -47,7 +47,7 @@ export const LESSONS = [
       },
       { say: 'The key verb is achar. Acho is I think, and also I find. Eu acho que, then a normal sentence. The verb after que is an ordinary one.' },
       {
-        say: 'Here are the frames. Eu acho que is the everyday one. Na minha opinião and para mim are a little more formal. Add a reason with porque.',
+        say: 'Here are the frames. Eu acho que is the everyday one. Na minha opinião is a little more formal, and para mim is relaxed. Add a reason with porque.',
         board: {
           title: 'Giving an opinion',
           lines: [
@@ -68,7 +68,7 @@ export const LESSONS = [
           ask: 'A friend says “Eu acho que o filme é chato.” You loved it. Which reply is both honest and polite?',
           replies: ['Entendo, mas eu achei muito legal.', 'Concordo, é muito legal.', 'Eu também acho chato.'],
           right: 0,
-          why: 'Entendo, mas… acknowledges the other view before you give yours. The other two replies would mean you agree with the opinion, and you do not.',
+          why: 'Entendo, mas… acknowledges the other view before you give yours. Concordo and Eu também acho chato both say you agree, and you do not.',
         },
       },
       {
@@ -106,7 +106,7 @@ export const LESSONS = [
           title: 'por que · porque · por quê',
           lines: [
             'Por que você acha isso? — Why do you think so?',
-            'Porque é muito caro. — Because it is expensive.',
+            'Porque é muito caro. — Because it is very expensive.',
             'Você não vai? Por quê? — at the end: why?',
             'Eu achei ótimo. — I found it great (past of achar)',
           ],
@@ -157,7 +157,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: I think the movie is good.', accept: ['eu acho que o filme é bom', 'acho que o filme é bom', 'eu acho o filme bom', 'acho o filme bom'], hint: 'Eu acho que … é bom.' } },
-      { translate: { ask: 'Write in Portuguese: I agree with you.', accept: ['eu concordo com você', 'concordo com você', 'eu concordo', 'concordo'], hint: 'Eu … com você.' } },
+      { translate: { ask: 'Write in Portuguese: I agree with you.', accept: ['eu concordo com você', 'concordo com você', 'eu concordo contigo', 'concordo contigo', 'eu concordo', 'concordo'], hint: 'Eu … com você.' } },
       { speak: { text: 'Eu acho que sim.', say: 'EH-oo AH-shoo kee SEEM (nasal)', means: 'I think so.' } },
       { speak: { text: 'Eu acho que não.', say: 'EH-oo AH-shoo kee NOW (nasal)', means: 'I do not think so.' } },
       {
@@ -283,7 +283,7 @@ export const LESSONS = [
       { phrase: { text: 'Eu gostaria de um café, por favor.', say: 'EH-oo gohs-tah-REE-uh jee oom kah-FEH poor fah-VOR', means: 'I would like a coffee, please.' } },
       { phrase: { text: 'Você poderia me ajudar?', say: 'voh-SEH poh-deh-REE-uh mee ah-zhoo-DAR', means: 'Could you help me?' } },
       { say: 'In everyday speech you also hear Você podia me ajudar? with the imperfect form. That is perfectly natural. Poderia is a notch more polite.' },
-      { say: 'The conditional also gives advice. No seu lugar, eu iria is in your place I would go. It is gentler than Você deve ir, you must go.' },
+      { say: 'The conditional also gives advice. No seu lugar, eu iria is in your place I would go. It is gentler than Você deve ir, you should go.' },
       { phrase: { text: 'No seu lugar, eu iria.', say: 'noo SEH-oo loo-GAR EH-oo ee-REE-uh', means: 'In your place, I would go.' } },
       { say: 'To close the loop: speak with vou, write with -rei and -rá, and ask with gostaria. Now go to the newsstand, where the written future lives.' },
       {
@@ -337,7 +337,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You are writing a formal note. Which is right for “I will say the truth”?',
+          ask: 'You are writing a formal note. Which is right for “I will tell the truth”?',
           replies: ['Eu direi a verdade.', 'Eu dizerei a verdade.', 'Eu diria a verdade.'],
           right: 0,
           why: 'Dizer is irregular in the future: direi. Dizerei is not a word, and diria is the conditional: I would say.',
@@ -431,6 +431,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Espero que você goste.', say: 'ehs-PEH-roo kee voh-SEH GOHS-chee', means: 'I hope you like it.' } },
+      { say: 'The spelling keeps the sound, as in cheguei and fiquei from PORT 201: chego gives chegue, fico gives fique, começo gives comece.' },
       { say: 'Irregular eu forms carry over: faço gives faça, tenho gives tenha, venho gives venha, digo gives diga. A few verbs break the trick.' },
       {
         say: 'Here are the common ones. Learn seja, esteja and vá first. Then tenha, faça, possa, venha, saiba and dê.',
@@ -521,8 +522,8 @@ export const LESSONS = [
           why: 'Quero que is a want about another person, so the subjunctive: venha, from venho. Vem is the plain present, and vir is the infinitive.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: I hope you like it.', accept: ['espero que você goste', 'eu espero que você goste', 'espero que goste', 'espero que você goste disso'], hint: 'Espero que você …' } },
-      { translate: { ask: 'Write in Portuguese: Hopefully it won’t rain.', accept: ['tomara que não chova', 'espero que não chova', 'tomara que não chova hoje', 'tomara que não chova amanhã'], hint: 'Tomara que não …' } },
+      { translate: { ask: 'Write in Portuguese: I hope you like it.', accept: ['espero que você goste', 'eu espero que você goste', 'espero que goste', 'eu espero que goste', 'espero que você goste disso', 'tomara que você goste', 'tomara que goste'], hint: 'Espero que você …' } },
+      { translate: { ask: 'Write in Portuguese: Hopefully it won’t rain.', accept: ['tomara que não chova', 'espero que não chova', 'eu espero que não chova', 'tomara que não chova hoje', 'tomara que não chova amanhã'], hint: 'Tomara que não …' } },
       { speak: { text: 'Quero que você venha.', say: 'KEH-roo kee voh-SEH VEHN-yuh', means: 'I want you to come.' } },
       { speak: { text: 'Talvez eu vá.', say: 'tahw-VEHS EH-oo VAH', means: 'Maybe I will go.' } },
       { speak: { text: 'Não acho que seja caro.', say: 'NOW (nasal) AH-shoo kee SAY-zhuh KAH-roo', means: 'I do not think it is expensive.' } },
@@ -608,7 +609,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'For regular verbs, it looks exactly like the infinitive: se eu falar, se você comer, se nós abrirmos. For irregulars, it carries the irregular stem.' },
+      { say: 'For regular verbs, the eu and você forms look exactly like the infinitive: se eu falar, se você comer. Irregulars carry the irregular stem.' },
       {
         say: 'The endings: eu and você and ele add nothing. Nós adds -mos, and eles add -em. So se você quiser, se nós quisermos, se eles quiserem.',
         board: {
@@ -756,8 +757,8 @@ export const LESSONS = [
           after: 'Combinado. Four lessons ago you could say ontem eu falei. Now you plan Sunday.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: If you want, we can go.', accept: ['se você quiser, a gente pode ir', 'se você quiser a gente pode ir', 'se você quiser, nós podemos ir', 'se você quiser nós podemos ir', 'se quiser, a gente pode ir', 'se quiser a gente pode ir', 'se quiser, nós podemos ir', 'se quiser nós podemos ir', 'se você quiser, podemos ir', 'se você quiser podemos ir', 'se quiser, podemos ir', 'se quiser podemos ir'], hint: 'Se você …, a gente pode ir.' } },
-      { translate: { ask: 'Write in Portuguese: If it rains, I stay home.', accept: ['se chover, eu fico em casa', 'se chover eu fico em casa', 'se chover, vou ficar em casa', 'se chover vou ficar em casa', 'se chover, eu vou ficar em casa', 'se chover eu vou ficar em casa', 'se chover, fico em casa', 'se chover fico em casa'], hint: 'Se …, eu fico em casa.' } },
+      { translate: { ask: 'Write in Portuguese: If you want, we can go.', accept: ['se você quiser, a gente pode ir', 'se você quiser a gente pode ir', 'se você quiser, nós podemos ir', 'se você quiser nós podemos ir', 'se quiser, a gente pode ir', 'se quiser a gente pode ir', 'se quiser, nós podemos ir', 'se quiser nós podemos ir', 'se você quiser, podemos ir', 'se você quiser podemos ir', 'se quiser, podemos ir', 'se quiser podemos ir', 'a gente pode ir se você quiser', 'nós podemos ir se você quiser', 'podemos ir se você quiser', 'a gente pode ir se quiser', 'podemos ir se quiser'], hint: 'Se você …, a gente pode ir.' } },
+      { translate: { ask: 'Write in Portuguese: If it rains, I stay home.', accept: ['se chover, eu fico em casa', 'se chover eu fico em casa', 'se chover, vou ficar em casa', 'se chover vou ficar em casa', 'se chover, eu vou ficar em casa', 'se chover eu vou ficar em casa', 'se chover, fico em casa', 'se chover fico em casa', 'eu fico em casa se chover', 'fico em casa se chover', 'eu vou ficar em casa se chover', 'vou ficar em casa se chover'], hint: 'Se …, eu fico em casa.' } },
       { speak: { text: 'Se chover, eu fico em casa.', say: 'see shoh-VEHR EH-oo FEE-koo ayn KAH-zuh', means: 'If it rains, I stay home.' } },
       { speak: { text: 'Se você puder, me avise.', say: 'see voh-SEH poo-DEHR mee ah-VEE-zee', means: 'If you can, let me know.' } },
       {
@@ -787,7 +788,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'se', means: 'if', say: 'see' },
-      { term: 'quando', means: 'when (future)', say: 'KWAN-doo' },
+      { term: 'quando', means: 'when', say: 'KWAN-doo' },
       { term: 'assim que', means: 'as soon as', say: 'ah-SEEN (nasal) kee' },
       { term: 'depois que', means: 'after', say: 'deh-POYS kee' },
       { term: 'quiser', means: 'want (future subjunctive)', say: 'kee-ZEHR' },
@@ -818,7 +819,7 @@ export const EXAM = [
     ask: 'Which completes a question asking why: “___ você gosta de samba?”',
     replies: ['Porque', 'Por quê', 'Porquê', 'Por que'],
     right: 3,
-    why: 'A why question at the start uses por que, in two words. Porque is the answer, and por quê is for the end of a question.',
+    why: 'A why question at the start uses por que, in two words. Porque is the answer, por quê ends a question, and porquê is a noun: o porquê, the reason.',
   },
   {
     ask: 'At a hotel desk you want to be polite. Which sentence fits: “Eu ___ de um quarto de casal.”',
@@ -830,7 +831,7 @@ export const EXAM = [
     ask: 'Which is the irregular written future of fazer for eu?',
     replies: ['fazerei', 'farerei', 'farei', 'fiz'],
     right: 2,
-    why: 'Fazer, dizer and trazer shorten in the future: farei, direi, trarei. Fazerei is not a word, and fiz is the past.',
+    why: 'Fazer, dizer and trazer shorten in the future: farei, direi, trarei. Fazerei and farerei are not words, and fiz is the past.',
   },
   {
     ask: 'Which sentence is the natural spoken way to say “I am going to call you tomorrow”?',
@@ -854,7 +855,7 @@ export const EXAM = [
     ask: 'Complete: “Tomara que ele ___ cedo amanhã.” (chegar)',
     replies: ['chega', 'chegar', 'chegue', 'chegou'],
     right: 2,
-    why: 'Tomara que expresses a hope and takes the present subjunctive. From chego, the -ar verb gets e: chegue.',
+    why: 'Tomara que expresses a hope and takes the present subjunctive. From chego, the -ar verb gets e, with gu to keep the hard g: chegue.',
   },
   {
     ask: 'Complete: “Se você ___ tempo amanhã, me liga.” (ter)',

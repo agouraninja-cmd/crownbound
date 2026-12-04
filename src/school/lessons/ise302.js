@@ -27,7 +27,7 @@ export const LESSONS = [
       },
       { say: "Look at the steel bars on Esther's bench. Same steel, same furnace, same technician. Measure them closely enough and every one is different." },
       {
-        say: "Walter Shewhart saw in the 1920s that variation comes in two kinds. Deming later made the names famous. You must learn to tell them apart.",
+        say: "Walter Shewhart saw in the 1920s that variation comes in two kinds. Deming later named them common and special cause. Learn to tell them apart.",
         board: {
           title: 'Two kinds of variation',
           lines: [
@@ -148,8 +148,8 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Spread of five drain times',
-          prompt: 'Five more fill times, in seconds: `12, 15, 9, 13, 11`. Compute the sample standard deviation s (use n − 1). Give two decimals.',
+          title: 'Spread of five fill times',
+          prompt: 'A bottling line\'s fill times for five bottles, in seconds: `12, 15, 9, 13, 11`. Compute the sample standard deviation s (use n − 1). Give two decimals.',
           answer: 2.24,
           tolerance: 0.02,
           unit: 'seconds',
@@ -238,7 +238,7 @@ export const LESSONS = [
       {
         say: "For measurements, you take subgroups of n parts and plot two charts: the average of each subgroup, and the range, which is largest minus smallest.",
         board: {
-          title: 'X-bar and R chart, n = 5',
+          title: 'X-bar and R charts',
           lines: [
             'X-bar chart: limits = grand mean ± A2 × R-bar',
             'R chart: center = R-bar',
@@ -261,8 +261,8 @@ export const LESSONS = [
           ],
         },
       },
+      { say: "Chart the average and the range because a process can shift its center, change its spread, or both. Each chart watches one of those." },
       { say: "Check the R chart first. The X-bar limits are built from the average range. If the spread is unstable, the averages' limits mean nothing." },
-      { say: "Another common rule flags six points in a row steadily rising or falling. Rule sets differ a little; the logic is always how unlikely the pattern is." },
       { pause: "Any questions about where those constants come from? They come from the statistics of ranges; for now, a table you can look up." },
       {
         say: "Sometimes you cannot measure. You can only count. Then you chart attributes. First, learn two words that sound alike and are not.",
@@ -282,7 +282,7 @@ export const LESSONS = [
           ask: 'You count scratches on each painted door panel. A panel can have zero, one or ten. Which chart?',
           replies: ['c chart', 'p chart', 'X-bar and R chart', 'No chart fits'],
           right: 0,
-          why: 'Scratches are defects, counts of flaws per unit, so a c chart. A p chart would be for panels judged pass or fail. The lower limit cannot go below zero.',
+          why: 'Scratches are defects, counts of flaws per unit, so a c chart. A p chart would be for panels judged pass or fail as whole units.',
         },
       },
       {
@@ -298,7 +298,7 @@ export const LESSONS = [
         },
       },
       { say: "Limits are only half of reading a chart. Patterns count too. A common rule flags eight points in a row on one side of the center line." },
-      { say: "Chart the average and the range because a process can shift its center, change its spread, or both. Each chart watches one of those." },
+      { say: "Another common rule flags six points in a row steadily rising or falling. Rule sets differ a little; the logic is always how unlikely the pattern is." },
       { say: "The most expensive mistake is tampering: reacting to every up and down. Adjusting a stable process after each point makes it worse." },
       {
         lab: {
@@ -411,7 +411,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Two voices. The process speaks through its control limits. The customer speaks through the spec limits, the LSL and the USL. Capability compares them." },
+      { say: "Two voices. The process speaks through its natural spread, about six sigma wide. The customer speaks through the spec limits, LSL and USL." },
       {
         say: "A fair comparison needs a stable process first. If it is not in control, any capability number is a guess about a moving target.",
         board: {
@@ -483,7 +483,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Six Sigma is also a method. Five phases: Define, Measure, Analyze, Improve, Control. Every improvement project walks through them in order.",
+        say: "Six Sigma is also a method. Five phases: Define, Measure, Analyze, Improve, Control. A Six Sigma project walks through them in order.",
         board: {
           title: 'DMAIC',
           lines: [
@@ -572,7 +572,7 @@ export const LESSONS = [
       { term: 'Cp', means: 'spec width divided by six sigma, the process potential if centered' },
       { term: 'Cpk', means: 'the distance from the mean to the nearer spec limit in units of three sigma' },
       { term: 'DPMO', means: 'defects per million opportunities' },
-      { term: 'sigma level', means: 'how many standard deviations fit between mean and nearest spec limit, with the usual 1.5 shift' },
+      { term: 'sigma level', means: 'standard deviations from the mean to the nearest spec limit; DPMO tables assume a 1.5-sigma long-term shift' },
       { term: 'DMAIC', means: 'Define, Measure, Analyze, Improve, Control: the Six Sigma project method' },
     ],
     homework: {
@@ -701,7 +701,7 @@ export const LESSONS = [
             },
             {
               do: 'Run all four',
-              see: 'He records 88, 60, 72 and 54 percent yield. Noise from repeat runs of the same setting is about 3 points.',
+              see: 'He records 88, 60, 72 and 54 percent yield. Earlier repeat runs at one setting scattered by about 3 points: that is the noise.',
             },
             {
               do: 'Judge the catalyst effect',
@@ -748,7 +748,7 @@ export const LESSONS = [
     recap: [
       'Changing one factor at a time can miss interactions and depends on the order you try things.',
       'A two-factor, two-level factorial takes four runs; an effect is the average at high minus the average at low.',
-      'An interaction means one factor’s effect depends on the other’s level; compute it as half the difference of the two effects.',
+      'An interaction means one factor’s effect depends on the other’s level; it is half the difference between that factor’s effects at the two levels.',
       'Randomize run order, replicate to see the noise, and confirm the winner before adopting it.',
     ],
     words: [
@@ -771,13 +771,13 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'A machine makes slightly different parts every cycle, all within a narrow band. On Tuesday a bent fixture makes every part too long. Which statement is right?',
-    replies: ['Both are special cause', 'Both are common cause', 'The band is common cause; the bent fixture is special cause', 'The band is special cause; the fixture is common cause'],
+    replies: ['Both are special cause, since each makes the parts differ', 'Both are common cause, since the same machine made them', 'The band is common cause; the bent fixture is special cause', 'The band is special cause; the bent fixture is common cause'],
     right: 2,
     why: 'Steady narrow scatter is the system’s common-cause variation. A specific event like a bent fixture is a special cause, and it is the one to find and fix.',
   },
   {
     ask: 'The sample standard deviation uses n − 1 in the denominator. Why?',
-    replies: ['Because standard deviation is defined only for even n', 'It makes the arithmetic easier', 'The first data value is always discarded', 'The sample mean lies closer to the data than the true mean does, so n alone underestimates spread'],
+    replies: ['It widens the control limits so that false alarms are rarer', 'It keeps s from growing too large when the sample is big', 'The first value is a warm-up reading and is left out of the sum', 'The sample mean lies closer to the data than the true mean, so n underestimates spread'],
     right: 3,
     why: 'Deviations from the sample’s own mean are slightly too small. Dividing by n − 1 corrects that bias in the variance estimate.',
   },
@@ -789,7 +789,7 @@ export const EXAM = [
   },
   {
     ask: 'A rational subgroup for an X-bar chart is best described as…',
-    replies: ['A mix from several machines to be representative', 'A few consecutive parts from one source under the same conditions', 'The largest parts of the day', 'All parts made in a full week'],
+    replies: ['Parts mixed from several machines, so it is representative', 'A few consecutive parts from one source under the same conditions', 'The largest and the smallest parts made that day', 'Every part made over a full week of production'],
     right: 1,
     why: 'Consecutive parts from one source capture only short-term, common-cause variation. Differences between subgroups then show special causes.',
   },
@@ -807,7 +807,7 @@ export const EXAM = [
   },
   {
     ask: 'A chart’s last nine points are all inside the limits but all above the center line. What should you conclude?',
-    replies: ['The process mean has probably shifted; look for a cause', 'Nothing; all are inside the limits', 'The limits are too tight', 'The gauge is perfect'],
+    replies: ['The process mean has probably shifted; look for a cause', 'Nothing; every point is inside the limits, so all is well', 'The control limits are too tight and should be widened', 'The process has become less variable than before'],
     right: 0,
     why: 'A long run on one side of the center is very unlikely if the process is steady. Staying within the limits does not rule out a small shift.',
   },

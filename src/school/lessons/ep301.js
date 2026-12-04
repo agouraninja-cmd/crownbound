@@ -328,7 +328,7 @@ export const LESSONS = [
           lines: [
             "Each quadratic term in the energy holds ½ kT",
             "Monatomic gas: 3 terms: ⟨KE⟩ = (3/2) kT",
-            "Diatomic gas at room T: 5 terms (3 motion + 2 spin)",
+            "Diatomic gas at room T: 5 terms (3 motion + 2 rotation)",
             "v_rms = √(3kT / m)",
           ],
         },
@@ -384,7 +384,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Test the Arrhenius law with two cups and a thermometer",
-      how: "Drop one effervescent antacid tablet in a cup of cold tap water and another in a cup of warm water (use a thermometer; try about 10 °C and 40 °C). Time how long each takes to stop fizzing. Convert the temperatures to kelvin and compute the ratio of times. Compare with e^((E_a/k)(1/T₁ − 1/T₂)) for E_a around 0.5 eV (E_a/k = 5800 K). Then solve for the E_a your own times imply, and write two sentences on how close you were.",
+      how: "Drop one effervescent antacid tablet in a cup of cold tap water and another in a cup of warm water (use a thermometer; try about 10 °C and 40 °C). Time how long each takes to stop fizzing. Convert the temperatures to kelvin and compute the ratio of times, cold ÷ warm. Compare with e^((E_a/k)(1/T_cold − 1/T_warm)) for E_a around 0.5 eV (E_a/k = 5800 K). Then solve for the E_a your own times imply, and write two sentences on how close you were.",
     },
   },
 
@@ -604,10 +604,10 @@ export const LESSONS = [
         lab: {
           title: "The fire piston",
           at: 0,
-          intro: "Come to the demonstration table. Ellis has a fire piston: a sealed glass tube, a tight plunger, and a pinch of char cloth in its tip.",
+          intro: "Come to the demonstration table. Ellis has a fire piston: a clear tube closed at one end, a tight plunger, and a pinch of char cloth in its tip.",
           steps: [
-            { do: "Push the plunger in slowly and let go", see: "Nothing happens. The plunger bounces back out. The air warms a little but the glass wall carries the heat away as fast as you make it." },
-            { do: "Slam the plunger down hard", see: "A flash of orange blooms in the glass. The char cloth glows. Pulled out and blown on, it lights a wisp of dry tinder." },
+            { do: "Push the plunger in slowly and let go", see: "Nothing happens. The plunger bounces back out. The air warms a little, but the tube's wall carries the heat away as fast as you make it." },
+            { do: "Slam the plunger down hard", see: "A flash of orange blooms in the tube. The char cloth glows. Pulled out and blown on, it lights a wisp of dry tinder." },
             {
               do: "Why does only the fast push work?",
               ask: "Pick the best explanation.",
@@ -620,7 +620,7 @@ export const LESSONS = [
               ask: "The air starts at 293 K and is squeezed to 1/20 of its volume (γ = 1.4). Ideal estimate of its final temperature:",
               replies: ["About 970 K, roughly 700 °C", "About 590 K", "About 313 K"],
               right: 0,
-              why: "T₂ = T₁ (V₁/V₂)^(γ−1) = 293 × 20^0.4 = 293 × 3.31 ≈ 970 K. Real tubes lose some heat to the glass, but 300 °C is plenty to light char cloth.",
+              why: "T₂ = T₁ (V₁/V₂)^(γ−1) = 293 × 20^0.4 = 293 × 3.31 ≈ 970 K. Real tubes lose some heat to the walls, but a few hundred degrees is enough to light char cloth.",
             },
           ],
           record: "In your own words: where did the energy come from that lit the cloth?",
@@ -642,7 +642,7 @@ export const LESSONS = [
           after: "The gas turns 1,729 J of heat entirely into work. That is allowed because the gas is not left the same: its volume has doubled, and its entropy rose.",
         },
       },
-      { say: "Heat is energy moving because of a temperature difference. Work is energy moved by an organized push. Entropy stops you turning all heat into work." },
+      { say: "Heat is energy moved by a temperature difference, and work is energy moved by a push. Entropy stops an engine in a cycle turning all heat into work." },
       {
         say: "The second law limits an engine. Heat taken from a hot source at T_h can become work only in part; the rest must go to a cold sink at T_c.",
         board: {
@@ -701,6 +701,14 @@ export const LESSONS = [
       { say: "Heat capacity of solids. Each atom is a 3D oscillator: six quadratic terms, so ½kT × 6 = 3kT per atom. That makes 3R per mole, about 24.9 J/(mol K)." },
       { say: "That is the Dulong–Petit rule. Copper's 24.4 is close, but diamond at room temperature gives only 6.1. Its stiff bonds are frozen out." },
       { say: "At low temperature every solid freezes out. The lattice's heat capacity falls as T³, so a metal's electrons, linear in T, win below a few kelvin." },
+      {
+        check: {
+          ask: "Predict the molar heat capacity C_V of nitrogen gas at room temperature, using equipartition.",
+          replies: ["(3/2)R, about 12.5 J/(mol K)", "(5/2)R, about 20.8 J/(mol K)", "(7/2)R, about 29.1 J/(mol K)", "3R, about 24.9 J/(mol K)"],
+          right: 1,
+          why: "Three ways to move and two ways to rotate make five quadratic terms, each ½R per mole: (5/2)R = 20.8 J/(mol K). The 0.29 eV vibration is frozen out.",
+        },
+      },
       {
         explain: {
           ask: "In your own words: why can heat spontaneously flow only from hot to cold, yet a refrigerator moves it the other way?",
@@ -765,9 +773,9 @@ export const EXAM = [
   },
   {
     ask: "A copper wire is cooled from 300 K to 3 K. Why does the electrons' contribution to its heat capacity matter more as it cools?",
-    replies: ["Electrons are not frozen out, while the lattice's heat capacity falls as T³", "Electrons absorb more heat when it is cold", "The lattice stops vibrating at once", "The Fermi energy drops to zero"],
+    replies: ["The electrons' share falls only as T, while the lattice's falls as T³", "Electrons absorb more heat when it is cold", "The lattice stops vibrating at once", "The Fermi energy drops to zero"],
     right: 0,
-    why: "The lattice's heat capacity drops as T³, but the electrons' falls only as T. Below a few kelvin the electrons win. The Fermi energy hardly changes with temperature.",
+    why: "At 300 K the lattice dominates. As the wire cools, the lattice's heat capacity drops as T³ but the electrons' only as T, so below a few kelvin the electrons win.",
   },
   {
     ask: "Why do electrons in a metal at 300 K carry far less heat than the classical (3/2)kT per electron would suggest?",

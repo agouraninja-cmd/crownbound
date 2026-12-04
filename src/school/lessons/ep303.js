@@ -30,7 +30,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "A sensor, or transducer, turns something you care about into something you can record, usually a voltage. A thermocouple turns heat into millivolts." },
+      { say: "A sensor, or transducer, turns something you care about into something you can record, usually a voltage. A thermocouple turns a temperature difference into millivolts." },
       {
         say: "Know three numbers for any sensor. Sensitivity is output per unit of input. Range is how far it works. Resolution is the smallest step it shows.",
         board: {
@@ -43,7 +43,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Four sensors to remember. Thermocouples for heat, photodiodes for light, strain gauges for tiny stretch, and Hall probes for magnetic field." },
+      { say: "Four sensors to remember. Thermocouples for temperature, photodiodes for light, strain gauges for tiny stretch, and Hall probes for magnetic field." },
       { say: "But every output has noise on top. The smallest signal you can detect is the one that matches the noise. So noise decides what you can see." },
       {
         say: "Four kinds of noise matter most. The first two come from the particles themselves, so you can reduce them but never remove them.",
@@ -75,7 +75,7 @@ export const LESSONS = [
           steps: [
             { do: "Connect the probe to nothing and look", see: "A wobbling 60 Hz sine wave, several millivolts tall. The probe picks up the building's wiring: electromagnetic interference, not thermal noise." },
             { do: "Switch to a shielded, twisted cable", see: "The hum drops to a tiny fraction. Shielding blocks electric fields, and twisting makes magnetic pickup cancel. A bare wire is an antenna." },
-            { do: "Switch on the dim LED and look at the photodiode signal", see: "A very faint square wave, buried in fuzz. One sweep barely shows it. The fuzz is random, so it changes each sweep." },
+            { do: "Flash the dim LED from a square-wave source that also triggers the scope", see: "On the photodiode, a very faint square wave, buried in fuzz. One sweep barely shows it. The fuzz is random, so it changes each sweep." },
             {
               do: "Average 25 sweeps together",
               ask: "Random noise falls as 1/√N when you average N sweeps. After 25 sweeps, the noise falls by about:",
@@ -211,7 +211,7 @@ export const LESSONS = [
           ask: "An op-amp with a gain-bandwidth product of 1 MHz is set to a gain of 50. About what bandwidth does the stage have?",
           replies: ["50 kHz", "20 kHz", "1 MHz", "200 kHz"],
           right: 1,
-          why: "Bandwidth = GBW / gain = 1 MHz / 50 = 20 kHz. Bigger gain costs bandwidth. Two stages at gain 7 give the same total gain with more bandwidth than one at gain 50.",
+          why: "Bandwidth = GBW / gain = 1 MHz / 50 = 20 kHz. Bigger gain costs bandwidth. Two stages at gain 7 give nearly the same total gain, 49, with far more bandwidth.",
         },
       },
       { say: "The first stage matters most. Its noise is amplified by every stage after it, so put your quietest part right at the sensor." },
@@ -256,16 +256,15 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The low-pass sets the bandwidth: for a simple RC with time constant τ, the noise bandwidth is about 1/(4τ). A one-second constant gives 0.25 Hz." },
       { say: "Only noise within a narrow band of the reference gets through. That band is the low-pass filter's bandwidth, which can be a fraction of a hertz." },
+      { say: "For a simple RC low-pass with time constant τ, the noise bandwidth is 1/(4τ). A one-second time constant gives 0.25 Hz." },
       {
         lab: {
           title: "Rescuing a beam from room light",
           at: 1,
-          intro: "Come to the optical table. Priya has a weak laser beam, a chopper wheel, a photodiode and a lock-in amplifier. Room lights are on. Goggles first.",
+          intro: "Come to the optical table. Ellis has a weak laser beam, a chopper wheel, a photodiode and a lock-in amplifier. Room lights are on. Goggles first.",
           steps: [
             { do: "Watch the photodiode on the scope, beam blocked then open", see: "A messy trace: room lamps flicker at 120 Hz, there is hiss, and the beam's signal is too small to see by eye. You cannot tell the shutter was opened." },
-            { do: "Chop the beam at 1.35 kHz and feed the lock-in", see: "The lock-in locks to the chopper's reference. Its readout settles to a steady 14 μV when the beam is open and drops to near zero when it is blocked." },
             {
               do: "Choose the chopper frequency",
               ask: "Mains flicker sits at 60 Hz, 120 Hz and their harmonics. Which chopper frequency suits the lock-in best?",
@@ -273,6 +272,7 @@ export const LESSONS = [
               right: 1,
               why: "Pick a reference away from mains hum and its harmonics, and high enough to avoid 1/f noise. 1.35 kHz is halfway between harmonics (22 × 60 = 1,320; 23 × 60 = 1,380). 60 and 120 Hz sit right on them.",
             },
+            { do: "Chop the beam at 1.35 kHz and feed the lock-in", see: "The lock-in locks to the chopper's reference. Its readout settles to a steady 14 μV when the beam is open and drops to near zero when it is blocked." },
             {
               do: "Shift the lock-in's reference phase by 90°",
               ask: "The readout was ½V cos φ, with the phase set for a maximum. What does it read after the shift?",
@@ -312,7 +312,7 @@ export const LESSONS = [
       {
         check: {
           ask: "A lock-in's reference is exactly 90° out of phase with your signal. The in-phase output reads about zero. What should you do?",
-          replies: ["Throw out the data", "Shift the reference phase, or read the 90° channel", "Double the gain", "Raise the chopper frequency"],
+          replies: ["Throw out the data as noise", "Shift the phase or read the 90° channel", "Double the gain and try again", "Raise the chopper frequency"],
           right: 1,
           why: "The signal is not gone: it is in the other channel. Rotate the reference by 90°, or read the quadrature output. The magnitude √(X² + Y²) does not depend on phase at all.",
         },
@@ -330,7 +330,7 @@ export const LESSONS = [
     recap: [
       "An op-amp stage has gain −R_f/R_in (inverting) or 1 + R_f/R_in. Gain times bandwidth is fixed, so large gain costs bandwidth.",
       "An RC low-pass cuts off at f_c = 1/(2πRC), where amplitude is 0.707. Above it the signal falls 20 dB per decade.",
-      "A lock-in multiplies the input by a reference and averages. Output ½V cos φ is steady, and noise away from the reference vanishes.",
+      "A lock-in multiplies the input by a reference and averages. Output ½V cos φ is steady, and noise away from the reference averages away.",
       "Choose a reference away from 60 Hz mains harmonics. If the output is near zero, check the phase, or read the quadrature channel.",
     ],
     words: [

@@ -34,7 +34,7 @@ export const LESSONS = [
         },
       },
       { say: 'Marriage is both a promise and a legal status. It changes who inherits, who may decide medical care, who owes whom support and how property is held.' },
-      { say: 'To marry validly, people generally need capacity: old enough, of sound mind and not already married. Most states also want a license and a ceremony.' },
+      { say: 'To marry, people need capacity: old enough, of sound mind, not already married and not close kin. States also want a license and a ceremony.' },
       { say: 'A handful of states recognize common-law marriage, with no license, if a couple agrees to be married and lives as spouses. Cohabiting isn’t enough.' },
       { say: 'Now the end. Every state allows no-fault divorce: neither spouse must prove the other did wrong. After a residency period, a court ends the marriage.' },
       {
@@ -86,7 +86,7 @@ export const LESSONS = [
       { say: 'Equitable means fair, not necessarily equal. A judge looks at the whole picture: a ten-year and a two-year marriage can end very differently.' },
       { say: 'Spousal support, once called alimony, is money one spouse pays the other. Courts weigh the marriage’s length, incomes, need and ability to pay.' },
       { say: 'Some support is for a set time, to let someone retrain. After a long marriage it may last longer. Rules and amounts vary a great deal by state.' },
-      { say: 'A prenuptial agreement is a contract, signed before the wedding, on how property and support go if the marriage ends. Courts enforce fair ones.' },
+      { say: 'A prenuptial agreement, signed before the wedding, sets property and support in a divorce. Courts enforce one signed freely, with full disclosure.' },
       {
         check: {
           ask: 'After a short marriage, both spouses work and earn about the same. Is long-term spousal support likely?',
@@ -150,7 +150,7 @@ export const LESSONS = [
         explain: {
           ask: 'A friend is divorcing and says, “She gets half of everything, right?” What do you tell him?',
           look: ['state', 'marital', 'separate', 'equitable', 'community'],
-          model: 'It depends on the state and the property. Marital property, earned during the marriage, is divided: half and half in community property states, fairly (not always equally) in the rest. Separate property, like a premarital asset or an inheritance, usually stays with its owner.',
+          model: 'It depends on the state and the property. Marital property, earned during the marriage, is divided: generally half and half in community property states, fairly (not always equally) in the rest. Separate property, like a premarital asset or an inheritance, usually stays with its owner.',
         },
       },
     ],
@@ -198,7 +198,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'First, who is a legal parent? A birth mother is. A husband is presumed father of a child born in the marriage. Others sign a paternity form.' },
+      { say: 'First, who is a legal parent? A birth mother is, and so, presumptively, is her spouse. An unmarried father can sign an acknowledgment of paternity.' },
       { say: 'Where it is disputed, DNA testing settles it. Legal parenthood brings rights, such as custody, and duties, such as support.' },
       {
         say: 'Custody has two parts, and people mix them up.',
@@ -379,14 +379,14 @@ export const LESSONS = [
         },
       },
       { say: 'Formalities matter, because the one who could clear up a doubt is gone. A typical rule: written, signed by the testator, witnessed by two people.' },
-      { say: 'Many states add a notarized self-proving affidavit, so witnesses needn’t come to court later. Some accept a handwritten, signed holographic will.' },
+      { say: 'Most states allow a notarized self-proving affidavit, so witnesses needn’t come to court later. Some accept a handwritten, signed holographic will.' },
       { say: 'Rules differ. Missing a formality can sink a will, so a person should check state law. That’s why Rosalind’s stamp and a lawyer both help.' },
       {
         check: {
           ask: 'Sam types a will at home and signs it; no one witnesses. His state requires two witnesses and bars holographic wills. Is it likely valid?',
           replies: ['Yes — his signature is enough', 'Yes — typed wills are always valid', 'No — it lacks the required witnesses, so a court may refuse it', 'Yes, if he later notarizes it'],
           right: 2,
-          why: 'Formalities are strict. Without the required witnesses, a court may refuse the whole will, and his property then passes by intestacy. An affidavit can’t fix that.',
+          why: 'Formalities are strict. Without the required witnesses, a court may refuse the whole will, and his property then passes by intestacy. A notary’s stamp alone can’t fix that.',
         },
       },
       { say: 'A will can be revoked by a new will, by a signed statement of revocation, or by a physical act like burning or tearing it, meant to revoke.' },
@@ -449,7 +449,7 @@ export const LESSONS = [
             },
             {
               do: 'Ask Rosalind what notarizing adds',
-              see: 'Rosalind presses the stamp. “I notarize the witnesses’ sworn statement. That makes a will self-proving, so the court needs no witnesses. I don’t judge whether it is a good will, or advise on it.”',
+              see: 'Rosalind presses the stamp. “I notarize the sworn statement of Kai and his witnesses. That makes a will self-proving, so the court needs no witnesses. I don’t judge whether it is a good will, or advise on it.”',
             },
             {
               do: 'Read the third will',
@@ -729,7 +729,7 @@ export const EXAM = [
   },
   {
     ask: 'What is the difference between a community property state and an equitable distribution state?',
-    replies: ['Community property splits marital property half and half; equitable distribution divides it fairly', 'Community property ignores marital property', 'Equitable states split it half and half', 'There is no difference'],
+    replies: ['Community property generally splits it half and half; equitable distribution divides it fairly', 'Community property ignores marital property', 'Equitable states split it half and half', 'There is no difference'],
     right: 0,
     why: 'Community property states generally divide marital property equally. Equitable distribution states divide it fairly after weighing factors such as length of marriage and needs.',
   },

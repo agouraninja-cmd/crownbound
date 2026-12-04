@@ -53,7 +53,7 @@ export const LESSONS = [
             'Anesthesiologist (physician) or CRNA',
             'Airway, breathing, medications, fluids',
             'Watches heart rate, blood pressure, oxygen, carbon dioxide',
-            'Sits at the head, behind a screen; calls the moves',
+            'At the head; calls the count when the patient is moved',
           ],
         },
       },
@@ -106,7 +106,7 @@ export const LESSONS = [
             },
             {
               do: 'The surgeon removes tissue',
-              see: 'You pass the specimen to Rosalind. She labels it with the patient’s name, reads it aloud and sends it off the field to pathology.',
+              see: 'You pass the specimen to Rosalind. She labels it with the patient’s name and what it is, reads it back aloud and sends it to pathology.',
             },
             {
               do: 'The case ends',
@@ -132,17 +132,17 @@ export const LESSONS = [
       { say: 'Example: the surgeon says, "Four-oh Vicryl." You say, "Four-oh Vicryl." The surgeon says, "Yes." Three seconds, and you both know it is right.' },
       {
         check: {
-          ask: 'The surgeon tells anesthesia, "Give one gram of cefazolin." Which reply from anesthesia closes the loop?',
+          ask: 'The surgeon tells anesthesia, "Give two grams of cefazolin." Which reply from anesthesia closes the loop?',
           replies: [
             '"Okay."',
             'Nothing; the drape screen is in the way',
-            '"One gram of cefazolin, giving it now."',
+            '"Two grams of cefazolin, giving it now."',
           ],
           right: 2,
           why: 'The receiver repeats the drug and the dose so the sender can confirm. A vague "okay" or silence leaves the loop open.',
         },
       },
-      { say: 'You also speak up when something is wrong. The room does not run on rank. A good team lets a new tech say, "I want to check something."' },
+      { say: 'You also speak up when something is wrong. On safety, rank does not matter. A good team lets a new tech say, "I want to check something."' },
       { say: 'The sterile team keeps a rhythm: they face the field, keep hands in sight above the waist, and say aloud when they pass behind someone.' },
       { say: 'But stay inside your own role. You do not decide treatments, and you do not change the plan. You report what you see and do your part.' },
       {
@@ -168,7 +168,7 @@ export const LESSONS = [
       { term: 'first assistant', means: 'the person who helps the surgeon at the table' },
     ],
     homework: {
-      deed: 'Practice closed-loop talk for a day with someone you live with',
+      deed: 'Practice closed-loop talk for a day with someone at home or work',
       how: "Pick one person at home or work. For a day, whenever they ask for something specific (a time, a number, an order), repeat it back and wait for a yes. Note how often it caught a misunderstanding. Then write three sentences on how this would sound in an operating room.",
     },
   },
@@ -280,15 +280,15 @@ export const LESSONS = [
         lab: {
           title: 'Running a time out',
           at: 0,
-          intro: 'Come to the demonstration table. The patient is asleep, the field is draped, and the surgeon holds the knife. Rosalind calls the time out.',
+          intro: 'Come to the demonstration table. The patient is asleep, the field is draped, and the surgeon is ready for the knife. Rosalind calls the time out.',
           steps: [
             {
               do: 'Stop everything',
-              see: 'Rosalind says, "Time out." You put your instruments down. The surgeon lowers the scalpel. Anesthesia looks up. The room is quiet.',
+              see: 'Rosalind says, "Time out." You keep the scalpel on your table until it is done. Hands stop. Anesthesia looks up. The room is quiet.',
             },
             {
               do: 'Introduce yourself',
-              see: 'One by one: "Tadeusz, surgeon." "Mira, anesthesia." "Rosalind, circulating." You say your name and that you are the scrub.',
+              see: 'One by one: "Dr. Hale, surgeon." "Mira, anesthesia." "Rosalind, circulating." You say your name and that you are the scrub.',
             },
             {
               do: 'Compare the paper to the site',
@@ -299,7 +299,7 @@ export const LESSONS = [
             },
             {
               do: 'Confirm the setup',
-              see: 'You tell the team the sterile indicators passed and the instrument count is ready. Rosalind says the antibiotic was given and the imaging is on the screen.',
+              see: 'You confirm the sterility indicators passed and your equipment is ready. Mira says the antibiotic went in 30 minutes ago. The imaging is on the screen.',
             },
           ],
           record: 'In your own words: write what you said in the time out, in your own role.',
@@ -404,7 +404,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Prevention is mostly yours. Let alcohol prep dry fully, with no pools. Holster the cautery pen when not in use. Keep a basin of saline on the field.' },
+      { say: 'Much of prevention is yours: let alcohol prep dry, with no pools; holster the cautery pen; keep saline on the field. Anesthesia keeps oxygen low.' },
       {
         say: 'If a fire starts, stop everything. In an airway fire, anesthesia stops the gas and pulls the breathing tube. Burning drapes come off and are put out.',
         board: {
@@ -413,7 +413,7 @@ export const LESSONS = [
             'Stop the procedure; say "Fire" clearly',
             'Airway fire: stop gases, remove the tube, pour saline',
             'Drape fire: remove drapes, smother with saline or wet towels',
-            'Then care for the patient first',
+            'Then check the patient: breathing, burns',
             'Extinguisher: Pull, Aim at the base, Squeeze, Sweep',
           ],
         },
@@ -448,7 +448,7 @@ export const LESSONS = [
               why: 'Get the burning fuel off the patient and out. Saline is on your field for exactly this reason.',
             },
             {
-              do: 'Assign the rest',
+              do: 'Watch the team act',
               see: 'Rosalind pulls the alarm and calls it in. Anesthesia turns off the oxygen to the circuit and checks the airway. The flame is out in seconds.',
             },
             {
@@ -484,7 +484,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Ready the packing',
-              see: 'Rosalind opens more laparotomy sponges onto your field and you lay them within the surgeon’s reach. The suction is turned up.',
+              see: 'Rosalind opens more laparotomy sponges onto your field. You count them aloud with her, then lay them within the surgeon’s reach.',
             },
             {
               do: 'Tell the room',
@@ -550,8 +550,8 @@ export const LESSONS = [
         },
       },
       { say: 'One more: a severe allergic reaction, anaphylaxis. Latex, antibiotics and other drugs can cause it. Signs: low blood pressure, hives, wheezing.' },
-      { say: 'Epinephrine is the first-line treatment, given by anesthesia. You stop what you can, such as irrigation, and help the team with whatever they ask.' },
-      { say: 'If the heart stops, anesthesia calls a code, the surgeon decides how to secure the wound, and compressions begin. Know where the crash cart is.' },
+      { say: 'Epinephrine is the first-line treatment, given by anesthesia. You help remove a suspected cause if asked, such as latex gloves or an antibiotic rinse.' },
+      { say: 'If the heart stops, a code is called and compressions start at once. You cover the wound as the surgeon directs. Know where the crash cart is.' },
       { say: 'After any emergency the team meets briefly. What went well, what did not, what to change. That is how a room gets safer.' },
       {
         note: {
@@ -562,7 +562,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'Fire needs fuel, oxidizer and ignition; prevention is drying the prep and holstering the pen.',
+      'Fire needs fuel, oxidizer and ignition; dry the prep, holster the pen, keep oxygen low.',
       'In heavy bleeding: pressure, suction, tell the room, count every sponge.',
       'Malignant hyperthermia: rising CO2, stiffness, fast heart; dantrolene is 2.5 mg per kg.',
       'Patient safety comes before the sterile field; stay calm and do your job.',
@@ -610,7 +610,7 @@ export const LESSONS = [
           lines: [
             'Given by the NBSTSA after a national exam',
             'Multiple-choice; some items are not scored',
-            'Topics: preparing the room, the case, after the case',
+            'Topics: care before, during and after surgery; basic science',
             'Eligibility: usually from an accredited program',
             'Always check the current rules at nbstsa.org',
           ],
@@ -636,7 +636,7 @@ export const LESSONS = [
           title: 'A study plan',
           lines: [
             'Weeks, not nights: 30 to 45 minutes a day',
-            'Cover each area: sterile technique, instruments, procedures',
+            'Cover each area: anatomy, sterile technique, instruments, cases',
             'Practice questions; read the why behind each',
             'Keep a list of what you miss and revisit it',
             'Rest before the exam day',
@@ -710,7 +710,7 @@ export const LESSONS = [
             'Who you are: your training and credential',
             'What you do well: one or two skills, with an example',
             'What you care about: safety, teamwork, the patient',
-            'Three to five sentences, said calmly',
+            'Three to six sentences, said calmly',
           ],
         },
       },

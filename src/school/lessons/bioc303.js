@@ -39,7 +39,7 @@ export const LESSONS = [
           title: 'The road, in years',
           lines: [
             'Years 1–4: college (any major, plus the prerequisites)',
-            'Years 5–8: medical school (two years science, two in clinics)',
+            'Years 5–8: medical school (science, then clinical rotations)',
             'Licensing exams along the way (USMLE, or COMLEX for DOs)',
             'Residency: 3 years (family medicine) to 7 (neurosurgery)',
             'Fellowship: more years if you subspecialize',
@@ -107,7 +107,7 @@ export const LESSONS = [
         lab: {
           title: 'A four-year plan on the table',
           at: 0,
-          intro: 'Come over to the demonstration table. Here is a four-year plan from a real student, Maria, a biology major. Let us read it like an advisor.',
+          intro: 'Come over to the demonstration table. Here is a four-year plan from a student I advised, Maria, a biology major. Let us read it like an advisor.',
           steps: [
             {
               do: 'Read Year 1 and Year 2',
@@ -119,18 +119,18 @@ export const LESSONS = [
             },
             {
               do: 'Place the application',
-              ask: 'Maria wants to start medical school right after graduation. When does she submit her application?',
+              ask: 'Maria wants to start medical school right after graduation. When should she submit her application?',
               replies: [
                 'The summer after she graduates',
                 'In the fall of her senior year',
                 'The summer after her junior year',
               ],
               right: 2,
-              why: 'Applications open in the spring and are filed in early summer, about a year before the class starts. A junior who applies that summer can enter right after Year 4.',
+              why: 'Applications open in May and are best filed in early summer, more than a year before the class starts. A junior who applies that summer can enter right after Year 4.',
             },
             {
               do: 'Spot the risk',
-              ask: 'Maria puts organic chemistry, physics, and a heavy research load all in one semester. What would you advise?',
+              ask: 'Maria thinks of adding a heavy research load to the semester she takes organic chemistry and physics. What would you advise?',
               replies: [
                 'Spread them out so her grades and her sleep survive',
                 'Keep it; harder is always more impressive',
@@ -145,7 +145,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Plan B is not a betrayal. In a typical year, fewer than half of applicants are accepted anywhere. The AAMC publishes the exact numbers each year.',
+        say: 'Plan B is not a betrayal. Most years, fewer than half of MD applicants are accepted anywhere. The AAMC, the schools’ association, posts the numbers.',
         board: {
           title: 'Plan B, ahead of time',
           lines: [
@@ -163,7 +163,7 @@ export const LESSONS = [
           replies: [
             'Give up on medicine',
             'Hide the grade from schools',
-            'Keep going, get strong grades since, and ask your advisor about the trend',
+            'Keep going, earn strong grades from here on, and ask your advisor about the trend',
           ],
           right: 2,
           why: 'One grade rarely decides things. Schools see the whole record and trend. A rising pattern shows growth. Transcripts are verified, so hiding is not an option.',
@@ -194,7 +194,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find your school’s pre-health advisor and book a meeting',
-      how: 'Search your college’s website for the pre-health or pre-med advising office. Book a 20-minute meeting. Bring your four-year plan and three questions: which courses to take when, how the school writes committee letters, and what a good plan B would be.',
+      how: 'Search your college’s website for the pre-health or pre-med advising office. Book a 20-minute meeting. Bring your four-year plan and three questions: which courses to take when, whether the school writes a committee letter, and what a good plan B would be.',
     },
   },
 
@@ -234,7 +234,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most questions come in passages, a short article or experiment followed by several questions. A few stand alone. You answer on a computer.' },
+      { say: 'Most questions come in passages, a short article or experiment followed by several questions. Some stand alone. You answer on a computer.' },
       {
         say: 'CARS is special. Its passages come from the humanities and social sciences, and you need no outside facts. It scores how well you read and reason.',
       },
@@ -261,10 +261,10 @@ export const LESSONS = [
             'Spend the time re-reading the first question',
           ],
           right: 1,
-          why: 'There is no penalty for wrong answers, only for blanks, which score nothing. Even a random guess has a chance of being right.',
+          why: 'There is no penalty for wrong answers, and a blank scores nothing. Even a random guess has a chance of being right.',
         },
       },
-      { say: 'A percentile says what share of test takers you beat. To place yourself, compare your score with the typical student at each school you like.' },
+      { say: 'A percentile rank is the share of test takers who scored the same as you or lower. Also compare your score with each school’s typical student.' },
       {
         lab: {
           title: 'Reading a sample score report',
@@ -382,7 +382,7 @@ export const LESSONS = [
       { term: 'scaled score', means: 'a score adjusted so that different test versions are comparable' },
       { term: 'diagnostic', means: 'a first practice test used to find your starting point' },
       { term: 'error log', means: 'a record of every question missed and why' },
-      { term: 'percentile', means: 'the share of test takers who scored below you' },
+      { term: 'percentile rank', means: 'the share of test takers who scored the same as you or lower' },
     ],
     homework: {
       deed: 'Sketch a 12-week MCAT calendar with a test date and a buffer',
@@ -414,7 +414,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The AAMC lists fifteen competencies it wants in new students, such as service, teamwork, ethics and resilience. Experiences are where you show them.',
+        say: 'The AAMC lists competencies it wants in new students, such as service, teamwork, ethics and resilience. Experiences are where you show them.',
       },
       {
         say: 'Start with shadowing. You follow a physician through the day, watch and ask questions. You do not touch patients or give any advice.',
@@ -486,7 +486,7 @@ export const LESSONS = [
         lab: {
           title: 'A day at the research bench',
           at: 1,
-          intro: 'Come over to the microscopes. Tomasz works with a research team. Let us watch a normal day, including the part nobody puts in a brochure.',
+          intro: 'Come over to the microscopes. Tomasz works with a kidney research team. Let us watch a normal day, including the part nobody puts in a brochure.',
           steps: [
             {
               do: 'Watch the slide being prepared',
@@ -549,7 +549,7 @@ export const LESSONS = [
           tests: [
             { name: 'Greets them by name (Dear Dr. …)', uses: 'Dear (Dr\\.?|Doctor|Professor|Prof\\.) ?[A-Z][A-Za-z\'’-]+' },
             { name: 'Says you want to shadow', uses: 'shadow', flags: 'i' },
-            { name: 'Offers when you are free', uses: '(Monday|Tuesday|Wednesday|Thursday|Friday|weekend|summer|break|afternoon|morning|weeks?|hours?)' },
+            { name: 'Offers when you are free', uses: '(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|weekends?|summer|winter|spring|break|afternoons?|mornings?|evenings?|weeks?|hours?)', flags: 'i' },
             { name: 'Says thank you', uses: 'thank', flags: 'i' },
             { name: 'Is the right size: 45 to 130 words', words: [45, 130] },
             { name: 'Avoids the cold opening', lacks: 'to whom it may concern', flags: 'i' },
@@ -624,8 +624,8 @@ export const LESSONS = [
             'Spring: application opens (May); gather letters and transcripts',
             'Early summer: submit the primary; earlier is better',
             'Then: schools send secondary essays; reply within weeks',
-            'Fall to spring: interviews',
-            'Spring: offers, waitlists, and a choice',
+            'Late summer to spring: interviews',
+            'From fall: offers roll out; waitlists move into spring',
           ],
         },
       },
@@ -651,12 +651,12 @@ export const LESSONS = [
         check: {
           ask: 'A student applies in late October instead of early summer. Why might that hurt?',
           replies: [
-            'The application is no longer accepted',
+            'Schools refuse any application sent after August',
             'Many schools review as applications arrive, and interview spots fill',
             'Late applications count double',
           ],
           right: 1,
-          why: 'Many schools use rolling review, so earlier applicants meet fewer competitors for the same spots. Late is still allowed, but it is a disadvantage.',
+          why: 'Many schools use rolling review, so earlier applicants meet fewer competitors for the same spots. Many schools still accept it before their deadlines, but it is a disadvantage.',
         },
       },
       { say: 'Secondaries are each school’s own essays, such as why this school. Answer promptly, within a couple of weeks if you can, to that school’s question.' },
@@ -730,7 +730,7 @@ export const LESSONS = [
                 'Say nothing; it is only one data point',
               ],
               right: 1,
-              why: 'Start by speaking with her and encouraging honesty. Research integrity is not optional, so if she refuses to correct it, you would escalate to the lab leader. Silence would make you part of it.',
+              why: 'Start by speaking with her and encouraging honesty. Research integrity is not optional, so if she refuses to correct it, you would go to the lab director. Silence would make you part of it.',
             },
             {
               do: 'Naomi follows up',
@@ -786,7 +786,7 @@ export const LESSONS = [
       { say: 'To sum up: file early, tell true stories, practice aloud, and treat the whole process as a long walk, not a sprint. You can do this.' },
     ],
     recap: [
-      'The cycle: primary application in early summer, secondary essays, interviews from fall to spring, offers in spring. Apply early.',
+      'The cycle: primary application in early summer, secondary essays, interviews from late summer to spring, offers from fall on. Apply early.',
       'The primary has transcripts, MCAT, experiences, letters and a personal statement. Rules and dates change, so check each year.',
       'A good statement shows a real scene with a detail and then reflects. It avoids clichés.',
       'Interviews are a conversation. Know your application, practice aloud, answer honestly, and think aloud in an ethics scenario.',
@@ -885,7 +885,7 @@ export const EXAM = [
     why: 'The specific answer says what the student did and what was learned. Vague phrases could describe anyone, and they give an interviewer nothing to ask about.',
   },
   {
-    ask: 'A student plans to start medical school the fall right after she graduates. When should she submit her primary application?',
+    ask: 'A student plans to start medical school right after she graduates. When should she submit her primary application?',
     replies: [
       'The summer after she graduates',
       'In the spring of her senior year',

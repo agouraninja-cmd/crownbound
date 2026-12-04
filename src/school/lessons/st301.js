@@ -48,7 +48,7 @@ export const LESSONS = [
       {
         say: 'Most appendectomies are laparoscopic. The patient lies flat on the back, asleep under general anesthesia, with the arms tucked or on boards.',
         board: {
-          title: 'Laparoscopic setup',
+          title: 'Laparoscopic appendectomy: setup',
           lines: [
             'Position: supine (flat on the back)',
             'Surgeon usually on the left; monitor near the right foot',
@@ -65,11 +65,11 @@ export const LESSONS = [
           ask: 'Why do surgeons fill the abdomen with carbon dioxide and not room air?',
           replies: [
             'It is cheaper and always on hand',
-            'The body absorbs it quickly, and it does not burn under electrosurgery',
+            'The body absorbs it quickly, and it does not support a flame',
             'It is lighter than air, so it floats the organs',
           ],
           right: 1,
-          why: 'CO2 is absorbed and breathed out, and it does not feed a flame the way oxygen does. Room air could burn and could be dangerous in the bloodstream.',
+          why: 'CO2 is absorbed and breathed out, and it does not feed a flame. Room air carries oxygen, which feeds a fire, and its nitrogen bubbles are dangerous in the blood.',
         },
       },
       {
@@ -95,11 +95,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look over the tray',
-              see: 'Two long graspers, a dissector, scissors, a suction-irrigator, a retrieval bag, loops and a stapler on the circulator’s cart. The camera and light cord lie coiled.',
+              see: 'The ports, two long graspers, a dissector, scissors, a suction-irrigator, a retrieval bag, loops and a stapler on the circulator’s cart. The camera and light cord lie coiled.',
             },
             {
               do: 'White balance the camera',
-              see: 'You hold the scope to a white sponge and press the button on the camera head. The picture on the monitor turns from pink to a clean white.',
+              see: 'You hold the scope to a white sponge and press the button on the camera head. The sponge on the monitor now shows a true white, with no tint.',
             },
             {
               do: 'Check the picture',
@@ -265,18 +265,18 @@ export const LESSONS = [
           steps: [
             {
               do: 'Wait for anesthesia’s call',
-              see: 'Rosalind says the patient is asleep and the airway is secure. The anesthesia provider holds the head and says, "Ready when you are."',
+              see: 'Rosalind says the patient is asleep and the airway is secure. The anesthesia provider holds the head and says, "We turn on my count."',
             },
             {
               do: 'Turn the patient onto the side',
-              see: 'Several of you roll the patient together on the count of three, keeping head, shoulders and hips in one line. The hip positioners come up against the front and the back of the pelvis.',
+              see: 'On the anesthesia provider’s count of three, several of you roll the patient together, keeping head, shoulders and hips in one line. The hip positioners come up against the front and the back of the pelvis.',
             },
             {
               do: 'Place the axillary roll',
               ask: 'Where does the roll go on this side-lying patient?',
               replies: ['Under the chest, just below the armpit of the down side', 'Between the knees', 'Under the head, as a pillow'],
               right: 0,
-              why: 'The roll under the lower chest, just below the armpit, protects the nerves of the down arm. The pillow goes between the knees.',
+              why: 'The roll under the chest, just below the down armpit, protects the nerves of the down arm. The pillow goes between the knees.',
             },
             {
               do: 'Pad the bony places',
@@ -419,7 +419,7 @@ export const LESSONS = [
         board: {
           title: 'Cesarean birth: layers and steps',
           lines: [
-            'Skin, fat, the fascia (a tough sheet), muscle, peritoneum',
+            'Skin, fat, fascia (a tough sheet), muscle (spread), peritoneum',
             'Push the bladder down, cut the lower womb',
             'Deliver the baby; clamp and cut the cord (two clamps)',
             'Anesthesia gives oxytocin; placenta delivered',
@@ -429,7 +429,7 @@ export const LESSONS = [
       },
       { say: 'When the baby is out, the room changes. The baby goes to the warmer with the newborn team. Your field still needs you: stay steady.' },
       { say: 'Oxytocin makes the womb contract and slows bleeding. If bleeding is heavy, expect more sponges, more suction and more help in the room, quickly.' },
-      { say: 'The team counts before the womb is closed, again as the layers above it are closed, and a final time at the skin.' },
+      { say: 'The team counts before the womb is closed, again before the belly wall is closed, and a final time at the skin.' },
       {
         check: {
           ask: 'Right after the baby is delivered, the room gets busy and loud. What does the scrub person keep doing?',
@@ -440,18 +440,6 @@ export const LESSONS = [
           ],
           right: 1,
           why: 'The scrub stays sterile at the field. The baby has its own team. A busy moment is exactly when a sponge goes missing, so the count discipline continues.',
-        },
-      },
-      {
-        check: {
-          ask: 'Two people are lowering the legs out of stirrups at the end of a D and C. What is the safe way?',
-          replies: [
-            'One leg at a time, quickly, to save time',
-            'Both legs together, slowly',
-            'Leave them up until the patient wakes',
-          ],
-          right: 1,
-          why: 'Both legs move together so the hips and back are not twisted, and slowly so blood pressure can keep up.',
         },
       },
       {
@@ -466,7 +454,7 @@ export const LESSONS = [
             },
             {
               do: 'Count with the circulator',
-              see: 'You and Rosalind count sponges, needles and instruments aloud, each touching each one. The numbers go on the board and the count sheet.',
+              see: 'You and Rosalind count sponges, needles and instruments aloud, both looking at each item. The numbers go on the board and the count sheet.',
             },
             {
               do: 'Place the cord clamps',
@@ -500,8 +488,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Raising and lowering the legs together keeps the hips and the lower back from twisting. Lowering them slowly protects blood pressure.' },
+      { say: 'Raising and lowering the legs together keeps the hips and the lower back from twisting.' },
       { say: 'The legs come down slowly because blood rushes back into them when they are lowered. Lowering them too fast can make blood pressure drop.' },
+      {
+        check: {
+          ask: 'Two people are lowering the legs out of stirrups at the end of a D and C. What is the safe way?',
+          replies: [
+            'One leg at a time, quickly, to save time',
+            'Both legs together, slowly',
+            'Leave them up until the patient wakes',
+          ],
+          right: 1,
+          why: 'Both legs move together so the hips and back are not twisted, and slowly so blood pressure can keep up.',
+        },
+      },
       {
         say: 'A D and C opens the cervix with graded dilators and scrapes the womb’s lining with a curette. A hysteroscopy passes a small camera through the cervix.',
         board: {
@@ -602,7 +602,7 @@ export const LESSONS = [
           title: 'The habit: notice, say, ready, recount',
           lines: [
             'Notice: tone, pace, a request out of the order',
-            'Say it: "I am opening the open set."',
+            'Say it: "We need the open set."',
             'Get ready: supplies, instruments, extra hands',
             'Recount: anything added must be counted',
           ],
@@ -668,7 +668,7 @@ export const LESSONS = [
         board: {
           title: 'Specimens when plans change',
           lines: [
-            'Label with the patient name and the site, aloud',
+            'Label: patient name, a second ID and the site, aloud',
             'Frozen section: NOT in formalin; sent fresh',
             'Routine specimens: in the container the lab requires',
             'The circulator reads the label back; the surgeon agrees',
@@ -814,14 +814,14 @@ export const EXAM = [
     why: 'The deficit is in minus out: 2,800 − 2,100 = 700 mL.',
   },
   {
-    ask: 'The closing count shows one sponge fewer than expected. What is the right move?',
+    ask: 'Partway through a case the surgeon asks for a frozen section of a lump. How does that specimen leave the field?',
     replies: [
-      'Close the incision and recount later',
-      'Tell the surgeon at once so the team can search before closing',
-      'Replace the missing sponge on the sheet',
-      'Wait to see if it turns up in the trash after the case',
+      'In formalin, like any routine specimen',
+      'Kept on the back table until the case is over',
+      'Dropped into the suction canister to save time',
+      'Fresh, with no formalin, labeled aloud and read back',
     ],
-    right: 1,
-    why: 'A short count is always called out right away. The team searches and follows the hospital’s policy, which often includes an X-ray, before the patient is closed or leaves.',
+    right: 3,
+    why: 'A frozen section is cut and read while the patient is still on the table, so it goes fresh. Formalin would fix the tissue and spoil the quick look.',
   },
 ];

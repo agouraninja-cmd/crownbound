@@ -35,7 +35,7 @@ export const LESSONS = [
       { say: 'A database server is a program that runs all day, listens on a network port and answers queries. The data files sit on its disk.' },
       { say: 'Several products do this: PostgreSQL, MySQL and MariaDB, SQL Server, Oracle. The ideas match. We use PostgreSQL so you can try it all for free.' },
       {
-        say: 'On Ubuntu or Debian, installing it is two commands. The package also creates a service, which starts at boot and restarts when it fails.',
+        say: 'On Ubuntu or Debian, installing it is one command. The package also creates a service, which starts the server every time the machine boots.',
         board: {
           title: 'Install and check (Ubuntu / Debian)',
           lines: [
@@ -79,7 +79,7 @@ export const LESSONS = [
               ask: 'Which command creates a database called inventory?',
               replies: ['MAKE DATABASE inventory;', 'CREATE DATABASE inventory;', 'NEW inventory;'],
               right: 1,
-              why: 'CREATE DATABASE is standard SQL. End with a semicolon, or psql waits for more. Then \\l shows inventory in the list.',
+              why: 'CREATE DATABASE is the command in PostgreSQL and most other servers. End with a semicolon, or psql waits for more. Then \\l lists inventory.',
             },
             {
               do: 'Run SHOW port; and SHOW max_connections;',
@@ -87,7 +87,7 @@ export const LESSONS = [
             },
             {
               do: 'Try connecting from another machine',
-              see: 'It fails: connection refused. By default PostgreSQL listens only on localhost. Opening it to the network means changing two settings, and we do that on purpose.',
+              see: 'It fails: connection refused. By default PostgreSQL listens only on localhost. Opening it to the network takes two changes, one in each config file, and we make them on purpose.',
             },
           ],
           record: 'In your own words: why does a fresh database server refuse connections from other machines by default?',
@@ -240,7 +240,7 @@ export const LESSONS = [
             'PostgreSQL blocks new tables for a week',
           ],
           right: 1,
-          why: 'GRANT ... ON ALL TABLES is a snapshot of today\'s tables. Set ALTER DEFAULT PRIVILEGES so future tables get the same access automatically.',
+          why: 'GRANT ... ON ALL TABLES is a snapshot of today\'s tables. ALTER DEFAULT PRIVILEGES, set for the role that creates tables, gives its future ones the same access.',
         },
       },
       {
@@ -258,7 +258,7 @@ export const LESSONS = [
               ask: 'Which design follows least privilege best?',
               replies: [
                 'Make the intern a superuser so nothing blocks the work',
-                'Create an intern role in a read-only group with SELECT on those two tables',
+                'Create an intern role in a group, sales_readers, with SELECT on those two tables only',
                 'Share the app\'s own login with the intern',
               ],
               right: 1,
@@ -273,7 +273,7 @@ export const LESSONS = [
               see: 'ERROR: permission denied for table payroll. The block is correct. If this had returned rows, we would have just found a mistake before an auditor did.',
             },
             {
-              do: 'Summer ends: REVOKE reporting FROM intern;',
+              do: 'Summer ends: REVOKE sales_readers FROM intern;',
               see: 'The intern loses the access at once, without touching the group or anyone else. Then DROP ROLE removes the account. Access that follows the job is easy to take away.',
             },
           ],
@@ -335,7 +335,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a read-only role and prove it works',
-      how: 'In your practice PostgreSQL database, create a table with a few rows (make one column pretend-secret, like a salary). Create a NOLOGIN group called readers and grant it SELECT on only the non-secret columns. Create a login role that joins readers. Connect as it with psql -h localhost -U yourrole -d practice and confirm that SELECT of the allowed columns works and that SELECT of the secret column, an INSERT and a DROP TABLE are each refused. Write down the exact error messages.',
+      how: 'In your practice PostgreSQL database, create a table with a few rows (make one column pretend-secret, like a salary). Create a NOLOGIN group called readers and grant it SELECT on only the non-secret columns. Create a login role with a password that joins readers. Connect as it with psql -h localhost -U yourrole -d practice and confirm that SELECT of the allowed columns works and that SELECT of the secret column, an INSERT and a DROP TABLE are each refused. Write down the exact error messages.',
       link: 'https://www.postgresql.org/docs/current/user-manag.html',
     },
   },
@@ -372,7 +372,7 @@ export const LESSONS = [
             'pg_dump -Fc -f shop.dump shop      (compressed archive)',
             'createdb shop_test',
             'pg_restore -d shop_test shop.dump',
-            'pg_dump shop > shop.sql   → restore with psql -f shop.sql',
+            'pg_dump shop > shop.sql  → psql -d shop_test -f shop.sql',
             'pg_dumpall --globals-only → roles (dump does not hold them)',
           ],
         },
@@ -419,7 +419,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'PostgreSQL writes every change first to a log, the write-ahead log (WAL). Keep a copy and you can replay history on top of an old backup.',
+        say: 'PostgreSQL writes every change first to a log, the write-ahead log (WAL). Archive it, and you can replay history on top of a base backup.',
         board: {
           title: 'Point-in-time recovery (PITR)',
           lines: [
@@ -486,7 +486,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why is a nightly dump alone not enough for a busy shop, and what do you add?',
           look: ['RPO', 'WAL', 'lose', 'point-in-time'],
-          model: 'A nightly dump can lose up to a day of data, which is a large RPO. Adding a base backup plus archived WAL lets you replay changes and recover to just before a mistake, so you lose minutes, not hours.',
+          model: 'A nightly dump can lose up to a day of data, far more than a busy shop\'s RPO allows. Adding a base backup plus archived WAL lets you replay changes and recover to just before a mistake, so you lose minutes, not hours.',
         },
       },
       { pause: PAUSE },
@@ -494,21 +494,21 @@ export const LESSONS = [
     ],
     recap: [
       'pg_dump -Fc makes a logical backup and pg_restore rebuilds it, into a new empty database first. Back up roles with pg_dumpall --globals-only.',
-      'RPO is how much data you can lose; RTO is how long you can be down. A nightly dump means an RPO of up to a day.',
+      'RPO is how much data you can afford to lose; RTO is how long you can be down. A nightly dump alone can lose up to a day.',
       'Point-in-time recovery combines a base backup with archived WAL and recovery_target_time, so you can stop just before a mistake.',
       'A backup you have not restored is a hope. Drill: restore, compare row counts, time it, and keep 3-2-1 copies.',
     ],
     words: [
       { term: 'logical backup', means: 'a backup of the data as SQL or an archive, made by pg_dump' },
       { term: 'WAL', means: 'write-ahead log: the record of every change, written before the data files change' },
-      { term: 'base backup', means: 'a physical copy of the whole database\'s files, taken with pg_basebackup' },
+      { term: 'base backup', means: 'a physical copy of the whole server\'s data files (every database), taken with pg_basebackup' },
       { term: 'PITR', means: 'point-in-time recovery: restoring a base backup and replaying WAL to a chosen moment' },
       { term: 'RPO', means: 'recovery point objective: the most data, in time, that you can afford to lose' },
       { term: 'RTO', means: 'recovery time objective: the longest the service can be down' },
     ],
     homework: {
       deed: 'Do a full dump and restore of your practice database',
-      how: 'With your practice PostgreSQL database, run pg_dump -Fc -f practice.dump practice. Create an empty database with createdb practice_test, restore with pg_restore -d practice_test practice.dump, then compare SELECT count(*) on a table in both. Time the restore. Finally, write two sentences: your current RPO if you only did this nightly, and what you would add to lower it.',
+      how: 'With your practice PostgreSQL database, run pg_dump -Fc -f practice.dump practice. Create an empty database with createdb practice_test, restore with pg_restore -d practice_test practice.dump, then compare SELECT count(*) on a table in both. Time the restore. Finally, write two sentences: how much data you could lose if you only did this nightly, and what you would add to lose less.',
       link: 'https://www.postgresql.org/docs/current/backup.html',
     },
   },
@@ -557,10 +557,10 @@ export const LESSONS = [
         board: {
           title: 'Reading EXPLAIN ANALYZE',
           lines: [
-'Seq Scan on orders  (cost=0.00..20834.00 rows=20 …)',
+            'Seq Scan on orders  (cost=0.00..20834.00 rows=20 …)',
             '  Filter: (customer_id = 4821)',
             'Execution Time: 118.2 ms',
-            'Look for: Seq Scan on a big table with a tight filter',
+            'Look for: (Parallel) Seq Scan, big table, tight filter',
             'Careful: ANALYZE really runs it (UPDATE and DELETE too)',
           ],
         },
@@ -604,7 +604,7 @@ export const LESSONS = [
             },
             {
               do: 'Check a query the index cannot help',
-              see: 'WHERE lower(email) = \'a@x.com\' still shows a Seq Scan. The index is on email as typed, and wrapping the column in lower() hides it. An expression index on lower(email) would fix that.',
+              see: 'Dev\'s customers table has an index on email, yet WHERE lower(email) = \'a@x.com\' still Seq Scans. The index is on email as typed; wrapping it in lower() hides it. An expression index on lower(email) would fix that.',
             },
             {
               do: 'Count the cost of the index',
@@ -629,7 +629,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'And a multi-column index has an order. An index on (last_name, first_name) helps a search by last name, or both, but not a search by first name alone.' },
+      { say: 'A multi-column index has an order. One on (last_name, first_name) helps a search by last name, or both, but little or not at all by first name alone.' },
       { say: 'Last point: the planner chooses by statistics about your data. After a big load, run ANALYZE. Autovacuum usually keeps the numbers fresh for you.' },
       { say: 'How do you find slow queries at all? Set log_min_duration_statement, say 500 ms, and slow ones reach the log. pg_stat_statements ranks them.' },
       {
@@ -682,7 +682,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a slow query fast with an index, and prove it',
-      how: 'In your practice PostgreSQL database run: CREATE TABLE big AS SELECT g AS id, (random()*50000)::int AS cust FROM generate_series(1,1000000) g; Then EXPLAIN ANALYZE SELECT * FROM big WHERE cust = 4821; and note the plan type and time. CREATE INDEX ON big (cust); run ANALYZE big; and repeat the query. Write down both plans and both times, and one sentence on what the index cost.',
+      how: 'In your practice PostgreSQL database run: CREATE TABLE big AS SELECT g AS id, (random()*50000)::int AS cust FROM generate_series(1,1000000) g; Then EXPLAIN ANALYZE SELECT * FROM big WHERE cust = 4821; and note the plan type and time (Parallel Seq Scan under Gather is still a full read, split among workers). CREATE INDEX ON big (cust); run ANALYZE big; and repeat the query. Write down both plans and both times, and one sentence on what the index cost.',
       link: 'https://www.postgresql.org/docs/current/using-explain.html',
     },
   },
@@ -692,7 +692,7 @@ export const EXAM = [
   {
     ask: 'A database server is running, but a client on another machine gets "connection refused". On a fresh PostgreSQL install, what is the likely reason?',
     replies: [
-      'The server listens only on localhost until listen_addresses and pg_hba.conf are changed',
+      'It listens only on localhost; listen_addresses and pg_hba.conf must both be changed',
       'PostgreSQL never accepts network connections',
       'The port must be changed to 80',
       'The database has no tables yet',
@@ -754,7 +754,7 @@ export const EXAM = [
     ask: 'Your last good backup is from 2:00 AM and the disk fails at 11:30 AM. With only that backup, how much data are you at risk of losing?',
     replies: ['9.5 hours', '11.5 hours', '24 hours', 'None; the server keeps a copy'],
     right: 0,
-    why: '2:00 AM to 11:30 AM is 9 hours 30 minutes, so everything since 2 AM is gone. That is the RPO the nightly backup actually gives you.',
+    why: '2:00 AM to 11:30 AM is 9 hours 30 minutes, so everything since 2 AM is gone. If the business\'s RPO is shorter than that, a nightly backup is not enough.',
   },
   {
     ask: 'Someone deletes a table by mistake at 2:30 PM. You have a base backup from last night and archived WAL. What recovers the most data?',

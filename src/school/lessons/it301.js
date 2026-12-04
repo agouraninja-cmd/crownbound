@@ -20,7 +20,7 @@ export const LESSONS = [
     goals: [
       'Say what makes something "the cloud" and tell IaaS, PaaS and SaaS apart',
       'Explain regions and availability zones, and why you spread across zones',
-      'Choose between block, object and file storage for a given job',
+      'Choose block, object or file storage, or a managed database, for a job',
     ],
     steps: [
       {
@@ -83,7 +83,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Choose the region and the image',
-              see: 'You pick us-east-1 and an image, an Ubuntu Linux template. The image is the starting disk: operating system and nothing else.',
+              see: 'You pick us-east-1 and an image, an Ubuntu Linux template. The image is the starting disk; this one holds the operating system and nothing else.',
             },
             {
               do: 'Pick the size, a small general-purpose type',
@@ -117,10 +117,10 @@ export const LESSONS = [
         board: {
           title: 'Three kinds of storage',
           lines: [
-            'Block (EBS · Azure Disk): a disk for one VM',
+            'Block (EBS · Azure Disk · Persistent Disk): a disk for one VM',
             'Object (S3 · Blob Storage · Cloud Storage):',
             '   files in buckets, fetched by name over the web',
-            'File (EFS · Azure Files): shared folder, many VMs',
+            'File (EFS · Azure Files · Filestore): shared folder, many VMs',
             'Object is cheapest per GB and holds backups, images, logs',
           ],
         },
@@ -135,6 +135,31 @@ export const LESSONS = [
           replies: ['Block storage on one server', 'Object storage in a bucket', 'A file share mounted on every server'],
           right: 1,
           why: 'Object storage is made for large numbers of files served over the web, at low cost and with great durability. Block is for one machine\'s disk; file shares are for shared folders.',
+        },
+      },
+      {
+        say: 'Compute and databases come in layers too. A managed database runs the engine, patches and backups; your tables and who may read them stay yours.',
+        board: {
+          title: 'Compute and databases: pick the layer',
+          lines: [
+            'VM (EC2 · Azure VM · Compute Engine): you run everything',
+            'Functions or managed containers: no servers to manage',
+            'Managed database (RDS · Azure SQL · Cloud SQL):',
+            '   they patch and back it up; the data is yours',
+            'Your own database on a VM: every chore is yours',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'Your team needs PostgreSQL but has no one to patch servers or run backups. What fits best?',
+          replies: [
+            'PostgreSQL installed by hand on a virtual machine',
+            'A managed database service, such as RDS or Cloud SQL',
+            'A spreadsheet in object storage',
+          ],
+          right: 1,
+          why: 'A managed service takes the engine, patching and backups off your hands. On a VM every one of those chores is yours, and object storage is not a database.',
         },
       },
       {
@@ -164,7 +189,7 @@ export const LESSONS = [
     ],
     recap: [
       'The cloud is computing rented on demand: self-service, pooled, elastic and measured. You pay for what you use.',
-      'IaaS gives you machines, PaaS runs the platform for your code, and SaaS is finished software.',
+      'IaaS gives you machines, PaaS runs the platform for your code, and SaaS is finished software. A managed database leaves you only the data.',
       'A region holds several availability zones. Run copies in two or more zones to survive one failing.',
       'Block storage is a disk for one VM, file storage is a shared folder, and object storage holds files in buckets, cheaply and durably.',
     ],
@@ -211,13 +236,13 @@ export const LESSONS = [
       {
         say: 'What makes a subnet "public"? Just its route table. A public subnet has a route to an internet gateway; a private one does not.',
         board: {
-          title: 'A typical layout',
+          title: 'A typical layout (one zone shown)',
           lines: [
             'VPC 10.0.0.0/16',
             ' Public subnet 10.0.1.0/24: load balancer',
             ' Private subnet 10.0.2.0/24: web and app servers',
             ' Private subnet 10.0.3.0/24: database',
-            'Private reaches out via a NAT gateway; nobody reaches in',
+            'Private goes out via a NAT gateway; no direct way in',
           ],
         },
       },
@@ -257,13 +282,13 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the layout',
-              see: 'A load balancer sits in a public subnet. Two web servers sit in two private subnets, one in each zone. A database sits in a third private subnet. Looks sensible so far.',
+              see: 'A load balancer spans two public subnets, one in each zone. Two web servers sit in two private subnets, one in each zone. A database sits in a third private subnet.',
             },
             {
               do: 'Read the database\'s security group',
               ask: 'It allows TCP 5432 from 0.0.0.0/0. What is wrong?',
               replies: [
-                'It lets the whole internet try the database port',
+                'It allows any address at all, not only the web servers',
                 'Nothing; PostgreSQL needs port 5432',
                 'It blocks the web servers',
               ],
@@ -467,7 +492,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'On Azure the same ideas are role assignments at a scope. On Google Cloud, roles are bound to principals. The names differ; the logic does not.' },
+      { say: 'On Azure you make role assignments at a scope; on Google Cloud you bind roles to principals. The names differ; least privilege does not.' },
+      { say: 'Careful: on Azure a "role" is a set of permissions, like an AWS policy. A server gets a managed identity; on Google Cloud, a service account.' },
       {
         check: {
           ask: 'A program on a cloud server needs to read one bucket. Which is the best way to give it access?',
@@ -606,7 +632,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'plan shows what would change without doing it. apply makes it so. destroy removes it. CloudFormation, Bicep and Pulumi work the same way.' },
+      { say: 'plan shows what would change without doing it. apply makes it so. destroy removes it. CloudFormation, Bicep and Pulumi follow the same idea.' },
       {
         lab: {
           title: 'Plan, change, plan again',
@@ -614,8 +640,8 @@ export const LESSONS = [
           intro: 'Come to the demonstration table. A small Terraform file is open. We will read what the tool says before it does anything.',
           steps: [
             {
-              do: 'Run terraform plan on a new file',
-              see: 'It lists "aws_instance.web will be created" and ends with "Plan: 1 to add, 0 to change, 0 to destroy." Nothing exists yet. The plan is only a preview.',
+              do: 'Run terraform init, then terraform plan',
+              see: 'init downloads the AWS provider. Then plan lists "aws_instance.web will be created" and ends "Plan: 1 to add, 0 to change, 0 to destroy." Nothing exists yet; it is only a preview.',
             },
             {
               do: 'Run terraform apply',
@@ -633,8 +659,8 @@ export const LESSONS = [
               why: 'Changing the size of an EC2 instance updates it in place (it is stopped and started). Changing something like the image would force a replacement: one to add and one to destroy.',
             },
             {
-              do: 'Run apply twice in a row',
-              see: 'The second run says "No changes. Your infrastructure matches the configuration." Applying the same file twice does no harm. That property is called idempotence.',
+              do: 'Apply the change, then run apply again',
+              see: 'The first apply resizes the server. The second says "No changes. Your infrastructure matches the configuration." Applying the same file twice does no harm. That is called idempotence.',
             },
           ],
           record: 'In your own words: why is reading the plan before apply as important as the apply itself?',
@@ -742,7 +768,7 @@ export const EXAM = [
       'Nothing; a stopped machine is free',
       'The disk attached to it',
       'The compute hours, at half price',
-      'Only the operating system licence',
+      'Only the operating system license',
     ],
     right: 1,
     why: 'Stopping ends the compute charge, but the attached disk keeps costing until you delete it. Terminate and clean up what you no longer need.',

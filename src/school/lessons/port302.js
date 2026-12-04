@@ -18,7 +18,7 @@
 // way a Brazilian voice reads it. The shape of all of it is in ./index.js.
 
 const PAUSE_1 = 'Perguntas? Ask me about você, tu, o senhor or the titles. Hold V to talk, or type it.';
-const PAUSE_2 = 'Perguntas? Ask me about né, then, the little endings or the idioms. Hold V to talk, or type it.';
+const PAUSE_2 = 'Perguntas? Ask me about né, então, the little endings or the idioms. Hold V to talk, or type it.';
 const PAUSE_3 = 'Perguntas? Ask me about Brazil, Portugal, or any word that differs. Hold V to talk, or type it.';
 const PAUSE_4 = 'Perguntas? Ask me about keeping a conversation going, or what to say when you are stuck. Hold V to talk, or type it.';
 
@@ -76,7 +76,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Tu és de onde?', say: 'too EHSS jee OHN-jee', means: 'Where are you from? (with tu)' } },
-      { say: 'In Brazil you will hear tu with the você verb: tu vai. That is normal speech. In Portugal and careful writing, tu takes its own endings: tu falas.' },
+      { say: 'In Brazil you will often hear tu with the você verb: tu vai. That is normal speech. In Portugal and careful writing, tu has its own endings: tu falas.' },
       { say: 'You will not need to say tu yourself. Say você, and when a friend says tu to you, just answer. It is a friendly sign, not a test.' },
       {
         check: {
@@ -162,7 +162,7 @@ export const LESSONS = [
           why: 'Seu plus the first name is the friendly respectful address for an older man, and o senhor continues it. The others are for friends your age.',
         },
       },
-      { say: 'A small thing: in Brazil people say te even with você, as in Eu te ligo and Posso te ajudar? The strict você word, lhe, is formal and rare in speech.' },
+      { say: 'A small thing: in Brazil people say te even with você, as in Eu te ligo and Posso te ajudar? The textbook word, lhe, sounds formal in most of Brazil.' },
       { translate: { ask: 'Write in Portuguese: Would you like a coffee? (to an older man, formal)', accept: ['o senhor gostaria de um café', 'o senhor quer um café', 'o senhor aceita um café', 'o senhor gostaria de café', 'o senhor quer café', 'o senhor aceita café', 'o senhor gostaria de um cafezinho', 'o senhor quer um cafezinho', 'o senhor aceita um cafezinho', 'o senhor gostaria de tomar um café', 'o senhor quer tomar um café'], hint: 'O senhor … de um café?' } },
       { translate: { ask: 'Write in Portuguese: How are you? (to an older woman, formal)', accept: ['como a senhora está', 'como a senhora esta', 'a senhora está bem', 'a senhora esta bem', 'como vai a senhora', 'como está a senhora', 'como a senhora vai', 'tudo bem com a senhora', 'a senhora vai bem'], hint: 'Como a senhora …?' } },
       {
@@ -199,7 +199,7 @@ export const LESSONS = [
       { term: 'doutor / doutora', means: 'doctor (also lawyers, as a courtesy)', say: 'doh-TOR / doh-TOH-ruh' },
       { term: 'te', means: 'you (object: eu te vejo)', say: 'chee' },
       { term: 'meu bem', means: 'my dear (an affectionate address)', say: 'MEH-oo BAYN (nasal)' },
-          ],
+    ],
     homework: {
       deed: 'Choose the right “you” for ten real or imagined people, then say five sentences',
       how: 'Write ten people you know or could meet (a friend, a boss, a taxi driver, a grandmother, a doctor, a neighbor). Beside each write você, tu or o senhor / a senhora. Then write five sentences in Portuguese, each addressed to one of them, and say them aloud.',
@@ -245,7 +245,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two more: tá or tá bom is OK, and olha gets attention: Olha, eu acho que… Use olha to open a thought, and tá to close it.' },
-      { say: 'Do not stack fillers. One né or then a sentence is warmth, five is a tic. Good speakers put them only at the joints.' },
+      { say: 'Do not stack fillers. One né or então in a sentence is warmth; five is a tic. Good speakers put them only at the joints.' },
       { phrase: { text: 'Está calor hoje, né?', say: 'ehs-TAH kah-LOR OH-zhee NEH', means: 'It is hot today, isn’t it?' } },
       { speak: { text: 'Pois é, fazer o quê?', say: 'POYS EH fah-ZEHR oo KEH', means: 'Yeah, what can you do?' } },
       { say: 'Pois é with a small shrug means you are agreeing and there is nothing to be done. Fazer o quê? is the same shrug in words. Do not say it in a hurry.' },
@@ -292,7 +292,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the boteco table. Caetano is going to tell you about his morning, and he will not hold back. Listen through the little words.',
           steps: [
-            { do: 'Listen to his story', see: 'Caetano: “Então, tipo, eu cheguei na parada, né, e aí o ônibus já saiu. Pois é, fazer o quê? Cheguei atrasado na aula.”' },
+            { do: 'Listen to his story', see: 'Caetano: “Então, tipo, eu cheguei no ponto, né, e aí o ônibus já tinha saído. Pois é, fazer o quê? Cheguei atrasado na aula.”' },
             {
               do: 'Pull out the facts',
               ask: 'What actually happened?',
@@ -313,7 +313,7 @@ export const LESSONS = [
               ask: 'What does “quebrar um galho” ask?',
               replies: ['To break a branch', 'To do him a small favor', 'To leave quickly'],
               right: 1,
-              why: 'Quebrar um galho is an idiom for helping out. A galho is a branch, but the idiom just means to help out.',
+              why: 'Quebrar um galho is an idiom for helping someone out. Word for word it is to break a branch, but nobody hears it that way.',
             },
             {
               do: 'Offer him something',
@@ -327,11 +327,11 @@ export const LESSONS = [
           after: 'Pois é. See how much warmth lives in the small words? Now you can use them.',
         },
       },
-      { phrase: { text: 'Pode quebrar um galho para mim?', say: 'POH-jee keh-BRAR oom GAH-lyoo PAH-rah MEEN (nasal)', means: 'Can you do me a favor?' } },
+      { phrase: { text: 'Pode quebrar um galho para mim?', say: 'POH-jee keh-BRAR oom GAH-lyoo PAH-ruh MEEN (nasal)', means: 'Can you do me a favor?' } },
       { speak: { text: 'Estou com saudade de você.', say: 'ehs-TOH kohm sow-DAH-jee jee voh-SEH', means: 'I miss you.' } },
       { speak: { text: 'Então, tipo, foi assim, né.', say: 'ayn-TOWN CHEE-poo FOY ah-SEEN NEH (nasal)', means: 'So, like, that is how it was, right.' } },
-      { translate: { ask: 'Write in Portuguese: Just a moment, please.', accept: ['um minutinho, por favor', 'um minutinho por favor', 'só um minutinho', 'só um minutinho, por favor', 'um momento, por favor', 'um momentinho, por favor'], hint: 'Um … por favor.' } },
-      { translate: { ask: 'Write in Portuguese: Would you like a little coffee?', accept: ['quer um cafezinho', 'aceita um cafezinho', 'você aceita um cafezinho', 'você quer um cafezinho', 'você gostaria de um cafezinho', 'gostaria de um cafezinho', 'o senhor quer um cafezinho', 'a senhora quer um cafezinho'], hint: 'Quer um …?' } },
+      { translate: { ask: 'Write in Portuguese: Just a moment, please.', accept: ['um minutinho, por favor', 'só um minutinho', 'só um minutinho, por favor', 'um momento, por favor', 'só um momento', 'só um momento, por favor', 'um momentinho, por favor', 'só um momentinho, por favor', 'um minuto, por favor', 'só um minuto, por favor'], hint: 'Um … por favor.' } },
+      { translate: { ask: 'Write in Portuguese: Would you like a little coffee?', accept: ['quer um cafezinho', 'aceita um cafezinho', 'você aceita um cafezinho', 'você quer um cafezinho', 'você gostaria de um cafezinho', 'gostaria de um cafezinho', 'quer tomar um cafezinho', 'você quer tomar um cafezinho', 'o senhor quer um cafezinho', 'a senhora quer um cafezinho', 'o senhor aceita um cafezinho', 'a senhora aceita um cafezinho'], hint: 'Quer um …?' } },
       {
         listen: {
           text: 'Pois é, fazer o quê?',
@@ -353,21 +353,21 @@ export const LESSONS = [
         code: {
           title: 'Sound like him',
           kind: 'write',
-          prompt: 'In Portuguese, write four to eight sentences about your morning. Use né, então, at least one -inho or -zinho word, and the idiom pois é or dar um jeito.',
+          prompt: 'In Portuguese, write four to eight sentences about your morning. Use né, então, at least one -inho or -zinho word, and pois é or the idiom dar um jeito.',
           starter: 'Hoje acordei cedo.',
           tests: [
             { name: 'Four to eight sentences', sentences: [4, 8] },
             { name: 'Uses né', uses: '(^|[^\\wÀ-ÿ])né(?![\\wÀ-ÿ])', flags: 'i' },
             { name: 'Uses então', uses: '\\bentão\\b', flags: 'i' },
-            { name: 'A diminutive: -inho, -inha, -zinho or -zinha', uses: '(^|[^\\wÀ-ÿ])(?!minh|vizinh|caminh|sozinh|cozinh|farinh|linh|carinh|tinh|vinh|rainh|galinh|sobrinh|padrinh|madrinh|marinh)[\\wÀ-ÿ]*(inh[oa]s?|zinh[oa]s?)(?![\\wÀ-ÿ])', flags: 'i' },
-            { name: 'Uses pois é or dar um jeito', uses: '(pois é|d(ar|ei|ou|á|ando) um jeito)', flags: 'i' },
+            { name: 'A diminutive: -inho, -inha, -zinho or -zinha', uses: '(^|[^\\wÀ-ÿ])(?!minh|vizinh|caminh|sozinh|cozinh|farinh|linh|carinh|tinh|vinh|rainh|galinh|sobrinh|padrinh|madrinh|marinh|ninh|espinh|moinh|sardinh|focinh|adivinh|mesquinh|andorinh)[\\wÀ-ÿ]*(inh[oa]s?|zinh[oa]s?)(?![\\wÀ-ÿ])', flags: 'i' },
+            { name: 'Uses pois é or dar um jeito', uses: '(pois é|d(ar|ei|ou|á|eu|ando|emos) um jeito)', flags: 'i' },
           ],
           hints: [
             'Open with então: Então, hoje acordei cedinho.',
             'Add a né and a diminutive: Tomei um cafezinho, né.',
             'Add pois é or dar um jeito: Pois é, o ônibus atrasou, mas dei um jeito.',
           ],
-          solution: 'Então, hoje acordei cedinho. Tomei um cafezinho e comi um pãozinho, né. Aí o ônibus atrasou, pois é, fazer o quê? Dei um jeito e cheguei a tempo. No fim foi um dia tranquilo.',
+          solution: 'Então, hoje acordei cedinho. Tomei um cafezinho e comi um pãozinho, né. Aí o ônibus atrasou. Pois é, fazer o quê? Dei um jeito e cheguei a tempo. No fim foi um dia tranquilo.',
           review: 'The professor looks for natural fillers, a correct diminutive and an idiom in short sentences, not a stack of fillers in every line.',
           after: 'Perfeito. Notice how much more alive it sounds than a plain report.',
         },
@@ -427,7 +427,7 @@ export const LESSONS = [
             'Words that differ: ônibus / autocarro',
             'Grammar: estou falando / estou a falar',
             'Sounds: dia as JEE-uh or DEE-uh',
-            'Spelling: closer since 1990',
+            'Spelling: closer after a 1990 agreement',
           ],
         },
       },
@@ -440,23 +440,23 @@ export const LESSONS = [
             'ônibus (BR) · autocarro (PT) — bus',
             'trem · comboio — train',
             'celular · telemóvel — mobile phone',
-            'suco · sumo — juice;  sorvete · gelado — ice cream',
+            'suco · sumo — juice; sorvete · gelado — ice cream',
             'café da manhã · pequeno-almoço — breakfast',
           ],
         },
       },
-      { phrase: { text: 'Eu tomo café da manhã às sete.', say: 'EH-oo TOH-moo kah-FEH dah mahn-YAHN ahs SEH-chee', means: 'I have breakfast at seven. (Brazil)' } },
-      { phrase: { text: 'Vou de trem para o centro.', say: 'VOH jee TRAYN PAH-rah oo SAYN-troo (nasal)', means: 'I am going downtown by train. (Brazil)' } },
-      { say: 'In Portugal that last one is Vou de comboio para o centro. Both are good Portuguese. Use the word your listener uses, and you will fit in.' },
+      { phrase: { text: 'Eu tomo café da manhã às sete.', say: 'EH-oo TOH-moo kah-FEH dah mahn-YAHN ahs SEH-chee (nasal)', means: 'I have breakfast at seven. (Brazil)' } },
+      { phrase: { text: 'Vou de trem para o centro.', say: 'VOH jee TRAYN PAH-ruh oo SAYN-troo (nasal)', means: 'I am going downtown by train. (Brazil)' } },
+      { say: 'In Portugal that is Vou de comboio para o centro, and a restroom is a casa de banho. Both are good Portuguese. Use your listener’s word.' },
       {
-        say: 'Careful: rapariga is simply girl in Portugal but an insult in parts of Brazil. Camisola is a sweater there and a nightgown here.',
+        say: 'Careful: rapariga is simply girl in Portugal but an insult in parts of Brazil. Camisola is a sweater in Portugal, a nightgown in Brazil.',
         board: {
           title: 'Words to be careful with',
           lines: [
             'rapariga — girl (PT); an insult in parts of BR',
             'camisola — sweater (PT); nightgown (BR)',
             'menina / moça — girl, young woman in Brazil',
-            'bilhete (PT) · passagem (BR) — a travel ticket',
+            'bilhete (PT) · passagem (BR) — a bus or plane ticket',
           ],
         },
       },
@@ -497,9 +497,9 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. I have laid out two breakfast cards: one from Rio, one from Lisbon. Tell me which is which.',
           steps: [
-            { do: 'Read both cards', see: 'Rio: café da manhã, suco de laranja, pão com manteiga. Lisbon: pequeno-almoço, sumo de laranja, torrada com manteiga. The same breakfast, with different names.' },
+            { do: 'Read both cards', see: 'Rio: café da manhã, suco de laranja, pão com manteiga. Lisbon: pequeno-almoço, sumo de laranja, pão com manteiga. The same breakfast, with different names.' },
             {
-              do: 'Find the Portuguese word for juice',
+              do: 'Find Portugal’s word for juice',
               ask: 'Which word on the Lisbon card means juice?',
               replies: ['suco', 'sumo', 'caldo'],
               right: 1,
@@ -528,7 +528,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write three pairs of words (Brazil and Portugal) you learned today.',
-          after: 'Muito bem. You are fluent in both cards. That is half the battle.',
+          after: 'Muito bem. You read both cards without a dictionary. That is half the battle.',
         },
       },
       {
@@ -567,7 +567,7 @@ export const LESSONS = [
           example: 'Bus: ônibus and autocarro. Estou comendo and estou a comer. Dia: JEE-uh and DEE-uh. The grammar of the past is the same.',
         },
       },
-      { say: 'Angola and Mozambique sound closer to Portugal, but the wall between the shores is thin. Speak what you learned and you will be understood.' },
+      { say: 'Angola and Mozambique follow Portugal’s spelling and many of its words. Still, the wall is thin: speak what you learned and you will be understood.' },
     ],
     recap: [
       'Words differ: ônibus and autocarro, trem and comboio, celular and telemóvel, suco and sumo, café da manhã and pequeno-almoço.',
@@ -679,8 +679,8 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Pode repetir, por favor?', say: 'POH-jee heh-peh-CHEER por fah-VOR', means: 'Can you repeat that, please?' } },
-      { phrase: { text: 'Como se diz “umbrella” em português?', say: 'KOH-moo see JEES “umbrella” ayn pohr-too-GEHSS (nasal)', means: 'How do you say “umbrella” in Portuguese?' } },
-      { speak: { text: 'Pode falar mais devagar?', say: 'POH-jee fah-LAR MAH-eess jee-vah-GAR', means: 'Can you speak more slowly?' } },
+      { phrase: { text: 'Como se diz “umbrella” em português?', say: 'KOH-moo see JEES “umbrella” ayn pohr-too-GAYS (nasal)', means: 'How do you say “umbrella” in Portuguese?' } },
+      { speak: { text: 'Pode falar mais devagar?', say: 'POH-jee fah-LAR MYS jee-vah-GAR', means: 'Can you speak more slowly?' } },
       { say: 'When you lack a word, go around it: é aquilo que a gente usa quando chove, the thing we use when it rains. People will give you the word.' },
       { say: 'Last tip: a ten-minute chat is just one small turn after another. Do not plan a speech. Take one turn, then the next, and let Caetano do his half.' },
       {
@@ -733,9 +733,9 @@ export const LESSONS = [
       { say: 'You now have a whole toolbox: a right you, a filler, a diminutive, an idiom, a reaction. Put them in your next real chat, one at a time.' },
       { say: 'Closing matters too. Do not just stop. Say it was good, say a gente se fala (we will talk), and say goodbye. Then you leave a friend, not a gap.' },
       { phrase: { text: 'Foi ótimo conversar com você!', say: 'FOY AW-chee-moo kohn-vehr-SAR kohm voh-SEH', means: 'It was great talking with you!' } },
-      { speak: { text: 'Foi ótimo conversar com você!', say: 'FOY AW-chee-moo kohn-vehr-SAR kohm voh-SEH', means: 'It was great talking with you!' } },
+      { speak: { text: 'Foi ótimo! A gente se fala. Tchau!', say: 'FOY AW-chee-moo. ah ZHAYN-chee see FAH-luh. CHOW', means: 'That was great! We will talk. Bye!' } },
       { say: 'Speak slowly if you need to. Caetano is in no hurry, and neither is anyone who truly wants to talk with you.' },
-      { translate: { ask: 'Write in Portuguese: Could you repeat that, please?', accept: ['pode repetir, por favor', 'pode repetir por favor', 'você pode repetir, por favor', 'você pode repetir por favor', 'o senhor pode repetir, por favor', 'a senhora pode repetir, por favor', 'pode repetir'], hint: 'Pode … por favor?' } },
+      { translate: { ask: 'Write in Portuguese: Could you repeat that, please?', accept: ['pode repetir, por favor', 'você pode repetir, por favor', 'o senhor pode repetir, por favor', 'a senhora pode repetir, por favor', 'pode repetir', 'poderia repetir, por favor', 'você poderia repetir, por favor', 'o senhor poderia repetir, por favor', 'a senhora poderia repetir, por favor', 'pode repetir isso, por favor', 'poderia repetir isso, por favor'], hint: 'Pode … por favor?' } },
       { translate: { ask: 'Write in Portuguese: How do you say “umbrella” in Portuguese?', accept: ['como se diz umbrella em português', 'como se diz “umbrella” em português', 'como se diz "umbrella" em português', 'como se diz umbrella em portugues', 'como é que se diz umbrella em português', 'como se fala umbrella em português', 'como se diz umbrella em portugues'], hint: 'Como se … em português?' } },
       {
         listen: {
@@ -755,7 +755,7 @@ export const LESSONS = [
           tests: [
             { name: 'Six to ten sentences', sentences: [6, 10] },
             { name: 'At least two questions', count: '\\?', min: 2 },
-            { name: 'A past-tense verb (fui, fiz, comi, joguei, assisti, vi, tive)', uses: '\\b(fui|fiz|comi|assisti|vi|tive|vimos|fomos|foi|fez|teve|dormi|li|ouvi|bebi|corri|conheci|estive|disse)\\b|\\b\\w{3,}(ei|aram)\\b|\\b\\w{3,}ou\\b', flags: 'i' },
+            { name: 'A past-tense verb (fui, fiz, comi, joguei, assisti, vi, tive)', uses: '(^|[^\\wÀ-ÿ])(fui|fiz|comi|assisti|vi|tive|vimos|fomos|foi|fez|teve|dormi|li|ouvi|bebi|corri|conheci|estive|disse|saí|perdi|[\\wÀ-ÿ]{3,}(ei|aram|eu)|[\\wÀ-ÿ]{2,}iu|(?!estou(?![\\wÀ-ÿ]))[\\wÀ-ÿ]{3,}ou)(?![\\wÀ-ÿ])', flags: 'i' },
             { name: 'A reaction (Nossa, Sério, Que legal, Que pena)', uses: '(nossa|s[ée]rio|que legal|que pena)', flags: 'i' },
             { name: 'A filler (né, então, aí, tipo, pois é)', uses: '((^|[^\\wÀ-ÿ])(né|aí)(?![\\wÀ-ÿ])|\\bentão|\\btipo\\b|pois é)', flags: 'i' },
           ],
@@ -764,7 +764,7 @@ export const LESSONS = [
             'Tell one thing in the past: Fui ao parque com uns amigos, né. Then ask him: E você, o que fez?',
             'React and say goodbye: Nossa, que legal! Foi ótimo conversar com você.',
           ],
-          solution: 'Oi, Caetano! Tudo ótimo, e você? No sábado fui ao parque com uns amigos, né. Então, comi um pãozinho com queijo. E você, o que fez? Nossa, que legal! Você também gosta de música? Foi ótimo conversar com você. Até mais!',
+          solution: 'Oi, Caetano! Tudo ótimo, e você? No sábado fui ao parque com uns amigos, né, e a gente comeu pão de queijo. E você, o que fez? Sério? Você foi ao show? Que legal! Foi ótimo conversar com você. Até mais!',
           review: 'The professor looks for a conversation that moves: a greeting, a past-tense answer with a detail, a reaction, questions back and a goodbye, with a natural filler or two.',
           after: 'Parabéns. That is a bate-papo. You are the one who wrote it, and that matters most.',
         },
@@ -793,7 +793,7 @@ export const LESSONS = [
       { term: 'que pena', means: 'what a shame', say: 'kee PEH-nuh' },
       { term: 'imagina', means: 'not at all; imagine that', say: 'ee-mah-ZHEE-nuh' },
       { term: 'pode repetir?', means: 'can you repeat?', say: 'POH-jee heh-peh-CHEER' },
-      { term: 'mais devagar', means: 'more slowly', say: 'MAH-eess jee-vah-GAR' },
+      { term: 'mais devagar', means: 'more slowly', say: 'MYS jee-vah-GAR' },
       { term: 'como se diz…?', means: 'how do you say…?', say: 'KOH-moo see JEES' },
       { term: 'deixa eu pensar', means: 'let me think', say: 'DAY-shuh EH-oo payn-SAR' },
       { term: 'quer dizer', means: 'it means; do you mean', say: 'kehr jee-ZEHR' },
@@ -841,7 +841,7 @@ export const EXAM = [
     ask: 'A coworker says “Pode quebrar um galho para mim?” What does she want?',
     replies: ['A small favor', 'A branch from the tree', 'A new job', 'To leave early'],
     right: 0,
-    why: 'Quebrar um galho is an idiom for doing a small favor. A galho is a branch, but the idiom just means to help out.',
+    why: 'Quebrar um galho is an idiom for doing someone a small favor. Word for word it is to break a branch, but nobody hears it that way.',
   },
   {
     ask: 'Which pair gives the Brazilian word and then the word used in Portugal?',

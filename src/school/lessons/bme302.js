@@ -127,7 +127,7 @@ export const LESSONS = [
           ask: 'You hang from a pull-up bar. Isolating your whole body, which forces go on the diagram?',
           replies: ['Weight down, and the bar’s force up', 'Weight down, the bar’s force up, and your arm muscles pulling', 'Only your weight', 'Weight, bar force, and the force of your grip'],
           right: 0,
-          why: 'Your muscles and your grip are inside the body you isolated. Only outside contacts count: gravity and the bar. Cut the arm off the diagram and its muscle force joins the picture.',
+          why: 'Your muscles and your grip are inside the body you isolated. Only outside contacts count: gravity and the bar. Isolate the arm alone, and the muscle pulling across the cut joins the picture.',
         },
       },
       { say: 'That is why next lesson’s trick works: isolate the forearm alone, and the biceps becomes an outside force that you can solve for.' },
@@ -275,8 +275,8 @@ export const LESSONS = [
           title: 'Hip in one-leg stance (simple model)',
           lines: [
             'Body weight 720 N; the standing leg is 1/6 of it',
-            'The rest, 600 N, acts 0.10 m inside the hip joint',
-            'Abductor muscles pull from 0.05 m outside the joint',
+            'The rest, 600 N, acts 0.10 m toward the midline from the hip',
+            'Abductor muscles pull 0.05 m out to the side of the joint',
             'F × 0.05 = 600 × 0.10 → F = 1,200 N',
           ],
         },
@@ -303,7 +303,7 @@ export const LESSONS = [
             '50 × 0.35 = 17.5 N·m. Now divide by 0.04.',
           ],
           solution: 'ΣM about the elbow = 0: F × 0.04 = 50 × 0.35 = 17.5, so F = 17.5 ÷ 0.04 = 437.5 N. The muscle pulls 8.75 times the weight of the bag.',
-          after: 'Nearly 440 newtons to hold a 5-kilogram bag. This is why a tendon can tear while you lift something that looks light.',
+          after: 'Nearly 440 newtons to hold a 5-kilogram bag. Modest loads in the hand hide big forces in the tendon.',
         },
       },
       {
@@ -331,7 +331,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate your own biceps force holding a bag',
-      how: 'Weigh a bag (a bathroom scale will do) and convert to newtons (kg × 9.81, or lb × 4.45). Hold it with your forearm horizontal. Measure with a ruler from your elbow joint (the point of the bend) to the center of your hand. Assume the biceps pulls from 4 cm out. Compute F = W × d ÷ 0.04, then repeat with the bag held 15 cm closer.',
+      how: 'Weigh a bag (a bathroom scale will do) and convert to newtons (kg × 9.81, or lb × 4.45). Hold it with your forearm horizontal. Measure with a ruler from your elbow joint (the point of the bend) to the center of your hand. Assume the biceps pulls from 4 cm out. Compute F = W × d ÷ 0.04, then repeat with the bag hung over your forearm 15 cm nearer the elbow.',
     },
   },
 
@@ -384,7 +384,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '7 megapascals against 170 is a big margin in plain squeezing. But bending and twisting concentrate stress, so real margins shrink fast.' },
+      { say: '7 megapascals against 170 is a big margin in plain squeezing. But bending and twisting raise stress far above F ÷ A, so real margins shrink fast.' },
       {
         check: {
           ask: 'Two bones carry the same force. Bone B has twice the cross-section area of bone A. What is true of the stress?',
@@ -418,7 +418,7 @@ export const LESSONS = [
             },
             {
               do: 'Bend the vinegar-soaked bone',
-              see: 'It bends easily, like a rubbery stick. You can tie a loose knot in it. Its shape is the same, but it has lost its stiffness.',
+              see: 'It bends easily, like a rubbery stick, and springs back. Its shape is the same, but it has lost its stiffness.',
             },
             {
               do: 'Identify what the vinegar removed',
@@ -434,7 +434,7 @@ export const LESSONS = [
             {
               do: 'Explain what heat took away',
               ask: 'Baking dried the bone and broke down much of its protein. What does the brittle result tell you?',
-              replies: ['Mineral makes bone brittle', 'Collagen is what lets bone absorb force without snapping', 'Only marrow gives strength'],
+              replies: ['Mineral is what lets bone bend without breaking', 'Collagen is what lets bone absorb force without snapping', 'Only marrow gives strength'],
               right: 1,
               why: 'The baked bone kept its mineral, but heat dried it and damaged its collagen, and it broke easily. Collagen lets bone take up energy and bend a little before it breaks.',
             },
@@ -455,7 +455,7 @@ export const LESSONS = [
             '3,200 ÷ 0.00040 = 8,000,000 Pa. A megapascal is 1,000,000 Pa.',
           ],
           solution: 'σ = F ÷ A = 3,200 N ÷ 0.00040 m² = 8,000,000 Pa = 8 MPa.',
-          after: 'Eight megapascals, far under the strength of bone. Notice how the areas dominate the answer.',
+          after: 'Eight megapascals, far under the strength of bone. Converting cm² to m² correctly is most of the work.',
         },
       },
       {
@@ -491,8 +491,8 @@ export const LESSONS = [
             'Strain = stress ÷ modulus = (34 × 10⁶) ÷ (17 × 10⁹).',
             'That is 0.002 as a fraction. Multiply by 100 for percent.',
           ],
-          solution: 'ε = σ ÷ E = (34 × 10⁶) ÷ (17 × 10⁹) = 0.0020, which is 0.2%. Bone stretches very little before it breaks: a few tenths of a percent to a couple of percent.',
-          after: 'Two-tenths of a percent: a 40 cm femur shortens under 1 mm. Bones are stiff.',
+          solution: 'ε = σ ÷ E = (34 × 10⁶) ÷ (17 × 10⁹) = 0.0020, which is 0.2%. Bone stretches very little: it begins to yield at under 1% strain.',
+          after: 'Two-tenths of a percent: a 40 cm femur would change length by under 1 mm. Bones are stiff.',
         },
       },
       {
@@ -534,7 +534,7 @@ export const LESSONS = [
     goals: [
       'Describe the phases of the gait cycle and the force pattern of a step',
       'Compare the hip’s load in standing and in walking',
-      'Say why body weight changes a knee’s load and why implants fail by fatigue',
+      'Say why body weight changes a knee’s load and why implants are designed against fatigue',
     ],
     steps: [
       {
@@ -565,20 +565,21 @@ export const LESSONS = [
       },
       { say: 'Mid-stance is where lesson two returns. One foot is down, the other swinging: the hip is in one-leg stance, abductors working as we calculated.' },
       {
-        say: 'Compare standing with walking. On two legs each hip carries about a third of body weight. In one-leg stance it carries about 2.5 times body weight.',
+        say: 'Compare standing with walking. On two legs, our simple model gives each hip a third of body weight. In one-leg stance, about 2.5 times.',
         board: {
           title: 'The hip: standing vs walking',
           lines: [
             'Two-leg standing: each hip about 0.3 BW (simple model)',
             'One-leg stance (the model): about 2.5 BW',
             'Walking: about 2.5 to 3 BW (instrumented implants)',
-            'Stair climbing: higher, around 3 BW and up',
+            'Stair climbing: a little higher still',
+            'Measured standing loads run higher: muscles brace the joint',
           ],
         },
       },
       {
         check: {
-          ask: 'A 70 kg person’s hip carries about 0.3 BW in two-leg standing and about 2.5 BW in walking. What is the main reason for the jump?',
+          ask: 'A hip carries about 2.5 BW in walking, but far less in two-leg standing. What is the main reason for the jump?',
           replies: ['Walking adds muscle weight to the leg', 'In walking, one leg carries the body and the abductors pull hard to keep the pelvis level', 'The hip joint gets smaller in walking', 'Gravity is stronger while moving'],
           right: 1,
           why: 'In one-leg stance the weight sits off the hip and the abductors must balance it with a large force. The joint adds up the weight plus that muscle pull.',
@@ -592,7 +593,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Watch a walking step',
-              see: 'The trace is an M: it rises to a first peak near 1.1 times his weight at heel strike, dips to about 0.8 in mid-stance, then rises to a second peak and falls to zero at toe-off.',
+              see: 'The trace is an M: it rises to a first peak near 1.1 times his weight just after heel strike, dips to about 0.8 in mid-stance, then rises to a second peak and falls to zero at toe-off.',
             },
             {
               do: 'Explain the dip',
@@ -625,7 +626,7 @@ export const LESSONS = [
             'Walking on level ground: about 2 to 3 BW',
             'Stair climbing and descending: higher',
             'The load scales with body weight',
-            'Lose 1 kg → about 3 kg less load on the knee each step',
+            'Lose 1 kg (9.81 N) → about 30 N less on the knee each step',
           ],
         },
       },
@@ -642,7 +643,7 @@ export const LESSONS = [
             'The knee load drops by 3 times that weight.',
           ],
           solution: '5 kg × 9.81 = 49.05 N of weight lost. The knee carries 3 times body weight in walking, so the load falls by 3 × 49.05 = 147 N each step.',
-          after: 'A study of older adults found even a bigger effect than this simple model. The direction is certain.',
+          after: 'A study of overweight older adults with knee arthritis measured about four times the weight lost: more than this model. The direction is certain.',
         },
       },
       { say: 'Now the implant. It carries these loads for decades. Five thousand steps a day is around a million loading cycles a year for each leg.' },
@@ -653,7 +654,7 @@ export const LESSONS = [
           lines: [
             'Static failure: one load above the strength',
             'Fatigue failure: millions of smaller loads, one crack',
-            'A stem sees tens of millions of cycles over its life',
+            'Over 15 to 20 years, a stem sees 10 to 20 million cycles',
             'Design: keep stress below the fatigue limit, with margin',
           ],
         },
@@ -663,7 +664,7 @@ export const LESSONS = [
           ask: 'A hip stem easily survives a single 3,000 N load in a test, yet cracks after years of 2,000 N loads in a patient. What is happening?',
           replies: ['The test was wrong', 'The stem is made of bone', 'Fatigue: many smaller loads grow a crack', 'The patient is too heavy for any stem'],
           right: 2,
-          why: 'A material can take a load once and still fail under millions of smaller ones. This is why implants are fatigue tested for ten million cycles or more before approval.',
+          why: 'A material can take a load once and still fail under millions of smaller ones. This is why implants are fatigue tested for millions of cycles, often ten million, before approval.',
         },
       },
       { say: 'Stumbles matter too. A trip or a bad landing can load a hip far higher than walking does, so designers add margin for them.' },
@@ -680,20 +681,20 @@ export const LESSONS = [
     recap: [
       'A gait cycle is about 60% stance and 40% swing. Walking never leaves the ground; running has a flight phase.',
       'In walking, force plate peaks are about 1.1 to 1.2 BW; in running they are about 2 to 3 BW.',
-      'The hip carries about 0.3 BW in two-leg standing and about 2.5 to 3 BW in walking, because one leg carries the body.',
-      'Implants see millions of cycles, so fatigue is the main design problem. Knee load scales with body weight.',
+      'The hip carries far less in two-leg standing (about 0.3 BW in the simple model) than in walking, about 2.5 to 3 BW, as one leg carries the body.',
+      'Implants see millions of cycles, so fatigue is a central design problem. Knee load scales with body weight.',
     ],
     words: [
       { term: 'gait cycle', means: 'one heel strike to the next heel strike of the same foot' },
-      { term: 'stance phase', means: 'the part of a step when the foot is on the ground, about 60%' },
-      { term: 'swing phase', means: 'the part of a step when the foot is in the air, about 40%' },
+      { term: 'stance phase', means: 'the part of the gait cycle when the foot is on the ground, about 60%' },
+      { term: 'swing phase', means: 'the part of the gait cycle when the foot is in the air, about 40%' },
       { term: 'heel strike', means: 'the moment the heel first touches the ground in a step' },
       { term: 'fatigue', means: 'failure from many repeated loads, each well under the material’s single-load strength' },
-      { term: 'BW (body weight)', means: 'the unit physicians use to compare loads: one times the person’s weight' },
+      { term: 'BW (body weight)', means: 'the unit biomechanists use to compare loads: one times the person’s weight' },
     ],
     homework: {
       deed: 'Count your steps and estimate your hip’s yearly cycles',
-      how: 'Use a phone’s step counter or a pedometer for three ordinary days. Average the steps per day. Multiply by 365, then divide by 2, since each leg takes half the steps. Write the answer in millions of cycles per leg per year, then times 15 years to see why an implant is fatigue tested for ten million cycles or more.',
+      how: 'Use a phone’s step counter or a pedometer for three ordinary days. Average the steps per day. Multiply by 365, then divide by 2, since each leg takes half the steps. Write the answer in millions of cycles per leg per year, then multiply by 15 years to see how many cycles an implant must survive.',
     },
   },
 ];
@@ -754,7 +755,7 @@ export const EXAM = [
     why: 'Bone adapts to the loads it carries. Regular weight-bearing load builds it, and bed rest, weightlessness and casts remove load and thin it.',
   },
   {
-    ask: 'Why is the hip’s load in walking about 2.5 to 3 body weights, but only about 0.3 in two-leg standing?',
+    ask: 'Why is the hip’s load in walking about 2.5 to 3 body weights, but far less in two-leg standing?',
     replies: ['The hip joint is smaller when walking', 'Gravity pulls harder on a moving person', 'The ground reaction force is lower in walking', 'Walking is a series of one-leg stances, and the abductors pull hard to keep the pelvis level'],
     right: 3,
     why: 'In one-leg stance the weight acts off to one side of the joint, so the abductors balance a large moment. The joint carries that muscle force plus the weight.',

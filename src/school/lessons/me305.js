@@ -168,7 +168,7 @@ export const LESSONS = [
           answer: 2.6,
           tolerance: 0.01,
           hints: [
-            'Multiply each score by its weight: 3 × 0.4, 5 × 0.3, 4 × 0.2, 3 × 0.1.',
+            'Multiply each score by its weight: 3 × 0.4, 2 × 0.3, 2 × 0.2, 4 × 0.1.',
             'That is 1.2 + 0.6 + 0.4 + 0.4. Add them.',
           ],
           solution: '3 × 0.4 = 1.2. 2 × 0.3 = 0.6. 2 × 0.2 = 0.4. 4 × 0.1 = 0.4. Total = 1.2 + 0.6 + 0.4 + 0.4 = 2.6.',
@@ -228,7 +228,7 @@ export const LESSONS = [
         },
       },
       { say: 'CAD means computer-aided design: a 3D model you can measure, weigh, check against its neighbors and send to a machine.' },
-      { say: 'Nearly all modern CAD is parametric. Every feature is stored with its dimensions, so change a number and the part rebuilds.' },
+      { say: 'Most mechanical CAD today is parametric. Every feature is stored with its dimensions, so change a number and the part rebuilds.' },
       {
         say: 'Most parts are built the same way: sketch, constrain, make a feature, repeat, and then assemble.',
         board: {
@@ -257,7 +257,7 @@ export const LESSONS = [
           why: 'That is the point of parametric CAD: dimensions and relations drive the shape, so one edit rebuilds the part. Check that nothing broke afterward.',
         },
       },
-      { say: 'A drawing is how the model reaches the shop. Hollis works from drawings every day. In the U.S., they follow a standard called ASME Y14.5.' },
+      { say: 'A drawing is how the model reaches the shop. In the U.S., a drawing’s dimensions and tolerances follow a standard called ASME Y14.5.' },
       {
         say: 'A drawing shows the part in views, with every size and its tolerance, and a title block that says what it is.',
         board: {
@@ -285,7 +285,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Beyond size, drawings control form: flatness, straightness, hole location. That system is GD&T. Know the name; it is on most professional drawings." },
+      { say: "Drawings also control shape and position: flatness, straightness, where a hole sits. That system is GD&T. Know the name; most shop drawings use it." },
       {
         say: 'When two parts meet, tolerances decide the fit. Clearance means a shaft slides in its hole. Interference means it must be pressed.',
         board: {
@@ -349,7 +349,7 @@ export const LESSONS = [
             },
             {
               do: 'Measure another pin from that morning’s batch',
-              see: 'The micrometer reads 11.99 mm. The pin slides into the 12.00 hole easily, but the gap is only 0.01 mm. Hollis tags it red.',
+              see: 'The micrometer reads 11.99 mm. The pin still slides into the 12.00 hole, with a gap of only 0.01 mm.',
             },
             {
               do: 'Judge that pin',
@@ -360,7 +360,7 @@ export const LESSONS = [
                 'Yes: 11.99 is under the hole’s 12.00',
               ],
               right: 1,
-              why: 'Inspection checks the drawing’s limits, not whether it fits one hole. Over 11.97, a pin can leave less than the 0.03 mm clearance the design needs.',
+              why: 'Hollis tags it red. Inspection checks the drawing’s limits, not whether it fits one hole. Over 11.97, a pin can leave less than the 0.03 mm clearance the design needs.',
             },
           ],
           record: 'In your own words: why check a part against the drawing’s limits instead of just trying it in a hole?',
@@ -461,8 +461,8 @@ export const LESSONS = [
             'Moment at the wall: M = F × L',
             'Stress: σ = M·c ÷ I',
             'Rectangle, b wide, h tall: I = b·h³ ÷ 12 · c = h ÷ 2',
-            'Example: 40 lb at 12 in, bar 0.25 wide × 1.00 tall (in)',
-            'M = 480 lb·in · I = 0.0208 in⁴ · σ = 11,520 psi',
+            'Example: a 50 lb bike at 9 in, bar 0.25 wide × 1.00 tall (in)',
+            'M = 450 lb·in · I = 0.0208 in⁴ · σ = 10,800 psi',
           ],
         },
       },
@@ -475,7 +475,7 @@ export const LESSONS = [
           lines: [
             'Factor of safety = yield strength ÷ working stress',
             'A36 steel: yield about 36,000 psi',
-            'Example: 36,000 ÷ 11,520 = 3.1',
+            'Example: 36,000 ÷ 10,800 = 3.3',
             'Our requirement: at least 3. It passes.',
             'But only for this one way of failing',
           ],
@@ -550,7 +550,7 @@ export const LESSONS = [
               do: 'Think about why',
               ask: 'Both bars have the same average stress. Why did only the sharp-cornered one crack?',
               replies: [
-                'The sharp corner concentrates stress there, many times the average',
+                'The sharp corner concentrates stress there, far above the average',
                 'The first bar was heavier',
                 'Steel is always weaker at corners',
               ],
@@ -559,14 +559,14 @@ export const LESSONS = [
             },
             {
               do: 'Cycle the sharp bar until it breaks, then look',
-              see: 'The fracture shows smooth ripples spreading from the corner, then a rough patch where the last bit tore. A crack grew a little with every cycle. That is fatigue.',
+              see: 'The fracture shows a smooth zone spreading out from the corner, then a rough, grainy patch where the last bit tore. A crack grew a little with every cycle. That is fatigue.',
             },
             {
               do: 'Write it up as an FMEA line',
               ask: 'In FMEA words, what is “sharp inside corner”?',
               replies: ['A cause', 'An effect', 'A detection method'],
               right: 0,
-              why: 'The failure mode is the crack, the effect is the part breaking, and the sharp corner is the cause. Fixing the cause means adding the radius.',
+              why: 'The failure mode is the crack, the effect is the arm breaking and the bike falling, and the sharp corner is the cause. Fixing the cause means adding the radius.',
             },
           ],
           record: 'In your own words: what is a stress concentration, and one way to design it out?',
@@ -576,7 +576,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Stress in the hanger’s arm',
-          prompt: 'The arm is a steel bar, 0.25 in wide and 1.5 in tall, standing on its tall side. It holds 50 lb at the end, 10 in out from the wall. What is the bending stress at the wall?',
+          prompt: 'The arm is a steel bar, 0.25 in wide and 1.5 in tall, stood on edge so the 1.5 in side is vertical. It holds 50 lb at the end, 10 in out from the wall. What is the bending stress at the wall?',
           answer: 5333,
           tolerance: 10,
           unit: 'psi',
@@ -608,14 +608,14 @@ export const LESSONS = [
       { say: 'You now know how to look for trouble before it finds you. One lesson left: build it, break it on purpose, and show the room.' },
     ],
     recap: [
-      'Bending stress in a cantilever: σ = M·c ÷ I with M = F × L, and I = b·h³ ÷ 12 for a rectangle. Orient the tall side to the load.',
+      'Bending stress in a cantilever: σ = M·c ÷ I with M = F × L, and I = b·h³ ÷ 12 for a rectangle. Stand the bar on edge, tall side along the load.',
       'Factor of safety = yield strength ÷ working stress. It checks one failure mode only.',
       'FMEA rates each failure by severity, occurrence and detection; RPN = S × O × D. Fix the worst first, then rescore.',
       'Make hazards safer in order: eliminate, substitute, engineer a control, warn and train, protective gear last.',
     ],
     words: [
       { term: 'cantilever', means: 'a beam fixed at one end and loaded at the other' },
-      { term: 'bending moment', means: 'force times distance; the twisting action that bends a beam' },
+      { term: 'bending moment', means: 'force times distance; the turning effect that bends a beam' },
       { term: 'factor of safety', means: 'yield strength divided by the working stress' },
       { term: 'stress concentration', means: 'a spot, like a sharp corner, where stress is far above average' },
       { term: 'FMEA', means: 'failure mode and effects analysis; a table of how things fail and how bad it is' },
@@ -724,13 +724,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Lead with the answer: “The bracket holds 150 pounds with a safety factor above 3, and here is how we know.” Then the evidence. Reviewers are busy." },
+      { say: "Lead with the answer: “The hanger holds 150 pounds, three times a heavy bike, without bending.” Then the evidence. Reviewers are busy." },
       { say: "For a hard question: listen, restate it, answer what you know, and say plainly what you do not. “We have not tested that. We will by Friday.”" },
       {
         lab: {
           title: 'Proof load, then failure',
           at: 2,
-          intro: 'Come over to the test bench. This is Priyanka’s own bracket, in the rig. Her team’s requirement: hold 450 lb, 3 times its 150 lb working load.',
+          intro: 'At the test bench, Priyanka’s own bracket is in the rig. Her team’s musts: no permanent bend at its 150 lb working load; hold 450 lb (3 × that).',
           steps: [
             {
               do: 'Hang the 150 lb working load for a minute',
@@ -753,7 +753,7 @@ export const LESSONS = [
             },
             {
               do: 'Inspect the break',
-              see: 'The crack runs through a thin strip beside the weld. The model assumed full plate strength there. The weld’s heat had changed the metal in that strip.',
+              see: 'The crack runs through a thin strip beside the weld. The model assumed full plate strength there. The weld’s heat had changed the metal in that strip, called the heat-affected zone.',
             },
             {
               do: 'Choose the line for the test report',
@@ -783,7 +783,7 @@ export const LESSONS = [
             'The average is 720 lb. Percent below = (800 − 720) ÷ 800 × 100.',
           ],
           solution: 'Average = (740 + 720 + 700) ÷ 3 = 720 lb. Percent below = (800 − 720) ÷ 800 = 0.10, so 10%.',
-          after: 'Ten percent low, three times in a row. That is consistent, so the model has a real flaw. Find it.',
+          after: 'All three came in low, by 10% on average. A miss that consistent points to a real flaw in the model. Find it.',
         },
       },
       {
@@ -823,7 +823,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a three-trial paper beam test and write the result',
-      how: 'Lay two books 15 cm apart. Cut two strips of printer paper, each 5 cm by 25 cm, and bridge the gap with one flat. Add coins one at a time and record how many it holds before it sags past the books. Repeat three times and average. Now fold the second strip into an upside-down V (a tall section) and repeat. Write a two-line test report for each, with the average and the prediction you made beforehand. About 20 minutes.',
+      how: 'Lay two books 15 cm apart. Cut six strips of printer paper, each 5 cm by 25 cm, and bridge the gap with one, laid flat. Before you start, write down a prediction of how many coins it will hold. Add coins one at a time to the middle and record how many it holds before it folds or slides off the books. Repeat with three fresh strips and average. Now fold a strip lengthwise into a V (a deeper section), predict again, lay the coins in the fold and run three more. Write a two-line test report for each, with the average and your prediction. About 20 minutes.',
     },
   },
 ];
@@ -870,9 +870,9 @@ export const EXAM = [
     why: 'Nominal total 50.00. Worst-case tolerance adds: 0.10 + 0.05 = 0.15. The longest is 50.15 mm.',
   },
   {
-    ask: 'A rectangular bar is 5 mm wide and 20 mm tall. Loaded on its tall side or flat, which is stiffer in bending and why?',
+    ask: 'A bar 5 mm by 20 mm carries a downward load. Is it stiffer in bending stood on edge (20 mm vertical) or laid flat (5 mm vertical), and why?',
     replies: [
-      'On its tall side, because I depends on the height cubed',
+      'On edge, because I depends on the height cubed',
       'Flat, because the width is larger',
       'They are the same, since the area is the same',
       'Flat, because it is closer to the load',

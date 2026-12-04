@@ -44,7 +44,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Why are the coefficients so clean? Orthogonality: sin(mx) sin(nx) integrates to zero over a period unless m = n. Multiply by one, and the rest vanish." },
+      { say: "Why so clean? Orthogonality: sin(mx) sin(nx) integrates to zero over a period unless m = n. Multiply f by sin(nx), integrate, and only bₙ survives." },
       {
         say: "Take a square wave: +1 on (0, π) and −1 on (−π, 0). It is odd, so only sines appear. The integral gives bₙ = 4/(nπ) for odd n and zero for even n.",
         board: {
@@ -102,7 +102,7 @@ export const LESSONS = [
           after: "Most of a square wave is its fundamental. That is why a filter that keeps only the fundamental still passes a good copy of its pitch.",
         },
       },
-      { say: "Real signals are not periodic. Let the period grow forever and the sum over n becomes an integral over all frequencies k: the Fourier transform." },
+      { say: "Most real signals are not periodic. Let the period grow forever and the sum over n becomes an integral over all frequencies k: the Fourier transform." },
       {
         say: "Take a single flat pulse, width a. Its transform is a sinc function. Look at the width: the narrower the pulse in x, the wider its spectrum in k.",
         board: {
@@ -135,7 +135,7 @@ export const LESSONS = [
               ask: "The first zeros fall at y = λL/a. With λ = 650 nm and L = 2.0 m, where is the first dark gap?",
               replies: ["About 13 mm from center", "About 1.3 mm from center", "About 130 mm from center"],
               right: 0,
-              why: "y = (650e-9)(2.0) / (1.0e-4) = 0.013 m = 13 mm. Light leaving a slit has an amplitude equal to the Fourier transform of the slit. The zero of the sinc is the dark gap.",
+              why: "y = (650e-9)(2.0) / (1.0e-4) = 0.013 m = 13 mm. The far-field amplitude is the slit's Fourier transform, with k = 2π sin θ/λ. The sinc's zero is the dark gap.",
             },
           ],
           record: "In your own words: what does the slit's width do to the width of the pattern, and why?",
@@ -157,7 +157,7 @@ export const LESSONS = [
           after: "A half-width of 16 mm from a 0.05 mm slit. A thinner slit would spread it further.",
         },
       },
-      { say: "A practical fact: to keep a frequency f in sampled data, sample at least twice as fast. Slower, and f folds back as a false lower one: aliasing." },
+      { say: "A practical fact: to keep a frequency f in sampled data, sample more than twice as fast. Slower, and f folds back as a false lower one: aliasing." },
       {
         explain: {
           ask: "In your own words: why does squeezing a signal in space or time spread out its spectrum? Use the slit as your example.",
@@ -184,7 +184,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Sum a square wave's harmonics in a spreadsheet",
-      how: "Open a free spreadsheet. Make a column of x values from 0 to 2π in steps of 0.05. In the next columns compute (4/π) sin x, then add (4/(3π)) sin 3x, then (4/(5π)) sin 5x, and so on up to 11 or 15. Plot the sum for 1, 3 and 8 terms. Write two sentences on what the flat tops and the peaks near the jump look like.",
+      how: "Open a free spreadsheet. Make a column of x values from 0 to 2π in steps of 0.05. In the next columns compute (4/π) sin x, then add (4/(3π)) sin 3x, then (4/(5π)) sin 5x, and so on up to (4/(15π)) sin 15x, eight terms in all. Plot the sum for 1, 3 and 8 terms. Write two sentences on what the flat tops and the peaks near the jump look like.",
     },
   },
 
@@ -212,7 +212,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Compare them side by side. Both say that how a point changes depends on the curvature of the shape around it. Heat changes slowly. A wave accelerates.",
+        say: "Compare them. In both, the curvature of the shape around a point drives it. For heat, curvature sets the rate of change. For a wave, the acceleration.",
         board: {
           title: "Two equations",
           lines: [
@@ -368,7 +368,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Imaginary numbers are among the most practical tools in physics. Today: an oscillator, then integrals that real methods cannot touch.",
+        say: "Imaginary numbers are among the most practical tools in physics. Today: an oscillator, then integrals that are very hard by real methods alone.",
         board: {
           title: "EP 302 · Lesson 3: Complex methods",
           lines: [
@@ -453,7 +453,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Engineers call this the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's shock absorber is built for a Q of only one or two." },
+      { say: "Sharpness is measured by the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's suspension is damped to a Q of one or two." },
       {
         check: {
           ask: "Damping on an oscillator is reduced. What happens to the poles of its response, and to the resonance?",
@@ -475,7 +475,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Try ∫ dx/(1 + x²) from −∞ to ∞. Close the loop with a huge half circle above. The arc contributes zero, and only the pole at z = i is inside.",
+        say: "Test it on ∫ dx/(1 + x²) over all x, which arctan says is π. Close with a huge half circle above: the arc adds zero, and only z = i is inside.",
         board: {
           title: "An integral by residues",
           lines: [
@@ -495,7 +495,7 @@ export const LESSONS = [
         },
       },
       { say: "Put a wave in the integral. Close above for e^(ikx), k > 0: the arc still vanishes, and ∫ cos(kx)/(x² + a²) dx = π e^(−ka)/a." },
-      { say: "That is a Fourier transform. A Lorentzian line shape in frequency becomes an exponentially decaying ring in time. Residues did it in two lines." },
+      { say: "That is a Fourier transform. A Lorentzian line in frequency pairs with an exponential decay in time: a ring that dies away. Residues did it." },
       {
         solve: {
           title: "A Fourier integral by residues",
@@ -536,7 +536,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Plot an oscillator's resonance curve and phase",
-      how: "In a spreadsheet, pick ω₀ = 10 and γ = 1. For ω from 0 to 20 in steps of 0.2, compute |X| = 1/√((100 − ω²)² + ω²) and the phase lag = atan2(γω, ω₀² − ω²). Plot both. Then change γ to 0.3 and plot again. Write two sentences on what changed in the height and width of the peak.",
+      how: "In a spreadsheet, pick ω₀ = 10 and γ = 1. For ω from 0 to 20 in steps of 0.1, compute |X| = 1/√((ω₀² − ω²)² + (γω)²) and the phase lag. In Excel or Google Sheets the lag is ATAN2(ω₀² − ω², γω), with the x part first. Plot both. Then change γ to 0.3 and plot again. Write two sentences on what changed in the height and width of the peak.",
     },
   },
 
@@ -564,7 +564,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Bessel functions appear whenever waves live on a circle: a drum, a pipe, a laser beam. They look like decaying cosines, and each has its own zeros.",
+        say: "Bessel functions appear when waves live on a circle: a drum, a pipe, an optical fiber. They look like decaying cosines, and each has its own zeros.",
         board: {
           title: "Bessel functions Jₙ(x)",
           lines: [
@@ -577,11 +577,20 @@ export const LESSONS = [
       },
       { say: "A round drum's waves separate into cos(nθ) times J_n(kr). The rim is fixed, so kR must land on a zero. Frequencies go as 2.405, 3.832, 5.136." },
       { say: "Divide by the first: 1, 1.59, 2.14. Not whole numbers. That is why a drum has no clear pitch, while a string, with 1, 2, 3, does." },
+      { say: "Real drums are not ideal. Air loading and a stiff membrane shift the ratios, but the lesson holds: Bessel zeros are not whole multiples of the first." },
+      {
+        check: {
+          ask: "A circular drum's first two frequencies are in the ratio 1 : 1.59. How does it sound, compared with a string whose modes are 1 : 2 : 3?",
+          replies: ["Without a clear pitch, since the overtones are not whole multiples", "Higher, but just as pure", "Exactly an octave apart", "Too quiet to hear"],
+          right: 0,
+          why: "A string's overtones are whole multiples, which the ear hears as one pitch. A drum's Bessel zeros are not, so it thuds. A kettledrum's air-filled bowl pulls its overtones near whole ratios.",
+        },
+      },
       {
         lab: {
           title: "Light through a round pinhole",
           at: 1,
-          intro: "Come to the optical table. Priya has a 532 nm green laser, a pinhole 0.10 mm across, and a screen 2.0 meters away. Goggles on, please.",
+          intro: "Bessel zeros turn up in light too. Come to the optical table: Ellis has a 532 nm laser, a 0.10 mm pinhole and a screen 2.0 m away. Goggles on.",
           steps: [
             { do: "Open the shutter on the pinhole", see: "A bright round spot surrounded by faint concentric rings, dark between them. It is not a sharp-edged dot: it is a bull's-eye." },
             { do: "Measure the first dark ring", see: "Its radius on the screen is about 13 mm. The pattern is J₁(x)/x squared, with x = πD sin θ/λ. The first zero of J₁ is 3.832." },
@@ -598,16 +607,7 @@ export const LESSONS = [
           after: "That 1.22 limits every camera and telescope. It comes from the first zero of a Bessel function.",
         },
       },
-      { say: "Real drums are not ideal. Air loading and a stiff membrane shift the ratios, but the lesson holds: Bessel zeros are not whole multiples of the first." },
-      {
-        check: {
-          ask: "A circular drum's first two frequencies are in the ratio 1 : 1.59. How does it sound, compared with a string whose modes are 1 : 2 : 3?",
-          replies: ["Without a clear pitch, since the overtones are not whole multiples", "Higher, but just as pure", "Exactly an octave apart", "Too quiet to hear"],
-          right: 0,
-          why: "A string's overtones are whole multiples, which the ear merges into one pitch. A drum's Bessel zeros are not, so it gives a thud with no single note. A kettledrum is shaped to get closer.",
-        },
-      },
-      { say: "Legendre polynomials do that job on a sphere: P₀ = 1, P₁ = x, P₂ = (3x² − 1)/2. They split a potential into monopole, dipole, quadrupole, and so on." },
+      { say: "On a sphere, Legendre polynomials take the job: P₀ = 1, P₁ = x, P₂ = (3x² − 1)/2. They split a potential into monopole, dipole and quadrupole terms." },
       { say: "The gamma function extends the factorial: Γ(n + 1) = n!. It also gives Γ(½) = √π, tied to the area under e^(−x²). Both turn up in statistics." },
       {
         say: "Most equations have no formula, so we compute. Euler's method follows the slope in small steps. For y' = −y, y(0) = 1, the exact answer is e^(−t).",
@@ -622,7 +622,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Look at the errors: 0.118, then 0.052, then 0.024. Halving the step roughly halves the error. Euler's error goes as h. Better methods fall faster.",
+        say: "Look at the errors: 0.118, then 0.051, then 0.024. Halving the step roughly halves the error. Euler's error goes as h. Better methods fall faster.",
         board: {
           title: "Error against step size h",
           lines: [
@@ -699,7 +699,7 @@ export const LESSONS = [
     ],
     words: [
       { term: "Bessel function", means: "a solution of Bessel's equation; waves on a circle or cylinder" },
-      { term: "Legendre polynomial", means: "a solution on a sphere; splits potentials into poles" },
+      { term: "Legendre polynomial", means: "a solution on a sphere; splits potentials into multipoles" },
       { term: "gamma function", means: "Γ, the extension of the factorial: Γ(n + 1) = n!" },
       { term: "Euler's method", means: "following the slope in small steps to solve an ODE" },
       { term: "Runge–Kutta", means: "a family of methods with much smaller error per step; RK4 is standard" },
@@ -753,7 +753,7 @@ export const EXAM = [
     ask: "A response function has two poles at ω = ±10 + 0.5i. What does the small imaginary part tell you?",
     replies: ["The system is lightly damped, with a sharp resonance near 10", "The system is heavily damped", "The system is unstable and grows without limit", "The resonance is at 0.5"],
     right: 0,
-    why: "The poles sit at height γ/2 = 0.5 above the real axis, so γ = 1: light damping next to ω₀ = 10. The resonance is near ω = 10 and about 1 wide.",
+    why: "The poles sit at height γ/2 = 0.5 above the real axis, so γ = 1: light damping, with ω₀ ≈ 10. The resonance is near ω = 10 and about 1 wide.",
   },
   {
     ask: "f(z) = 1/(z² + 4). Which closed-loop result gives the integral of 1/(x² + 4) over the whole real line?",

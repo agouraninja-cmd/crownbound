@@ -34,7 +34,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Everything you type at a Linux prompt, you can save in a file and run again. That file is a script. Bash is the shell most servers use.' },
+      { say: 'Everything you type at a Linux prompt, you can save in a file and run again. That file is a script. Bash is the shell on most Linux servers.' },
       {
         say: 'Here is the smallest useful script. Line one, the shebang, says which program runs the file. The rest is plain commands.',
         board: {
@@ -62,7 +62,7 @@ export const LESSONS = [
         },
       },
       { say: 'Scripts are how administrators avoid typos. A computer never mistypes a name on the fortieth account, and it never gets tired.' },
-      { say: 'Quote your variables. If a file is named "my notes.txt" and you write rm $file, Bash sees two names, my and notes.txt, and deletes the wrong things.' },
+      { say: 'Quote your variables. If a file is named "my notes.txt" and you write rm $file, Bash sees two names, my and notes.txt, and may delete the wrong files.' },
       {
         check: {
           ask: 'A script has the line: city = "Austin"   When it runs, what happens?',
@@ -125,7 +125,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '-z means "is empty". Numbers use -gt and friends; strings use = and !=. Mixing them up is a classic bug, and the error is a confusing one.' },
+      { say: '-z means "is empty". Numbers use -gt and friends; strings use = and !=. Mix them up and you get a confusing error, or a wrong answer and no error.' },
       { say: 'A for loop does the same thing to a list, like every .log file in a folder. This is the heart of automation: one idea, applied to a hundred things.' },
       {
         say: 'Last piece: every command ends with a number. 0 means success. Anything else means something went wrong. Bash keeps the last one in $?.',
@@ -263,7 +263,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run Get-Process and look at the output',
-              see: 'A table of processes scrolls past: Name, Id, CPU and more. It is far too long to read. We need to filter it.',
+              see: 'A table of processes scrolls past, with columns like ProcessName, Id and CPU(s). It is far too long to read. We need to filter it.',
             },
             {
               do: 'Add | Sort-Object CPU -Descending',
@@ -286,7 +286,7 @@ export const LESSONS = [
             },
             {
               do: 'Try Stop-Process -Name chrome -WhatIf',
-              see: 'It prints: What if: Performing the operation "Stop-Process" on target "chrome (4120)". Nothing was stopped. -WhatIf shows what would happen without doing it.',
+              see: 'It prints a line per chrome process, like: What if: Performing the operation "Stop-Process" on target "chrome (4120)". Nothing stopped. -WhatIf shows what would happen without doing it.',
             },
           ],
           record: 'In your own words: why is -WhatIf a good habit before a command that changes or deletes things?',
@@ -446,7 +446,7 @@ export const LESSONS = [
                 'Delete the log so the error is not seen again',
               ],
               right: 0,
-              why: 'A script must check what it depends on and stop with a non-zero exit when it cannot continue. Then cron mail or monitoring can raise the alarm.',
+              why: 'A script must check what it depends on and stop with a non-zero exit when it cannot go on. Cron itself ignores exit codes, but monitoring tools read them and raise the alarm.',
             },
           ],
           record: 'In your own words: what did the log tell you that the cron line alone could not?',
@@ -458,15 +458,16 @@ export const LESSONS = [
         board: {
           title: 'A script that logs',
           lines: [
-            '#!/bin/bash',
             'LOG=/var/log/backup.log',
             'log() { echo "$(date \'+%F %T\') $*" >> "$LOG"; }',
             'log "backup started"',
-            'log "ERROR: /mnt/nas not mounted"; exit 1',
+            'if ! mountpoint -q /mnt/nas; then',
+            '  log "ERROR: /mnt/nas not mounted"; exit 1; fi',
           ],
         },
       },
       { say: 'That log() is a function: a name for lines you reuse. The date format %F %T gives 2026-03-04 02:30:01, a timestamp that sorts and searches well.' },
+      { say: 'mountpoint -q succeeds only when a disk is mounted at that folder. If none is, the script logs the error and exits with 1, a failure.' },
       {
         say: 'Now errors. By default Bash just keeps going after a failure, which can turn one small problem into a big one. Three settings change that.',
         board: {
@@ -480,7 +481,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That empty-variable bug is real, and it has wiped out real servers. set -u turns it into an error before anything is deleted.' },
+      { say: 'That bug has wiped real machines. set -u stops on an unset variable. To stop on an empty one too, write "${DIR:?}" instead of "$DIR".' },
       { say: 'On Windows, Task Scheduler does the same job. In PowerShell: New-ScheduledTaskAction, New-ScheduledTaskTrigger -Daily -At 2am, Register-ScheduledTask.' },
       { say: 'PowerShell handles errors with try and catch. Add -ErrorAction Stop to a command, so a failure becomes something catch can see, and log it there.' },
       {
@@ -492,7 +493,7 @@ export const LESSONS = [
             'The scheduler will stop the job at once',
           ],
           right: 0,
-          why: 'Without checks Bash continues after a failure. Later steps may delete the wrong thing or report success. Cron does not know the job went wrong unless the exit status says so.',
+          why: 'Without checks Bash continues after a failure. Later steps may delete the wrong thing or report success. Cron only starts the job; its exit status and log are what let anyone notice.',
         },
       },
       {
@@ -533,7 +534,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Schedule a script that logs a line every few minutes',
-      how: 'On Linux, Mac or WSL: write ping_log.sh that appends a timestamped line to ~/ping.log, saying whether ping -c 1 8.8.8.8 worked ($? is 0 or not). Test it by hand, then run crontab -e and schedule it every 5 minutes with full paths. Come back in an hour and read the log. On Windows, do the same with Task Scheduler and a PowerShell script. Then remove the job.',
+      how: 'On Linux, Mac or WSL: write ping_log.sh that appends a timestamped line to ~/ping.log, saying whether ping -c 1 8.8.8.8 worked ($? is 0 or not). Test it by hand, then run crontab -e and schedule it every 5 minutes with full paths (in WSL, start cron first: sudo service cron start). Come back in an hour and read the log. On Windows, do the same with Task Scheduler and a PowerShell script. Then remove the job.',
       link: 'https://crontab.guru',
     },
   },
@@ -612,24 +613,26 @@ export const LESSONS = [
             'tail -n +2 new_hires.csv | while IFS=, read -r first last d; do',
             ' user=$(echo "${first:0:1}$last" | tr "[:upper:]" "[:lower:]")',
             ' if id "$user" &>/dev/null; then log "skip $user"; continue; fi',
-            ' useradd -m "$user" && chage -d 0 "$user" && log "created $user"',
-            'done',
+            ' useradd -m "$user" && echo "$user:$(newpw)" | chpasswd &&',
+            ' chage -d 0 "$user" && log "created $user"; done',
           ],
         },
       },
-      { say: 'Walk through it. tail -n +2 skips the header. IFS=, splits at commas, and read fills first, last and dept. ${first:0:1} is the first letter.' },
+      { say: 'Walk through it. tail -n +2 skips the header. IFS=, splits at commas; read fills first, last and d, the department. ${first:0:1} is its first letter.' },
       { say: 'id succeeds only if the account exists: a good guard. useradd -m makes the account and its home folder. && runs the next step only if that worked.' },
-      { say: 'Never put a password in the script or the CSV. A new account is locked until one is set, so set a random temporary one. chage -d 0 forces a change.' },
+      { say: 'Never put a password in the script or the CSV. newpw is our own helper, like log: it makes a random temporary one and shows it to you once.' },
+      { say: 'chpasswd sets that password, then chage -d 0 forces a change at first login. Keep that order: setting a password resets the clock chage set.' },
+      { say: 'This short version skips any name that exists. A real one also reads an employee ID, so a second Maria Lopez gets mlopez2, not a skip.' },
       {
-        say: 'The same job in PowerShell is shorter, because Import-Csv turns each row into an object with named properties.',
+        say: 'The same job in PowerShell is shorter, because Import-Csv turns each row into an object with named properties. On a domain, use New-ADUser.',
         board: {
           title: 'The same job in PowerShell',
           lines: [
             'Import-Csv new_hires.csv | ForEach-Object {',
             '  $user = ($_.first.Substring(0,1) + $_.last).ToLower()',
             '  if (Get-LocalUser $user -EA SilentlyContinue) { return }',
-            '  New-LocalUser $user -Password $temp -WhatIf',
-            '}   $temp: a random password made earlier; domain: New-ADUser',
+            '  New-LocalUser $user -Password (New-TempPw) -WhatIf',
+            '}   New-TempPw: our helper, a new random SecureString',
           ],
         },
       },
