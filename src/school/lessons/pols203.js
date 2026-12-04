@@ -73,7 +73,7 @@ export const LESSONS = [
           title: 'Liberalism',
           lines: [
             'Cooperation can pay, so states build rules and institutions',
-            'Trade ties make war costly (the UN, WTO, EU are examples)',
+            'Trade ties make war costly; institutions: UN, WTO, EU',
             'Democratic peace: democracies rarely fight each other',
             'Kant wrote about a league of republics in 1795',
           ],
@@ -93,7 +93,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now power itself. Hard power is force and money. Joseph Nye added soft power: getting others to want what you want, through attraction and legitimacy.' },
-      { say: 'Scholars also count poles: how many great powers there are. The Cold War was bipolar, the U.S. and the Soviet Union. Today people debate what we have.' },
+      { say: 'Scholars also count polarity: how many great powers there are. The Cold War was bipolar: the U.S. and the Soviet Union. Today, people debate it.' },
       {
         lab: {
           title: 'Three lenses on one case',
@@ -282,7 +282,7 @@ export const LESSONS = [
         },
       },
       { say: 'Nuclear weapons sharpened this. Each superpower could destroy the other even after being hit first. Strategists called it mutual assured destruction.' },
-      { say: 'The 1962 Cuban Missile Crisis was the closest brush; both sides backed down. The 1968 Non-Proliferation Treaty tried to stop the bomb spreading.' },
+      { say: 'The 1962 Cuban Missile Crisis was the closest brush; both sides conceded. The 1968 Non-Proliferation Treaty tried to stop the bomb spreading.' },
       {
         say: 'Another path is collective security: the members promise to treat an attack on one as a problem for all. The UN Security Council is the main example.',
         board: {
@@ -309,7 +309,7 @@ export const LESSONS = [
             {
               do: 'Count the first vote',
               ask: 'Eleven vote yes, four abstain, nobody votes no. What happens?',
-              replies: ['It passes', 'It fails: only nine can pass', 'It fails because of abstentions'],
+              replies: ['It passes', 'It fails: it needs all fifteen', 'It fails because of abstentions'],
               right: 0,
               why: 'It needs nine yes votes and no veto. Eleven yes beats nine. An abstention is not a veto, so a permanent member can abstain and let it pass.',
             },
@@ -385,7 +385,7 @@ export const LESSONS = [
     homework: {
       deed: 'Trace one current conflict through the bargaining model',
       how: 'Pick a conflict in the news. Write which of the three bargaining problems best fits it and one fact that supports your view. Twenty minutes.',
-      link: 'https://www.un.org/securitycouncil/content/current-members',
+      link: 'https://www.un.org/securitycouncil/',
     },
   },
 
@@ -450,7 +450,7 @@ export const LESSONS = [
           lines: [
             'Tariff: a tax on imported goods',
             'Helps protected producers, raises prices for buyers',
-            'The 1930 Smoot-Hawley tariffs: retaliation as trade fell',
+            '1930 Smoot-Hawley tariffs: others retaliated, trade fell',
             'GATT (1947), then the WTO (1995): rules and a dispute panel',
           ],
         },
@@ -493,7 +493,7 @@ export const LESSONS = [
             },
             {
               do: 'Add a 50% tariff on wine in X',
-              see: 'Wine now costs X’s buyers half again as much. X’s own wine makers do better, X’s buyers pay more, and Y sells less wine and buys less cloth.',
+              see: 'Wine now costs X’s buyers half again as much. Any wine maker left in X does better, X’s buyers pay more, and Y sells less wine and so can buy less cloth.',
             },
           ],
           record: 'In your own words: who could be hurt by free trade, and what could a government do about it besides a tariff?',
@@ -508,7 +508,7 @@ export const LESSONS = [
             'Official development assistance (ODA): public money to help',
             'Goal set by the UN: 0.7% of rich countries’ income',
             'Only a handful of donors reach it.',
-            'Marshall Plan, 1948: a famous example that worked',
+            'Marshall Plan, 1948: credited with helping Europe recover',
           ],
         },
       },
@@ -569,7 +569,7 @@ export const LESSONS = [
     homework: {
       deed: 'Find where one product you own was made',
       how: 'Check the labels on five things you own: your phone, shirt, shoes and so on. List where each was made and guess one reason that country makes it. Fifteen minutes.',
-      link: 'https://www.wto.org/english/thewto_e/whatis_e/tif_e/fact2_e.htm',
+      link: 'https://www.wto.org/english/thewto_e/whatis_e/whatis_e.htm',
     },
   },
 
@@ -664,7 +664,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting cases at the ballot table',
           at: 2,
-          intro: 'Come to the ballot table. Four case folders are locked in the box. Read each and sort them into the right category.',
+          intro: 'Come to the ballot table. Three case folders are locked in the box. Read each and sort them into the right category.',
           steps: [
             {
               do: 'Open folder one',
@@ -704,7 +704,7 @@ export const LESSONS = [
           after: 'The word decides who gets protection and who gets paperwork. Precision can mean safety.',
         },
       },
-      { say: 'Between a refugee and a migrant there is also a line that politics argues over. That is why the exact words matter before anyone argues.' },
+      { say: 'The Convention’s definition leaves out people who flee only hunger, poverty or storms. Politics argues over that gap, so get the words right first.' },
       {
         say: 'Health is the third example. The WHO was founded in 1948 to coordinate. Smallpox was eradicated in 1980, the best proof that shared effort can win.',
         board: {

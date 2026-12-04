@@ -140,7 +140,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: why is a patient’s path through the system called “fragmented,” and what does a manager do about it?',
-          look: ['handoff', 'records', 'settings', 'coordinate'],
+          look: ['handoff', 'records', 'settings', 'coordinat'],
           model: 'One illness uses many settings, run by different organizations with separate records and bills. Information can be lost at each handoff. A manager builds coordination: shared records, discharge planning and clear phone numbers to call.',
         },
       },
@@ -149,7 +149,7 @@ export const LESSONS = [
     ],
     recap: [
       'Care is a ladder: self-care, clinics and primary care, outpatient and urgent care, the hospital, then post-acute and long-term care.',
-      'Hospitals differ: community, academic, critical access, specialty. Each is nonprofit, for-profit or government, its doctors often are not employees.',
+      'Hospitals differ: community, academic, critical access, specialty. Each is nonprofit, for-profit or government; its doctors often are not employees.',
       'Post-acute care (SNF, rehab, home health) follows a hospital stay. Long-term care is help with daily living; Medicare does not pay for it.',
       'A single illness crosses many settings and organizations. Managing the handoffs is a core job.',
     ],
@@ -266,7 +266,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A patient’s deductible is $2,000 and the bill is $1,200. The plan’s coinsurance is 20%. What does the patient pay?',
+          ask: 'With none of a $2,000 deductible paid yet this year, a patient gets a covered $1,200 bill. Coinsurance is 20%. What does the patient pay?',
           replies: ['$240', '$960', '$1,200', '$2,000'],
           right: 2,
           why: 'The bill never reaches the deductible, so the patient pays all $1,200. Coinsurance starts only after the deductible is met. Early in the year, this surprises many people.',
@@ -476,7 +476,7 @@ export const LESSONS = [
     title: 'Access, cost and quality in the United States',
     minutes: 13,
     goals: [
-      'Define access, cost and quality, and how each is measured',
+      'Define access, cost and quality, and what each includes',
       'Explain why improving one of the three usually pressures another',
       'Write a short recommendation that weighs all three',
     ],
@@ -609,11 +609,11 @@ export const LESSONS = [
           prompt: 'A rural county’s only hospital loses money. Write a short recommendation (one paragraph) to the county board: say what to do, and name what it does for access, cost and quality.',
           starter: 'I recommend that the county ',
           tests: [
-            { name: 'Starts with a recommendation', uses: 'recommend', flags: 'i' },
+            { name: 'Makes a recommendation', uses: 'recommend', flags: 'i' },
             { name: 'Mentions access', uses: 'access', flags: 'i' },
             { name: 'Mentions cost', uses: 'cost|money|spend|save|loss', flags: 'i' },
             { name: 'Mentions quality', uses: 'quality|safe|outcome', flags: 'i' },
-            { name: 'Names a trade-off', uses: 'but|however|although|trade|give up|at the price', flags: 'i' },
+            { name: 'Names a trade-off', uses: '\\b(but|however|although)\\b|trade|give up|at the price', flags: 'i' },
             { name: 'One paragraph', paragraphs: [1, 1] },
             { name: '45 to 130 words', words: [45, 130] },
           ],
@@ -673,9 +673,9 @@ export const EXAM = [
     why: 'Critical access hospitals are small rural hospitals, with up to 25 inpatient beds, that Medicare pays closer to cost. That keeps emergency care available in places too small to support a larger one.',
   },
   {
-    ask: 'Which service is Medicare generally NOT paying for over the long term?',
-    replies: ['A hospital stay for pneumonia', 'A surgeon’s fee', 'Months of help with bathing and meals', 'A doctor visit for a check-up'],
-    right: 2,
+    ask: 'Which service does Medicare generally NOT pay for over the long term?',
+    replies: ['Months of help with bathing and meals', 'A hospital stay for pneumonia', 'A surgeon’s fee', 'A doctor visit for a check-up'],
+    right: 0,
     why: 'Help with daily living is custodial care. Medicare covers short skilled stays and medical care, but not months of custodial help. Medicaid does pay for it for those who qualify.',
   },
   {

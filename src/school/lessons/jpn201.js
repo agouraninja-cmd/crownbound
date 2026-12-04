@@ -170,7 +170,7 @@ export const LESSONS = [
           after: 'That was a real little conversation, and all in the past. Mrs. Shirakawa will remember it. She remembers everything.',
         },
       },
-      { translate: { ask: 'Write in Japanese (romaji is fine): I ate ramen yesterday', accept: ['きのう ラーメンを たべました', 'ラーメンを きのう たべました', 'kinō rāmen o tabemashita', 'kinou raamen o tabemashita', 'raamen o kinou tabemashita'], hint: 'kinō … o tabemashita' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): I ate ramen yesterday', accept: ['きのう ラーメンを たべました', 'ラーメンを きのう たべました', 'kinō rāmen o tabemashita', 'kinou raamen o tabemashita', 'raamen o kinou tabemashita', 'kino raamen o tabemashita', 'kinou ramen o tabemashita'], hint: 'kinō … o tabemashita' } },
       { translate: { ask: 'Write in Japanese (romaji is fine): I did not go to school', accept: ['がっこうに いきませんでした', 'がっこうへ いきませんでした', 'gakkō ni ikimasen deshita', 'gakkou ni ikimasen deshita', 'gakkō e ikimasen deshita', 'gakkou e ikimasen deshita'], hint: 'gakkō ni …' } },
       {
         listen: {
@@ -269,7 +269,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The negative: the ending ない becomes なかった. For an adjective that means ～くない becomes ～くなかった. Say it at the end with です.',
+        say: 'The negative: the ending ない becomes なかった. For an adjective that means ～くない becomes ～くなかった. Add です at the end to be polite.',
         board: {
           title: 'Four forms of おいしい',
           lines: [
@@ -493,7 +493,6 @@ export const LESSONS = [
       { say: 'New words: はやく is “early”, どうして is “why”, and あめが ふります is “it rains”. A から reason can stand alone as an answer: あめでしたから.' },
       { phrase: { text: 'あめでしたから、うちに いました', say: 'ame deshita kara, uchi ni imashita · ah-meh desh-tah kah-rah, oo-chee nee ee-mah-shtah', means: 'It rained, so I stayed home' } },
       { speak: { text: 'つかれましたから、はやく ねました', say: 'tsukaremashita kara, hayaku nemashita · tsoo-kah-reh-mah-shtah kah-rah, hah-yah-koo neh-mah-shtah', means: 'I was tired, so I went to bed early' } },
-      { speak: { text: 'あついので、みずを のみます', say: 'atsui node, mizu o nomimasu · ah-tsoo-ee noh-deh, mee-zoo oh noh-mee-mahss', means: 'It is hot, so I drink water' } },
       {
         check: {
           ask: 'Which means “I went home because I was busy”?',
@@ -503,7 +502,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'ので also gives a reason, but softer. It attaches to plain forms. You know some already: い-adjectives as they are, and nouns with な.',
+        say: 'ので also gives a reason, but softer. It attaches to plain forms, the topic of next time: an い-adjective as it is, a noun with な.',
         board: {
           title: 'ので: a softer reason',
           lines: [
@@ -514,6 +513,7 @@ export const LESSONS = [
           ],
         },
       },
+      { speak: { text: 'あついので、みずを のみます', say: 'atsui node, mizu o nomimasu · ah-tsoo-ee noh-deh, mee-zoo oh noh-mee-mahss', means: 'It is hot, so I drink water' } },
       { say: 'Use から with friends and when you are sure. Use ので when you apologize or explain. Next time, with plain past verbs, ので covers every sentence.' },
       { say: 'The demonstration table has a morning laid out in cards. Chain them and give the reason: your whole story in a few sentences.' },
       {

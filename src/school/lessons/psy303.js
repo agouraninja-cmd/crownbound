@@ -77,7 +77,7 @@ export const LESSONS = [
           why: 'Action potentials are all or none, so size cannot grow. A strong stimulus is coded by how often the neuron fires, and by how many neurons fire.',
         },
       },
-      { say: 'Now the gap. Neurons do not touch. A tiny space, the synaptic cleft, lies between them. The pulse cannot jump it, so a chemical carries the message.' },
+      { say: 'Now the gap. At most synapses neurons do not touch. A tiny space, the cleft, lies between them. The pulse cannot jump it, so a chemical crosses.' },
       {
         say: 'At the terminal the pulse triggers packets of neurotransmitter. They cross the gap and fit receptors on the next cell, like a key in a lock.',
         board: {
@@ -509,7 +509,7 @@ export const LESSONS = [
           title: 'A night of sleep',
           lines: [
             'Light sleep (N1, N2): about half the night',
-            'Deep sleep (N3): most in the first third',
+            'Deep sleep (N3): most in the first half',
             'REM: shorter early, longer toward morning',
             'One cycle: about 90 minutes',
             'Adults need 7 or more hours; teens about 8 to 10',
@@ -530,6 +530,8 @@ export const LESSONS = [
           after: 'Five cycles, and a decent night, over the 7-hour mark.',
         },
       },
+      { say: 'Sleep also builds memory. In deep sleep the brain replays the day’s learning, and people recall more after a night of sleep than after a day awake.' },
+      { say: 'Stress reaches the brain too. High cortisol over years is linked to a smaller hippocampus and weaker memory, though cause is hard to prove.' },
       { say: 'Two clocks run sleep. Sleep pressure: the longer you are awake, the stronger the urge. And your circadian rhythm, a roughly 24-hour body clock.' },
       { say: 'The clock sits in the hypothalamus and reads light from the eyes. Bright evening light delays melatonin, so late screens can push sleep later.' },
       { say: 'Teens’ clocks run later. Many are not sleepy until late, yet need 8 to 10 hours. It is biology as much as habit.' },
@@ -556,8 +558,8 @@ export const LESSONS = [
     ],
     recap: [
       'Hormones travel in the blood, so they are slower than neurotransmitters but last longer. Each gland has a clear job.',
-      'Stress starts fast with adrenaline, then the HPA axis (hypothalamus, pituitary, adrenals) releases cortisol. Chronic stress wears on the body.',
-      'Sleep runs in cycles of about 90 minutes: light, deep, REM. Deep sleep is more common early, REM later.',
+      'Stress starts fast with adrenaline, then the HPA axis (hypothalamus, pituitary, adrenals) adds cortisol. Chronic stress wears on body and brain.',
+      'Sleep runs in cycles of about 90 minutes: light, deep, REM. Deep sleep is more common early, REM later. Sleep helps build memory.',
       'Adults need 7 or more hours, teens 8 to 10. Light, sleep pressure and the body clock set when you can sleep.',
     ],
     words: [
@@ -674,7 +676,7 @@ export const LESSONS = [
             'Tolerance: the same dose does less over time',
             'Dependence: the body adapts, so stopping causes withdrawal',
             'Addiction: compulsive use despite harm',
-            'The reward pathway: dopamine from the VTA to nucleus accumbens',
+            'Reward path: dopamine, midbrain (VTA) to nucleus accumbens',
             'Addiction is a treatable condition, not a moral failing',
           ],
         },
@@ -733,7 +735,7 @@ export const LESSONS = [
     recap: [
       'Drugs work at synapses: agonists activate receptors, antagonists block them, and reuptake blockers keep a transmitter active longer.',
       'The brain adapts to repeated drug use: tolerance, dependence and withdrawal. The reward pathway runs on dopamine, and addiction is treatable.',
-      'A concussion is a mild brain injury needing rest and care. A stroke is a blocked or burst vessel. Remember FAST, and call 911.',
+      'A concussion is a mild brain injury needing rest and care. A stroke is a blocked or burst vessel: know FAST and call for help (911 in the U.S.).',
       'Plasticity lets nearby areas take over after injury, and lets experience reshape the brain, as with London taxi drivers.',
     ],
     words: [

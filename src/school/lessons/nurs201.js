@@ -454,11 +454,11 @@ export const LESSONS = [
       { say: 'Mouth care counts too. Brushing keeps germs from being breathed into the lungs, which matters most for patients who cannot swallow well.' },
       { say: 'Now the big danger in skin care: pressure injury. Pressure squeezes skin against bone, blood cannot reach it, and tissue can die within hours.' },
       {
-        say: 'Stages describe how deep it goes. Learn them in order, and know that a stage 1 injury is the one you want to catch.',
+        say: 'Stages describe how deep it goes. Stage 1 is the one to catch. On darker skin, redness is hard to see, so look for a darker patch and feel for warmth.',
         board: {
           title: 'Pressure injury stages',
           lines: [
-            'Stage 1: intact skin, red area that does not blanch',
+            'Stage 1: intact skin, red or darker area that does not blanch',
             'Stage 2: shallow open area, partial skin loss',
             'Stage 3: full-thickness loss, fat may show',
             'Stage 4: muscle, tendon or bone may show',
@@ -485,7 +485,7 @@ export const LESSONS = [
           lines: [
             'Sensory, moisture, activity, mobility, nutrition: each 1–4',
             'Friction and shear: 1–3. Add all six: total 6 to 23',
-            'Lower is worse. 19–23: low risk · 15–18: mild',
+            'Lower is worse. 19–23: not at risk · 15–18: mild',
             '13–14: moderate · 10–12: high · 9 or less: very high',
           ],
         },
@@ -535,7 +535,7 @@ export const LESSONS = [
         lab: {
           title: 'Read the dressings, then change one',
           at: 0,
-          intro: 'Come to the demonstration table. Four used dressings are laid out. Read each one, then we will change a dressing the clean way.',
+          intro: 'Come to the demonstration table. Three used dressings are laid out. Read each one, then we will change a dressing the clean way.',
           steps: [
             {
               do: 'Look at dressing A',

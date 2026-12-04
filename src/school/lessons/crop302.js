@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A gene is a stretch of DNA that carries one instruction. Genes sit on chromosomes. Corn, soybeans and peas have two sets of chromosomes, one from each parent.' },
+      { say: 'A gene is a stretch of DNA that carries one instruction. Genes sit on chromosomes. Corn, soybeans and peas carry two sets, one from each parent.' },
       {
         say: 'So a plant has two copies of each gene, and the two copies can be different versions. Those versions are called alleles.',
         board: {
@@ -571,7 +571,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'PVP comes from a 1970 law. In 2001 the Supreme Court said plants can carry utility patents. In 2013 it barred replanting seed saved from patented soybeans.' },
+      { say: 'PVP dates from 1970. In 2001 the Supreme Court said plants can carry utility patents. In 2013 it barred replanting seed saved from patented soybeans.' },
       { say: 'Buying patented seed means signing a technology agreement: plant it once, do not save it. Many farmers accept that for the traits and yield.' },
       {
         check: {

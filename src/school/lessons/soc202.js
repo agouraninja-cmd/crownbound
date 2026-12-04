@@ -297,7 +297,7 @@ export const LESSONS = [
         board: {
           title: 'The résumé experiment (Bertrand and Mullainathan, 2004)',
           lines: [
-            'Same résumés, only the names changed',
+            'Matched résumés, names assigned at random',
             'Boston and Chicago, real job ads',
             'Callbacks: 9.65% for white-sounding names',
             'Callbacks: 6.45% for Black-sounding names',
@@ -358,7 +358,7 @@ export const LESSONS = [
             },
             {
               do: 'Read case four',
-              ask: 'Why do researchers send identical résumés with different names, instead of just asking employers about bias?',
+              ask: 'Why do researchers send matched résumés with different names, instead of just asking employers about bias?',
               replies: [
                 'Because employers may not admit, or even notice, their own bias',
                 'Because it costs less than a survey',
@@ -392,7 +392,7 @@ export const LESSONS = [
             'Divide that difference by the smaller number, 6.45, then multiply by 100. 3.20 ÷ 6.45 is about 0.50.',
           ],
           solution: 'Difference: 9.65 − 6.45 = 3.20. Divide by the smaller rate: 3.20 ÷ 6.45 ≈ 0.496. That is about 50 percent more callbacks.',
-          after: 'Half again as many callbacks from résumés that were otherwise identical. That is the result that made the study famous.',
+          after: 'Half again as many callbacks from résumés matched in quality, with only the name different. That is the result that made the study famous.',
         },
       },
       { say: 'Next time we turn to gender, and to what happens to it at work and at home.' },
@@ -548,7 +548,7 @@ export const LESSONS = [
               do: 'Pick the strongest test',
               ask: 'Which finding best tests unequal treatment, not just differences in choices?',
               replies: [
-                'Matched résumés with a parent’s or a non-parent’s name get different offers',
+                'Matched résumés that differ only in signaling parenthood get different offers',
                 'Women and men pick different majors',
                 'Women work fewer paid hours on average',
               ],
@@ -636,7 +636,7 @@ export const LESSONS = [
         },
       },
       { say: 'A refugee is approved for protection before coming to the U.S. An asylum seeker asks after reaching the border or being inside the country.' },
-      { say: 'Roughly one in seven U.S. residents was born abroad. The record was nearly 15 percent in 1890, with a low under 5 percent around 1970.' },
+      { say: 'Roughly one in seven U.S. residents was born abroad. That is near the peak of almost 15 percent in 1890. The low was under 5 percent around 1970.' },
       {
         say: 'Who came has changed over time.',
         board: {
@@ -682,7 +682,7 @@ export const LESSONS = [
       { say: 'Chicago studies led by Robert Sampson found the same: lower violence among immigrants than among the U.S.-born in similar neighborhoods.' },
       { say: 'Second, the economy. A 2016 National Academies review found immigration helps long-run growth, with a small average effect on U.S.-born wages.' },
       {
-        say: 'The same review found the clearest wage losses among earlier immigrants and workers without a high school diploma. Averages hide who bears a cost.',
+        say: 'It found the clearest wage losses among earlier immigrants and U.S.-born workers without a high school diploma. Averages hide who bears a cost.',
         board: {
           title: 'What research can and cannot tell you',
           lines: [
@@ -789,7 +789,7 @@ export const LESSONS = [
           ],
           hints: [
             'Start with the source: the National Academies, or Robert Sampson’s Chicago research. Say what it found about crime or wages.',
-            'Then add a limit: averages hide differences, or the wage cost falls on earlier immigrants and workers without a high school diploma.',
+            'Then add a limit: averages hide differences, or the wage cost falls on earlier immigrants and U.S.-born workers without a high school diploma.',
           ],
           solution: 'The National Academies’ 2015 report found that immigrants are less likely to commit crimes than people born in the United States. Robert Sampson’s studies in Chicago found lower violence among immigrants than among the U.S.-born in similar neighborhoods. These are patterns for groups, not statements about any one person. They also say nothing about whether the country should admit more or fewer people, which depends on values as well as evidence.',
           review: 'A good answer names a source, states a finding in the source’s own measured terms, and says what the finding cannot show, without claiming proof or settling the policy argument.',
@@ -912,15 +912,15 @@ export const EXAM = [
     why: 'The motherhood penalty is the lower rating and pay mothers receive. Fathers in the same experiment were not penalized.',
   },
   {
-    ask: 'Which finding is the strongest test of unequal treatment, rather than of different choices?',
+    ask: 'Two children arrive in the U.S. in the same year and end up on very different paths. Which idea says the setting they land in shapes their path?',
     replies: [
-      'Women and men choose different majors',
-      'Matched résumés that differ only by a parent’s name get different offers',
-      'Women work fewer paid hours on average',
-      'Men are paid more in some jobs than in others',
+      'Classic assimilation',
+      'Segmented assimilation',
+      'Symbolic ethnicity',
+      'The glass escalator',
     ],
     right: 1,
-    why: 'Matched applicants isolate treatment, because everything else is held equal. The others describe patterns that may themselves be shaped by constraints.',
+    why: 'Segmented assimilation (Portes and Zhou) holds that school, neighborhood, community and money shape where newcomers end up. Classic assimilation expects one road toward the mainstream.',
   },
   {
     ask: 'Priya was born in Mumbai and moved to the U.S. at age 20. Her daughter was born in Ohio. Which description is standard?',

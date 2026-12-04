@@ -281,7 +281,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two rules. No tense inside it: never 피곤했어서. And what comes after cannot be a command or “let’s.” The next class gives you a tool for that.' },
+      { say: 'Two rules. No tense inside it: never 피곤했어서. And after a reason, no command or “let’s.” The next class gives you a tool for that.' },
       { say: 'You have been using it all along. 만나서 반가워요 is “Nice to meet you,” literally “meeting, I’m glad.” 늦어서 죄송해요 is “Sorry I’m late.”' },
       { say: '도서관에 가서 공부했어요 means you went to the library and studied there: the first step sets up the second. 공부하고 집에 갔어요 is two separate things.' },
       ph('밥을 먹고 커피를 마셨어요', 'babeul meokgo keopireul masyeosseoyo', 'bah-beul muhk-kkoh kuh-pee-reul mah-shyuh-ssuh-yoh', 'I ate, and then had coffee'),
@@ -396,7 +396,7 @@ export const LESSONS = [
     ],
     recap: [
       '-고 is “and, and then.” It never changes, and only the last verb takes the tense.',
-      '-아서/어서 gives a reason or “and then”; it takes no tense inside and no command after it.',
+      '-아서/어서 gives a reason or “and then”; it takes no tense inside, and a reason cannot be followed by a command.',
       '그래서 is “so,” 그리고 is “and also,” and 그런데 is “but” or “by the way,” each starting a new sentence.',
       'You can chain three events with one tense at the end.',
     ],

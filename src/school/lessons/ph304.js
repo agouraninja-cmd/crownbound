@@ -60,7 +60,7 @@ export const LESSONS = [
       },
       { say: 'The model tells you which question to ask. Do not lecture about severity when the real problem is the clinic hours.' },
       {
-        say: 'Second idea: people are not simply yes or no. They sit at stages. The Transtheoretical Model, often called stages of change, names five.',
+        say: 'Second idea: people are not simply yes or no. They sit at stages. The Transtheoretical Model describes five stages of change.',
         board: {
           title: 'Stages of change',
           lines: [
@@ -72,7 +72,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The point is to match the help to the stage. Handing a quit-smoking kit to someone in precontemplation is like selling shoes to a man with no feet.' },
+      { say: 'Match the help to the stage. A quit-smoking kit for someone in precontemplation is like handing out umbrellas to someone sure it will never rain.' },
       {
         check: {
           ask: 'A woman says, "I know I should walk more, and I might start after the holidays, I am just not sure yet." Her stage, and the best next step?',
@@ -141,14 +141,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Name the part of the model',
-          prompt: 'A young mother says, "I know my baby could get sick, and the vaccine is safe, but I do not trust that I can sit through the needle." Which Health Belief Model part is it? Answer in two words or fewer: "self-efficacy" or "barrier".',
+          prompt: 'A young mother says, "My baby could get sick, the shots are safe, and the clinic is next door. But I have never stuck with anything. I do not think I can do it." Which Health Belief Model part is weak? Name it in one or two words.',
           answer: 'self-efficacy',
           accept: ['self efficacy', 'selfefficacy', 'efficacy'],
           hints: [
-            'She believes the threat is real and the vaccine safe. The missing piece is in her.',
+            'She believes the threat is real, the shots safe and the clinic close. The missing piece is in her.',
             'Is it about cost and time, or about believing she can do it?',
           ],
-          solution: 'Her doubt is whether she can go through with it. That is self-efficacy, confidence in one’s ability to take the action. A fitting step: practice, support and a nurse who stays beside her.',
+          solution: 'Her doubt is whether she can follow through. That is self-efficacy, confidence in one’s ability to take the action. A fitting step: small goals she can meet, a reminder text and a nurse she can call.',
         },
       },
       {
@@ -226,13 +226,13 @@ export const LESSONS = [
             'INPUTS: staff, money, partners, space',
             'ACTIVITIES: what we do (classes, home visits, cribs)',
             'OUTPUTS: what we produce, counted (classes held, cribs given)',
-            'OUTCOMES: what changes in people (knowledge, behavior)',
+            'OUTCOMES: changes in people (first knowledge, then behavior)',
             'IMPACT: the long-term change (fewer infant deaths)',
           ],
         },
       },
       { say: 'If we do these activities, we expect these outputs, which should lead to these outcomes. Each arrow is a guess you can test.' },
-      { say: 'Outputs are things you can count on your fingers. Outcomes are changes in people, and they are harder to see. Keep them apart.' },
+      { say: 'Outputs are things you can count. Outcomes are changes in people, first in knowledge, then in behavior. They are harder to see. Keep them apart.' },
       {
         check: {
           ask: 'Which of these is an outcome, not an output?',
@@ -291,7 +291,7 @@ export const LESSONS = [
           title: 'A measurable objective',
           lines: [
             'Weak: "Improve safe sleep among new parents."',
-            'Strong: "By June 2028, raise back-sleeping among enrolled',
+            'Strong: "By next June, raise back-sleeping among enrolled',
             'families from 60% to 80%."',
             'It names who, what, how much, by when.',
           ],
@@ -379,7 +379,7 @@ export const LESSONS = [
       { say: 'Health literacy is how well a person can find, understand and use health information to make decisions. It is not about intelligence.' },
       { say: 'Every one of us has low health literacy in a crisis: frightened, in pain, on a new medicine, in a hospital gown. Design for that person.' },
       {
-        say: 'Studies find the average U.S. adult reads at about an eighth-grade level, and health materials are often written far above it. We can fix that gap.',
+        say: 'Estimates put the average U.S. adult near an eighth-grade reading level, yet health materials often run far above it. We can close that gap.',
         board: {
           title: 'Plain language, the rules',
           lines: [
@@ -726,8 +726,8 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'A man agrees that diabetes is serious and that screening helps, but says the clinic’s hours and a long wait put him off. Which Health Belief Model part is that?',
-    replies: ['A barrier', 'Low severity', 'A cue to action', 'High susceptibility'],
-    right: 0,
+    replies: ['Low severity', 'A barrier', 'A cue to action', 'High susceptibility'],
+    right: 1,
     why: 'He believes the benefit and severity are real. The hours and wait are barriers, which the program can change.',
   },
   {
@@ -809,8 +809,8 @@ export const EXAM = [
   },
   {
     ask: 'A program group rises from 50% to 70% on a healthy habit. A comparison group rises from 50% to 60%. How much did the program add?',
-    replies: ['20 percentage points', '30 percentage points', '10 percentage points', '0 percentage points'],
-    right: 2,
+    replies: ['20 percentage points', '10 percentage points', '30 percentage points', '0 percentage points'],
+    right: 1,
     why: 'The program group changed by 20 points and the comparison group by 10 on its own. The extra change is 20 − 10 = 10 points.',
   },
   {

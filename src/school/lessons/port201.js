@@ -248,7 +248,7 @@ export const LESSONS = [
       { say: 'Ao is a plus o, and à is a plus a: fui ao mercado, fui à praia. Fui para casa has no article. You met these contractions in PORT 103.' },
       { phrase: { text: 'Como foi a viagem?', say: 'KOH-moo FOY ah vee-AH-zhayn (nasal)', means: 'How was the trip?' } },
       {
-        say: 'Now fazer, ter and dizer. Each one changes its stem: fiz, tive, disse. And ele and ela use their own forms: fez, teve, disse.',
+        say: 'Now fazer, ter and dizer. Each one changes its stem: fiz, tive, disse. And ele and ela use their own forms: fez, teve. Disse stays the same.',
         board: {
           title: 'fazer · ter · dizer',
           lines: [
@@ -262,8 +262,8 @@ export const LESSONS = [
       },
       { phrase: { text: 'Eu fiz o jantar.', say: 'EH-oo FEES oo zhan-TAR', means: 'I made dinner.' } },
       { phrase: { text: 'Eu tive um dia ótimo.', say: 'EH-oo CHEE-vee oom JEE-uh AW-chee-moo', means: 'I had a great day.' } },
-      { speak: { text: 'Onde você foi ontem?', say: 'ON-jee voh-SEH FOH-ee ON-tayn (nasal)', means: 'Where did you go yesterday?' } },
-      { say: 'Notice that you do not need the verb to be perfect to be understood. Fui ontem ao mercado, even in the wrong order, is a clear story. Speak first.' },
+      { speak: { text: 'Onde você foi ontem?', say: 'ON-jee voh-SEH FOY ON-tayn (nasal)', means: 'Where did you go yesterday?' } },
+      { say: 'Notice that you do not need a perfect sentence to be understood. A plain Fui ao mercado is already a clear story. Speak first, polish later.' },
       { say: 'The question you will hear most is O que você fez? What did you do? Say it out loud. Fez is the você form of fazer.' },
       { speak: { text: 'O que você fez ontem?', say: 'oo kee voh-SEH FEHS ON-tayn (nasal)', means: 'What did you do yesterday?' } },
       {
@@ -275,7 +275,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Four more irregulars you will use all the time. Ver is to see, vir is to come, estar is to be, and dar is to give.',
+        say: 'Five more irregulars you will use all the time. Ver is to see, vir is to come, estar is to be, dar is to give, and poder is to be able.',
         board: {
           title: 'estar · ver · vir · dar',
           lines: [
@@ -498,7 +498,7 @@ export const LESSONS = [
             { do: 'Hear how it was', see: 'Dona Zuleide: “Quando eu era menina, meu pai vendia jornal aqui. Eu lia gibi todo dia.” (When I was a girl, my father sold papers here. I read comics every day.)' },
             {
               do: 'Who sold the papers?',
-              ask: 'Who sold the papers, and how often does the sentence say he did it?',
+              ask: 'Who sold the papers, and was that a habit or one event?',
               replies: ['Her father, as a habit', 'She did, once', 'Her father, yesterday'],
               right: 0,
               why: 'Meu pai vendia is the imperfeito of vender, a regular -er verb: he used to sell. Nothing says it happened once.',
@@ -531,7 +531,7 @@ export const LESSONS = [
           why: 'Eram is the imperfeito of ser, plural because the hour is plural. Eram oito horas: it was eight o’clock. At one o’clock it is Era uma hora.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: When I was a child, I lived in Recife.', accept: ['quando eu era criança, eu morava em recife', 'quando eu era criança eu morava em recife', 'quando eu era criança, morava em recife', 'quando eu era criança morava em recife', 'quando era criança, eu morava em recife', 'quando era criança eu morava em recife', 'quando era criança, morava em recife', 'quando era criança morava em recife'], hint: 'Quando eu … criança, eu …' } },
+      { translate: { ask: 'Write in Portuguese: When I was a child, I lived in Recife.', accept: ['quando eu era criança, eu morava em recife', 'quando eu era criança eu morava em recife', 'quando eu era criança, morava em recife', 'quando eu era criança morava em recife', 'eu morava em recife quando era criança', 'eu morava em recife quando eu era criança', 'morava em recife quando era criança', 'morava em recife quando eu era criança', 'quando era criança, eu morava em recife', 'quando era criança eu morava em recife', 'quando era criança, morava em recife', 'quando era criança morava em recife'], hint: 'Quando eu … criança, eu …' } },
       { translate: { ask: 'Write in Portuguese: I used to play with my friends.', accept: ['eu brincava com os meus amigos', 'eu brincava com meus amigos', 'brincava com os meus amigos', 'brincava com meus amigos', 'eu costumava brincar com os meus amigos', 'eu costumava brincar com meus amigos'], hint: 'Eu … com os meus amigos.' } },
       { speak: { text: 'Eu tinha dez anos.', say: 'EH-oo CHEEN-yuh DEHS AH-noos', means: 'I was ten years old.' } },
       { speak: { text: 'Eram duas horas e chovia.', say: 'EH-row (nasal) DOO-ahs OH-rahs ee shoh-VEE-uh', means: 'It was two o’clock and it was raining.' } },
@@ -612,7 +612,7 @@ export const LESSONS = [
             'Era sábado e fazia sol. (scene)',
             'Eu estava em casa. (scene)',
             'De repente, o telefone tocou. (event)',
-            'Era a minha amiga. Ela disse que ia chegar. (scene, event)',
+            'Era a minha amiga. Ela disse que estava na rua. (scene, event)',
           ],
         },
       },
@@ -721,8 +721,8 @@ export const LESSONS = [
           starter: 'Era uma noite de chuva.',
           tests: [
             { name: 'Four to eight sentences', sentences: [4, 8] },
-            { name: 'Scene in the imperfeito (era, estava, fazia, tinha…)', uses: '\\b(era|eram|estava|estavam|fazia|tinha|tinham|morava|chovia|havia)\\b', flags: 'i' },
-            { name: 'An event in the perfeito (chegou, fui, disse, abriu…)', uses: '\\b(\\w{3,}(ou|aram)|fui|foi|fiz|fez|tive|teve|disse|viu|veio|comeu|abriu|bateu|saí|vi)\\b', flags: 'i' },
+            { name: 'Scene in the imperfeito (era, estava, fazia, tinha…)', uses: '\\b(era|eram|estava|estavam|fazia|tinha|tinham|morava|chovia|havia|vinha|ia|lia|via|comia|sabia|vivia|\\w{2,}ava|\\w{2,}avam)\\b', flags: 'i' },
+            { name: 'An event in the perfeito (chegou, fui, disse, abriu…)', uses: '\\b(\\w{3,}(ou|aram|ei|eu|iu|iram)|fui|foi|foram|fomos|fiz|fez|fizemos|tive|teve|disse|vi|viu|veio|vim|comi|abri|dormi|parti|bebi|vendi|dei|deu|pude|estive|esteve)\\b', flags: 'i' },
           ],
           hints: [
             'Start with the scene: Era uma noite de chuva. Eu estava em casa.',
@@ -735,16 +735,16 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: It was raining when I arrived.', accept: ['chovia quando eu cheguei', 'chovia quando cheguei', 'estava chovendo quando eu cheguei', 'estava chovendo quando cheguei', 'quando eu cheguei, chovia', 'quando eu cheguei estava chovendo', 'quando cheguei, chovia', 'quando cheguei estava chovendo'], hint: 'Use chovia or estava chovendo.' } },
-      { translate: { ask: 'Write in Portuguese: I was sleeping when the phone rang.', accept: ['eu estava dormindo quando o telefone tocou', 'estava dormindo quando o telefone tocou', 'eu dormia quando o telefone tocou', 'dormia quando o telefone tocou'], hint: 'Eu estava …' } },
+      { translate: { ask: 'Write in Portuguese: I was sleeping when the phone rang.', accept: ['eu estava dormindo quando o telefone tocou', 'estava dormindo quando o telefone tocou', 'eu dormia quando o telefone tocou', 'dormia quando o telefone tocou', 'o telefone tocou quando eu estava dormindo', 'o telefone tocou quando eu dormia', 'quando o telefone tocou, eu estava dormindo', 'quando o telefone tocou eu estava dormindo', 'quando o telefone tocou, eu dormia', 'quando o telefone tocou eu dormia'], hint: 'Eu estava …' } },
       { speak: { text: 'Era uma vez uma menina que morava no interior.', say: 'EH-ruh OO-muh VEHS OO-muh meh-NEE-nuh kee moh-RAH-vuh noo een-teh-ree-OR', means: 'Once upon a time there was a girl who lived in the countryside.' } },
       { speak: { text: 'Primeiro eu fui ao mercado, depois voltei para casa.', say: 'pree-MAY-roo EH-oo FOO-ee ow mer-KAH-doo deh-POYS vohw-TAY PAH-ruh KAH-zuh', means: 'First I went to the market, then I went back home.' } },
       {
         listen: {
           text: 'Eu estava em casa quando ela ligou.',
           ask: 'What was going on, and what interrupted it?',
-          replies: ['He was home; she called', 'She was home; he called', 'He called her at home'],
+          replies: ['I was home; she called', 'She was home; I called', 'I called her at home'],
           right: 0,
-          why: 'Eu estava em casa is the scene, and ela ligou is the event. He was at home when she called.',
+          why: 'Eu estava em casa is the scene, and ela ligou is the event. I was at home when she called.',
         },
       },
       { pause: PAUSE_4 },
@@ -828,10 +828,10 @@ export const EXAM = [
     why: 'Quando eu era criança sets a scene of how things were, so you use the imperfeito: morava. Morou would be a single finished event.',
   },
   {
-    ask: 'Era noite e ___ frio quando eu saí de casa. Which verb sets the scene?',
+    ask: 'Todo inverno, na minha cidade, ___ muito frio. Which verb fits?',
     replies: ['faz', 'fará', 'fez', 'fazia'],
     right: 3,
-    why: 'The weather in a scene is the imperfeito: fazia frio. Faz is the present and fará a written future.',
+    why: 'Todo inverno is a habit, and weather in a scene or habit is the imperfeito: fazia. Faz is the present, fará a written future, and fez one finished event.',
   },
   {
     ask: 'Eu estava dormindo quando o telefone ___. Which verb fits?',

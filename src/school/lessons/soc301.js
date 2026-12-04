@@ -62,7 +62,7 @@ export const LESSONS = [
             'Alienated, which is not a class',
           ],
           right: 2,
-          why: 'For Marx, class depends on your relation to the means of production, not on income. Someone who must sell labor to live is in the working class, even if well paid.',
+          why: 'For Marx, class depends on your relation to the means of production, not income. Someone who must sell labor to live is working class, even if well paid. Later writers debate where professionals fit.',
         },
       },
       { say: 'Max Weber, born in 1864, was also German. He agreed the economy matters but said it is not the only thing. Ideas, meanings and honor move people too.' },
@@ -639,7 +639,7 @@ export const LESSONS = [
     homework: {
       deed: 'Find one example of cultural capital in your own education',
       how: 'Think about something that helped you in school because you knew it, such as how to ask a teacher for help. Write half a page: what it was, where you learned it, and who might not have had the chance to learn it.',
-      link: 'https://plato.stanford.edu/entries/bourdieu/',
+      link: 'https://www.britannica.com/biography/Pierre-Bourdieu',
     },
   },
 

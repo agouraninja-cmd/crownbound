@@ -296,7 +296,7 @@ export const LESSONS = [
           replies: [
             'How satisfied are you with the price and the quality of the cafeteria food?',
             'Surely you agree the cafeteria food is overpriced?',
-            'How satisfied are you with the price of cafeteria food? (very low to very high)',
+            'How satisfied are you with cafeteria prices? (very dissatisfied to very satisfied)',
             'Do you hate the cafeteria’s terrible food?',
           ],
           right: 2,
@@ -320,6 +320,19 @@ export const LESSONS = [
         },
       },
       { say: 'Assent means a child says yes, in words they understand. A parent’s permission is not enough alone. If the child says no or looks upset, you stop.' },
+      {
+        check: {
+          ask: 'A school asks: does the new homework policy actually raise grades, not just please students? Which design fits best?',
+          replies: [
+            'A survey asking students whether they like the policy',
+            'An experiment: classes are randomly given the policy or not, and grades are compared',
+            'Watching the hallways at class change',
+            'A poll of parents about their children’s grades',
+          ],
+          right: 1,
+          why: 'Only an experiment, with random assignment and grades as the measure, can show whether the policy caused a change. Surveys show opinions, and watching shows behavior, but neither isolates cause.',
+        },
+      },
       { pause: 'Any questions so far? Ask me anything — hold V to talk, or type it.' },
       {
         lab: {
@@ -372,7 +385,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Counterbalancing the order',
-          prompt: 'In a within-subjects study each person tries 4 versions of a task, one after another. How many different orders exist if you want every possible order used equally?',
+          prompt: 'In a within-subjects study each person tries 4 versions of a task, one after another. How many different orders are possible?',
           answer: 24,
           hints: [
             'Choose the first version: 4 ways. Then the second: 3 ways left.',
@@ -470,10 +483,10 @@ export const LESSONS = [
           title: 'Levels of measurement',
           lines: [
             'Nominal: categories (major, eye color). No order.',
-            'Ordinal: ranks (1st, 2nd, 3rd). Order, gaps unequal.',
+            'Ordinal: ranks (1st, 2nd, 3rd). Order, but gaps unknown.',
             'Interval: equal steps, no true zero (temperature in °F)',
             'Ratio: equal steps AND a true zero (reaction time, word count)',
-            'Averaging categories makes no sense',
+            'Nominal: counts. Ordinal: medians. Interval, ratio: means.',
           ],
         },
       },
@@ -543,7 +556,7 @@ export const LESSONS = [
               ask: 'You will scoop 100 beads from the same jar. What should you expect?',
               replies: [
                 'Anywhere from 0 to 100 red, with no way to say',
-                'Close to 40 red, almost always between 30 and 50',
+                'Close to 40 red, usually between 30 and 50',
                 'Exactly 40 red every time',
               ],
               right: 1,
@@ -555,7 +568,7 @@ export const LESSONS = [
             },
             {
               do: 'Let a helper scoop from the top',
-              ask: 'A helper scoops only from the top, where most red beads have floated up. What happens as his scoops get bigger?',
+              ask: 'A helper scoops only from the top, where the red beads were poured last. What happens as his scoops get bigger?',
               replies: [
                 'The error disappears',
                 'His estimate stays too high, however large the scoop',
@@ -580,7 +593,7 @@ export const LESSONS = [
             'The square root of 2,500 is 50.',
             '1 ÷ 50 = 0.02. Turn the proportion into points.',
           ],
-          solution: '√2500 = 50, so 1 ÷ 50 = 0.02. As points, that is about ±2. Exact formulas give 1.96, but the rule of thumb is quick and close.',
+          solution: '√2500 = 50, so 1 ÷ 50 = 0.02. As points, that is about ±2. The exact formula gives about 1.96 points, so the rule of thumb is quick and close.',
           after: 'Two points. Notice it took 2,500 people to get that close.',
         },
       },

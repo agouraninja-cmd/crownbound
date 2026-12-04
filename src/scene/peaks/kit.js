@@ -633,6 +633,17 @@ export function createPeak(def) {
       colliders.length = spots.length = boxes.length = people.length = 0;
     }
 
+    // a desk a student already sits at is not his to take: its seat is marked taken (main.js passes it over when it
+    // seats him for a test) and its desk spot is taken away — whichever of a peak's parts seated the student there
+    for (const [roomId, c] of Object.entries(classrooms)) {
+      (c.seats ?? []).forEach((seat, i) => {
+        if (!people.some((e) => Math.hypot(e.x - seat.x, e.z - seat.z) < 0.6 && Math.abs((e.y ?? seat.y) - seat.y) < 1.2)) return;
+        seat.taken = true;
+        const k = spots.findIndex((q) => q.kind === 'desk' && q.room === roomId && q.seat === i);
+        if (k >= 0) spots.splice(k, 1);
+      });
+    }
+
     // what the scene holds (the benches hold it against the budget)
     let triangles = 0;
     let meshes = 0;

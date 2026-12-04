@@ -64,7 +64,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice that salaries and benefits are well over half of expenses. That is true almost everywhere, and why a schedule is a money decision.' },
+      { say: 'Notice that salaries and benefits are more than half of expenses. That is true in most hospitals, and it is why a schedule is a money decision.' },
       { say: 'Operating income is what the hospital earned from caring for patients. The investment income below it comes from the cushion, not from care.' },
       {
         check: {
@@ -139,7 +139,7 @@ export const LESSONS = [
               ask: 'Millbrook repaid $5 million of debt. Which section of the cash flow statement holds that?',
               replies: ['Operating activities', 'Investing activities', 'Financing activities'],
               right: 2,
-              why: 'Operating is the daily business, investing is buying or selling long-lived assets, and financing is borrowing, repaying and gifts. Debt repayment is financing.',
+              why: 'Operating is the daily business, investing is buying or selling long-lived assets, and financing is borrowing and repaying debt. Debt repayment is financing.',
             },
           ],
           record: 'In your own words: why can a hospital show a surplus and still run short of cash?',
@@ -158,7 +158,7 @@ export const LESSONS = [
     ],
     recap: [
       'A balance sheet shows assets, liabilities and net assets on one day. A nonprofit has net assets, not owners’ equity.',
-      'The statement of operations shows revenue minus expenses: operating income from care, then investment income and gifts below it.',
+      'The statement of operations shows revenue minus expenses: operating income from care, then investment income below it.',
       'Current ratio = current assets ÷ current liabilities. Days in receivables and days cash on hand both divide by a day’s revenue or cash cost.',
       'Surplus is not cash. Depreciation is subtracted but not paid; equipment and debt payments hit cash but not income.',
     ],
@@ -272,7 +272,7 @@ export const LESSONS = [
             'Millbrook: 3 ÷ 190 = 1.6%',
             'Total margin = excess of revenues over expenses ÷ all revenue',
             'Millbrook: 8 ÷ (190 + 5) = 4.1%',
-            'Thin margins are common: a few percent at best.',
+            'Thin margins are common: often only a few percent.',
           ],
         },
       },
@@ -337,7 +337,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: how are charity care and bad debt different?',
-          after: 'Charity care is mission. Bad debt is a collection failure. Boards look at both, but they mean different things.',
+          after: 'Charity care is mission. Bad debt is a collection failure. Today much bad debt is netted out of revenue, but the idea is the same.',
         },
       },
       {
@@ -425,7 +425,7 @@ export const LESSONS = [
           after: 'Notice the benefits were a quarter of the wage cost. People forget them, and the budget comes up short.',
         },
       },
-      { say: 'Staffing follows volume through scheduling. A manager adds or cuts hours. Overtime for hourly staff costs time and a half over 40 hours a week.' },
+      { say: 'Staffing follows volume through scheduling. A manager adds or cuts hours. Overtime for hourly staff generally costs time and a half past 40 a week.' },
       {
         check: {
           ask: 'A manager cuts one FTE paid $30 an hour. Benefits are 20% of wages. What is the annual saving?',
@@ -434,7 +434,7 @@ export const LESSONS = [
           why: '2,080 × $30 = $62,400 in wages. Add 20% for benefits: $74,880. Saving only the wages undercounts the benefit cost that goes away too.',
         },
       },
-      { say: 'Supplies are different. They move with volume. See twice as many patients, use about twice the gloves. Labor, in the short run, doesn’t move.' },
+      { say: 'Supplies are different. They move with volume. See twice as many patients, use about twice the gloves. Labor, in the short run, mostly stays put.' },
       { say: 'The year goes by. Now compare. A variance is the actual minus the budget. Whether it is good depends on which line it is.' },
       {
         say: 'Favorable and unfavorable. Learn this, because people mix them up.',
@@ -520,9 +520,9 @@ export const LESSONS = [
             {
               do: 'Find the cause',
               ask: 'Which cause would you check first for $2 more of supplies per visit?',
-              replies: ['A price increase from the supplier', 'The patients’ ages', 'The building’s paint color'],
+              replies: ['A price increase from the supplier', 'Why there were 200 extra visits', 'The building’s paint color'],
               right: 0,
-              why: 'A per-visit overage points to price or use per visit: supplier price, waste or a change in practice. Start with the supplier invoices, the most common cause.',
+              why: 'A per-visit overage points to price or use per visit: supplier price, waste or a change in practice. Start with the supplier invoices; volume is already out of the number.',
             },
           ],
           record: 'Write two sentences you would say to the CFO about this variance.',
@@ -583,8 +583,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Hospitals rarely pick their prices. Medicare sets rates by formula, and Medicaid does so by state. A hospital takes them or turns the patients away.' },
-      { say: 'Commercial insurers negotiate. A contract sets what the insurer pays per service, often a percent of Medicare’s rate, say 120 percent.' },
+      { say: 'Hospitals rarely pick prices. Medicare sets rates by formula, and each state sets Medicaid’s. A hospital takes them or stops taking those patients.' },
+      { say: 'Insurers negotiate. Contracts often set price as a percent of Medicare’s rate: say 120 percent, or far more for a hospital with leverage.' },
       { say: 'Leverage decides those talks. A must-have hospital in a town can ask for more. A small hospital with a rival next door has less to bargain with.' },
       { say: 'Since 2021, hospitals must post their prices online. Since 2022, the No Surprises Act protects patients from surprise bills for emergency care.' },
       {
@@ -592,7 +592,7 @@ export const LESSONS = [
           ask: 'A contract pays 120% of Medicare for a service. Medicare pays $5,000. The hospital’s full cost is $5,800. What does the hospital make on one service?',
           replies: ['A $200 gain', 'A $200 loss', 'A $800 gain', 'A $1,000 gain'],
           right: 0,
-          why: '120% of 5,000 is 6,000. Subtract the $5,800 cost: a $200 gain, about 3%. Margins at negotiated prices are thin, which is why contracts matter so much.',
+          why: '120% of 5,000 is 6,000. Subtract the $5,800 cost: a $200 gain, about 3%. At this price a small rise in cost wipes out the gain, which is why contracts matter so much.',
         },
       },
       {
@@ -690,7 +690,7 @@ export const LESSONS = [
             {
               do: 'Add what payback leaves out',
               ask: 'Which point is a good reason to still consider the clinic?',
-              replies: ['It is cheaper to buy', 'It serves the hospital’s community-benefit mission', 'Payback is the only valid test'],
+              replies: ['Its payback is shorter than the scanner’s', 'It serves the hospital’s community-benefit mission', 'Payback is the only valid test'],
               right: 1,
               why: 'A nonprofit weighs mission along with money. The clinic extends access and may head off costly emergency visits. The board chooses, but should see both the numbers and the mission.',
             },
@@ -796,9 +796,9 @@ export const EXAM = [
     why: 'Contribution margin is 140 − 50 = $90. Break-even = 450,000 ÷ 90 = 5,000 visits. Dividing by the $140 payment forgets the variable cost.',
   },
   {
-    ask: 'At a 10% discount rate, what is $1,100 received one year from now worth today?',
-    replies: ['$1,210', '$1,000', '$1,090', '$1,100'],
-    right: 1,
-    why: 'Present value = 1,100 ÷ 1.10 = $1,000. A dollar later is worth less than a dollar now, so we divide by one plus the rate. Multiplying goes the wrong direction.',
+    ask: 'A $900,000 piece of equipment nets $300,000 a year after its running costs. What is its payback period?',
+    replies: ['0.33 years', '1.5 years', '2.7 years', '3 years'],
+    right: 3,
+    why: 'Payback = cost ÷ annual net cash = 900,000 ÷ 300,000 = 3 years. The 0.33 turns the fraction upside down. Payback ignores what the equipment earns after year 3 and the time value of money.',
   },
 ];

@@ -286,16 +286,16 @@ export const LESSONS = [
           tests: [
             { name: 'Between 55 and 170 words', words: [55, 170] },
             { name: 'Four to seven sentences', sentences: [4, 7] },
-            { name: 'States a recommendation', uses: '\\b(recommend|should|propose|choose)\\b', flags: 'i' },
-            { name: 'Gives reasons', uses: '\\b(because|since|so that|therefore)\\b', flags: 'i' },
+            { name: 'States a recommendation', uses: '\\b(recommend|should|propose|choose|suggest|urge|advise)\\b', flags: 'i' },
+            { name: 'Gives reasons', uses: '\\b(because|since|so that|therefore|reason|reasons|due to|given that)\\b', flags: 'i' },
             { name: 'Names a cost, equity or feasibility point', uses: '\\b(cost|costs|budget|equity|riders|fair|feasible|pay|afford)\\b', flags: 'i' },
-            { name: 'Names a risk', uses: '\\b(risk|risks|however|but|could fail|may fail)\\b', flags: 'i' },
+            { name: 'Names a risk', uses: '\\b(risk|risks|drawback|downside|concern|danger|however|but|could fail|may fail)\\b', flags: 'i' },
           ],
           hints: [
             'Open with the choice: “I recommend that the city…”. The answer goes first.',
             'Add “because…” twice, then one sentence starting “The main risk is…”.',
           ],
-          solution: 'I recommend that the city give buses priority lanes and signal timing on the two busiest streets. First, delays are concentrated at a few intersections, because a targeted fix costs far less than buying more buses. Second, riders who depend on the bus are the ones who lose most from delay, so this helps those who need it. The cost is mostly paint, signs and signal equipment, which fits the current budget. The main risk is that drivers object to losing a lane, so the city should start with a trial and publish the results.',
+          solution: 'I recommend that the city give buses priority lanes and signal timing on the two busiest streets. The first reason is that delays are concentrated at a few intersections, so a targeted fix costs far less than buying more buses. Second, riders who depend on the bus are the ones who lose most from delay, so this helps those who need it. The cost is mostly paint, signs and signal equipment, which fits the current budget. The main risk is that drivers object to losing a lane, so the city should start with a trial and publish the results.',
           review: 'Look for the recommendation first, two real reasons tied to criteria such as cost, effectiveness or equity, and an honest named risk.',
           after: 'The answer first, then the reasons, then the risk. Busy officials will read that.',
         },
@@ -388,7 +388,7 @@ export const LESSONS = [
       },
       { say: 'The President’s budget is a request. Congress holds the power of the purse, so money moves only when Congress appropriates it and the President signs.' },
       { say: 'If funding is late, Congress usually passes a continuing resolution, holding agencies to last year’s funding. With neither, a shutdown follows.' },
-      { say: 'Agencies send requests first, and the White House budget office reviews them. So the process starts inside agencies, before the President’s budget.' },
+      { say: 'Agencies send requests first, and the White House’s Office of Management and Budget (OMB) reviews them. So the process starts inside agencies.' },
       {
         say: 'Not all spending is decided each year. Copy the split. It explains why budgets feel hard to change.',
         board: {
@@ -427,6 +427,7 @@ export const LESSONS = [
           title: 'A town’s property tax',
           prompt: 'A town’s total assessed property value is $400,000,000. It sets a tax rate of 12 mills. How many dollars does the tax raise?',
           answer: 4800000,
+          tolerance: 1,
           unit: 'dollars',
           accept: ['4.8 million', '$4,800,000'],
           hints: [
@@ -464,7 +465,7 @@ export const LESSONS = [
             },
             {
               do: 'Raise the property tax by 1 mill',
-              see: 'This raises 0.5 token, a little more than a quarter of what the library needs. The council now hears from taxpayers as well as library supporters.',
+              see: 'In this town one mill raises 0.5 token, only half of the 1 token still missing. The council now hears from taxpayers as well as library supporters.',
             },
             {
               do: 'Judge the trade-off',
@@ -590,7 +591,7 @@ export const LESSONS = [
       { say: 'A famous case: in 2008 Oregon had room for some people on Medicaid and picked names by lottery. Researchers compared winners and losers.' },
       { say: 'Winners used more care, felt less depressed and had less financial strain. Over two years, measured blood pressure and cholesterol changed little.' },
       { say: 'Look at the lesson. A fair test showed real benefits and also real limits. A good evaluation tells you what a program did not do as well.' },
-      { say: 'Random assignment is the gold standard because it makes the two groups alike on everything, including things you did not think to measure.' },
+      { say: 'Random assignment is the gold standard because, on average, it makes the groups alike in everything, even things you did not think to measure.' },
       {
         say: 'Often a lottery is not possible. An alternative compares the change in a treated place with the change in a similar place: difference-in-differences.',
         board: {
@@ -708,8 +709,8 @@ export const EXAM = [
   },
   {
     ask: 'A city of 20,000 has 10 car thefts. A city of 200,000 has 60. Which has the higher rate per 10,000 residents?',
-    replies: ['The larger city, because it has more thefts', 'The smaller city: 5 per 10,000 against 3', 'They are equal', 'Rates cannot be computed'],
-    right: 1,
+    replies: ['The larger city, because it has more thefts', 'They are equal', 'Rates cannot be computed', 'The smaller city: 5 per 10,000 against 3'],
+    right: 3,
     why: '10 ÷ 2 = 5 per 10,000 in the small city. 60 ÷ 20 = 3 per 10,000 in the large one. The count alone is misleading.',
   },
   {

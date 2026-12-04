@@ -124,7 +124,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The MCL is the maximum contaminant level. Utilities test, report, and must tell customers when they break it. Secondary standards are advice, not law.' },
+      { say: 'MCL: maximum contaminant level. Utilities must test, report and tell customers if they break it. Secondary standards are advice, not federal law.' },
       { say: 'Private wells are not covered. If your water comes from your own well, you are the utility. Test it, at least yearly for bacteria and nitrate.' },
       {
         check: {
@@ -218,6 +218,7 @@ export const LESSONS = [
       },
       { say: 'We do not test for every germ. We test for coliform bacteria, which live in soil and in guts. They are easy to detect and signal a way in for others.' },
       { say: 'E. coli is the coliform that means fecal contamination. If it is in a drinking water sample, someone could get sick, and fast.' },
+      { say: 'A system whose sample shows coliform resamples and hunts for the way in. If it shows E. coli, it must act and warn customers within 24 hours.' },
       {
         check: {
           ask: 'A private well sample comes back positive for E. coli. What is the best next step?',
@@ -370,7 +371,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "From water to air. You breathe more than ten thousand liters a day, and you have no say in what's in it. Environmental health does.",
+        say: "From water to air. You breathe about ten thousand liters of air a day, and you have no say in what's in it. Environmental health does.",
         board: {
           title: 'EH 302 · Lesson 3: Air quality',
           lines: [
@@ -393,7 +394,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ozone high in the sky shields us from sunlight. At ground level it is smog, formed when sunlight cooks car and factory exhaust. It irritates lungs.' },
+      { say: 'Ozone high in the sky shields us from ultraviolet light. At ground level it is smog, made when sunlight acts on exhaust gases. It irritates lungs.' },
       { say: 'That is why smog peaks on hot, sunny afternoons, and why asthma is worse then. Mornings are often cleaner.' },
       { say: 'PM2.5 means particles smaller than 2.5 micrometers, about thirty times narrower than a hair. They go deep in the lungs, and from there into the blood.' },
       { say: 'Wildfire smoke is full of PM2.5. So is exhaust. Long exposure raises the risk of heart and lung disease.' },
@@ -470,7 +471,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is the radon kit placed in the lowest lived-in room with windows closed?',
-          after: 'Testing is cheap and takes minutes to set up. Fixing it, when needed, usually costs less than many other home repairs.',
+          after: 'Testing is cheap and takes minutes to set up. Fixing it, when needed, is a routine job for a certified radon contractor.',
         },
       },
       {
@@ -556,7 +557,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most household trash in the U.S. still ends up in a landfill. Open dumps are illegal in this country. A modern one is an engineered site.' },
+      { say: 'About half of the trash in the U.S. still goes to a landfill. Open dumps are illegal in this country. A modern landfill is an engineered site.' },
       {
         say: 'A sanitary landfill has a liner under it, a system that collects the liquid that drains through, and a daily soil cover.',
         board: {
@@ -605,14 +606,14 @@ export const LESSONS = [
           title: 'Generator categories (per month)',
           lines: [
             'VSQG, very small: 100 kg or less',
-            'SQG, small: more than 100 up to 1,000 kg',
+            'SQG, small: more than 100, under 1,000 kg',
             'LQG, large: 1,000 kg or more',
             'A manifest follows every shipment to a licensed site',
           ],
         },
       },
-      { say: 'RCRA stands for the Resource Conservation and Recovery Act. Its idea: whoever makes the waste is responsible for it until it is safely gone.' },
-      { say: 'A kilogram is about 2.2 pounds, and a 55-gallon drum of solvent can run over 300 kilograms. Even small shops can fill a category quickly.' },
+      { say: 'RCRA is the Resource Conservation and Recovery Act. Its idea: whoever makes the waste is responsible for it until it is safely gone.' },
+      { say: 'A kilogram is about 2.2 pounds, and a full 55-gallon drum of solvent weighs roughly 150 to 300 kilograms. One drum can change a shop’s category.' },
       { say: 'Your home is different. Household waste is exempt from the federal hazardous waste rules. Even so, a cup of old pesticide is not trash.' },
       {
         lab: {
@@ -632,7 +633,7 @@ export const LESSONS = [
               ask: 'A half can of oil-based stain and a bottle of drain cleaner. Where do they go?',
               replies: ['In the trash, wrapped in newspaper', 'Poured out on the lawn', 'A household hazardous waste collection'],
               right: 2,
-              why: 'Oil-based products are ignitable, and drain cleaner is corrosive. Counties hold HHW days or run a drop-off site for exactly this.',
+              why: 'Oil-based stain is ignitable; drain cleaner is corrosive. Keep each in its own container and never mix them. Counties run household hazardous waste (HHW) drop-offs.',
             },
             {
               do: 'Pick up the old power-tool battery',
@@ -643,7 +644,7 @@ export const LESSONS = [
             },
             {
               do: 'Pick up the fluorescent tube',
-              see: 'It contains a little mercury, so it is a "universal waste": a federal category with easier rules for batteries, lamps, thermometers and some pesticides. Many hardware stores take them for recycling.',
+              see: 'It holds a little mercury, so it is a "universal waste": a federal category with easier rules for batteries, lamps and some pesticides. Your county’s drop-off site takes it.',
             },
           ],
           record: 'In your own words: why is it unsafe to mix leftover household chemicals together in one container?',
@@ -653,7 +654,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which generator category?',
-          prompt: 'A shop produces 40 kg of hazardous waste each week. Over a 30-day month, about how much is that, and which category: VSQG (100 kg or less), SQG (up to 1,000 kg) or LQG? Type the category letters.',
+          prompt: 'A shop produces 40 kg of hazardous waste each week. Over a 30-day month, about how much is that, and which category: VSQG (100 kg or less), SQG (over 100, under 1,000 kg) or LQG (1,000 kg or more)? Type the category letters.',
           answer: 'SQG',
           accept: ['small quantity generator', 'small'],
           hints: [
@@ -759,7 +760,7 @@ export const EXAM = [
     why: 'Lithium-ion batteries can ignite when crushed in trucks and plants. They go to battery recycling. The others are ordinary trash or recycling, subject to local rules.',
   },
   {
-    ask: 'A shop makes 600 kg of hazardous waste a month. Under the federal generator categories (VSQG ≤100, SQG ≤1,000, LQG ≥1,000 kg), it is a:',
+    ask: 'A shop makes 600 kg of hazardous waste a month. Under the federal generator categories (VSQG 100 kg or less, SQG over 100 and under 1,000, LQG 1,000 or more), it is a:',
     replies: ['Very small quantity generator', 'Large quantity generator', 'Household generator, exempt from rules', 'Small quantity generator'],
     right: 3,
     why: '600 kg is more than 100 and less than 1,000, which is the small quantity generator range.',

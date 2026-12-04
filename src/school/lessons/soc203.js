@@ -48,7 +48,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A research question is specific and answerable with evidence. “Why is society unfair?” is too big. “Do students who work more earn less?” works.' },
+      { say: 'A research question is specific and answerable. “Why is society unfair?” is too big. “Do students who work more hours get lower grades?” works.' },
       { say: 'A theory explains why. Durkheim’s said that strong social ties protect people from despair. A hypothesis turns a theory into a prediction.' },
       {
         say: 'A hypothesis has three marks.',
@@ -303,7 +303,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'To get a margin of ±2 points you need a square root of 50, so n = 2,500. Every extra bit of precision gets expensive fast.' },
+      { say: 'To get a margin of ±2 points you need √n = 50, so n = 2,500. Every extra bit of precision gets expensive fast.' },
       { say: 'And 95 percent confidence means: repeat the survey many times and about 95 of 100 ranges catch the truth. It is not a promise about this one poll.' },
       {
         solve: {
@@ -592,7 +592,7 @@ export const LESSONS = [
               ask: 'Which line is description, not interpretation?',
               replies: [
                 'The line was frustrated.',
-                'Eleven people stood in line and three of them checked their phones.',
+                'Eleven people stood in line, and a man at the front checked his watch three times.',
                 'Everyone seemed to hate waiting.',
               ],
               right: 1,
@@ -618,7 +618,7 @@ export const LESSONS = [
                 'Low family income',
               ],
               right: 0,
-              why: 'Code what the words show. “Low family income” is an inference about something she did not say. You could follow up with a probe to find out.',
+              why: 'Code what the words show. “Low family income” is an inference about something the student did not say. You could follow up with a probe to find out.',
             },
           ],
           record: 'In your own words: why write interpretation in a separate, labeled place?',
@@ -870,7 +870,7 @@ export const LESSONS = [
           prompt: 'Rewrite “Poll proves most students want later start times” as 3 to 6 sentences of honest findings. Use these facts: 400 random students, 54% in favor, a margin of ±5 points.',
           starter: 'Poll proves most students want later start times.',
           tests: [
-            { name: 'Drops “proves”', lacks: 'prove', flags: 'i' },
+            { name: 'Drops “proves”', lacks: 'proves', flags: 'i' },
             { name: 'Gives the sample size', uses: '400', flags: '' },
             { name: 'Reports the margin of error', uses: '±|margin|plus or minus|points', flags: 'i' },
             { name: 'Says what it cannot show (limit)', uses: 'cannot|can’t|could not|not certain|limit|unsure|does not show|may not|might not|close', flags: 'i' },
@@ -1012,7 +1012,7 @@ export const EXAM = [
     why: '40 ÷ 50 = 0.80, or 80%. Matches divided by the total, times 100.',
   },
   {
-    ask: 'Of 200 renters, 90 are cost-burdened. Of 300 owners, 90 are. By how many percentage points do the shares differ?',
+    ask: 'Of 200 renters, 90 skipped a bill last year. Of 300 owners, 90 did too. By how many percentage points do the shares differ?',
     replies: [
       '15 points',
       '30 points',

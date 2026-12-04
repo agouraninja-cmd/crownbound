@@ -400,7 +400,7 @@ export const LESSONS = [
       { phrase: { text: 'आप चाय लेंगे या कॉफ़ी?', say: 'āp chāy leṅge yā kāfī? · aap chaay lay(n)-geh yaa kaa-fee', means: 'Will you have tea or coffee?' } },
       { speak: { text: 'आइए, बैठिए', say: 'āie, baiṭhie · aa-ee-eh, bai-thi-eh', means: 'Come in, sit down' } },
       {
-        say: 'A guest does not say “yes” at once. The first answer is a polite “no.” The host knows this, and insists. After the second or third time, you accept.',
+        say: 'With extra helpings and sweets, a guest often says “no” first, politely. The host knows this and insists. After two or three rounds, you accept.',
         board: {
           title: 'Refusing, and insisting',
           lines: [
@@ -465,7 +465,7 @@ export const LESSONS = [
       { phrase: { text: 'ईद मुबारक!', say: 'īd mubārak! · eed mu-baa-ruk', means: 'Happy Eid!' } },
       { speak: { text: 'आपको भी!', say: 'āpko bhī! · aap-ko bhee', means: 'To you too!' } },
       { say: 'In many families, a younger person greets an elder first and may touch the elder’s feet as respect. Follow the family’s lead. A smile is never wrong.' },
-      { say: 'Now Aunty is waiting on the swing with a tray of tea and sweets. This is the real exam of this lesson. Remember: for second helpings, refuse once, then accept.' },
+      { say: 'Aunty is waiting on the swing with a tray of tea and sweets. This is the real exam. Remember: for second helpings, refuse once, then accept.' },
       {
         lab: {
           title: 'Tea and sweets on the swing',
@@ -506,7 +506,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'A host offers with आप क्या लेंगे? and insists with तो and ना: थोड़ी चाय तो लीजिए ना. A guest’s first no to extra food (नहीं-नहीं, रहने दीजिए) is polite.',
+      'A host offers with आप क्या लेंगे? and insists with तो and ना: थोड़ी चाय तो लीजिए. A guest’s first no to extra food (नहीं-नहीं, रहने दीजिए) is polite.',
       'Praise the food (बहुत स्वादिष्ट, मज़ा आ गया) and say you are full kindly: सच में, पेट भर गया है.',
       'Festival greetings: दिवाली की शुभकामनाएँ, होली की शुभकामनाएँ, ईद मुबारक, जन्मदिन मुबारक. The reply is आपको भी.',
       'Customs vary by family. Check what others do, and a polite smile and a kind word are never wrong.',
@@ -589,7 +589,7 @@ export const LESSONS = [
         },
       },
       { say: 'English nouns get a Hindi gender by habit. फ़ोन and टिकट are masculine: फ़ोन आया. बस and ट्रेन are feminine: ट्रेन आई. If unsure, copy what you hear.' },
-      { say: 'English verbs come in with करना or होना: फ़ोन करना, ऑर्डर करना, लेट होना, बोर हो जाना. The English word is a noun or adjective, and Hindi does the verb work.' },
+      { say: 'English verbs come in with करना or होना: फ़ोन करना, ऑर्डर करना, लेट होना. The English word is a noun or adjective; Hindi does the verb work.' },
       { phrase: { text: 'ट्रेन दस मिनट लेट है', say: 'ṭren das miniṭ leṭ hai · train dus mi-nit let hai', means: 'The train is ten minutes late' } },
       { phrase: { text: 'मैंने तुम्हें फ़ोन किया था', say: 'maiṅne tumheṅ fon kiyā thā · mai(n)-nay toom-heh(n) fon ki-yaa taa', means: 'I phoned you' } },
       { speak: { text: 'ट्रेन दस मिनट लेट है', say: 'ṭren das miniṭ leṭ hai · train dus mi-nit let hai', means: 'The train is ten minutes late' } },

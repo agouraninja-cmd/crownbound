@@ -88,7 +88,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Nearly everyone has it. Change blindness is its cousin: a big change goes unseen if it happens during a blink or a film cut.' },
+      { say: 'Nobody is immune to it. Change blindness is its cousin: a big change goes unseen if it happens during a blink or a film cut.' },
       { say: 'That matters. Drivers can look straight at a cyclist and not see them if attention is elsewhere. Looking is not the same as seeing.' },
       {
         say: 'So can you do two things at once? Mostly you cannot. What feels like doing both is switching, and each switch costs time and accuracy.',
@@ -170,8 +170,8 @@ export const LESSONS = [
           lines: [
             'Bottom-up: starts from the senses (edges, tones)',
             'Top-down: starts from knowledge and expectation',
-            'Between A and C it reads as "B"',
-            'Between 12 and 14 it reads as "13"',
+            'The same shape reads as "B" between A and C,',
+            'and as "13" between 12 and 14',
             'Context decides what you see',
           ],
         },
@@ -252,7 +252,7 @@ export const LESSONS = [
             'Visuospatial sketchpad: images and layout',
             'Central executive: directs attention among them',
             'Episodic buffer: ties it together with long-term memory',
-            'Capacity: about four chunks, for a few seconds',
+            'Capacity: about four chunks, held only briefly',
           ],
         },
       },
@@ -395,7 +395,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Working memory is a small workbench holding about four chunks for a few seconds. Chunking packs more meaning into each slot.',
+      'Working memory is a small workbench holding about four chunks, briefly. Chunking packs more meaning into each slot.',
       'Deeper, meaning-based encoding gives stronger memories, and recall is best when cues at recall match cues at study.',
       'Forgetting comes from decay, interference and missing cues. The loss is steepest early, which is why spaced review works.',
       'Memory is reconstructed, so false memories happen. Confidence is not accuracy.',
@@ -471,7 +471,7 @@ export const LESSONS = [
           ask: 'The word "unbreakable" has how many morphemes?',
           replies: ['One', 'Two', 'Four', 'Three'],
           right: 3,
-          why: 'Un- (not), break (the root) and -able (can be): three smallest units of meaning. Morphemes are about meaning; syllables, which here are also three, are about sound.',
+          why: 'Un- (not), break (the root) and -able (can be): three smallest units of meaning. Morphemes are about meaning; syllables (un-break-a-ble, four here) are about sound.',
         },
       },
       { say: 'Next, reasoning. Deduction goes from rules to a certain conclusion. All birds have feathers, a robin is a bird, so a robin has feathers.' },
@@ -497,7 +497,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch what Dana picks',
-              see: 'Dana turns E and 4, the most common choice. Under 4 she finds a vowel and says, "See? It works." Under E, an even number. She thinks the rule is confirmed, but she never tested it.',
+              see: 'Dana turns E and 4, the most common choice. Under 4 she finds a vowel and says, "See? It works." Under E, an even number. She thinks the rule is confirmed, but she never checked the 7.',
             },
             {
               do: 'Try the same logic with a drinking rule',
@@ -562,7 +562,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'One store says "Save $5 on a $50 item." Another says "Avoid a $5 surcharge on a $50 item." Same price. Why might the second feel worse?',
+          ask: 'Store A lists $50 and takes $5 off for cash. Store B lists $45 and adds $5 for cards. Prices are identical. Why might B feel worse?',
           replies: [
             'The surcharge is larger in dollars',
             'It is framed as a loss, and losses weigh more than equal gains',
@@ -577,7 +577,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write an example of a decision you made recently where the way it was framed, as a loss or a gain, may have changed your choice.',
-          example: 'I kept a gym membership because quitting felt like "losing" the money I had paid, though the fee was gone either way.',
+          example: 'I shrugged at a "cash discount" on one site but grumbled at a "card fee" on another, though the totals were the same.',
         },
       },
     ],
@@ -668,7 +668,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most people guess 90 percent. The truth is about 9. The condition is rare, so false alarms from the many healthy outnumber real cases.' },
+      { say: 'Many people guess about 90 percent. The truth is about 9. The condition is rare, so false alarms from the many healthy outnumber real cases.' },
       {
         solve: {
           title: 'A positive result, by counts',
@@ -724,7 +724,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'These work because they call in System 2 just when System 1 is likely to err. A written prediction beats hindsight with your own handwriting.' },
+      { say: 'These work because they call in System 2 just when System 1 is likely to err. A written prediction cannot be quietly rewritten by hindsight.' },
       {
         code: {
           title: 'Design a study of a thinking task',

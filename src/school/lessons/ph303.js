@@ -48,7 +48,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Committees do the real work. Health bills usually go to a committee on health or on energy and commerce. Most bills die there, quietly.' },
+      { say: 'Committees do the real work. Health bills often go to House Energy and Commerce or the Senate HELP Committee. Most bills die there, quietly.' },
       { say: 'A bill that passes the House and the Senate in the same words goes to the President. Signed, it is a law. Vetoed, it can still pass.' },
       {
         say: 'To override a veto, each chamber must vote again, and each needs two-thirds. That is a high bar, so overrides are rare.',
@@ -84,7 +84,7 @@ export const LESSONS = [
             'Authorization: creates the program, sets its rules',
             'Appropriation: pays for it, usually one year at a time',
             'A program can be authorized and starved of money',
-            'Some programs, like Medicare, are funded by their own law',
+            'Some, like Medicare, are paid automatically under their own law',
           ],
         },
       },
@@ -236,13 +236,13 @@ export const LESSONS = [
       },
       { say: '"Police power" does not mean police officers. It is the old legal name for a state’s power to protect the health and safety of its people.' },
       { say: 'The best-known court case is Jacobson v. Massachusetts, 1905. A city required smallpox vaccination, and a man named Henning Jacobson refused.' },
-      { say: 'The Supreme Court upheld the rule. The fine was five dollars. The Court said a community may protect itself, within reason, in an epidemic.' },
+      { say: 'The Supreme Court upheld the rule and its five-dollar fine. A community may protect itself in an epidemic, the Court said, but not arbitrarily.' },
       {
         say: 'Two words get confused all the time. Isolation is for people who are sick. Quarantine is for people who were exposed and may become sick.',
         board: {
           title: 'Isolation vs. quarantine',
           lines: [
-            'ISOLATION: separates people who ARE sick (confirmed or likely)',
+            'ISOLATION: separates people who are sick or infectious',
             'QUARANTINE: separates people who were EXPOSED, but are not sick',
             'Quarantine lasts as long as the incubation period',
             'Both end when the person is no longer a risk',
@@ -262,9 +262,9 @@ export const LESSONS = [
           why: 'The sick one is isolated. The well-but-exposed one is quarantined, because he might be incubating it. Mixing the words up is the most common mistake.',
         },
       },
-      { say: 'The law does not say "do whatever you like." Courts and public health ethics set the limits. Think of five tests.' },
+      { say: 'The law does not say "do whatever you like." Courts and public health ethics set limits. Here is a handy way to remember them.' },
       {
-        say: 'A public health order should meet five tests. If it fails one, a court may strike it down, and it will also lose the community’s trust.',
+        say: 'A fair public health order meets five tests. One that fails them may be struck down by a court, and it will lose the community’s trust.',
         board: {
           title: 'Five tests of a fair order',
           lines: [
@@ -307,10 +307,10 @@ export const LESSONS = [
             },
             {
               do: 'Place the order on the five-test card',
-              ask: 'Which test is the department meeting by treating pin 3 differently from pin 2?',
-              replies: ['Least restrictive: a lighter step for lower risk', 'Treated alike: everyone gets quarantined', 'Necessary: all exposed people are equally at risk'],
+              ask: 'The department only watches pin 3 for symptoms and does not quarantine her. Which test does that step meet?',
+              replies: ['Least restrictive: a lighter step is enough for lower risk', 'Fair process: she gets a hearing first', 'Effective: it does nothing to stop spread'],
               right: 0,
-              why: 'Immune people are at much lower risk, so a heavy order on them would not be necessary. Matching the measure to the real risk is what "least restrictive" asks for.',
+              why: 'Her two doses make her very unlikely to spread measles, so watching her is enough. Matching the measure to the real risk is what "least restrictive" asks for.',
             },
           ],
           record: 'In your own words: why is it fair to treat the unvaccinated classmates and the vaccinated one differently?',
@@ -319,7 +319,7 @@ export const LESSONS = [
       },
       { say: 'Now mandates: a rule that you must do something, such as be vaccinated to enter school. Nearly every state has a school entry vaccine law.' },
       { say: 'States differ on exemptions. All allow medical ones. Many also allow religious ones, and some allow personal belief. Check your own state.' },
-      { say: 'Typhoid Mary, Mary Mallon, was a cook who carried typhoid without symptoms. New York isolated her for years. Her case still divides ethicists.' },
+      { say: 'Mary Mallon, “Typhoid Mary,” was a cook who carried typhoid without symptoms. New York isolated her for years. Ethicists still argue about it.' },
       {
         check: {
           ask: 'A state wants to lock down a whole city for a mild illness that spreads slowly. Which of the five tests does that most clearly fail?',
@@ -348,8 +348,8 @@ export const LESSONS = [
       {
         explain: {
           ask: 'Explain to a friend why a state can quarantine someone, and what stops the state from doing it to anyone, anytime.',
-          look: ['police power', 'necessary', 'least restrictive', 'due process', 'exposed'],
-          model: 'States have police power to protect public health, so they can quarantine exposed people to stop spread. Limits keep it fair: the order must be necessary, effective, the least restrictive way, with notice and a chance to appeal, and applied without unfair bias.',
+          look: ['police power', 'necessary', 'least restrictive', 'fair process', 'exposed'],
+          model: 'States have police power to protect public health, so they can quarantine exposed people to stop spread. Limits keep it fair: the order must be necessary, effective, the least restrictive way, with fair process (notice and a chance to appeal), and applied without unfair bias.',
         },
       },
       { pause: PAUSE },
@@ -363,7 +363,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'police power', means: 'a state’s power to protect the health, safety and welfare of its people' },
-      { term: 'isolation', means: 'keeping people who are sick away from others' },
+      { term: 'isolation', means: 'keeping people who are sick or infectious away from others' },
       { term: 'quarantine', means: 'keeping people who were exposed, but not yet sick, away from others' },
       { term: 'incubation period', means: 'the time between exposure to an infection and the first symptoms' },
       { term: 'mandate', means: 'a legal requirement to do something, such as get a vaccine to enter school' },
@@ -441,7 +441,7 @@ export const LESSONS = [
           lines: [
             'Investigate cases and contact the people exposed',
             'Inspect restaurants, pools, septic systems',
-            'Run WIC, vaccine clinics, home visits',
+            'Run WIC (food aid), vaccine clinics, home visits',
             'Know the community: the schools, the clinics, the trust',
           ],
         },
@@ -624,7 +624,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Cost has a second side: the cost of doing nothing. An unvaccinated outbreak has a price too: hospital days, lost work, a closed school.' },
+      { say: 'Cost has a second side: the cost of doing nothing. An outbreak has a price too: hospital days, lost work, a closed school.' },
       {
         solve: {
           title: 'Cost per case prevented',
@@ -687,15 +687,15 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Every school gets the same $5,000 for nurses. Schools with many students lacking regular doctors still cannot hire one. Best description?',
+          ask: 'Every school in a district gets the same nursing grant. Schools whose students rarely see a doctor still cannot meet their needs. Best description?',
           replies: [
             'It is equal and therefore fair',
             'It is equal, but not equitable, because need differs',
-            'It is inequitable because schools got the same',
-            'It failed because $5,000 is too small',
+            'It is equitable, but not equal',
+            'It is neither equal nor equitable',
           ],
           right: 1,
-          why: 'The same sum is equal. But some schools need much more to reach the same result, so an equitable plan would direct more to them. Equal is not the same as fair.',
+          why: 'The same grant is equal. But some schools need much more to reach the same result, so an equitable plan would direct more to them. Equal is not the same as fair.',
         },
       },
       { say: 'Put it together. Good analysis names the policy’s purpose, scores access, cost and equity with real numbers, and says what it would change.' },
@@ -723,7 +723,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Score one real policy on access, cost and equity',
-      how: 'Pick a program near you, such as school lunches, a bus pass, a free clinic or SNAP. On a page write three headings: access (the four doors), cost (any number you can find) and equity (who might be left out). Two sentences under each, and one change you would make.',
+      how: 'Pick a program near you, such as school lunches, a bus pass, a free clinic or SNAP (food assistance). On a page write three headings: access (the four doors), cost (any number you can find) and equity (who might be left out). Two sentences under each, and one change you would make.',
     },
   },
 ];

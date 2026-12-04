@@ -41,8 +41,8 @@ export const LESSONS = [
         board: {
           title: 'Two kinds of heart failure',
           lines: [
-            'Ejection fraction (EF): % of blood pumped out per beat',
-            'Normal EF is about 50–70%',
+            'EF: % of blood pumped out per beat. Normal is about 50–70%',
+            'In between, 41–49%: mildly reduced',
             'HFrEF: reduced EF, 40% or less: a weak squeeze',
             'HFpEF: preserved EF, 50% or more: a stiff, poorly filling heart',
             'Both kinds can cause the same symptoms',
@@ -186,7 +186,7 @@ export const LESSONS = [
       { say: 'Weight, lungs, legs, potassium. If you watch those four, heart failure patients do well with you.' },
     ],
     recap: [
-      'Heart failure means the heart cannot pump enough. EF below 40% is HFrEF; 50% or above is HFpEF.',
+      'Heart failure means the heart cannot pump enough. EF of 40% or less is HFrEF; 50% or more is HFpEF.',
       'Left-sided failure: lungs, crackles, orthopnea. Right-sided: swollen legs and belly, bulging neck veins.',
       'Daily weights catch fluid early: report 2–3 lb in a day or 5 lb in a week. One kilogram is about one liter.',
       'Furosemide lowers potassium: check it first and call about a low value. Dose = ordered amount ÷ concentration.',
@@ -314,7 +314,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. The oxygen devices and a flowmeter are laid out. We will set up a COPD patient the right way.',
           steps: [
-            { do: 'Check the order and the patient’s SpO₂', see: 'The order: nasal cannula at 2 L/min, adjust to keep SpO₂ 88–92%. On room air his SpO₂ is 84%.' },
+            { do: 'Check the order and the patient’s SpO₂', see: 'The order: nasal cannula at 2 L/min to keep SpO₂ 88–92%, and call before changing the flow. On room air his SpO₂ is 84%.' },
             {
               do: 'Connect the cannula and set the flow',
               ask: 'What flow do you set to start?',
@@ -365,7 +365,7 @@ export const LESSONS = [
       { say: 'Recognize it, support the breathing, titrate the oxygen to the target, keep it safe. That is respiratory care in a sentence.' },
     ],
     recap: [
-      'COPD is chronic bronchitis plus emphysema. Look for barrel chest, pursed lips, tripod position and chronic cough.',
+      'COPD includes chronic bronchitis and emphysema. Look for barrel chest, pursed lips, tripod position and chronic cough.',
       'Teach pursed-lip breathing: in for 2 counts through the nose, out for 4 through pursed lips.',
       'Oxygen needs an order. In COPD the usual SpO₂ goal is 88–92%, but never withhold it from a struggling patient.',
       'Keep oxygen safe: no flames, secured cylinders, skin checks. Rinse the mouth after an inhaled steroid.',
@@ -487,7 +487,7 @@ export const LESSONS = [
           after: 'Reading a scale is the easy part. The real skill is the check before you give it.',
         },
       },
-      { say: 'Teaching: check the feet daily with a mirror, never walk barefoot, and test water with the hand. Nerve damage can hide a wound a patient cannot feel.' },
+      { say: 'Teach foot care: look daily with a mirror, never go barefoot, test bath water with an elbow. Nerve damage can hide a wound he cannot feel.' },
       {
         check: {
           ask: 'A diabetic patient says he never looks at his feet because he cannot feel them anyway. What do you teach?',

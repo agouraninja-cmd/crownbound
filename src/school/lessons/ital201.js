@@ -150,8 +150,8 @@ export const LESSONS = [
           after: 'You just told your first story in the past. It is only three words, but it is how every story begins.',
         },
       },
-      { translate: { ask: 'Write in Italian: Yesterday I ate pizza.', accept: ['ieri ho mangiato la pizza', 'ho mangiato la pizza ieri', 'ieri ho mangiato pizza', 'ho mangiato pizza ieri'], hint: 'ieri + ho + mangiato' } },
-      { translate: { ask: 'Write in Italian: I did not see the film.', accept: ['non ho visto il film', 'non ho visto un film'], hint: 'Non goes before ho. Vedere gives visto.' } },
+      { translate: { ask: 'Write in Italian: Yesterday I ate pizza.', accept: ['ieri ho mangiato la pizza', 'ho mangiato la pizza ieri', 'ieri ho mangiato pizza', 'ho mangiato pizza ieri', 'ieri ho mangiato una pizza', 'ho mangiato una pizza ieri', 'ieri io ho mangiato la pizza', 'io ieri ho mangiato la pizza'], hint: 'ieri + ho + mangiato' } },
+      { translate: { ask: 'Write in Italian: I did not see the film.', accept: ['non ho visto il film', 'non ho visto un film', 'io non ho visto il film'], hint: 'Non goes before ho. Vedere gives visto.' } },
       {
         listen: {
           text: 'Stamattina ho preso un cappuccino e un cornetto.',
@@ -351,7 +351,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'Explain how you choose between avere and essere in the passato prossimo, and what changes with essere.',
-          look: ['avere', 'essere', 'agrees'],
+          look: ['avere', 'essere', 'agree'],
           model: 'Verbs of going, coming and changing, and reflexives, take essere. Most other verbs take avere. With essere the participle agrees with the subject; with avere it does not.',
         },
       },
@@ -496,10 +496,10 @@ export const LESSONS = [
             },
             {
               do: 'Say how they were',
-              ask: '“Noi ___ felici.” (essere)',
+              ask: '“Da bambine noi ___ felici.” (essere)',
               replies: ['eravamo', 'siamo stati', 'erano'],
               right: 0,
-              why: 'Describing how things were is the imperfetto, and essere is irregular: noi eravamo. Erano is they.',
+              why: 'Describing how things were back then is the imperfetto, and essere is irregular: noi eravamo. Erano is they.',
             },
             { do: 'Hear her sigh', see: 'Fiammetta smiles: “Che tempi! Eravamo piccoli e non avevamo problemi.” (What times! We were small and we had no problems.)' },
           ],
@@ -507,7 +507,7 @@ export const LESSONS = [
           after: 'The imperfetto is the tense of memory. Say it softly, and it already sounds like a story.',
         },
       },
-      { translate: { ask: 'Write in Italian: My grandmother always cooked.', accept: ['mia nonna cucinava sempre', 'la nonna cucinava sempre', 'mia nonna cucinava sempre'], hint: 'Cucinare → cucinava.' } },
+      { translate: { ask: 'Write in Italian: My grandmother always cooked.', accept: ['mia nonna cucinava sempre', 'la nonna cucinava sempre', 'la mia nonna cucinava sempre', 'sempre mia nonna cucinava'], hint: 'Cucinare → cucinava.' } },
       { translate: { ask: 'Write in Italian: It was raining and it was cold.', accept: ['pioveva e faceva freddo'], hint: 'Piovere → pioveva. Fare → faceva.' } },
       {
         listen: {
@@ -630,7 +630,7 @@ export const LESSONS = [
           ],
         },
       },
-      { speak: { text: 'Mentre mangiavo, ha squillato il telefono.', say: 'MEHN-treh mahn-jah-VOH ah skweel-LAH-toh eel teh-LEH-foh-noh', means: 'While I was eating, the phone rang.' } },
+      { speak: { text: 'Mentre mangiavo, ha squillato il telefono.', say: 'MEHN-treh mahn-JAH-voh ah skweel-LAH-toh eel teh-LEH-foh-noh', means: 'While I was eating, the phone rang.' } },
       { speak: { text: 'Ho visto Marco e abbiamo parlato.', say: 'OH VEE-stoh MAHR-koh eh ahb-BYAH-moh pahr-LAH-toh', means: 'I saw Marco and we talked.' } },
       { say: 'C’era and c’erano, there was and there were, are the stage-setters. Al bar c’era molta gente: no one needs to say when it started.' },
       { say: 'A useful bridge: all’improvviso, suddenly, un giorno, one day, and alla fine, in the end. They usually come right before a passato prossimo.' },
@@ -663,10 +663,10 @@ export const LESSONS = [
             { do: 'Hear the beginning', see: 'Tullio reads: “Ieri in piazza c’era molta gente. Il sindaco parlava, il sole splendeva.” Both are the stage, so both are imperfetto.' },
             {
               do: 'Choose the verb',
-              ask: '“Mentre il sindaco ___, è cominciata la pioggia.” (parlare)',
+              ask: '“Mentre il sindaco ___, è arrivato un temporale.” (parlare)',
               replies: ['ha parlato', 'parlava', 'è parlato'],
               right: 1,
-              why: 'The mayor’s speech was in progress when something cut in, so the imperfetto: parlava. Then è cominciata, the sudden event.',
+              why: 'The mayor’s speech was in progress when something cut in, so the imperfetto: parlava. Then è arrivato un temporale, the sudden event.',
             },
             {
               do: 'Choose again',
@@ -689,8 +689,8 @@ export const LESSONS = [
         },
       },
       { say: 'If a story sounds flat, you probably used one tense only. Good storytellers swap between the stage and the action every few words.' },
-      { translate: { ask: 'Write in Italian: Yesterday it was raining, so I stayed home. (a man)', accept: ['ieri pioveva quindi sono rimasto a casa', 'ieri pioveva e sono rimasto a casa', 'ieri pioveva, così sono rimasto a casa', 'ieri pioveva perciò sono rimasto a casa', 'ieri pioveva allora sono rimasto a casa', 'ieri pioveva quindi sono restato a casa'], hint: 'Rimanere takes essere: sono rimasto.' } },
-      { translate: { ask: 'Write in Italian: While I was eating, Marco called. (use telefonare)', accept: ['mentre mangiavo marco ha telefonato', 'mentre mangiavo ha telefonato marco', 'mentre mangiavo marco mi ha telefonato', 'mentre mangiavo mi ha telefonato marco'], hint: 'Mangiavo is the stage. Telefonare takes avere.' } },
+      { translate: { ask: 'Write in Italian: Yesterday it was raining, so I stayed home. (a man)', accept: ['ieri pioveva quindi sono rimasto a casa', 'ieri pioveva e sono rimasto a casa', 'ieri pioveva, così sono rimasto a casa', 'ieri pioveva perciò sono rimasto a casa', 'ieri pioveva allora sono rimasto a casa', 'ieri pioveva quindi sono restato a casa', 'ieri pioveva quindi sono rimasto in casa', 'ieri pioveva e così sono rimasto a casa', 'ieri pioveva per questo sono rimasto a casa', 'siccome ieri pioveva sono rimasto a casa', 'ieri siccome pioveva sono rimasto a casa'], hint: 'Rimanere takes essere: sono rimasto.' } },
+      { translate: { ask: 'Write in Italian: While I was eating, Marco called. (use telefonare)', accept: ['mentre mangiavo marco ha telefonato', 'mentre mangiavo ha telefonato marco', 'mentre mangiavo marco mi ha telefonato', 'mentre mangiavo mi ha telefonato marco', 'mentre io mangiavo marco ha telefonato', 'marco ha telefonato mentre mangiavo', 'marco mi ha telefonato mentre mangiavo', 'ha telefonato marco mentre mangiavo'], hint: 'Mangiavo is the stage. Telefonare takes avere.' } },
       {
         listen: {
           text: 'Erano le sette e pioveva, quando è arrivato Luca.',

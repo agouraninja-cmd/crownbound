@@ -49,7 +49,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The thing you want can take を or が. ラーメンを たべたいです and ラーメンが たべたいです are both right. が is a little more common.' },
+      { say: 'The thing you want can take を or が. ラーメンを たべたいです and ラーメンが たべたいです are both right. Both are common.' },
       { phrase: { text: 'ラーメンが たべたいです', say: 'rāmen ga tabetai desu · rah-men gah tah-beh-tye dess', means: 'I want to eat ramen' } },
       { speak: { text: 'にほんに いきたいです', say: 'Nihon ni ikitai desu · nee-hohn nee ee-kee-tye dess', means: 'I want to go to Japan' } },
       {
@@ -100,7 +100,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'ましょう is “let’s”. You use it to propose something you expect to happen. Add か to ask “shall we?”, and use it to settle the details.',
+        say: 'ましょう is “let’s”. You use it to propose something to do together. Add か to ask “shall we?”, and use it to settle the details.',
         board: {
           title: 'ましょう and ましょうか',
           lines: [
@@ -239,13 +239,13 @@ export const LESSONS = [
       { phrase: { text: 'おいしいと おもいます', say: 'oishii to omoimasu · oy-shee toh oh-moy-mahss', means: 'I think it is delicious' } },
       { speak: { text: 'あした あめが ふると おもいます', say: 'ashita ame ga furu to omoimasu · ah-shee-tah ah-meh gah foo-roo toh oh-moy-mahss', means: 'I think it will rain tomorrow' } },
       { say: 'Why と? It works like a quote mark. What comes before it is the thought, and おもいます says who is thinking it: you.' },
-      { say: 'Watch the だ. After a noun, you keep it: にちようびだと おもいます, never にちようびと おもいます. The だ drops out of sight only in other places.' },
+      { say: 'Watch the だ. After a noun or a na-adjective, keep it: にちようびだと おもいます. It is the safe form. Before ので it becomes な, as you saw.' },
       {
         check: {
           ask: 'Which says “I think tomorrow is Sunday”?',
-          replies: ['あしたは にちようびと おもいます', 'あしたは にちようびだと おもいます', 'あしたは にちようびですと おもいます'],
+          replies: ['あしたは にちようびに おもいます', 'あしたは にちようびだと おもいます', 'あしたは にちようびですと おもいます'],
           right: 1,
-          why: 'A noun needs the plain だ before と: にちようびだと おもいます. です belongs to polite endings, not inside a と clause.',
+          why: 'A noun takes the plain だ before と: にちようびだと おもいます. In everyday speech, です does not go inside a と clause.',
         },
       },
       {
@@ -268,7 +268,7 @@ export const LESSONS = [
           ask: 'Which says “I think the movie was interesting”?',
           replies: ['えいがは おもしろかったと おもいます', 'えいがは おもしろいでしたと おもいます', 'えいがは おもしろかったですと おもいます'],
           right: 0,
-          why: 'The plain past おもしろかった goes before と. The polite endings でした and です do not go there.',
+          why: 'The plain past おもしろかった goes before と. In everyday speech, the polite endings でした and です do not go there.',
         },
       },
       {
@@ -414,7 +414,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'なつは ふゆより あついです', say: 'natsu wa fuyu yori atsui desu · nah-tsoo wah foo-yoo yoh-ree ah-tsoo-ee dess', means: 'Summer is hotter than winter' } },
-      { speak: { text: 'この まんがの ほうが おもしろいです', say: 'kono manga no hō ga omoshiroi desu · koh-noh mahn-gah noh hoh gah oh-moh-shee-roh-ee dess', means: 'This comic is more interesting' } },
+      { speak: { text: 'でんしゃは バスより はやいです', say: 'densha wa basu yori hayai desu · den-shah wah bah-soo yoh-ree hah-yah-ee dess', means: 'Trains are faster than buses' } },
       {
         check: {
           ask: 'Which means “Summer is hotter than winter”?',
@@ -435,8 +435,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say it both ways: ふゆより なつの ほうが すきです. Careful: より goes right after the thing you reject, and の ほうが after the thing you pick.' },
-      { say: 'ほう means “side”, so なつの ほうが is “the summer side”: the one on summer’s side. You can say the same thing both ways: ふゆより なつの ほうが すきです.' },
+      { say: 'You can name both things in one sentence: ふゆより なつの ほうが すきです. Careful: より goes right after the thing you reject, and の ほうが after the thing you pick.' },
+      { say: 'ほう means “side”, so なつの ほうが is “the summer side”: the one on summer’s side. That is the one you pick.' },
       { phrase: { text: 'なつと ふゆと どちらが すきですか', say: 'natsu to fuyu to dochira ga suki desu ka · nah-tsoo toh foo-yoo toh doh-chee-rah gah skee dess kah', means: 'Which do you like better, summer or winter?' } },
       { speak: { text: 'ふゆより なつの ほうが すきです', say: 'fuyu yori natsu no hō ga suki desu · foo-yoo yoh-ree nah-tsoo noh hoh gah skee dess', means: 'I like summer better than winter' } },
       {
@@ -462,7 +462,7 @@ export const LESSONS = [
       { say: 'Pick the question word to fit: なに for things, どれ for one of a set you can see, だれ for people, どこ for places. いちばん comes before the adjective.' },
       { phrase: { text: 'りんごが いちばん すきです', say: 'ringo ga ichiban suki desu · reen-goh gah ee-chee-bahn skee dess', means: 'I like apples the best' } },
       { speak: { text: 'どれが いちばん やすいですか', say: 'dore ga ichiban yasui desu ka · doh-reh gah ee-chee-bahn yah-soo-ee dess kah', means: 'Which one is the cheapest?' } },
-      { say: 'Friends often say どっち for どちら: ラーメンと すしと どっち？ And when the choice is in front of you, skip the first thing: こっちの ほうが やすいです.' },
+      { say: 'Friends often say どっち for どちら: ラーメンと すしと どっち？ And こっち is “this one”: こっちの ほうが やすいです.' },
       { phrase: { text: 'ふゆの ほうが さむいです', say: 'fuyu no hō ga samui desu · foo-yoo noh hoh gah sah-moo-ee dess', means: 'Winter is colder' } },
       { say: 'And you can add last lesson’s と おもいます to make it gentle: ラーメンの ほうが おいしいと おもいます. A comparison, a feeling, and a soft ending.' },
       {
@@ -516,7 +516,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Japanese (romaji is fine): Summer is hotter than winter', accept: ['なつは ふゆより あついです', 'natsu wa fuyu yori atsui desu'], hint: 'natsu wa … yori …' } },
-      { translate: { ask: 'Write in Japanese (romaji is fine): I like summer better', accept: ['なつの ほうが すきです', 'ふゆより なつの ほうが すきです', 'natsu no hō ga suki desu', 'natsu no hou ga suki desu', 'fuyu yori natsu no hō ga suki desu'], hint: 'natsu no … ga suki desu' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): I like summer better', accept: ['なつの ほうが すきです', 'ふゆより なつの ほうが すきです', 'natsu no hō ga suki desu', 'natsu no hou ga suki desu', 'fuyu yori natsu no hō ga suki desu', 'fuyu yori natsu no hou ga suki desu'], hint: 'natsu no … ga suki desu' } },
       {
         listen: {
           text: 'りんごが いちばん すきです',
@@ -584,6 +584,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'First, three time words for plans: らいしゅう is next week, らいげつ is next month, and こんど is next time. They go at the start of the sentence.' },
       {
         say: 'To say what you intend, put the plain present before つもりです. For “I intend not to”, put the plain negative ない before it.',
         board: {
@@ -603,7 +604,7 @@ export const LESSONS = [
           ask: 'How do you say “I do not intend to go”?',
           replies: ['いきない つもりです', 'いかない つもりです', 'いかなかった つもりです'],
           right: 1,
-          why: 'The plain negative of いく is いかない, so いかない つもりです. The last option is past: “I did not intend to go”.',
+          why: 'The plain negative of いく is いかない, so いかない つもりです. The last option is past, which changes the meaning.',
         },
       },
       {
@@ -649,7 +650,6 @@ export const LESSONS = [
       { phrase: { text: 'あめが ふらなかったら、いきます', say: 'ame ga furanakattara, ikimasu · ah-meh gah foo-rah-nah-kaht-tah-rah, ee-kee-mahss', means: 'If it does not rain, I will go' } },
       { say: 'For events you are sure will happen, たら means “when”. うちに かえったら、でんわします, “When I get home, I will call”. Same form, same shape.' },
       { say: 'Plans and ifs fit together: あめが ふったら、うちに いる つもりです, “If it rains, I intend to stay home”. A plan, with an if.' },
-      { say: 'Time words help a plan: らいしゅう is next week, らいげつ is next month, and こんど is next time. Use them at the start of the sentence.' },
       {
         lab: {
           title: 'Weekend plans at the tea table',
@@ -708,7 +708,7 @@ export const LESSONS = [
           example: 'あした べんきょうする つもりです。 どようびに ともだちに あう よていです。 あめが ふったら、うちに います。',
         },
       },
-      { say: 'One last look at the form. たら is the plain past plus ら. Learn the plain past well, and every “if” in the language opens up.' },
+      { say: 'One last look at the form. たら is the plain past plus ら. Learn the plain past well, and the most useful “if” in Japanese opens up.' },
       { say: 'That is the end of the class. You can tell stories, give opinions, compare and plan. That is the shape of an ordinary conversation.' },
     ],
     recap: [
@@ -769,7 +769,7 @@ export const EXAM = [
   },
   {
     ask: 'Which means “I think tomorrow is Sunday”?',
-    replies: ['あしたは にちようびと おもいます', 'あしたは にちようびですと おもいます', 'あしたは にちようびだと おもいます', 'あしたは にちようびの おもいます'],
+    replies: ['あしたは にちようびに おもいます', 'あしたは にちようびですと おもいます', 'あしたは にちようびだと おもいます', 'あしたは にちようびの おもいます'],
     right: 2,
     why: 'A noun needs the plain だ before と: にちようびだと おもいます.',
   },

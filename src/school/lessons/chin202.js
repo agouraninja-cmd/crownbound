@@ -50,6 +50,7 @@ export const LESSONS = [
       },
       { phrase: { text: '我觉得这个茶很好喝。', say: 'Wǒ juéde zhège chá hěn hǎohē. · woh jweh-duh juh-guh chah hun how-huh', means: 'I think this tea is delicious.' } },
       { say: 'An opinion need not be big. 我觉得很好 is a full one. Practice on small things: the food, the weather, a show. Chinese friends do the same.' },
+      { say: 'Opinions often go with 喜欢, xǐhuan, to like. 我喜欢这个茶: I like this tea. You will use it all through this class.' },
       {
         say: 'To ask someone’s opinion: 你觉得呢？ What do you think? Or 你觉得怎么样？ How do you find it? 怎么样, zěnmeyàng, asks “how is it?”',
         board: {
@@ -65,7 +66,7 @@ export const LESSONS = [
       { phrase: { text: '你觉得怎么样？', say: 'Nǐ juéde zěnmeyàng? · nee jweh-duh dzun-muh-yahng', means: 'How do you find it?' } },
       { say: 'To agree: 对, duì, right, or 我同意, wǒ tóngyì, I agree. To disagree: 我不同意. Say it with a smile and a reason, and it sounds polite.' },
       { phrase: { text: '我同意。', say: 'Wǒ tóngyì. · woh tohng-ee', means: 'I agree.' } },
-      { say: 'To say you think something is NOT so, Chinese moves the 不 inside: 我觉得不好吃, I think it is not tasty. 我不觉得好吃 is also said, and a little softer.' },
+      { say: 'To say you think something is NOT so, Chinese moves the 不 inside: 我觉得不好吃, I think it is not tasty. 我不觉得好吃 is also said.' },
       {
         check: {
           ask: 'A friend says the tea is great. You agree. What do you say?',
@@ -159,13 +160,14 @@ export const LESSONS = [
     ],
     recap: [
       '我觉得 + a whole sentence gives an opinion. Ask with 你觉得呢？ or 你觉得怎么样？',
-      '我同意 means I agree; 我不同意, I disagree. 我觉得不好 is the common way to say “I think it is not good”.',
+      '我同意 means I agree; 我不同意, I disagree. 我觉得不好 is a common way to say “I think it is not good”.',
       '因为 … 所以 … is reason and result: 因为太贵，所以我没买. Use both words.',
       '虽然 … 但是 … is “although … but …”: 虽然很贵，但是很好吃. Use both words.',
     ],
     words: [
       { term: '觉得 (juéde)', means: 'to think, to feel (that)', say: 'jweh-duh' },
       { term: '怎么样 (zěnmeyàng)', means: 'how is it?', say: 'dzun-muh-yahng' },
+      { term: '喜欢 (xǐhuan)', means: 'to like', say: 'shee-hwahn' },
       { term: '同意 (tóngyì)', means: 'to agree', say: 'tohng-ee' },
       { term: '对 (duì)', means: 'right, correct', say: 'dway' },
       { term: '因为 (yīnwèi)', means: 'because', say: 'een-way' },
@@ -355,13 +357,12 @@ export const LESSONS = [
       { term: '冷 (lěng)', means: 'cold', say: 'lung' },
       { term: '高 (gāo)', means: 'tall, high', say: 'gow' },
       { term: '贵 (guì)', means: 'expensive', say: 'gway' },
-      { term: '便宜 (piányi)', means: 'cheap', say: 'pyen-yee' },
-      { term: '大 (dà)', means: 'big', say: 'dah' },
+            { term: '大 (dà)', means: 'big', say: 'dah' },
       { term: '红 (hóng)', means: 'red', say: 'hohng' },
       { term: '蓝 (lán)', means: 'blue', say: 'lahn' },
     ],
     homework: {
-      deed: 'Compare six pairs of things in Chinese',
+      deed: 'Compare three pairs of things in Chinese',
       how: 'Choose three pairs of things at home or on your phone (two foods, two places, two people you know). For each pair write one 比 sentence and one sentence with 一样 or 没有, in pinyin. Pick the one you like best of each pair with 最. Say all nine aloud, and check that no 很 slipped into a 比 sentence.',
     },
   },
@@ -403,7 +404,7 @@ export const LESSONS = [
       },
       { phrase: { text: '我明天要去超市。', say: 'Wǒ míngtiān yào qù chāoshì. · woh ming-tyen yow chyew chow-shrr', means: 'Tomorrow I am going to the supermarket.' } },
       { say: 'You know 要 from CHIN 103, as “want”: 我要茶. Same word. 想, xiǎng, is the gentler “I would like to”. 要 is firmer, as if it is settled.' },
-      { say: 'To say you will NOT, do not use 不要. 不要 means “don’t!” or “I don’t want it”. Use 不想, bù xiǎng, or 不打算, bù dǎsuàn.' },
+      { say: 'To say you will NOT, be careful with 不要. 你不要去 means “don’t go!”, and 我不要去 is a flat “I refuse”. For a plain no, use 不想, bù xiǎng, or 不打算, bù dǎsuàn.' },
       {
         check: {
           ask: 'A friend says 你不要去！ What is she telling you?',
@@ -426,7 +427,7 @@ export const LESSONS = [
       },
       { phrase: { text: '我打算明年去中国。', say: 'Wǒ dǎsuàn míngnián qù Zhōngguó. · woh dah-swahn ming-nyen chyew johng-gwoh', means: 'I plan to go to China next year.' } },
       { say: 'A time word may open the sentence or follow the subject: 明天我要去, or 我明天要去. Both are fine. Just keep it before the verb.' },
-      { say: 'In practice 想, 打算 and 要 overlap. Do not worry about the shades. Pick 打算 for a plan with some thought, and 要 for something about to happen.' },
+      { say: 'In practice 想, 打算 and 要 overlap. Do not worry about the shades. Pick 打算 for a plan you have thought about, and 要 when it is settled.' },
       {
         say: 'Third, 会, huì. It predicts: this will happen, this is likely. It is not your decision. 明天会下雨: tomorrow it will rain.',
         board: {
@@ -497,7 +498,7 @@ export const LESSONS = [
             },
             {
               do: 'Tell him your own plan',
-              ask: 'You have decided to go to the supermarket tomorrow. Which verb shows your intention?',
+              ask: 'You have decided to go to the supermarket tomorrow. Which verb says it is your decision, not a prediction?',
               replies: ['会', '过', '要'],
               right: 2,
               why: '要 shows a decision: 我明天要去超市. 会 predicts, and 过 is for experience.',
@@ -511,9 +512,9 @@ export const LESSONS = [
       { speak: { text: '我明天要去超市。', say: 'Wǒ míngtiān yào qù chāoshì. · woh ming-tyen yow chyew chow-shrr', means: 'Tomorrow I am going to the supermarket.' } },
       { speak: { text: '我打算明年去中国。', say: 'Wǒ dǎsuàn míngnián qù Zhōngguó. · woh dah-swahn ming-nyen chyew johng-gwoh', means: 'I plan to go to China next year.' } },
       { speak: { text: '明天会下雨。', say: 'Míngtiān huì xià yǔ. · ming-tyen hway shyah yew', means: 'It will rain tomorrow.' } },
-      { translate: { ask: 'Type in pinyin: Tomorrow I am going to the supermarket.', accept: ['wǒ míngtiān yào qù chāoshì', 'míngtiān wǒ yào qù chāoshì', 'wǒ míngtiān dǎsuàn qù chāoshì', '我明天要去超市', '明天我要去超市'], hint: 'I + tomorrow + yào + go + supermarket' } },
-      { translate: { ask: 'Type in pinyin: It will rain tomorrow.', accept: ['míngtiān huì xià yǔ', 'míngtiān huì xiàyǔ', '明天会下雨', '明天可能会下雨'], hint: 'tomorrow + huì + rain' } },
-      { translate: { ask: 'Type in pinyin: I plan to go to China next year.', accept: ['wǒ dǎsuàn míngnián qù zhōngguó', 'míngnián wǒ dǎsuàn qù zhōngguó', '我打算明年去中国', '明年我打算去中国'], hint: 'I + dǎsuàn + next year + go + China' } },
+      { translate: { ask: 'Type in pinyin: Tomorrow I am going to the supermarket.', accept: ['wǒ míngtiān yào qù chāoshì', 'míngtiān wǒ yào qù chāoshì', 'wǒ míngtiān dǎsuàn qù chāoshì', '我明天要去超市', '明天我要去超市', '我明天打算去超市'], hint: 'I + tomorrow + yào + go + supermarket' } },
+      { translate: { ask: 'Type in pinyin: It will rain tomorrow.', accept: ['míngtiān huì xià yǔ', 'míngtiān huì xiàyǔ', 'míngtiān yào xià yǔ', '明天会下雨', '明天要下雨', '明天下雨'], hint: 'tomorrow + huì + rain' } },
+      { translate: { ask: 'Type in pinyin: I plan to go to China next year.', accept: ['wǒ dǎsuàn míngnián qù zhōngguó', 'míngnián wǒ dǎsuàn qù zhōngguó', 'wǒ míngnián dǎsuàn qù zhōngguó', '我打算明年去中国', '明年我打算去中国', '我明年打算去中国'], hint: 'I + dǎsuàn + next year + go + China' } },
       { listen: { text: '明天不会下雨', ask: 'What did she say?', replies: ['It will not rain tomorrow.', 'It will rain tomorrow.', 'It rained yesterday.'], right: 0, why: 'Míngtiān bú huì xià yǔ. 不会 means “will not”: a negative prediction.' } },
       { listen: { text: '我不想去', ask: 'What does the speaker say?', replies: ['I cannot go.', 'I did not go.', 'I don’t want to go.'], right: 2, why: 'Wǒ bù xiǎng qù. 想 is “want”, and 不想 is “don’t want to”.' } },
       { note: { prompt: 'Write three sentences about next week: one with 要, one with 打算, one with 会.', example: 'Wǒ xīngqīliù yào qù chāoshì. Wǒ dǎsuàn … Xīngqīwǔ huì lěng.' } },
@@ -523,7 +524,7 @@ export const LESSONS = [
       'The future has no verb ending: a time word (明天, 明年, 下个星期) plus 要, 打算 or 会.',
       '要 is a decision, 想 a wish, 打算 a plan: 我打算明年去中国. 要 … 了 means about to.',
       '会 predicts: 明天会下雨. It also means “can” (我会说中文). 可能 means maybe.',
-      '不要 means “don’t!”. To say you will not, use 不想, 不打算 or, for a prediction, 不会.',
+      '不要 often means “don’t!”. To say you will not, use 不想, 不打算 or, for a prediction, 不会.',
     ],
     words: [
       { term: '要 (yào)', means: 'to be going to; to want', say: 'yow (falling)' },
@@ -730,6 +731,7 @@ export const LESSONS = [
       { term: '星期六 (xīngqīliù)', means: 'Saturday', say: 'sheeng-chee-lyoh' },
       { term: '星期天 (xīngqītiān)', means: 'Sunday', say: 'sheeng-chee-tyen' },
       { term: '见面 (jiànmiàn)', means: 'to meet', say: 'jyen-myen' },
+      { term: '茶馆 (cháguǎn)', means: 'teahouse', say: 'chah-gwahn' },
       { term: '行 (xíng)', means: 'OK, all right', say: 'sheeng (rising)' },
       { term: '没问题 (méi wèntí)', means: 'no problem', say: 'may wun-tee' },
       { term: '有事 (yǒu shì)', means: 'to have something on, to be busy', say: 'yoh shrr' },

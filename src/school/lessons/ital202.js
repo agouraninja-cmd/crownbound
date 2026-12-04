@@ -121,7 +121,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the trattoria table. Fiammetta is sure about one thing: nobody orders a cappuccino after lunch. Let us see if you agree.',
           steps: [
-            { do: 'Listen to her opinion', see: 'Fiammetta says: “Secondo me il cappuccino si beve solo a colazione. Dopo pranzo? Mai!” Si beve means it is drunk, and mai means never.' },
+            { do: 'Listen to her opinion', see: 'Fiammetta says: “Secondo me il cappuccino si beve solo a colazione. Dopo pranzo? Mai!” Si beve means one drinks it, and mai means never.' },
             {
               do: 'Agree with her',
               ask: 'You agree. Which reply fits?',
@@ -143,14 +143,14 @@ export const LESSONS = [
               right: 1,
               why: 'The spaghetti, plural, decide the verb: mi piacciono. With one thing it is mi piace.',
             },
-            { do: 'Hear her answer', see: 'Fiammetta laughs and waves her hands: “Dipende! In Italia se ne parla ancora.” (It depends! In Italy people still argue about it.) She pushes the carafe toward you.' },
+            { do: 'Hear her answer', see: 'Fiammetta laughs and waves her hands: “Dipende! In Italia se ne discute ancora.” (It depends! In Italy people still debate it.) She pushes the carafe toward you.' },
           ],
           record: 'Write one opinion about food in Italian, then one reply that agrees and one that disagrees politely.',
           after: 'You have just had an argument in Italian. Be proud: the better it goes, the more it sounds like a friendship.',
         },
       },
       { translate: { ask: 'Write in Italian: In my opinion the film is boring.', accept: ['secondo me il film è noioso', 'secondo me il film e noioso', 'per me il film è noioso'], hint: 'Secondo me + il film + è + noioso.' } },
-      { translate: { ask: 'Write in Italian: I don’t agree.', accept: ['non sono d’accordo', 'non sono d\'accordo'], hint: 'Non + sono + d’accordo.' } },
+      { translate: { ask: 'Write in Italian: I don’t agree.', accept: ['non sono d’accordo', 'io non sono d’accordo'], hint: 'Non + sono + d’accordo.' } },
       {
         listen: {
           text: 'Secondo me hai ragione, ma è troppo caro.',
@@ -160,7 +160,7 @@ export const LESSONS = [
           why: 'Hai ragione means you are right, and then ma è troppo caro adds that it is too expensive. It is a polite yes-but.',
         },
       },
-      { speak: { text: 'Hai ragione, però non sono d’accordo.', say: 'AH-ee rah-JOH-neh peh-ROH nohn SOH-noh dahk-KOHR-doh', means: 'You are right, but I don’t agree.' } },
+      { speak: { text: 'Capisco, però non sono d’accordo.', say: 'kah-PEE-skoh peh-ROH nohn SOH-noh dahk-KOHR-doh', means: 'I understand, but I don’t agree.' } },
       {
         note: {
           prompt: 'Write opinions on three things in Italian, each with secondo me or per me: a food, a film or song, and a place.',
@@ -243,7 +243,7 @@ export const LESSONS = [
           lines: [
             'cercare → cercherò   pagare → pagherò',
             'mangiare → mangerò   cominciare → comincerò',
-            'Same idea as before: the hard c and g stay hard.',
+            'The sound stays put: hard stays hard, soft stays soft.',
           ],
         },
       },
@@ -272,7 +272,7 @@ export const LESSONS = [
       },
       { say: 'Tra means in when you count ahead: tra due giorni, in two days. Fra is the same word, and many Italians use it for the sound.' },
       { say: 'Time words help. Put them first or last. Italians also keep the futuro after quando, where English says the present: Quando arriverò, ti telefonerò.' },
-      { say: 'Italian keeps the futuro after appena, as it does after quando. Appena arriverò, ti chiamerò: as soon as I arrive, I will call you.' },
+      { say: 'Same after appena: Appena arriverò, ti chiamerò, as soon as I arrive, I will call you. In casual talk you may hear the present instead.' },
       {
         say: 'Here is a surprise. Italians use the futuro to guess about right now. Your voice says probably.',
         board: {
@@ -329,8 +329,8 @@ export const LESSONS = [
           after: 'Now you can read the weather map and the stars the way an Italian does, with a little doubt in your voice.',
         },
       },
-      { translate: { ask: 'Write in Italian: Tomorrow I will go to Rome.', accept: ['domani andrò a roma', 'andrò a roma domani', 'domani andro a roma'], hint: 'Andare uses the stem andr-.' } },
-      { translate: { ask: 'Write in Italian: Next week we will leave.', accept: ['la settimana prossima partiremo', 'partiremo la settimana prossima'], hint: 'Partire → partir- + -emo.' } },
+      { translate: { ask: 'Write in Italian: Tomorrow I will go to Rome.', accept: ['domani andrò a roma', 'andrò a roma domani', 'domani io andrò a roma'], hint: 'Andare uses the stem andr-.' } },
+      { translate: { ask: 'Write in Italian: Next week we will leave.', accept: ['la settimana prossima partiremo', 'partiremo la settimana prossima', 'la prossima settimana partiremo', 'partiremo la prossima settimana', 'noi partiremo la settimana prossima', 'la settimana prossima noi partiremo'], hint: 'Partire → partir- + -emo.' } },
       {
         listen: {
           text: 'Domani avrò un esame e non dormirò molto.',
@@ -344,14 +344,14 @@ export const LESSONS = [
       { speak: { text: 'La settimana prossima farò un viaggio.', say: 'lah seht-tee-MAH-nah PROHS-see-mah fah-ROH oon VYAHD-joh', means: 'Next week I will take a trip.' } },
       {
         explain: {
-          ask: 'Explain the two jobs of the futuro in Italian, with one example of each.',
-          look: ['plans', 'guess', 'sarà'],
+          ask: 'Explain the two jobs of the futuro, with one Italian example of each.',
+          look: ['plan', 'guess', 'predict'],
           model: 'The futuro talks about plans and predictions (Domani andrò al mare) and makes guesses about now (Sarà a casa: he is probably at home).',
         },
       },
       { pause: 'Domande? Any questions about the endings, the irregular stems or guessing? Ask me, hold V to talk or type it.' },
       { say: 'Two futures you will use daily: avrò fame, I will be hungry, and sarò felice, I will be happy. Avere says hunger, thirst and age.' },
-      { say: 'Before you go, check the stress. It is always on the ending of the futuro: parlerò, parlerà. That accent mark is your signal.' },
+      { say: 'Before you go, check the stress. It is always on the ending of the futuro: parlerò, parlerà. On -ò and -à the accent mark is your signal.' },
       { say: 'Next time: how to ask for things politely and say what you would do. The same stems come back, with new endings.' },
     ],
     recap: [
@@ -462,7 +462,7 @@ export const LESSONS = [
       { say: 'And a handy chunk: se fossi in te, “if I were you.” Se fossi in te, andrei. Learn it whole. The grammar behind fossi comes in a later class.' },
       {
         check: {
-          ask: 'Complete: “Con mille euro, io ___ un viaggio.” (fare)',
+          ask: 'Complete: “Con più soldi, io ___ un viaggio.” (fare: I would take a trip)',
           replies: ['farò', 'farei', 'farebbe', 'faccio'],
           right: 1,
           why: 'Fare has the irregular stem far-, the same as in the futuro. With io, the condizionale ending is -ei: farei. Farò is the future.',
@@ -492,7 +492,7 @@ export const LESSONS = [
             },
             {
               do: 'Say what you wish',
-              ask: 'Complete: “Mi ___ leggere tutti i giornali del mondo.”',
+              ask: 'Complete: “Mi ___ leggere tutti i giornali del mondo.” (I would like to)',
               replies: ['piace', 'piaceva', 'piacerebbe'],
               right: 2,
               why: 'Mi piacerebbe means I would like to. It states a wish, not a present liking.',
@@ -503,7 +503,7 @@ export const LESSONS = [
           after: 'Vorrei and potrebbe will open doors anywhere in Italy. The words are small, but the tone is everything.',
         },
       },
-      { translate: { ask: 'Write in Italian: Could you help me? (to a stranger, formal)', accept: ['potrebbe aiutarmi', 'mi potrebbe aiutare', 'lei potrebbe aiutarmi'], hint: 'Lei form: potrebbe + aiutarmi.' } },
+      { translate: { ask: 'Write in Italian: Could you help me? (to a stranger, formal)', accept: ['potrebbe aiutarmi', 'mi potrebbe aiutare', 'lei potrebbe aiutarmi', 'potrebbe aiutarmi per favore', 'mi potrebbe aiutare per favore', 'potrebbe aiutarmi per cortesia'], hint: 'Lei form: potrebbe + aiutarmi.' } },
       { translate: { ask: 'Write in Italian: I would like to visit Venice.', accept: ['mi piacerebbe visitare venezia', 'vorrei visitare venezia'], hint: 'Mi piacerebbe or vorrei + visitare.' } },
       {
         listen: {
@@ -635,7 +635,7 @@ export const LESSONS = [
       { speak: { text: 'Credo che sia una buona idea.', say: 'KREH-doh keh SEE-ah OO-nah BWOH-nah ee-DEH-ah', means: 'I think it is a good idea.' } },
       {
         check: {
-          ask: 'Which is right? “Penso che Marco ___ a casa.” (essere)',
+          ask: 'Which is right in careful Italian? “Penso che Marco ___ a casa.” (essere)',
           replies: ['è', 'sia', 'sarò', 'siamo'],
           right: 1,
           why: 'Penso che asks for the congiuntivo, and the congiuntivo of essere for Marco is sia. È would be for a fact, like so che Marco è a casa.',
@@ -663,7 +663,7 @@ export const LESSONS = [
         },
       },
       { say: 'Negative opinions trigger it too. Non penso che sia vero: I don’t think it is true. Doubt is not a fact, so it uses the congiuntivo.' },
-      { say: 'In everyday speech many Italians use the indicative after penso che. Careful and written Italian, and every Italian teacher, wants the congiuntivo.' },
+      { say: 'In everyday speech many Italians use the indicative after penso che. Careful and written Italian wants the congiuntivo, so learn it that way.' },
       { say: 'Time to try. Fiammetta is at the trattoria table, and she is going to tell you what she thinks and hopes. Finish her sentences.' },
       {
         lab: {
@@ -706,8 +706,8 @@ export const LESSONS = [
           after: 'You used the subjunctive, the sound of careful Italian. Keep penso che and spero che on your lips.',
         },
       },
-      { translate: { ask: 'Write in Italian: I think you are right. (to a friend)', accept: ['penso che tu abbia ragione', 'credo che tu abbia ragione'], hint: 'Penso che + tu + abbia ragione.' } },
-      { translate: { ask: 'Write in Italian: I hope the weather is nice.', accept: ['spero che faccia bel tempo', 'spero che faccia bello'], hint: 'Fare takes the form faccia.' } },
+      { translate: { ask: 'Write in Italian: I think you are right. (to a friend)', accept: ['penso che tu abbia ragione', 'credo che tu abbia ragione', 'mi sembra che tu abbia ragione'], hint: 'Penso che + tu + abbia ragione.' } },
+      { translate: { ask: 'Write in Italian: I hope the weather is nice.', accept: ['spero che faccia bel tempo', 'spero che faccia bello', 'spero che il tempo sia bello', 'spero che ci sia bel tempo'], hint: 'Fare takes the form faccia.' } },
       {
         listen: {
           text: 'Spero che tu venga alla festa.',
@@ -807,8 +807,8 @@ export const EXAM = [
     why: 'Dovresti means you should, and it gives advice. Dormirò is I will sleep, and dormivi is you used to sleep.',
   },
   {
-    ask: 'Which is correct? “Penso che Marco ___ a casa.”',
-    replies: ['è', 'sarebbe', 'sia', 'sarà'],
+    ask: 'Which is correct in careful Italian? “Penso che Marco ___ a casa.”',
+    replies: ['è', 'sarebbe', 'sia', 'siano'],
     right: 2,
     why: 'Penso che asks for the congiuntivo, and for essere it is sia: penso che Marco sia a casa. È would state it as a fact.',
   },

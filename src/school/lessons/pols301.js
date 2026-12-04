@@ -274,7 +274,7 @@ export const LESSONS = [
               ask: 'Which society has the highest average income?',
               replies: ['Society A', 'Society B', 'Society C'],
               right: 2,
-              why: 'C averages about 48 against 20 in A and about 18 in B. A pure total-happiness view could favor C, which shows why Rawls and the utilitarians disagree.',
+              why: 'C averages about 48, against 20 in A and about 18 in B. A view that adds up total gains could favor C. Rawls objects that the worst-off person fares worst there.',
             },
             {
               do: 'Challenge the choice',
@@ -292,9 +292,9 @@ export const LESSONS = [
       {
         solve: {
           title: 'The worst-off person',
-          prompt: 'Rawls’s difference principle picks the society where the worst-off person does best. Society A: 10, 20, 30. Society B: 15, 18, 20. Society C: 5, 40, 100. What income does the worst-off person have in the society it picks?',
+          prompt: 'Rawls’s difference principle picks the society where the worst-off person does best. Society A: 10, 20, 30. Society B: 15, 18, 20. Society C: 5, 40, 100. What income does the worst-off person have in the society it picks? Incomes are in thousands of dollars a year.',
           answer: 15,
-          unit: 'dollars (thousands)',
+          unit: 'thousand dollars',
           hints: [
             'Find the smallest number in each society.',
             'The smallest numbers are 10, 15 and 5. Pick the largest of those.',
@@ -389,7 +389,7 @@ export const LESSONS = [
         },
       },
       { say: 'A modern version is Jason Brennan’s 2016 book Against Democracy. He argues voters often know little and that this can lead to bad policy.' },
-      { say: 'Brennan does not say everyone should lose the vote. He asks whether letting the better informed count for more could work. Many find that risky.' },
+      { say: 'Brennan does not say no one should vote. He argues for ways to give the better informed more weight, such as a voter test. Many find that risky.' },
       {
         say: 'Defenders have strong replies. Who decides who the wise are? And those who rule without being accountable tend to rule for themselves.',
         board: {
@@ -537,7 +537,7 @@ export const LESSONS = [
         board: {
           title: 'The shape of an argument',
           lines: [
-            'Premise 1: People may be restricted only to prevent harm.',
+            'Premise 1: Restrict people only to prevent harm to others.',
             'Premise 2: Skipping a helmet harms only the rider.',
             'Conclusion: So a helmet law is not justified.',
             'Ask: does it follow? Is each premise true?',
@@ -644,10 +644,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 70 and 200 words', words: [70, 200] },
             { name: 'Five to eight sentences', sentences: [5, 8] },
-            { name: 'States a view', uses: '\\b(I think|I believe|I hold|my view|should)\\b', flags: 'i' },
-            { name: 'Gives an objection', uses: '\\b(objection|objects?|critics?|opponents?|against this|however|but)\\b', flags: 'i' },
-            { name: 'Gives a reply', uses: '\\b(reply|replies|respond|response|answer|in return|still)\\b', flags: 'i' },
-            { name: 'Gives a reason', uses: '\\b(because|since|therefore)\\b', flags: 'i' },
+            { name: 'States a view', uses: '\\b(I think|I believe|I hold|I feel|I support|I oppose|I argue|I agree|I disagree|my view|my position|should|ought)\\b', flags: 'i' },
+            { name: 'Gives an objection', uses: '\\b(objection|objects?|critics?|opponents?|against this|worry|worries|challenge|however|but)\\b', flags: 'i' },
+            { name: 'Gives a reply', uses: '\\b(reply|replies|respond|response|answer|in return|counter|even so|still)\\b', flags: 'i' },
+            { name: 'Gives a reason', uses: '\\b(because|since|therefore|thus|so that)\\b', flags: 'i' },
           ],
           hints: [
             'One sentence for your view. Then “The strongest objection is…” in the opponent’s best words.',

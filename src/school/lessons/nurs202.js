@@ -252,7 +252,7 @@ export const LESSONS = [
               ask: 'As the finger comes close, his eyes turn in and the pupils narrow. Which part of PERRLA is this?',
               replies: ['Equal', 'Round', 'Accommodation'],
               right: 2,
-              why: 'Accommodation is the eyes adjusting for a near object: they turn inward and the pupils narrow. R is reactive to light. The last A is this.',
+              why: 'Accommodation is the eyes adjusting for a near object: they turn inward and the pupils narrow. R and L are reactive to light. The last A is this.',
             },
             {
               do: 'Note an unexpected finding',
@@ -290,9 +290,9 @@ export const LESSONS = [
         lab: {
           title: 'Mr. Alder’s legs',
           at: 1,
-          intro: 'Come to the patient bed. Mr. Alder’s ankles look puffy. Let us describe what we see in numbers and words.',
+          intro: 'Come to the patient bed. Mr. Alder says his left leg feels puffy. Let us describe what we see in numbers and words.',
           steps: [
-            { do: 'Compare both legs', see: 'The left calf and ankle are swollen, warm and a little pale. The right leg looks normal. Swelling on one side only is itself a clue.' },
+            { do: 'Compare both legs', see: 'The left calf and ankle are swollen, warm, tender and a little red. The right leg looks normal. Swelling on one side only is itself a clue.' },
             { do: 'Press your thumb over the shin for 5 seconds', see: 'When you let go, a dent about 4 mm deep stays and slowly fills in.' },
             {
               do: 'Grade the swelling',
@@ -549,7 +549,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Practice finding and listening to the heart landmarks',
-      how: 'Find the five heart listening landmarks on your own chest by feel, using the ribs as a guide. If you can borrow a stethoscope, listen to a willing person’s heart and lungs on bare skin, count the apical pulse for a full minute and compare it with the wrist. Write down rate, rhythm and what you heard in plain words.',
+      how: 'Find the four heart listening landmarks on your own chest by feel, using the ribs as a guide. If you can borrow a stethoscope, listen to a willing person’s heart and lungs on bare skin, count the apical pulse for a full minute and compare it with the wrist. Write down rate, rhythm and what you heard in plain words.',
     },
   },
 
@@ -698,7 +698,8 @@ export const LESSONS = [
             { name: 'Four labeled lines: S, B, A and R', count: '^\\s*[SBAR]:', min: 4, max: 4, flags: 'm' },
             { name: 'Gives the oxygen saturation, 89', uses: '\\b89\\b' },
             { name: 'Gives the respiratory rate, 28', uses: '\\b28\\b' },
-            { name: 'Asks for something in the R line, with a time', uses: '^\\s*R:.*\\b(now|minutes?|hour|today)\\b', flags: 'im' },
+            { name: 'Asks for something in the R line, with a time', uses: '^\\s*R:.*\\b(now|stat|asap|immediately|minutes?|hours?|today)\\b', flags: 'im' },
+            { name: 'In order: S, then B, then A, then R', uses: '^\\s*S:[\\s\\S]*^\\s*B:[\\s\\S]*^\\s*A:[\\s\\S]*^\\s*R:', flags: 'm' },
             { name: 'Between 40 and 130 words', words: [40, 130] },
           ],
           hints: [

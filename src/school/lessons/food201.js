@@ -64,7 +64,7 @@ export const LESSONS = [
           lines: [
             'Temperature: danger zone 40°F to 140°F (4°C to 60°C)',
             'Water: measured as water activity, aw (1.0 = pure water)',
-            'Acid: most pathogens stop growing below pH 4.6',
+            'Acid: below pH 4.6, botulism cannot grow; most others slow too',
             'Oxygen: molds need it; some bacteria do not',
             'Time: growth is exponential',
           ],
@@ -72,13 +72,13 @@ export const LESSONS = [
       },
       { say: 'USDA calls 40 to 140°F the danger zone. Cold keeps food below it, and cooking and hot holding keep it above. In between, bacteria multiply fast.' },
       { say: 'The rule of thumb: perishable food left out more than two hours is out. In a hot car or a summer picnic, over 90°F, that drops to one hour.' },
-      { say: 'Water activity, aw, is how much water is free for microbes. Fresh meat is about 0.99. Jam is around 0.8. Crackers are below 0.4.' },
+      { say: 'Water activity, aw, is how much water is free for microbes. Fresh meat is about 0.99. Sugar and salt tie water up, so jam is near 0.8. Crackers: below 0.4.' },
       { say: 'Most bacteria want aw above about 0.9. Many molds will grow down to about 0.8. Below 0.6, nothing grows at all, which is why a dry cracker lasts.' },
       {
         lab: {
           title: 'The cut apple',
           at: 0,
-          intro: 'Come over to the demonstration table. Joon has cut one apple into slices and set up four plates. We will watch the browning for twenty minutes.',
+          intro: 'Come over to the demonstration table. I have cut one apple into slices and set them out on four plates. We will watch the browning for twenty minutes.',
           steps: [
             {
               do: 'Plate A: leave the slices in the open air',
@@ -101,7 +101,7 @@ export const LESSONS = [
             },
             {
               do: 'Plate D: wrap slices tightly and chill them',
-              see: 'Little oxygen reaches them and the cold slows the reaction. After an hour they are still mostly pale.',
+              see: 'Little oxygen reaches them and the cold slows the reaction. After twenty minutes they are still mostly pale.',
             },
           ],
           record: 'In your own words: what did lemon juice, boiling water and wrapping each take away from the browning reaction?',
@@ -144,7 +144,7 @@ export const LESSONS = [
       },
       {
         explain: {
-          ask: 'In your own words: why is an apple pie left on the counter all night less risky than leftover cooked rice, even though both are warm and sweet?',
+          ask: 'In your own words: why is an apple pie left on the counter all night less risky than leftover cooked rice, even though both are still warm?',
           look: ['acid', 'sugar', 'water', 'pH'],
           model: 'Apple pie is acidic and sugary, so its pH and water activity are against microbes. Cooked rice is low in acid with a lot of free water, so bacteria grow easily, and rice is a known risk when left out warm.',
         },
@@ -162,7 +162,7 @@ export const LESSONS = [
       { term: 'spoilage', means: 'a change that makes food unpleasant to eat' },
       { term: 'pathogen', means: 'a microbe that can make people sick' },
       { term: 'enzyme', means: 'a protein that speeds a reaction; the food\'s own ones cause browning and softening' },
-      { term: 'danger zone', means: '40 to 140°F, the range in which bacteria multiply fastest' },
+      { term: 'danger zone', means: '40 to 140°F, the range in which bacteria multiply quickly' },
       { term: 'water activity (aw)', means: 'how much of a food\'s water is free for microbes; pure water is 1.0' },
       { term: 'oxidation', means: 'a reaction with oxygen, such as rancid fat or a browned apple' },
     ],
@@ -395,11 +395,11 @@ export const LESSONS = [
             'Fast freezing: many tiny crystals, cells stay whole',
             'Slow freezing: few large crystals pierce cell walls',
             'On thawing, damaged cells leak: mushy, watery',
-            'Commercial freezers freeze in minutes, not hours',
+            'Commercial freezers can freeze small pieces in minutes',
           ],
         },
       },
-      { say: 'That is why a frozen pea from a factory is crisper than a home-frozen strawberry. The factory blast freezes, and your freezer takes hours.' },
+      { say: 'That is why a factory-frozen pea holds up better than a home-frozen one. The factory blast freezes in minutes, and your freezer takes hours.' },
       { say: 'Freezer burn is the gray, dry patch on old frozen food. Ice slowly turns to vapor at the surface and is carried off. It is safe, just dry.' },
       { say: 'Vegetables are blanched, briefly scalded, before freezing. That stops the enzymes that would otherwise keep changing flavor and color in the freezer.' },
       {
@@ -414,10 +414,10 @@ export const LESSONS = [
         lab: {
           title: 'The blind strawberry tasting',
           at: 2,
-          intro: 'Come to the tasting table. Joon has three coded plates of strawberries: fresh, flash-frozen, and slow-frozen. You will not be told which is which.',
+          intro: 'Come to the tasting table. Beatriz has set out three coded plates of strawberries: fresh, flash-frozen and slow-frozen. You will not be told which is which.',
           steps: [
             {
-              do: 'Thaw all three, weigh the juice that leaks',
+              do: 'Let all three reach room temperature; weigh the leaked juice',
               see: 'Plate 417 leaks almost nothing. Plate 903 leaks a little. Plate 288 sits in a pool of red juice.',
             },
             {
@@ -425,7 +425,7 @@ export const LESSONS = [
               ask: 'Plate 288 collapses under your finger. Which sample is it most likely?',
               replies: ['The fresh strawberries', 'The slow-frozen strawberries', 'The flash-frozen strawberries'],
               right: 1,
-              why: 'Large crystals from slow freezing burst the cells, so the thawed berry collapses and leaks juice. Joon will reveal the codes after you score.',
+              why: 'Large crystals from slow freezing burst the cells, so the thawed berry collapses and leaks juice. The codes are revealed after you score.',
             },
             {
               do: 'Score flavor, then texture, on the sheet',
@@ -469,7 +469,7 @@ export const LESSONS = [
             'The solids are the part that stays: 15% of 10 lb. How many pounds is that?',
             'That is 1.5 lb. In the dried apple, 1.5 lb is 80% of the weight (100% minus 20% water). Divide 1.5 by 0.80.',
           ],
-          solution: 'Solids = 0.15 × 10 = 1.5 lb. After drying, solids are 80% of the weight, so weight = 1.5 ÷ 0.80 = 1.875 lb. Almost 8 lb of water left.',
+          solution: 'Solids = 0.15 × 10 = 1.5 lb. After drying, solids are 80% of the weight, so weight = 1.5 ÷ 0.80 = 1.875 lb. About 8.1 lb of water left the apples.',
           after: 'Ten pounds became under two. That is also why dried food is cheap to ship and easy to carry.',
         },
       },
@@ -505,7 +505,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Freeze one thing the right way and dry one thing',
-      how: 'Freeze berries on a tray in a single layer for two hours, then bag them with the air squeezed out and a date. Also dry something at 135°F (an oven on its lowest setting with the door cracked works): apple rings 4–8 hours. Weigh before and after and compute how much weight left as water.',
+      how: 'Freeze berries on a tray in a single layer for two hours, then bag them with the air squeezed out and a date. Also dry something at 135°F (an oven on its lowest setting with the door cracked works): apple rings 6–12 hours. Weigh before and after and compute how much weight left as water.',
       link: 'https://nchfp.uga.edu/how/dry.html',
     },
   },
@@ -559,7 +559,7 @@ export const LESSONS = [
         },
       },
       { say: 'The brine has to cover the cabbage. Under it there is no oxygen, so molds cannot grow and the lactic bacteria can. Above it, mold can find a home.' },
-      { say: 'Over days the pH falls to about 3.5. That is acidic enough to keep out most things, and it is safe because the acid is made by the process itself.' },
+      { say: 'Over days the pH falls to about 3.5. That is acidic enough to keep out most things, and no vinegar is needed, because the process makes its own acid.' },
       {
         lab: {
           title: 'A crock of cabbage',
@@ -571,7 +571,7 @@ export const LESSONS = [
               see: 'You weigh 1,000 g of cabbage and mix in 20 g of salt, squeezing with your hands. Within ten minutes the cabbage turns wet and glassy and juice pools in the bowl.',
             },
             {
-              do: 'Pack it down and weigh it under the brine',
+              do: 'Pack it down and hold it under the brine with a weight',
               ask: 'Why must every shred stay below the brine?',
               replies: ['It looks neater that way', 'No oxygen below, so mold cannot grow', 'The salt cannot reach above it'],
               right: 1,
@@ -590,7 +590,7 @@ export const LESSONS = [
               ask: 'A fuzzy blue-green patch grows on the top of another crock. What do you do?',
               replies: ['Skim it off and eat the rest', 'Throw the batch away', 'Add more salt and wait'],
               right: 1,
-              why: 'Fuzzy mold of any color means discard. A flat white film is usually harmless yeast, but fuzz means molds, and their toxins can spread below the surface.',
+              why: 'Tested guidance says to discard a ferment with fuzzy mold: its threads can reach below the surface, and some molds make toxins. A flat white film is usually harmless yeast.',
             },
           ],
           record: 'In your own words: which of the three preserving effects, salt, acid or no oxygen, mattered most to the first day, and which to the last?',
@@ -629,7 +629,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A package says "uncured" and "no nitrites added", but lists celery powder. What is the best reading?',
-          replies: ['It has no nitrite in any form', 'Celery powder is a natural nitrite source, so it is still cured', 'Celery makes it spoil faster'],
+          replies: ['It has no nitrite in any form', 'Celery powder is a natural nitrate source that becomes nitrite, so it is still cured', 'Celery makes it spoil faster'],
           right: 1,
           why: 'Celery powder is rich in natural nitrate that bacteria turn into nitrite. The meat is cured with a natural source, not uncured.',
         },
@@ -733,7 +733,7 @@ export const EXAM = [
     why: 'Fast freezing leaves many tiny crystals, which feel smooth. Slow freezing grows large crystals, which feel coarse and icy.',
   },
   {
-    ask: 'A cabbage ferment grows a thick pink fuzz on the exposed shreds at the top, above the brine. What is the right call?',
+    ask: 'A cabbage ferment grows a thick blue-green fuzz on the exposed shreds at the top, above the brine. What is the right call?',
     replies: ['Skim it and keep going', 'Discard it: fuzzy mold means the batch is out', 'Stir it in; it is part of fermenting', 'Add water to wash it off'],
     right: 1,
     why: 'Shreds above the brine meet oxygen, and mold grows there. Fuzzy growth of any color means throw the batch away.',

@@ -74,7 +74,7 @@ export const LESSONS = [
       { phrase: { text: '我买了一本书。', say: 'Wǒ mǎi le yì běn shū. · woh my luh ee bun shoo', means: 'I bought a book.' } },
       { phrase: { text: '她喝了两杯茶。', say: 'Tā hē le liǎng bēi chá. · tah huh luh lyahng bay chah', means: 'She drank two cups of tea.' } },
       {
-        say: 'Notice what follows 了: a number and a thing. A bare 我买了书 leaves the listener waiting: and then? Give an amount, a “this” word, or a second action.',
+        say: 'After 了 come a number and a thing. A bare 我买了书 often leaves the listener waiting: and then? Add an amount, a “this” word, or a second action.',
         board: {
           title: 'After 了, finish the thought',
           lines: [
@@ -108,7 +108,7 @@ export const LESSONS = [
           why: '吃了 says the eating is done. 我吃饭 just describes eating, and 明天 is tomorrow.',
         },
       },
-      { say: 'A test for 了: did this event come to an end, once, with a result? Then use 了. Is it a habit, a state or a plan? Then leave it out.' },
+      { say: 'A test for 了: did this event come to an end, once, with a result? Then use 了. Is it a habit or a state, with no single finish? Then leave it out.' },
       {
         say: 'One warning. 了 is not “past”. A habit in the past is not a finished event, so it gets no 了. 我小时候每天喝牛奶: as a child I drank milk every day.',
         board: {
@@ -123,8 +123,8 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which sentence is a past HABIT, and so needs no 了?',
-          replies: ['以前我每天走路上学。', '我昨天看了两个电影。', '我买了三个苹果。'],
+          ask: 'Which sentence is a past HABIT, and so needs no 了? (以前 means “in the past”.)',
+          replies: ['以前我每天喝茶。', '我昨天看了两本书。', '我买了三个苹果。'],
           right: 0,
           why: '“Every day” makes it a habit, not one finished event. The other two are single events with an amount, so they take 了.',
         },
@@ -238,7 +238,7 @@ export const LESSONS = [
         },
       },
       {
-        say: '没 also negates a plain past event, and then 了 disappears. 没 and 了 never sit together in one clause. The “not” already says the event did not happen.',
+        say: '没 also negates a plain past event, and then 了 disappears. With an action verb, 没 and 了 do not sit together: the “not” already says it did not happen.',
         board: {
           title: '没 replaces 了',
           lines: [
@@ -254,13 +254,13 @@ export const LESSONS = [
           ask: 'How do you say “I did not buy books yesterday”?',
           replies: ['我昨天不买了书。', '我昨天没买书。', '我昨天没买了书。'],
           right: 1,
-          why: '没 + the verb, with no 了: 没买书. 不 is for habits and plans, and 没 and 了 never go together.',
+          why: '没 + the verb, with no 了: 没买书. 不 is for habits and plans, and 没 and 了 do not go together here.',
         },
       },
       { phrase: { text: '我没吃过饺子。', say: 'Wǒ méi chīguo jiǎozi. · woh may chrr-gwoh jyow-dzuh', means: 'I have never eaten dumplings.' } },
       { say: 'Chinese usually answers a question by repeating its verb, not by saying yes or no. 你去过吗？ 去过. Or 没去过. Short and complete.' },
       {
-        say: 'Short answers keep the verb. 你去过吗？ 去过 or 没去过. 你吃了吗？ 吃了 or 没有. Two extras make it richer: 次 cì for “times”, and 从来 cónglái for “never ever”.',
+        say: 'A 了 question gets the same treatment: 你吃了吗？ 吃了, or 没有. Two extras make an answer richer: 次 cì for “times”, and 从来 cónglái for “never ever”.',
         board: {
           title: 'How many times? Never ever',
           lines: [
@@ -268,7 +268,7 @@ export const LESSONS = [
             '   I have been twice.',
             '我从来没去过。 Wǒ cónglái méi qùguo.',
             '   I have never, ever been.',
-            '从来 always goes with 没',
+            '从来没 + verb + 过: never, not once',
           ],
         },
       },
@@ -276,10 +276,10 @@ export const LESSONS = [
       { phrase: { text: '我从来没去过中国。', say: 'Wǒ cónglái méi qùguo Zhōngguó. · woh tsohng-ligh may chyew-gwoh johng-gwoh', means: 'I have never been to China.' } },
       {
         check: {
-          ask: 'A friend asks if you have ever eaten Peking duck. You never have. What do you say?',
+          ask: 'A friend asks if you have ever eaten Peking duck (烤鸭 kǎoyā). You never have. What do you say?',
           replies: ['我不吃过。', '我没吃了。', '我没吃过。'],
           right: 2,
-          why: '没吃过: 没 for “not”, 过 for the experience. 不 can’t go with 过, and 没 never takes 了.',
+          why: '没吃过: 没 for “not”, 过 for the experience. 不 can’t go with 过, and 没 does not take 了.',
         },
       },
       { say: '过 can follow almost any verb: 吃过, 看过, 去过, 喝过, 买过. Try it with every verb you know, and ask yourself whether you have.' },
@@ -321,12 +321,12 @@ export const LESSONS = [
             },
             {
               do: 'Listen to Old Zhang’s answer',
-              ask: 'He says 我看过三次. What does he mean?',
-              replies: ['I have read it three times.', 'I read it three days ago.', 'I will read it three times.'],
+              ask: 'About China, he says 我去过三次. What does he mean?',
+              replies: ['I have been three times.', 'I went three days ago.', 'I will go three times.'],
               right: 0,
-              why: 'Wǒ kànguo sān cì: 过 for experience and 次 for times. He has read it three times in his life.',
+              why: 'Wǒ qùguo sān cì: 过 for experience and 次 for times. He has been to China three times in his life.',
             },
-            { do: 'Answer 你呢?', see: 'You say “我没看过。” Wǒ méi kànguo. I never have. He chuckles: “没关系！” Méi guānxi. No problem. “Start with the headlines.”' },
+            { do: 'Answer 你呢?', see: 'You say “我没看过。” Wǒ méi kànguo. I never have. He chuckles: “没关系！” Méi guānxi. That’s all right. “Start with the headlines.”' },
           ],
           record: 'Write two things you have done and two you have never done, in pinyin.',
           after: 'Experience and absence: 过 and 没. Between them you can tell somebody who you are.',
@@ -346,15 +346,15 @@ export const LESSONS = [
     ],
     recap: [
       '过 right after the verb says you have done it before: 我去过中国. Ask with 吗: 你吃过饺子吗？',
-      '没 before the verb says it did not happen or has not: 我没去过. Never use 不 with 过 or 了.',
-      '没 and 了 do not appear together: 我昨天去了超市 becomes 我昨天没去超市.',
+      '没 before the verb says it did not happen or has not: 我没去过. Do not use 不 with 过 or 了.',
+      'With an action verb, 没 and 了 do not appear together: 我昨天去了超市 becomes 我昨天没去超市.',
       '次 counts the times (去过两次), and 从来没 means never ever.',
     ],
     words: [
       { term: '过 (guo)', means: 'have ever (experience marker)', say: 'gwoh (light)' },
       { term: '没 (méi)', means: 'not (for what did not happen)', say: 'may (rising)' },
       { term: '次 (cì)', means: 'time, occasion', say: 'tsrr (falling)' },
-      { term: '从来 (cónglái)', means: 'ever, at all times (with 没: never)', say: 'tsohng-ligh' },
+      { term: '从来 (cónglái)', means: 'all along (with 没: never)', say: 'tsohng-ligh' },
       { term: '饺子 (jiǎozi)', means: 'dumplings', say: 'jyow-dzuh' },
       { term: '报纸 (bàozhǐ)', means: 'newspaper', say: 'bow-jrr' },
       { term: '中国 (Zhōngguó)', means: 'China', say: 'johng-gwoh' },
@@ -363,7 +363,7 @@ export const LESSONS = [
       { term: '没关系 (méi guānxi)', means: 'no problem, it’s fine', say: 'may gwahn-shee' },
     ],
     homework: {
-      deed: 'Ask three “have you ever” questions, in Chinese',
+      deed: 'Write five “have you ever” questions in Chinese',
       how: 'Write five questions in the form 你……过吗？ (你吃过饺子吗？ 你去过中国吗？ 你看过中文报纸吗？) with verbs you know. Answer each about yourself in writing: 去过 or 没去过, 吃过 or 没吃过. Then ask two real people the English version and write what they said in Chinese: 他去过, 她没吃过.',
     },
   },
@@ -524,7 +524,7 @@ export const LESSONS = [
       { speak: { text: '我是坐地铁来的。', say: 'Wǒ shì zuò dìtiě lái de. · woh shrr dzwoh dee-tyeh ligh duh', means: 'I came by subway.' } },
       { speak: { text: '你是怎么来的？', say: 'Nǐ shì zěnme lái de? · nee shrr dzun-muh ligh duh', means: 'How did you come?' } },
       { translate: { ask: 'Type in pinyin: I came by subway.', accept: ['wǒ shì zuò dìtiě lái de', 'wǒ zuò dìtiě lái de', '我是坐地铁来的', '我坐地铁来的'], hint: 'I + shì + ride the subway + come + de' } },
-      { translate: { ask: 'Type in pinyin: I learned Chinese at the university.', accept: ['wǒ shì zài dàxué xué de zhōngwén', 'wǒ shì zài dàxué xué zhōngwén de', 'wǒ zài dàxué xué de zhōngwén', '我是在大学学的中文', '我是在大学学中文的'], hint: 'shì + zài dàxué + xué + de + Chinese' } },
+      { translate: { ask: 'Type in pinyin: I learned Chinese at the university.', accept: ['wǒ shì zài dàxué xué de zhōngwén', 'wǒ shì zài dàxué xué zhōngwén de', 'wǒ zài dàxué xué de zhōngwén', '我是在大学学的中文', '我是在大学学中文的', '我在大学学的中文', '我在大学学中文的', 'wǒ zài dàxué xué zhōngwén de'], hint: 'shì + zài dàxué + xué + de + Chinese' } },
       { translate: { ask: 'Type in pinyin: She did not come yesterday.', accept: ['tā bú shì zuótiān lái de', 'tā bù shì zuótiān lái de', 'tā zuótiān méi lái', '她不是昨天来的', '她昨天没来', '他不是昨天来的', '他昨天没来'], hint: 'she + not + yesterday + came; two ways work' } },
       { listen: { text: '我是坐火车来的', ask: 'How did the speaker come?', replies: ['By train', 'By subway', 'On foot'], right: 0, why: 'Wǒ shì zuò huǒchē lái de. 火车 is a train: the detail is how.' } },
       { listen: { text: '你是什么时候来的', ask: 'What is she asking?', replies: ['Why did you come?', 'How did you come?', 'When did you come?'], right: 2, why: 'Nǐ shì shénme shíhou lái de? 什么时候 is when.' } },
@@ -610,7 +610,7 @@ export const LESSONS = [
           title: '后来 vs 以后',
           lines: [
             '后来我回家了。 Later I went home. (past)',
-            '以后我会回家。 Later I will go home. (future)',
+            '以后我每天回家。 From now on I go home every day. (future)',
             '最后 = in the end, last of all',
           ],
         },
@@ -735,6 +735,7 @@ export const LESSONS = [
       { term: '回家 (huí jiā)', means: 'to go home', say: 'hway jyah' },
       { term: '散步 (sànbù)', means: 'to take a walk', say: 'sahn-boo' },
       { term: '上课 (shàngkè)', means: 'to go to class, attend class', say: 'shahng-kuh' },
+      { term: '早饭 (zǎofàn)', means: 'breakfast', say: 'dzow-fahn' },
       { term: '睡觉 (shuìjiào)', means: 'to sleep', say: 'shway-jyow' },
     ],
     homework: {
@@ -759,7 +760,7 @@ export const EXAM = [
   },
   {
     ask: 'Which sentence is a past habit and so does NOT take 了?',
-    replies: ['以前我每天走路上学。', '我昨天买了一本书。', '我吃了三个饺子。', '她喝了两杯茶。'],
+    replies: ['以前我每天喝茶。', '我昨天买了一本书。', '我吃了三个饺子。', '她喝了两杯茶。'],
     right: 0,
     why: '“Every day” makes it a habit, not one finished event. The others are single completed events.',
   },
@@ -767,7 +768,7 @@ export const EXAM = [
     ask: 'A friend asks 你去过中国吗？ You have never been. What do you say?',
     replies: ['我不去过。', '我没去了。', '我没去过。', '我去不过。'],
     right: 2,
-    why: '没去过: 没 for “not”, 过 for the experience. 不 cannot go with 过, and 没 never goes with 了.',
+    why: '没去过: 没 for “not”, 过 for the experience. 不 cannot go with 过, and 没 does not take 了.',
   },
   {
     ask: 'What is the difference between 我去了北京 and 我去过北京?',
@@ -779,7 +780,7 @@ export const EXAM = [
     ask: 'How do you say “I did not go to the supermarket yesterday”?',
     replies: ['我昨天没去超市。', '我昨天没去了超市。', '我昨天不去超市了。', '我没昨天去超市了。'],
     right: 0,
-    why: '没 + verb, no 了: 我昨天没去超市. 没 and 了 never appear together.',
+    why: '没 + verb, no 了: 我昨天没去超市. 没 and 了 do not appear together here.',
   },
   {
     ask: 'You ask 你是怎么来的？ and your friend answers 我是坐地铁来的. What is the sentence about?',

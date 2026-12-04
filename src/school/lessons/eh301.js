@@ -110,25 +110,25 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the results table',
-              see: 'Groups of 20 animals. Dose in mg/kg and animals affected: 10 mg/kg, 0 · 30 mg/kg, 2 · 100 mg/kg, 10 · 300 mg/kg, 18 · 1,000 mg/kg, 20.',
+              see: 'Groups of 20 animals. Dose in mg/kg and animals that died: 10 mg/kg, 0 · 30 mg/kg, 2 · 100 mg/kg, 10 · 300 mg/kg, 18 · 1,000 mg/kg, 20.',
             },
             {
               do: 'Find the LD50',
               ask: 'Half the animals is 10 of 20. Which dose is the LD50?',
               replies: ['30 mg/kg', '100 mg/kg', '300 mg/kg'],
               right: 1,
-              why: 'At 100 mg/kg ten of twenty animals were affected. That is half, so the LD50 of Compound X is 100 mg/kg.',
+              why: 'At 100 mg/kg ten of twenty animals died. That is half, so the LD50 of Compound X is 100 mg/kg.',
             },
             {
               do: 'Look at the low doses',
-              see: 'At 10 mg/kg, no animals were affected. No effect at 10, then 2 at 30. The curve begins to rise somewhere between those doses.',
+              see: 'At 10 mg/kg, no animals died. No deaths at 10, then 2 at 30. The curve begins to rise somewhere between those doses.',
             },
             {
               do: 'Name the highest "no effect" dose',
               ask: 'In this test, which dose is the NOAEL for death?',
               replies: ['10 mg/kg', '100 mg/kg', '1,000 mg/kg'],
               right: 0,
-              why: 'The NOAEL is the highest tested dose with no effect. That is 10 mg/kg here. A real study would test more doses near it to pin it down.',
+              why: 'The NOAEL is the highest tested dose with no deaths. That is 10 mg/kg here. A real study would test more doses near it to pin it down.',
             },
             {
               do: 'Compare with Compound Y',
@@ -224,7 +224,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Lungs are the fastest door. A vapor can reach the blood in seconds. That is why a worker’s first protection is often air, not gloves.' },
+      { say: 'Lungs are the fastest door. A vapor can reach the blood in seconds. That is why workers around vapors need clean air and good ventilation first.' },
       { say: 'Once in the blood, a chemical is distributed. It does not spread evenly. Some stick to fat, some to bone, a few cross into the brain.' },
       {
         say: 'The liver is the body’s main chemical plant. It changes substances, usually to make them easier to flush out. That is metabolism.',
@@ -240,7 +240,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A solvent is harmless on its own, but the liver turns it into a toxic product. What is this called?',
+          ask: 'A solvent is only mildly toxic on its own, but the liver turns it into a very toxic product. What is this called?',
           replies: ['Detoxification', 'Bioactivation', 'Excretion', 'Absorption'],
           right: 1,
           why: 'Metabolism usually detoxifies, but when it makes a more harmful product the chemical has been bioactivated. Methanol is a classic case.',
@@ -366,7 +366,7 @@ export const LESSONS = [
         },
       },
       { say: 'Lead gets in mostly by swallowing: dust on hands and toys, paint chips, and water that stood in old pipes. Some industries add inhaled dust.' },
-      { say: 'Notice the reference value. It is not a safe line. It marks roughly the top few percent of U.S. children, so a doctor knows who to follow up.' },
+      { say: 'Notice the reference value. It is not a safe line. It marks about the top 2.5 percent of young U.S. children, so a doctor knows who to follow up.' },
       {
         check: {
           ask: 'A child’s blood lead is 2 µg/dL, under the CDC reference value of 3.5. What is the best reading?',
@@ -417,6 +417,19 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'They also stay in the body. PFOA and PFOS take a few years to fall by half, so they build up with each year of drinking contaminated water.' },
+      {
+        say: 'Those PFAS limits are tiny, so units matter. In water, 1 mg/L is 1,000 µg/L. A µg/L is a part per billion, and a ng/L is a part per trillion.',
+        board: {
+          title: 'Units in water',
+          lines: [
+            '1 mg/L = 1 ppm (part per million)',
+            '1 µg/L = 1 ppb (part per billion)',
+            '1 ng/L = 1 ppt (part per trillion)',
+            '1 mg = 1,000 µg · 1 µg = 1,000 ng',
+          ],
+        },
+      },
       {
         lab: {
           title: 'Reading a tap-water lead test',
@@ -432,7 +445,7 @@ export const LESSONS = [
               ask: 'EPA’s lead action level has long been 15 ppb, and newer rules are tightening it. How does 22 ppb compare with 15?',
               replies: ['Below it', 'Above it', 'The same'],
               right: 1,
-              why: '22 is higher than 15, so this sample is over the action level. (Check the current rule: the action level is being lowered to 10 ppb.)',
+              why: '22 is higher than 15. (Strictly, the rule judges the 90th percentile of many homes’ samples. Check the current rule: the level is being lowered to 10 ppb.)',
             },
             {
               do: 'Read the flushed sample',
@@ -503,7 +516,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check your home’s lead risk and your local water report',
-      how: 'Find your area’s annual water quality report (called a Consumer Confidence Report) from your water utility’s website. Look for the lead and PFAS results, and write down each number with its unit. Note the year your home was built.',
+      how: 'Find your area’s annual water quality report (called a Consumer Confidence Report) from your water utility’s website. Look for the lead result and any PFAS results, and write down each number with its unit. Note the year your home was built.',
       link: 'https://www.epa.gov/ground-water-and-drinking-water/basic-information-about-lead-drinking-water',
     },
   },
@@ -531,7 +544,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Remember lesson one: a hazard is what a chemical can do, and risk is the chance it does it. Risk takes both hazard and exposure.' },
+      { say: 'First, two words. A hazard is what a chemical can do. Risk is the chance it does it, and risk takes both the hazard and the exposure.' },
       { say: 'Step one. Hazard identification asks whether the chemical can cause harm at all, and what kind: nerve damage, cancer, birth defects.' },
       { say: 'Good hazard work asks about the route too: a chemical can be a serious hazard when breathed and a small one when touched.' },
       { say: 'The evidence comes from studies of workers, studies of communities, animal tests and lab tests of cells. No one source is perfect.' },
@@ -554,12 +567,13 @@ export const LESSONS = [
           ask: 'A study’s NOAEL is 2 mg/kg-day. With a total uncertainty factor of 100, what is the reference dose?',
           replies: ['200 mg/kg-day', '0.02 mg/kg-day', '0.2 mg/kg-day', '2 mg/kg-day'],
           right: 1,
-          why: 'RfD = NOAEL ÷ uncertainty factors = 2 ÷ 100 = 0.02 mg/kg-day. Dividing builds in a margin. Multiplying would give a limit higher than the dose that hurt.',
+          why: 'RfD = NOAEL ÷ uncertainty factors = 2 ÷ 100 = 0.02 mg/kg-day. Dividing builds in a margin. Multiplying would give a limit far above the NOAEL.',
         },
       },
       {
         say: 'Step three, exposure assessment, asks who is exposed, by what route, how much, how often and for how long. Here Cal and the sampling station matter.',
       },
+      { say: 'A note: lead has no reference dose, because no safe level is known. EPA models children’s blood lead instead. Here we use lead to practice step three.' },
       {
         lab: {
           title: 'Who is exposed, and how?',
@@ -631,7 +645,7 @@ export const LESSONS = [
           lines: [
             '1 × 10⁻⁶ = 1 extra case per 1,000,000 people exposed',
             '1 × 10⁻⁴ = 1 extra case per 10,000 people exposed',
-            'EPA often acts when the risk reaches the 10⁻⁴ to 10⁻⁶ range',
+            'EPA’s usual range: 10⁻⁶ to 10⁻⁴; above 10⁻⁴, action is likely',
             'It is an estimate, not a prediction for one person',
           ],
         },
@@ -691,10 +705,10 @@ export const EXAM = [
     why: 'Amount = 0.5 mg/L × 1 L = 0.5 mg. Dose = 0.5 ÷ 20 = 0.025 mg/kg-day.',
   },
   {
-    ask: 'In a study, effects first appear at 30 mg/kg-day; at 10 mg/kg-day nothing is seen. Which is the NOAEL for that effect?',
-    replies: ['30 mg/kg-day', '20 mg/kg-day', '10 mg/kg-day', 'The LD50'],
+    ask: 'A study tests 1, 10 and 30 mg/kg-day. Nothing is seen at 1 or 10, but effects appear at 30. Which is the NOAEL for that effect?',
+    replies: ['30 mg/kg-day', '1 mg/kg-day', '10 mg/kg-day', 'The LD50'],
     right: 2,
-    why: 'The NOAEL is the highest dose tested with no effect: 10. The 30 mg/kg-day dose is the LOAEL.',
+    why: 'The NOAEL is the highest dose tested with no effect: 10. The 30 mg/kg-day dose is the LOAEL. At 1 there was no effect either, but it is not the highest.',
   },
   {
     ask: 'A chemical is metabolized by the liver into a more harmful product. What is that called?',
@@ -726,7 +740,7 @@ export const EXAM = [
     why: 'Each step up a food chain concentrates methylmercury, so a large predator that has eaten many fish over many years carries the most.',
   },
   {
-    ask: 'A water test reports PFOA at 6 ng/L. EPA’s limit is 4 ppt. What does that mean?',
+    ask: 'A water test reports PFOA at 6 ng/L. EPA’s 2024 limit for PFOA is 4 ppt. What does that mean?',
     replies: ['The sample is 6 ppt, above the 4 ppt limit', 'It is under the limit, since 6 is a small number', 'Units differ, so it cannot be compared', 'It is 6 ppb, so far above the limit'],
     right: 0,
     why: '1 ng/L is 1 part per trillion, so 6 ng/L is 6 ppt. That is above 4 ppt. (Not ppb: ppb is 1,000 times larger.)',

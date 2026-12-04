@@ -2724,7 +2724,10 @@ function seatInRoom(room) {
   const c = away?.classrooms?.[room];
   if (!c?.seats?.length) return Promise.resolve(false);
   if (player.mode === 'desk' && seatedRoom === room) return Promise.resolve(true);
-  const i = c.seats.map((s, k) => [Math.hypot(s.x - player.pos.x, s.z - player.pos.z), k]).sort((a, b) => a[0] - b[0])[0][1];
+  // the nearest desk nobody sits at (a peak's students keep theirs: seat.taken, kit.js)
+  const free = c.seats.map((s, k) => [Math.hypot(s.x - player.pos.x, s.z - player.pos.z), k]).filter(([, k]) => !c.seats[k].taken);
+  if (!free.length) return Promise.resolve(false);
+  const i = free.sort((a, b) => a[0] - b[0])[0][1];
   const seat = c.seats[i];
   return new Promise((resolve) => {
     let settled = false;
