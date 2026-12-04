@@ -15,14 +15,15 @@
 
 export const CAMPUS = 'tech';
 
-// `where`, `mark`, `catalogue` and `look` still tell of the hall as it stood on
-// the Commons — east across the Great Lawn, under its copper dome. They are
-// written again when it is raised on Coppercrown.
+// `where`, `mark`, `catalogue` and `look` tell of the hall as it stands on
+// Coppercrown (scene/peaks/tech.js: north-west, up the north steps from the
+// plaza, the Lattice across from it) — a counselor reads `where` and `mark`
+// aloud, and the course catalogue heads the hall with them.
 export const HALLS = {
-  cs: { name: 'the Hall of Computer Science', short: 'the CS hall', where: 'east across the Great Lawn', subject: 'Computer Science',
+  cs: { name: 'the Hall of Computer Science', short: 'the CS hall', where: 'up the north steps from the plaza, on the left', subject: 'Computer Science',
     tab: 'Computer Science & Software Engineering',
-    mark: 'the one with the copper dome', catalogue: 'on the back wall of its entrance hall, under the gallery',
-    look: 'Two storeys of tan sandstone under a copper dome, with an ivy-hung bridge leading from its upper floor.' },
+    mark: 'the domed one across from the Lattice', catalogue: 'on the front wall inside, by the first classroom',
+    look: 'Two storeys under a copper dome, arched windows along its front, facing the Lattice across the north garden.' },
 };
 
 // The classrooms and who teaches in each. `subject` is what the professor

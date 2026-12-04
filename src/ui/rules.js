@@ -75,7 +75,7 @@ export function keysHtml() {
     ['− and =', 'zoom the camera out and in'],
     ['E', 'the one action key — whatever is nearest responds'],
     ['on horseback', `W A S D ride where you look · Shift gallops · C (held) walks her · E gets you down`],
-    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it`],
+    ['M', `the map of ${CONFIG.realm.kingdom}, with ${CONFIG.realm.village} on it — and the roads out of it; at the university, the peaks too`],
     ['Q · hold V', 'in class: ask your professor a question — typed, or spoken while V is held'],
     ['N · B', 'in class: your notebook · the board, written out'],
     ['Esc', 'these settings — or close whatever is open'],

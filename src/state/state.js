@@ -393,7 +393,7 @@ export function loadState() {
 // streak's fire, the week, the month. Returns the day's words, or null while it is
 // still the day the save last turned (counters.date, rollover's own mark).
 export function turnTheDay() {
-  if (!state || state.counters.date === todayStr()) return null;
+  if (!state || state.counters.date >= todayStr()) return null; // (a clock set back — a time zone crossed westward — turns nothing)
   const messages = rollover();
   state.lastPlayedAt = new Date().toISOString();
   save();

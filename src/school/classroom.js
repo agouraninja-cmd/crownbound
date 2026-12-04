@@ -555,7 +555,10 @@ async function finish(say, lesson, c, n) {
   const hw = lesson.homework;
   writeBoard({ title: 'Homework', lines: [hw.deed] });
   showCard({ title: 'Homework', html: `<p><b>${esc(hw.deed)}</b></p>${rich(hw.how)}${hw.link ? `<p><a href="${esc(hw.link)}" target="_blank" rel="noopener" style="color:#e6c06a">${esc(hw.link)}</a></p>` : ''}` });
-  const first = finishLesson(lesson.id);
+  // (heard for the first time: marked heard only once the deed has been offered, below — a class left, walked out
+  // of or reloaded at the homework or at the offer is offered it again, never lost and never paid twice)
+  const first = !lessonDone(lesson.id);
+  if (!first) finishLesson(lesson.id);
   setProgress(1);
   // (Software Engineering's homework is as often a person, a sketch or a team as a computer)
   // (code is done on his own computer; everything else — an essay, a lab at the sink, a word in Spanish, a talk with
@@ -570,6 +573,7 @@ async function finish(say, lesson, c, n) {
   }
   if (first) {
     const lr = await say('You studied for real today. Shall I sign your Quest Board for it?', { replies: ['Yes — log this lesson as a deed of Wisdom', 'No, thank you'] });
+    finishLesson(lesson.id);
     if (lr === 0) {
       const done = live.logDeed(`Studied ${c.code}: ${lesson.title}`);
       await say(done.ok ? 'Signed. Wisdom grows by what you actually do.' : done.why ?? 'Your board is full today — well done.');

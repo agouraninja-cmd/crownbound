@@ -140,7 +140,7 @@ function bridgeBetween(a, b) {
 // lines from here; opts.buttons: each peak focusable (the chooser)
 export function peaksSvg(here = null, { lines = false, buttons = false, id = 'pk-sheet' } = {}) {
   const out = [];
-  out.push(`<svg viewBox="0 0 ${W} ${H}" class="pk-svg" id="${id}" role="img" aria-label="The Peaks of Highstrand">`);
+  out.push(`<svg viewBox="0 0 ${W} ${H}" class="pk-svg" id="${id}" role="group" aria-label="The Peaks of Highstrand">`); // (a group, not an img: an img hides the peaks inside it, which are buttons)
   out.push(`<rect x="2" y="2" width="${W - 4}" height="${H - 4}" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>`);
   // the wash: haze between the peaks, a cloud or two
   out.push(`<ellipse cx="${CX}" cy="${CY}" rx="${RX - 40}" ry="${RY - 46}" fill="#b9c4c2" opacity="0.18"/>`);
@@ -195,6 +195,7 @@ export function chooseByBlimp({ here, coins = 0 }) {
   root.id = 'peaks-chooser';
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-label', 'The blimp: choose a peak');
+  root.setAttribute('aria-modal', 'true');
   root.innerHTML = `
     <div class="pk-card">
       <div class="pk-head"><h2>The Blimp</h2><p class="pk-fare">${fare} coins a ride, to any peak. You have ${coins} coin${coins === 1 ? '' : 's'}.</p></div>

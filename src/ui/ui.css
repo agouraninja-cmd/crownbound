@@ -1947,7 +1947,9 @@ body.talking #caption, body.called #caption { display: none; }
   bottom: 9vh;
   transform: translateX(-50%);
   z-index: 11; /* over the HUD, under the panels */
+  width: max-content; /* (left: 50% alone would let it shrink to half the screen) */
   max-width: min(880px, 92vw);
+  box-sizing: border-box;
   padding: 8px 18px 10px;
   border-radius: 6px;
   background: rgba(24, 16, 10, 0.72);
@@ -2248,7 +2250,7 @@ body.deed-locked #proving-console { z-index: 26; }
 .pk-head h2 { margin: 0; font-size: 26px; font-variant: small-caps; letter-spacing: 2px; }
 .pk-fare { margin: 0; font-style: italic; color: var(--ink-faded); }
 .pk-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin-top: 8px; }
-.pk-body .pk-map { flex: 1 1 560px; min-width: 0; }
+.pk-body .pk-map { flex: 1 1 400px; min-width: 0; } /* (400: the side still fits beside it at 800 wide, so Fly is in sight) */
 .pk-body .pk-map svg { max-height: calc(100vh - 150px); }
 .pk-side { flex: 0 1 300px; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
 .pk-side h3 { margin: 4px 0 0; font-size: 21px; }

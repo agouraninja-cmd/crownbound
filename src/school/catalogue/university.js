@@ -239,7 +239,7 @@ export const JOB_HUNT = {
     steps: [
       'Pick two or three kinds of work you’d like to try, and read what each one is really like in the Occupational Outlook Handbook.',
       'Write a one-page résumé: classes, projects, jobs, clubs and skills. No experience yet? Class projects and volunteer work count.',
-      'Set up Handshake through your college’s career center, and fill in a LinkedIn profile. Most internships are posted on one or the other.',
+      'Set up Handshake through your college’s career center, and fill in a LinkedIn profile. Many internships are posted on one or the other.',
       'Start early: big companies pick summer interns the fall before, smaller ones in spring. Apply to ten or more, and ask whether each one is paid.',
       'Ask people: a professor, a relative, your boss at a part-time job. “Could I ask about your work for fifteen minutes?” opens more doors than any form.',
       'Before an interview, practice out loud: who you are, one project you’re proud of, two questions for them. Send a thank-you note the same day.',
@@ -270,7 +270,7 @@ export const JOB_HUNT = {
   links: [
     { name: 'Occupational Outlook Handbook', url: 'https://www.bls.gov/ooh/', what: 'The U.S. government’s guide to hundreds of jobs: what each pays, what it asks for, and whether it is growing.' },
     { name: 'O*NET OnLine', url: 'https://www.onetonline.org/', what: 'Look up any job: its daily tasks, the skills it uses, and related jobs you may not have thought of.' },
-    { name: 'Handshake', url: 'https://joinhandshake.com/', what: 'The job board most U.S. colleges use for internships and first jobs. Sign in through your school.' },
+    { name: 'Handshake', url: 'https://joinhandshake.com/', what: 'The job board many U.S. colleges use for internships and first jobs. Sign in through your school.' },
     { name: 'LinkedIn Jobs', url: 'https://www.linkedin.com/jobs/', what: 'Job postings, and the people who work at each company — the best place to find someone to ask.' },
     { name: 'Indeed', url: 'https://www.indeed.com/', what: 'One of the largest job sites: search by job title and city, and set alerts for new postings.' },
     { name: 'USAJOBS', url: 'https://www.usajobs.gov/', what: 'Every U.S. federal government job and internship, with the Pathways programs for students and new graduates.' },
