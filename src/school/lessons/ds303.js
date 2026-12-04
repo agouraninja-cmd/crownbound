@@ -120,7 +120,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Question four is the one that bites. App-user data leaves out people without the app. A survey with a 10 percent response may only hear the angry." },
+      { say: "Question four bites. App data leaves out people without the app. A survey with a 10 percent response may hear mostly from the strongly opinionated." },
       {
         check: {
           ask: "A dataset of 5-star reviews is used to study how customers feel about a store. What is the biggest risk?",
@@ -385,7 +385,7 @@ export const LESSONS = [
     homework: {
       deed: 'Audit your project data for identifiers and write a data-handling note',
       how: "List every column in your project data. Mark each as a direct identifier, a quasi-identifier, or neither. Decide what you will drop, generalize or suppress, and check the smallest group (k) for your quasi-identifiers. Write a short note for your report: what personal data there is, what you removed, and the data source's terms of use.",
-      link: 'https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html',
+      link: 'https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html',
     },
   },
 
@@ -465,7 +465,7 @@ export const LESSONS = [
       { say: "Paths matter too. 'C:/Users/me/data.csv' fails on every other machine. Use a relative path, like data/raw.csv, from the project's own folder." },
       { say: "Random steps are a good example. A train-test split or a bootstrap picks rows at random. Set a seed, and the 'random' choice is the same each run." },
       {
-        say: "In Python it is one line near the top. Pick any number; what matters is that it is written down.",
+        say: "In Python you give the random generator and the split a seed. Pick any number; what matters is that it is written down.",
         board: {
           title: 'Seeds and a fixed split',
           code: code(
@@ -622,7 +622,7 @@ export const LESSONS = [
           lines: [
             'A finding nobody reads changes nothing',
             'Readers are busy: give the point first',
-            'A public project is what employers ask to see',
+            'A public project shows employers what you can do',
             'Show your work, and your limits, honestly',
           ],
         },
@@ -656,7 +656,7 @@ export const LESSONS = [
       { say: "Notice the third sentence. Naming the limit yourself earns trust. A reader who finds a flaw you hid stops believing the rest." },
       {
         check: {
-          ask: "Which summary sentence states a finding the way a good report should?",
+          ask: "Which summary sentence states a finding the way a good report should? (The numbers are made up.)",
           replies: ['Many interesting patterns emerged in the data.', 'Rent rose 38% while median income rose 21% between 2015 and 2024.', 'The data was analyzed with several methods.', 'Rent seems to be a topic of concern.'],
           right: 1,
           why: "It gives the measure, the comparison, the numbers and the period. The others say nothing a reader could repeat or check.",
@@ -754,14 +754,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Time for each slide',
-          prompt: "A talk is 300 seconds. The hook and question take 75 seconds in all. You have 5 finding slides sharing the rest of the time equally. How many seconds is each slide?",
-          answer: 45,
+          prompt: "A talk is 300 seconds. The hook and question take 90 seconds, the limits take 60 and the ending takes 30. Three finding slides share the rest equally. How many seconds is each slide?",
+          answer: 40,
           unit: 'seconds',
           hints: [
-            "Subtract the hook and question from 300 seconds first.",
-            "225 seconds remain, shared among 5 slides.",
+            "Subtract the hook and question, the limits and the ending from 300 seconds first.",
+            "120 seconds remain, shared among 3 slides.",
           ],
-          solution: "300 - 75 = 225 seconds left. 225 / 5 = 45 seconds per slide. If a slide needs more, another slide has to go, not the ending.",
+          solution: "300 - 90 - 60 - 30 = 120 seconds left for the findings. 120 / 3 = 40 seconds per slide. If a slide needs more, another slide has to go, not the limits or the ending.",
         },
       },
       {

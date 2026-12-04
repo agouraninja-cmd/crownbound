@@ -65,14 +65,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Extract: read the first rows of the file',
-              see: "Six rows appear. Row 3 has stray spaces in the name. Row 4 repeats row 2 exactly. Row 6 has a date that reads 31/04/2025.",
+              see: "Six rows appear. Row 3 has stray spaces in the name. Row 4 repeats row 2 exactly. Row 6 has a date that reads 04/31/2025.",
             },
             {
               do: 'Look at the shape before touching anything',
-              ask: "Row 6's date is 31/04/2025. What should the pipeline do with it?",
+              ask: "Row 6's date is 04/31/2025. What should the pipeline do with it?",
               replies: ['Load it as it is', 'Reject it to a side pile and count it', 'Quietly change it to 30/04/2025'],
               right: 1,
-              why: "April has 30 days, so this date cannot be real. Guessing a fix hides a problem. Set the row aside with a reason, count it, and let a person look.",
+              why: "April has 30 days, so April 31 cannot be real. Guessing a fix hides a problem. Set the row aside with a reason, count it, and let a person look.",
             },
             {
               do: 'Transform: clean, convert and drop the exact repeat',
@@ -120,7 +120,7 @@ export const LESSONS = [
             'raw["name"] = raw["name"].str.title()',
             'raw["date"] = pd.to_datetime(raw["date"])',
             'clean = raw.drop_duplicates().dropna()',
-            'clean.to_csv("clean.csv")           # load',
+            'clean.to_csv("clean.csv", index=False)  # load',
           ),
         },
       },
@@ -282,7 +282,7 @@ export const LESSONS = [
             },
             {
               do: 'Pull the product columns into their own card',
-              see: "A card dim_product appears: P1 Mug Kitchen $12, P2 Plate Kitchen $20. Each product is written once, with a short key.",
+              see: "A card dim_product appears: P1 Mug Kitchen $12, P2 Plate Dining $20. Each product is written once, with a short key.",
             },
             {
               do: 'Leave only keys and numbers on the sales sheet',
@@ -317,6 +317,7 @@ export const LESSONS = [
         },
       },
       { say: "A receipt with three items is three fact rows at line-item grain. Add a fourth row holding the receipt's total, and summing the table double counts." },
+      { say: "One simplification: real fact tables usually store the price actually charged, since list prices change. Here price sits on the product." },
       { say: "Dimensions also make questions easy to ask. 'By month' or 'by state' is just a column in a dimension you group by." },
       {
         say: "Dimensions change over time. A customer moves from Ohio to Texas. Past sales happened while she lived in Ohio. How do you keep that true?",
@@ -698,7 +699,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The oldest scheduler is cron, on Linux and Mac. A cron line has five fields before the command: minute, hour, day of month, month, and day of week." },
+      { say: "The classic scheduler is cron, on Linux and Mac. A cron line has five fields before the command: minute, hour, day of month, month, and day of week." },
       {
         say: "A star means every. Here are a few to read until they feel natural.",
         board: {
@@ -733,6 +734,7 @@ export const LESSONS = [
         },
       },
       { say: "Most schedulers show a calendar of runs, green for passed and red for failed. You glance at it each morning the way a pilot glances at gauges." },
+      { say: "A scheduler also retries. A network blip should not wake you at 3 a.m. A few tries fix most small failures. A real one alerts someone." },
       {
         check: {
           ask: "A task failed once because the network dropped for two seconds. What is the best response?",
@@ -741,8 +743,7 @@ export const LESSONS = [
           why: "Small failures are usually temporary. An automatic retry with a short wait fixes them without waking anyone. If it still fails after the retries, then alert a person.",
         },
       },
-      { say: "The scheduler also retries. A network blip should not wake you at 3 a.m. A few tries fix most small failures. A real one alerts someone." },
-      { say: "And because last lesson's pipelines are idempotent, a retry or a backfill, rerunning past days after a fix, is safe. Good design pays off here." },
+      { say: "And because the pipelines from lesson one are idempotent, a retry or a backfill (rerunning past days after a fix) is safe. Good design pays off here." },
       {
         say: "Now the harder question: is the data right? A pipeline can run perfectly and still load nonsense. Checks catch it.",
         board: {
@@ -800,7 +801,7 @@ export const LESSONS = [
         code: {
           title: 'Write the quality checks',
           kind: 'js',
-          prompt: "Write `check(rows)`. Each row is `{ id, amount }`. Return an array of the names of the checks that FAILED, in this order: 'no_null_id' (some id is null or undefined), 'unique_id' (some id appears more than once), 'amount_positive' (some amount is zero or less). Return `[]` if all pass.",
+          prompt: "Write `check(rows)`. Each row is `{ id, amount }`. Return an array of the names of the checks that FAILED, in this order: 'no_null_id' (some id is null or undefined), 'unique_id' (some id that is not null appears more than once), 'amount_positive' (some amount is zero or less). Return `[]` if all pass.",
           starter: code(
             'function check(rows) {',
             '  const failed = [];',
@@ -811,6 +812,7 @@ export const LESSONS = [
           tests: [
             { name: 'clean rows pass', run: 'check([{id:1,amount:5},{id:2,amount:9}])', expect: [] },
             { name: 'catches a missing id', run: 'check([{id:1,amount:5},{id:null,amount:9}])', expect: ['no_null_id'] },
+            { name: 'two null ids are one problem, not a repeat', run: 'check([{id:null,amount:1},{id:null,amount:2}])', expect: ['no_null_id'] },
             { name: 'catches a repeated id', run: 'check([{id:1,amount:5},{id:1,amount:9}])', expect: ['unique_id'] },
             { name: 'catches a non-positive amount', run: 'check([{id:1,amount:0},{id:2,amount:9}])', expect: ['amount_positive'] },
             { name: 'reports several, in order', run: 'check([{id:1,amount:-3},{id:1,amount:4},{id:null,amount:2}])', expect: ['no_null_id', 'unique_id', 'amount_positive'] },
@@ -818,7 +820,7 @@ export const LESSONS = [
           hints: [
             "Three separate tests on the rows. `rows.some(...)` answers 'does any row break this rule?'",
             "A null id: `rows.some((r) => r.id == null)`. A bad amount: `rows.some((r) => r.amount <= 0)`.",
-            "For repeats, compare how many ids there are with how many different ids: `new Set(ids).size < ids.length`. Ignore nulls only if you like; the tests still pass.",
+            "For repeats, compare how many ids there are with how many different ids: `new Set(ids).size < ids.length`. Leave null ids out of this one, since the first check already reports them.",
           ],
           solution: code(
             'function check(rows) {',

@@ -251,11 +251,11 @@ export const LESSONS = [
         lab: {
           title: 'Slicing the results',
           at: 2,
-                intro: 'Come to the crystal lattice. Linh has run 500 questions with known answers. The score looks good, and she will show you why that is not enough.',
+        intro: 'Come to the crystal lattice. Linh has run 500 questions with known answers. The score looks good, and she will show you why that is not enough.',
           steps: [
             {
               do: 'Read the overall pass rate',
-              see: 'The lattice glows 82% green. Linh: “A manager would say ship it.”',
+              see: 'The lattice glows 87% green. Linh: “A manager would say ship it.”',
             },
             {
               do: 'Slice by question type',
@@ -264,7 +264,7 @@ export const LESSONS = [
             {
               do: 'Decide where to work',
               ask: 'What should the team do first?',
-              replies: ['Nothing; 82% is good enough', 'Study the dates failures and add more dates cases', 'Remove the dates questions from the set'],
+              replies: ['Nothing; 87% is good enough', 'Study the dates failures and add more dates cases', 'Remove the dates questions from the set'],
               right: 1,
               why: 'The average hid a weak spot. Read the failing cases, find the pattern, fix it and add more cases of that kind. Dropping them would only hide the problem.',
             },
@@ -412,7 +412,7 @@ export const LESSONS = [
         lab: {
           title: 'Three refund assistants',
           at: 0,
-                intro: 'Come to the demonstration table. Three refund assistants stand side by side. Each gets the same wrong policy answer. Watch what happens.',
+          intro: 'Come to the demonstration table. Three refund assistants stand side by side. Each gets the same wrong policy answer. Watch what happens.',
           steps: [
             {
               do: 'Run design A: it issues refunds on its own',
@@ -423,7 +423,7 @@ export const LESSONS = [
               see: 'The agent has approved 98 of the last 100 drafts. The wrong one comes up, only the answer is shown, and the agent approves it.',
             },
             {
-                    do: 'Run design C: draft, quote and order data side by side',
+              do: 'Run design C: draft, quote and order data side by side',
               see: 'The draft shows the quote it relied on. The agent sees the quote says 30 days, and the order is 45 days old. Refunds over $100 also need a second look, and there is an undo for a day.',
             },
             {
@@ -439,7 +439,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Sometimes you can count the errors a design lets through. Send what the model is sure about straight through, and route the rest to a person.',
+        say: 'Sometimes you can count the errors a design lets through. Send what passes your checks straight through, and route the rest to a person.',
         board: {
           title: 'Counting escaped errors',
           lines: [
@@ -573,7 +573,7 @@ export const LESSONS = [
         lab: {
           title: 'Dials for cost and speed',
           at: 1,
-                intro: 'Come to the training bench. Tavita has wired dials to a live screen: model size, output cap, prompt caching, with cost and p95 beside them.',
+          intro: 'Come to the training bench. Tavita has wired dials to a live screen: model size, output cap, prompt caching, with cost and p95 beside them.',
           steps: [
             {
               do: 'Start with the big model and no output cap',
@@ -708,8 +708,8 @@ export const EXAM = [
   },
   {
     ask: 'A prompt passes 80 of 100 cases. Using margin = 1.96 × √(p(1 − p)/n), about how large is the margin of error?',
-    replies: ['±1 point', '±4 points', '±8 points', '±20 points'],
-    right: 2,
+    replies: ['±20 points', '±8 points', '±4 points', '±1 point'],
+    right: 1,
     why: '√(0.8 × 0.2 ÷ 100) = √0.0016 = 0.04, and 1.96 × 0.04 ≈ 0.078, about ±8 points.',
   },
   {
@@ -728,7 +728,7 @@ export const EXAM = [
     ask: 'An AI writes refund emails and sends them directly. Which redesign most reduces harm from a wrong refund?',
     replies: ['A friendlier tone', 'A draft that an agent sees with the policy quote, and approval for large amounts', 'A longer prompt', 'Sending fewer emails'],
     right: 1,
-    why: 'Evidence beside the draft and a human check for costly cases make errors visible and rarer in effect. Tone and prompt length do neither.',
+    why: 'Evidence beside the draft and a human check for costly cases make errors visible and stop the costly ones. Tone and prompt length do neither.',
   },
   {
     ask: 'A request has 1,000 input tokens and 200 output tokens. Prices are $2 per million input and $10 per million output. What does it cost?',

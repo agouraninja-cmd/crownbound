@@ -596,7 +596,7 @@
 #sc-phrase {
   position: fixed;
   left: 50%;
-  top: 9vh;
+  top: max(9vh, 96px); /* (below the lesson bar: at 9vh alone it lay over the bar's foot on a laptop's 800) */
   transform: translateX(-50%);
   z-index: 13;
   width: min(520px, calc(100vw - 32px));

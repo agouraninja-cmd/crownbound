@@ -167,7 +167,7 @@ export const LESSONS = [
               ask: 'The pile is at 17. About how many coins are left after the next flip?',
               replies: ['About 8', 'About 14', 'About 0'],
               right: 0,
-              why: 'Each flip removes about half of whatever is left, so 17 becomes about 8. The pile shrinks by a fraction each time, never by a fixed count, so it never quite reaches zero.',
+              why: 'Each flip removes about half of whatever is left, so 17 becomes about 8. The pile shrinks by a fraction each time, not by a fixed count, so it falls fast at first and then ever more slowly.',
             },
             {
               do: 'Plot the counts against flips',
@@ -346,7 +346,7 @@ export const LESSONS = [
           ask: 'You must shield a neutron source. Which first layer is the best choice?',
           replies: ['A thin sheet of lead', 'A thick block of polyethylene', 'A sheet of aluminum foil', 'A pane of glass'],
           right: 1,
-          why: 'Polyethylene is rich in hydrogen, which slows fast neutrons efficiently. Lead is nearly transparent to them: high mass nuclei barely take their energy.',
+          why: 'Polyethylene is rich in hydrogen, which slows fast neutrons efficiently. Lead barely slows them: heavy nuclei take almost none of a neutron’s energy.',
         },
       },
       {
@@ -361,7 +361,7 @@ export const LESSONS = [
             },
             {
               do: 'Place the mantle at the edge',
-              see: 'Short, thick, straight tracks fan out from it, each only a few centimeters. Now and then a long thin faint track crosses, bending a little.',
+              see: 'Short, thick, straight tracks fan out from it, none longer than a few centimeters, many of nearly equal length. Now and then a long thin faint track crosses, bending a little.',
             },
             {
               do: 'Decide which is the alpha',
@@ -372,18 +372,18 @@ export const LESSONS = [
             },
             {
               do: 'Compare the length of the tracks',
-              ask: 'Why are the alpha tracks all about the same length?',
+              ask: 'Why do many of the alpha tracks come out nearly the same length?',
               replies: [
                 'They start with nearly the same energy and lose it at nearly the same rate',
                 'The chamber cuts them off at a fixed length',
                 'Alphas are all absorbed by the glass',
               ],
               right: 0,
-              why: 'A given nuclide emits alphas of one or a few energies, and each loses energy at nearly the same rate per cm, so they all go about the same distance. Electrons wander, so their paths vary.',
+              why: 'A nuclide emits alphas of one or a few energies, and each loses energy at nearly the same rate, so they go the same distance. A mantle holds a chain of nuclides, so you see a few lengths.',
             },
           ],
           record: 'In your own words: how does a track tell you whether a particle is heavy or light?',
-          after: 'You just saw individual atoms’ worth of radiation. Wilson built this chamber a century ago and won a Nobel Prize for it.',
+          after: 'You just watched single particles, each far too small to see. Wilson built the first cloud chamber over a century ago and won a Nobel Prize for it.',
         },
       },
       { say: 'Alpha stops first, then beta, and gamma and neutrons go far. That is not the order of danger, which depends on where the source is.' },
@@ -524,7 +524,7 @@ export const LESSONS = [
                 'Background changes every minute because of the weather',
               ],
               right: 0,
-              why: 'The average is 31, and √31 is about 5.6. All three counts fall within one or two of that. Random variation is built in, not a fault.',
+              why: 'The average is 31, and √31 is about 5.6. Each count sits within that much of the average (27 and 35 are 4 away). Random variation is built in, not a fault.',
             },
             {
               do: 'Bring the source 10 cm from the tube',
@@ -611,7 +611,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Add up your own yearly radiation dose',
-      how: 'Use the EPA or NRC online dose calculator to estimate your year: where you live, how you travel, what you eat, any medical scans. Write down the total in mSv, and which source is the biggest. Compare it with the 1 mSv public limit and the 50 mSv worker limit.',
+      how: 'Use the NRC’s “Doses in Our Daily Lives” page (link) to estimate your year: where you live, how you travel, what you eat, any medical scans. Write down the total in mSv, and which source is the biggest. Compare it with the 1 mSv public limit and the 50 mSv worker limit.',
       link: 'https://www.nrc.gov/about-nrc/radiation/around-us/doses-daily-lives.html',
     },
   },
@@ -756,8 +756,8 @@ export const LESSONS = [
         },
       },
       { say: 'Two words people mix up. Exposure is radiation reaching you from a source. Contamination is radioactive material on or inside you or your clothes.' },
-      { say: 'Shielding does nothing against contamination, because the source is on you. You have to stop it spreading and take it off.' },
-      { say: 'With contamination, you stop it spreading: gloves, covered shoes, a survey meter at the door. Washing off removes most of it.' },
+      { say: 'Shielding does little against contamination, because the source is on you. You have to take it off and keep it from spreading.' },
+      { say: 'That means gloves, covered shoes and a survey meter at the door. Washing the skin removes most of it.' },
       {
         check: {
           ask: 'A technician spills a little liquid with a gamma emitter on a glove. Which is the first right step?',

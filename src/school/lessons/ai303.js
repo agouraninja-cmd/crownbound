@@ -226,7 +226,7 @@ export const LESSONS = [
           title: 'Memorization',
           lines: [
             'A model can store rare text from its training data',
-            'Rare, repeated or unusual strings are likeliest to stick',
+            'Text repeated often, or very unusual, sticks most easily',
             'Most prompts never bring it out; some can',
             'So scrub personal data before training',
             'Do not assume what went in stays in',
@@ -315,7 +315,7 @@ export const LESSONS = [
       },
       { say: 'Now ownership. Models learn from books, articles, code and images that people made. Do the makers have a say? Courts are deciding right now.' },
       { say: 'In the U.S. the central question is fair use. Lawsuits by authors, artists and publishers are underway, and outcomes depend on the facts.' },
-      { say: 'Two things are firmer. The U.S. Copyright Office says copyright needs a human author, so purely machine-made output is not registrable.' },
+      { say: 'One thing is firmer. The U.S. Copyright Office says copyright needs a human author, so purely machine-made output is not registrable.' },
       { say: 'What a team can do: know each dataset’s source, respect licenses and opt-outs like robots.txt, and keep a record. A record is the start of trust.' },
       {
         check: {
@@ -439,7 +439,7 @@ export const LESSONS = [
             },
             {
               do: 'Re-run the same 400 attempts after the fix',
-              see: 'The injected refund is now held for approval. Linh also checks whether harmless questions are still answered: they are, and 3 get refused wrongly. She logs that too.',
+              see: 'The injected refund is now held for approval. Linh also checks harmless questions: nearly all are still answered, but 3 are refused wrongly. She logs that too.',
             },
           ],
           record: 'In your own words: why re-run the same attacks after a fix, and why check harmless questions too?',
@@ -556,7 +556,7 @@ export const LESSONS = [
         board: {
           title: 'EU AI Act: four tiers',
           lines: [
-            'Unacceptable: banned (for example, government social scoring)',
+            'Unacceptable: banned (for example, social scoring of people)',
             'High risk: hiring, credit, schooling, policing. Strict duties',
             'Limited: be open; tell people they are talking to an AI',
             'Minimal: most uses, like spam filters. No new duties',
@@ -761,8 +761,8 @@ export const EXAM = [
   },
   {
     ask: 'Two safety layers each miss 20% of bad requests and fail independently. What share gets past both?',
-    replies: ['40%', '20%', '10%', '4%'],
-    right: 3,
+    replies: ['10%', '4%', '20%', '40%'],
+    right: 1,
     why: '0.20 × 0.20 = 0.04, which is 4%. If both fail on the same trick, the real figure is worse, so test the layers together.',
   },
   {

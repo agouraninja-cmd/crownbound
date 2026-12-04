@@ -160,7 +160,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Two product reviews have embeddings with cosine similarity 0.93. What does that suggest?',
-          replies: ['They are about the same thing', 'They share most of their letters', 'One is a translation of the other', 'They have the same length'],
+          replies: ['They are about the same thing', 'They share most of their letters', 'The two were written by the same person', 'They have the same length'],
           right: 0,
           why: 'High cosine similarity means the vectors point the same way: similar meaning. Embeddings capture meaning, not spelling or length.',
         },
@@ -238,7 +238,7 @@ export const LESSONS = [
             'Query: what this token is looking for',
             'Key: what each token advertises',
             'Value: what each token passes along',
-            'Score = query · key, a dot product',
+            'Score = query · key (a dot product, then scaled)',
             'High score: these two belong together',
           ],
         },
@@ -310,8 +310,8 @@ export const LESSONS = [
             '1. Attention: tokens blend information from each other',
             '2. Feed-forward network: each token is processed on its own',
             'Shortcut (residual) around each step, plus normalizing',
-            'Position information is added so order is not lost',
-            'Dozens of blocks stacked: later ones know more',
+            'Position information is included so order is not lost',
+            'Dozens of blocks stacked: later ones build on earlier ones',
           ],
         },
       },
@@ -420,7 +420,7 @@ export const LESSONS = [
       },
       { say: 'Notice what that goal contains. It rewards plausible text. It does not reward true text, unless truth is what the training text tended to say.' },
       { say: 'That is why a model can state something false in perfect prose.' },
-      { say: 'A hallucination is not a glitch of lying. It is a likely-sounding continuation with nothing behind it.' },
+      { say: 'A hallucination is not lying, and it is not a random glitch. It is a likely-sounding continuation with nothing behind it.' },
       {
         say: 'A pretrained model is a text completer, not an assistant.',
         board: {
@@ -457,7 +457,7 @@ export const LESSONS = [
             },
             {
               do: 'Open the sampling dial and generate three times',
-              see: 'At temperature 0 the same sentence comes out all three times. At 1.0 the three differ in wording, though all make sense. At 2.0 the third wanders into nonsense.',
+              see: 'Tavita: “This dial is temperature; more on it in a minute.” At 0 the same sentence comes out three times. At 1.0 the wording differs but all make sense. At 2.0 the third wanders into nonsense.',
             },
           ],
           record: 'In your own words: what does it mean when training loss falls but loss on unseen text rises?',
@@ -622,7 +622,7 @@ export const LESSONS = [
           why: 'Variation in format means the prompt left the format open. Name the allowed labels, show the exact output shape, and demonstrate it with examples.',
         },
       },
-      { say: 'A model knows only its training, up to a cutoff date. It has never read your company’s handbook, and prompts alone cannot fix that.' },
+      { say: 'A model knows only its training, up to a cutoff date. It has never read your company’s handbook, and clever wording cannot fix that.' },
       { say: 'The fix is retrieval, often called RAG: retrieval-augmented generation.' },
       { say: 'Find the right passages in your documents, paste them into the prompt, and tell the model to answer from them.' },
       {
@@ -761,7 +761,7 @@ export const EXAM = [
     ask: 'A tokenizer splits “photosynthesis” into “photo”, “synth” and “esis”. What does this tell you?',
     replies: ['Rare words are built from known pieces', 'The model cannot read this word', 'The model reads letters one at a time', 'The word is stored as one number'],
     right: 0,
-    why: 'Tokenizers reuse common pieces to cover rare words. The model sees three tokens, not ten letters.',
+    why: 'Tokenizers reuse common pieces to cover rare words. The model sees three tokens, not fourteen letters.',
   },
   {
     ask: 'Embeddings give “sofa” and “couch” cosine similarity 0.91, and “sofa” and “tax” 0.05. What do the numbers say?',
@@ -813,8 +813,8 @@ export const EXAM = [
   },
   {
     ask: 'A support bot must answer from the company’s own policy documents and say so when the answer is missing. What do you build?',
-    replies: ['A bigger temperature', 'Retrieval that pastes matching passages into the prompt', 'A longer apology message', 'More training on public web pages'],
-    right: 0,
+    replies: ['A bigger temperature', 'More training on public web pages', 'Retrieval that pastes matching passages into the prompt', 'A longer apology message'],
+    right: 2,
     why: 'Retrieval adds the right passages at question time, and the prompt tells the model to answer only from them. Higher temperature would add errors.',
   },
 ];

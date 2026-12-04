@@ -331,6 +331,14 @@ export const LESSONS = [
         },
       },
       {
+        check: {
+          ask: 'Kicker’s scoring %, kick then dive: LL 50, LR 90, RL 80, RR 60. What chance p of kicking left leaves the keeper indifferent?',
+          replies: ['1/2', '1/3', '2/3', '1/4'],
+          right: 1,
+          why: 'Keeper dives left: 50p + 80(1 − p). Keeper dives right: 90p + 60(1 − p). Setting them equal gives 80 − 30p = 60 + 30p, so 20 = 60p and p = 1/3.',
+        },
+      },
+      {
         say: 'Repeat the dilemma without end and cooperation can hold: cheat, and the other side cheats forever. A dollar next round is worth δ of a dollar now.',
         board: {
           title: 'Repeated play: when cooperation holds',
@@ -355,6 +363,7 @@ export const LESSONS = [
           prompt: 'Two rivals keep prices high for a profit of 10 each round. Cheating once earns 15 that round, then price wars give 5 forever. With discount factor δ, what is the smallest δ at which holding the high price is worth it?',
           answer: 0.5,
           tolerance: 0.01,
+          accept: ['1/2', '.5'],
           hints: [
             'Cooperating forever is worth 10 ÷ (1 − δ). Cheating is worth 15 plus 5δ ÷ (1 − δ).',
             'Multiply through by (1 − δ): 10 ≥ 15(1 − δ) + 5δ, so 10 ≥ 15 − 10δ.',
@@ -529,7 +538,7 @@ export const LESSONS = [
       { term: 'game tree', means: 'a diagram of who moves when, with the payoffs at the ends' },
       { term: 'backward induction', means: 'solving a game from its last move to its first' },
       { term: 'credible threat', means: 'a threat the threatener would carry out when the time came' },
-      { term: 'subgame perfect', means: 'an outcome that is a best choice at every point of the tree' },
+      { term: 'subgame perfect', means: 'a set of plans that is a best choice at every point of the tree' },
       { term: 'commitment', means: 'a hard-to-reverse step that changes what you will do later' },
       { term: 'sunk cost', means: 'money already spent that cannot be recovered' },
     ],
@@ -609,7 +618,7 @@ export const LESSONS = [
       },
       { say: 'More bidders mean less shading, since someone is likelier to beat you. With n bidders and values spread evenly, the bid is (n − 1)/n of your value.' },
       { say: 'And revenue? Under textbook assumptions the formats earn the seller the same on average.' },
-      { say: 'Those assumptions: private values, bidders who ignore risk, no teaming up. When they fail, the rules matter most.' },
+      { say: 'Those assumptions: independent private values, bidders alike and neutral to risk, no teaming up. When they fail, the rules matter most.' },
       {
         lab: {
           title: 'A sealed second-price sale',
@@ -641,7 +650,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does the second-price rule make honesty the best policy?',
-          after: 'That is mechanism design in a nutshell: set rules so telling the truth is the best move. Search ad auctions work this way too.',
+          after: 'That is mechanism design: set the rules so telling the truth is the best move. Online ad auctions grew out of this idea.',
         },
       },
       {
@@ -657,7 +666,7 @@ export const LESSONS = [
       { say: 'So the winner tends to be the most optimistic bidder, and tends to overpay. Shade your estimate down to allow for that.',
       },
       {
-        say: 'A seller can set a reserve price. One bidder’s value is spread evenly from 0 to 100. A reserve r sells only if value ≥ r, a chance (100 − r)/100.',
+        say: 'A seller can set a reserve price. One bidder’s value is even from 0 to 100. A reserve r sells, at r, if value ≥ r: chance (100 − r)/100.',
         board: {
           title: 'A reserve price',
           lines: [
@@ -674,7 +683,7 @@ export const LESSONS = [
         board: {
           title: 'Two rounds of bargaining',
           lines: [
-            'Round 2: B proposes and takes the whole pie, worth 100δ.',
+            'Round 2: A must accept or get 0, so B keeps all, 100δ.',
             'So in round 1, A must give B at least 100δ.',
             'δ = 0.5: B gets 50, A keeps 50',
             'The more B loses by waiting, the more A can keep.',
@@ -698,7 +707,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'The cost of waiting',
-          prompt: 'A and B split $100 over two rounds as in the board. If B waits, the pie shrinks to 70% of its size. A makes the first offer. How many dollars does A keep?',
+          prompt: 'A and B split $100 as in the board. A offers first. If B refuses, the pie shrinks to 70% and B makes a last offer, which A takes or gets nothing. How many dollars does A keep?',
           answer: 30,
           unit: 'dollars',
           hints: [
@@ -743,10 +752,10 @@ export const LESSONS = [
 // ─────────────────────────────────────────────────────────────── The final test
 export const EXAM = [
   {
-    ask: 'Row’s payoffs: A pays 5 against Left and 4 against Right; B pays 3 and 1; C pays 6 and 0. Which strategy is dominated, so it can be crossed out?',
-    replies: ['A', 'B', 'C', 'None of them'],
+    ask: 'Row’s payoffs against Left and Right: X pays 4 and 1; Y pays 2 and 0; Z pays 3 and 2. Which strategy is dominated, so it can be crossed out?',
+    replies: ['X', 'Y', 'Z', 'None of them'],
     right: 1,
-    why: 'A beats B against both Left (5 > 3) and Right (4 > 1). C is the best against Left and A is not beaten by C against Right, so only B goes.',
+    why: 'X beats Y against Left (4 > 2) and Right (1 > 0), and so does Z (3 > 2, 2 > 0). X is best against Left and Z against Right, so neither of those goes.',
   },
   {
     ask: 'Which statement best defines a Nash equilibrium?',
@@ -766,7 +775,7 @@ export const EXAM = [
     why: 'Overfishing pays more against either choice (10 > 8 and 4 > 2), so it is dominant. Both overfish and earn 4, less than the 8 each from both limiting.',
   },
   {
-    ask: 'Player A offers $100 to B. If B waits one round the pie shrinks to 60% of its size and B makes the offer. How many dollars does A keep?',
+    ask: 'A proposes a split of $100. If B refuses, the pie shrinks to 60% and B makes a last offer that A takes or leaves (leaving means $0). How much does A keep?',
     replies: ['$60', '$50', '$0', '$40'],
     right: 3,
     why: 'In round 2 B could keep all of the $60 pie, so A must offer B $60 now. A keeps $40. Answering $60 gives A’s share to B.',
@@ -788,7 +797,7 @@ export const EXAM = [
     replies: [
       'Owners of shops never cut prices',
       'Entrants cannot lose any money by entering',
-      'The owner would pay for the price war itself',
+      'Threats can never change what another player does',
       'Carrying it out would hurt her, so the threat is not credible',
     ],
     right: 3,

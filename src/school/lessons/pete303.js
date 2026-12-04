@@ -102,7 +102,7 @@ export const LESSONS = [
             },
             {
               do: 'Work out the permeability',
-              see: "Luz plugs the first run into Darcy's law, with the plug's size and the brine's viscosity, and gets about 5 md: a tight sandstone. That is how a lab measures permeability: push a fluid through and solve for k.",
+              see: "Luz puts the first run into Darcy's law: a plug 1.5 inches across and 3 long, brine at 1 cp. She gets about 5 md, a tight sandstone. A lab finds permeability this way: push fluid through, solve for k.",
             },
           ],
           record: "In your own words: what three things set how fast fluid flows through a rock?",
@@ -121,7 +121,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The flow area is the circle around the well, and it gets smaller as the fluid closes in. So most of the pressure drop is used up near the well." },
+      { say: "The flow area is the wall of a cylinder around the well, and it shrinks as the fluid closes in. So most of the pressure drop is used up near the well." },
       { say: "That shows up as ln(re/rw). Suppose rw is a quarter foot and re is 1,000 feet. The ratio is 4,000 and its natural log is only 8.3." },
       {
         check: {
@@ -246,7 +246,7 @@ export const LESSONS = [
               see: 'The gauge falls fast, from 3,000 psi to 2,400, even though little came out. With no gas and no water, the liquid can only expand a tiny bit.',
             },
             {
-              do: 'Keep drawing off below the bubble point',
+              do: 'Keep drawing off until you pass the bubble point',
               see: 'At 1,800 psi tiny bubbles form in the sight glass. Now the gas expands as pressure falls, and the gauge falls more slowly.',
             },
             {
@@ -412,7 +412,7 @@ export const LESSONS = [
               see: 'The pressure jumps up quickly at first, then climbs more slowly. The first minutes are fluid still moving inside the wellbore, not the rock.',
             },
             {
-              do: 'Plot pressure against Horner time on log paper',
+              do: 'Plot pressure against log of (flow + shut-in) / shut-in',
               ask: 'In the middle of the test the points fall on a straight line. What part of the reservoir is that telling you about?',
               replies: ['Fluid inside the wellbore', 'Radial flow in the formation', 'The far boundary'],
               right: 1,
@@ -435,7 +435,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "From the middle line you get the slope m, in psi per log cycle. With the rate, fluid properties and thickness you find the permeability.",
+        say: "From the middle line you get the slope m, the psi gained per tenfold step in time. With rate, fluid properties and thickness you find k.",
         board: {
           title: 'Permeability from the slope',
           lines: [
@@ -476,7 +476,7 @@ export const LESSONS = [
           title: 'Exponential decline',
           lines: [
             'q = qi × e^(−D × t)',
-            't (years from start), D = decline rate per year',
+            't in years · D nominal rate per year (0.5/yr loses 39% a year)',
             'qi = 800 bbl/d, D = 0.5/yr, t = 2: q = 800 × e⁻¹ ≈ 294',
             'Time to a limit: t = ln(qi / q) / D',
             'Cumulative: Np = (qi − q) / D, × 365 for bbl',
@@ -517,10 +517,10 @@ export const LESSONS = [
     words: [
       { term: 'buildup test', means: 'a test that shuts in a flowing well and records the pressure as it recovers' },
       { term: 'wellbore storage', means: 'the early effect of fluid moving inside the well itself, which hides the reservoir' },
-      { term: 'Horner plot', means: 'pressure against log of (tp + Δt)/Δt; its straight part gives permeability' },
+      { term: 'Horner plot', means: 'pressure against the log of (flow time + shut-in time) / shut-in time; its straight part gives permeability' },
       { term: 'skin', means: 'a number for extra pressure drop (damage) or lost drop (stimulation) near the well' },
       { term: 'decline curve', means: 'a fit of a well’s falling rate over time, used to forecast it' },
-      { term: 'economic limit', means: 'the rate at which income no longer covers the cost to operate' },
+      { term: 'exponential decline', means: 'a decline in which the rate falls by the same fraction each year, q = qi·e^(−Dt)' },
     ],
     homework: {
       deed: 'Fit a decline to ten real production numbers',
@@ -559,7 +559,7 @@ export const LESSONS = [
           lines: [
             'Pressure = gradient × depth',
             'Fresh water ≈ 0.433 psi/ft; oil about 0.35 psi/ft',
-            'Mud: P = 0.052 × density (lb/gal) × depth (ft)',
+            'Any fluid: P = 0.052 × density (lb/gal) × depth (ft)',
             '5,000 ft of oil: 0.35 × 5,000 = 1,750 psi',
             'The well needs bottomhole pressure above this',
           ],
@@ -655,7 +655,7 @@ export const LESSONS = [
             'Net income per barrel = $80 × 0.80 = $64.',
             'Limit = $12,000 / $64.',
           ],
-          solution: 'Net per barrel = $80 × 0.80 = $64. Limit rate = $12,000 / $64 = 187.5 bbl/month, which is about 6.2 bbl/day (over 30 days).',
+          solution: 'Net per barrel = $80 × 0.80 = $64. Limit rate = $12,000 / $64 = 187.5 bbl/month, which is about 6.25 bbl/day (over 30 days).',
           after: 'About 187 barrels a month. Where the decline curve crosses this line, the field’s reserves end.',
         },
       },
@@ -682,7 +682,7 @@ export const LESSONS = [
       { term: 'waterflood', means: 'injecting water to push oil to producing wells' },
       { term: 'mobility ratio', means: 'how easily the injected fluid moves compared with the oil; above 1 is unfavorable' },
       { term: 'enhanced oil recovery', means: 'methods that change the oil or rock, such as CO₂, steam or chemicals, to recover more' },
-      { term: 'net revenue interest', means: 'the share of revenue the operator keeps after royalties' },
+      { term: 'net revenue interest', means: 'the share of revenue an owner keeps after royalties are paid' },
       { term: 'economic limit', means: 'the rate where income equals operating cost' },
     ],
     homework: {
@@ -727,15 +727,15 @@ export const EXAM = [
     why: "J = q / (pe − pwf) = 400 / 400 = 1.0 STB/day per psi. Use the drawdown, not the pressure itself.",
   },
   {
-    ask: "Pressure falls quickly and the gas-oil ratio climbs, with almost no water. Wells high on the structure make lots of gas. Which drive fits best?",
+    ask: "Pressure falls slowly, the gas-oil ratio climbs, and there is almost no water. Wells high on the structure make the most gas. Which drive fits best?",
     replies: [
       "Strong water drive",
-      "Compaction drive",
-      "Gravity drainage with no gas",
-      "Gas cap expansion or solution gas",
+      "Solution gas drive",
+      "No drive, only expansion of the oil",
+      "Gas cap drive",
     ],
     right: 3,
-    why: "Falling pressure with rising gas-oil ratio and no water points to the gas drives. Water drive would keep pressure up and make water.",
+    why: "Slowly falling pressure and extra gas from wells high on the structure point to a gas cap. Solution gas drive loses pressure fast, and water drive holds it up and makes water.",
   },
   {
     ask: "For N = 7758·A·h·φ·(1 − Sw)/Boi, what happens to the oil in place if water saturation rises from 0.25 to 0.40, all else equal?",
@@ -768,7 +768,7 @@ export const EXAM = [
       "It flows better than the rock alone would",
     ],
     right: 3,
-    why: "Negative skin means a pressure drop is less than expected: the well has been stimulated, by a fracture or acid, for example. Damage is positive skin.",
+    why: "Negative skin means the pressure drop near the well is less than expected: the well has been stimulated, by a fracture or acid, for example. Damage is positive skin.",
   },
   {
     ask: "A well starts at 1,000 bbl/day and declines exponentially with D = 0.2 per year. What is its rate after 5 years? (e^−1 = 0.368)",
