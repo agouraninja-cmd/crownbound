@@ -684,7 +684,7 @@ export const LESSONS = [
         },
       },
       { say: 'The number before U.S.C. or C.F.R. is the title: the subject area. The number after the section sign is the exact rule you want.' },
-      { say: 'A state code is named for the state: “Cal.” for California, “Tex.” for Texas. Inside it you find that state’s statutes by subject.' },
+      { say: 'A state code is named for the state: “Cal.” for California, “Tex.” for Texas. LAW 102 goes deep on finding them; today you only sort.' },
       {
         check: {
           ask: 'You are handed a paper marked “12 C.F.R. § 1026.1.” What is it?',
@@ -804,7 +804,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Sort ten real citations by kind and write what each one is',
-      how: '1. Open a news story about a law or court ruling, or your phone company’s terms page. 2. Find or look up ten citations in or behind it. 3. For each, write the citation, its kind (statute, regulation, case, ordinance), and its layer (federal, state, city). 4. Circle any you could not place. Keep the page.',
+      how: '1. Open a news story about a law or court ruling, or a government agency’s page on its laws and rules. 2. Find or look up ten citations in or behind it; an agency page usually lists many. 3. For each, write the citation, its kind (statute, regulation, case, ordinance), and its layer (federal, state, city). 4. Circle any you could not place. Keep the page.',
       link: 'https://www.law.cornell.edu/',
     },
   },
@@ -851,7 +851,7 @@ export const LESSONS = [
         lab: {
           title: 'Odessa’s harder files',
           at: 0,
-          intro: 'Come up to the bench. Five new files, each a little tricky. Say where each can be heard, and give me your reason.',
+          intro: 'Come up to the bench. Four new files, each a little tricky. Say where each can be heard, and give me your reason.',
           steps: [
             {
               do: 'Open the first file',
@@ -883,7 +883,7 @@ export const LESSONS = [
             },
             {
               do: 'Stamp the files',
-              see: 'Odessa stamps each file with the day and the hour. “Two of these had a choice of courts,” she says. “Never assume there is only one door.”',
+              see: 'Odessa stamps each file with the day and the hour. “One of these had a choice of courts,” she says. “Never assume there is only one door.”',
             },
           ],
           record: 'In your own words: what are the three questions you ask first about a case?',
@@ -1010,7 +1010,7 @@ export const LESSONS = [
             'Who brings it? A person, or the government?',
             'Who is on the other side? “Plaintiff” or “State”?',
             'What is at stake? Money, or liberty?',
-            'What must be proved? More likely than not, or beyond doubt?',
+            'Proof needed: likelier than not, or beyond reasonable doubt?',
           ],
         },
       },
@@ -1901,7 +1901,7 @@ export const LESSONS = [
       { say: 'Why does the line exist? Because a wrong answer from someone with no license, to someone who trusts it, can cost that person real money.' },
       { say: 'But information is valuable. A manager who knows what the law says, and where to look, makes better decisions and asks better questions.' },
       {
-        say: 'A good research email has five parts. Follow this and your reader can check you in a minute.',
+        say: 'A good research email has five parts, and your reader can check you in a minute. LAW 102 builds on it with the full office memo.',
         board: {
           title: 'The research email',
           lines: [
@@ -2083,7 +2083,7 @@ export const LESSONS = [
         },
       },
       { say: 'Write the state at the top of your page. Everything you find afterward depends on it.' },
-      { say: 'The state matters. Law about a lease or a job is mostly state law, and it follows where the apartment or the work is, not where you grew up.' },
+      { say: 'The state matters. Lease law is mostly state law, and job law mixes federal and state. It follows where the home or work is, not where you grew up.' },
       {
         say: 'Next, questions. A project with no questions becomes a pile of copied text. Good questions are specific and the law can answer them.',
         board: {
@@ -2210,7 +2210,7 @@ export const LESSONS = [
     ],
     recap: [
       'The Rights File is one sourced page about one situation in your life, in one state, built over four lessons.',
-      'Choose a situation you will really face. Law on leases, work and contracts is mostly state law, so name the state.',
+      'Choose a situation you will really face. Leases and contracts are mostly state law and jobs mix federal and state, so name the state.',
       'Ask three to five specific questions the law can answer. Plan four sources: statute, regulation if any, an official explainer and one case.',
       'It is information for you, never advice for others. If court papers appear, stop and get real help.',
     ],
@@ -2264,7 +2264,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Which layer? A claim under federal law goes to the Code and the regulations. Most lease and job rules are state law. A city’s code is on its own site.' },
+      { say: 'Which layer? A claim under federal law goes to the Code and the regulations. Lease rules are mostly state law; job rules mix federal and state.' },
       { say: 'A search will often lead you to a blog or a law-firm page first. Use it to learn the words, then go find the section itself on an official site.' },
       { say: 'Look at the page itself. Is there a date, such as “current through” or “updated”? Is it a government site? Those two checks catch most problems.' },
       {
