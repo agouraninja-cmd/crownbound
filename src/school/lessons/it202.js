@@ -321,6 +321,28 @@ export const LESSONS = [
           why: '$_ (also written $PSItem) is the object being tested right now. $_.Length reads its Length property. Each object in the pipeline takes its turn.',
         },
       },
+      { say: 'Now build a pipeline yourself. In JavaScript, filter plays Where-Object, sort plays Sort-Object, and slice and map play Select-Object.' },
+      {
+        code: {
+          title: 'The slow-machine pipeline',
+          kind: 'js',
+          prompt: 'PowerShell does not run on the slate, so we build the same pipeline in JavaScript. Each process is an object with `name`, `id` and `cpu`.\n\nWrite `heavy(procs, min, n)`: keep the processes whose `cpu` is greater than `min` (like -gt, so equal does not count), sort them by `cpu` from highest to lowest, and return the `name`s of the first `n`, as an array of strings.',
+          starter: 'const processes = [\n  { name: "chrome", id: 4120, cpu: 612 },\n  { name: "Teams", id: 2210, cpu: 148 },\n  { name: "explorer", id: 880, cpu: 95 },\n  { name: "spoolsv", id: 1764, cpu: 100 },\n  { name: "Code", id: 5150, cpu: 233 },\n  { name: "svchost", id: 1032, cpu: 101 },\n  { name: "OneDrive", id: 3304, cpu: 12 },\n];\n\nfunction heavy(procs, min, n) {\n  // Where-Object cpu -gt min | Sort-Object cpu -Descending | Select-Object -First n name\n  return [];\n}\n\nconsole.log(heavy(processes, 100, 3));\n',
+          tests: [
+            { name: 'the top three over 100', run: 'heavy(processes, 100, 3)', expect: ['chrome', 'Code', 'Teams'] },
+            { name: 'exactly 100 is not greater than 100', run: 'heavy(processes, 100, 10)', expect: ['chrome', 'Code', 'Teams', 'svchost'] },
+            { name: 'a higher bar keeps fewer', run: 'heavy(processes, 200, 5)', expect: ['chrome', 'Code'] },
+            { name: 'works on any list', run: 'heavy([{ name: "a", id: 1, cpu: 5 }, { name: "b", id: 2, cpu: 50 }], 0, 1)', expect: ['b'] },
+          ],
+          hints: [
+            'Three steps, in pipeline order: first keep the heavy ones, then put them in order, then cut the list and keep only the names.',
+            'procs.filter((p) => p.cpu > min) keeps the heavy ones. .sort((a, b) => b.cpu - a.cpu) puts the biggest first.',
+            'return procs.filter((p) => p.cpu > min).sort((a, b) => b.cpu - a.cpu).slice(0, n).map((p) => p.name);',
+          ],
+          solution: 'const processes = [\n  { name: "chrome", id: 4120, cpu: 612 },\n  { name: "Teams", id: 2210, cpu: 148 },\n  { name: "explorer", id: 880, cpu: 95 },\n  { name: "spoolsv", id: 1764, cpu: 100 },\n  { name: "Code", id: 5150, cpu: 233 },\n  { name: "svchost", id: 1032, cpu: 101 },\n  { name: "OneDrive", id: 3304, cpu: 12 },\n];\n\nfunction heavy(procs, min, n) {\n  return procs\n    .filter((p) => p.cpu > min)\n    .sort((a, b) => b.cpu - a.cpu)\n    .slice(0, n)\n    .map((p) => p.name);\n}\n\nconsole.log(heavy(processes, 100, 3));\n',
+          after: 'Filter, sort, select: the same three moves answer "what is slowing this machine?" in PowerShell, in JavaScript, or in a spreadsheet.',
+        },
+      },
       {
         solve: {
           title: 'Filter then total',
@@ -410,6 +432,31 @@ export const LESSONS = [
           replies: ['45 23 * * 0', '23 45 * * 7', '11 45 * * Sun PM'],
           right: 0,
           why: 'Minute first: 45, then hour in 24-hour time: 23. The two stars are every day of the month and every month, and day-of-week 0 is Sunday (7 works too on most systems).',
+        },
+      },
+      { say: 'Cron checks every field against the clock, each minute. Let’s write that check ourselves, so the star, slash, dash and comma stick for good.' },
+      {
+        code: {
+          title: 'Does this cron field match?',
+          kind: 'js',
+          prompt: 'Cron itself is not on the slate, so we write its matching rule in JavaScript. Write `fieldMatches(field, value)` for a minute or hour field. It returns true or false.\n\n`"*"` matches any value. `"*/15"` matches values that divide evenly by 15. `"9-17"` matches 9 through 17, both ends included. A plain number like `"30"` matches only 30. Commas list parts, as in `"0,30"`: the field matches if any part does.',
+          starter: 'function fieldMatches(field, value) {\n  // split at commas; each part is *, */N, a-b or a number\n  return false;\n}\n\nconsole.log(fieldMatches("*/15", 45));\n',
+          tests: [
+            { name: 'prints true for */15 at minute 45', logs: ['true'] },
+            { name: '* matches anything', run: 'fieldMatches("*", 37)', expect: true },
+            { name: 'a plain number matches only itself', run: '[fieldMatches("30", 30), fieldMatches("30", 31)]', expect: [true, false] },
+            { name: '*/15 matches 0, 15, 30, 45 and nothing else', run: '[0, 15, 50, 45, 7].map((m) => fieldMatches("*/15", m))', expect: [true, true, false, true, false] },
+            { name: 'a range includes both ends', run: '[8, 9, 17, 18].map((h) => fieldMatches("9-17", h))', expect: [false, true, true, false] },
+            { name: 'a comma list matches any part', run: '[0, 15, 30].map((m) => fieldMatches("0,30", m))', expect: [true, false, true] },
+            { name: 'hours 9-17 is 9 hours a day', run: '[...Array(24).keys()].filter((h) => fieldMatches("9-17", h)).length', expect: 9 },
+          ],
+          hints: [
+            'Split the field at commas. The field matches if any one part matches, and the part "*" always matches.',
+            'For a part starting with "*/", check value % N === 0. For a part with "-", split it into two numbers and check low <= value <= high. Otherwise compare Number(part) with value.',
+            'return field.split(",").some((part) => { if (part === "*") return true; if (part.startsWith("*/")) return value % Number(part.slice(2)) === 0; … });',
+          ],
+          solution: 'function fieldMatches(field, value) {\n  return field.split(",").some((part) => {\n    if (part === "*") return true;\n    if (part.startsWith("*/")) {\n      return value % Number(part.slice(2)) === 0;\n    }\n    if (part.includes("-")) {\n      const [low, high] = part.split("-").map(Number);\n      return value >= low && value <= high;\n    }\n    return Number(part) === value;\n  });\n}\n\nconsole.log(fieldMatches("*/15", 45));\n',
+          after: 'Real cron does just this for all five fields, every minute. When a schedule surprises you, test each field by hand, or paste it into crontab.guru.',
         },
       },
       {

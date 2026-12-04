@@ -80,6 +80,71 @@ export const LESSONS = [
         },
       },
       {
+        code: {
+          title: 'A Forward Pass in Code',
+          kind: 'js',
+          prompt: 'Turn the board’s network into code. PyTorch does this for you, but writing it once shows there is no magic inside.\n\n`relu(z)` — gives `z` when it is positive, and `0` otherwise.\n\n`neuron(x, w, b)` — the weighted sum of the inputs `x` with the weights `w` (arrays of the same length), plus the bias `b`, passed through `relu`.\n\n`forward(x)` — the whole network: the two hidden neurons are already written; return the output `1 * h1 + 2 * h2 + 0.5`, with no ReLU on the output. `forward([1, 2])` should give `3.5`.',
+          starter: `// The network from the board:
+// hidden neuron 1: weights [1, -1], bias 0
+// hidden neuron 2: weights [0.5, 1], bias -1
+// output: y = 1*h1 + 2*h2 + 0.5 (no ReLU on the output)
+
+function relu(z) {
+  return z; // keep positives, make negatives 0
+}
+
+function neuron(x, w, b) {
+  // the weighted sum w·x + b, then relu
+  return 0;
+}
+
+function forward(x) {
+  const h1 = neuron(x, [1, -1], 0);
+  const h2 = neuron(x, [0.5, 1], -1);
+  return 0; // the output neuron
+}
+
+console.log(forward([1, 2]));
+`,
+          tests: [
+            { name: 'relu(-3) is 0', run: 'relu(-3)', expect: 0 },
+            { name: 'relu(2.5) is 2.5', run: 'relu(2.5)', expect: 2.5 },
+            { name: 'neuron([2, 1], [1, 1], -1) is 2', run: 'neuron([2, 1], [1, 1], -1)', expect: 2 },
+            { name: 'a negative sum is clamped: neuron([3, -1], [2, 4], -3) is 0', run: 'neuron([3, -1], [2, 4], -3)', expect: 0 },
+            { name: 'neuron works for three inputs too', run: 'neuron([1, 2, 3], [1, 1, 1], 0)', expect: 6 },
+            { name: 'forward([1, 2]) is 3.5, as on the board', run: 'forward([1, 2])', expect: 3.5 },
+            { name: 'forward([3, 0]) is 4.5', run: 'forward([3, 0])', expect: 4.5 },
+            { name: 'forward([0, 0]) is just the output bias, 0.5', run: 'forward([0, 0])', expect: 0.5 },
+          ],
+          hints: [
+            '`relu` is one line: `Math.max(0, z)` keeps the bigger of 0 and z.',
+            'In `neuron`, start a total at `b`, then loop over the inputs adding `w[i] * x[i]`. Return `relu(total)`.',
+            '`forward` ends with `return 1 * h1 + 2 * h2 + 0.5;` — and `neuron` is `let z = b; for (let i = 0; i < x.length; i++) z += w[i] * x[i]; return relu(z);`',
+          ],
+          solution: `function relu(z) {
+  return Math.max(0, z);
+}
+
+function neuron(x, w, b) {
+  let z = b;
+  for (let i = 0; i < x.length; i++) {
+    z += w[i] * x[i];
+  }
+  return relu(z);
+}
+
+function forward(x) {
+  const h1 = neuron(x, [1, -1], 0);
+  const h2 = neuron(x, [0.5, 1], -1);
+  return 1 * h1 + 2 * h2 + 0.5;
+}
+
+console.log(forward([1, 2]));
+`,
+          after: 'That is a forward pass. A real network is the same loop with millions of weights, done as matrix multiplies on a GPU.',
+        },
+      },
+      {
         lab: {
           title: 'Walking a signal through, then back',
           at: 0,
@@ -251,6 +316,72 @@ export const LESSONS = [
           replies: ['Gradients pile up across batches, so updates are wrong', 'Training is faster and otherwise identical', 'PyTorch raises an error'],
           right: 0,
           why: 'Gradients accumulate by design. Without clearing, each update uses the sum of this batch and all earlier ones. The loss may drift oddly, with no error message.',
+        },
+      },
+      {
+        code: {
+          title: 'The Training Loop, by Hand',
+          kind: 'js',
+          prompt: 'Write the training loop in plain JavaScript, for a model with one weight: it predicts `w * x`, and the data lies on the line y = 3x, so training should find `w = 3`. The loss on one example is (w·x − y)², and its slope with respect to `w` is `2 * (w * x - y) * x`.\n\nFinish `train(data, batchSize, lr, epochs)`. For every batch: set `grad` back to 0 (that is `zero_grad`), add up the slope over the batch’s examples, divide by the number of examples in the batch, then step: `w = w - lr * grad`, and add 1 to `updates`. Return `{ w, updates }`.\n\nThe last batch of an epoch may be smaller; it still counts as an update.',
+          starter: `// Points on the line y = 3x. The model predicts w * x.
+const data = [[1, 3], [2, 6], [3, 9], [4, 12], [5, 15]];
+
+function train(data, batchSize, lr, epochs) {
+  let w = 0;
+  let updates = 0;
+  let grad = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let start = 0; start < data.length; start += batchSize) {
+      const batch = data.slice(start, start + batchSize);
+      // 1. zero the gradient
+      // 2. for each [x, y] in the batch, add 2 * (w*x - y) * x
+      // 3. average: divide by the batch's length
+      // 4. step: w = w - lr * grad, and count the update
+    }
+  }
+  return { w, updates };
+}
+
+console.log(train(data, 2, 0.01, 50));
+`,
+          tests: [
+            { name: 'one epoch, 5 examples in batches of 2: 3 updates', run: 'train(data, 2, 0.01, 1).updates', expect: 3 },
+            { name: 'ten epochs: 30 updates', run: 'train(data, 2, 0.01, 10).updates', expect: 30 },
+            { name: 'after one epoch at rate 0.01, w is about 1.93', run: 'Math.round(train(data, 2, 0.01, 1).w * 100) / 100', expect: 1.93 },
+            { name: 'after 50 epochs it has learned w = 3', run: 'Math.round(train(data, 2, 0.01, 50).w * 1000) / 1000', expect: 3 },
+            { name: 'batch size 5 (all the data) also learns w = 3', run: 'Math.round(train(data, 5, 0.01, 100).w * 1000) / 1000', expect: 3 },
+            { name: 'a rate of 0.1 is too big: w blows up', run: 'Math.abs(train(data, 2, 0.1, 20).w) > 1000', expect: true },
+          ],
+          hints: [
+            'Inside the batch loop, the first line is `grad = 0;` — without it, every batch adds onto the last one’s gradient.',
+            'Loop over the batch with `for (const [x, y] of batch) grad += 2 * (w * x - y) * x;` — each item is a pair, and `[x, y]` takes it apart: `x` is its first number, `y` its second. Then `grad = grad / batch.length;`.',
+            'Finish the batch with `w = w - lr * grad;` and `updates++;`. Four short lines in all: zero, add up, average, step.',
+          ],
+          solution: `// Points on the line y = 3x. The model predicts w * x.
+const data = [[1, 3], [2, 6], [3, 9], [4, 12], [5, 15]];
+
+function train(data, batchSize, lr, epochs) {
+  let w = 0;
+  let updates = 0;
+  let grad = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let start = 0; start < data.length; start += batchSize) {
+      const batch = data.slice(start, start + batchSize);
+      grad = 0;
+      for (const [x, y] of batch) {
+        grad += 2 * (w * x - y) * x;
+      }
+      grad = grad / batch.length;
+      w = w - lr * grad;
+      updates++;
+    }
+  }
+  return { w, updates };
+}
+
+console.log(train(data, 2, 0.01, 50));
+`,
+          after: 'Zero, forward and loss, backward, step: the same four beats as the PyTorch loop. Try rate 0.1 and watch w explode, just as the loss turns nan.',
         },
       },
       { say: 'The optimizer decides how to use the gradient. Plain SGD steps straight down. Adam keeps running averages of gradients and scales each weight’s step.' },
@@ -437,6 +568,72 @@ export const LESSONS = [
           ],
           solution: 'Output = n − k + 1 = 28 − 5 + 1 = 24. The output is 24 × 24.',
           after: 'The filter cannot hang over the edge, so the picture shrinks by k − 1.',
+        },
+      },
+      {
+        code: {
+          title: 'Slide a Filter Across an Image',
+          kind: 'js',
+          prompt: 'Write `convolve(image, filter)`: the convolution a CNN layer does, with stride 1 and no padding. `image` is an array of rows of numbers (it may be taller than it is wide); `filter` is a square, `k` by `k`.\n\nFor every place the filter fits, with its top-left corner at row `r` and column `c`, multiply each filter number by the pixel under it and add them all up. Return the outputs as an array of rows: `image.length - k + 1` rows, each of `image[0].length - k + 1` numbers.\n\nDo not flip the filter — deep-learning libraries lay it on as it is. `convolve(patch, edge)` should give `[[-30]]`.',
+          starter: `const edge = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]];
+const patch = [[10, 10, 0], [10, 10, 0], [10, 10, 0]];
+
+function convolve(image, filter) {
+  const k = filter.length;
+  const out = [];
+  // for each top-left corner (r, c) where the filter fits:
+  //   multiply the k × k pixels under it by the filter's numbers,
+  //   add them up, and put the sum in row r, column c of out
+  return out;
+}
+
+console.log(convolve(patch, edge)); // [[-30]]
+`,
+          tests: [
+            { name: 'the edge patch gives [[-30]]', run: 'convolve(patch, edge)', expect: [[-30]] },
+            { name: 'a flat patch gives [[0]]', run: 'convolve([[5, 5, 5], [5, 5, 5], [5, 5, 5]], edge)', expect: [[0]] },
+            {
+              name: 'a 4 × 4 image with a dark-to-bright edge gives 2 × 2 of 27',
+              run: 'convolve([[0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9], [0, 0, 9, 9]], edge)',
+              expect: [[27, 27], [27, 27]],
+            },
+            {
+              name: 'a 4-row, 3-column image and a 2 × 2 filter give 3 rows of 2',
+              run: 'convolve([[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12]], [[0, 1], [2, 0]])',
+              expect: [[10, 13], [19, 22], [28, 31]],
+            },
+            { name: 'patch and edge are unchanged', run: '[patch, edge]', expect: [[[10, 10, 0], [10, 10, 0], [10, 10, 0]], [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]]] },
+          ],
+          hints: [
+            'The outer two loops pick the corner: `r` from 0 while `r <= image.length - k`, and `c` from 0 while `c <= image[0].length - k`.',
+            'Two inner loops walk the filter: for `i` and `j` from 0 to `k - 1`, add `filter[i][j] * image[r + i][c + j]` to a sum.',
+            'Build each output row as an array: `const row = [];` before the `c` loop, `row.push(sum)` after the inner loops, and `out.push(row)` after the `c` loop.',
+          ],
+          solution: `const edge = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]];
+const patch = [[10, 10, 0], [10, 10, 0], [10, 10, 0]];
+
+function convolve(image, filter) {
+  const k = filter.length;
+  const out = [];
+  for (let r = 0; r <= image.length - k; r++) {
+    const row = [];
+    for (let c = 0; c <= image[0].length - k; c++) {
+      let sum = 0;
+      for (let i = 0; i < k; i++) {
+        for (let j = 0; j < k; j++) {
+          sum += filter[i][j] * image[r + i][c + j];
+        }
+      }
+      row.push(sum);
+    }
+    out.push(row);
+  }
+  return out;
+}
+
+console.log(convolve(patch, edge)); // [[-30]]
+`,
+          after: 'Four loops, and you have the heart of every image network. nn.Conv2d does exactly this, for many filters and channels at once, on a GPU.',
         },
       },
       {

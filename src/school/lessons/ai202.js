@@ -4,8 +4,10 @@
 // clustering. Its stations: 0 the demonstration table (a wire fitted through
 // points; unlabeled cards), 1 the training bench (the learning-rate dial),
 // 2 the crystal lattice (Linh and the threshold). The slate runs JavaScript, so
-// the scikit-learn code is on the board, to read; the one exercise on the slate
-// is gradient descent itself, in a few lines of JavaScript.
+// the scikit-learn code is on the board, to read; the slate's three exercises are
+// the lessons' own ideas in a few lines of JavaScript: gradient descent (1),
+// precision and recall counted from labels and predictions (2), and one round
+// of k-means (4).
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
 
@@ -162,20 +164,20 @@ export const LESSONS = [
         code: {
           title: 'Gradient descent in a loop',
           kind: 'js',
-          prompt: 'Train `w` on the three points. In the loop, compute `slope` as (2 / n) × sum of (w·x − y)·x, then update `w -= rate * slope`. It should end near 2.',
-          starter: 'const xs = [1, 2, 3];\nconst ys = [2, 4, 6];\nlet w = 0;\nconst rate = 0.05;\n\nfor (let step = 0; step < 100; step++) {\n  // compute the slope, then update w\n}\n\nconsole.log(w.toFixed(2));\n',
+          prompt: 'Finish `train(xs, ys, rate, steps)`, which fits the model y = w·x by gradient descent. `w` starts at 0. On every step, work out the slope from the board: (2 / n) × the sum of (w·x − y)·x over all the points, where n is the number of points. Then step downhill: w ← w − rate × slope. After `steps` steps, return `w`.\n\nOn our three points it should end at 2, and the last line prints `2.00`.',
+          starter: 'function train(xs, ys, rate, steps) {\n  let w = 0;\n  for (let step = 0; step < steps; step++) {\n    // 1. add up (w * x - y) * x over every point\n    // 2. slope = (2 / n) * that sum, where n = xs.length\n    // 3. step downhill: w = w - rate * slope\n  }\n  return w;\n}\n\nconst w = train([1, 2, 3], [2, 4, 6], 0.05, 100);\nconsole.log(w.toFixed(2));\n',
           tests: [
-            { name: 'prints 2.00', logs: ['2.00'] },
-            { name: 'w ends near 2', run: 'Math.abs(w - 2) < 0.01', expect: true },
-            { name: 'uses a loop update', uses: 'w\\s*-=|w\\s*=\\s*w\\s*-' },
+            { name: 'prints 2.00 for our three points', logs: ['2.00'] },
+            { name: 'one step from w = 0 lands on 1.87, as by hand', run: 'Math.abs(train([1, 2, 3], [2, 4, 6], 0.1, 1) - 1.8667) < 0.001', expect: true },
+            { name: 'on new points along y = 3x it learns w = 3', run: 'Math.abs(train([1, 2, 4], [3, 6, 12], 0.02, 200) - 3) < 0.01', expect: true },
           ],
           hints: [
-            'Inside the loop: let sum = 0; for each i, sum += (w * xs[i] - ys[i]) * xs[i];',
-            'slope = (2 / xs.length) * sum. Then w -= rate * slope.',
-            'Write the inner loop with a normal for (let i = 0; i < xs.length; i++).',
+            'Inside the step loop, start a sum at 0, then loop over the points: for (let i = 0; i < xs.length; i++). Each point is xs[i] and ys[i].',
+            'For each point add (w * xs[i] - ys[i]) * xs[i] to the sum. After that inner loop, slope = (2 / xs.length) * sum.',
+            'The whole step: let sum = 0; for (let i = 0; i < xs.length; i++) { sum += (w * xs[i] - ys[i]) * xs[i]; } const slope = (2 / xs.length) * sum; w = w - rate * slope;',
           ],
-          solution: 'const xs = [1, 2, 3];\nconst ys = [2, 4, 6];\nlet w = 0;\nconst rate = 0.05;\n\nfor (let step = 0; step < 100; step++) {\n  let sum = 0;\n  for (let i = 0; i < xs.length; i++) {\n    sum += (w * xs[i] - ys[i]) * xs[i];\n  }\n  const slope = (2 / xs.length) * sum;\n  w -= rate * slope;\n}\n\nconsole.log(w.toFixed(2));\n',
-          after: 'Ten lines and a model learned. Try rate 0.25 and watch it blow up: you will see the lab’s lesson in numbers.',
+          solution: 'function train(xs, ys, rate, steps) {\n  let w = 0;\n  for (let step = 0; step < steps; step++) {\n    let sum = 0;\n    for (let i = 0; i < xs.length; i++) {\n      sum += (w * xs[i] - ys[i]) * xs[i];\n    }\n    const slope = (2 / xs.length) * sum;\n    w = w - rate * slope;\n  }\n  return w;\n}\n\nconst w = train([1, 2, 3], [2, 4, 6], 0.05, 100);\nconsole.log(w.toFixed(2));\n',
+          after: 'Ten lines and a model learned. Change the rate in the last call to 0.25 and run it: w flies off instead of settling. That is the lab’s lesson in numbers.',
         },
       },
       {
@@ -290,6 +292,29 @@ export const LESSONS = [
           replies: ['Its recall is 0.09 and its precision is 0.9', 'Its recall is 0.9 and its precision is 0.09', 'Its recall and precision are both 0.9'],
           right: 0,
           why: 'Precision = 9 / 10 = 0.9, since its alarms are nearly all real. Recall = 9 / 100 = 0.09, since it found few of the 100 spam emails.',
+        },
+      },
+      { say: 'Now let the computer count. In code, the true answers and the model’s guesses are two lists of 1s and 0s, side by side. Write the scorer.' },
+      {
+        code: {
+          title: 'Precision and recall from two lists',
+          kind: 'js',
+          prompt: 'Write `precisionRecall(truth, pred)`. Both are arrays of 1 (spam) and 0 (not spam), the same length. Count TP, FP and FN, then return `[precision, recall]`, where precision = TP / (TP + FP) and recall = TP / (TP + FN).\n\nA model that flags nothing has no precision to speak of: return 0 for it in that case. Likewise return 0 for recall if there are no real positives. The last line prints `0.75 0.6`.',
+          starter: 'function precisionRecall(truth, pred) {\n  let tp = 0, fp = 0, fn = 0;\n  // count each pair of truth[i] and pred[i]\n\n  return [0, 0];\n}\n\nconst truth = [1, 0, 1, 1, 0, 0, 1, 0, 1, 0];\nconst pred  = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0];\nconsole.log(precisionRecall(truth, pred).join(\' \'));\n',
+          tests: [
+            { name: 'prints 0.75 0.6 for the ten emails', logs: ['0.75 0.6'] },
+            { name: 'a cautious model: precision 1, recall 0.5', run: 'precisionRecall([1, 1, 0, 0], [1, 0, 0, 0])', expect: [1, 0.5] },
+            { name: 'a model that flags everything: precision 0.5, recall 1', run: 'precisionRecall([1, 0, 1, 0], [1, 1, 1, 1])', expect: [0.5, 1] },
+            { name: 'a model that flags nothing scores 0 and 0, not NaN', run: 'precisionRecall([1, 0, 1], [0, 0, 0])', expect: [0, 0] },
+            { name: 'no real spam at all: recall is 0, not NaN', run: 'precisionRecall([0, 0, 0], [1, 0, 0])', expect: [0, 0] },
+          ],
+          hints: [
+            'Loop over the indexes: for (let i = 0; i < truth.length; i++). Look at truth[i] and pred[i] together.',
+            'pred 1 and truth 1 is a TP; pred 1 and truth 0 is an FP; pred 0 and truth 1 is an FN. A true negative changes nothing here.',
+            'After the loop: let precision = 0; if (tp + fp > 0) precision = tp / (tp + fp); do the same for recall with tp + fn, then return [precision, recall];',
+          ],
+          solution: 'function precisionRecall(truth, pred) {\n  let tp = 0, fp = 0, fn = 0;\n  for (let i = 0; i < truth.length; i++) {\n    if (pred[i] === 1 && truth[i] === 1) tp++;\n    else if (pred[i] === 1 && truth[i] === 0) fp++;\n    else if (pred[i] === 0 && truth[i] === 1) fn++;\n  }\n  let precision = 0;\n  if (tp + fp > 0) precision = tp / (tp + fp);\n  let recall = 0;\n  if (tp + fn > 0) recall = tp / (tp + fn);\n  return [precision, recall];\n}\n\nconst truth = [1, 0, 1, 1, 0, 0, 1, 0, 1, 0];\nconst pred  = [1, 0, 0, 1, 1, 0, 1, 0, 0, 0];\nconsole.log(precisionRecall(truth, pred).join(\' \'));\n',
+          after: 'A library such as scikit-learn counts exactly this way. Flag everything and recall is perfect while precision sinks: the trade-off in numbers.',
         },
       },
       { say: 'Most classifiers do not say yes or no directly. They output a score between 0 and 1, and you pick a threshold above which you say yes.' },
@@ -709,6 +734,29 @@ export const LESSONS = [
           replies: ['5 and 22', '4 and 24', '10 and 14', '6 and 22'],
           right: 0,
           why: '4 and 6 are nearer to 4, and 20 and 24 are nearer to 24. Averages: (4 + 6) / 2 = 5 and (20 + 24) / 2 = 22.',
+        },
+      },
+      { say: 'Now write one round of it yourself. The library’s KMeans does exactly this, with more dimensions and a smarter start.' },
+      {
+        code: {
+          title: 'One round of k-means',
+          kind: 'js',
+          prompt: 'Write `kmeansStep(points, centers)` for points on a line. Both are arrays of numbers. First give EVERY point to its nearest center, using the centers as they were passed in. Only then move each center to the average of its points, and return the new centers as an array, in the same order. A center that got no points stays where it is.\n\nOn a line, the distance from point `p` to center `c` is `Math.abs(p - c)`. The code below runs ten rounds from a bad start, centers 1 and 2. When your step is right it settles and prints `2 10.5`.',
+          starter: 'function kmeansStep(points, centers) {\n  // 1. give each point to its nearest center\n  // 2. move each center to the average of its points\n  return centers.slice(); // a copy of the centers, unmoved: replace this\n}\n\nconst points = [1, 2, 3, 10, 11];\nlet centers = [1, 2];\nfor (let round = 0; round < 10; round++) {\n  centers = kmeansStep(points, centers);\n}\nconsole.log(centers.join(\' \'));\n',
+          tests: [
+            { name: 'settles at 2 and 10.5 from a bad start', logs: ['2 10.5'] },
+            { name: 'the board’s round: centers 1 and 10 move to 2 and 10.5', run: 'kmeansStep([1, 2, 3, 10, 11], [1, 10])', expect: [2, 10.5] },
+            { name: 'three centers: 0, 10, 30 move to 1.5, 8.5, 25', run: 'kmeansStep([1, 2, 8, 9, 25], [0, 10, 30])', expect: [1.5, 8.5, 25] },
+            { name: 'every point is assigned before any center moves', run: 'kmeansStep([0, 4, 6], [0, 10])', expect: [2, 6] },
+            { name: 'a center with no points stays put', run: 'kmeansStep([1, 2, 3], [2, 100])', expect: [2, 100] },
+          ],
+          hints: [
+            'Keep a running sum and a count for each center: two arrays, sums and counts, with one 0 in each for every center (a loop that pushes 0 into both).',
+            'For each point p, find the index `best` of its nearest center: start with best = 0, and for each j, if Math.abs(p - centers[j]) < Math.abs(p - centers[best]), set best = j. Then sums[best] += p; counts[best] += 1;',
+            'Last, build the answer: const moved = []; for each j, if counts[j] === 0 push centers[j], else push sums[j] / counts[j]. Then return moved;',
+          ],
+          solution: 'function kmeansStep(points, centers) {\n  const sums = [];\n  const counts = [];\n  for (let j = 0; j < centers.length; j++) {\n    sums.push(0);\n    counts.push(0);\n  }\n  for (const p of points) {\n    let best = 0;\n    for (let j = 1; j < centers.length; j++) {\n      if (Math.abs(p - centers[j]) < Math.abs(p - centers[best])) best = j;\n    }\n    sums[best] += p;\n    counts[best] += 1;\n  }\n  const moved = [];\n  for (let j = 0; j < centers.length; j++) {\n    if (counts[j] === 0) moved.push(centers[j]);\n    else moved.push(sums[j] / counts[j]);\n  }\n  return moved;\n}\n\nconst points = [1, 2, 3, 10, 11];\nlet centers = [1, 2];\nfor (let round = 0; round < 10; round++) {\n  centers = kmeansStep(points, centers);\n}\nconsole.log(centers.join(\' \'));\n',
+          after: 'Assign, move, repeat: from a bad start it found the two clumps in two rounds. Real k-means runs it from several starts and keeps the tightest result.',
         },
       },
       {

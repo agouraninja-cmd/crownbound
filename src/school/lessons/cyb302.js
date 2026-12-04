@@ -314,6 +314,57 @@ export const LESSONS = [
           after: 'It feels like paperwork. In a real case it is the difference between evidence and a story.',
         },
       },
+      { say: 'Evidence systems check the chain for you before a case goes anywhere. On your slate, write that check yourself.' },
+      {
+        code: {
+          title: 'Find the break in the chain',
+          kind: 'js',
+          prompt: 'Each entry in a chain of custody is one handoff: `{ from, to, at }`, with `at` written like `\'2026-03-14 09:30\'`. The first entry is the seizure.\n\nWrite `checkChain(chain)`. It returns the index of the FIRST entry that breaks the chain, or `-1` if the chain is sound. An entry breaks it when its `from` is not the previous entry\'s `to` (the giver never held it), or when its `at` is earlier than the previous entry\'s `at` (time ran backwards). Entry 0 never breaks it.',
+          starter: `const chain = [
+  { from: 'Officer Diaz', to: 'Zeke', at: '2026-03-14 04:10' },
+  { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' },
+  { from: 'Professor Brandvold', to: 'Cabinet 3', at: '2026-03-14 13:05' },
+];
+
+function checkChain(chain) {
+  // look at each entry after the first, beside the one before it
+
+  return -1;
+}
+
+console.log(checkChain(chain));
+`,
+          tests: [
+            { name: 'the sample chain breaks at entry 2 (Brandvold never received it)', run: 'checkChain(chain)', expect: 2 },
+            { name: 'a sound chain gives -1', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }, { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' }, { from: 'Anneke', to: 'Cabinet 3', at: '2026-03-14 13:05' }])", expect: -1 },
+            { name: 'time running backwards breaks it', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }, { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' }, { from: 'Anneke', to: 'Zeke', at: '2026-03-14 11:00' }, { from: 'Zeke', to: 'Cabinet 3', at: '2026-03-14 10:45' }])", expect: 3 },
+            { name: 'a wrong giver at entry 1 is found', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }, { from: 'Anneke', to: 'Cabinet 3', at: '2026-03-15 08:00' }])", expect: 1 },
+            { name: 'a chain of one entry is sound', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }])", expect: -1 },
+          ],
+          hints: [
+            'Loop with `for (let i = 1; i < chain.length; i++)`, and keep `const prev = chain[i - 1]` beside `chain[i]`.',
+            'Times written as `YYYY-MM-DD HH:MM` sort as plain text, so `chain[i].at < prev.at` means time ran backwards.',
+            'Inside the loop: `if (chain[i].from !== prev.to || chain[i].at < prev.at) return i;` — and after the loop, `return -1;`.',
+          ],
+          solution: `const chain = [
+  { from: 'Officer Diaz', to: 'Zeke', at: '2026-03-14 04:10' },
+  { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' },
+  { from: 'Professor Brandvold', to: 'Cabinet 3', at: '2026-03-14 13:05' },
+];
+
+function checkChain(chain) {
+  for (let i = 1; i < chain.length; i++) {
+    const prev = chain[i - 1];
+    if (chain[i].from !== prev.to || chain[i].at < prev.at) return i;
+  }
+  return -1;
+}
+
+console.log(checkChain(chain));
+`,
+          after: 'That one line is what a defense lawyer looks for: a handoff nobody can explain. Find it before they do.',
+        },
+      },
       { note: { prompt: 'Write the five things a chain of custody entry records, from memory.', example: 'what, who, when, where it is kept, why it moved' } },
       { pause: PAUSE },
     ],
@@ -462,6 +513,73 @@ export const LESSONS = [
         },
       },
       { say: 'Build your timeline as a table: time in UTC, source log, what happened, and why it matters. One row a clue. Sort by time.' },
+      {
+        code: {
+          title: 'Merge three logs into one timeline',
+          kind: 'js',
+          prompt: 'Each log entry has `time` (the clock\'s own `\'HH:MM\'`), `offset` (its time zone in hours from UTC: `-5` for U.S. Eastern Standard, `0` for UTC), `fast` (minutes its clock runs fast; negative means slow), `source` and `what`.\n\nWrite `toUtc(time, offset, fast)`: the true UTC time as `\'HH:MM\'`, two digits each, wrapping past midnight. UTC is local time minus the offset, and the true time is the logged time minus `fast`.\n\nThen write `timeline(entries)`: one line per entry, `\'02:39 web: probed the login page\'` (the UTC time, a space, the source, a colon and a space, then what), sorted by time. All these times fall on one UTC night, so the lines sort as plain text.',
+          starter: `const logs = [
+  { time: '02:48', offset: 0, fast: 4, source: 'auth', what: 'accepted password for admin' },
+  { time: '21:39', offset: -5, fast: 0, source: 'web', what: 'probed the login page' },
+  { time: '03:03', offset: 0, fast: -2, source: 'firewall', what: 'server cut off' },
+  { time: '02:45', offset: 0, fast: 4, source: 'auth', what: '15 failed logins for admin' },
+  { time: '02:50', offset: 0, fast: 4, source: 'auth', what: 'new user support2' },
+];
+
+function toUtc(time, offset, fast) {
+  const [h, m] = time.split(':').map(Number);
+  // the minutes since midnight, corrected, then back to HH:MM
+
+  return time;
+}
+
+function timeline(entries) {
+  return [];
+}
+
+console.log(timeline(logs));
+`,
+          tests: [
+            { name: 'Eastern 21:14 is 02:14 UTC (the date rolls over)', run: "toUtc('21:14', -5, 0)", expect: '02:14' },
+            { name: 'a clock 4 minutes fast: 03:20 is truly 03:16', run: "toUtc('03:20', 0, 4)", expect: '03:16' },
+            { name: 'a clock 2 minutes slow: 03:03 is truly 03:05', run: "toUtc('03:03', 0, -2)", expect: '03:05' },
+            { name: 'a UTC clock that keeps time is left alone', run: "toUtc('09:05', 0, 0)", expect: '09:05' },
+            { name: 'UTC+1 at 00:30 is 23:30 the day before', run: "toUtc('00:30', 1, 0)", expect: '23:30' },
+            { name: 'the timeline, in order', run: 'timeline(logs)', expect: ['02:39 web: probed the login page', '02:41 auth: 15 failed logins for admin', '02:44 auth: accepted password for admin', '02:46 auth: new user support2', '03:05 firewall: server cut off'] },
+          ],
+          hints: [
+            'Work in minutes since midnight: `let mins = h * 60 + m - offset * 60 - fast;` Then wrap it into one day with `mins = ((mins % 1440) + 1440) % 1440;`.',
+            'Back to text: the hours are `Math.floor(mins / 60)` and the minutes `mins % 60`; `String(n).padStart(2, \'0\')` gives two digits.',
+            '`timeline` is `entries.map((e) => toUtc(e.time, e.offset, e.fast) + \' \' + e.source + \': \' + e.what).sort()`.',
+          ],
+          solution: `const logs = [
+  { time: '02:48', offset: 0, fast: 4, source: 'auth', what: 'accepted password for admin' },
+  { time: '21:39', offset: -5, fast: 0, source: 'web', what: 'probed the login page' },
+  { time: '03:03', offset: 0, fast: -2, source: 'firewall', what: 'server cut off' },
+  { time: '02:45', offset: 0, fast: 4, source: 'auth', what: '15 failed logins for admin' },
+  { time: '02:50', offset: 0, fast: 4, source: 'auth', what: 'new user support2' },
+];
+
+function toUtc(time, offset, fast) {
+  const [h, m] = time.split(':').map(Number);
+  let mins = h * 60 + m - offset * 60 - fast;
+  mins = ((mins % 1440) + 1440) % 1440;
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  return hh + ':' + mm;
+}
+
+function timeline(entries) {
+  return entries
+    .map((e) => toUtc(e.time, e.offset, e.fast) + ' ' + e.source + ': ' + e.what)
+    .sort();
+}
+
+console.log(timeline(logs));
+`,
+          after: 'Scan, guess, get in, back door, cut off: the story falls out once every clock agrees. Real timeline tools do exactly this, at scale.',
+        },
+      },
       { say: 'Notice the clues have names. The attacker’s address and the support2 account are indicators of compromise, or IOCs. You search with them everywhere.' },
       {
         check: {

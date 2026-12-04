@@ -89,6 +89,48 @@ export const LESSONS = [
         },
       },
       {
+        code: {
+          title: 'Count the bins',
+          kind: 'js',
+          prompt: 'Before a histogram is drawn, something counts the bins. Write that counting yourself. (Your slate runs JavaScript; in Python or a spreadsheet a library does this same counting for you.)\n\nWrite `bins(values, width)`. It returns an array of counts: `counts[0]` is how many values are from `0` up to but not including `width`, `counts[1]` how many from `width` up to `2 * width`, and so on. Make the array just long enough to hold the largest value\'s bin (a largest value of exactly `20` with width `10` needs a bin `2`), and put a `0` in any bin with nothing in it.\n\nThe support wait times in `waits` are minutes. With bins of 10 the answer is `[4, 6, 3, 1, 2]`.',
+          starter: `const waits = [3, 12, 7, 25, 18, 41, 9, 14, 33, 22, 5, 16, 28, 11, 47, 19];
+
+function bins(values, width) {
+  const counts = [];
+  // which bin does each value fall in? add one to that bin
+  return counts;
+}
+
+console.log(bins(waits, 10));
+`,
+          tests: [
+            { name: 'bins of 10 minutes: [4, 6, 3, 1, 2]', run: 'bins(waits, 10)', expect: [4, 6, 3, 1, 2] },
+            { name: 'bins of 20 minutes: [10, 4, 2]', run: 'bins(waits, 20)', expect: [10, 4, 2] },
+            { name: 'a value on an edge goes in the higher bin, even the largest', run: 'bins([0, 10, 10, 20], 10)', expect: [1, 2, 1] },
+            { name: 'an empty bin still counts as 0', run: 'bins([2, 31], 10)', expect: [1, 0, 0, 1] },
+          ],
+          hints: [
+            'A value\'s bin number is how many whole widths fit below it: `Math.floor(value / width)`. A wait of 25 with width 10 is bin 2.',
+            'Find how many bins you need first: the largest value\'s bin number, plus one. `Math.max(...values)` gives the largest. Fill that many zeros.',
+            '`const n = Math.floor(Math.max(...values) / width) + 1; const counts = new Array(n).fill(0); for (const v of values) counts[Math.floor(v / width)] += 1;`',
+          ],
+          solution: `const waits = [3, 12, 7, 25, 18, 41, 9, 14, 33, 22, 5, 16, 28, 11, 47, 19];
+
+function bins(values, width) {
+  const n = Math.floor(Math.max(...values) / width) + 1;
+  const counts = new Array(n).fill(0);
+  for (const v of values) {
+    counts[Math.floor(v / width)] += 1;
+  }
+  return counts;
+}
+
+console.log(bins(waits, 10));
+`,
+          after: 'Those counts are the bar heights of a histogram. Try width 20 and the shape gets coarser; try 2 and it turns to noise. Choosing the bin width is a real decision.',
+        },
+      },
+      {
         lab: {
           title: 'Match the question to the chart',
           at: 2,
@@ -546,6 +588,64 @@ export const LESSONS = [
         },
       },
       {
+        code: {
+          title: 'From counts to rates',
+          kind: 'js',
+          prompt: 'Four towns, ranked fairly. (Your slate runs JavaScript; the same two steps are a line or two of Python or a spreadsheet column.)\n\nWrite `ratePer1000(count, people)`: the count per 1,000 people, as a number rounded to one decimal place. `ratePer1000(90, 30000)` is `3`.\n\nThen write `byRate(towns)`: it takes a list of towns like the one below (each with `name`, `accidents` and `people`) and returns their names, highest accident rate first. Do not change the order of the list it is given.',
+          starter: `const towns = [
+  { name: 'Millbrook', accidents: 140, people: 56000 },
+  { name: 'Town A', accidents: 90, people: 30000 },
+  { name: 'Town B', accidents: 30, people: 5000 },
+  { name: 'Fairview', accidents: 12, people: 1600 },
+];
+
+function ratePer1000(count, people) {
+  return count;
+}
+
+function byRate(towns) {
+  // sorted by the count for now: the unfair ranking
+  return towns.map((t) => t.name);
+}
+
+console.log(byRate(towns));
+`,
+          tests: [
+            { name: 'Town A: 3 per 1,000', run: 'ratePer1000(90, 30000)', expect: 3 },
+            { name: 'Fairview: 7.5 per 1,000', run: 'ratePer1000(12, 1600)', expect: 7.5 },
+            { name: 'rounded to one decimal: 7 in 3,000 is 2.3', run: 'ratePer1000(7, 3000)', expect: 2.3 },
+            { name: 'ranked by rate, highest first', run: 'byRate(towns)', expect: ['Fairview', 'Town B', 'Town A', 'Millbrook'] },
+            { name: 'byRate ranks any list it is given', run: "byRate([{ name: 'Ashby', accidents: 5, people: 1000 }, { name: 'Brook', accidents: 50, people: 20000 }, { name: 'Cole', accidents: 9, people: 1000 }])", expect: ['Cole', 'Ashby', 'Brook'] },
+            { name: 'towns keeps its own order', run: 'towns.map((t) => t.name)', expect: ['Millbrook', 'Town A', 'Town B', 'Fairview'] },
+          ],
+          hints: [
+            'The rate is `count / people * 1000`. To round to one decimal, multiply by 10, round, divide by 10: `Math.round(x * 10) / 10`.',
+            'To rank, copy the list first, `[...towns]`, then sort with a compare function that puts the bigger rate first: `(a, b) => rateOf(b) - rateOf(a)`.',
+            '`return [...towns].sort((a, b) => ratePer1000(b.accidents, b.people) - ratePer1000(a.accidents, a.people)).map((t) => t.name);`',
+          ],
+          solution: `const towns = [
+  { name: 'Millbrook', accidents: 140, people: 56000 },
+  { name: 'Town A', accidents: 90, people: 30000 },
+  { name: 'Town B', accidents: 30, people: 5000 },
+  { name: 'Fairview', accidents: 12, people: 1600 },
+];
+
+function ratePer1000(count, people) {
+  return Math.round((count / people) * 1000 * 10) / 10;
+}
+
+function byRate(towns) {
+  return [...towns]
+    .sort((a, b) => ratePer1000(b.accidents, b.people) - ratePer1000(a.accidents, a.people))
+    .map((t) => t.name);
+}
+
+console.log(byRate(towns));
+`,
+          after: 'By count, Millbrook looks worst and Fairview safest. By rate, it is exactly the other way round. Divide before you compare, every time.',
+        },
+      },
+      {
         explain: {
           ask: 'You are handed a startling chart. Name three questions you would ask before you believe it.',
           look: ['axis', 'zero', 'window', 'period', 'rate', 'denominator', 'source', 'scale'],
@@ -705,6 +805,39 @@ export const LESSONS = [
           ],
           solution: '430 / 500 = 0.86, which is 86 percent of the target. On a dashboard you might show "430 of 500, 86%" together, so the number carries its own judgment.',
           after: 'Eighty-six percent. "430" alone would have told her nothing.',
+        },
+      },
+      {
+        code: {
+          title: 'A number with its context',
+          kind: 'js',
+          prompt: 'Each tile in Priya\'s top row needs its number, its target and a verdict. Write the text for a tile. (Your slate runs JavaScript; a dashboard tool builds this same line from a formula.)\n\nWrite `kpi(label, value, target)`. It returns one string, exactly like this:\n\n`Tickets resolved: 430 of 500 (86%), below target`\n\nThe percent is `value / target` times 100, rounded to a whole number. The verdict is `on target` when the value is at or above the target, and `below target` when it is under.',
+          starter: `function kpi(label, value, target) {
+  return label + ': ' + value;
+}
+
+console.log(kpi('Tickets resolved', 430, 500));
+`,
+          tests: [
+            { name: '430 of 500: 86%, below target', run: "kpi('Tickets resolved', 430, 500)", expect: 'Tickets resolved: 430 of 500 (86%), below target' },
+            { name: 'over the target is on target', run: "kpi('Calls answered', 612, 600)", expect: 'Calls answered: 612 of 600 (102%), on target' },
+            { name: 'exactly the target is on target', run: "kpi('Shifts filled', 40, 40)", expect: 'Shifts filled: 40 of 40 (100%), on target' },
+            { name: 'the percent is rounded: 2 of 3 is 67%', run: "kpi('Surveys back', 2, 3)", expect: 'Surveys back: 2 of 3 (67%), below target' },
+          ],
+          hints: [
+            'Work out two things first: `const pct = Math.round(value / target * 100);` and the verdict word.',
+            'The verdict is a choice: `const verdict = value >= target ? \'on target\' : \'below target\';`',
+            'Then put the pieces together with a template string: `` `${label}: ${value} of ${target} (${pct}%), ${verdict}` ``.',
+          ],
+          solution: `function kpi(label, value, target) {
+  const pct = Math.round((value / target) * 100);
+  const verdict = value >= target ? 'on target' : 'below target';
+  return \`\${label}: \${value} of \${target} (\${pct}%), \${verdict}\`;
+}
+
+console.log(kpi('Tickets resolved', 430, 500));
+`,
+          after: 'That is what a dashboard tile really is: a number, the thing to judge it against, and the judgment, so the reader decides in a second.',
         },
       },
       {

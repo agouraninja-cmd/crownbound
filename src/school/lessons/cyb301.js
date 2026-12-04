@@ -348,6 +348,28 @@ export const LESSONS = [
           after: 'Map first, and take notes as you go. The map decides what you test next.',
         },
       },
+      { say: 'On a real network a scan prints hundreds of rows. Testers do not read them all by eye. They write a few lines to pull out what matters.' },
+      {
+        code: {
+          title: 'Pick the open ports out of a scan',
+          kind: 'js',
+          prompt: 'The scan from the board is below, one string a row. Write `openPorts(lines)`: it returns an array of the port NUMBERS (numbers, not text) whose state is exactly `open`, in the order they appear.\n\nSkip the header row. Skip `closed` and `filtered` ports, and also `open|filtered`, which nmap prints when it could not tell. For the board\'s scan the answer is `[22, 23, 80]`.',
+          starter: 'const scan = [\n  \'PORT      STATE     SERVICE       VERSION\',\n  \'22/tcp    open      ssh           OpenSSH 6.6.1p1\',\n  \'23/tcp    open      telnet\',\n  \'80/tcp    open      http          Apache httpd 2.4.7\',\n  \'3389/tcp  filtered  ms-wbt-server\',\n];\n\nfunction openPorts(lines) {\n  const ports = [];\n  // For each row: split it into words, and keep\n  // the port number if the state is "open".\n  return ports;\n}\n\nconsole.log(openPorts(scan));\n',
+          tests: [
+            { name: 'The board\'s scan gives 22, 23 and 80', run: 'openPorts(scan)', expect: [22, 23, 80] },
+            { name: 'The ports are numbers, not text', run: 'typeof openPorts(scan)[0]', expect: 'number' },
+            { name: 'Closed, filtered and open|filtered ports are left out', run: 'openPorts(["PORT STATE SERVICE", "21/tcp closed ftp", "443/tcp open https", "161/udp open|filtered snmp", "8443/tcp open https-alt"])', expect: [443, 8443] },
+            { name: 'A scan with nothing open gives an empty list', run: 'openPorts(["PORT STATE SERVICE", "25/tcp filtered smtp"])', expect: [] },
+          ],
+          hints: [
+            'Loop over the rows. `row.split(/\\s+/)` turns one row into its words: the port, the state, the service and so on.',
+            'The state is the second word, `words[1]`. Keep the row only when it is exactly "open". The header\'s second word is "STATE", so it drops out by itself.',
+            'For a row you keep, `parseInt(words[0])` turns "22/tcp" into 22. Push that: `if (words[1] === "open") ports.push(parseInt(words[0]));`',
+          ],
+          solution: 'const scan = [\n  \'PORT      STATE     SERVICE       VERSION\',\n  \'22/tcp    open      ssh           OpenSSH 6.6.1p1\',\n  \'23/tcp    open      telnet\',\n  \'80/tcp    open      http          Apache httpd 2.4.7\',\n  \'3389/tcp  filtered  ms-wbt-server\',\n];\n\nfunction openPorts(lines) {\n  const ports = [];\n  for (const row of lines) {\n    const words = row.split(/\\s+/);\n    if (words[1] === \'open\') ports.push(parseInt(words[0]));\n  }\n  return ports;\n}\n\nconsole.log(openPorts(scan));\n',
+          after: 'Testers do this every week. nmap can also write its results as XML (-oX) or a grep-friendly format (-oG), made to be read by code like yours.',
+        },
+      },
       { say: 'The scan gives leads, not conclusions. Old versions, services that should not be public, default logins: write each down with its time and command.' },
       {
         explain: {
@@ -628,6 +650,28 @@ export const LESSONS = [
           replies: ['The hashes cannot be stolen', 'Each guess takes much longer, and every account must be attacked separately', 'The passwords are encrypted with a key the attacker lacks', 'Slow hashes make passwords longer'],
           right: 1,
           why: 'A slow hash cuts the guesses per second a thousandfold or more, and the salt means one stolen hash cannot be checked against a table of precomputed ones.',
+        },
+      },
+      { say: 'Let’s do what hashcat does, at a tiny size: take a word from a list, hash it, compare. A real cracker is that loop, run billions of times.' },
+      {
+        code: {
+          title: 'A dictionary attack on a stolen hash',
+          kind: 'js',
+          prompt: 'From the practice shop you have a stolen, unsalted password hash, `stolen`, and a short wordlist of common passwords. The `hash` function is a toy stand-in for MD5; leave it as it is.\n\nWrite `crack(target, words)`: hash each word in turn and return the first word whose hash equals `target`. If no word matches, return `null`.',
+          starter: '// A toy hash for practice. Real ones are MD5, NTLM or bcrypt.\nfunction hash(text) {\n  let h = 7;\n  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;\n  return h.toString(16);\n}\n\nconst stolen = \'af3429b\';\nconst wordlist = [\'123456\', \'password\', \'qwerty\', \'dragon\', \'sunshine\', \'letmein\'];\n\nfunction crack(target, words) {\n  // Guess, hash, compare.\n  return null;\n}\n\nconsole.log(crack(stolen, wordlist));\n',
+          tests: [
+            { name: 'The stolen hash is cracked from the wordlist', run: 'crack(stolen, wordlist)', expect: 'dragon' },
+            { name: 'It finds any word on the list, by its hash', run: 'crack(hash("sunshine"), wordlist)', expect: 'sunshine' },
+            { name: 'A password not on the list gives null', run: 'crack(hash("correct horse battery staple"), wordlist)', expect: null },
+            { name: 'An empty wordlist gives null', run: 'crack(stolen, [])', expect: null },
+          ],
+          hints: [
+            'Loop over `words` with `for (const word of words)`.',
+            'Inside the loop, compare `hash(word)` with `target`. When they are equal you have found the password.',
+            'In the loop: `if (hash(word) === target) return word;` and after the loop: `return null;`',
+          ],
+          solution: '// A toy hash for practice. Real ones are MD5, NTLM or bcrypt.\nfunction hash(text) {\n  let h = 7;\n  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;\n  return h.toString(16);\n}\n\nconst stolen = \'af3429b\';\nconst wordlist = [\'123456\', \'password\', \'qwerty\', \'dragon\', \'sunshine\', \'letmein\'];\n\nfunction crack(target, words) {\n  for (const word of words) {\n    if (hash(word) === target) return word;\n  }\n  return null;\n}\n\nconsole.log(crack(stolen, wordlist));\n',
+          after: '“dragon” fell at the fourth guess. A long passphrase was not on the list at all. A slow, salted hash makes every turn of that loop cost far more.',
         },
       },
       {

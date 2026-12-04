@@ -118,6 +118,46 @@ export const LESSONS = [
           after: 'That is 750, a very common mode for a script the team may run.',
         },
       },
+      { say: 'Linux asks in a fixed order: are you the owner? If not, are you in the group? If not, you are others. Only the first match counts.' },
+      {
+        code: {
+          title: 'Which Three Letters Apply?',
+          kind: 'js',
+          prompt: 'Linux does this check in its own code, not in JavaScript; the slate runs JavaScript, so you will write the same rule here.\n\nWrite `permsFor(file, user, groups)`. `file` has an `owner`, a `group` and nine `perms` letters, like `\'rw-r-----\'`. `user` is a name and `groups` is the list of groups that user is in.\n\nReturn the three letters that apply to that user, as a string: the owner\'s three (letters 1–3) if the user is the owner; otherwise the group\'s (letters 4–6) if the file\'s group is in `groups`; otherwise the others\' (letters 7–9). Check the owner first, even when the group has more rights.',
+          starter: `const payroll = { owner: 'hr', group: 'hr', perms: 'rw-r-----' };
+
+function permsFor(file, user, groups) {
+  // owner first, then group, then others
+  return '---';
+}
+
+console.log(permsFor(payroll, 'maria', ['maria', 'hr'])); // r--
+`,
+          tests: [
+            { name: 'the owner gets rw-', run: "permsFor(payroll, 'hr', ['hr'])", expect: 'rw-' },
+            { name: 'Maria, in the group, gets r--', run: "permsFor(payroll, 'maria', ['maria', 'hr'])", expect: 'r--' },
+            { name: 'Alice, in neither, gets ---', run: "permsFor(payroll, 'alice', ['alice', 'staff'])", expect: '---' },
+            { name: 'others get the last three', run: "permsFor({ owner: 'root', group: 'web', perms: 'rwxr-xr--' }, 'lee', ['lee'])", expect: 'r--' },
+            { name: 'the owner check comes first', run: "permsFor({ owner: 'dev', group: 'web', perms: 'r--rw----' }, 'dev', ['dev', 'web'])", expect: 'r--' },
+          ],
+          hints: [
+            'Three cases, in order: `if (user === file.owner)`, then `else if (groups.includes(file.group))`, then everything else.',
+            '`file.perms.slice(0, 3)` is the owner\'s letters, `slice(3, 6)` the group\'s and `slice(6, 9)` the others\'.',
+            '`if (user === file.owner) return file.perms.slice(0, 3);` then `if (groups.includes(file.group)) return file.perms.slice(3, 6);` and last `return file.perms.slice(6, 9);`',
+          ],
+          solution: `const payroll = { owner: 'hr', group: 'hr', perms: 'rw-r-----' };
+
+function permsFor(file, user, groups) {
+  if (user === file.owner) return file.perms.slice(0, 3);
+  if (groups.includes(file.group)) return file.perms.slice(3, 6);
+  return file.perms.slice(6, 9);
+}
+
+console.log(permsFor(payroll, 'maria', ['maria', 'hr'])); // r--
+`,
+          after: 'Owner, group, others, and the first match wins. When a ticket says “permission denied,” this is the check you run in your head.',
+        },
+      },
       {
         say: 'To add people: useradd -m alice creates her and her home folder, and passwd sets the password. usermod -aG hr alice adds her to hr.',
         board: {
@@ -641,6 +681,65 @@ export const LESSONS = [
       },
       { say: 'Set two levels. A warning at, say, 80 percent disk used, and a critical alert at 90. And alert only on what needs a human.' },
       { say: 'Too many alerts, and everyone starts ignoring them. That is alert fatigue. Nagios, Zabbix and Prometheus are common tools.' },
+      {
+        code: {
+          title: 'A Disk Check with Two Levels',
+          kind: 'js',
+          prompt: 'Real checks run in a monitoring tool or a shell script; the slate runs JavaScript, so you will write the same check here.\n\nFirst finish `level(percent)`: return `\'ok\'` below 80, `\'warning\'` from 80 up to 89, and `\'critical\'` at 90 or more.\n\nThen, in the loop, print a line only for the disks that need a person, in the form `CRITICAL /var 92%` (the level in capitals, the mount, the percent used). Print nothing for a disk that is ok.',
+          starter: `// Each disk as df -h reports it, in GB
+const disks = [
+  { mount: '/', used: 12, size: 40 },
+  { mount: '/var', used: 46, size: 50 },
+  { mount: '/home', used: 170, size: 200 },
+  { mount: '/backup', used: 400, size: 500 },
+];
+
+function level(percent) {
+  // 'ok' below 80, 'warning' from 80, 'critical' from 90
+  return 'ok';
+}
+
+for (const disk of disks) {
+  const percent = Math.round((disk.used / disk.size) * 100);
+  // print only the disks that need a person
+}
+`,
+          tests: [
+            { name: '79 percent is ok', run: 'level(79)', expect: 'ok' },
+            { name: '80 percent is a warning', run: 'level(80)', expect: 'warning' },
+            { name: '89 percent is still a warning', run: 'level(89)', expect: 'warning' },
+            { name: '90 percent is critical', run: 'level(90)', expect: 'critical' },
+            { name: 'it alerts on /var, /home and /backup only', logs: ['CRITICAL /var 92%', 'WARNING /home 85%', 'WARNING /backup 80%'] },
+          ],
+          hints: [
+            'Check the higher level first: `if (percent >= 90) return \'critical\';` then the 80 line, then `\'ok\'`.',
+            'In the loop, keep the level in a variable and skip the disk when it is `\'ok\'`: `if (state === \'ok\') continue;`',
+            'After the skip, `console.log(state.toUpperCase() + \' \' + disk.mount + \' \' + percent + \'%\');` prints a line like `WARNING /home 85%`.',
+          ],
+          solution: `// Each disk as df -h reports it, in GB
+const disks = [
+  { mount: '/', used: 12, size: 40 },
+  { mount: '/var', used: 46, size: 50 },
+  { mount: '/home', used: 170, size: 200 },
+  { mount: '/backup', used: 400, size: 500 },
+];
+
+function level(percent) {
+  if (percent >= 90) return 'critical';
+  if (percent >= 80) return 'warning';
+  return 'ok';
+}
+
+for (const disk of disks) {
+  const percent = Math.round((disk.used / disk.size) * 100);
+  const state = level(percent);
+  if (state === 'ok') continue;
+  console.log(\`\${state.toUpperCase()} \${disk.mount} \${percent}%\`);
+}
+`,
+          after: 'Three alerts, and the healthy disk stays quiet. Two levels and no noise is what keeps people reading the alerts that matter.',
+        },
+      },
       {
         say: 'Uptime is measured in nines. Look at the chart of nines on the wall. Each extra nine cuts the allowed downtime by ten.',
         board: {

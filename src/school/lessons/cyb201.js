@@ -272,6 +272,49 @@ export const LESSONS = [
         },
       },
       {
+        code: {
+          title: 'Who really owns this link?',
+          kind: 'js',
+          prompt: 'Teach your slate to read a link the way you just did.\n\n`hostOf(url)` gives the host: everything between the `//` and the next single `/`. A link may have no path at all, like `https://login.example.org`.\n\n`ownerOf(url)` gives the owner: the last two labels of the host, joined by a dot, like `example.net`.\n\nOnly ordinary `https://` and `http://` links will be given (no ports, no `.co.uk`).',
+          starter: `// the host: between the // and the next /
+function hostOf(url) {
+  return '';
+}
+
+// the owner: the host's last two labels
+function ownerOf(url) {
+  return '';
+}
+
+console.log(ownerOf('https://northbank.example.com.verify-login.example.net/sign-in'));
+`,
+          tests: [
+            { name: 'the host of the fake bank link', run: "hostOf('https://northbank.example.com.verify-login.example.net/sign-in')", expect: 'northbank.example.com.verify-login.example.net' },
+            { name: 'the host of a link with no path', run: "hostOf('https://login.example.org')", expect: 'login.example.org' },
+            { name: 'the fake bank link is owned by example.net', run: "ownerOf('https://northbank.example.com.verify-login.example.net/sign-in')", expect: 'example.net' },
+            { name: 'the update-now link is owned by example.org', run: "ownerOf('https://account.northbank.example.net.update-now.example.org/login')", expect: 'example.org' },
+            { name: 'a plain http link with a long path', run: "ownerOf('http://example.org/help/a/b')", expect: 'example.org' },
+            { name: 'the owner of a link with no path', run: "ownerOf('https://secure.login.example.com')", expect: 'example.com' },
+          ],
+          hints: [
+            'Split the link on `/`. For `https://a.b/c` you get `[\'https:\', \'\', \'a.b\', \'c\']` — the host is always at index 2, path or no path.',
+            'For the owner, split the host on `.` and keep the last two pieces: `.slice(-2)` does exactly that.',
+            '`return url.split(\'/\')[2];` for the host, and `return hostOf(url).split(\'.\').slice(-2).join(\'.\');` for the owner.',
+          ],
+          solution: `function hostOf(url) {
+  return url.split('/')[2];
+}
+
+function ownerOf(url) {
+  return hostOf(url).split('.').slice(-2).join('.');
+}
+
+console.log(ownerOf('https://northbank.example.com.verify-login.example.net/sign-in'));
+`,
+          after: 'Mail filters and browser warnings do this same reading, millions of times a day. Now you can do it in your head, too.',
+        },
+      },
+      {
         lab: {
           title: 'Inspect a suspicious email',
           at: 0,
@@ -483,6 +526,50 @@ export const LESSONS = [
           after: 'Two more letters and the cracker needs 676 times as long. Length beats cleverness.',
         },
       },
+      {
+        code: {
+          title: 'A password rule from current guidance',
+          kind: 'js',
+          prompt: 'The starter is an old-style rule: 8 characters and a number. Rewrite `checkPassword(pw, leaked)` the way current NIST guidance says.\n\nReturn `\'too short\'` if `pw` has fewer than 15 characters (NIST’s minimum for a password used on its own). Check this first.\n\nOtherwise return `\'leaked\'` if `pw`, in lower case, is in the `leaked` list (which is all lower case).\n\nOtherwise return `\'ok\'`. No rules about numbers or symbols: spaces and plain words are fine.',
+          starter: `const leaked = ['password', 'iloveyouiloveyou', 'qwertyuiop12345', 'welcome1welcome1'];
+
+// An old-style rule. Make it follow current guidance.
+function checkPassword(pw, leaked) {
+  if (pw.length < 8) return 'too short';
+  if (!/[0-9]/.test(pw)) return 'needs a number';
+  return 'ok';
+}
+
+console.log(checkPassword('correct horse battery staple', leaked));
+`,
+          tests: [
+            { name: 'a short password with a number is too short', run: "checkPassword('Summer2024!', leaked)", expect: 'too short' },
+            { name: '14 characters is too short', run: "checkPassword('fourteen chars', leaked)", expect: 'too short' },
+            { name: '15 characters is long enough', run: "checkPassword('fifteen letters', leaked)", expect: 'ok' },
+            { name: 'four random words pass, with no number', run: "checkPassword('correct horse battery staple', leaked)", expect: 'ok' },
+            { name: 'a leaked password is refused', run: "checkPassword('iloveyouiloveyou', leaked)", expect: 'leaked' },
+            { name: 'capitals do not hide a leaked one', run: "checkPassword('ILoveYouILoveYou', leaked)", expect: 'leaked' },
+            { name: 'length is checked before the list', run: "checkPassword('password', leaked)", expect: 'too short' },
+            { name: 'the list it is given is the one checked', run: "checkPassword('purple monkey dishwasher', ['purple monkey dishwasher'])", expect: 'leaked' },
+          ],
+          hints: [
+            'Three checks, in order, each one a `return`: length, then the list, then `\'ok\'`. Delete the line about numbers.',
+            'A list can tell you if it holds a value: `leaked.includes(something)`. Make the password lower case first with `pw.toLowerCase()`.',
+            '`if (pw.length < 15) return \'too short\';` then `if (leaked.includes(pw.toLowerCase())) return \'leaked\';` then `return \'ok\';`',
+          ],
+          solution: `const leaked = ['password', 'iloveyouiloveyou', 'qwertyuiop12345', 'welcome1welcome1'];
+
+function checkPassword(pw, leaked) {
+  if (pw.length < 15) return 'too short';
+  if (leaked.includes(pw.toLowerCase())) return 'leaked';
+  return 'ok';
+}
+
+console.log(checkPassword('correct horse battery staple', leaked));
+`,
+          after: 'Real sign-up pages do this, with a leaked list of hundreds of millions. Long, not leaked, and nothing else demanded.',
+        },
+      },
       { say: 'Nobody can remember a long, different password for every site. So we use a password manager: one strong master passphrase opens a vault of the rest.' },
       { say: 'A manager makes each password long and random, fills it in for you, and, handy bonus, only fills on the real domain. A phishing site gets nothing.' },
       {
@@ -682,6 +769,66 @@ export const LESSONS = [
           replies: ['The site uses strong encryption', 'The site can read your password, so it is not hashed properly', 'The email is secure', 'Your password was also salted'],
           right: 1,
           why: 'A properly hashed password cannot be turned back into the original. If the site can send it, it kept the original. Treat that site as unsafe and never reuse that password.',
+        },
+      },
+      {
+        code: {
+          title: 'Check a login against a salted hash',
+          kind: 'js',
+          prompt: 'This site stores only a salt and a hash for each user, never the password. Ana and Ben both chose `maple otter lantern`, yet their hashes differ: that is the salt at work.\n\nFix `checkLogin(name, typed)` so it hashes the user’s salt followed by what was typed, `user.salt + typed`, and compares that with the stored hash. Return `true` or `false`.\n\nFor a name that is not in `users`, return `false`.',
+          starter: `// A toy hash, for practice only. Real sites use a slow hash: bcrypt, scrypt or Argon2.
+function toyHash(text) {
+  let h = 5381;
+  for (const ch of text) h = (h * 33 + ch.charCodeAt(0)) % 4294967296;
+  return h.toString(16).padStart(8, '0');
+}
+
+// what the site keeps: a salt and a hash, no passwords
+const users = {
+  ana: { salt: 'k9Qz', hash: '7e5d9945' },
+  ben: { salt: 'P2wx', hash: 'ad9ea2e7' },
+};
+
+function checkLogin(name, typed) {
+  const user = users[name];
+  return toyHash(typed) === user.hash;
+}
+
+console.log(checkLogin('ana', 'maple otter lantern'));
+`,
+          tests: [
+            { name: 'Ana’s right password lets her in', run: "checkLogin('ana', 'maple otter lantern')", expect: true },
+            { name: 'Ben’s right password lets him in', run: "checkLogin('ben', 'maple otter lantern')", expect: true },
+            { name: 'one capital letter wrong is refused', run: "checkLogin('ana', 'Maple otter lantern')", expect: false },
+            { name: 'a wrong password is refused', run: "checkLogin('ben', 'password123')", expect: false },
+            { name: 'an unknown user is refused', run: "checkLogin('cara', 'maple otter lantern')", expect: false },
+            { name: 'a new user with her own salt can log in', run: "(users.dev = { salt: 'Zt7m', hash: toyHash('Zt7m' + 'tide pool') }, checkLogin('dev', 'tide pool'))", expect: true },
+          ],
+          hints: [
+            'The stored hash was made from the salt and the password together, so hashing only `typed` can never match.',
+            'Before using `user`, check it exists: `if (!user) return false;` Then hash `user.salt + typed`.',
+            '`if (!user) return false;` and then `return toyHash(user.salt + typed) === user.hash;`',
+          ],
+          solution: `function toyHash(text) {
+  let h = 5381;
+  for (const ch of text) h = (h * 33 + ch.charCodeAt(0)) % 4294967296;
+  return h.toString(16).padStart(8, '0');
+}
+
+const users = {
+  ana: { salt: 'k9Qz', hash: '7e5d9945' },
+  ben: { salt: 'P2wx', hash: 'ad9ea2e7' },
+};
+
+function checkLogin(name, typed) {
+  const user = users[name];
+  if (!user) return false;
+  return toyHash(user.salt + typed) === user.hash;
+}
+
+console.log(checkLogin('ana', 'maple otter lantern'));
+`,
+          after: 'That is how a well-built site checks every login: hash what was typed with the salt, compare, and never keep the password itself.',
         },
       },
       {

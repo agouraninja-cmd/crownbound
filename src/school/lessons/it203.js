@@ -281,6 +281,31 @@ export const LESSONS = [
           after: 'Grant, test the yes and the no, and write the ticket. A clean offboarding is part of the same job.',
         },
       },
+      { say: 'Now write the check the server makes, layer by layer, with the grants as data. Back at your desk: the slate.' },
+      {
+        code: {
+          title: 'Who may read this table?',
+          kind: 'js',
+          prompt: 'Before running a query, the server checks every layer of access, and counts a group\'s grants as its members\' own. Here that check is written in JavaScript, with the grants as data.\n\nWrite `has(role, priv, on)`: `true` when some grant in `grants` gives `priv` on `on` to the role itself or to any group it belongs to (`members[role]`, which may be missing). Then write `canRead(role, table)`: `true` only when the role has `CONNECT` on `shop`, `USAGE` on `public` and `SELECT` on the table.',
+          starter: "const members = { ana: ['reporting'], intern: ['sales_readers'] };\n\nconst grants = [\n  { role: 'reporting', priv: 'CONNECT', on: 'shop' },\n  { role: 'reporting', priv: 'USAGE', on: 'public' },\n  { role: 'reporting', priv: 'SELECT', on: 'orders' },\n  { role: 'reporting', priv: 'SELECT', on: 'products' },\n  { role: 'sales_readers', priv: 'CONNECT', on: 'shop' },\n  { role: 'sales_readers', priv: 'USAGE', on: 'public' },\n  { role: 'sales_readers', priv: 'SELECT', on: 'orders' },\n  { role: 'app', priv: 'CONNECT', on: 'shop' },\n  { role: 'app', priv: 'USAGE', on: 'public' },\n  { role: 'app', priv: 'INSERT', on: 'orders' },\n  { role: 'temp', priv: 'SELECT', on: 'orders' },\n];\n\nfunction has(role, priv, on) {\n  // so far this looks only at the role's own grants, not its groups'\n  return grants.some((g) => g.role === role && g.priv === priv && g.on === on);\n}\n\nfunction canRead(role, table) {\n  // check all three layers\n  return has(role, 'SELECT', table);\n}\n\nconsole.log(canRead('ana', 'orders'));\nconsole.log(canRead('ana', 'payroll'));\n",
+          tests: [
+            { name: 'prints true, then false, for Ana', logs: [true, false] },
+            { name: 'a group\'s grant counts for its member', run: "has('ana', 'USAGE', 'public')", expect: true },
+            { name: 'a role\'s own grant still counts', run: "has('app', 'INSERT', 'orders')", expect: true },
+            { name: 'the intern may read orders', run: "canRead('intern', 'orders')", expect: true },
+            { name: 'the intern may not read products', run: "canRead('intern', 'products')", expect: false },
+            { name: 'the app may insert orders, but not read them', run: "canRead('app', 'orders')", expect: false },
+            { name: 'SELECT without CONNECT is refused', run: "canRead('temp', 'orders')", expect: false },
+          ],
+          hints: [
+            'Make one list of every name whose grants count: the role itself, then its groups. A role\'s groups are `members[role] || []`.',
+            'A grant counts when its `priv` and `on` match and its `role` is in that list: `list.includes(g.role)`. canRead asks `has` three times, joined with &&.',
+            "const who = [role, ...(members[role] || [])]; return grants.some((g) => who.includes(g.role) && g.priv === priv && g.on === on); and canRead: has(role, 'CONNECT', 'shop') && has(role, 'USAGE', 'public') && has(role, 'SELECT', table).",
+          ],
+          solution: "const members = { ana: ['reporting'], intern: ['sales_readers'] };\n\nconst grants = [\n  { role: 'reporting', priv: 'CONNECT', on: 'shop' },\n  { role: 'reporting', priv: 'USAGE', on: 'public' },\n  { role: 'reporting', priv: 'SELECT', on: 'orders' },\n  { role: 'reporting', priv: 'SELECT', on: 'products' },\n  { role: 'sales_readers', priv: 'CONNECT', on: 'shop' },\n  { role: 'sales_readers', priv: 'USAGE', on: 'public' },\n  { role: 'sales_readers', priv: 'SELECT', on: 'orders' },\n  { role: 'app', priv: 'CONNECT', on: 'shop' },\n  { role: 'app', priv: 'USAGE', on: 'public' },\n  { role: 'app', priv: 'INSERT', on: 'orders' },\n  { role: 'temp', priv: 'SELECT', on: 'orders' },\n];\n\nfunction has(role, priv, on) {\n  const who = [role, ...(members[role] || [])];\n  return grants.some((g) => who.includes(g.role) && g.priv === priv && g.on === on);\n}\n\nfunction canRead(role, table) {\n  return has(role, 'CONNECT', 'shop') && has(role, 'USAGE', 'public') && has(role, 'SELECT', table);\n}\n\nconsole.log(canRead('ana', 'orders'));\nconsole.log(canRead('ana', 'payroll'));\n",
+          after: 'That is the check PostgreSQL makes on every query. Only the roles whose job needs a table got through, and a missing layer stopped the rest.',
+        },
+      },
       {
         say: 'Some data is more sensitive than the table around it. Privileges can go down to the column, and a view can show a safe slice of a table.',
         board: {
@@ -443,6 +468,30 @@ export const LESSONS = [
           ],
           right: 1,
           why: 'Point-in-time recovery replays changes up to just before the mistake, so you lose almost nothing. The base backup alone loses everything since last night.',
+        },
+      },
+      { say: 'Let us write that replay ourselves: a photo of the data, a film of the changes, and a moment to stop at. Open your slate.' },
+      {
+        code: {
+          title: 'Replay the log to a moment',
+          kind: 'js',
+          prompt: 'Here point-in-time recovery is modeled in JavaScript. `base` is last night\'s base backup, each table with its row count. `wal` is the log of every change since, in order: `{ at, table, rows }` adds that many rows to the table, and `{ at, table, drop: true }` drops the table.\n\nWrite `recoverTo(base, wal, target)`: start from a copy of `base` (never change `base` itself), replay every change whose `at` is at or before `target`, and return the result. Times are 24-hour `"HH:MM"` strings, so `\'14:10\' <= \'14:29\'` compares them correctly. A dropped table is deleted from the result: `delete state[c.table]`.',
+          starter: "const base = { orders: 48210, customers: 9120 }; // taken at 02:00\n\nconst wal = [\n  { at: '09:15', table: 'orders', rows: 2 },\n  { at: '11:40', table: 'customers', rows: 1 },\n  { at: '14:10', table: 'orders', rows: 1 },\n  { at: '14:30', table: 'customers', drop: true },\n  { at: '15:05', table: 'orders', rows: 4 },\n];\n\nfunction recoverTo(base, wal, target) {\n  const state = { ...base };\n  // replay each change up to the target time\n  return state;\n}\n\nconsole.log(JSON.stringify(recoverTo(base, wal, '14:29')));\n",
+          tests: [
+            { name: 'prints the database as it stood at 14:29', logs: ['{"orders":48213,"customers":9121}'] },
+            { name: 'at 14:29 the customers table is still there', run: "recoverTo(base, wal, '14:29')", expect: { orders: 48213, customers: 9121 } },
+            { name: 'stops at the target, with later changes left out', run: "recoverTo(base, wal, '10:00')", expect: { orders: 48212, customers: 9120 } },
+            { name: 'a change at exactly the target is replayed', run: "recoverTo(base, wal, '14:30')", expect: { orders: 48213 } },
+            { name: 'replaying the whole log', run: "recoverTo(base, wal, '23:59')", expect: { orders: 48217 } },
+            { name: 'the base backup itself is never changed', run: "(recoverTo(base, wal, '23:59'), base)", expect: { orders: 48210, customers: 9120 } },
+          ],
+          hints: [
+            'Loop over the changes, `for (const c of wal)`, and leave out any whose `c.at` is later than `target`.',
+            'For a change with `drop`, delete the table from `state`. Otherwise add its rows: `state[c.table] += c.rows`.',
+            'for (const c of wal) { if (c.at > target) break; if (c.drop) delete state[c.table]; else state[c.table] += c.rows; }',
+          ],
+          solution: "const base = { orders: 48210, customers: 9120 }; // taken at 02:00\n\nconst wal = [\n  { at: '09:15', table: 'orders', rows: 2 },\n  { at: '11:40', table: 'customers', rows: 1 },\n  { at: '14:10', table: 'orders', rows: 1 },\n  { at: '14:30', table: 'customers', drop: true },\n  { at: '15:05', table: 'orders', rows: 4 },\n];\n\nfunction recoverTo(base, wal, target) {\n  const state = { ...base };\n  for (const c of wal) {\n    if (c.at > target) break;\n    if (c.drop) delete state[c.table];\n    else state[c.table] += c.rows;\n  }\n  return state;\n}\n\nconsole.log(JSON.stringify(recoverTo(base, wal, '14:29')));\n",
+          after: 'Every order kept, and the customers table back. PostgreSQL does the same with each WAL record, and stops at your recovery_target_time.',
         },
       },
       {
@@ -632,6 +681,36 @@ export const LESSONS = [
       { say: 'A multi-column index has an order. One on (last_name, first_name) helps a search by last name, or both, but little or not at all by first name alone.' },
       { say: 'Last point: the planner chooses by statistics about your data. After a big load, run ANALYZE. Autovacuum usually keeps the numbers fresh for you.' },
       { say: 'How do you find slow queries at all? Set log_min_duration_statement, say 500 ms, and slow ones reach the log. pg_stat_statements ranks them.' },
+      {
+        code: {
+          title: 'Find the slow queries',
+          kind: 'js',
+          prompt: 'With `log_min_duration_statement` set, slow queries reach the server log as lines like the ones in `log`. Every line reads `duration: <ms> ms  statement: <sql>`.\n\nWrite `slowQueries(log, limit)`: for each line, read its duration as a number and its statement, keep the ones that took at least `limit` ms, and return them slowest first, each as an object `{ ms, sql }`. The code below then prints how many were slow and the slowest one\'s statement.',
+          starter: "const log = [\n  'duration: 118.204 ms  statement: SELECT * FROM orders WHERE customer_id = 4821',\n  'duration: 2.31 ms  statement: SELECT * FROM products WHERE id = 7',\n  \"duration: 940.5 ms  statement: SELECT * FROM customers WHERE lower(email) = 'a@x.com'\",\n  'duration: 512 ms  statement: SELECT count(*) FROM orders',\n];\n\nfunction slowQueries(log, limit) {\n  const found = [];\n  for (const line of log) {\n    // read the duration and the statement from the line\n  }\n  return found;\n}\n\nconst slow = slowQueries(log, 100);\nconsole.log(slow.length);\nconsole.log(slow.length ? slow[0].sql : 'none');\n",
+          tests: [
+            { name: 'prints 3, then the slowest statement', logs: [3, "SELECT * FROM customers WHERE lower(email) = 'a@x.com'"] },
+            {
+              name: 'returns the slow ones, slowest first, as { ms, sql }',
+              run: 'slowQueries(log, 100)',
+              expect: [
+                { ms: 940.5, sql: "SELECT * FROM customers WHERE lower(email) = 'a@x.com'" },
+                { ms: 512, sql: 'SELECT count(*) FROM orders' },
+                { ms: 118.204, sql: 'SELECT * FROM orders WHERE customer_id = 4821' },
+              ],
+            },
+            { name: 'a query exactly at the limit is kept', run: 'slowQueries(log, 512).length', expect: 2 },
+            { name: 'the duration is a number, not text', run: 'typeof slowQueries(log, 0)[0].ms', expect: 'number' },
+            { name: 'a limit nothing reaches gives an empty list', run: 'slowQueries(log, 1000)', expect: [] },
+          ],
+          hints: [
+            'parseFloat reads the number at the start of a string and stops at the first thing that is not part of it: `parseFloat(line.slice(10))` skips "duration: ".',
+            'The statement is everything after "statement: ": `line.slice(line.indexOf(\'statement: \') + 11)`. Push `{ ms, sql }` only when `ms >= limit`.',
+            'After the loop, sort the slowest first: return found.sort((a, b) => b.ms - a.ms);',
+          ],
+          solution: "const log = [\n  'duration: 118.204 ms  statement: SELECT * FROM orders WHERE customer_id = 4821',\n  'duration: 2.31 ms  statement: SELECT * FROM products WHERE id = 7',\n  \"duration: 940.5 ms  statement: SELECT * FROM customers WHERE lower(email) = 'a@x.com'\",\n  'duration: 512 ms  statement: SELECT count(*) FROM orders',\n];\n\nfunction slowQueries(log, limit) {\n  const found = [];\n  for (const line of log) {\n    const ms = parseFloat(line.slice(10));\n    const sql = line.slice(line.indexOf('statement: ') + 11);\n    if (ms >= limit) found.push({ ms, sql });\n  }\n  return found.sort((a, b) => b.ms - a.ms);\n}\n\nconst slow = slowQueries(log, 100);\nconsole.log(slow.length);\nconsole.log(slow.length ? slow[0].sql : 'none');\n",
+          after: 'Worst first: that is how every "it is slow" ticket starts. The top one is the lower(email) query from the lab, which an expression index would fix.',
+        },
+      },
       {
         solve: {
           title: 'Rows an index lookup returns',

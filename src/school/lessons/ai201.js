@@ -285,6 +285,31 @@ export const LESSONS = [
           why: 'Min will always choose the lower leaf. X is worth 4 to Max, Y is worth 6. Do not hope for the 10. Plan for the opponent’s best reply.',
         },
       },
+      {
+        code: {
+          title: 'Minimax, one move deep',
+          kind: 'js',
+          prompt: 'A game tree is a list of branches, and each branch is a list of leaf scores, like the board: `[[3, 8], [5, 6], [2, 9]]`. Max picks a branch, then Min picks a leaf in it.\n\nWrite `worth(branch)`: what the branch is worth to Max: the score Min will leave him, which is the lowest leaf. Then write `bestBranch(tree)`: the index (from 0) of the branch Max should pick, the one with the highest worth. If two branches tie, return the first.',
+          starter: 'function worth(branch) {\n  // Min will choose the lowest leaf\n  return 0;\n}\n\nfunction bestBranch(tree) {\n  // Max chooses the branch with the highest worth\n  return 0;\n}\n\nconst tree = [[3, 8], [5, 6], [2, 9]];\nconsole.log(bestBranch(tree));\n',
+          tests: [
+            { name: 'prints 1 for the board’s tree (branch B)', logs: [1] },
+            { name: 'a branch is worth its lowest leaf', run: 'worth([3, 8])', expect: 3 },
+            { name: 'works for a branch of any length', run: 'worth([5, 6, 1, 7])', expect: 1 },
+            { name: 'compares leaves as numbers (12 is more than 5)', run: 'worth([12, 5, 30, 7])', expect: 5 },
+            { name: 'picks Y over X in the quick check', run: 'bestBranch([[4, 10], [6, 7]])', expect: 1 },
+            { name: 'ignores the big leaf Min will never allow', run: 'bestBranch([[7, 9], [1, 20], [3, 4]])', expect: 0 },
+            { name: 'a tie goes to the first branch', run: 'bestBranch([[5, 9], [6, 5]])', expect: 0 },
+            { name: 'works when every branch is worth less than 0', run: 'bestBranch([[-5, 2], [-1, 3], [-4, 0]])', expect: 1 },
+          ],
+          hints: [
+            'worth is one line: Math.min(...branch) gives the lowest number in a list. The three dots spread the list out, so Math.min sees each number on its own.',
+            'For bestBranch, loop over the branches with their index. Keep the best index so far, and only replace it when a branch’s worth is strictly higher.',
+            'let best = 0; for (let i = 1; i < tree.length; i++) { if (worth(tree[i]) > worth(tree[best])) best = i; } return best;',
+          ],
+          solution: 'function worth(branch) {\n  return Math.min(...branch);\n}\n\nfunction bestBranch(tree) {\n  let best = 0;\n  for (let i = 1; i < tree.length; i++) {\n    if (worth(tree[i]) > worth(tree[best])) best = i;\n  }\n  return best;\n}\n\nconst tree = [[3, 8], [5, 6], [2, 9]];\nconsole.log(bestBranch(tree));\n',
+          after: 'That is minimax. A chess engine runs the same two steps, min and max, again and again down a tree many moves deep.',
+        },
+      },
       { say: 'Now the catch. Every extra move multiplies the options. Chess has about 35 legal moves a turn on average. Two moves ahead is 35 times 35.' },
       {
         solve: {
@@ -401,6 +426,7 @@ export const LESSONS = [
             { name: 'light for 1', run: 'predict(1, data)', expect: 'light' },
             { name: 'heavy for 10', run: 'predict(10, data)', expect: 'heavy' },
             { name: 'tie goes to the first listed', run: 'predict(4, [{ value: 2, label: "red" }, { value: 6, label: "blue" }])', expect: 'red' },
+            { name: 'the examples need not be in order', run: 'predict(5, [{ value: 8, label: "a" }, { value: 1, label: "b" }, { value: 6, label: "c" }])', expect: 'c' },
           ],
           hints: [
             'Loop over the examples. Keep the best one so far and its distance, Math.abs(example.value - x).',
@@ -555,6 +581,30 @@ export const LESSONS = [
           ],
           solution: 'w1·x1 = 1 × 4 = 4. w2·x2 = −2 × 1 = −2. Add: 4 − 2 = 2. Add the bias: 2 + 3 = 5. A perceptron would output 1, because 5 is more than 0.',
           after: 'That is the whole neuron. Every number in a giant model is built from this one operation, repeated billions of times.',
+        },
+      },
+      {
+        code: {
+          title: 'One neuron in code',
+          kind: 'js',
+          prompt: 'Write `neuron(inputs, weights, bias)`: multiply each input by its weight, add them all up, then add the bias, and return that sum. `inputs` and `weights` are lists of the same length, of any length.\n\nThen write `fire(inputs, weights, bias)`: the perceptron rule. Return `1` if the neuron’s sum is more than 0, and `0` otherwise (a sum of exactly 0 does not fire).',
+          starter: 'function neuron(inputs, weights, bias) {\n  // multiply, add up, add the bias\n  return 0;\n}\n\nfunction fire(inputs, weights, bias) {\n  // 1 if the sum is more than 0, else 0\n  return 0;\n}\n\nconsole.log(neuron([3, 2], [2, -1], -3));\nconsole.log(fire([3, 2], [2, -1], -3));\n',
+          tests: [
+            { name: 'prints 1 and 1 for the board’s neuron', logs: [1, 1] },
+            { name: 'the sum from the problem: 5', run: 'neuron([4, 1], [1, -2], 3)', expect: 5 },
+            { name: 'works with three inputs', run: 'neuron([1, 2, 3], [0.5, -1, 2], 0)', expect: 4.5 },
+            { name: 'a weight of 0 ignores its input', run: 'neuron([5, 500], [3, 0], 1)', expect: 16 },
+            { name: 'fires on a positive sum', run: 'fire([1, 2, 3], [0.5, -1, 2], 0)', expect: 1 },
+            { name: 'stays quiet on a negative sum', run: 'fire([2, 5], [3, -1], -2)', expect: 0 },
+            { name: 'a sum of exactly 0 does not fire', run: 'fire([1, 1], [1, 1], -2)', expect: 0 },
+          ],
+          hints: [
+            'Start a total at the bias. Then loop over the inputs by index.',
+            'Inside the loop add inputs[i] * weights[i] to the total. For fire, call neuron and compare the sum with 0.',
+            'let sum = bias; for (let i = 0; i < inputs.length; i++) sum += inputs[i] * weights[i]; return sum;  and fire: return neuron(inputs, weights, bias) > 0 ? 1 : 0;',
+          ],
+          solution: 'function neuron(inputs, weights, bias) {\n  let sum = bias;\n  for (let i = 0; i < inputs.length; i++) {\n    sum += inputs[i] * weights[i];\n  }\n  return sum;\n}\n\nfunction fire(inputs, weights, bias) {\n  return neuron(inputs, weights, bias) > 0 ? 1 : 0;\n}\n\nconsole.log(neuron([3, 2], [2, -1], -3));\nconsole.log(fire([3, 2], [2, -1], -3));\n',
+          after: 'Those few lines are a neuron. A network calls them millions of times, and training changes only the weights and the bias.',
         },
       },
       { say: 'A famous early learning machine, the Perceptron, turned real dials with motors. Today the same arithmetic runs on a chip.' },

@@ -2,8 +2,8 @@
 // in the Lattice on Coppercrown. Four lessons and the final test; the shape is written at
 // the top of ./index.js. Takes MATH 103 (statistics: mean, standard deviation, the idea of
 // a confidence interval and a test) and DS 201 (Python, pandas) as given. The Python is on
-// the board and run at the notebook slate (labs); the slate itself runs JavaScript, so the
-// exercises here are labs and solves done on paper.
+// the board and run at the notebook slate (labs); the slate itself runs JavaScript, so its two
+// exercises (the bootstrap, least squares) write the same ideas in JavaScript.
 
 const code = (...lines) => lines.join('\n');
 
@@ -122,6 +122,88 @@ export const LESSONS = [
       { say: 'rng.choice draws with replacement by default. We repeat it ten thousand times, then keep the middle 95 percent: the 2.5th to 97.5th percentiles.' },
       { say: 'For our commutes that interval comes out near 25 to 34 minutes. The exact numbers change a little with each run, because the draws are random.' },
       { say: 'The formula you learned gives 29.25 plus or minus about 5, so 24 to 34. The simulation and the formula agree. That is a good sign that both are right.' },
+      { say: 'Now build one yourself. Your slate runs JavaScript, not Python, but a bootstrap is the same three moves in any language: draw, average, repeat.' },
+      {
+        code: {
+          title: 'Bootstrap the Commute',
+          kind: 'js',
+          prompt: 'The slate runs JavaScript, so this is the same bootstrap as the Python on the board, written by hand. `mean` is done for you. Write three functions:\n\n`resample(values)` — a new array the same length as `values`, each item drawn at random from `values` WITH replacement (a value may come up twice, or not at all).\n\n`bootstrapMeans(values, times)` — an array of `times` numbers: the mean of a fresh resample each time.\n\n`middle95(means)` — the 95% interval as `[low, high]`. Sort a COPY of `means` low to high and leave `means` as it was (`means.slice()` makes a copy; plain `sort()` sorts numbers as text, so give it `(a, b) => a - b`). With `n` numbers, `low` is at index `Math.floor(0.025 * n)` and `high` at index `Math.floor(0.975 * n)`.\n\nThe last line prints the interval for the commutes. It should come out near 25 to 34.',
+          starter: `const commutes = [22, 35, 28, 41, 19, 30, 26, 33];
+
+function mean(values) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+// one resample: as many draws as there are values, WITH replacement
+function resample(values) {
+  return values.slice(); // this is just the original sample again
+}
+
+// the mean of a fresh resample, \`times\` times over
+function bootstrapMeans(values, times) {
+  const means = [];
+  return means;
+}
+
+// the middle 95%: [low, high] from a sorted copy
+function middle95(means) {
+  return [0, 0];
+}
+
+console.log(middle95(bootstrapMeans(commutes, 10000)));
+`,
+          tests: [
+            { name: 'a resample is the same size as the sample', run: 'resample(commutes).length', expect: 8 },
+            { name: 'every draw is one of the commute times', run: 'resample(commutes).every((v) => commutes.includes(v))', expect: true },
+            { name: 'resamples have different means (drawn with replacement)', run: 'new Set(Array.from({ length: 50 }, () => mean(resample(commutes)))).size > 1', expect: true },
+            { name: 'every value in the sample can be drawn, the first and the last too', run: '(() => { const seen = new Set(); for (let k = 0; k < 100; k++) resample([1, 2, 3]).forEach((v) => seen.add(v)); return [...seen].sort(); })()', expect: [1, 2, 3] },
+            { name: 'a value can come up more than once', run: 'Array.from({ length: 50 }, () => new Set(resample(commutes)).size < 8).some(Boolean)', expect: true },
+            { name: 'bootstrapMeans gives one mean per resample', run: 'bootstrapMeans(commutes, 1000).length', expect: 1000 },
+            { name: 'a sample that never varies gives the same mean every time', run: 'bootstrapMeans([5, 5, 5], 4)', expect: [5, 5, 5, 5] },
+            { name: 'the means center on 29.25', run: 'Math.abs(mean(bootstrapMeans(commutes, 4000)) - 29.25) < 0.5', expect: true },
+            { name: 'middle95 reads the right places in the sorted list', run: 'middle95(Array.from({ length: 200 }, (_, i) => 200 - i))', expect: [6, 196] },
+            { name: 'middle95 leaves its list as it was', run: '(() => { const m = [3, 1, 2]; middle95(m); return m; })()', expect: [3, 1, 2] },
+            { name: 'the commute interval runs from about 25 to about 34', run: '(() => { const [lo, hi] = middle95(bootstrapMeans(commutes, 4000)); return lo > 23.5 && lo < 26.5 && hi > 32.5 && hi < 35; })()', expect: true },
+          ],
+          hints: [
+            'For one draw, pick a random index: `Math.floor(Math.random() * values.length)`. Do that `values.length` times and push each `values[i]` into a new array.',
+            '`bootstrapMeans` is a loop that runs `times` times: `means.push(mean(resample(values)));` and then `return means;`.',
+            '`const sorted = [...means].sort((a, b) => a - b); const n = sorted.length; return [sorted[Math.floor(0.025 * n)], sorted[Math.floor(0.975 * n)]];` — the spread copy keeps `means` as it was, and `(a, b) => a - b` sorts numbers as numbers.',
+          ],
+          solution: `const commutes = [22, 35, 28, 41, 19, 30, 26, 33];
+
+function mean(values) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+function resample(values) {
+  const draws = [];
+  for (let k = 0; k < values.length; k++) {
+    const i = Math.floor(Math.random() * values.length);
+    draws.push(values[i]);
+  }
+  return draws;
+}
+
+function bootstrapMeans(values, times) {
+  const means = [];
+  for (let t = 0; t < times; t++) {
+    means.push(mean(resample(values)));
+  }
+  return means;
+}
+
+function middle95(means) {
+  const sorted = [...means].sort((a, b) => a - b);
+  const n = sorted.length;
+  return [sorted[Math.floor(0.025 * n)], sorted[Math.floor(0.975 * n)]];
+}
+
+console.log(middle95(bootstrapMeans(commutes, 10000)));
+`,
+          after: 'Ten thousand resamples in a blink, and an honest error bar out the other end. Swap mean for a median and the same code bootstraps that too.',
+        },
+      },
       {
         check: {
           ask: 'A bootstrap 95% interval for mean commute is 25 to 34 minutes. Which statement is best?',
@@ -462,6 +544,82 @@ export const LESSONS = [
         },
       },
       { say: 'Careful with the intercept. 45.7 is the predicted score at zero hours, but nobody studied zero hours. Predicting beyond your data is extrapolation.' },
+      {
+        code: {
+          title: 'Least Squares by Hand',
+          kind: 'js',
+          prompt: 'The slate runs JavaScript, so you will write the least squares recipe itself, the arithmetic that statsmodels does for you in Python. `mean` is done for you. Write two functions:\n\n`fitLine(xs, ys)` — returns the line as an object `{ a, b }`: the slope `b = Sxy / Sxx` and the intercept `a = mean(ys) - b * mean(xs)`, where `Sxx` is the sum of `(x - mean x)` squared and `Sxy` the sum of `(x - mean x) * (y - mean y)`.\n\n`residuals(xs, ys, line)` — an array, one per point: the actual `y` minus the line\'s prediction `line.a + line.b * x`.\n\nFor the five students the line should come out as `score = 45.7 + 6.1 x hours`.',
+          starter: `const hours = [1, 2, 3, 4, 5];
+const scores = [52, 57, 65, 70, 76];
+
+function mean(values) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+// the least squares line: { a, b }
+function fitLine(xs, ys) {
+  const mx = mean(xs);
+  const my = mean(ys);
+  let sxx = 0;
+  let sxy = 0;
+  // add up Sxx and Sxy here
+  return { a: 0, b: 0 };
+}
+
+// actual minus predicted, one per point
+function residuals(xs, ys, line) {
+  return [];
+}
+
+const line = fitLine(hours, scores);
+console.log(line.a, line.b);
+`,
+          tests: [
+            { name: 'the study line has slope 6.1', run: 'Math.round(fitLine(hours, scores).b * 1000) / 1000', expect: 6.1 },
+            { name: 'the study line has intercept 45.7', run: 'Math.round(fitLine(hours, scores).a * 1000) / 1000', expect: 45.7 },
+            { name: 'a perfect line is found exactly: y = 1 + 2x', run: 'fitLine([0, 1, 2, 3], [1, 3, 5, 7])', expect: { a: 1, b: 2 } },
+            { name: 'a falling line gets a negative slope: y = 12 - 2x', run: 'fitLine([1, 2, 3, 4], [10, 8, 6, 4])', expect: { a: 12, b: -2 } },
+            { name: 'the residuals are 0.2, -0.9, 1, -0.1, -0.2', run: 'residuals(hours, scores, fitLine(hours, scores)).map((r) => Math.round(r * 10) / 10)', expect: [0.2, -0.9, 1, -0.1, -0.2] },
+            { name: 'residuals uses the line it is given', run: 'residuals([0, 10], [5, 25], { a: 5, b: 1 })', expect: [0, 10] },
+          ],
+          hints: [
+            'Loop over the points with an index: `for (let i = 0; i < xs.length; i++)`. For each one, `dx = xs[i] - mx` and `dy = ys[i] - my`.',
+            'Inside the loop: `sxx += dx * dx;` and `sxy += dx * dy;`. After it, `const b = sxy / sxx;` and `const a = my - b * mx;`.',
+            'Return `{ a, b }`. For the residuals: `return xs.map((x, i) => ys[i] - (line.a + line.b * x));`',
+          ],
+          solution: `const hours = [1, 2, 3, 4, 5];
+const scores = [52, 57, 65, 70, 76];
+
+function mean(values) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+function fitLine(xs, ys) {
+  const mx = mean(xs);
+  const my = mean(ys);
+  let sxx = 0;
+  let sxy = 0;
+  for (let i = 0; i < xs.length; i++) {
+    const dx = xs[i] - mx;
+    const dy = ys[i] - my;
+    sxx += dx * dx;
+    sxy += dx * dy;
+  }
+  const b = sxy / sxx;
+  const a = my - b * mx;
+  return { a, b };
+}
+
+function residuals(xs, ys, line) {
+  return xs.map((x, i) => ys[i] - (line.a + line.b * x));
+}
+
+const line = fitLine(hours, scores);
+console.log(line.a, line.b);
+`,
+          after: 'Two sums and a division, and you have the line every regression program would give you. Keep your residuals in mind, 0.2, -0.9, 1, -0.1 and -0.2: you will meet them again on the chart wall.',
+        },
+      },
       {
         say: 'In Python, one line fits it. statsmodels uses a formula: "score ~ hours" reads "score explained by hours."',
         board: {
