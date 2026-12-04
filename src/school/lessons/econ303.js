@@ -87,7 +87,7 @@ export const LESSONS = [
           after: 'Five. Alone, A would buy two. Collective provision, paid by taxes, can reach the right number.',
         },
       },
-      { say: 'Government can pay through taxes. It need not make the good: it can hire a private firm. Cost-benefit analysis, next lesson, helps choose how much.' },
+      { say: 'Government can pay through taxes. It need not make the good: it can hire a private firm. Cost-benefit analysis, in Lesson 3, helps choose how much.' },
       { say: 'Second case: externalities. Factory smoke costs neighbors what it never pays: a negative one. A vaccinated neighbor protects others: a positive one.' },
       { say: 'With a negative externality the market makes too much, because the price leaves out the harm. Social cost equals private cost plus the external cost.' },
       {
@@ -172,7 +172,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Smoke harms neighbors by $4 a unit and the firm is taxed $4 a unit. Why is $4 the right tax, not $2 or $8?',
-          replies: ['Because $4 raises the most revenue', 'It makes the firm face the full social cost, so output hits the efficient point', 'Any tax stops all pollution', 'Because the firm picks it'],
+          replies: ['Because $4 is the tax that raises the most revenue', 'It makes the firm face the full social cost, so output is efficient', 'Because any tax at all will stop the pollution entirely', 'Because the firm gets to choose how large its tax is'],
           right: 1,
           why: 'At $4 the firm’s cost equals the social cost, so the market quantity is the efficient one. $2 leaves too much smoke and $8 cuts output below the efficient level.',
         },
@@ -352,7 +352,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A raise pushes her income past the $40,000 line, into the 30% bracket. What happens to her take-home pay?',
-          replies: ['All her income is now taxed at 30%', 'She takes home less than before', 'Only dollars above $40,000 face 30%, so take-home still rises', 'Nothing changes'],
+          replies: ['All her income is now taxed at 30%, so she loses', 'She takes home less than before the raise', 'Only dollars above $40,000 face 30%, so she still gains', 'Nothing changes, since the extra tax cancels the raise'],
           right: 2,
           why: 'Brackets tax each dollar at its own bracket’s rate. A raise can never lower take-home pay, because the higher rate touches only the extra dollars.',
         },
@@ -486,14 +486,14 @@ export const LESSONS = [
             {
               do: 'Sort the lemonade stand',
               ask: 'A stand by the bridge expects $20,000 more sales, much from customers who used to buy elsewhere. How should it count?',
-              replies: ['All $20,000 as a benefit', 'As a cost', 'Only the part that is new value, not sales moved from other sellers'],
+              replies: ['All $20,000, since it is new revenue', 'As a cost, since it is a payment', 'Only the new value, not sales moved from other sellers'],
               right: 2,
               why: 'Sales taken from other sellers are a transfer. Only new value created counts, or the same benefit would be counted twice.',
             },
             {
               do: 'Add the net benefits',
               ask: 'Ten years of $90,000 is $900,000, against a $700,000 cost. Is that the right test?',
-              replies: ['Yes: 900 beats 700, so build', 'No: later dollars are worth less today; discount first', 'No: leave out the upkeep'],
+              replies: ['Yes: 900 beats 700, so build the bridge', 'No: later dollars are worth less today, so discount', 'No: the upkeep should be left out of the sum'],
               right: 1,
               why: 'A dollar next year is worth less than a dollar today. Benefits must be discounted before comparing them with a cost paid now.',
             },
@@ -547,7 +547,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A project’s net present value is +$2 million at a 3% discount rate and −$1 million at 7%. What should the report say?',
-          replies: ['It passes, because 3% is the lowest rate', 'It fails, because 7% is the highest', 'The answer depends on the rate: report both, say which is preferred and why', 'Ignore the discount rate'],
+          replies: ['It passes, because 3% is the lowest rate of the two', 'It fails, because 7% is the highest rate of the two', 'It depends on the rate: report both and defend the one chosen', 'Ignore the discount rate and report the average of the two'],
           right: 2,
           why: 'The sign flips with the rate, so honest analysis shows both and defends its choice. Hiding the sensitivity hides the main uncertainty.',
         },
@@ -574,7 +574,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A critic says, “A value of a statistical life puts a price on a life.” What is the best reply?',
-          replies: ['Yes, that is what it does', 'It is built from the trade-offs people make about small risks, then scaled up', 'It ignores risk altogether', 'It is set by the president'],
+          replies: ['Yes: it states what one person’s life is worth', 'No: it adds up what people pay to cut small risks', 'No: it ignores risk and only counts lost wages', 'No: it is a number the president picks each year'],
           right: 1,
           why: 'It is the value of a small change in risk, such as 1 in 10,000, added up across many people. It is not a price on any one person’s life.',
         },
@@ -671,7 +671,7 @@ export const LESSONS = [
         },
       },
       { say: 'Other programs are means-tested: they go only to people under an income line. Medicaid, SNAP and the Earned Income Tax Credit are examples.' },
-      { say: 'The EITC, begun in 1975, pays working people with low or moderate earnings. It grows with earnings, flattens, then phases out. It is refundable.' },
+      { say: 'The EITC, begun in 1975, tops up the pay of low and moderate earners. It grows with earnings, flattens, then phases out. Refundable: paid out in cash.' },
       {
         say: 'Targeting saves money but creates a new problem: the phase-out.',
         board: {
@@ -753,7 +753,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A benefit shrinks 30¢ for every $1 earned. How should an economist describe it?',
-          replies: ['An implicit 30% tax on earnings in the phase-out range', 'A 30% subsidy', 'It has no effect on work incentives', 'A lump-sum tax'],
+          replies: ['An implicit 30% tax on earnings while it phases out', 'A 30% subsidy on each extra dollar earned', 'No effect on work incentives, since it is not a tax', 'A lump-sum tax that does not depend on earnings'],
           right: 0,
           why: 'Each extra dollar earned costs 30 cents of benefit, which works like a 30% tax on the extra dollar. It may discourage some extra work.',
         },
@@ -856,14 +856,14 @@ export const EXAM = [
   },
   {
     ask: 'Which situation is best handled by Coase-style bargaining instead of a government rule?',
-    replies: ['A rancher’s cattle trampling one neighbor’s crops', 'Smog over a metropolitan area', 'Acid rain across a continent', 'Climate change'],
+    replies: ['A rancher’s cattle trampling one neighbor’s crops', 'Smog hanging over a large metropolitan area', 'Acid rain falling across a whole continent', 'Global climate change affecting every country'],
     right: 0,
     why: 'Coase’s idea works with few parties, clear rights and low bargaining costs. With millions of people, nobody can organize a deal.',
   },
   {
     ask: 'A tax is placed on a good with demand that is very elastic and supply that is very inelastic. Who bears most of the tax?',
-    replies: ['Buyers', 'The government', 'Neither', 'Sellers'],
-    right: 3,
+    replies: ['Buyers', 'The government', 'Sellers', 'Neither'],
+    right: 2,
     why: 'The side that cannot easily adjust bears more. Buyers can walk away; sellers cannot, so the price sellers keep falls by most of the tax.',
   },
   {
@@ -874,8 +874,8 @@ export const EXAM = [
   },
   {
     ask: 'Brackets: 10% to $10,000, 20% from $10,000 to $40,000, 30% above. What is the tax on $30,000?',
-    replies: ['$9,000', '$5,000', '$6,000', '$3,000'],
-    right: 1,
+    replies: ['$9,000', '$3,000', '$5,000', '$6,000'],
+    right: 2,
     why: '10% × 10,000 = 1,000. 20% × 20,000 = 4,000. Total $5,000. The 30% rate never applies because income does not reach $40,000.',
   },
   {
@@ -886,7 +886,7 @@ export const EXAM = [
   },
   {
     ask: 'An analyst includes the $2 million already spent on a bridge’s foundations as a cost of finishing it. What is wrong?',
-    replies: ['Nothing: it is part of the project', 'It is a sunk cost and should not count in the decision', 'It should be counted twice', 'Costs should never be counted'],
+    replies: ['It is part of the project’s cost, so counting it is correct', 'It is a sunk cost, so it should not count in the decision', 'It should be counted twice, since it is both spent and owed', 'Past costs are the only costs that ever belong in the analysis'],
     right: 1,
     why: 'The money is gone whether or not the bridge is finished. Only costs and benefits that depend on the choice count.',
   },

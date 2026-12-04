@@ -703,7 +703,9 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
       if (meetProfessor(room)) {
         await say(`Welcome to ${ROOMS[room].name}. I’m ${T.name}.`);
         await say(T.hello ?? T.about);
-        if (!metProfessor('counselor')) await say('You haven’t seen the counselor at the gate yet? No matter — anyone may sit in.');
+        // (this peak's own counselor: at the Commons' gate, on any other peak by its dock)
+        const campus = ROOMS[room].campus ?? 'commons';
+        if (!metProfessor(campus === 'commons' ? 'counselor' : `advisor:${campus}`)) await say(`You haven’t seen the counselor ${campus === 'commons' ? 'at the gate' : 'by the dock'} yet? No matter — anyone may sit in.`);
         await say('Here’s how my class works: I teach, you answer, you write things down, and you ask me anything — any time. Hold V and just ask. You’re free to stand up and look around while I talk; sit back down whenever you like.');
       } else {
         await say(`${pick(['Welcome back', 'Good to see you', 'Ah, there you are'])}${name ? `, ${name}` : ''}.`);

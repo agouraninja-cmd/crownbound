@@ -101,7 +101,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Aluga-se apartamento', say: 'ah-LOO-gah-see ah-pahr-chee-MAYN-too (nasal)', means: 'Apartment for rent' } },
-      { translate: { ask: 'Write in Portuguese, as a sign: No parking.', accept: ['proibido estacionar', 'não estacione'], hint: 'Proibido …' } },
+      { translate: { ask: 'Write in Portuguese, as a sign: No parking.', accept: ['proibido estacionar', 'não estacione', 'não estacionar', 'é proibido estacionar', 'proibido estacionar aqui', 'estacionamento proibido', 'proibida a estacionar'], hint: 'Proibido …' } },
       {
         say: 'Now a notice, the kind taped to the door of an apartment building. Read it once for the gist: who, what, when. Do not stop at the words you miss.',
         board: {
@@ -132,7 +132,7 @@ export const LESSONS = [
             'Acompanha — it comes with',
             'Por quilo — a buffet paid by weight',
             'Couvert — a cover charge for bread and snacks',
-            'Taxa de serviço 10% — optional service charge',
+            'Taxa de serviço 10% — service charge, often optional',
           ],
         },
       },
@@ -166,7 +166,7 @@ export const LESSONS = [
               ask: 'The bottom says “Taxa de serviço de 10% opcional”. What is it?',
               replies: ['A 10% tax the restaurant must charge you', 'A 10% discount for paying in cash', 'A 10% tip the restaurant adds, and you may choose not to pay'],
               right: 2,
-              why: 'Taxa de serviço is the service charge, a tip added to the bill. Opcional says you may decline it. Always read the bottom of a Brazilian bill.',
+              why: 'Taxa de serviço is a service charge, a tip added to the bill. This menu marks it opcional, so you may decline it. Always read the bottom of the bill.',
             },
           ],
           record: 'Write one real sign or menu line from your own day and say what it means in Portuguese.',
@@ -206,7 +206,7 @@ export const LESSONS = [
     recap: [
       'Signs are short: Empurre, Puxe, Proibido + infinitive, Cuidado, Vende-se, Aluga-se.',
       'A notice answers who, what and when. Read for the gist before you hunt for words.',
-      'On a menu, acompanha means it comes with, por quilo is by weight and the taxa de serviço is an optional 10%.',
+      'On a menu, acompanha means it comes with, por quilo is by weight and the taxa de serviço is a usual 10% that a bill may mark optional.',
       'Prices are written R$ 28,00, with a comma for the cents, and said vinte e oito reais.',
     ],
     words: [
@@ -290,7 +290,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'A inflação sobe e a população reclama.', say: 'ah een-flah-SOWN (nasal) SOH-bee ee ah poh-poo-lah-SOWN (nasal) heh-KLAH-muh', means: 'Inflation rises and the people complain.' } },
       { speak: { text: 'A educação é uma oportunidade.', say: 'ah eh-doo-kah-SOWN (nasal) EH OO-muh oh-por-too-nee-DAH-jee', means: 'Education is an opportunity.' } },
-      { say: 'Check: cidade is city, universidade is university, oportunidade is opportunity. One ending, one job, in hundreds of words.' },
+      { say: 'Notice: cidade is city, universidade is university, oportunidade is opportunity. One ending, one job, in hundreds of words.' },
       { say: 'Headlines are packed with these long words, so a reader who knows the endings gets through a front page in a minute.' },
       { say: 'The trap is the falso amigo, the false friend. It looks like an English word and means something else. Learn the main ones once and they stop biting.' },
       {
@@ -300,7 +300,7 @@ export const LESSONS = [
           lines: [
             'atualmente = currently  (not “actually”: na verdade)',
             'pretender = to intend  (not “pretend”)',
-            'assistir = to watch  (not “assist”)',
+            'assistir = to watch  (to assist = ajudar)',
             'resumir = to summarize  (not “resume”)',
             'oficina = workshop  (office = escritório)',
           ],
@@ -328,7 +328,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Eu pretendo ler o jornal hoje.', say: 'EH-oo preh-TAYN-doo leh-HAR oo zhor-NAHW OH-zhee', means: 'I intend to read the paper today.' } },
-      { translate: { ask: 'Write in Portuguese: I am watching the news.', accept: ['eu estou assistindo ao jornal', 'estou assistindo ao jornal', 'eu estou assistindo o jornal', 'estou assistindo o jornal', 'eu estou assistindo às notícias', 'estou assistindo às notícias', 'eu assisto ao jornal', 'assisto ao jornal'], hint: 'Eu estou … ao jornal.' } },
+      { translate: { ask: 'Write in Portuguese: I am watching the news.', accept: ['eu estou assistindo ao jornal', 'estou assistindo ao jornal', 'eu estou assistindo o jornal', 'estou assistindo o jornal', 'eu estou assistindo às notícias', 'estou assistindo às notícias', 'eu assisto ao jornal', 'assisto ao jornal', 'estou assistindo ao noticiário', 'eu estou assistindo ao noticiário', 'estou vendo o jornal', 'eu estou vendo o jornal', 'estou vendo as notícias', 'eu estou vendo as notícias'], hint: 'Eu estou … ao jornal.' } },
       {
         say: 'Now an article. The main facts are in its first sentences. Read for who, what, where, when, how much. A word you miss may not matter.',
         board: {
@@ -364,7 +364,7 @@ export const LESSONS = [
             },
             { do: 'Turn to the third page', see: 'Dona Zuleide: “Agora uma notícia de bairro.” You read the library story: Prefeitura inaugura biblioteca no Jardim das Flores. A entrada é gratuita.' },
             {
-              do: 'Answer the five questions',
+              do: 'Check the price of entry',
               ask: 'From the library story, how much does it cost to enter?',
               replies: ['R$ 2 milhões', 'Nothing: the entrance is free', 'R$ 5 a person'],
               right: 1,
@@ -480,12 +480,12 @@ export const LESSONS = [
           why: 'It is a question about yesterday: why didn’t you come? A reply like “Pq tive aula” would use pq as because. The question mark gives it away.',
         },
       },
-      { phrase: { text: 'Blz, a gente se fala amanhã. Bjs!', say: 'BLEH-zuh ah ZHAYN-chee see FAH-lah ah-mahn-YAHN BEE-zhees', means: 'OK, we will talk tomorrow. Kisses!' } },
+      { phrase: { text: 'Blz, a gente se fala amanhã. Bjs!', say: 'beh-LEH-zuh ah ZHAYN-chee see FAH-lah ah-mahn-YAHN BAY-zhoos', means: 'OK, we will talk tomorrow. Kisses!' } },
       { say: 'Ads are written in short, loud bursts. They love the imperative: Aproveite, Compre, Confira. It is the same você command you saw on the signs.' },
       { speak: { text: 'Bom dia, gostaria de saber o preço.', say: 'bohn JEE-uh goh-stah-REE-uh jee sah-BEHR oo PREH-soo', means: 'Good morning, I would like to know the price.' } },
       { speak: { text: 'Valeu! Até amanhã.', say: 'vah-LEH-oo ah-TEH ah-mahn-YAHN (nasal)', means: 'Thanks! See you tomorrow.' } },
       { say: 'Laughter is written kkk or rsrs. More k’s means more laughing. Nobody counts the letters, and nobody is laughing at you.' },
-      { say: 'One more trick: letters stand for sounds. q is que and n is não, so “q vc quer?” is que você quer, what do you want. Say it aloud and it opens up.' },
+      { say: 'One more trick: letters stand for sounds. q is que and n is não, so “o q vc quer?” is o que você quer, what do you want. Say it aloud and it opens up.' },
       {
         say: 'Now ads. An ad promises a lot in few words and puts the real terms in tiny print. Read the big words, then check the small ones.',
         board: {
@@ -547,7 +547,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Prezada Sra. Lima, segue em anexo o documento.', say: 'preh-ZAH-duh SEEN-yoh-ruh LEE-muh SEH-gee ayn ah-NEK-soo oo doh-koo-MAYN-too (nasal)', means: 'Dear Ms. Lima, the document is attached.' } },
+      { phrase: { text: 'Prezada Sra. Lima, segue em anexo o documento.', say: 'preh-ZAH-duh seen-YOH-ruh LEE-muh SEH-gee ayn ah-NEK-soo oo doh-koo-MAYN-too (nasal)', means: 'Dear Ms. Lima, the document is attached.' } },
       { phrase: { text: 'Aguardo retorno. Atenciosamente.', say: 'ah-GWAR-doo heh-TOR-noo. ah-tayn-see-oh-zah-MAYN-chee (nasal)', means: 'I await your reply. Sincerely.' } },
       { speak: { text: 'Desde já agradeço.', say: 'DEHZ-jee zhah ah-grah-DEH-soo', means: 'Thanks in advance.' } },
       {
@@ -558,8 +558,8 @@ export const LESSONS = [
           why: 'Atenciosamente is the standard formal closing. Bjs, valeu, flw and kkk are for friends. Between them, Abs or Abraço is friendly but still polite.',
         },
       },
-      { translate: { ask: 'Write in Portuguese, as a text: I am coming today too.', accept: ['eu vou hoje também', 'vou hoje também', 'eu vou hj tb', 'vou hj tb', 'eu venho hoje também', 'venho hoje também', 'eu vim hoje também'], hint: 'Eu … hoje …' } },
-      { translate: { ask: 'Write in Portuguese: Thanks, see you tomorrow.', accept: ['obrigado, até amanhã', 'obrigado até amanhã', 'obrigada, até amanhã', 'obrigada até amanhã', 'valeu, até amanhã', 'valeu até amanhã'], hint: 'Obrigado, até …' } },
+      { translate: { ask: 'Write in Portuguese, as a text: I am coming today too.', accept: ['eu vou hoje também', 'vou hoje também', 'eu vou hj tb', 'vou hj tb', 'tb vou hj', 'eu venho hoje também', 'venho hoje também', 'eu também vou hoje', 'também vou hoje', 'eu também venho hoje', 'hoje eu também vou', 'eu também vou hj', 'tb vou hoje'], hint: 'Eu … hoje …' } },
+      { translate: { ask: 'Write in Portuguese: Thanks, see you tomorrow.', accept: ['obrigado, até amanhã', 'obrigado até amanhã', 'obrigada, até amanhã', 'obrigada até amanhã', 'valeu, até amanhã', 'valeu até amanhã', 'obrigado, a gente se vê amanhã', 'obrigada, a gente se vê amanhã', 'obrigado, nos vemos amanhã', 'obrigada, nos vemos amanhã', 'obrigado, te vejo amanhã', 'obrigada, te vejo amanhã', 'valeu, a gente se vê amanhã'], hint: 'Obrigado, até …' } },
       {
         listen: {
           text: 'Segue em anexo o contrato.',
@@ -666,13 +666,13 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Sono é a vontade de dormir.', say: 'SOH-noo EH ah vohn-TAH-jee jee dor-MEER', means: 'Sleep is the wish to sleep.' } },
-      { say: 'Try the family tool. Sono is sleep: tenho sono, I am sleepy. So what is sonolenta? The ending -lenta means full of that quality.' },
+      { say: 'Try the family tool. Sono is sleep: tenho sono, I am sleepy. So what is sonolenta? An ending like -lenta often means full of that quality.' },
       {
         check: {
           ask: 'You know that sono is sleep. In “Dona Lúcia aparece sonolenta”, what is she like?',
           replies: ['Angry', 'Sleepy', 'Hungry'],
           right: 1,
-          why: 'Sonolenta comes from sono. An -lento or -lenta ending, like violento, means having a lot of something. Sleepy fits a woman who has just got out of bed.',
+          why: 'Sonolenta comes from sono. An -lento or -lenta ending, like violento, often means having a lot of something. Sleepy fits a woman who has just got out of bed.',
         },
       },
       {
@@ -752,7 +752,7 @@ export const LESSONS = [
       },
       { say: 'The little ending -inho or -inha is usually affection, not size: pouquinho, pãezinhos. PORT 302 gives it a whole lesson.' },
       { speak: { text: 'O tempo é caro demais para gastar.', say: 'oo TAYM-poo EH KAH-roo jee-MAH-eess PAH-rah gah-STAR', means: 'Time is too dear to waste.' } },
-      { translate: { ask: 'Write in Portuguese: A little bit of conversation.', accept: ['um pouquinho de conversa', 'um pouco de conversa', 'um bocadinho de conversa', 'uma conversinha'], hint: 'Um pouquinho de …' } },
+      { translate: { ask: 'Write in Portuguese: A little bit of conversation.', accept: ['um pouquinho de conversa', 'um pouquinho de papo', 'um pouco de papo', 'um pouco de conversa', 'um bocadinho de conversa', 'uma conversinha'], hint: 'Um pouquinho de …' } },
       {
         listen: {
           text: 'Dona Lúcia aparece de chinelo, sonolenta.',
@@ -771,7 +771,7 @@ export const LESSONS = [
           starter: 'A padaria abre cedo.',
           tests: [
             { name: 'Three to six sentences', sentences: [3, 6] },
-            { name: 'Mentions the baker (Aurélio or padeiro)', uses: '(Aurélio|padeiro)', flags: 'i' },
+            { name: 'Mentions the baker (Aurélio or padeiro)', uses: '(Aur[eé]lio|padeiro)', flags: 'i' },
             { name: 'Mentions the bakery or the bread', uses: '(padaria|pão|pães|pãezinhos)', flags: 'i' },
             { name: 'Mentions Dona Lúcia', uses: 'L[úu]cia', flags: 'i' },
             { name: 'Says he wakes the neighborhood or the street', uses: '(acorda|acordar)', flags: 'i' },
@@ -799,7 +799,7 @@ export const LESSONS = [
     recap: [
       'A crônica is a short, witty newspaper essay about an ordinary moment, ending on a smile rather than a lesson.',
       'To guess a word: cognate, same root, grammar and ending, then the scene. Skip it if none work.',
-      'Endings carry meaning: -zinho and -inho are little or affectionate, -lento is full of (sonolento).',
+      'Endings carry meaning: -zinho and -inho are little or affectionate, -lento often means full of (sonolento).',
       'Read for the gist first. You can enjoy a whole page without understanding every word.',
     ],
     words: [
@@ -846,7 +846,7 @@ export const EXAM = [
     ask: 'An article says the school is “gratuita”. What does that tell you?',
     replies: ['It is very large', 'It is for girls only', 'It is gratuitously bad', 'It is free of charge'],
     right: 3,
-    why: 'Gratuito means free of charge. It looks like gratuitous, but in Portuguese it has no insulting sense.',
+    why: 'Gratuito means free of charge. It looks like English gratuitous, but when a school is gratuita, it simply costs nothing.',
   },
   {
     ask: 'You read “Atualmente, ele mora em Recife.” What does atualmente mean?',
@@ -876,7 +876,7 @@ export const EXAM = [
     ask: 'In a crônica you meet “sonolento”, and you know that “sono” means sleep. What is the best guess?',
     replies: ['Sleepy', 'Strong', 'Slow', 'Lonely'],
     right: 0,
-    why: 'Using the word family: sonolento comes from sono, and the ending -lento means full of it. So sleepy.',
+    why: 'Using the word family: sonolento comes from sono, and an ending like -lento often means full of it. So sleepy.',
   },
   {
     ask: 'What is the most useful first step when reading a crônica with words you do not know?',

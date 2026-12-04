@@ -110,7 +110,7 @@ export const LESSONS = [
               see: 'It turns a milky white, but the liquid is thin. When you stop stirring, the powder sinks to the bottom. Nothing has dissolved.',
             },
             {
-              do: 'Pour in half and heat, stirring',
+              do: 'Heat half of the slurry, stirring',
               see: 'For a while nothing happens. Then, somewhere past 150°F, the liquid clouds, thickens quickly and goes glossy. You feel the whisk drag.',
             },
             {
@@ -247,7 +247,7 @@ export const LESSONS = [
           title: 'Maillard vs. caramelization',
           lines: [
             'Maillard: amino acids + sugars; hundreds of flavors',
-            '   starts above about 285°F (140°C); needs a dry surface',
+            '   browns fast above about 285°F (140°C); needs a dry surface',
             'Caramelization: sugar alone; sucrose at about 320°F',
             'Higher pH speeds Maillard (pretzels, baking soda)',
           ],
@@ -263,7 +263,7 @@ export const LESSONS = [
             'Bromelain: fresh pineapple',
             'Papain: papaya; used in meat tenderizer',
             'Actinidin: kiwi',
-            'Heat denatures the enzyme: canned fruit is harmless',
+            'Heat denatures the enzyme: canned fruit will not harm gelatin',
           ],
         },
       },
@@ -290,7 +290,7 @@ export const LESSONS = [
             },
             {
               do: 'Boil fresh pineapple, then test it',
-              see: 'Boiled for two minutes and cooled, it no longer stops the gelatin. The enzyme\'s shape is gone.',
+              see: 'Boiled for five minutes and cooled, it no longer stops the gelatin. The enzyme\'s shape is gone.',
             },
           ],
           record: 'In your own words: what does this show about the connection between protein shape and protein function?',
@@ -325,7 +325,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Gas from a spoon of baking soda',
+          title: 'Gas from baking soda',
           prompt: 'A batter has 8.40 g of baking soda (NaHCO₃, 84.01 g/mol) and plenty of acid. Each mole makes one mole of CO₂. At 25°C and 1 atm, one mole of gas takes 24.5 L. How many liters of CO₂?',
           answer: 2.45,
           tolerance: 0.05,
@@ -335,7 +335,7 @@ export const LESSONS = [
             '8.40 ÷ 84.01 is about 0.100 mol of soda, so 0.100 mol of CO₂. Multiply by 24.5 L/mol.',
           ],
           solution: '8.40 g ÷ 84.01 g/mol = 0.100 mol NaHCO₃. The ratio is 1 : 1, so 0.100 mol CO₂. 0.100 × 24.5 L/mol = 2.45 L. In the oven it expands even more as it heats.',
-          after: 'About two and a half liters of gas from one spoonful. Enough to lift a cake, if the batter can hold it.',
+          after: 'About two and a half liters of gas from two teaspoons of soda. Enough to lift a cake, if the batter can hold it.',
         },
       },
       {
@@ -343,7 +343,7 @@ export const LESSONS = [
           ask: 'A pancake recipe uses baking soda and buttermilk. A cook swaps in plain milk and keeps the soda. What is likely?',
           replies: ['The same pancakes, since milk is liquid too', 'Flat pancakes with a soapy taste, since no acid reacts with the soda', 'Pancakes that rise twice as high'],
           right: 1,
-          why: 'Buttermilk supplies the acid that soda needs. Without it, soda barely reacts at pancake temperatures. Leftover soda tastes soapy and metallic.',
+          why: 'Buttermilk supplies the acid that soda needs. Without it, soda reacts only weakly. Leftover soda tastes soapy and metallic.',
         },
       },
       {
@@ -358,7 +358,7 @@ export const LESSONS = [
     recap: [
       'Heat, acid, whipping and salt unfold proteins; the chains tangle and set. Too much heat squeezes out water.',
       'Enzymes are proteins: heat changes their shape and stops them. Fresh pineapple stops gelatin, and canned pineapple does not.',
-      'Maillard browning is amino acids with sugar above about 285°F on a dry surface; caramelization is sugar alone.',
+      'Maillard browning is amino acids with sugar, fast above about 285°F on a dry surface; caramelization is sugar alone.',
       'Gluten from flour protein traps gas; baking soda makes CO₂ only when it meets an acid.',
     ],
     words: [
@@ -419,7 +419,7 @@ export const LESSONS = [
           ask: 'Olive oil is liquid in the pantry, and butter is solid. What best explains this?',
           replies: ['Olive oil has more water in it', 'Butter has more glycerol', 'Olive oil\'s kinked unsaturated tails cannot pack tightly'],
           right: 2,
-          why: 'Neither has much water or different glycerol. Straight saturated tails in butter stack into a solid. Kinks from double bonds keep olive oil\'s tails apart, so it flows.',
+          why: 'Water and glycerol are not the difference. Straight saturated tails in butter stack into a solid. Kinks from double bonds keep olive oil\'s tails apart, so it flows.',
         },
       },
       { say: 'Back to lesson one: oil is nonpolar, so it does not mix with water. Shake them together and they separate again in minutes.' },
@@ -448,7 +448,7 @@ export const LESSONS = [
             },
             {
               do: 'Add a teaspoon of mustard to the second jar and shake',
-              see: 'The cloud holds much longer, often ten minutes or more. Mustard gives a little emulsifying help, and it makes a vinaigrette stay together.',
+              see: 'The cloud holds noticeably longer. Mustard gives a little emulsifying help, which is why a vinaigrette with mustard stays together better.',
             },
             {
               do: 'Whisk oil into egg yolk, a drop at a time',
@@ -494,19 +494,19 @@ export const LESSONS = [
         lab: {
           title: 'Which oil went off?',
           at: 2,
-          intro: 'Come to the tasting table. Joon has three coded cups of oil and a sheet to score the smell. Do not look at the labels until you finish.',
+          intro: 'Come to the tasting table. Beatriz has three coded cups of oil and a sheet to score smell. Do not check the labels until you finish.',
           steps: [
             {
-              do: 'Smell sample 214, a fresh bottle of olive oil',
-              see: 'Fruity and grassy, with a faint peppery note. Nothing sharp.',
+              do: 'Smell sample 214',
+              see: 'Fruity and grassy, with a faint peppery note. Nothing sharp. The sheet says: a fresh bottle of olive oil.',
             },
             {
-              do: 'Smell sample 658, olive oil left open on a sunny sill',
-              see: 'Flat, with a stale, crayon-like edge. The fruit has gone.',
+              do: 'Smell sample 658',
+              see: 'Duller than 214, with just a hint of a stale edge. The sheet says: olive oil left open on a sunny sill for a week.',
             },
             {
-              do: 'Smell sample 331, flaxseed oil left open for a week',
-              see: 'A sharp, fishy, paint-like smell that catches in your nose.',
+              do: 'Smell sample 331',
+              see: 'A sharp, fishy, paint-like smell that catches in your nose. The sheet says: flaxseed oil left open for a week.',
             },
             {
               do: 'Guess which oil changed fastest',
@@ -560,7 +560,7 @@ export const LESSONS = [
       { term: 'antioxidant', means: 'a compound that slows oxidation, such as vitamin E' },
     ],
     homework: {
-      deed: 'Make mayonnaise or vinaigrette and sniff-test your oils',
+      deed: 'Make vinaigrette two ways and sniff-test your oils',
       how: 'Make a vinaigrette two ways, plain and with a teaspoon of mustard, and time how long each takes to separate. Then smell every cooking oil in the house, newest to oldest, and note any that smell stale or crayon-like. Move any nut or seed oils to a cool, dark place.',
     },
   },
@@ -604,7 +604,7 @@ export const LESSONS = [
       { say: 'Lemon juice at pH 2.3 against milk at pH 6.7 is a gap of 4.4 units. That is not twice as acidic. It is about twenty-five thousand times.' },
       { say: 'A pH meter has a glass electrode that makes a small voltage that depends on the acidity. The meter turns it into a pH number.' },
       {
-        say: 'A meter drifts, so it is calibrated against buffers of known pH, usually 4.00 and 7.00. Pick buffers on either side of your sample.',
+        say: 'A meter drifts, so it is calibrated against buffers of known pH, usually 4.00 and 7.00. The closer they sit to your sample, the better.',
         board: {
           title: 'Using a pH meter',
           lines: [
@@ -652,7 +652,7 @@ export const LESSONS = [
           after: 'A reading is only as good as its last calibration. Quality labs calibrate every day, sometimes between batches.',
         },
       },
-      { say: 'pH tells you how strong the acid is. It does not tell you how much acid there is. For that you titrate.' },
+      { say: 'pH tells you how acidic a food is right now, by its free hydrogen ions. It does not tell you the total acid. For that you titrate.' },
       {
         say: 'Add a base of known strength, drop by drop, until the acid is used up. The volume used tells you how much acid was there.',
         board: {
@@ -777,7 +777,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'pH is a log scale: each unit is ten times. Calibrate the meter with buffers on either side of your sample.',
+      'pH is a log scale: each unit is ten times. Calibrate the meter with buffers close to the pH of your sample.',
       'Titratable acidity gives total acid: mmol of base × the acid\'s equivalent weight, scaled to 100 mL.',
       'Moisture: weigh, dry at about 105°C, weigh again. Percent moisture = water lost ÷ wet weight × 100.',
       'A refractometer reads °Brix: grams of dissolved solids, mostly sugar, per 100 g solution.',
@@ -793,7 +793,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Take three measurements of food in your own kitchen',
-      how: 'Use pH strips (pharmacy or online) on lemon juice, milk and baking soda in water, and note what you get. Weigh 100 g of grapes or apple slices, dry them in a low oven (200°F) for 2–3 hours until the weight stops changing, and work out moisture. If you can, borrow a Brix refractometer, or look up your juice\'s Brix on the label.',
+      how: 'Use pH strips (pharmacy or online) on lemon juice, milk and baking soda in water, and note what you get. Cut a slice of plain bread into small pieces and weigh it. Dry it on a tray in a 200°F oven, weighing every 30 minutes, until the weight stops changing. Work out its moisture. If you can, borrow a Brix refractometer, or look up your juice\'s Brix on the label.',
     },
   },
 ];

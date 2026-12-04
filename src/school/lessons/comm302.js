@@ -101,8 +101,8 @@ export const LESSONS = [
             {
               do: 'Work out the share who know the hours',
               ask: 'What share of the 120 know the Saturday hours?',
-              replies: ['25%', '58%', '10%'],
-              right: 0,
+              replies: ['58%', '25%', '10%'],
+              right: 1,
               why: '30 ÷ 120 = 0.25, or 25%. The 58% figure is the share who know the pantry exists, and 10% is the share who have given.',
             },
             {
@@ -143,12 +143,12 @@ export const LESSONS = [
           ask: 'A college wants more first-generation students to apply for aid. Which core message is strongest for them?',
           replies: [
             'Our office is committed to excellence in financial aid',
-            'Start with the 20-minute form; a person can help, and parents’ tax forms are not needed',
+            'No one at home has done the aid form? A counselor will sit down and go through it with you',
             'Applications are open',
             'We are proud of our record on access',
           ],
           right: 1,
-          why: 'It speaks to the audience’s real barrier and says what to do and how. The others are about the college or too general to act on.',
+          why: 'First-generation students often have no one at home who has done the form. It names that barrier and says what to do and how. The others are about the college or too general to act on.',
         },
       },
       { say: 'Now objectives. Make them measurable: a number, a measure, a date. SMART is the memory aid: specific, measurable, achievable, relevant, time-bound.' },
@@ -256,7 +256,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A news release has a standard shape. Follow it and a busy reporter can find what they need.',
+        say: 'A news release has a standard shape, so a busy reporter finds what they need. The About paragraph at the end is called boilerplate.',
         board: {
           title: 'Parts of a news release',
           lines: [
@@ -506,7 +506,7 @@ export const LESSONS = [
       { say: 'A rule of thumb: mostly give, sometimes ask. Share what people value: hours, thanks, stories, tips. Keep the ask a small part of the mix.' },
       { say: 'Name one person who owns the account and have a second pair of eyes check before it posts. Many social disasters are typos and wrong-account slips.' },
       { say: 'Plan with a simple calendar: what goes out, where and when. Also check it. A cheerful scheduled post on a day of bad news looks careless, so pause it.' },
-      { say: 'Reply like a person. Answer questions quickly, in your voice. Move a problem to a private message. Correct a mistake openly. Do not delete criticism.' },
+      { say: 'Reply like a person. Answer questions quickly, in your voice. Move a problem to a private message. Correct mistakes openly. Keep fair criticism up.' },
       {
         say: 'A few basics keep you honest and inclusive. In the U.S., the FTC expects a clear disclosure of a paid or free-product relationship in an endorsement.',
         board: {
@@ -580,7 +580,7 @@ export const LESSONS = [
             'Add all the engagements first: 40 + 12 + 18 + 30.',
             'That is 100. Now compute 100 ÷ 2,500 and multiply by 100.',
           ],
-          solution: 'Engagements = 40 + 12 + 18 + 30 = 100. Rate = 100 ÷ 2,500 × 100 = 4 percent. By itself the number means little. Compare it with your own past posts.',
+          solution: 'Engagements = 40 + 12 + 18 + 30 = 100. Rate = 100 ÷ 2,500 × 100 = 4 percent. By itself the number means little. Compare it with your own past posts. Platforms define engagement rate in different ways, so pick one and keep to it.',
           after: 'Use it to compare one post with another, not to brag. A small group that acts is worth more than a large one that scrolls.',
         },
       },
@@ -639,9 +639,9 @@ export const LESSONS = [
       },
       { say: 'You already did the hard part. If your objective has a number and a date, then measuring is just checking the number.' },
       {
-        say: 'Measure at three levels. Each answers a different question, and the last one is the one that counts.',
+        say: 'Measure at three levels, then look for the larger impact. Each answers a different question, and outcomes are the ones that count.',
         board: {
-          title: 'Three levels of results',
+          title: 'Levels of results',
           lines: [
             'Outputs: what we did (3 releases, 12 posts)',
             'Outtakes: what people took in (read it, understood it)',
@@ -662,7 +662,7 @@ export const LESSONS = [
       { say: 'Choose the measure that matches the objective. If it is the share who know the hours, then re-run the survey. If it is sign-ups, count sign-ups.' },
       { say: 'You need a baseline: the number before you started. Without "25% before," a later "40%" tells you nothing about what you caused.' },
       {
-        say: 'Four formulas cover most small campaigns. You will use them for the rest of your career.',
+        say: 'Three formulas cover most small campaigns. You will use them for the rest of your career.',
         board: {
           title: 'Rates and costs',
           lines: [
@@ -689,11 +689,11 @@ export const LESSONS = [
               do: 'Compare the conversion rates',
               ask: 'Which channel turned clicks into sign-ups better?',
               replies: [
-                'Email: 25% of clickers signed up, against 5% for social',
                 'Social, because it reached more people',
                 'They are equal, since each had about 100 clicks',
+                'Email: 25% of clickers signed up, against 5% for social',
               ],
-              right: 0,
+              right: 2,
               why: 'Email: 30 ÷ 120 = 25%. Social: 5 ÷ 100 = 5%. Reach is not the same as action, and the rate shows what happened after the click.',
             },
             {
@@ -799,7 +799,7 @@ export const EXAM = [
       "Reach teens through the places they already go",
     ],
     right: 0,
-    why: "An objective is measurable and has a date. The first is a goal, the second a tactic and the fourth a strategy.",
+    why: "An objective is measurable and has a date. The second option is a goal, the third a tactic and the fourth a strategy.",
   },
   {
     ask: "A campaign for a bike-share program says its audience is \"the public.\" What is the most useful next step?",

@@ -76,8 +76,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A household earns $3,000 a month and pays $1,200 a month for rent and utilities. What is its situation?',
-          replies: ['Not burdened: rent is under half of income', 'Burdened: housing takes 40% of income', 'Severely burdened: over 50%'],
-          right: 1,
+          replies: ['Not burdened: rent is under half of income', 'Severely burdened: over 50%', 'Burdened: housing takes 40% of income'],
+          right: 2,
           why: '1,200 ÷ 3,000 = 0.40, or 40 percent. That is over 30 percent, so it is burdened, but under 50 percent, so not severely. The limit is 30, not 50.',
         },
       },
@@ -119,8 +119,8 @@ export const LESSONS = [
             {
               do: 'Read one east-side tract',
               ask: 'Marco points to a tract: median rent $1,000, median renter income $28,800 a year. Is the typical renter burdened?',
-              replies: ['No, $1,000 is a modest rent', 'Yes, rent is about 42% of income', 'Yes, but only 30%'],
-              right: 1,
+              replies: ['Yes, rent is about 42% of income', 'No, $1,000 is a modest rent', 'Yes, but only 30%'],
+              right: 0,
               why: '$1,000 × 12 = $12,000 a year. 12,000 ÷ 28,800 = 0.417, about 42 percent. A low rent against a low income still burdens a household.',
             },
           ],
@@ -218,7 +218,7 @@ export const LESSONS = [
       { say: 'Each rule is defended on its own, usually by people who like their street as it is. Together they decide how many homes a city may add.' },
       { say: 'Parking minimums show it well. Two required spaces a unit eat land, and a garage space can cost tens of thousands of dollars. Fewer projects pay.' },
       {
-        say: 'Most studies of new market-rate buildings find they slow rent growth nearby. Movers fill the new homes and leave older ones for others.',
+        say: 'Many careful studies of new market-rate buildings find they slow rent growth nearby. Movers fill new homes and leave older ones for others.',
         board: {
           title: 'The moving chain',
           lines: [
@@ -232,8 +232,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A city requires two parking spaces for every new apartment, on lots too small to hold them. What is the likely result?',
-          replies: ['More apartments, since parking attracts renters', 'Fewer apartments built, at higher rents', 'No change, because builders ignore the rule'],
-          right: 1,
+          replies: ['Fewer apartments built, at higher rents', 'More apartments, since parking attracts renters', 'No change, because builders ignore the rule'],
+          right: 0,
           why: 'Required parking takes space and money from every project. Some buildings shrink and others are never built, so supply tightens and rents rise.',
         },
       },
@@ -246,7 +246,7 @@ export const LESSONS = [
             'Townhouses and rowhouses',
             'Courtyard apartments',
             'Accessory dwelling unit (ADU): a small home on a lot',
-            'Many were built before the 1940s; zoning made them illegal',
+            'Many were built before the 1940s; zoning made most illegal',
           ],
         },
       },
@@ -280,8 +280,8 @@ export const LESSONS = [
             {
               do: 'Listen to Delphine’s worry',
               ask: 'Delphine fears more cars on her street. Which response is fair and honest?',
-              replies: ['It will not change at all', 'Some more cars, so plan for parking and transit with her', 'Her street is not our concern'],
-              right: 1,
+              replies: ['Some more cars, so plan for parking and transit with her', 'It will not change at all', 'Her street is not our concern'],
+              right: 0,
               why: 'More homes mean more people and some more cars. Pretending otherwise loses trust. Planning with the neighbors for parking and transit keeps it.',
             },
           ],
@@ -302,7 +302,7 @@ export const LESSONS = [
           after: 'Twelve homes became twenty-one with three rebuilt lots. That is the missing middle at work.',
         },
       },
-      { say: 'Some places have acted. Minneapolis ended single-family-only zoning citywide. Oregon now requires its larger cities to allow duplexes.' },
+      { say: 'Some places have upzoned. Minneapolis ended single-family-only zoning citywide. Oregon requires its larger cities to allow duplexes.' },
       {
         check: {
           ask: 'Which of these is a missing-middle home?',
@@ -366,7 +366,7 @@ export const LESSONS = [
       { say: 'A rule of thumb from my years at city hall: the number the project has to hit is never rent alone. It is rent plus every public dollar behind it.' },
       { say: 'The gap is real money, and someone has to cover it. Governments cover it two ways: they pay for the building, or they pay part of the rent.' },
       {
-        say: 'The biggest tool for buildings is the Low-Income Housing Tax Credit, from 1986. It makes up most affordable rental housing built today.',
+        say: 'The biggest tool for buildings is the Low-Income Housing Tax Credit, from 1986. It helps pay for most new affordable rental housing.',
         board: {
           title: 'The tax credit (LIHTC)',
           lines: [
@@ -378,7 +378,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A tax credit cuts what someone owes the IRS dollar for dollar. Developers do not owe much tax, so they sell the credits to investors, often banks.' },
+      { say: 'A tax credit cuts what someone owes the IRS dollar for dollar. Developers owe little tax, so they sell the credits to investors, often banks.' },
       { say: 'The investor pays cash up front for the credits and the developer builds with it. The investor gets the tax savings and the building stays affordable.' },
       { say: 'There are two sizes. The 9 percent credit is competitive and covers about 70 percent of the eligible cost. The 4 percent credit covers about 30.' },
       {
@@ -396,8 +396,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A developer sells tax credits to an investor for $7 million and uses the cash to build. Why does that let the building charge lower rents?',
-          replies: ['The investor pays the tenants’ rent', 'Less must be borrowed, so there is less debt to repay from rent', 'The credits raise the building’s property value'],
-          right: 1,
+          replies: ['The investor pays the tenants’ rent', 'The credits raise the building’s property value', 'Less must be borrowed, so there is less debt to repay from rent'],
+          right: 2,
           why: 'The equity replaces borrowed money. Less debt means smaller payments, so the rent no longer has to cover them. The investor’s return comes from taxes, not from tenants.',
         },
       },
@@ -410,11 +410,11 @@ export const LESSONS = [
             'Family pays about 30% of its adjusted income',
             'The agency pays the landlord the rest, up to a limit',
             'The limit is the payment standard for the area',
-            'Only about 1 in 4 eligible families get any help',
+            'Only about 1 in 4 eligible families get federal help',
           ],
         },
       },
-      { say: 'A voucher can help a family move to better schools or jobs if a landlord accepts it. Some states require that; check yours.' },
+      { say: 'A voucher can help a family move to better schools or jobs if a landlord accepts it. Some states and cities require that; check yours.' },
       { say: 'The last line matters. Housing aid is not an entitlement. Congress funds a set number of vouchers, so waiting lists are long and often closed.' },
       {
         solve: {
@@ -453,8 +453,8 @@ export const LESSONS = [
             {
               do: 'Measure the gap',
               ask: 'What is the funding gap that still has to be found?',
-              replies: ['$500,000', '$1,000,000', '$2,500,000', '$7,000,000'],
-              right: 1,
+              replies: ['$500,000', '$2,500,000', '$7,000,000', '$1,000,000'],
+              right: 3,
               why: '7,000,000 + 2,500,000 + 1,500,000 = 11,000,000. Subtract that from 12,000,000 and $1,000,000 is left. Developers apply to a county or state for gap funds.',
             },
           ],
@@ -536,7 +536,7 @@ export const LESSONS = [
         },
       },
       { say: 'Federal insurance of mortgages followed similar logic. Banks and insurers treated whole neighborhoods as bad risks and refused to lend there.' },
-      { say: 'Private rules did their part too. Deeds carried racial covenants, bans on selling to certain buyers. In 1948 the Supreme Court barred enforcing them.' },
+      { say: 'Deeds carried racial covenants too, bans on selling to certain buyers. In 1948 the Supreme Court barred courts from enforcing them.' },
       { say: 'The Fair Housing Act of 1968 outlawed discrimination in selling and renting homes. But by then the lines had set into the map.' },
       {
         say: 'Then came urban renewal. After the 1949 Housing Act, cities used federal money to clear blighted areas, and highways were cut through many.',
@@ -581,7 +581,7 @@ export const LESSONS = [
               ask: 'What does the match between the old map and today’s data show?',
               replies: ['It proves the old maps were correct', 'Past decisions shaped investment, and the effects persist', 'It is a coincidence'],
               right: 1,
-              why: 'Where lending and investment were cut off, homes and streets got less money for decades. That is a cause. The old grades did not describe the future; they helped make it.',
+              why: 'Lenders, insurers and governments withheld money from these areas for decades, and the maps recorded it. The gaps persisted. The practices behind the grades helped make today.',
             },
           ],
           record: 'In your own words: how can a map drawn in the 1930s still show up in today’s data?',
@@ -662,8 +662,8 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'In a metro area with AMI of $70,000, what is the highest affordable monthly rent for a household at 60% of AMI, by the 30% rule?',
-    replies: ['$1,050', '$1,400', '$1,750', '$2,100'],
-    right: 0,
+    replies: ['$1,400', '$1,750', '$2,100', '$1,050'],
+    right: 3,
     why: '0.60 × 70,000 = $42,000 a year. 30% of that is $12,600 a year, divided by 12 is $1,050 a month, rent plus utilities.',
   },
   {
@@ -680,8 +680,8 @@ export const EXAM = [
   },
   {
     ask: 'Which pair of rules most clearly cuts the number of homes a lot can hold?',
-    replies: ['Sidewalk widths and street trees', 'Single-family-only zoning and parking minimums', 'Building permit fees paid online', 'Historic plaques'],
-    right: 1,
+    replies: ['Single-family-only zoning and parking minimums', 'Sidewalk widths and street trees', 'Building permit fees paid online', 'Historic plaques'],
+    right: 0,
     why: 'Single-family-only zoning allows one home per lot, and parking minimums take land and money from each project. Both directly reduce how many homes get built.',
   },
   {
@@ -692,8 +692,8 @@ export const EXAM = [
   },
   {
     ask: 'Which is a missing-middle building?',
-    replies: ['A 30-story tower', 'A courtyard apartment of eight homes in house-sized buildings', 'A large detached house', 'A shopping mall'],
-    right: 1,
+    replies: ['A 30-story tower', 'A large detached house', 'A shopping mall', 'A courtyard apartment of eight homes in house-sized buildings'],
+    right: 3,
     why: 'Missing middle means house-scale buildings that hold several homes, such as duplexes, fourplexes, townhouses and courtyard apartments.',
   },
   {
@@ -704,14 +704,14 @@ export const EXAM = [
   },
   {
     ask: 'A voucher family earns $18,000 a year and pays 30% toward a $1,100 rent that is within the payment standard. What does the voucher pay each month?',
-    replies: ['$350', '$450', '$650', '$1,100'],
-    right: 2,
+    replies: ['$650', '$350', '$450', '$1,100'],
+    right: 0,
     why: '0.30 × 18,000 = $5,400 a year, or $450 a month from the family. The voucher pays $1,100 − $450 = $650 a month.',
   },
   {
     ask: 'What did the Fair Housing Act of 1968 do?',
-    replies: ['It outlawed discrimination in the sale and rental of homes', 'It created the tax credit', 'It cleared neighborhoods for highways', 'It set rents in every city'],
-    right: 0,
+    replies: ['It created the tax credit', 'It cleared neighborhoods for highways', 'It set rents in every city', 'It outlawed discrimination in the sale and rental of homes'],
+    right: 3,
     why: 'The Fair Housing Act made it illegal to discriminate in selling or renting housing. The tax credit came in 1986, and urban renewal and highways came before and during the same era.',
   },
   {

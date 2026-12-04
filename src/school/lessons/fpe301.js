@@ -171,7 +171,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "A sofa full of foam and plastic fabric gives a lot more energy per kilogram than a wood chair does, and that energy is released faster." },
+      { say: "A sofa full of foam and plastic fabric gives more energy per kilogram than a wood chair does, and that energy is released much faster." },
       {
         say: "With plenty of air, a hydrocarbon burns clean to carbon dioxide and water. With too little, you get carbon monoxide and soot: more smoke, more poison.",
       },
@@ -346,7 +346,7 @@ export const LESSONS = [
             },
             {
               do: "Compare with a wooden chair",
-              ask: "The chair peaks near 300 kW and later. Which gives people in a room less time to get out?",
+              ask: "The chair peaks near 300 kW, and later than the sofa. Which gives people in a room less time to get out?",
               replies: ["The sofa: it climbs faster and higher", "The chair: it burns longer", "They are the same, both are furniture"],
               right: 0,
               why: "Time to escape depends on how fast a fire grows and how big it gets. The foam sofa is faster and bigger, so it leaves much less time.",
@@ -426,7 +426,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Build a t² growth table in a spreadsheet",
-      how: "In a spreadsheet, list times from 0 to 300 seconds in steps of 30. Using Q = α t², compute the HRR for slow (0.0029), medium (0.0117), fast (0.0469) and ultrafast (0.1876). Chart them. At about what time does each reach 1,000 kW?",
+      how: "In a spreadsheet, list times from 0 to 600 seconds in steps of 30. Using Q = α t², compute the HRR for slow (0.0029), medium (0.0117), fast (0.0469) and ultrafast (0.1876). Chart them. At about what time does each reach 1,000 kW?",
     },
   },
 
@@ -691,7 +691,7 @@ export const LESSONS = [
             "T = 20 + 345 × log₁₀(8t + 1)   (°C, t in minutes)",
             "5 min: 576°C · 30 min: 842°C",
             "60 min: 945°C · 120 min: 1,049°C",
-            "ASTM E119 in the U.S. is nearly the same curve",
+            "ASTM E119 in the U.S. is a very similar curve",
           ],
         },
       },
@@ -832,8 +832,8 @@ export const EXAM = [
   },
   {
     ask: "Think of a wooden log burning in a fireplace. What are the visible flames burning?",
-    replies: ["The solid wood directly", "Vapors that heat drove off the wood", "The carbon dioxide leaving the log", "The ash left behind"],
-    right: 1,
+    replies: ["The solid wood directly", "The carbon dioxide leaving the log", "Vapors that heat drove off the wood", "The ash left behind"],
+    right: 2,
     why: "Heat breaks the wood down, pyrolysis, and the vapors burn in the air above it. The glowing char beneath burns differently, but the flames feed on vapor.",
   },
   {

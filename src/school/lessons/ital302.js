@@ -53,8 +53,9 @@ export const LESSONS = [
         },
       },
       { say: 'Young people say tu to nearly everyone their own age at once. A small-town shop may stay formal for years. Watch the other person and follow.' },
+      { say: 'Two helpers: salve is a neutral hello when you are unsure. A woman with a degree is often dottoressa, not signora, and a man with one is dottore.' },
       {
-        say: 'Remember: Lei is not the pronoun “she.” It is a polite “you,” and it takes the verb form of lui or lei. Every tu sentence has a Lei twin.',
+        say: 'Remember: Lei looks like “she,” but here it is a polite “you,” for anyone. It takes the lui or lei verb form. Every tu sentence has a Lei twin.',
         board: {
           title: 'The same sentence in tu and Lei',
           lines: [
@@ -165,8 +166,8 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: Let’s use tu with each other.', accept: ['diamoci del tu', 'ci diamo del tu', 'possiamo darci del tu', 'diamoci pure del tu'], hint: 'dare del tu, with ci' } },
-      { translate: { ask: 'Write in Italian: What is your name? (to a stranger, Lei)', accept: ['come si chiama', 'come si chiama lei'], hint: 'Come + si + the “he/she” verb' } },
-      { translate: { ask: 'Write in Italian: Where are you from? (to a friend, tu)', accept: ['di dove sei', 'tu di dove sei'], hint: 'Di dove + the tu form of essere' } },
+      { translate: { ask: 'Write in Italian: What is your name? (to a stranger, Lei)', accept: ['come si chiama', 'come si chiama lei', 'lei come si chiama'], hint: 'Come + si + the “he/she” verb' } },
+      { translate: { ask: 'Write in Italian: Where are you from? (to a friend, tu)', accept: ['di dove sei', 'tu di dove sei', 'di dove sei tu'], hint: 'Di dove + the tu form of essere' } },
       { speak: { text: 'Volentieri! Diamoci del tu.', say: 'voh-lehn-TYEH-ree! DYAH-moh-chee dehl TOO', means: 'Gladly! Let’s use tu.' } },
       { speak: { text: 'Come si chiama? Come ti chiami?', say: 'KOH-meh see KYAH-mah? KOH-meh tee KYAH-mee', means: 'What’s your name? (Lei, then tu)' } },
       {
@@ -313,7 +314,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In bocca al lupo, “into the wolf’s mouth,” means good luck. You must answer crepi, “may it die.” Never say grazie: it is said to bring bad luck.' },
+      { say: 'In bocca al lupo, “into the wolf’s mouth,” means good luck. The traditional answer is crepi, “may it die.” Grazie is said to bring bad luck.' },
       { phrase: { text: 'In bocca al lupo per l’esame! — Crepi!', say: 'een BOHK-kah ahl LOO-poh pehr leh-ZAH-meh! — KREH-pee', means: 'Good luck on the exam! — Thanks!' } },
       {
         check: {
@@ -325,7 +326,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'Non vedo l’ora di vederti!', say: 'nohn VEH-doh LOH-rah dee veh-DEHR-tee', means: 'I can’t wait to see you!' } },
       { say: 'Mi raccomando is useful everywhere: “please make sure,” “I’m counting on you.” You hear it at every goodbye: Ciao, e mi raccomando!' },
-      { say: 'Use fillers sparingly: one a sentence at most. Young people add tipo, “like.” Italians joke about cioè. Do not open every sentence with one.' },
+      { say: 'Use fillers sparingly: one a sentence at most. Young people add tipo, “like.” Do not open every sentence with one.' },
       {
         lab: {
           title: 'Chatting with Fiammetta',
@@ -363,7 +364,7 @@ export const LESSONS = [
       },
       { speak: { text: 'Allora, che cosa prendiamo?', say: 'ahl-LOH-rah, keh KOH-zah prehn-DYAH-moh', means: 'So, what are we having?' } },
       { translate: { ask: 'Write in Italian: Good luck! (the idiom)', accept: ['in bocca al lupo'], hint: 'in bocca … lupo' } },
-      { translate: { ask: 'Write in Italian: I can’t wait to see you.', accept: ['non vedo l’ora di vederti', 'non vedo l\'ora di vederti', 'non vedo lora di vederti'], hint: 'Non vedo l’ora di + the infinitive' } },
+      { translate: { ask: 'Write in Italian: I can’t wait to see you.', accept: ['non vedo l’ora di vederti', 'non vedo l\'ora di vederti', 'non vedo lora di vederti', 'non vedo l’ora di rivederti', 'non vedo l’ora di vederla', 'non vedo l’ora di vedervi'], hint: 'Non vedo l’ora di + the infinitive' } },
       {
         listen: {
           text: 'Com’è il ristorante? — Insomma, niente di speciale.',
@@ -502,7 +503,7 @@ export const LESSONS = [
           title: 'North to south',
           lines: [
             'North: Milano (Lombardia), Torino (Piemonte), Venezia (Veneto)',
-            'Centre: Firenze (Toscana), Roma (Lazio)',
+            'Center: Firenze (Toscana), Roma (Lazio)',
             'South: Napoli (Campania), Bari (Puglia)',
             'Islands: Sicilia (Palermo), Sardegna (Cagliari)',
             'Il Mezzogiorno = the South',
@@ -511,7 +512,7 @@ export const LESSONS = [
       },
       { say: 'Campanilismo comes from campanile, the bell tower. It means love for the town within sound of your own bells. Ask where the best ragù is, and watch.' },
       {
-        say: 'Food changes by place. Traditionally the north cooks with butter, rice and polenta, and the south with olive oil, tomatoes and dried pasta.',
+        say: 'Food changes by place. Traditionally the north leans on butter, rice and polenta, and the south on olive oil, tomatoes and dried pasta.',
         board: {
           title: 'A dish, a place',
           lines: [
@@ -538,7 +539,7 @@ export const LESSONS = [
           at: 1,
           intro: 'Come to the newsstand. Signor Tullio has papers from all over Italy. A paper often says where its readers live.',
           steps: [
-            { do: 'Look at the rack', see: 'Tullio shows you three papers. Many dailies are tied to a place: La Stampa is Turin’s, Il Mattino is Naples’, Il Gazzettino is Venice’s and the Veneto’s.' },
+            { do: 'Look at the rack', see: 'Tullio shows four papers, each tied to a place: La Stampa is Turin’s, Il Mattino is Naples’, Il Gazzettino is Venice’s and Il Messaggero is Rome’s.' },
             {
               do: 'Pick a Neapolitan’s paper',
               ask: 'Which paper would a Neapolitan read at breakfast?',
@@ -549,7 +550,7 @@ export const LESSONS = [
             {
               do: 'Place Rome',
               ask: 'Il Messaggero is the paper of Rome. In which part of Italy is Rome?',
-              replies: ['The North', 'The Centre', 'The South'],
+              replies: ['The North', 'The Center', 'The South'],
               right: 1,
               why: 'Rome, in Lazio, is in central Italy. Milan and Turin are in the North, and Naples is in the South.',
             },
@@ -560,14 +561,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the language itself. Standard Italian grew from Florentine, the speech of Dante, around 1320. That is why you can still read him.',
+        say: 'Now the language. Standard Italian grew from the Florentine of Dante, who finished the Divine Comedy around 1320. You can still read him.',
         board: {
           title: 'Italian and its dialects',
           lines: [
-            'Standard Italian grew from Florentine (Dante, about 1320)',
+            'Standard Italian grew from Dante’s Florentine (about 1320)',
             'Dialects: Neapolitan, Sicilian, Venetian, Milanese…',
-            'Italy was united in 1861; school and TV spread standard Italian',
-            'Words differ: anguria (north) · cocomero (centre, south)',
+            'Italy became one country in 1861; school and TV spread Italian',
+            'Words differ: anguria (north) · cocomero (center, south)',
             'babbo (Tuscany) · papà = dad',
           ],
         },
@@ -583,7 +584,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: I am from Rome.', accept: ['sono di roma', 'io sono di roma'], hint: 'Sono + di + the city' } },
-      { translate: { ask: 'Write in Italian: Where are you from? (to a stranger, Lei)', accept: ['di dov’è', 'di dov\'è', 'di dove è', 'di dove e', 'lei di dov’è', 'lei di dove è'], hint: 'Di + dove + è' } },
+      { translate: { ask: 'Write in Italian: Where are you from? (to a stranger, Lei)', accept: ['di dov’è', 'di dov\'è', 'di dove è', 'di dove e', 'lei di dov’è', 'lei di dove è', 'di dov’è lei', 'di dove è lei'], hint: 'Di + dove + è' } },
       { speak: { text: 'Buonissimo!', say: 'bwoh-NEES-see-moh', means: 'Delicious!' } },
       { speak: { text: 'Sono di Napoli, ma abito a Milano.', say: 'SOH-noh dee NAH-poh-lee, mah AH-bee-toh ah mee-LAH-noh', means: 'I’m from Naples, but I live in Milan.' } },
       { speak: { text: 'Che bontà!', say: 'keh bohn-TAH', means: 'How good it is!' } },
@@ -607,7 +608,7 @@ export const LESSONS = [
     ],
     recap: [
       'Gestures: pinched fingertips ask what you want, a cheek twist is delicious, a chin flick is I don’t care, palm-down scooping is come here.',
-      'Twenty regions: North (Milano, Torino, Venezia), Centre (Firenze, Roma), South (Napoli, Bari), the islands. Il Mezzogiorno is the South.',
+      'Twenty regions: North (Milano, Torino, Venezia), Center (Firenze, Roma), South (Napoli, Bari), the islands. Il Mezzogiorno is the South.',
       'Dishes follow places: risotto alla milanese, pesto alla genovese, carbonara in Roma, pizza in Napoli. Campanilismo is pride in your own town.',
       'Standard Italian grew from Florentine. Dialects are local languages beside it. Some words differ by region, like anguria and cocomero.',
     ],
@@ -617,12 +618,12 @@ export const LESSONS = [
       { term: 'buonissimo', means: 'delicious', say: 'bwoh-NEES-see-moh' },
       { term: 'la regione', means: 'the region', say: 'lah reh-JOH-neh' },
       { term: 'il Nord', means: 'the North', say: 'eel NOHRD' },
-      { term: 'il Centro', means: 'the Centre', say: 'eel CHEHN-troh' },
+      { term: 'il Centro', means: 'the Center', say: 'eel CHEHN-troh' },
       { term: 'il Sud', means: 'the South', say: 'eel SOOD' },
       { term: 'il Mezzogiorno', means: 'the South of Italy', say: 'eel meht-tsoh-JOHR-noh' },
       { term: 'il dialetto', means: 'the dialect', say: 'eel dee-ah-LEHT-toh' },
       { term: 'il campanilismo', means: 'pride in one’s own town', say: 'eel kahm-pah-nee-LEEZ-moh' },
-      { term: 'il cocomero', means: 'watermelon (centre, south)', say: 'eel koh-KOH-meh-roh' },
+      { term: 'il cocomero', means: 'watermelon (center, south)', say: 'eel koh-KOH-meh-roh' },
       { term: 'l’anguria', means: 'watermelon (north)', say: 'lahn-GOO-ryah' },
       { term: 'babbo', means: 'dad (Tuscany)', say: 'BAHB-boh' },
       { term: 'ciao', means: 'hi, bye', say: 'CHAH-oh' },
@@ -696,7 +697,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Cosa mi consiglia?', say: 'KOH-zah mee kohn-SEE-lyah', means: 'What do you recommend? (Lei)' } },
-      { say: 'Small talk at table is family, travel, work and, above all, food. Mopping up sauce with bread, fare la scarpetta, is a compliment to the cook.' },
+      { say: 'Small talk is family, travel, work and, above all, food. Mopping up sauce with bread, fare la scarpetta, is a compliment to the cook among friends.' },
       {
         say: 'And you already have a toolbox from the whole series. Use it. Say one thing from each part, and you are in a real conversation.',
         board: {
@@ -740,8 +741,8 @@ export const LESSONS = [
             {
               do: 'Arrive and sit',
               ask: 'Fiammetta says “Siediti, siediti!” What does she want you to do?',
-              replies: ['Sit down', 'Stand up', 'Hurry up'],
-              right: 0,
+              replies: ['Stand up', 'Hurry up', 'Sit down'],
+              right: 2,
               why: 'Siediti is the tu command from sedersi: sit down. It is a warm welcome.',
             },
             {
@@ -754,8 +755,8 @@ export const LESSONS = [
             {
               do: 'Tell her about your day',
               ask: 'Fiammetta asks: “Com’è andata la giornata?” Which answer sounds natural?',
-              replies: ['Insomma… ho studiato tutto il giorno, ma tutto bene.', 'Boh, non lo so mai.', 'Domani andrò in biblioteca.'],
-              right: 0,
+              replies: ['Boh, non lo so mai.', 'Domani andrò in biblioteca.', 'Insomma… ho studiato tutto il giorno, ma tutto bene.'],
+              right: 2,
               why: 'It uses the filler insomma and the past, ho studiato. The other answers are a shrug and the future.',
             },
             {
@@ -768,15 +769,15 @@ export const LESSONS = [
             {
               do: 'Get unstuck',
               ask: 'She says you must “fare la scarpetta.” You do not know it. What do you say?',
-              replies: ['Che cosa vuol dire “scarpetta”?', 'Non parlo italiano.', 'Scarpetta, boh.'],
-              right: 0,
+              replies: ['Non parlo italiano.', 'Che cosa vuol dire “scarpetta”?', 'Scarpetta, boh.'],
+              right: 1,
               why: 'Che cosa vuol dire…? is the lifeline. Fare la scarpetta is mopping up the sauce with a piece of bread, and she will show you.',
             },
             {
               do: 'Pay',
               ask: 'The bill arrives. Fiammetta says “Offro io!” You want to be polite. What do you say?',
-              replies: ['Grazie! La prossima volta offro io.', 'Va bene, ciao.', 'No, paga lui.'],
-              right: 0,
+              replies: ['Va bene, ciao.', 'Grazie! La prossima volta offro io.', 'No, paga lui.'],
+              right: 1,
               why: 'Thank her and promise the next one. It keeps the friendship going.',
             },
           ],
@@ -793,10 +794,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 45 and 160 words', words: [45, 160] },
             { name: 'Orders or asks (vorrei, prendo, per me)', uses: '\\b(vorrei|prendo|per me)\\b', flags: 'i' },
-            { name: 'Gives an opinion (secondo me, per me)', uses: '\\b(secondo me|per me)\\b', flags: 'i' },
-            { name: 'Tells about your day in the past (ho studiato, sono andato)', uses: '\\b(ho|abbiamo|sono|siamo) \\w+(ato|uto|ito|ata|ita|uta)\\b' },
-            { name: 'Gets unstuck (non ho capito, ripetere, vuol dire, come si dice)', uses: '(non ho capito|ripetere|vuol dire|come si dice)' },
-            { name: 'Stays in tu: no Lei, no mi scusi', lacks: '\\b(Lei|mi scusi)\\b', flags: 'i' },
+            { name: 'Gives an opinion (secondo me, per me, penso che)', uses: '\\b(secondo me|per me|penso che|credo che|a mio parere)', flags: 'i' },
+            { name: 'Tells about your day in the past (ho studiato, sono andato)', uses: '\\b(ho|ha|abbiamo|sono|siamo) (?!capito\\b)(\\w+(ato|ata|uto|uta|ito|ita)|fatto|visto|letto|preso|scritto|detto|messo)\\b', flags: 'i' },
+            { name: 'Gets unstuck (non ho capito, ripetere, vuol dire, come si dice)', uses: '(non ho capito|ripetere|vuol dire|come si dice)', flags: 'i' },
+            { name: 'Stays in tu: no Lei, no scusi, no come sta', lacks: '\\b(lei|scusi|come sta)\\b', flags: 'i' },
           ],
           hints: [
             'Start with an order: “Vorrei le lasagne, per favore.”',
@@ -809,7 +810,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: The bill, please.', accept: ['il conto, per favore', 'il conto per favore', 'il conto per piacere', 'il conto, per piacere'], hint: 'il + the word for the bill + per favore' } },
-      { translate: { ask: 'Write in Italian: It’s my treat!', accept: ['offro io'], hint: 'offrire, io form, then io' } },
+      { translate: { ask: 'Write in Italian: It’s my treat!', accept: ['offro io', 'pago io', 'ti offro io', 'offro io stasera'], hint: 'offrire, io form, then io' } },
       { translate: { ask: 'Write in Italian: Can you repeat, please? (tu)', accept: ['puoi ripetere per favore', 'puoi ripetere', 'mi puoi ripetere per favore', 'puoi ripetere per piacere', 'mi puoi ripetere'], hint: 'Puoi + the infinitive of “to repeat”' } },
       { speak: { text: 'Offro io!', say: 'OHF-froh EE-oh', means: 'It’s on me!' } },
       { speak: { text: 'Complimenti al cuoco, è squisito!', say: 'kohm-plee-MEHN-tee ahl KWOH-koh, EH skwee-ZEE-toh', means: 'Compliments to the chef, it’s exquisite!' } },
@@ -826,7 +827,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: what will you do the first time you are stuck in a real Italian conversation?',
-          look: ['ripetere', 'come si dice', 'descrivere', 'calma'],
+          look: ['repeat', 'come si dice', 'describe', 'calm'],
           model: 'I will stay calm, say non ho capito and ask them to repeat more slowly, or ask come si dice…? If I cannot find a word, I will describe it with quella cosa che… and keep going.',
         },
       },

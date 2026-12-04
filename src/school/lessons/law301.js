@@ -62,6 +62,7 @@ export const LESSONS = [
         },
       },
       { say: 'Fastlane is incorporated in Delaware and run from Columbus, Ohio: a citizen of both. Maria is an Ohioan. Same state, no diversity.' },
+      { say: 'So Maria sues in an Ohio state court. Most states copied the Federal Rules, so we will use them as our map for the rest of this class.' },
       {
         check: {
           ask: 'A Florida plaintiff sues a New York driver and a Florida repair shop together, for $200,000, on a state-law claim. Is there diversity?',
@@ -77,7 +78,7 @@ export const LESSONS = [
       },
       { say: 'It must be MORE than $75,000, not exactly that. The court takes the plaintiff’s good-faith number unless she legally cannot recover more.' },
       { say: 'Parties cannot agree to subject-matter jurisdiction, and a court can notice its absence at any time, even on appeal. Silence does not fix it.' },
-      { say: 'One more move. If Maria sues in state court on a case federal court could hear, the defendant may remove it within 30 days of being served.' },
+      { say: 'One more move. If a plaintiff sues in state court on a case federal court could hear, a defendant may usually remove it within 30 days of service.' },
       {
         say: 'Gate two: personal jurisdiction, the court’s power over the defendant. It comes in two kinds.',
         board: {
@@ -182,7 +183,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which cases fit diversity?',
-          prompt: 'Six state-law cases, plaintiff v. defendant. How many can be filed in federal court on diversity? (a) OH v. a company incorporated in DE, headquartered in OH, $90,000. (b) TX v. OR, $60,000. (c) TX v. OR and TX, $200,000. (d) TX v. a company incorporated in NV, headquartered in OR, $75,001. (e) CA v. NY, $75,000. (f) GA v. ME, $120,000.',
+          prompt: 'Six state-law cases, plaintiff v. defendant. How many can be filed in federal court on diversity? (a) OH v. a corporation incorporated in DE, headquartered in OH, $90,000. (b) TX v. OR, $60,000. (c) TX v. OR and TX, $200,000. (d) TX v. a corporation incorporated in NV, headquartered in OR, $75,001. (e) CA v. NY, $75,000. (f) GA v. ME, $120,000.',
           answer: 2,
           hints: [
             'Check two things for each: is every defendant from a different state than the plaintiff, and is the amount MORE than $75,000?',
@@ -204,7 +205,7 @@ export const LESSONS = [
     ],
     recap: [
       'Three gates: subject-matter jurisdiction, personal jurisdiction, and venue. A case must pass all three.',
-      'Federal court needs a federal question, or complete diversity and over $75,000. A company is a citizen of where it is incorporated and headquartered.',
+      'Federal court needs a federal question, or complete diversity and over $75,000. A corporation is a citizen of where it is incorporated and based.',
       'Personal jurisdiction asks about the defendant’s purposeful contacts. Subject-matter jurisdiction can never be waived; the other two gates can.',
     ],
     words: [
@@ -259,7 +260,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The claim must be plausible. Since the Twombly and Iqbal cases, a complaint needs facts that make liability believable, not just labels.' },
+      { say: 'The claim must be plausible. Since Twombly and Iqbal, a complaint needs facts that make liability believable, not labels. Number each paragraph.' },
       {
         check: {
           ask: 'Which sentence belongs in Maria’s complaint as a FACT, not a conclusion?',
@@ -401,7 +402,7 @@ export const LESSONS = [
             'January 5 plus 26 days is January 31. February 2026 has 28 days, so 54 days takes you to February 28. Six more.',
           ],
           solution: 'Jan 5 + 26 = Jan 31. Plus 28 = Feb 28 (54 days). Six more days: March 6. That is a Friday, so no weekend rule applies.',
-          after: 'A waiver buys time. A 21-day count from the same date would have been January 26: forty days wrong.',
+          after: 'A waiver buys time. A 21-day count from the same date would have been January 26: thirty-nine days off.',
         },
       },
       {
@@ -563,7 +564,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Swear him in',
-              see: 'Walt raises his right hand. The court reporter’s stenotype clicks like a quiet piano chord; every word will be written down. Dutch stays by the door.',
+              see: 'Walt raises his right hand. The court reporter’s stenotype clicks like a quiet piano chord; every word will be written down. A real deposition happens in a conference room, with no judge and no bailiff.',
             },
             {
               do: 'Ask your first question',
@@ -699,7 +700,7 @@ export const LESSONS = [
             'Granted if there is NO genuine dispute of material fact',
             '  and the movant wins as a matter of law',
             'Proof: depositions, documents, sworn declarations',
-            'Facts viewed in the light most favorable to the loser',
+            'Facts viewed in the light most favorable to the opponent',
             'The judge does not weigh credibility',
           ],
         },
@@ -733,7 +734,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The order: jury selection, openings, plaintiff’s evidence, defendant’s, closings, instructions, verdict. We practice those in LAW 402.' },
+      { say: 'The usual order: jury selection, openings, plaintiff’s evidence, defendant’s, closings, instructions, verdict. We practice those in LAW 402.' },
       { say: 'A judge can take a case from the jury: under Rule 50, if no reasonable jury could find for one side, the other wins. Renew it within 28 days.' },
       { say: 'A serious trial error can earn a new trial (Rule 59), also asked within 28 days. A final judgment bars suing again on the same claim.' },
       {
@@ -759,7 +760,7 @@ export const LESSONS = [
             'Proof beyond a reasonable doubt',
           ],
           right: 2,
-          why: 'Questions of law get a fresh look. Fact findings are reviewed only for clear error. Rulings that rest on judge’s discretion, such as scheduling, only for abuse.',
+          why: 'Questions of law get a fresh look. Fact findings are reviewed only for clear error. Rulings that rest on the judge’s discretion, such as scheduling, only for abuse.',
         },
       },
       {

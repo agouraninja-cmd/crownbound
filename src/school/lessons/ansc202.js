@@ -307,7 +307,7 @@ export const LESSONS = [
             'Cow: cycle 21 d, gestation about 283 d',
             'Ewe: cycle 17 d (fall), gestation about 147 d',
             'Sow: cycle 21 d, gestation 114 d',
-            'Hen: no cycle to watch; eggs hatch in 21 d',
+            'Hen: no heat to watch; eggs hatch in 21 d',
           ],
         },
       },
@@ -369,7 +369,7 @@ export const LESSONS = [
               see: 'You hold the straw in the bath for 40 seconds, then wipe it dry. Water on the outside can carry cold or contamination in the gun.',
             },
             {
-              do: 'Load the straw in the warm gun, shield it, go',
+              do: 'Load the straw into a warm gun and shield it',
               ask: 'The barn is cold. How long can the loaded straw wait before it is used?',
               replies: ['A few minutes, kept warm and out of sunlight', 'Up to an hour in the pocket', 'All day, as long as it is dry'],
               right: 0,
@@ -528,7 +528,7 @@ export const LESSONS = [
             '9 lb of colostrum. Divide by 2 lb per quart.',
           ],
           solution: '10% of 90 lb = 9 lb. At about 2 lb a quart, 9 ÷ 2 = 4.5 quarts. In practice this is given in two feedings, the first as early as possible.',
-          after: 'Colostrum goes in two feedings, the first as early as you can. Four quarts is the common rule of thumb for a calf this size.',
+          after: 'Many farms give 3 to 4 quarts at the first feeding, as early as they can, and the rest within 12 hours.',
         },
       },
       {
@@ -542,7 +542,7 @@ export const LESSONS = [
           why: 'The gut absorbs antibodies whole for only about the first day. After that, colostrum still feeds her but cannot give the antibodies she lacks.',
         },
       },
-      { say: 'Lambs need colostrum within the first hours too. Piglets are born in a farrowing crate; the sow’s weight is their biggest danger.' },
+      { say: 'Lambs need colostrum within the first hours too. Piglets are born in a farrowing crate, because a sow lying down can crush them.' },
       {
         explain: {
           ask: 'In your own words: why must a newborn calf get colostrum within the first hours of life?',
@@ -626,7 +626,7 @@ export const LESSONS = [
           after: 'Now you can set this calf beside one born three weeks later and compare them fairly.',
         },
       },
-      { say: 'Fair also means the same group: same sex, same season, same pasture. Those are called contemporaries.' },
+      { say: 'Real programs also correct for the age of the dam; we skip that here. Fair also means the same group: sex, season, pasture. Those are contemporaries.' },
       {
         check: {
           ask: 'A bull calf from a heifer on creek-bottom pasture weighs more than a steer calf from an older cow on poor hill ground. What is the fair comparison?',
@@ -652,7 +652,7 @@ export const LESSONS = [
         lab: {
           title: 'Choosing a sire from Lorne’s book',
           at: 2,
-          intro: 'Come to the feed bench. Lorne keeps the herd’s record book here. We have three bulls to pick from, and a plan to pick them for.',
+          intro: 'Come to the feed bench. Lorne keeps the herd’s record book here. We have two bulls to pick from, and a plan to pick them for.',
           steps: [
             {
               do: 'Read the plan on the first page',

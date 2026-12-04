@@ -93,7 +93,7 @@ export const LESSONS = [
           ask: 'A taxpayer owes $9,000 on taxable income of $60,000, and the top slice is taxed at 22%. What is the effective rate?',
           replies: ['22%', '9%', '15%', '12%'],
           right: 2,
-          why: 'Effective rate = 9,000 ÷ 60,000 = 15%. The 22% is only the marginal rate, on the top slice. The effective rate is always lower in a progressive system.',
+          why: 'Effective rate = 9,000 ÷ 60,000 = 15%. The 22% is only the marginal rate, on the top slice. In a progressive system the effective rate is lower than the top marginal rate.',
         },
       },
       {
@@ -112,7 +112,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A refund is not a gift. It is your own money, lent to the government all year at no interest. A big refund means too much was withheld.' },
+      { say: 'A refund is not a gift. It is your own money, lent to the government all year at no interest. A big refund usually means too much was withheld.' },
       { say: 'Filing status matters too: single, married jointly or separately, head of household. It changes the brackets and the standard deduction.' },
       { say: 'An extension gives you until October to FILE the return. It does not give you until October to PAY. Tax owed is still due in April.' },
       {
@@ -166,7 +166,7 @@ export const LESSONS = [
           after: 'The effective rate is 9,440 ÷ 62,000, about 15.2%, well under the 22% marginal rate.',
         },
       },
-      { note: { prompt: 'In your own words: why can a raise never cost you take-home pay, even if it moves you into a higher bracket?', example: 'Only the new slice is taxed at the higher rate…' } },
+      { note: { prompt: 'In your own words: why can moving into a higher bracket never, by itself, cost you take-home pay?', example: 'Only the new slice is taxed at the higher rate…' } },
       { pause: 'Any questions about the steps, the brackets or the two kinds of rate?' },
     ],
     recap: [
@@ -234,7 +234,7 @@ export const LESSONS = [
           lines: [
             'Gifts and inheritances you receive',
             'Life insurance paid because of a death',
-            'Interest on most state and local bonds (federal tax)',
+            'Interest on most state and local bonds (for federal tax)',
             'Rules have limits: check the IRS if unsure',
           ],
         },
@@ -437,8 +437,8 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A freelancer nets $40,000 in profit. Compared with a $40,000 employee, how is their payroll-type tax?',
-          replies: ['Identical', 'About double: both halves are paid', 'Zero: none applies to freelancers', 'Half as much'],
+          ask: 'A freelancer nets $40,000. Compared with what a $40,000 employee pays out of his own pay, how big is her Social Security and Medicare tax?',
+          replies: ['The same', 'About double: both halves are paid', 'Zero: none applies to freelancers', 'Half as much'],
           right: 1,
           why: 'The employee pays 7.65% and the employer the other 7.65%. The freelancer pays both halves, 15.3%, on 92.35% of the profit. They can deduct half of it.',
         },
@@ -495,7 +495,7 @@ export const LESSONS = [
           title: 'Rough comparison, profit $100,000',
           lines: [
             'Sole proprietor: SE tax about $14,130',
-            'S corp with a $50,000 salary: payroll tax $7,650',
+            'S corp, $50,000 salary: payroll tax $7,650 (15.3%)',
             'The remaining profit is paid as distributions',
             'But: extra payroll and filing costs, and the salary must be fair',
           ],
@@ -530,7 +530,7 @@ export const LESSONS = [
               right: 2,
               why: 'A C corporation is a separate taxpayer at a flat 21%. Dividends it pays out are taxed again on the shareholder’s return.',
             },
-            { do: 'Open folder four: an S election form', see: 'Form 2553 is stamped “accepted”. The company will file Form 1120-S and send each owner a K-1. Beatrix notes the owner’s salary line: it must be reasonable.' },
+            { do: 'Open folder four: an S election form', see: 'Form 2553 is clipped to the IRS’s letter of acceptance. The company will file Form 1120-S and send each owner a K-1. Beatrix notes the owner’s salary line: it must be reasonable.' },
           ],
           record: 'Which form would you pick for a small business of your own, and what would it cost you in tax and in paperwork?',
           after: 'Same profit, four ways to be taxed. Form follows what the owners need.',
@@ -678,13 +678,13 @@ export const LESSONS = [
         },
       },
       { say: 'The catch is the wash-sale rule. Buy the same security within 30 days before or after the sale and the loss is disallowed for now.' },
-      { say: 'Timing is legal too. A business that pays a real bill in December, not January, can deduct it a year sooner. The bill must be real and recorded.' },
+      { say: 'Timing is legal too. A cash-basis business that pays a real bill in December, not January, can deduct it a year sooner. The bill must be real.' },
       { say: 'Substance over form. A deal done only to cut taxes, with no business purpose, can be ignored. The test: would you do it with no tax benefit?' },
       { say: 'Records are your defense. Keep receipts, mileage logs and the papers behind every number. Keep returns and support at least three years.' },
       {
         say: 'A word to the future preparer. Signing a return says it is true to your knowledge. A client’s wish to pay less does not excuse a false one.',
         board: {
-          title: 'Beatrix’s two tests',
+          title: 'Beatrix’s three questions',
           lines: [
             'Would this hold up if an agent read my whole file?',
             'Would I be at ease if it were in the paper?',
@@ -755,7 +755,7 @@ export const LESSONS = [
             'Take 20% of $4,000.',
             '0.20 × 4,000.',
           ],
-          solution: 'Penalty = 20% × 4,000 = $800. Rey would also owe the $4,000 itself and interest, so the full cost is above $4,800.',
+          solution: 'Penalty = 20% × 4,000 = $800. You would also owe the $4,000 itself and interest, so the full cost is above $4,800.',
           after: 'A penalty that size usually costs more than the care that would have prevented it.',
         },
       },
@@ -846,7 +846,7 @@ export const EXAM = [
       'As a C corporation at 21%',
       'As a sole proprietorship',
       'As a partnership, with a K-1 for each owner',
-      'It is not taxed at all',
+      'No one owes tax on its profit',
     ],
     right: 2,
     why: 'A multi-member LLC is a partnership by default: it files Form 1065 and the owners pay tax on their K-1 shares.',

@@ -35,7 +35,7 @@ export const LESSONS = [
       },
       { say: 'A building is a box we keep at about 72°F while the weather tries to change it. The load is how hard the weather, and the people, push.' },
       {
-        say: 'Heat gets in or out three ways. Through the shell by conduction. With the air that leaks or is brought in. And from sun and from things inside.',
+        say: 'Heat gets in or out four ways. Through the shell by conduction. With the air that leaks or is brought in. From the sun. And from things inside.',
         board: {
           title: 'Where the heat comes from',
           lines: [
@@ -82,7 +82,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the wall over a stud',
-              see: 'Over a framing stud the drywall reads 62°F. That strip is colder because wood is a much poorer insulator than the batt beside it.',
+              see: 'Over a framing stud the drywall reads 64°F. That strip is colder because wood is a much poorer insulator than the batt beside it.',
             },
             {
               do: 'Compare the two strips',
@@ -103,7 +103,7 @@ export const LESSONS = [
               why: 'Outside air that sneaks in must be brought to room temperature, and in summer dried. That is an infiltration load, and many small leaks add up.',
             },
           ],
-          record: 'In your own words: what are the two ways heat leaves a wall, and which did Soren’s thermometer show?',
+          record: 'In your own words: how did this wall show you heat lost by conduction, and how did it show you heat lost with leaking air?',
           after: 'Real load calculations do this for every wall, window and leak. The software only does the adding.',
         },
       },
@@ -284,7 +284,7 @@ export const LESSONS = [
             'Sensible heating: straight right (W constant)',
             'Sensible cooling: straight left, until saturation',
             'Cooling and dehumidifying: down and left, water drips off',
-            'Humidifying: up, steam or a spray',
+            'Humidifying: up. Steam goes straight up, a spray up and left',
             'Mixing two airstreams: a straight line between them',
           ],
         },
@@ -427,7 +427,7 @@ export const LESSONS = [
             'Area = cfm ÷ fpm. Round: A = π d² ÷ 4',
             'd = √(4A ÷ π)  (in feet; × 12 for inches)',
             '400 cfm at 700 fpm: A = 0.571 ft², d = 10.2 in',
-            'Use the next size, 10 in: 734 fpm',
+            'Use the next size, 10 in: 733 fpm',
           ],
         },
       },
@@ -501,7 +501,7 @@ export const LESSONS = [
             'Area = cfm ÷ velocity = 800 ÷ 1,000, in square feet. Then d = √(4A ÷ π).',
             'A = 0.8 ft². d = √(3.2 ÷ π) = √1.019 ≈ 1.01 ft. Multiply by 12.',
           ],
-          solution: 'A = 800 ÷ 1,000 = 0.80 ft². d = √(4 × 0.80 ÷ π) = √1.019 = 1.009 ft = 12.1 in. You would buy a 12-inch duct (1,018 fpm) or go to 13 inches to stay under 1,000 fpm.',
+          solution: 'A = 800 ÷ 1,000 = 0.80 ft². d = √(4 × 0.80 ÷ π) = √1.019 = 1.009 ft = 12.1 in. A 12-inch duct would run at 1,019 fpm, just over the limit, so you would buy 13 inches (868 fpm).',
           after: 'Round up when velocity must stay under the limit. A slightly bigger duct costs little.',
         },
       },
@@ -525,7 +525,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate the air flow of one supply register at home',
-      how: 'Hold a trash bag over a supply register, or a cardboard box of known size, and time how long air takes to fill it. Volume in cubic feet divided by minutes gives cfm. Then divide the room’s sensible load estimate from last lesson by 1.08 × 20 and compare your two numbers.',
+      how: 'Hold a trash bag of known volume over a supply register and time how long air takes to fill it. Volume in cubic feet divided by minutes gives cfm. Then guess the room’s sensible cooling load at about 20 Btu/h per square foot of floor, divide by 1.08 × 20, and compare your two numbers.',
     },
   },
 
@@ -573,7 +573,7 @@ export const LESSONS = [
           ask: 'A chilled-water loop carries 300 gpm and warms from 44°F to 54°F going through the building. About how many tons of cooling is that?',
           replies: ['About 30 tons', 'About 125 tons', 'About 3,000 tons', 'About 12 tons'],
           right: 1,
-          why: 'Tons = gpm × ΔT ÷ 24 = 300 × 10 ÷ 24 = 125. That is 1.5 million Btu/h. Using 12,000 and forgetting the 500 gives the wrong order of magnitude.',
+          why: 'Tons = gpm × ΔT ÷ 24 = 300 × 10 ÷ 24 = 125. That is 1.5 million Btu/h at 12,000 Btu/h a ton. Dividing gpm by ΔT gives 30, a sign the units were mixed up.',
         },
       },
       {
@@ -585,7 +585,7 @@ export const LESSONS = [
             'EER = Btu/h of cooling per watt; COP = EER ÷ 3.412',
             'SEER2 / HSPF2: the season’s average, for homes',
             'AFUE: share of a furnace’s fuel that becomes heat',
-            'A 95% furnace: 0.95. A heat pump COP 3: three times that',
+            'A 95% furnace: 0.95. A heat pump, COP 3: about 3× that',
           ],
         },
       },
@@ -705,7 +705,7 @@ export const EXAM = [
   },
   {
     ask: 'A house leaks 40 cfm of outdoor air on a day with a 50°F inside-outside difference. What sensible load does that leak add?',
-    replies: ['About 40 Btu/h', 'About 2,000 Btu/h', 'About 800 Btu/h', 'About 2,160 Btu/h'],
+    replies: ['About 40 Btu/h', 'About 21,600 Btu/h', 'About 800 Btu/h', 'About 2,160 Btu/h'],
     right: 3,
     why: 'Q = 1.08 × cfm × ΔT = 1.08 × 40 × 50 = 2,160 Btu/h. The 1.08 is 0.075 lb/ft³ × 60 min/h × 0.24 Btu/lb·°F.',
   },

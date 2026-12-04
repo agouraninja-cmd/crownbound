@@ -86,7 +86,7 @@ export const LESSONS = [
         lab: {
           title: 'Prove a program before it cuts',
           at: 2,
-          intro: 'Come over to the machining center. Gus has loaded a new program. He never runs a program for the first time on a real part.',
+          intro: 'Come over to the machining center. Gus has loaded a new program. He never lets a new program cut a real part before he has proved it.',
           steps: [
             {
               do: 'Set work zero on the stock',
@@ -253,7 +253,7 @@ export const LESSONS = [
           title: 'Taylor’s tool life rule',
           lines: [
             'V × Tⁿ = C   (V speed, T life, n and C found by testing)',
-            'Carbide: n about 0.25',
+            'Carbide: n runs 0.2 to 0.5; we use 0.25 below',
             'So T₂ ÷ T₁ = (V₁ ÷ V₂)^(1/n) = (V₁ ÷ V₂)⁴',
             'Double the speed: life is (1/2)⁴ = 1/16',
           ],
@@ -337,7 +337,7 @@ export const LESSONS = [
       },
       {
         explain: {
-          ask: 'Explain in your own words why a tool that is too slow in feed wears out as fast as one that is too fast in speed.',
+          ask: 'Explain in your own words why a cutter fed too slowly can wear out fast, even though it is barely cutting anything.',
           look: ['rub', 'heat', 'chip', 'edge'],
           model: 'With too little chip load the edge rubs instead of cutting a chip, so the heat stays in the tool and wears the edge. Too much speed makes extra heat too. Either way the edge gets hot and wears.',
         },
@@ -348,7 +348,7 @@ export const LESSONS = [
       'Spindle speed N = 1000 × Vc ÷ (π × D). A bigger cutter spins slower for the same surface speed.',
       'Feed rate F = N × teeth × chip load. A chip load that is too small rubs, and one that is too big breaks the tool.',
       'Material removal rate = width × depth × feed rate.',
-      'Tools wear, and Taylor’s rule says life falls steeply as speed rises, about 16 times shorter for double the speed.',
+      'Tools wear, and Taylor’s rule says life falls steeply as speed rises: with n = 0.25, double the speed leaves one sixteenth of the life.',
     ],
     words: [
       { term: 'surface speed', means: 'How fast the cutting edge moves past the work, in m/min or feet/min.' },
@@ -610,7 +610,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'An emergency stop is hardwired through a safety circuit. A safety-rated relay does the stopping, not an ordinary PLC input a program could ignore.' },
+      { say: 'An emergency stop runs through a safety circuit. A safety-rated relay or controller does the stopping, not an ordinary input a program could ignore.' },
       { say: 'Closing a gate must never restart a machine on its own. Restart takes a deliberate reset, from a spot where the person can see the whole danger zone.' },
       {
         say: 'A light curtain must stand far enough away that a hand cannot reach the danger before the machine stops. Distance is speed times stopping time.',
@@ -618,8 +618,8 @@ export const LESSONS = [
           title: 'Safety distance (simplified)',
           lines: [
             'S = K × T',
-            'K: hand speed the standard tells you to assume',
-            '   (1,600 mm/s is a common figure)',
+            'K: approach speed the standard tells you to assume',
+            '   (1,600 mm/s if S > 500 mm, else 2,000: ISO 13855)',
             'T: total time for the machine to stop (response + stop)',
             'Example: 1,600 × 0.35 s = 560 mm minimum distance',
           ],
@@ -689,7 +689,7 @@ export const LESSONS = [
             'Distance = speed × time. K is 1,600 mm/s and T is 0.35 s.',
             '1,600 × 0.35.',
           ],
-          solution: 'S = K × T = 1,600 mm/s × 0.35 s = 560 mm. A real design adds a margin for the curtain’s reach and follows the exact formula in the standard.',
+          solution: 'S = K × T = 1,600 mm/s × 0.35 s = 560 mm. Since that is over 500 mm, 1,600 mm/s is the right K. A real design adds a margin for the curtain’s reach.',
           after: '560 millimeters, about 22 inches. Real installations add margins on top, and check the stopping time by test.',
         },
       },

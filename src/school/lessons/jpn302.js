@@ -131,8 +131,8 @@ export const LESSONS = [
               why: 'The plain form 食べる, no か and a rising voice: casual. It is how friends offer things.',
             },
             {
-              do: 'Ask your host for a moment',
-              ask: 'You need a moment before drinking. What do you say to Mrs. Shirakawa?',
+              do: 'Ask your host to wait a moment',
+              ask: 'You want to find a photo to show her. What do you say to Mrs. Shirakawa?',
               replies: ['ちょっと待て。', 'ちょっと待って。', 'ちょっと待ってください。'],
               right: 2,
               why: 'ちょっと待ってください is polite, right for a host. 待って is for friends, and 待て is a rough command.',
@@ -289,7 +289,7 @@ export const LESSONS = [
             { do: 'Put the comic on the counter', see: 'Ren straightens up and bows a little: “いらっしゃいませ。” He is not in a casual mood now. He is working, and the shop’s keigo has taken over.' },
             {
               do: 'He asks about a cover',
-              ask: 'Ren says “ブックカバーはおつけしますか。” What is he asking?',
+              ask: 'Ren says “ブックカバーはおかけしますか。” What is he asking?',
               replies: ['Whether you want a paper cover on the book', 'Whether you have read the book', 'Whether you want it delivered'],
               right: 0,
               why: 'お + the stem + する lowers him: “Shall I put a cover on for you?” Bookshops in Japan often wrap books in a paper cover.',
@@ -338,7 +338,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'At work, a few phrases do most of the job. お疲れ様です is hello, thanks and goodbye between colleagues. Say it when passing a coworker, and when leaving.',
+        say: 'At work, a few phrases do most of the job. お疲れ様です is hello and thanks between colleagues. When leaving, say お先に失礼します, and they answer お疲れ様でした.',
         board: {
           title: 'At the office',
           lines: [
@@ -733,7 +733,7 @@ export const LESSONS = [
               right: 2,
               why: 'Sorry, a reason left unfinished and a trailing off: the refusal is in the softness. 行きません is a flat no.',
             },
-            { do: 'Add the last part', see: 'You add: “また今度、誘ってください。” Mrs. Shirakawa smiles: “ええ、ぜひ。” Your refusal worked, and no one lost face. Nothing was ever said as plainly as no.' },
+            { do: 'Add the last part', see: 'You add: “また今度、誘ってください。” Mrs. Shirakawa smiles: “そうですか。ええ、また今度ぜひ。” Your refusal worked, and no one lost face. Nothing was ever said as plainly as no.' },
             {
               do: 'She praises your Japanese',
               ask: '“日本語がお上手ですね。” Which reply is the modest one?',
@@ -753,7 +753,7 @@ export const LESSONS = [
           after: 'You did not say no once, and she still understood you. That is the art. It is also the best listening trick I know.',
         },
       },
-      { translate: { ask: 'Write in Japanese (romaji is fine): Nice weather, isn’t it?', accept: ['いい天気ですね', 'いいてんきですね', 'ii tenki desu ne', 'yoi tenki desu ne'], hint: 'ii … desu ne' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): Nice weather, isn’t it?', accept: ['いい天気ですね', 'いいお天気ですね', 'よい天気ですね', 'いいてんきですね', 'いいおてんきですね', 'ii tenki desu ne', 'ii otenki desu ne', 'yoi tenki desu ne'], hint: 'ii … desu ne' } },
       { translate: { ask: 'Type the aizuchi for “Oh, is that so?” (romaji is fine)', accept: ['そうですか', 'sō desu ka', 'sou desu ka', 'soo desu ka'], hint: 'sō … ka' } },
       {
         listen: {
@@ -792,7 +792,7 @@ export const LESSONS = [
     ],
     recap: [
       'Aizuchi (はい, ええ, そうですか, そうですね, へえ) say “I am listening”; はい does not mean “I agree”.',
-      'そうですね agrees, そうですか takes in news; ええと and あのう are polite fillers.',
+      'そうですね agrees, そうですか takes in news; ええと and あのう are gentle fillers.',
       'A soft refusal: thanks, sorry, a short reason trailing off (ちょっと…), then another time. 考えておきます is often a polite no.',
       'ね shares a feeling, よ tells, よね checks; answer a ね with ね. The modest reply to praise is いえいえ、まだまだです.',
     ],

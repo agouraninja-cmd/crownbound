@@ -97,9 +97,9 @@ export const LESSONS = [
               right: 1,
               why: 'Rent is a need and cannot be skipped, and savings are for your future. Trim wants first. If it lasts, you may have to rethink the rent.',
             },
-            { do: 'A $900 car repair arrives; the emergency jar is empty', see: 'With nothing set aside, the repair goes on a credit card at about 24% a year. Winston: “That is the debt a small cushion prevents.”' },
+            { do: 'A $900 car repair arrives; the savings jar is empty', see: 'With nothing set aside, the repair goes on a credit card at about 24% a year. Winston: “That is the debt a small cushion prevents.”' },
             {
-              do: 'Fill the emergency jar for 3 months of essentials',
+              do: 'Set aside 3 months of essentials in the savings jar',
               ask: 'Your essentials cost $2,000 a month. How big should a 3-month cushion be?',
               replies: ['$2,000', '$6,000', '$12,000'],
               right: 1,
@@ -396,7 +396,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Retirement is the biggest number most people ever save toward, and it gets smaller the later you start. Today: the accounts that make it easier.',
+        say: 'Retirement is the biggest number most people ever save toward, and the later you start, the harder it is to reach. Today: the accounts that help.',
         board: {
           title: 'Investing for Retirement',
           lines: [
@@ -456,7 +456,7 @@ export const LESSONS = [
         },
       },
       { say: 'An IRA is an individual retirement account you open yourself, at a brokerage. The IRS sets yearly limits on what you can put in.' },
-      { say: 'For 2025 the limits were $23,500 for a 401(k) and $7,000 for an IRA. Roth IRAs also have income limits. Always check irs.gov for the current year.' },
+      { say: 'For 2026 the limits are $24,500 for a 401(k) and $7,500 for an IRA, with extra allowed after 50. They rise most years, so check irs.gov.' },
       { say: 'Early withdrawals cost you. Before 59½, a traditional withdrawal means tax plus a 10% penalty, with exceptions. Roth contributions can come out.' },
       {
         check: {
@@ -521,6 +521,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A taxable brokerage account has no limit and no age rule, but you owe tax on dividends and on gains when you sell. Fill it after the accounts above.' },
       { pause: 'Any questions? Tax rules change often, so tell me which part is fuzziest and I will say how to look it up.' },
       {
         solve: {
@@ -719,7 +720,7 @@ export const LESSONS = [
           after: 'Only the slice above each step is taxed at the higher rate. Real brackets work the same way, with more steps.',
         },
       },
-      { say: 'Withholding takes tax from each paycheck, so a big refund means you lent the government money all year. Gains held over a year usually pay less.' },
+      { say: 'Withholding takes tax from each paycheck, so a big refund is a loan to the government. Investments held over a year usually earn lower tax rates.' },
       {
         say: 'Estate planning is for everyone, not only the wealthy. It answers who decides for you if you cannot, and who gets what if you die.',
         board: {
@@ -733,7 +734,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A beneficiary designation beats a will. If an old form names an ex, the ex gets the account, whatever the will says. Review them after life changes.' },
+      { say: 'A beneficiary form beats a will. If an old one names an ex, the ex usually gets the account, whatever the will says. Review forms after life changes.' },
       { say: 'Most families owe no federal estate tax, because the exemption is very high. Some states have their own estate or inheritance taxes, so check yours.' },
       { pause: 'Any questions? Laws vary by state and change, so tell me what you want to look up and I will point you to the right place.' },
       {

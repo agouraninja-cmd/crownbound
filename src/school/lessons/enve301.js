@@ -76,7 +76,7 @@ export const LESSONS = [
             'mg/L ≈ ppm · µg/L ≈ ppb (in dilute water)',
             '1 mg/L = 1,000 µg/L',
             'Turbidity: cloudiness, in NTU',
-            'pH: acidity, 0–14 scale · alkalinity: how well it resists change',
+            'pH: acidity, 0–14 · alkalinity: resists pH drops, mg/L as CaCO₃',
           ],
         },
       },
@@ -130,13 +130,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Come over to the treatment bench. Kwame has three sample jars for you, and a turbidimeter and pH strips. Let’s read three kinds of water.',
+        say: 'Come over to the treatment bench. Kwame has a river sample, a well sample and distilled water, plus a turbidimeter. Let’s read these three.',
       },
       {
         lab: {
           title: 'Reading three waters',
           at: 2,
-          intro: 'Kwame has a river sample, a well sample and a pond sample on the bench. You are the lab tech today. Read each like a plant operator.',
+          intro: 'Kwame has a river sample, a well sample and a jar of distilled water on the bench. You are the lab tech today. Read each like a plant operator.',
           steps: [
             {
               do: 'Hold the river sample to the light',
@@ -321,7 +321,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'After filtration, mostly germs and dissolved matter remain. Chlorine in water makes hypochlorous acid, HOCl, which breaks into germs’ cells.',
+        say: 'After filtration, germs and dissolved matter remain. Chlorine in water makes hypochlorous acid, HOCl, which passes germs’ cell walls and kills them.',
         board: {
           title: 'Disinfection',
           lines: [

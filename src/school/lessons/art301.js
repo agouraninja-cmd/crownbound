@@ -92,7 +92,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Lay the twelve pages out in rows',
-              see: 'A bicycle, a leaf, a stairwell, a teacup, and then hands: hands with thread, hands in dough, hands holding a cup, hands around a hammer. Eight pages are single objects and four are hands.',
+              see: 'Eight pages show single objects: a bicycle, a leaf, a stairwell, a teacup and four more. Four pages show hands: hands with thread, hands in dough, hands holding a cup, hands around a hammer.',
             },
             {
               do: 'Pick up the pages you want to keep looking at',
@@ -147,7 +147,7 @@ export const LESSONS = [
       },
       {
         code: {
-          title: 'Your body of work in four sentences',
+          title: 'Your body of work in a few sentences',
           kind: 'write',
           prompt: 'Write three to five sentences that set out your body of work: its subject, the idea behind it, one limit you will keep and how many pieces you plan to make.',
           starter: 'I will make some art.',
@@ -170,8 +170,8 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'In your own words: list three things you keep returning to in your sketchbook or phone. Which one would you not tire of for a year?',
-          example: 'Hands, my brother’s workshop, the window at night. The workshop, because it changes every day.',
+          prompt: 'In your own words: which two limits would you choose for your own body of work, and what would each one push you to do?',
+          example: 'One size, 12 by 12 inches, so I stop fretting about format. Four colors, so I have to mix carefully.',
         },
       },
       { pause: PAUSE },
@@ -193,7 +193,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Lay out 20 studies and write a one-line plan for your body of work',
-      how: 'Spend 10 minutes each on twenty small studies in a sketchbook or on your phone, of things you keep coming back to. Lay them all out on a floor or table and mark the four you most want to keep looking at. Write one sentence naming the subject and the idea, plus two limits and a number of pieces. Stick it where you work.',
+      how: 'Spend about 5 minutes each on twenty small studies in a sketchbook or on your phone, of things you keep coming back to. Lay them all out on a floor or table and mark the four you most want to keep looking at. Write one sentence naming the subject and the idea, plus two limits and a number of pieces. Stick it where you work.',
     },
   },
 
@@ -282,13 +282,13 @@ export const LESSONS = [
           steps: [
             {
               do: 'Walk the circle once without speaking',
-              see: 'Five drawings of one pose. One is all heavy contour. One is soft tone. One has the figure huge on the page. One is a quick gesture. Drawing three has the shoulders broad, and the lines fading toward the feet.',
+              see: 'Five drawings of one pose. One is heavy contour, two is soft tone, four is huge on the page, five a quick gesture. Drawing three has broad dark shoulders and lines fading toward the feet.',
             },
             {
               do: 'Say what you see in drawing three',
               ask: 'Which comment describes the drawing, without judging it?',
               replies: [
-                'The shoulders are drawn wider than the head and the lines get lighter toward the feet',
+                'The shoulders are drawn broad and dark, and the lines get lighter toward the feet',
                 'It’s wrong, the proportions are off',
                 'I could do that better',
               ],
@@ -308,7 +308,7 @@ export const LESSONS = [
                 'What made you lighten the lines toward the feet?',
               ],
               right: 2,
-              why: 'It asks about her decision and does not steer her. Her answer may be “to show his weight lifting,” and you both learn something.',
+              why: 'It asks about her decision and does not steer her. Her answer may be “the other foot is barely touching the floor,” and you both learn something.',
             },
             {
               do: 'Listen to three classmates',
@@ -353,7 +353,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Giving feedback is a skill too. In the real world, art directors, clients and editors will all give you feedback, usually in a hurry.' },
+      { say: 'Now try the giving side yourself. Imagine you are standing in the circle in front of a classmate’s painting, and she is waiting to hear you.' },
       {
         code: {
           title: 'Give a useful critique',
@@ -365,7 +365,7 @@ export const LESSONS = [
             { name: 'Says what you notice (“I notice” or “I see”)', uses: '\\bI (notice|see)\\b', flags: 'i' },
             { name: 'Asks at least one question', uses: '\\?' },
             { name: 'Refers to the painting (window, blue, bridge, dark)', uses: 'window|blue|bridge|dark', flags: 'i' },
-            { name: 'No put-downs (hate, ugly, bad, wrong, boring…)', lacks: '\\b(hate|ugly|terrible|stupid|awful|bad|wrong|boring)\\b', flags: 'i' },
+            { name: 'No put-downs (hate, ugly, bad, wrong, boring…)', lacks: '\\b(hate|ugly|terrible|stupid|awful|bad|wrong|boring|horrible|worst|lame|dumb|sucks|worthless|trash|garbage)\\b', flags: 'i' },
           ],
           hints: [
             'Start with “I notice…” and say what your eye does first.',
@@ -489,8 +489,8 @@ export const LESSONS = [
               why: 'Daylight is bluer and bulbs are warmer, and the camera cannot correct both at once. That is why we turn the lamps off and use only one source.',
             },
             {
-              do: 'Turn the lamps off, square up the tripod and shoot',
-              see: 'The light is even and soft. With the lens at the middle of the painting and the grid lines matching the edges, the rectangle comes out straight. The varnish glint is gone.',
+              do: 'Lamps off, white card on the far side, square up, shoot',
+              see: 'The window light, bounced back by the card, is even and soft. With the lens at the middle of the painting and the grid lines matching the edges, the rectangle comes out straight. The lamp’s glint is gone.',
             },
             {
               do: 'Put the gray card in the frame and take one more',
@@ -537,7 +537,7 @@ export const LESSONS = [
           why: 'Oil and acrylic on canvas are usually framed without glass, which would glare and could stick to the paint. Works on paper need glazing and a mat.',
         },
       },
-      { say: 'Mounting hardware matters. Screw D-rings a third of the way down the back, run picture wire between them, and use hangers rated above the weight.' },
+      { say: 'Mounting hardware matters. Run picture wire between the two D-rings with a little slack, and use hangers rated well above the painting’s weight.' },
       {
         say: 'Hanging. The common gallery standard is to put the center of each work at about 57 inches from the floor, roughly average eye level.',
         board: {
@@ -562,7 +562,7 @@ export const LESSONS = [
             'Half of 24 is 12. Subtract 12 from 57.',
           ],
           solution: 'The bottom edge is half the painting’s height below the center. 24 ÷ 2 = 12. 57 − 12 = 45 inches above the floor.',
-          after: 'If you hung it from the top edge instead, tall pieces would sit too high. Hang by the center.',
+          after: 'If you lined every piece up by its bottom edge instead, tall pieces would sit too high. Hang by the center.',
         },
       },
       {
@@ -574,7 +574,7 @@ export const LESSONS = [
             'Both bottoms at 57 inches',
           ],
           right: 0,
-          why: 'Hanging by the center keeps the eye level of the whole wall steady. Aligning tops or bottoms puts the big piece too high or the small one too low.',
+          why: 'Hanging by the center keeps the eye level of the whole wall steady. Aligning tops drops the big piece’s center far too low; aligning bottoms lifts it far too high.',
         },
       },
       {
@@ -692,10 +692,10 @@ export const LESSONS = [
         code: {
           title: 'Write your artist statement',
           kind: 'write',
-          prompt: 'Write a statement of about 70 to 200 words for your own work, or for the work you plan to make. Say what you make, how you make it and why. Use plain words and the first person.',
+          prompt: 'Write a statement of about 100 to 200 words for your own work, or for the work you plan to make. Say what you make, how you make it and why. Use plain words and the first person.',
           starter: 'My work explores the liminal dialogue between memory and space.',
           tests: [
-            { name: 'Between 70 and 200 words', words: [70, 200] },
+            { name: 'Between 90 and 200 words', words: [90, 200] },
             { name: 'At least four sentences', sentences: [4, 14] },
             { name: 'In the first person (I or my)', uses: '\\b(I|my)\\b', flags: 'i' },
             { name: 'Names a material or medium (oil, clay, ink, pencil…)', uses: '\\b(oil|acrylic|clay|ink|paint|charcoal|ceramic|watercolor|pencil|graphite|photograph|collage)\\w*', flags: 'i' },
@@ -706,7 +706,7 @@ export const LESSONS = [
             'Next, how: your materials, your size, your limits, how you work.',
             'Last, why: what you are trying to find out or to make a viewer feel.',
           ],
-          solution: 'I paint the hands of people at work: my mother sewing, my uncle fixing an engine, a baker shaping dough. I work in oil on small wood panels, and I limit my palette to four colors so that I have to look closely at every shape. I start each painting with quick pencil studies from life, then paint over several evenings. I grew up watching skilled people who never called themselves artists. I want viewers to see the intelligence in ordinary work, and to look at their own hands a little differently afterward.',
+          solution: 'I paint the hands of people at work: my mother sewing, my uncle fixing an engine, a baker shaping dough. I work in oil on small wood panels, and I limit my palette to four colors so that I have to look closely at every shape. I start each painting with quick pencil studies from life, then paint over several evenings. I keep the pictures small, so that I can finish one before my interest fades. I grew up watching skilled people who never called themselves artists. I want viewers to see the intelligence in ordinary work, and to look at their own hands a little differently afterward.',
           review: 'Is it plain and specific? Does it name materials and process, and a real reason? Could a stranger repeat what the artist makes?',
           after: 'That is a statement a gallery would be glad to hang beside the work. Revise it every time the work changes.',
         },
@@ -816,7 +816,7 @@ export const LESSONS = [
       {
         say: 'In the U.S., you own the copyright in your work automatically. Selling a painting does not sell the copyright unless you sign it over in writing.',
       },
-      { say: 'Keep records of every sale and receipt. Sales are income, and many states charge sales tax on art, so check your state’s rules.' },
+      { say: 'Keep records of every sale and receipt. Sales are income you must report, and many states charge sales tax on art, so check your state’s rules.' },
       {
         check: {
           ask: 'A café offers you a month of wall space and takes no commission. What should you do before you accept?',
@@ -841,7 +841,7 @@ export const LESSONS = [
     recap: [
       'An artist statement answers what, how and why in about 100–200 plain, first-person words. Read it aloud to test it.',
       'A bio is a short paragraph; a CV lists education, shows and awards, newest first. A site needs 10–20 strong, titled images and a contact.',
-      'Plan a show backwards from the opening, keep an inventory, and handle work by its strong parts.',
+      'Plan a show backwards from the opening, keep an inventory, and pack work carefully, holding each piece by its body.',
       'A starting price is size times a rate plus costs; galleries often keep about half. In the U.S. you keep copyright unless you sign it away.',
     ],
     words: [
@@ -935,8 +935,8 @@ export const EXAM = [
   },
   {
     ask: 'A wall is 100 inches wide. You hang two paintings, 20 and 30 inches wide, with equal gaps between them and at both ends. How wide is each gap?',
-    replies: ['25 inches', '12.5 inches', '50 inches', '16.7 inches'],
-    right: 3,
+    replies: ['25 inches', '16.7 inches', '50 inches', '12.5 inches'],
+    right: 1,
     why: 'Total widths are 50, leaving 50 inches. Two pieces make three gaps (both ends and the middle): 50 ÷ 3 ≈ 16.7 inches.',
   },
   {

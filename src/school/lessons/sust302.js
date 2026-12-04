@@ -138,13 +138,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A third kind of short chain is the co-op. A cooperative is a business owned by the people who use it, run one member, one vote.',
+        say: 'A third kind of short chain is the co-op. A cooperative is a business owned by the people who use it, usually run one member, one vote.',
         board: {
           title: 'Two kinds of co-op',
           lines: [
             'Consumer co-op: shoppers own the store',
             'Producer co-op: farmers own it to market or process',
-            'Both: members own it, one member one vote',
+            'Both: members own it; usually one member, one vote',
             'Profits go back to members, often by how much they used it',
           ],
         },
@@ -159,7 +159,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why join a co-op at all? Alone, a small farm or a small shopper has little power. Together, members can buy, sell and bargain at scale.' },
-      { say: 'One last point. Is “local” a legal word? Not on most labels. Federal law once defined local for one USDA program as under 400 miles or the same state.' },
+      { say: 'One last point. Is “local” a legal word? Not on most labels. Federal law sets one meaning for some USDA programs: under 400 miles, or the same state.' },
       { pause: PAUSE },
       {
         explain: {
@@ -255,7 +255,7 @@ export const LESSONS = [
         lab: {
           title: 'The county map: farms, hub and school',
           at: 1,
-          intro: 'Come to the map. Leilani has pinned six farms, a food hub and a school district. Let us plan a delivery.',
+          intro: 'Come to the farm map. Today Leilani has pinned six farms, a food hub and a school district on it. Let us plan a delivery.',
           steps: [
             {
               do: 'Read the pins',
@@ -426,9 +426,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Six labels at the demonstration table',
+          title: 'Five labels at the demonstration table',
           at: 0,
-          intro: 'Come to the table. Leilani has set out six products with six labels. Sort what each one promises and what it leaves out.',
+          intro: 'Come to the table. Leilani has set out five products with five labels. Sort what each one promises and what it leaves out.',
           steps: [
             {
               do: 'Pick up the chicken labeled “natural”',
@@ -463,7 +463,7 @@ export const LESSONS = [
               why: '“Local” has no single legal definition on most labels. A good seller can name the farms. That is a fair question to ask.',
             },
           ],
-          record: 'In your own words: which of these six labels would make you pay more, and why?',
+          record: 'In your own words: which of these five labels would make you pay more, and why?',
           after: 'Sorting by who stands behind a label is the habit. It turns a wall of words into a short list of questions.',
         },
       },
@@ -490,7 +490,7 @@ export const LESSONS = [
             { name: 'Between 20 and 80 words', words: [20, 80] },
             { name: 'Avoids the word “organic”', lacks: '\\borganic\\b', flags: 'i' },
             { name: 'Says what you actually do (no, never, without)', uses: '\\b(no|never|without|don.t|do not)\\b', flags: 'i' },
-            { name: 'Says you are not certified', uses: '(not\\s+(usda\\s+)?certified|isn.t\\s+certified|uncertified)', flags: 'i' },
+            { name: 'Says you are not certified', uses: '(\\b(not|isn.t|aren.t|never)\\s+(\\w+\\s+)?certified|uncertified|no\\s+(official\\s+)?certification)', flags: 'i' },
             { name: 'Invites questions (ask, visit, talk, come)', uses: '\\b(ask|visit|talk|come|see)\\b', flags: 'i' },
           ],
           hints: [
@@ -563,7 +563,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a word. Food security means all people, at all times, have enough food for an active, healthy life. Insecurity is when they do not.' },
-      { say: 'Recent USDA surveys put food insecurity at roughly one in eight U.S. households. That is far more than hunger alone suggests.' },
+      { say: 'Recent USDA surveys put food insecurity at around 13 percent of U.S. households, about one in eight. That is more than hunger alone suggests.' },
       {
         say: 'Why do people lack food in a country that grows so much? Usually one of four gaps.',
         board: {
@@ -578,6 +578,7 @@ export const LESSONS = [
       },
       { say: 'A place with little access to a full-service grocery is called a food desert. USDA maps them using income and distance.' },
       { say: 'Food security is not just calories. It also means food that is nutritious and culturally right for the people eating it.' },
+      { say: 'Community food security applies that to a whole place: everyone there can get healthy food, ideally from a local food system the town helps shape.' },
       {
         check: {
           ask: 'A neighborhood has plenty of corner stores selling chips and soda, but the nearest supermarket is a long bus ride. Which gap is most clear?',
@@ -618,7 +619,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting the waste',
           at: 0,
-          intro: 'Come to the demonstration table. Leilani has five food waste situations. Place each one on the hierarchy.',
+          intro: 'Come to the demonstration table. Leilani has four food waste situations. Place each one on the hierarchy.',
           steps: [
             {
               do: 'Take the first card: a bakery bakes far too many loaves',
@@ -637,9 +638,9 @@ export const LESSONS = [
             {
               do: 'Take the third card: bruised apples, unfit for sale',
               ask: 'What is a good step after people?',
-              replies: ['Feed them to livestock or send for juice', 'Landfill them', 'Leave them as is'],
+              replies: ['Feed them to livestock', 'Landfill them', 'Leave them as is'],
               right: 0,
-              why: 'Next on the list is feeding animals or making other products. Only what cannot be used otherwise should drop to compost.',
+              why: 'Next on the list is feeding animals. Only what cannot be used that way, or for industrial uses, should drop to compost.',
             },
             {
               do: 'Take the fourth card: coffee grounds and peel scraps',
@@ -698,7 +699,7 @@ export const LESSONS = [
       },
     ],
     recap: [
-      'Food security means all people can always get enough healthy food; insecurity affects roughly one in eight U.S. households.',
+      'Food security means all people can always get enough healthy food; insecurity affects about 13 percent of U.S. households.',
       'Access fails through money, distance, transport and time. Communities answer with SNAP matches, pantries, gardens, mobile markets and gleaning.',
       'The EPA hierarchy ranks waste fixes: reduce, feed people, feed animals, industrial use, compost, landfill last.',
       'Pounds of food recovered divided by 1.2 gives meals; date labels are mostly about quality, not safety.',

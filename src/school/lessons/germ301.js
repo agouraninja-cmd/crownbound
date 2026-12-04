@@ -100,7 +100,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Rauchen verboten', say: 'ROW-khen fair-BOH-ten', means: 'No smoking' } },
+      { phrase: { text: 'Rauchen verboten', say: 'ROWKH-en fair-BOH-ten', means: 'No smoking' } },
       { phrase: { text: 'Eintritt frei', say: 'INE-trit FRY', means: 'Free admission' } },
       { phrase: { text: 'Vorsicht, Stufe!', say: 'FOR-zihht SHTOO-fuh', means: 'Watch out, step!' } },
       { phrase: { text: 'Bitte klingeln', say: 'BIT-uh KLING-eln', means: 'Please ring the bell' } },
@@ -115,7 +115,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Menus use the same trick. Every dish is a compound, and the menu itself has a map of its own. Read the headings first.',
+        say: 'Menus use the same trick. Many dishes are compounds, and the menu itself has a map of its own. Read the headings first.',
         board: {
           title: 'Die Speisekarte (the menu)',
           lines: [
@@ -145,7 +145,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. I have a stack of sign cards from real streets and a menu. Cut each long word from the end.',
           steps: [
-            { do: 'Turn over “Fußgängerzone”', see: 'Fuß + Gänger + Zone. Foot, goer, zone: a zone for people on foot. It is a pedestrian zone, and no cars come in.' },
+            { do: 'Turn over “Fußgängerzone”', see: 'Fuß + Gänger + Zone. Foot, goer, zone: a zone for people on foot. It is a pedestrian zone, and cars are kept out.' },
             {
               do: 'Turn over “Parkscheinautomat”',
               ask: 'Park + Schein + Automat. What is it?',
@@ -175,7 +175,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write the sign in German: Exit', accept: ['ausgang', 'der ausgang'], hint: 'It begins with the word for out.' } },
       { translate: { ask: 'Write in German: potato soup', accept: ['kartoffelsuppe', 'die kartoffelsuppe'], hint: 'One word. Potato first, soup last.' } },
-      { translate: { ask: 'Write a sign in German: No smoking', accept: ['rauchen verboten', 'nicht rauchen', 'rauchverbot', 'rauchen verboten!'], hint: 'Use a form of the word verboten, or nicht.' } },
+      { translate: { ask: 'Write a sign in German: No smoking', accept: ['rauchen verboten', 'nicht rauchen', 'bitte nicht rauchen', 'rauchverbot', 'rauchen nicht gestattet'], hint: 'Use a form of the word verboten, or nicht.' } },
       {
         listen: {
           text: 'Heute ist die Gemüsesuppe das Tagesgericht.',
@@ -352,21 +352,21 @@ export const LESSONS = [
           after: 'You got the main points of a real-style article with no dictionary. That is exactly how readers skim the news.',
         },
       },
-      { translate: { ask: 'Write in German: The bridge was built.', accept: ['die brücke wurde gebaut', 'die bruecke wurde gebaut', 'die brücke wurde gebaut.'], hint: 'wurde + the participle, at the end.' } },
+      { translate: { ask: 'Write in German: The bridge was built.', accept: ['die brücke wurde gebaut', 'die bruecke wurde gebaut', 'die brücke ist gebaut worden'], hint: 'wurde + the participle, at the end.' } },
       { translate: { ask: 'Write in German: The street is being closed.', accept: ['die straße wird gesperrt', 'die strasse wird gesperrt'], hint: 'wird + gesperrt, at the end.' } },
       {
         listen: {
-          text: 'Die Schule wird im Herbst geöffnet.',
+          text: 'Die Schule wird im Herbst eröffnet.',
           ask: 'What did the radio say?',
-          replies: ['The school opens in spring', 'The school was closed in autumn', 'The school is opened in autumn'],
+          replies: ['The school opens in the spring', 'The school was closed in the fall', 'The school is being opened in the fall'],
           right: 2,
-          why: 'Wird geöffnet is a passive, and im Herbst is in the fall. The school will be opened in autumn. Frühling is spring.',
+          why: 'Wird eröffnet is a passive, and im Herbst is in the fall. The school will be opened then. Frühling is spring.',
         },
       },
       {
         note: {
           prompt: 'Find an English news sentence and write its passive and active forms in German.',
-          example: 'The city repairs the road. → Die Straße wird repariert.',
+          example: 'The city repairs the road. → Die Stadt repariert die Straße. / Die Straße wird repariert.',
         },
       },
       { pause: 'Fragen? Any questions about the passive, or about where the verb hides? Hold V to talk, or type it.' },
@@ -460,7 +460,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Zimmer-Wohnung is a flat with that many rooms: two. OG is the floor above the ground floor, so the 3. OG is what Americans call the fourth floor.' },
+      { say: 'Zimmer-Wohnung is an apartment with that many rooms: two. The 3. OG is the third floor above the ground floor: an American fourth floor.' },
       { say: 'EBK is a fitted kitchen. Kaltmiete is the rent without heating and utilities. Nebenkosten are those extras. Together they are the Warmmiete.' },
       { say: 'Kaution is the deposit, and Besichtigung nach Vereinbarung means you see the place by appointment. Real facts hide in those two lines.' },
       { speak: { text: 'Kaltmiete und Nebenkosten', say: 'KAHLT-mee-tuh oont NAY-ben-kos-ten', means: 'base rent and extra costs' } },
@@ -486,7 +486,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sehr geehrte Frau Becker for a woman, Sehr geehrter Herr Becker for a man. If you do not know who reads it: Sehr geehrte Damen und Herren.' },
-      { say: 'Note the comma after the greeting. The first word after it starts in lower case: ich. And Sie, Ihr and Ihnen are always capitalized.' },
+      { say: 'Note the comma after the greeting. The next word starts in lower case: ich. Sie, Ihr and Ihnen are capitalized when they mean the formal you.' },
       { phrase: { text: 'Sehr geehrte Damen und Herren,', say: 'zair guh-AIR-tuh DAH-men oont HAIR-ren', means: 'Dear Sir or Madam,' } },
       { phrase: { text: 'Mit freundlichen Grüßen', say: 'mit FROYNT-lih-hhen GREW-sen', means: 'Kind regards (formal)' } },
       { phrase: { text: 'Vielen Dank im Voraus.', say: 'FEE-len DAHNK im for-OWS', means: 'Many thanks in advance.' } },
@@ -497,11 +497,11 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. Three pieces of mail are laid out. Decide who wrote each one, and in what style.',
           steps: [
-            { do: 'Open the first card: “Hi Tom, Treffen wir uns um 8? LG”', see: 'Chat from a friend. The du, the LG and the missing Sie say it is informal. You can answer in the same style.' },
+            { do: 'Open the first card: “Hi Tom, kommst du um 8? LG”', see: 'Chat from a friend. The Hi, the du, the first name and the LG say it is informal. You can answer in the same style.' },
             {
               do: 'Open the ad card',
               ask: 'It says: 3. OG, EBK, ab sofort frei. Which is true?',
-              replies: ['A kitchen is included, on a high floor', 'It is on the ground floor', 'It is free of rent'],
+              replies: ['A kitchen is included, on an upper floor', 'It is on the ground floor', 'It is free of rent'],
               right: 0,
               why: 'EBK is the fitted kitchen, 3. OG the third floor above the ground floor, and ab sofort frei means free starting right now, not free of rent.',
             },
@@ -519,7 +519,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in German: Dear Mr. Schmidt,', accept: ['sehr geehrter herr schmidt'], hint: 'Sehr geehrt… and watch the ending for a man.' } },
-      { translate: { ask: 'Write in German: Thank you for your message. (formal)', accept: ['vielen dank für ihre nachricht', 'danke für ihre nachricht', 'vielen dank fuer ihre nachricht'], hint: 'Ihre, with a capital I.' } },
+      { translate: { ask: 'Write in German: Thank you for your message. (formal)', accept: ['vielen dank für ihre nachricht', 'danke für ihre nachricht', 'vielen dank fuer ihre nachricht', 'danke fuer ihre nachricht', 'besten dank für ihre nachricht', 'vielen dank für ihre mail', 'vielen dank für ihre e-mail', 'ich danke ihnen für ihre nachricht'], hint: 'Ihre, with a capital I.' } },
       {
         listen: {
           text: 'Mit freundlichen Grüßen, Mia Weber',
@@ -536,14 +536,15 @@ export const LESSONS = [
           prompt: 'Write a short formal email in German to Frau Becker. Ask whether the apartment is still free and say that you would like to see it on Saturday. Use Sie and close properly.',
           starter: 'Hi Frau Becker, ist die Wohnung noch frei? Lg Mia',
           tests: [
-            { name: 'Starts Sehr geehrte Frau Becker', uses: '^\\s*Sehr geehrte Frau Becker,' },
+            { name: 'Greets Sehr geehrte Frau Becker,', uses: '(^|\\n)\\s*Sehr geehrte Frau Becker,' },
             { name: 'Asks politely with Sie or Ihre', uses: '\\b(Sie|Ihre|Ihr|Ihnen)\\b' },
             { name: 'Mentions the apartment', uses: 'Wohnung' },
+            { name: 'Mentions Saturday', uses: 'Samstag|Sonnabend|samstags' },
             { name: 'Closes Mit freundlichen Grüßen', uses: 'Mit freundlichen Gr(ü|ue)ßen|Mit freundlichen Gruessen|Mit freundlichen Grüssen' },
             { name: 'No chat shortcut', lacks: '\\bLG\\b|\\bHi\\b', flags: 'i' },
           ],
           hints: [
-            'Greeting first, then a comma, and a new line.',
+            'Greeting first (a Betreff line above it is fine), then a comma, and a new line.',
             'Könnten Sie mir bitte sagen, ob … noch frei ist?',
             'Close with Mit freundlichen Grüßen and your name on the next line.',
           ],
@@ -569,7 +570,7 @@ export const LESSONS = [
       'The comma after the greeting is followed by lower case. Sie, Ihr and Ihnen are always capitalized.',
     ],
     words: [
-      { term: 'die Nachricht', means: 'message', say: 'dee NAHKH-rihhT' },
+      { term: 'die Nachricht', means: 'message', say: 'dee NAHKH-rihht' },
       { term: 'die Anzeige', means: 'ad, notice', say: 'dee AHN-tsy-guh' },
       { term: 'die Wohnung', means: 'apartment', say: 'dee VOH-noong' },
       { term: 'die Kaltmiete', means: 'base rent', say: 'dee KAHLT-mee-tuh' },
@@ -634,11 +635,12 @@ export const LESSONS = [
             'das Haus → das Häuschen (little house)',
             'die Kappe → das Käppchen (little cap)',
             'der Bruder → das Brüderchen',
+            'das Buch → das Büchlein (-lein: older, more southern)',
             'das Rotkäppchen = the little red cap',
           ],
         },
       },
-      { say: 'Rotkäppchen is the girl named for her red cap. And because of -chen, she is neuter: das Rotkäppchen. Her name tells you the first word of the story.' },
+      { say: 'Rotkäppchen is the girl named for her red cap. Because of -chen she is neuter: das Rotkäppchen. Her name is a tiny story of its own.' },
       {
         say: 'The story opens like this. Dirne is an old word for a young girl. Today it means something quite different, so never use it.',
         board: {
@@ -651,9 +653,9 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'das Häuschen, das Käppchen', say: 'dahs HOY-ss-hhen, dahs KEP-hhen', means: 'the little house, the little cap' } },
+      { phrase: { text: 'das Häuschen, das Käppchen', say: 'dahs HOYSS-hhen, dahs KEP-hhen', means: 'the little house, the little cap' } },
       { say: 'Read the second line. Die hatte jedermann lieb: a girl whom everyone loved. The verb of the small clause, ansah, is last, joined from sah an.' },
-      { phrase: { text: 'Es war einmal eine kleine süße Dirne, die hatte jedermann lieb.', say: 'ess vahr INE-mahl INE-uh KLY-nuh ZEW-suh DEER-nuh, dee HAH-tuh YAY-der-mahn LEEP', means: 'Once there was a sweet little girl whom everyone loved.' } },
+      { phrase: { text: 'Es war einmal eine kleine süße Dirne, die hatte jedermann lieb.', say: 'ess vahr INE-mahl INE-uh KLY-nuh ZEW-suh DIR-nuh, dee HAH-tuh YAY-der-mahn LEEP', means: 'Once there was a sweet little girl whom everyone loved.' } },
       {
         check: {
           ask: 'The text says: eine Dirne, die hatte jedermann lieb. Who is loved?',
@@ -663,18 +665,19 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Habit two: old spellings. Before the 1990s reform dass was daß, and old editions keep it. Ward is an old form of wurde. Same words, old clothes.',
+        say: 'Habit two: old words and spellings. Before the 1990s reform, dass was written daß, and old editions keep it. Ward is an old form of wurde.',
         board: {
-          title: 'Old clothes',
+          title: 'Old clothes, and dessen',
           lines: [
             'daß = dass (that; so that)',
             'ward = wurde (became, was)',
-            'jedermann = jeder (everyone)',
+            'jedermann = jeder (everyone; a bookish word)',
             'dessen = whose: ein König, dessen Töchter …',
           ],
         },
       },
-      { say: 'Dessen means whose and points back to the king. In a different tale: In den alten Zeiten lebte ein König, dessen Töchter waren alle schön.' },
+      { say: 'Dessen means whose and points back to the king. In another tale: …lebte ein König, dessen Töchter waren alle schön.' },
+      { say: 'A storyteller speaks, and the verb waren comes early. Today you would write it last: dessen Töchter alle schön waren.' },
       {
         check: {
           ask: 'Es war einmal ein Müller, dessen Tochter schön war. Who was beautiful?',
@@ -699,7 +702,7 @@ export const LESSONS = [
       { speak: { text: 'Was hast du für große Ohren?', say: 'vahs hahst doo fewr GROH-suh OH-ren', means: 'What big ears you have!' } },
       { speak: { text: 'Und wenn sie nicht gestorben sind, dann leben sie noch heute.', say: 'oont ven zee nihht guh-SHTOR-ben zint, dahn LAY-ben zee nokh HOY-tuh', means: 'And if they have not died, they are living still.' } },
       { speak: { text: 'Dass ich dich besser sehen kann.', say: 'dahs ihh dihh BES-ser ZAY-en kahn', means: 'So that I can see you better.' } },
-      { say: 'Not every tale is a story to read. Some are songs. In Rumpelstilzchen the little man sings that nobody knows his name. Listen to it.' },
+      { say: 'Some tales hold a song. In Rumpelstilzchen the little man sings that nobody knows his name. This is how the rhyme is usually quoted.' },
       { phrase: { text: 'Ach, wie gut, dass niemand weiß, dass ich Rumpelstilzchen heiß!', say: 'ahkh, vee GOOT, dahs NEE-mahnt VISE, dahs ihh ROOM-pel-shtilts-hhen HISE', means: 'Oh, how good that nobody knows that my name is Rumpelstiltskin!' } },
       { say: 'Tales often end with a formula too. Und wenn sie nicht gestorben sind, dann leben sie noch heute. And if they have not died, they live to this day.' },
       {
@@ -719,7 +722,7 @@ export const LESSONS = [
             { do: 'Underline every Präteritum verb', see: 'War, hatte, ansah. Three in the first lines, and war and hatte you know cold. Every unknown word can wait.' },
             {
               do: 'Find the diminutive',
-              ask: 'Which word in the card is a diminutive?',
+              ask: 'The tale goes on: ein Käppchen von rotem Samt. Which word is a diminutive?',
               replies: ['Großmutter', 'Käppchen', 'jedermann'],
               right: 1,
               why: 'Käppchen is Kappe plus -chen, and it gets an umlaut. Großmutter and jedermann are ordinary words.',
@@ -752,7 +755,7 @@ export const LESSONS = [
     recap: [
       'A tale opens with Es war einmal and uses the Präteritum: war, hatte, lebte, ging, kam, sah, sagte.',
       'The endings -chen and -lein make small, dear things: das Häuschen, das Käppchen. They are neuter, and add an umlaut where they can.',
-      'Old spellings are the same words in older clothes: daß is dass, ward is wurde, jedermann is everyone. Dessen means whose.',
+      'Old forms are the same words in older clothes: daß is dass, ward is wurde, and jedermann is a bookish everyone. Dessen means whose.',
       'Read by the verbs: find the verb of the main clause, then the verbs at the end of the small clauses. Unknown words can wait.',
     ],
     words: [
@@ -762,7 +765,7 @@ export const LESSONS = [
       { term: 'das Rotkäppchen', means: 'little red cap, Red Riding Hood', say: 'dahs ROHT-kep-hhen' },
       { term: 'die Großmutter', means: 'grandmother', say: 'dee GROHSS-moo-ter' },
       { term: 'der Wolf', means: 'wolf', say: 'dair VOLF' },
-      { term: 'das Häuschen', means: 'little house', say: 'dahs HOY-ss-hhen' },
+      { term: 'das Häuschen', means: 'little house', say: 'dahs HOYSS-hhen' },
       { term: 'lieb haben', means: 'to be fond of', say: 'LEEP HAH-ben' },
       { term: 'jedermann', means: 'everyone', say: 'YAY-der-mahn' },
       { term: 'dessen', means: 'whose', say: 'DES-en' },
@@ -804,7 +807,7 @@ export const EXAM = [
   },
   {
     ask: 'Which headline says that a school was opened?',
-    replies: ['Schule öffnet', 'Schule wird geschlossen', 'Neue Schule eröffnet', 'Schule öffnet nicht'],
+    replies: ['Schule schließt', 'Schule wird geschlossen', 'Neue Schule eröffnet', 'Schule öffnet nicht'],
     right: 2,
     why: 'Eröffnet is a participle with no helper, so something was done: the new school was opened. Wird geschlossen means it is being closed.',
   },

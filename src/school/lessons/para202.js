@@ -113,7 +113,7 @@ export const LESSONS = [
                 'The court accepts only scans',
               ],
               right: 1,
-              why: 'A PDF made from the document has real text, so judges and clerks can search and copy it. A scan is a picture of a page, and many courts require searchable text.',
+              why: 'A PDF made from the document has real text, so judges and clerks can search and copy it. A scan is a picture of a page, and most courts expect searchable text.',
             },
             {
               do: 'Read the exhibit for private numbers',
@@ -220,7 +220,7 @@ export const LESSONS = [
         },
       },
       { say: 'The federal rules call it electronically stored information, ESI. Email, text messages, chat apps, documents, photos, databases, voicemail, and more.' },
-      { say: 'It is fragile. An email program deletes after sixty days. A phone is traded in. A teenager’s chat app erases messages on a timer.' },
+      { say: 'It is fragile. An email system can delete after sixty days. A phone is traded in. A teenager’s chat app erases messages on a timer.' },
       {
         say: 'So when must someone start saving? Not when the lawsuit is filed. Earlier. The duty to preserve starts when litigation is reasonably anticipated.',
         board: {
@@ -271,9 +271,9 @@ export const LESSONS = [
           lines: [
             'It should have been kept, and cannot be restored or replaced',
             'Prejudice to the other side: a cure no greater than needed',
-            'Intent to deprive: a harsher penalty is possible',
-            'Harsh: a jury told to assume the lost data was bad',
-            'Harshest: the case lost by default',
+            'Only with intent to deprive: the harshest penalties',
+            'A jury may be told to assume the lost data was bad',
+            'Or the case may be lost by default',
           ],
         },
       },
@@ -299,7 +299,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run the hash tool on the original',
-              see: 'It prints a long string of letters and numbers, the file’s hash value, a fingerprint made from every byte. It starts 9f3a… and runs for 64 characters.',
+              see: 'It prints a long string of letters and numbers, the file’s hash value, a fingerprint made from every byte. This tool uses SHA-256, so it runs for 64 characters and starts 9f3a…',
             },
             {
               do: 'Run it on the forensic copy',
@@ -521,6 +521,7 @@ export const LESSONS = [
       },
       { say: 'The description must let the other side and the judge weigh your claim. “Privileged” alone is not enough. Giving away the advice defeats the point.' },
       { say: 'One safety net: a court order under Federal Rule of Evidence 502(d) can say that sending privileged material by mistake in this case waives nothing.' },
+      { say: 'If privileged material slips out anyway, a clawback notice asks for it back. The other side must return, sequester or destroy it (Rule 26(b)(5)(B)).' },
       {
         check: {
           ask: 'Which privilege log description is best for an email from the client to her lawyer?',
@@ -545,7 +546,7 @@ export const LESSONS = [
             { name: 'Names the author: Ruiz', uses: 'Ruiz' },
             { name: 'Names the lawyer: Hale', uses: 'Hale' },
             { name: 'Says it asks for legal advice', uses: 'legal advice', flags: 'i' },
-            { name: 'Does not reveal what she asked', lacks: 'end(ing)?|terminat|cancel|break|early|without paying|move out|get out', flags: 'i' },
+            { name: 'Does not reveal what she asked', lacks: '\\b(end|ending|terminat\\w*|cancel\\w*|break\\w*|early|without paying|move out|get out)\\b', flags: 'i' },
             { name: '8 to 45 words', words: [8, 45] },
           ],
           hints: [
@@ -613,7 +614,7 @@ export const LESSONS = [
         },
       },
       { say: 'A production is the set of documents handed to the other side. The form is set by the request, an agreement between the lawyers, or a court order.' },
-      { say: 'If no form is specified, Rule 34(b)(2)(E) says produce as ordinarily kept, or in a reasonably usable form. Usually the lawyers agree early.' },
+      { say: 'If a request names no ESI form, Rule 34(b)(2)(E) says produce it as ordinarily kept or in a reasonably usable form. Usually the lawyers agree early.' },
       {
         say: 'Every page gets a unique Bates number, a prefix and a counter. It lets anyone cite “page 17 of our production” with no doubt.',
         board: {
@@ -722,7 +723,7 @@ export const LESSONS = [
             },
             {
               do: 'Look up the case the AI cited',
-              see: 'It cites “Harlan v. Orion Freight, 512 F.3d 311.” You search the reporter and the citator. The case is not there. The tool made up a name, a number and a holding.',
+              see: 'It cites “Harlan v. Orion Freight, 512 F.3d 311.” You search the reporter and the citator. No such case exists. The tool made up the name and the holding, and the cite leads nowhere.',
             },
             {
               do: 'Decide what to do',
@@ -833,7 +834,7 @@ export const EXAM = [
     ask: 'Two files have identical SHA-256 hash values. What can you conclude?',
     replies: [
       'They probably look alike',
-      'They are the same size',
+      'They were saved on the same day',
       'They have the same file name',
       'They are identical, byte for byte',
     ],

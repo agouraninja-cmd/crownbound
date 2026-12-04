@@ -48,13 +48,13 @@ export const LESSONS = [
         },
       },
       { say: 'Maria’s theory: a driver in a hurry ran a red light and broke her wrist. Walt backs it. Her theme: a hurry that cost Maria her wrist.' },
-      { say: 'Fastlane has a theory too: the light was yellow, a split-second call, and Maria stepped out looking at her phone. Always build yours knowing theirs.' },
+      { say: 'Fastlane has a theory too: the light was yellow, a split-second call, and Maria drove in looking at her phone. Always build yours knowing theirs.' },
       {
         check: {
           ask: 'Which sentence is a case THEORY, not just a list of facts?',
           replies: [
             'The light, the van, the crash, the wrist',
-            'Dale made a split-second call on a yellow light, and Maria walked out looking at her phone',
+            'Dale made a split-second call on a yellow light, and Maria drove in looking at her phone',
             'Fastlane is a large company',
             'Maria has a broken wrist',
           ],
@@ -70,7 +70,7 @@ export const LESSONS = [
           lines: [
             'For cause: a juror cannot be fair (no limit)',
             'Peremptory: no reason given (a few)',
-            'Federal civil: 3 each; federal felony: 6 U.S., 10 defense',
+            'Federal civil: 3 each; non-capital felony: 6 U.S., 10 defense',
             'Never because of race or sex (Batson)',
           ],
         },
@@ -333,12 +333,12 @@ export const LESSONS = [
               do: 'Set the scene',
               ask: 'Which question sets the scene?',
               replies: [
-                'Where were you standing at about 5:40 that afternoon, and what could you see from there?',
+                'Where were you standing at about 5:40 that afternoon?',
                 'Tell us everything you remember about the crash.',
                 'The corner was busy, correct?',
               ],
               right: 0,
-              why: 'It is open and focused: place and view. The second invites a narrative. The third leads.',
+              why: 'It is open and focused: one place, one time. The second invites a narrative. The third leads.',
             },
             {
               do: 'Reach the moment',
@@ -476,7 +476,7 @@ export const LESSONS = [
           replies: [
             'Why couldn’t you see the signal?',
             'Tell the jury what you saw from the bus stop.',
-            'You were watching the cars on Oak Avenue, not the signal?',
+            'You were watching the cars on Oak Avenue?',
             'Isn’t it true you are lying, and biased, and hated Dale?',
           ],
           right: 2,
@@ -505,7 +505,7 @@ export const LESSONS = [
           title: 'Commit, credit, confront',
           lines: [
             'Commit: “Today you told the jury the light turned red?”',
-            'Credit: “In May you gave a deposition, under oath.”',
+            'Credit: “You gave a deposition in this case, under oath.”',
             '  “You read it and signed it.”',
             'Confront: “You said: ‘I never saw the light itself.’”',
           ],
@@ -547,7 +547,7 @@ export const LESSONS = [
               do: 'Use the deposition',
               ask: 'Your next question should follow from what he swore. Which one?',
               replies: [
-                'You were watching the cars on Oak Avenue, not the signal?',
+                'You were watching the cars on Oak Avenue?',
                 'Why were you watching Oak Avenue?',
                 'Isn’t it true you’re lying about the signal?',
               ],
@@ -596,10 +596,10 @@ export const LESSONS = [
         code: {
           title: 'Short and leading',
           kind: 'write',
-          prompt: 'Rewrite this long question as three to five short, leading questions, each making one point: “Isn’t it true that you were at the bus stop, which is 120 feet from the signal, and that the sun was setting behind the van, and that you hadn’t seen the signal because of the glare?”',
-          starter: 'Isn’t it true that you were at the bus stop, which is 120 feet from the signal, and that the sun was setting behind the van, and that you hadn’t seen the signal because of the glare?',
+          prompt: 'Rewrite this long question as three to five short, leading questions, each making one point: “Isn’t it true that you were at the bus stop, which is 120 feet from the signal, and that the sun was behind the van, and that you hadn’t seen the signal because of the glare?”',
+          starter: 'Isn’t it true that you were at the bus stop, which is 120 feet from the signal, and that the sun was behind the van, and that you hadn’t seen the signal because of the glare?',
           tests: [
-            { name: '3 to 6 questions', count: '\\?', min: 3, max: 6 },
+            { name: '3 to 5 questions', count: '\\?', min: 3, max: 5 },
             { name: 'No open question words', lacks: '\\b(why|how|what|explain|describe|tell)\\b', flags: 'i' },
             { name: 'Keeps the bus stop', uses: 'bus stop', flags: 'i' },
             { name: 'Keeps the distance', uses: '120 feet' },
@@ -608,9 +608,9 @@ export const LESSONS = [
           ],
           hints: [
             'One fact per question. Each can be answered yes. Drop the “isn’t it true that.”',
-            'You were at the bus stop? The stop is 120 feet from the signal? The sun was setting behind the van?',
+            'You were at the bus stop? The stop is 120 feet from the signal? The sun was behind the van?',
           ],
-          solution: 'You were at the bus stop? The stop is 120 feet from the signal? The sun was setting behind the van? There was glare? You never saw the signal itself?',
+          solution: 'You were at the bus stop? The stop is 120 feet from the signal? The sun was behind the van? There was glare? You never saw the signal itself?',
           review: 'Each question should be a short statement with a question mark and a single fact. No question word; no “isn’t it true.”',
           after: 'Five easy yeses, one point. The jury will be there before Walt is.',
         },
@@ -656,7 +656,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson. We put it all together: handling exhibits, making and meeting objections, and the closing argument, the only time you may argue.',
+        say: 'Last lesson. We put it all together: handling exhibits, making and meeting objections, and the closing argument, when you may finally argue.',
         board: {
           title: 'LAW 402 · Lesson 4: Exhibits, Objections, Closing',
           lines: [
@@ -680,7 +680,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Publish means showing the jury, once the exhibit is admitted. Have Walt point to the corner on the photo: exhibit and witness are twice as strong.' },
+      { say: 'Publish means showing the jury, once the exhibit is admitted. Have Walt point to the corner on the photo: exhibit and witness work together.' },
       {
         say: 'Now objections. Stand, say “Objection” and the ground in a few words, then stop and wait. Never give a speech in front of the jury.',
         board: {
@@ -737,7 +737,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The rules: argue only from the evidence and fair inferences. No personal opinion, and no “golden rule” asking jurors to imagine being the plaintiff.' },
+      { say: 'Argue from the evidence and fair inferences. No personal opinion, and in most courts no “golden rule” asking jurors to imagine being the victim.' },
       { say: 'The plaintiff usually closes first, then the defense, then may answer. The judge may instruct the jury before or after. Check local rules.' },
       { say: 'Use the burden. Maria need show only more likely than not. Plain words: if the light was even slightly more likely red than not, the answer is yes.' },
       {
@@ -783,7 +783,7 @@ export const LESSONS = [
             },
             {
               do: 'Hear question 3',
-              ask: 'For the third time Fastlane gets Walt to admit he wasn’t wearing his glasses. It does little harm. Object?',
+              ask: 'For the third time Fastlane gets Walt to admit he wasn’t wearing his glasses. It does little harm. What is the better judgment?',
               replies: [
                 'Object: asked and answered',
                 'Stay seated: jurors dislike pointless objections',
@@ -827,14 +827,14 @@ export const LESSONS = [
             { name: 'Tells them what to answer', uses: 'answer|verdict|find for|find in favor', flags: 'i' },
             { name: 'No personal opinion', lacks: '\\bI (believe|think|feel|personally)\\b|in my opinion', flags: 'i' },
             { name: 'No golden rule', lacks: 'imagine (yourself|yourselves)|put yourself', flags: 'i' },
-            { name: '4 to 9 sentences', sentences: [4, 9] },
+            { name: '4 to 8 sentences', sentences: [4, 8] },
             { name: '60 to 180 words', words: [60, 180] },
           ],
           hints: [
             'Theme first, then the story, then the burden, then the request: “answer yes.”',
             'A hurry cost Maria her wrist. Walt told you … The cars on Oak Avenue … The question is whether it is more likely than not … I ask you to answer yes.',
           ],
-          solution: 'This case is about a hurry that cost Maria her wrist. Walt told you the light turned red, and you heard that the cars on Oak Avenue started moving right then. You saw the photograph of the corner. You heard what the crash did to Maria’s wrist. The judge will tell you Maria must show it is more likely than not that Dale ran the light and caused her injury. On this evidence, it is. I ask you to answer yes to question one on the verdict form.',
+          solution: 'This case is about a hurry that cost Maria her wrist. Walt told you the light turned red. Fastlane showed you that he once said he only saw the cars on Oak Avenue start moving, but cars on Oak Avenue start moving when their light turns green, and that means Mill Street’s turned red. You saw the photograph of the corner, and you heard what the crash did to Maria’s wrist. The judge will tell you Maria must show it is more likely than not that Dale ran the light and caused her injury. On this evidence, it is. I ask you to answer yes to question one on the verdict form.',
           review: 'A strong closing opens with the theme, argues from testimony and exhibits, names the burden in plain words and ends with a clear request. It has no personal opinions and no appeals to imagine oneself in the plaintiff’s place.',
           after: 'Notice how you argued: from what Walt said, not from what you feel. The jury trusts the first.',
         },
@@ -940,7 +940,7 @@ export const EXAM = [
     ask: 'Which is a well-formed question on cross-examination of Walt?',
     replies: [
       'Why did you think the light was red?',
-      'You were watching the cars on Oak Avenue, not the signal?',
+      'You were watching the cars on Oak Avenue?',
       'Tell the jury everything you saw.',
       'You were tired, the sun was in your eyes, and you were far away, weren’t you?',
     ],

@@ -134,7 +134,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the Salem card',
-              see: 'In 1692, fear of witchcraft in Massachusetts led to trials. Twenty people were executed, most of them hanged. Within a few years some jurors publicly apologized.',
+              see: 'In 1692, fear of witchcraft in Massachusetts led to trials. Twenty people were executed, most of them hanged. Years later, some jurors publicly apologized.',
             },
           ],
           record: 'In your own words: how did “religious freedom” mean different things in different colonies?',
@@ -229,7 +229,7 @@ export const LESSONS = [
         },
       },
       { say: 'The Establishment Clause: government may not set up or favor a religion. The Free Exercise Clause: it may not ban people from practicing theirs.' },
-      { say: 'At first, these limits bound only Congress. Some states kept official churches for years. Massachusetts was last, ending its in 1833.' },
+      { say: 'At first, these limits bound only Congress. Some states kept official churches for years. Massachusetts was last, ending its state church in 1833.' },
       { say: 'Later the Fourteenth Amendment changed that. The Court applied Free Exercise to the states in 1940 and Establishment in 1947 (Everson).' },
       { say: 'Article VI bars any religious test for federal office. Jefferson’s 1802 “wall of separation” between church and state is his phrase, not the text’s.' },
       {
@@ -475,7 +475,7 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Books that crossed the ocean',
+          title: 'Books and movements that made a home here',
           at: 1,
           intro: 'Come to the sacred shelf. Each text here is a replica, and each belongs to a community that made a home in America. Imani will name them.',
           steps: [
@@ -592,13 +592,13 @@ export const LESSONS = [
             'Engel v. Vitale, 1962: no state-written prayer',
             'Schempp, 1963: no school-led Bible reading',
             'Kennedy v. Bremerton, 2022: a coach’s prayer on the field',
-            'Title VII, 1964: reasonable accommodation of religion',
+            'Title VII, 1964: no job bias; religion accommodated',
             'Groff v. DeJoy, 2023: hardship must be substantial',
           ],
         },
       },
       { say: 'In 2022 the Court sided with a public school coach who prayed on the field (Kennedy v. Bremerton). The line is still argued.' },
-      { say: 'Workplaces have rules too. Title VII of the 1964 Civil Rights Act requires reasonable accommodation of religion unless it is an undue hardship.' },
+      { say: 'At work, Title VII of the 1964 Civil Rights Act bars religious bias and requires reasonable accommodation unless it is an undue hardship.' },
       { say: 'In Groff v. DeJoy (2023) the Court held that undue hardship means substantial costs, not minor inconvenience.' },
       {
         check: {
@@ -754,7 +754,7 @@ export const EXAM = [
     ask: 'A town council opens each meeting with a prayer written by city officials. Which First Amendment clause is the strongest basis for a challenge?',
     replies: ['The Establishment Clause', 'The Free Exercise Clause', 'The Fourteenth Amendment’s rule on voting', 'The Third Amendment'],
     right: 0,
-    why: 'Government-written prayer raises Establishment concerns. Free Exercise protects a person’s right to practice, not a challenge to government-sponsored religion.',
+    why: 'Courts allow some legislative prayer, but officials composing the words is a classic Establishment concern. Free Exercise protects a person’s own practice.',
   },
   {
     ask: 'Which was a main effect of the Second Great Awakening?',
@@ -764,7 +764,7 @@ export const EXAM = [
   },
   {
     ask: 'In 1844 Philadelphia saw riots partly about the Bible in public schools. Which description is accurate?',
-    replies: ['Protestants objected to Catholic schools', 'Catholics objected to the King James Bible being read in public school', 'Jews objected to Hebrew study', 'The riots were about taxes only'],
+    replies: ['Catholics demanded that public schools teach Catholic doctrine', 'Catholics objected to the King James Bible being read in public school', 'Jews objected to Hebrew study', 'The riots were about taxes only'],
     right: 1,
     why: 'Public schools read from the Protestant King James Bible. Catholics objected, and many built their own parochial schools.',
   },

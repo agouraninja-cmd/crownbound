@@ -85,7 +85,7 @@ export const LESSONS = [
         },
       },
       { say: "Bad sampling fools you. Pull parts only from the top of the bin, or only on Monday mornings, and you describe your habit, not the process." },
-      { pause: "Any questions about sampling or standard deviation? Hold the n − 1 question, if you have one, for the solve at the end." },
+      { pause: "Any questions about sampling or standard deviation? Ask now, before we put numbers on the gauge." },
       {
         say: "One more source of variation is easy to forget. Your gauge. Every number you record is the part's true size plus the gauge's own wobble.",
         board: {
@@ -149,16 +149,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Spread of five drain times',
-          prompt: 'Five fill times, in seconds: `8, 10, 12, 14, 6`. Compute the sample standard deviation s (use n − 1). Give two decimals.',
-          answer: 3.16,
+          prompt: 'Five more fill times, in seconds: `12, 15, 9, 13, 11`. Compute the sample standard deviation s (use n − 1). Give two decimals.',
+          answer: 2.24,
           tolerance: 0.02,
           unit: 'seconds',
           hints: [
-            'The mean is 50 ÷ 5 = 10. Subtract it from each value and square: 4, 0, 4, 16, 16.',
-            'The squares add to 40. Divide by n − 1 = 4 to get 10, then take the square root.',
+            'The mean is 60 ÷ 5 = 12. Subtract it from each value and square: 0, 9, 9, 1, 1.',
+            'The squares add to 20. Divide by n − 1 = 4 to get 5, then take the square root.',
           ],
-          solution: 'Mean = 10. Squared deviations: 4 + 0 + 4 + 16 + 16 = 40. Variance = 40 ÷ 4 = 10. s = sqrt(10) = 3.16 seconds.',
-          after: 'That 3.16 is the number a control chart will be built from next time.',
+          solution: 'Mean = 12. Squared deviations: 0 + 9 + 9 + 1 + 1 = 20. Variance = 20 ÷ 4 = 5. s = sqrt(5) = 2.24 seconds.',
+          after: 'That s is the kind of number control limits are built from next time.',
         },
       },
       {
@@ -336,14 +336,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'The upper control limit of an X-bar chart',
-          prompt: 'A process has grand mean 50.0 and average range R-bar = 4.0, in subgroups of n = 5 (A2 = 0.577). Find the upper control limit of the X-bar chart.',
-          answer: 52.31,
+          prompt: 'A process has grand mean 30.0 and average range R-bar = 3.0, in subgroups of n = 4 (A2 = 0.729). Find the upper control limit of the X-bar chart.',
+          answer: 32.19,
           tolerance: 0.01,
           hints: [
             'UCL = grand mean + A2 × R-bar.',
-            '0.577 × 4.0 = 2.308. Add it to 50.0.',
+            '0.729 × 3.0 = 2.187. Add it to 30.0.',
           ],
-          solution: 'UCL = 50.0 + 0.577 × 4.0 = 50.0 + 2.308 = 52.31. (LCL = 47.69.)',
+          solution: 'UCL = 30.0 + 0.729 × 3.0 = 30.0 + 2.187 = 32.19. (LCL = 27.81.)',
         },
       },
       {
@@ -383,7 +383,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Plot a run chart of your own process and mark center and limits',
-      how: 'Use your 15 numbers from last time, or collect 20 new ones. Plot them in order on paper or a spreadsheet. Draw the mean as the center line. Estimate limits as the mean ± 3 × s and mark any point outside, or any run of eight on one side. Write one sentence on what you would investigate.',
+      how: 'Use your 15 numbers from last time, or collect 20 new ones. Plot them in order on paper or a spreadsheet. Draw the mean as the center line. Estimate rough limits as the mean ± 3 × s (a first sketch of a chart for single readings) and mark any point outside, or any run of eight on one side. Write one sentence on what you would investigate.',
       link: 'https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc31.htm',
     },
   },
@@ -529,15 +529,15 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Cpk of the shaft process',
-          prompt: 'Spec: LSL = 9.70 mm, USL = 10.30 mm. The process is stable with mean 10.06 and sigma 0.08. Compute Cpk. Give two decimals.',
-          answer: 1.0,
+          title: 'Cpk of a bolt process',
+          prompt: 'Bolt length spec: LSL = 24.0 mm, USL = 26.0 mm. The process is stable with mean 25.5 and sigma 0.25. Compute Cpk. Give two decimals.',
+          answer: 0.67,
           tolerance: 0.01,
           hints: [
-            'Upper side: (USL − mean) ÷ (3 × sigma) = 0.24 ÷ 0.24.',
-            'Lower side is (10.06 − 9.70) ÷ 0.24 = 1.5. Cpk is the smaller of the two.',
+            'Upper side: (USL − mean) ÷ (3 × sigma) = 0.5 ÷ 0.75.',
+            'Lower side is (25.5 − 24.0) ÷ 0.75 = 2.0. Cpk is the smaller of the two.',
           ],
-          solution: 'Upper: (10.30 − 10.06) ÷ (3 × 0.08) = 0.24 ÷ 0.24 = 1.00. Lower: (10.06 − 9.70) ÷ 0.24 = 1.50. Cpk = min = 1.00.',
+          solution: 'Upper: (26.0 − 25.5) ÷ (3 × 0.25) = 0.5 ÷ 0.75 = 0.67. Lower: (25.5 − 24.0) ÷ 0.75 = 2.00. Cpk = min = 0.67. (Cp would be 2.0 ÷ 1.5 = 1.33: capable, but badly off-center.)',
         },
       },
       {
@@ -724,16 +724,16 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'The temperature effect',
-          prompt: 'Yields: low temp with A = 60, low with B = 54, high with A = 72, high with B = 88. Find the main effect of temperature: average at high minus average at low.',
-          answer: 23,
+          title: 'The interaction',
+          prompt: 'A new run set. Yields: low temp with A = 45, high with A = 61, low with B = 51, high with B = 75. Find the interaction: half the difference between the heat gain with B and the heat gain with A.',
+          answer: 4,
           unit: 'percentage points',
           hints: [
-            'Average at high temperature: (72 + 88) ÷ 2 = 80.',
-            'Average at low temperature: (60 + 54) ÷ 2 = 57. Subtract.',
+            'Heat gain with A = 61 − 45 = 16. Heat gain with B = 75 − 51 = 24.',
+            'The difference of the gains is 24 − 16 = 8. Take half.',
           ],
-          solution: 'High average = (72 + 88) ÷ 2 = 80. Low average = (60 + 54) ÷ 2 = 57. Effect = 80 − 57 = +23 percentage points.',
-          after: 'Plus 23. And you got it from all four runs, not just two.',
+          solution: 'Heat gain with A = 61 − 45 = 16. Heat gain with B = 75 − 51 = 24. Interaction = (24 − 16) ÷ 2 = +4 percentage points.',
+          after: 'Plus 4: a small interaction. Here the factors act nearly alone, so one-at-a-time changes would have misled you much less.',
         },
       },
       {

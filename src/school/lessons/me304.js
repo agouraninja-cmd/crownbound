@@ -110,7 +110,7 @@ export const LESSONS = [
             },
             {
               do: 'Turn it fully clockwise',
-              see: 'The voltmeter reads 5.00 V and the display shows 1023. Turn it harder and nothing changes. The converter has run out of steps.',
+              see: 'The voltmeter reads 5.00 V and the display shows 1023, the top of the scale. No voltage can read higher. The converter has run out of steps.',
             },
             {
               do: 'Predict a reading',
@@ -130,7 +130,7 @@ export const LESSONS = [
         board: {
           title: 'The rotary encoder',
           lines: [
-            'A slotted disk, a light, and a detector',
+            'Sheets differ: PPR is cycles, CPR counts all four edges',
             'Each slot passing = one pulse',
             'PPR = pulses per revolution (a spec on the sheet)',
             'Two channels, A and B, a quarter-slot apart',
@@ -163,7 +163,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How fast is the shaft turning?',
-          prompt: 'A 600 PPR encoder is read with all four edges counted, so 2,400 counts per revolution. In a window of 0.1 s the controller counts 480 counts. What is the shaft speed?',
+          prompt: 'A 600 PPR encoder is read with all four edges counted, so 2,400 counts per revolution. In a window of 0.1 s the controller counts 480. What is the shaft speed?',
           answer: 120,
           tolerance: 0.5,
           unit: 'rpm',
@@ -349,7 +349,7 @@ export const LESSONS = [
             },
             {
               do: 'Hold the stepper’s shaft and send more steps',
-              see: 'It buzzes, then the shaft slips and the stepper skips steps. The controller still thinks it knows the position. It is wrong, and nothing tells it.',
+              see: 'It buzzes and the shaft jerks as the stepper skips steps against your grip. The controller still thinks it knows the position. It is wrong, and nothing tells it.',
             },
           ],
           record: 'In your own words: when would you pick a servo over a stepper, and when a stepper over a servo?',
@@ -703,7 +703,7 @@ export const LESSONS = [
               see: 'The speed sags to about 520 rpm and stays there. The controller does not know. In open loop, a load simply wins.',
             },
             {
-              do: 'Switch to proportional control and repeat',
+              do: 'Switch to proportional control, a healthy Kp',
               ask: 'The loop now acts on the error. Under the same drag, where do you expect the speed to settle?',
               replies: [
                 'Back at exactly 600',

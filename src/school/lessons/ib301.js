@@ -95,7 +95,7 @@ export const LESSONS = [
             },
             {
               do: 'Move all of Y’s time to radios',
-              see: 'Y now makes 4 radios and no shirts. The world is 2 radios short of its old 6, so X must make those two itself.',
+              see: 'Y now makes 4 radios and no shirts. The world still wants its 6 radios, so X must make the other 2 itself.',
             },
             {
               do: 'Let X make the 2 missing radios, then shirts',

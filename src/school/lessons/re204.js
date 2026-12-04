@@ -40,7 +40,7 @@ export const LESSONS = [
         },
       },
       { say: 'Commission is negotiable. No law sets it. The listing agreement states it, and the brokerage, not the agent, gets paid.' },
-      { say: 'In 2024, after a big industry settlement, offers of pay to a buyer\'s agent were barred from the MLS. Check your local rules.' },
+      { say: 'Since August 2024, after an industry settlement, the MLS may not carry offers of pay to a buyer\'s agent. Pay is still negotiable. Check local rules.' },
       {
         say: 'To price the home you prepare a CMA, a comparative market analysis. It is an agent\'s opinion to guide pricing. It is not an appraisal.',
         board: {
@@ -71,7 +71,7 @@ export const LESSONS = [
       { say: 'Many buyers search in price brackets. At $399,000 your home appears in a search up to $400,000. At $405,000 it may not.' },
       {
         check: {
-          ask: 'Which listing type lets the seller find their own buyer and owe no commission?',
+          ask: 'Which listing type gives one broker the exclusive listing, yet lets the seller find their own buyer and owe no commission?',
           replies: [
             'Exclusive right to sell',
             'Open listing',
@@ -79,14 +79,14 @@ export const LESSONS = [
             'Net listing',
           ],
           right: 2,
-          why: 'Under exclusive agency, one broker lists the home but the seller may sell it alone without a fee. An open listing allows many brokers, and the seller also keeps that right.',
+          why: 'Under exclusive agency, one broker lists the home but the seller may sell alone without a fee. An open listing is not exclusive: any number of brokers may work it.',
         },
       },
       {
         lab: {
           title: 'Build the CMA at the wall of listings',
           at: 2,
-          intro: 'Come to the wall of listings. Three sheets are up. A seller wants to know where to price the house. Let\'s read the evidence.',
+          intro: 'Come to the wall of listings. Three sheets of similar nearby homes are up. A seller wants a price. Let\'s read the evidence.',
           steps: [
             { do: 'Read the three sheets', see: 'Sold: $310,000, closed two weeks ago, 12 days on market. Pending: $318,000. Active: $345,000, 68 days on market with two price cuts, still unsold.' },
             {
@@ -107,7 +107,7 @@ export const LESSONS = [
               right: 0,
               why: 'Two cuts and 68 days say buyers rejected that price. It is a warning about overpricing, not a target.',
             },
-            { do: 'Choose a list price', see: 'With the sold price at $310,000 and demand showing at $318,000 pending, you suggest $319,000. The seller nods. The price now rests on evidence, not on hope.' },
+            { do: 'Choose a list price', see: 'With the sold price at $310,000 and demand showing at $318,000 pending, you suggest $315,000, between the closed sale and the pending one. The seller nods. The price now rests on evidence, not on hope.' },
           ],
           record: 'In your own words: why a sold comp is stronger evidence than an active listing.',
           after: 'That is a CMA done honestly. Sellers remember the agent who showed them the evidence.',
@@ -263,7 +263,7 @@ export const LESSONS = [
             'Ideal for retirees who like quiet',
           ],
           right: 2,
-          why: 'Only the third describes the home and its location. The others tell a person whether they belong, which can mean steering by familial status or age.',
+          why: 'Only the third describes the home and its location. The others tell a person whether they belong, which can steer by familial status, or by age or marital status where the law protects them.',
         },
       },
       { say: 'Showings: use a lockbox or appointments, ask the seller to step out with pets, and gather feedback. Never reveal why they are moving.' },
@@ -389,7 +389,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Since August 2024 rule changes, an agent must have a written agreement with a buyer before touring a home. Some states already required it.' },
+      { say: 'Since August 2024, MLS rules from the industry settlement require a written agreement with a buyer before an agent tours a home. Check your state.' },
       {
         say: 'The agreement sets the terms of the relationship, and almost every term is negotiable.',
         board: {
@@ -628,7 +628,7 @@ export const LESSONS = [
         lab: {
           title: 'Run a negotiation at the closing table',
           at: 1,
-          intro: 'Come to the closing table. Gloria and I will play the other side. Your buyer wants the house the seller listed at $400,000.',
+          intro: 'Come to the closing table. I will play the seller\'s agent. Your buyer wants the house the seller listed at $400,000.',
           steps: [
             { do: 'Read the counter', see: 'Your buyer offered $380,000 and a 30-day closing. The seller countered at $392,000.' },
             {
@@ -698,7 +698,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Follow the contact rules. In the U.S., the Do Not Call Registry and consent rules apply to calls and texts. Ads must carry your brokerage\'s name.' },
+      { say: 'Follow the contact rules. In the U.S., Do Not Call and consent rules apply to cold calls and texts. Most states make ads show your brokerage.' },
       {
         solve: {
           title: 'Plan your year',
@@ -761,7 +761,7 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A seller wants the broker paid no matter who finds the buyer, even if the seller does. Which listing type is that?',
+    ask: 'Under which listing type is the broker paid no matter who finds the buyer, even if the seller does?',
     replies: [
       'Exclusive right to sell',
       'Exclusive agency',
@@ -775,11 +775,11 @@ export const EXAM = [
     ask: 'Which comp is the strongest evidence for setting a list price?',
     replies: [
       'A neighbor\'s listing at $450,000',
-      'A closed sale last month, nearby, at $410,000',
       'A pending sale at $415,000',
+      'A closed sale last month, nearby, at $410,000',
       'The price the seller paid ten years ago',
     ],
-    right: 1,
+    right: 2,
     why: 'A closed, recent, nearby sale is a completed bargain. Listings are hopes, pending sales are not final, and an old price is stale.',
   },
   {
@@ -797,7 +797,7 @@ export const EXAM = [
       'An exclusive neighborhood of quiet adults',
     ],
     right: 1,
-    why: 'Only the second describes the home and its location. The others describe who should live there, which can steer by age or familial status.',
+    why: 'Only the second describes the home and its location. The others describe who should live there, which can steer by familial status, or by age where the law protects it.',
   },
   {
     ask: 'A town has 150 active listings and 25 sales a month. What are the months of supply, and who has the edge?',
@@ -811,7 +811,7 @@ export const EXAM = [
     why: '150 ÷ 25 = 6 months, roughly balanced and edging toward buyers. Dividing the other way gives the meaningless 0.17.',
   },
   {
-    ask: 'Under the industry rule changes of 2024, what should be in place before an agent tours a buyer through a home?',
+    ask: 'Under the MLS rule changes that took effect in 2024, what should be in place before an agent tours a buyer through a home?',
     replies: [
       'An offer of compensation posted on the MLS',
       'A pre-approval letter and nothing else',

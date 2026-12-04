@@ -58,6 +58,7 @@ export const LESSONS = [
         },
       },
       { say: 'The circulating nurse is a registered nurse who is not sterile. Rosalind, over there, is the room’s eyes. She opens supplies, charts and watches.' },
+      { say: 'Scrubbed, gowned and gloved means sterile: the surgeon, the first assistant and you. Anesthesia and the circulator are not, and stay off the field.' },
       {
         say: 'And you, the surgical technologist, run the sterile field. You hand instruments, anticipate, and keep count with the circulator.',
         board: {
@@ -131,18 +132,18 @@ export const LESSONS = [
       { say: 'Example: the surgeon says, "Four-oh Vicryl." You say, "Four-oh Vicryl." The surgeon says, "Yes." Three seconds, and you both know it is right.' },
       {
         check: {
-          ask: 'Anesthesia says, "I am giving a medication now." What is the best reply?',
+          ask: 'The surgeon tells anesthesia, "Give one gram of cefazolin." Which reply from anesthesia closes the loop?',
           replies: [
             '"Okay."',
-            'Nothing; the screen blocks you anyway',
-            '"Which medication, and the dose?"',
+            'Nothing; the drape screen is in the way',
+            '"One gram of cefazolin, giving it now."',
           ],
           right: 2,
-          why: 'The name and dose must be said aloud and repeated so no one on the team is surprised by it. A vague "okay" closes no loop.',
+          why: 'The receiver repeats the drug and the dose so the sender can confirm. A vague "okay" or silence leaves the loop open.',
         },
       },
       { say: 'You also speak up when something is wrong. The room does not run on rank. A good team lets a new tech say, "I want to check something."' },
-      { say: 'The sterile team keeps a rhythm: nobody reaches across the table or turns their back to the field, and everyone says when they move.' },
+      { say: 'The sterile team keeps a rhythm: they face the field, keep hands in sight above the waist, and say aloud when they pass behind someone.' },
       { say: 'But stay inside your own role. You do not decide treatments, and you do not change the plan. You report what you see and do your part.' },
       {
         explain: {
@@ -379,7 +380,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Emergencies are rare, and the ones that happen are never a surprise to a prepared team. Today we learn what to do when the quiet room is not quiet.',
+        say: 'Emergencies are rare, but a prepared team has a plan for each one. Today we learn what to do when the quiet room is not quiet.',
         board: {
           title: 'ST 302 · Lesson 3: Emergencies',
           lines: [
@@ -458,7 +459,7 @@ export const LESSONS = [
               why: 'The patient is examined first. The team reports the event, and the rest of the case follows the surgeon’s decision.',
             },
           ],
-          record: 'In your own words: write the three things on your field that you could use to put out a fire.',
+          record: 'In your own words: write the first two things you do when a drape catches fire, and what on your field puts it out.',
           after: 'Quick, calm, and the patient came first. That is the whole drill.',
         },
       },
@@ -483,7 +484,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Ready the packing',
-              see: 'You open the pile of laparotomy sponges and lay them within the surgeon’s reach. The suction is turned up.',
+              see: 'Rosalind opens more laparotomy sponges onto your field and you lay them within the surgeon’s reach. The suction is turned up.',
             },
             {
               do: 'Tell the room',
@@ -521,7 +522,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The anesthesia provider leads. You help. The surgeon may finish quickly. Be ready to mix dantrolene, a powder that takes many hands.' },
+      { say: 'Anesthesia leads. The surgeon stops or finishes fast. The circulator calls for help, and extra hands mix dantrolene, which is slow to dissolve.' },
       {
         solve: {
           title: 'Dantrolene dose',
@@ -533,7 +534,7 @@ export const LESSONS = [
             '80 × 2.5 = 200 mg. Each vial is 20 mg.',
           ],
           solution: 'Dose = 80 kg × 2.5 mg/kg = 200 mg. Vials = 200 mg ÷ 20 mg = 10. Each vial is mixed with 60 mL of sterile water, so the team prepares about 600 mL.',
-          after: 'The anesthesia provider orders the dose. Knowing the arithmetic lets you start mixing before anyone asks.',
+          after: 'The anesthesia provider orders the dose. Knowing the arithmetic lets you help the team get ready before anyone asks.',
         },
       },
       {
@@ -549,9 +550,9 @@ export const LESSONS = [
         },
       },
       { say: 'One more: a severe allergic reaction, anaphylaxis. Latex, antibiotics and other drugs can cause it. Signs: low blood pressure, hives, wheezing.' },
+      { say: 'Epinephrine is the first-line treatment, given by anesthesia. You stop what you can, such as irrigation, and help the team with whatever they ask.' },
       { say: 'If the heart stops, anesthesia calls a code, the surgeon decides how to secure the wound, and compressions begin. Know where the crash cart is.' },
       { say: 'After any emergency the team meets briefly. What went well, what did not, what to change. That is how a room gets safer.' },
-      { say: 'Epinephrine is the first-line treatment, given by anesthesia. You stop what you can, such as irrigation, and help the team with whatever they ask.' },
       {
         note: {
           prompt: 'In your own words: for fire, bleeding and malignant hyperthermia, what is your first action?',
@@ -682,7 +683,7 @@ export const LESSONS = [
               see: 'The board lists three cases. Rosalind hands you the preference card for the first: the surgeon’s list of instruments, sutures and setup.',
             },
             {
-              do: 'Meet a procedure you do not know',
+              do: 'Meet an instrument you do not know',
               ask: 'The surgeon names an instrument you have never used. What do you do?',
               replies: ['Say, "I have not used that one, can you show me?"', 'Guess and hand something', 'Pretend you know it'],
               right: 0,

@@ -25,9 +25,10 @@ const choices = (t) => {
 };
 const letters = (cs) => (cs.length === 0 ? [''] : (SWAPS[cs[0]] ?? [cs[0]]).flatMap((x) => letters(cs.slice(1)).map((r) => x + r)));
 const roman = (...templates) => [...new Set(templates.flatMap(choices).flatMap((t) => letters([...t])))];
-// the Arabic as a keyboard may give it: ة typed as ه, a hamzated alif typed bare, ى typed as ي
-const LOOSE = [[/ة/g, 'ه'], [/[أإآ]/g, 'ا'], [/ى/g, 'ي']];
-const arabic = (...texts) => [...new Set(texts.flatMap((t) => LOOSE.reduce((all, [from, to]) => all.flatMap((x) => [x, x.replace(from, to)]), [t])))];
+// the Arabic as a keyboard may give it, letter by letter (so a half-hamzated answer counts too):
+// ة typed as ه, a hamzated alif typed bare, ى typed as ي
+const LOOSE = (c) => (c === 'ة' ? [c, 'ه'] : /[أإآ]/.test(c) ? [c, 'ا'] : c === 'ى' ? [c, 'ي'] : [c]);
+const arabic = (...texts) => [...new Set(texts.flatMap((t) => [...t].reduce((all, c) => all.flatMap((s) => LOOSE(c).map((x) => s + x)), [''])))];
 
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
@@ -55,7 +56,7 @@ export const LESSONS = [
         },
       },
       { say: 'Look at those four words. They mean different things, yet they all share three letters in the same order: ك ت ب. That trio is a root.' },
-      { say: 'A root is a skeleton of three consonants that carries one idea. For ك ت ب the idea is writing. Vowels and extra letters turn the idea into words.' },
+      { say: 'A root is a skeleton of three consonants that carries one idea. For ك ت ب it is writing, and كَتَبَ is “he wrote.” Extra letters make more words.' },
       { phrase: { text: 'كِتَاب', say: 'kitāb · ki-TAAB', means: 'book' } },
       { phrase: { text: 'كَاتِب', say: 'kātib · KAA-tib', means: 'writer' } },
       { phrase: { text: 'مَكْتَب', say: 'maktab · MAK-tab', means: 'office, desk' } },
@@ -90,7 +91,7 @@ export const LESSONS = [
       { speak: { text: 'دَرْس', say: 'dars · DARS', means: 'a lesson' } },
       { say: 'You know more roots than you think. مُعَلِّم, teacher, from ARAB 102, grows from ع ل م, the idea of knowing. عِلْم is knowledge, or science.' },
       {
-        say: 'Look back at ARAB 104. مَطْعَم, مَخْبَز and مَطَار all start with مَـ, and all are places. The root says what happens there.',
+        say: 'Look back at ARAB 102 and 104. مَطْعَم, مَخْبَز and مَطَار all start with مَـ, and all are places. The root says what happens there.',
         board: {
           title: 'Places with مَـ',
           lines: [
@@ -237,7 +238,7 @@ export const LESSONS = [
       {
         say: 'She adds تْ to the stem. For I, you and we, the stem takes a sukun and then the ending: ـْتُ, ـْتَ, ـْتِ and ـْنَا.',
         board: {
-          title: 'The six endings, verb كَتَبَ',
+          title: 'The endings, verb كَتَبَ',
           lines: [
             'كَتَبَتْ   she — katabat',
             'كَتَبْتُ   I — katabtu',
@@ -492,7 +493,7 @@ export const LESSONS = [
           after: 'Where you were, how it was, what you did not do. That is the stuff of every story.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “I was not at home.”', accept: [...arabic('لم أكن في البيت'), ...roman('lam akun fī al-bayt', 'lam akun fī l-bayt')], hint: 'lam + akun + in the house' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I was not at home.”', accept: [...arabic('لم أكن في البيت', 'لم أكن في المنزل', 'لم أكن في بيتي'), ...roman('lam akun fī al-bayt', 'lam akun fī l-bayt', 'lam akun fī al-manzil', 'lam akun fī l-manzil', 'lam akun fī baytī')], hint: 'lam + akun + in the house' } },
       { translate: { ask: 'Write in Arabic or romanization: “We did not eat.”', accept: [...arabic('لم نأكل'), ...roman('lam na{ʾ|}kul')], hint: 'lam + the we form of the present' } },
       {
         listen: {
@@ -589,7 +590,7 @@ export const LESSONS = [
       },
       { say: 'The عِنْدَمَا part sets the moment. The second part says what was true, or what happened next. It is the same shape as in English.' },
       {
-        say: 'لِأَنَّ is “because.” Right after it comes a noun or an ending that means he, she, I or we. These endings work like the one in أَخِي, “my brother.”',
+        say: 'لِأَنَّ is “because.” Right after it comes a noun or a small ending for a person: he, she, I or we. You met such endings in أَخِي, “my brother.”',
         board: {
           title: 'لِأَنَّ — because',
           lines: [
@@ -610,13 +611,12 @@ export const LESSONS = [
           title: 'A short story, in order',
           lines: [
             'عِنْدَمَا وَصَلْنَا، كَانَ الْمَطْعَم مُغْلَقًا.',
-            'ثُمَّ ذَهَبْنَا إِلَى الْمَخْبَز.',
-            'لِأَنَّ الْمَخْبَز كَانَ قَرِيبًا.',
+            'ثُمَّ ذَهَبْنَا إِلَى الْمَخْبَز لِأَنَّهُ كَانَ قَرِيبًا.',
             'أَخِيرًا أَكَلْنَا الْخُبْز.',
           ],
         },
       },
-      { say: 'Read it as a story: when we arrived the restaurant was closed. Then we went to the bakery, because the bakery was near. Finally we ate bread.' },
+      { say: 'Read it as a story: when we arrived the restaurant was closed. Then we went to the bakery, because it was near. Finally we ate bread.' },
       { say: 'Order words can be stacked: أَوَّلًا … ثُمَّ … ثُمَّ … أَخِيرًا. Use as many ثُمَّ as the story needs. Do not use more than one أَخِيرًا.' },
       { speak: { text: 'ثُمَّ شَرِبْتُ الْقَهْوَة', say: 'thumma sharibtu l-qahwa · THUM-ma sha-RIB-tu l-QAH-wa', means: 'Then I drank the coffee' } },
       { speak: { text: 'عِنْدَمَا وَصَلْتُ، كَانَ الْمَطْعَم مُغْلَقًا', say: 'ʿindamā waṣaltu, kāna l-maṭʿam mughlaqan · ʿin-DA-maa wa-SAL-tu', means: 'When I arrived, the restaurant was closed' } },
@@ -678,7 +678,7 @@ export const LESSONS = [
           after: 'Now a story has a front, a middle and an end. Samir will keep a copy for you.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “Then I went home.”', accept: [...arabic('ثم ذهبت إلى البيت'), ...roman('thumma dhahabtu ilā al-bayt', 'thumma dhahabtu ilā l-bayt')], hint: 'thumma + dhahabtu + to the house' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Then I went home.”', accept: [...arabic('ثم ذهبت إلى البيت', 'ثم ذهبت إلى المنزل', 'ثم ذهبت إلى بيتي'), ...roman('thumma dhahabtu ilā al-bayt', 'thumma dhahabtu ilā l-bayt', 'thumma dhahabtu ilā al-manzil', 'thumma dhahabtu ilā l-manzil', 'thumma dhahabtu ilā baytī')], hint: 'thumma + dhahabtu + to the house' } },
       { translate: { ask: 'Write in Arabic or romanization: “because I was tired”', accept: [...arabic('لأني كنت متعبا', 'لأنني كنت متعبا'), ...roman('li-annī kuntu mut{ʿ}aban', 'li-annanī kuntu mut{ʿ}aban')], hint: 'li-anni + kuntu + tired, with -an' } },
       {
         listen: {

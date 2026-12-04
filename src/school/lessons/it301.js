@@ -57,8 +57,7 @@ export const LESSONS = [
             'IaaS: rent machines, you run the system (a VM)',
             'PaaS: you bring code, they run the platform',
             'SaaS: finished software, used in a browser',
-            'Examples: a virtual machine · a managed database',
-            '· Gmail or Microsoft 365',
+            'Examples: a VM · App Service or App Engine · Gmail',
           ],
         },
       },
@@ -207,16 +206,16 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A virtual private cloud, a VPC, is your own private slice of the provider\'s network. You choose its range, like 10.0.0.0/16.' },
-      { say: 'Inside it you cut subnets, smaller ranges, each in one availability zone. Use a subnet in every zone you run in.' },
+      { say: 'A virtual private cloud, a VPC (a VNet on Azure), is your private slice of the provider\'s network. You choose its range, like 10.0.0.0/16.' },
+      { say: 'Inside it you cut subnets, smaller ranges. On AWS each sits in one availability zone, so use a subnet in every zone you run in.' },
       {
         say: 'What makes a subnet "public"? Just its route table. A public subnet has a route to an internet gateway; a private one does not.',
         board: {
           title: 'A typical layout',
           lines: [
             'VPC 10.0.0.0/16',
-            ' Public subnet 10.0.1.0/24: load balancer, web tier',
-            ' Private subnet 10.0.2.0/24: app servers',
+            ' Public subnet 10.0.1.0/24: load balancer',
+            ' Private subnet 10.0.2.0/24: web and app servers',
             ' Private subnet 10.0.3.0/24: database',
             'Private reaches out via a NAT gateway; nobody reaches in',
           ],
@@ -236,9 +235,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Next, firewalls. A security group is a set of rules on a machine saying what traffic may enter or leave. Whatever is not allowed is blocked.',
+        say: 'Next, firewalls. A security group (Azure: network security group) lists what traffic may enter or leave a machine. All else is blocked.',
         board: {
-          title: 'Security group for a web server',
+          title: 'Security group for a public web server',
           lines: [
             'Inbound:  TCP 443 from 0.0.0.0/0     (the public web)',
             'Inbound:  TCP 22  from 203.0.113.7/32 (the admin only)',
@@ -248,7 +247,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Stateful means the group remembers. If it let a request in, it lets the answer out with no second rule. Rules only allow; none deny.' },
+      { say: 'Stateful means the group remembers. If it let a request in, it lets the answer out with no second rule. On AWS, rules only allow; none deny.' },
       { say: 'Think of a security group as a guest list at the door of one machine. You write who is allowed in, and the doorman turns everyone else away.' },
       {
         lab: {
@@ -277,7 +276,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the SSH rule on a web server',
-              see: 'It reads TCP 22 from 0.0.0.0/0. Anyone can try to log in from anywhere. You restrict it to the office\'s address, or better, remove it and use the provider\'s session manager instead.',
+              see: 'It reads TCP 22 from 0.0.0.0/0. No route reaches it today, but one change would open it to the world. Restrict it to the office, or remove it and use the provider\'s session manager.',
             },
           ],
           record: 'In your own words: what are the two fixes you made, and what did each one stop?',
@@ -341,7 +340,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'VPC', means: 'virtual private cloud: your own isolated network inside a provider\'s cloud' },
-      { term: 'subnet', means: 'a slice of a VPC\'s address range, placed in one availability zone' },
+      { term: 'subnet', means: 'a slice of a VPC\'s address range (on AWS, placed in one availability zone)' },
       { term: 'internet gateway', means: 'the door that connects a VPC to the internet' },
       { term: 'NAT gateway', means: 'lets private machines start connections to the internet without being reachable from it' },
       { term: 'security group', means: 'a stateful set of allow rules for traffic to and from a machine' },
@@ -468,7 +467,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'On Azure the same ideas are role assignments at a scope. On Google Cloud, roles are bound to members. The names differ; the logic does not.' },
+      { say: 'On Azure the same ideas are role assignments at a scope. On Google Cloud, roles are bound to principals. The names differ; the logic does not.' },
       {
         check: {
           ask: 'A program on a cloud server needs to read one bucket. Which is the best way to give it access?',
@@ -687,15 +686,15 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'Which trait best separates the cloud from simply renting a server in a data center?',
+    ask: 'In Terraform, what does the plan command do?',
     replies: [
-      'On-demand self-service, elastic scaling and pay-for-use metering',
-      'It always costs less',
-      'It never fails',
-      'It only runs Linux',
+      'Shows what would be created, changed or destroyed, without changing anything',
+      'Creates the resources in the cloud right away',
+      'Deletes every resource the file does not mention',
+      'Copies the cloud\'s data into a storage bucket',
     ],
     right: 0,
-    why: 'You launch resources yourself, scale them up and down quickly, and are billed for what you use. Cost and reliability depend on how you design and run it.',
+    why: 'plan is the preview: it compares the file with what exists and lists the changes. apply makes them, and destroy removes what the file manages.',
   },
   {
     ask: 'A company uses a finished email service through a browser and manages nothing but its users. Which model is that?',
@@ -738,15 +737,15 @@ export const EXAM = [
     why: 'A subnet is public when its route table sends internet-bound traffic to an internet gateway. Without that route it is private.',
   },
   {
-    ask: 'A security group allows inbound TCP 443 from anywhere. A client\'s request arrives, and the server replies. Is a separate outbound rule needed for the reply?',
+    ask: 'You stop (but do not terminate) a virtual machine for the month. Which cost is still billed?',
     replies: [
-      'Yes, always',
-      'Yes, but only for port 22',
-      'No; security groups are stateful and let the reply back',
-      'No; replies are never filtered anywhere',
+      'Nothing; a stopped machine is free',
+      'The disk attached to it',
+      'The compute hours, at half price',
+      'Only the operating system licence',
     ],
-    right: 2,
-    why: 'Security groups track connections. Traffic that answers an allowed request is let out automatically. Network ACLs are stateless and need both directions.',
+    right: 1,
+    why: 'Stopping ends the compute charge, but the attached disk keeps costing until you delete it. Terminate and clean up what you no longer need.',
   },
   {
     ask: 'Under the shared responsibility model, a customer accidentally makes a storage bucket public. Whose job was it to prevent that?',

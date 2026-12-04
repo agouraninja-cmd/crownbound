@@ -253,15 +253,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'The team’s injury rate',
-          prompt: 'In one season a team logged 18 injuries over 6,000 athlete-exposures. What is the injury rate per 1,000 athlete-exposures?',
-          answer: 3,
+          prompt: 'In one season a team logged 15 injuries over 6,000 athlete-exposures. What is the injury rate per 1,000 athlete-exposures?',
+          answer: 2.5,
           tolerance: 0.05,
           unit: 'per 1,000 AE',
           hints: [
-            'Divide the injuries by the exposures: 18 ÷ 6,000.',
-            '18 ÷ 6,000 = 0.003. Multiply by 1,000 to put it per 1,000 exposures.',
+            'Divide the injuries by the exposures: 15 ÷ 6,000.',
+            '15 ÷ 6,000 = 0.0025. Multiply by 1,000 to put it per 1,000 exposures.',
           ],
-          solution: '18 ÷ 6,000 = 0.003. 0.003 × 1,000 = 3.0 injuries per 1,000 athlete-exposures.',
+          solution: '15 ÷ 6,000 = 0.0025. 0.0025 × 1,000 = 2.5 injuries per 1,000 athlete-exposures.',
           after: 'A rate lets you compare a team of 20 with a team of 80, or this year with last year.',
         },
       },
@@ -309,7 +309,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch her walk and cut',
-              see: 'Bea walks, jogs a few steps and pivots. The tape feels like a firm hand on the ankle, and she can still bend the foot up and down freely.',
+              see: 'Bea walks, jogs a few steps and pivots. The tape feels like a firm hand on the ankle, and she can still bend the foot up and down.',
             },
           ],
           record: 'In your own words: what are you checking for after the tape is on, and why?',
@@ -317,7 +317,17 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Braces are the other choice. A lace-up or semi-rigid brace can be put on by the athlete, and it keeps the same support for the whole practice.',
+        say: 'Braces are the other choice. The athlete can put one on, and it keeps its support all practice. Fit matters as much as the type.',
+        board: {
+          title: 'Common braces and their fit',
+          lines: [
+            'Lace-up ankle brace: snug, mild to moderate support',
+            'Semi-rigid (stirrup) brace: side shells that limit rolling',
+            'Knee sleeve: light. Hinged knee brace: more support',
+            'Fit: the maker’s size chart, over a sock, inside the shoe',
+            'Check toe color and feeling. Re-check after the warm-up.',
+          ],
+        },
       },
       {
         check: {
@@ -454,7 +464,7 @@ export const LESSONS = [
             },
             {
               do: 'Stand clear and shock',
-              see: 'The AED says: Analyzing. Do not touch the patient. Shock advised. You look all around, say "clear," and press the flashing button. The manikin’s chest jumps slightly.',
+              see: 'The AED says: Analyzing. Do not touch the patient. Shock advised. You look all around, say "clear," and press the flashing button. A trainer AED gives no real shock, but the call-out is the habit.',
             },
             {
               do: 'Resume compressions at once',
@@ -465,7 +475,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what are the first four things you do when an athlete drops and does not respond?',
-          after: 'Each minute without a shock cuts survival by roughly 7 to 10 percent. Aim for a shock within three to five minutes.',
+          after: 'Each minute without CPR and a shock cuts survival by roughly 7 to 10 percent. Aim for a shock within three to five minutes.',
         },
       },
       {
@@ -512,14 +522,14 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A diver lies face down in the pool, not responding, after hitting the bottom. What should the first rescuer do?',
+          ask: 'A gymnast lands on her neck off the vault. She is awake, her neck hurts and her hands tingle. A teammate offers to help her sit up. What do you do?',
           replies: [
-            'Lift him out fast, bending his neck as needed',
-            'Support the head and neck in line, and keep him still until help comes',
-            'Shake him awake',
+            'Help her sit up slowly, to see if the pain eases',
+            'Hold her head and neck in line, tell her to stay still, and wait for EMS',
+            'Help her stand and walk to the bench',
           ],
           right: 1,
-          why: 'Moving or bending an injured neck can turn a survivable injury into a permanent one. Hold the head and neck in line. Only the airway or CPR justifies moving him.',
+          why: 'Moving or bending an injured neck can turn a survivable injury into a permanent one. Hold the head and neck in line. Only a blocked airway or CPR justifies moving her.',
         },
       },
       {
@@ -589,7 +599,7 @@ export const LESSONS = [
         },
       },
       { say: 'The line between exhaustion and stroke is the brain. A hot athlete who is confused or collapses has heat stroke until proven otherwise.' },
-      { say: 'Heat cramps and exhaustion get rest, shade, cooling and fluids if the athlete is alert. When in doubt, cool and call.' },
+      { say: 'Cramps: rest, stretch, fluids with salt. Exhaustion: stop play, cool in shade with ice towels, sip fluids. Not better fast? Treat as stroke.' },
       { say: 'The key measure is core temperature, taken rectally. A forehead strip, an ear or an oral reading can be wrong by several degrees in heat and exercise.' },
       {
         check: {
@@ -671,6 +681,7 @@ export const LESSONS = [
           after: 'Eighty ounces is five pints. And he lost 1.9% of his body weight, close to the level where performance starts to drop.',
         },
       },
+      { say: 'To replace what the scale shows, drink 16 to 24 oz for every pound lost, here 56 to 84 oz, over the next few hours, with food and some salt.' },
       {
         say: 'Cold is a different danger. Hypothermia is when the core temperature drops. Early signs are shivering, clumsy hands, and slurred speech.',
         board: {
@@ -778,21 +789,21 @@ export const EXAM = [
     why: 'An EAP holds roles, equipment locations, communication and access, so time is not lost finding the venue.',
   },
   {
-    ask: 'A runner who sprained her ankle last spring sprains it again this fall. Which factor best explains her higher risk?',
+    ask: 'At a track meet you see a flash, and the thunder follows 20 seconds later. What do you do?',
     replies: [
-      'The brand of her shoes',
-      'The color of the track',
-      'The weather that morning',
-      'A previous injury to the same joint',
+      'Finish the race, since the storm is miles away',
+      'Wait until the storm is directly overhead',
+      'Send everyone to shelter under the nearest tree',
+      'Move everyone into a building or hard-topped cars, and wait 30 minutes after the last thunder',
     ],
     right: 3,
-    why: 'A past injury is the strongest single predictor of a new one in the same place. The others can matter, but less.',
+    why: 'Thirty seconds or less from flash to bang means lightning is near. Go indoors, avoid trees, and wait 30 minutes after the last thunder before resuming.',
   },
   {
-    ask: 'A team logs 21 injuries over 7,000 athlete-exposures. What is the rate per 1,000 athlete-exposures?',
-    replies: ['3.0', '0.3', '33', '21'],
+    ask: 'A team logs 9 injuries over 6,000 athlete-exposures. What is the rate per 1,000 athlete-exposures?',
+    replies: ['1.5', '0.15', '15', '9'],
     right: 0,
-    why: '21 ÷ 7,000 = 0.003, and × 1,000 gives 3.0. The rate puts different-sized teams on one scale.',
+    why: '9 ÷ 6,000 = 0.0015, and × 1,000 gives 1.5. The rate puts different-sized teams on one scale.',
   },
   {
     ask: 'After taping an ankle, an athlete’s toes are pale and tingling. What is the right step?',

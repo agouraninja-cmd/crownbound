@@ -74,7 +74,7 @@ export const LESSONS = [
       { phrase: { text: 'كَتَبَ الطَّالِب الدَّرْس', say: 'kataba ṭ-ṭālib ad-dars · KA-ta-ba t-TAA-lib ad-DARS', means: 'The student wrote the lesson' } },
       { say: 'In that sentence كتب opens the line, so it is a verb. In قرأت كتبا كثيرة, “I read many books,” the same letters follow a verb and name a thing.' },
       {
-        say: 'The long vowels are always printed, so they are your best clues. Look for them first.',
+        say: 'The long vowels are almost always printed, so they are your best clues. Look for them first.',
         board: {
           title: 'The long vowels stay',
           lines: [
@@ -109,7 +109,7 @@ export const LESSONS = [
           ask: 'Which of these three names a PLACE?',
           replies: ['مكتوب', 'مطبخ', 'كاتب'],
           right: 1,
-          why: 'مطبخ is maṭbakh, a kitchen: the مـ pattern with no long vowel names a place. مكتوب has a long ū (the thing done), and كاتب has a long ā (the doer).',
+          why: 'مطبخ is maṭbakh, a kitchen: the مـ pattern with no long vowel often names a place. مكتوب has a long ū (the thing done), and كاتب has a long ā (the doer).',
         },
       },
       {
@@ -266,7 +266,7 @@ export const LESSONS = [
       },
       { say: 'Compare كتاب and كتب. The long ā is gone and the vowels changed. The word was “broken” and rebuilt: جمع تكسير, the grammarians’ “plural of breaking.”' },
       {
-        say: 'There are only a handful of plural shapes, and they repeat. Meet five. You will not predict them all, but you will start to recognize them.',
+        say: 'A few plural shapes are very common, and they repeat. Meet five. You will not predict them all, but you will start to recognize them.',
         board: {
           title: 'Common broken plurals',
           lines: [
@@ -282,7 +282,7 @@ export const LESSONS = [
       { phrase: { text: 'فِي الْمَكْتَبَة كُتُب كَثِيرَة', say: 'fī l-maktaba kutub kathīra · fee l-MAK-ta-ba KU-tub ka-THEE-ra', means: 'There are many books in the library' } },
       { say: 'In print, a broken plural looks like a brand-new word. Ask two things: is it the same root, and is it a different pattern? Then you can guess.' },
       {
-        say: 'Here is the surprise for English speakers. The plural of THINGS acts like one feminine thing. The describing word stays singular and feminine.',
+        say: 'Here is the surprise for English speakers. The plural of THINGS usually acts like one feminine thing. The describing word is singular and feminine.',
         board: {
           title: 'Plural things = feminine singular',
           lines: [
@@ -318,7 +318,7 @@ export const LESSONS = [
       },
       { say: 'Do not put a number in front of it. كتابان already means “two books.” In speech, most people say ـين everywhere, so you will hear both.' },
       { say: 'Some things come in twos by nature, so their duals are everyday words: عينان, two eyes; يدان, two hands; الوالدان, “the two parents.”' },
-      { say: 'From three to ten, the thing counted is a broken plural: ثلاثة كتب, “three books”; خمسة أيام, “five days.” Past ten, a singular comes back.' },
+      { say: 'From three to ten, the thing counted is a plural: ثلاثة كتب, “three books”; خمسة أيام, “five days.” Past ten, a singular comes back.' },
       { phrase: { text: 'عِنْدِي كِتَابَان', say: 'ʿindī kitābān · ʿin-DEE ki-TAA-bān', means: 'I have two books' } },
       { phrase: { text: 'عِنْدِي ثَلَاثَة كُتُب', say: 'ʿindī thalātha kutub · ʿin-DEE tha-LAA-tha KU-tub', means: 'I have three books' } },
       {
@@ -363,7 +363,7 @@ export const LESSONS = [
               ask: 'Which word names exactly those two pens?',
               replies: ['قلم', 'أقلام', 'قلمان'],
               right: 2,
-              why: 'قلمان is qalamān, the dual: exactly two. قلم is one pen, and أقلام is aqlām, pens in general.',
+              why: 'قلمان is qalamān, the dual: exactly two. قلم is one pen, and أقلام is aqlām, three or more pens.',
             },
             {
               do: 'Read the last card',
@@ -415,7 +415,7 @@ export const LESSONS = [
       'A broken plural changes the inside of the word: كتاب → كتب, مكتب → مكاتب. Learn each plural with its word.',
       'The plural of things is feminine singular to a describing word: الكتب جديدة. The plural of people takes a plural: الطلاب الجدد.',
       'The dual means exactly two: ـان as the subject, ـين after a preposition or as the object. A ة becomes ت first.',
-      'From three to ten the thing counted is a broken plural: ثلاثة كتب. Dictionaries mark the plural ج.',
+      'From three to ten the thing counted is a plural, often a broken one: ثلاثة كتب. Dictionaries mark the plural ج.',
     ],
     words: [
       { term: 'كُتُب (kutub)', means: 'books', say: 'KU-tub' },
@@ -463,7 +463,7 @@ export const LESSONS = [
       },
       { say: 'Grammarians number the patterns I to X. Form I is the plain verb, the one a dictionary gives first. The others add a meaning to it.' },
       {
-        say: 'Form II doubles the middle letter with a shadda: فَعَّلَ. It usually means to cause something, or to do it with force.',
+        say: 'Form II doubles the middle letter with a shadda: فَعَّلَ. It usually means to cause something, or to do it intensely.',
         board: {
           title: 'Form II: فَعَّلَ — cause it',
           lines: [
@@ -491,7 +491,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Good news: that ت stays on the page. The present is يتعلم, a يـ and then a تـ. Two small letters in a row at the front, يت, point to Form V.' },
+      { say: 'Good news: that ت stays on the page. The present is يتعلم, a يـ and then a تـ. يت at the front points to Form V (or its cousin, Form VI).' },
       { phrase: { text: 'أَنَا أَتَعَلَّم الْعَرَبِيَّة', say: 'anā ataʿallam al-ʿarabiyya · a-NAA a-ta-ʿAL-lam al-ʿa-ra-BEE-ya', means: 'I am learning Arabic' } },
       {
         say: 'Form X begins with اِسْتَـ: اِسْتَفْعَلَ. It means to ask for, to look for, or to put to use.',
@@ -502,7 +502,7 @@ export const LESSONS = [
             'عَمِلَ worked → اِسْتَعْمَلَ istaʿmala — used',
             'خَدَمَ served → اِسْتَخْدَمَ istakhdama — used, hired',
             'In print:  استعلم   استعمل   استخدم   (است shows)',
-            'Present:  يستعمل = يـ + است + root',
+            'Present:  يستعمل = يـ + ست + root  (the alif drops)',
           ],
         },
       },
@@ -573,7 +573,7 @@ export const LESSONS = [
               ask: 'It says الضيف يستعلم عن الطريق. What does the guest do?',
               replies: ['He builds the road', 'He asks about the road', 'He knows the road'],
               right: 1,
-              why: 'يستعلم shows است: Form X. And عن, “about,” follows: he asks about the road.',
+              why: 'يستعلم shows ست right after the يـ: Form X. And عن, “about,” follows: he asks about the road.',
             },
             { do: 'Take the small cup she hands you', see: 'She says: اِسْتَعْمِلْ الْفِنْجَان الصَّغِير. “Use the small cup.” The same root as عمل, work: the cup is put to work.' },
           ],
@@ -584,8 +584,8 @@ export const LESSONS = [
       { speak: { text: 'دَرَّسَ الْأُسْتَاذ الطُّلَّاب', say: 'darrasa l-ustādh aṭ-ṭullāb · DAR-ra-sa l-us-TAADH aṭ-ṭul-LAAB', means: 'The professor taught the students' } },
       { speak: { text: 'أَنَا أَتَعَلَّم الْعَرَبِيَّة', say: 'anā ataʿallam al-ʿarabiyya · a-NAA a-ta-ʿAL-lam al-ʿa-ra-BEE-ya', means: 'I am learning Arabic' } },
       { speak: { text: 'اِسْتَعْمَلْتُ الْقَامُوس', say: 'istaʿmaltu l-qāmūs · is-taʿ-MAL-tu l-qaa-MOOS', means: 'I used the dictionary' } },
-      { translate: { ask: 'Write in Arabic or romanization: “I am learning Arabic.”', accept: [...arabic('أنا أتعلم العربية', 'أتعلم العربية'), ...roman('{anā |}ataʿallam al-ʿarabiyya')], hint: 'the Form V present of ʿ-l-m, then Arabic' } },
-      { translate: { ask: 'Write in Arabic or romanization: “I used the dictionary.”', accept: [...arabic('استعملت القاموس'), ...roman('istaʿmaltu {a|}l-qāmūs')], hint: 'Form X of ʿ-m-l, “I” form' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I am learning Arabic.”', accept: [...arabic('أنا أتعلم العربية', 'أتعلم العربية', 'أنا أتعلم اللغة العربية', 'أتعلم اللغة العربية'), ...roman('{anā |}ataʿallam al-ʿarabiyya', '{anā |}ataʿallam al-lugha l-ʿarabiyya')], hint: 'the Form V present of ʿ-l-m, then Arabic' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I used the dictionary.”', accept: [...arabic('استعملت القاموس', 'استخدمت القاموس'), ...roman('istaʿmaltu {a|}l-qāmūs', 'istakhdamtu {a|}l-qāmūs')], hint: 'Form X of ʿ-m-l, “I” form' } },
       {
         listen: {
           text: 'تَعَلَّمْتُ الْعَرَبِيَّة',
@@ -608,7 +608,7 @@ export const LESSONS = [
     recap: [
       'Form I is the plain verb. Form II (فعّل) usually causes it: دَرَسَ studied, دَرَّسَ taught.',
       'Form V (تفعّل) is II done to yourself: تَعَلَّمَ, learned. Form X (استفعل) is ask for or put to use: اِسْتَعْلَمَ, اِسْتَخْدَمَ.',
-      'The ت of Form V and the است of Form X are printed. The shadda of Form II is not, so Forms I and II look alike.',
+      'The ت of Form V and the است of Form X (ست after the يـ) are printed. The shadda of Form II is not, so Forms I and II look alike.',
       'When forms look alike, read what follows: a thing, a person, or a preposition like عن tells you the form.',
     ],
     words: [
@@ -715,20 +715,20 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which root do you look under?',
-          prompt: 'You meet the word يستخدمون (yastakhdimūn, “they use”) and want its dictionary entry. Peel the يـ, the ون and the است. Type the three root letters.',
+          prompt: 'You meet the word يستخدمون (yastakhdimūn, “they use”) and want its dictionary entry. Peel the يـ, the ون and the ست. Type the three root letters.',
           answer: 'خدم',
           accept: ['khdm', 'kh-d-m', 'خ-د-م'],
           hints: [
             'Peel the يـ at the front, and the ون at the back (the “they” ending).',
-            'Then peel است: it is the Form X marker, and it is not part of the root.',
+            'Then peel ست: it is the Form X marker (the alif of است drops after يـ), not part of the root.',
             'Three letters remain: خ, then د, then م. It is the root of “serve.”',
           ],
-          solution: 'يـ marks the present, ون is the “they” ending, and است is Form X. What is left is خ د م, the root of “serve.” Under خدم you will find خدم, خدمة and استخدم.',
+          solution: 'يـ marks the present, ون is the “they” ending, and ست is the Form X marker. What is left is خ د م, the root of “serve.” Under خدم you will find خدم, خدمة and استخدم.',
           after: 'Now you can walk into any dictionary. The entry is under the root.',
         },
       },
       {
-        say: 'The dictionary. Arabic dictionaries, and Hans Wehr’s classic English one, are sorted by root. You look up the root, never the word.',
+        say: 'The dictionary. Many Arabic dictionaries, and Hans Wehr’s classic English one, are sorted by root. You look up the root, never the word.',
         board: {
           title: 'Looking a word up',
           lines: [
@@ -793,8 +793,8 @@ export const LESSONS = [
       { speak: { text: 'مَمْنُوع الدُّخُول', say: 'mamnūʿ ad-dukhūl · mam-NOOʿ ad-du-KHOOL', means: 'No entry' } },
       { speak: { text: 'الْمَكْتَبَة الْوَطَنِيَّة تَفْتَح أَبْوَابَهَا', say: 'al-maktaba l-waṭaniyya taftaḥ abwābahā · al-MAK-ta-ba l-wa-ṭa-NEE-ya TAF-taḥ ab-waa-BA-haa', means: 'The national library opens its doors' } },
       { speak: { text: 'قَهْوَة وَعَصِير مِنْ فَضْلِك', say: 'qahwa wa-ʿaṣīr min faḍlik · QAH-wa wa-ʿa-SEER min FAD-lik', means: 'Coffee and juice, please' } },
-      { translate: { ask: 'Write in Arabic or romanization: “No smoking.”', accept: [...arabic('ممنوع التدخين'), ...roman('mamnūʿ {a|}t-tadkhīn', 'mamnūʿ al-tadkhīn')], hint: 'mamnūʿ + the noun for smoking, with ال' } },
-      { translate: { ask: 'Write in Arabic or romanization: “The office is closed.”', accept: [...arabic('المكتب مغلق'), ...roman('al-maktab mughlaq')], hint: 'the office, then “closed”' } },
+      { translate: { ask: 'Write in Arabic or romanization: “No smoking.”', accept: [...arabic('ممنوع التدخين', 'التدخين ممنوع', 'يمنع التدخين'), ...roman('mamnūʿ {a|}t-tadkhīn', 'mamnūʿ al-tadkhīn', '{a|}t-tadkhīn mamnūʿ', 'yumnaʿ {a|}t-tadkhīn')], hint: 'mamnūʿ + the noun for smoking, with ال' } },
+      { translate: { ask: 'Write in Arabic or romanization: “The office is closed.”', accept: [...arabic('المكتب مغلق', 'المكتب مقفل'), ...roman('al-maktab mughlaq', 'al-maktab muqfal')], hint: 'the office, then “closed”' } },
       {
         listen: {
           text: 'مَمْنُوع الدُّخُول',
@@ -896,7 +896,7 @@ export const EXAM = [
   },
   {
     ask: 'The shadda of Form II is not printed. So how does the page show يُدَرِّس, “he teaches,” compared with يَدْرُس, “he studies”?',
-    replies: ['Both print يدرس, so the object that follows decides', 'يتدرس, with an extra ت', 'يستدرس, with است', 'يدرّس, since the shadda is always printed'],
+    replies: ['Both print يدرس, so the object that follows decides', 'يتدرس, with an extra ت', 'يستدرس, with ست', 'يدرّس, since the shadda is always printed'],
     right: 0,
     why: 'Forms I and II look alike in print, because the shadda is missing. A person after the verb points to “teaches.” A ت or است in front would mean Form V or X.',
   },

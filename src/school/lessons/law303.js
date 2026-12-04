@@ -82,7 +82,7 @@ export const LESSONS = [
             'Not allowed: “He did it before, so he’s that type”',
             'Allowed for another purpose: motive, intent, plan,',
             '  identity, knowledge, absence of mistake',
-            'The side offering it must name the purpose',
+            'Name the purpose; criminal cases also need notice',
           ],
         },
       },
@@ -152,7 +152,7 @@ export const LESSONS = [
                 'Admit: any bad act is relevant',
               ],
               right: 1,
-              why: 'Rule 404: other acts cannot show someone’s character in order to prove he did it again today. Public records can still be hearsay or irrelevant.',
+              why: 'Rule 404: other acts cannot show someone’s character in order to prove he did it again today. Being a public record does not get around Rule 404.',
             },
             {
               do: 'Offer 3: Fastlane’s new phone rule',
@@ -195,7 +195,7 @@ export const LESSONS = [
             { name: 'Cites Rule 404(b)', uses: '404\\(b\\)' },
             { name: 'Names a permitted purpose', uses: '\\b(identity|plan|intent|knowledge|motive|absence of mistake|common scheme|modus operandi)\\b', flags: 'i' },
             { name: 'Ties it to the same trick', uses: '\\b(same|identical|unusual|distinctive|signature)\\b', flags: 'i' },
-            { name: 'Avoids pure character reasoning', lacks: 'kind of person|type of person|bad person|criminal type|propensity', flags: 'i' },
+            { name: 'Avoids pure character reasoning', lacks: 'kind of person|type of person|bad person|criminal type|he is a forger', flags: 'i' },
             { name: '2 to 5 sentences', sentences: [2, 5] },
             { name: '30 to 110 words', words: [30, 110] },
           ],
@@ -261,8 +261,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Competence is easy. Under the federal rules every person may be a witness, children too, and the jury judges accuracy. Some states keep a few limits.' },
-      { say: 'The witness must promise to tell the truth, by oath or affirmation. Odessa swears each one in. No magic words are needed; the promise counts.' },
+      { say: 'Competence is easy. Federal rules let every person testify, children too; the jury judges accuracy. On state-law claims, state rules may add limits.' },
+      { say: 'The witness must promise to tell the truth, by oath or affirmation. Odessa swears each one in. No particular words are needed; the promise counts.' },
       { say: 'The key rule is personal knowledge: a witness may testify only to what he perceived himself. Walt saw the van. He can’t say what Dale was thinking.' },
       {
         check: {
@@ -308,7 +308,7 @@ export const LESSONS = [
       { say: 'Prior inconsistent statements: ask what he said before. If he denies it, you may prove it another way, but he must get a chance to explain or deny it.' },
       {
         check: {
-          ask: 'A lawyer wants to put in Walt’s earlier, contradictory deposition answer. What must happen before she offers the transcript to prove it?',
+          ask: 'A lawyer wants to prove Walt’s earlier, contradictory deposition answer with the transcript, if he denies it. What does Rule 613(b) require?',
           replies: [
             'Nothing: the transcript is automatically in',
             'Walt must be given a chance to explain or deny it',
@@ -355,7 +355,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Let Odessa swear him in',
-              see: 'Walt raises his hand. “Do you swear to tell the truth?” “I do.” That is the oath, and the only thing that makes him a witness.',
+              see: 'Walt raises his hand. “Do you swear to tell the truth?” “I do.” That is the oath: the promise that lets him testify.',
             },
             {
               do: 'Hear his opinion on speed',
@@ -392,7 +392,7 @@ export const LESSONS = [
             },
             {
               do: 'Read his deposition',
-              ask: 'Walt swore in deposition, “I only saw cars on Oak Street start moving.” Now he says he saw the light turn red. How does it come in?',
+              ask: 'Walt swore in deposition, “I only saw cars on Oak Avenue start moving.” Now he says he saw the light turn red. How does it come in?',
               replies: [
                 'As a hearsay exception',
                 'As character evidence',
@@ -482,7 +482,7 @@ export const LESSONS = [
             'Effect on the listener: why the officer went to Mill St.',
             'Verbal acts: “I accept.” The words ARE the act',
             'Notice or warning: the tenant was told',
-            'State of mind, or to impeach (no truth needed)',
+            'Impeachment: only THAT he said it, not that it is true',
           ],
         },
       },
@@ -493,7 +493,7 @@ export const LESSONS = [
             'Yes: it was said out of court',
             'No: it is not offered for its truth; it shows the warning',
             'Yes: the landlord was not under oath',
-            'No: the landlord is a party',
+            'No: a landlord’s words are never hearsay',
           ],
           right: 1,
           why: 'The point is that the warning was given, not whether the landlord told the truth. Words offered for their effect are not hearsay.',
@@ -512,7 +512,7 @@ export const LESSONS = [
         },
       },
       { say: 'So Dale’s words to Walt, “I looked at my phone,” come in against Dale. As an employee’s statement about his job, they come in against Fastlane too.' },
-      { say: 'Also non-hearsay: a witness’s earlier sworn statement, made at a deposition or hearing, that he now contradicts, or one rebutting recent lying.' },
+      { say: 'Also non-hearsay, if he testifies: his earlier sworn statement that he now contradicts, and some consistent ones that rebut a charge of lying.' },
       {
         say: 'Then come the exceptions. Rule 803 lists those where the speaker need not be unavailable. Each rests on a reason the words are likely trustworthy.',
         board: {
@@ -749,7 +749,7 @@ export const LESSONS = [
           title: 'Attorney–client privilege',
           lines: [
             'A confidential talk, to get legal advice',
-            'Held by the client, who alone can waive it',
+            'Held by the client, who decides whether to give it up',
             'Lost if shared with an outsider',
             'Not for crimes or frauds still under way',
             'Facts are not privileged, only the communication',
@@ -819,7 +819,7 @@ export const LESSONS = [
         code: {
           title: 'Write the foundation questions',
           kind: 'write',
-          prompt: 'Write three to five questions you would ask Walt to lay the foundation for Exhibit 3, a photograph of Mill Street and Oak Avenue. Do not lead him. End with the offer to the judge.',
+          prompt: 'Write three to five questions you would ask Walt to lay the foundation for Exhibit 3, a photograph of Mill Street and Oak Avenue. Do not feed him the answers, except the standard “fair and accurate” question. End with the offer to the judge.',
           starter: 'What is this?',
           tests: [
             { name: 'Asks if he recognizes it', uses: 'recogni[sz]e', flags: 'i' },

@@ -130,7 +130,7 @@ export const LESSONS = [
               ask: 'How many atoms belong to one BCC cell?',
               replies: ['1', '2', '4', '9'],
               right: 1,
-              why: 'Eight corners at 1/8 each make one atom, plus the whole center atom: two. The ninth sphere you see is shared with neighbor cells.',
+              why: 'Eight corners at 1/8 each make one atom, plus the whole center atom: two. Nine spheres are visible, but the eight corner spheres are shared with neighbor cells.',
             },
             {
               do: 'Build an FCC cell',
@@ -215,7 +215,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "In 1912 Max von Laue saw X-rays make spot patterns passing through a crystal. In 1913 William Lawrence Bragg and his father turned that into a ruler." },
+      { say: "In 1912 Max von Laue's team saw X-rays make spot patterns through a crystal. In 1913 William Lawrence Bragg and his father turned that into a ruler." },
       {
         say: "X-rays bounce off neighboring planes of atoms. The wave from the lower plane travels farther. When the extra path is whole wavelengths, the waves add.",
         board: {
@@ -287,6 +287,7 @@ export const LESSONS = [
           why: 'The 3 : 4 : 8 sequence belongs to the (111), (200) and (220) peaks, which FCC allows. BCC would give 1 : 2 : 3.',
         },
       },
+      { say: "Caution: simple cubic also starts 1 : 2 : 3 and differs only at the seventh peak. Almost no metal is simple cubic, so early peaks settle BCC or FCC." },
       { say: "A powder holds millions of tiny crystals pointing every way, so every allowed family makes a peak. The set of peaks is a fingerprint of the material." },
       { say: "A quick check on the math: sin θ can never exceed 1, so λ must be less than 2d. That is why X-rays work and visible light does not." },
       { say: "Peak positions give the lattice type and edge a. Widths hint at crystal size. Shifted peaks reveal strain or an element dissolved in the metal." },
@@ -313,8 +314,8 @@ export const LESSONS = [
             },
             {
               do: 'Take the ratios',
-              ask: 'The three sin²θ values are in the ratio 1 : 2 : 3. Which lattice is the iron?',
-              replies: ['BCC', 'FCC', 'Simple cubic with a defect'],
+              ask: 'Iron is either BCC or FCC. The three sin²θ values are in the ratio 1 : 2 : 3. Which lattice is it?',
+              replies: ['BCC', 'FCC'],
               right: 0,
               why: 'A 1 : 2 : 3 progression is the BCC signature: the (110), (200) and (211) peaks. An FCC metal gives 3 : 4 : 8 instead.',
             },
@@ -679,7 +680,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "One more place diffusion rules: a silicon chip. Dopant atoms are driven in at about a thousand degrees for a measured time, to a measured depth." },
+      { say: "One more place diffusion rules: a silicon chip. Dopant atoms are driven in at about a thousand degrees Celsius, for a measured time, to a set depth." },
       {
         lab: {
           title: 'Carburizing steel bars',
@@ -688,18 +689,18 @@ export const LESSONS = [
           steps: [
             {
               do: 'Pull the two-hour bar and cut it',
-              see: 'Esther polishes and etches the cut face. A dark ring appears at the surface, about half a millimeter thick, around a lighter core. The ring is high-carbon steel: the case.',
+              see: 'Esther polishes and etches the cut face. A dark ring appears at the surface, about three-tenths of a millimeter thick, around a lighter core. The ring is high-carbon steel: the case.',
             },
             {
               do: 'Pull the eight-hour bar and cut it',
               ask: 'The eight-hour bar sat four times as long at the same temperature. About how thick is its case?',
               replies: ['About twice as thick', 'About four times as thick', 'The same thickness'],
               right: 0,
-              why: 'Depth grows as √t. Four times the time gives √4 = 2 times the depth, about a millimeter. Time is a slow way to buy depth.',
+              why: 'Depth grows as √t. Four times the time gives √4 = 2 times the depth, about six-tenths of a millimeter. Time is a slow way to buy depth.',
             },
             {
               do: 'Check a bar run 100 K cooler for eight hours',
-              see: 'Its case is much thinner, about half as deep as the hot eight-hour bar. Diffusion slowed enormously.',
+              see: 'Its case is much thinner, about half as deep as the hot eight-hour bar. Diffusion slowed a lot.',
             },
             {
               do: 'Explain the cooler bar',
@@ -805,10 +806,10 @@ export const EXAM = [
     why: 'd = a ÷ √(h² + k² + l²) = 0.400 ÷ √4 = 0.400 ÷ 2 = 0.200 nm.',
   },
   {
-    ask: 'The first three diffraction peaks of a cubic powder have sin²θ in the ratio 1 : 2 : 3. What lattice is it?',
-    replies: ['FCC', 'Simple cubic', 'HCP', 'BCC'],
+    ask: 'A cubic metal is known to be either BCC or FCC. The first three peaks of its powder pattern have sin²θ in the ratio 1 : 2 : 3. Which is it?',
+    replies: ['FCC, because the ratios are whole numbers', 'It cannot be told from the first three peaks', 'Neither, because the ratios depend on the wavelength', 'BCC, because only h + k + l even gives that progression'],
     right: 3,
-    why: 'BCC allows only h + k + l even, giving (110), (200), (211) and a 1 : 2 : 3 progression. FCC would be 3 : 4 : 8.',
+    why: 'BCC allows only h + k + l even, giving (110), (200), (211) and a 1 : 2 : 3 progression. FCC would be 3 : 4 : 8. The ratios do not depend on the wavelength.',
   },
   {
     ask: 'Copper at 1000 K has about 29 vacancies per million atoms. If it is heated to 1200 K, the vacancy fraction will…',

@@ -109,7 +109,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You will also hear vos in parts of Colombia and in Chile’s casual talk, with other endings. As a learner, just recognize it: sos is eres.' },
+      { say: 'You will also hear vos forms in parts of Colombia and Chile, with other endings. As a learner, just recognize it: sos is eres.' },
       { speak: { text: 'Mucho gusto, don Anselmo.', say: 'MOO-choh GOOS-toh dohn ahn-SEHL-moh', means: 'Pleased to meet you, Don Anselmo.' } },
       { say: 'Notice the title. Don and doña go before a first name, not a surname: don Anselmo, doña Elena. It is warm and respectful at once.' },
       { phrase: { text: '¿De dónde sos?', say: 'deh DOHN-deh sohs', means: 'Where are you from? (vos)' } },
@@ -164,12 +164,12 @@ export const LESSONS = [
             },
           ],
           record: 'Write three people in your life. For each one, write tú or usted and one sentence you would say to them.',
-          after: 'You just handled six “you”s in five minutes. The trick is not the rule. It is paying attention to who is in front of you.',
+          after: 'You just picked the right “you” five times in a row. The trick is not the rule. It is paying attention to who is in front of you.',
         },
       },
       { translate: { ask: 'Write in Spanish: How are you? (formal, to one person)', accept: ['¿cómo está usted?', 'cómo está usted', '¿cómo está?', 'cómo está', '¿cómo está usted hoy?'], hint: 'cómo + está' } },
-      { translate: { ask: 'Write in Spanish: Shall we use tú with each other?', accept: ['¿nos tuteamos?', 'nos tuteamos', '¿podemos tutearnos?', 'podemos tutearnos', '¿nos tratamos de tú?'], hint: 'one word: tutear, plural nos' } },
-      { translate: { ask: 'Write in Spanish: Where are you from? (vos form)', accept: ['¿de dónde sos?', 'de dónde sos', '¿vos de dónde sos?', 'vos de dónde sos'], hint: 'de dónde + the vos form of ser' } },
+      { translate: { ask: 'Write in Spanish: Shall we use tú with each other?', accept: ['¿nos tuteamos?', 'nos tuteamos', '¿podemos tutearnos?', 'podemos tutearnos', '¿nos tratamos de tú?', 'nos podemos tutear', '¿nos podemos tutear?', 'tuteémonos'], hint: 'one word: tutear, plural nos' } },
+      { translate: { ask: 'Write in Spanish: Where are you from? (vos form)', accept: ['¿de dónde sos?', 'de dónde sos', '¿vos de dónde sos?', 'vos de dónde sos', 'de dónde sos vos', '¿de dónde sos vos?'], hint: 'de dónde + the vos form of ser' } },
       {
         listen: {
           text: '¿Quiere usted un café?',
@@ -256,7 +256,7 @@ export const LESSONS = [
       { say: 'O sea means “I mean.” You say something, then fix or explain it. Use it sparingly: once a minute is natural. Ten times a minute is a nervous habit.' },
       { say: 'Es que is how people explain, or excuse, themselves. “Es que no tengo tiempo.” The thing is, I don’t have time. It softens a no.' },
       { phrase: { text: 'Es que no tengo tiempo.', say: 'ehs keh noh TEHN-goh TYEHM-poh', means: 'The thing is, I don’t have time.' } },
-      { say: 'Vale means okay, and it is everywhere in Spain: “Vale, quedamos a las ocho.” Elsewhere you hear dale, listo, órale or okay. Lesson 3 returns to this.' },
+      { say: 'Vale means okay, and it is everywhere in Spain: “Vale, quedamos a las ocho.” Elsewhere you hear dale, listo, órale or okay. Each country has its own.' },
       {
         check: {
           ask: 'A friend in Madrid says: “Quedamos a las ocho, ¿vale?” What is she asking?',
@@ -346,9 +346,9 @@ export const LESSONS = [
           after: 'You heard fillers, a tag and an idiom in two minutes. Spoken Spanish is made of them.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Okay, see you at eight. (Spain)', accept: ['vale, nos vemos a las ocho', 'vale nos vemos a las ocho', 'vale, quedamos a las ocho', 'vale, hasta las ocho', 'vale, nos vemos a las 8'], hint: 'vale + nos vemos + a las…' } },
+      { translate: { ask: 'Write in Spanish: Okay, see you at eight. (Spain)', accept: ['vale, nos vemos a las ocho', 'vale nos vemos a las ocho', 'vale, quedamos a las ocho', 'vale, hasta las ocho', 'vale, nos vemos a las 8', 'vale, quedamos a las 8', 'vale, hasta las 8'], hint: 'vale + nos vemos + a las…' } },
       { translate: { ask: 'Write in Spanish: No idea.', accept: ['ni idea', 'no tengo ni idea', 'ni idea alguna'], hint: 'ni + idea' } },
-      { translate: { ask: 'Write in Spanish: It’s no problem.', accept: ['no pasa nada', 'no hay problema', 'no es problema', 'no hay ningún problema'], hint: 'no pasa …' } },
+      { translate: { ask: 'Write in Spanish: It’s no problem.', accept: ['no pasa nada', 'no hay problema', 'no es problema', 'no hay ningún problema', 'no es ningún problema', 'ningún problema', 'no importa'], hint: 'no pasa …' } },
       {
         listen: {
           text: 'Pues nada, me voy. ¡Hasta luego!',
@@ -437,7 +437,7 @@ export const LESSONS = [
         board: {
           title: 'Dos mundos, dos palabras',
           lines: [
-            'coche (Spain) · carro (Mexico, Colombia) · auto (Arg., Chile)',
+            'coche (Spain) · carro (Colombia, Cuba) · auto (Arg., Chile)',
             'ordenador (Spain) · computadora (Latin America)',
             'móvil (Spain) · celular (Latin America)',
             'patata (Spain) · papa (Latin America)',
@@ -469,7 +469,7 @@ export const LESSONS = [
       },
       { phrase: { text: '¡Qué guay!', say: 'keh gwy', means: 'How cool! (Spain)' } },
       { phrase: { text: '¡Qué padre!', say: 'keh PAH-dreh', means: 'How cool! (Mexico)' } },
-      { say: 'Say each one with the right music. Spain is clipped, Mexico is soft and Colombia sings. You do not need to copy the music, just to recognize it.' },
+      { say: 'Each country has its own rhythm and music. You do not need to copy it. Just recognize it, and let your ear get used to the differences.' },
       { speak: { text: '¡Qué chévere!', say: 'keh CHEH-beh-reh', means: 'How cool! (Colombia, Venezuela)' } },
       { say: 'Small words differ too. Argentines and Uruguayans say che for attention. Mexicans say “¿Mande?” for “pardon?” and ahorita for “right now” or “soon.”' },
       {
@@ -483,7 +483,7 @@ export const LESSONS = [
       { say: 'Which Spanish should you learn? The Spanish of the people you will talk to. But learn to understand all of them. Hearing a word pair once is enough.' },
       { speak: { text: '¡Qué padre!', say: 'keh PAH-dreh', means: 'How cool! (Mexico)' } },
       { speak: { text: 'Voy a tomar el autobús.', say: 'boy ah toh-MAHR ehl ow-toh-BOOS', means: 'I am going to take the bus.' } },
-      { say: 'And they all share Cervantes. Don Quixote is more than four hundred years old, and every Spanish speaker, from Madrid to Buenos Aires, can read it.' },
+      { say: 'And they all share Cervantes. Don Quixote is more than four hundred years old, and readers from Madrid to Buenos Aires read the same book.' },
       {
         lab: {
           title: 'Three travelers, one language',
@@ -524,9 +524,9 @@ export const LESSONS = [
           after: 'Three different Spanishes, one table, and no translator. That is the point of one language.',
         },
       },
-      { translate: { ask: 'Write in Spanish: the cell phone (Latin America)', accept: ['el celular', 'celular', 'mi celular'], hint: 'not móvil, that is Spain' } },
+      { translate: { ask: 'Write in Spanish: the cell phone (Latin America)', accept: ['el celular', 'celular', 'mi celular', 'el teléfono celular'], hint: 'not móvil, that is Spain' } },
       { translate: { ask: 'Write in Spanish: the potato (Latin America)', accept: ['la papa', 'papa'], hint: 'not patata' } },
-      { translate: { ask: 'Write in Spanish: I take the bus. (Latin America, no coger)', accept: ['tomo el autobús', 'tomo el bus', 'tomo el camión', 'tomo el colectivo', 'yo tomo el autobús'], hint: 'tomar, not coger' } },
+      { translate: { ask: 'Write in Spanish: I take the bus. (Latin America, no coger)', accept: ['tomo el autobús', 'tomo el bus', 'tomo el camión', 'tomo el colectivo', 'yo tomo el autobús', 'yo tomo el bus', 'tomo la guagua'], hint: 'tomar, not coger' } },
       {
         listen: {
           text: 'Mi carro está en el estacionamiento.',
@@ -673,7 +673,7 @@ export const LESSONS = [
       { speak: { text: 'Bueno, pues, me tengo que ir.', say: 'BWEH-noh pwehs meh TEHN-goh keh eer', means: 'Well, I have to go.' } },
       { say: 'See how the closing opens with fillers? Bueno, pues buys time and tells the other person the end is coming. Nothing abrupt, nothing cold.' },
       { phrase: { text: 'Ha sido un placer.', say: 'ah SEE-doh oon plah-SEHR', means: 'It has been a pleasure.' } },
-      { say: 'One cultural thing: the sobremesa. The best talk happens after the meal, lingering at the table. That is what a tertulia is. Nobody leaves fast.' },
+      { say: 'One cultural thing: the sobremesa. The best talk happens after the meal, lingering at the table. A tertulia has the same spirit. Nobody leaves fast.' },
       {
         lab: {
           title: 'An evening at the tertulia',
@@ -720,9 +720,9 @@ export const LESSONS = [
           after: 'That is a real conversation: open, ask, react, repair, close. You will do exactly that in the real world.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Can you repeat that, please?', accept: ['¿puedes repetir, por favor?', 'puedes repetir por favor', '¿puedes repetirlo, por favor?', '¿puede repetir, por favor?', '¿puedes repetir?', '¿puede repetir?'], hint: 'poder + repetir' } },
-      { translate: { ask: 'Write in Spanish: It has been a pleasure.', accept: ['ha sido un placer', 'fue un placer', 'ha sido un gusto'], hint: 'ha sido + un …' } },
-      { translate: { ask: 'Write in Spanish: I have to go.', accept: ['me tengo que ir', 'tengo que irme', 'tengo que ir', 'me tengo que marchar'], hint: 'tener que + ir' } },
+      { translate: { ask: 'Write in Spanish: Can you repeat that, please?', accept: ['¿puedes repetir, por favor?', 'puedes repetir por favor', '¿puedes repetirlo, por favor?', '¿puede repetir, por favor?', '¿puedes repetir?', '¿puede repetir?', 'repite, por favor', 'por favor, ¿puedes repetir?'], hint: 'poder + repetir' } },
+      { translate: { ask: 'Write in Spanish: It has been a pleasure.', accept: ['ha sido un placer', 'fue un placer', 'ha sido un gusto', 'ha sido un placer conocerte', 'fue un placer conocerte'], hint: 'ha sido + un …' } },
+      { translate: { ask: 'Write in Spanish: I have to go.', accept: ['me tengo que ir', 'tengo que irme', 'tengo que ir', 'me tengo que marchar', 'tengo que marcharme', 'debo irme', 'me debo ir'], hint: 'tener que + ir' } },
       {
         listen: {
           text: 'Perdona, ¿puedes hablar más despacio?',

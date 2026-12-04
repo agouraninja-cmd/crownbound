@@ -31,7 +31,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a fact of arithmetic. Most of a city’s carbon comes from two things: moving people around, and heating, cooling and lighting buildings.' },
-      { say: 'In the U.S., transportation is the largest single source of greenhouse gas emissions. Buildings come next, counting the electricity they use.' },
+      { say: 'In the U.S., transportation is the largest sector for greenhouse gas emissions. Buildings, counting the electricity they use, add up to about as much.' },
       {
         say: 'Planners did not invent that. But the layout they approve decides how far people must travel. Distance is carbon.',
         board: {
@@ -50,8 +50,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Two areas have equal numbers of homes. One has a grocery, school and bus stop a ten-minute walk away; the other has none. Which drives fewer miles?',
-          replies: ['The one with the shops and bus stop nearby', 'The one with more parking', 'They drive the same, since people choose'],
-          right: 0,
+          replies: ['The one with more parking', 'They drive the same, since people choose', 'The one with the shops and bus stop nearby'],
+          right: 2,
           why: 'With destinations close, many trips become short walks or rides. When everything is far away, almost every errand needs a car.',
         },
       },
@@ -80,7 +80,7 @@ export const LESSONS = [
             '12,000 ÷ 25 = 480 gallons. Now multiply by 8.89.',
           ],
           solution: '12,000 miles ÷ 25 mpg = 480 gallons. 480 gallons × 8.89 kg = 4,267 kg, about 4.3 metric tons of CO₂.',
-          after: 'One car, one year: about four and a half tons. A city has hundreds of thousands of them.',
+          after: 'One car, one year: about four tons. A city has hundreds of thousands of them.',
         },
       },
       {
@@ -126,7 +126,7 @@ export const LESSONS = [
             'Travel: shorter trips, more walking, biking, transit',
             'Buildings: better insulation, heat pumps, fewer old furnaces',
             'Power: cleaner electricity from the grid',
-            'Electrify first, then clean the grid: both cut carbon',
+            'Electrify, and clean the grid: the two work together',
           ],
         },
       },
@@ -134,8 +134,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A city replaces gas furnaces with heat pumps on a grid that is getting cleaner each year. What happens to emissions over time?',
-          replies: ['They rise, since electricity makes carbon', 'They fall, and keep falling as the grid cleans up', 'They stay the same forever'],
-          right: 1,
+          replies: ['They fall, and keep falling as the grid cleans up', 'They rise, since electricity makes carbon', 'They stay the same forever'],
+          right: 0,
           why: 'Heat pumps use less energy for the same heat, and the electricity gets cleaner. Both effects push emissions down, and the second one keeps working with no change to the building.',
         },
       },
@@ -253,8 +253,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A parking lot floods in every storm. Which fix works with the water, not against it?',
-          replies: ['Make the storm drain bigger and replace the surface with more asphalt', 'Replace some paving with a planted dip that soaks up the runoff', 'Ban rain'],
-          right: 1,
+          replies: ['Make the storm drain bigger and repave with more asphalt', 'Ban rain', 'Replace some paving with a planted dip that soaks up the runoff'],
+          right: 2,
           why: 'A planted dip, such as a rain garden, lets the water soak in on the spot. Bigger drains only move the flood downstream.',
         },
       },
@@ -285,6 +285,7 @@ export const LESSONS = [
           after: 'Nearly a thousand gallons from one roof in one storm. A garden sized to hold that keeps it out of the sewer.',
         },
       },
+      { say: 'To size the bowl, turn gallons into cubic feet: 7.48 gallons make one. So 934.5 gallons is 125 cubic feet. At 6 inches deep: 250 square feet.' },
       { say: 'Real designs use the local storm, the soil and a safety margin. A rain garden is a shallow bowl, so the water drains away within a day or two.' },
       { say: 'Why drain within a day or two? Standing water breeds mosquitoes and kills plants that cannot live wet. The garden should be dry between storms.' },
       { say: 'Where you put them matters. Neighborhoods with the fewest trees are often the hottest and the poorest. Planting there first does the most good.' },
@@ -308,7 +309,7 @@ export const LESSONS = [
       'Dark pavement and few plants make the heat island. Trees cool by shade and by evaporation.',
       'Impervious surfaces send rain off fast, causing floods and sewer overflows.',
       'Street trees, rain gardens, permeable paving and green roofs slow, soak and cool.',
-      'Runoff gallons = roof area × 0.623 × inches of rain. Plant first where shade is least.',
+      'Runoff gallons = roof area × 0.623 × inches of rain. Volume ÷ depth gives a garden’s area. Plant first where shade is least.',
     ],
     words: [
       { term: 'heat island', means: 'a city area that stays warmer than its surroundings because of pavement and few plants' },
@@ -389,8 +390,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A house sits in a 100-year floodplain. The mapped flood just happened last year. Is it safe from another for 99 years?',
-          replies: ['Yes, it has had its share', 'No. The chance is still 1 percent each year', 'Yes, since the map would be redrawn'],
-          right: 1,
+          replies: ['Yes, it has had its share', 'Yes, since the map would be redrawn', 'No. The chance is still 1 percent each year'],
+          right: 2,
           why: 'Each year is a fresh draw with a 1 percent chance, whatever happened before. The name describes a probability, not a schedule.',
         },
       },
@@ -432,8 +433,8 @@ export const LESSONS = [
             {
               do: 'Pick the highest-risk tract',
               ask: 'Which tract is the highest risk of the three Marco circles?',
-              replies: ['Downtown: hot, but dry and cooled', 'West hills: cool, with a floodplain and high incomes', 'Mill district: hot, floods, many elders without cooling'],
-              right: 2,
+              replies: ['Mill district: hot, floods, many elders without cooling', 'Downtown: hot, but dry and cooled', 'West hills: cool, dry, with high incomes'],
+              right: 0,
               why: 'It has the hazard twice, the people in the way, and the least ability to cope. Risk grows with all three parts, not just the hazard.',
             },
           ],
@@ -510,7 +511,7 @@ export const LESSONS = [
           title: 'UP 302 · Lesson 4: Plan to action',
           lines: [
             'What a climate action plan holds',
-            'The levers: codes, budgets, projects',
+            'Ways to act: codes, budgets, projects',
             'Cost per ton: comparing actions',
             'Measure what you promised',
           ],
@@ -551,15 +552,15 @@ export const LESSONS = [
       {
         check: {
           ask: 'A plan says "reduce emissions 30% by 2030." What is missing before anyone can check it?',
-          replies: ['The base year the 30 percent is measured from', 'A picture of a smokestack', 'The mayor’s name'],
-          right: 0,
+          replies: ['A picture of a smokestack', 'The base year the 30 percent is measured from', 'The mayor’s name'],
+          right: 1,
           why: 'Thirty percent below what? The base year fixes the starting number. Without it, the target cannot be measured or judged.',
         },
       },
       {
-        say: 'Cities have four levers to pull. Codes and zoning, the budget, how the city runs its own buildings and vehicles, and partnerships.',
+        say: 'Cities act in four ways: codes and zoning, the budget, how the city runs its own buildings and vehicles, and partnerships.',
         board: {
-          title: 'A city’s levers',
+          title: 'Four ways a city acts',
           lines: [
             'Codes and zoning: energy codes, EV-ready parking, tree rules',
             'Budget: the capital plan, bonds, state and federal grants',
@@ -605,10 +606,10 @@ export const LESSONS = [
       { say: 'Here is the cost-per-ton arithmetic. A $3 million program that saves 5,000 tons a year for 10 years saves 50,000 tons. That is $60 a ton.' },
       {
         check: {
-          ask: 'A $6 million program saves 10,000 tons of CO₂ a year for 10 years. What is its cost per ton?',
-          replies: ['$6', '$60', '$600', '$6,000'],
-          right: 1,
-          why: 'Total saved = 10,000 × 10 = 100,000 tons. $6,000,000 ÷ 100,000 = $60 a ton.',
+          ask: 'An $8 million program saves 20,000 tons of CO₂ a year for 10 years. What is its cost per ton?',
+          replies: ['$400', '$4,000', '$40', '$4'],
+          right: 2,
+          why: 'Total saved = 20,000 × 10 = 200,000 tons. $8,000,000 ÷ 200,000 = $40 a ton. Forgetting the 10 years gives $400.',
         },
       },
       { say: 'Now the part that makes plans real: every action needs an owner, a date and a measure. "The city should do more" cannot fail, so it cannot succeed.' },
@@ -623,6 +624,7 @@ export const LESSONS = [
             { name: 'Names a year', uses: '\\b20\\d\\d\\b' },
             { name: 'Names who does it', uses: '\\b(department|office|city staff|public works|council|commission)\\b', flags: 'i' },
             { name: 'Names a number of trees or amount of money', uses: '\\d' },
+            { name: 'Names the money (a dollar figure or a fund)', uses: '\\$|\\b(fund|funded|funding|paid|budget|grant|bond)', flags: 'i' },
             { name: 'Says how it will be measured or reported', uses: '\\b(measure|track|report|percent|canopy)\\b', flags: 'i' },
             { name: 'No vague words like should, hope or try', lacks: '\\b(should|hope|try|aim|encourage)\\b', flags: 'i' },
           ],
@@ -693,7 +695,7 @@ export const EXAM = [
   },
   {
     ask: 'Why can swapping a gas furnace for a heat pump cut emissions even before the grid gets cleaner?',
-    replies: ['Heat pumps burn less gas', 'It makes the electricity itself', 'It moves heat, so it delivers more heat per unit of energy used', 'It heats only half the house'],
+    replies: ['A heat pump burns gas more cleanly', 'It makes the electricity itself', 'It moves heat, so it delivers more heat per unit of energy used', 'It heats only half the house'],
     right: 2,
     why: 'A heat pump moves heat rather than making it, and so can deliver about three units of heat for each unit of electricity.',
   },

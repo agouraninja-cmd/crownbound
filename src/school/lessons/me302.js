@@ -125,7 +125,7 @@ export const LESSONS = [
               ask: 'Both blocks are at 21°C. Why does the aluminum feel colder?',
               replies: ['Aluminum conducts heat away from your hand much faster', 'Aluminum makes its own cold', 'Wood gives off heat'],
               right: 0,
-              why: 'Your hand is warmer than 21°C. Aluminum’s k is over a thousand times wood’s, so it pulls heat from your skin much faster. You feel the rate, not the temperature.',
+              why: 'Your hand is warmer than 21°C. Aluminum’s k is over a thousand times wood’s, so it carries heat away from your skin far faster. You feel the rate, not the temperature.',
             },
             {
               do: 'Press the fiberglass sample',
@@ -176,7 +176,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate the heat loss through one wall or window of your home',
-      how: 'Measure a window’s width and height in meters to get its area A. For single-pane glass 5 mm thick (k = 1), R = 0.005 / A in K/W. Compute Q = ΔT / R for a day when it is 15 K colder outside. Then compute the same for 0.1 m of fiberglass (k = 0.04). Write both numbers. The real window loses less than the glass alone predicts, because of the air films. Why?',
+      how: 'Measure a window’s width and height in meters to get its area A. For single-pane glass 5 mm thick (k = 1), R = 0.005 / A in K/W. Compute Q = ΔT / R for a day when it is 15 K colder outside. Then compute the same for 0.1 m of fiberglass (k = 0.04). Write both numbers. The real window loses far less than the glass alone predicts. Think about why; Lesson 2 gives the answer: the air films.',
     },
   },
 
@@ -288,14 +288,14 @@ export const LESSONS = [
             },
             {
               do: 'Predict the speed-up',
-              ask: 'The fan doubles the air speed past the bar (turbulent). By roughly what factor does h change?',
-              replies: ['About 1.7', 'About 4', 'No change'],
+              ask: 'Hollis says the fan lifts h from about 10 to about 50. For the same bar, roughly how much faster does it lose heat at first?',
+              replies: ['Roughly five times as fast', 'About twice as fast', 'No change'],
               right: 0,
-              why: 'In turbulent flow Nu goes as Re^0.8, and Re is proportional to speed. So h rises by 2^0.8 ≈ 1.7, not 2.',
+              why: 'Q = hAΔT. Same area and same temperature difference, so heat flow scales with h: 50 ÷ 10 = 5. Radiation does not change, so the gain is a bit less.',
             },
             {
               do: 'Lower a second warm bar into a water bucket',
-              see: 'It cools in seconds. Water’s h is hundreds of times the air’s. Hollis keeps a bucket for exactly this.',
+              see: 'It cools in well under a minute. Water’s h is tens to hundreds of times the air’s. Hollis keeps a bucket for exactly this.',
             },
             {
               do: 'Explain the speed',
@@ -346,8 +346,8 @@ export const LESSONS = [
           model: 'h says how well a moving fluid carries heat away from a surface: Q = hAΔT. It is not a material constant. It goes up with faster flow, with turbulence, and with a better fluid like water instead of air.',
         },
       },
-      { say: 'Good. So far heat has moved through a solid or a fluid. Next, heat that needs no material at all.' },
       { say: 'One caution: correlations come from experiments. Treat an h from a correlation as good to about 20 percent, never to four digits.' },
+      { say: 'Good. So far heat has moved through a solid or a fluid. Next, heat that needs no material at all.' },
     ],
     recap: [
       'Newton’s law of cooling: Q = hA(Ts − T∞). The coefficient h depends on the flow, the fluid and the shape.',
@@ -481,7 +481,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Glass is clear to sunlight but nearly opaque to room-temperature infrared. Sun gets in and the heat cannot get out: a greenhouse, or a parked car.' },
+      { say: 'Glass passes sunlight but blocks room-temperature infrared. Sun gets in, heat struggles out, and the shut car stops air carrying it off too.' },
       {
         check: {
           ask: 'Why does an incandescent bulb waste most of its power as heat?',
@@ -601,7 +601,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'You double the length of a fin that is already long, so that tanh(mL) is nearly 1. What happens to the heat?',
-          replies: ['It doubles', 'It rises a little, then nothing', 'It almost does not change', 'It halves'],
+          replies: ['It doubles', 'It rises by about half', 'It almost does not change', 'It halves'],
           right: 2,
           why: 'For a long fin tanh(mL) is almost 1 already, so extra length adds area but almost no heat. The far end never gets hot. Use more fins, not longer ones.',
         },
@@ -643,25 +643,25 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run the fluids in parallel',
-              see: 'Both streams enter at the left. Hot water leaves at 52°C and cold water at 40°C. The two outlets are close, and neither passes the other.',
+              see: 'Hot water enters at 80°C and cold at 20°C, equal flows, both at the left. Hot leaves at 53°C and cold at 47°C. Neither outlet passes the other.',
             },
             {
               do: 'Swap the cold hoses for counterflow',
-              see: 'Cold water now enters at the right. Its outlet reads 47°C, and the hot outlet falls to 45°C. The cold water leaves warmer than the hot water does.',
+              see: 'Cold water now enters at the right. Same flows, same inlets. Its outlet reads 53°C, and the hot outlet falls to 47°C. The cold water leaves warmer than the hot water does.',
             },
             {
               do: 'Compare the two outlets',
               ask: 'Counterflow let the cold stream leave hotter than the hot stream. Why can only counterflow do that?',
               replies: ['The coldest cold meets the coldest hot, so a difference lasts all along', 'It uses a different pipe', 'It does not obey the second law'],
               right: 0,
-              why: 'In counterflow the hot end of one stream meets the warm end of the other, so a temperature difference is kept along the whole length. Parallel flow can never push the cold stream past the hot outlet.',
+              why: 'In counterflow the cold stream’s exit meets the hot stream’s entrance, so a temperature difference lasts the whole length. Parallel flow can never push the cold outlet past the hot outlet.',
             },
             {
               do: 'Double the cold water flow',
               ask: 'With twice the cold flow, what happens to the cold outlet temperature?',
-              replies: ['It falls, since more water shares the same heat', 'It rises', 'It stays exactly the same'],
+              replies: ['It falls, since the heat is shared among more water', 'It rises', 'It stays exactly the same'],
               right: 0,
-              why: 'Heat moved is Q = ṁ cp ΔT. More cold flow takes more total heat, but each kilogram warms less, so the cold outlet temperature falls.',
+              why: 'Heat moved is Q = ṁ cp ΔT. More cold flow takes a bit more total heat, but each kilogram warms less, so the cold outlet temperature falls.',
             },
           ],
           record: 'In your own words: why is counterflow the better design for the same area?',

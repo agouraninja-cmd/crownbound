@@ -168,7 +168,7 @@ export const LESSONS = [
           example: 'A load path is the chain of members that carries a load to the ground. The forces up equal the forces down, and the turning effects around any point cancel.',
         },
       },
-      { say: "Next time we ask what the beam itself feels while it carries all this. Bring your bathroom scales to mind. You'll see why." },
+      { say: "Next time we ask what the beam itself feels while it carries all this: where it is squeezed, where it is stretched, and why depth matters." },
     ],
     recap: [
       'Loads are dead (permanent), live (come and go) or environmental (snow, wind, quake). Each needs a continuous path to the ground.',
@@ -291,10 +291,11 @@ export const LESSONS = [
             'Long and slender: buckles (limit is stiffness)',
             'Euler: P = π² E I ÷ (K L)²',
             'Double the length: one quarter the load',
-            'Brace it at mid-height: four times the load',
+            'Brace it at mid-height (weak way): four times the load',
           ],
         },
       },
+      { say: "In Euler's formula, E is the material's stiffness and I the shape's (moment of inertia). K sets how the ends are held, and L is the length." },
       {
         check: {
           ask: 'A wall of 2x4 studs is 8 ft tall. Why does nailing sheathing to them help the studs carry load?',
@@ -326,12 +327,12 @@ export const LESSONS = [
               see: 'Flat, the ruler sags a full inch under the mug. On edge, with the same mug, it hardly moves. Same ruler, same weight, wildly different.',
             },
             {
-              do: 'Stand a 6 in card strip on end and load it',
-              see: 'It holds a hardcover book without a change. Crushing is far off.',
+              do: 'Stand a 6 in strip of stiff card on end and load it',
+              see: 'It carries a small stack of coins without a change. The card itself is nowhere near crushing.',
             },
             {
-              do: 'Try a 12 in strip of the same card',
-              ask: 'Why did the long strip fail under a lighter load?',
+              do: 'Try a 12 in strip of the same card, same stack',
+              ask: 'Why did the long strip fail under a load the short one carried easily?',
               replies: ['It was weaker material', 'It buckled: it bowed sideways because it is slender', 'The book got heavier'],
               right: 1,
               why: 'Same card, same width. Length is the only change. Buckling load falls with the square of the length, so doubling it leaves a quarter of the capacity.',
@@ -465,7 +466,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Cables and arches follow the same idea. A cable hangs in a curve of pure tension. Flip that curve and you get an arch in pure compression.",
+        say: "Cables and arches follow the same idea. A hanging chain's curve, a catenary, is pure tension. Flip it over and you get an arch in pure compression.",
         board: {
           title: 'Cables and arches',
           lines: [
@@ -485,7 +486,7 @@ export const LESSONS = [
             'w = 20 plf, L = 100 ft, d = 10 ft',
             'H = 20 × 10,000 ÷ 80 = 2,500 lb',
             'Vertical at each end: wL ÷ 2 = 1,000 lb',
-            'Pull on the anchor is the two together',
+            'Pull on the anchor: √(2,500² + 1,000²) ≈ 2,700 lb',
           ],
         },
       },
@@ -623,7 +624,7 @@ export const LESSONS = [
             'Depth (in) ≈ span (ft) ÷ 2 + 2',
             '12 ft: 6 + 2 = 8, so a 2x8',
             '16 ft: 8 + 2 = 10, so a 2x10',
-            '20 ft: 10 + 2 = 12, so a 2x12',
+            '10 ft: 5 + 2 = 7, round up to a 2x8',
             'Round up to the next lumber depth. Then check the table.',
           ],
         },
@@ -647,7 +648,7 @@ export const LESSONS = [
             '2x10 reaches only 14 ft, which is short by a foot.',
           ],
           solution: 'Check each size at 24 in: 2x8 reaches 11 ft, 2x10 reaches 14 ft, both short of 15 ft. The 2x12 reaches 17 ft, so it is the smallest that works.',
-          after: 'Right. Note you went UP when the table said 14. Never round a span in your favor. Real tables are in the code and from the American Wood Council.',
+          after: 'Yes. The 2x10 fell a foot short, so you moved up. Never round a span in your favor. Real tables are in the code and from the American Wood Council.',
         },
       },
       {
@@ -664,9 +665,10 @@ export const LESSONS = [
         },
       },
       { say: "Rough spans: a wood joist floor to about 20 feet, steel and concrete 25 to 40. Long spans cost more, so a good plan keeps them short and repeated." },
+      { say: "Beams and headers have tables too, using the same four things plus the width of floor each one carries. A joist is just a beam in a row." },
       { say: "One honest point: you sketch the system, and a licensed engineer designs and stamps it. Most buildings past a simple house need one. Check your state." },
       {
-        say: "Now sideways loads. Wind pushes on walls and sucks at roofs. An earthquake moves the ground, and the building's own weight resists the move.",
+        say: "Now sideways loads. Wind pushes walls and sucks roofs. In a quake the ground shakes and the building's weight, trying to stay put, becomes the force.",
         board: {
           title: 'Sideways loads',
           lines: [
@@ -680,7 +682,7 @@ export const LESSONS = [
       },
       { say: "Floors and the roof act as stiff plates called diaphragms. They collect the sideways force and hand it to braced walls, then down to the foundation." },
       {
-        say: "Those are shear walls: walls braced so they cannot rack. A rectangle of studs folds, as you saw. Something must stop that.",
+        say: "Shear walls are walls braced so they cannot rack. A rectangle of studs folds, as you saw. Something must stop that.",
         board: {
           title: 'Ways to stop racking',
           lines: [

@@ -177,7 +177,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: I was at home.', accept: ['Я был дома', 'Я была дома', 'Был дома', 'Была дома', 'ya byl doma', 'ya byla doma', 'byl doma', 'byla doma'], hint: 'Я + the past of быть + дома.' } },
-      { translate: { ask: 'Write in Russian: There was no water.', accept: ['Не было воды', 'Воды не было', 'ne bylo vody', 'vody ne bylo'], hint: 'Не было + the genitive of вода.' } },
+      { translate: { ask: 'Write in Russian: There was no water.', accept: ['Не было воды', 'Воды не было', 'ne bylo vody', 'vody ne bylo', 'nye bylo vody', 'vody nye bylo'], hint: 'Не было + the genitive of вода.' } },
       {
         listen: {
           text: 'Мама была на работе.',
@@ -231,7 +231,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Tell the “doing” verb (читал) from the “done” verb (прочитал)',
-      'Use clue words such as долго, каждый день, уже and наконец to choose',
+      'Use clue words such as долго, каждый день, наконец and за час to choose',
       'Ask and answer Ты читал? and Ты прочитал?',
     ],
     steps: [
@@ -286,14 +286,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Clue words help you choose. Долго, all evening, every day, often: doing. Уже, at last, in an hour: those point to the done verb.',
+        say: 'Clues help. Долго, every day, often: doing. Наконец, вдруг (suddenly), за час (it took an hour): done. Уже, already, often means done, not always.',
         board: {
           title: 'Clue words',
           lines: [
             'Doing: долго, весь вечер, каждый день',
             'Doing: часто, обычно, раньше',
-            'Done: уже (already), наконец (at last)',
-            'Done: за час (in an hour), вдруг (suddenly)',
+            'Done: наконец (at last), вдруг (suddenly)',
+            'Done: за час (it took an hour)',
+            'Often done: уже (already)',
           ],
         },
       },
@@ -309,16 +310,16 @@ export const LESSONS = [
             'Ты читал эту книгу? — Have you read it?',
             'Ты прочитал книгу? — Did you finish it?',
             'Я не читал. — I haven’t read it at all.',
-            'Я не прочитал. — I didn’t finish it.',
+            'Я не прочитал. — I didn’t read it through.',
           ],
         },
       },
       {
         check: {
-          ask: 'You never opened the book. How do you say it? «Я ___ эту книгу.»',
+          ask: 'You have never read this book, not a page of it. How do you say it? «Я ___ эту книгу.»',
           replies: ['не читал', 'не прочитал', 'прочитал'],
           right: 0,
-          why: 'You never started, so the doing verb: не читал. Не прочитал means you began or tried and did not get to the end.',
+          why: 'Never, at all: the doing verb, не читал. Не прочитал means you did not manage to read it through.',
         },
       },
       {
@@ -365,7 +366,7 @@ export const LESSONS = [
               why: 'За пять минут, in five minutes, marks a finished action: съел.',
             },
             {
-              do: 'Ask about his summers',
+              do: 'Ask about his letters',
               ask: 'Каждый день он ___ письма. (писать / написать)',
               replies: ['написал', 'писал'],
               right: 1,
@@ -392,7 +393,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain the difference between читал and прочитал, and when you would use each.',
           look: ['doing', 'done', 'finished', 'result'],
-          model: 'Читал is the doing verb: I was reading, or read for a while, or used to read. Прочитал is the done verb: I read it through and finished. I use clues like долго for the first and уже or наконец for the second.',
+          model: 'Читал is the doing verb: I was reading, or read for a while, or used to read. Прочитал is the done verb: I read it through and finished. I use clues like долго for the first and наконец or за час for the second.',
         },
       },
       { pause: PAUSE },
@@ -400,7 +401,7 @@ export const LESSONS = [
     ],
     recap: [
       'Most verbs come in pairs. The doing verb (читал) gives the process, repetition or length. The done verb (прочитал) gives one finished action.',
-      'Clues: долго, каждый день, часто point to doing. Уже, наконец, за час point to done.',
+      'Clues: долго, каждый день, часто point to doing. Наконец, вдруг, за час point to done; уже often does.',
       'Ты читал эту книгу? asks if you have read it at all. Ты прочитал книгу? asks if you finished it.',
       'The done verb has the same past endings (-л, -ла, -ли) and no present tense.',
     ],
@@ -416,7 +417,7 @@ export const LESSONS = [
       { term: 'наконец', means: 'at last', say: 'nah-kah-NYETS' },
       { term: 'долго', means: 'for a long time', say: 'DOHL-gah' },
       { term: 'весь, вся, всё', means: 'all, whole', say: 'vyes, vsya, vsyoh' },
-      { term: 'каждый день', means: 'every day', say: 'KAHZH-dyy dyen' },
+      { term: 'каждый день', means: 'every day', say: 'KAHZH-dy dyen' },
     ],
     homework: {
       deed: 'Write a doing and a done sentence for five verb pairs',
@@ -433,7 +434,7 @@ export const LESSONS = [
     goals: [
       'Say went, came and arrived: пошёл, пришёл, приехал, ходил',
       'Tell “set off” from “went and came back”, and say where from with из',
-      'Say who with, using с and the friendly ending: с другом, с сестрой, со мной',
+      'Say who with, using с and the instrumental ending: с другом, с сестрой, со мной',
     ],
     steps: [
       {
@@ -472,7 +473,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A rule of thumb: ask whether the person is on the way, is there, or is back. Each answer has its own verb, and that is the lesson.' },
+      { say: 'A quick test: is the person still on the way (шёл), did they get there (пришёл), or are they back (ходил)? Each answer has its own verb.' },
       { phrase: { text: 'Он пришёл домой.', say: 'ohn pree-SHYOL dah-MOY', means: 'He came home. (on foot)' } },
       { phrase: { text: 'Мы приехали в Москву.', say: 'my pree-YEH-khah-lee v mahsk-VOO', means: 'We arrived in Moscow. (by vehicle)' } },
       {
@@ -517,11 +518,11 @@ export const LESSONS = [
           ask: 'Dad went to the shop. Now he is home. «Папа ___ в магазин. Теперь он дома.»',
           replies: ['пошёл', 'пришёл', 'ходил'],
           right: 2,
-          why: 'He is back, so the round trip: ходил. Пошёл says only that he set off. Пришёл would need a place he arrived at.',
+          why: 'He is back, so the round trip: ходил. Пошёл says only that he set off. Пришёл says he arrived, not that he came back.',
         },
       },
       {
-        say: 'Who with? Use с and the instrumental. Masculine words take -ом, feminine words -ой, and soft ones -ей. And with me is a special form: со мной.',
+        say: 'Who with? Use с and the instrumental. Masculine words take -ом, feminine -ой, but Катя takes -ей. And “with me” is special: со мной.',
         board: {
           title: 'With whom? с + instrumental',
           lines: [
@@ -535,7 +536,7 @@ export const LESSONS = [
       { say: 'Also: с is the little word for with, and it joins to the next word. С сестрой is said s-sees-TROY, with the s hanging on the front.' },
       { phrase: { text: 'Я ходил в кино с другом.', say: 'ya khah-DEEL f kee-NOH s DROO-gahm', means: 'I went to the cinema with a friend.' } },
       { speak: { text: 'Она пошла в парк с сестрой.', say: 'ah-NAH pahsh-LAH f PAHRK s sees-TROY', means: 'She went to the park with her sister.' } },
-      { speak: { text: 'Пойдём со мной!', say: 'pahy-DYOM sah MNOY', means: 'Come with me!' } },
+      { speak: { text: 'Она пошла со мной.', say: 'ah-NAH pahsh-LAH sah MNOY', means: 'She went with me.' } },
       {
         lab: {
           title: 'Kostya’s questions',
@@ -565,8 +566,8 @@ export const LESSONS = [
               why: 'A whole trip, there and back: ходил. Пришёл and приехал mean arrived somewhere.',
             },
             {
-              do: 'The train stops and the conductor calls out',
-              ask: 'She says «Мы ___ !» when the train reaches the station. Which verb?',
+              do: 'The train stops and a passenger cries out',
+              ask: 'She says «Мы ___!» as the train reaches the station. Which verb?',
               replies: ['пришли', 'приехали', 'шли'],
               right: 1,
               why: 'A train is a vehicle, so -ехали: мы приехали, we have arrived.',
@@ -576,8 +577,8 @@ export const LESSONS = [
           after: 'Now you can say where you went, who came, and who you were with. That is half of every story.',
         },
       },
-      { translate: { ask: 'Write in Russian: We went to the park with a friend.', accept: ['Мы пошли в парк с другом', 'Мы ходили в парк с другом', 'Мы с другом пошли в парк', 'my poshli v park s drugom', 'my khodili v park s drugom', 'my hodili v park s drugom'], hint: 'Мы + пошли or ходили + в парк, then с + a friend (друг).' } },
-      { translate: { ask: 'Write in Russian: He arrived from Moscow.', accept: ['Он приехал из Москвы', 'Он пришёл из Москвы', 'Приехал из Москвы', 'on priyekhal iz moskvy', 'on priekhal iz moskvy', 'on priehal iz moskvy', 'on priyehal iz moskvy'], hint: 'Он приехал, then из and the genitive of Москва.' } },
+      { translate: { ask: 'Write in Russian: We went to the park with a friend.', accept: ['Мы пошли в парк с другом', 'Мы ходили в парк с другом', 'Мы с другом пошли в парк', 'Мы с другом ходили в парк', 'Мы пошли с другом в парк', 'Мы ходили с другом в парк', 'my s drugom poshli v park', 'my s drugom khodili v park', 'my poshli v park s drugom', 'my khodili v park s drugom', 'my hodili v park s drugom'], hint: 'Мы + пошли or ходили + в парк, then с + a friend (друг).' } },
+      { translate: { ask: 'Write in Russian: He arrived from Moscow.', accept: ['Он приехал из Москвы', 'Он пришёл из Москвы', 'Приехал из Москвы', 'on prishyol iz moskvy', 'on prishel iz moskvy', 'on priyekhal iz moskvy', 'on priekhal iz moskvy', 'on priehal iz moskvy', 'on priyehal iz moskvy'], hint: 'Он приехал, then из and the genitive of Москва.' } },
       {
         listen: {
           text: 'Она пришла с братом.',
@@ -620,7 +621,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write six sentences about trips and who was with you',
-      how: 'Write six sentences about places you went in the past two weeks: where, how (on foot or by vehicle), and who with. Use пошёл / пошла or ходил, приехал or ездил, и с and a friendly ending. Say them aloud and check endings in Wiktionary.',
+      how: 'Write six sentences about places you went in the past two weeks: where, how (on foot or by vehicle), and who with. Use пошёл / пошла or ходил, приехал or ездил, and с with the instrumental ending. Say them aloud and check endings in Wiktionary.',
       link: 'https://en.wiktionary.org',
     },
   },
@@ -650,7 +651,7 @@ export const LESSONS = [
       },
       { say: 'Each step of a story that happens in turn is a done verb. That is Lesson 2 at work: the last frame of each little picture, one after another.' },
       {
-        say: 'Listen to this morning. Three done verbs in a row, like beats. Notice -ся on проснулся: a man’s form; a woman says проснулась.',
+        say: 'Listen to this morning. Four done verbs in a row, like beats. Notice -ся on проснулся: a man’s form; a woman says проснулась.',
         board: {
           title: 'A story in order',
           lines: [
@@ -842,10 +843,10 @@ export const EXAM = [
     why: 'A finished result needs the done verb: прочитал. Читал only says reading went on.',
   },
   {
-    ask: 'Dad began the book but did not get to the end. Which sentence fits best?',
+    ask: 'Dad did not manage to read the book through. Which sentence fits best?',
     replies: ['Папа не прочитал эту книгу', 'Папа не читали эту книгу', 'Папа не читала эту книгу', 'Папа не был эту книгу'],
     right: 0,
-    why: 'Не прочитал says he did not get through it. The other forms do not agree with Папа, or use the wrong verb.',
+    why: 'Не прочитал says he did not get it read through. The other forms do not agree with Папа, or use the wrong verb.',
   },
   {
     ask: 'Which clue word points to the done verb, such as прочитал?',
@@ -878,9 +879,9 @@ export const EXAM = [
     why: 'A round trip: ходил. Пошёл says he set off, шёл says he was walking there, and пришёл means he arrived.',
   },
   {
-    ask: 'You are tired, so you went home. Which sentence says it?',
-    replies: ['Я пошёл домой, когда устал', 'Я пошёл домой, почему устал', 'Я устал, потому что пошёл домой', 'Я устал, поэтому пошёл домой'],
+    ask: 'You were tired, so you went home. Which sentence says it?',
+    replies: ['Я устал, когда пошёл домой', 'Я пошёл домой, почему устал', 'Я устал, потому что пошёл домой', 'Я устал, поэтому пошёл домой'],
     right: 3,
-    why: 'Поэтому introduces the result: I was tired, so I went home. Потому что would turn the order around, and почему is a question.',
+    why: 'Поэтому introduces the result: I was tired, so I went home. Когда would say I got tired while going home, потому что would turn the order around, and почему is a question.',
   },
 ];

@@ -230,7 +230,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most firms set merit raises with a merit matrix. It uses two things: the performance rating, and where the person sits in the pay range.' },
+      { say: 'Many firms set merit raises with a merit matrix. It uses two things: the performance rating, and where the person sits in the pay range.' },
       {
         say: 'A small one. Notice that people lower in the range get a bit more, so they move toward the midpoint.',
         board: {
@@ -259,7 +259,7 @@ export const LESSONS = [
           after: 'And that is before later raises build on it. This is why employers watch raises closely, and why workers value them.',
         },
       },
-      { say: 'Raises cost more than they show. Payroll taxes and a 401(k) match both grow with pay. That is another reason firms use bonuses for swings.' },
+      { say: 'A raise costs more than it shows: it repeats every year and lifts anything priced off base pay. That is why firms use bonuses for swings.' },
       { say: 'Now incentives. They are classed by who is measured. Start with one person, then a team, then the whole company.' },
       {
         say: 'Three levels, with examples of each.',
@@ -366,8 +366,8 @@ export const LESSONS = [
           starter: '',
           tests: [
             { name: 'Three to five sentences', sentences: [3, 5] },
-            { name: 'Names a risk (rush, speed, safety, skip, quality, damage)', uses: '\\b(rush|rushing|speed|speeding|safety|unsafe|skip|skipping|quality|damage|damaged|mistakes?|accidents?|cut corners)\\b', flags: 'i' },
-            { name: 'Proposes a change (add, measure, also, instead, pay for)', uses: '\\b(add|also|measure|instead|combine|balance|pay for|include)\\b', flags: 'i' },
+            { name: 'Names a risk (rush, speed, safety, skip, quality, damage)', uses: '\\b(rush|rushing|hurry|hurrying|speed|speeding|safety|unsafe|dangerous|reckless|recklessly|skip|skipping|quality|damage|damaged|mistakes?|accidents?|cut corners|ignore|ignoring|late|exhausted|burnout)\\b', flags: 'i' },
+            { name: 'Proposes a change (add, measure, also, instead, pay for)', uses: '\\b(add|adds|also|measure|measures|instead|combine|balance|pay for|pays for|include|includes|change|reward|require|requires|only if|penalty|penalize|deduct|limit|cap)\\b', flags: 'i' },
             { name: '40 to 130 words', words: [40, 130] },
           ],
           hints: [
@@ -439,10 +439,10 @@ export const LESSONS = [
           title: 'Required by law (federal)',
           lines: [
             'Social Security and Medicare (FICA): employer pays 7.65%',
-            '   of pay; the employee pays 7.65% too',
+            '   of pay; the employee pays 7.65% too (Social Security',
+            '   stops at a yearly wage cap)',
             'Unemployment insurance: paid by the employer',
             'Workers’ compensation: set up by state rules',
-            '(FMLA leave: unpaid, from HR 302)',
           ],
         },
       },
@@ -559,11 +559,11 @@ export const LESSONS = [
         board: {
           title: 'What an employee really costs',
           lines: [
-            'Salary                    $50,000',
-            'Employer FICA 7.65%        $3,825',
-            'Employer health share      $7,200',
-            'Employer 401(k) match      $1,500',
-            '(ignoring unemployment and workers’ comp)',
+            'Salary                    $40,000',
+            'Employer FICA 7.65%        $3,060',
+            'Employer health share      $6,400',
+            'Employer 401(k) match 3%   $1,200',
+            'Total $50,660 (ignoring unemployment, workers’ comp)',
           ],
         },
       },
@@ -652,7 +652,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pay bias also falls under Title VII: race, religion, national origin and sex. The Ledbetter Act (2009) restarts the clock with each unfair paycheck.' },
+      { say: 'Pay bias also falls under Title VII: race, color, religion, sex, origin. The Ledbetter Act (2009) restarts the clock with each unfair paycheck.' },
       { say: 'The EEOC process itself is HR 302’s ground. Today we are on the pay side: how do you tell if a difference is explainable?' },
       {
         lab: {
@@ -729,7 +729,7 @@ export const LESSONS = [
         },
       },
       { say: 'A pay equity analysis compares like with like. Group people by job and grade, compare pay or compa-ratios across groups, and probe unexplained gaps.' },
-      { say: 'Many firms run it with their lawyers, so it is protected. Then they fix what they find, often with a budget set aside for adjustments.' },
+      { say: 'Many firms run it with their lawyers, so it may stay privileged. Then they fix what they find, often with a budget set aside for adjustments.' },
       {
         solve: {
           title: 'Cost of an equity adjustment',
@@ -751,7 +751,7 @@ export const LESSONS = [
         board: {
           title: 'Pay transparency',
           lines: [
-            'Most private-sector employees may discuss their pay;',
+            'Most private-sector non-supervisors may discuss pay;',
             '   a ban on it is generally unlawful (the NLRA)',
             'Many states and cities require pay ranges in job posts',
             'Many also bar asking about pay history: check your state',
@@ -868,7 +868,7 @@ export const EXAM = [
     why: '2% of $50,000 is $1,000, and the match is 100% of it: $1,000. She would have gotten $2,000 by contributing the full 4%.',
   },
   {
-    ask: 'Two men and women do the same job at the same office. Pay differs. Which of these is NOT an allowed reason under the Equal Pay Act?',
+    ask: 'A man and a woman do the same job at the same office, and their pay differs. Which of these is NOT an allowed reason under the Equal Pay Act?',
     replies: ['A seniority system', 'Merit', 'Quantity or quality of production', 'One of them is a “head of household”'],
     right: 3,
     why: 'The allowed reasons are seniority, merit, output, or a factor other than sex. “Head of household” is tied to sex, not the work.',

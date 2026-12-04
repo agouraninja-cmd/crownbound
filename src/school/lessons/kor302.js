@@ -80,10 +80,11 @@ export const LESSONS = [
         },
       },
       { say: 'For “let’s,” 반말 adds -자: 가자, 먹자. And “I” is 나, not 저: 내가 갈게 is “I’ll go.” 저 and 제가 are polite. 너 is a casual “you” for close friends only.' },
+      { say: 'With 이에요/예요 the change is bigger: 학생이에요 becomes 학생이야, and 친구예요 becomes 친구야. Everything else just loses the -요.' },
       ph('고마워요', 'gomawoyo', 'goh-mah-wuh-yoh', 'Thanks (polite)'),
       ph('고마워', 'gomawo', 'goh-mah-wuh', 'Thanks (casual)'),
       sp('고마워', 'gomawo', 'goh-mah-wuh', 'Thanks (casual)'),
-      { say: 'Who gets 반말? Close friends your age, younger people, children and family. Never start it with a stranger or an elder. They must offer it first.' },
+      { say: 'Who gets 반말? Close friends your age, a younger person you know well, children, siblings. Never start it with a stranger or an elder. They offer it.' },
       { say: 'The offer sounds like 우리 말 놓을까요? or 말 편하게 하세요. Literally, “shall we put down our speech?” The older person usually offers. Say 네, 좋아요!' },
       {
         say: 'Compare the three levels: same meaning, different closeness. When you are unsure, use polite. It is almost never a mistake.',
@@ -147,7 +148,7 @@ export const LESSONS = [
               ask: 'What is she suggesting?',
               replies: ['Putting the book down', 'Switching to casual speech', 'Speaking more loudly'],
               right: 1,
-              why: '말 놓다 means “put down speech”: drop the polite level. 놓다 also means “put down,” which is the joke in the phrase.',
+              why: '말 놓다 means “put down speech”: drop the polite level. 놓다 also means “put down,” which is where the phrase comes from.',
             },
             {
               do: 'You say 네, 좋아요! She tries it: 이 웹툰 봤어?',
@@ -176,8 +177,8 @@ export const LESSONS = [
         },
       },
       tr('Thank you (casual, to a friend)', ['고마워', 'gomawo'], 'go + ma + wo'),
-      tr('I am a student (formal)', ['학생입니다', '저는 학생입니다', 'haksaengimnida', 'jeoneun haksaengimnida'], 'haksaeng + imnida'),
-      tr('Let’s eat (to a friend)', ['먹자', 'meokja'], 'meok + ja'),
+      tr('I am a student (formal)', ['학생입니다', '저는 학생입니다', '제가 학생입니다', 'haksaengimnida', 'jeoneun haksaengimnida', 'jega haksaengimnida'], 'haksaeng + imnida'),
+      tr('Let’s eat (to a friend)', ['먹자', '밥 먹자', '우리 먹자', 'meokja', 'bap meokja', 'uri meokja'], 'meok + ja'),
       {
         listen: {
           text: '밥 먹었어?',
@@ -230,7 +231,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: '안녕하세요! Last time you picked a level for the person you speak TO. Now you honor the person you speak ABOUT, with one small piece of grammar: -(으)시-.',
+        say: '안녕하세요! Last time you picked a level for the person you speak TO. Now you honor the one who does the action, with one small piece of grammar: -(으)시-.',
         board: {
           title: 'KOR 302 · Honoring people',
           lines: [
@@ -269,7 +270,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You honor the person you speak ABOUT, not the one you speak to. Telling a friend about your grandmother, you still say 할머니께서 주무세요.' },
+      { say: 'You honor whoever does the action, to their face or behind their back. Telling a friend about your grandmother, you still say 할머니께서 주무세요.' },
       ph('많이 드세요', 'mani deuseyo', 'mah-nee deu-seh-yoh', 'Please eat plenty'),
       ph('선생님은 지금 계세요?', 'seonsaengnimeun jigeum gyeseyo', 'suhn-saeng-nee-meun jee-geum gyeh-seh-yoh', 'Is the teacher here now?'),
       sp('많이 드세요', 'mani deuseyo', 'mah-nee deu-seh-yoh', 'Please eat plenty'),
@@ -305,10 +306,10 @@ export const LESSONS = [
         },
       },
       ph('제가 도와 드릴게요', 'jega dowa deurilgeyo', 'jeh-gah doh-wah deu-reel-geh-yoh', 'I will help you'),
-      { say: 'Do not honor things. A clerk who says “커피 나오셨습니다” is honoring the coffee, which is wrong. The coffee gets no -(으)시-: 커피 나왔습니다. Only people do.' },
+      { say: 'Do not honor things. You hear “커피 나오셨습니다” in shops, but it honors the coffee, and careful speakers say 나왔습니다. Only people get -(으)시-.' },
       {
         check: {
-          ask: 'Which means “The teacher is reading a book”?',
+          ask: 'Which says “The teacher is reading a book” and honors the teacher?',
           replies: ['선생님이 책을 읽어요', '선생님께서 책을 읽으세요', '선생님께서 책을 읽세요'],
           right: 1,
           why: '읽다 ends in a consonant, so it takes 으세요, and 께서 honors the teacher. 읽세요 skips the 으.',
@@ -358,7 +359,7 @@ export const LESSONS = [
               why: '주무시다 is the honorific of 자다, and -(으)셨어요 is the past: 잘 주무셨어요? 잘 자세요 would mean “sleep well.”',
             },
             {
-              do: 'Ask if her husband is at home',
+              do: 'Ask whether Grandfather is at home',
               ask: '할아버지는 집에 ___? Which is right?',
               replies: ['있어요?', '있으세요?', '계세요?'],
               right: 2,
@@ -371,15 +372,15 @@ export const LESSONS = [
               right: 1,
               why: '드리다 is the humble “give.” 제가 드릴게요 lowers you and raises her. 주세요 means “please give me.”',
             },
-            { do: 'Say goodnight as she goes up to bed', see: 'You say 안녕히 주무세요. Bok smiles and pats your hand: 그래요, 잘 자요. Her words are plain, since she is older. Yours are the honorific. Both of you did it right.' },
+            { do: 'Say goodnight as she goes up to bed', see: 'You say 안녕히 주무세요. Bok smiles and pats your hand: 그래요, 잘 자요. She uses no honorific for you, since you are younger. You used one for her. Both of you did it right.' },
           ],
           record: 'Write three sentences to an elder you know: one with 드세요, one with 계세요, and one with 드릴게요.',
           after: 'Honoring is a habit of the ending. After a few weeks it feels like the natural way to talk to elders.',
         },
       },
-      tr('Please eat (to an elder)', ['드세요', '많이 드세요', 'deuseyo', 'mani deuseyo'], 'deu + seyo'),
-      tr('Good night (to an elder)', ['안녕히 주무세요', 'annyeonghi jumuseyo'], 'annyeonghi + ju + museyo'),
-      tr('Is the teacher here? (honoring)', ['선생님 계세요?', '선생님 계세요', 'seonsaengnim gyeseyo'], 'seonsaengnim + gye + seyo'),
+      tr('Please eat (to an elder)', ['드세요', '많이 드세요', '맛있게 드세요', '드십시오', 'deuseyo', 'mani deuseyo', 'masitge deuseyo'], 'deu + seyo'),
+      tr('Good night (to an elder)', ['안녕히 주무세요', '안녕히 주무십시오', 'annyeonghi jumuseyo', 'annyeonghi jumusipsio'], 'annyeonghi + ju + museyo'),
+      tr('Is the teacher here? (honoring)', ['선생님 계세요?', '선생님 계세요', '선생님은 계세요', '선생님 지금 계세요', '선생님은 지금 계세요', '선생님 계십니까', 'seonsaengnim gyeseyo', 'seonsaengnimeun gyeseyo', 'seonsaengnim jigeum gyeseyo'], 'seonsaengnim + gye + seyo'),
       {
         listen: {
           text: '할아버지께서 주무세요',
@@ -406,7 +407,7 @@ export const LESSONS = [
       { term: '계세요 (gyeseyo)', means: 'is there (honorific)', say: 'gyeh-seh-yoh' },
       { term: '주무세요 (jumuseyo)', means: 'sleeps (honorific)', say: 'joo-moo-seh-yoh' },
       { term: '말씀하세요 (malsseumhaseyo)', means: 'speaks (honorific)', say: 'mahl-sseum-hah-seh-yoh' },
-      { term: '편찮으세요 (pyeonchanseuseyo)', means: 'is unwell (honorific)', say: 'pyuhn-chahn-eu-seh-yoh' },
+      { term: '편찮으세요 (pyeonchaneuseyo)', means: 'is unwell (honorific)', say: 'pyuhn-chahn-eu-seh-yoh' },
       { term: '성함 (seongham)', means: 'name (honorific)', say: 'suhng-hahm' },
       { term: '연세 (yeonse)', means: 'age (honorific)', say: 'yuhn-seh' },
       { term: '댁 (daek)', means: 'home (honorific)', say: 'dehk' },
@@ -432,7 +433,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: '안녕하세요! Korean tries to avoid the word “you.” Instead of 당신 or 너, people use a name with a title, or a family word. Today you learn which.',
+        say: '안녕하세요! Korean avoids the word “you.” Address must show rank, and a bare “you” shows none. So people use a name and title, or a family word.',
         board: {
           title: 'KOR 302 · What to call people',
           lines: [
@@ -445,13 +446,13 @@ export const LESSONS = [
       },
       { say: '당신 means “you,” but it is for spouses, songs and arguments. 너 is a casual “you” for close friends. Otherwise: a name, a title, or nothing.' },
       {
-        say: '씨 follows a name: 민지 씨. It is polite and is used among peers, or to someone younger. Never put 씨 after a surname alone: 김 씨 sounds rude.',
+        say: '씨 follows a name: 민지 씨. It is polite and is used among peers, or to someone younger. Avoid 씨 after a surname alone: 김 씨 can sound rude.',
         board: {
           title: '씨 · a polite name tag',
           lines: [
             '민지 씨   Minji (polite)',
             '김민지 씨   Kim Minji (full name, polite)',
-            '✗ 김 씨   surname alone sounds rude',
+            '✗ 김 씨   surname alone can sound rude',
             'Not for people clearly above you',
           ],
         },
@@ -516,13 +517,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Get a stranger’s attention with 저기요, “excuse me.” Elderly strangers are 할머니 or 할아버지. 아주머니 and 아저씨 can sound blunt, so take care.' },
+      { say: 'Get attention with 저기요, “excuse me.” Elderly strangers are 할머니 or 할아버지. Middle-aged ones are 아주머니 or 아저씨, which can sound blunt.' },
       {
         check: {
           ask: 'You work with a new colleague named 김민수 who is about your age. How do you call him politely?',
           replies: ['김 씨', '민수 씨', '당신'],
           right: 1,
-          why: 'First name + 씨 is polite for a peer. Surname alone with 씨 sounds rude, and 당신 is not used to a colleague.',
+          why: 'First name + 씨 is polite for a peer. Surname alone with 씨 can sound rude, and 당신 is not used to a colleague.',
         },
       },
       {
@@ -530,7 +531,7 @@ export const LESSONS = [
           ask: 'Your team leader is Mr. Park. At work, what do you call him?',
           replies: ['박 씨', '박 팀장', '박 팀장님', '박 선배'],
           right: 2,
-          why: 'Title + 님 shows respect to a superior: 박 팀장님. 씨 is not used with titles, and the bare title is for people below you.',
+          why: 'Title + 님 shows respect to a superior: 박 팀장님. 씨 is not used with titles, and a bare title is not respectful enough to say to him.',
         },
       },
       {
@@ -800,7 +801,7 @@ export const LESSONS = [
               ask: 'What do you do? (눈치)',
               replies: ['Wait until she asks', 'Pour your own cup first', 'Offer: 제가 따라 드릴게요, with both hands'],
               right: 2,
-              why: 'Noticing her cup and offering is 눈치. Pour with both hands, and let her receive it before you fill your own.',
+              why: 'Noticing her cup and offering is 눈치. Pour with both hands and let her receive it. Someone else will pour yours.',
             },
             {
               do: 'The meal is over',
@@ -814,9 +815,9 @@ export const LESSONS = [
           after: 'Wait, thank, pour, notice. Do these four, and your hosts will feel your respect even when your Korean is simple.',
         },
       },
-      tr('Thank you for the meal (before eating)', ['잘 먹겠습니다', 'jal meokgesseumnida'], 'jal + meok + gesseumnida'),
-      tr('Enjoy your meal', ['맛있게 드세요', 'masitge deuseyo'], 'masitge + deu + seyo'),
-      tr('How old are you?', ['몇 살이에요', '몇 살이에요?', 'myeot sarieyo'], 'myeot + sal + ieyo'),
+      tr('Thank you for the meal (before eating)', ['잘 먹겠습니다', '잘 먹겠어요', 'jal meokgesseumnida', 'jal meokgetseumnida'], 'jal + meok + gesseumnida'),
+      tr('Enjoy your meal', ['맛있게 드세요', '맛있게 드십시오', 'masitge deuseyo', 'masitge deusipsio'], 'masitge + deu + seyo'),
+      tr('How old are you?', ['몇 살이에요', '몇 살이에요?', '몇 살이세요', '나이가 어떻게 되세요', 'myeot sarieyo', 'myeot saliseyo', 'naiga eotteoke doeseyo'], 'myeot + sal + ieyo'),
       {
         listen: {
           text: '몇 년생이에요?',
@@ -873,15 +874,15 @@ export const EXAM = [
   },
   {
     ask: 'With a close friend your own age, which is natural for “Did you eat?”',
-    replies: ['식사하셨습니까?', '밥 먹었어?', '진지 잡수셨어요?', '밥 드셨어요?'],
-    right: 1,
+    replies: ['식사하셨습니까?', '진지 잡수셨어요?', '밥 드셨어요?', '밥 먹었어?'],
+    right: 3,
     why: '밥 먹었어? drops the 요 and is 반말, natural between close friends. The others are formal or honorific.',
   },
   {
-    ask: 'Your grandmother has gone to sleep. Which verb honors her?',
+    ask: 'Your grandmother is sleeping. Which uses the special honorific verb for sleeping?',
     replies: ['자요', '자세요', '잡니다', '주무세요'],
     right: 3,
-    why: '주무시다 is the honorific verb for sleeping: 주무세요. 자요 does not honor her.',
+    why: '주무시다 is the special honorific verb for sleeping: 주무세요. 자세요 only adds -(으)세요 to 자다, and 자요 and 잡니다 do not honor her.',
   },
   {
     ask: 'You ask if the teacher is in his office. Which is right? 선생님 ___?',
@@ -903,15 +904,15 @@ export const EXAM = [
   },
   {
     ask: 'You are a man. What do you call your close friend’s older sister?',
-    replies: ['형', '누나', '오빠', '언니'],
-    right: 1,
+    replies: ['형', '언니', '누나', '오빠'],
+    right: 2,
     why: 'A man calls an older woman 누나. 언니 is for women, and 형 and 오빠 are for older men.',
   },
   {
     ask: 'Your team leader is Mr. Park. At work, how do you address him?',
     replies: ['박 팀장님', '박 씨', '박 팀장', '박 선배'],
     right: 0,
-    why: 'Title + 님 shows respect to a superior: 박 팀장님. 씨 is not used with titles, and the bare title is for people below you.',
+    why: 'Title + 님 shows respect to a superior: 박 팀장님. 씨 is not used with titles, and a bare title is not respectful enough to say to him.',
   },
   {
     ask: 'The oldest person at dinner has lifted her spoon. What do you say before you eat?',

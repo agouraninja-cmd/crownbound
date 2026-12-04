@@ -28,7 +28,7 @@ export const LESSONS = [
       },
       { say: 'Cost is what it takes to build something. Price is what one buyer actually paid. Value is an opinion of what it is worth. They can all differ.' },
       {
-        say: 'Appraisers work from one standard definition of market value. Copy it down. Each phrase in it does a job.',
+        say: 'Appraisers work from a standard definition of market value. Copy it down. Each phrase in it does a job.',
         board: {
           title: 'Market value',
           lines: [
@@ -81,7 +81,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Rates show it. A $300,000 loan at 5% costs about $1,610 a month; at 7%, about $1,996. Buyers afford less, so demand softens.' },
+      { say: 'Rates show it. A $300,000 30-year loan at 5% costs about $1,610 a month; at 7%, about $1,996. Buyers afford less, so demand softens.' },
       {
         say: 'Appraisers also lean on a few old principles. They are habits of thought more than formulas.',
         board: {
@@ -298,7 +298,7 @@ export const LESSONS = [
           after: 'That is the engine of the whole approach: adjustments come from what the market pays.',
         },
       },
-      { say: 'Adjust in a sensible order. Terms of sale and the date come first. Then the physical features. Time and terms first, features second.' },
+      { say: 'Adjust in a sensible order. Terms of sale and the date come first. Then the physical features: size, rooms, garage, condition.' },
       {
         say: 'Two adjustments come first. Time: if prices rise half a percent a month, an older sale needs a lift. Concessions: seller-paid costs prop the price up.',
         board: {
@@ -307,7 +307,7 @@ export const LESSONS = [
             'Market conditions (time): +0.5% a month in a rising market',
             'Seller concessions: subtract the amount the seller paid',
             'Then the features: size, rooms, garage, condition',
-            'Adjustments come from paired sales, never from cost',
+            'Adjustments come from paired sales, not from cost',
           ],
         },
       },
@@ -338,7 +338,8 @@ export const LESSONS = [
         },
       },
       { say: 'Walk through comp 1. It is 100 sq ft smaller, so add 100 × $60 = $6,000. It sold 4 months ago: 4 × 0.5% = 2% of $300,000 = $6,000.' },
-      { say: 'Comp 2 has a one-car garage, worse than the subject\'s two-car, so we add $5,000. Comp 3 has an extra bath, better, so subtract $8,000.' },
+      { say: 'Comp 2 is 100 sq ft bigger, so subtract $6,000. Its one-car garage is worse than the subject\'s two-car, so add $5,000.' },
+      { say: 'Comp 3 is the same size and sold this month, but has an extra bath, better than the subject\'s two, so subtract $8,000.' },
       { say: 'You do not average blindly. The comp needing the fewest and smallest adjustments is the most reliable. Big adjustments are a warning sign.' },
       {
         solve: {
@@ -425,12 +426,12 @@ export const LESSONS = [
       { say: 'Cost new has two flavors. Reproduction cost is an exact replica. Replacement cost is the same use in modern materials. Usually we use replacement.' },
       { say: 'A cost estimate counts direct costs (labor, materials), indirect costs (permits, design, financing) and the builder\'s profit for the risk.' },
       {
-        say: 'A quick method: cost per square foot. Here is a worked example. Copy it down.',
+        say: 'Here is the whole method once, with numbers. The depreciation line, 15 ÷ 60, is explained in a minute. Copy it down.',
         board: {
           title: 'Worked example: the whole value',
           lines: [
             'Cost new: 2,000 sq ft × $120 = $240,000',
-            'Depreciation: 15 ÷ 60 = 25%; 25% × 240,000 = $60,000',
+            'Depreciation: age 15 ÷ life 60 = 25%; 25% × 240,000 = $60,000',
             'Depreciated building: 240,000 − 60,000 = $180,000',
             'Land (from vacant-lot sales): $70,000',
             'Indicated value: $180,000 + $70,000 = $250,000',
@@ -521,12 +522,12 @@ export const LESSONS = [
             'The age of its neighbors',
           ],
           right: 1,
-          why: 'The method follows condition and usefulness, which is what effective age records. Actual age only counts when the house has had no updating.',
+          why: 'The method follows condition and usefulness, which is what effective age records. Actual age matches only when the house has aged normally.',
         },
       },
       {
         check: {
-          ask: 'A 20-year-old roof needs a $9,000 replacement. A house with a new roof would be worth about $7,000 more. Curable or incurable?',
+          ask: 'Apply the cure test. A worn roof needs a $9,000 replacement, and a house with a new roof is worth about $7,000 more. Curable or incurable?',
           replies: [
             'Curable: roofs can always be replaced',
             'Incurable: the cure costs more than the value it adds',
@@ -534,7 +535,7 @@ export const LESSONS = [
             'Functional: the roof has a poor layout',
           ],
           right: 1,
-          why: 'The cure test compares the cost of the fix with the value it restores. $9,000 to gain $7,000 does not pay, so it counts as incurable, though it is physical wear.',
+          why: 'The cure test compares the cost of the fix with the value it restores. $9,000 to gain $7,000 does not pay, so by this test it counts as incurable, though the cause is physical wear.',
         },
       },
       {
@@ -655,7 +656,7 @@ export const LESSONS = [
           ask: 'A rental house sold for $210,000 and rents for $1,500 a month. What is its GRM?',
           replies: ['140', '12.5', '7.1', '0.7%'],
           right: 0,
-          why: 'GRM = price ÷ monthly rent = 210,000 ÷ 1,500 = 140. Be sure to use monthly rent, not yearly, or the comparison breaks.',
+          why: 'GRM = price ÷ monthly rent = 210,000 ÷ 1,500 = 140. Use monthly rent for every comp. Some books use yearly rent (the GIM); either way, keep one basis.',
         },
       },
       {
@@ -699,7 +700,7 @@ export const LESSONS = [
         },
       },
       { say: 'A final check on the output: the value should make sense. If one approach is far from the others, go back and find out why.' },
-      { say: 'Two firm rules. An appraiser must be independent: no one may pressure a number out of them. And basing value on who lives nearby is illegal bias.' },
+      { say: 'Two firm rules. An appraiser stays independent: no one may pressure a number. Valuing by neighbors\' race or other protected traits is illegal.' },
       {
         lab: {
           title: 'The appraisal that came in low',
@@ -724,7 +725,7 @@ export const LESSONS = [
             { do: 'List the ways forward', see: 'Gloria writes: the seller lowers the price toward $335,000; the buyer pays the gap in cash; they split it; or the buyer asks the lender for a reconsideration of value with better comps.' },
             {
               do: 'Ask about the exit',
-              ask: 'Which contract term lets the buyer walk away and keep the deposit?',
+              ask: 'Which contract term lets the buyer walk away and get the deposit back?',
               replies: [
                 'An appraisal contingency',
                 'A larger down payment',
@@ -805,7 +806,7 @@ export const EXAM = [
     ask: 'Which sale is the best evidence of market value?',
     replies: [
       'A mother sells her house to her son for 60% of what it is worth',
-      'A bank sells a home to a cash buyer who bid quickly with no inspection',
+      'A bank sells a foreclosed home at a one-day auction to a cash buyer',
       'Two unrelated people negotiate on the open market for several weeks',
       'An owner sells in a day because a court order forces the sale',
     ],
@@ -836,10 +837,10 @@ export const EXAM = [
     why: 'The comp is worse than the subject, so add $8,000 to bring it up to match: $308,000. Subtract only when the comp is better.',
   },
   {
-    ask: 'A comp is 100 sq ft larger than the subject. The market pays $40 a sq ft. The comp sold for $220,000. Adjusted price?',
-    replies: ['$216,000', '$224,000', '$260,000', '$180,000'],
+    ask: 'For one house, sales comparison indicates $400,000, cost $380,000 and income $360,000. An appraiser weights them 60%, 30% and 10%. Reconciled value?',
+    replies: ['$390,000', '$380,000', '$400,000', '$370,000'],
     right: 0,
-    why: 'The comp has extra size, so subtract 100 × $40 = $4,000 to get $216,000. Subtracting makes the comp match a smaller subject.',
+    why: '0.60 × 400,000 = 240,000; 0.30 × 380,000 = 114,000; 0.10 × 360,000 = 36,000. Total $390,000. A plain average, $380,000, ignores which approach is most reliable.',
   },
   {
     ask: 'Two identical houses sold the same month: $412,000 with a finished basement, $397,000 without. What does paired sales say the basement adds?',

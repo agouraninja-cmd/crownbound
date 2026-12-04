@@ -314,7 +314,7 @@ export const LESSONS = [
             '=XLOOKUP(key, key_column, answer_column, "not found")',
             '=VLOOKUP(key, table, column_number, FALSE)',
             'The FALSE asks for an EXACT match',
-            'Missing key: #N/A. Only fix it on purpose',
+            'Missing key gives #N/A. Hide it only on purpose',
           ],
         },
       },
@@ -423,11 +423,11 @@ export const LESSONS = [
           replies: [
             'Delete every row but the first',
             'Trim spaces and set one case so they all match, and note the change',
-            'Leave them, since a pivot will sort it out',
+            'Leave them, since the software will sort it out',
             'Count each as a separate city',
           ],
           right: 1,
-          why: 'They are one city in four spellings. A pivot would treat them as four. Trim and standardize, and write down the rule so someone can repeat it.',
+          why: 'They are one city in four spellings. A stray space always makes a new label, and a join or another tool may split the case too. Trim and standardize, and write down the rule.',
         },
       },
       {
@@ -439,12 +439,12 @@ export const LESSONS = [
             { do: 'Sort the State column', see: 'Twelve rows read: TX, Texas, tx, “TX ” (a space after it), OH, Ohio, OH, ohio, TX, OH, Texas, OH.' },
             {
               do: 'Count the real states',
-              ask: 'A computer sees seven spellings. How many states are really in the list?',
+              ask: 'The list has seven different spellings. How many states are really in it?',
               replies: ['7', '2', '12'],
               right: 1,
-              why: 'Only Texas and Ohio. The seven spellings are formatting, not facts. A pivot would show seven rows if you did not clean first.',
+              why: 'Only Texas and Ohio. The seven spellings are formatting, not facts. A pivot or a join can treat them as different states if you do not clean first.',
             },
-            { do: 'Trim spaces and map the names to codes', see: 'One TRIM removes the space after “TX ”. A short lookup list maps Texas to TX and Ohio to OH. Now every row reads TX or OH.' },
+            { do: 'Trim spaces and map the names to codes', see: 'TRIM removes the space after “TX ” and UPPER fixes the case. A short lookup list maps Texas to TX and Ohio to OH. Now every row reads TX or OH.' },
             { do: 'Scan the Age column', see: 'Ages read 34, 29, 41, 340, 38, 27. The 340 is not an age. It is probably a typo for 34 or 40.' },
             {
               do: 'Decide what to do with the 340',
@@ -567,7 +567,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'There are four levels of analytics. This class works on the first two. Business Analytics 303 takes on the third.',
+        say: 'There are four levels of analytics. This class works on the first two. BA 303 takes on the third.',
         board: {
           title: 'Four kinds of analytics',
           lines: [

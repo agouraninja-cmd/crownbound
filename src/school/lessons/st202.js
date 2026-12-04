@@ -41,11 +41,11 @@ export const LESSONS = [
             '#11: pointed, for stabs and tight spots',
             '#15: small curved blade, for small, precise cuts',
             '#20, #22: large curved blades, for big incisions',
-            '#3 handle: fits #10, 11, 12, 15 · #4: fits #20 to 24',
+            '#3 handle: fits #10, 11, 12, 15 · #4: fits #20 to 25',
           ],
         },
       },
-      { say: 'Blades go on and off with a needle holder, never your fingers. You grip the back of the blade with the holder and slide it on until it clicks.' },
+      { say: 'Blades go on and off with a needle holder (you meet it shortly), never your fingers. Grip the blade\'s back edge and slide it on until it clicks.' },
       {
         say: 'Scissors come in two families. Metzenbaum scissors have long, thin blades for delicate tissue. Mayo scissors are heavy, for tough tissue and sutures.',
         board: {
@@ -54,7 +54,7 @@ export const LESSONS = [
             'Metzenbaum ("Metz"): long, light; delicate tissue',
             'Mayo: heavy; straight for sutures, curved for tough tissue',
             'Suture scissors cut only suture, never tissue',
-            'Keep them apart: cutting wire or dressings dulls them',
+            'Keep each pair to its job: cutting wire or dressings dulls them',
           ],
         },
       },
@@ -71,19 +71,19 @@ export const LESSONS = [
         board: {
           title: 'Hemostats and clamps',
           lines: [
-            'Kelly: medium; teeth across part of the jaw',
+            'Kelly: medium; grooves across the front half of the jaw',
             'Crile: similar to Kelly; grooves along the whole jaw',
             'Mosquito: the smallest; for tiny vessels',
-            'Kocher: heavy, with teeth on the tip; grips tough tissue',
+            'Kocher: heavy, with a tooth at the tip; grips tough tissue',
             'Right-angle: jaws bent 90°; slips behind a vessel',
           ],
         },
       },
       { say: 'The rule of size: the more delicate the tissue, the finer the clamp. A heavy Kocher on a small vessel crushes it. A mosquito on thick fascia slips.' },
       {
-        say: 'Forceps, also called pickups, hold tissue so the surgeon can cut or stitch it. They come toothed or smooth, and the choice protects the tissue.',
+        say: 'Forceps, or pickups, hold tissue so the surgeon can cut or stitch it. Toothed ones grip firmly, smooth ones spare tissue. Clamps can grasp too.',
         board: {
-          title: 'Forceps',
+          title: 'Forceps and grasping clamps',
           lines: [
             'Toothed (Adson with teeth): skin and tough tissue',
             'Smooth or atraumatic (DeBakey): vessels, bowel',
@@ -107,13 +107,13 @@ export const LESSONS = [
           title: 'Retractors',
           lines: [
             'Handheld: Army-Navy, Richardson, Deaver',
-            'Self-retaining: Weitlaner and Gelpi, small, spring or ratchet',
+            'Self-retaining: Weitlaner and Gelpi, small, with a ratchet',
             'Self-retaining: Balfour, a frame for the abdomen',
             'Bigger wound, deeper wound: bigger retractor',
           ],
         },
       },
-      { say: 'Last two families. Suction tips clear blood and fluid: a Yankauer is a rigid tube with a wide tip, a Poole is a tube inside a perforated sleeve.' },
+      { say: 'Suction tips clear blood and fluid. A Yankauer is a rigid tube with a rounded, bulb-shaped tip; a Poole is a tube inside a perforated sleeve.' },
       { say: 'The needle holder, a Mayo-Hegar, holds the curved needle for stitching. It looks like a hemostat, but its jaws are short, strong and cross-hatched.' },
       {
         lab: {
@@ -151,13 +151,13 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which handle?',
-          prompt: 'A surgeon asks for a #15 blade on a handle. Handle #3 takes blades 10, 11, 12 and 15, and handle #4 takes 20 to 24. Which handle number do you load it on?',
+          prompt: 'A surgeon asks for a #15 blade on a handle. Handle #3 takes blades 10, 11, 12 and 15, and handle #4 takes 20 to 25. Which handle number do you load it on?',
           answer: 3,
           hints: [
             'Look at which handle lists blade 15 among the blades it takes.',
             'The #3 handle takes 10, 11, 12 and 15. The #4 takes the large ones, 20 and up.',
           ],
-          solution: 'A #15 is a small blade, and the #3 handle takes blades 10, 11, 12 and 15. The #4 handle takes only the larger 20 to 24 blades, so the answer is 3.',
+          solution: 'A #15 is a small blade, and the #3 handle takes blades 10, 11, 12 and 15. The #4 handle takes only the larger 20 to 25 blades, so the answer is 3.',
           after: 'Small blades on the #3, large on the #4. A wrong match does not fit at all, which is a useful check.',
         },
       },
@@ -173,7 +173,7 @@ export const LESSONS = [
     ],
     recap: [
       'Learn instruments by family: cutting, clamping, grasping, retracting, suction and needle holding.',
-      'Blades fit handles by number: #3 takes 10, 11, 12 and 15, and #4 takes 20 to 24. Load them with a needle holder.',
+      'Blades fit handles by number: #3 takes 10, 11, 12 and 15, and #4 takes 20 to 25. Load them with a needle holder.',
       'Match the instrument to the tissue: fine for delicate, heavy for tough, smooth jaws for bowel and vessels.',
       'Hemostats range from mosquito (smallest) to Kelly to Kocher (heavy, toothed). A ratchet locks them closed.',
     ],
@@ -232,7 +232,7 @@ export const LESSONS = [
       { say: 'The firm touch matters. If the surgeon is looking at the wound and feels nothing, the instrument may slip away. Make sure the hand closes on it.' },
       { say: 'Say nothing fancy when you pass. A quiet pass, with the name only if the surgeon did not look, keeps the room calm and the team focused.' },
       { say: 'A ring-handled clamp or scissors is held at the box lock, rings toward the surgeon, so the rings land on the fingers and the tips face away.' },
-      { say: 'Forceps are different. You hold them near the tips, and the handle end lands in the palm, the working end pointing the way it will be used.' },
+      { say: 'Forceps are different. You hold them near the tips, and the handle end lands in the palm. Hospitals vary, so learn your own team\'s way.' },
       {
         say: 'Sharps are different. Blades and needles cut the team too. Many hospitals use a neutral zone: you set the sharp in a tray, the surgeon lifts it.',
         board: {
@@ -273,14 +273,14 @@ export const LESSONS = [
             },
             {
               do: 'Set the scalpel in the neutral zone',
-              see: 'You lay it on the basin, edge pointing away from both of us, and say "Scalpel". I pick it up myself. No hand touched the blade.',
+              see: 'You set it in the neutral-zone tray, edge pointing away from both of us, and say "Scalpel". I pick it up myself. No hand touched the blade.',
             },
             {
               do: 'Take the used instrument back',
-              ask: 'The surgeon holds out the used clamp to you. Where do you take it?',
-              replies: ['By the handle, as it is given', 'By the tips', 'Leave it on the drape'],
+              ask: 'The surgeon returns the used clamp. What do you do with it first?',
+              replies: ['Wipe it with a moist sponge, check it and set it in its place', 'Drop it in the kick bucket with the sponges', 'Leave it on the drape until it is needed again'],
               right: 0,
-              why: 'You take it by the handle, which is the end the surgeon is offering. Then you wipe it, check it and return it to the Mayo stand in its place.',
+              why: 'Wiping off blood and tissue right away keeps the jaws working. Then you check it and return it to its place on the Mayo stand, ready to be found without looking.',
             },
           ],
           record: 'In your own words: write what you should feel in your own hand when a pass goes well.',
@@ -391,7 +391,7 @@ export const LESSONS = [
       },
       { say: 'A suture is a thread, usually with a needle attached. The packet tells you everything: the material, the size, the length and the needle.' },
       {
-        say: 'First, absorbable or not. Absorbable sutures dissolve in the body over weeks. Nonabsorbable ones stay unless they are removed.',
+        say: 'First, absorbable or not. Absorbable sutures dissolve in the body over weeks to months. Nonabsorbable ones stay unless they are removed.',
         board: {
           title: 'Suture materials',
           lines: [
@@ -410,7 +410,7 @@ export const LESSONS = [
           lines: [
             '1 and 2: heavy, for strong tissue like fascia',
             '0 (said "oh"), then 2-0, 3-0, 4-0: thinner and thinner',
-            '4-0 and finer: skin of the face, small vessels',
+            '4-0 and 5-0: skin, small vessels, the face',
             '6-0 and finer: very delicate vessels and the eye',
             'More zeros = a thinner thread',
           ],
@@ -570,15 +570,15 @@ export const LESSONS = [
         board: {
           title: 'When we count',
           lines: [
-            'Before the case begins (the first count)',
+            'Before the case begins (the initial count)',
             'Whenever new items are added to the field',
-            'Before closing a cavity within a cavity',
-            'At the start of skin closure (the final count)',
-            'When either counter is relieved by another',
+            'Before closing a cavity within a cavity, and the wound',
+            'At skin closure (the final count)',
+            'When either counter is relieved for good',
           ],
         },
       },
-      { say: 'Sponges have an X-ray-visible thread so they show up on an image. They are counted in the pack sizes they come in. Never cut a sponge.' },
+      { say: 'Sponges carry an X-ray-visible marker. They come in packs of a set number, and a pack with the wrong number is set aside. Never cut a sponge.' },
       { say: 'Counting is never rushed or done from memory. If the surgeon is mid-step, the count waits a moment, but it is never skipped.' },
       { say: 'All sponges are counted aloud, one by one, and kept separate from other trash. Used sponges go in the counted bag or holder, never in the general bin.' },
       {
@@ -588,7 +588,7 @@ export const LESSONS = [
           lines: [
             'Both counters, aloud, each item seen',
             'Add new items to the count as they are opened',
-            'Broken items are kept whole: every piece is kept',
+            'Broken item: find and keep every piece',
             'Written on the count sheet; both agree',
             'Never let the count be a rush job',
           ],
@@ -624,7 +624,7 @@ export const LESSONS = [
             'Search: field, floor, drapes, kick buckets, trash',
             'Not found? Imaging (X-ray) before the patient leaves',
             'Document it; follow your facility\'s policy',
-            'Never close on a count you cannot account for',
+            'Closing waits for the search; the surgeon decides next steps',
           ],
         },
       },
@@ -636,7 +636,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Count the sponges with Rosalind',
-              see: 'You and Rosalind count the sponges aloud, one by one, each touching one sponge and each saying the number. You both write 10 on the sheet.',
+              see: 'You and Rosalind count the sponges aloud, one by one, each seeing every sponge and saying the number. You both write 10 on the sheet.',
             },
             {
               do: 'Count the sharps and instruments',
@@ -698,7 +698,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the five moments when a count is done, and the one thing you would say if a count is off.',
-          example: 'Start, added items, cavity closure, skin closure, relief. If off: "The count is off. We need to search."',
+          example: 'Start, added items, before closing, skin closure, relief. If off: "The count is off. We need to search."',
         },
       },
       { pause: PAUSE },
@@ -706,8 +706,8 @@ export const LESSONS = [
     ],
     recap: [
       'Sponges, sharps and instruments are counted aloud by the scrub and the circulator, together, each item seen.',
-      'Counts are done at the start, when items are added, before closing a cavity, at skin closure and at relief.',
-      'If a count is off, tell the team at once, search and image if needed. Never close on a count you cannot account for.',
+      'Counts are done at the start, when items are added, before closing a cavity or the wound, at skin closure and at relief.',
+      'If a count is off, tell the team at once, search and image if needed. A count that is off is never ignored.',
       'Check lights, suction, the electrosurgery unit and the table before the patient arrives. Report any needle stick right away.',
     ],
     words: [
@@ -734,8 +734,8 @@ export const EXAM = [
   },
   {
     ask: 'A surgeon asks for a #11 blade. Which job is it best at?',
-    replies: ['A long abdominal incision', 'Stabbing and cutting in tight spots', 'Cutting heavy bone', 'Trimming suture ends'],
-    right: 1,
+    replies: ['Stabbing and cutting in tight spots', 'A long abdominal incision', 'Cutting heavy bone', 'Trimming suture ends'],
+    right: 0,
     why: 'A #11 has a pointed tip, so it works for stab incisions and tight spots. The large curved #20 or #22 blades are for long incisions.',
   },
   {
@@ -782,7 +782,7 @@ export const EXAM = [
   },
   {
     ask: 'The final count shows 15 sponges in, but only 14 can be shown. What should happen?',
-    replies: ['Close the skin and look afterward', 'Note it and continue', 'Tell the team, search, and image if not found, before closing', 'Count again later'],
+    replies: ['Close the skin and look afterward', 'Note it and continue', 'Tell the team and search, with an X-ray image if it is not found', 'Count again later'],
     right: 2,
     why: 'A missing sponge could be in the patient. The team is told at once and searches the field, floor, drapes and trash, and an X-ray is taken if it is not found.',
   },

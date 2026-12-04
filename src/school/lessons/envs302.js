@@ -255,7 +255,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Germs are hard to test for one by one, so we count an indicator: E. coli, a bacterium from the guts of warm-blooded animals. It signals sewage.',
+        say: 'Germs are hard to test for one by one, so we count an indicator: E. coli, a bacterium from the guts of warm-blooded animals. It signals fecal waste.',
         board: {
           title: 'Some numbers to know',
           lines: [
@@ -628,7 +628,7 @@ export const LESSONS = [
             'v = K × i ÷ n',
             'K = hydraulic conductivity (m/day); sand ~ 1–80, clay near 0',
             'i = hydraulic gradient (drop ÷ distance, no units)',
-            'n = porosity (about 0.25 for sand)',
+            'n = porosity (pore share; 0.25 to 0.4 in sand)',
           ],
         },
       },
@@ -643,7 +643,7 @@ export const LESSONS = [
             'First speed: v = 20 × 0.005 ÷ 0.25 meters per day.',
             'v = 0.1 ÷ 0.25 = 0.4 m/day. Time = distance ÷ speed = 100 ÷ 0.4.',
           ],
-          solution: 'v = K × i ÷ n = 20 × 0.005 ÷ 0.25 = 0.4 m/day. Time = 100 m ÷ 0.4 m/day = 250 days, about eight months. (Sorption slows many chemicals, so this is the fastest case.)',
+          solution: 'v = K × i ÷ n = 20 × 0.005 ÷ 0.25 = 0.4 m/day. Time = 100 m ÷ 0.4 m/day = 250 days, about eight months. (Sorption slows many chemicals, so a real plume is often slower.)',
           after: 'Eight months is not long. That is why a monitoring well is placed between a leak and a drinking-water well.',
         },
       },

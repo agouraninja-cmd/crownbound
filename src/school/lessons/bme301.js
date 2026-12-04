@@ -40,7 +40,7 @@ export const LESSONS = [
             'ECG (heart): about 1 mV at the skin',
             'EMG (muscle): about 0.1 to a few mV',
             'EEG (brain): about 10 to 100 µV (µV = millionth of a volt)',
-            'A AA battery is 1.5 V: over a thousand times the ECG',
+            'An AA battery is 1.5 V: over a thousand times the ECG',
           ],
         },
       },
@@ -86,7 +86,7 @@ export const LESSONS = [
         lab: {
           title: 'Putting electrodes on a volunteer',
           at: 0,
-          intro: 'Come to the demonstration table. Marisol has pads and a volunteer, and the heart trace is on the slate. Watch what the contact does to the signal.',
+          intro: 'Come to the demonstration table. A volunteer waits with pads, and the heart trace is on the slate. Watch what the contact does to the signal.',
           steps: [
             {
               do: 'Rub the skin and press on the pads',
@@ -165,7 +165,7 @@ export const LESSONS = [
     ],
     recap: [
       'A monitor is a chain: sensor, amplifier, filter, display. Name which stage fails and you have found the fault.',
-      'An ECG is about 1 mV at the skin, thousands of times smaller than a battery’s voltage, so it needs amplifying.',
+      'An ECG is about 1 mV at the skin, over a thousand times smaller than an AA battery’s voltage, so it needs amplifying.',
       'An Ag/AgCl electrode turns the body’s ion current into the electron current in a wire. Skin prep gives it good contact.',
       'A lead is a view between two points. Einthoven’s law: Lead II = Lead I + Lead III.',
     ],
@@ -256,6 +256,7 @@ export const LESSONS = [
       {
         say: 'High-pass blocks the slow stuff, like drift. Low-pass blocks the fast stuff, like muscle noise. A notch removes one narrow frequency, like 60 Hz hum.',
       },
+      { say: 'A band-pass keeps a window between two limits: a high-pass and a low-pass together. The ECG’s own 0.5 to 40 Hz band is exactly that window.' },
       {
         lab: {
           title: 'Cleaning a noisy ECG',
@@ -299,7 +300,7 @@ export const LESSONS = [
           title: 'Sampling (Nyquist)',
           lines: [
             'Sample rate must be more than 2 × the highest frequency',
-            'Sampling at 250 Hz can capture up to 125 Hz',
+            'Sampling at 250 Hz can capture content below 125 Hz',
             'Too slow: false slow waves appear (aliasing)',
             'Monitors typically sample ECG at 250 to 500 Hz',
           ],
@@ -587,7 +588,7 @@ export const LESSONS = [
         board: {
           title: 'Oxygen saturation',
           lines: [
-            'SpO₂ = oxyhemoglobin ÷ total hemoglobin × 100%',
+            'SpO₂ = oxyhemoglobin ÷ (oxy + deoxy) × 100%',
             'Usually 95 to 100% in healthy people at rest',
             'Under about 90% is a concern in most settings',
             'SaO₂ is the same measure taken from a blood sample',

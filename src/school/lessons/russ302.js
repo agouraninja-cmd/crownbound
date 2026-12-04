@@ -76,8 +76,8 @@ export const LESSONS = [
       { phrase: { text: 'Как вас зовут?', say: 'kahk vahs zah-VOOT', means: 'What is your name? (polite)' } },
       { phrase: { text: 'Как тебя зовут?', say: 'kahk tee-BYA zah-VOOT', means: 'What is your name? (friendly)' } },
       { speak: { text: 'Как вас зовут?', say: 'kahk vahs zah-VOOT', means: 'What is your name? (polite)' } },
-      { say: 'One quirk. Вы takes a plural verb even for one person: «Вы устали?», “Are you tired?” But a noun or adjective naming the person stays singular.' },
-      { say: 'So you say «Вы один?» to a man and «Вы одна?» to a woman, with a plural verb in the next breath. The verb is polite and the person is still one.' },
+      { say: 'One quirk. Вы takes a plural verb even for one person: «Вы устали?», “Are you tired?” But words like один and одна still show the person’s own gender.' },
+      { say: 'So you say «Вы один?» to a man and «Вы одна?» to a woman. A verb with вы is plural and polite, but the person is still one.' },
       { phrase: { text: 'Вы говорите по-русски?', say: 'vih gah-vah-REE-tyeh pah-ROOS-kee', means: 'Do you speak Russian? (polite)' } },
       { phrase: { text: 'Ты говоришь по-русски?', say: 'tih gah-vah-REESH pah-ROOS-kee', means: 'Do you speak Russian? (friendly)' } },
       { speak: { text: 'Вы говорите по-русски?', say: 'vih gah-vah-REE-tyeh pah-ROOS-kee', means: 'Do you speak Russian? (polite)' } },
@@ -86,7 +86,7 @@ export const LESSONS = [
           ask: 'You meet your friend’s grandmother for the first time. Which question is polite?',
           replies: ['Ты читаешь?', 'Вы читаете?', 'Вы читаешь?'],
           right: 1,
-          why: 'A stranger and an older person gets вы, and вы takes -ете. Вы читаешь mixes the two forms, and ты читаешь is for a friend.',
+          why: 'A stranger and an older person get вы, and вы takes -ете. Вы читаешь mixes the two forms, and ты читаешь is for a friend.',
         },
       },
       { say: 'People do move from вы to ты, with a little ritual. Do not start it yourself on day one. It is offered, usually by the older or senior person.' },
@@ -112,7 +112,7 @@ export const LESSONS = [
           ask: 'You are 20 and a man of 55 on a train says «Давайте на ты». What is going on?',
           replies: ['He is being rude', 'He is offering a friendly switch; you can accept', 'He wants to end the talk'],
           right: 1,
-          why: 'Давайте на ты is an offer, and it usually comes from the older person. Saying «Давайте!» or «С удовольствием!» accepts it. You could also keep вы politely.',
+          why: 'Давайте на ты is an offer, and it usually comes from the older person. Saying «Давайте!» or «Конечно!» accepts it. You could also keep вы politely.',
         },
       },
       {
@@ -130,7 +130,7 @@ export const LESSONS = [
             },
             { do: 'Wait: he smiles and asks «Давайте перейдём на “ты”?»', see: 'He offers the switch. He is older, so it is for him to offer it. You can say «Давайте!» or «Конечно!» The offer itself is still in the вы form.' },
             {
-              do: 'Answer him: «Давай!»',
+              do: 'Answer him: «Давайте!»',
               ask: 'What does he say next, now on ты?',
               replies: ['Откуда вы?', 'Откуда ты?', 'Откуда вас?'],
               right: 1,
@@ -225,7 +225,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The rule is easy. A name ending in a hard consonant takes -ович or -овна. A name ending in -ей or -ай loses it and takes -евич or -евна.' },
+      { say: 'The rule is easy for common names. A hard consonant takes -ович or -овна. A final -й drops off, and the name takes -евич or -евна.' },
       { say: 'Watch Пётр. The stress moves off the ё, so it loses its dots: Петрович. Both spellings come from the same name.' },
       { say: 'Family names also change by gender. Mr. Ivanov is Иванов, but Mrs. Ivanov is Иванова. A sister and brother of the same family have two forms.' },
       { phrase: { text: 'Как ваше имя и отчество?', say: 'kahk VAH-sheh EE-myah ee OHT-chest-vah', means: 'What are your first name and patronymic?' } },
@@ -269,7 +269,7 @@ export const LESSONS = [
           ask: 'A man’s father is Андрей. Which is his patronymic?',
           replies: ['Андреович', 'Андреевич', 'Андрейович'],
           right: 1,
-          why: 'A name ending in -ей loses it and takes -евич: Андреевич. For a daughter it would be Андреевна.',
+          why: 'A final -й drops off and the name takes -евич: Андрей becomes Андреевич. For a daughter it would be Андреевна.',
         },
       },
       { say: 'Mixing the steps sounds off. A pet name from a stranger can sound fake. A name and patronymic to a close friend sounds like a joke, or a scolding.' },
@@ -306,7 +306,7 @@ export const LESSONS = [
               ask: 'What is his patronymic?',
               replies: ['Николаевич', 'Николайович', 'Николаович'],
               right: 0,
-              why: 'A name in -ай loses it and takes -евич: Николаевич. The daughter’s is Николаевна.',
+              why: 'A final -й drops off and the name takes -евич: Николай becomes Николаевич. The daughter’s is Николаевна.',
             },
             {
               do: 'Greet her properly',
@@ -321,7 +321,7 @@ export const LESSONS = [
           after: 'Three parts and three levels of closeness. Now you can be introduced at any Russian table.',
         },
       },
-      { translate: { ask: 'Write in Russian: Anna Sergeyevna, hello!', accept: ['Анна Сергеевна, здравствуйте', 'Здравствуйте, Анна Сергеевна', 'anna sergeyevna zdravstvuyte', 'zdravstvuyte anna sergeyevna', 'anna sergeevna zdravstvuite', 'zdravstvuite anna sergeevna'], hint: 'Name + patronymic + the polite hello.' } },
+      { translate: { ask: 'Write in Russian: Anna Sergeyevna, hello!', accept: ['Анна Сергеевна, здравствуйте', 'Здравствуйте, Анна Сергеевна', 'anna sergeyevna zdravstvuyte', 'zdravstvuyte anna sergeyevna', 'anna sergeevna zdravstvuite', 'zdravstvuite anna sergeevna', 'anna sergeevna zdravstvuyte', 'zdravstvuyte anna sergeevna', 'anna sergeyevna zdravstvuite', 'zdravstvuite anna sergeyevna'], hint: 'Name + patronymic + the polite hello.' } },
       { translate: { ask: 'Write in Russian: You can just call me Sasha.', accept: ['Можно просто Саша', 'Зовите меня Саша', 'Зовите меня просто Саша', 'Называйте меня Саша', 'mozhno prosto sasha', 'zovite menya sasha', 'zovite menya prosto sasha'], hint: 'Можно просто …' } },
       {
         listen: {
@@ -433,7 +433,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Извините, вы не подскажете, где метро?', say: 'eez-vee-NEE-tyeh, vih nyeh pahd-SKAH-zhet-yeh, gdyeh myeh-TROH', means: 'Excuse me, could you tell me where the metro is?' } },
+      { phrase: { text: 'Извините, вы не подскажете, где метро?', say: 'eez-vee-NEE-tyeh, vih nyeh pahd-SKAH-zhih-tyeh, gdyeh myeh-TROH', means: 'Excuse me, could you tell me where the metro is?' } },
       { phrase: { text: 'Передайте, пожалуйста, соль.', say: 'pyeh-ryeh-DAI-tyeh, pah-ZHAH-loo-stah, sohl', means: 'Please pass the salt.' } },
       {
         check: {
@@ -454,7 +454,7 @@ export const LESSONS = [
             'С удовольствием! — With pleasure!',
             'К сожалению, не могу. — Unfortunately, I can’t.',
             'Извините, но я занят. — Sorry, but I’m busy. (a man)',
-            'Пожалуйста. — You’re welcome.',
+            'Пожалуйста. — Sure, go ahead. / Here you are.',
           ],
         },
       },
@@ -532,7 +532,7 @@ export const LESSONS = [
     words: [
       { term: 'не могли бы вы', means: 'could you (a soft request)', say: 'nyeh mahg-LEE bih vih' },
       { term: 'будьте добры', means: 'please; be so kind', say: 'BOOT’-tyeh dahb-RIH' },
-      { term: 'подскажете', means: 'you would tell, point out', say: 'pahd-SKAH-zhet-yeh' },
+      { term: 'подскажете', means: 'you will tell, point out (polite)', say: 'pahd-SKAH-zhih-tyeh' },
       { term: 'извините', means: 'excuse me, sorry', say: 'eez-vee-NEE-tyeh' },
       { term: 'простите', means: 'excuse me, pardon', say: 'prah-STEE-tyeh' },
       { term: 'передайте', means: 'pass, hand over', say: 'pyeh-ryeh-DAI-tyeh' },
@@ -590,7 +590,7 @@ export const LESSONS = [
       { phrase: { text: 'Это вам!', say: 'EH-tah vahm', means: 'This is for you!' } },
       { phrase: { text: 'Спасибо, не стоило!', say: 'spah-SEE-bah, nyeh STOH-ee-lah', means: 'Thank you, you shouldn’t have!' } },
       { speak: { text: 'Это вам!', say: 'EH-tah vahm', means: 'This is for you!' } },
-      { say: 'Arrive on time, and arrive hungry. There will be a great deal to eat, and a host who has cooked all day is hurt by a small appetite.' },
+      { say: 'Arrive about on time, and arrive hungry. There will be a great deal to eat, and a host who cooked all day may be sad to see a small appetite.' },
       { say: 'Next, your shoes. Most people take them off at the door and give guests slippers, тапочки. You will hear «Разувайтесь» and «Вот тапочки».' },
       { phrase: { text: 'Проходите, садитесь!', say: 'prah-khah-DEE-tyeh, sah-DEE-tyes’', means: 'Come in, sit down!' } },
       {
@@ -615,7 +615,7 @@ export const LESSONS = [
         },
       },
       { say: 'Take a little of each thing and say it is good. Tea comes with jam, sweets and cake. Tea is the true end of the meal, and it is not rushed.' },
-      { say: 'If a toast is offered and you do not drink alcohol, you can say «Спасибо, я не пью» and hold a glass of juice or tea. Nobody will mind.' },
+      { say: 'If a toast is offered and you do not drink alcohol, you can say «Спасибо, я не пью» and hold a glass of juice or tea. Most hosts accept it.' },
       {
         say: 'Toasts come before the drink. Someone raises a glass and says what to drink to. Here are the common ones.',
         board: {
@@ -625,7 +625,7 @@ export const LESSONS = [
             'За здоровье! — To your health!',
             'За вас! — To you!',
             'За хозяйку! — To the hostess!',
-            'Everyone clinks glasses and looks at each person.',
+            'People clink glasses and look each other in the eye.',
           ],
         },
       },
@@ -746,7 +746,7 @@ export const EXAM = [
     ask: 'Anna’s father is Sergei. What is her patronymic?',
     replies: ['Сергеевна', 'Сергеевич', 'Сергейовна', 'Сергеова'],
     right: 0,
-    why: 'A name ending in -ей loses it and takes -евна for a daughter: Сергеевна. For a son it would be Сергеевич.',
+    why: 'A final -й drops off and the name takes -евна for a daughter: Сергеевна. For a son it would be Сергеевич.',
   },
   {
     ask: 'You have just met your teacher, Ольга Ивановна. How do you greet her?',

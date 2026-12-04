@@ -63,6 +63,41 @@ export const LESSONS = [
         },
       },
       {
+        say: 'Observation: look at the athlete standing and walking, and compare to the other side. You are looking at these five things.',
+        board: {
+          title: 'Observation',
+          lines: [
+            'Swelling: local, or all over?',
+            'Bruising (ecchymosis): may show hours or days later',
+            'Deformity: a bump, a dent, a joint out of line',
+            'Posture and gait: limping, or a short step on the sore side',
+            'Always compare with the other side',
+          ],
+        },
+      },
+      {
+        check: {
+          ask: 'An athlete’s ankle looks puffy, but the bruise appears only on the second day, lower down near the heel. Is that a problem?',
+          replies: ['Yes, it means the bleeding started late and is dangerous', 'No, bruises can show hours or days later and settle lower by gravity', 'Yes, it means the bone is broken'],
+          right: 1,
+          why: 'Blood tracks downhill under the skin, so a bruise can show late and below the injury. It is common in sprains. A bruise alone does not prove a fracture.',
+        },
+      },
+      {
+        say: 'Palpation is touch. Bones first, then soft tissue. Work from the far edge toward the pain, and note each finding.',
+        board: {
+          title: 'Palpation',
+          lines: [
+            'Good side first, then the injured side',
+            'Start away from the pain; the most painful spot last',
+            'Feel for: tenderness, warmth, swelling, a gap, grinding',
+            'Check pulses and feeling beyond the injury',
+            'Ask: "Is that the pain you came in with?"',
+          ],
+        },
+      },
+      { say: 'A bone that is tender, deformed or moving where it should not? Stop. Do not stress the joint. That athlete needs a physician and imaging.' },
+      {
         lab: {
           title: 'Take Bea’s history',
           at: 1,
@@ -103,41 +138,6 @@ export const LESSONS = [
           after: 'You took a history, looked, and touched in order. You have not yet moved the joint. That comes next lesson.',
         },
       },
-      {
-        say: 'Observation: look at the athlete standing and walking, and compare to the other side. You are looking at these five things.',
-        board: {
-          title: 'Observation',
-          lines: [
-            'Swelling: local, or all over?',
-            'Bruising (ecchymosis): may show hours or days later',
-            'Deformity: a bump, a dent, a joint out of line',
-            'Posture and gait: limping, or a short step on the sore side',
-            'Always compare with the other side',
-          ],
-        },
-      },
-      {
-        check: {
-          ask: 'An athlete’s ankle looks puffy, but the bruise appears only on the second day, lower down near the heel. Is that a problem?',
-          replies: ['Yes, it means the bleeding started late and is dangerous', 'No, bruises can show hours or days later and settle lower by gravity', 'Yes, it means the bone is broken'],
-          right: 1,
-          why: 'Blood tracks downhill under the skin, so a bruise can show late and below the injury. It is common in sprains. A bruise alone does not prove a fracture.',
-        },
-      },
-      {
-        say: 'Palpation is touch. Bones first, then soft tissue. Work from the far edge toward the pain, and note each finding.',
-        board: {
-          title: 'Palpation',
-          lines: [
-            'Good side first, then the injured side',
-            'Start away from the pain; the most painful spot last',
-            'Feel for: tenderness, warmth, swelling, a gap, grinding',
-            'Check pulses and feeling beyond the injury',
-            'Ask: "Is that the pain you came in with?"',
-          ],
-        },
-      },
-      { say: 'A bone that is tender, deformed or moving where it should not? Stop. Do not stress the joint. That athlete needs a physician and imaging.' },
       {
         solve: {
           title: 'Swelling by tape measure',
@@ -250,7 +250,7 @@ export const LESSONS = [
             'Bone tenderness at the back edge or tip of the outer bone',
             'Bone tenderness at the back edge or tip of the inner bone',
             'Cannot take four steps right after the injury and now',
-            'Midfoot pain: tender at the 5th metatarsal base or navicular',
+            'Foot X-ray: midfoot pain, tender 5th metatarsal or navicular',
           ],
         },
       },
@@ -310,8 +310,8 @@ export const LESSONS = [
       {
         say: 'One more, because it is missed so often. If a player felt a "kick" in the back of the calf, test the Achilles with the Thompson test.',
       },
+      { say: 'Lie him face down, feet off the table’s end, and squeeze the calf. The foot should point down. If it stays still, the Achilles may be torn. Refer.' },
       { say: 'Why a knee? Because it carries the body through a pivot, and a planted foot with a twisting body stresses it more than any other sports move.' },
-      { say: 'Lie him face down, squeeze the calf, and the foot should point down. If it does not move, the Achilles is torn. Refer him the same day.' },
       {
         say: 'Now the knee. Four main ligaments, and a pad of cartilage in the joint, the meniscus. Each has its test.',
         board: {
@@ -333,7 +333,7 @@ export const LESSONS = [
         lab: {
           title: 'Test the knee',
           at: 0,
-          intro: 'Come to the demonstration table. A student volunteer is lying down with a "sore knee." We will test the cruciate ligaments.',
+          intro: 'Come to the demonstration table. A student volunteer is lying down with a "sore knee." We will test the ligaments.',
           steps: [
             {
               do: 'Set up the Lachman test',
@@ -463,7 +463,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A swimmer feels a pinch at the front of the shoulder as she raises the arm, and the Neer and Hawkins-Kennedy tests are both positive. What is likely?',
-          replies: ['An ACL tear', 'Shoulder impingement of the rotator cuff', 'A broken rib'],
+          replies: ['A shoulder dislocation', 'Shoulder impingement of the rotator cuff', 'A separated AC joint'],
           right: 1,
           why: 'Those two tests squeeze the cuff under the bony roof of the shoulder. Pain with both suggests impingement. They do not prove it, so combine them with history and strength.',
         },
@@ -496,7 +496,7 @@ export const LESSONS = [
             {
               do: 'Put it together',
               ask: 'A painful arc, a sore cuff test and a stable shoulder. What is the best summary?',
-              replies: ['Rotator cuff irritation with a stable joint', 'A dislocated shoulder', 'A torn ACL'],
+              replies: ['Rotator cuff irritation with a stable joint', 'A dislocated shoulder', 'A separated AC joint'],
               right: 0,
               why: 'Stable on testing rules out instability. A painful arc and cuff weakness suggest irritation of the tendon. She needs relative rest, a rehab plan and a check by a physician if it does not improve.',
             },
@@ -508,7 +508,7 @@ export const LESSONS = [
       { say: 'Do not test a shoulder that may be broken or out of its socket. Look first. A visible deformity at the joint is a reason to splint it and call.' },
       { say: 'The AC joint sits on top of the shoulder where the collarbone meets the shoulder blade. A bump there after a fall is a "separated" shoulder.' },
       {
-        say: 'Now the spine. Nerves leave the spinal cord at each level and run to the arms and legs. Each root runs a muscle, a patch of skin and a reflex.',
+        say: 'Now the spine. Nerves leave the cord at each level and run to the arms and legs. Each root serves some muscles and a patch of skin, and some a reflex.',
         board: {
           title: 'Nerve roots: arm',
           lines: [
@@ -587,7 +587,7 @@ export const LESSONS = [
     recap: [
       'The rotator cuff is SITS: supraspinatus, infraspinatus, teres minor, subscapularis. Neer, Hawkins-Kennedy and the empty can test it.',
       'Apprehension and the sulcus sign check stability. Dislocations usually go forward, with the arm up and out.',
-      'Each nerve root has a muscle, a skin patch and a reflex. Weakness plus a changed reflex at one level points to the root.',
+      'Each nerve root serves certain muscles and a skin patch, and some a reflex. Weakness plus a changed reflex at one level points to the root.',
       'Red flags mean refer at once: weakness in both limbs, bladder or saddle changes, worsening weakness, or a hard impact to the neck.',
     ],
     words: [
@@ -648,8 +648,8 @@ export const LESSONS = [
         board: {
           title: 'Sensitivity and specificity',
           lines: [
-            'Sensitivity = positives ÷ everyone who has it',
-            'Specificity = negatives ÷ everyone who does not',
+            'Sensitivity = true positives ÷ everyone who has it',
+            'Specificity = true negatives ÷ everyone who does not',
             'High sensitivity: a negative helps rule it out',
             'High specificity: a positive helps rule it in',
             'Example: 40 of 50 torn ACLs test positive = 80%',
@@ -673,14 +673,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Specificity of a test',
-          prompt: 'The same test is negative in 36 of 40 athletes who have no ACL tear. What is its specificity, as a percent?',
-          answer: 90,
+          prompt: 'The same test is negative in 34 of 40 athletes who have no ACL tear. What is its specificity, as a percent?',
+          answer: 85,
           unit: '%',
           hints: [
             'Specificity is the share of people without it that the test correctly clears.',
-            '36 ÷ 40 = ?',
+            '34 ÷ 40 = ?',
           ],
-          solution: '36 ÷ 40 = 0.90, so the specificity is 90%. Four athletes without a tear tested positive by mistake.',
+          solution: '34 ÷ 40 = 0.85, so the specificity is 85%. Six athletes without a tear tested positive by mistake.',
           after: 'That is a false positive. A good clinician knows how often a test fools them.',
         },
       },
@@ -819,15 +819,15 @@ export const EXAM = [
     why: 'History first, then observation, then palpation. That order shapes everything that follows.',
   },
   {
-    ask: 'When you palpate an injured ankle, where should you begin?',
+    ask: 'A very sensitive test comes back negative. What does that best tell you?',
     replies: [
-      'On the most painful spot',
-      'On the uninjured side, then away from the pain',
-      'On the knee',
-      'On the shin',
+      'The injury is certainly not there',
+      'The injury is less likely, though the history still counts',
+      'The test must have been done wrong',
+      'The injury is certainly there',
     ],
     right: 1,
-    why: 'Start on the uninjured side to learn the athlete’s normal, then work toward the pain, touching the sorest place last.',
+    why: 'A sensitive test rarely misses the problem, so a negative makes it less likely. It does not rule it out, and the history can still point the other way.',
   },
   {
     ask: 'An athlete has ankle pain, bone tenderness at the tip of the inner ankle bone, and can take four steps. By the Ottawa rules what next?',
@@ -892,8 +892,8 @@ export const EXAM = [
   },
   {
     ask: 'A test finds 80 of 100 athletes who have a condition. What is its sensitivity?',
-    replies: ['20%', '100%', '8%', '80%'],
-    right: 3,
+    replies: ['20%', '8%', '80%', '100%'],
+    right: 2,
     why: 'Sensitivity is true positives ÷ everyone who has the condition: 80 ÷ 100 = 80%.',
   },
 ];

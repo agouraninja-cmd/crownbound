@@ -91,7 +91,7 @@ export const LESSONS = [
               ask: 'The resident pays $1,200 on May 2nd. What balance does the ledger show?',
               replies: ['$0, because a full month was paid', '$260, the unpaid April rent and the fee', '$1,460, because the payment is not posted yet'],
               right: 1,
-              why: '$1,460 − $1,200 = $260. The resident paid May’s amount but still owes April’s leftover and the fee. This is how a household stays one step behind.',
+              why: '$1,460 − $1,200 = $260. The resident is still one short payment behind. If payments clear the oldest charge first, May is now the month that is $260 short.',
             },
           ],
           record: 'In your own words: why does one short payment keep showing up on the ledger month after month?',
@@ -242,11 +242,11 @@ export const LESSONS = [
               see: 'The tag says it is nine years old. A tank heater lasts about ten years. It will probably need replacing within a year or so.',
             },
             {
-              do: 'Decide where that cost belongs',
-              ask: 'Replacing the whole water heater is a big, rare purchase. Which budget does it go in?',
-              replies: ['Repairs and maintenance', 'Capital reserves, not the operating budget', 'Payroll'],
+              do: 'Decide how to plan for it',
+              ask: 'This building has forty tanks, each good for about ten years. How should the budget plan for replacing them?',
+              replies: ['Wait for each to fail and absorb the cost that month', 'Save a little each year in a capital reserve', 'Payroll'],
               right: 1,
-              why: 'A replacement that lasts years is a capital item. Planning for it in a reserve keeps the operating budget steady. The next lesson covers that.',
+              why: 'Replacements are big, rare and predictable. Saving a little each year in a reserve keeps the operating budget steady. Lesson 4 shows how.',
             },
             {
               do: 'Look at the furnace filter and the kitchen drip',
@@ -254,7 +254,7 @@ export const LESSONS = [
             },
             {
               do: 'Count what a turn costs',
-              see: 'When a household leaves: clean, paint, patch, new smoke alarm battery. Hector prices one turn at about $900. At 8 turns a year, that is $7,200.',
+              see: 'When a household leaves: clean, paint, patch, new smoke alarm battery. Hector prices one turn at about $900. That is a lab planning number, not a quote.',
             },
             {
               do: 'Budget the turn line',
@@ -318,7 +318,7 @@ export const LESSONS = [
           ask: 'The county raises the property tax bill by $4,000, and the budget runs over. Is that a failure of management control?',
           replies: ['Yes, the manager should have prevented it', 'Not really, taxes are non-controllable, but warn the owner early', 'No, so no one needs to be told', 'Yes, because taxes are always the manager’s job'],
           right: 1,
-          why: 'Taxes are set by the county. A manager cannot control them, but can watch for reassessments, budget what is known, and tell the owner early.',
+          why: 'Taxes are set by the county. A manager cannot control them, but can watch for reassessments, help appeal when warranted, budget what is known, and tell the owner early.',
         },
       },
       { say: 'Phase the budget by month, too: heating in winter, landscaping in summer, taxes when billed. Then each month has its own yardstick.' },
@@ -505,8 +505,8 @@ export const LESSONS = [
             { name: 'Between 40 and 110 words', words: [40, 110] },
             { name: 'Names the cause: the water heater', uses: 'water heater', flags: 'i' },
             { name: 'Gives the $1,380 cost', uses: '1,380' },
-            { name: 'Says whether it will repeat', uses: 'one-time|one time|not repeat|not expected to repeat|will not recur', flags: 'i' },
-            { name: 'Says what you did or will do', uses: '\\b(I|we) (will|have|did|replaced|checked|inspected|plan)', flags: 'i' },
+            { name: 'Says whether it will repeat', uses: 'one-time|one time|not repeat|not recur|not expected to|unlikely to (repeat|recur|happen again)|not happen again|isolated', flags: 'i' },
+            { name: 'Says what you did or will do', uses: "\\b(I|we)(\\u2019ve|'ve| will| have| did| replaced| checked| inspected| plan| am| are| had)", flags: 'i' },
             { name: 'Avoids the empty “due to repairs”', lacks: 'due to repairs|because of repairs', flags: 'i' },
           ],
           hints: [
@@ -583,7 +583,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Tax rules decide exactly when a cost must be capitalized, and the owner’s CPA makes that call. For planning, think big, rare and long-lived.' },
+      { say: 'Owners set a dollar limit: below it, even a replacement may go through repairs. The CPA makes that call. For planning, think big, rare, long-lived.' },
       {
         check: {
           ask: 'A manager resurfaces the parking lot for $38,000, which should last about 15 years. How is it treated?',
@@ -684,7 +684,7 @@ export const LESSONS = [
         },
       },
       { say: 'The manager’s fee is taken out only when it is earned and the agreement allows it. Taking it early is also a way to mix funds.' },
-      { say: 'Mixing a manager’s own money with trust money is commingling. Using trust money for anything else, even for a day, is conversion. Both cost licenses.' },
+      { say: 'Mixing your own money with trust money is commingling. Using trust money for anything else, even for a day, is conversion. Both can cost a license.' },
       {
         say: 'Once a month you prove the account is right. It is called a three-way reconciliation. Three numbers must agree.',
         board: {
@@ -700,7 +700,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Reconcile the deposit account',
-          prompt: 'Deposits held: 30 households at $1,000 and 8 at $1,500. The bank statement shows $42,350, but a refund check for $350 has been written and not yet cashed. What is the adjusted bank balance, and does it match the ledgers? Give the adjusted balance.',
+          prompt: 'Deposits held now: 30 households at $1,000 and 8 at $1,500. A $350 refund check is already posted to the ledgers and the book but not yet cashed. The bank statement shows $42,350. What is the adjusted bank balance, and does it match the ledgers? Give the adjusted balance.',
           answer: 42000,
           tolerance: 1,
           unit: 'dollars',

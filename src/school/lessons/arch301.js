@@ -81,7 +81,7 @@ export const LESSONS = [
             'Zones 1 (hot) to 8 (very cold). A moist, B dry, C marine.',
             'Heating degree days: HDD = 65 − average daily temp',
             'Cooling degree days: CDD = average temp − 65',
-            'Only count days that are below or above 65°F',
+            'Average = (high + low) ÷ 2. A day on the wrong side counts 0.',
             'A day averaging 40°F is 25 HDD',
           ],
         },
@@ -219,7 +219,7 @@ export const LESSONS = [
             'Declination: +23.5° on Jun 21, −23.5° on Dec 21',
             'It is 0° near Mar 20 and Sep 22',
             'At 40°N: summer 73.5°, spring and fall 50°, winter 26.5°',
-            'At noon the sun is due south. Flip it south of the equator.',
+            'At noon the sun is due south (north of the tropics)',
           ],
         },
       },
@@ -230,7 +230,7 @@ export const LESSONS = [
           lines: [
             'Circles: altitude. The center is straight overhead.',
             'Spokes: compass direction, or azimuth',
-            'Each curve is one date. The top curve is June.',
+            'Each curve is one date. June rides highest, near the center.',
             'Dots on the curves are hours of the day',
             'A short, low curve is a winter day',
           ],
@@ -267,7 +267,7 @@ export const LESSONS = [
             '2 ft overhang at the top of the window, at 40°N',
             'Winter noon (26.5°): 2 × 0.5 = 1 ft of shade',
             'Summer noon (73.5°): 2 × 3.4 = 6.8 ft of shade',
-            'A 5 ft window: full sun in December, full shade in June',
+            'A 5 ft window: mostly sunlit in December, shaded in June',
           ],
         },
       },
@@ -332,7 +332,7 @@ export const LESSONS = [
             },
             {
               do: 'Add vertical fins to the model and run the afternoon again',
-              see: 'The fins cast shade across the glass as the lamp swings. The view out stays. Too many fins make the room dim, so spacing is a design choice.',
+              see: 'The fins shade more of the glass as the lamp swings off to the side. Sun straight on still gets through, so shutters or a screen finish the job. Too many fins dim the room.',
             },
           ],
           record: 'In your own words: why does an overhang suit a south window but not a west one?',
@@ -440,7 +440,7 @@ export const LESSONS = [
           ask: 'An attic has R-19. The owner doubles it to R-38, then later doubles that to R-76. Compared with the first step, the second saves…',
           replies: ['About the same', 'About twice as much', 'About half as much', 'Nothing at all'],
           right: 2,
-          why: 'Going to R-38 cuts the loss from 1/19 to 1/38, a saving of 1/38 of each degree-foot. Going to R-76 saves only 1/76. Diminishing returns: the first inches matter most.',
+          why: 'Loss per square foot per degree falls from 1/19 to 1/38 at R-38, a saving of 1/38. Going on to R-76 saves only 1/76 more. Diminishing returns: the first inches matter most.',
         },
       },
       {
@@ -578,7 +578,7 @@ export const LESSONS = [
     homework: {
       deed: 'Hunt drafts at home and estimate one window’s heat loss',
       how: 'On a cool or windy day, hold a lit incense stick or a strip of tissue near outlets on outside walls, window edges, the attic hatch and where the floor meets the wall. Note where the smoke leans. Pick one window, measure its area in square feet, assume R-1 for single pane or R-2 for double, and compute Q = A × ΔT ÷ R for today’s temperature difference.',
-      link: 'https://www.energy.gov/energysaver/energy-saver',
+      link: 'https://www.energy.gov/energysaver',
     },
   },
 
@@ -640,7 +640,7 @@ export const LESSONS = [
           why: 'A heat pump works against the temperature difference between outside and inside. The bigger the gap, the more work per unit of heat. Modern cold-climate units still work well in the cold.',
         },
       },
-      { say: "Cooling is the same machine run the other way. Its rating is SEER: higher is better. Cut the load first with shade, light roofs, fans and night air." },
+      { say: "Cooling is the same machine run the other way, rated by SEER (or SEER2): higher is better. Cut the load first: shade, light roofs, fans, night air." },
       {
         say: "Now air. People need fresh air for carbon dioxide, odors and moisture. A tight house won't get it from cracks, so we supply it on purpose.",
         board: {
@@ -706,7 +706,7 @@ export const LESSONS = [
               ask: 'In cooling, what does the cold coil take out of the air besides heat?',
               replies: ['Oxygen', 'Moisture: water condenses on it and drips to the pan', 'Carbon dioxide'],
               right: 1,
-              why: 'Air touching a surface colder than its dew point loses water. That is why an air conditioner drips and why an oversized unit, which shuts off too soon, removes little moisture.',
+              why: 'Air cooled below its dew point cannot hold all its water, so it condenses on the coil. That is why an air conditioner drips, and why an oversized unit that shuts off too soon dries the air poorly.',
             },
             {
               do: 'Feel the supply air and read its thermometer',
@@ -751,7 +751,7 @@ export const LESSONS = [
     recap: [
       'Reduce the load first, then size the equipment. An oversized air conditioner shuts off too soon and leaves the air damp.',
       'A heat pump moves heat: COP 2 to 4 means two to four units of heat per unit of electricity, while resistance heat is COP 1. 1 kWh equals 3,412 BTU.',
-      'Tight homes need fresh air by fan: 0.03 × floor area + 7.5 × (bedrooms + 1) cfm. LEDs give about seven times the light per watt of old bulbs.',
+      'Tight homes need fresh air by fan: 0.03 × floor area + 7.5 × (bedrooms + 1) cfm. LEDs give five to seven times the light per watt of old bulbs.',
     ],
     words: [
       { term: 'COP', means: 'coefficient of performance: heat delivered per unit of energy used' },
@@ -765,7 +765,7 @@ export const LESSONS = [
     homework: {
       deed: 'Audit the lights and fans in one room',
       how: 'In one room, count every light and write the lumens and watts printed on each bulb or its box. Compute total watts, and the kWh a year if they run 3 hours a day. Find the bathroom fan’s cfm printed on its grille or sticker. Compute the ventilation your home needs with 0.03 × floor area + 7.5 × (bedrooms + 1) and compare.',
-      link: 'https://www.energy.gov/energysaver/lighting-choices-save-you-money',
+      link: 'https://www.energy.gov/energysaver',
     },
   },
 ];

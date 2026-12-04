@@ -108,7 +108,7 @@ export const LESSONS = [
           title: 'Kind of question → best study',
           lines: [
             'Therapy or prevention: does X work? → randomized trial',
-            'Diagnosis or screening: does the test work? → test study',
+            'Diagnosis or screening: does the test work? → accuracy study',
             'Prognosis: what will happen to them? → cohort study',
             'Harm or cause: does X hurt? → cohort or case-control',
             'Meaning: what is it like? → qualitative study',
@@ -251,7 +251,7 @@ export const LESSONS = [
       { say: 'Cochrane is a good first stop, because someone has already searched, rated and pooled the trials for you.' },
       { say: 'Now build the search from your PICO. One box for each idea, and inside each box, every word someone might use for it.' },
       {
-        say: 'There are three connecting words, and they work like sets in a Venn diagram.',
+        say: 'Three connecting words, called Boolean operators, work like sets in a Venn diagram.',
         board: {
           title: 'Search tools',
           lines: [
@@ -259,7 +259,7 @@ export const LESSONS = [
             'AND narrows: falls AND rounding  (both ideas must appear)',
             'NOT removes: use with care; it can drop good articles',
             '“ ”  keeps a phrase together: “bed alarm”',
-            '*  fills endings: fall* finds fall, falls, falling',
+            '*  truncation: fall* finds fall, falls, falling',
           ],
         },
       },
@@ -416,7 +416,7 @@ export const LESSONS = [
       { term: 'MeSH', means: 'Medical Subject Headings, the set of standard topic headings in PubMed' },
       { term: 'systematic review', means: 'a study that searches for, rates and pools all the research on one question' },
       { term: 'level of evidence', means: 'a rank for the strength of a study design, from reviews of trials down to opinion' },
-      { term: 'peer review', means: 'checking of an article by experts before a journal prints it' },
+      { term: 'filter', means: 'a limit on a search, such as the last five years or humans only' },
     ],
     homework: {
       deed: 'Run one real PubMed search and rate the first three studies',
@@ -500,9 +500,10 @@ export const LESSONS = [
           why: 'A local problem showing in your own data starts the project from the bottom up. A new guideline would be a knowledge-focused trigger.',
         },
       },
+      { say: 'Everyone who will do, order, pay for or be touched by the change is a stakeholder. Get them in the room early.' },
       { say: 'Before you pilot, decide whether the change fits: is the evidence strong, can we really do it here, what does it cost, and what could go wrong?' },
       { say: 'Then the people side, where most projects fail. Kurt Lewin saw change as unfreeze, move, refreeze: people must first see why the old way has to go.' },
-      { say: 'Nurses rarely resist change. They resist being told to change with no say. Put a frontline nurse on the team, and find a champion who works the floor.' },
+      { say: 'Nurses often resist not change but being told to change with no say. Put a frontline nurse on the team, and find a champion who works the floor.' },
       {
         check: {
           ask: 'You want to try a new catheter-removal routine. Which pilot is the best first step?',
@@ -511,6 +512,7 @@ export const LESSONS = [
           why: 'A small pilot has a clear start and end, someone leading it, and numbers to judge it by. If it fails, little is lost; if it works, you have proof.',
         },
       },
+      { say: 'A pilot needs a baseline: the same measure, taken before you change anything, so you have something to compare against.' },
       {
         lab: {
           title: 'The catheter that stays “just in case”',
@@ -667,6 +669,7 @@ export const LESSONS = [
         },
       },
       { say: 'Patient-days is the number of patients on the unit each day, added up. Fifty patients for thirty days is 1,500 patient-days.' },
+      { say: 'Pick the base that matches the risk. Falls use patient-days. Catheter infections use catheter-days: the days patients had a catheter.' },
       {
         solve: {
           title: 'Falls after the change',
@@ -712,6 +715,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A real baseline should have eight to twelve points if you can get them. Carla has only six, to keep our arithmetic short.' },
       {
         lab: {
           title: 'Reading Carla’s run chart',
@@ -825,8 +829,8 @@ export const EXAM = [
     ask: 'Which of these is a foreground question?',
     replies: [
       'What are the signs of dehydration in an infant?',
-      'In older adults with delirium, does early mobilization, compared with usual care, shorten the delirium?',
-      'What does the normal heart rate range cover?',
+      'In older adults with delirium, does early mobilization, compared with usual care, shorten its length?',
+      'What is the normal resting heart rate range for a healthy adult?',
       'How does heparin work in the blood?',
     ],
     right: 1,
@@ -851,10 +855,10 @@ export const EXAM = [
     why: 'AND adds a second idea that every result must contain, and a date range trims it further. NOT and opinion articles risk throwing out the studies you need.',
   },
   {
-    ask: 'Records: A has pain and children; B has pain and adults; C has anxiety and children. How many records does `pain AND children` return?',
-    replies: ['1', '2', '3', '0'],
+    ask: 'A unit’s baseline median is 3.0 falls per 1,000 patient-days. After a change, the next seven weekly rates all fall below 3.0. What does this show?',
+    replies: ['A shift, which is unlikely to be luck', 'Nothing, because one chart can never show a change', 'Luck, because the weekly rates are not all identical', 'A balancing measure'],
     right: 0,
-    why: 'Only A has both words. B has pain but not children, and C has children but not pain.',
+    why: 'Six or more points in a row on one side of the median is a shift, which is unlikely to be chance. A balancing measure is a different thing: it watches for side effects.',
   },
   {
     ask: 'Which finding has the highest level of evidence on a common nursing scale?',

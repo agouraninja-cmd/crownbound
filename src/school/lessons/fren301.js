@@ -41,7 +41,7 @@ export const LESSONS = [
       },
       { say: 'French signs are rarely full sentences. A sign has four words and no time to explain. It follows a few patterns, and a pattern beats a dictionary.' },
       {
-        say: 'Start with orders. These are the four patterns you will meet most. Learn the shape, and a new sign will read itself.',
+        say: 'Start with orders. These are the patterns you will meet most. Learn the shape, and a new sign will read itself.',
         board: {
           title: 'Orders on signs',
           lines: [
@@ -65,7 +65,7 @@ export const LESSONS = [
           ask: 'You walk up to a shop door. A small sign on the glass says “Tirez.” What do you do?',
           replies: ['Push it open with your shoulder', 'Pull it toward you', 'Knock and wait', 'Walk around to another door'],
           right: 1,
-          why: 'Tirez is the vous command of tirer, to pull. Poussez is push. English speakers often push anyway, because tirez looks like “tear” or “tire.”',
+          why: 'Tirez is the vous command of tirer, to pull. Poussez is push. English speakers sometimes push anyway, because tirez does not look like “pull.” Learn the pair.',
         },
       },
       {
@@ -121,9 +121,10 @@ export const LESSONS = [
           ask: 'A menu says “Formule : entrée + plat ou plat + dessert, 18 €.” You want a main course and a dessert only. Is that possible?',
           replies: ['No, you must take all three', 'Yes: plat + dessert is one of the choices', 'Yes, but only at lunch', 'No, a formule is only drinks'],
           right: 1,
-          why: 'Ou means or. The formule gives you two courses from three: entrée and plat, or plat and dessert. A dessert is not a starter.',
+          why: 'Ou means or. The formule gives you two courses from three: entrée and plat, or plat and dessert. A set menu names the pairs you may take.',
         },
       },
+      { say: 'A few more menu words: sur place ou à emporter is eat here or take away, and la carte des vins is the wine list. You ask for l’addition, the check.' },
       { say: 'On a menu, à and de explain the dish. Poulet aux champignons is chicken with mushrooms. Sauce au poivre is pepper sauce. Tarte aux pommes: apple tart.' },
       {
         say: 'Meat comes with a cooking word. Learn these three, and keep one more in mind: fait maison, made in the house, so not from a packet.',
@@ -175,8 +176,8 @@ export const LESSONS = [
       },
       { speak: { text: 'Je voudrais la formule à dix-huit euros.', say: 'zhuh voo-dreh lah fohr-mewl ah deez-weet uh-roh', means: 'I would like the 18-euro set menu.' } },
       { speak: { text: 'Plat du jour, service compris.', say: 'plah dew zhoor, sehr-vees kohN-pree', means: 'Dish of the day, service included.' } },
-      { translate: { ask: 'Write in French, as a sign: No smoking.', accept: ['défense de fumer', 'interdit de fumer', 'il est interdit de fumer', 'ne pas fumer'], hint: 'Défense de …' } },
-      { translate: { ask: 'Write in French, as a sign: Closed on Sunday.', accept: ['fermé le dimanche', 'fermé dimanche', 'fermé le dimanche.'], hint: 'Fermé le …' } },
+      { translate: { ask: 'Write in French, as a sign: No smoking.', accept: ['défense de fumer', 'interdit de fumer', 'il est interdit de fumer', 'ne pas fumer', 'interdiction de fumer', 'il est défendu de fumer', 'défense de fumer ici', 'interdit de fumer ici'], hint: 'Défense de …' } },
+      { translate: { ask: 'Write in French, as a sign: Closed on Sunday.', accept: ['fermé le dimanche', 'fermé dimanche', 'fermé les dimanches', 'fermé tous les dimanches', 'fermeture le dimanche'], hint: 'Fermé le …' } },
       {
         explain: {
           ask: 'Explain how to read a sign or a menu in French when you meet words you do not know.',
@@ -219,7 +220,7 @@ export const LESSONS = [
     title: 'The news: headlines, cognates and faux amis',
     minutes: 13,
     goals: [
-      'Read a headline, which is written in the present tense with no articles',
+      'Read a headline, which is written in the present tense with few articles',
       'Guess cognates by their endings, and avoid the common faux amis',
       'Pull the five key facts and the source out of a short article',
     ],
@@ -237,13 +238,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First, headlines. They are written in a clipped style, and four habits explain almost all of it.',
+        say: 'First, headlines. They are written in a clipped style, and three habits explain most of it.',
         board: {
           title: 'How a headline is written',
           lines: [
             'The present tense, even for what happened:',
             '   Le maire démissionne. (resigns, or has resigned)',
-            'No articles: Hausse des prix · Grève des trains',
+            'Often no article to start: Hausse des prix · Grève des trains',
             'A colon adds the detail: Grève : trois lignes touchées',
           ],
         },
@@ -277,14 +278,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the danger. Faux amis look like English words and mean something else. These are the five you will meet in the news every week.',
+        say: 'Now the danger. Faux amis look like English words and mean something else. These are the ones you will meet in the news every week.',
         board: {
           title: 'Faux amis: they lie',
           lines: [
             'actuellement = currently (NOT actually)',
             'assister à = to attend (NOT to assist)',
             'la librairie = bookstore · la bibliothèque = library',
-            'le journal = newspaper · la lecture = reading',
+            'le journal = newspaper · la lecture = reading (not a lecture)',
             'éventuellement = possibly (NOT eventually)',
           ],
         },
@@ -354,7 +355,7 @@ export const LESSONS = [
           after: 'Titre, source, faux amis: you read a real news page. Reporters write the same way every day, so it gets easier fast.',
         },
       },
-      { translate: { ask: 'Write in French: I am currently reading the newspaper.', accept: ['je lis actuellement le journal', 'actuellement, je lis le journal', 'actuellement je lis le journal', 'en ce moment, je lis le journal', 'en ce moment je lis le journal', 'je suis en train de lire le journal'], hint: 'Actuellement, je … le journal' } },
+      { translate: { ask: 'Write in French: I am currently reading the newspaper.', accept: ['je lis actuellement le journal', 'actuellement, je lis le journal', 'actuellement je lis le journal', 'en ce moment, je lis le journal', 'en ce moment je lis le journal', 'je suis en train de lire le journal', 'je lis le journal en ce moment', 'je lis le journal actuellement'], hint: 'Actuellement, je … le journal' } },
       { translate: { ask: 'Write in French: the library (a place to borrow books).', accept: ['la bibliothèque', 'une bibliothèque', 'bibliothèque'], hint: 'la biblio…' } },
       {
         listen: {
@@ -367,7 +368,7 @@ export const LESSONS = [
       },
       { say: 'Blessé means hurt, from blesser. A news report often says how many are blessés. Learn that word, and you can follow most accident reports.' },
       { phrase: { text: 'Le journal est à la librairie.', say: 'luh zhoor-nahl eh tah lah lee-bray-ree', means: 'The newspaper is at the bookstore.' } },
-      { speak: { text: 'Selon la police, personne n’est blessé.', say: 'suh-lohN lah poh-lees, pehr-suhn neh bleh-say', means: 'According to the police, no one is hurt.' } },
+      { speak: { text: 'Selon la police, personne n’est blessé.', say: 'suh-lohN lah poh-lees, pehr-sohn neh bleh-say', means: 'According to the police, no one is hurt.' } },
       {
         note: {
           prompt: 'Write three faux amis you will remember, each with the English word it fools you into and the true meaning.',
@@ -378,7 +379,7 @@ export const LESSONS = [
       { say: 'Next lesson: the language of texts, ads and the formal letter. A text and a letter are in the same language, but they are miles apart.' },
     ],
     recap: [
-      'Headlines use the present tense, drop articles and use a colon for detail: Le maire démissionne. The article itself uses the passé composé.',
+      'Headlines: the present tense, often no opening article, a colon for detail. Le maire démissionne. The article itself uses the passé composé.',
       'Cognates follow endings: -tion, -té = -ty, -ique = -ic, -ment = -ly, and ê or ô often stands for a lost s: forêt, forest.',
       'Faux amis: actuellement is currently, assister à is to attend, une librairie is a bookstore, éventuellement is possibly.',
       'An article answers who, what, where, when and how much, and selon names the source.',
@@ -463,7 +464,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A T2 has two main rooms: a living room and a bedroom. A studio or T1 has one. Charges comprises: the building’s running costs are in the rent.' },
+      { say: 'A T2 has two main rooms: a living room and a bedroom. A studio or T1 has one. Charges comprises (cc): the building’s costs are in the rent.' },
       { say: 'Sans ascenseur means no elevator, so climb the stairs. Libre is available from that date. In job ads, CDD is a fixed-term job, CDI a permanent one.' },
       {
         check: {
@@ -527,7 +528,7 @@ export const LESSONS = [
           after: 'You moved from a text to a letter and kept the tone right. The same eye reads both.',
         },
       },
-      { translate: { ask: 'Write in French: I would like to visit the studio.', accept: ['je souhaiterais visiter le studio', 'je voudrais visiter le studio', 'j’aimerais visiter le studio', 'je souhaite visiter le studio', 'je voudrais visiter le studio'], hint: 'Je souhaiterais … le studio' } },
+      { translate: { ask: 'Write in French: I would like to visit the studio.', accept: ['je souhaiterais visiter le studio', 'je voudrais visiter le studio', 'j’aimerais visiter le studio', 'je souhaite visiter le studio', 'je voudrais bien visiter le studio'], hint: 'Je souhaiterais … le studio' } },
       { translate: { ask: 'Write in French the opening of a formal letter to someone whose name you do not know.', accept: ['madame, monsieur', 'madame monsieur', 'madame, monsieur,'], hint: 'Madame, …' } },
       {
         listen: {
@@ -625,7 +626,7 @@ export const LESSONS = [
             '-ir, -re: il finit · il vendit · ils finirent',
             'Irregular: il fut, eut, fit, dit, vit, prit',
             'il vint · ils vinrent · il put · il voulut',
-            'Look at the end: -a  -èrent  -it  -irent  -ut  -urent  -int',
+            'Endings: -a  -èrent  -it  -irent  -ut  -urent  -int  -inrent',
           ],
         },
       },
@@ -639,6 +640,7 @@ export const LESSONS = [
         },
       },
       { say: 'One trap: il vit can be he saw (voir) or he lives (vivre). Context decides: il vit un chat is he saw a cat; il vit à Lyon is he lives in Lyon.' },
+      { say: 'Same trap with -ir verbs: il finit can be he finished or he finishes. Context, and the verbs around it, decide.' },
       { say: 'You will see these forms a lot in the third person. Say them aloud once, to hear them, even though you will not use them in speech.' },
       { phrase: { text: 'Il prit sa lampe.', say: 'eel pree sah lahNp', means: 'He took his lamp.' } },
       { phrase: { text: 'Elle sourit et dit bonjour.', say: 'ehl soo-ree ay dee bohN-zhoor', means: 'She smiled and said hello.' } },
@@ -674,13 +676,13 @@ export const LESSONS = [
           at: 1,
           intro: 'Come to the bookstall. Monsieur Lucien has an old storybook open on his box. Take a look at the first page and spot the passé simple.',
           steps: [
-            { do: 'Open the book', see: 'The old pages smell of dust. Monsieur Lucien reads a line: « Il était une fois un roi qui eut trois fils. Les fils firent un long voyage. » He taps the page: « Cherchez les verbes. »' },
+            { do: 'Open the book', see: 'The old pages smell of dust. Monsieur Lucien reads a line: « Il était une fois un roi qui avait trois fils. Un jour, le roi eut une idée. Les fils firent un long voyage. » He taps the page: « Cherchez les verbes. »' },
             {
               do: 'Find the passé simple',
-              ask: '« Il était une fois un roi qui eut trois fils. » Which verb is the passé simple?',
-              replies: ['était', 'eut', 'roi'],
+              ask: '« Il était une fois un roi qui avait trois fils. Un jour, le roi eut une idée. » Which verb is the passé simple?',
+              replies: ['était', 'eut', 'avait'],
               right: 1,
-              why: 'Eut is the passé simple of avoir: he had, and the event is one moment. Était is the imparfait, and the scene-setting « Il était une fois » is the usual way to start a tale.',
+              why: 'Eut is the passé simple of avoir: he had an idea, a single moment. Était and avait are the imparfait: the scene-setting of « Il était une fois », the usual way to start a tale.',
             },
             {
               do: 'Name the infinitive',
@@ -726,9 +728,9 @@ export const LESSONS = [
     ],
     recap: [
       'The passé simple is the past tense of books: il parla, ils finirent. In speech it becomes the passé composé: il a parlé.',
-      'Recognize it by the endings: -a, -èrent, -it, -irent, -ut, -urent, -int. Learn by sight fut, eut, fit, dit, vit, prit, vint.',
+      'Recognize it by the endings: -a, -èrent, -it, -irent, -ut, -urent, -int, -inrent. Learn by sight fut, eut, fit, dit, vit, prit, vint.',
       'In a story the imparfait paints the scene and the passé simple moves the plot with one event after another.',
-      'Il vit can mean “he saw” or “he lives”: context decides.',
+      'Some forms look like the present: il vit is “he saw” or “he lives,” il finit “he finished” or “he finishes.” Context decides.',
     ],
     words: [
       { term: 'le passé simple', means: 'the literary past tense', say: 'luh pah-say saN-pluh' },
@@ -746,7 +748,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read one page of a French story and mark every passé simple',
-      how: 'Find the first page of a short French tale or a children’s novel online, or the first chapter of a book you can read for free. Read one page. Underline every verb ending in -a, -it, -ut, -int, -èrent or -irent, and write its infinitive and its passé composé next to it. Mark the imparfait verbs in another color.',
+      how: 'Find the first page of a short French tale or a children’s novel online, or the first chapter of a book you can read for free. Read one page. Underline every verb ending in -a, -it, -ut, -int, -èrent, -irent or -urent, and write its infinitive and its passé composé next to it. Mark the imparfait verbs in another color.',
       link: 'https://fr.wikisource.org',
     },
   },
@@ -790,10 +792,10 @@ export const EXAM = [
     why: 'Tkt is t’inquiète, don’t worry. Dispo is disponible, free. Bisous is a friendly sign-off between friends and family.',
   },
   {
-    ask: 'An ad reads: « À louer : studio meublé, 600 € cc, libre le 1er juin. » What does it say?',
+    ask: 'An ad reads: « À louer : studio meublé, 600 € par mois cc, libre le 1er juin. » What does it say?',
     replies: ['A studio for sale, empty, 600 € in total', 'A studio for rent, 600 € a year, from June 1', 'A furnished studio for rent, 600 € a month with building costs, from June 1', 'A furnished house for rent, 600 € a day'],
     right: 2,
-    why: 'À louer is for rent, meublé is furnished, cc is charges comprises, building costs included, and libre le 1er juin is available June 1. The price is per month.',
+    why: 'À louer is for rent, meublé is furnished, cc is charges comprises, building costs included, and libre le 1er juin is available June 1. Par mois makes it a monthly price.',
   },
   {
     ask: 'You write to an office whose name you do not know. Which frame is right?',

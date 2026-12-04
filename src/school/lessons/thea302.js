@@ -130,7 +130,7 @@ export const LESSONS = [
             'Let them in free as extra comps',
           ],
           right: 1,
-          why: 'The occupancy limit comes from the fire code and the venue sets it. Chairs in aisles can block exits. Add a performance or keep a waitlist instead.',
+          why: 'The occupancy limit is set by the fire code, and the venue must obey it. Chairs in aisles can block exits. Add a performance or keep a waitlist instead.',
         },
       },
       {
@@ -352,7 +352,7 @@ export const LESSONS = [
             },
             {
               do: 'Plan the quick change',
-              see: 'Marcus writes: costumes adds Velcro, props moves the hat to the wings, and the cast drills the change with a stopwatch until it is down to about 20 seconds.',
+              see: 'Marcus writes: the costume shop adds Velcro, props moves the hat to the wings and finds a sturdier teacup, and the cast drills the change with a stopwatch.',
             },
           ],
           record: 'In your own words: why does the rehearsal report go to designers and not only to the director?',
@@ -421,7 +421,7 @@ export const LESSONS = [
         },
       },
       { say: 'Use several channels: posters where your audience goes, social media, email and community calendars.' },
-      { say: 'Send a press release to local papers. And remember that word of mouth beats them all.' },
+      { say: 'Send a press release to local papers. And remember that word of mouth is often the strongest promotion of all.' },
       { say: 'Start early. Many small theaters begin promoting a month or more ahead, and put tickets on sale as soon as the dates are firm.' },
       {
         say: 'Now tickets: online, at a box office, or at the door. Online sellers may add fees. General admission is any seat; reserved assigns seats.',
@@ -501,12 +501,12 @@ export const LESSONS = [
           starter: 'Come see our show! It is going to be great.',
           tests: [
             { name: 'Between 40 and 90 words', words: [40, 90] },
-            { name: 'Names the play', uses: 'Midsummer' },
-            { name: 'Gives the dates', uses: 'November\\s+14' },
-            { name: 'Names the venue', uses: 'Great Theater' },
+            { name: 'Names the play', uses: 'Midsummer', flags: 'i' },
+            { name: 'Gives the dates', uses: 'Nov(ember|\\.)?\\s+14', flags: 'i' },
+            { name: 'Names the venue', uses: 'Great\\s+Theat(er|re)', flags: 'i' },
             { name: 'States the adult price', uses: '\\$12' },
             { name: 'States the student price', uses: '\\$8' },
-            { name: 'Says where to buy tickets', uses: 'box office|online|at the door|website' },
+            { name: 'Says where to buy tickets', uses: 'box office|online|at the door|website', flags: 'i' },
           ],
           hints: [
             'Begin with the title and what kind of show it is, in one sentence.',
@@ -524,7 +524,7 @@ export const LESSONS = [
     ],
     recap: [
       'Every announcement says what, when, where, how much and how to buy.',
-      'Start promotion early and use several channels; word of mouth matters most.',
+      'Start promotion early and use several channels; word of mouth often works best.',
       'Revenue is tickets sold times price for each tier; comps fill seats but earn nothing.',
       'The house manager runs front of house and tells the stage manager when the house is ready.',
     ],
@@ -580,9 +580,10 @@ export const LESSONS = [
         },
       },
       { say: 'During the show the stage manager calls cues from the prompt book. First a warning, “Lights twelve, standby.” Then “Lights twelve, go.”' },
-      { say: 'The crew obeys in silence. Everyone can hear the stage manager over the headsets, and only the stage manager speaks cues.' },
+      { say: 'The crew keeps the headsets quiet. Everyone can hear the stage manager, and only the stage manager calls cues.' },
       { say: 'If something goes wrong, keep going when it is safe. A dropped prop or missed line can be absorbed. If anyone could be hurt, the show stops.' },
       { say: 'After each performance the stage manager writes a show report: the running time, any problems, any injuries. It becomes the record of the run.' },
+      { say: 'The show ends with the curtain call, the bows, on cues from the stage manager. Then the house lights come up and the audience leaves.' },
       { say: 'The audience is the last ingredient. A show often changes once real people laugh, gasp and go quiet, so expect it to grow.' },
       {
         check: {
@@ -619,10 +620,14 @@ export const LESSONS = [
           steps: [
             {
               do: 'Check the lamp after the show',
-              see: 'It was switched off an hour ago, but the housing is still hot. Bea says to wait until the lamp has fully cooled before touching it.',
+              see: 'The lamp was switched off a few minutes ago, but its housing is still hot. Bea unplugs it and waits until it has fully cooled before anyone touches it.',
             },
             {
-              do: 'Take the lamp\'s weight',
+              do: 'Climb with a spotter',
+              see: 'One person climbs while another holds the ladder and watches. Tools go in a pouch or on a lanyard, and the floor under the work is kept clear of people.',
+            },
+            {
+              do: 'Take the lamp off the pipe',
               ask: 'Bea says never undo the safety cable first. Why not?',
               replies: [
                 'It is the only thing holding the cord',
@@ -630,11 +635,7 @@ export const LESSONS = [
                 'The cable is needed to focus the beam',
               ],
               right: 1,
-              why: 'Lamps are heavy and the gallery is high. Hold the lamp in your hands first, then release the clamp and last of all the cable.',
-            },
-            {
-              do: 'Climb with a spotter',
-              see: 'One person climbs while another holds the ladder and watches. Tools go in a pouch or on a lanyard, and the floor under the work is kept clear of people.',
+              why: 'Lamps are heavy and the gallery is high. Hold the lamp in your hands first, then release the clamp, and take off the safety cable last.',
             },
             {
               do: 'Label and store the lamp',
@@ -807,11 +808,11 @@ export const EXAM = [
     replies: [
       'Cable off first, then clamp, then hold the lamp',
       'Remove the clamp while the lamp is still hot',
-      'Let it cool, hold the lamp, release the clamp, and take off the safety cable last',
+      'Unplug it and let it cool, hold the lamp, release the clamp, and take off the safety cable last',
       'Pull the lamp by its cord',
     ],
     right: 2,
-    why: 'Cool lamps are safe to touch. The safety cable stays on until the lamp is in your hands so it cannot fall.',
+    why: 'A hot lamp can burn you, so unplug it and let it cool. The safety cable stays on until the lamp is in your hands so it cannot fall.',
   },
   {
     ask: 'After closing, the team meets to talk through the production and agree on changes for next time. What is that meeting called?',

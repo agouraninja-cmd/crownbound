@@ -129,7 +129,7 @@ export const LESSONS = [
             'Prognostic: what should be done',
             'Motivational: why you should act, and act now',
             '“Rent is up 40%. The owner can be made to bargain.',
-            ' Join us Thursday. Your neighbors will be there.”',
+            ' Your neighbors will be there Thursday, so join us.”',
           ],
         },
       },
@@ -321,24 +321,24 @@ export const LESSONS = [
         lab: {
           title: 'Plan a bus-stop campaign',
           at: 0,
-          intro: 'Come to the demonstration table. Priyanka has laid out a case: riders want a bus stop at the clinic. Let’s plan the campaign step by step.',
+          intro: 'Come to the demonstration table. I have laid out a case: riders want a bus stop at the clinic. Let’s plan the campaign step by step.',
           steps: [
             {
               do: 'Choose the goal',
               ask: 'Which goal is best for a campaign?',
               replies: [
                 'Make the bus system better for everybody',
-                'The transit board adds a Route 9 stop at the clinic by September',
                 'Show the city that riders are angry',
+                'The transit board adds a Route 9 stop at the clinic by September',
               ],
-              right: 1,
+              right: 2,
               why: 'A good goal is specific, winnable and has a date. “Better for everybody” can never be won or lost, and “show anger” is a feeling, not a result.',
             },
             {
               do: 'Pick the target',
               ask: 'Who has the power to say yes?',
-              replies: ['The whole city', 'The transit board, which votes on stops', 'The bus drivers'],
-              right: 1,
+              replies: ['The transit board, which votes on stops', 'The whole city', 'The bus drivers'],
+              right: 0,
               why: 'A target is the person or body who can grant the demand. A vague “everyone” cannot be pressured. The board decides, so pressure goes to the board.',
             },
             {
@@ -428,9 +428,9 @@ export const LESSONS = [
       },
       { say: 'First, a warning. Asking “did it win?” is too simple. A movement can win its law and lose its purpose, or lose its law and change the culture.' },
       {
-        say: 'Sociologist William Gamson, in 1975, suggested two tests. We will add a third.',
+        say: 'Sociologist William Gamson, in 1975, suggested two tests. We will add two more of our own.',
         board: {
-          title: 'Three ways to judge success',
+          title: 'Four ways to judge success',
           lines: [
             'Acceptance: is the group treated as a real voice?',
             'New advantages: did its members actually gain?',
@@ -485,7 +485,7 @@ export const LESSONS = [
       { say: 'Case three: Prohibition. The temperance movement, with groups like the WCTU and the Anti-Saloon League, won an amendment.' },
       { say: 'The Eighteenth Amendment took effect in 1920. It was repealed by the Twenty-first Amendment in 1933. A win is not always permanent.' },
       {
-        say: 'Two cases that fell short. The Equal Rights Amendment passed Congress in 1972 but fell short of the 38 states it needed before its deadline.',
+        say: 'Two cases that fell short. The Equal Rights Amendment (ERA) passed Congress in 1972 but fell short of the 38 states it needed by its deadline.',
         board: {
           title: 'Two that fell short, or are argued',
           lines: [
@@ -497,6 +497,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The ERA also met a countermovement: STOP ERA, led by Phyllis Schlafly, organized against it. Big changes often draw organized opposition.' },
       { say: 'Occupy had energy but no leaders to negotiate and no list of demands. Defenders say it shifted the talk about inequality: a different kind of result.' },
       {
         check: {
@@ -511,7 +512,7 @@ export const LESSONS = [
           why: 'No single reason explains it, but a movement with no concrete ask and no negotiating leaders gives the target nothing to say yes to. Suffrage had both.',
         },
       },
-      { note: { prompt: 'Pick one movement from today. Which of the three tests of success (acceptance, new advantages, lasting change) is it passing, and which not?', example: 'A tenants’ union: accepted by the city, still no rent cap.' } },
+      { note: { prompt: 'Pick one movement from today. Which of the four tests (acceptance, new advantages, lasting change, side effects) does it pass, and which not?', example: 'A tenants’ union: accepted by the city, still no rent cap.' } },
       { pause: PAUSE },
       {
         code: {
@@ -597,9 +598,9 @@ export const LESSONS = [
       { say: 'Example one: the Arab Spring. In December 2010 a Tunisian street vendor, Mohamed Bouazizi, set himself on fire. Video spread, and protests grew.' },
       { say: 'Tunisia’s president left in January 2011. In Egypt, huge crowds filled Tahrir Square from January 25, and President Mubarak resigned on February 11.' },
       { say: 'Then the Egyptian government cut off the internet for several days. The crowds were still there. The tool was not the movement.' },
-      { say: 'Within a few years, most of these countries were back under strongmen or sunk in war. Fast success did not mean lasting change.' },
+      { say: 'Within a few years, Egypt had a new strongman, and Syria, Libya and Yemen were at war. Fast success did not mean lasting change.' },
       {
-        say: 'Sociologist Zeynep Tufekci, in Twitter and Tear Gas, explained why. A crowd can form quickly, but the slow work of organizing may never be done.',
+        say: 'Sociologist Zeynep Tufekci, in Twitter and Tear Gas, studied networked protest. A crowd can form fast, but the slow organizing work may never be done.',
         board: {
           title: 'Speed versus capacity (Tufekci)',
           lines: [
@@ -630,21 +631,21 @@ export const LESSONS = [
         lab: {
           title: 'The life of a hashtag',
           at: 0,
-          intro: 'Come to the demonstration table. Priyanka has charted a hashtag for a local campaign. Let’s read the chart like organizers.',
+          intro: 'Come to the demonstration table. I have charted a hashtag for a local campaign. Let’s read the chart like organizers.',
           steps: [
             {
               do: 'Watch the first two days',
-              see: 'Posts climb from 2,000 on day one to 400,000 on day two, driven by one video. Hundreds of people say they will come to a rally.',
+              see: 'Posts climb from 2,000 on day one to 400,000 on day two, driven by one video. Thousands of people say they will come to a rally.',
             },
             {
               do: 'Check day five',
               ask: 'By day five, posts are down to 30,000. What does the drop most likely mean?',
               replies: [
                 'The campaign failed',
-                'Online attention fades quickly, so what was built during the spike matters most',
                 'The platform banned the hashtag',
+                'Online attention fades quickly, so what was built during the spike matters most',
               ],
-              right: 1,
+              right: 2,
               why: 'Attention usually spikes and decays fast, whatever the cause. A drop alone proves nothing about failure. What matters is what the organizers turned the spike into.',
             },
             {
@@ -655,11 +656,11 @@ export const LESSONS = [
               do: 'Open the sign-up sheet',
               ask: 'A week later, which is most valuable to the organizers?',
               replies: [
+                'A list of 300 people who gave phone numbers and agreed to a meeting',
                 'The total number of posts',
-                'A list of 900 people who gave phone numbers and agreed to a meeting',
                 'The number of followers they gained',
               ],
-              right: 1,
+              right: 0,
               why: 'Posts and followers are cheap signals. A list of people who gave contact details and agreed to meet is capacity: the start of ties, commitment and a plan.',
             },
           ],
@@ -719,7 +720,7 @@ export const LESSONS = [
           tests: [
             { name: 'Names a campaign or movement', uses: 'hashtag|Me Too|Black Lives Matter|Arab Spring|Fridays', flags: 'i' },
             { name: 'Names what social media made easier (speed, reach, cost)', uses: 'fast|quick|speed|reach|cheap|easy|easier|spread', flags: 'i' },
-            { name: 'Names a limit or weakness', uses: 'limit|weak|fade|slacktiv|surveil|misinformation|shut|fragile|but|however', flags: 'i' },
+            { name: 'Names a limit or weakness', uses: 'limit|weak|fade|slacktiv|surveil|misinformation|shut|fragile|fleeting|cheap signal', flags: 'i' },
             { name: 'Mentions offline organizing, meetings, ties or commitment', uses: 'offline|in person|in-person|meeting|organiz|ties|commitment|capacity', flags: 'i' },
             { name: '4 to 7 sentences', sentences: [4, 7] },
             { name: '50 to 150 words', words: [50, 150] },
@@ -778,26 +779,26 @@ export const EXAM = [
     why: 'The crosswalk is a public good: everyone gets it whether or not they helped. The neighbor who did nothing but benefits is the free rider.',
   },
   {
-    ask: 'Priya’s whole dorm floor is going to a campus protest and she is asked directly. Which factor most likely moves her to go?',
+    ask: 'Two weeks after a viral campaign, which is the best sign it built capacity and not just attention?',
     replies: [
-      'Social ties: people she knows are going and asked her',
-      'A newspaper editorial',
-      'A change in the weather',
-      'Reading the law',
+      'A weekly meeting of volunteers who keep a contact list and split up the work',
+      'A record number of followers on the campaign’s account',
+      'A video that was shared a million times',
+      'A hashtag that trended in several countries',
     ],
     right: 0,
-    why: 'Being asked by friends who are going is one of the strongest predictors of joining, as McAdam found with the Freedom Summer volunteers.',
+    why: 'Capacity is trust, leaders and a plan, built by organizing. Followers, shares and trending are cheap signals of attention that can vanish quickly.',
   },
   {
-    ask: 'A flyer says, “Rents are up 40%, the owner can be made to bargain, come Thursday.” Which part is the prognostic frame?',
+    ask: 'A flyer says, “Rents are up 40%. The owner can be made to bargain. Your neighbors will be there Thursday, so come.” Which part is the prognostic frame?',
     replies: [
       '“Rents are up 40%”',
-      '“Come Thursday”',
+      '“Your neighbors will be there Thursday, so come”',
       '“The owner can be made to bargain”',
       'The flyer’s color',
     ],
     right: 2,
-    why: 'A prognostic frame says what can be done. “Rents are up” is the diagnosis, and “come Thursday” is the call to act, which is motivational.',
+    why: 'A prognostic frame says what can be done. “Rents are up” is the diagnosis, and the line about neighbors gives a reason to act now, which is motivational.',
   },
   {
     ask: 'A group has many angry supporters but no skilled organizers, meeting place or money. What does resource mobilization theory predict?',
@@ -822,15 +823,15 @@ export const EXAM = [
     why: 'Orderly conduct shows worthiness, matching signs show unity, 30,000 is numbers, and giving up a work day shows commitment.',
   },
   {
-    ask: 'Which goal makes the best start for a campaign?',
+    ask: 'Researchers compared many campaigns against governments, and the nonviolent ones won more often. What explanation did Chenoweth and Stephan give?',
     replies: [
-      'Make the world fairer',
-      'Show how angry everyone is',
-      'Raise awareness forever',
-      'The city council funds a crosswalk at Maple and 5th by next June',
+      'Peaceful crowds are never met with force, so nothing can stop them',
+      'Nonviolent campaigns are always faster and cheaper to run',
+      'Violent groups never find any supporters among ordinary people',
+      'Lower-risk tactics drew bigger, more varied crowds, so more pressure on those in power',
     ],
     right: 3,
-    why: 'A good goal is specific, has a body that can say yes and a date, so you can tell if you won. The others cannot be won or lost.',
+    why: 'Their main explanation is participation: easy, low-risk actions let many kinds of people join. It is a pattern, not a guarantee, and force can still be used against peaceful crowds.',
   },
   {
     ask: 'The Montgomery bus boycott lasted 381 days and ended after the Supreme Court’s ruling. Which pairing best explains how it won?',
@@ -844,7 +845,7 @@ export const EXAM = [
     why: 'Economic pressure, a legal route and strong local organization worked together. That mix of lever, opening and resources is what the theory predicts.',
   },
   {
-    ask: 'A law won by a movement is repealed thirteen years later, as with the Eighteenth Amendment. What does this show about judging success?',
+    ask: 'A law won by a movement is repealed after thirteen years in force, as with the Eighteenth Amendment. What does this show about judging success?',
     replies: [
       'Movements never succeed',
       'Repeal proves the movement was never real',
@@ -855,7 +856,7 @@ export const EXAM = [
     why: 'Prohibition took effect in 1920 and was repealed in 1933. Passing a law and keeping it are different tests, which is why success has several dimensions.',
   },
   {
-    ask: 'A hashtag gets 400,000 posts in two days, but a week later the campaign has no member list and no meetings. What does Tufekci’s idea of speed versus capacity say?',
+    ask: 'A hashtag gets 250,000 posts in a weekend, but a week later the campaign has no member list and no meetings. What does Tufekci’s idea of speed versus capacity say?',
     replies: [
       'The campaign has great capacity',
       'It is fast but may lack the capacity to bargain, adapt and last',

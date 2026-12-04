@@ -70,16 +70,16 @@ export const LESSONS = [
       { say: "Then ask the site three questions: how much sun, how much foot traffic, and how much work will the owner really do? The third matters most." },
       {
         lab: {
-          title: 'Four turf plugs on the table',
+          title: 'Turf samples on the table',
           at: 0,
-          intro: "Come to the demonstration table. Marisol set out four turf plugs with their cards face down. Let's work out who each one is.",
+          intro: "Come to the demonstration table. Marisol set out two turf plugs and a tray, cards face down. Let's work out who each one is.",
           steps: [
             { do: 'Look at the coarse, clumping plug', see: 'Wide, upright blades grow in a tight clump with no runners. Pulled apart, its roots are far longer than any other plug here. This is tall fescue, a deep-rooted bunch grass.' },
             { do: 'Pull the second plug apart', see: 'Pale underground stems, rhizomes, run sideways and knit the plug together. The blade tips are shaped like the prow of a canoe. This is Kentucky bluegrass.' },
             { do: 'Compare the bare patch in each plug', ask: 'A dog wore a bare patch in each plug. Which will fill in without reseeding?', replies: ['The tall fescue clump', 'The bluegrass, spreading by rhizomes', 'Neither; all turf needs reseeding'], right: 1, why: 'Rhizomes creep sideways and fill gaps. A bunch grass mostly stays where it is, so it needs overseeding to patch a bare spot.' },
             { do: 'Look at the tray of bermudagrass under the cool lamp', ask: 'It has turned straw-tan in this cold room. What is happening?', replies: ['It is dormant and will green again when warm', 'It is dead and needs replacing', 'It has a fungal disease'], right: 0, why: 'Warm-season grass goes dormant when it is cold. The crowns are alive, and the plant greens up again when the soil warms.' },
           ],
-          record: 'In your own words: which of these four would you plant on a sunny, heavily used field in your own town, and why?',
+          record: 'In your own words: which of these three would you plant on a sunny, heavily used field in your own town, and why?',
           after: 'Plugs like these are how you tell grasses apart when the seed packet is long gone. Keep looking at the blades.',
         },
       },
@@ -135,7 +135,7 @@ export const LESSONS = [
         },
       },
       { say: "Feed cool-season grass mostly in the fall and warm-season grass in late spring and summer. A soil test shows what the lawn truly lacks." },
-      { say: "Thick turf is the best weed control. Crabgrass preventer goes on in spring, before the soil reaches about 55°F: it stops seeds, not plants." },
+      { say: "Thick turf is the best weed control. Crabgrass preventer goes on just before the soil warms to about 55°F in spring. It stops seeds, not plants." },
       {
         note: {
           prompt: 'Describe a lawn you know: its grass, its sun and who uses it. What would you change in how it is cared for?',
@@ -304,7 +304,6 @@ export const LESSONS = [
           title: 'Ground cover for a bed',
           prompt: 'A bed is 12 ft by 10 ft. You will plant ground cover spaced 18 inches on center in a square grid. How many plants? Round up to a whole plant.',
           answer: 54,
-          accept: ['53.3', '53.33'],
           hints: [
             'Bed area: 12 × 10 = 120 sq ft. Change 18 inches into feet before you multiply.',
             '18 inches is 1.5 ft, so each plant takes 1.5 × 1.5 = 2.25 sq ft.',
@@ -393,7 +392,7 @@ export const LESSONS = [
       },
       { say: "Plant in fall or early spring, when the weather is cool and the tree has time to root before heat." },
       { say: "Water deeply, about weekly the first season, and check the soil with a finger rather than a calendar." },
-      { say: "Mulch is a doughnut, not a volcano. Two to three inches of wood chips out to the drip line, pulled back a hand's width from the trunk." },
+      { say: "Mulch is a doughnut, not a volcano. Spread 2 to 3 inches out to the drip line, under the branch tips, and pull it a hand's width from the trunk." },
       { say: "Piled against bark, it holds moisture and invites rot and pests." },
       {
         lab: {

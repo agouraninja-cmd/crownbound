@@ -40,7 +40,7 @@ export const LESSONS = [
           title: 'Install and check (Ubuntu / Debian)',
           lines: [
             'sudo apt install postgresql',
-            'sudo systemctl status postgresql',
+            'sudo systemctl status postgresql   (Ubuntu: pg_lsclusters too)',
             'sudo -u postgres psql        (the admin account)',
             'Default port: 5432',
             'Find your version: SELECT version();',
@@ -50,7 +50,7 @@ export const LESSONS = [
       { say: 'You met systemctl in IT 201: status says if it is running. In psql, backslash shortcuts help: \\l lists databases, \\dt tables, \\du roles, \\q quits.' },
       {
         check: {
-          ask: 'An app cannot reach the database. systemctl status postgresql says "inactive (dead)". What is the first thing to try?',
+          ask: 'An app cannot reach the database, and the database service shows as stopped. What is the first thing to try?',
           replies: [
             'Reinstall the operating system',
             'Start the service, then read its log for why it stopped',
@@ -67,8 +67,8 @@ export const LESSONS = [
           intro: "Come over to the slate-racks. Dev's practice server runs PostgreSQL. Let's make sure it is healthy and take a first look inside.",
           steps: [
             {
-              do: 'Run systemctl status postgresql',
-              see: 'The line "Active: active (running)" is green. It shows when the service started and the process IDs. The database server is up.',
+              do: 'Run systemctl status and pg_lsclusters',
+              see: 'The service shows active, and pg_lsclusters lists "16 main 5432 online". (On Ubuntu the service is a wrapper and may read "active (exited)".) The server is up.',
             },
             {
               do: 'Connect with sudo -u postgres psql',
@@ -101,7 +101,7 @@ export const LESSONS = [
           lines: [
             'postgresql.conf  → how the server runs',
             "  listen_addresses = 'localhost'   (default)",
-            '  max_connections = 100   shared_buffers = memory',
+            '  max_connections = 100   shared_buffers = (memory size)',
             'pg_hba.conf  → who may connect, from where, how',
             '  host  shop  app  10.0.5.0/24  scram-sha-256',
           ],
@@ -219,18 +219,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Three layers: connect to the database, see the schema, read the tables. Miss any one and she gets "permission denied", even with the others.',
+        say: 'Three layers: connect to the database, see the schema, read the tables. PUBLIC holds the first two by default; once tightened, grant each by name.',
         board: {
           title: 'Three layers of access',
           lines: [
             'CONNECT on the database: may she come in?',
             'USAGE on the schema: may she see the shelf?',
             'SELECT on the table: may she read the book?',
-            'All three are needed. Missing one: permission denied',
+            'All three must hold. Missing one: permission denied',
           ],
         },
       },
-      { say: 'One catch: GRANT ON ALL TABLES covers today\'s tables only. Add ALTER DEFAULT PRIVILEGES, or a table made later will be invisible.' },
+      { say: 'One catch: GRANT ON ALL TABLES covers today\'s tables only. ALTER DEFAULT PRIVILEGES sets the rule for tables a role creates later.' },
       {
         check: {
           ask: 'Ana is in the reporting group. A developer adds a new table next week. Ana says she cannot read it. Most likely cause?',
@@ -335,7 +335,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a read-only role and prove it works',
-      how: 'In your practice PostgreSQL database, create a table with a few rows (make one column pretend-secret, like a salary). Create a NOLOGIN group called readers and grant it SELECT on only the non-secret columns. Create a login role that joins readers. Connect as it with psql -U yourrole -d practice and confirm that SELECT of the allowed columns works and that SELECT of the secret column, an INSERT and a DROP TABLE are each refused. Write down the exact error messages.',
+      how: 'In your practice PostgreSQL database, create a table with a few rows (make one column pretend-secret, like a salary). Create a NOLOGIN group called readers and grant it SELECT on only the non-secret columns. Create a login role that joins readers. Connect as it with psql -h localhost -U yourrole -d practice and confirm that SELECT of the allowed columns works and that SELECT of the secret column, an INSERT and a DROP TABLE are each refused. Write down the exact error messages.',
       link: 'https://www.postgresql.org/docs/current/user-manag.html',
     },
   },
@@ -397,17 +397,17 @@ export const LESSONS = [
         board: {
           title: 'RPO and RTO',
           lines: [
-            'RPO = time between your last good backup and the crash',
-            'RTO = time from crash until the service is back',
-            'Nightly dump at 2 AM → RPO up to 24 hours',
-            'Plan for the answer the business actually needs',
+            'RPO = most data you can afford to lose, measured in time',
+            'RTO = longest the service can stay down',
+            'Nightly dump at 2 AM → worst case, you lose 24 hours',
+            'The plan must meet the RPO and RTO the business sets',
           ],
         },
       },
       {
         solve: {
           title: 'How much would we lose?',
-          prompt: 'A nightly dump finishes at 2:00 AM. The disk fails at 4:30 PM the same day. With only the dump to restore from, how many hours of data are lost?',
+          prompt: 'A nightly dump is taken at 2:00 AM. The disk fails at 4:30 PM the same day. With only the dump to restore from, how many hours of data are lost?',
           answer: 14.5,
           unit: 'hours',
           hints: [
@@ -425,9 +425,9 @@ export const LESSONS = [
           lines: [
             '1. Base backup: pg_basebackup (a copy of the data files)',
             '2. Archive WAL: archive_mode = on, archive_command = …',
-            '3. Restore the base backup',
+            '3. Restore the base backup; set restore_command for WAL',
             '4. recovery_target_time = \'2026-03-04 14:29:00\'',
-            '5. Create recovery.signal, start: it replays to that time',
+            '5. Create recovery.signal and start: it replays to that time',
           ],
         },
       },
@@ -435,14 +435,14 @@ export const LESSONS = [
       { say: 'That is the answer to the disaster where someone drops the wrong table at 2:30. Restore the photo, play the film to 2:29, and the table is back.' },
       {
         check: {
-          ask: 'Someone dropped an important table at 2:30 PM. Last night\'s dump and the archived WAL both exist. What is the best recovery?',
+          ask: 'Someone dropped an important table at 2:30 PM. Last night\'s base backup and the archived WAL both exist. What is the best recovery?',
           replies: [
-            'Restore last night\'s dump and accept the lost day',
+            'Restore last night\'s base backup alone and accept the lost day',
             'Restore a base backup and replay WAL to 2:29 PM',
             'Recreate the table by hand from memory',
           ],
           right: 1,
-          why: 'Point-in-time recovery replays changes up to just before the mistake, so you lose almost nothing. The dump alone would lose everything since 2 AM.',
+          why: 'Point-in-time recovery replays changes up to just before the mistake, so you lose almost nothing. The base backup alone loses everything since last night.',
         },
       },
       {
@@ -557,7 +557,7 @@ export const LESSONS = [
         board: {
           title: 'Reading EXPLAIN ANALYZE',
           lines: [
-            'Seq Scan on orders  (cost=0.00..18334.00 rows=1 …)',
+'Seq Scan on orders  (cost=0.00..20834.00 rows=20 …)',
             '  Filter: (customer_id = 4821)',
             'Execution Time: 118.2 ms',
             'Look for: Seq Scan on a big table with a tight filter',
@@ -585,22 +585,22 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run EXPLAIN ANALYZE on the slow query',
-              see: 'The plan says Seq Scan on orders, Filter: customer_id = 4821, Rows Removed by Filter: 999,980, Execution Time: 118 ms. It read a million rows to keep twenty.',
+              see: 'The plan says Seq Scan on orders, Filter: customer_id = 4821, Rows Removed by Filter: 999980, Execution Time: 118 ms. It read a million rows to keep twenty.',
             },
             {
               do: 'Create an index on customer_id',
-              see: 'CREATE INDEX idx_orders_customer ON orders (customer_id); runs for a few seconds, and the table stays readable. The index now exists.',
+              see: 'CREATE INDEX idx_orders_customer ON orders (customer_id); runs for a few seconds; reads continue while writes wait. The index now exists.',
             },
             {
               do: 'Run EXPLAIN ANALYZE again',
               ask: 'What should the plan now say?',
               replies: [
-                'Index Scan using idx_orders_customer, with a far smaller time',
+                'It uses idx_orders_customer (Index or Bitmap scan), in far less time',
                 'Seq Scan again; indexes only help after a restart',
                 'An error because the index is new',
               ],
               right: 0,
-              why: 'The planner sees the index and uses it. It jumps to the matching rows instead of reading all of them. The time drops from over a hundred milliseconds to a fraction of one.',
+              why: 'The planner sees the index and jumps to the matching rows. It may print Index Scan or Bitmap Index Scan; both use it. The time falls from 118 ms to about a millisecond.',
             },
             {
               do: 'Check a query the index cannot help',
@@ -654,7 +654,7 @@ export const LESSONS = [
             'WHERE name LIKE \'%da\'',
           ],
           right: 2,
-          why: 'A B-tree is sorted from the first letter, so it can find values that start with something. A leading wildcard means any start, so it must scan everything.',
+          why: 'A B-tree is sorted from the first letter, so it serves values that start with something (some locales need text_pattern_ops). A leading wildcard has no start: a full scan.',
         },
       },
       {
@@ -783,7 +783,7 @@ export const EXAM = [
     replies: [
       'WHERE email = \'a@x.com\'',
       'WHERE lower(email) = \'a@x.com\'',
-      'WHERE email LIKE \'a@%\'',
+      'WHERE email IN (\'a@x.com\', \'b@x.com\')',
       'ORDER BY email',
     ],
     right: 1,

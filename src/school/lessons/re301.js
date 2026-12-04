@@ -27,7 +27,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'I once saw a buyer pay for a building as if every tenant paid gross. They were all net, and he had the wrong income by a third.' },
+      { say: 'I once saw a buyer pay for a building as if every tenant paid gross. They were all net, and his income figure was badly wrong.' },
       { say: 'An investment property is a bundle of leases. Before you value it, you have to know what each lease actually promises the owner.' },
       {
         say: 'The big question in any lease: who pays the building’s operating costs? Taxes, insurance, repairs and so on. Three families answer it differently.',
@@ -668,7 +668,7 @@ export const LESSONS = [
             'Multiply each year’s cash by its factor: 20,000 × 0.9091, 20,000 × 0.8264, 250,000 × 0.7513.',
             'About 18,182 + 16,528 + 187,825 = 222,535. Then subtract the $200,000 paid today.',
           ],
-          solution: '20,000 × 0.9091 = 18,182. 20,000 × 0.8264 = 16,528. 250,000 × 0.7513 = 187,825. Sum 222,535. NPV = 222,535 − 200,000 ≈ $22,540.',
+          solution: '20,000 × 0.9091 = 18,182. 20,000 × 0.8264 = 16,528. 250,000 × 0.7513 = 187,825. Sum 222,535. NPV = 222,535 − 200,000 = $22,535 (unrounded factors give $22,540).',
           after: 'Positive, so it beats 10%. A spreadsheet does this in one line with an NPV or IRR function.',
         },
       },

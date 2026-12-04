@@ -25,7 +25,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'As an engineer you are rewarded for what you build. As a manager you are rewarded for what your team builds. That is a different job, not a promotion.' },
+      { say: 'As an engineer you are rewarded for what you build. As a manager you are rewarded for what your team builds. That is a different job.' },
       { say: 'The common trap: the best engineer becomes manager, then keeps doing the best engineering. The team waits, and the manager burns out.' },
       {
         say: 'What does a manager do all day? Copy this list. None of it feels like engineering, and all of it is the work.',
@@ -44,8 +44,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A new manager spends most of her week fixing bugs herself, because she is faster than her team. What is the likely result?',
-          replies: ['The team grows quickly', 'The team stays dependent on her, and management work goes undone', 'The company saves money', 'Nothing changes'],
-          right: 1,
+          replies: ['The team grows quickly', 'The company saves money', 'Nothing changes', 'The team stays dependent on her, and management work goes undone'],
+          right: 3,
           why: 'She helps today and hurts tomorrow. The team does not learn, the real jobs of direction and coaching are skipped, and she becomes the bottleneck.',
         },
       },
@@ -99,8 +99,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A new hire is doing a risky production change for the first time. Which level of delegation fits best?',
-          replies: ['Decide and tell me afterward', 'Recommend a plan, and I will decide before anything runs', 'No guidance at all', 'Do exactly what I did, step by step, forever'],
-          right: 1,
+          replies: ['Recommend a plan, and I will decide before anything runs', 'Decide and tell me afterward', 'No guidance at all', 'Do exactly what I did, step by step, forever'],
+          right: 0,
           why: 'The risk is high and the experience is low, so keep the decision with you for now. As trust grows, move toward "decide, then tell me".',
         },
       },
@@ -132,7 +132,7 @@ export const LESSONS = [
           after: 'Three and a half hours. That is a big chunk of a week, and still among the best-spent.',
         },
       },
-      { say: 'Notice the math. Past about eight or ten direct reports, one-on-ones alone eat the week. That is one reason teams stay a manageable size.' },
+      { say: 'Notice the math. At ten reports it is five hours a week, before the rest of the job. That is one reason teams stay a manageable size.' },
       { pause: 'Questions? If you have been a lead, a captain or a group project coordinator, tell me what felt hardest to hand off.' },
       {
         note: {
@@ -184,7 +184,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Psychologist Bruce Tuckman described stages teams often pass through. They are not a law, but they are a useful map. Copy them.',
+        say: 'Psychologist Bruce Tuckman mapped stages teams often pass through. A map, not a law. He later added a fifth, adjourning, at the end. Copy the four.',
         board: {
           title: 'Tuckman\'s stages',
           lines: [
@@ -199,13 +199,13 @@ export const LESSONS = [
       {
         check: {
           ask: 'Two engineers on a new team argue sharply about the design process. Which stage does this look like, and what is the best response?',
-          replies: ['Forming; ignore it', 'Storming; bring it out, agree on how the team will decide', 'Performing; praise it', 'Adjourning; end the project'],
-          right: 1,
+          replies: ['Forming; ignore it', 'Performing; praise it', 'Storming; bring it out, agree on how the team will decide', 'Adjourning; end the project'],
+          right: 2,
           why: 'Friction over how to work is classic storming. Name the issue, let both be heard, and agree on a decision rule. Ignoring it lets it harden.',
         },
       },
       { say: 'Trust has a specific ingredient: psychological safety, a term from Amy Edmondson of Harvard. People believe they will not be punished for speaking up.' },
-      { say: 'Google studied its own teams and found safety the most important factor. People who admit mistakes early let others fix them early.' },
+      { say: 'Google studied its own teams, in Project Aristotle, and ranked safety first of five factors. Admitting mistakes early lets others fix them early.' },
       { say: 'A leader builds safety by example. Say "I was wrong about that." Thank the person who brings bad news. Never shoot the messenger.' },
       {
         lab: {
@@ -295,11 +295,13 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which is the best piece of feedback for a teammate who often misses deadlines?',
-          replies: ['You are unreliable.', 'On the last two releases, your part arrived a day late, so the tests ran over the weekend.', 'You clearly do not care about this team.', 'Try harder next time.'],
-          right: 1,
+          replies: ['You are unreliable.', 'You clearly do not care about this team.', 'Try harder next time.', 'On the last two releases, your part arrived a day late, so the tests ran over the weekend.'],
+          right: 3,
           why: 'It names the situation and behavior and the impact, and judges no motive. "Unreliable" and "do not care" are labels that put people on defense.',
         },
       },
+      { say: 'Feedback looks back. Goals look ahead. A clear goal says what, by when, and how you will both know it is done.' },
+      { say: '"Get better at design" is a wish. "Lead the power-module design review by March, with two peers saying they could follow it" is a goal.' },
       { pause: 'Questions? Feedback is the hardest part for most new leads, so try a sentence out loud if you like.' },
       {
         note: {
@@ -311,7 +313,7 @@ export const LESSONS = [
     recap: [
       'Teams often move through forming, storming, norming and performing; storming is normal, and a leader keeps the debate on the work.',
       'Psychological safety lets people speak up; a good meeting has a purpose, a decision, and actions with owners and dates.',
-      'With n people there are n(n − 1) ÷ 2 links, so teams stay small; give feedback as situation, behavior, impact.',
+      'With n people there are n(n − 1) ÷ 2 links; give feedback as situation, behavior, impact, and set goals with a what, a date and a measure.',
     ],
     words: [
       { term: 'psychological safety', means: 'the shared belief that you can speak up or admit a mistake without being punished' },
@@ -320,6 +322,7 @@ export const LESSONS = [
       { term: 'action item', means: 'a task from a meeting with a named owner and a due date' },
       { term: 'feedback', means: 'specific information about someone\'s work or behavior and its effect' },
       { term: 'SBI', means: 'situation, behavior, impact: a pattern for giving clear feedback' },
+      { term: 'goal', means: 'what someone will achieve, by when, and how you will both know it is done' },
     ],
     homework: {
       deed: 'Run one 20-minute meeting with an agenda and written actions',
@@ -368,8 +371,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'The hardware lead says, "I need the full 12 weeks for testing." What question best finds her interest?',
-          replies: ['Why are you so slow?', 'What would the extra time let you do that a shorter test would not?', 'Can I have 8 weeks?', 'Who told you 12?'],
-          right: 1,
+          replies: ['Why are you so slow?', 'Can I have 8 weeks?', 'What would the extra time let you do that a shorter test would not?', 'Who told you 12?'],
+          right: 2,
           why: 'It asks for the reason behind the number. She may need one specific test that can be run in parallel or by a vendor, which opens options a flat "no" never would.',
         },
       },
@@ -377,7 +380,7 @@ export const LESSONS = [
         lab: {
           title: 'The schedule-or-scope negotiation',
           at: 0,
-          intro: 'Come to the demonstration table. Bea and the sound engineer\'s team are in a standoff. Bea wants it done in 8 weeks; the test lead wants 12.',
+          intro: 'Come to the demonstration table. Bea and the test lead are in a standoff. Bea wants the product done in 8 weeks; the lead wants 12.',
           steps: [
             {
               do: 'Hear the positions',
@@ -385,7 +388,7 @@ export const LESSONS = [
             },
             {
               do: 'Ask about interests',
-              see: 'Asked why, the customer wants a demo at a trade show in 8 weeks, not a finished product. The test lead needs the safety tests done before shipping, not before a demo.',
+              see: 'Asked why, Bea finds the customer wants a demo at a trade show in 8 weeks, not a finished product. The test lead needs safety tests done before shipping, not before a demo.',
             },
             {
               do: 'Find the deal',
@@ -401,8 +404,8 @@ export const LESSONS = [
             {
               do: 'Think about leverage',
               ask: 'What happens to your power if you do not know your fallback option?',
-              replies: ['It rises, because you can bluff', 'It falls: you cannot tell a good offer from a bad one', 'Nothing changes'],
-              right: 1,
+              replies: ['It falls: you cannot tell a good offer from a bad one', 'It rises, because you can bluff', 'Nothing changes'],
+              right: 0,
               why: 'Your BATNA is your walk-away line. Without it you may accept less than you could get elsewhere, or refuse a deal better than your alternative.',
             },
           ],
@@ -457,8 +460,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A teammate wants a typo fixed in a comment; you think the code is fine. A launch is tomorrow. Which style fits best?',
-          replies: ['Competing, until you win', 'Accommodating: fix the typo and move on', 'Avoiding by deleting the comment', 'Collaborating in a long meeting'],
-          right: 1,
+          replies: ['Accommodating: fix the typo and move on', 'Competing, until you win', 'Avoiding by deleting the comment', 'Collaborating in a long meeting'],
+          right: 0,
           why: 'The issue is small and time matters. Giving way costs a minute and keeps goodwill. Save collaboration for problems that are big enough to deserve the time.',
         },
       },
@@ -531,8 +534,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A team lists 14 projects and says "all are top priority." What is the real issue?',
-          replies: ['The list is too short', 'No choices have been made, so nothing is actually a priority', 'The team is too small to list so many', 'They need a longer meeting'],
-          right: 1,
+          replies: ['The list is too short', 'The team is too small to list so many', 'They need a longer meeting', 'No choices have been made, so nothing is actually a priority'],
+          right: 3,
           why: 'If everything is first, nothing is. Prioritizing means ranking, and ranking means some good ideas wait or die.',
         },
       },
@@ -621,8 +624,8 @@ export const LESSONS = [
             {
               do: 'Explain the columns',
               ask: 'Why use Now, Next and Later instead of exact dates for everything?',
-              replies: ['Because dates are illegal', 'Because the further out the work, the less certain it is, so a promise would mislead', 'Because the team dislikes calendars'],
-              right: 1,
+              replies: ['Because dates are illegal', 'Because the team dislikes calendars', 'Because the further out the work, the less certain it is, so a promise would mislead'],
+              right: 2,
               why: 'A near item has a firm plan; a far item is a direction. Showing that honestly keeps customers and managers from taking a guess as a promise.',
             },
           ],

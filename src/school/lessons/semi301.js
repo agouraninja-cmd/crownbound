@@ -54,14 +54,15 @@ export const LESSONS = [
         board: {
           title: 'Three regimes (p-type body)',
           lines: [
-            'Vg < 0: accumulation. Holes pile up at the surface',
-            '0 < Vg < VT: depletion. Holes pushed away, ions exposed',
+            'Below flat band (Vg near 0): accumulation. Holes pile up',
+            'Flat band to VT: depletion. Holes pushed away, ions exposed',
             'Vg > VT: inversion. Electrons collect: an n-type channel',
             'The channel is made by the field, not by doping',
             'VT, the threshold voltage, is where inversion begins',
           ],
         },
       },
+      { say: 'Flat band is the gate voltage where the silicon’s energy bands lie level at the surface. For now, think of it as about zero volts.' },
       { say: 'Look at inversion. The p-type surface has turned n-type. A thin sheet of electrons now joins the two n regions that will be source and drain.' },
       { say: 'Where do those electrons come from? In a MOSFET, from the source. In a plain capacitor, heat generates them slowly, which matters in a moment.' },
       { say: 'How much gate voltage inverts the surface? When the bands have bent by twice the Fermi potential, the surface is as n-type as the body is p-type.' },
@@ -116,7 +117,7 @@ export const LESSONS = [
             },
             {
               do: 'Sweep slowly up through 0 V',
-              ask: 'As the gate rises past zero, holes are pushed away and a depletion layer grows. What does the capacitance do?',
+              ask: 'As the gate rises past flat band, near 0 V here, holes are pushed away and a depletion layer grows. What does the capacitance do?',
               replies: [
                 'It rises',
                 'It falls: the depletion layer adds a second, series capacitor',
@@ -155,9 +156,9 @@ export const LESSONS = [
           unit: 'fF/µm²',
           hints: [
             'εox = 3.9 × 8.854 × 10⁻¹⁴ = 3.45 × 10⁻¹³ F/cm. Convert tox to cm: 2 nm = 2 × 10⁻⁷ cm.',
-            'Cox = 3.45 × 10⁻¹³ ÷ 2 × 10⁻⁷ = 1.73 × 10⁻⁶ F/cm², which is 1.73 µF/cm². Convert to fF/µm².',
+            'Cox = 3.45 × 10⁻¹³ ÷ (2 × 10⁻⁷) = 1.73 × 10⁻⁶ F/cm², which is 1.73 µF/cm². Convert to fF/µm².',
           ],
-          solution: 'εox = 3.9 × 8.854 × 10⁻¹⁴ = 3.45 × 10⁻¹³ F/cm. Cox = εox ÷ tox = 3.45 × 10⁻¹³ ÷ 2 × 10⁻⁷ = 1.73 × 10⁻⁶ F/cm² = 1.73 µF/cm² = 17.3 fF/µm².',
+          solution: 'εox = 3.9 × 8.854 × 10⁻¹⁴ = 3.45 × 10⁻¹³ F/cm. Cox = εox ÷ tox = 3.45 × 10⁻¹³ ÷ (2 × 10⁻⁷) = 1.73 × 10⁻⁶ F/cm² = 1.73 µF/cm² = 17.3 fF/µm².',
           after: 'Thinner than the 5 nm example, so about 2.5 times the capacitance.',
         },
       },
@@ -329,6 +330,13 @@ export const LESSONS = [
               why: '√ID is 6.3, 12.6 and 19.0 (×10⁻³ √A): equal steps of 6.3 per 0.2 V. Extended back to zero it reaches Vgs = 0.5 V. That intercept is VT.',
             },
             {
+              do: 'Read the slope of the curve',
+              ask: 'ID rises from 160 µA at Vgs = 0.9 V to 360 µA at 1.1 V. About what is the transconductance gm?',
+              replies: ['1.0 mS', '0.2 mS', '1.8 mS'],
+              right: 0,
+              why: 'gm = ΔID ÷ ΔVgs = 200 µA ÷ 0.2 V = 1.0 mS. It matches gm = 2 ID ÷ Vov = 2 × 250 µA ÷ 0.5 V at Vgs = 1.0 V.',
+            },
+            {
               do: 'Extend the pattern',
               ask: 'Following the same square law, what current flows at Vgs = 1.3 V?',
               replies: ['520 µA', '640 µA', '800 µA'],
@@ -475,7 +483,7 @@ export const LESSONS = [
             'ΔVT / S = 120 ÷ 80 = 1.5 decades. Now compute 10^1.5.',
           ],
           solution: 'ΔVT ÷ S = 120 mV ÷ 80 mV/dec = 1.5 decades. The off current rises by 10^1.5 = 31.6 times.',
-          after: 'Thirty-two times the leakage, from a tenth of a volt. This is the wall that stopped voltage scaling.',
+          after: 'Thirty-two times the leakage, from 0.12 volt. This is the wall that stopped voltage scaling.',
         },
       },
       { say: 'Now the short channel. When L is small, the source and drain depletion regions reach into the channel and share the gate’s job: charge sharing.' },
@@ -531,7 +539,7 @@ export const LESSONS = [
               ask: 'The short device has ID = 600 µA at Vgs = 1 V and 6 nA at Vgs = 0. What is Ion/Ioff?',
               replies: ['10³', '10⁷', '10⁵ (100,000)'],
               right: 2,
-              why: '600 µA ÷ 6 nA = 600 × 10⁻⁶ ÷ 6 × 10⁻⁹ = 10⁵. Digital logic usually wants a ratio of at least this.',
+              why: '600 µA ÷ 6 nA = 600 × 10⁻⁶ ÷ 6 × 10⁻⁹ = 10⁵. High-performance logic usually wants a ratio near this or better.',
             },
           ],
           record: 'In your own words: which two effects make a short transistor harder to turn off?',
@@ -586,7 +594,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why did lowering the threshold voltage to make transistors faster make chips leak more?',
           look: ['threshold', 'subthreshold', 'off', 'exponential', 'decade'],
-          model: 'Below threshold the current falls only about a decade per 70 to 100 mV. Lowering VT by 100 mV moves the whole curve, so the off current at zero gate voltage rises about tenfold. Fast transistors need low VT, so they leak more.',
+          model: 'Below threshold the current falls only about a decade per 70 to 100 mV. Lowering VT by 100 mV moves the whole curve, so the off current at zero gate voltage rises roughly ten to thirty times. Fast transistors need low VT, so they leak more.',
         },
       },
       { pause: PAUSE },
@@ -650,7 +658,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Chenming Hu’s group at Berkeley invented it around 2000. Intel brought it to volume production at 22 nm, in 2011 and 2012, and all followed.' },
+      { say: 'Chenming Hu’s group at Berkeley named the FinFET around 2000. Intel put it into volume production at 22 nm, announced in 2011 and shipping in 2012.' },
       { say: 'Fins have a quirk. You cannot make a transistor one and a half fins wide. Width comes in whole fins, so for more drive you add fins.' },
       {
         solve: {
@@ -693,7 +701,7 @@ export const LESSONS = [
         lab: {
           title: 'Three transistors in 3D',
           at: 0,
-          intro: 'Come to the demonstration table. Mireille has three large models of a transistor, planar, fin and nanosheet, with the gate lifted off.',
+          intro: 'Come to the demonstration table. I have three large models of a transistor, planar, fin and nanosheet, with the gate lifted off.',
           steps: [
             {
               do: 'Look at the planar model',
@@ -736,7 +744,7 @@ export const LESSONS = [
             'Poisson: ∇·(ε ∇φ) = −q (p − n + ND − NA)',
             'Electrons: Jn = q n µn E + q Dn ∇n',
             'Holes: Jp = q p µp E − q Dp ∇p',
-            'Continuity: carriers in − out = generation − recombination',
+            'Continuity: change = (in − out) + generation − recombination',
             'Sweep the gate voltage: I-V curves, fields, charge',
           ],
         },

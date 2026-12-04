@@ -158,7 +158,7 @@ export const LESSONS = [
           tests: [
             { name: 'One or two sentences', sentences: [1, 2] },
             { name: 'Between 15 and 60 words', words: [15, 60] },
-            { name: 'Says who it is for', uses: 'for ', flags: 'i' },
+            { name: 'Says who it is for', uses: '\\bfor\\b', flags: 'i' },
             { name: 'Gives a reason with "because"', uses: 'because', flags: 'i' },
             { name: 'No empty claims', lacks: 'leading provider|premium|world-class|best in class|innovative solutions|quality service|excellence', flags: 'i' },
           ],
@@ -621,7 +621,7 @@ export const LESSONS = [
           ask: 'A campaign needs 40 sales. 2% of visitors buy. How many visitors does it need?',
           replies: ['800', '4,000', '20,000', '2,000'],
           right: 3,
-          why: 'Visitors = sales ÷ conversion rate = 40 ÷ 0.02 = 2,000. If you got 800, you multiplied by 0.02 instead of dividing.',
+          why: 'Visitors = sales ÷ conversion rate = 40 ÷ 0.02 = 2,000. Each visitor has a 2% chance, so it takes 50 visitors per sale. Multiplying 40 by 0.02 gives 0.8, which cannot be right.',
         },
       },
       { say: 'The message is one single thing you want the audience to remember. If you list five things, they will remember none.' },
@@ -706,7 +706,7 @@ export const LESSONS = [
                 'A second photograph',
               ],
               right: 0,
-              why: 'CAN-SPAM requires a clear way to opt out and a valid postal address. It also protects your list: people who cannot leave tend to click spam.',
+              why: 'CAN-SPAM requires a clear way to opt out and a valid postal address. It also protects your list: people who cannot leave tend to mark you as spam.',
             },
           ],
           record: 'In your own words: which item on a launch checklist would hurt you most if you skipped it?',
@@ -770,7 +770,7 @@ export const EXAM = [
     why: 'A customer can check two days and a refund. The others are generic words any rival could print, so they fail the Specific and Different tests.',
   },
   {
-    ask: 'A promise says "the freshest bread in the world," but the bakery sells day-old loaves. Which test does it fail?',
+    ask: 'A promise says "the freshest bread in the world," but the bakery sells day-old loaves. Which test does it fail most directly?',
     replies: [
       'Different',
       'Valued',
@@ -783,7 +783,7 @@ export const EXAM = [
   {
     ask: 'A new phone maker offers a screen, a battery and a camera, as every rival does. Which of these is a point of difference?',
     replies: [
-      'A battery that gives a full day',
+      'A battery that lasts a full day, like the rivals’',
       'Having a screen',
       'A seven-year repair guarantee no rival offers',
       'Having a camera'

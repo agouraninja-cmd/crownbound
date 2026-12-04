@@ -61,7 +61,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The Web Soil Survey, from USDA’s soil conservation agency, shows each patch of ground: soil type, slope, drainage and how well it suits crops.' },
+      { say: 'The Web Soil Survey, from USDA’s conservation agency (NRCS), shows each patch of ground: soil type, slope, drainage and what it suits.' },
       { say: 'Records give numbers. Walking gives meaning. A yield average can’t tell you the low corner floods every spring. You see that standing in it.' },
       { say: 'And talk to the family. Goals and limits are data too. How many hours can they work? What debt is too much? What do they refuse to change?' },
       {
@@ -98,7 +98,7 @@ export const LESSONS = [
             },
             {
               do: 'Mark what you do not know',
-              see: 'You put three notes on the map: “Is there tile in Field C?”, “Soil test dates?”, “Calving month?” Leilani says: “That list is as important as the facts. Now you know what to ask.”',
+              see: 'You put three notes on the map: “Is there drain tile (buried pipe) in Field C?”, “Soil test dates?”, “Calving month?” Leilani says: “That list is as important as the facts. Now you know what to ask.”',
             },
           ],
           record: 'In your own words: one thing the map tells you, and one thing it can’t.',
@@ -234,12 +234,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'T is the tolerable soil loss: roughly how much soil a field can lose and still renew itself. Most soils have a T of 3 to 5 tons an acre a year.' },
+      { say: 'T is the tolerable soil loss: the most a field can lose and still keep producing. Most soils: 3 to 5 tons an acre a year. Say Field B’s is 5.' },
       { say: 'No-till drops Field B to 7.2. Better, but still above T. We need another factor. Contour farming, a support practice, cuts P to about 0.5–0.6.' },
       {
         solve: {
           title: 'Soil loss with two practices',
-          prompt: 'Field B: R 150, K 0.30, LS 1.6. Plan: no-till (C = 0.10) plus contour farming (P = 0.5 for practice). What is the estimated soil loss in tons per acre per year? (Practice numbers.)',
+          prompt: 'Field B: R 150, K 0.30, LS 1.6. Plan: no-till (C = 0.10) plus contour farming (P = 0.5 for practice). What is the estimated soil loss in tons per acre per year? (Practice numbers; Field B’s T is 5.)',
           answer: 3.6,
           tolerance: 0.05,
           unit: 'tons/acre/year',
@@ -302,7 +302,7 @@ export const LESSONS = [
           why: 'Soybean roots host bacteria that fix nitrogen from the air. Part of it remains for the next crop. That is why a rotation saves fertilizer.',
         },
       },
-      { say: 'Match crops to fields. Wet clay in Field C may need tile drainage first. Steep ground may suit sod better than row crops.' },
+      { say: 'Match crops to fields. Wet clay in Field C may need tile drains, buried pipes, first. Steep ground may suit sod better than row crops.' },
       {
         say: 'Animals. Thirty cows on 60 acres of pasture works out to two acres a cow in the grazing season. In winter they eat stored hay, and you must plan it.',
         board: {
@@ -511,7 +511,7 @@ export const LESSONS = [
             },
             {
               do: 'Tip out the best jar',
-              see: 'Prices hold, the rye helps the soybeans and a neighbor rents the farm’s buffer strip for hay. The jar overflows. “It can happen. But plan for the middle and survive the bottom.”',
+              see: 'Prices hold, the rye holds down weeds and the cows graze it in spring. The jar overflows. “It can happen. But plan for the middle and survive the bottom.”',
             },
           ],
           record: 'In your own words: why look at the bad case before you act?',
@@ -625,15 +625,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Which comes first?',
-          prompt: 'Action A: cost $2,000, gain $800 a year. Action B: cost $9,000, gain $4,500 a year. Action C: cost $6,000, gain $1,200 a year. Which has the shortest payback? Type the letter.',
-          answer: 'B',
-          accept: ['b', 'Action B'],
+          prompt: 'Action A: cost $2,400, gain $600 a year. Action B: cost $12,000, gain $4,000 a year. Action C: cost $5,000, gain $2,000 a year. Which has the shortest payback? Type the letter.',
+          answer: 'C',
+          accept: ['c', 'Action C'],
           hints: [
             'Payback is cost divided by yearly gain, for each.',
-            'A is 2.5 years, B is 2, C is 5.',
+            'A is 4 years, B is 3, C is 2.5.',
             'The smallest number of years wins.',
           ],
-          solution: 'A: 2,000 ÷ 800 = 2.5 years. B: 9,000 ÷ 4,500 = 2 years. C: 6,000 ÷ 1,200 = 5 years. B has the shortest payback.',
+          solution: 'A: 2,400 ÷ 600 = 4 years. B: 12,000 ÷ 4,000 = 3 years. C: 5,000 ÷ 2,000 = 2.5 years. C has the shortest payback, though A is the cheapest.',
         },
       },
       {
@@ -653,7 +653,7 @@ export const LESSONS = [
             {
               do: 'Open with your recommendation',
               ask: 'Which opening is best?',
-              replies: ['“Start on Field B: no-till and rye, about $918 a year, piloted on 30 acres.”', '“Bell Creek has many fields and a long history.”', '“I looked at many things.”'],
+              replies: ['“Start on Field B: no-till and rye, about $10 an acre, piloted on 30 acres.”', '“Bell Creek has many fields and a long history.”', '“I looked at many things.”'],
               right: 0,
               why: 'It says what to do, where, what it costs and how to start safely, in one breath.',
             },
@@ -697,7 +697,7 @@ export const LESSONS = [
         code: {
           title: 'Write the summary for Bell Creek',
           kind: 'write',
-          prompt: 'Write 4 to 6 sentences for the panel: the main problem (Field B’s erosion, 21.6 tons an acre a year), your first step, the yearly cost (about $918), and the main risk and safeguard.',
+          prompt: 'Write 4 to 6 sentences for the panel: the main problem (Field B’s erosion, 21.6 tons an acre a year), your first step, the yearly cost (about $918 for all of Field B), and the main risk and safeguard.',
           starter: 'Bell Creek Farm should do better.',
           tests: [
             { name: 'Four to six sentences', sentences: [4, 6] },
@@ -709,10 +709,10 @@ export const LESSONS = [
           ],
           hints: [
             'Open with the problem and its number: Field B loses 21.6 tons an acre a year under conventional tillage.',
-            'Then say what to do first, and what it costs: about $918 a year after cost-share.',
+            'Then say what to do first, and what it costs: about $918 a year for all of Field B, after cost-share.',
             'End with the main risk (a low corn price) and the safeguard (a pilot and a reserve).',
           ],
-          solution: 'Bell Creek Farm’s biggest problem is soil loss on Field B, which erodes at an estimated 21.6 tons an acre a year under conventional tillage. We recommend starting there with no-till and a rye cover crop, adding contour strips to bring the loss near 3.6 tons. The change costs about $918 a year after cost-share, mostly for seed and a small yield drag. The main risk is a low corn price, so we would pilot it on 30 acres first and keep a cash reserve. If the pilot works, we would expand to all of Field B the next year.',
+          solution: 'Bell Creek Farm’s biggest problem is soil loss on Field B, which erodes at an estimated 21.6 tons an acre a year under conventional tillage. We recommend starting there with no-till and a rye cover crop, adding contour farming to bring the loss near 3.6 tons. The change costs about $918 a year on all of Field B after cost-share, mostly for seed and a small yield drag. The main risk is a low corn price, so we would pilot it on 30 acres first and keep a cash reserve. If the pilot works, we would expand to all of Field B the next year.',
           review: 'The problem with a number, a clear first recommendation, the honest yearly cost, the main risk with a safeguard, and a short paragraph a busy panel could act on.',
           after: 'If you gave that paragraph to a farm family, they could decide. That’s the goal.',
         },

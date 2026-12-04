@@ -312,7 +312,7 @@ export const LESSONS = [
       {
         say: 'Two rules for any drug. Follow the label for dose and route. And respect the withdrawal time: days after treatment when milk or meat cannot be sold.',
       },
-      { say: 'In the U.S., since 2023, antibiotics for animals need a vet’s prescription. Record the animal, drug, dose, date and withdrawal time every time.' },
+      { say: 'In the U.S., since 2023, medically important antibiotics need a vet’s prescription. Record animal, drug, dose, date and withdrawal time each time.' },
       {
         solve: {
           title: 'Dose by weight',
@@ -484,23 +484,23 @@ export const LESSONS = [
       {
         solve: {
           title: 'How many got sick?',
-          prompt: 'A pen holds 120 calves. Over two weeks 18 get sick with pneumonia and 3 of those die. What is the morbidity, as a percent of the pen?',
-          answer: 15,
+          prompt: 'A pen holds 120 calves. Over two weeks 24 get sick with pneumonia and 3 of those die. What is the morbidity, as a percent of the pen?',
+          answer: 20,
           unit: '%',
           hints: [
             'Morbidity counts the sick calves, out of all 120 in the pen.',
-            '18 ÷ 120 = 0.15. Turn that into a percent.',
+            '24 ÷ 120 = 0.20. Turn that into a percent.',
           ],
-          solution: 'Morbidity = sick ÷ all at risk × 100 = 18 ÷ 120 × 100 = 15%. (Mortality was 3 ÷ 120 = 2.5%, and case fatality 3 ÷ 18, about 17%.)',
+          solution: 'Morbidity = sick ÷ all at risk × 100 = 24 ÷ 120 × 100 = 20%. (Mortality was 3 ÷ 120 = 2.5%, and case fatality 3 ÷ 24, about 12.5%.)',
           after: 'Three numbers, three different stories: how common, how deadly overall, and how deadly once sick.',
         },
       },
       {
         check: {
-          ask: 'In that pen, 3 of the 18 sick calves died. Which number tells you how deadly the disease was among calves that got sick?',
-          replies: ['Morbidity, 15%', 'Mortality, 2.5%', 'Case fatality, about 17%', 'The pen size, 120'],
+          ask: 'In that pen, 3 of the 24 sick calves died. Which number tells you how deadly the disease was among calves that got sick?',
+          replies: ['Morbidity, 20%', 'Mortality, 2.5%', 'Case fatality, 12.5%', 'The pen size, 120'],
           right: 2,
-          why: 'Case fatality divides deaths by the sick animals, not by the whole pen: 3 ÷ 18, about 17%. Mortality uses everyone at risk, so it is smaller.',
+          why: 'Case fatality divides deaths by the sick animals, not by the whole pen: 3 ÷ 24 = 12.5%. Mortality uses everyone at risk, so it is smaller.',
         },
       },
       {
@@ -575,7 +575,7 @@ export const LESSONS = [
       },
       { say: 'Animal welfare is how an animal is coping with the conditions it lives in. Good welfare means health, comfort, safety and being able to act normally.' },
       {
-        say: 'In 1979 a British farm animal welfare council set out five freedoms. They are still the plain starting point for farms, vets and the law.',
+        say: 'In 1979 a British farm animal welfare council set out five freedoms. They are still the plain starting point for farms, vets and many welfare rules.',
         board: {
           title: 'The Five Freedoms',
           lines: [
@@ -797,10 +797,10 @@ export const EXAM = [
     why: 'Each treatment lets the toughest worms survive, and they breed. Treating only the animals that need it slows resistance.',
   },
   {
-    ask: 'A calf pen has 80 calves. 12 get scours and 2 die. What is the morbidity?',
-    replies: ['2.5%', '15%', '17%', '83%'],
+    ask: 'A calf pen has 80 calves. 8 get scours and 2 die. What is the morbidity?',
+    replies: ['2.5%', '10%', '25%', '90%'],
     right: 1,
-    why: 'Morbidity is sick ÷ all at risk: 12 ÷ 80 = 15%. Mortality here is 2 ÷ 80 = 2.5%, and case fatality is 2 ÷ 12, about 17%.',
+    why: 'Morbidity is sick ÷ all at risk: 8 ÷ 80 = 10%. Mortality here is 2 ÷ 80 = 2.5%, and case fatality is 2 ÷ 8 = 25%.',
   },
   {
     ask: 'A farm wants to keep disease out. Which step addresses the biggest risk door?',
@@ -811,7 +811,7 @@ export const EXAM = [
   {
     ask: 'Why do you scrub a pen before using disinfectant on it?',
     replies: [
-      'Disinfectants only work on clean, wet surfaces',
+      'Scrubbing alone kills every germ, so disinfectant is optional',
       'Scrubbing makes the pen dry faster',
       'The label requires a brush',
       'Disinfectants do not work through manure and dirt',

@@ -179,7 +179,7 @@ export const LESSONS = [
             },
             {
               do: 'Set your fulcrum',
-              see: 'You rest your ring finger on a lower premolar near the work. Your hand feels steady, and your pressure is light. A slip would land on your own finger, not his gum.',
+              see: 'You rest your ring finger on an upper premolar near the work. Your hand feels steady, and your pressure is light. A slip would land on your own finger, not his gum.',
             },
             {
               do: 'Check your posture',
@@ -249,7 +249,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'There are two basic jobs. Which one the patient needs depends on the gums you charted last class.',
+        say: 'There are two basic jobs. Which one the patient needs depends on what the gum chart shows.',
         board: {
           title: 'Two jobs',
           lines: [
@@ -528,7 +528,7 @@ export const LESSONS = [
           title: 'ASA physical status',
           lines: [
             'I: healthy',
-            'II: mild disease, well controlled (diet-controlled diabetes)',
+            'II: mild disease, well controlled (blood pressure, diabetes)',
             'III: severe disease that limits activity, or poorly controlled',
             'IV: severe disease that is a constant threat to life',
             'The dentist decides; you help gather the facts',
@@ -658,7 +658,7 @@ export const LESSONS = [
             },
             {
               do: 'Count his pulse',
-              see: 'You use your fingertips on his wrist and count 36 beats in 30 seconds. Doubled, that is 72 a minute, steady and regular. You chart it.',
+              see: 'You use your fingertips on his wrist and count 34 beats in 30 seconds. Doubled, that is 68 a minute, steady and regular. You chart it.',
             },
           ],
           after: 'Three minutes, and now you know the person in front of you.',

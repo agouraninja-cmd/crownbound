@@ -46,7 +46,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That second use matters most to us. If it was not written down, then in a courtroom it was not done. So the record has to be complete and on time.' },
+      { say: 'The second use brings the most pressure. If it was not written down, then in a courtroom it was not done. So a record must be complete and on time.' },
       {
         say: 'Here are the parts you will meet in almost every hospital chart. Learn who writes each one.',
         board: {
@@ -228,7 +228,7 @@ export const LESSONS = [
       },
       { say: 'Take this phrase: “Type 2 diabetes, on metformin, A1c checked today.” It is stated, current, treated and monitored. Codable.' },
       { say: 'Now: “No fever, no cough.” Those are negatives. The provider is saying the patient does not have them. You do not code them.' },
-      { say: 'And: “History of appendectomy.” That is a past event. It is not a current disease and it is not a current procedure.' },
+      { say: 'And: “History of appendectomy.” A past event, not a current disease. At most it earns a history code, never a code for a disease the patient has now.' },
       {
         check: {
           ask: 'A note says: “Hypertension, stable on lisinopril. No chest pain. Lab shows potassium 5.8.” What is clearly codable?',
@@ -354,7 +354,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Mark a sample note: codable or not, line by line',
-      how: 'Write this note on paper: “62-year-old man seen for knee pain. History of gout. Takes allopurinol. No fever. Possible torn meniscus, MRI ordered. Father had diabetes.” For each phrase, write codable or not codable and why. Treat it as an outpatient visit. Check yourself: knee pain is codable, “possible torn meniscus” is not.',
+      how: 'Write this note on paper: “62-year-old man seen for knee pain. Hypertension, on lisinopril. No fever. Possible torn meniscus, MRI ordered. Father had diabetes.” For each phrase, write codable or not codable and why. Treat it as an outpatient visit. Check yourself: knee pain and hypertension are codable, “possible torn meniscus” is not.',
     },
   },
 
@@ -473,7 +473,7 @@ export const LESSONS = [
           title: 'Combination and multiple codes',
           lines: [
             'E11.22  Type 2 diabetes with diabetic chronic kidney disease',
-            '+ N18.-  stage of the kidney disease (fifth character)',
+            '+ N18.-  the stage of the kidney disease (N18.1 to N18.6)',
             'Use the combination code when it exists',
             'Notes “code first” and “use additional code” show the order',
           ],
@@ -484,7 +484,7 @@ export const LESSONS = [
           ask: 'The note says “type 2 diabetes, no complications.” Which code?',
           replies: ['E11.22', 'E11.9', 'I10'],
           right: 1,
-          why: 'E11.9 means type 2 diabetes without complications. E11.22 needs documented kidney disease from diabetes. I10 is hypertension.',
+          why: 'E11.9 means type 2 diabetes without complications. E11.22 needs chronic kidney disease in the note. I10 is hypertension.',
         },
       },
       {
@@ -581,7 +581,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'ICD-10-PCS is the other system. The Centers for Medicare & Medicaid Services created it. It is used only for hospital inpatient procedures.',
+        say: 'ICD-10-PCS is the other. The Centers for Medicare & Medicaid Services had it built and keeps it current. It is for hospital inpatient procedures.',
         board: {
           title: 'ICD-10-PCS: always 7 characters',
           lines: [
@@ -616,7 +616,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Turn over the first five cards',
-              see: 'They read 0, D, T, J, 0. The fifth card, 0, stands for the open approach: a single standard incision.',
+              see: 'They read 0, D, T, J, 0. The fifth card, 0, stands for the open approach: a standard incision to reach the site.',
             },
             {
               do: 'Read the approach',
@@ -646,7 +646,7 @@ export const LESSONS = [
         board: {
           title: 'One stay, two kinds of code',
           lines: [
-            'Diagnosis (ICD-10-CM): acute appendicitis, K35.80',
+            'Diagnosis (ICD-10-CM): K35.80, unspecified acute appendicitis',
             'Inpatient procedure (ICD-10-PCS): 0DTJ4ZZ',
             'Outpatient or physician (CPT): 44970',
             'Same surgery: the setting picks the system',
@@ -715,14 +715,14 @@ export const EXAM = [
   },
   {
     ask: 'Who normally writes the face sheet of a hospital chart?',
-    replies: ['The admitting physician', 'Registration staff, with the patient', 'The nurse giving medications', 'The coder'],
-    right: 1,
+    replies: ['Registration staff, with the patient', 'The admitting physician', 'The nurse giving medications', 'The coder'],
+    right: 0,
     why: 'The face sheet holds identity, address and insurance. Registration staff collect it, usually with the patient. Clinicians write the clinical parts.',
   },
   {
     ask: 'An outpatient note says “cough, fever, possible pneumonia.” What should the coder report?',
-    replies: ['Pneumonia', 'Cough and fever', 'Pneumonia and cough', 'Nothing until the X-ray'],
-    right: 1,
+    replies: ['Pneumonia', 'Pneumonia and cough', 'Nothing until the X-ray', 'Cough and fever'],
+    right: 3,
     why: 'Outpatient rules do not allow coding “possible” diagnoses. The symptoms the provider documented, cough and fever, are coded instead.',
   },
   {
@@ -733,8 +733,8 @@ export const EXAM = [
   },
   {
     ask: 'A note reads “No chest pain. Diabetes, on insulin. Mother had stroke.” How many of these are codable conditions of this patient?',
-    replies: ['Three', 'One', 'Two', 'Zero'],
-    right: 1,
+    replies: ['One', 'Two', 'Three', 'Zero'],
+    right: 0,
     why: 'Only the diabetes is current and treated. “No chest pain” is a negative, and the mother’s stroke is family history, not the patient’s diagnosis.',
   },
   {
@@ -745,15 +745,15 @@ export const EXAM = [
   },
   {
     ask: 'A coder wants the code for a condition in the book. What is the correct order of steps?',
-    replies: ['Tabular List, then guess', 'Alphabetic Index, then confirm in the Tabular List', 'Pick the first code that looks right', 'Ask the patient'],
-    right: 1,
+    replies: ['Alphabetic Index, then confirm in the Tabular List', 'Tabular List, then guess', 'Pick the first code that looks right', 'Ask the patient'],
+    right: 0,
     why: 'The Index finds the likely code. The Tabular List has the full entry and notes, such as Excludes1, that the Index may not show.',
   },
   {
     ask: 'A note states type 2 diabetes with no complications. Which code fits?',
     replies: ['E11.22', 'I10', 'E11.9', 'N39.0'],
     right: 2,
-    why: 'E11.9 is type 2 diabetes without complications. E11.22 needs documented diabetic kidney disease, I10 is hypertension and N39.0 is a urinary infection.',
+    why: 'E11.9 is type 2 diabetes without complications. E11.22 needs chronic kidney disease in the note, I10 is hypertension and N39.0 is a urinary infection.',
   },
   {
     ask: 'A surgeon performs a procedure in a clinic and bills for it. Which code system describes her service?',

@@ -149,9 +149,9 @@ export const LESSONS = [
           after: 'Stem plus ending. That is the whole machine for every regular verb you will meet.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Yesterday I talked with my mother.', accept: ['ayer hablé con mi madre', 'hablé con mi madre ayer', 'ayer hablé con mi mamá', 'hablé con mi mamá ayer'], hint: 'ayer … con mi madre — mind the accent', lenient: false } },
+      { translate: { ask: 'Write in Spanish: Yesterday I talked with my mother.', accept: ['ayer hablé con mi madre', 'hablé con mi madre ayer', 'ayer hablé con mi mamá', 'hablé con mi mamá ayer', 'ayer yo hablé con mi madre', 'hablé ayer con mi madre', 'hablé ayer con mi mamá'], hint: 'ayer … con mi madre — mind the accent', lenient: false } },
       { translate: { ask: 'Write in Spanish: They ate at home.', accept: ['comieron en casa', 'ellos comieron en casa', 'ellas comieron en casa'], hint: 'comer, ellos' } },
-      { translate: { ask: 'Write in Spanish: I arrived late.', accept: ['llegué tarde'], hint: 'llegar ends in -gar', lenient: false } },
+      { translate: { ask: 'Write in Spanish: I arrived late.', accept: ['llegué tarde', 'yo llegué tarde'], hint: 'llegar ends in -gar', lenient: false } },
       {
         listen: {
           text: 'Anoche ella escribió una carta.',
@@ -287,7 +287,7 @@ export const LESSONS = [
           why: 'Hacer becomes hic-: hicimos. Hizimos is a common slip: the z appears only in hizo, to keep the s sound before o.',
         },
       },
-      { say: 'Decir, to say or tell, is the j family: dije, dijiste, dijo, dijimos, dijeron. Dijeron, not dijieron. The j already contains the i.' },
+      { say: 'Decir, to say or tell, is the j family: dije, dijiste, dijo, dijimos, dijeron. Dijeron, not dijieron. The j sound swallows the i.' },
       { phrase: { text: 'Le dije la verdad.', say: 'leh DEE-heh lah behr-DAHD', means: 'I told him the truth.' } },
       {
         check: {
@@ -298,9 +298,10 @@ export const LESSONS = [
         },
       },
       { say: 'Two small ones. Dar, to give, takes the regular -er and -ir endings, with one syllable and no accent: di, diste, dio, dimos, dieron.' },
-      { say: 'Ver, to see, does the same: vi, viste, vio, vimos, vieron. Say vio and vieron as one syllable each, like “BYOH” and “BYEH-rohn.”' },
+      { say: 'Ver, to see, does the same: vi, viste, vio, vimos, vieron. Say vio as one syllable, “BYOH,” and vieron as two, “BYEH-rohn.”' },
       { say: 'And a warning. Some -ir verbs change in él and ellos only: dormir becomes durmió and durmieron. Pedir becomes pidió and pidieron.' },
-      { say: 'Yo and tú are regular for those verbs: dormí, pedí. Only the third person, él and ellos, changes the vowel.' },
+      { say: 'Yo and tú are regular for those verbs: dormí, pedí. Only the third person, él and ellos, changes the vowel. Seguir does it too: siguió.' },
+      { say: 'Leer and creer put a y in él and ellos: leyó, leyeron, creyó. The other forms keep an accent on the í: leí, leíste, leímos.' },
       {
         lab: {
           title: 'Don Anselmo’s day-book',
@@ -330,7 +331,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Spanish: We went to the park.', accept: ['fuimos al parque', 'nosotros fuimos al parque'], hint: 'ir, nosotros' } },
       { translate: { ask: 'Write in Spanish: She had to work.', accept: ['tuvo que trabajar', 'ella tuvo que trabajar'], hint: 'tener que + infinitive' } },
-      { translate: { ask: 'Write in Spanish: I said no.', accept: ['dije que no', 'dije no', 'yo dije que no'], hint: 'decir, yo' } },
+      { translate: { ask: 'Write in Spanish: I said no.', accept: ['dije que no', 'yo dije que no'], hint: 'decir, yo' } },
       {
         listen: {
           text: 'Ayer mis padres vinieron a cenar.',
@@ -394,7 +395,7 @@ export const LESSONS = [
           title: 'SPAN 201 · Lesson 3: Cuando era niño',
           lines: [
             'The imperfect: how things used to be',
-            'Endings: -aba, and -ía',
+            'Endings: -aba for -ar, -ía for -er and -ir',
             'Three irregulars: ser, ir, ver',
             'When to use it: habits, scene and description',
           ],
@@ -518,8 +519,8 @@ export const LESSONS = [
           after: 'That is the imperfect at work: the scene, the habits, the feel of a time.',
         },
       },
-      { translate: { ask: 'Write in Spanish: When I was a boy, I played soccer.', accept: ['cuando era niño, jugaba al fútbol', 'cuando era niño jugaba fútbol', 'cuando era pequeño, jugaba al fútbol', 'cuando era niña, jugaba al fútbol', 'jugaba al fútbol cuando era niño', 'de niño jugaba al fútbol'], hint: 'cuando era … + jugar in the imperfect' } },
-      { translate: { ask: 'Write in Spanish: We used to go to the beach.', accept: ['íbamos a la playa', 'nosotros íbamos a la playa'], hint: 'ir has its own imperfect' } },
+      { translate: { ask: 'Write in Spanish: When I was a boy, I played soccer.', accept: ['cuando era niño, jugaba al fútbol', 'cuando era niño jugaba fútbol', 'cuando era pequeño, jugaba al fútbol', 'cuando era niña, jugaba al fútbol', 'jugaba al fútbol cuando era niño', 'de niño jugaba al fútbol', 'cuando yo era niño jugaba al fútbol', 'cuando era chico jugaba al fútbol', 'cuando era pequeño jugaba fútbol', 'de pequeño jugaba al fútbol'], hint: 'cuando era … + jugar in the imperfect' } },
+      { translate: { ask: 'Write in Spanish: We used to go to the beach.', accept: ['íbamos a la playa', 'nosotros íbamos a la playa', 'solíamos ir a la playa'], hint: 'ir has its own imperfect' } },
       { translate: { ask: 'Write in Spanish: It was cold.', accept: ['hacía frío', 'hacia frio'], hint: 'weather uses hacer' } },
       {
         listen: {
@@ -719,9 +720,9 @@ export const LESSONS = [
           after: 'Scene, events, reaction. Every story, from a joke to a novel, is built that way.',
         },
       },
-      { translate: { ask: 'Write in Spanish: It was raining when I arrived.', accept: ['llovía cuando llegué', 'cuando llegué, llovía', 'cuando llegué llovía', 'estaba lloviendo cuando llegué'], hint: 'llover in the imperfect; llegar, yo' } },
+      { translate: { ask: 'Write in Spanish: It was raining when I arrived.', accept: ['llovía cuando llegué', 'cuando llegué, llovía', 'cuando llegué llovía', 'estaba lloviendo cuando llegué', 'llovía cuando yo llegué', 'cuando yo llegué llovía'], hint: 'llover in the imperfect; llegar, yo' } },
       { translate: { ask: 'Write in Spanish: I was reading when the phone rang.', accept: ['leía cuando sonó el teléfono', 'yo leía cuando sonó el teléfono', 'cuando sonó el teléfono, leía', 'cuando sonó el teléfono yo leía', 'leía cuando el teléfono sonó', 'estaba leyendo cuando sonó el teléfono'], hint: 'leer in the imperfect; sonar in the preterite' } },
-      { translate: { ask: 'Write in Spanish: I met Marta last year.', accept: ['conocí a marta el año pasado', 'el año pasado conocí a marta'], hint: 'conocer, preterite, plus a' } },
+      { translate: { ask: 'Write in Spanish: I met Marta last year.', accept: ['conocí a marta el año pasado', 'el año pasado conocí a marta', 'yo conocí a marta el año pasado'], hint: 'conocer, preterite, plus a' } },
       {
         listen: {
           text: 'Cuando llegué, todos dormían.',
@@ -743,7 +744,7 @@ export const LESSONS = [
       },
       { pause: '¿Preguntas? Any questions about choosing the tense, the interruption or the verbs that change meaning? Ask me — hold V to talk, or type it.' },
       { say: 'A story to finish. Una noche, mientras yo hablaba en la radio, la luz se apagó. Entonces canté y la gente me escribió cartas.' },
-      { say: 'One night, while I talked on the radio, the lights went out. So I sang, and people wrote me letters. Hablaba is the film; the rest are photographs.' },
+      { say: 'One night, while I talked on the radio, the light went out (se apagó). Then I sang, and people wrote me letters. Hablaba is the film.' },
     ],
     recap: [
       'The preterite carries the plot: finished events, in order. The imperfect carries the scene: habits, ages, weather, what was in progress.',

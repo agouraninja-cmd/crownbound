@@ -59,7 +59,7 @@ export const LESSONS = [
         },
       },
       { say: 'The first port goes in at the navel. Many surgeons make a small cut and place it under direct sight. That is called the open, or Hasson, technique.' },
-      { say: 'Then carbon dioxide fills the belly and lifts the wall away from the organs like a tent. That gives the camera and the surgeon room to work.' },
+      { say: 'Then carbon dioxide fills the belly (pneumoperitoneum) and lifts the wall away from the organs like a tent, giving the camera room to work.' },
       {
         check: {
           ask: 'Why do surgeons fill the abdomen with carbon dioxide and not room air?',
@@ -163,7 +163,7 @@ export const LESSONS = [
           why: 'The critical view proves the two structures going into the gallbladder are the cystic ones. The common bile duct is what the surgeon must not clip.',
         },
       },
-      { say: 'Your job: the clip applier loaded, a spare nearby, the hook cautery and a retrieval bag on the field. Watch the surgeon’s hands, not the screen.' },
+      { say: 'Your job: clip applier loaded, a spare nearby, hook cautery and a bag on the field. Watch the screen to see what is next, and the hands when you pass.' },
       { say: 'The gallbladder comes out in the bag through the navel port. It leaves the field as a labeled specimen, and the circulator reads the label back.' },
       {
         explain: {
@@ -223,7 +223,7 @@ export const LESSONS = [
           title: 'Positions and what they are for',
           lines: [
             'Supine: knee, foot, many hip and abdominal cases',
-            'Lateral: total hip replacement (side-lying)',
+            'Lateral: many total hip replacements (side-lying)',
             'Beach chair: shoulder (sitting back, head up)',
             'Prone: spine (face down on chest rolls)',
             'Lithotomy: legs up in stirrups; gynecologic',
@@ -249,8 +249,8 @@ export const LESSONS = [
         check: {
           ask: 'A patient is on the side for a hip replacement. Where does the axillary roll go?',
           replies: [
-            'Under the armpit of the side resting on the table',
-            'Under the upper armpit, the side facing the ceiling',
+            'Under the chest, just below the armpit of the side resting on the table',
+            'Under the chest, just below the upper armpit, the side facing the ceiling',
             'Under the hip, to lift it',
           ],
           right: 0,
@@ -274,7 +274,7 @@ export const LESSONS = [
             {
               do: 'Place the axillary roll',
               ask: 'Where does the roll go on this side-lying patient?',
-              replies: ['Under the armpit of the down side', 'Between the knees', 'Under the head, as a pillow'],
+              replies: ['Under the chest, just below the armpit of the down side', 'Between the knees', 'Under the head, as a pillow'],
               right: 0,
               why: 'The roll under the lower chest, just below the armpit, protects the nerves of the down arm. The pillow goes between the knees.',
             },
@@ -330,7 +330,7 @@ export const LESSONS = [
           lines: [
             'Lead apron and thyroid shield on, every time',
             'Time: fewer shots, shorter bursts',
-            'Distance: scatter falls off roughly with distance squared',
+            'Distance: scatter falls off with distance squared',
             'Shielding: stand behind the screen when you can',
             'Dosimeter badge worn on the collar outside the apron',
           ],
@@ -338,7 +338,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You are standing 1 meter from the X-ray source. If you step back to 2 meters, about how much scatter reaches you?',
+          ask: 'You stand 1 meter from the patient being X-rayed, the source of the scatter. If you step back to 2 meters, how much scatter reaches you?',
           replies: [
             'One quarter as much',
             'Half as much',
@@ -429,7 +429,7 @@ export const LESSONS = [
       },
       { say: 'When the baby is out, the room changes. The baby goes to the warmer with the newborn team. Your field still needs you: stay steady.' },
       { say: 'Oxytocin makes the womb contract and slows bleeding. If bleeding is heavy, expect more sponges, more suction and more help in the room, quickly.' },
-      { say: 'The surgeon closes the womb in layers. Counts are done before the womb is closed, again before the layers above it, and again at the skin.' },
+      { say: 'The team counts before the womb is closed, again as the layers above it are closed, and a final time at the skin.' },
       {
         check: {
           ask: 'Right after the baby is delivered, the room gets busy and loud. What does the scrub person keep doing?',
@@ -478,7 +478,7 @@ export const LESSONS = [
             {
               do: 'Place the bladder retractor',
               ask: 'When is the bladder retractor first needed?',
-              replies: ['After the cut through the fascia', 'To hold the bladder down before the womb is cut', 'Only at skin closure'],
+              replies: ['Before the first cut through the skin', 'To hold the bladder down before the womb is cut', 'Only at skin closure'],
               right: 1,
               why: 'The bladder lies on the lower womb. The retractor holds it down and away so the surgeon can cut the womb without touching it.',
             },
@@ -492,7 +492,7 @@ export const LESSONS = [
         board: {
           title: 'Lithotomy: safe positioning',
           lines: [
-            'Hips at the edge of the break in the table',
+            'Hips at the break of the table, foot section lowered',
             'Two people lift the legs together, slowly',
             'Padded stirrups; heels and calves supported',
             'No pressure on the outer knee (peroneal nerve)',
@@ -501,7 +501,7 @@ export const LESSONS = [
         },
       },
       { say: 'Raising and lowering the legs together keeps the hips and the lower back from twisting. Lowering them slowly protects blood pressure.' },
-      { say: 'The legs come down slowly because blood pools in the legs while they are raised. Lowering too fast can make blood pressure drop.' },
+      { say: 'The legs come down slowly because blood rushes back into them when they are lowered. Lowering them too fast can make blood pressure drop.' },
       {
         say: 'A D and C opens the cervix with graded dilators and scrapes the womb’s lining with a curette. A hysteroscopy passes a small camera through the cervix.',
         board: {
@@ -514,11 +514,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In a hysteroscopy, fluid flows in to open the womb and flows out. If more goes in than comes out, some stays in the body. That is the fluid deficit.' },
+      { say: 'In a hysteroscopy, fluid flows in to open the womb and out again. What does not come back stays in the body: the fluid deficit. Too much is dangerous.' },
       {
         solve: {
           title: 'Fluid deficit',
-          prompt: 'During a hysteroscopy 3,000 mL of fluid goes in. The circulator measures 2,400 mL coming out in the bags and the floor drape. What is the fluid deficit, in mL?',
+          prompt: 'During a hysteroscopy 3,000 mL of fluid goes in. The circulator measures 2,400 mL coming out in the drape pouch and the suction canister. What is the fluid deficit, in mL?',
           answer: 600,
           unit: 'mL',
           hints: [
@@ -639,7 +639,7 @@ export const LESSONS = [
             },
             {
               do: 'Take down the camera and gas',
-              see: 'The surgeon removes the instruments. Anesthesia and the circulator turn off the gas and let it out of the belly. You keep the laparoscopic instruments on your table until the surgeon says they are done.',
+              see: 'The surgeon removes the instruments. The gas is turned off and let out of the belly. You keep the laparoscopic instruments on your table until the surgeon says they are done.',
             },
             {
               do: 'Prepare the open field',
@@ -661,7 +661,7 @@ export const LESSONS = [
         say: 'Sometimes the findings change. A laparoscopic appendectomy turns out to be a burst appendix, with pus. Now the plan adds irrigation and maybe a drain.',
       },
       { say: 'Be ready for it. Extra suction, a bowl of warm irrigation, a drain and the tools for closing a larger wound are what you would add to the back table.' },
-      { say: 'Equipment can fail too: a stapler misfires, a light cord cracks. Keep a spare of each key item open or at hand, and say so right away when one fails.' },
+      { say: 'Equipment can fail too: a stapler misfires, a light cord cracks. Keep spares of key items at hand, and say so right away when one fails.' },
       { say: 'Anything new on the field gets labeled, even one drug in one cup. Irrigation fluid, a new solution, a dye: say what it is out loud as you set it down.' },
       {
         say: 'Samples change too. A surgeon might ask for a frozen section, a quick look under the microscope while the patient is still on the table.',
@@ -780,7 +780,7 @@ export const EXAM = [
     why: 'From 7:50 to 9:20 is 90 minutes. Two hours is 120 minutes. 120 − 90 = 30 minutes left.',
   },
   {
-    ask: 'You are 1 meter from an X-ray source and move to 3 meters. About how much scatter remains?',
+    ask: 'You stand 1 meter from the patient being X-rayed, the source of the scatter, and move to 3 meters. About how much scatter reaches you?',
     replies: ['One third', 'One ninth', 'One sixth', 'The same'],
     right: 1,
     why: 'Intensity falls with the square of distance: three times as far is one ninth as much.',
@@ -797,21 +797,21 @@ export const EXAM = [
     why: 'Lying flat lets the womb press on the vein that returns blood to the heart. Tilting moves it away.',
   },
   {
-    ask: 'During a cesarean the baby is delivered and the room gets busy. What should the scrub person do?',
+    ask: 'During a laparoscopic gallbladder case the surgeon cannot see the structures safely and says, "I am converting to open." What is the best response from the scrub?',
     replies: [
-      'Leave the field to help the baby',
-      'Stay at the field and keep every count in order',
-      'Stop counting until the closure',
-      'Take off the gown to rest',
+      'Leave the field to ask the circulator what to do',
+      'Say you are getting the open set ready, and add every new item to the count',
+      'Take the scope instruments off the count sheet',
+      'Wait until told exactly what to hand over',
     ],
     right: 1,
-    why: 'The baby has its own team. The scrub stays at the sterile field, and busy moments are when items go missing.',
+    why: 'Say it, get ready, and count what is added. Converting is a safe choice, not a failure, and everything new that reaches the field goes into the count.',
   },
   {
-    ask: 'A hysteroscopy used 2,500 mL of fluid going in and the circulator collected 1,900 mL coming out. What is the fluid deficit?',
-    replies: ['4,400 mL', '1,900 mL', '600 mL', '2,500 mL'],
+    ask: 'A hysteroscopy used 2,800 mL of fluid going in and the circulator collected 2,100 mL coming out. What is the fluid deficit?',
+    replies: ['4,900 mL', '2,100 mL', '700 mL', '2,800 mL'],
     right: 2,
-    why: 'The deficit is in minus out: 2,500 − 1,900 = 600 mL.',
+    why: 'The deficit is in minus out: 2,800 − 2,100 = 700 mL.',
   },
   {
     ask: 'The closing count shows one sponge fewer than expected. What is the right move?',

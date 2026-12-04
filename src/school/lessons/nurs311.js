@@ -24,7 +24,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to NURS 311. I’m Professor Villaverde. For nine years you have cared for one patient at a time. Today the patient is a whole town.',
+        say: 'Welcome to NURS 311. I’m Professor Villaverde. At the bedside you care for one patient at a time. Today the patient is a whole town.',
         board: {
           title: 'NURS 311 · Lesson 1: Populations and Determinants',
           lines: [
@@ -65,7 +65,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Research shows they shape health as much as medical care does. A pill cannot help if you cannot afford it, reach the clinic or read the label.' },
+      { say: 'Research suggests they shape health as much as medical care does. A pill cannot help if you cannot afford it, reach the clinic or read the label.' },
       {
         check: {
           ask: 'A neighborhood has no sidewalks, no park and heavy truck traffic. Which determinant domain is that?',
@@ -88,7 +88,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice who is in the bottom of incidence. People who already have the condition cannot get a new case. So they are left out of the bottom.' },
+      { say: 'Look at the bottom of incidence. People who already have the condition cannot get a new case, so they are left out of it.' },
       {
         check: {
           ask: 'A clinic reports every patient it sees this week who has high blood pressure, divided by all its patients. Which count is that?',
@@ -229,7 +229,7 @@ export const LESSONS = [
         },
       },
       { say: 'A windshield survey means riding or walking through slowly. You note housing, sidewalks, stores, schools, parks, who is out, and what is missing.' },
-      { say: 'Existing data is cheap. The Census Bureau’s American Community Survey, your county health department and County Health Rankings are all free.' },
+      { say: 'Existing (secondary) data is cheap. The Census Bureau’s American Community Survey, your county health department and County Health Rankings are free.' },
       { say: 'And ask. School nurses, pastors, bus drivers and shop owners know things no table will tell you.' },
       {
         check: {
@@ -285,10 +285,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Town A has more visits, 45 against 36. But Town B’s rate is double. A child in Town B is twice as likely to go to the emergency room for asthma.' },
+      { say: 'Town A has more visits, 45 against 36. But Town B’s rate is double. Town B has twice as many asthma emergency visits for every child.' },
       {
         solve: {
-          title: 'Which town is worse off?',
+          title: 'Lead tests per 10,000',
           prompt: 'Town C had 28 childhood lead-test results above the action level among 7,000 children tested. What is the rate per 10,000 children?',
           answer: 40,
           unit: 'per 10,000',
@@ -461,6 +461,7 @@ export const LESSONS = [
         },
       },
       { say: 'Control starts as early as you can, even before you know the cause. Do not wait for proof if people are being harmed.' },
+      { say: 'Two control tools: isolation separates people who are sick, and quarantine separates people who were exposed but are not yet ill.' },
       { say: 'In the U.S., states require certain diseases to be reported to the health department. The list differs by state, so check yours.' },
       {
         say: 'One number does a lot of work in an outbreak. The attack rate is the share of exposed people who got sick.',
@@ -542,7 +543,7 @@ export const LESSONS = [
             'The more contagious, the higher the share needed',
           ],
         },
-        say: 'The more contagious the disease, the higher the share who must be immune. Measles is among the most contagious, so it needs a very high rate.',
+        say: 'The more contagious the disease, the higher the share who must be immune. Measles is among the most contagious. This formula is a simple estimate.',
       },
       {
         solve: {
@@ -580,7 +581,7 @@ export const LESSONS = [
       { term: 'secondary prevention', means: 'finding disease early through screening' },
       { term: 'tertiary prevention', means: 'limiting disability and complications in people who already have a disease' },
       { term: 'outbreak', means: 'more cases of a disease than usual in a place or group' },
-      { term: 'epidemic curve', means: 'a graph of new cases by day or hour, showing the shape of an outbreak' },
+      { term: 'epi curve', means: 'a graph of new cases by day or hour, showing the shape of an outbreak' },
       { term: 'attack rate', means: 'the share of exposed people who became ill' },
       { term: 'herd immunity', means: 'protection of a community when enough people are immune to stop spread' },
       { term: 'isolation and quarantine', means: 'separating the sick, and separating the exposed who are not yet ill' },
@@ -628,8 +629,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A weak objective: “Improve flu vaccination.” A SMART one: “By June 30, 60 percent of the 250 older adults at Maple Court will have had a flu shot.”' },
-      { say: 'The second says who, how many, how much, and by when. Anyone can check on June 30 whether it was met.' },
+      { say: 'A weak objective: “Improve flu vaccination.” A SMART one: “By October 31, 60 percent of the 250 older adults at Maple Court will have had a flu shot.”' },
+      { say: 'The second says who, how many, how much, and by when. Anyone can check on October 31 whether it was met.' },
       {
         check: {
           ask: 'Which is the best SMART objective?',
@@ -678,7 +679,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the third card',
-              ask: 'A card reads: “138 residents vaccinated.” Where does it go?',
+              ask: 'A card reads: “138 flu shots given at the clinic.” Where does it go?',
               replies: ['Inputs', 'Outputs', 'Outcomes'],
               right: 1,
               why: 'It counts what was done. It is an output. It tells you the program ran, but not yet that anyone stayed well.',
@@ -695,7 +696,7 @@ export const LESSONS = [
               see: 'Read left to right: nurses and doses (inputs) make a lobby clinic (activity), which gives 138 shots (output), which should mean fewer flu hospital stays (outcome). If a link is weak, the chain breaks there.',
             },
           ],
-          record: 'In your own words: why is “138 residents vaccinated” not yet an outcome?',
+          record: 'In your own words: why are “138 shots given” not yet an outcome?',
           after: 'A logic model is just this: one honest chain on one page. If you cannot draw it, the plan is not ready.',
         },
       },
@@ -707,7 +708,7 @@ export const LESSONS = [
             'PROCESS: did the program run as planned? Who came?',
             '  Sessions held, attendance, how well it was received',
             'OUTCOME: did health or behavior change?',
-            '  Fewer injuries, more vaccinated, lower rates',
+            '  Fewer injuries, fewer flu stays, lower rates',
             'Process tells you why; outcome tells you whether',
           ],
         },
@@ -715,7 +716,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Did we reach our goal?',
-          prompt: 'The objective was for 60 percent of 250 older adults to be vaccinated. On June 30, 138 had been. What percent was reached?',
+          prompt: 'The objective was for 60 percent of 250 older adults to be vaccinated. On October 31, 138 had been. What percent was reached?',
           answer: 55.2,
           unit: 'percent',
           tolerance: 0.2,

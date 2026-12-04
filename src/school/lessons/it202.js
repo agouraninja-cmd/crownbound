@@ -162,7 +162,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write the five things a script file needs to run: the first line, the permission, a variable, a test and a loop. One example of each.',
+          prompt: 'Write the five parts of a script you met today: the first line, the permission, a variable, a test and a loop. One example of each.',
           example: '#!/bin/bash · chmod +x · name="$1" · if [ -z "$1" ] · for f in *.log',
         },
       },
@@ -302,7 +302,7 @@ export const LESSONS = [
             'Get-ChildItem *.log',
             '| Where-Object { $_.Length -gt 100KB -and $_.Name -like "app*" }',
             '| ForEach-Object { "$($_.Name): $($_.Length) bytes" }',
-            'and, or, not combine tests',
+            '-and, -or, -not combine tests',
             'KB, MB, GB work as numbers: 100KB is 102400',
           ],
         },
@@ -435,22 +435,22 @@ export const LESSONS = [
             },
             {
               do: 'Open /var/log/backup.log with tail',
-              see: 'Last lines: "2026-03-04 02:30:01 backup started", then "2026-03-04 02:30:44 ERROR: /mnt/nas not mounted". Nothing after that. The backup quietly failed.',
+              see: 'Last lines: "2026-03-04 02:30:01 backup started", then "2026-03-04 02:30:44 ERROR: /mnt/nas not mounted". Nothing after that, and no one was alerted. The backup quietly failed.',
             },
             {
-              do: 'Find what the script did next',
-              ask: 'The mount failed but the script kept going and "finished" with no copy. What would have prevented that?',
+              do: 'Decide what the script should do next',
+              ask: 'The script logged the missing mount but ended as if all was well. What should it do right after logging?',
               replies: [
-                'Checking for the mount and exiting with an error when it is missing',
-                'Running it more often',
-                'Moving the job to a different hour',
+                'Exit with a non-zero status, so the failure can be noticed',
+                'Carry on and try the copy anyway',
+                'Delete the log so the error is not seen again',
               ],
               right: 0,
-              why: 'A script must check what it depends on and stop with a non-zero exit when it cannot continue. Then monitoring can raise the alarm.',
+              why: 'A script must check what it depends on and stop with a non-zero exit when it cannot continue. Then cron mail or monitoring can raise the alarm.',
             },
           ],
           record: 'In your own words: what did the log tell you that the cron line alone could not?',
-          after: 'Without that log line, no one would have known the backups had stopped. Always log.',
+          after: 'Without that log line, no one could tell why the backups stopped. Always log, and always exit non-zero on failure.',
         },
       },
       {
@@ -475,7 +475,7 @@ export const LESSONS = [
             'set -e   exit when a command fails',
             'set -u   an unset variable is an error, not empty',
             'set -o pipefail   a failure inside a pipe counts',
-            'Why: rm -rf "$DIR/" with DIR empty is rm -rf /',
+            'Why: rm -rf "$DIR/"* with DIR unset becomes rm -rf /*',
             'Then check what you depend on, and exit non-zero',
           ],
         },
@@ -497,7 +497,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'How many times a week?',
+          title: 'How many times a day?',
           prompt: 'A cron line reads `*/15 9-17 * * 1-5 /opt/scripts/check.sh`. On one weekday, how many times does it run? (Hours 9-17 include both ends.)',
           answer: 36,
           hints: [
@@ -579,7 +579,7 @@ export const LESSONS = [
       {
         say: 'Next, a naming rule everyone can predict: first initial plus last name, all lowercase. Maria Lopez becomes mlopez. HR and the user can both guess it.',
       },
-      { say: 'What if two people collide? A second Maria Lopez is mlopez too. The script must notice and pick mlopez2. Always check before you create.' },
+      { say: 'Two different people can collide: a second Maria Lopez is also mlopez, so she gets mlopez2. An employee ID tells a new person from a re-run.' },
       {
         check: {
           ask: 'The script runs twice by mistake. The first run created the accounts. What should the second run do?',
@@ -589,7 +589,7 @@ export const LESSONS = [
             'Create duplicates named with a 2',
           ],
           right: 0,
-          why: 'A good automation is safe to repeat. It checks whether each account exists and skips those. Recreating would lose settings, and duplicates would create confusion.',
+          why: 'A good automation is safe to repeat. It checks whether each person already has an account and skips those. Recreating would lose settings, and duplicates would cause confusion.',
         },
       },
       {
@@ -598,10 +598,10 @@ export const LESSONS = [
           replies: [
             'Written into the CSV so the script can read it',
             'The same word for everyone, hard-coded in the script',
-            'Generated or left unset, then changed by the user at first login',
+            'A random temporary one for each person, changed by the user at first login',
           ],
           right: 2,
-          why: 'Any password saved in a script or file will be copied, emailed or found. Create a random one or none, and force a change at the first login.',
+          why: 'Any password saved in a script or file will be copied, emailed or found. Make a random temporary one for each person, and force a change at the first login.',
         },
       },
       {
@@ -610,16 +610,16 @@ export const LESSONS = [
           title: 'Reading the CSV in Bash',
           lines: [
             'tail -n +2 new_hires.csv | while IFS=, read -r first last d; do',
-            '  user=$(echo "${first:0:1}$last" | tr "[:upper:]" "[:lower:]")',
-            '  if id "$user" &>/dev/null; then log "skip $user"; continue; fi',
-            '  useradd -m -s /bin/bash "$user" && log "created $user"',
+            ' user=$(echo "${first:0:1}$last" | tr "[:upper:]" "[:lower:]")',
+            ' if id "$user" &>/dev/null; then log "skip $user"; continue; fi',
+            ' useradd -m "$user" && chage -d 0 "$user" && log "created $user"',
             'done',
           ],
         },
       },
       { say: 'Walk through it. tail -n +2 skips the header. IFS=, splits at commas, and read fills first, last and dept. ${first:0:1} is the first letter.' },
-      { say: 'id succeeds only if the account exists, so it makes a good guard. useradd -m creates the account and its home folder. && logs only if that worked.' },
-      { say: 'Passwords: never write one into the script or the CSV. Create a random one, or none, and force a change at first login, with chage -d 0 on Linux.' },
+      { say: 'id succeeds only if the account exists: a good guard. useradd -m makes the account and its home folder. && runs the next step only if that worked.' },
+      { say: 'Never put a password in the script or the CSV. A new account is locked until one is set, so set a random temporary one. chage -d 0 forces a change.' },
       {
         say: 'The same job in PowerShell is shorter, because Import-Csv turns each row into an object with named properties.',
         board: {
@@ -628,8 +628,8 @@ export const LESSONS = [
             'Import-Csv new_hires.csv | ForEach-Object {',
             '  $user = ($_.first.Substring(0,1) + $_.last).ToLower()',
             '  if (Get-LocalUser $user -EA SilentlyContinue) { return }',
-            '  New-LocalUser $user -NoPassword -WhatIf',
-            '}   (in a company domain: New-ADUser)',
+            '  New-LocalUser $user -Password $temp -WhatIf',
+            '}   $temp: a random password made earlier; domain: New-ADUser',
           ],
         },
       },
@@ -695,7 +695,7 @@ export const LESSONS = [
             'let name = base; let n = 2; while (taken.includes(name)) { name = base + n; n++; } return name;',
           ],
           solution: 'function makeUsername(first, last, taken) {\n  const base = (first[0] + last).toLowerCase();\n  let name = base;\n  let n = 2;\n  while (taken.includes(name)) {\n    name = base + n;\n    n++;\n  }\n  return name;\n}\n\nconsole.log(makeUsername("Maria", "Lopez", []));\n',
-          after: 'In the real script, taken is the answer to "does id find it?". The loop is the same: try mlopez, then mlopez2.',
+          after: 'In the real script, taken holds names that belong to other people. Check the employee ID first, so a re-run does not number the same person twice.',
         },
       },
       {
@@ -788,7 +788,7 @@ export const EXAM = [
       'It makes rm run faster',
       'It makes the script ask you before deleting',
       'It turns off the log',
-      'A mistyped or empty variable becomes an error instead of deleting from the wrong place',
+      'A mistyped or unset variable becomes an error instead of deleting from the wrong place',
     ],
     right: 3,
     why: 'Without set -u an unset variable is empty, and the path can become /old or worse. With it, Bash stops before anything is removed.',
@@ -808,11 +808,11 @@ export const EXAM = [
     ask: 'Before running a new account-creation script on the real server, what is the best first step?',
     replies: [
       'Put the new hires\' passwords in the CSV for convenience',
-      'Run it as the root account so nothing is blocked',
+      'Run it on every real account at once, so any problem shows up fast',
       'Run it with a dry run option, or on a practice machine, and read the log',
       'Delete the log so it stays small',
     ],
     right: 2,
-    why: 'A dry run or test machine shows exactly what would happen with no risk. Passwords do not belong in files, root is more than the job needs, and logs are your evidence.',
+    why: 'A dry run or test machine shows exactly what would happen with no risk. Passwords do not belong in files, an untested live run risks real accounts, and logs are your evidence.',
   },
 ];

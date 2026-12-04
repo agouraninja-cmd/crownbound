@@ -154,7 +154,7 @@ export const LESSONS = [
             'Divide the cushion, 160, by the loans, 1,000.',
           ],
           solution: 'The loss that erases equity is $160 million. As a share of the $1,000 million loan book, 160 ÷ 1,000 = 0.16, which is 16%. Regulators watch this cushion closely.',
-          after: 'Sixteen percent. A bad recession can get near that in a weak loan book. Hold that thought for lesson four.',
+          after: 'Sixteen percent. Few banks ever lose that much, but the weakest do. Hold that thought for lesson four.',
         },
       },
       {
@@ -341,17 +341,17 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'The two-year yield',
-          prompt: 'The one-year Treasury yields 4% today. Investors expect the one-year yield a year from now to be 6%. Using the expectations idea, with no term premium, what is the two-year yield, in percent?',
-          answer: 5,
+          title: 'A three-year yield',
+          prompt: 'The one-year Treasury yields 3% today. Investors expect the one-year yield to be 4% a year from now and 5% two years from now. With no term premium, what is the three-year yield, in percent?',
+          answer: 4,
           tolerance: 0.1,
           unit: 'percent',
           hints: [
-            'Average the two one-year rates.',
-            '(4 + 6) ÷ 2.',
+            'Average the three one-year rates: today’s and the two expected ones.',
+            '(3 + 4 + 5) ÷ 3.',
           ],
-          solution: 'The two-year yield is about the average of the one-year rate now and the one expected next year: (4% + 6%) ÷ 2 = 5%. Compounding exactly gives √(1.04 × 1.06) − 1 = 4.995%.',
-          after: 'Five percent. A rising curve is the market saying it expects higher short rates ahead.',
+          solution: 'The three-year yield is about the average of the three one-year rates: (3% + 4% + 5%) ÷ 3 = 4%. Compounding exactly gives (1.03 × 1.04 × 1.05)^(1/3) − 1, which is also about 4.0%.',
+          after: 'Four percent. A rising curve is the market saying it expects higher short rates ahead.',
         },
       },
       {
@@ -360,7 +360,7 @@ export const LESSONS = [
           prompt: 'A 10-year corporate bond yields 6.8%. The 10-year Treasury yields 4.3%. What is the credit spread, in basis points?',
           answer: 250,
           unit: 'basis points',
-          accept: ['250 bp', '250 bps', '2.5'],
+          accept: ['250 bp', '250 bps'],
           hints: [
             'Subtract the Treasury yield from the corporate yield.',
             '6.8 − 4.3 = 2.5 points. One point is 100 basis points.',
@@ -440,7 +440,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A baker buys wheat futures at $6, then the price rises to $7 by delivery. The market price is $7. What does the baker’s futures position do?',
+          ask: 'A baker buys wheat futures at $6. By delivery the market price of wheat has risen to $7. What does the baker’s futures position do?',
           replies: ['It loses $1 a bushel', 'It gains $1 a bushel, offsetting the dearer wheat', 'It has no effect', 'It cancels the contract'],
           right: 1,
           why: 'The long position gains $1 a bushel. Paying $7 for the wheat and earning $1 on the contract nets $6, the price locked in. That is a hedge.',
@@ -455,7 +455,7 @@ export const LESSONS = [
             'Put: the right to SELL at the strike price',
             'Premium: what you pay for the option',
             'Expiration: the date the right ends',
-            'The buyer’s most you can lose is the premium',
+            'The most a buyer can lose is the premium',
           ],
         },
       },
@@ -634,7 +634,7 @@ export const LESSONS = [
       },
       { say: 'Why regulate? When a bank fails, the damage spreads. Depositors panic, lenders stop lending, and healthy firms starve.' },
       {
-        say: 'In the early 1930s thousands of U.S. banks failed. Congress answered with deposit insurance (the FDIC) and the SEC. Four tools came of it.',
+        say: 'In the early 1930s thousands of U.S. banks failed. Congress answered with deposit insurance (the FDIC) and the SEC. Today’s rules rest on four tools.',
         board: {
           title: 'Four tools of the rules',
           lines: [
@@ -652,7 +652,7 @@ export const LESSONS = [
           title: 'The Fed’s tools',
           lines: [
             'Target range for the federal funds rate (banks’ overnight loans)',
-            'Interest on reserves: sets a floor under that rate',
+            'Interest paid on reserves: the main dial for that rate',
             'Buying or selling securities (QE and QT)',
             'Discount window: lends to banks, the last resort',
             'Reserve requirements: set to zero since March 2020',
@@ -686,7 +686,7 @@ export const LESSONS = [
       { say: 'The response: by December 2008 the Fed cut its target to nearly zero and lent emergency cash. Congress passed a $700 billion rescue fund.' },
       {
         check: {
-          ask: 'Which pairing best describes what made 2007–09 so destructive?',
+          ask: 'Which best describes what made 2007–09 so destructive?',
           replies: ['Too little borrowing, so banks lent too little', 'Losses on securities, magnified by leverage and short-term funding', 'A shortage of Treasury bills', 'Deposit insurance that was too generous'],
           right: 1,
           why: 'Thin capital meant modest losses wiped firms out, and short-term funding could vanish overnight. The same pattern shows up in many crises.',
@@ -704,11 +704,11 @@ export const LESSONS = [
             {
               do: 'Name the rule the thick base stands for',
               ask: 'Which of the four tools is the thickened base?',
-              replies: ['Capital requirements', 'Deposit insurance', 'Open market operations'],
+              replies: ['Capital requirements', 'Deposit insurance', 'The lender of last resort'],
               right: 0,
               why: 'Thicker bases are more equity against assets, which is exactly what capital requirements force.',
             },
-            { do: 'Pour in water from the central bank’s can', see: 'Cups that are sound but short on cash borrow against good collateral, so none must dump everything at once. Lend freely, at a penalty rate, against good collateral: an old rule from 1873.' },
+            { do: 'Pour in water from the central bank’s can', see: 'Sound cups short on cash borrow against good collateral, so none must dump everything. Lend freely, at a penalty rate, against good collateral: Walter Bagehot’s rule, from 1873.' },
           ],
           record: 'In your own words: which of the four tools would have helped most in the chain of cups, and why?',
           after: 'Each tool fixes a different weakness. None works alone, and each has a cost, because a safer system also lends less.',
@@ -804,7 +804,7 @@ export const EXAM = [
   },
   {
     ask: 'A corporate bond yields 7.1% and a Treasury of the same maturity yields 4.6%. What is the credit spread?',
-    replies: ['2.5 basis points', '250 basis points', '25 basis points', '1,150 basis points'],
+    replies: ['2.5 basis points', '250 basis points', '25 basis points', '1,170 basis points'],
     right: 1,
     why: '7.1 − 4.6 = 2.5 percentage points. One point is 100 basis points, so the spread is 250 bp.',
   },

@@ -53,7 +53,7 @@ export const LESSONS = [
       },
       { say: 'In the U.S., the Computer Fraud and Abuse Act makes it a federal crime to access a computer without authorization or beyond the access given.' },
       { say: 'Remember the first worm on the shelf? Its author was the first person convicted under that law. States have laws too, and so do other countries.' },
-      { say: 'Good intentions are not a defense. “I was only trying to help” has not saved anyone who tested a system without the owner’s agreement.' },
+      { say: 'Good intentions are not a defense. “I was only trying to help” does not make a test legal if the owner never agreed to it.' },
       {
         check: {
           ask: 'A friend runs a small shop’s website, hosted by a big company. She says, “Sure, test it!” by text. Is that enough to start?',
@@ -341,7 +341,7 @@ export const LESSONS = [
             },
             {
               do: 'Write it down',
-              see: 'Anneke: “Time, command, result. If I cannot show what I ran and when, I cannot defend the finding. And I never scan the minute I am bored.”',
+              see: 'Anneke: “Time, command, result. If I cannot show what I ran and when, I cannot defend the finding. And I never scan outside my window.”',
             },
           ],
           record: 'In your own words: what are the differences between open, closed and filtered?',
@@ -403,7 +403,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'OWASP publishes a free Top 10 list of web risks. In its 2021 list, broken access control was number one and injection was third.' },
+      { say: 'OWASP publishes a free Top 10 of web risks. In its 2021 edition, broken access control was number one and injection was third. Both are still listed.' },
       { say: 'Both come from the same mistake: trusting the browser. Form fields, addresses, cookies and headers can all be changed by the person at the keyboard.' },
       {
         say: 'First, injection. Suppose a site checks a login by pasting what you type straight into its database query. Watch what the typed text can do.',
@@ -480,7 +480,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Last rule of the lesson: prove it, do not plunder it. Show the flaw is real with the smallest sample. A tester is not a thief who had permission.',
+        say: 'Last rule of the lesson: prove it, do not plunder it. Show the flaw is real with the smallest sample. A tester is not a thief with a permission slip.',
         board: {
           title: 'Prove it with least harm',
           lines: [
@@ -728,9 +728,9 @@ export const LESSONS = [
           tests: [
             { name: 'At least 50 words, at most 130', words: [50, 130] },
             { name: 'Three to seven sentences', sentences: [3, 7] },
-            { name: 'Names the flaw: SQL injection', uses: 'sql injection', flags: 'i' },
+            { name: 'Names the flaw: SQL injection', uses: 'sql[ -]?injection', flags: 'i' },
             { name: 'Says what an attacker could do (impact)', uses: '\\b(attacker|someone|anyone|outsider)\\b', flags: 'i' },
-            { name: 'Says how to fix it (recommend, should, use)', uses: '\\b(recommend|should|parameteri[sz]ed)\\b', flags: 'i' },
+            { name: 'Says how to fix it (recommend, should, parameterized)', uses: '\\b(recommend|should|parameteri[sz]ed)\\b', flags: 'i' },
             { name: 'No blame words', lacks: '\\b(stupid|idiot|careless|lazy|obviously|incompetent)\\b', flags: 'i' },
           ],
           hints: [

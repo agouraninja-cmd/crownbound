@@ -109,7 +109,7 @@ export const LESSONS = [
             'Multiply the rate by the body weight: g per kg times kg.',
             '1.1 × 65. Think 1 × 65 = 65, then add 0.1 × 65 = 6.5.',
           ],
-          solution: '1.1 g/kg × 65 kg = 71.5 g of protein a day. Without pregnancy, 0.8 × 65 = 52 g, so she needs about 19 g more: a cup of Greek yogurt and an egg.',
+          solution: '1.1 g/kg × 65 kg = 71.5 g of protein a day. Without pregnancy, 0.8 × 65 = 52 g, so she needs about 19 g more, roughly the protein in a cup of Greek yogurt.',
           after: 'About 72 grams. Notice how one multiplication tells you whether a patient’s plate is on track.',
         },
       },
@@ -288,7 +288,7 @@ export const LESSONS = [
           title: 'Closing the calcium gap',
           prompt: 'A 15-year-old needs 1,300 mg of calcium. Her usual meals give 450 mg without dairy. Each cup of milk has about 300 mg. How many cups of milk close the gap?',
           answer: 2.83,
-          tolerance: 0.1,
+          tolerance: 0.2,
           unit: 'cups',
           hints: [
             'First find the gap: what she needs minus what she already gets.',
@@ -434,7 +434,7 @@ export const LESSONS = [
             'Women: about 1,600 (sedentary) to 2,200 (active)',
             'Men: about 2,000 (sedentary) to 2,600 (active)',
             'Same vitamin and mineral needs as before, or higher',
-            'Higher: calcium, vitamin D, vitamin B12',
+            'Higher: calcium and vitamin D; B12 needs a better source',
           ],
         },
       },
@@ -490,7 +490,7 @@ export const LESSONS = [
             },
             {
               do: 'Pick the better breakfast',
-              ask: 'Mrs. Weller eats alone and tires of cooking. Which breakfast do you choose?',
+              ask: 'Her clinician wants more protein and calcium in Mrs. Weller’s day. Which breakfast do you choose?',
               replies: ['Toast with jam and tea', 'Oatmeal with milk, berries and an egg'],
               right: 1,
               why: 'The oatmeal breakfast brings roughly 20 g of protein and a good share of the calcium she needs. Toast and jam gives about 4 g of protein and almost no calcium.',
@@ -629,7 +629,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Only about a tenth of the sodium Americans eat comes from the salt shaker. Most is already in bread, soup, deli meat, sauces and restaurant meals.' },
+      { say: 'Only about a tenth of the sodium Americans eat is added at home, in the pot or at the table. Most is in bread, soup, deli meat and restaurant meals.' },
       { say: 'That is why label reading beats the shaker. And why “low sodium” has a legal meaning: 140 mg or less per serving.' },
       {
         lab: {
@@ -725,7 +725,7 @@ export const EXAM = [
     ask: 'A woman is in her second trimester and healthy. About how much more energy does she need each day, compared to before pregnancy?',
     replies: ['About 340 kcal', 'None at all', 'About 1,000 kcal', 'About 700 kcal'],
     right: 0,
-    why: 'The second trimester adds about 340 kcal, the third about 450. The first trimester adds none. “Eating for two” would be about 1,000 kcal too many.',
+    why: 'The second trimester adds about 340 kcal, the third about 450. The first trimester adds none. A jump of 1,000 kcal would be far too much.',
   },
   {
     ask: 'A patient who could become pregnant asks which supplement lowers the risk of neural tube defects. What do you say?',
@@ -735,12 +735,12 @@ export const EXAM = [
   },
   {
     ask: 'A new mother is told to avoid cold deli turkey during pregnancy. What is the safest way to still eat it?',
-    replies: ['Rinse it with water first', 'Heat it until steaming hot', 'Eat only a small slice', 'Buy the organic brand'],
-    right: 1,
+    replies: ['Rinse it with water first', 'Eat only a small slice', 'Heat it until steaming hot', 'Buy the organic brand'],
+    right: 2,
     why: 'Listeria survives refrigeration but not heat. Steaming hot kills it. Rinsing, a small portion or an organic label do not remove the risk.',
   },
   {
-    ask: 'A breastfed 4-month-old gets no formula. Which supplement does the AAP advise starting early?',
+    ask: 'A breastfed 4-month-old gets no formula. Which supplement does the AAP advise from the first days of life?',
     replies: ['Iron-free multivitamin', 'Calcium drops', 'Vitamin C drops', 'Vitamin D drops, 400 IU a day'],
     right: 3,
     why: 'Breast milk is low in vitamin D, so breastfed infants get 400 IU daily as drops. Formula is already fortified with it.',
@@ -771,14 +771,14 @@ export const EXAM = [
   },
   {
     ask: 'A patient with diabetes eats 75 g of carbohydrate at dinner. Using 15 g per carb choice, how many choices is that?',
-    replies: ['3 choices', '5 choices', '7.5 choices', '15 choices'],
-    right: 1,
+    replies: ['3 choices', '7.5 choices', '5 choices', '15 choices'],
+    right: 2,
     why: '75 ÷ 15 = 5 choices. Dividing grams by 15 is the whole method.',
   },
   {
     ask: 'A soup label shows 700 mg of sodium per serving and 3 servings per can. A patient limited to 2,300 mg a day eats the whole can. What happens?',
-    replies: ['He takes in about 700 mg, well under his limit', 'He takes in 2,100 mg, nearly his whole day’s limit', 'He takes in 2,100 mg, but that is under half the limit', 'He takes in 3,000 mg, but the label says low sodium'],
-    right: 1,
+    replies: ['He takes in 2,100 mg, nearly his whole day’s limit', 'He takes in about 700 mg, well under his limit', 'He takes in 2,100 mg, but that is under half the limit', 'He takes in 3,000 mg, but the label says low sodium'],
+    right: 0,
     why: '700 × 3 = 2,100 mg, about 91% of 2,300 mg. Per-serving numbers hide the can’s total. And 700 mg is far above 140 mg, the “low sodium” line.',
   },
 ];

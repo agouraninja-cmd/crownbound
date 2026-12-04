@@ -235,12 +235,12 @@ export const LESSONS = [
         lab: {
           title: 'Incline a model hull',
           at: 2,
-          intro: "Back to the wave tank. Dana has rigged the barge model with a plumb line one meter long and a small weight to slide across the deck.",
+          intro: "Back to the wave tank. Dana has rigged her 0.60 by 0.20 m box model with a plumb line one meter long and a small weight to slide across the deck.",
           steps: [
-            { do: 'Ballast the model to 10 kg total', see: 'The model floats level. The plumb line hangs straight down over the zero mark on the scale. This is the displacement Δ = 10 kg.' },
-            { do: 'Slide the 0.2 kg weight 0.30 m across', see: 'The model leans and the plumb bob swings 40 mm along the scale. The pendulum is 1.00 m long, so tan φ = 0.04, about 2.3 degrees.' },
-            { do: 'Work out GM from the readings', ask: 'Heeling moment = 0.2 × 0.30 = 0.06 kg·m. With Δ = 10 kg and tan φ = 0.04, what is GM?', replies: ['0.15 m', '1.5 m', '0.024 m'], right: 0, why: 'GM = w d ÷ (Δ tan φ) = 0.06 ÷ (10 × 0.04) = 0.15 m. A small angle on a long pendulum gives a precise reading.' },
-            { do: 'Raise the ballast weight 5 cm', see: 'The same weight shift now swings the bob farther, about 55 mm. Raising G cut GM, so she leans more for the same push.' },
+            { do: 'Ballast the model to 10 kg total', see: 'The model floats level, drawing about 83 mm. The plumb line hangs straight down over the zero mark on the scale. The displacement is Δ = 10 kg.' },
+            { do: 'Slide the 0.05 kg weight 0.30 m across', see: 'The model leans and the plumb bob swings 75 mm along the scale. The pendulum is 1.00 m long, so tan φ = 0.075, about 4.3 degrees.' },
+            { do: 'Work out GM from the readings', ask: 'Heeling moment = 0.05 × 0.30 = 0.015 kg·m. With Δ = 10 kg and tan φ = 0.075, what is GM?', replies: ['0.020 m', '0.20 m', '0.0020 m'], right: 0, why: 'GM = w d ÷ (Δ tan φ) = 0.015 ÷ (10 × 0.075) = 0.020 m, or 20 mm. A small model has a small GM; the angle stays small, so the formula holds.' },
+            { do: 'Lift 2 kg of the ballast 2 cm higher', see: 'The same weight shift now swings the bob farther, about 94 mm. Raising G cut GM to about 0.016 m, so she leans more for the same push.' },
           ],
           record: 'In your own words: why is a long pendulum and a small heel angle used in an inclining experiment?',
           after: "That is how the real thing is done. Shipyards incline every new vessel to learn her true KG.",
@@ -338,7 +338,7 @@ export const LESSONS = [
       { say: "Compare with the small-angle rule: GM sin 10° = 0.174 m. The wall-sided result is slightly bigger, because B keeps moving outward as she heels." },
       {
         check: {
-          ask: 'The barge is 12 m wide with a freeboard of 1.5 m. Deck-edge immersion occurs at tan φ = 2 × freeboard ÷ B. At about what angle?',
+          ask: 'A box barge 12 m wide has a freeboard of 1.5 m. Deck-edge immersion occurs at tan φ = 2 × freeboard ÷ B. At about what angle?',
           replies: ['About 7 degrees', 'About 14 degrees', 'About 26 degrees', 'About 37 degrees'],
           right: 1,
           why: 'tan φ = 2(1.5) ÷ 12 = 0.25, so φ = 14 degrees. The wall-sided formula is good only up to there. After that, the deck edge is under and the curve changes.',
@@ -377,7 +377,7 @@ export const LESSONS = [
             { do: 'Heel the model to 10 degrees', see: 'The scale reads 18 mm of righting arm. This matches the full-size 0.18 m, scaled down by ten.' },
             { do: 'Heel it to 30 degrees', see: 'The reading is 55 mm. The model pushes back hardest here, so this is near the peak of the curve.' },
             { do: 'Heel it to 50 degrees, then 70', see: 'At 50 degrees the reading falls to 35 mm. At 70 degrees it is −5 mm: the scale pushes the model further over instead of back.' },
-            { do: 'Release the model at 70 degrees', ask: 'What does the model do when let go at 70 degrees?', replies: ['Returns upright', 'Capsizes', 'Stays at 70 degrees'], right: 1, why: 'GZ is negative beyond the angle of vanishing stability, so the moment pushes her over, not back. She turns turtle and floats upside down.' },
+            { do: 'Release the model at 70 degrees', ask: 'What does the model do when let go at 70 degrees?', replies: ['Returns upright', 'Capsizes', 'Stays at 70 degrees'], right: 1, why: 'GZ is negative beyond the angle of vanishing stability, so the moment pushes her over, not back. She capsizes.' },
           ],
           record: 'Write what the curve told you about a ship in a storm: where she is stiff, and where she runs out of margin.',
           after: "That is a real stability curve. Reading it tells you how far a wave or a gust can push a ship and still not win.",
@@ -527,7 +527,7 @@ export const LESSONS = [
           at: 2,
           intro: "Last time at the wave tank. Dana's barge model has a removable panel in its side, so we can open a compartment to the water.",
           steps: [
-            { do: 'Predict the sinkage of a centered hole', ask: 'Model 0.60 × 0.20 m, draft 40 mm, a 0.12 m compartment open to the sea (μ = 1). New draft?', replies: ['50 mm', '45 mm', '60 mm'], right: 0, why: 'Lost volume = 0.12 × 0.20 × 0.04 = 0.00096 m³. New area = 0.12 − 0.024 = 0.096 m². Sinkage = 0.00096 ÷ 0.096 = 0.010 m, so the draft is 50 mm.' },
+            { do: 'Predict the sinkage of a centered hole', ask: 'Model 0.60 × 0.20 m, draft 40 mm, a compartment 0.12 m long open to the sea (μ = 1). New draft?', replies: ['50 mm', '45 mm', '60 mm'], right: 0, why: 'Lost volume = 0.12 × 0.20 × 0.04 = 0.00096 m³. New area = 0.12 − 0.024 = 0.096 m². Sinkage = 0.00096 ÷ 0.096 = 0.010 m, so the draft is 50 mm.' },
             { do: 'Pull the panel in the middle of the hull', see: 'Water rushes in and the model settles evenly, its waterline rising to 50 mm on the scale. It stays level because the hole is on the centerline.' },
             { do: 'Open a compartment on one side only', see: 'This time the model sinks and also leans toward the open side, because buoyancy was lost off-center. Asymmetric flooding heels the ship.' },
             { do: 'Add loose water on deck, then shift the weight', see: 'The sloshing water follows the heel, and the model leans clearly farther than with the same weight shift and no water on deck.' },
@@ -572,7 +572,7 @@ export const LESSONS = [
       { term: 'permeability', means: 'The fraction of a compartment’s volume that flood water can fill.' },
       { term: 'lost buoyancy method', means: 'Treating a flooded compartment as no longer helping to float.' },
       { term: 'watertight bulkhead', means: 'A wall that keeps flood water from spreading.' },
-      { term: 'downflooding', means: 'Water entering through an opening as the deck edge goes under.' },
+      { term: 'downflooding', means: 'Water entering the hull through an opening that has gone under.' },
       { term: 'stability booklet', means: 'The ship’s file of loading cases and stability checks.' },
     ],
     homework: {
@@ -614,7 +614,7 @@ export const EXAM = [
     why: 'KM = 2.0 + 3.5 = 5.5 m. GM = 5.5 − 5.8 = −0.3 m. With G above M she heels away from upright to an angle of loll, or capsizes.',
   },
   {
-    ask: 'In an inclining experiment, 4 tonnes are moved 6 m across a 800-tonne ship, and tan φ = 0.03. What is GM?',
+    ask: 'In an inclining experiment, 4 tonnes are moved 6 m across an 800-tonne ship, and tan φ = 0.03. What is GM?',
     replies: ['1.0 m', '0.5 m', '0.1 m', '2.0 m'],
     right: 0,
     why: 'GM = w d ÷ (Δ tan φ) = (4 × 6) ÷ (800 × 0.03) = 24 ÷ 24 = 1.0 m.',

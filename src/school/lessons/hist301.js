@@ -104,7 +104,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting the source cases',
           at: 1,
-          intro: 'Come over to the source cases. Pilar has laid out four items from one river town. Let us sort them the way a historian would.',
+          intro: 'Come over to the source cases. Pilar has laid out four items from one made-up river town. Sort them the way a historian would.',
           steps: [
             {
               do: 'Open the ship’s ledger',
@@ -123,7 +123,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the modern history of the town',
-              ask: 'A 2005 book called “River Town” draws on the ledger and the letter. Where does it sit?',
+              ask: 'A 2005 history of the town draws on the ledger and the letter. Where does it sit?',
               replies: [
                 'Primary, since it quotes primary sources',
                 'Secondary: it interprets evidence later',
@@ -142,6 +142,7 @@ export const LESSONS = [
           title: 'When records open',
           prompt: 'The 1940 U.S. census opened to the public in 2012. Using the same 72-year rule, in what year will the 1960 census open?',
           answer: 2032,
+          tolerance: 0,
           hints: [
             'Check the rule: 1940 + 72 = 2012.',
             'Add 72 years to 1960.',
@@ -170,8 +171,8 @@ export const LESSONS = [
       { term: 'primary source', means: 'Evidence created at the time by someone who lived it' },
       { term: 'secondary source', means: 'A later interpretation built from evidence' },
       { term: 'tertiary source', means: 'A guide or summary of secondary sources, such as an encyclopedia' },
-      { term: 'provenance', means: 'Where a source came from and who held it since' },
-      { term: 'historiography', means: 'The history of what historians have written about a topic' },
+      { term: 'evidence', means: 'Material a historian reasons from, such as a letter or a ledger' },
+      { term: 'interpretation', means: 'A historian’s argument about what the evidence means' },
     ],
     homework: {
       deed: 'Sort five documents into primary and secondary',
@@ -221,7 +222,7 @@ export const LESSONS = [
         check: {
           ask: 'A finding aid says “Series 2: Letters. Box 4, Folder 12.” What does this tell you?',
           replies: [
-            'The letters are in the fourth box of the series, in its twelfth folder',
+            'The letters are in Series 2, in Box 4, inside Folder 12',
             'The collection has twelve boxes in total',
             'There are exactly twelve letters in Box 4',
           ],
@@ -244,7 +245,7 @@ export const LESSONS = [
       },
       { say: 'Digitized does not mean everything. Most archives hold far more than is scanned. If a search finds nothing, that is not proof there is nothing.' },
       {
-        say: 'Search with care. Put a phrase in quotes. Use AND to require two words, OR for variants, NOT to leave one out. Add date and place limits.',
+        say: 'Search with care. Quote a phrase. Use AND to need two words, OR for variants, NOT to leave one out. Add limits. Sites differ; check the help.',
         board: {
           title: 'Search tools',
           lines: [
@@ -492,13 +493,13 @@ export const LESSONS = [
         code: {
           title: 'Analyze a poster',
           kind: 'write',
-          prompt: 'A 1917 U.S. poster says: “Buy Liberty Bonds. Every dollar fights.” Write four to six sentences analyzing it: its purpose, its audience, and what it is good evidence of.',
+          prompt: 'Here is a made-up U.S. war poster from 1917: “Buy Liberty Bonds. Every dollar fights.” Write four to six sentences analyzing it: its purpose, its audience, and what it is good evidence of.',
           starter: 'This poster is biased.',
           tests: [
             { name: 'Four to six sentences', sentences: [4, 6] },
-            { name: 'Names the purpose', uses: 'purpose|persuad|convinc|encourag|urge' },
-            { name: 'Names the audience', uses: 'audience|public|citizens|Americans|readers' },
-            { name: 'Says what it is evidence of', uses: 'evidence' },
+            { name: 'Names the purpose', uses: 'purpose|persuad|convinc|encourag|urge', flags: 'i' },
+            { name: 'Names the audience', uses: 'audience|public|citizens|Americans|readers', flags: 'i' },
+            { name: 'Says what it is evidence of', uses: 'evidence', flags: 'i' },
           ],
           hints: [
             'Ask who made it and what they wanted people to do.',
@@ -583,11 +584,11 @@ export const LESSONS = [
             'Article: 1. Name, “Title,” Journal 12, no. 3 (2015): 45.',
             'Later note: 2. Marlowe, Harvest Towns, 47.',
             'Letter: Hannah Pruitt to Mary Pruitt, May 4, 1849,',
-            '    Pruitt Family Papers, Box 2, Folder 5, [repository].',
+            '    box 2, folder 5, Pruitt Family Papers, [repository].',
           ],
         },
       },
-      { say: 'A letter note names who wrote to whom, the date, then collection, box, folder and repository. That is why you wrote down the address in lesson 2.' },
+      { say: 'A letter note gives who wrote to whom, the date, then where it is kept. The Pruitt letter is made up, and guides differ on order, so check yours.' },
       {
         check: {
           ask: 'You cite the same book a second time, on a later page. Which note fits Chicago style?',
@@ -620,7 +621,7 @@ export const LESSONS = [
         lab: {
           title: 'Which sentences need a note?',
           at: 0,
-          intro: 'Come to the demonstration table. Here is a paragraph from a student paper. Decide, sentence by sentence, what needs a note.',
+          intro: 'Come to the demonstration table. Here is a student paper. Its source lines are made up. Decide, sentence by sentence, what needs a note.',
           steps: [
             {
               do: 'Sentence one: the war ended in 1945',
@@ -756,12 +757,12 @@ export const EXAM = [
   {
     ask: 'A newspaper search for “fire” returns 40,000 hits. You study one city in 1871. What is the best next step?',
     replies: [
+      'Add the city and a date limit, and try alternate spellings',
       'Read all 40,000',
       'Search again with “the”',
       'Give up on the database',
-      'Add the city and a date limit, and try alternate spellings',
     ],
-    right: 3,
+    right: 0,
     why: 'Limits for place and time, plus variant spellings, narrow toward your question. Reading everything is impossible, and “the” narrows nothing.',
   },
   {

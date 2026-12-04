@@ -224,7 +224,7 @@ export const LESSONS = [
         },
       },
       { say: 'Gasoline floats on the water table, lighter than water. Dense solvents like TCE sink. Float or sink, it decides where you must look.' },
-      { say: 'Advection is the big mover. Groundwater flows slowly, often just centimeters to a few meters in a day, from high water table to low.' },
+      { say: 'Advection is the big mover. Groundwater flows slowly, often just centimeters to about a meter in a day, from high water table to low.' },
       {
         say: 'Darcy’s law uses K, how easily soil passes water, and i, the water table’s slope. Water moves only in the pores, so we divide by porosity.',
         board: {
@@ -289,12 +289,12 @@ export const LESSONS = [
           intro: 'The tank holds saturated sand with slow flow from left to right. Green dye barely sorbs. Blue dye sorbs strongly. Let’s see which one wins.',
           steps: [
             {
-              do: 'Inject green dye at a point on the left',
-              see: 'A thin green ribbon forms and starts drifting right with the flow. After a few minutes, it widens a little, softening at its edges.',
+              do: 'Start a steady green and blue dye injection on the left',
+              see: 'Two thin ribbons, one green and one blue, start side by side and drift right with the flow.',
             },
             {
-              do: 'Inject blue dye at the same point',
-              see: 'The green ribbon pulls ahead. The blue lags behind, and blue stains the sand grains it passes, leaving a smeared trail.',
+              do: 'Watch both ribbons for several minutes',
+              see: 'The green ribbon pulls ahead and softens at its edges. The blue lags behind and stains the sand grains it passes, leaving a smeared trail.',
             },
             {
               do: 'Explain the lag',
@@ -759,7 +759,7 @@ export const EXAM = [
     ask: 'A river is much warmer below a power plant’s discharge. What happens to its dissolved oxygen?',
     replies: ['It rises', 'It falls, because gas solubility drops as water warms', 'It stays the same', 'It turns into carbon dioxide'],
     right: 1,
-    why: 'Gases dissolve less in warm water. Oxygen falls from about 9.1 mg/L at 20 °C, so fish downstream can be stressed.',
+    why: 'Gases dissolve less in warm water. Water holds about 9.1 mg/L of oxygen at 20 °C and less when warmer, so fish downstream can be stressed.',
   },
   {
     ask: 'An aquifer has K = 15 m/day, slope 0.004 and porosity 0.30. What is the seepage velocity?',

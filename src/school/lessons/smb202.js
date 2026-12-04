@@ -48,7 +48,7 @@ export const LESSONS = [
       { say: 'Posture matters here. Slumped in a chair, your ribs cannot open. Sit on the front half of the seat with your feet flat, and keep your chin level.' },
       { say: 'Chest voice next. A voice from the throat sounds tight and tires fast. A voice from the chest sounds warm and carries. Try humming, then speaking low.' },
       {
-        say: 'Warm up before you go on air, like any athlete. Hum, roll your lips, read something aloud, and sip room-temperature water. Skip the ice.',
+        say: 'Warm up before you go on air, like any athlete. Hum, roll your lips, read something aloud, and sip room-temperature water. Many coaches skip the ice.',
         board: {
           title: 'A five-minute warm-up',
           lines: [
@@ -78,11 +78,11 @@ export const LESSONS = [
           ask: 'Your "p" and "b" sounds make little thumps on the recording. What is the best fix?',
           replies: [
             'Speak louder',
-            'Move slightly off to the side of the mic, or use a pop filter',
             'Speak from the throat',
             'Stand much farther away',
+            'Move slightly off to the side of the mic, or use a pop filter',
           ],
-          right: 1,
+          right: 3,
           why: 'Those thumps are bursts of air. Turning a little off-axis, or a foam or mesh filter, breaks them up. Louder or farther only makes other problems.',
         },
       },
@@ -90,11 +90,11 @@ export const LESSONS = [
         check: {
           ask: 'Where should you take a breath while reading a long sentence on air?',
           replies: [
-            'In the middle of a phrase, so you never run out',
             'At a natural pause, such as a comma or the end of a thought',
+            'In the middle of a phrase, so you never run out',
             'Never, until the sentence ends',
           ],
-          right: 1,
+          right: 0,
           why: 'Breathing at natural pauses keeps the meaning clear and the voice steady. A gasp in the middle of a phrase breaks the thought for the listener.',
         },
       },
@@ -128,10 +128,10 @@ export const LESSONS = [
               ask: 'What does Leroy hear?',
               replies: [
                 'A louder, richer voice',
-                'A thinner voice with more room noise, since the mic hears more of the booth',
                 'No change',
+                'A thinner voice with more room noise, since the mic hears more of the booth',
               ],
-              right: 1,
+              right: 2,
               why: 'Farther away, your voice is weaker and the room gets louder compared with it. A steady, close distance keeps the mix balanced.',
             },
           ],
@@ -251,11 +251,11 @@ export const LESSONS = [
           ask: 'On radio, a goal has just been scored. Which call does the most for a listener who cannot see?',
           replies: [
             'Wow, what a goal!',
-            'Jess Park from the right side of the box, low and into the corner. Lakeview leads 3-2.',
             'Park scored a goal and that was a great goal.',
+            'Jess Park from the right side of the box, low and into the corner. Lakeview leads 3-2.',
           ],
-          right: 1,
-          why: 'It says who, where, how, and gives the score. The first and third give emotion or repeat the fact without telling the listener anything.',
+          right: 2,
+          why: 'It says who, where, how, and gives the score. The others give only emotion, or repeat the fact without telling the listener anything.',
         },
       },
       {
@@ -314,16 +314,16 @@ export const LESSONS = [
       { say: 'Do not shout for the sake of it. Raise your energy for the real peaks only, or the big moments will have nowhere left to go.' },
       { say: 'Give the score often, so that anyone who has just tuned in can follow within a minute. Many crews give it after every scoring play and at set times.' },
       { say: 'Avoid cliché. "He gave 110 percent" tells nobody anything. Say what you see: the sprint back on defense, the dive for the loose ball.' },
-      { say: 'Preparation helps. Learn the names and numbers beforehand, keep a spotting board, and write a few facts on the page. You will use maybe one in five.' },
+      { say: 'Preparation helps. Learn the names and numbers beforehand, keep a spotting board, and write a few facts on the page. You will use only some of them.' },
       {
         check: {
           ask: 'A defender makes a game-saving block and the crowd erupts. What do you do?',
           replies: [
-            'Talk over the crowd to keep the energy going',
             'Make a short, clear call, then let the crowd sound carry for a beat',
+            'Talk over the crowd to keep the energy going',
             'Stop speaking for the rest of the quarter',
           ],
-          right: 1,
+          right: 0,
           why: 'A short call, then silence, lets listeners feel the arena. Talking over it competes with the best sound you have. Silence does not mean you stop for good.',
         },
       },
@@ -347,7 +347,7 @@ export const LESSONS = [
             { name: 'Names Lopez', uses: 'Lopez' },
             { name: 'Gives the score, 58 and 57', uses: '58[\\s\\S]*57|57[\\s\\S]*58' },
             { name: 'Mentions the buzzer, horn or clock', uses: 'buzzer|horn|clock|seconds', flags: 'i' },
-            { name: 'Uses present-tense action (steals, grabs, dribbles, drives, shoots)', uses: '\\b(steals|grabs|dribbles|drives|shoots|lifts|scoops|takes|goes|has)\\b', flags: 'i' },
+            { name: 'Uses present-tense action (steals, grabs, dribbles, drives, shoots)', uses: '\\b(steals|grabs|picks|scoops|snags|collects|dribbles|drives|pushes|races|cuts|rises|floats|lofts|shoots|launches|fires|lifts|takes|goes|has|gets|sprints|flips|lays|puts|beats|sinks|drops|spins|is (going|driving|dribbling|racing|rising|shooting))\\b', flags: 'i' },
             { name: 'No more than three exclamation marks', count: '!', max: 3 },
           ],
           hints: [
@@ -409,7 +409,7 @@ export const LESSONS = [
         board: {
           title: 'The three jobs of color',
           lines: [
-            'Explain: "That works because the guard went under the screen."',
+            'Explain: "That works because the weak side is empty."',
             'Add: a stat, a story or a detail the viewer lacks',
             'Feel: a short reaction at the big moments',
             'Always short: one clear idea per turn',
@@ -423,11 +423,11 @@ export const LESSONS = [
         check: {
           ask: 'The play-by-play announcer says, "And a free kick for Eastside. What did you see?" What should the color commentator do?',
           replies: [
-            'Read the player’s entire career statistics',
             'Say what the foul was and why the referee called it, in one or two sentences',
+            'Read the player’s entire career statistics',
             'Say nothing, because color is only for goals',
           ],
-          right: 1,
+          right: 0,
           why: 'The announcer has asked a question and set up a gap. A short, clear explanation is exactly what color is for.',
         },
       },
@@ -436,10 +436,10 @@ export const LESSONS = [
           ask: 'A color commentator gets a stat from a fan website. What should she do before saying it on air?',
           replies: [
             'Say it fast so nobody can question it',
-            'Check it against the official stats and note what date it covers',
             'Avoid stats altogether',
+            'Check it against the official stats and note what date it covers',
           ],
-          right: 1,
+          right: 2,
           why: 'Official stats come from the league or the scorer. A stat on air goes to thousands of people, so it must be correct and dated.',
         },
       },
@@ -466,17 +466,17 @@ export const LESSONS = [
             },
             {
               do: 'Ask Hana where the number came from',
-              see: 'Hana checks the source before she lets you say it. "These are through last night. Say \'through Tuesday,\' not \'this season.\'" You mark the date on your card.',
+              see: 'Hana checks the source before she lets you say it. "These are through last night. Say \'through Tuesday,\' so people know how fresh it is." You mark the date on your card.',
             },
             {
               do: 'Decide when to say it',
               ask: 'When do you work it in?',
               replies: [
                 'Over the pitch, as the ball is thrown',
-                'Between pitches or at a break, when the call is not live',
                 'Never, since it is too complicated',
+                'Between pitches or at a break, when the call is not live',
               ],
-              right: 1,
+              right: 2,
               why: 'Color waits for a gap. Between pitches or during a break is when listeners can take in a number without missing the play.',
             },
           ],
@@ -536,20 +536,20 @@ export const LESSONS = [
         code: {
           title: 'Write the color',
           kind: 'write',
-          prompt: 'Lopez’s floater just dropped. Notes: she was 1-for-7 from three tonight, so she attacked the rim; Eastside’s guard went under the screen all night. Write 2 to 4 sentences of color that explain why the shot worked.',
+          prompt: 'Lopez’s floater just dropped. Notes: she was 1-for-7 from three tonight; Eastside’s guard went under every screen all night, daring her to shoot; she attacked the rim instead. Write 2 to 4 sentences of color that explain why the shot worked.',
           starter: 'Great shot. Wow.',
           tests: [
             { name: 'Between 2 and 4 sentences', sentences: [2, 4] },
             { name: 'Between 25 and 80 words', words: [25, 80] },
-            { name: 'Explains why (because, which is why, so)', uses: 'because|which is why|that is why|so she|so lopez', flags: 'i' },
+            { name: 'Explains why (because, which is why, so)', uses: 'because|which is why|that is why|that.s why|so she|so lopez|since', flags: 'i' },
             { name: 'Uses the notes (1-for-7, rim, screen or under)', uses: '1-for-7|1 for 7|one for seven|rim|screen|under', flags: 'i' },
             { name: 'No empty superlatives (amazing, unbelievable, incredible)', lacks: '\\b(amazing|unbelievable|incredible)\\b', flags: 'i' },
           ],
           hints: [
-            'Start with the choice she made: after missing from three, she went to the rim.',
-            'Then say why it worked: the guard went under the screen.',
+            'Start with the dare: the guard went under the screen, and she was 1-for-7 from three.',
+            'Then say why the floater worked: she took the rim instead of the dare.',
           ],
-          solution: 'That is the right read. Lopez was 1-for-7 from three tonight, so she stopped shooting from the outside and attacked the rim. It worked because Eastside’s guard went under the screen all night and gave her the lane.',
+          solution: 'That is the right read. Eastside’s guard went under every screen all night, daring Lopez to shoot, and she was 1-for-7 from three. So she attacked the rim instead, and that is why the floater was there.',
           review: 'Two to four sentences that explain why the play worked, using the notes, with a reason word such as because, and no empty superlatives. The voice is the color commentator’s, not the play-by-play’s.',
           after: 'Explain, add, feel: in that order. Then hand the call back.',
         },
@@ -624,8 +624,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The graphics operator puts the score, the clock and names on the screen. The same board shows what each camera sees, so a mistake is caught at once.' },
-      { say: 'Ready, then take. Always in that order. It keeps the whole crew a half-second ahead, and it is why a live broadcast rarely misses.' },
+      { say: 'The graphics operator puts the score, the clock and names on screen. A wall of monitors shows every camera, so a mistake is caught at once.' },
+      { say: 'Ready, then take. Always in that order. It keeps the whole crew a step ahead, and it is why a live broadcast rarely misses.' },
       {
         check: {
           ask: 'Who actually presses the button that puts a camera on the air?',
@@ -668,11 +668,11 @@ export const LESSONS = [
               do: 'Check the audio',
               ask: 'The announcers are talking over the replay. Who mixes the crowd, announcers and effects?',
               replies: [
-                'The audio engineer, known as the A1',
                 'The director',
                 'The camera operator',
+                'The audio engineer, known as the A1',
               ],
-              right: 0,
+              right: 2,
               why: 'The A1 balances every microphone and sound so listeners hear clearly. Leroy does this job. The director chooses the pictures.',
             },
           ],
@@ -713,11 +713,11 @@ export const LESSONS = [
         check: {
           ask: 'The play is live and the ball is in the corner. The producer wants to show a replay. What should the director do?',
           replies: [
-            'Cut to the replay right away so the audience does not miss it',
             'Wait for the whistle or a dead ball, then roll the replay',
+            'Cut to the replay right away so the audience does not miss it',
             'Skip all replays for the whole game',
           ],
-          right: 1,
+          right: 0,
           why: 'Interrupting live action risks the audience missing the next play. Replays go in the gaps, and the producer lines them up while play continues.',
         },
       },
@@ -732,7 +732,7 @@ export const LESSONS = [
     recap: [
       'A broadcast truck is a team: the producer shapes the story, the director calls the shots, the technical director presses the buttons.',
       'Replay, graphics and audio operators each do one job. The audio engineer (the A1) mixes every sound the listener hears.',
-      '"Ready" comes before "take," always. It keeps the whole crew a half-second ahead of the show.',
+      '"Ready" comes before "take," always. It keeps the whole crew a step ahead of the show.',
       'Replays go in the gaps, never over live play, and a slow-motion replay takes longer than the original clip.',
     ],
     words: [
@@ -760,7 +760,7 @@ export const EXAM = [
       'Shout the first hour to sound exciting',
     ],
     right: 1,
-    why: 'Low breath, a warm-up and room-temperature water keep the voice relaxed and steady. Throat-voice and shouting wear it out, and ice is a shock to the throat.',
+    why: 'Low breath, a warm-up and room-temperature water keep the voice relaxed and steady. Throat-voice and shouting wear it out, and a long game is a lot to ask of it.',
   },
   {
     ask: 'Your "p" and "b" sounds thump on the recording. What do you try first?',

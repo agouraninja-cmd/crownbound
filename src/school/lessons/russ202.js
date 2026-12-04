@@ -80,7 +80,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Some done verbs have a twist in the stem, so learn these five as they are: купить, позвонить, выпить, сделать, написать.',
+        say: 'Some done verbs twist in the stem: купить, позвонить, выпить, написать. Сделать is regular. Learn these five as they are.',
         board: {
           title: 'Done futures to know',
           lines: [
@@ -106,7 +106,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Я напишу тебе завтра.', say: 'ya nah-pee-SHOO tee-BYEH ZAHF-trah', means: 'I will write to you tomorrow.' } },
+      { phrase: { text: 'Я напишу письмо завтра.', say: 'ya nah-pee-SHOO pees-MOH ZAHF-trah', means: 'I will write the letter tomorrow.' } },
       { phrase: { text: 'Завтра я пойду в кино.', say: 'ZAHF-trah ya pahy-DOO f kee-NOH', means: 'Tomorrow I will go to the cinema.' } },
       {
         say: 'Words for when: завтра, tomorrow; послезавтра, the day after; сегодня вечером, this evening; через час, in an hour; в субботу, Saturday; скоро, soon.',
@@ -155,10 +155,10 @@ export const LESSONS = [
             },
             {
               do: 'You arrive in an hour',
-              ask: 'The train arrives in an hour. «Я приеду ___ час.»',
+              ask: 'You will arrive in an hour. «Я приеду ___ час.»',
               replies: ['за', 'через', 'в'],
               right: 1,
-              why: 'Through an hour from now is через час. За час means within an hour, or in the span of one.',
+              why: 'An hour from now is через час. За час says how long something takes, not when it happens.',
             },
             {
               do: 'You will be home on Saturday',
@@ -172,8 +172,8 @@ export const LESSONS = [
           after: 'Plans are verbs with a clock on them. You have both futures now.',
         },
       },
-      { translate: { ask: 'Write in Russian: Tomorrow I will be working.', accept: ['Завтра я буду работать', 'Я буду работать завтра', 'Завтра буду работать', 'zavtra ya budu rabotat', 'ya budu rabotat zavtra', 'zavtra budu rabotat'], hint: 'Завтра + я + буду + the infinitive.' } },
-      { translate: { ask: 'Write in Russian: I will call tomorrow.', accept: ['Завтра я позвоню', 'Я позвоню завтра', 'Завтра позвоню', 'Позвоню завтра', 'zavtra ya pozvonyu', 'ya pozvonyu zavtra', 'zavtra pozvonyu', 'pozvonyu zavtra'], hint: 'A done future: no буду.' } },
+      { translate: { ask: 'Write in Russian: Tomorrow I will be working.', accept: ['Завтра я буду работать', 'Я буду работать завтра', 'Завтра буду работать', 'zavtra ya budu rabotat', 'ya budu rabotat zavtra', 'zavtra budu rabotat', 'ya zavtra budu rabotat', 'Я завтра буду работать'], hint: 'Завтра + я + буду + the infinitive.' } },
+      { translate: { ask: 'Write in Russian: I will call tomorrow.', accept: ['Завтра я позвоню', 'Я позвоню завтра', 'Завтра позвоню', 'Позвоню завтра', 'zavtra ya pozvonyu', 'ya pozvonyu zavtra', 'zavtra pozvonyu', 'pozvonyu zavtra', 'ya zavtra pozvonyu', 'Я завтра позвоню'], hint: 'A done future: no буду.' } },
       {
         listen: {
           text: 'Завтра будет дождь.',
@@ -201,7 +201,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'буду, будешь, будет', means: 'will be (I, you, he)', say: 'BOO-doo, BOO-dyesh, BOO-dyet' },
-      { term: 'будем, будете, будут', means: 'will be (we, you, they)', say: 'BOO-dyem, BOO-dyetye, BOO-doot' },
+      { term: 'будем, будете, будут', means: 'will be (we, you, they)', say: 'BOO-dyem, BOO-dyet-yeh, BOO-doot' },
       { term: 'завтра', means: 'tomorrow', say: 'ZAHF-trah' },
       { term: 'послезавтра', means: 'the day after tomorrow', say: 'pohs-lee-ZAHF-trah' },
       { term: 'через час', means: 'in an hour', say: 'CHEH-rees chahs' },
@@ -271,7 +271,7 @@ export const LESSONS = [
       { say: 'Пирожки are small baked pies, like those on Lyudmila Petrovna’s table. The thing you like is the subject, so it gives the verb its ending.' },
       { speak: { text: 'Тебе нравится Москва?', say: 'tee-BYEH NRAH-veet-sya mahsk-VAH', means: 'Do you like Moscow?' } },
       {
-        say: 'Names and nouns can take the seat, too. Feminine -а becomes -е, and masculine words add -у. So Маше нравится чай, and брату нравятся книги.',
+        say: 'Names and nouns can take the seat, too. Feminine -а or -я becomes -е, and masculine words add -у. So Маше нравится чай, and брату нравятся книги.',
         board: {
           title: 'Names in the dative',
           lines: [
@@ -291,7 +291,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now needs. Мне надо and an infinitive means I have to. Нужно means the same, a little more formal. Тебе надо отдохнуть: you need to rest.',
+        say: 'Now needs. Мне надо and an infinitive means I have to. Нужно means nearly the same. Тебе надо отдохнуть: you need to rest.',
         board: {
           title: 'I have to …',
           lines: [
@@ -373,7 +373,7 @@ export const LESSONS = [
           after: 'Lyudmila Petrovna wraps two pies in a napkin for you. Politeness in Russian is mostly generosity.',
         },
       },
-      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Мне нравится чай', 'mne nravitsya chay', 'mne nravitsya chai'], hint: 'Мне + нравится + the thing.' } },
+      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Мне нравится чай', 'mne nravitsya chay', 'mne nravitsya chai', 'mne nravitsa chay', 'mne nravitsia chay'], hint: 'Мне + нравится + the thing.' } },
       { translate: { ask: 'Write in Russian: I need water.', accept: ['Мне нужна вода', 'mne nuzhna voda'], hint: 'Мне + нужна, because вода is feminine.' } },
       {
         listen: {
@@ -499,10 +499,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which sentence is right? You are telling Anna that you thought she was home.',
+          ask: 'Which sentence is right? You are telling Anna that you thought she was at home at that moment.',
           replies: ['Я думал, что ты была дома', 'Я думал, что ты дома', 'Я думаю, что ты была дома'],
           right: 1,
-          why: 'After a past think, Russian keeps the thought as it was: ты дома. That is Я думал, что ты дома.',
+          why: 'After a past think, Russian keeps the thought as it was: ты дома. Ты была дома would mean you thought she had been home earlier.',
         },
       },
       {
@@ -696,10 +696,10 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Это самая красивая улица.', say: 'EH-tah SAH-mah-yah krah-SEE-vah-yah OO-lee-tsah', means: 'This is the most beautiful street.' } },
-      { speak: { text: 'Это самая красивая улица.', say: 'EH-tah SAH-mah-yah krah-SEE-vah-yah OO-lee-tsah', means: 'This is the most beautiful street.' } },
-      { speak: { text: 'Москва — самый большой город России.', say: 'mahsk-VAH SAH-myy bahl-SHOY GOH-raht rah-SEE-ee', means: 'Moscow is the biggest city in Russia.' } },
-      { say: 'Both words agree with the noun: самая красивая улица, самые интересные книги. Never leave самый alone with a feminine noun.' },
+      { speak: { text: 'Москва — самый большой город России.', say: 'mahsk-VAH SAH-my bahl-SHOY GOH-raht rah-SEE-ee', means: 'Moscow is the biggest city in Russia.' } },
+      { say: 'Both words agree with the noun: самая красивая улица, самые интересные книги. Never pair самый with a feminine noun.' },
       { say: 'And “most of all”? Больше всего: Больше всего я люблю чай. Best of all is лучше всего. Little phrases like these make you sound natural.' },
+      { speak: { text: 'Больше всего я люблю чай.', say: 'BOHL-sheh vsee-VOH ya lyoo-BLYOO chai', means: 'Most of all I love tea.' } },
       {
         check: {
           ask: 'Which one means “the most interesting book”?',
@@ -720,7 +720,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Если будет дождь, я останусь дома.', say: 'YEH-slee BOO-dyet dohsht, ya ah-stah-NOOS DOH-mah', means: 'If it rains, I will stay at home.' } },
+      { phrase: { text: 'Если будет дождь, я останусь дома.', say: 'YEH-slee BOO-dyet dohsht, ya ah-STAH-noos DOH-mah', means: 'If it rains, I will stay at home.' } },
       {
         check: {
           ask: 'If it rains tomorrow, we stay home. «Если завтра ___ дождь, мы останемся дома.»',
@@ -809,9 +809,9 @@ export const LESSONS = [
       { term: 'дороже', means: 'more expensive', say: 'dah-ROH-zheh' },
       { term: 'больше, меньше', means: 'bigger, more; smaller, less', say: 'BOHL-sheh, MYEN-sheh' },
       { term: 'вкуснее', means: 'tastier', say: 'vkoos-NYEH-yeh' },
-      { term: 'быстрее', means: 'faster', say: 'by-STREE-yeh' },
+      { term: 'быстрее', means: 'faster', say: 'by-STRYEH-yeh' },
       { term: 'чем', means: 'than', say: 'chem' },
-      { term: 'самый, самая', means: 'the most (m, f)', say: 'SAH-myy, SAH-mah-yah' },
+      { term: 'самый, самая', means: 'the most (m, f)', say: 'SAH-my, SAH-mah-yah' },
       { term: 'самое, самые', means: 'the most (n, plural)', say: 'SAH-mah-yeh, SAH-my-yeh' },
       { term: 'больше всего', means: 'most of all', say: 'BOHL-sheh vsee-VOH' },
       { term: 'если', means: 'if', say: 'YEH-slee' },
@@ -839,10 +839,10 @@ export const EXAM = [
     why: 'Russian puts the future after если, and дождь is the subject: будет. Был is the past, and буду and будем do not match дождь.',
   },
   {
-    ask: 'You need a phone. Телефон is masculine. Which sentence is right?',
+    ask: 'I need a phone. Телефон is masculine. Which sentence is right?',
     replies: ['Мне нужна телефон', 'Мне нужно телефон', 'Мне нужны телефон', 'Мне нужен телефон'],
     right: 3,
-    why: 'You in the dative is мне, and the needed word matches a masculine thing: нужен.',
+    why: 'I in the dative is мне, and the needed word matches a masculine thing: нужен.',
   },
   {
     ask: 'Which sentence says “I like these books”?',

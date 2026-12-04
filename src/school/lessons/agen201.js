@@ -72,7 +72,7 @@ export const LESSONS = [
       },
       { say: 'Squeeze air hard enough and it gets hot. Squeeze it sixteen to one and it is far hotter than the point where diesel fuel lights on its own.' },
       { say: 'So a diesel compresses only air. Near the top of the stroke, an injector sprays fuel in at very high pressure. It meets the hot air and burns.' },
-      { say: 'Do that with gasoline and it would light too early and knock. That is what octane guards against. Diesel fuel is rated for how easily it lights.' },
+      { say: 'Gasoline squeezed that hard would light early and knock; octane guards against it. Diesel fuel has the opposite rating, cetane: how easily it lights.' },
       {
         lab: {
           title: 'Turning the cutaway diesel over',
@@ -133,7 +133,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'Horsepower at the PTO',
+          title: 'Horsepower from torque',
           prompt: 'A tractor engine makes 400 lb-ft of torque at 1,800 rpm. How many horsepower is that? Use hp = torque × rpm ÷ 5,252.',
           answer: 137.1,
           tolerance: 0.3,
@@ -169,10 +169,11 @@ export const LESSONS = [
       { term: 'torque', means: 'twisting force, measured in pound-feet' },
       { term: 'horsepower', means: 'a rate of doing work: 33,000 foot-pounds per minute' },
       { term: 'octane', means: 'a rating for gasoline: how well it resists lighting too early and knocking' },
+      { term: 'cetane', means: 'a rating for diesel fuel: how readily it lights when sprayed into hot, compressed air' },
     ],
     homework: {
       deed: 'Find the engine specs of a tractor and compute its horsepower',
-      how: "Look up any tractor's spec sheet from a maker's website (or a dealer's page). Find the engine type, the rated engine speed and the peak torque. Use hp = torque × rpm ÷ 5,252 and see how close you come to the stated horsepower. Write down both numbers and the difference.",
+      how: "Look up any tractor's spec sheet from a maker's website (or a dealer's page). Find the rated horsepower, the peak torque and the rpm where that torque comes. Use hp = torque × rpm ÷ 5,252 with those two numbers. It will come out below the rated horsepower. Write down both numbers and why: peak torque comes at a lower speed than peak power.",
     },
   },
 
@@ -266,14 +267,14 @@ export const LESSONS = [
             },
             {
               do: 'Hang a heavy test weight on the plow',
-              ask: 'The weight doubles. What does the gauge show at the same lift position?',
+              ask: 'The load on the plow doubles. What does the gauge show at the same lift position?',
               replies: ['About half the pressure', 'The same pressure', 'About double the pressure'],
               right: 2,
               why: 'Force = pressure × area, and the area of the cylinder stays the same. Twice the load needs twice the pressure to hold it.',
             },
             {
               do: 'Pull the plow forward on its track',
-              see: 'As the plow is dragged, the pull on its beam pushes the hitch up and back. The rear spring scale under the tractor model reads heavier. The front one reads lighter.',
+              see: 'As the plow is dragged, its pull comes back through the lower links into the tractor. The rear spring scale under the tractor model reads heavier and the front one lighter.',
             },
             {
               do: 'Think about the rear tires',
@@ -403,7 +404,7 @@ export const LESSONS = [
             },
             {
               do: 'Set the depth wheels',
-              see: 'You lift the gauge wheels a notch and the trench gets shallower. Corn is typically planted about 1.5 to 2 inches deep, a little deeper in dry soil.',
+              see: 'You drop the gauge wheels a notch lower against the opener discs. The discs ride higher and the trench gets shallower. Corn is usually planted 1.5 to 2 inches deep, deeper in dry soil.',
             },
             {
               do: 'Check the closing wheels',
@@ -613,7 +614,7 @@ export const LESSONS = [
           ask: 'A chain is hooked to the axle housing to pull out a stump, and the tractor rears up. What was the mistake?',
           replies: ['The chain was too short', 'The chain pulled above the drawbar', 'The tires were too wide', 'The engine was too powerful'],
           right: 1,
-          why: 'Pulling from a point above the drawbar raises the pull line and tips the tractor back around its rear axle. Pull from the drawbar only, and keep the pull low and level.',
+          why: 'Pulling from a point above the drawbar raises the pull line and tips the tractor back over its rear wheels. Pull from the drawbar only, and keep the pull low and level.',
         },
       },
       {
@@ -658,13 +659,13 @@ export const LESSONS = [
       },
       {
         explain: {
-          ask: 'In your own words: why can a cheap-looking machine be the expensive one to own?',
+          ask: 'In your own words: why does a machine that works few hours a year cost so much for each hour it does run?',
           look: ['hours', 'ownership', 'depreciation', 'repairs', 'spread'],
-          model: 'Ownership costs, like depreciation and interest, come every year whether the machine runs or not. If it works few hours, those costs spread over little work, so each hour is expensive. Buying and repairing also matter.',
+          model: 'Ownership costs, like depreciation and interest, come every year whether the machine runs or not. If it works few hours, those costs are spread over little work, so each hour is expensive.',
         },
       },
       { pause: PAUSE },
-      { say: 'Do the math before the purchase, not after. Dealers love a buyer who asks what an hour will cost. Then borrow, rent or hire out the rest.' },
+      { say: 'Do the math before the purchase, not after. If you will not use the machine enough, rent one or hire the work done.' },
     ],
     recap: [
       'A ten-minute daily walk-around beats a repair. Service by hours, as the manual says.',
@@ -698,7 +699,7 @@ export const EXAM = [
     ask: 'Why does a diesel engine run without a spark plug?',
     replies: ['Its fuel burns at room temperature', 'The injector includes a spark inside it', 'Squeezing the air makes it hot enough to light the fuel', 'The exhaust gas lights the new fuel'],
     right: 2,
-    why: 'A diesel compresses only air, to roughly 15 to 20 times, which heats it well past the fuel’s ignition point. The injector then sprays the fuel in and it lights.',
+    why: 'A diesel compresses only air, to about one-fifteenth to one-twentieth of its volume, which heats it well past the fuel’s ignition point. The injector then sprays the fuel in and it lights.',
   },
   {
     ask: 'An engine makes 350 lb-ft of torque at 2,100 rpm. About how many horsepower is that?',
@@ -714,7 +715,7 @@ export const EXAM = [
   },
   {
     ask: 'A hydraulic cylinder has a 4 in piston and the system runs at 2,000 psi. About how much force can it push?',
-    replies: ['8,000 lb', '12,566 lb', '25,133 lb', '50,265 lb'],
+    replies: ['8,000 lb', '12,566 lb', '25,133 lb', '100,531 lb'],
     right: 2,
     why: 'Area = π × 2² = 12.57 in². Force = 2,000 × 12.57 = 25,133 lb. Using the diameter as the radius gives a wrong answer by a factor of four.',
   },

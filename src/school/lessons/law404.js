@@ -43,7 +43,7 @@ export const LESSONS = [
             'MEE: six 30-minute essays, 3 hours — 30%',
             'MPT: two 90-minute tasks, 3 hours — 20%',
             'Score out of 400; each state sets its passing mark',
-            'Passing marks run from about 260 to 270',
+            'Passing marks run from 260 to about 280',
           ],
         },
       },
@@ -54,7 +54,7 @@ export const LESSONS = [
       { say: 'A newer exam, the NextGen bar exam, comes from the same group. It tests fewer subjects and more skills: research, writing, advising a client.' },
       { say: 'NextGen is being phased in state by state, starting in 2026. Dates and formats are changing, so check the NCBE and your state’s board.' },
       {
-        say: 'Then there is a separate exam, the MPRE. It is the one tied to our last class.',
+        say: 'Then there is a separate exam, the MPRE. It is the one tied to LAW 304, our ethics class.',
         board: {
           title: 'The MPRE',
           lines: [
@@ -68,12 +68,12 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A student scores very high on the MPT but only average on the MBE. Which part moves her UBE total more, point for point?',
+          ask: 'Which part of the UBE carries the most weight in the total score?',
           replies: [
-            'The MPT, because it is hardest',
-            'They count equally',
-            'The MBE, because it carries half the score',
-            'Neither: the MEE decides',
+            'The MPT, because it is the hardest part',
+            'All three parts are weighted the same',
+            'The MBE, which is half of the total',
+            'The MEE, because essays take the longest',
           ],
           right: 2,
           why: 'The MBE is 50% of the UBE, the MEE 30% and the MPT 20%. Strong multiple-choice work is the biggest lever you have.',
@@ -153,15 +153,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'How many questions by test day?',
-          prompt: 'Noor studies six days a week for 8 weeks and does 50 practice questions on each study day. How many practice questions will she have done on test day?',
-          answer: 2400,
+          prompt: 'Noor studies six days a week for 9 weeks and does 50 practice questions on each study day. How many practice questions will she have done on test day?',
+          answer: 2700,
           tolerance: 0.5,
-          accept: ['2,400'],
+          accept: ['2,700'],
           hints: [
             'Questions a week: 50 a day times 6 days.',
-            '50 × 6 = 300 a week. Now times 8 weeks.',
+            '50 × 6 = 300 a week. Now times 9 weeks.',
           ],
-          solution: '50 questions × 6 days = 300 a week. 300 × 8 weeks = 2,400 questions. That is more than ten full practice MBEs.',
+          solution: '50 questions × 6 days = 300 a week. 300 × 9 weeks = 2,700 questions. That is more than thirteen full practice MBEs.',
           after: 'And she reads the explanation for every one, right or wrong. The review is where the learning happens.',
         },
       },
@@ -516,7 +516,7 @@ export const LESSONS = [
       {
         say: 'One more rule you will use in a moment. It’s a classic contract rule that sits next to the one we just used.',
         board: {
-          title: 'Two rules of acceptance',
+          title: 'Revocation and the mailbox rule',
           lines: [
             'An offer can be revoked before it is accepted',
             'A revocation counts only when it is received',
@@ -867,10 +867,10 @@ export const EXAM = [
     replies: [
       'She cited too few cases',
       'She used the Library when she should have used the File',
-      'She wrote too short an answer',
       'She ignored the audience and format the task memo set',
+      'She wrote too short an answer',
     ],
-    right: 3,
+    right: 2,
     why: 'Format and audience are part of the grade. A client letter uses plain words and few citations, and the task memo’s instructions must be followed exactly.',
   },
 ];

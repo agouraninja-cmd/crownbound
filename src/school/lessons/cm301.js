@@ -274,7 +274,7 @@ export const LESSONS = [
             'Unit price is paid on measured quantity, not on the estimate.',
             '2,300 × 14.',
           ],
-          solution: 'Payment = measured quantity × unit price = 2,300 cy × $14 = $32,200. The estimate of 1,800 cy would have been $25,200, so the owner pays $7,000 more because the dirt was there.',
+          solution: 'Payment = measured quantity × unit price = 2,300 cy × $14 = $32,200. The estimate of 1,800 cy would have been $25,200, so the owner pays $7,000 more because the dirt was there. Some contracts reprice a unit when the quantity strays far from the estimate; read yours.',
           after: '$32,200. The owner carries the quantity risk, so a good owner keeps a contingency for it.',
         },
       },
@@ -405,7 +405,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `A change order is a written agreement, signed by owner and usually architect, that changes price, time or scope. Until signed, you carry the risk.` },
+      { say: `A change order is a written agreement on price, time or scope. Owner and contractor sign it, usually the architect too. Until then, the risk is yours.` },
       {
         say: `Not every change gets a price first. The contract may allow an owner to direct work now and settle the price later.`,
         board: {
@@ -684,7 +684,7 @@ export const LESSONS = [
       },
       { say: `On federal construction the Miller Act requires performance and payment bonds above $150,000. States have little Miller Acts with their own limits.` },
       { say: `You cannot lien public property. So the payment bond is a sub’s safety net on a public job, as the lien is on a private one.` },
-      { say: `Insurance is the other safety net: general liability, builder’s risk on the building, workers’ compensation, and designers’ professional liability.` },
+      { say: `Insurance is the other net: liability for harm to others, builder’s risk for the building, workers’ comp for the injured, professional for design.` },
       {
         lab: {
           title: 'Reading a pay application at the table',

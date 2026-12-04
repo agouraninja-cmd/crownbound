@@ -45,9 +45,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The key verb is achar. Acho is I think, and also I find. Eu acho que, then a normal sentence. The verb after que stays in the plain present.' },
+      { say: 'The key verb is achar. Acho is I think, and also I find. Eu acho que, then a normal sentence. The verb after que is an ordinary one.' },
       {
-        say: 'Here are the frames. Eu acho que is the everyday one. Na minha opinião and para mim are a little stronger. Add a reason with porque.',
+        say: 'Here are the frames. Eu acho que is the everyday one. Na minha opinião and para mim are a little more formal. Add a reason with porque.',
         board: {
           title: 'Giving an opinion',
           lines: [
@@ -147,9 +147,9 @@ export const LESSONS = [
             {
               do: 'Disagree politely',
               ask: 'You love soccer. Which reply is polite?',
-              replies: ['Você está errado.', 'Concordo em parte.', 'Entendo, mas eu acho muito legal.'],
+              replies: ['Você está errado.', 'Concordo, é muito chato.', 'Entendo, mas eu acho muito legal.'],
               right: 2,
-              why: 'Entendo, mas eu acho muito legal acknowledges him and gives your view. Concordo em parte would say you half agree, and you do not. Você está errado is blunt.',
+              why: 'Entendo, mas eu acho muito legal acknowledges him and gives your view. Concordo, é muito chato says you agree, and you do not. Você está errado is blunt.',
             },
           ],
           record: 'Write three opinions in Portuguese about food, music or sports, each with eu acho que and a reason with porque.',
@@ -179,7 +179,7 @@ export const LESSONS = [
       { say: 'Ótimo. You can say what you think. Next time you say what you will do and what you would like.' },
     ],
     recap: [
-      'Eu acho que… gives an opinion, with the verb after que in the plain present. Na minha opinião and para mim say it too.',
+      'Eu acho que… gives an opinion, with an ordinary verb after que. Na minha opinião and para mim say it too.',
       'Agree with Concordo, Eu também, Nem eu and Você tem razão. Disagree gently: Entendo, mas… or Concordo em parte.',
       'Por que starts a why question. Porque is because. Por quê comes at the end of a question.',
       'Achar also works in the past: Eu achei ótimo, I found it great.',
@@ -344,7 +344,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: I would like a coffee, please.', accept: ['eu gostaria de um café, por favor', 'gostaria de um café por favor', 'eu gostaria de um café', 'gostaria de um café', 'eu queria um café, por favor', 'eu queria um café por favor', 'eu queria um café'], hint: 'Eu … de um café…' } },
-      { translate: { ask: 'Write in Portuguese: She will arrive tomorrow.', accept: ['ela chegará amanhã', 'ela vai chegar amanhã', 'chegará amanhã', 'vai chegar amanhã'], hint: 'Ela … amanhã.' } },
+      { translate: { ask: 'Write in Portuguese: She will arrive tomorrow.', accept: ['ela chegará amanhã', 'ela vai chegar amanhã', 'chegará amanhã', 'vai chegar amanhã', 'ela chega amanhã', 'chega amanhã', 'amanhã ela chegará', 'amanhã ela vai chegar', 'amanhã ela chega'], hint: 'Ela … amanhã.' } },
       { speak: { text: 'Eu gostaria de um café, por favor.', say: 'EH-oo gohs-tah-REE-uh jee oom kah-FEH poor fah-VOR', means: 'I would like a coffee, please.' } },
       { speak: { text: 'Você poderia me ajudar?', say: 'voh-SEH poh-deh-REE-uh mee ah-zhoo-DAR', means: 'Could you help me?' } },
       { speak: { text: 'Semana que vem eu vou viajar.', say: 'seh-MAH-nuh kee VAYN (nasal) EH-oo VOH vee-ah-ZHAR', means: 'Next week I am going to travel.' } },
@@ -468,7 +468,7 @@ export const LESSONS = [
           why: 'Duvido que expresses doubt, so the verb is in the subjunctive: chegue. Acho que and sei que state something as true, so they take the plain present, chega.',
         },
       },
-      { say: 'One more rule. If you hope to do it yourself, use the infinitive: Espero conseguir. For another person: Espero que você consiga.' },
+      { say: 'One more rule. If you hope or want to do it yourself, use the infinitive: Espero conseguir. For someone else: Espero que você consiga.' },
       { say: 'Tomara is a wish all by itself. Tomara! means I hope so. And Tomara que não is I hope not. You will hear it in every conversation in Brazil.' },
       { say: 'Talvez, maybe, is the easiest trigger. Talvez eu vá, maybe I will go. In careful speech and writing, talvez is followed by the subjunctive.' },
       { phrase: { text: 'Espero que dê certo.', say: 'ehs-PEH-roo kee DEH SEHR-too', means: 'I hope it works out.' } },
@@ -510,7 +510,7 @@ export const LESSONS = [
             },
           ],
           record: 'Write three hopes for a friend in Portuguese, one each with Tomara que, Espero que and Quero que.',
-          after: 'Tomara que ele consiga! You just used the subjunctive five times.',
+          after: 'Tomara que ele consiga! You just met the subjunctive after hope and after doubt.',
         },
       },
       {
@@ -522,7 +522,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: I hope you like it.', accept: ['espero que você goste', 'eu espero que você goste', 'espero que goste', 'espero que você goste disso'], hint: 'Espero que você …' } },
-      { translate: { ask: 'Write in Portuguese: Hopefully it won’t rain.', accept: ['tomara que não chova'], hint: 'Tomara que não …' } },
+      { translate: { ask: 'Write in Portuguese: Hopefully it won’t rain.', accept: ['tomara que não chova', 'espero que não chova', 'tomara que não chova hoje', 'tomara que não chova amanhã'], hint: 'Tomara que não …' } },
       { speak: { text: 'Quero que você venha.', say: 'KEH-roo kee voh-SEH VEHN-yuh', means: 'I want you to come.' } },
       { speak: { text: 'Talvez eu vá.', say: 'tahw-VEHS EH-oo VAH', means: 'Maybe I will go.' } },
       { speak: { text: 'Não acho que seja caro.', say: 'NOW (nasal) AH-shoo kee SAY-zhuh KAH-roo', means: 'I do not think it is expensive.' } },
@@ -579,7 +579,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Form the future subjunctive from the eles form of the past',
-      'Use it after se, quando, assim que and quem for real future plans',
+      'Use it after se, quando, assim que and quem, for real future plans',
       'Make plans, invitations and promises that sound like a Brazilian',
     ],
     steps: [
@@ -650,7 +650,7 @@ export const LESSONS = [
       { phrase: { text: 'Como você quiser.', say: 'KOH-moo voh-SEH kee-ZEHR', means: 'As you like.' } },
       { say: 'Quem is also useful. Quem quiser pode vir means whoever wants can come. Onde você quiser is wherever you like. Same quiser, new shapes.' },
       { phrase: { text: 'Se Deus quiser!', say: 'see DEH-oos kee-ZEHR', means: 'God willing!' } },
-      { say: 'A warning. An imaginary if, as in if I were rich, uses a different form, for a later class. Today is for plans that are real and still possible.' },
+      { say: 'A warning. An imaginary if, as in if I were rich, uses yet another form. We leave it aside. Today is for plans that are real and possible.' },
       {
         lab: {
           title: 'Building the form',
@@ -744,7 +744,7 @@ export const LESSONS = [
             { name: 'Four to eight sentences', sentences: [4, 8] },
             { name: 'Uses se', uses: '\\bse\\b', flags: 'i' },
             { name: 'Uses quando', uses: '\\bquando\\b', flags: 'i' },
-            { name: 'A future subjunctive (quiser, puder, tiver, chover, chegar…)', uses: '\\b(quiser|puder|tiver|fizer|chover|chegar|souber|vier|terminar|estiver|precisar|for)\\b', flags: 'i' },
+            { name: 'A future subjunctive (quiser, puder, tiver, chover, chegar…)', uses: '\\b(se|quando|assim que|depois que)\\s+(\\S+\\s+){0,2}(quiser|puder|tiver|fizer|chover|chegar|souber|vier|for|estiver|terminar|precisar|sair|ficar|acabar|voltar|começar|der|disser|quisermos|pudermos|tivermos)\\b', flags: 'i' },
           ],
           hints: [
             'Start with an invitation: Se você quiser, a gente sai no sábado.',
@@ -756,7 +756,7 @@ export const LESSONS = [
           after: 'Combinado. Four lessons ago you could say ontem eu falei. Now you plan Sunday.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: If you want, we can go.', accept: ['se você quiser, a gente pode ir', 'se você quiser a gente pode ir', 'se você quiser, nós podemos ir', 'se você quiser nós podemos ir', 'se quiser, a gente pode ir', 'se quiser a gente pode ir', 'se quiser, nós podemos ir', 'se quiser nós podemos ir'], hint: 'Se você …, a gente pode ir.' } },
+      { translate: { ask: 'Write in Portuguese: If you want, we can go.', accept: ['se você quiser, a gente pode ir', 'se você quiser a gente pode ir', 'se você quiser, nós podemos ir', 'se você quiser nós podemos ir', 'se quiser, a gente pode ir', 'se quiser a gente pode ir', 'se quiser, nós podemos ir', 'se quiser nós podemos ir', 'se você quiser, podemos ir', 'se você quiser podemos ir', 'se quiser, podemos ir', 'se quiser podemos ir'], hint: 'Se você …, a gente pode ir.' } },
       { translate: { ask: 'Write in Portuguese: If it rains, I stay home.', accept: ['se chover, eu fico em casa', 'se chover eu fico em casa', 'se chover, vou ficar em casa', 'se chover vou ficar em casa', 'se chover, eu vou ficar em casa', 'se chover eu vou ficar em casa', 'se chover, fico em casa', 'se chover fico em casa'], hint: 'Se …, eu fico em casa.' } },
       { speak: { text: 'Se chover, eu fico em casa.', say: 'see shoh-VEHR EH-oo FEE-koo ayn KAH-zuh', means: 'If it rains, I stay home.' } },
       { speak: { text: 'Se você puder, me avise.', say: 'see voh-SEH poo-DEHR mee ah-VEE-zee', means: 'If you can, let me know.' } },
@@ -774,7 +774,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words, how do you form the future subjunctive, and when do you use it?',
           look: ['eles', 'past', 'drop', 'am', 'se', 'quando', 'future', 'not yet'],
-          model: 'Take the eles form of the past, drop the -am, and you have it: falaram gives falar, quiseram gives quiser. Use it after se, quando and assim que for a future possibility.',
+          model: 'Take the eles form of the past, drop the -am, and you have it: falaram gives falar, quiseram gives quiser. Use it after se, quando and assim que when it is a future possibility.',
         },
       },
       { say: 'Parabéns. You can say what you think, plan, hope and promise. Next you read real things, and then you have a real conversation.' },
@@ -782,7 +782,7 @@ export const LESSONS = [
     recap: [
       'The future subjunctive: take the eles form of the past and drop the -am. Falaram gives falar, quiseram gives quiser, foram gives for.',
       'Endings: eu, você, ele add nothing. Nós adds -mos, and eles add -em.',
-      'Use it after se, quando, assim que, depois que and quem for something that has not happened yet.',
+      'Use it after se, quando, assim que, depois que and quem, for something that has not happened yet.',
       'A habit uses the present: Quando eu chego, eu janto. A future moment uses the subjunctive: Quando eu chegar, eu ligo.',
     ],
     words: [
@@ -812,7 +812,7 @@ export const EXAM = [
     ask: 'A friend says “Eu acho que o show foi ótimo.” You agree. Which reply fits?',
     replies: ['Discordo totalmente.', 'Eu também achei!', 'Nem eu.', 'Por quê você acha?'],
     right: 1,
-    why: 'Eu também achei means I thought so too. Discordo says the opposite, nem eu is for negative statements, and por quê is not used mid-sentence.',
+    why: 'Eu também achei means I thought so too. Discordo says the opposite, nem eu is for negative statements, and a question that starts a sentence takes por que, not por quê.',
   },
   {
     ask: 'Which completes a question asking why: “___ você gosta de samba?”',
@@ -822,9 +822,9 @@ export const EXAM = [
   },
   {
     ask: 'At a hotel desk you want to be polite. Which sentence fits: “Eu ___ de um quarto de casal.”',
-    replies: ['gostaria', 'gostarei', 'gosto', 'gostei'],
+    replies: ['gostaria', 'gostarei', 'gostando', 'gostei'],
     right: 0,
-    why: 'Gostaria is the conditional of gostar, the polite way to ask for something. Gostarei is a future, gosto is a plain present, and gostei is a past.',
+    why: 'Gostaria is the conditional of gostar, the polite way to ask for something. Gostarei is a future (I will like), gostando is a gerund, and gostei is a past.',
   },
   {
     ask: 'Which is the irregular written future of fazer for eu?',
@@ -857,15 +857,15 @@ export const EXAM = [
     why: 'Tomara que expresses a hope and takes the present subjunctive. From chego, the -ar verb gets e: chegue.',
   },
   {
-    ask: 'Complete: “Se você ___ tempo, me liga.” (ter)',
-    replies: ['tem', 'tiver', 'tenha', 'teve'],
+    ask: 'Complete: “Se você ___ tempo amanhã, me liga.” (ter)',
+    replies: ['ter', 'tiver', 'tenha', 'teve'],
     right: 1,
-    why: 'A real future possibility after se uses the future subjunctive. Tiveram minus -am is tiver. Tenha is the present subjunctive, and teve is the past.',
+    why: 'A real future possibility after se uses the future subjunctive. Tiveram minus -am is tiver. Ter is the infinitive, tenha is the present subjunctive, and teve is the past.',
   },
   {
     ask: 'Choose the verb: “Quando eu ___ em casa hoje à noite, eu te ligo.” (a single future arrival)',
-    replies: ['chegar', 'chego', 'chegava', 'cheguei'],
+    replies: ['chegar', 'chegaria', 'chegava', 'cheguei'],
     right: 0,
-    why: 'Quando with one future moment takes the future subjunctive: chegar. Chego would be a habit, chegava is a past habit, and cheguei is a finished past.',
+    why: 'Quando with one future moment takes the future subjunctive: chegar. Chegaria is a conditional, chegava is a past habit, and cheguei is a finished past.',
   },
 ];

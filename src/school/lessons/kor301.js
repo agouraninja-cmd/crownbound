@@ -90,7 +90,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You already know this form. In KOR 201 and 202 you met -(으)ㄹ 때, -(으)ㄹ 거예요 and -(으)ㄴ 적이 있어요. The words 때, 거 and 적 are nouns.' },
+      { say: 'You already know this idea. In KOR 201 and 202 you met -(으)ㄹ 때, -(으)ㄹ 거예요 and -(으)ㄴ 적이 있어요. The words 때, 거 and 적 are nouns.' },
       {
         say: 'Adjectives work differently. In the present they take -(으)ㄴ. 크다 becomes 큰, and 좋다 becomes 좋은. 큰 집 is “a big house,” and 좋은 사람 is “a good person.”',
         board: {
@@ -178,8 +178,8 @@ export const LESSONS = [
           after: 'Every dish at a Korean table is a noun with a clause in front of it. You read them all.',
         },
       },
-      tr('the movie I saw yesterday', ['어제 본 영화', '제가 어제 본 영화', 'eoje bon yeonghwa', 'jega eoje bon yeonghwa'], 'eoje + bon + the noun “movie”'),
-      tr('food to eat', ['먹을 음식', 'meogeul eumsik'], 'meogeul + the noun “food”'),
+      tr('the movie I saw yesterday', ['어제 본 영화', '제가 어제 본 영화', '내가 어제 본 영화', '어제 내가 본 영화', '제가 본 영화', '내가 본 영화', 'eoje bon yeonghwa', 'jega eoje bon yeonghwa', 'naega eoje bon yeonghwa', 'eoje naega bon yeonghwa', 'jega bon yeonghwa', 'naega bon yeonghwa'], 'eoje + bon + the noun “movie”'),
+      tr('food to eat', ['먹을 음식', '먹을 것', 'meogeul eumsik', 'meogeul geot'], 'meogeul + the noun “food”'),
       tr('spicy food', ['매운 음식', 'maeun eumsik'], '맵다 becomes maeun'),
       {
         listen: {
@@ -270,6 +270,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'At the end of a word, 생 also means a person who studies: 학생, 대학생. That is the 생 you will see most. Read it as “student.”' },
       {
         say: '국 means country. 한국 is Korea, 미국 is America, and 외국 is “outside country”: a foreign country. 외 means outside.',
         board: {
@@ -307,7 +308,7 @@ export const LESSONS = [
       { say: 'Names of people from a place work the same way: 미국인 is an American, 중국인 is a Chinese person, and 영국인 is a British person. Place + 인.' },
       { say: 'When Korean has a native word and a root word for one idea, the root word often sounds more formal. 나라 and 국가 both mean nation; news prefers 국가.' },
       {
-        say: 'To guess a new word, split it into syllables, give each its meaning, and put the meanings together. 대학생 is big + study + person: a university student.',
+        say: 'To guess a new word, split it into syllables, give each a meaning, and put them together. 대학생 is big + study + student: a university student.',
         board: {
           title: 'Guessing a word',
           lines: [
@@ -315,7 +316,7 @@ export const LESSONS = [
             '2. Give each syllable a meaning',
             '3. Put the meanings together',
             '4. Check the guess against the setting',
-            '대학생 = 대 big + 학 study + 생 person',
+            '대학생 = 대 big + 학 study + 생 student',
           ],
         },
       },
@@ -348,7 +349,7 @@ export const LESSONS = [
         explain: {
           ask: 'Explain why 대학생 and 외국인 can be read in pieces, and give one risk of guessing that way.',
           look: ['root', 'syllable', 'meaning', 'guess', 'context'],
-          model: 'Each syllable is a root with its own meaning, so 대학생 is big + study + person. The risk is that one sound can stand for several roots, like 사과, apple or apology, so the setting has to decide.',
+          model: 'Each syllable is a root with its own meaning, so 대학생 is big + study + student. The risk is that one sound can stand for several roots, like 사과, apple or apology, so the setting has to decide.',
         },
       },
       {
@@ -357,13 +358,13 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. I have laid out root cards, and we are going to build words with them.',
           steps: [
-            { do: 'Put the cards 학 and 생 side by side', see: 'Together they read 학생. Study + person: a student. You can reach every word on the table from just a few cards like these.' },
+            { do: 'Put the cards 학 and 생 side by side', see: 'Together they read 학생. Study plus 생, the student root: a student. You can reach every word on the table from just a few cards like these.' },
             {
               do: 'Add the card 대 in front',
               ask: 'What does 대학생 mean? (대 means big.)',
               replies: ['A university student', 'A big person', 'A school teacher'],
               right: 0,
-              why: 'Big + study + person: a student at the “big school,” a university student.',
+              why: 'Big + study + student: a student at the “big school,” a university student.',
             },
             {
               do: 'Lay out 외, 국 and 인',
@@ -385,8 +386,8 @@ export const LESSONS = [
           after: 'Four roots open dozens of words. When you meet a new word, ask what its pieces say first.',
         },
       },
-      tr('I am a foreigner', ['저는 외국인이에요', '외국인이에요', 'jeoneun oegugin-ieyo', 'oegugin-ieyo', 'jeoneun oeguginieyo', 'oeguginieyo'], 'jeoneun + oegug + in + ieyo'),
-      tr('Happy birthday', ['생일 축하해요', '생일 축하합니다', 'saengil chukahaeyo', 'saengil chukahamnida'], 'saengil + chukahaeyo'),
+      tr('I am a foreigner', ['저는 외국인이에요', '외국인이에요', '저는 외국인입니다', '외국인입니다', 'jeoneun oegugin-ieyo', 'oegugin-ieyo', 'jeoneun oeguginieyo', 'oeguginieyo'], 'jeoneun + oegug + in + ieyo'),
+      tr('Happy birthday', ['생일 축하해요', '생일 축하합니다', '생일 축하해', 'saengil chukahaeyo', 'saengil chukahamnida', 'saengil chukahae'], 'saengil + chukahaeyo'),
       tr('university student', ['대학생', 'daehaksaeng'], 'dae + hak + saeng'),
       {
         listen: {
@@ -435,7 +436,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Turn spoken -아요/어요 sentences into the written -다 style',
-      'Read news sentences, quotes and a simple diary or story line',
+      'Read news sentences, reported speech and a simple diary or story line',
       'Spot where a sentence ends by finding its -다',
     ],
     steps: [
@@ -493,12 +494,12 @@ export const LESSONS = [
       { say: 'For the future or a guess, use -(으)ㄹ 것이다: 비가 올 것이다, “It will rain.” You know 거예요; 것이다 is its written form. For no, add 않다: 가지 않는다.' },
       ph('오늘은 친구를 만났다', 'oneureun chingureul mannatda', 'oh-neu-reun chin-goo-reul mahn-naht-ttah', 'Today I met a friend'),
       ph('비가 왔다', 'biga watda', 'bee-gah waht-ttah', 'It rained'),
-      ph('나는 매일 책을 읽는다', 'naneun maeil chaegeul ingneunda', 'nah-neun meh-eel chheh-geul ing-neun-dah', 'I read every day'),
+      ph('나는 매일 책을 읽는다', 'naneun maeil chaegeul ingneunda', 'nah-neun meh-eel cheh-geul ing-neun-dah', 'I read every day'),
       sp('비가 왔다', 'biga watda', 'bee-gah waht-ttah', 'It rained'),
-      sp('나는 매일 책을 읽는다', 'naneun maeil chaegeul ingneunda', 'nah-neun meh-eel chheh-geul ing-neun-dah', 'I read every day'),
+      sp('나는 매일 책을 읽는다', 'naneun maeil chaegeul ingneunda', 'nah-neun meh-eel cheh-geul ing-neun-dah', 'I read every day'),
       sp('날씨가 좋았다', 'nalssiga joatda', 'nahl-ssee-gah joh-aht-ttah', 'The weather was good'),
       {
-        say: 'Writers say 나는 for “I,” never 저는. In a diary or a story, “I” is 나는. In books, “he” is 그는 and “she” is 그녀는.',
+        say: 'In the plain -다 style, “I” is 나는, not 저는. You see it in diaries, essays and stories. In books, “he” is 그는 and “she” is 그녀는.',
         board: {
           title: 'Who is speaking?',
           lines: [
@@ -506,7 +507,7 @@ export const LESSONS = [
             '우리는   we',
             '그는   he',
             '그녀는   she',
-            '저는 is for speaking TO a person',
+            '저는 goes with -요 and -ㅂ니다',
           ],
         },
       },
@@ -526,7 +527,7 @@ export const LESSONS = [
         },
       },
       { say: 'Headlines are shorter still: nouns, no ending. 물가 3% 상승 is “Prices up 3%.” 상승 is built from roots: 상 means up, and 승 means rise.' },
-      { say: 'A reading tip: the last word of a sentence in a book or paper is almost always a verb in -다. Find the -다, and you have found where the sentence stops.' },
+      { say: 'A reading tip: the last word of a sentence in a book or paper almost always ends in -다. Find the -다, and you have found where the sentence stops.' },
       {
         check: {
           ask: 'A diary writer wants to write “I met a friend yesterday” in the written style. Which is right?',
@@ -574,19 +575,19 @@ export const LESSONS = [
             },
             {
               do: 'Read the last line',
-              ask: '시장은 올해 안에 공사가 끝난다고 밝혔다. Who made the statement?',
+              ask: '시장은 올해 안에 공사가 끝난다고 밝혔다. (시장 is the mayor here.) Who made the statement?',
               replies: ['The reporter', 'The citizens', 'The mayor'],
               right: 2,
-              why: '시장은 is the topic, and 밝혔다 means stated. The mayor stated that the construction will end within this year.',
+              why: '시장 is the mayor, and 은 marks the topic. 밝혔다 means stated. The mayor stated that the construction will end this year.',
             },
           ],
           record: 'Write one real sentence from your day in the written style: first spoken, then in print.',
           after: 'You can now find where any sentence in print stops, and it is always the -다.',
         },
       },
-      tr('He opened the door and went in', ['그는 문을 열고 들어갔다', '문을 열고 들어갔다', 'geuneun muneul yeolgo deureogatda', 'muneul yeolgo deureogatda'], 'geuneun + muneul + yeolgo + deureogatda'),
-      tr('Today I met a friend (diary style)', ['오늘 친구를 만났다', '나는 오늘 친구를 만났다', 'oneul chingureul mannatda', 'naneun oneul chingureul mannatda'], 'oneul + chingureul + mannatda'),
-      tr('It rained (written style)', ['비가 왔다', 'biga watda'], 'biga + wa + tda'),
+      tr('He opened the door and went in', ['그는 문을 열고 들어갔다', '문을 열고 들어갔다', '그가 문을 열고 들어갔다', 'geuneun muneul yeolgo deureogatda', 'muneul yeolgo deureogatda', 'geuga muneul yeolgo deureogatda'], 'geuneun + muneul + yeolgo + deureogatda'),
+      tr('Today I met a friend (diary style)', ['오늘 친구를 만났다', '오늘은 친구를 만났다', '나는 오늘 친구를 만났다', '오늘 나는 친구를 만났다', 'oneul chingureul mannatda', 'oneureun chingureul mannatda', 'naneun oneul chingureul mannatda', 'oneul naneun chingureul mannatda'], 'oneul + chingureul + mannatda'),
+      tr('It rained (written style)', ['비가 왔다', '비가 내렸다', 'biga watda', 'biga naeryeotda'], 'biga + wa + tda'),
       {
         listen: {
           text: '비가 내렸다',
@@ -608,14 +609,14 @@ export const LESSONS = [
     recap: [
       'The written style ends in -다: verbs take -ㄴ다 or -는다 in the present, and adjectives and 이다 stay as they are.',
       'The past is -았다/-었다/했다, and the future or a guess is -(으)ㄹ 것이다. “Not” is 않다 or 아니다.',
-      'Writers use 나는, 그는 and 그녀는, never 저는. News reports speech with -다고 말했다 or -다고 밝혔다.',
+      'In the -다 style, writers use 나는, 그는 and 그녀는, not 저는. News reports speech with -다고 말했다 or -다고 밝혔다.',
       'In print, each sentence stops at its -다. Headlines drop endings and use nouns.',
     ],
     words: [
       { term: '-ㄴ다 / -는다 (-nda / -neunda)', means: 'written present (verbs)', say: 'n-dah / neun-dah' },
       { term: '-았다 / -었다 (-atda / -eotda)', means: 'written past', say: 'aht-ttah / uht-ttah' },
       { term: '-(으)ㄹ 것이다 (-(eu)l geosida)', means: 'will; a guess (written)', say: 'l guh-shee-dah' },
-      { term: '-다고 밝혔다 (-dago balkhyeotda)', means: 'stated that', say: 'dah-goh bahl-kyuht-ttah' },
+      { term: '-다고 밝혔다 (-dago balkyeotda)', means: 'stated that', say: 'dah-goh bahl-kyuht-ttah' },
       { term: '나는 (naneun)', means: 'I (diary, story, essay)', say: 'nah-neun' },
       { term: '그는 (geuneun)', means: 'he', say: 'geu-neun' },
       { term: '그녀 (geunyeo)', means: 'she', say: 'geu-nyuh' },
@@ -721,7 +722,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Sound words come doubled, like 두근두근. Some copy a noise, like 똑똑. Others describe how something looks or feels, like 반짝반짝, twinkling.',
+        say: 'Sound words often come doubled, like 두근두근. Some copy a noise, like 똑똑. Others describe how something looks or feels, like 반짝반짝, twinkling.',
         board: {
           title: 'A webtoon page (practice)',
           lines: [
@@ -779,7 +780,7 @@ export const LESSONS = [
             },
             {
               do: 'Read her words',
-              ask: '“시험 시간에 늦을 것 같아요!” What does she think?',
+              ask: '“시험에 늦을 것 같아요!” What does she think?',
               replies: ['She was late yesterday', 'She loves the test', 'She will probably be late for the test'],
               right: 2,
               why: '-(으)ㄹ 것 같아요 is “it seems it will,” a guess. 늦다 is to be late. She thinks she will be late.',
@@ -805,7 +806,7 @@ export const LESSONS = [
       },
       tr('exit', ['출구', 'chulgu'], '출 means out; chul + gu'),
       tr('entrance', ['입구', 'ipgu'], '입 means in; ip + gu'),
-      tr('Two servings, please', ['2인분 주세요', '이인분 주세요', 'iinbun juseyo', 'i-inbun juseyo'], 'i + inbun + juseyo'),
+      tr('Two servings, please', ['2인분 주세요', '이인분 주세요', 'iinbun juseyo', 'i-inbun juseyo', '2 inbun juseyo'], 'i + inbun + juseyo'),
       {
         listen: {
           text: '준비 중이에요',
@@ -862,7 +863,7 @@ export const EXAM = [
     why: 'Yesterday is past, so the clause takes -(으)ㄴ: 먹은. 먹는 is now, 먹을 is still to come.',
   },
   {
-    ask: 'Which phrase means “a place to go”?',
+    ask: 'Which phrase means “a place to go” (somewhere still ahead)?',
     replies: ['간 곳', '가는 곳', '갈 곳', '가고 곳'],
     right: 2,
     why: 'Something still to come uses -(으)ㄹ: 가다 becomes 갈, so 갈 곳 is a place to go. 간 곳 is a place I went.',

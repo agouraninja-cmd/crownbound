@@ -115,7 +115,7 @@ export const LESSONS = [
               see: 'The strength coach designs upper-body and core work she can do now. The dietitian makes sure she is eating enough to heal. Bea returns to practice in stages.',
             },
           ],
-          record: 'In your own words: who on this team did you find most interesting to you, and why?',
+          record: 'In your own words: which person on this team interested you most, and why?',
           after: 'One ankle, six people. That is a sports medicine team.',
         },
       },
@@ -206,7 +206,7 @@ export const LESSONS = [
         board: {
           title: 'SMED 201 · Lesson 2: Injuries by region',
           lines: [
-            'Four words to keep straight',
+            'Five words to keep straight',
             'Acute vs. overuse',
             'Shoulder and elbow, back and hip',
             'Knee, lower leg, ankle and foot',
@@ -215,12 +215,12 @@ export const LESSONS = [
       },
       { say: 'Sport injuries fall into a handful of kinds. Let me give you the words doctors use, because they are used exactly.' },
       {
-        say: 'Four words first. A sprain is a ligament injury. A strain is a muscle or tendon injury. A fracture is a broken bone. A contusion is a bruise.',
+        say: 'Five words first. A sprain is a ligament injury. A strain is a muscle or tendon injury. A fracture is a broken bone, a contusion a bruise.',
         board: {
-          title: 'Four words',
+          title: 'Five words',
           lines: [
             'Sprain: ligament (joins bone to bone)',
-            'Strain: muscle or tendon (muscle to bone)',
+            'Strain: muscle or tendon (tendon joins muscle to bone)',
             'Fracture: bone',
             'Contusion: bruise of muscle or other soft tissue',
             'Dislocation: bone out of its joint',
@@ -250,7 +250,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Point to the outer ankle',
-              see: 'On the outer side of the ankle three ligaments connect the shin bone to the foot. When the foot rolls inward, the one in front, the ATFL, is the one that tears first.',
+              see: 'On the outer side of the ankle three ligaments connect the outer leg bone to the foot. When the foot rolls inward, the one in front, the ATFL, is the one that tears first.',
             },
             {
               do: 'Which ligament is most often hurt in a rolled ankle?',
@@ -302,7 +302,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Back and hip. Low back strain is common. Teen gymnasts who arch their backs again and again can get a stress fracture. Groin strains hit sprinters.',
+        say: 'Wrist, back and hip. A fall on the hand can break the scaphoid. Teen gymnasts get back stress fractures. Groin strains hit soccer and hockey players.',
         board: {
           title: 'Wrist, back and hip',
           lines: [
@@ -334,7 +334,7 @@ export const LESSONS = [
             'Shin splints (MTSS): pain along the inner shin',
             'Stress fractures: tibia and foot bones from overuse',
             'Achilles tendinopathy; a sudden pop can be a rupture',
-            'Lateral ankle sprain: the most common of all',
+            'Lateral ankle sprain: among the most common of all',
             'Plantar fasciitis: heel pain with the first steps',
           ],
         },
@@ -380,7 +380,7 @@ export const LESSONS = [
     ],
     recap: [
       'A sprain is a ligament, a strain is a muscle or tendon, a fracture is a bone, a contusion is a bruise. Acute is one moment, overuse builds up.',
-      'Lateral ankle sprains are the most common sports injury. The ACL tears most often in a pivot or landing.',
+      'Lateral ankle sprains are among the most common sports injuries. The ACL tears most often in a pivot or landing.',
       'Each region has its own usual injuries: rotator cuff, AC joint, tennis elbow, groin strain, meniscus, shin splints, Achilles trouble.',
       'Injury rate = injuries ÷ athlete-exposures × 1,000.',
     ],
@@ -454,7 +454,7 @@ export const LESSONS = [
           title: 'Ottawa ankle rules (X-ray if pain near the ankle and...)',
           lines: [
             'Bone tenderness at the back edge or tip of either ankle bone',
-            '  (the lower 6 cm, about 2½ inches)',
+            '  (the lower 6 cm, about 2.4 inches)',
             'OR cannot take four steps, right away and now',
             'No to both: a fracture is very unlikely',
           ],
@@ -703,8 +703,8 @@ export const LESSONS = [
               see: 'An hour with a patient: measuring motion, then stretches, balance work and strengthening, with changes made as she improves. The therapist spends far more time with the patient than the doctor does.',
             },
             {
-              do: 'Ask Marcus what he is thinking about',
-              ask: 'Marcus says, "I want to treat patients, but I am not sure which road." What is the best first step?',
+              do: 'Talk with a student at the next table',
+              ask: 'The student says, "I want to treat patients, but I am not sure which road." What is the best first step?',
               replies: [
                 'Pick the highest-paying road',
                 'Shadow people in each job and talk to them',
@@ -891,7 +891,7 @@ export const EXAM = [
     ask: 'Why do doctors limit repeated corticosteroid injections into the same joint or tendon?',
     replies: [
       'They cause the bone to grow too fast',
-      'They are illegal in sport',
+      'They always cause a serious infection',
       'They have no effect after the first one',
       'Repeated doses can weaken tendon or cartilage',
     ],

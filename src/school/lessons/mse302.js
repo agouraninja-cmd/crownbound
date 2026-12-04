@@ -80,7 +80,7 @@ export const LESSONS = [
       { say: "Always check your answer. Each fraction must lie between zero and one, and the two must add to one. If not, you flipped an arm." },
       { pause: "Any questions about the lever rule? It is the one calculation you will use all semester, so ask now." },
       {
-        say: "Now a different map. Lead and tin barely dissolve in each other. The liquid forms a V between two solids, with a special point at its bottom.",
+        say: "Now a different map. Lead and tin dissolve in each other only a little. The liquid forms a V between two solids, with a special point at its bottom.",
         board: {
           title: 'The eutectic',
           lines: [
@@ -129,20 +129,20 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: how does a cooling curve tell you whether an alloy is at the eutectic composition?',
-          after: 'Cooling curves are how most phase diagrams were first drawn. You just read the raw data.',
+          after: 'Cooling curves are one of the oldest ways to draw a phase diagram. You just read the raw data.',
         },
       },
       {
         solve: {
           title: 'The lever rule in copper-nickel',
-          prompt: 'A Cu-Ni alloy with C0 = 35 wt% Ni is at a temperature where the tie line gives liquid CL = 31.5 and solid Cα = 42.5 wt% Ni. What fraction of the alloy is solid alpha? Two decimals.',
-          answer: 0.32,
+          prompt: 'At a lower temperature, a Cu-Ni alloy with C0 = 36 wt% Ni has a tie line that gives liquid CL = 30 and solid Cα = 45 wt% Ni (illustrative numbers). What fraction of the alloy is solid alpha? Two decimals.',
+          answer: 0.4,
           tolerance: 0.01,
           hints: [
             'W_α = (C0 − CL) ÷ (Cα − CL).',
-            '(35 − 31.5) = 3.5 and (42.5 − 31.5) = 11. Divide.',
+            '(36 − 30) = 6 and (45 − 30) = 15. Divide.',
           ],
-          solution: 'W_α = (35 − 31.5) ÷ (42.5 − 31.5) = 3.5 ÷ 11 = 0.318 ≈ 0.32. The rest, 0.68, is liquid.',
+          solution: 'W_α = (36 − 30) ÷ (45 − 30) = 6 ÷ 15 = 0.40. The rest, 0.60, is liquid.',
         },
       },
       {
@@ -272,7 +272,7 @@ export const LESSONS = [
             'Pearlite came from austenite with 0.76% C',
             'W_pearlite = (C0 − 0.022) ÷ (0.76 − 0.022)',
             '  = (0.40 − 0.022) ÷ 0.738 = 0.51',
-            'So about 51% pearlite and 49% ferrite',
+            'So about 51% pearlite, 49% proeutectoid ferrite',
           ],
         },
       },
@@ -313,10 +313,10 @@ export const LESSONS = [
             },
             {
               do: 'Pick the hardest',
-              ask: 'Which slide shows the strongest, hardest slowly cooled steel?',
+              ask: 'Which slide shows the hardest slowly cooled steel?',
               replies: ['The 1.2% C one, with the most cementite', 'The 0.2% C one, with the most ferrite', 'They are equal'],
               right: 0,
-              why: 'More carbon means more hard cementite, so more strength and hardness. The price is ductility: a cementite network on the boundaries also makes it brittle.',
+              why: 'More carbon means more hard cementite, so more hardness. The price is ductility: a cementite network on the boundaries also makes it brittle.',
             },
           ],
           record: 'In your own words: how can you tell a low-carbon steel from a high-carbon one under a microscope?',
@@ -440,7 +440,7 @@ export const LESSONS = [
         },
       },
       { say: "Quench from 800 °C faster than the nose and the austenite has no time to make pearlite. It survives to a low temperature, then does something sudden." },
-      { say: "One more fact: martensite plates grow at a large fraction of the speed of sound. The start temperature depends mostly on composition." },
+      { say: "Martensite plates grow at a large fraction of the speed of sound. The start temperature depends mostly on composition." },
       {
         say: "At the martensite start temperature, a few hundred degrees C, the lattice shears over in a flash. No atoms diffuse. Carbon is trapped in the cell.",
         board: {
@@ -509,7 +509,7 @@ export const LESSONS = [
             '720 ÷ 3.6×10¹¹ = 2.0×10⁻⁹ m. That is 2 nanometers.',
           ],
           solution: 'r* = (2 × 0.2 × 1800) ÷ (1.8×10⁹ × 200) = 720 ÷ 3.6×10¹¹ = 2.0×10⁻⁹ m = 2 nm. Double ΔT and r* drops to 1 nm.',
-          after: 'Two nanometers is a cluster of only a few hundred atoms. That is a nucleus.',
+          after: 'Two nanometers is a cluster of only a few thousand atoms. That is a nucleus.',
         },
       },
       {
@@ -669,6 +669,14 @@ export const LESSONS = [
           ],
           record: 'In your own words: what did the cooling rate decide, and what did tempering change?',
           after: 'Same steel, same shape, four very different bars. That is what a heat treatment buys.',
+        },
+      },
+      {
+        check: {
+          ask: 'Your 0.8% C part must be tough and near 50 HRC. The lab bars read 65 HRC as quenched and 50 HRC tempered at 400 °C. Which plan?',
+          replies: ['Water quench, then temper near 400 °C', 'Furnace cool and stop there', 'Water quench and use it as quenched', 'Water quench, then temper at 650 °C'],
+          right: 0,
+          why: 'Quenching makes martensite; tempering near 400 °C lowers it from 65 to about 50 HRC and restores toughness. At 650 °C it would go far softer. As quenched is too brittle.',
         },
       },
       {

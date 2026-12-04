@@ -57,6 +57,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Position changes the answer. A soccer goalkeeper dives and jumps, a midfielder covers the most ground, and a lineman needs bulk and short bursts.' },
       { say: 'Now injuries. Sports hurt people in patterns. Hamstring strains and ankle sprains are common in soccer. Throwers hurt shoulders and elbows.' },
       { say: 'You cannot prevent every injury. But you can strengthen the places a sport tends to break, and that belongs in the plan.' },
       {
@@ -83,7 +84,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch five bodyweight squats',
-              see: 'Her heels stay down, but on the left side her knee drifts inward on the way up. She is stiff in the ankles, and she looks tentative with her hips.',
+              see: 'Her heels lift a little at the bottom, and on the left side her knee drifts inward on the way up. Her ankles look stiff, and she hesitates through the hips.',
             },
             {
               do: 'Decide her training age',
@@ -213,7 +214,7 @@ export const LESSONS = [
             'Strength: 2–6 sets · 6 reps or fewer · 85%+ · rest 2–5 min',
             'Size: 3–6 sets · 6–12 reps · 67–85% · rest 30–90 s',
             'Power: 3–5 sets · 1–5 reps · 75–90% · rest 2–5 min',
-            'Endurance: 2–3 sets · 12+ reps · 67% or less · rest 30 s or less',
+            'Endurance: 2+ sets · 12+ reps · 67% or less · rest 30 s or less',
           ],
         },
       },
@@ -314,7 +315,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: why do heavy sets get longer rests than light ones?',
-          look: ['phosphagen', 'recover', 'weight', 'quality'],
+          look: ['phosphagen', 'recover', 'rest', 'strong'],
           model: 'Heavy sets use up the phosphagen system and tire the nervous system. A long rest lets it recover, so the next set is just as strong, instead of weaker and sloppier.',
         },
       },
@@ -391,6 +392,7 @@ export const LESSONS = [
       { say: 'In the early phase, volume is high and the weights are moderate. As the season nears, volume falls and intensity and speed rise.' },
       { say: 'After the last game comes the transition: a few weeks of light, fun movement. Rest is part of the plan, not a hole in it.' },
       { say: 'In season, the sport is the main training. We keep one or two short lifts a week, with heavy loads and few sets, so the strength does not fade.' },
+      { say: 'Before the biggest games comes a taper: for a week or two, volume drops while the weights stay heavy. Tiredness clears and the athlete arrives sharp.' },
       {
         check: {
           ask: 'Two weeks before the biggest game, what change helps most?',
@@ -448,7 +450,7 @@ export const LESSONS = [
             'Linear: volume down, intensity up, week by week',
             'Undulating: Monday heavy, Wednesday light, Friday medium',
             'Block: a block of strength, then a block of power',
-            'Studies favor a plan over none; no one way always wins',
+            'Research leans toward having a plan; no one way always wins',
           ],
         },
       },
@@ -633,10 +635,10 @@ export const LESSONS = [
           tests: [
             { name: 'Between 40 and 120 words', words: [40, 120] },
             { name: 'Three to six sentences', sentences: [3, 6] },
-            { name: 'Names groups or stations', uses: 'group|station|circuit|rotate' },
-            { name: 'Mentions the racks or the 40 minutes', uses: 'rack|40' },
-            { name: 'Says what happens with the sore shoulder', uses: 'shoulder' },
-            { name: 'Sends the sore shoulder to a trainer or doctor', uses: 'trainer|doctor|physician|medical' },
+            { name: 'Names groups or stations', uses: 'group|station|circuit|rotate', flags: 'i' },
+            { name: 'Mentions the racks or the 40 minutes', uses: 'rack|40', flags: 'i' },
+            { name: 'Says what happens with the sore shoulder', uses: 'shoulder', flags: 'i' },
+            { name: 'Sends the sore shoulder to a trainer or doctor', uses: 'trainer|doctor|physician|medical', flags: 'i' },
           ],
           hints: [
             'Say how many groups and where each one starts, with the racks in mind.',
@@ -650,7 +652,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: why is one template with personal loads better than twenty different programs?',
-          look: ['template', 'time', 'load', 'groups'],
+          look: ['template', 'time', 'load', 'coach'],
           model: 'One template can be explained, coached and checked in one sitting, and it fits the time and space. Each athlete’s load is set from their own numbers, so the plan is fair and safe without twenty separate sheets to manage.',
         },
       },

@@ -133,7 +133,7 @@ export const LESSONS = [
           after: 'Eighteen kilograms. Taste the pilot batch before you commit, since big batches rarely taste exactly like the bench.',
         },
       },
-      { say: 'A big kettle heats and cools more slowly in the middle, so those times change. Cooling must still meet the safety limits you saw in 301.' },
+      { say: 'A big kettle heats and cools more slowly in the middle, so those times change. Cooling must still meet food safety limits, the subject of FOOD 301.' },
       {
         check: {
           ask: 'A 2 kg bench sauce simmers 20 minutes. The plant makes 1,500 kg. Should the simmer time scale up 750 times?',
@@ -517,7 +517,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check a package: add up the calories and compare to the label',
-      how: 'Pick a snack with a Nutrition Facts panel. Take its grams of fat, carbohydrate and protein per serving, multiply by 9, 4 and 4, and add. Compare to the printed calories. They should be within a few calories, because the label rounds.',
+      how: 'Pick a snack with a Nutrition Facts panel. Take its grams of fat, carbohydrate and protein per serving, multiply by 9, 4 and 4, and add. Compare to the printed calories. They should be close, within about 10 percent, because the label rounds both grams and calories.',
     },
   },
 
@@ -553,7 +553,7 @@ export const LESSONS = [
             'Packaging: pouch, box, label, case',
             'Labor: people on the line',
             'Overhead: power, rent, equipment, sanitation',
-            'Example: 0.42 + 0.18 + 0.30 = $0.90 per bar',
+            'Example: 0.40 + 0.15 + 0.20 + 0.15 = $0.90 per bar',
           ],
         },
       },
@@ -670,7 +670,7 @@ export const LESSONS = [
         board: {
           title: 'From recipe to first sale',
           lines: [
-            'Safe process: a plan (see FOOD 301) and a scheduled process',
+            'Safe process: a food safety plan (see FOOD 301)',
             'Where: a licensed kitchen, a co-packer, or your own plant',
             'Rules: facility registration; cottage food laws vary by state',
             'Label, nutrition panel, barcode',
@@ -732,7 +732,7 @@ export const EXAM = [
   },
   {
     ask: 'Which part of a recipe does NOT simply multiply by the scale-up factor?',
-    replies: ['Amount of flour', 'Amount of salt', 'Heating and cooling time', 'Amount of water'],
+    replies: ['Amount of flour', 'Amount of tomato', 'Heating and cooling time', 'Amount of water'],
     right: 2,
     why: 'Ingredient amounts scale by the factor. Heating and cooling times depend on how heat moves through a larger mass, so the pilot run sets them.',
   },

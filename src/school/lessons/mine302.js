@@ -86,12 +86,12 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A rock beam spans a tunnel roof and sags under its own weight. Which part of the beam is most likely to crack first?',
+          ask: 'A slab of rock rests on the walls at each end of a tunnel roof and sags under its own weight. Where is it most likely to crack first?',
           replies: [
-            'The top, which is squeezed',
-            'The bottom face, which is stretched',
+            'The top face at midspan, which is squeezed',
+            'The bottom face at midspan, which is stretched',
             'The middle, which has no stress',
-            'Both ends, equally',
+            'The ends, where it rests on the walls',
           ],
           right: 1,
           why: 'A sagging beam stretches on its underside. Rock is weak in tension, about a tenth of its compressive strength, so cracks start there and the slab falls.',
@@ -139,7 +139,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Horizontal stress comes from the squeeze of the plates and the rock’s own push. Weight cannot give it. It has to be measured in the ground.' },
+      { say: 'Horizontal stress comes partly from rock pushing sideways under its weight, partly from the plates’ squeeze. Weight alone cannot give it: measure it.' },
       { say: 'A mine at 1,000 m is loaded to about 27 MPa before anyone digs. Weak rocks like shale can have a UCS near or below that. Depth matters.' },
       {
         solve: {
@@ -262,11 +262,11 @@ export const LESSONS = [
             },
             {
               do: 'Look at the joint surfaces',
-              see: 'Slightly rough, tight joints, stained with rust, about 30 cm apart along the core. Hard walls, no clay. That is fairly good joint condition.',
+              see: 'Slightly rough, tight joints about 30 cm apart, rust-stained, with the rock beside them a little weathered. No clay. A fair joint condition: about 20 of 30.',
             },
             {
               do: 'Read the driller’s water note',
-              see: 'The log says the hole was damp but never flowed. Damp ground scores better than wet or dripping ground.',
+              see: 'The log says the hole was damp but never flowed. Damp ground scores 10 of 15, better than wet or dripping ground.',
             },
             {
               do: 'Class the RQD',
@@ -277,7 +277,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does RQD ignore pieces shorter than 10 cm?',
-          after: 'RQD, joint spacing and condition, water. Those are three of the five inputs to RMR.',
+          after: 'RQD, joint spacing and condition, water. Add the rock’s strength and those are all five inputs to RMR.',
         },
       },
       {
@@ -356,9 +356,9 @@ export const LESSONS = [
           lines: [
             'Needs: plane dips out of the face (daylights)',
             'Plane dip ψ below the face angle',
-            'Plane dip ψ above the friction angle φ',
-            'Dry, no cohesion: FS = tan φ ÷ tan ψ',
-            'ψ = 28°, φ = 35° → FS = 0.700 ÷ 0.532 = 1.32',
+            'Dry, no cohesion: it slides only if ψ is above φ',
+            'FS = tan φ ÷ tan ψ    (FS below 1 means it slides)',
+            'ψ = 28°, φ = 35° → FS = 0.700 ÷ 0.532 = 1.32: it holds',
           ],
         },
       },
@@ -387,7 +387,7 @@ export const LESSONS = [
             'It rises, because water lubricates the rock',
           ],
           right: 2,
-          why: 'Water pressure in the joint pushes up against the block, cutting the normal stress and so the friction. Water is the most common trigger of slope failures, so drainage is key.',
+          why: 'Water pressure in the joint pushes up against the block, cutting the normal stress and so the friction. Water is among the most common triggers of slope failures, so drainage is key.',
         },
       },
       {
@@ -497,7 +497,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Take out more rock and each pillar carries more: stress is σv ÷ (1 − extraction), so it climbs steeply as extraction nears 100%.' },
+      { say: 'Take out more rock and each pillar carries more: σp = σv ÷ (1 − e), where e is the share of rock removed. It climbs steeply as e nears 100%.' },
       {
         say: 'Strength of a pillar depends on its shape. A squat pillar is stronger than a tall slender one of the same rock. One rule of thumb is Bieniawski’s.',
         board: {
@@ -521,7 +521,7 @@ export const LESSONS = [
             'It depends only on the roof',
           ],
           right: 1,
-          why: 'Strength rises with w ÷ h. The wide one has 1.0 against 0.5. Same rock, same cross-section idea, but the squat shape is confined by its ends and is stronger.',
+          why: 'Strength rises with w ÷ h. The wide one has 2.0 against 0.5. Same rock, same cross-section idea, but the squat shape is confined by its ends and is stronger.',
         },
       },
       {

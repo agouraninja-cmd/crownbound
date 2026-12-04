@@ -98,7 +98,7 @@ export const LESSONS = [
           why: 'A group, a place and a span of years shrink the question to something you can finish. Adding topics or centuries makes it bigger, not better.',
         },
       },
-      { say: 'Let us practice on real student questions. Some are good, some need work. You will tell which is which.' },
+      { say: 'Let us practice on sample student questions. Some are good, some need work. You will tell which is which.' },
       {
         lab: {
           title: 'The question clinic',
@@ -157,7 +157,7 @@ export const LESSONS = [
           starter: 'What were railroads?',
           tests: [
             { name: 'One sentence', sentences: [1, 1] },
-            { name: 'Asks how or why', uses: '^\\s*(How|Why)\\b' },
+            { name: 'Asks how or why', uses: '^\\s*(How|Why)\\b', flags: 'i' },
             { name: 'Names a span of years', uses: '\\b1[5-9]\\d\\d\\b|\\b20\\d\\d\\b|\\b1[5-9]\\d0s\\b' },
             { name: 'Ends as a question', uses: '\\?\\s*$' },
             { name: 'Between 12 and 40 words', words: [12, 40] },
@@ -559,6 +559,7 @@ export const LESSONS = [
           title: 'The word budget',
           prompt: 'Your paper is 15 pages at about 275 words a page (double-spaced; an estimate). The introduction and conclusion take 1 page each. How many words are left for the body?',
           answer: 3575,
+          tolerance: 0,
           hints: [
             'First, how many pages are left for the body?',
             '15 − 2 = 13 pages. Multiply by 275.',
@@ -658,7 +659,7 @@ export const LESSONS = [
           why: 'A confused reader is information. Find the exact spot, then fix the writing. Your goal is to be understood by readers who are not in your head.',
         },
       },
-      { say: 'Now the talk. Many research talks run about ten minutes. You cannot say everything. Choose the question, your answer, three points and one example.' },
+      { say: 'Now the talk. Many research talks run ten minutes, then questions. You cannot say it all. Choose the question, answer, three points and an example.' },
       {
         say: 'Slides should hold images, a map or a short quotation, not paragraphs. If the audience reads your slide, they stop listening to you.',
         board: {
@@ -666,8 +667,8 @@ export const LESSONS = [
           lines: [
             '1 min: the question and why it matters',
             '1 min: the debate you join',
-            '5 min: three points, one example each',
-            '2 min: your answer and the “so what?”; 1 min: questions',
+            '6 min: three points and one vivid example',
+            '2 min: your answer and the “so what?”',
           ],
         },
       },
@@ -731,6 +732,7 @@ export const LESSONS = [
           title: 'Time the talk',
           prompt: 'You plan to speak at about 140 words a minute (a common pace; yours may differ). Your talk is 8 minutes. How many words should the script hold?',
           answer: 1120,
+          tolerance: 0,
           hints: [
             'Words equal pace times minutes.',
             '140 × 8. Try 140 × 8 = 100 × 8 + 40 × 8.',
@@ -747,9 +749,9 @@ export const LESSONS = [
           starter: 'You are wrong, it is obvious.',
           tests: [
             { name: 'Three to six sentences', sentences: [3, 6] },
-            { name: 'Admits a limit', uses: '\\b(fair|limit|only|cannot|can’t|can\'t|not enough|one letter)\\b', flags: 'i' },
+            { name: 'Admits a limit', uses: '\\b(fair|limit|cannot|can’t|can\'t|not enough|one letter|only one)\\b', flags: 'i' },
             { name: 'Says what the evidence shows', uses: '\\b(shows|suggests|indicates|supports)\\b', flags: 'i' },
-            { name: 'Names a next step', uses: '\\b(next|would|more|other|additional|further)\\b', flags: 'i' },
+            { name: 'Names a next step', uses: '\\b(next|other|additional|further|search|look for|more (evidence|sources|letters|records|cases|counties))\\b', flags: 'i' },
             { name: 'Does not bluff', lacks: '\\b(obvious|everyone knows|trust me)\\b', flags: 'i' },
           ],
           hints: [
@@ -896,12 +898,12 @@ export const EXAM = [
   {
     ask: 'At your defense a professor asks what would change your mind. A strong answer is…',
     replies: [
+      'Name the kind of evidence that would contradict your thesis',
       'Nothing could, my thesis is certain',
       'You will have to tell me',
-      'Name the kind of evidence that would contradict your thesis',
       'I do not have a thesis',
     ],
-    right: 2,
+    right: 0,
     why: 'A real claim can be tested. Naming what would count against it shows you understand your own argument.',
   },
 ];

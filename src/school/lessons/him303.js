@@ -124,7 +124,7 @@ export const LESSONS = [
             'CPOE: orders typed by the provider, checked by software',
             'Results: labs and imaging arrive and file themselves',
             'Notes and the problem, allergy and medication lists',
-            'MAR: nurses chart each dose given',
+            'MAR, the medication record: nurses chart each dose given',
             'Patient portal: the patient’s own view',
           ],
         },
@@ -462,7 +462,7 @@ export const LESSONS = [
             {
               do: 'Think about the risk',
               ask: 'What harm could this duplicate cause?',
-              replies: ['A clinician opening 51877 would never see the penicillin allergy', 'Two bills would be sent', 'None, since both are in the same hospital'],
+              replies: ['A clinician opening 51877 would never see the penicillin allergy', 'Only a little wasted storage space', 'None, since both are in the same hospital'],
               right: 0,
               why: 'The danger of a duplicate is a missing fact. Same hospital does not help: each chart tells only its own half of the story.',
             },
@@ -519,7 +519,7 @@ export const LESSONS = [
       },
       { say: 'Now the system that acts on the data. Clinical decision support gives a clinician the right information at the moment of a decision.' },
       {
-        say: 'You have already seen the common forms. Good ones follow what researchers call the five rights.',
+        say: 'You have already met one form, the allergy alert. Good ones follow what researchers call the five rights.',
         board: {
           title: 'Decision support: the five rights',
           lines: [
@@ -663,7 +663,7 @@ export const LESSONS = [
           after: 'Five of seven. And even this row is not perfectly safe, which is the next problem.',
         },
       },
-      { say: 'In the 1990s a researcher matched hospital records, names removed, to a public voter list. ZIP, birth date and sex were enough to pick out one person.' },
+      { say: 'In the 1990s a researcher matched hospital discharge records, names removed, to a voter list. ZIP, birth date and sex picked out one person.' },
       { say: 'That is re-identification. The rarer the person, the easier it is. A 40-year-old with a rare disease in a small town is almost a name.' },
       {
         lab: {

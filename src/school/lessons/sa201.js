@@ -421,6 +421,7 @@ export const LESSONS = [
         },
       },
       { say: 'A shot chart is a scatter plot too. The axes are spots on the court, each dot is a shot, and color says made or missed. It maps where a team scores.' },
+      { say: 'A histogram sorts values into ranges and counts each one. Ten games of points in 5-point ranges show whether scoring clusters or sprawls.' },
       {
         say: 'Here is the checklist I run on every chart before it leaves my desk. Copy it.',
         board: {
@@ -594,7 +595,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So a player who is exactly 50-50 will look like a hot 70 percent shooter in about one stretch of ten shots in six. That is nothing but chance.' },
+      { say: 'So a player who is exactly 50-50 will look like a 70 percent or better shooter in about one ten-shot stretch in six. That is nothing but chance.' },
       {
         say: 'We can measure the wobble. The standard error of a percentage tells you how far it typically strays from the true value.',
         board: {

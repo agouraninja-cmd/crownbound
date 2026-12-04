@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is one from my drawer of broken gears. It cracked at a sharp inside corner. The drawing called for a square one, which no cutter can cut.' },
+      { say: 'Here is one from my drawer of broken gears. It cracked at a sharp inside corner. The drawing called for a square one, which a round cutter cannot cut.' },
       { say: 'Design for manufacture means thinking like the process. Ask what it finds easy, and draw that. The rules change; the question does not.' },
       {
         say: 'A few rules help nearly everywhere. Use standard sizes, keep shapes simple, and make tolerances as loose as the function allows.',
@@ -636,10 +636,10 @@ export const LESSONS = [
             },
             {
               do: 'Measure the same standard five times',
-              ask: 'Five readings: 1.0002, 1.0001, 1.0003, 1.0002, 1.0002 in. The block is certified 1.0000 in. What does this show?',
+              ask: 'Five readings: 1.0006, 1.0005, 1.0006, 1.0007, 1.0006 in. The block is certified 1.0000 in. What does this show?',
               replies: ['Precise, but not accurate: the micrometer needs calibration', 'Accurate, but not repeatable', 'Both accurate and precise'],
               right: 0,
-              why: 'The readings agree within 0.0002, so the micrometer is repeatable. But they all sit about 0.0002 high, so it is not accurate. Calibration will reset it.',
+              why: 'The readings agree within 0.0002, so the micrometer is repeatable. But they all sit about 0.0006 high, so it is not accurate. Calibration will reset it.',
             },
           ],
           record: 'In your own words: the difference between precise and accurate, using the micrometer’s readings.',

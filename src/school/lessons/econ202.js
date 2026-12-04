@@ -134,7 +134,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does capital per worker stop growing even though people keep saving?',
-          after: 'Every path leads to 9. A country far below its steady state grows fast. One at it stops. That is the heart of the Solow model.',
+          after: 'Every path leads to 9. A country far below its steady state grows fast. One already there stops. That is the heart of the Solow model.',
         },
       },
       { say: 'At k = 9, saving exactly replaces what wears out, so capital and output per worker stop growing. Here is a way to find that point directly.' },
@@ -262,13 +262,13 @@ export const LESSONS = [
             'AD: total spending, falls as the price level rises',
             'SRAS: in the short run firms supply more if prices rise',
             'LRAS: vertical at potential output Y*',
-            'Gap = Y − Y*; a negative gap is a recession',
+            'Gap = Y − Y*; negative means output is below potential',
           ],
         },
       },
       { say: 'The classical view: wages and prices adjust quickly. If workers sit idle, wages fall, costs fall, and firms hire again. The economy heals itself.' },
       { say: 'Classical economists also hold that money is neutral. Double the money supply and, in the long run, prices double and real output stays put.' },
-      { say: 'John Maynard Keynes wrote in the Great Depression, when about one U.S. worker in four had no job. Waiting for wages to fall takes too long, he said.' },
+      { say: 'John Maynard Keynes wrote in the Great Depression, when at worst about one U.S. worker in four had no job. Waiting for wages to fall took too long.' },
       { say: 'His reason: wages and prices are sticky. Contracts and fear of conflict keep wages from falling fast. So spending decides output for a while.' },
       {
         say: 'Here they are side by side.',
@@ -401,7 +401,7 @@ export const LESSONS = [
       { say: 'Next time: money, inflation, and how the central bank sets its rate.' },
     ],
     recap: [
-      'Potential output Y* is what the economy makes at normal full employment. The gap Y − Y* is negative in a recession.',
+      'Potential output Y* is what the economy makes at normal full employment. The gap Y − Y* is negative in a slump.',
       'Classical: flexible prices return the economy to Y*, and money is neutral. Keynesian: sticky prices let output stay low, so demand policy can help.',
       'A demand shock moves output and prices together. A supply shock, such as an oil spike, moves them opposite ways: stagflation.',
       'The spending multiplier is 1 ÷ (1 − MPC); a tax cut’s is smaller. Most economists use Keynes for the short run and classical for the long run.',
@@ -531,7 +531,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Why was the Volcker disinflation so painful?',
-          replies: ['Expectations were high, so prices kept rising until slack proved the Fed meant it', 'The Fed had printed too little money', 'Oil prices were falling', 'Workers wanted lower wages'],
+          replies: ['Expectations were high, so prices kept rising until a deep slump broke them', 'The Fed had printed too little money, so credit dried up for firms', 'Oil prices were falling, which cut firms’ revenue and hiring', 'Workers demanded lower wages, so prices fell too fast'],
           right: 0,
           why: 'Expectations were entrenched. Wage and price setters kept raising prices until a deep recession convinced them the Fed was serious. Credibility is what makes later disinflation cheaper.',
         },
@@ -763,7 +763,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A country with a floating rate and free capital increases government spending. Rates rise. What is the open-economy effect?',
-          replies: ['Net exports rise, adding to the stimulus', 'The currency strengthens and net exports fall, offsetting part of the stimulus', 'Nothing happens to the currency', 'The peg breaks'],
+          replies: ['The currency weakens and net exports rise, adding to the stimulus', 'The currency strengthens and net exports fall, offsetting part of the stimulus', 'The currency is unaffected, so the stimulus works in full', 'The central bank has to abandon its peg and cut rates'],
           right: 1,
           why: 'Higher rates draw capital in, the currency rises, and net exports fall. Under floating rates, fiscal stimulus is partly offset; monetary policy works the other way and is stronger.',
         },

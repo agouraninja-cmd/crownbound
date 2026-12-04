@@ -114,7 +114,7 @@ export const LESSONS = [
         lab: {
           title: 'Following one sale through the trail',
           at: 0,
-          intro: 'Come over to the audit trail board. Beatrix will follow one sale from the order to the bank. A matching trail is what lets us trust a number.',
+          intro: 'Come over to the demonstration table. Beatrix has laid out one sale, from order to bank. A matching trail is what lets us trust a number.',
           steps: [
             { do: 'Start with the customer’s purchase order', see: 'Order 2207: 40 saddle bags at $25 each, $1,000 in all. It is dated June 3 and signed by the customer’s buyer.' },
             {
@@ -277,10 +277,10 @@ export const LESSONS = [
             },
             {
               do: 'Decide what the sample means',
-              ask: 'Two of the 25 payments tested had exceptions. What does Beatrix conclude?',
+              ask: 'Two of the 25 payments tested had exceptions, more than she planned to accept. What does Beatrix conclude?',
               replies: ['Controls are reliable; two is nothing', 'She cannot rely on them as much, so she tests the balances more', 'The company must have committed fraud'],
               right: 1,
-              why: 'Too many exceptions mean the control cannot be relied on fully. The auditor widens the substantive tests of the balances. Exceptions are not proof of fraud.',
+              why: 'Too many exceptions mean the control cannot be relied on fully. The auditor widens the direct testing of the balances, called substantive tests. Exceptions are not proof of fraud.',
             },
           ],
           record: 'Describe one control you have seen in a store, a club or a job, and how it could fail.',
@@ -389,7 +389,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Every number makes claims, called assertions. The auditor tests each claim. Remember the five, because every test is aimed at one of them.',
+        say: 'Every number makes claims, called assertions. The auditor tests each claim. Learn these classic five, because every test is aimed at one of them.',
         board: {
           title: 'The assertions',
           lines: [
@@ -520,7 +520,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Test ten of your own transactions against receipts and note exceptions',
-      how: 'Open a bank or card statement. Pick ten transactions at random, for example every third line. For each one find a receipt, an email or a note that backs it up. Record how many you could support and how many are exceptions.',
+      how: 'Open a bank or card statement. Pick ten transactions without choosing favorites, for example every third line. For each one find a receipt, an email or a note that backs it up. Record how many you could support and how many are exceptions.',
     },
   },
 
@@ -569,7 +569,7 @@ export const LESSONS = [
           why: 'The problem is material but confined to one area, so the auditor says the statements are fair EXCEPT for it. Adverse is for pervasive misstatement.',
         },
       },
-      { say: 'A report today puts the opinion first, then the basis for it, then what management is responsible for and what the auditor is responsible for.' },
+      { say: 'A report today puts the opinion first, then the basis for it. It also says what management is responsible for and what the auditor is responsible for.' },
       { say: 'Auditors also judge going concern: will the company likely survive the next year or so?' },
       { say: 'If there is serious doubt, it must be disclosed, and the report says so. A reader should never be surprised by a collapse.' },
       { say: 'Reports on public companies also describe critical audit matters: the hardest, most subjective parts of the audit, where judgment was toughest.' },
@@ -595,14 +595,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Independence faces threats. Self-interest, like owning client stock. Self-review, like auditing books you kept. Also familiarity and pressure.',
+        say: 'Independence faces threats. Self-interest: owning client stock. Self-review: auditing books you kept. Also familiarity, advocacy, intimidation.',
         board: {
           title: 'Threats to independence',
           lines: [
             'Self-interest: own stock, fees hang on the result',
             'Self-review: audit your own work',
             'Familiarity: too close to the client’s people',
-            'Advocacy and intimidation: pushed to take a side',
+            'Advocacy: arguing for the client. Intimidation: pressure',
           ],
         },
       },
@@ -664,7 +664,7 @@ export const LESSONS = [
             '23,000 + 21,000 gives the total. Compare it with $40,000.',
           ],
           solution: '14,000 + 9,000 + 21,000 = $44,000. That is more than the $40,000 materiality, so together the uncorrected errors are material even though each one is smaller.',
-          after: 'Small errors add up. Auditors always look at the total, not each one alone.',
+          after: 'Small errors add up. Auditors weigh the total as well as each error.',
         },
       },
       {

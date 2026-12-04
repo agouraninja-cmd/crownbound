@@ -50,14 +50,14 @@ export const LESSONS = [
         board: {
           title: 'The power and interest grid',
           lines: [
-            'High power, high interest: work with closely',
+            'High power, high interest: manage closely',
             'High power, low interest: keep satisfied',
-            'Low power, high interest: bring in, do not just tell',
-            'Low power, low interest: keep informed',
+            'Low power, high interest: keep informed, and bring in',
+            'Low power, low interest: monitor',
           ],
         },
       },
-      { say: 'Watch the third box. Low power and high interest is often the people most affected: renters, workers, kids. The grid warns you to give them a voice.' },
+      { say: 'Watch the third box. Often the most affected sit here: renters, workers, kids. The grid says keep them informed. A good planner goes further.' },
       {
         check: {
           ask: 'A city plans to remove 40 curbside parking spaces on a shopping street. Which group is a stakeholder?',
@@ -67,7 +67,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now who shows up. Researchers who read meeting minutes in Massachusetts found speakers tended to be older homeowners who opposed new housing.',
+        say: 'Now who shows up. Researchers who read Massachusetts planning boards’ minutes found speakers were mostly older homeowners who opposed new housing.',
         board: {
           title: 'Who comes to meetings',
           lines: [
@@ -96,7 +96,7 @@ export const LESSONS = [
             },
             {
               do: 'Add the bus line and the nearby school',
-              see: 'The bus stop at the corner serves riders from across the east side. The school has 400 students. Neither sits inside a mailed circle as such.',
+              see: 'The bus stop at the corner serves riders from across the east side. The school, just outside the circle, has 400 students. Neither riders nor students’ families are on the mailing list.',
             },
             {
               do: 'Judge the notice',
@@ -129,8 +129,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'You find renters are missing from your comments. What is the best response?',
-          replies: ['Treat the owners’ comments as the whole neighborhood', 'Go to where renters are, such as laundromats, bus stops and tenant groups', 'Wait; they will come if they care'],
-          right: 1,
+          replies: ['Go to where renters are, such as laundromats, bus stops and tenant groups', 'Treat the owners’ comments as the whole neighborhood', 'Wait; they will come if they care'],
+          right: 0,
           why: 'People who do not come may be busy, unaware or not expecting to be heard. Meeting them in their own places, at their own times, is how you hear them.',
         },
       },
@@ -184,7 +184,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1969 Sherry Arnstein, an American planner, published a short paper with a picture of a ladder. It is still the most cited idea in this field.' },
+      { say: 'In 1969 Sherry Arnstein, an American planner, published a short paper with a ladder in it. It is still one of the most cited papers in planning.' },
       {
         say: 'Her ladder has eight rungs, in three groups. The bottom is nonparticipation. The middle is tokenism. The top is real power in citizens’ hands.',
         board: {
@@ -198,6 +198,7 @@ export const LESSONS = [
         },
       },
       { say: 'Tokenism means people can be heard but have no assurance anyone listens. Informing, consulting and placating are the three steps of that middle.' },
+      { say: 'Placation is a seat for a few residents on a committee where the people in power still hold the votes.' },
       {
         say: 'Planners today often use a simpler scale from the International Association for Public Participation, IAP2. Five levels, each with a promise.',
         board: {
@@ -273,8 +274,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A state law fixes the height limit, but the city can still shape the street design. What is the honest way to run the meeting?',
-          replies: ['Hold a vote on everything, including the height limit', 'Say the height is fixed by law, and invite real choices on the design', 'Say nothing about the limit and hope no one asks'],
-          right: 1,
+          replies: ['Say the height is fixed by law, and invite real choices on the design', 'Hold a vote on everything, including the height limit', 'Say nothing about the limit and hope no one asks'],
+          right: 0,
           why: 'Honesty about what is off the table protects the promise on what is on it. A fake vote on a fixed rule, or hiding it, destroys trust the moment it is found out.',
         },
       },
@@ -439,8 +440,8 @@ export const LESSONS = [
             {
               do: 'Handle the man who keeps talking',
               ask: 'The man has talked for six minutes and others are shifting. What do you do?',
-              replies: ['Let him finish; it is his lot too', 'Thank him, write his point on the chart and invite someone who has not spoken', 'Tell him he is out of order'],
-              right: 1,
+              replies: ['Thank him, write his point on the chart and invite someone who has not spoken', 'Let him finish; it is his lot too', 'Tell him he is out of order'],
+              right: 0,
               why: 'Writing the point down shows you heard it. Then you turn to the quiet ones. Everyone gets a share without anyone being shut down.',
             },
             {
@@ -452,7 +453,7 @@ export const LESSONS = [
             },
             {
               do: 'Count the dots and read back the results',
-              see: 'Each person put three dots on their favorites. The grocery got 29 of 120. The court got 24. The table agrees to read this back to the whole room.',
+              see: 'Twelve neighbors put three dots each on their favorites, 36 dots in all. The grocery got 14. The court got 10. The table agrees to read this back to the room.',
             },
           ],
           record: 'In your own words: what are two things a facilitator can do to give everyone a share of the talk?',
@@ -460,7 +461,7 @@ export const LESSONS = [
         },
       },
       { say: 'In an angry room, do not defend. Listen, say back what you heard, and find the true part. "You are worried about losing your parking" is a start.' },
-      { say: 'If it gets loud, take a break or move to small tables. Anger fades in a group of six and swells in a room of a hundred.' },
+      { say: 'If it gets loud, take a break or move to small tables. Anger tends to cool in a group of six and swell in a room of a hundred.' },
       {
         check: {
           ask: 'A resident shouts that the city never listens. Which response is most likely to calm the room?',
@@ -574,8 +575,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which sentence belongs in the analysis of a staff report?',
-          replies: ['I really like the design and hope you will too.', 'The code allows apartments here; the 45-foot height is under the 50-foot limit.', 'The neighbors are just against change.'],
-          right: 1,
+          replies: ['I really like the design and hope you will too.', 'The neighbors are just against change.', 'The code allows apartments here; the 45-foot height is under the 50-foot limit.'],
+          right: 2,
           why: 'A report states facts and ties them to the code. Likes, hopes and judgments about people are opinion and have no place in the analysis.',
         },
       },
@@ -584,20 +585,21 @@ export const LESSONS = [
       {
         check: {
           ask: 'Staff recommend approval, but the commission votes to deny. What happened?',
-          replies: ['The staff overruled the commission', 'The commission used its power; staff only advise', 'The vote is invalid'],
-          right: 1,
+          replies: ['The commission used its power; staff only advise', 'The staff overruled the commission', 'The vote is invalid'],
+          right: 0,
           why: 'Staff advise and the commission decides. A commission may follow or reject a recommendation, and its reasons go in the record.',
         },
       },
       {
-        say: 'Now the hearing. Know which kind you are at. In many states, rezonings and plans are legislative and decided with broad discretion.',
+        say: 'Now the hearing. Know which kind you are at. In many states, plans and code changes are legislative and decided with broad discretion.',
         board: {
           title: 'Two kinds of hearing (check your state)',
           lines: [
-            'Legislative: a rezoning, a plan, a new law',
+            'Legislative: a plan, a code change, a citywide rezoning',
             '  Broad choice; the public’s views weigh in',
             'Quasi-judicial: a variance, a conditional use',
             '  Decided on the record and the criteria in the code',
+            'Some states treat a one-parcel rezoning as this kind too',
           ],
         },
       },
@@ -611,8 +613,8 @@ export const LESSONS = [
             {
               do: 'Read the first card',
               ask: 'The chair opens the item. Who speaks first?',
-              replies: ['The public', 'Staff, presenting the report', 'The commissioners debating'],
-              right: 1,
+              replies: ['The public', 'The commissioners debating', 'Staff, presenting the report'],
+              right: 2,
               why: 'Staff go first, so that everyone shares the same facts before they speak.',
             },
             {

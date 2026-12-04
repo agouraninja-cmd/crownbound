@@ -63,7 +63,7 @@ export const LESSONS = [
           ask: 'A motor draws 10 A from 240 V with a power factor of 0.5. How much real power does it use?',
           replies: ['2,400 W', '1,200 W', '4,800 W', '240 W'],
           right: 1,
-          why: 'S = 240 × 10 = 2,400 VA. P = S × pf = 2,400 × 0.5 = 1,200 W. The 2,400 is apparent power, not watts. Half the current is wasted sloshing.',
+          why: 'S = 240 × 10 = 2,400 VA. P = S × pf = 2,400 × 0.5 = 1,200 W. The 2,400 is apparent power, not watts. The line carries twice the current the watts need.',
         },
       },
       {
@@ -119,7 +119,7 @@ export const LESSONS = [
               why: 'A coil resists changes in current, so the current builds up after the voltage. The load is lagging. A pure coil lags by a quarter cycle; a real one somewhat less.',
             },
             {
-              do: 'Read the wattmeter and the volt-ammeter',
+              do: 'Read the wattmeter, voltmeter and ammeter',
               ask: 'The meter shows 120 V and 2 A, but only 144 W. What is the power factor?',
               replies: ['1.2', '0.6', '0.06'],
               right: 1,
@@ -240,6 +240,7 @@ export const LESSONS = [
             'Delta: V_LL = V_phase,     I_line = √3 × I_phase',
             'Example: 120 V × 1.732 = 208 V',
             '277 V × 1.732 = 480 V',
+            'Delta: 10 A in each phase means 17.3 A in each line',
           ],
         },
       },
@@ -276,14 +277,14 @@ export const LESSONS = [
         board: {
           title: 'Rotating field',
           lines: [
-            'Synchronous speed  n = 120 × f ÷ P  (rpm)',
+            'Synchronous speed  n = 120 × f ÷ poles  (rpm)',
             '60 Hz, 2 poles: 3,600 rpm',
             '60 Hz, 4 poles: 1,800 rpm',
             'Swap any two phase wires: rotation reverses',
           ],
         },
       },
-      { say: 'Tesla and Ferraris saw this in the 1880s. The rotating field drags the rotor round with no brushes and no starter. Induction motors run the world.' },
+      { say: 'Tesla and Ferraris saw this in the 1880s. The field drags the rotor round with no brushes and no starting winding. Induction motors run the world.' },
       {
         check: {
           ask: 'An electrician swaps two of the three supply wires on a three-phase motor by mistake. What happens?',
@@ -308,7 +309,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Probe phases A, B and C one by one',
-              see: 'Three identical sine waves, each a third of a cycle behind the last. At any instant one is rising, one falling, and one near a peak.',
+              see: 'Three identical sine waves, each a third of a cycle behind the last. They peak one after another, never together.',
             },
             {
               do: 'Add the three traces together',
@@ -326,7 +327,7 @@ export const LESSONS = [
               see: 'It starts by itself and spins up smoothly, with a steady hum and no shake. A single-phase motor needs an extra winding or capacitor to start.',
             },
             {
-              do: 'Swap two supply wires and start it again',
+              do: 'Power down, swap two supply wires, start again',
               ask: 'Which way does the motor turn now?',
               replies: ['The same way', 'The opposite way', 'It will not turn'],
               right: 1,
@@ -392,7 +393,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the three phases on the power poles near you',
-      how: 'Walk around your neighborhood and look up at the poles (from the ground, staying well clear of the wires). Count the wires on top: three high wires are the three phases and one lower wire is the neutral. Photograph a pole with a transformer and note whether one, two or three go to it.',
+      how: 'Walk around your neighborhood and look up at the poles (from the ground, staying well clear of the wires). Count the wires on top: three high wires are the three phases and one lower wire is the neutral. Photograph a pole with a transformer and note whether one, two or three transformers hang on it.',
     },
   },
 
@@ -482,7 +483,7 @@ export const LESSONS = [
         },
       },
       { say: 'A line has resistance, reactance and capacitance. Voltage drops along it, more for lagging loads. Operators keep voltage within a few percent.' },
-      { say: 'At 60 Hz the wavelength is 5,000 km. So a short line, under about 80 km, is modeled with lumped parts. Longer ones need EE 301’s distributed model.' },
+      { say: 'At 60 Hz the wavelength is 5,000 km. So lines up to a few hundred km are modeled with lumped parts. Only longer ones need EE 301’s distributed model.' },
       {
         check: {
           ask: 'Delivering the same power, a line’s voltage is raised from 69 kV to 138 kV. What happens to its resistive loss?',
@@ -503,7 +504,7 @@ export const LESSONS = [
         lab: {
           title: 'A transformer on the bench',
           at: 1,
-          intro: 'Come over to the circuit bench. Imani has a small isolation transformer, 10 to 1, with meters on both sides. Mind the primary: it’s mains.',
+          intro: 'Come over to the circuit bench. Imani has a small step-down transformer, 10 to 1, with meters on both sides. Mind the primary: it’s mains.',
           steps: [
             {
               do: 'Power the 120 V primary, secondary open',
@@ -576,7 +577,7 @@ export const LESSONS = [
       'An ideal transformer: V₁/V₂ = N₁/N₂ and I₁/I₂ = N₂/N₁, so power in equals power out. It works only on AC.',
       'Real units are 98–99.5% efficient. They are rated in kVA, since heat depends on current and voltage, not pf.',
       'Line loss is I²R. For the same power, raising the voltage ten times cuts the loss to a hundredth.',
-      'The grid steps up for transmission and down at substations and poles. Short lines can be modeled with lumped parts.',
+      'The grid steps up for transmission and down at substations and poles. Lines up to a few hundred km can be modeled with lumped parts.',
     ],
     words: [
       { term: 'transformer', means: 'two coils on one core that change an AC voltage by their turns ratio' },
@@ -587,8 +588,8 @@ export const LESSONS = [
       { term: 'substation', means: 'a site where transformers and breakers step voltage down and route power' },
     ],
     homework: {
-      deed: 'Read the labels on three power adapters and find the ratio',
-      how: 'Find three power adapters (phone, laptop, router). Each label lists an input (like 100–240 V, 0.5 A) and an output (like 5 V, 2 A). For each one compute the input VA and output watts, and find the approximate efficiency. Note which one runs warmest.',
+      deed: 'Read three power adapter labels and compare input with output',
+      how: 'Find three power adapters (phone, laptop, router). Each label lists an input rating (like 100–240 V, 0.5 A) and an output (like 5 V, 2 A). Compute the output watts, V × A. The input rating is a maximum, so it overstates what the adapter draws. With a plug-in watt meter you can measure the real input and find the efficiency. Note which adapter runs warmest.',
     },
   },
 
@@ -659,7 +660,7 @@ export const LESSONS = [
             'Single line-to-ground: most common',
             'Line-to-line',
             'Double line-to-ground',
-            'Three-phase: rare, but the most severe',
+            'Three-phase: rare, but usually the most severe',
             'Fault current  I = V ÷ Z_total',
           ],
         },
@@ -687,7 +688,7 @@ export const LESSONS = [
           ask: 'Which kind of fault happens most often on a power line?',
           replies: ['Three-phase fault', 'Line-to-line fault', 'Double line-to-ground fault', 'Single line-to-ground fault'],
           right: 3,
-          why: 'Lightning, trees and insulator failures usually touch one phase and the ground. Three-phase faults are rare, but the most severe. That’s why both are studied.',
+          why: 'Lightning, trees and insulator failures usually touch one phase and the ground. Three-phase faults are rare, but usually the most severe. That’s why both are studied.',
         },
       },
       {

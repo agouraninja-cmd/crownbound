@@ -47,8 +47,7 @@ export const LESSONS = [
         board: {
           title: 'Supply chain',
           lines: [
-            'All the firms and steps that turn raw material into a product',
-            'in a customer’s hands',
+            'The firms and steps from raw material to the customer’s hands',
             'A network of separate organizations, not a single firm',
             'SCM (supply chain management): planning it so it works as one',
           ],
@@ -88,7 +87,7 @@ export const LESSONS = [
       },
       { say: 'Real chains are rarely a straight line. They are webs. A car has thousands of parts that come from many suppliers, and each of them has suppliers too.' },
       {
-        say: 'Whatever the product, a chain runs five processes. Planners at the Association for Supply Chain Management use them in a model called SCOR.',
+        say: 'Whatever the product, a chain runs five processes. The classic SCOR model, from the Association for Supply Chain Management, names them.',
         board: {
           title: 'Five processes (SCOR)',
           lines: [
@@ -121,7 +120,7 @@ export const LESSONS = [
             'Add every stage: 10 + 5 + 28 + 4 + 7 + 3.',
             '10 + 5 = 15, + 28 = 43, + 4 = 47, + 7 = 54, + 3 = ?',
           ],
-          solution: '10 + 5 + 28 + 4 + 7 + 3 = 57 days. The ocean is the longest single step, but the others add up to almost as much.',
+          solution: '10 + 5 + 28 + 4 + 7 + 3 = 57 days. The ocean is the longest single step, but the other five steps together take 29 days.',
           after: 'Almost two months. The coffee in your cup was picked well before you put the date in your calendar.',
         },
       },
@@ -580,7 +579,7 @@ export const LESSONS = [
         },
       },
       { say: 'In 2011 an earthquake and tsunami in Japan stopped factories that made parts for car makers around the world. Plants far away had to idle.' },
-      { say: 'In March 2021 a container ship, the Ever Given, ran aground in the Suez Canal and blocked it for about six days. Ships queued for a week.' },
+      { say: 'In March 2021 a container ship, the Ever Given, ran aground in the Suez Canal and blocked it for about six days. Hundreds of ships queued.' },
       {
         say: 'These are different kinds of breaks. Naming the kind is the first step to planning for it.',
         board: {
@@ -629,7 +628,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Chains tend to be fragile in the same few places. Find these and you have found most of the danger.',
+        say: 'Chains break in the same few places. Each is a single point of failure: one supplier, site or route that, if lost, stops everything.',
         board: {
           title: 'Where chains are fragile',
           lines: [

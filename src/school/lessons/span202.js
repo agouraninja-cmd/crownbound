@@ -101,7 +101,7 @@ export const LESSONS = [
           ask: 'Your friend says: “No me gusta el fútbol.” You do not like it either. What do you say?',
           replies: ['A mí también.', 'A mí tampoco.', 'A mí sí.'],
           right: 1,
-          why: 'A negative statement and you agree: a mí tampoco, me neither. A mí también would say you dislike it too in a positive sentence, and a mí sí says you do like it.',
+          why: 'A negative statement and you agree: a mí tampoco, me neither. A mí también is for agreeing with a positive sentence, and a mí sí says you do like it.',
         },
       },
       {
@@ -160,9 +160,9 @@ export const LESSONS = [
           after: 'That is a tertulia. Nobody is trying to win. People give a view, give a reason and keep the talk going.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I think the book is interesting.', accept: ['creo que el libro es interesante', 'pienso que el libro es interesante', 'me parece que el libro es interesante', 'me parece interesante el libro', 'opino que el libro es interesante'], hint: 'creo que + the present of ser' } },
+      { translate: { ask: 'Write in Spanish: I think the book is interesting.', accept: ['creo que el libro es interesante', 'pienso que el libro es interesante', 'me parece que el libro es interesante', 'me parece interesante el libro', 'opino que el libro es interesante', 'yo creo que el libro es interesante'], hint: 'creo que + the present of ser' } },
       { translate: { ask: 'Write in Spanish: In my opinion, it is difficult.', accept: ['en mi opinión, es difícil', 'en mi opinión es difícil', 'para mí es difícil', 'para mí, es difícil'], hint: 'en mi …, es …' } },
-      { translate: { ask: 'Write in Spanish: I agree with you.', accept: ['estoy de acuerdo contigo', 'yo estoy de acuerdo contigo', 'estoy de acuerdo con usted'], hint: 'estoy de acuerdo + with you (tú form: one word)' } },
+      { translate: { ask: 'Write in Spanish: I agree with you.', accept: ['estoy de acuerdo contigo', 'yo estoy de acuerdo contigo', 'estoy de acuerdo con usted', 'de acuerdo contigo'], hint: 'estoy de acuerdo + with you (tú form: one word)' } },
       {
         listen: {
           text: 'Para mí, esta novela es muy aburrida.',
@@ -266,7 +266,7 @@ export const LESSONS = [
       { speak: { text: 'Mañana hablaré con mi jefe.', say: 'mah-NYAH-nah ah-blah-REH kohn mee HEH-feh', means: 'Tomorrow I will talk with my boss.' } },
       { say: 'Mind the accent. Hablará, with it, is “she will speak.” Habla, without it, is “she speaks.” And in nosotros, no accent: hablaremos.' },
       {
-        say: 'Some verbs change their stem and keep the same endings. The infinitive loses a vowel, and sometimes a d takes its place.',
+        say: 'Some verbs change their stem and keep the same endings. The infinitive gets shorter, and sometimes a d takes the place of a vowel.',
         board: {
           title: 'Irregular stems',
           lines: [
@@ -349,10 +349,10 @@ export const LESSONS = [
             { do: 'Read the horoscope', see: '“Esta semana tendrás una buena noticia y viajarás con un amigo. Saldrás de casa temprano.” (This week you will get good news and travel with a friend. You will leave home early.)' },
             {
               do: 'Find the irregular stem',
-              ask: 'Which verb in the horoscope uses an irregular future stem?',
+              ask: 'Which of these verbs from the horoscope has an irregular future stem?',
               replies: ['viajarás', 'tendrás', 'conocerás'],
               right: 1,
-              why: 'Tendrás comes from the stem tendr-, not tener. Viajarás is regular, viajar plus -ás. Conocerás is not in the horoscope, but would be regular too.',
+              why: 'Tendrás comes from the stem tendr-, not tener. Viajarás is regular: viajar plus -ás. Conocerás would be regular too: conocer plus -ás.',
             },
             { do: 'Write your own forecast', see: 'Don Anselmo hands you a pencil. You write: “Mañana estudiaré, haré ejercicio y dormiré temprano.” He reads it aloud: “¡Bien! Un futuro tranquilo.”' },
           ],
@@ -469,7 +469,7 @@ export const LESSONS = [
           ask: 'What does “Me gustaría viajar a Chile” mean?',
           replies: ['I liked to travel to Chile.', 'I like to travel to Chile.', 'I would like to travel to Chile.'],
           right: 2,
-          why: 'Gustaría is the conditional of gustar: would like. “Me gustó” is liked, and “me gusta” is like. It is the same verb in three times.',
+          why: 'Gustaría is the conditional of gustar: would like. “Me gustó” is liked, and “me gusta” is like. It is the same verb in three tenses.',
         },
       },
       {
@@ -519,7 +519,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come over to the demonstration table. Here is a brass dial with five cards, blunt to gracious. We will turn it for each situation.',
           steps: [
-            { do: 'Read the first card', see: 'It says “Quiero un café.” Clear, and fine for a friend. To a stranger it sounds like a demand, even with a smile.' },
+            { do: 'Read the first card', see: 'It says “Quiero un café.” Clear, and fine for a friend. To a stranger it can sound like a demand.' },
             { do: 'Turn up one notch', see: 'Now “Quisiera un café,” then “Me gustaría un café.” The dial clicks higher each time. At the top: “¿Podría traerme un café, por favor?”' },
             {
               do: 'Stop a stranger',
@@ -541,9 +541,9 @@ export const LESSONS = [
           after: 'Manners in Spanish live in the verb. A small change like podría or quisiera makes people want to help you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I would like a coffee, please.', accept: ['me gustaría un café, por favor', 'me gustaría un café por favor', 'quisiera un café, por favor', 'quisiera un café por favor', 'me gustaría un café', 'quisiera un café'], hint: 'me gustaría or quisiera + un café' } },
+      { translate: { ask: 'Write in Spanish: I would like a coffee, please.', accept: ['me gustaría un café, por favor', 'me gustaría un café por favor', 'quisiera un café, por favor', 'quisiera un café por favor', 'por favor, me gustaría un café', 'por favor, quisiera un café', 'me gustaría un café', 'quisiera un café'], hint: 'me gustaría or quisiera + un café' } },
       { translate: { ask: 'Write in Spanish: Could you help me?', accept: ['¿podría ayudarme?', '¿podrías ayudarme?', '¿me podría ayudar?', '¿me podrías ayudar?'], hint: 'poder in the conditional + ayudar + me' } },
-      { translate: { ask: 'Write in Spanish: You should rest.', accept: ['deberías descansar', 'deberías descansar un poco', 'debería descansar', 'yo en tu lugar descansaría'], hint: 'deber in the conditional + descansar' } },
+      { translate: { ask: 'Write in Spanish: You should rest.', accept: ['deberías descansar', 'deberías descansar un poco', 'debería descansar', 'debes descansar'], hint: 'deber in the conditional + descansar' } },
       {
         listen: {
           text: 'Disculpe, ¿podría decirme dónde está la estación?',
@@ -666,8 +666,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Spelling still guards the sound: busqué gives busque, llegué gives llegue, empecé gives empiece.' },
-      { say: 'Stems still change in the present: quiero gives quiera, pienso gives piense, puedo gives pueda. Nosotros keeps the vowel: queramos.' },
+      { say: 'Spelling still guards the sound: buscar gives busque, llegar gives llegue, empezar gives empiece.' },
+      { say: 'Stems still change: quiero gives quiera, pienso piense, puedo pueda. In nosotros, -ar and -er verbs keep the vowel: queramos, podamos.' },
       {
         say: 'Now the triggers. Wishes, feelings and doubts all send you to the subjunctive. Learn the groups, not a long list.',
         board: {
@@ -688,7 +688,7 @@ export const LESSONS = [
         board: {
           title: 'Creo que / No creo que',
           lines: [
-            'Creo que llueve. → fact: indicative',
+            'Creo que llueve. → belief: indicative',
             'No creo que llueva. → doubt: subjunctive',
             'Es verdad que viene. → indicative',
             'Dudo que venga. → subjunctive',
@@ -740,16 +740,16 @@ export const LESSONS = [
           after: 'Hopes, doubts and feelings. Now you can say the things that make a conversation worth having.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I hope you have a good day.', accept: ['espero que tengas un buen día', 'espero que tengas un buen dia', 'espero que tenga un buen día', 'que tengas un buen día'], hint: 'espero que + tener, tú, subjunctive' } },
-      { translate: { ask: 'Write in Spanish: I want you to come.', accept: ['quiero que vengas', 'quiero que vengas aquí', 'quiero que venga', 'quiero que vengas conmigo'], hint: 'venir gives veng-' } },
-      { translate: { ask: 'Write in Spanish: I don’t think it will rain.', accept: ['no creo que llueva', 'no pienso que llueva', 'no creo que vaya a llover'], hint: 'no creo que + subjunctive of llover' } },
+      { translate: { ask: 'Write in Spanish: I hope you have a good day.', accept: ['espero que tengas un buen día', 'espero que tengas un buen dia', 'espero que tenga un buen día', 'yo espero que tengas un buen día'], hint: 'espero que + tener, tú, subjunctive' } },
+      { translate: { ask: 'Write in Spanish: I want you to come.', accept: ['quiero que vengas', 'yo quiero que vengas', 'quiero que venga', 'quiero que usted venga'], hint: 'venir gives veng-' } },
+      { translate: { ask: 'Write in Spanish: I don’t think it will rain.', accept: ['no creo que llueva', 'no pienso que llueva', 'no creo que vaya a llover', 'yo no creo que llueva'], hint: 'no creo que + subjunctive of llover' } },
       {
         listen: {
-          text: 'Me alegro de que estés aquí.',
-          ask: 'How does the speaker feel?',
-          replies: ['Afraid that you are here', 'Glad that you are here', 'Sorry that you are here'],
+          text: 'Espero que vengas a mi fiesta.',
+          ask: 'What does the speaker hope?',
+          replies: ['That you skip the party', 'That you come to the party', 'That the party is over'],
           right: 1,
-          why: 'Me alegro de que means I am glad that. Estés is the subjunctive of estar, after a feeling.',
+          why: 'Espero que means I hope that. Vengas is the subjunctive of venir, and mi fiesta is my party: I hope you come to my party.',
         },
       },
       { phrase: { text: 'Dudo que sea verdad.', say: 'DOO-doh keh SEH-ah behr-DAHD', means: 'I doubt it is true.' } },
@@ -816,10 +816,10 @@ export const EXAM = [
     why: 'Tener has the irregular stem tendr-, plus -emos: tendremos. Tendríamos is the conditional, and tuvimos is the preterite.',
   },
   {
-    ask: 'Ana is not answering her phone, and you wonder where she is right now: “¿Dónde ___ Ana?”',
-    replies: ['está', 'estaba', 'estuvo', 'estará'],
+    ask: 'Which sentence means “It must be ten o’clock by now,” a guess about the present?',
+    replies: ['Son las diez.', 'Fueron las diez.', 'Eran las diez.', 'Serán las diez.'],
     right: 3,
-    why: 'The future can guess about the present: ¿Dónde estará Ana? is “Where could Ana be?” Está is a plain question and the other two are past.',
+    why: 'The future can guess about the present: serán las diez is “it must be ten.” Son las diez states the time as fact, and the other two are past.',
   },
   {
     ask: 'Complete: “Si estudias mucho, ___ el examen.”',

@@ -47,7 +47,7 @@ export const LESSONS = [
         },
       },
       { say: 'In 1894 Emil Fischer pictured a lock and key: the target’s pocket is a fixed shape, and only a key of the right shape turns it.' },
-      { say: 'Sixty years later Daniel Koshland refined it. Proteins flex. The pocket closes around the molecule: induced fit, a glove, not a lock.' },
+      { say: 'In 1958 Daniel Koshland refined it. Proteins flex. The pocket closes around the molecule: induced fit, a glove, not a lock.' },
       {
         say: 'What holds the drug in the pocket are weak forces, many of them at once. Each is small. Together they are strong, and they let go again.',
         board: {
@@ -159,7 +159,7 @@ export const LESSONS = [
           why: 'A smaller Kd means higher affinity, so A is 100 times tighter. But tight binding alone does not make a good medicine: selectivity, absorption and safety matter too.',
         },
       },
-      { say: 'Last idea today: selectivity. A drug binds its target best, but nearly always also binds others. Those other bindings are the side effects.' },
+      { say: 'Last idea today: selectivity. A drug binds its target best, but nearly always also binds others. Many side effects come from those other bindings.' },
       {
         explain: {
           ask: 'In your own words: how does an antagonist like naloxone treat an overdose, even though it activates nothing?',
@@ -487,7 +487,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pharmacists check an old aspirin bottle by smell. If it smells like vinegar, moisture has been at work. Throw it out.' },
+      { say: 'You can spot this at home: an old aspirin bottle that smells like vinegar has had moisture at work. Throw it out.' },
       {
         say: 'Chemists turn a weakness into a feature. A prodrug is inactive until converted. Enalapril, an ester, is absorbed, then cut to the active acid.',
       },
@@ -658,10 +658,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A Phase 3 trial finds the drug helps patients, but 1 in 20 develop serious liver injury, which Phase 2 had missed. Why did Phase 2 miss it?',
+          ask: 'A big Phase 3 trial finds the drug helps, but about 1 in 1,000 patients get serious liver injury that Phase 2 had missed. Why did Phase 2 miss it?',
           replies: ['Phase 2 was too small to see a rare effect', 'Liver injury never appears in people', 'Phase 2 patients were healthy volunteers', 'The FDA hid the result'],
           right: 0,
-          why: 'A rare effect, like 1 in 20, can easily be absent from a few hundred patients. Larger Phase 3 trials, and Phase 4 watching after approval, find rarer problems.',
+          why: 'With a few hundred patients, a 1-in-1,000 effect will probably not show up even once. A Phase 3 trial of thousands can see it, and Phase 4 watching after approval finds rarer problems still.',
         },
       },
       {

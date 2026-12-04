@@ -3,7 +3,7 @@
 // canning, cooking), cold and drying, and fermenting, curing and packaging.
 // Its stations: 0 the demonstration table (the cut apple; the drying
 // rack's yield), 1 the canning bench (the pH meter and the pressure canner; the
-// crock of cabbage), 2 the tasting table (Joon's blind codes: frozen berries).
+// crock of cabbage), 2 the tasting table (the blind codes: frozen berries).
 // The shape of a lesson is in ./index.js.
 
 const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type it.';
@@ -72,7 +72,7 @@ export const LESSONS = [
       },
       { say: 'USDA calls 40 to 140°F the danger zone. Cold keeps food below it, and cooking and hot holding keep it above. In between, bacteria multiply fast.' },
       { say: 'The rule of thumb: perishable food left out more than two hours is out. In a hot car or a summer picnic, over 90°F, that drops to one hour.' },
-      { say: 'Water activity, aw, is how much water is free for microbes. Fresh meat is about 0.99. Sugar and salt tie water up, so jam is near 0.8. Crackers: below 0.4.' },
+      { say: 'Water activity (aw) is the water free for microbes. Fresh meat is 0.99. Sugar and salt tie water up, so jam is near 0.8. Crackers: under 0.4.' },
       { say: 'Most bacteria want aw above about 0.9. Many molds will grow down to about 0.8. Below 0.6, nothing grows at all, which is why a dry cracker lasts.' },
       {
         lab: {
@@ -414,7 +414,7 @@ export const LESSONS = [
         lab: {
           title: 'The blind strawberry tasting',
           at: 2,
-          intro: 'Come to the tasting table. Beatriz has set out three coded plates of strawberries: fresh, flash-frozen and slow-frozen. You will not be told which is which.',
+          intro: 'Come to the tasting table. Beatriz has three coded plates of strawberries: fresh, flash-frozen and slow-frozen. You are not told which is which.',
           steps: [
             {
               do: 'Let all three reach room temperature; weigh the leaked juice',

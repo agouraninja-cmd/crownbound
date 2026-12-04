@@ -170,7 +170,7 @@ export const LESSONS = [
       { term: 'degrees of freedom', means: 'the independent numbers needed to fix a pose; six in 3D' },
     ],
     homework: {
-      deed: 'Put a phone and a book in two frames and check the math',
+      deed: 'Put a book in two frames and check the math',
       how: 'On paper, draw the table’s corner as frame A. Lay a book at a known spot and turn it, say 90°. Measure a corner of the book in the book’s own frame, then compute where it is in A with p = R·p_B + t. Measure it directly and compare.',
     },
   },
@@ -201,7 +201,7 @@ export const LESSONS = [
       { say: 'An arm is rigid links joined by joints. A revolute joint turns, like an elbow.' },
       { say: 'A prismatic joint slides, like a telescope. Most arms use revolute joints.' },
       { say: 'Every joint has an encoder that counts its angle. So the controller always knows the joint angles.' },
-      { say: 'The hand’s position is the thing it has to calculate.' },
+      { say: 'The hand is called the end effector, and its position is the thing the controller has to calculate.' },
       {
         say: 'Start with the simplest arm: two links in a flat plane, lengths L1 and L2. The shoulder angle θ1 is from the x-axis; the elbow angle θ2 from link one.',
         board: {
@@ -375,6 +375,7 @@ export const LESSONS = [
         },
       },
       { say: 'That is the law of cosines, solved for the elbow. The plus-or-minus is real: the elbow can bend either way and reach the same point. Two answers.' },
+      { say: 'Roboticists call the two bends elbow up and elbow down.' },
       {
         say: 'Once you know θ2, the shoulder follows. Aim at the target, then back off by the angle the bent forearm adds.',
         board: {

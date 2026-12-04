@@ -605,6 +605,7 @@ const WAYMARKS = {
 // where the waymark leads at the university: { campus, hall } — a hall (HALLS' key) on a peak (CAMPUSES'
 // key), his major's or one the counselor pointed out; hall null: the peak itself (she pointed him there)
 let hallWay = { campus: 'commons', hall: 'en' };
+let toldWhereMajor = false; // (enterPlace: his major's peak named on the Commons, once a sitting)
 const hallOfMajor = () => {
   const hall = schoolUi?.hallFor?.(school()) ?? CATALOGUE.hallFor(school() ?? {});
   return { campus: CATALOGUE.campusOfHall(hall) ?? 'commons', hall };
@@ -1859,6 +1860,22 @@ function enterPlace(id, p, from = null, setDown = null) {
     if (id === 'campus' && waymark !== 'hall' && metProfessor('counselor') && !school()?.done) {
       hallWay = hallOfMajor();
       waymark = 'hall';
+    }
+    // a student back on the Commons whose major is taught on a peak he has not been to yet (a save from before
+    // the peaks: Computer Science went to Coppercrown) is told where, once a sitting, and the way is marked
+    const mine = id === 'campus' && peak === 'commons' && !toldWhereMajor && metProfessor('counselor') ? CATALOGUE.majorById(school()?.major) : null;
+    const there = mine ? hallOfMajor() : null;
+    if (there?.campus && there.campus !== 'commons' && !metProfessor(`advisor:${there.campus}`)) {
+      toldWhereMajor = true;
+      hallWay = there;
+      waymark = 'hall';
+      // (he met a professor of that hall here, before it moved: "has moved")
+      const moved = Object.keys(school()?.met ?? {}).some((r) => CATALOGUE.ROOMS?.[r]?.hall === there.hall);
+      const long = `${mine.name} ${moved ? 'has moved: it’s taught' : 'is taught'} on ${peakName(there.campus)} now. The blimp from the dock will take you, or the bridges.`;
+      const line = long.length <= 118 ? long : `Your major is taught on ${peakName(there.campus)}: the blimp from the dock will take you, or the bridges.`;
+      setTimeout(() => {
+        if (place === 'campus' && peak === 'commons' && !visiting) callOut(COUNSELOR.name, line, { hint: 'Follow the mark to the dock', seconds: 12 });
+      }, 1500);
     }
   } else {
     player.groundAt = villageGround;

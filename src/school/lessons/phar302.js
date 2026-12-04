@@ -426,7 +426,7 @@ export const LESSONS = [
             },
             {
               do: 'Draw it up in an oral syringe',
-              see: 'Odessa draws up to the 5 mL line, taps out air bubbles, and reads at the bottom edge of the plunger. She does not use a kitchen spoon: household spoons vary a lot in size.',
+              see: 'Odessa draws up to the 5 mL line, taps out air bubbles, and lines the plunger’s leading edge up with the mark. She does not use a kitchen spoon: household spoons vary a lot in size.',
             },
             {
               do: 'Check the daily limit',

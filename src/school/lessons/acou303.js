@@ -51,7 +51,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Phantom power rides down the same XLR cable as the audio. A dynamic mic ignores it. A condenser is dead without it. Phones use tiny electret mics.' },
+      { say: 'Phantom power rides down the same XLR cable as the audio. A dynamic mic ignores it. A studio condenser is dead without it.' },
       {
         say: 'A microphone also listens in a pattern. The polar pattern shows how sensitivity changes with the direction the sound comes from.',
         board: {
@@ -78,7 +78,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'How much voltage comes out? That is sensitivity, in millivolts per pascal. A pressure of 1 Pa is 94 dB SPL, the level you worked out in Fundamentals.',
+        say: 'How much voltage comes out? That is sensitivity, in millivolts per pascal. A pressure of 1 Pa is 94 dB SPL; check it with the Fundamentals formula.',
         board: {
           title: 'Microphone sensitivity',
           lines: [
@@ -90,7 +90,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A mixer’s preamp lifts that tiny voltage to a useful level. A quiet voice on a dynamic mic may be about a millivolt, so preamp noise matters.' },
+      { say: 'A mixer’s preamp lifts that tiny voltage to a useful level. A voice on a dynamic mic may make under a millivolt, so preamp noise matters.' },
       { say: 'Now the loudspeaker. It is a microphone run backward. A coil in a magnetic field carries current, and the force F = B l I pushes a cone.' },
       { say: 'A big woofer moves enough air for bass, and a small tweeter handles treble. A crossover filter sends each driver only the band it can handle.' },
       {
@@ -160,7 +160,7 @@ export const LESSONS = [
             '10^4 = 10,000, so p = 0.2 Pa. Then multiply by 10 mV/Pa.',
           ],
           solution: 'p = 0.00002 × 10^(80/20) = 0.00002 × 10,000 = 0.2 Pa. Output = 10 mV/Pa × 0.2 Pa = 2 mV. Check: 94 dB gives 10 mV and 80 dB is 14 dB lower, a factor of five in pressure.',
-          after: 'Two millivolts. A line-level signal is about a thousand times bigger, which is the preamp’s job.',
+          after: 'Two millivolts. A line-level signal is hundreds of times bigger, which is the preamp’s job.',
         },
       },
       {
@@ -304,7 +304,7 @@ export const LESSONS = [
         lab: {
           title: 'Breaking digital audio on purpose',
           at: 2,
-          intro: 'Come to the mixing desk. Teo’s program can set the sample rate and the bit depth. We will push them past the limit and listen.',
+          intro: 'Come to the mixing desk. Teo’s program sets the sample rate and bit depth, with its input filter off. We will push past the limit and listen.',
           steps: [
             {
               do: 'Set the sample rate to 16 kHz and sweep a tone up from 1 kHz',
@@ -403,7 +403,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compare predicted and real sizes of two audio files',
-      how: 'In Audacity, record 10 seconds of mono sound. Export it as a WAV at 44,100 Hz and 16-bit, then again at 8,000 Hz and unsigned 8-bit. Predict each size: rate × bytes per sample × 10 seconds (plus 44 bytes of header). Check the sizes in your file manager. Listen to both and describe what the lower rate and depth took away.',
+      how: 'In Audacity, record 10 seconds of mono sound. Export it as a WAV at 44,100 Hz and 16-bit, then again at 8,000 Hz and unsigned 8-bit. Predict each size: rate × bytes per sample × 10 seconds (plus a small header). Check the sizes in your file manager. Listen to both and describe what the lower rate and depth took away.',
       link: 'https://www.audacityteam.org/',
     },
   },
@@ -666,7 +666,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The 3:1 rule: if one mic is 1 m from a source, keep a second mic at least 3 m from the first. The far pickup is then too weak to matter.' },
+      { say: 'The 3:1 rule: keep mics at least three times as far from each other as each is from its own source. The spill is then about 10 dB lower.' },
       {
         check: {
           ask: 'A drum is picked up by two mics. The sound is thin and hollow, but sounds full when you flip one mic’s polarity. What was the problem?',
@@ -768,8 +768,8 @@ export const LESSONS = [
             'Delay τ = d / c = 0.5 / 343 s.',
             'First notch at f = 1 / (2τ) = c / (2d).',
           ],
-          solution: 'τ = 0.5 / 343 = 0.001458 s. First notch f = 1 / (2 × 0.001458) = 343 Hz, which equals c / (2d). More notches follow at 3×, 5× and so on. Closer mics push the first notch higher.',
-          after: 'A notch at 343 Hz is right in a voice’s fundamental range. Moving a mic matters.',
+          solution: 'τ = 0.5 / 343 = 0.001458 s. First notch f = 1 / (2 × 0.001458) = 343 Hz, which equals c / (2d). More notches follow at 3×, 5× and so on. A smaller path difference pushes the first notch higher.',
+          after: 'A notch at 343 Hz sits in the low mids, where a voice has its body. Moving a mic matters.',
         },
       },
       {

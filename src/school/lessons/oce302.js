@@ -279,7 +279,7 @@ export const LESSONS = [
       { term: 'sea state', means: 'A short description of the sea, such as Hs and peak period.' },
       { term: 'swell', means: 'Long, regular waves that have traveled out of the storm that made them.' },
       { term: 'return period', means: 'The average gap between exceedances, such as 50 years.' },
-      { term: 'fetch', means: 'The distance of open water the wind has blown over.' },
+      { term: 'peak period', means: 'The period at the highest point of the spectrum, written Tp.' },
     ],
     homework: {
       deed: 'Look up a real buoy and read its sea state',
@@ -344,7 +344,7 @@ export const LESSONS = [
           steps: [
             { do: 'Run the waves past the 40 mm cylinder', see: 'The force trace is a smooth sine. Its peaks arrive about a quarter period, 0.2 s, before the crest reaches the cylinder: inertia is leading.' },
             { do: 'Compute the Keulegan-Carpenter number', ask: 'KC = u_max T ÷ D. The water speed is u_max = 0.157 m/s, T = 0.8 s, D = 0.04 m. KC?', replies: ['About 3', 'About 0.3', 'About 31'], right: 0, why: 'KC = 0.157 × 0.8 ÷ 0.04 = 3.1. At a KC near 3 the water barely moves past the cylinder compared with its width, so inertia dominates.' },
-            { do: 'Swap in a 5 mm rod and run the same waves', see: 'The force is much smaller and its peaks now line up with the crest, sharper in shape, as drag grows with velocity squared. The rod sees KC about 25.' },
+            { do: 'Swap in a 5 mm rod and run the same waves', see: 'The force is much smaller and its peaks now sit close to the crest, sharper in shape, as drag grows with velocity squared. The rod sees KC about 25.' },
             { do: 'Decide what rules the thin rod', ask: 'Which term dominates the force on the 5 mm rod, with KC about 25?', replies: ['Drag', 'Inertia', 'Neither: the force is zero'], right: 0, why: 'A large KC means the water travels far past the thin rod each cycle, so the drag term wins. A small KC means inertia wins.' },
           ],
           record: 'In your words: what does the KC number tell you, and what are the two extremes?',
@@ -364,7 +364,7 @@ export const LESSONS = [
         },
       },
       { say: "Water speed falls with depth, roughly as e^(−kz). Drag goes as speed squared, so most of a pile's load sits in the top few meters." },
-      { say: "Add the loads along the pile for the total force. Weigh each by its height above the seabed for the overturning moment." },
+      { say: "Add the loads along the pile for the total force. Multiply each by its height above the seabed for the overturning moment." },
       { say: "A real design runs Morison along the whole pile for each wave of the design storm, then keeps the worst case. A spreadsheet does it in minutes." },
       {
         check: {
@@ -425,7 +425,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate the wave load on a real pier pile',
-      how: 'Pick a pile diameter near 0.5 to 1 m and a wave (say Hs 2 m, T 8 s, so u about 1.5 m/s and acceleration about 1.2 m/s²). Use Morison with C_D = 1.0 and C_M = 2.0 to compute the drag and inertia forces per meter. Then compute KC and say which wins.',
+      how: 'Pick a pile diameter near 0.5 to 1 m and a wave (say a 4 m wave with T 8 s, so u about 1.6 m/s and acceleration about 1.2 m/s²). Use Morison with C_D = 1.0 and C_M = 2.0 to compute the drag and inertia forces per meter. Then compute KC and say which wins.',
     },
   },
 
@@ -602,10 +602,10 @@ export const EXAM = [
     why: 'Power depends on the height squared, and 2² = 4. Height is the strong lever: small increases in wave height cost a lot of energy.',
   },
   {
-    ask: 'A wave spectrum has an area m0 = 0.64 m². What is the significant wave height Hm0 ≈ 4√m0?',
-    replies: ['0.8 m', '1.6 m', '2.56 m', '3.2 m'],
+    ask: 'A wave spectrum has an area m0 = 0.36 m². What is the significant wave height Hm0 ≈ 4√m0?',
+    replies: ['0.6 m', '1.2 m', '1.44 m', '2.4 m'],
     right: 3,
-    why: 'Hm0 = 4 × √0.64 = 4 × 0.8 = 3.2 m. The factor four is part of the definition; the square root alone is the standard deviation of the surface.',
+    why: 'Hm0 = 4 × √0.36 = 4 × 0.6 = 2.4 m. The factor four is part of the definition; the square root alone is the standard deviation of the surface.',
   },
   {
     ask: 'A storm has Hs = 4.0 m and about 1,000 waves. Using Hmax ≈ Hs √(ln N ÷ 2) with ln 1,000 = 6.908, what is the largest wave?',

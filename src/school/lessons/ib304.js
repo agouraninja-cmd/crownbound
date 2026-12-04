@@ -41,7 +41,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The most common first mistake is picking a country because it is big, or because someone liked the trip. We will use a method instead.' },
+      { say: 'A common first mistake is picking a country because it is big, or because someone liked the trip. We will use a method instead.' },
       {
         say: 'Think of a funnel. Dozens of countries at the top, a handful after a quick screen, two or three after deep research, then one to try first.',
         board: {
@@ -54,7 +54,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Population is not a market. A market is people who want your product, can pay for it, and can be reached. Each condition cuts the number down.' },
+      { say: 'Population is not a market. The addressable market is people who want your product, can pay for it, and can be reached. Each cut shrinks it.' },
       {
         say: 'So size a market in steps. Start with population and keep multiplying down. Here is a made-up example.',
         board: {
@@ -79,7 +79,7 @@ export const LESSONS = [
             'That gives 6 million customers. Now multiply by 3 units and by $12.',
           ],
           solution: '60 million × 0.25 = 15 million fit the profile. × 0.40 = 6 million can pay. 6 million × 3 units = 18 million units. 18 million × $12 = $216 million a year.',
-          after: 'A rough number like this is good to within a factor of two. Its job is to rank countries, not to appear in an audit.',
+          after: 'A rough number like this can be well off. Its job is to rank countries, not to appear in an audit.',
         },
       },
       { say: 'Check your guesses against real data: national statistics, trade associations and the World Bank’s free data. Say where each number came from.' },
@@ -257,7 +257,7 @@ export const LESSONS = [
             },
             {
               do: 'Add the importer’s trucking and total it',
-              see: 'Trucking adds $300. Landed cost: 8,000 + 1,200 + 920 + 300 = $10,420, or $260.50 a carton. Your $200 mug is now 30% dearer, before the importer earns a cent.',
+              see: 'Trucking adds $300. Landed cost: 8,000 + 1,200 + 920 + 300 = $10,420, or $260.50 a carton. Your $200 carton is now about 30% dearer, before the importer earns a cent.',
             },
           ],
           record: 'In your own words: name three costs that make an exported product cost more abroad than at home.',
@@ -447,7 +447,7 @@ export const LESSONS = [
             '$26 × 1.20 = $31.20. Then the retailer: $31.20 × 1.50.',
           ],
           solution: 'Distributor price: $26 × 1.20 = $31.20. Retail price: $31.20 × 1.50 = $46.80. If it sells for $30 at home, the shelf price abroad is 56% higher.',
-          after: 'A product that costs $30 at home sits at $46.80 there. You can cut costs, change channels, or accept a smaller premium market.',
+          after: 'A $30 product at home would sit at $46.80 there. You can cut costs, change channels, or accept a smaller premium market.',
         },
       },
       { say: 'Promotion: a message must carry meaning, not only words. Names, slogans, jokes and colors travel badly. In parts of East Asia, white means mourning.' },
@@ -669,9 +669,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Larkspur’s pilot in Aster sells well for a year. What is the best next step?',
-          replies: ['Enter Brindle at once, at any price', 'Check results against the stage-gate goals, then decide on more', 'Stop, since a pilot proves nothing', 'Build a factory in Aster without more data'],
+          replies: ['Enter Brindle at once, at any price', 'Check results against the goals set before the pilot, then decide on more', 'Stop, since a pilot proves nothing', 'Build a factory in Aster without more data'],
           right: 1,
-          why: 'A stage-gate means money is released when set goals are met. Good pilot results justify a closer look at the next step, not an automatic leap.',
+          why: 'A stage-gate releases money only when goals set in advance are met. Good pilot results justify a closer look at the next step, not an automatic leap.',
         },
       },
       { say: 'Boards read the recommendation first. Put it up front in a sentence, then the reasons in order, then the numbers, then the biggest risk.' },
@@ -706,12 +706,12 @@ export const LESSONS = [
             'Start with the answer: “I recommend that Larkspur enter … first.” Then give two reasons.',
             'Then the mode, the changes, the break-even (75,000 bottles) and the biggest risk, one sentence each.',
           ],
-          solution: 'I recommend that Larkspur enter Aster first. Aster is close to us in culture, language and law, has no duty under its free-trade deal, and has high incomes and a strong outdoor culture. Brindle is bigger, but a 20 percent duty and cheap local rivals would squeeze us, and Corvin’s rules and distance make it a poor first step. We should enter through a local distributor on a two-year contract with sales targets. We will switch to metric sizes and add the labels Aster’s law requires. The entry costs $450,000, so we break even after 75,000 bottles. The main risk is a weak distributor, so we keep the right to replace it.',
+          solution: 'I recommend that Larkspur enter Aster first. Aster is close to us in culture, language and law, has no import duty, and has high incomes and a strong outdoor culture. Brindle is bigger, but a 20 percent duty and cheap local rivals would squeeze us, and Corvin’s rules and distance make it a poor first step. We should enter through a local distributor on a two-year contract with sales targets. We will switch to metric sizes and add the labels Aster’s law requires. The entry costs $450,000, so we break even after 75,000 bottles. The main risk is a weak distributor, so we keep the right to replace it.',
           review: 'Look for a clear recommendation first, reasons tied to the case facts (duty, income, distance), a mode that fits a firm with little cash, required changes before optional ones, a correct break-even, and a named risk.',
           after: 'That is the shape of a real recommendation. Short, ordered, and honest about the risk.',
         },
       },
-      { say: 'Last idea: stage the entry. Pilot first, then set what you would need to see to go further, and what would make you stop.' },
+      { say: 'Last idea: stage the entry. Pilot first, then set what you must see to go further. Such a checkpoint is a stage-gate.' },
       {
         note: {
           prompt: 'List the three assumptions in your Aster plan you are least sure of, and how you would check each one.',
@@ -731,7 +731,7 @@ export const LESSONS = [
       { term: 'market-entry plan', means: 'a plan that says where to enter, how, what to change, what it costs and what could go wrong' },
       { term: 'break-even', means: 'the sales at which profit covers the cost of getting started' },
       { term: 'assumption', means: 'something treated as true in a plan that has not yet been proved' },
-      { term: 'exclusive distributor', means: 'a distributor given the sole right to sell your product in a market' },
+      { term: 'distributor', means: 'a firm that buys from the maker and resells to stores in a market' },
       { term: 'stage-gate', means: 'a checkpoint where a project must meet set goals before getting more money' },
     ],
     homework: {

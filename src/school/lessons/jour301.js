@@ -479,7 +479,7 @@ export const LESSONS = [
             },
             {
               do: "Check the orientation",
-              see: "The clip is vertical and the feed it is for is vertical. Shot sideways for a vertical feed, it would show as a thin strip with black bars. Decide the destination before you shoot.",
+              see: "The clip is vertical and the feed it is for is vertical. Shot in landscape for a vertical feed, it would show as a thin strip with black bars above and below. Decide the destination before you shoot.",
             },
           ],
           record: "In your own words: why shoot a wide, a medium and a close of the same scene?",
@@ -498,7 +498,7 @@ export const LESSONS = [
             "Identify people by full name; left to right if several",
             "Second sentence: context, where and when, past tense",
             "Spell every name right: ask the person",
-            "Never describe what the picture does not show",
+            "Describe only what the picture shows; never guess at feelings",
           ],
         },
       },
@@ -667,7 +667,7 @@ export const LESSONS = [
           title: "Reading audience numbers",
           lines: [
             "Pageviews: how many times the page loaded",
-            "Unique visitors: how many different people",
+            "Unique visitors: roughly how many different people",
             "Engaged time: how long they stayed",
             "Referrers: where they came from (search, social, email)",
             "Click rate = clicks ÷ emails delivered",
@@ -719,7 +719,7 @@ export const LESSONS = [
             },
             {
               do: "Pick the most engaged audience",
-              ask: "Which audience actually read the story?",
+              ask: "Which audience was the most engaged with the story?",
               replies: [
                 "Social, because it brought the most visits",
                 "Newsletter readers, who stayed longest",

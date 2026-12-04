@@ -249,6 +249,7 @@ export const LESSONS = [
             'Fit a standard contour to the curve (ASTM E413)',
             'The result is one number. Higher blocks more.',
             'Does not cover bass below 125 Hz',
+            'Footsteps overhead are rated apart, as IIC',
           ],
         },
       },
@@ -265,7 +266,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Now the sneaky part. Sound goes where it can. Block 99 percent of a wall, and a gap in the rest carries the sound over the top of everything.' },
+      { say: 'Now the sneaky part. Sound goes where it can. A gap, or a flanking path like a shared duct, carries sound around even a very heavy wall.' },
       {
         say: 'Composite walls combine by energy, not by decibels. Average the fraction of energy that gets through, weighted by area.',
         board: {
@@ -314,7 +315,7 @@ export const LESSONS = [
             },
             {
               do: 'Cut a thin slot, 1 cm tall, along the bottom edge',
-              see: 'The far side jumps by more than 15 dB. The slot looks tiny, but sound pours through it and the loss collapses.',
+              see: 'The far side jumps by well over 10 dB. The slot looks tiny, but sound pours through it and the loss collapses.',
             },
             {
               do: 'Seal the slot with acoustic caulk',
@@ -453,7 +454,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A barrier works outdoors, or in a big room. Sound has to bend over the top. The longer that detour, compared with the wavelength, the better it works.',
+        say: 'A barrier works outdoors or in a big room. Sound must bend over the top. The longer the detour against the wavelength, the more insertion loss.',
         board: {
           title: 'A barrier, simplest estimate',
           lines: [
@@ -484,7 +485,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice the pipe formula we met earlier: a quarter wavelength fits the chamber at the best frequency. The chamber is itself a resonator, on purpose.' },
+      { say: 'Notice the quarter wavelength again, as in the pipes we met earlier. The chamber is tuned by its length, on purpose.' },
       {
         check: {
           ask: 'An expansion chamber is 0.5 m long, with c = 343 m/s. At which frequency is it most effective?',
@@ -517,7 +518,7 @@ export const LESSONS = [
             },
             {
               do: 'Add absorbent lining to the chamber',
-              see: 'The deep notches at 343 Hz fill in, and the reduction becomes smoother. Lining adds the broad coverage that a bare chamber lacks.',
+              see: 'The dead spots at 343 Hz fill in, and the reduction becomes smoother. Lining adds the broad coverage that a bare chamber lacks.',
             },
           ],
           record: 'In your own words: when would you pick a reactive silencer, and when a lined, dissipative one?',
@@ -615,7 +616,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A balloon pop is not precise. The standard method plays a sine sweep from a good loudspeaker, records it, and computes the IR in software.' },
+      { say: 'A balloon pop is not precise. The modern method plays a sine sweep from a good loudspeaker, records it, and computes the IR in software.' },
       { say: 'Use an omnidirectional source and an omnidirectional measurement microphone, at several seat positions. One position can mislead. Average several.' },
       {
         say: 'From the IR, software plots the energy decay. Reading T60 directly needs 60 dB of clean decay, which noise rarely allows. So we measure part of it.',
@@ -647,7 +648,7 @@ export const LESSONS = [
           lines: [
             'rc = 0.057 · √( Q V / T60 )     (meters)',
             'Q = directivity: 1 for a source that spreads evenly',
-            'V = 240 m³, T60 = 1.44 s:  rc ≈ 0.73 m',
+            'V = 240 m³, T60 = 1.44 s:  rc ≈ 0.74 m',
             'Stone cathedral, V = 20,000, T60 = 6 s:  rc ≈ 3.3 m',
           ],
         },
@@ -736,7 +737,7 @@ export const LESSONS = [
             'Q V / T60 = 1 × 500 / 1.0 = 500.',
             '√500 = 22.36. Multiply by 0.057.',
           ],
-          solution: 'rc = 0.057 × √(1 × 500 / 1.0) = 0.057 × 22.36 = 1.27 m. Beyond about a meter and a quarter from the talker, reverberant sound outweighs direct sound, so a microphone or reflective surface helps the back rows.',
+          solution: 'rc = 0.057 × √(1 × 500 / 1.0) = 0.057 × 22.36 = 1.27 m. Beyond about a meter and a quarter from the talker, reverberant sound outweighs direct sound, so a closer microphone or loudspeaker, or more absorption, helps the back rows.',
           after: 'Barely over a meter. In a live room almost every listener sits beyond the critical distance.',
         },
       },

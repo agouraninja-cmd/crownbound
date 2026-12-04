@@ -242,7 +242,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Last time we found two tests for a reaction: energy and entropy. Today they merge into a single number, the free energy, and it connects to K.",
+        say: "Last time we met enthalpy and entropy. Today they merge into a single number, the free energy, and it connects to K.",
         board: {
           title: 'CHEM 303 · Lesson 2: Free energy',
           lines: [
@@ -310,7 +310,7 @@ export const LESSONS = [
           title: 'ΔG° and K',
           lines: [
             'ΔG° = −R T ln K',
-            'At 298 K: R T = 2,479 J/mol (about 2.48 kJ/mol)',
+            'At 298.15 K: R T = 2,479 J/mol (about 2.48 kJ/mol)',
             'K = 1: ΔG° = 0 · K > 1: ΔG° < 0 · K < 1: ΔG° > 0',
             'K = 10⁵: ΔG° = −2.479 × ln(10⁵) = −28.5 kJ/mol',
             'Each factor of 10 in K moves ΔG° by 5.7 kJ/mol at 298 K',
@@ -343,7 +343,7 @@ export const LESSONS = [
             'R T = 2,479 J/mol. Multiply: 2,479 × 11.513 = 28,540 J. Mind the sign.',
           ],
           solution: 'ΔG° = −R T ln K = −(8.314)(298.15)(11.513) = −28,540 J/mol = −28.5 kJ/mol. A big K goes with a negative ΔG°.',
-          after: 'Notice how modest the free energy is. Twenty-eight kilojoules per mole is about the size of one weak bond.',
+          after: 'Notice how modest the free energy is. Twenty-eight kilojoules per mole is under a tenth of a typical covalent bond.',
         },
       },
       {
@@ -565,7 +565,7 @@ export const LESSONS = [
           title: 'The Arrhenius equation',
           lines: [
             'k = A e^(−Ea ÷ RT)',
-            'Ea: activation energy (J/mol) · A: the collision factor',
+            'Ea: activation energy (J/mol) · A: the pre-exponential factor',
             'ln k = ln A − Ea ÷ RT: ln k against 1/T is a line, slope −Ea/R',
             'Two temperatures: ln(k₂/k₁) = −(Ea/R)(1/T₂ − 1/T₁)',
             'A bigger Ea means more sensitive to temperature',
@@ -655,7 +655,7 @@ export const LESSONS = [
       },
       { say: 'In 1900 Max Planck proposed that matter exchanges energy with light only in fixed amounts. Einstein and Bohr then built on it, and the picture held.' },
       {
-        say: 'Planck proposed that light of frequency ν comes in packets, photons, each with a fixed energy. The higher the frequency, the bigger the packet.',
+        say: 'Einstein took the next step in 1905: light of frequency ν comes in packets, photons, each with a fixed energy. Higher frequency, bigger packet.',
         board: {
           title: 'Photons',
           lines: [
@@ -717,14 +717,14 @@ export const LESSONS = [
         solve: {
           title: 'The color a box absorbs',
           prompt: 'An electron in a box of L = 0.700 nm jumps from n = 1 to n = 2 by absorbing a photon. E₁ = 1.23 × 10⁻¹⁹ J, and E_n = n² E₁. What wavelength does it absorb, in nm? (hc = 1.986 × 10⁻²⁵ J·m)',
-          answer: 539,
+          answer: 538,
           tolerance: 2,
           unit: 'nm',
           hints: [
             'The gap is E₂ − E₁ = 4E₁ − E₁ = 3E₁ = 3.69 × 10⁻¹⁹ J.',
             'λ = hc ÷ ΔE = 1.986 × 10⁻²⁵ ÷ 3.69 × 10⁻¹⁹ meters. Convert to nm.',
           ],
-          solution: 'ΔE = (4 − 1)E₁ = 3 × 1.23 × 10⁻¹⁹ = 3.69 × 10⁻¹⁹ J. λ = hc ÷ ΔE = 1.986 × 10⁻²⁵ ÷ 3.69 × 10⁻¹⁹ = 5.39 × 10⁻⁷ m = 539 nm, green light.',
+          solution: 'ΔE = (4 − 1)E₁ = 3 × 1.23 × 10⁻¹⁹ = 3.69 × 10⁻¹⁹ J. λ = hc ÷ ΔE = 1.986 × 10⁻²⁵ ÷ 3.69 × 10⁻¹⁹ = 5.38 × 10⁻⁷ m, about 538 nm, green light.',
           after: 'A box under a nanometer wide absorbs visible light. The same model, roughly, explains why dyes have their colors.',
         },
       },
@@ -791,7 +791,7 @@ export const LESSONS = [
           ask: 'In HCl, hydrogen is replaced by its heavier isotope, deuterium (twice the mass). The bond is just as stiff. What happens to its vibrational frequency?',
           replies: ['It rises, since the atom is heavier', 'It falls by about a factor of 1.4', 'It is unchanged, since k is unchanged', 'It falls by half exactly'],
           right: 1,
-          why: 'ν depends on 1 ÷ √μ. Doubling the hydrogen\'s mass nearly doubles μ (0.98 u to 1.9 u), so ν drops by about √2, around 1.4 times. Chemists use this to identify bonds to hydrogen.',
+          why: 'ν depends on 1 ÷ √μ. Doubling the hydrogen\'s mass nearly doubles μ (0.97 u to 1.9 u), so ν drops by about √2, around 1.4 times. Chemists use this to identify bonds to hydrogen.',
         },
       },
       {
@@ -806,7 +806,7 @@ export const LESSONS = [
             'Divide by 2π to get ν = 6.43 × 10¹³ Hz. Divide by 2.998 × 10¹⁰ cm/s.',
           ],
           solution: 'k ÷ μ = 1.63 × 10²⁹ s⁻². Square root: 4.04 × 10¹⁴ s⁻¹. ν = that ÷ 2π = 6.43 × 10¹³ Hz. Wavenumber = ν ÷ c = 6.43 × 10¹³ ÷ 2.998 × 10¹⁰ = 2,144 cm⁻¹.',
-          after: 'A real carbon monoxide molecule absorbs infrared light at about 2,143 cm⁻¹. A spring model got within a hair.',
+          after: 'Real carbon monoxide absorbs at about 2,143 cm⁻¹, which is where that k came from. Spectra measure bond stiffness.',
         },
       },
       {

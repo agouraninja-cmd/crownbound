@@ -26,7 +26,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Air is always at about 101,000 pascals. A sound is a tiny wobble on top of that: a little higher, a little lower, many times a second.' },
+      { say: 'Air pressure is about 101,000 pascals at sea level. A sound is a tiny wobble on top of that: a little higher, a little lower, many times a second.' },
       { say: 'Molecules are pushed together, then spread apart. The wobble moves along, but the air itself does not travel with it. The disturbance does.' },
       {
         say: 'Three numbers describe a steady tone. Copy them down, with the speed of sound in air at 20 degrees Celsius.',
@@ -147,7 +147,7 @@ export const LESSONS = [
             'log10(2,500) is about 3.398. Multiply by 20.',
           ],
           solution: 'Lp = 20 · log10(0.05 / 0.00002) = 20 · log10(2,500) = 20 × 3.398 = 67.96, about 68 dB. Check: 0.2 Pa is 80 dB, and 0.05 Pa is four times smaller, which is −12 dB.',
-          after: 'Sixty-eight decibels is about a normal conversation heard from a meter away.',
+          after: 'Sixty-eight decibels is about a loud conversation heard from a meter away.',
         },
       },
       {
@@ -431,7 +431,7 @@ export const LESSONS = [
             },
             {
               do: 'Raise the tone slowly to 250 Hz',
-              see: 'At 250 Hz the dust leaps and shakes along the whole tube. This is the first resonance: half a wavelength fits exactly between the sealed ends.',
+              see: 'At 250 Hz the dust leaps and shakes, hardest in the middle, and drifts toward the ends. This is the first resonance: half a wavelength fits between the sealed ends.',
             },
             {
               do: 'Raise it to 500 Hz and wait',
@@ -469,7 +469,7 @@ export const LESSONS = [
         },
       },
       { say: 'In small rooms the low modes are far apart, so some bass notes boom and others vanish. One note on a bass sounds fat and the next sounds thin.' },
-      { say: 'Resonance is not always welcome. Acousticians treat room modes with absorbers, and that is the whole subject of the next class.' },
+      { say: 'Resonance is not always welcome. Acousticians tame room modes with absorbers and careful room shapes. Next class covers absorption.' },
       {
         solve: {
           title: 'A bottle-neck pipe',
@@ -573,7 +573,7 @@ export const LESSONS = [
         check: {
           ask: 'Why does the middle ear need its bones and a large eardrum?',
           replies: [
-            'To amplify the sound, like a hearing aid',
+            'To add energy to the sound, like a hearing aid does',
             'To match the low impedance of air to the cochlear fluid',
             'To keep the ear canal at body temperature',
             'To filter out high frequencies',

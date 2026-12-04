@@ -264,7 +264,7 @@ export const LESSONS = [
         board: {
           title: 'The milking routine',
           lines: [
-            '1. Pre-dip teats, wait, then strip a few squirts',
+            '1. Strip a few squirts, pre-dip the teats, wait 30 seconds',
             '2. Wipe each teat dry with a clean towel',
             '3. Attach the unit within 60 to 90 seconds of first touch',
             '4. Take the unit off when flow slows',
@@ -366,7 +366,7 @@ export const LESSONS = [
     recap: [
       'A dairy cow milks about 305 days, peaks six to eight weeks after calving, and rests about 60 dry days before calving again.',
       'Housing choices trade labor, comfort and cost. Cows need 12 to 14 hours of lying time a day.',
-      'The milking routine: pre-dip, strip, wipe, unit on within 60 to 90 seconds, off when flow slows, post-dip.',
+      'The milking routine: strip, pre-dip, wipe, unit on within 60 to 90 seconds, off when flow slows, post-dip.',
       'The U.S. limit for Grade A bulk tank somatic cells is 750,000 per mL. Milk is cooled to 45°F or lower within 2 hours.',
     ],
     words: [
@@ -422,7 +422,7 @@ export const LESSONS = [
       },
       { say: 'Many farms run all-in, all-out: a whole room of pigs moves together, and the room is washed and rested before the next group.' },
       { say: 'That breaks the chain of disease.' },
-      { say: 'In a farrowing crate the sow cannot roll onto her piglets.' },
+      { say: 'A farrowing crate gives the sow less room to roll onto her piglets.' },
       { say: 'Pregnant sows are now often in group pens, and some states ban individual stalls. Rules differ by state.' },
       {
         solve: {
@@ -436,7 +436,7 @@ export const LESSONS = [
             '2.4 × 11.',
           ],
           solution: '2.4 litters × 11 pigs = 26.4 pigs weaned per sow per year. This number, called PSY, is a main measure of a sow farm’s performance.',
-          after: 'Every extra pig weaned per litter is worth more across a thousand sows than a lot of feed savings.',
+          after: 'One more pig weaned per litter adds 2.4 pigs per sow per year, across every sow on the farm.',
         },
       },
       {
@@ -629,7 +629,7 @@ export const LESSONS = [
           title: 'How many cows can this pasture carry?',
           prompt: 'A 20-acre pasture has 2,000 lb of usable dry matter per acre for the season. Cows eat 25 lb a day and the grazing season is 120 days. How many cows can it carry?',
           answer: 13.3,
-          tolerance: 0.3,
+          tolerance: 0.4,
           unit: 'cows',
           hints: [
             'Supply = 20 acres × 2,000 lb. Demand is 25 lb per cow per day.',
@@ -716,7 +716,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A rancher raises output per cow by 10% while herd size and feed stay the same. What happens to impact per pound of milk or meat?',
+          ask: 'A dairy raises output per cow 10% with the same herd. Most feed only keeps a cow alive, so feed rises far less. What happens to impact per pound?',
           replies: ['It goes up', 'It goes down, since the same inputs make more product', 'It stays the same', 'It cannot be measured'],
           right: 1,
           why: 'Maintenance costs of a cow, such as feed and methane, are mostly fixed. More product from the same animal spreads that cost over more pounds, so impact per pound falls.',
@@ -822,14 +822,14 @@ export const EXAM = [
     why: 'Supply = 30 × 1,500 = 45,000 lb. Cow-days = 45,000 ÷ 25 = 1,800. Cows = 1,800 ÷ 90 = 20.',
   },
   {
-    ask: 'Manure tests 8 lb of available nitrogen per ton. A field needs 120 lb of nitrogen from manure. How much is spread per acre, and what else should the plan check?',
+    ask: 'Manure tests 8 lb of available nitrogen per ton. A field needs 160 lb of nitrogen from manure. How much is spread per acre, and what else should the plan check?',
     replies: [
-      '960 tons per acre; just nitrogen',
+      '1,280 tons per acre; just nitrogen',
       '8 tons per acre; only the weather',
-      '15 tons per acre; phosphorus and distance from water',
-      '30 tons per acre; only the cost',
+      '20 tons per acre; phosphorus and distance from water',
+      '40 tons per acre; only the cost',
     ],
     right: 2,
-    why: '120 ÷ 8 = 15 tons per acre. A good plan also checks phosphorus, which can build up, and keeps manure away from streams and wells.',
+    why: '160 ÷ 8 = 20 tons per acre. A good plan also checks phosphorus, which can build up, and keeps manure away from streams and wells.',
   },
 ];

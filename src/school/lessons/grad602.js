@@ -33,7 +33,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In research, “the literature” means the published work on your question: articles, books, reports. You will never read all of it. You find the part that matters.' },
+      { say: 'In research, “the literature” is the published work on your question: articles, books, reports. You will never read it all. Find the part that counts.' },
       {
         say: 'First, what kinds of source you will meet. They are not equal, and knowing which is which saves you hours.',
         board: {
@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Peer review means other experts in the field read the work and may ask for changes before it is published. It is a filter, not a guarantee. Errors still get through.' },
+      { say: 'Peer review means outside experts read the work and may ask for changes before it is published. It is a filter, not a guarantee. Errors get through.' },
       { say: 'A smart place to start a new topic is a review article. Someone has already read a hundred papers and arranged them. Its reference list is a map.' },
       {
         say: 'Now where to look. Which tool depends on your field, and your librarian will know the best ones for yours.',
@@ -157,7 +157,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Read titles first, then abstracts. Most papers drop out there. Read in full only the ones that rate high. A free reference manager, such as Zotero, stores them for you.' },
+      { say: 'Read titles first, then abstracts. Most papers drop out there. Read in full only the high ones. A free manager like Zotero can store them.' },
       { say: 'When do you stop? When new searches keep returning papers you already have. That is the sign you have found the core of the field.' },
       { pause: PAUSE },
       {
@@ -249,7 +249,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That order is called IMRaD: Introduction, Methods, Results and Discussion. Humanities papers differ: they are an argument built through evidence from texts.' },
+      { say: 'That order is called IMRaD: Introduction, Methods, Results and Discussion. Humanities papers differ: they build an argument from texts.' },
       {
         say: 'Now a reading plan with three passes, an idea scholars teach widely. Each pass goes deeper, and you can stop at any pass.',
         board: {
@@ -263,6 +263,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Why this order? Because reading everything closely is slow, and most papers will not matter to your question. Spend the hour where it pays.' },
       { say: 'Most papers should get only the first pass. A few get the second. Very few earn the third, and those are the ones central to your own work.' },
       {
         check: {
@@ -565,7 +566,7 @@ export const LESSONS = [
             },
             {
               do: 'Judge paraphrase B',
-              ask: 'B: “According to Hale (2019), interns who heard from supervisors every week felt more sure of themselves at summer’s end than those who heard back once, at the finish.” Verdict?',
+              ask: 'B: “Per Hale (2019), interns who heard from supervisors weekly felt more sure of themselves by summer’s end than those who heard once.” Verdict?',
               replies: [
                 'Acceptable: new wording and structure, credited',
                 'Plagiarism: the idea is Hale’s',
@@ -603,7 +604,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The common knowledge exception is real but narrow. “Water boils at 100 degrees Celsius at sea level” needs no source. A particular finding does. When in doubt, cite.' },
+      { say: 'Common knowledge is a narrow rule. “Water boils at 100 degrees Celsius at sea level” needs no source. A particular finding does. If in doubt, cite.' },
       {
         check: {
           ask: 'Your notes contain a sentence in quotation marks with no page number or source. What should you do before using it?',
@@ -685,7 +686,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today everything comes together. You have found papers, read them critically and learned to cite. Now you write the review that shows what is known, and what is not.',
+        say: 'Today it comes together. You can find papers, read them critically and cite them. Now you write the review that shows what is known, and what is not.',
         board: {
           title: 'GRAD 602 · Lesson 4: The Literature Review',
           lines: [
@@ -696,8 +697,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A literature review is an argument about a field. It says: here is what we know, here is where scholars agree and disagree, and here is what is still missing.' },
-      { say: 'It is not a book report on each paper in turn. That is the number one mistake. Readers do not want ten summaries. They want to know how it fits together.' },
+      { say: 'A literature review is an argument about a field: here is what we know, where scholars disagree, and what is still missing.' },
+      { say: 'It is not a book report on each paper in turn. That is the top mistake. Readers do not want ten summaries. They want to see how it fits together.' },
       {
         say: 'Compare two ways of organizing the same ten papers.',
         board: {
@@ -717,7 +718,7 @@ export const LESSONS = [
           ask: 'Which opening sentence of a body paragraph is organized by theme?',
           replies: [
             'Smith (2019) surveyed 200 teens about sleep.',
-            'Several studies find that evening screen use is linked to shorter sleep (Smith, 2019; Lee, 2021).',
+            'Several studies link evening screen use to shorter sleep (Smith, 2019; Lee, 2021).',
             'The next paper, by Jones, was published in 2020.',
             'This section describes ten articles.',
           ],
@@ -726,7 +727,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The heart of a review is synthesis: bringing sources together so they say something none of them said alone. Here is the shape of a synthesis paragraph.',
+        say: 'The heart of a review is synthesis: joining sources so they say something none said alone. Here is the shape of a synthesis paragraph.',
         board: {
           title: 'A synthesis paragraph',
           lines: [
@@ -801,8 +802,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Some reviews are systematic: the search is planned and recorded so another person could repeat it, like a recipe. Fields such as medicine have strict standards for that.' },
-      { say: 'A student review is usually narrative: you choose the best sources and tell the story. Either way, be honest about how you searched and what you left out.' },
+      { say: 'Some reviews are systematic: the search is planned and recorded so someone else could repeat it. Fields such as medicine have strict standards.' },
+      { say: 'A student review is usually narrative: you choose the best sources and tell the story. Either way, be honest about how you searched.' },
       {
         check: {
           ask: 'Your review ends: “More research is needed.” What would make the ending stronger?',
@@ -849,10 +850,10 @@ export const LESSONS = [
           example: 'Theme 1: tutoring helps. Theme 2: tutoring does not. Theme 3: who benefits. Gap: what helps students who rarely attend.',
         },
       },
-      { say: 'That finishes GRAD 602. You can search, read, cite and synthesize. In the Dissertation course, you build all of it into a chapter. For now, write one real review.' },
+      { say: 'That finishes GRAD 602. You can search, read, cite and synthesize. The Dissertation course builds it into a chapter. For now, write one real review.' },
     ],
     recap: [
-      'A literature review is an argument about a field: what is known, where scholars agree and disagree, and what is missing. It is not a list of summaries.',
+      'A literature review is an argument about a field: what is known, where scholars disagree, and what is missing. It is not a list of summaries.',
       'Organize by theme, not by paper. Each section is built from synthesis paragraphs: a claim, sources that agree, sources that differ, and what it means.',
       'Signal logic with words like similarly, however and in contrast. A disagreement between studies is a finding to explain.',
       'End by naming a specific gap and showing that your question fills it. “More research is needed” is not a gap.',
@@ -888,11 +889,11 @@ export const EXAM = [
     ask: 'Which search would find more papers about adolescents and sleep that use different wording?',
     replies: [
       'sleep AND adolescents AND teens',
-      '"sleep" AND "adolescents"',
       '(sleep OR bedtime) AND (adolescen* OR teen*)',
+      '"sleep" AND "adolescents"',
       'sleep NOT adolescents',
     ],
-    right: 2,
+    right: 1,
     why: 'OR joins the synonyms for each idea, the wildcard catches endings, and AND links the ideas. The others narrow the search or exclude what you want.',
   },
   {
@@ -920,12 +921,12 @@ export const EXAM = [
   {
     ask: 'A paper surveys people who chose to take a class and concludes, “the class makes people more confident.” What is the best critical response?',
     replies: [
-      'The survey shows a link; because people chose the class, it does not show the class caused the confidence',
       'The conclusion is surely right because the survey was large',
       'Surveys can never be used',
       'Confidence cannot be measured by anyone',
+      'The survey shows a link; because people chose the class, it does not show the class caused the confidence',
     ],
-    right: 0,
+    right: 3,
     why: 'People who choose a class may already be more confident or motivated. The finding is a link; the claim of cause goes further than the evidence.',
   },
   {
@@ -965,11 +966,11 @@ export const EXAM = [
     ask: 'Which is the correct APA in-text citation for a 2019 paper by Garcia, Singh and Moreau?',
     replies: [
       '(Garcia, Singh & Moreau)',
-      '(2019, Garcia et al.)',
       '(Garcia et al., 2019)',
+      '(2019, Garcia et al.)',
       '[Garcia 2019]',
     ],
-    right: 2,
+    right: 1,
     why: 'APA 7 shortens a paper with three or more authors to the first author and “et al.” followed by a comma and the year, inside parentheses.',
   },
   {
@@ -977,10 +978,10 @@ export const EXAM = [
     replies: [
       'Smith (2019) wrote a paper about sleep.',
       'The next article I read was by Lee.',
-      'Several studies link late-night screen use to shorter sleep, though the size of the effect varies (Smith, 2019; Lee, 2021).',
       'Here are summaries of six articles.',
+      'Several studies link late-night screen use to shorter sleep, though effects vary (Smith, 2019; Lee, 2021).',
     ],
-    right: 2,
+    right: 3,
     why: 'It states a theme, gathers the sources under it, and hints at a difference to explain. The others announce papers one at a time, which is a list, not a synthesis.',
   },
 ];

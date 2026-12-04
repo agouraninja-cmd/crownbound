@@ -293,7 +293,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `Now ladders. They look harmless and they put thousands of people in the hospital. Four rules cover most of the trouble.`,
+        say: `Now ladders. They look harmless and they put thousands of people in the hospital. A few rules cover most of the trouble.`,
         board: {
           title: 'Ladder setup',
           lines: [
@@ -454,7 +454,7 @@ export const LESSONS = [
             'Type A: ¾ : 1   (about 53 degrees)',
             'Type B: 1 : 1   (45 degrees)',
             'Type C: 1½ : 1  (about 34 degrees)',
-            'Example: Type C, 6 ft deep → 9 ft out each side',
+            'Example: Type B, 8 ft deep → 8 ft out each side',
           ],
         },
       },
@@ -742,7 +742,7 @@ export const LESSONS = [
           starter: `Today we are going to talk about ladders. Be careful up there.`,
           tests: [
             { name: 'Between 50 and 140 words', words: [50, 140] },
-            { name: 'Gives the 1-to-4 setup', uses: '1[- ]to[- ]4|4[- ]to[- ]1|four[- ]to[- ]one|1 foot out|one foot out|1 foot for every 4|one foot for every four', flags: 'i' },
+            { name: 'Gives the 1-to-4 setup', uses: '1[- ]to[- ]4|4[- ]to[- ]1|four[- ]to[- ]one|one[- ]to[- ]four|1:4|a quarter|one[- ]quarter|1 foot out|one foot out|1 foot for every 4|one foot for every four', flags: 'i' },
             { name: 'Names the 3 feet above the landing', uses: '3 (feet|ft)|three (feet|ft)|3-foot|three-foot', flags: 'i' },
             { name: 'Names three points of contact', uses: 'three points|3 points', flags: 'i' },
             { name: 'Ends with a question to the crew', uses: '\\?\\s*$' },
@@ -928,14 +928,14 @@ export const EXAM = [
     why: `The order is steps, then hazards in each step, then controls for each hazard, then sharing and reviewing the plan.`,
   },
   {
-    ask: `A contractor had 2 recordable cases in 100,000 hours worked. Using cases × 200,000 ÷ hours, what is its TRIR?`,
+    ask: `A contractor had 3 recordable cases in 120,000 hours worked. Using cases × 200,000 ÷ hours, what is its TRIR?`,
     replies: [
-      `2.0`,
-      `4.0`,
-      `0.4`,
-      `8.0`,
+      `2.5`,
+      `5.0`,
+      `0.5`,
+      `10.0`,
     ],
     right: 1,
-    why: `2 × 200,000 = 400,000. Divide by 100,000 hours and the rate is 4.0 cases per 100 full-time workers a year.`,
+    why: `3 × 200,000 = 600,000. Divide by 120,000 hours and the rate is 5.0 cases per 100 full-time workers a year.`,
   },
 ];

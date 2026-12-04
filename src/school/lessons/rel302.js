@@ -101,7 +101,7 @@ export const LESSONS = [
           lines: [
             'Studies individuals’ feelings and experiences of the divine',
             'Healthy-minded: sees the good; “once-born”',
-            'Sick soul: struck by pain and evil; “twice-born”',
+            'Sick soul: struck by evil; may become “twice-born”',
             'Mystical states: hard to put in words, felt as insight',
             'Judge by fruits, not roots: what it does for a life',
           ],
@@ -732,7 +732,7 @@ export const LESSONS = [
           tests: [
             { name: 'Uses their name: Latter-day Saints', uses: 'latter-day saints|church of jesus christ', flags: 'i' },
             { name: 'Attributes the belief (believe, teach, hold, say)', uses: 'believe|teach|hold|according to|say that', flags: 'i' },
-            { name: 'Avoids loaded words', lacks: '\\bmormons\\b|strange|cult|falsely|so-called|weird|superstit', flags: 'i' },
+            { name: 'Avoids loaded words and the nickname “Mormons”', lacks: '\\bmormons\\b|strange|cult|falsely|so-called|weird|superstit', flags: 'i' },
             { name: 'Names the Book of Mormon', uses: 'book of mormon', flags: 'i' },
             { name: 'Two to four sentences', sentences: [2, 4] },
             { name: '25 to 90 words', words: [25, 90] },

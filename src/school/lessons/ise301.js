@@ -65,7 +65,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Why linear? Each variable stands alone, to the first power, times a number. No x squared, no x times y. That carries two honest assumptions.",
+        say: "Why linear? Each variable stands alone, to the first power, times a number. No x squared, no x times y. That carries four honest assumptions.",
         board: {
           title: 'What linear really assumes',
           lines: [
@@ -267,7 +267,7 @@ export const LESSONS = [
       },
       { say: "No negatives in the Z row means no move can improve the plan. We are at (20, 30) and $2,200, as the graph said. Keep the 10 and 20 for lesson 4." },
       {
-        say: "Now the shortcut. In Excel or Google Sheets, put x and y in two cells, write labor use with SUMPRODUCT, and let Solver do it.",
+        say: "Now the shortcut. In Excel or Google Sheets, put x and y in two cells, write profit and labor use as formulas, and let Solver do the walking.",
         board: {
           title: 'Spreadsheet Solver setup',
           lines: [
@@ -344,7 +344,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Transportation first. Two warehouses supply three stores. Each route has a cost per unit. We want to meet every demand at least total cost." },
+      { say: "Transportation first. Two warehouses supply three stores. Each route has a cost per unit. We want to meet every demand at the lowest total cost." },
       {
         say: "Copy this table. Costs are dollars per unit; supply and demand are units. Total supply 70 equals total demand 70, so it is balanced.",
         board: {
@@ -399,7 +399,7 @@ export const LESSONS = [
           at: 0,
           intro: "At the table we built the road network from string: pegs for towns, each string cut to its road's length. Let's find the shortest way from S to T.",
           steps: [
-            { do: 'Tie the strings to the town pegs', see: 'Ten strings join S, A, B, C, D and T. Each is cut to scale: S–B is short, A–D long, and the other roads sit between.' },
+            { do: 'Tie the strings to the town pegs', see: 'Nine strings join S, A, B, C, D and T, cut to scale: S–B 2, S–A 4, B–A 1, A–C 5, A–D 9, B–C 9, C–D 2, C–T 6, D–T 3. Each string is one road.' },
             { do: 'Hold S and T and pull them apart', see: 'Slack strings drop away. One chain stays tight and straight, pulling S to T through B, A, C and D. The tight chain is the shortest route.' },
             { do: 'Measure the tight chain', ask: 'Lengths are S–B 2, B–A 1, A–C 5, C–D 2, D–T 3. How long is the route?', replies: ['11', '13', '15'], right: 1, why: 'Add the segments: 2 + 1 + 5 + 2 + 3 = 13. The direct-looking route S–A–C–T is 4 + 5 + 6 = 15, longer.' },
             { do: 'Lengthen the B–A string by 5', see: 'The old chain goes slack, because B–A is now 6. A new tight chain forms through A directly from S: S–A–C–D–T, 4 + 5 + 2 + 3 = 14.' },
@@ -442,7 +442,7 @@ export const LESSONS = [
             'From Y go to Z (2) then the Store (3): 4 + 2 + 3.',
           ],
           solution: 'Depot–X–Y–Z–Store costs 3 + 1 + 2 + 3 = 9. Others: Depot–Y–Z–Store 10, Depot–X–Y–Store 11, Depot–X–Z–Store 12. The shortest is 9.',
-          after: "Nine minutes, by the road that looked longest at first. Always check every route.",
+          after: "Nine minutes, by the route with the most stops. Always check every route.",
         },
       },
       { pause: "Any questions? Spreadsheet solvers can run all three. Many logistics tools hide exactly these models under a map." },
@@ -460,10 +460,10 @@ export const LESSONS = [
       'The shortest path in a network can be found by checking each route or with Dijkstra, which grows the best distances from the start.',
     ],
     words: [
-      { term: 'transportation problem', means: 'Shipping from sources to destinations at least cost.' },
+      { term: 'transportation problem', means: 'Shipping from sources to destinations at the lowest total cost.' },
       { term: 'balanced', means: 'Total supply equals total demand.' },
       { term: 'dummy node', means: 'A made-up source or destination that balances a problem.' },
-      { term: 'assignment problem', means: 'Matching people to jobs one for one at least cost.' },
+      { term: 'assignment problem', means: 'Matching people to jobs one for one at the lowest total cost.' },
       { term: 'network', means: 'Nodes joined by arcs that carry cost, distance or flow.' },
       { term: 'shortest path', means: 'The least costly route between two nodes.' },
     ],

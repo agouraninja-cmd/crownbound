@@ -42,7 +42,7 @@ export const LESSONS = [
           lines: [
             'Heated filament releases electrons',
             '60–120 kV pushes them into a tungsten target',
-            'Over 99% of the energy leaves as heat',
+            'About 99% of the energy leaves as heat',
             'The rest leaves as a beam of X-ray photons',
           ],
         },
@@ -163,6 +163,7 @@ export const LESSONS = [
           prompt: 'Soft tissue has μ = 0.3 per cm at this beam energy. The beam crosses 4 cm of it. What fraction of the beam gets through? Use `I/I₀ = e^(−μx)`.',
           answer: 0.30,
           tolerance: 0.01,
+          accept: ['30'],
           hints: [
             'First multiply: μx = 0.3 × 4 = 1.2.',
             'Now find e^(−1.2). Your calculator has an e^x key: enter −1.2 and press it. It is about 0.30.',
@@ -250,7 +251,7 @@ export const LESSONS = [
           lines: [
             'T1-weighted: fat bright, fluid dark. Good for anatomy.',
             'T2-weighted: fluid bright. Good for swelling and disease.',
-            'Bone is dark on both: it has little water to give signal',
+            'Dense bone is dark on both: little water to give signal',
             'Contrast agent: gadolinium, for blood vessels and tumors',
           ],
         },
@@ -330,7 +331,7 @@ export const LESSONS = [
           after: 'That trace is the heart of every ultrasound image. A scanner just does it along many lines and draws the results.',
         },
       },
-      { say: 'Bone and air reflect nearly all the sound, so ultrasound struggles there. It works well on a fetus or the heart, but not on the lungs.' },
+      { say: 'Bone and air reflect nearly all the sound, so ultrasound struggles there. It works well on a fetus or the heart, but cannot see into air-filled lungs.' },
       {
         say: 'Ultrasound also measures motion. Blood moving toward the probe raises the echo frequency a little, and moving away lowers it. That is Doppler.',
         board: {
@@ -410,7 +411,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Marisol's monitors, the scanner down the hall, the pacemaker in the model case: none could be sold in the United States without the FDA's review.",
+        say: "Marisol's monitors, the pulse oximeter on the bench, the scanner down the hall: none could be sold in the United States without FDA review.",
         board: {
           title: 'BME 304 · Lesson 3: FDA device classes',
           lines: [
@@ -450,7 +451,7 @@ export const LESSONS = [
       },
       { say: 'Class II is moderate risk: powered wheelchairs, infusion pumps, ultrasound, even MRI and CT scanners. Special controls apply, like standards.' },
       { say: 'Most Class II devices go through a 510(k). The maker shows the new device is substantially equivalent to a legally marketed device called a predicate.' },
-      { say: 'Class III is high risk: devices that sustain life, are implanted, or could cause serious harm. Pacemakers, heart valves and implanted defibrillators.' },
+      { say: 'Class III is high risk: devices that support life, or could cause serious harm if they fail. Pacemakers, heart valves, implanted defibrillators.' },
       {
         say: 'Class III devices need a premarket approval, a PMA. It needs valid scientific evidence of safety and effectiveness, usually from a clinical trial.',
         board: {
@@ -471,7 +472,7 @@ export const LESSONS = [
           why: 'Powered wheelchairs are Class II. A similar device already exists, so the maker shows substantial equivalence to it in a 510(k).',
         },
       },
-      { say: 'Class follows intended use, not just technology. The same laser could be a low-risk cosmetic tool or, aimed at an eye surgery, a much higher class.' },
+      { say: 'Class follows intended use, not just technology. The same laser could be a low-risk cosmetic tool or, used in eye surgery, a much higher class.' },
       { say: 'What if nothing like it exists? A new device with no predicate starts in Class III. If its risk is low or moderate, the maker can request De Novo.' },
       {
         lab: {
@@ -534,11 +535,11 @@ export const LESSONS = [
           answer: 'III',
           accept: ['3', 'three', 'class III', 'class 3'],
           hints: [
-            'Ask three questions: is it implanted, does it support or sustain life, and could a failure cause serious harm?',
+            'Ask three questions: does it support or sustain life, does it stay inside the body, and could a failure cause serious harm?',
             'It answers yes to all three. The highest class has the Roman numeral that is three strokes.',
           ],
-          solution: 'It is implanted, life-sustaining, and a failure could be fatal. That makes it Class III, which needs a PMA with clinical evidence.',
-          after: 'Yes. Years of testing sit behind every one of them, and every lead and battery is traced.',
+          solution: 'It supports life, it is implanted, and a failure could be fatal. That makes it Class III, which needs a PMA with clinical evidence.',
+          after: 'Years of testing and clinical evidence sit behind every one of them.',
         },
       },
       {
@@ -676,7 +677,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why can a device pass verification and still fail validation?',
-          after: 'That is what I mean by a device nobody can use does not work.',
+          after: 'That is what I mean when I say a device nobody can use does not work.',
         },
       },
       { say: 'Risk management runs alongside, under the standard ISO 14971. List each hazard, the harm it could cause, how likely it is and how bad. Then reduce it.' },
@@ -756,7 +757,7 @@ export const LESSONS = [
       { term: 'verification', means: 'confirming by test that design outputs meet design inputs' },
       { term: 'validation', means: 'confirming that the device meets user needs in actual or simulated use' },
       { term: 'design review', means: 'a formal, documented meeting that evaluates the design at a planned stage' },
-      { term: 'design history file', means: 'the record of the design’s development, kept for each type of device' },
+      { term: 'design history file', means: 'the record of a design’s development (ISO 13485 calls it the design and development file)' },
       { term: 'risk priority number', means: 'severity × occurrence × detection, used to rank failure modes' },
     ],
     homework: {
@@ -783,12 +784,12 @@ export const EXAM = [
   {
     ask: 'Why does a CT slice avoid the problem of a rib hiding a lung nodule that a plain chest radiograph has?',
     replies: [
+      'CT measures many angles and solves for each voxel in a thin slice',
       'CT uses a stronger beam that passes through ribs',
       'CT adds contrast that dissolves bone',
-      'CT measures many angles and solves for each voxel in a thin slice',
       'CT uses sound instead of X-rays',
     ],
-    right: 2,
+    right: 0,
     why: 'A radiograph stacks everything along each ray into one shadow. CT rotates around the body and reconstructs a thin slice, so structures in front and behind are not superimposed.',
   },
   {
@@ -821,25 +822,25 @@ export const EXAM = [
   },
   {
     ask: 'A new, low-risk device is much like an already cleared one and is Class II. What is the usual pathway, and what is the FDA outcome called?',
-    replies: ['PMA, and it is approved', '510(k), and it is cleared', 'Exempt, and it is certified', 'De Novo, and it is approved'],
-    right: 1,
+    replies: ['PMA, and it is approved', 'Exempt, and it is certified', '510(k), and it is cleared', 'De Novo, and it is approved'],
+    right: 2,
     why: 'Class II devices usually go through a 510(k) by showing substantial equivalence to a predicate, and the result is clearance. Approval is the word for a PMA.',
   },
   {
     ask: 'Which device is most clearly Class III?',
     replies: ['A tongue depressor', 'An elastic bandage', 'A diagnostic ultrasound scanner', 'A replacement heart valve'],
     right: 3,
-    why: 'Class III is for high-risk devices that are implanted or support life. A heart valve is both. The other three are Class I or Class II.',
+    why: 'Class III is for high-risk devices that support life or could cause serious harm if they fail. A heart valve is implanted and life-critical. The other three are Class I or Class II.',
   },
   {
     ask: 'A design requirement reads "The thermometer shall be accurate." What is wrong with it as a design input?',
     replies: [
       'It is too short to be a requirement',
       'It names a part instead of a function',
-      'It cannot be tested because it gives no number, range or method',
       'It should be a user need only, never an input',
+      'It cannot be tested because it gives no number, range or method',
     ],
-    right: 2,
+    right: 3,
     why: 'A design input must be measurable so verification can prove it. "Accurate" gives nothing to test. "Within ±0.2 °C of a reference from 35 to 42 °C" does.',
   },
   {

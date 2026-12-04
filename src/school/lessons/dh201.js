@@ -155,7 +155,7 @@ export const LESSONS = [
             'After #29 come the three molars: first, second, third. The third molar is #32, so work back from it: #32, #31, then the first molar.',
           ],
           solution: 'From #25: central 25, lateral 26, canine 27, first premolar 28, second premolar 29, first molar 30, second molar 31, third molar 32. The answer is #30.',
-          after: 'Number 30 is the one hygienists chart the most. It is a big tooth and cavities love it.',
+          after: 'Number 30 is a first molar, one of the teeth most often filled. Its deep grooves hold plaque.',
         },
       },
       {
@@ -392,7 +392,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with the joint. The temporomandibular joint, the TMJ, sits in front of each ear. Rest a fingertip there, open wide, and you will feel it move.' },
-      { say: 'It does two jobs: it rotates like a hinge to open a little, then glides forward to open wide. That is why a very wide yawn can feel like it clicks.' },
+      { say: 'It does two jobs: it rotates like a hinge to open a little, then glides forward to open wide. The glide is also where a joint can click.' },
       {
         say: 'Four pairs of muscles do the chewing. They are called the muscles of mastication.',
         board: {
@@ -406,7 +406,7 @@ export const LESSONS = [
         },
       },
       { say: 'You can feel two. Clench and touch the back corner of your jaw: that bulge is the masseter. Clench again with a hand on your temple: temporalis.' },
-      { say: 'The pterygoids are deep inside, behind the upper molars. A jaw that swings to one side when opening can point to a problem in a lateral pterygoid.' },
+      { say: 'The pterygoids sit deep, behind the upper molars. A jaw that swings to one side when opening can point to a problem in the joint or a muscle.' },
       {
         check: {
           ask: 'A patient clenches their teeth hard. Which muscle bulges at the back corner of the cheek, over the angle of the jaw?',
@@ -423,7 +423,7 @@ export const LESSONS = [
             'Orbicularis oris: rings the lips; closes and purses',
             'Buccinator: the cheek wall; holds food between the teeth',
             'Zygomaticus: lifts the corner of the mouth in a smile',
-            'Weak face on one side after a stroke: check CN VII',
+            'Sudden droop on one side of the face: get medical help at once',
           ],
         },
       },
@@ -467,10 +467,10 @@ export const LESSONS = [
             },
             {
               do: 'Ask him to smile, then purse his lips',
-              ask: 'Both sides rise equally in his smile. What would a droop on one side suggest?',
+              ask: 'Both sides rise equally in his smile. What would a sudden droop on one side suggest?',
               replies: ['A problem with the facial nerve', 'A problem with the trigeminal V3', 'Nothing, faces are asymmetric'],
               right: 0,
-              why: 'The facial nerve (CN VII) moves the muscles of expression. A new droop on one side needs medical attention at once, so tell the dentist.',
+              why: 'The facial nerve (CN VII) moves the muscles of expression. A sudden droop on one side needs medical attention at once, so tell the dentist right away.',
             },
             {
               do: 'Imagine Marcus had a lower jaw injection',
@@ -641,7 +641,7 @@ export const LESSONS = [
         },
       },
       { say: 'Oral cancer most often shows on the side of the tongue or the floor of the mouth. Tobacco, heavy alcohol and HPV raise the risk.' },
-      { say: 'A white patch that wipes off with gauze, leaving a red spot, is usually a yeast infection called candidiasis. A patch that will not wipe off is not.' },
+      { say: 'A white patch that wipes off with gauze, leaving a red spot, is usually yeast, called candidiasis. One that will not wipe off needs a closer look.' },
       {
         lab: {
           title: 'Look, feel and report',
@@ -649,12 +649,12 @@ export const LESSONS = [
           intro: 'Back to the chair. Marcus, open wide. Gloves on, light on. We are going to do what you will do hundreds of times: look and report.',
           steps: [
             {
-              do: 'Look at the front gums of the first patient',
+              do: 'Look at Marcus\'s front gums',
               see: 'Coral pink, firm with a stippled surface, thin scalloped margins, and the papillae filling every gap. No redness, no bleeding. This is healthy gingiva.',
             },
             {
-              do: 'Look at the second patient\'s front gums',
-              ask: 'Red, shiny, puffy, bleeding on touch. No bone loss on the film. What do you report?',
+              do: 'Compare a second patient\'s front gums',
+              ask: 'Linh shows you a second patient: red, shiny, puffy gums that bleed on touch, and no bone loss on the film. What do you report?',
               replies: ['Gingivitis', 'Healthy gingiva', 'Leukoplakia'],
               right: 0,
               why: 'Red, swollen, shiny gums that bleed with no bone loss are gingivitis. Leukoplakia is a white patch, and healthy gum is not swollen or bleeding.',

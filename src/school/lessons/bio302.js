@@ -136,7 +136,7 @@ export const LESSONS = [
       {
         say: 'Now a number. Fitness, w, is the average number of offspring that survive to breed. We compare types: one gets w = 1, the other is scaled to it.',
         board: {
-          title: 'Selection on two types (a clone, or one gene copy each)',
+          title: 'Selection on two types (simple case: one gene copy each)',
           lines: [
             'p = share of type 1, with fitness w₁',
             'q = share of type 2, with fitness w₂',
@@ -218,7 +218,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Selection is the famous force, but it is not the only one. Last time we listed what Hardy-Weinberg assumes. Each assumption that fails is a force.',
+        say: 'Selection is the famous force, but not the only one. Last time we listed what Hardy-Weinberg assumes. Four of those, when they fail, are forces.',
         board: {
           title: 'BIO 302 · Lesson 2: The four forces',
           lines: [
@@ -230,7 +230,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with chance. Flip a coin ten times and you might get seven heads. Flip it a thousand times and you will land very close to five hundred.' },
-      { say: 'Alleles in a population are the same. Each generation is a random sample of the last one. In a small population, a sample can be way off.' },
+      { say: 'Alleles work the same way. Each generation is a random sample of the last one. In a small population, a sample can be way off.' },
       {
         say: 'That chance change in allele frequency is genetic drift. It has no direction and no purpose. The smaller the population, the bigger the swings.',
         board: {
@@ -269,7 +269,7 @@ export const LESSONS = [
             },
             {
               do: 'Repeat for four more generations',
-              see: 'The reds go 6, 8, 9, 10. By generation 5 the bag is all red. Yellow is gone for good, with no selection involved.',
+              see: 'The reds go 8, 9, 10, then 10 again. By generation 4 the bag is all red. Yellow is gone for good, with no selection involved.',
             },
             {
               do: 'Draw from the 100-seed bag the same way',
@@ -455,7 +455,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Harris’s antelope squirrel lives on the south rim of the Grand Canyon. A close cousin, the white-tailed antelope squirrel, lives on the north rim.' },
+      { say: 'Textbooks cite the Grand Canyon. Harris’s antelope squirrel lives on its south side. A close cousin, the white-tailed one, lives on the north rim.' },
       {
         lab: {
           title: 'A river splits a population',
@@ -464,7 +464,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Mark the herd: 20 pegs scattered across the valley',
-              see: 'The pegs move around freely, so a mouse on any part of the valley can mate with any other. This is one population.',
+              see: 'Each peg stands for a mouse that can roam the whole valley, so any one can mate with any other. This is one population.',
             },
             {
               do: 'Turn on the water to cut a deep channel',
@@ -502,7 +502,7 @@ export const LESSONS = [
       },
       { say: 'Species can also form with no barrier in the landscape. That is sympatric speciation, and in plants it can happen in a single generation.' },
       { say: 'A plant can double its chromosome sets: polyploidy. It cannot breed with its parents, so it is a new species at once. Bread wheat has six sets.' },
-      { say: 'In animals it is rarer and debated. The apple maggot fly, which began laying eggs on apples after they arrived in America, is a case biologists study.' },
+      { say: 'In animals it is rarer and debated. The apple maggot fly, which began laying eggs on apples once apples came to America, is a case biologists study.' },
       { say: 'Now deep time. Earth is about 4.5 billion years old. The first life is at least 3.5 billion years old, and for most of its history it was microscopic.' },
       {
         say: 'Here is the outline. Keep these numbers in your notebook. They anchor everything else.',
@@ -517,7 +517,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Birds are living dinosaurs. Whales descend from four-legged land mammals. Homo sapiens is about 300,000 years old: the last second of the day.' },
+      { say: 'Birds are living dinosaurs. Whales descend from four-legged land mammals. Homo sapiens is about 300,000 years old: the last few seconds of a day.' },
       {
         say: 'How do we know those dates? Radioactive atoms decay at a steady rate. The half-life is the time for half of a sample to decay.',
         board: {
@@ -536,7 +536,7 @@ export const LESSONS = [
           title: 'Dating a piece of wood',
           prompt: 'A wooden tool from a dig has 12.5% of its original carbon-14. The half-life is 5,730 years. How old is it, in years?',
           answer: 17190,
-          tolerance: 100,
+          tolerance: 200,
           unit: 'years',
           hints: [
             '12.5% is 1/8. How many halvings take 100% to 12.5%?',

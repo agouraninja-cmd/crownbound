@@ -84,7 +84,7 @@ export const LESSONS = [
         lab: {
           title: 'The cell dish test',
           at: 0,
-          intro: 'Come to the demonstration table. Marisol has dishes of living cells under the microscope. We test materials by putting them next to the cells.',
+          intro: 'Come to the demonstration table. Dishes of living cells sit under the microscope. We test materials by putting them next to the cells.',
           steps: [
             {
               do: 'Look at a healthy dish',
@@ -349,13 +349,13 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why does width matter so much? Flow through a tube goes as the fourth power of the radius. Halve the radius and flow falls to a sixteenth.' },
+      { say: 'Why does width matter so much? In an ideal tube, flow goes as the fourth power of the radius. Halve the radius and flow falls to a sixteenth.' },
       {
         check: {
           ask: 'A tube’s flow depends on radius to the fourth power. A vessel’s radius shrinks to half. At the same pressure, flow becomes…',
           replies: ['Half', 'A quarter', 'An eighth', 'A sixteenth'],
           right: 3,
-          why: '(1/2)⁴ = 1/16. A modest narrowing in width is a huge loss of flow. This is why even a partial blockage matters and why a stent helps so much.',
+          why: '(1/2)⁴ = 1/16. A modest narrowing in width is a huge loss of flow in an ideal tube. Real arteries compensate for a while, but this is why a narrowing matters so much.',
         },
       },
       {
@@ -459,7 +459,7 @@ export const LESSONS = [
           lines: [
             'Mechanical: carbon leaflets in a metal ring. Lasts decades',
             'Needs lifelong blood thinners (warfarin) against clots',
-            'Tissue (cow or pig): no long-term blood thinner needed',
+            'Tissue (cow or pig): usually no long-term blood thinner',
             'Tissue valves wear out in about 10 to 15 years',
           ],
         },
@@ -469,7 +469,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why does a mechanical heart valve need blood thinners but a tissue valve usually does not?',
           look: ['clot', 'blood', 'surface', 'carbon', 'tissue', 'thinner'],
-          model: 'Blood clots on foreign surfaces and in turbulence. A hard mechanical valve triggers clotting, so the patient takes blood thinners for life. Tissue valves are smoother and more natural for blood, so they usually need none long term, but they wear out sooner.',
+          model: 'Blood clots on foreign surfaces and in turbulence. A hard mechanical valve triggers clotting, so the patient takes blood thinners for life. Tissue valves let blood flow through more like a natural valve, with less clotting, so they usually need none long term, but they wear out sooner.',
         },
       },
       { pause: PAUSE },
@@ -544,7 +544,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Metal-on-metal hips wear slowly but shed metal ions and tiny debris. Some designs hurt tissue, and large-head ones were recalled around 2010.' },
+      { say: 'Metal-on-metal hips wear slowly but shed metal ions and tiny debris. Some designs hurt tissue, and a popular large-head design was recalled in 2010.' },
       {
         check: {
           ask: 'Which choice is the best way to cut the wear of a polyethylene hip cup?',
@@ -583,7 +583,7 @@ export const LESSONS = [
         lab: {
           title: 'Coupons in warm salt water',
           at: 0,
-          intro: 'Come to the demonstration table. Marisol keeps small metal coupons in jars of warm saline, set up at body temperature, with a week-by-week log.',
+          intro: 'Come to the demonstration table. Small metal coupons sit in jars of warm saline, kept at body temperature, with a week-by-week log beside them.',
           steps: [
             {
               do: 'Check the plain steel nail after one week',

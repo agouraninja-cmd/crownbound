@@ -134,7 +134,7 @@ export const LESSONS = [
             },
             {
               do: 'Dev feels lightheaded',
-              ask: 'Dev says he is dizzy and his systolic pressure has fallen with increasing speed. What do you do?',
+              ask: 'Dev says he is dizzy, and his systolic pressure has fallen as the speed went up. What do you do?',
               replies: [
                 'Stop the test and bring him down safely, and tell the doctor',
                 'Go one more stage, since it is nearly done',
@@ -322,7 +322,7 @@ export const LESSONS = [
             },
             {
               do: 'Look at the night after',
-              see: 'Late that night the trace slides down again, even with no dose. Exercise keeps muscles soaking up sugar for many hours, so lows can come late.',
+              see: 'Late that night the trace slides down again, even with no extra insulin. Exercise keeps muscles soaking up sugar for many hours, so lows can come late.',
             },
           ],
           record: 'In your own words: why can a low blood sugar happen hours after a workout is over?',
@@ -511,7 +511,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A teenage swimmer with asthma will race in cool, dusty air outdoors tomorrow. What is the most useful advice?',
+          ask: 'A teenage runner with asthma will race outdoors tomorrow in cool, dry air. What is the most useful advice?',
           replies: [
             'Follow the doctor’s plan for the inhaler, warm up well, and keep the inhaler close',
             'Skip the warm-up so as not to tire the lungs',
@@ -524,7 +524,7 @@ export const LESSONS = [
       },
       { say: 'Pulmonary rehab is a structured program, often two or three sessions a week for six to twelve weeks: exercise, education, and breathing skills.' },
       { say: 'It does not repair the lungs. It builds stronger limbs, calmer breathing and confidence, so the same task leaves a patient less breathless.' },
-      { say: 'Breathlessness is rated on a scale from 0 to 10. Moderate to somewhat severe, a 3 or 4, is a common target in rehab.' },
+      { say: 'Keep a record of each session: how far, how breathless, and the lowest oxygen reading. That record is how the team adjusts the plan.' },
       {
         check: {
           ask: 'A COPD patient’s oxygen saturation falls to 85% during a walk and she is very short of breath. What do you do?',
@@ -852,10 +852,10 @@ export const EXAM = [
     replies: [
       'Walk slowly for ten minutes',
       'Walk indoors in a warm room',
-      'Skip the walk and have her call the oncology team right away',
       'Do strength work instead',
+      'Skip the walk and have her call the oncology team right away',
     ],
-    right: 2,
+    right: 3,
     why: 'A fever of 100.4 °F or higher during chemotherapy can mean a serious infection, so it is a same-day call to the care team. No exercise until she has been seen.',
   },
 ];

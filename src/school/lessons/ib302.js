@@ -59,7 +59,7 @@ export const LESSONS = [
           why: 'The first currency is the base, so one dollar buys 150 yen. A yen is about 1/150 of a dollar, less than a cent.',
         },
       },
-      { say: 'Dealers quote two prices. They buy the base at the bid and sell at the higher ask. The gap is the spread, their pay. A pip is 0.0001.' },
+      { say: 'Dealers quote two prices. They buy the base at the bid and sell at the higher ask. The gap is the spread, their pay. A pip is 0.0001 for most pairs.' },
       { say: 'Currency is the biggest market on earth, trillions of dollars a day, and the dollar sits on one side of most trades. That is why the cross rate works.' },
       {
         say: 'Often you need a rate nobody quotes directly. Build it from two others through the dollar. That is a cross rate.',
@@ -373,7 +373,7 @@ export const LESSONS = [
           title: 'The one-year forward rate',
           prompt: 'EUR/USD spot is 1.10. One-year interest rates are 5% in dollars and 3% in euros. Using Forward = Spot × (1.05 ÷ 1.03), what is the one-year forward rate?',
           answer: 1.1214,
-          tolerance: 0.001,
+          tolerance: 0.002,
           hints: [
             'Divide 1.05 by 1.03 first. It is about 1.0194.',
             'Multiply 1.10 by 1.0194.',
@@ -409,7 +409,7 @@ export const LESSONS = [
     recap: [
       'Transaction exposure is a known payment in a foreign currency. Translation and economic exposure are the other two kinds.',
       'A forward fixes the rate for a future date. It removes the bad outcome and the good one.',
-      'Forward = spot × (1 + domestic rate) ÷ (1 + foreign rate). It reflects interest rates, not a forecast.',
+      'For EUR/USD, forward = spot × (1 + dollar rate) ÷ (1 + euro rate). It reflects interest rates, not a forecast.',
       'Options keep the upside for a premium. Natural hedges, like matching income and costs, are cheap. Hedging has costs, and so does leaving risk open.',
     ],
     words: [
@@ -523,7 +523,7 @@ export const LESSONS = [
               right: 1,
               why: 'The shipment date is after the credit’s deadline, so the papers do not match. The bank is bound to its terms, not to the seller’s good intentions.',
             },
-            { do: 'Fix the shipping date and present again', see: 'The papers now match. The bank pays $80,000 to the seller’s bank within days, and the buyer’s bank then collects from the buyer. Winston stamps it paid.' },
+            { do: 'Ask the buyer to extend the deadline, then present again', see: 'The buyer agrees and its bank amends the credit to July 5. The papers now match. The bank pays $80,000 within days, then collects from the buyer. Winston stamps it paid.' },
             {
               do: 'Check whose promise stands behind the payment',
               ask: 'After the credit is issued, whose promise protects the seller?',
@@ -646,7 +646,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson. A firm can hedge a currency. It cannot hedge a government that changes the rules. Today: how to weigh that risk and invest abroad anyway.',
+        say: 'Last lesson. A firm can hedge a currency, but a government that changes the rules is far harder to hedge. Today: how to weigh that risk.',
         board: {
           title: 'Political Risk and International Investment',
           lines: [

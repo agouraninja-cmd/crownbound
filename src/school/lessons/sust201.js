@@ -370,10 +370,10 @@ export const LESSONS = [
           intro: 'Come to the mist bed. Finn set up two jars three weeks ago, and he keeps a worm bin under the bench. Let us see who has been busy.',
           steps: [
             { do: 'Look at jar A, with the dry leaves', see: 'The leaves look just as they did on day one: crisp, whole and unchanged. Without water, the microbes sit idle.' },
-            { do: 'Look at jar B: same leaves, kept damp and a little warm', see: 'The leaves are dark, matted and breaking up. White threads run through them: fungal hyphae. It smells earthy and the glass is slightly warm.' },
+            { do: 'Look at jar B: same leaves, kept damp and a little warm', see: 'The leaves are dark, matted and breaking up. White threads run through them: fungal hyphae. It smells earthy and the glass is fogged with moisture.' },
             { do: 'Compare the two jars', ask: 'Same leaves, same time. Why did only jar B change?', replies: ['Decomposers need moisture and warmth to work', 'Jar B had better leaves', 'Fungi only grow in glass'], right: 0, why: 'Decomposers are alive. Moisture, warmth and air let them work; dry leaves stay as they are for years.' },
             { do: 'Open Finn\'s worm bin and look under the scraps', see: 'Red wigglers, a small worm species, thrive in rotting food and bedding. They do not live in ordinary field soil. A field has its own kinds, like nightcrawlers that pull residue down into deep tunnels.' },
-            { do: 'Think about the leaves that went missing', ask: 'Where did most of the missing mass from jar B go?', replies: ['Into the air as carbon dioxide the microbes breathed out', 'It evaporated as water', 'It turned to sand at the bottom'], right: 0, why: 'Decomposers breathe just as we do. Most of the leaf carbon returns to the air as CO₂. Some stays in their bodies and in the dark, stable humus.' },
+            { do: 'Think about the leaves that went missing', ask: 'Where did most of the leaves\' missing dry mass go?', replies: ['Into the air as carbon dioxide the microbes breathed out', 'It evaporated as water', 'It turned to sand at the bottom'], right: 0, why: 'Decomposers breathe just as we do. Most of the leaf carbon returns to the air as CO₂. Some stays in their bodies and in the dark, stable humus.' },
           ],
           record: 'In your own words: what conditions help the microbes in soil and compost, and what stops them?',
           after: 'This is what a field does all the time, under a surface you rarely look at. Feed the workers and they feed the crop.',

@@ -15,7 +15,7 @@ export const LESSONS = [
     minutes: 13,
     goals: [
       'Explain what a watershed is and how rain on a field reaches a stream',
-      'Name what runoff carries and what each pollutant does downstream',
+      'Name what runoff carries and how extra nutrients harm water downstream',
       'Work out how much water a rainstorm sends off a field',
     ],
     steps: [
@@ -162,7 +162,7 @@ export const LESSONS = [
             'That is 543,080 gallons. Now take 30% of it.',
           ],
           solution: 'Rain that fell: 20 × 27,154 = 543,080 gallons. Share that runs off: 0.30 × 543,080 = 162,924 gallons.',
-          after: 'More than 160,000 gallons from one storm on one field. Cover crops and residue cut that share, which is why they come up next.',
+          after: 'More than 160,000 gallons from one storm on one field. Practices that cut that share are the subject of the next lesson.',
         },
       },
       { pause: PAUSE },
@@ -451,7 +451,7 @@ export const LESSONS = [
           lines: [
             '500 kg CH4 × 28 = 14,000 kg CO2e',
             '14,000 kg = 14 metric tons',
-            'The same as burning a lot of fuel, from one pond',
+            'A lot of warming from one lagoon',
           ],
         },
       },
@@ -730,8 +730,8 @@ export const EXAM = [
   },
   {
     ask: 'A grass filter strip is put at the edge of a field where runoff already pours in a concentrated stream from a gully. What happens?',
-    replies: ['It stops all the flow', 'The water rushes through; a grassed waterway is needed first', 'It makes the gully worse by trapping soil', 'Nothing; filter strips only work on flat ground'],
-    right: 1,
+    replies: ['It stops all the flow', 'It makes the gully worse by trapping soil', 'Nothing; filter strips only work on flat ground', 'The water rushes through; a grassed waterway is needed first'],
+    right: 3,
     why: 'Buffers work on spread-out flow. Concentrated water needs a shaped, grassed channel to carry it safely.',
   },
   {
@@ -766,8 +766,8 @@ export const EXAM = [
   },
   {
     ask: 'In what order does a good conservation planner work?',
-    replies: ['Practices, then the map, then goals', 'The farmer’s goals, then an inventory of the land, then concerns and practices, then checks', 'Cost-share, then goals, then the soil survey', 'Soil survey, then practices, then the farmer’s goals'],
-    right: 1,
+    replies: ['Practices, then the map, then goals', 'Cost-share, then goals, then the soil survey', 'Soil survey, then practices, then the farmer’s goals', 'The farmer’s goals, then an inventory of the land, then concerns and practices, then checks'],
+    right: 3,
     why: 'Goals first, then facts about the land, then the problems and the practices that fit, then a check afterward. Plans that start with practices often do not fit the farmer.',
   },
 ];

@@ -121,10 +121,10 @@ export const LESSONS = [
       { say: 'That is a calculated load. The real method has more steps, and states adopt different code editions. The inspector has the final say.' },
       {
         check: {
-          ask: 'A calculated load is 36,000 VA on a 240-volt service. What current is that, and which standard service size would you choose?',
-          replies: ['About 150 A, so a 200 A service', 'About 150 A, so a 100 A service', 'About 8,640,000 A, so no service will do', 'About 36 A, so a 60 A service'],
+          ask: 'A calculated load is 36,000 VA on a 240-volt service. What current is that, and what is the smallest standard service size that carries it?',
+          replies: ['About 150 A, so a 150 A service', 'About 150 A, so a 100 A service', 'About 8,640,000 A, so no service will do', 'About 36 A, so a 60 A service'],
           right: 0,
-          why: 'I = VA ÷ V = 36,000 ÷ 240 = 150 A. A 150 A service would have no spare room, so a 200 A service is the usual choice.',
+          why: 'I = VA ÷ V = 36,000 ÷ 240 = 150 A. A 150 A service just carries it, with no spare room, so designers often step up to 200 A.',
         },
       },
       {
@@ -199,13 +199,13 @@ export const LESSONS = [
             '14 AWG → 15 A breaker (lights, bedrooms)',
             '12 AWG → 20 A breaker (kitchen, outlets)',
             '10 AWG → 30 A breaker (dryer, water heater)',
-            '8 AWG → 40 A breaker (range, small subpanel)',
+            '8 AWG → 40 A breaker (cooktop, large heater, EV charger)',
             'From NEC Table 310.16, the 60°C column for house cable',
           ],
         },
       },
       { say: 'The breaker is the fuse for the wire. It trips before the wire gets dangerously hot. A 15-amp breaker on 14-gauge wire is a matched pair.' },
-      { say: 'Put a 30-amp breaker on 14-gauge wire and the pair is broken. The wire can carry 25 amps and overheat long before that breaker trips.' },
+      { say: 'Put a 30-amp breaker on 14-gauge wire and the pair is broken. 25 amps can flow through that wire, and it overheats long before the breaker trips.' },
       {
         check: {
           ask: 'An electrician finds a 20-amp breaker feeding a circuit wired with 14-gauge cable. What is the problem?',
@@ -293,10 +293,10 @@ export const LESSONS = [
             'R = 240 × 2.0 ÷ 1,000 = 0.48 Ω. Then V = I × R.',
           ],
           solution: 'Wire length = 2 × 120 = 240 ft. R = 240 ft × 2.0 Ω per 1,000 ft = 0.48 Ω. V = 16 A × 0.48 Ω = 7.68 V, which is 6.4% of 120 V. Too much: use a thicker wire.',
-          after: 'Going up to 10 AWG would roughly cut it to 4.8 V. Long runs often go up one size, or two.',
+          after: 'Going up to 10 AWG would cut it to about 4.6 V. Long runs often go up one size, or two.',
         },
       },
-      { say: 'Last, two safety devices. A GFCI trips in a few thousandths of a second when current leaks to ground, as through a person. It is required near water.' },
+      { say: 'Last, one more safety device. A GFCI trips in about a fortieth of a second if current leaks to ground, as through a person. It is required near water.' },
       {
         explain: {
           ask: 'In your own words: why does the code pair a wire size with a breaker size, and what does a breaker really protect?',
@@ -319,7 +319,7 @@ export const LESSONS = [
       { term: 'ampacity', means: 'the most current a wire can carry without overheating' },
       { term: 'continuous load', means: 'a load that runs for three hours or more' },
       { term: 'voltage drop', means: 'the voltage lost along a wire because of its resistance' },
-      { term: 'GFCI', means: 'ground-fault circuit interrupter: a device that cuts power in a few thousandths of a second if current leaks to ground' },
+      { term: 'GFCI', means: 'ground-fault circuit interrupter: a device that cuts power in about a fortieth of a second if current leaks to ground' },
     ],
     homework: {
       deed: 'Check your outlets and breakers for matching sizes',
@@ -372,7 +372,8 @@ export const LESSONS = [
           why: 'Efficacy is lumens ÷ watts. 800 ÷ 10 = 80 lm/W and 1,200 ÷ 20 = 60 lm/W. More total light is not the same as better efficiency.',
         },
       },
-      { say: 'A footcandle is the light of one candle on a surface one foot away. Lux is the metric version, per square meter, so it is a smaller number.' },
+      { say: 'A footcandle is the light of one candle on a surface one foot away. Lux is the metric version, so its numbers run about ten times bigger.' },
+      { say: 'Color has two numbers. Color temperature: 2700 K looks warm, like candlelight; 5000 K cool, like daylight. CRI, up to 100, says how true colors look.' },
       { say: 'How much light does a task need? A hallway needs only a little. Reading and desk work need several times more. Detailed work needs more still.' },
       { say: 'Good lighting is also layered: general light for the room, task light where you work, and accent light for walls and art.' },
       {
@@ -406,7 +407,7 @@ export const LESSONS = [
             },
             {
               do: 'Change the lamp to warm, then cool white',
-              see: 'The warm lamp (2700 K) glows yellowish, like candlelight. The cool one (5000 K) is bluer, like daylight. The meter reads the same: color is not brightness.',
+              see: 'The warm lamp (2700 K) glows yellowish, like candlelight. The cool one (5000 K) is bluer, like daylight. Both put out the same lumens, so the meter reads the same: color is not brightness.',
             },
             {
               do: 'Put a red apple under two lamps',
@@ -416,7 +417,7 @@ export const LESSONS = [
               why: 'CRI scores how naturally a lamp shows colors, up to 100. The brownish apple tells you the first lamp scores poorly. Offices commonly use CRI 80 or more.',
             },
           ],
-          record: 'In your own words: why does a lamp warm to the eye not look brighter on the meter?',
+          record: 'In your own words: why did the warm lamp and the cool lamp read the same on the meter, and what did the apple show about CRI?',
           after: 'Color temperature and rendering are the two numbers on every good lamp box. Brightness is the third.',
         },
       },
@@ -472,6 +473,7 @@ export const LESSONS = [
       { term: 'footcandle', means: 'one lumen per square foot landing on a surface' },
       { term: 'lux', means: 'one lumen per square meter; 10.76 lux equal one footcandle' },
       { term: 'efficacy', means: 'lumens produced per watt of power, in lm/W' },
+      { term: 'color temperature', means: 'how warm or cool a lamp’s white light looks, in kelvins: 2700 K warm, 5000 K cool' },
       { term: 'CRI', means: 'color rendering index: how naturally a lamp shows colors, up to 100' },
       { term: 'CU', means: 'coefficient of utilization: the share of a fixture’s lumens that reach the work plane' },
       { term: 'LLF', means: 'light loss factor: the allowance for lamp aging and dirt' },
@@ -538,7 +540,7 @@ export const LESSONS = [
             },
             {
               do: 'Step out of the occupancy sensor’s view',
-              see: 'The lights stay on at first, as the sensor waits out its delay. In a building that delay is often ten to thirty minutes. Then the panel clicks off.',
+              see: 'The lights stay on at first, as the sensor waits out its delay. In a building that delay is often five to thirty minutes. Then the panel clicks off.',
             },
             {
               do: 'Pull the main breaker',
@@ -572,7 +574,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A hospital’s exit signs and fire alarms must be back on very fast after a power failure. Which class of system covers them?',
+          ask: 'An office tower’s exit signs and fire alarms must be back on very fast after a power failure. Which class of system covers them?',
           replies: ['Optional standby, since it is up to the owner', 'Legally required standby, within a minute', 'Emergency, within 10 seconds', 'A UPS for each outlet'],
           right: 2,
           why: 'Exit lights and alarms are life-safety loads on the emergency system, which must be back within 10 seconds. Optional standby carries only what the owner chooses.',
@@ -656,7 +658,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate your home’s solar output with a free tool',
-      how: 'Open the free PVWatts calculator from the National Renewable Energy Laboratory (NREL). Enter your address, keep its default settings and a 5 kW system, and note the yearly kWh. Divide by 365 for a daily number. Compare it to the kWh on your last power bill divided by the days in the bill.',
+      how: 'Open PVWatts, the free solar calculator from the U.S. national renewable energy laboratory (long known as NREL). Enter your address, keep its default settings and a 5 kW system, and note the yearly kWh. Divide by 365 for a daily number. Compare it to the kWh on your last power bill divided by the days in the bill.',
       link: 'https://pvwatts.nrel.gov/',
     },
   },
@@ -664,10 +666,10 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A U.S. house has a 120/240-volt service. A dryer is wired between the two hot bus bars. What voltage does it get?',
-    replies: ['0 volts', '120 volts', '240 volts', '480 volts'],
-    right: 2,
-    why: 'The two hot legs are on opposite halves of the transformer winding, so between them the voltage is 240 V. Either one to neutral gives 120 V.',
+    ask: 'By code in the U.S., how long must emergency egress lighting keep running on its battery after the power fails?',
+    replies: ['10 minutes', '90 minutes', '8 hours', '10 seconds'],
+    right: 1,
+    why: 'Egress lighting must run for 90 minutes, enough time for everyone to walk out. The 10 seconds is how fast the emergency power system must come back, a different rule.',
   },
   {
     ask: 'In a house, where should the neutral and ground wires be joined together?',

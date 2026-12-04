@@ -42,7 +42,7 @@ export const LESSONS = [
             'Ozone (O₃): ground-level smog',
             'Carbon monoxide (CO): incomplete burning',
             'Sulfur dioxide (SO₂): burning coal and oil',
-            'Nitrogen dioxide (NO₂) and lead (Pb)',
+            'NO₂: vehicles, boilers · Lead: smelters, piston-plane fuel',
           ],
         },
       },
@@ -251,7 +251,7 @@ export const LESSONS = [
             '0.45 t/h of sulfur makes 0.90 t/h of SO₂ = 900,000 g/h. Divide by 3,600 s.',
           ],
           solution: 'Sulfur: 30 × 0.015 = 0.45 t/h. SO₂ = 2 × 0.45 = 0.90 t/h = 900,000 g/h. 900,000 ÷ 3,600 = 250 g/s.',
-          after: 'That 250 g/s is the Q we will feed into the plume formula.',
+          after: 'That 250 g/s is a big source. Next we see how a plume thins it out before it reaches the ground.',
         },
       },
       {
@@ -338,7 +338,7 @@ export const LESSONS = [
             'Q ÷ (π u σy σz) = 20 ÷ 15,708 = 0.001273 g/m³. The exp term is exp(−625 ÷ 1,250) = exp(−0.5) = 0.6065.',
           ],
           solution: 'π × 4 × 50 × 25 = 15,708. 20 ÷ 15,708 = 0.001273 g/m³. exp(−25² ÷ (2 × 25²)) = exp(−0.5) = 0.6065. C = 0.001273 × 0.6065 = 0.000772 g/m³ = 772 µg/m³.',
-          after: 'Compare 772 µg/m³ with the SO₂ standard of 196 µg/m³ you converted. A source this size would need controls.',
+          after: 'If this were SO₂, 772 µg/m³ would be about four times the 196 µg/m³ one-hour standard you converted. That source would need controls.',
         },
       },
       {
@@ -431,7 +431,7 @@ export const LESSONS = [
           lines: [
             'Cloth area = gas flow ÷ air-to-cloth ratio',
             'Q in acfm (actual cubic feet per minute)',
-            'A/C in ft/min; pulse-jet bags are often 2–6',
+            'A/C in ft/min; pulse-jet bags often run 2–8, by dust type',
             'Example: 30,000 acfm ÷ 5 ft/min = 6,000 ft²',
           ],
         },
@@ -684,10 +684,10 @@ export const LESSONS = [
             },
             {
               do: 'Decide what the result means',
-              ask: 'EPA’s action level for homes is 4 pCi/L. The basement reads 5.2. What does EPA recommend?',
+              ask: 'EPA’s action level for homes is 4 pCi/L. A second test confirms the basement at 5.2. What does EPA recommend?',
               replies: ['Fix the home to lower radon', 'Nothing, it’s natural', 'Move out immediately'],
               right: 0,
-              why: 'EPA recommends fixing a home at or above 4 pCi/L and says to consider it between 2 and 4. Radon is natural, but a known risk that is cheap to reduce.',
+              why: 'EPA recommends fixing a home at or above 4 pCi/L (after a follow-up test confirms it) and says to consider it between 2 and 4. Radon is natural, but a known risk that is cheap to reduce.',
             },
             {
               do: 'Study the mitigation drawing',
@@ -846,7 +846,7 @@ export const EXAM = [
     why: '0.05 × 3,600 = 180 m³/h. 180 ÷ 90 = 2.0 ACH. Forgetting to convert seconds to hours gives a tiny number.',
   },
   {
-    ask: 'A home radon test reads 6.5 pCi/L. What is the most reasonable next step?',
+    ask: 'A follow-up test confirms a home’s radon level at 6.5 pCi/L. What is the most reasonable next step?',
     replies: ['Ignore it, radon is natural', 'Install a sub-slab system with a fan to lower it', 'Seal the windows shut', 'Burn candles to purify the air'],
     right: 1,
     why: 'EPA recommends fixing at 4 pCi/L or above. A pipe and fan that draws soil gas from under the slab to above the roof is the standard fix.',

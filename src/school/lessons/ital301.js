@@ -199,8 +199,8 @@ export const LESSONS = [
           after: 'You just read a real menu and ordered from it. Italian menus have very few surprises now.',
         },
       },
-      { translate: { ask: 'Write in Italian: No smoking.', accept: ['vietato fumare'], hint: 'vietato + the infinitive of “to smoke”' } },
-      { translate: { ask: 'Write in Italian: Closed on Mondays.', accept: ['chiuso il lunedì', 'chiuso il lunedi', 'chiuso lunedì', 'chiuso di lunedì'], hint: 'chiuso + il + the day' } },
+      { translate: { ask: 'Write in Italian: No smoking.', accept: ['vietato fumare', 'vietato il fumo', 'divieto di fumo', 'non fumare'], hint: 'vietato + the infinitive of “to smoke”' } },
+      { translate: { ask: 'Write in Italian: Closed on Mondays.', accept: ['chiuso il lunedì', 'chiuso il lunedi', 'chiuso lunedì', 'chiuso di lunedì', 'chiuso tutti i lunedì', 'chiuso ogni lunedì'], hint: 'chiuso + il + the day' } },
       { speak: { text: 'Il conto, per favore.', say: 'eel KOHN-toh pehr fah-VOH-reh', means: 'The bill, please.' } },
       { speak: { text: 'Per secondo, la cotoletta alla milanese.', say: 'pehr seh-KOHN-doh lah koh-toh-LEHT-tah AHL-lah mee-lah-NEH-zeh', means: 'For my main course, the Milan-style cutlet.' } },
       {
@@ -290,7 +290,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A headline is written in shorthand. It drops small words, and it bends the tenses. Learn four rules and you can read almost any of them.',
+        say: 'A headline is written in shorthand. It drops small words, and it bends the tenses. Learn five rules and you can read almost any of them.',
         board: {
           title: 'Headline shorthand',
           lines: [
@@ -298,11 +298,11 @@ export const LESSONS = [
             'A lone participle says it was done: Approvata la nuova legge.',
             'A colon splits topic from news: Sciopero: treni fermi',
             'Short words rule: stop, via libera (green light), boom',
-            'Few articles: Chiude il museo per lavori.',
+            'Few small words: Treni fermi, caos in stazione.',
           ],
         },
       },
-      { say: 'Italian headlines love English words like stop and boom. Those are cognates in reverse: Italian borrowed them, and you already know them.' },
+      { say: 'Italian headlines love English words like stop and boom. Those are loanwords: Italian borrowed them, and you already know them.' },
       { phrase: { text: 'Il governo approva la legge.', say: 'eel goh-VEHR-noh ahp-PROH-vah lah LEHJ-jeh', means: 'The government passes the law.' } },
       { phrase: { text: 'Sciopero dei treni: ritardi in tutta Italia.', say: 'SHOH-peh-roh day TREH-nee: ree-TAHR-dee een TOOT-tah ee-TAH-lyah', means: 'Train strike: delays across Italy.' } },
       {
@@ -414,7 +414,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Italian: the newsstand', accept: ['l’edicola', 'l\'edicola', 'ledicola', 'edicola', 'un’edicola', 'un\'edicola'], hint: 'e-di-co-la, with l’ in front' } },
-      { translate: { ask: 'Write in Italian: my relatives (not parents!)', accept: ['i miei parenti', 'miei parenti', 'parenti'], hint: 'not genitori: the false friend' } },
+      { translate: { ask: 'Write in Italian: my relatives (not parents!)', accept: ['i miei parenti', 'miei parenti', 'i parenti', 'parenti'], hint: 'not genitori: the false friend' } },
       { speak: { text: 'Gli esteri e lo sport sono le mie sezioni preferite.', say: 'lyee EH-steh-ree eh loh SPOHRT SOH-noh leh MEE-eh seh-TSYOH-nee preh-feh-REE-teh', means: 'Foreign news and sport are my favorite sections.' } },
       { speak: { text: 'Attualmente il servizio è regolare.', say: 'aht-too-ahl-MEHN-teh eel sehr-VEE-tsyoh EH reh-goh-LAH-reh', means: 'At the moment the service is normal.' } },
       {
@@ -501,7 +501,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ti voglio bene is love for friends and family. For a romantic partner Italians say ti amo. Mixing them up can surprise someone.' },
+      { say: 'Ti voglio bene is warm affection, for friends and family. Ti amo is romantic love and much stronger, so do not say it lightly.' },
       { phrase: { text: 'Ci vediamo stasera, ok?', say: 'chee veh-DYAH-moh stah-SEH-rah, OH-kay', means: 'See you tonight, OK?' } },
       {
         say: 'Here are the phrases you meet in nearly every chat. Most use verbs you already know, in the present.',
@@ -538,7 +538,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Affittasi means “is rented,” vendesi “is sold,” cercasi “is sought.” It is the same si you know from se ne parla, a tiny passive. No “you,” no “I.”' },
+      { say: 'Affittasi means “is rented,” vendesi “is sold,” cercasi “is sought.” It is the passive si, as in si parla italiano, “Italian is spoken.”' },
       { phrase: { text: 'Affittasi camera arredata, 400 euro al mese.', say: 'ahf-FEET-tah-zee KAH-meh-rah ahr-reh-DAH-tah, kwaht-troh-CHEHN-toh EH-oo-roh ahl MEH-zeh', means: 'Furnished room for rent, 400 euros a month.' } },
       {
         check: {
@@ -572,7 +572,7 @@ export const LESSONS = [
           at: 0,
           intro: 'Come to the demonstration table. This email came from a language school. Read it line by line, and then you will write the reply.',
           steps: [
-            { do: 'Read the subject and greeting', see: 'It says: “Oggetto: Iscrizione al corso di italiano. Gentile signor Neri, la ringrazio per la Sua richiesta.” The sender thanks Mr. Neri for his request.' },
+            { do: 'Read the subject and greeting', see: 'It says: “Oggetto: Iscrizione al corso di italiano. Gentile signor Neri, La ringrazio per la Sua richiesta.” Signed Chiara Bellini, secretary.' },
             {
               do: 'Read the schedule',
               ask: '“Le lezioni sono il lunedì e il mercoledì dalle 18 alle 20.” When are the lessons?',
@@ -614,11 +614,11 @@ export const LESSONS = [
           starter: 'Gentile dottoressa Bellini,\n\n',
           tests: [
             { name: 'Between 25 and 90 words', words: [25, 90] },
-            { name: 'Opens with Gentile', uses: '^\\s*Gentile' },
-            { name: 'Thanks her (ringrazio)', uses: 'ringrazio' },
-            { name: 'Mentions the form (modulo)', uses: 'modulo' },
-            { name: 'Gives the day: venerdì', uses: 'venerd[ìi]' },
-            { name: 'Closes with Cordiali saluti or Distinti saluti', uses: '(Cordiali|Distinti) saluti' },
+            { name: 'Opens with Gentile', uses: '^\\s*Gentile', flags: 'i' },
+            { name: 'Thanks her (ringrazio or grazie)', uses: 'ringrazi|grazie', flags: 'i' },
+            { name: 'Mentions the form (modulo)', uses: 'modulo', flags: 'i' },
+            { name: 'Gives the day: venerdì', uses: 'venerd[ìi]', flags: 'i' },
+            { name: 'Closes with Cordiali saluti or Distinti saluti', uses: '(Cordiali|Distinti) saluti', flags: 'i' },
             { name: 'At least three sentences', sentences: [3, 8] },
           ],
           hints: [
@@ -631,9 +631,9 @@ export const LESSONS = [
           after: 'Gentile, ringrazio, the day, the closing. That is a real formal email, and you can reuse the frame forever.',
         },
       },
-      { translate: { ask: 'Write in Italian: Dear Mrs. Verdi (the email opening)', accept: ['gentile signora verdi'], hint: 'Gentile + signora + the surname' } },
-      { translate: { ask: 'Write in Italian: Best regards (the formal closing)', accept: ['cordiali saluti', 'distinti saluti'], hint: 'two words: cordiali …' } },
-      { speak: { text: 'Gentile signora Verdi, la ringrazio per la Sua email.', say: 'jehn-TEE-leh seen-YOH-rah VEHR-dee, lah reen-GRAHT-syoh pehr lah SOO-ah EE-mayl', means: 'Dear Mrs. Verdi, thank you for your email.' } },
+      { translate: { ask: 'Write in Italian: Dear Mrs. Verdi (the email opening)', accept: ['gentile signora verdi', 'gentilissima signora verdi', 'egregia signora verdi', 'gentile sig.ra verdi'], hint: 'Gentile + signora + the surname' } },
+      { translate: { ask: 'Write in Italian: Best regards (the formal closing)', accept: ['cordiali saluti', 'distinti saluti', 'cordialmente'], hint: 'two words: cordiali …' } },
+      { speak: { text: 'Gentile signora Verdi, La ringrazio per la Sua email.', say: 'jehn-TEE-leh seen-YOH-rah VEHR-dee, lah reen-GRAHT-syoh pehr lah SOO-ah EE-mayl', means: 'Dear Mrs. Verdi, thank you for your email.' } },
       { speak: { text: 'Cordiali saluti.', say: 'kohr-DYAH-lee sah-LOO-tee', means: 'Best regards.' } },
       {
         listen: {
@@ -711,7 +711,7 @@ export const LESSONS = [
           title: 'Where you meet the passato remoto',
           lines: [
             'Novels, fairy tales and history books',
-            'Spoken: mostly the South and Tuscany',
+            'Spoken: more in the South and Tuscany',
             'In the North, people say the passato prossimo',
             'You will read it a lot. You will say it little.',
             'Everybody understands ho mangiato',
@@ -727,12 +727,12 @@ export const LESSONS = [
             '         parlammo · parlaste · parlarono',
             'dormire → dormii · dormisti · dormì',
             '         dormimmo · dormiste · dormirono',
-            '-ere: credei · credesti · credé (also credette)',
+            '-ere: credei · credesti · credé · crederono (or credettero)',
           ],
         },
       },
       { phrase: { text: 'Il re parlò, e tutti ascoltarono.', say: 'eel REH pahr-LOH, eh TOOT-tee ahs-kohl-TAH-roh-noh', means: 'The king spoke, and everyone listened.' } },
-      { say: 'Two cues are enough for reading. An accented -ò or -ì at the end means he or she did it. A -rono ending means they did it. Look for them first.' },
+      { say: 'Two cues are enough. An accented -ò or -ì at the end means he or she did it. -rono, or -ero in the irregulars, means they did it. Look for them first.' },
       { say: 'Beware: parlò is he spoke, and parlerò is I will speak. They look close, so read the whole word and the context.' },
       {
         check: {
@@ -743,7 +743,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The common verbs are irregular, but only in three persons: io, lui or lei, and loro. Tu, noi and voi are regular. Learn the lui and loro forms.',
+        say: 'Common verbs are irregular mostly in io, lui or lei, and loro. Tu, noi and voi are regular (except essere: fosti, fummo, foste). Learn lui and loro.',
         board: {
           title: 'Irregulars: lui/lei and loro',
           lines: [
@@ -767,7 +767,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Same logic as ITAL 201. Events, one after another, take the remoto. The scene around them stays in the imperfetto. Only the prossimo changed.',
+        say: 'Same logic as ITAL 201. Events, one after another, take the remoto. The scene stays in the imperfetto. Only the prossimo becomes the remoto.',
         board: {
           title: 'A story uses two tenses',
           lines: [
@@ -794,7 +794,7 @@ export const LESSONS = [
               right: 0,
               why: 'Morì and lasciò end in accented -ì and -ò: the passato remoto, from morire and lasciare. The miller died, then he left a cat.',
             },
-            { do: 'Read what the cat says', see: '“Il ragazzo era triste, ma il gatto gli disse: «Non preoccuparti. Dammi un paio di stivali e vedrai.»” Era is the mood; disse, from dire, is the event. Stivali are boots.' },
+            { do: 'Read what the cat says', see: '“Il ragazzo era triste, ma il gatto gli disse: «Non preoccuparti. Dammi un paio di stivali e vedrai.»” Era describes the mood; disse, from dire, is the event. Stivali are boots.' },
             {
               do: 'Find the infinitive',
               ask: 'In “il gatto partì verso il castello,” what is the infinitive of partì?',
@@ -917,7 +917,7 @@ export const EXAM = [
     ask: 'A friend ends a text with “tvb.” What does it mean?',
     replies: ['Thanks very much', 'Ti voglio bene: love you, to a friend or family', 'Tell me when you arrive', 'Be there at five'],
     right: 1,
-    why: 'Tvb stands for ti voglio bene, a warm closing for friends and family. It is not romantic: that is ti amo.',
+    why: 'Tvb stands for ti voglio bene, a warm closing for friends and family. Ti amo is the stronger, romantic one.',
   },
   {
     ask: 'You write to a professor you have never met. Which opening is right?',
@@ -927,8 +927,8 @@ export const EXAM = [
   },
   {
     ask: 'In a fairy tale you read: “Il re disse: «Vieni!» E furono felici.” Which tense are disse and furono?',
-    replies: ['Passato prossimo', 'Imperfetto', 'Passato remoto', 'Futuro'],
-    right: 2,
+    replies: ['Passato remoto', 'Passato prossimo', 'Imperfetto', 'Futuro'],
+    right: 0,
     why: 'Disse and furono are the passato remoto of dire and essere. It is the tense of stories and fairy tales.',
   },
 ];

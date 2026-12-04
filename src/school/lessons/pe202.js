@@ -213,7 +213,7 @@ export const LESSONS = [
     title: 'Health-related fitness education',
     minutes: 14,
     goals: [
-      'Name the five parts of health-related fitness and give a daily example of each',
+      'Name the five parts of health-related fitness and tell them apart in an example',
       'Apply the FITT idea and the youth activity guideline, and judge intensity',
       'Teach fitness so students want to keep doing it, never as punishment',
     ],
@@ -245,7 +245,7 @@ export const LESSONS = [
       },
       { say: 'Skill-related fitness is agility, balance, coordination, power, reaction time and speed. Great for sport. The five above are what health rests on.' },
       { say: 'Most children do not need a lecture on any of these. They need to feel what each one is like, in games and circuits they enjoy.' },
-      { say: 'Tie each part to ordinary life. Endurance climbs stairs. Strength carries groceries. Flexibility lets you tie your shoes without a grunt.' },
+      { say: 'Tie each part to daily life. Endurance climbs stairs without gasping. Strength carries groceries. Flexibility lets you tie your shoes.' },
       {
         check: {
           ask: 'A student can hold a plank for 45 seconds in September and for 75 seconds in November. Which part improved?',
@@ -255,7 +255,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'How much? Adults need about 150 minutes a week of moderate activity. The U.S. guideline for children and teens, ages 6 to 17, is different.',
+        say: 'How much? Adults need at least 150 minutes a week of moderate activity. The U.S. guideline for children and teens, ages 6 to 17, is different.',
         board: {
           title: 'U.S. youth guideline, ages 6–17',
           lines: [
@@ -504,7 +504,7 @@ export const LESSONS = [
               ask: 'Which question shows the belayer understands?',
               replies: [
                 'Do you understand?',
-                'Why does the belayer keep a hand on the brake rope all the time?',
+                'Why does the belayer never take the brake hand off the rope?',
                 'Is it safe?',
               ],
               right: 1,
@@ -644,11 +644,11 @@ export const LESSONS = [
           replies: [
             'Buy more tablets',
             'Stop using video',
-            'Pairs share one: film three throws, watch, swap, while others practice',
+            'Groups of four share one: film three throws, watch, swap, while the rest practice',
             'Only the best throwers film',
           ],
           right: 2,
-          why: 'Pairs keep everyone moving, and the video is used for learning in short bursts. Waiting for a device is the same waiting problem as a line for one ball.',
+          why: 'Small groups keep most children moving, and the video is used for learning in short bursts. Waiting for a device is the same waiting problem as a line for one ball.',
         },
       },
       {
@@ -809,7 +809,7 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A class plans six lessons for a new unit, then decides how to grade it. According to backward design, what should she have done first?',
+    ask: 'A teacher plans six lessons for a new unit, then decides how to grade it. According to backward design, what should she have done first?',
     replies: [
       'Pick the games',
       'Decide what students should be able to do and how she will see it',
@@ -880,7 +880,7 @@ export const EXAM = [
     ask: 'A teacher has 8 tablets for 32 children. Which use best matches the rule “technology adds activity or learning”?',
     replies: [
       'One line to film each child in turn',
-      'Pairs film three attempts, watch, and swap while others keep practicing',
+      'Groups of four share one, film three attempts, watch, and swap while the rest keep practicing',
       'Only the teacher uses a tablet',
       'Tablets sit on a shelf all period',
     ],

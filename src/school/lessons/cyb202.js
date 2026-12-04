@@ -74,7 +74,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now a conversation. Before two machines talk over TCP they agree to, in three packets. This is the handshake, and it is easy to spot.',
+        say: 'Now a conversation. Before two machines talk over TCP they agree to talk, in three packets. This is the handshake, and it is easy to spot.',
         board: {
           title: 'A web visit, as a capture',
           lines: [
@@ -85,7 +85,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'My side says SYN: “I’d like to talk.” The server says SYN and ACK: “Fine, I’m ready.” I say ACK: “Good.” Then the real request, packet four.' },
+      { say: 'Your machine says SYN: “I’d like to talk.” The server says SYN and ACK: “Fine, I’m ready.” Yours says ACK: “Good.” Then the real request, packet four.' },
       {
         solve: {
           title: 'How far away is that server?',
@@ -105,7 +105,7 @@ export const LESSONS = [
         board: {
           title: 'Ports worth knowing',
           lines: [
-            '22 SSH · 23 Telnet · 25 email (SMTP)',
+            '21 FTP · 22 SSH · 23 Telnet · 25 email (SMTP)',
             '53 DNS · 80 HTTP · 443 HTTPS',
             '445 Windows file sharing · 3389 Remote Desktop',
             'Telnet, HTTP, FTP: plain text, no encryption',
@@ -245,7 +245,7 @@ export const LESSONS = [
           title: 'The practice firewall’s rules',
           lines: [
             '1  allow  tcp  internet -> web server (DMZ)    443',
-            '2  allow  tcp  staff LAN -> internet           80, 443',
+            '2  allow  tcp  staff LAN -> internet, DMZ      80, 443',
             '3  deny   any  DMZ -> staff LAN                all',
             '4  deny   any  any -> any                      (default)',
           ],
@@ -303,6 +303,14 @@ export const LESSONS = [
       },
       { say: 'That last line is the point. Public servers are the most attacked machines you have. Put them where, if they fall, the attacker still faces a wall.' },
       {
+        check: {
+          ask: 'The mail relay in the DMZ must accept email (SMTP, port 25) from the internet and nothing else. Which rule says that?',
+          replies: ['allow any  internet -> mail relay (DMZ)   all ports', 'allow tcp  internet -> staff LAN   25', 'allow tcp  internet -> mail relay (DMZ)   25', 'deny tcp   internet -> mail relay (DMZ)   25'],
+          right: 2,
+          why: 'It gives the action, protocol, source, destination and port, and nothing wider. The first opens every port, the second reaches the staff LAN, the last blocks the mail.',
+        },
+      },
+      {
         lab: {
           title: 'Four packets at the practice firewall',
           at: 1,
@@ -310,7 +318,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the rule list on the board',
-              see: 'Rule 1 allows the internet to the web server on 443. Rule 2 lets staff out on 80 and 443. Rule 3 blocks the DMZ from the LAN. Rule 4 denies the rest. It is stateful.',
+              see: 'Rule 1 allows the internet to the web server on 443. Rule 2 lets staff reach the internet and DMZ on 80 and 443. Rule 3 blocks the DMZ from the LAN. Rule 4 denies the rest. It is stateful.',
             },
             {
               do: 'Packet A arrives',
@@ -425,7 +433,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You met this in Fundamentals. Public-key maths proves who the server is and agrees on a key. Then fast symmetric encryption carries the data.' },
+      { say: 'You met this in Fundamentals. Public-key math proves who the server is and agrees on a key. Then fast symmetric encryption carries the data.' },
       { say: 'The current version is TLS 1.3, from 2018. TLS 1.2 is still acceptable. The older SSL, TLS 1.0 and TLS 1.1 are retired and should be turned off.' },
       {
         say: 'Now, honesty. TLS is strong, but it does not hide everything. Know exactly where its protection ends.',
@@ -489,7 +497,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Why WPS was a bad idea',
-          prompt: 'Wi-Fi Protected Setup (WPS) used an 8-digit PIN whose last digit is a checksum. It confirms the first 4 digits and the next 3 separately. Worst case, how many guesses is that? (10,000 + 1,000)',
+          prompt: 'Wi-Fi Protected Setup (WPS) used an 8-digit PIN whose last digit is a checksum. It confirms the first 4 digits and the next 3 separately. Worst case, how many guesses is that?',
           answer: 11000,
           unit: 'guesses',
           hints: [
@@ -567,7 +575,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Audit your Wi-Fi and a site’s certificate',
-      how: 'Log in to your router and write down the Wi-Fi security type. If it is not WPA2 or WPA3, change it, and make sure WPS is off. Then open a site you use, click the padlock, and read who the certificate was issued to and when it expires. Note whether the site offers TLS 1.3 (your browser’s developer tools Security tab shows it).',
+      how: 'Log in to your router and write down the Wi-Fi security type. If it is not WPA2 or WPA3, change it, and make sure WPS is off. Then open a site you use, click the padlock, and read who the certificate was issued to and when it expires. Note whether the site uses TLS 1.3 (the padlock’s connection details or your browser’s developer tools show it).',
     },
   },
 
@@ -648,8 +656,8 @@ export const LESSONS = [
             'Dec 03 03:12:41 vpn  FAIL user=admin src=203.0.113.50',
             'Dec 03 03:12:43 vpn  FAIL user=admin src=203.0.113.50',
             '  ... 48 more FAIL lines, two seconds apart ...',
-            'Dec 03 03:14:09 vpn  OK   user=admin src=203.0.113.50',
-            'Dec 03 03:14:30 fs01 READ user=admin 4,200 files',
+            'Dec 03 03:14:21 vpn  OK   user=admin src=203.0.113.50',
+            'Dec 03 03:14:40 fs01 READ user=admin 4,200 files',
           ],
         },
       },
@@ -670,10 +678,10 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read alert 1',
-              ask: 'Dana, who works days, logs in at 9:02 a.m. from the office address after 2 typos. Alert: “3 failed logins.” Noise or trouble?',
+              ask: 'Dana, who works days, logs in at 9:02 a.m. from the office address after 3 typos. Alert: “3 failed logins.” Noise or trouble?',
               replies: ['Trouble: any failed login is an attack', 'Noise: a known user, normal hours, normal place', 'Trouble: she must be locked out for good'],
               right: 1,
-              why: 'Context says it is normal: a known person, the usual place and time, and a success after two typos. Stay alert, but do not chase it.',
+              why: 'Context says it is normal: a known person, the usual place and time, and a success after three typos. Stay alert, but do not chase it.',
             },
             {
               do: 'Read alert 2',
@@ -762,8 +770,8 @@ export const EXAM = [
   },
   {
     ask: 'A capture shows three packets: SYN, then SYN/ACK, then one more. What does the third packet complete?',
-    replies: ['A DNS lookup', 'The TCP handshake', 'A TLS certificate check', 'A firewall rule'],
-    right: 1,
+    replies: ['The TCP handshake', 'A DNS lookup', 'A TLS certificate check', 'A firewall rule'],
+    right: 0,
     why: 'SYN, SYN/ACK, ACK is the TCP three-way handshake. After the final ACK both sides are ready to send data.',
   },
   {
@@ -774,8 +782,8 @@ export const EXAM = [
   },
   {
     ask: 'A firewall’s rules are: 1 “deny any any,” 2 “allow tcp any to the web server on 443.” A visitor tries the web server on 443. What happens?',
-    replies: ['It is allowed by rule 2', 'It is denied by rule 1, which matches first', 'It is allowed because it is TCP', 'The firewall asks the user'],
-    right: 1,
+    replies: ['It is allowed by rule 2', 'It is allowed because it is TCP', 'The firewall asks the user', 'It is denied by rule 1, which matches first'],
+    right: 3,
     why: 'First match wins. “deny any any” matches every packet, so rule 2 is never reached. The default deny belongs last.',
   },
   {
@@ -786,8 +794,8 @@ export const EXAM = [
   },
   {
     ask: 'A staff laptop opens a site on port 443 and the reply comes back through a stateful firewall with no inbound rule. Why is it allowed?',
-    replies: ['Replies are never filtered', 'The firewall remembers the connection started from inside', 'Port 443 is always open from outside', 'The laptop turned off the firewall'],
-    right: 1,
+    replies: ['The firewall remembers the connection started from inside', 'Replies are never filtered', 'Port 443 is always open from outside', 'The laptop turned off the firewall'],
+    right: 0,
     why: 'A stateful firewall tracks connections and lets the replies to ones started from inside. A new connection from outside would still be denied.',
   },
   {
@@ -810,8 +818,8 @@ export const EXAM = [
   },
   {
     ask: 'Which best describes zero trust?',
-    replies: ['Trust anything inside the office network', 'Never trust by default: verify every user, device and request', 'Block all traffic forever', 'Use a VPN for everyone'],
-    right: 1,
+    replies: ['Never trust by default: verify every user, device and request', 'Trust anything inside the office network', 'Block all traffic forever', 'Use a VPN for everyone'],
+    right: 0,
     why: 'Zero trust drops the idea that the inside is safe. Every request is checked and each person gets only the access they need.',
   },
 ];

@@ -15,7 +15,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Welcome to Quantum Mechanics. The theory is strange, but exact. It predicts atoms, lasers and chips to many decimals. We will use real equations.",
+        say: "Welcome to Quantum Mechanics. It is strange, but it works: it predicts atomic colors to many decimals and underlies chips and lasers. Real math ahead.",
         board: {
           title: 'Wave Functions and Schrödinger',
           lines: [
@@ -113,7 +113,7 @@ export const LESSONS = [
           lines: [
             'ψ = e^(i(kx − ωt)),  k = 2π/λ',
             'p = ħk = h/λ,   E = ħ²k²/2m = p²/2m',
-            'Electron at 10 eV: h = 6.626 × 10⁻³⁴ J·s',
+            'Constants: h = 6.626 × 10⁻³⁴ J·s',
             'm = 9.109 × 10⁻³¹ kg,   1 eV = 1.602 × 10⁻¹⁹ J',
           ],
         },
@@ -320,7 +320,7 @@ export const LESSONS = [
           ask: 'A particle is in the n = 2 state of a box. What is the probability density at the exact center?',
           replies: ['Maximum', 'Half of maximum', 'It cannot be calculated', 'Zero'],
           right: 3,
-          why: 'ψ₂ = √(2/L) sin(2πx/L). At x = L/2 that is sin(π) = 0, so the density is zero. The particle is never found at a node, yet it passes from side to side.',
+          why: 'ψ₂ = √(2/L) sin(2πx/L). At x = L/2 that is sin(π) = 0, so the density is zero. The particle is never found at a node, though it is found on both sides of it.',
         },
       },
       {
@@ -336,7 +336,7 @@ export const LESSONS = [
         },
       },
       { say: 'The oscillator is the model for any small wiggle around a stable point. Near the bottom of almost any well, the potential looks like a parabola.' },
-      { say: "Zero-point energy ħω/2 is real. A molecule's bonds still vibrate at absolute zero. It is why helium does not freeze under ordinary pressure." },
+      { say: "Zero-point energy ħω/2 is real. A molecule's bonds still vibrate at absolute zero. Zero-point motion even keeps helium liquid at ordinary pressure." },
       {
         check: {
           ask: 'An oscillator has ħω = 0.10 eV. What are the energies of the two lowest states?',
@@ -349,14 +349,14 @@ export const LESSONS = [
         solve: {
           title: 'Zero-point energy of a vibrating bond',
           prompt: 'A bond vibrates like a quantum oscillator with ω = 2.0 × 10¹⁴ rad/s. What is the zero-point energy E₀ = ħω/2 in eV? Use ħ = 1.055 × 10⁻³⁴ J·s and 1 eV = 1.602 × 10⁻¹⁹ J.',
-          answer: 0.0658,
+          answer: 0.0659,
           tolerance: 0.001,
           unit: 'eV',
           hints: [
             'ħω = 1.055×10⁻³⁴ × 2.0×10¹⁴ = 2.11×10⁻²⁰ J.',
             'Half of that is 1.055×10⁻²⁰ J. Divide by 1.602×10⁻¹⁹ J per eV.',
           ],
-          solution: 'ħω = 1.055×10⁻³⁴ × 2.0×10¹⁴ = 2.11×10⁻²⁰ J. E₀ = half of that = 1.055×10⁻²⁰ J = 0.0658 eV. The level spacing ħω is 0.132 eV, in the infrared.',
+          solution: 'ħω = 1.055×10⁻³⁴ × 2.0×10¹⁴ = 2.11×10⁻²⁰ J. E₀ = half of that = 1.055×10⁻²⁰ J = 0.0659 eV. The level spacing ħω is 0.132 eV, in the infrared.',
           after: 'Infrared light matches those spacings, and that is how infrared spectroscopy identifies molecules.',
         },
       },
@@ -537,14 +537,14 @@ export const LESSONS = [
         solve: {
           title: 'Momentum spread in an atom-sized region',
           prompt: 'An electron is located within Δx = 0.10 nm, about an atom\'s width. Use Δp ≥ ħ/(2Δx) with ħ = 1.055 × 10⁻³⁴ J·s. Find the minimum Δp in units of 10⁻²⁵ kg·m/s.',
-          answer: 5.27,
+          answer: 5.28,
           tolerance: 0.03,
           unit: '× 10⁻²⁵ kg·m/s',
           hints: [
             'Convert 0.10 nm to meters: 1.0 × 10⁻¹⁰ m.',
             'Δp = 1.055×10⁻³⁴ / (2 × 1.0×10⁻¹⁰) = 1.055×10⁻³⁴ / 2.0×10⁻¹⁰.',
           ],
-          solution: 'Δp ≥ ħ/(2Δx) = 1.055×10⁻³⁴ / (2 × 1.0×10⁻¹⁰) = 5.27×10⁻²⁵ kg·m/s. Dividing by the electron mass gives a speed spread of about 5.8×10⁵ m/s.',
+          solution: 'Δp ≥ ħ/(2Δx) = 1.055×10⁻³⁴ / (2 × 1.0×10⁻¹⁰) = 5.275×10⁻²⁵, about 5.28×10⁻²⁵ kg·m/s. Dividing by the electron mass gives a speed spread of about 5.8×10⁵ m/s.',
           after: 'Nearly six hundred kilometers a second, just from confinement. That is why atoms have energy and do not collapse.',
         },
       },
@@ -574,7 +574,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate the energy of an electron confined to an atom',
-      how: 'Take Δx = 0.10 nm and use Δp = ħ/(2Δx) = 5.27×10⁻²⁵ kg·m/s. Estimate the kinetic energy as (Δp)² / 2m with m = 9.109×10⁻³¹ kg, then convert to eV by dividing by 1.602×10⁻¹⁹. You should get about 1 eV, the scale of atomic energies. Write one sentence on what that says.',
+      how: 'Take Δx = 0.10 nm and use Δp = ħ/(2Δx) = 5.28×10⁻²⁵ kg·m/s. Estimate the kinetic energy as (Δp)² / 2m with m = 9.109×10⁻³¹ kg, then convert to eV by dividing by 1.602×10⁻¹⁹. You should get about 1 eV, the scale of atomic energies. Write one sentence on what that says.',
     },
   },
 
@@ -626,13 +626,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The ground state has a closed form. It is spherical, highest at the nucleus, and falls off exponentially with the Bohr radius a₀.',
+        say: 'The ground state has a closed form. It is spherical, densest at the nucleus, and falls off exponentially with the Bohr radius a₀.',
         board: {
           title: 'The ground state',
           lines: [
             'ψ₁₀₀ = e^(−r/a₀) / √(π a₀³)',
             'Bohr radius a₀ = 0.0529 nm',
-            'Most likely distance from the proton: r = a₀',
+            'Likeliest distance from the proton, shell by shell: r = a₀',
             'Spherical: the same in every direction (l = 0)',
           ],
         },
@@ -751,7 +751,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Without spin and exclusion, every electron would sink to the lowest orbital and atoms would be alike. The periodic table\'s rows come from this count." },
+      { say: "Without exclusion every electron would sink to the lowest orbital, and atoms would all look alike. Shell filling gives the periodic table its rows." },
       {
         note: {
           prompt: 'In your own words: what does the Stern–Gerlach experiment show about spin, and what is the Pauli exclusion principle?',
@@ -763,7 +763,7 @@ export const LESSONS = [
     recap: [
       'Hydrogen has Eₙ = −13.6 eV/n², with l from 0 to n − 1 and m from −l to +l; ionizing the ground state takes 13.6 eV.',
       'A photon from a drop between levels carries E = 13.6(1/n_f² − 1/n_i²) eV; n = 3 → 2 is the red line at 656 nm.',
-      'Spin-1/2 has two outcomes, ±ħ/2, along any axis, a state is (a, b), and P(up) = |a|².',
+      'Spin-1/2 has two outcomes, ±ħ/2, along any axis; a state is (a, b), and P(up) = |a|².',
       'Measuring spin along x scrambles z (Stern–Gerlach); Pauli exclusion gives 2n² electrons per shell.',
     ],
     words: [
@@ -808,10 +808,10 @@ export const EXAM = [
     why: 'E₁ goes as 1/L². Doubling the width divides the energy by 4: 0.376 / 4 = 0.094 eV.',
   },
   {
-    ask: 'A particle in a box has E₁ = 2 eV. What is the energy of n = 3?',
-    replies: ['18 eV', '6 eV', '8 eV', '4.5 eV'],
+    ask: 'A particle in a box has E₁ = 3 eV. What is the energy of the n = 4 state?',
+    replies: ['48 eV', '12 eV', '24 eV', '9 eV'],
     right: 0,
-    why: 'Eₙ = n²E₁, so E₃ = 9 × 2 = 18 eV.',
+    why: 'Eₙ = n²E₁, so E₄ = 16 × 3 = 48 eV. Multiplying by n would give 12 eV, a common slip.',
   },
   {
     ask: 'A harmonic oscillator has ħω = 0.20 eV. What is its ground-state energy?',

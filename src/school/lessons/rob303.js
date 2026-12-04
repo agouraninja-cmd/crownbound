@@ -192,7 +192,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with wheel encoders. They count how many ticks each wheel turned. Ticks times the wheel’s circumference gives how far each wheel rolled.' },
+      { say: 'Start with wheel encoders. They count ticks as a wheel turns. Ticks give turns, and turns times the circumference give the distance rolled.' },
       {
         say: 'Say a wheel has radius 0.05 m and 1,000 ticks per turn. A count of 2,500 ticks is 2.5 turns, so the wheel rolled 2.5 × 2π × 0.05, about 0.785 m.',
         board: {
@@ -334,7 +334,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Walk a measured square and see your own drift',
-      how: 'Mark a start spot. Close your eyes or use a blindfold you trust, in a safe empty room, and walk 5 steps, turn 90°, repeat four times, aiming to end where you began. Measure how far off you finish. That distance is your dead-reckoning error.',
+      how: 'Mark a start spot. With a friend nearby to keep you safe, close your eyes in an empty room and walk 5 steps, turn 90°, repeat four times, aiming to end where you began. Measure how far off you finish. That distance is your dead-reckoning error.',
     },
   },
 
@@ -370,8 +370,8 @@ export const LESSONS = [
           title: 'Wavefront on a grid (# is a wall)',
           lines: [
             'S # . .      Start at the top left, goal on the right.',
-            '. # . G      The wall in column 2 forces a detour',
-            '. # . .      through the bottom row.',
+            '. # . G      The wall in column 1 (counting from 0)',
+            '. # . .      forces a detour through the bottom row.',
             '. . . .      Number by steps, spreading from S.',
           ],
         },
@@ -611,7 +611,7 @@ export const LESSONS = [
         },
       },
       { say: 'Near people, speed and force limits matter most. Factory robots are fenced or fitted with light curtains.' },
-      { say: 'Robots meant to work beside people use limited force and standards for it.' },
+      { say: 'Robots meant to work beside people use limited force and follow safety standards, such as ISO 10218.' },
       { say: 'Test in layers too. First in a simulator, where mistakes are free.' },
       { say: 'Then slow, on the real robot, with someone at the e-stop. Only then at full speed. And log everything.' },
       { say: 'Many labs build missions on ROS 2, the Robot Operating System:' },
@@ -713,8 +713,8 @@ export const EXAM = [
   },
   {
     ask: 'An estimate has variance 2 and a measurement has variance 6. The estimate is 10 and the measurement is 14. What is the fused estimate? (K = P/(P+R).)',
-    replies: ['11', '12', '13', '10'],
-    right: 0,
+    replies: ['10', '11', '12', '13'],
+    right: 1,
     why: 'K = 2 / (2 + 6) = 0.25. New estimate = 10 + 0.25 × (14 − 10) = 11. The steadier estimate pulls the result toward itself.',
   },
   {

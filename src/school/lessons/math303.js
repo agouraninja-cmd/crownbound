@@ -136,13 +136,14 @@ export const LESSONS = [
         },
       },
       { say: 'Fifteen percent, not ninety. The healthy are so many that even a small false-alarm rate buries the real cases. This is the base rate problem.' },
+      { say: "In symbols this is Bayes' rule: P(A | B) = P(B | A) × P(A) / P(B). Counting people does the same arithmetic without the formula." },
       {
         solve: {
           title: 'Both hearts',
           prompt: 'Two cards are dealt from a standard 52-card deck, one after the other, without replacement. What is the probability that both are hearts? Give a decimal or a fraction.',
           answer: 0.0588,
           tolerance: 0.0005,
-          accept: ['1/17'],
+          accept: ['1/17', '5.88'],
           hints: [
             'The first card is a heart with probability 13/52.',
             'Given a heart, 12 hearts remain among 51 cards. Multiply 13/52 by 12/51.',
@@ -254,7 +255,7 @@ export const LESSONS = [
         say: 'Roulette makes it vivid. An American wheel has 38 pockets. A $1 bet on one number pays $35 profit on a hit and loses the $1 otherwise.',
       },
       { say: 'E = 35(1/38) − 1(37/38) = −2/38, about −5.3 cents per dollar. That is the house edge. It is arithmetic, and it never takes a day off.' },
-      { say: 'Why can the house count on it? Next lesson we will see exactly why. For now, notice that the edge is small and the game still loses for you.' },
+      { say: 'Why can the house count on it? Lesson four shows exactly why. For now, notice that the edge is small and the game still loses for you.' },
       {
         say: 'Now the best trick in probability. Expectation is linear: the expected value of a sum is the sum of the expected values, with no independence needed.',
         board: {
@@ -313,7 +314,7 @@ export const LESSONS = [
               ask: 'What is the expected net gain per roll?',
               replies: ['−1/6, about −$0.17', '$0', '+1/6, about +$0.17'],
               right: 0,
-              why: 'E = 4(1/6) + (−1)(5/6) = 4/6 − 5/6 = −1/6, about −17 cents. The game looks generous, since a six pays five-to-one, but a fair payout would be $6.',
+              why: 'E = 4(1/6) + (−1)(5/6) = 4/6 − 5/6 = −1/6, about −17 cents. The game looks generous, since a six returns five times your dollar, but a fair return would be $6.',
             },
             { do: 'Play 600 rolls on the table', see: 'About 100 sixes, worth +$400, and about 500 others, worth −$500. You are down roughly $100. That is 600 × 1/6, as the expected value said.' },
             { do: 'Raise the payout to $6 and replay', see: 'Now E = 5(1/6) − 1(5/6) = 0. A fair game: over 600 rolls you end near zero, though any one afternoon can swing either way.' },
@@ -418,7 +419,7 @@ export const LESSONS = [
       },
       { say: 'Where does the formula come from? C(n, k) counts which k trials succeed. Each such pattern has probability p^k (1 − p)^(n − k). Count times chance.' },
       { say: 'Why n·p for the mean? Each trial adds p on average, and linearity of expectation adds them up. That is the last lesson paying off.' },
-      { say: 'Example: a player makes 70 percent of free throws. In 10 tries, P(exactly 8) = C(10, 8) × 0.7^8 × 0.3^2 = 45 × 0.0576 × 0.09, about 0.2335.' },
+      { say: 'Example: a player makes 70 percent of free throws. In 10 tries, P(exactly 8) = C(10, 8) × 0.7^8 × 0.3^2 = 45 × 0.05765 × 0.09, about 0.2335.' },
       {
         check: {
           ask: 'Which of these is a binomial count?',
@@ -499,8 +500,8 @@ export const LESSONS = [
         },
       },
       { say: 'Why does the bell show up so often? Adding many small independent pushes gives it, and a lot of nature is exactly that. Lesson four explains it.' },
-      { say: 'For that binomial, the mean is 100 × 0.5 = 50 and the SD is √(100 × 0.5 × 0.5) = 5. So 60 heads is z = 2. That is how the 3 percent comes out.' },
-      { say: 'A bridge: when np and n(1 − p) are both at least 10, a binomial is close to a normal. 100 flips, 60 or more heads: about 3 percent.' },
+      { say: 'A bridge: when np and n(1 − p) are both at least 10, a binomial is close to a normal. Take 100 fair flips: mean 50, SD √(100 × 0.5 × 0.5) = 5.' },
+      { say: 'So 60 heads is z = 2. The chance of 60 or more is roughly 2 to 3 percent (the exact binomial answer is 2.8). Rare, but it happens.' },
       {
         check: {
           ask: 'Test scores are about normal with mean 100 and SD 15. What is the z-score of a score of 85?',
@@ -590,7 +591,7 @@ export const LESSONS = [
         },
       },
       { say: 'Take the average of n independent measurements: the sample mean. The law of large numbers says it settles toward the true mean μ as n grows.' },
-      { say: 'Flip a fair coin. 70 percent heads in 10 flips would not surprise you. In 10,000 flips it is almost surely within a point of 50 percent.' },
+      { say: 'Flip a fair coin. 70 percent heads in 10 flips would not surprise you. In 10,000 flips, 19 times in 20 it lands within a point of 50 percent.' },
       { say: 'Beware the gambler\'s fallacy. After ten heads in a row, tails is not due. The coin has no memory, and the next flip is still 50-50.' },
       { say: 'So how does the average settle? Not by correcting. The surplus of heads stays and is simply swamped by the many flips after it, like ink in a lake.' },
       {
@@ -683,7 +684,7 @@ export const LESSONS = [
           ask: 'A poll of 1,000 people has a margin of about ±3 points. Roughly what size gives ±1.5 points?',
           replies: ['2,000', '3,000', '4,000', '16,000'],
           right: 2,
-          why: 'The margin shrinks like 1/√n. To halve it, multiply n by 4: 4,000 people. Doubling to 2,000 only cuts it to about 2.2 points.',
+          why: 'The margin shrinks like 1/√n. To halve it, multiply n by 4: 4,000 people. Doubling to 2,000 only cuts it to about 2 points.',
         },
       },
       {

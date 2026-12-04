@@ -218,7 +218,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Federal health programs means Medicare, Medicaid and the like. “Anything of value” is broad: cash, gifts, free staff, a lease at a loving price.' },
+      { say: 'Federal health programs means Medicare, Medicaid and the like. “Anything of value” is broad: cash, gifts, free staff, a lease far below market rent.' },
       { say: 'In many courts it is enough if one purpose of a payment is to induce referrals. A real service does not wash a bad purpose clean.' },
       { say: 'Regulations list safe harbors: arrangements protected if you meet every condition. Bona fide employees and fair market value deals are examples.' },
       {
@@ -585,7 +585,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Topic one: indications',
-              see: 'Mr. Reyes, 82, had a severe stroke. He is on a ventilator. Neurology sees little chance he will speak or swallow again. The machine keeps him alive; it does not cure him.',
+              see: 'Mr. Reyes, 82, had a severe stroke and is on a ventilator. Neurology sees little hope he will speak or swallow again. His wife and their son are at his bedside.',
             },
             {
               do: 'Topic two: preferences',
@@ -595,8 +595,12 @@ export const LESSONS = [
               why: 'State law names the surrogate, and the surrogate uses substituted judgment. The test is his wishes, not who is loudest or what the team prefers.',
             },
             {
-              do: 'Topic three: quality of life',
+              do: 'Hear his own words',
               see: 'His wife says, “After his brother’s stroke, he told us: never on a machine.” A friend of forty years remembers the same words. That is real evidence of his wishes.',
+            },
+            {
+              do: 'Topic three: quality of life',
+              see: 'He loved talking with friends and working in his garden. His wife says he called a life without that “not a life.” Neurology doubts he will do either again.',
             },
             {
               do: 'Topic four: context',
@@ -622,7 +626,7 @@ export const LESSONS = [
             'Advance directive: wishes written down in advance',
             'Health care proxy: a person named to decide for you',
             'DNR: do not attempt CPR. All other care continues',
-            'POLST: a medical order set for the seriously ill',
+            'POLST: portable medical orders for the seriously ill',
           ],
         },
       },

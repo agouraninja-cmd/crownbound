@@ -335,7 +335,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does a coach hold back advice until the Options step?',
-          after: 'Notice you said very little. A good coach talks about a quarter of the time.',
+          after: 'Notice you said very little. A good coach talks far less than the person being coached.',
         },
       },
       { say: 'Two cautions. Coaching is not a warning, so do not use it to hide a performance problem. And if safety or the law is at stake, say so plainly.' },
@@ -759,7 +759,7 @@ export const LESSONS = [
             },
             {
               do: 'Write the agreement',
-              see: 'You write it down: two weeks’ trial, and a check-in on Friday the 14th. Both sign. “It was never about the desk,” Dana says. Eli nods.',
+              see: 'You write it down: a two-week trial, with a check-in at the end of it. Both sign. “It was never about the desk,” Dana says. Eli nods.',
             },
           ],
           record: 'In your own words: how did finding the interests change the answer?',
@@ -788,9 +788,9 @@ export const LESSONS = [
           tests: [
             { name: 'Four to seven sentences', sentences: [4, 7] },
             { name: 'Says the process is confidential', uses: 'confidential|private', flags: 'i' },
-            { name: 'Says it is voluntary', uses: 'voluntar|your choice|free to leave|may stop|can stop', flags: 'i' },
-            { name: 'Says the mediator does not decide', uses: '(not|n[’\']t|never)\\s+(decide|judge|take sides|rule|pick)', flags: 'i' },
-            { name: 'Each person speaks without interruption', uses: 'interrupt|uninterrupted|your turn|each of you|turn to speak', flags: 'i' },
+            { name: 'Says it is voluntary', uses: 'voluntar|your choice|free to|may (stop|leave|end)|can (stop|leave|end)|optional|opt out|choose to', flags: 'i' },
+            { name: 'Says the mediator does not decide', uses: '(not|n[’\']t|never)\\s+(\\w+\\s+){0,3}(decid\\w*|decision\\w*|judg\\w*|take\\s+sides|rule\\b|ruling|pick\\b|determin\\w*|choose\\b)|no\\s+sides', flags: 'i' },
+            { name: 'Each person speaks without interruption', uses: 'interrupt|uninterrupted|your turn|each of you|turn to speak|take turns|taking turns|in turn|equal time|cut off', flags: 'i' },
             { name: '50 to 140 words', words: [50, 140] },
           ],
           hints: [
@@ -845,10 +845,10 @@ export const EXAM = [
     replies: [
       'Understand the refund policy',
       'Know how refunds work',
-      'Process a refund without help in under three minutes',
       'Appreciate customer service',
+      'Process a refund without help in under three minutes',
     ],
-    right: 2,
+    right: 3,
     why: 'It names a visible behavior, a condition and a standard. The others use verbs like understand, know and appreciate, which cannot be observed or measured.',
   },
   {
@@ -877,8 +877,8 @@ export const EXAM = [
   },
   {
     ask: 'A firm has 20 critical roles, and 14 have a successor who is ready now. What is its bench strength?',
-    replies: ['60%', '30%', '70%', '14%'],
-    right: 2,
+    replies: ['70%', '60%', '30%', '14%'],
+    right: 0,
     why: '14 of 20 = 0.70, or 70%. The other six roles are where the firm is exposed if a person leaves.',
   },
   {

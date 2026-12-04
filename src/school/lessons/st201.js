@@ -32,9 +32,9 @@ export const LESSONS = [
         },
       },
       { say: "In the 1840s a Vienna doctor named Semmelweis made doctors wash their hands in a chlorine solution. Deaths in his maternity ward dropped sharply." },
-      { say: 'A few years later Joseph Lister used carbolic acid on wounds and instruments. Surgery stopped being a coin flip with infection.' },
+      { say: 'Some twenty years later Joseph Lister used carbolic acid on wounds and instruments. Deaths from surgical infection fell, and surgery grew far safer.' },
       {
-        say: 'Germs, the ones that matter here, come in four kinds. Bacteria, viruses and fungi you know. The fourth is the tough one: the spore.',
+        say: 'The germs that matter here are bacteria, viruses and fungi. Some bacteria also make the toughest form of all, and it is our test: the spore.',
         board: {
           title: 'What we keep out',
           lines: [
@@ -45,7 +45,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Spores survive boiling, drying and many disinfectants. A method that kills spores kills everything else, so spores are our test.' },
+      { say: 'Spores survive boiling, drying and many disinfectants. A method that kills spores can be trusted to kill the rest, so spores are our test.' },
       { say: 'Most surgical infections come from the patient\'s own skin germs, such as Staphylococcus. Our job is to stop any germ from reaching the wound.' },
       {
         say: 'Three words people mix up. Cleaning removes dirt. Disinfecting kills most germs. Sterilizing kills all of them, spores included.',
@@ -61,7 +61,7 @@ export const LESSONS = [
       },
       { say: 'Which level an item needs depends on where it goes. A classification named for Dr. Spaulding sorts every item into three groups.' },
       {
-        say: 'Critical items enter tissue or blood, like scalpels and implants: sterilize. Semicritical touch mucous membranes. Noncritical touch only skin.',
+        say: 'Critical items enter tissue or blood: sterilize them. Semicritical touch mucous membranes: high-level disinfection at least. Noncritical touch skin.',
       },
       {
         check: {
@@ -84,7 +84,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why wash first? Dried blood and tissue, called bioburden, shields germs. Steam cannot kill what it cannot touch.' },
+      { say: 'Why wash first? Dried blood and tissue shelter the germs, which are called the bioburden. Steam cannot kill what it cannot touch.' },
       { say: 'Steam sterilization, in an autoclave, works by moist heat. Hot steam at the right pressure damages the proteins germs need to live.' },
       {
         say: 'Two things must be true: steam reaches every surface, and it stays hot long enough. Air pockets block steam, so hinged tools go in open.',
@@ -185,7 +185,7 @@ export const LESSONS = [
     words: [
       { term: 'sterile', means: 'free of all living microbes, including spores' },
       { term: 'spore', means: 'a dormant, very tough form made by some bacteria' },
-      { term: 'bioburden', means: 'the germs and soil on an item before it is cleaned' },
+      { term: 'bioburden', means: 'the germs living on an item, and the soil that shelters them' },
       { term: 'autoclave', means: 'a machine that sterilizes with pressurized steam' },
       { term: 'biological indicator', means: 'a vial of live spores run with a load to prove sterilization' },
       { term: 'chemical indicator', means: 'a strip or tape that changes color when sterilizing conditions are met' },
@@ -307,7 +307,7 @@ export const LESSONS = [
           title: 'Sterile on a gown',
           lines: [
             'Sterile: front, chest to table level',
-            'Sterile: sleeves, cuffs to two inches above the elbow',
+            'Sterile: sleeves, from two inches above the elbow to the cuff',
             'NOT sterile: neckline, shoulders, underarms, back',
             'NOT sterile: anything below table level',
           ],
@@ -322,7 +322,7 @@ export const LESSONS = [
         },
       },
       { say: 'Gloves go on after the gown, using the closed method. Your hands never leave the cuffs until the glove is over them.' },
-      { say: 'With closed gloving you set the glove on the cuff, fingers pointing at your elbow, and pull both up over your fingers through the cuff.' },
+      { say: 'With closed gloving you lay the glove on your sleeve, fingers toward your elbow, then pull its cuff up over your hand, working through the fabric.' },
       {
         check: {
           ask: 'You are gowned and gloved at the table. Which hand position keeps you sterile?',
@@ -348,9 +348,9 @@ export const LESSONS = [
             {
               do: 'Put your arms in, hands inside the cuffs',
               ask: 'Your hands are in the sleeves, cuffs at your wrists. Why do they stay inside?',
-              replies: ['The cuff is sterile, your bare hand is not', 'The gown is too big', 'It is more comfortable that way'],
+              replies: ['The sleeve is sterile, your bare hand is not', 'The gown is too big', 'It is more comfortable that way'],
               right: 0,
-              why: 'Your bare fingers are not sterile. The outside of the sleeve is. Inside the cuff, no bare skin touches anything sterile until the glove covers it.',
+              why: 'Your bare fingers are not sterile. The outside of the sleeve is. With your hands inside the sleeves, no bare skin touches anything sterile until the glove covers it.',
             },
             {
               do: 'Glove with the closed method',
@@ -365,7 +365,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: write the order of scrub, towel, gown, glove and what you hold at each step.',
-          after: 'That order never changes. Gown before gloves, because a gown\'s cuff is sterile only until your bare hand touches it.',
+          after: 'That order never changes. Gown before gloves, so your bare hands stay inside the sleeves until the gloves go on.',
         },
       },
       {
@@ -422,7 +422,7 @@ export const LESSONS = [
       },
       { say: 'Every package is checked three times: before you pick it up, before it is opened, and again as it opens. The check is a habit, not a ritual.' },
       {
-        say: 'Check four things: the wrap is dry and unbroken, the indicator has changed, the date or event-related label is fine, and the seal is intact.',
+        say: 'Check four things: the wrap is dry and unbroken, the indicator has changed, the label is still in date, and the seal is intact.',
         board: {
           title: 'Check the package',
           lines: [
@@ -478,7 +478,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sterile to sterile, always. A sterile person touches sterile things. A nonsterile person touches nothing on the field and stays a foot or more away.' },
-      { say: 'Liquids need care. The circulator pours into a basin held at the edge of the field, away from the drapes, so nothing splashes onto a drape.' },
+      { say: 'Liquids need care. The circulator pours into a basin at the very edge of the field, never reaching over it, so nothing splashes onto a drape.' },
       { say: 'Why? A wet drape wicks germs through it from underneath. That is called strike-through, and a soaked area is no longer sterile.' },
       {
         lab: {
@@ -495,7 +495,7 @@ export const LESSONS = [
               ask: 'Which flap does she open first, and why?',
               replies: ['The near flap, because it is easiest', 'The far flap, so she never reaches over the contents', 'A side flap, because they are shorter'],
               right: 1,
-              why: 'Far flap first keeps her arm from crossing over sterile contents. The near flap comes last, toward her, so the rest is already covered while she moves.',
+              why: 'Far flap first keeps her arm from crossing over sterile contents. The near flap comes last, toward her, so her arm never passes over what is inside.',
             },
             {
               do: 'Take the instruments from the tray',
@@ -510,7 +510,7 @@ export const LESSONS = [
               ask: 'A few drops of saline splash across the table drape. What now?',
               replies: ['Cover it with a sterile towel and carry on', 'Wipe it with your gloved hand', 'Treat that area as contaminated and follow your hospital\'s policy'],
               right: 2,
-              why: 'A wet drape can wick germs from below. That area is considered contaminated. Most hospitals require a new drape or cover; follow your facility\'s written policy.',
+              why: 'A wet drape can wick germs through it, and a towel only soaks it up. That area is contaminated. Most hospitals require a new drape or a waterproof cover; follow your facility\'s policy.',
             },
           ],
           record: 'In your own words: list the order of checks and actions between picking up a pack and having it on the table.',
@@ -525,7 +525,7 @@ export const LESSONS = [
             'Face the field; never turn your back on it',
             'Never leave it uncovered and unwatched',
             'Keep doors closed; fewer people, less air movement',
-            'Keep wet, shed hair and loose items away',
+            'Keep moisture, loose hair and stray items away',
             'Anyone may speak up the moment something looks wrong',
           ],
         },
@@ -598,7 +598,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Two people can also cause breaks without anyone touching anything. Two sterile people pass front to front or back to back, never face to back.' },
+      { say: 'Moving around can break sterility too. Two sterile people pass front to front or back to back, never front to back.' },
       { say: 'Talking and traffic matter too. Every door opening, extra person and long chat sends more air, skin and droplets toward the field.' },
       {
         say: 'Now the fixes. The principle is the same: take away what is contaminated, find out what it touched, and replace those too.',
@@ -615,7 +615,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You brush your gloved hand against the edge of the nonsterile Mayo stand cover. What do you do?',
+          ask: 'You brush your gloved hand against the nonsterile side rail of the operating table. What do you do?',
           replies: ['Keep going, since it was only a second', 'Wipe the glove on the drape', 'Say so and change the glove', 'Wait and see if anyone noticed'],
           right: 2,
           why: 'You touched a nonsterile surface, so the glove is contaminated. You say so and change it. Hoping nobody noticed is the one choice that can harm the patient.',
@@ -623,7 +623,7 @@ export const LESSONS = [
       },
       { say: 'A puncture in a glove also means a possible exposure to blood. After you change the glove, report the injury and follow your hospital\'s exposure plan.' },
       { say: 'Many surgical teams wear two pairs of gloves. When the outer pair tears, the inner one is still whole, and you change the outer at once.' },
-      { say: 'Say it out loud: "I touched the Mayo edge. I need a new glove." No one is scolded for reporting a break. The silent one is the danger.' },
+      { say: 'Say it out loud: "I touched the table rail. I need a new glove." No one is scolded for reporting a break. The silent one is the danger.' },
       {
         lab: {
           title: 'The break drill',
@@ -652,8 +652,8 @@ export const LESSONS = [
               why: 'Moisture carries germs up through a drape from below. The wet area and what sat on it are contaminated. The fix is new drape and instruments, by your facility\'s policy.',
             },
             {
-              do: 'Rosalind: you realize your sleeve touched your mask',
-              ask: 'You scratched your nose and your sleeve brushed the mask. What is the break?',
+              do: 'Rosalind: your sleeve touched your mask',
+              ask: 'You turned your head and your sleeve brushed your mask. What is the break?',
               replies: ['None, a mask is clean', 'The sleeve touched a nonsterile surface, so the gown must be changed', 'Only your face is contaminated'],
               right: 1,
               why: 'A mask is not sterile. Touching it contaminates the sleeve. The gown and gloves are changed, with help from the circulator.',
@@ -663,7 +663,7 @@ export const LESSONS = [
               ask: 'A nonsterile visitor leans across the back table. Who acts?',
               replies: ['Nobody; they were not touching it', 'Anyone on the team may speak up; the field is checked and fixed', 'Only the surgeon may speak'],
               right: 1,
-              why: 'Reaching over the field breaks sterility even without a touch. Everyone on the team may call it, the visitor moves back, and the field is checked or replaced.',
+              why: 'Leaning over the field can shed skin and droplets onto it, even without a touch. Anyone on the team may call it, the visitor moves back, and the field is checked or replaced.',
             },
           ],
           record: 'In your own words: write the one question you will ask yourself every time you are unsure.',
@@ -671,7 +671,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Sterile technique is one part of a plan. Antibiotics are timed, usually within an hour before incision. Hair is clipped, not shaved.',
+        say: 'Sterile technique is one part of a plan. Antibiotics are timed, usually within an hour before incision. Hair is removed only if needed, and clipped.',
         board: {
           title: 'Preventing surgical infection',
           lines: [
@@ -710,7 +710,7 @@ export const LESSONS = [
     words: [
       { term: 'contaminated', means: 'no longer sterile because it touched something nonsterile' },
       { term: 'break in sterility', means: 'any event that makes a sterile item or field no longer sterile' },
-      { term: 'strike-through', means: 'moisture wicking through a drape, carrying germs with it' },
+      { term: 'antibiotic prophylaxis', means: 'an antibiotic given before surgery to help prevent infection' },
       { term: 'double gloving', means: 'wearing two pairs of gloves so a tear in one is covered by the other' },
       { term: 'surgical site infection', means: 'an infection in the wound or tissue after surgery' },
       { term: 'exposure plan', means: 'the hospital\'s steps to take after contact with blood or body fluid' },

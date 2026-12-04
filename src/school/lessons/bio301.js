@@ -423,7 +423,7 @@ export const LESSONS = [
             },
             {
               do: 'Read a normal culture',
-              see: 'A tall peak at "2N", a smaller peak at "4N", and a low plateau in between. The first is cells with one copy of DNA, the second those with two.',
+              see: 'A tall peak at "2N", a smaller peak at "4N", and a low plateau in between. The first is cells with one set of DNA, the second cells with it doubled.',
             },
             {
               do: 'Place a cell that has just finished copying DNA',
@@ -441,7 +441,7 @@ export const LESSONS = [
               ask: 'After DNA damage in p53-working cells, which peak grows?',
               replies: ['The 4N peak, from a block in mitosis', 'The 2N peak, from a stop in G1', 'Neither; p53 has no effect on the cycle'],
               right: 1,
-              why: 'p53 raises p21, which blocks the CDKs at the G1 checkpoint, so cells stop before copying DNA. They pile up at 2N.',
+              why: 'p53 raises p21, which blocks the CDKs at the G1 checkpoint, so cells stop before copying DNA and pile up at 2N. (Damage can also stop cells in G2.)',
             },
           ],
           record: 'In your own words: what can you tell about a cell from how much DNA it holds?',
@@ -456,7 +456,7 @@ export const LESSONS = [
             'Proto-oncogene → oncogene: accelerator stuck down',
             '  a gain of function; ONE mutated copy is enough (Ras, Myc)',
             'Tumor suppressor: the brake (p53, Rb)',
-            '  a loss of function; BOTH copies must fail',
+            '  a loss of function; usually BOTH copies must fail',
           ],
         },
       },
@@ -482,7 +482,7 @@ export const LESSONS = [
             '45 ÷ 900 = 0.05. Multiply by the 20-hour cycle.',
           ],
           solution: 'The fraction in mitosis is 45 ÷ 900 = 0.05. If cells are spread evenly, mitosis takes 0.05 of the cycle: 0.05 × 20 h = 1 hour.',
-          after: 'A rough rule, but it is how people first measured the length of phases from a single slide.',
+          after: 'That fraction, 0.05 here, is the mitotic index. A rough rule, but it measures the length of a phase from one slide.',
         },
       },
       {
@@ -612,13 +612,13 @@ export const LESSONS = [
             },
             {
               do: 'Read cells whose promoter site was deleted',
-              ask: 'Cells with the promoter’s hormone-response site deleted, given the hormone, read 0.06. What does that tell you?',
+              ask: 'Cells with the promoter’s hormone-response site deleted, given the hormone, read 0.13. What does that tell you?',
               replies: ['The hormone works on every promoter', 'That site is needed for the hormone to switch the gene on', 'The cells died'],
               right: 1,
-              why: 'Remove the site and the response disappears, so the site is necessary. That is a stronger statement than the first result alone.',
+              why: 'The reading is back to about the untreated level, 0.12. Remove the site and the response disappears, so the site is necessary. That is stronger than the first result alone.',
             },
           ],
-          record: 'In your own words: which of the four tubes was the negative control, and what did it let you say?',
+          record: 'In your own words: which tube was the negative control for the hormone, and what did it let you say?',
           after: 'That is a real reporter assay. Researchers use them to find the DNA sites that drugs and hormones act on.',
         },
       },
@@ -700,8 +700,8 @@ export const EXAM = [
   },
   {
     ask: 'A signaling molecule is large and charged. Which is most likely true of its receptor?',
-    replies: ['It sits on the cell surface', 'It sits in the nucleus', 'It is a transcription factor in the cytoplasm', 'It needs no receptor'],
-    right: 0,
+    replies: ['It sits in the nucleus', 'It is a transcription factor in the cytoplasm', 'It needs no receptor', 'It sits on the cell surface'],
+    right: 3,
     why: 'A large or charged ligand cannot cross the lipid bilayer, so its receptor sits on the outside of the cell. Small oily ligands, like steroids, can use receptors inside.',
   },
   {
@@ -718,14 +718,14 @@ export const EXAM = [
   },
   {
     ask: 'On a flow cytometer histogram, treated cells pile up with twice the normal DNA, at the 4N peak. Where is the cell cycle blocked?',
-    replies: ['Before S phase, in G1', 'In G0, at rest', 'After DNA copying, before cell division', 'During DNA replication'],
-    right: 2,
+    replies: ['After DNA copying, before cell division', 'Before S phase, in G1', 'In G0, at rest', 'During DNA replication'],
+    right: 0,
     why: 'Cells with 4N DNA have copied it (S phase is done) but have not divided, so the block is in G2 or mitosis.',
   },
   {
     ask: 'Which pair correctly describes cancer genes?',
-    replies: ['Oncogenes: loss of function, need both copies hit; tumor suppressors: gain of function', 'Both are loss-of-function genes', 'Oncogenes: gain of function, one copy enough; tumor suppressors: loss of function, both copies', 'Both are gain-of-function genes'],
-    right: 2,
+    replies: ['Oncogenes: loss of function, need both copies hit; tumor suppressors: gain of function', 'Both are loss-of-function genes', 'Both are gain-of-function genes', 'Oncogenes: gain of function, one copy enough; tumor suppressors: loss of function, both copies'],
+    right: 3,
     why: 'An oncogene is a stuck accelerator, so one mutated copy can be enough. A tumor suppressor is a brake, and usually both copies must be lost.',
   },
   {
@@ -736,8 +736,8 @@ export const EXAM = [
   },
   {
     ask: 'A reporter gene is switched on by a hormone, but not when one DNA site is deleted from its promoter. What do you conclude?',
-    replies: ['The hormone has no effect on the cell', 'The site is needed for the hormone’s effect on the gene', 'The site makes the hormone', 'The deletion killed the cells'],
-    right: 1,
-    why: 'Removing the site abolished the response, so the site is necessary for it. The cells were measured alive, and the hormone clearly has an effect where the site is present.',
+    replies: ['The hormone has no effect on the cell', 'The site makes the hormone', 'The site is needed for the hormone’s effect on the gene', 'The deletion killed the cells'],
+    right: 2,
+    why: 'Removing the site abolished the response, so the site is necessary for it. Where the site is present, the same hormone clearly does switch the gene on.',
   },
 ];

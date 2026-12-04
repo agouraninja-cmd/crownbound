@@ -89,7 +89,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting what is PHI',
           at: 0,
-          intro: 'Come to the demonstration table. I have set out six slips. Some are PHI and some are not. Let’s decide each one.',
+          intro: 'Come to the demonstration table. I have set out three slips. Some are PHI and some are not. Let’s decide each one.',
           steps: [
             {
               do: 'Read slip one',
@@ -218,6 +218,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Thirty days is the long-standing limit. A shorter federal limit has been issued, so check the HHS site for its date. State law may be shorter too.' },
       { say: 'What does the patient not get? Psychotherapy notes, and information gathered for a lawsuit, are kept out of the right of access.' },
       { say: 'Access may also be denied if a licensed professional judges it likely to endanger someone’s life or safety. Such a denial can be reviewed.' },
       {
@@ -225,7 +226,7 @@ export const LESSONS = [
           ask: 'A patient asks for a copy of his chart by email. We can send it securely that way. When must we respond?',
           replies: ['Within 30 days, with a possible 30-day extension', 'Within 5 days', 'Only after he pays a retrieval fee', 'Only if the doctor approves'],
           right: 0,
-          why: 'Thirty days, extendable once by 30 with written notice. We may charge a reasonable copy cost, but never for searching or retrieval, and no doctor’s approval is needed.',
+          why: 'Thirty days under the long-standing rule, extendable once by 30 with written notice. We may charge a reasonable copy cost, never for searching or retrieval. No doctor’s approval is needed.',
         },
       },
       { say: 'Gus keeps a log of each request: date received, date due, date answered. The date due is written on the day the request arrives.' },
@@ -236,7 +237,7 @@ export const LESSONS = [
           title: 'The right to amend',
           lines: [
             'Patient asks in writing. We answer in 60 days (+30)',
-            'We MAY refuse if: we did not write it',
+            'We MAY refuse if: we did not write it (author reachable)',
             'or it is not part of the designated record set',
             'or it is not something he has access to',
             'or it is already accurate and complete',
@@ -244,7 +245,7 @@ export const LESSONS = [
         },
       },
       { say: 'If we refuse, the patient may file a statement of disagreement, and we attach it to the record. We never simply ignore him.' },
-      { say: 'If we agree, we amend the record by adding to it, not erasing, as in lesson 301. We also tell those who got the old version.' },
+      { say: 'If we agree, we amend the record by adding to it, not erasing, as in HIM 301. We also tell people he names and others who may rely on the old version.' },
       {
         lab: {
           title: 'Two requests at the file shelves',
@@ -264,14 +265,14 @@ export const LESSONS = [
             },
             {
               do: 'Read request two',
-              see: 'A patient writes: “My allergy list says penicillin, but I am not allergic. Please correct it.” The allergy entry was written by an outside clinic.',
+              see: 'A patient writes: “My allergy list says penicillin, but I am not allergic. Please correct it.” The allergy entry was written by an outside clinic that is still open.',
             },
             {
               do: 'Decide what to do',
               ask: 'The entry came from another clinic. May we refuse?',
-              replies: ['Yes: in some cases we did not create it, so we may refuse', 'No: we must erase it', 'Yes, with no reply to the patient'],
+              replies: ['Yes: we did not create it, and its author can be asked', 'No: we must erase it', 'Yes, with no reply to the patient'],
               right: 0,
-              why: 'A refusal is allowed when we did not create the information. But we must tell him in writing, and he may file a statement of disagreement.',
+              why: 'A refusal is allowed when we did not create it and its author can still be asked. We must tell him in writing, and he may file a statement of disagreement.',
             },
             {
               do: 'Write the reply',
@@ -289,7 +290,7 @@ export const LESSONS = [
           lines: [
             'Accounting of disclosures: the last 6 years',
             'Excludes TPO, his own requests and signed releases',
-            'Restrict: no disclosure to his plan if he paid in full',
+            'Restrict: not sent to his plan if he paid out of pocket in full',
             'Confidential contact: “call my cell, not my home”',
             'Complain to the provider or to HHS’s Office for Civil Rights',
           ],
@@ -465,7 +466,7 @@ export const LESSONS = [
             'Presumed a breach unless a risk assessment shows low risk',
             'Weigh: what data, who got it, was it seen, was it fixed',
             'Tell each person within 60 days of discovery',
-            '500 or more people: also tell HHS and the media',
+            '500 or more: HHS too; over 500 in one state: the media too',
             'Fewer than 500: log it and report to HHS yearly',
           ],
         },
@@ -490,7 +491,7 @@ export const LESSONS = [
           ask: 'A nurse’s laptop is stolen from a car. It holds 2,000 patients’ records, and its disk was not encrypted. What happens?',
           replies: ['Nothing, as the thief probably cannot read it', 'It must be treated as a breach, and the patients notified', 'Only HHS needs to be told, not the patients'],
           right: 1,
-          why: 'Unencrypted PHI is presumed breached. The patients are notified, and because 500 or more are affected, HHS and the media must be told too.',
+          why: 'Unencrypted PHI is presumed breached. The patients are told, and with 2,000 affected HHS is told too, and the media if over 500 live in one state.',
         },
       },
       {
@@ -506,7 +507,7 @@ export const LESSONS = [
       'Administrative (people), physical (places) and technical (computers) safeguards protect electronic PHI.',
       'A risk analysis is required. Addressable means assess and act or document an alternative; it is not optional.',
       'A breach is presumed unless a risk assessment shows a low chance of compromise. Encrypted data is exempt.',
-      'Notify patients without unreasonable delay and within 60 days. 500 or more: also HHS and media.',
+      'Notify patients without unreasonable delay and within 60 days. 500 or more: also HHS; over 500 in one state: the media.',
     ],
     words: [
       { term: 'ePHI', means: 'protected health information in electronic form' },
@@ -594,7 +595,7 @@ export const LESSONS = [
           why: 'An expiration date or event is a required element. Without it, the authorization is defective. Gus asks for a corrected one instead of filling it in himself.',
         },
       },
-      { say: 'Some records need extra care. Psychotherapy notes need their own authorization. Substance-use treatment records fall under stricter federal rules.' },
+      { say: 'Extra care: psychotherapy notes need their own authorization, and substance-use treatment records fall under stricter rules (42 CFR Part 2).' },
       { say: 'Some state laws are stricter too, on HIV results, mental health and minors. When they differ, follow the law that protects the patient more.' },
       {
         say: 'Without authorization, a few releases are allowed. They are narrow, and each has conditions.',
@@ -609,6 +610,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Last, write it down. Gus logs the date, who got the record, what was sent and why. That log is how we answer a patient’s request for an accounting.' },
       { say: 'A subpoena is not a court order. One signed by a lawyer or clerk is not enough. We need a judge’s order, the patient’s notice or a protective order.' },
       {
         lab: {
@@ -636,7 +638,7 @@ export const LESSONS = [
               ask: 'What does Gus say?',
               replies: ['She was admitted, but not why', 'He cannot confirm anything without her signed authorization', 'He asks the caller for the employer’s name and then confirms'],
               right: 1,
-              why: 'An employer is not part of treatment, payment or operations. Even confirming a stay is a disclosure. Without her authorization, nothing is released.',
+              why: 'An employer is not part of treatment, payment or operations. Even confirming last week’s stay is a disclosure. Without her authorization, nothing is released.',
             },
             {
               do: 'Request three',
@@ -669,7 +671,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A patient’s wife phones to ask how he is doing. He is awake and has not objected. What is the safest reply?',
+          ask: 'A patient’s wife phones to ask how he is doing. He is awake and has not objected to her involvement. What is the best reply?',
           replies: ['Refuse to say anything', 'Give her his entire chart', 'Ask the patient, and share only what is needed for her involvement'],
           right: 2,
           why: 'HIPAA lets us share relevant information with family involved in care if the patient agrees or does not object. Ask him, and keep it to what she needs.',
@@ -689,7 +691,7 @@ export const LESSONS = [
       'Check identity and authority first. Then check the purpose.',
       'A valid authorization names the information, the parties, the purpose, an expiration and carries a signature and date.',
       'Without a signature, allowed releases are narrow: TPO, required public health, and a court order or a subpoena with assurances.',
-      'Release the minimum necessary, follow stricter state law, and log every disclosure.',
+      'Release the minimum necessary, follow stricter state law, and log what you release.',
     ],
     words: [
       { term: 'authorization', means: 'a signed, specific permission from the patient to release PHI' },
@@ -702,8 +704,8 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check a release form against the five required elements',
-      how: 'Search for “HIPAA authorization form” from a hospital or health system website. Open one and check it against the five elements from the board: the information, who releases it, who receives it, the purpose, expiration, and a signature and date. Write which are present, and note one statement it makes about revoking.',
-      link: 'https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/disclosures-for-treatment-payment-health-care-operations/index.html',
+      how: 'Search for “HIPAA authorization form” from a hospital or health system website. Open one and check it against the five elements from the board: the information, who releases and who receives it, the purpose, an expiration, and a signature and date. Write which are present, and note one statement it makes about revoking.',
+      link: 'https://www.hhs.gov/hipaa/for-professionals/privacy/index.html',
     },
   },
 ];
@@ -716,15 +718,15 @@ export const EXAM = [
     why: 'PHI covers paper, electronic and spoken information. A name plus a diagnosis is identifiable health information, wherever it is said.',
   },
   {
-    ask: 'Which detail in a report is an identifier under the Safe Harbor list?',
+    ask: 'Which detail in a report is an identifier on HIPAA’s list of 18?',
     replies: ['The patient’s state', 'The year of birth', 'The exact admission date', 'The diagnosis'],
     right: 2,
     why: 'Any date more specific than the year, such as an admission date, is an identifier. A state alone, a year alone and a diagnosis are not.',
   },
   {
     ask: 'A billing company handles a hospital’s claims, which hold PHI. What must the hospital have with it?',
-    replies: ['Nothing, since it is only billing', 'A signed authorization from each patient', 'A written business associate agreement', 'The company’s own privacy notice'],
-    right: 2,
+    replies: ['A written business associate agreement', 'Nothing, since it is only billing', 'A signed authorization from each patient', 'The company’s own privacy notice'],
+    right: 0,
     why: 'A business associate that handles PHI must have a written agreement promising to protect it. Patients need not sign for payment uses.',
   },
   {
@@ -734,21 +736,21 @@ export const EXAM = [
     why: 'Treatment, payment and operations need no signature. Marketing is outside them and requires written authorization.',
   },
   {
-    ask: 'A patient requests a copy of his chart. What is the standard time limit to respond?',
+    ask: 'A patient requests a copy of his chart. Under the long-standing HIPAA rule, what is the time limit to respond?',
     replies: ['30 days, with one 30-day extension', '5 business days', '60 days, with one 60-day extension', 'There is no time limit'],
     right: 0,
-    why: 'Access requests must be answered within 30 days. One extension of 30 days is allowed with written notice. State law may be shorter.',
+    why: 'The long-standing rule is 30 days, with one 30-day extension and written notice. A shorter federal limit has been issued, and state law may be shorter.',
   },
   {
     ask: 'We refuse a patient’s request to amend his record. What may he do?',
-    replies: ['Nothing more', 'Erase the entry himself', 'File a statement of disagreement that is attached to the record', 'Demand the author be fired'],
-    right: 2,
+    replies: ['Nothing more', 'Erase the entry himself', 'Demand the author be fired', 'File a statement of disagreement that is attached to the record'],
+    right: 3,
     why: 'A refused amendment is explained in writing, and the patient may file a statement of disagreement, which becomes part of his record.',
   },
   {
     ask: 'Locking the records room at night and shredding old printouts are examples of which safeguards?',
-    replies: ['Technical', 'Administrative', 'Billing', 'Physical'],
-    right: 3,
+    replies: ['Technical', 'Administrative', 'Physical', 'Billing'],
+    right: 2,
     why: 'Locks and shredding protect places and media, which are physical safeguards. Technical ones are in the computer, and administrative ones are policies and people.',
   },
   {
@@ -761,7 +763,7 @@ export const EXAM = [
     ask: 'A breach affecting 800 patients is found on June 1. What is the outer limit to notify the patients?',
     replies: ['10 days', '60 calendar days from discovery, and sooner if reasonable', 'One year after the end of the year', '90 days'],
     right: 1,
-    why: 'Notice goes to individuals without unreasonable delay and no later than 60 days after discovery. With 500 or more affected, HHS and the media must be told as well.',
+    why: 'Notice goes to individuals without unreasonable delay and no later than 60 days after discovery. With 800 affected, HHS must be told as well, and the media if over 500 live in one state.',
   },
   {
     ask: 'A subpoena arrives signed by a court clerk only, with no patient notice and no court order. What should the records clerk do?',

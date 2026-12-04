@@ -141,11 +141,11 @@ export const LESSONS = [
               ask: 'Maya next saw a doctor on March 29. Which note belongs in the “Notes” column of that row?',
               replies: [
                 'Maya was not hurt that badly',
-                'Fifteen days after the crash; defense may point to the gap',
+                'Gap in treatment: no visit recorded between March 14 and March 29',
                 'Maya is lying about her pain',
               ],
               right: 1,
-              why: 'A gap in treatment is a fact the other side will use. Note the count, and say nothing about what it means. Opinions about Maya’s honesty never go in the chronology.',
+              why: 'A gap in treatment is a fact the other side will use. Record it plainly, and say nothing about what it means. Opinions about Maya’s honesty never go in the chronology.',
             },
             {
               do: 'Read the pay stub',
@@ -170,6 +170,7 @@ export const LESSONS = [
           after: 'Fifteen days. You do not argue about it in the chronology. You just put the number there.',
         },
       },
+      { say: 'One more thing. A statute of limitations sets how long a person has to sue, and each state sets its own. The lawyer fixes the date; you calendar it.' },
       {
         note: {
           prompt: 'In your own words: write two chronology rows from a made-up event in your own life, each with a source.',
@@ -177,7 +178,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'One more thing. A statute of limitations sets how long a person has to sue, and each state sets its own. The lawyer fixes the date; you calendar it.' },
+      { say: 'Next time: the lawyer decides to sue, and you start drafting. The complaint, the summons and the first discovery are all built from forms.' },
     ],
     recap: [
       'Investigation starts from what must be proven and from sources: the client, witnesses, official, medical and employment records, and public sources.',
@@ -224,7 +225,7 @@ export const LESSONS = [
       },
       { say: 'A lawsuit begins when the plaintiff files a complaint. The pleadings are the first papers: the complaint, and the defendant’s answer.' },
       {
-        say: 'A federal complaint has a few required parts under Rule 8. Each one has a job, and a form will have every one of them in place.',
+        say: 'A federal complaint has a few standard parts, set by Rules 8 and 10. Each one has a job, and a form will have every one of them in place.',
         board: {
           title: 'The complaint',
           lines: [
@@ -309,7 +310,7 @@ export const LESSONS = [
               ask: 'There are two defendants. How many summonses are needed?',
               replies: ['One, for both', 'Two, one for each defendant', 'None until they answer'],
               right: 1,
-              why: 'The clerk issues a summons for each defendant, since each must be served and each has his own deadline to answer.',
+              why: 'The clerk issues a summons for each defendant, since each must be served and each has a deadline of its own to answer.',
             },
             {
               do: 'Give the packet to the lawyer',
@@ -329,7 +330,7 @@ export const LESSONS = [
             'Requests for production (Rule 34): documents, ESI, things',
             'Requests for admission (Rule 36): admit or deny one fact',
             'Answers due in 30 days after service',
-            'No requests before the Rule 26(f) conference',
+            'No requests before the 26(f) conference (few exceptions)',
           ],
         },
       },
@@ -499,7 +500,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The witness may read the transcript. Under Rule 30(e), if she asks, she has 30 days from notice that it is ready to list changes, with reasons.' },
+      { say: 'The witness may read the transcript. Under Rule 30(e), if she asks before it ends, she has 30 days after notice to list changes and give reasons.' },
       { say: 'The original answers stay in the record. Changes go on an errata sheet that travels with them. A big change is a flag for the lawyer, not your edit.' },
       {
         check: {
@@ -523,7 +524,7 @@ export const LESSONS = [
             '   entering intersection. (Ex. 7: phone log)',
             '58:3 States he never touches his phone while driving.',
             'Neutral words, a page and line for each point',
-            'Flag conflicts: “cf. 41:9”',
+            'Flag conflicts: “compare 41:9”',
           ],
         },
       },
@@ -535,7 +536,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read page 41, lines 8 through 11',
-              ask: 'Q: Looking at your phone as you entered? A: I glanced at it. Q: How long? A: A second, maybe two. Which summary line is best?',
+              ask: 'Q: Did you look at your phone before entering? A: I glanced at it. Q: How long? A: A second, maybe two. Which summary line is best?',
               replies: [
                 '41:8–11 Driver was texting and clearly negligent',
                 '41:8–11 Says he glanced at his phone for a second or two before entering the intersection',
@@ -546,7 +547,7 @@ export const LESSONS = [
             },
             {
               do: 'Read page 58, line 3',
-              see: 'Q: Do you use your phone while driving? A: “I never touch my phone while driving.” That seems to conflict with the testimony at 41. Add a flag: “cf. 41:9.”',
+              see: 'Q: Do you use your phone while driving? A: “I never touch my phone while driving.” That seems to conflict with the testimony at 41. Add a flag: “compare 41:9.”',
             },
             {
               do: 'Check the phone log exhibit',
@@ -585,7 +586,7 @@ export const LESSONS = [
             { name: 'Starts with the page and lines, like 27:14–19', uses: '27:14' },
             { name: 'Says the light was yellow', uses: 'yellow', flags: 'i' },
             { name: 'Gives the distance, forty feet', uses: 'forty|40', flags: 'i' },
-            { name: 'Says he did not slow', uses: 'not slow|didn.?t slow|did not brake|no slow|did not decelerate', flags: 'i' },
+            { name: 'Says he did not slow', uses: 'not slow|n.t slow|never slow|without slow|did not brake|didn.?t brake|no slow|not decelerate', flags: 'i' },
             { name: 'Stays neutral: no opinion words', lacks: 'obvious|clearly|reckless|negligent|careless|lied|liar|ran the light', flags: 'i' },
             { name: '12 to 55 words', words: [12, 55] },
           ],
@@ -739,7 +740,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most witnesses for our side come willingly, but serve subpoenas anyway. A subpoena is the court’s order and protects the schedule if a witness wavers.' },
+      { say: 'Friendly non-party witnesses are often subpoenaed anyway. A subpoena is the court’s order, and it protects the schedule if a witness wavers.' },
       {
         say: 'And the trial notebook, the lawyer’s control panel. Paper or digital, it holds everything she may need within a few seconds.',
         board: {
@@ -757,14 +758,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Counting back from trial',
-          prompt: 'Trial begins Monday, September 15, 2025. Pretrial disclosures are due at least 30 days before trial. Counting back as Rule 6(a) says, on what date must they be served? Give the month and day.',
-          answer: 'August 15',
-          accept: ['Aug 15', 'Aug. 15', 'August 15, 2025', 'Friday, August 15', '8/15', '8/15/2025', 'August 15th'],
+          prompt: 'Trial begins Monday, September 14, 2026. Pretrial disclosures are due at least 30 days before trial. Counting back as Rule 6(a) says, on what date must they be served? Give the month and day.',
+          answer: 'August 14',
+          accept: ['Aug 14', 'Aug. 14', 'August 14, 2026', 'Friday, August 14', '8/14', '8/14/2026', 'August 14th'],
           hints: [
-            'Counting back 30 days from September 15 lands on August 16.',
-            'August 16, 2025 is a Saturday. Counting backward, a weekend moves the date earlier, not later: the Friday before.',
+            'Counting back 30 days from September 14 lands on August 15.',
+            'August 15, 2026 is a Saturday. Counting backward, a weekend moves the date earlier, not later: the Friday before.',
           ],
-          solution: 'Sept. 15 minus 30 days is Aug. 16, 2025, a Saturday. Under Rule 6(a)(5), when counting back, move to the earlier day that is not a weekend or holiday: Friday, Aug. 15.',
+          solution: 'Sept. 14 minus 30 days is Aug. 15, 2026, a Saturday. Under Rule 6(a), when counting back, move to the earlier day that is not a weekend or holiday: Friday, Aug. 14.',
           after: 'Backward counts go the other way on a weekend. A paralegal who knows that can save the case.',
         },
       },
@@ -901,7 +902,7 @@ export const EXAM = [
     why: 'You log the response and flag the problem. The lawyer decides on a letter, a good-faith conferral and, if needed, a motion to compel.',
   },
   {
-    ask: 'Which line best summarizes this testimony: “27:15 A. Yellow when I first saw it. 27:19 A. No, I thought I could make it”?',
+    ask: 'Which line best summarizes this testimony: “27:15 A. Yellow when I first saw it. 27:18 Q. Did you slow? 27:19 A. No, I thought I could make it”?',
     replies: [
       '27:15–19 Says the light was yellow when first seen and that he did not slow, thinking he could make it',
       '27:15–19 Lee ran the light',
@@ -912,14 +913,14 @@ export const EXAM = [
     why: 'A good summary line gives a page and line range and states what was said in neutral words. The others give a conclusion, too little detail, or no cite at all.',
   },
   {
-    ask: 'Trial begins Monday, September 15, 2025, and disclosures are due 30 days before. That count lands on Saturday, August 16. What is the proper date?',
+    ask: 'Trial begins Monday, September 14, 2026, and disclosures are due 30 days before. That count lands on Saturday, August 15. What is the proper date?',
     replies: [
-      'Monday, August 18',
-      'Saturday, August 16',
-      'Sunday, August 17',
-      'Friday, August 15',
+      'Monday, August 17',
+      'Saturday, August 15',
+      'Sunday, August 16',
+      'Friday, August 14',
     ],
     right: 3,
-    why: 'Counting backward, a weekend moves the date to the earlier day that is not a weekend or holiday, so Friday, August 15. Moving forward would make the disclosure late.',
+    why: 'Counting backward, a weekend moves the date to the earlier day that is not a weekend or holiday, so Friday, August 14. Moving forward would make the disclosure late.',
   },
 ];

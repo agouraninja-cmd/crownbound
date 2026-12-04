@@ -73,7 +73,7 @@ export const LESSONS = [
       { phrase: { text: 'Vous pouvez me tutoyer.', say: 'voo poo-vay muh tew-twah-yay', means: 'You can use tu with me.' } },
       { phrase: { text: 'Pardon, je vous ai tutoyé !', say: 'pahr-dohN, zhuh voo zay tew-twah-yay', means: 'Sorry, I used tu with you!' } },
       { say: 'If you slip, do not panic. Say pardon, smile, and carry on. People in France forgive the learner who tries the polite way, and it is a small thing.' },
-      { say: 'Once you switch, you switch all of it. Verbs, possessives and pronouns change together. Mixing them, tu with vos, sounds like a mistake.' },
+      { say: 'Once you switch, you switch all of it. Verbs, possessives and pronouns change together. Mixing them, like tu with votre, sounds like a mistake.' },
       {
         say: 'Here is the whole pattern side by side. It is the table to know cold.',
         board: {
@@ -107,9 +107,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Six cards: tu or vous?',
+          title: 'Three cards: tu or vous?',
           at: 0,
-          intro: 'Come to the demonstration table. I have six cards, each a person you might meet. Decide which form you would use, and say why.',
+          intro: 'Come to the demonstration table. I have three cards, each a person you might meet. Decide which form you would use, and say why.',
           steps: [
             { do: 'Turn the first card', see: 'Card 1: a classmate your age, at a university café. She says: « Salut ! Tu as un stylo ? » She is smiling and holding a notebook.' },
             {
@@ -140,9 +140,9 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'Vous pouvez me tutoyer.', say: 'voo poo-vay muh tew-twah-yay', means: 'You can use tu with me.' } },
-      { speak: { text: 'Tu as ton téléphone ?', say: 'tew ah tohN tay-lay-fuhn', means: 'Do you have your phone?' } },
-      { translate: { ask: 'Write in French: Shall we use tu with each other?', accept: ['on se tutoie', 'on peut se tutoyer', 'on se dit tu', 'est-ce qu’on se tutoie', 'est-ce qu’on peut se tutoyer'], hint: 'On se …' } },
-      { translate: { ask: 'Change to tu: « Vous avez votre carte ? »', accept: ['tu as ta carte', 'as-tu ta carte'], hint: 'Tu as … carte ?' } },
+      { speak: { text: 'Tu as ton téléphone ?', say: 'tew ah tohN tay-lay-fohn', means: 'Do you have your phone?' } },
+      { translate: { ask: 'Write in French: Shall we use tu with each other?', accept: ['on se tutoie', 'on peut se tutoyer', 'on se dit tu', 'est-ce qu’on se tutoie', 'est-ce qu’on peut se tutoyer', 'on peut se tutoyer ?', 'est-ce qu’on peut se dire tu'], hint: 'On se …' } },
+      { translate: { ask: 'Change to tu: « Vous avez votre carte ? »', accept: ['tu as ta carte', 'as-tu ta carte', 'as tu ta carte', 'est-ce que tu as ta carte'], hint: 'Tu as … carte ?' } },
       {
         listen: {
           text: 'On peut se tutoyer, si vous voulez.',
@@ -265,7 +265,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The verb is third-person singular: on a, on est, on peut. Nous is for formal speech and writing. At dinner, nobody says nous allons, except as a joke.' },
+      { say: 'The verb is third-person singular: on a, on est, on peut. Nous is for formal speech and writing. At dinner, few say nous allons, except as a joke.' },
       { phrase: { text: 'On va au ciné ce soir.', say: 'ohN vah oh see-nay suh swahr', means: 'We’re going to the movies tonight.' } },
       { speak: { text: 'On y va ?', say: 'ohN nee vah', means: 'Shall we go?' } },
       {
@@ -302,7 +302,7 @@ export const LESSONS = [
               ask: 'What is she saying, without the fillers?',
               replies: ['I don’t know, so we didn’t book. Shall we go anyway?', 'I booked, so we should go', 'I know, we’re going home'],
               right: 0,
-              why: 'Chais pas is I don’t know, du coup is so, on a pas réservé is we didn’t book, and on y va quand même is shall we go anyway. Bah and quoi are only colour.',
+              why: 'Chais pas is I don’t know, du coup is so, on a pas réservé is we didn’t book, and on y va quand même is shall we go anyway. Bah and quoi are only color.',
             },
             {
               do: 'Write it carefully',
@@ -311,15 +311,15 @@ export const LESSONS = [
               right: 1,
               why: 'In writing, nous goes with its own form and with ne: nous n’avons pas réservé. The others are half spoken and half written.',
             },
-            { do: 'Answer her', see: 'You say: « Ouais, on y va. Ça marche ! » Maëlle laughs: « Voilà, tu parles comme nous ! » She pours you a glass.' },
+            { do: 'Answer her', see: 'You say: « Ouais, on y va. Ça marche ! » Maëlle laughs: « Voilà, vous parlez comme nous ! » She pours you a glass.' },
           ],
           record: 'Write three lines you might say to a friend about plans for tonight, in spoken French: no ne, with on and one filler.',
           after: 'You heard through the filler to the point. That is half of understanding native speech.',
         },
       },
       { speak: { text: 'Du coup, on fait quoi ?', say: 'dew koo, ohN feh kwah', means: 'So, what do we do?' } },
-      { translate: { ask: 'Write in spoken French (with on): We’re going to the movies.', accept: ['on va au cinéma', 'on va au ciné', 'on va au cine'], hint: 'On … au ciné' } },
-      { translate: { ask: 'Write, as a friend would say it, without ne: I don’t know.', accept: ['je sais pas', 'j’sais pas', 'chais pas', 'sais pas', 'chépa'], hint: 'Je sais …' } },
+      { translate: { ask: 'Write in spoken French (with on): We’re going to the movies.', accept: ['on va au cinéma', 'on va au ciné', 'on va au cine', 'on y va, au cinéma', 'on va au cinéma ce soir'], hint: 'On … au ciné' } },
+      { translate: { ask: 'Write, as a friend would say it, without ne: I don’t know.', accept: ['je sais pas', 'j’sais pas', 'chais pas', 'chai pas', 'sais pas', 'chépa', 'ché pas'], hint: 'Je sais …' } },
       {
         listen: {
           text: 'On a pas le temps, du coup on part.',
@@ -390,9 +390,9 @@ export const LESSONS = [
       },
       { say: 'An idiom is a fixed phrase whose meaning is not in its words. English has them: “raining cats and dogs” has no cats. Never translate word for word.' },
       {
-        say: 'Here are six that French speakers use every week. Learn the picture, because the picture is what makes it stick.',
+        say: 'Here are five that French speakers use every week. Learn the picture, because the picture is what makes it stick.',
         board: {
-          title: 'Six idioms',
+          title: 'Five idioms',
           lines: [
             'Il pleut des cordes = it’s pouring (raining ropes)',
             'Avoir le cafard = to feel down (a cockroach)',
@@ -406,6 +406,7 @@ export const LESSONS = [
       { phrase: { text: 'J’ai le cafard.', say: 'zhay luh kah-fahr', means: 'I’m feeling down.' } },
       { speak: { text: 'Il pleut des cordes.', say: 'eel pluh day kohrd', means: 'It’s pouring.' } },
       { phrase: { text: 'Il m’a posé un lapin.', say: 'eel mah poh-zay uhN lah-paN', means: 'He stood me up.' } },
+      { say: 'One more, whose picture does not help: tomber dans les pommes, literally to fall into the apples, means to faint. Learn it whole.' },
       {
         check: {
           ask: 'A friend says: “Elle est tombée dans les pommes.” (Literally, she fell into the apples.) What happened?',
@@ -423,16 +424,16 @@ export const LESSONS = [
             'bosser = to work · un pote = a buddy',
             'ouf = crazy (verlan of fou)',
             'meuf = woman (verlan of femme)',
-            'le verlan = words said backwards',
+            'le verlan = words with the syllables flipped',
           ],
         },
       },
       { say: 'Verlan is slang that flips the syllables: l’envers, the reverse, becomes verlan. Fou becomes ouf. It is playful and local. Use it only with friends.' },
       { say: 'A rule of thumb: slang with friends your age, never in a formal letter or an interview. If in doubt, leave it out. Plain French is always safe.' },
-      { say: 'The last of the six is a comfort for a learner. When a friend says ce n’est pas la mer à boire, they mean: do not worry, it is not that hard.' },
+      { say: 'The last idiom on the board is a comfort for a learner. When a friend says ce n’est pas la mer à boire, they mean: do not worry, it is not that hard.' },
       { speak: { text: 'Ce n’est pas la mer à boire.', say: 'suh neh pah lah mehr ah bwahr', means: 'It’s not so hard.' } },
       {
-        say: 'Now the bigger picture. French is spoken on every continent. The places that share it are called la Francophonie, roughly 300 million speakers.',
+        say: 'Now the bigger picture. French is spoken on five continents. The places that share it are called la Francophonie, roughly 300 million speakers.',
         board: {
           title: 'French beyond France',
           lines: [
@@ -440,7 +441,7 @@ export const LESSONS = [
             'Quebec and other parts of Canada',
             'Senegal, Côte d’Ivoire, Morocco, Algeria, Tunisia',
             'Haiti, with Haitian Creole beside it',
-            'DR Congo: one of the biggest French-speaking cities',
+            'DR Congo: Kinshasa, among the largest French-speaking cities',
           ],
         },
       },
@@ -458,7 +459,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In parts of Switzerland, 80 is huitante; elsewhere it is quatre-vingts. When you travel, listen to how people count.' },
+      { say: 'In some Swiss cantons, 80 is huitante. In France and Belgium it is quatre-vingts. When you travel, listen to how people count.' },
       { phrase: { text: 'En Belgique, on dit septante.', say: 'ahN behl-zheek, ohN dee sehp-tahNt', means: 'In Belgium, people say septante.' } },
       {
         check: {
@@ -496,7 +497,7 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'J’ai le cafard.', say: 'zhay luh kah-fahr', means: 'I’m feeling down.' } },
-      { translate: { ask: 'Write in French the idiom for “It’s pouring” (raining ropes).', accept: ['il pleut des cordes'], hint: 'Il pleut des …' } },
+      { translate: { ask: 'Write in French the idiom for “It’s pouring” (raining ropes).', accept: ['il pleut des cordes', 'il tombe des cordes'], hint: 'Il pleut des …' } },
       { translate: { ask: 'Write the Belgian and Swiss French word for 70 (one word).', accept: ['septante'], hint: 'It starts with sept-' } },
       {
         listen: {
@@ -510,7 +511,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write two idioms from today in your own words, with the picture, the meaning and a time you would use each.',
-          example: 'Avoir le cafard: the cockroach, feeling down, on a grey Monday.',
+          example: 'Avoir le cafard: the cockroach, feeling down, on a gray Monday.',
         },
       },
       { pause: 'Des questions ? Ask about a saying you heard, or where a word comes from. Hold V to talk, or type it.' },
@@ -519,7 +520,7 @@ export const LESSONS = [
     recap: [
       'Idioms are fixed phrases: il pleut des cordes, avoir le cafard, poser un lapin, tomber dans les pommes. Learn the whole, not the words.',
       'Slang is for friends, never for a letter or an interview: un truc, un boulot, bosser, un pote, ouf (verlan). Plain French is always safe.',
-      'The Francophonie is about 300 million speakers on every continent. French in each place adds its own words.',
+      'The Francophonie is about 300 million speakers on five continents. French in each place adds its own words.',
       'Belgium and Switzerland: septante, nonante. Quebec: déjeuner, dîner, souper (breakfast, lunch, supper) and courriel.',
     ],
     words: [
@@ -612,6 +613,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Match the person: Vous pouvez répéter ? to a new host, Tu peux répéter ? to a friend who has said tu. Keep the same form all evening.' },
       { say: 'The last one is a skill. If you lack a word, explain around it: c’est un truc pour ouvrir les bouteilles. A native speaker will give you the word.' },
       { phrase: { text: 'Comment dit-on « fork » en français ?', say: 'koh-mahN dee-tohN fohrk ahN frahN-seh', means: 'How do you say “fork” in French?' } },
       { speak: { text: 'Tu peux parler plus lentement ?', say: 'tew puh pahr-lay plew lahNt-mahN', means: 'Can you speak more slowly?' } },
@@ -668,9 +670,9 @@ export const LESSONS = [
         },
       },
       { say: 'And keep your tu or vous steady. Whichever you chose at the start, stay with it for the whole evening, unless someone invites the switch.' },
-      { speak: { text: 'C’était délicieux, merci !', say: 'say-tay day-lee-syuh, mehr-see', means: 'It was delicious, thank you!' } },
-      { translate: { ask: 'Write in French: Can you repeat, please? (use vous)', accept: ['vous pouvez répéter, s’il vous plaît', 'vous pouvez répéter s’il vous plaît', 'pouvez-vous répéter, s’il vous plaît', 'pouvez-vous répéter s’il vous plaît', 'vous pouvez répéter'], hint: 'Vous pouvez …' } },
-      { translate: { ask: 'Write in French: How do you say “fork” in French?', accept: ['comment dit-on fork en français', 'comment dit on fork en français', 'comment dit-on « fork » en français', 'comment on dit fork en français'], hint: 'Comment dit-on … en français ?' } },
+      { speak: { text: 'C’était délicieux, merci !', say: 'seh-teh day-lee-syuh, mehr-see', means: 'It was delicious, thank you!' } },
+      { translate: { ask: 'Write in French: Can you repeat, please? (use vous)', accept: ['vous pouvez répéter, s’il vous plaît', 'vous pouvez répéter s’il vous plaît', 'pouvez-vous répéter, s’il vous plaît', 'pouvez-vous répéter s’il vous plaît', 'pouvez vous répéter s’il vous plaît', 'vous pouvez répéter', 'pouvez-vous répéter', 'pouvez vous répéter', 'répétez, s’il vous plaît', 'pardon, vous pouvez répéter, s’il vous plaît', 'vous pourriez répéter, s’il vous plaît', 'pourriez-vous répéter, s’il vous plaît', 'pourriez vous répéter s’il vous plaît'], hint: 'Vous pouvez …' } },
+      { translate: { ask: 'Write in French: How do you say “fork” in French?', accept: ['comment dit-on fork en français', 'comment dit on fork en français', 'comment dit-on fork en français ?', 'comment dire fork en français', 'comment dit-on « fork » en français', 'comment on dit fork en français'], hint: 'Comment dit-on … en français ?' } },
       {
         listen: {
           text: 'Je ne sais pas comment dire… c’est un truc pour ouvrir.',

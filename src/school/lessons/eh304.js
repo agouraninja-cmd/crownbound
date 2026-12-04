@@ -47,7 +47,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Holding temperature is the biggest. In good conditions, some bacteria double in about twenty minutes. A few warm hours is a lot of doublings.' },
+      { say: 'Inspectors find holding temperature out of line most often. Some bacteria double in 20 minutes, so a few warm hours is a lot of doublings.' },
       { say: 'Cooking kills what is on the food. Equipment and hands carry germs from raw food to food that is not cooked again. And a bad source cannot be fixed.' },
       {
         check: {
@@ -131,7 +131,7 @@ export const LESSONS = [
             },
           ],
           record: 'List the five risk factors from memory, then match one to each thing you saw at the station.',
-          after: 'Three stations, three risk factors. In a real kitchen they hide in plain sight like this.',
+          after: 'Three stations, four risk factors. In a real kitchen they hide in plain sight like this.',
         },
       },
       {
@@ -190,7 +190,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Foods that spoil quickly are called TCS foods: time and temperature control for safety. They need to be kept out of the danger zone.',
+        say: 'Foods where germs grow fast are called TCS foods: time and temperature control for safety. They must be kept out of the danger zone.',
         board: {
           title: 'TCS foods and the danger zone',
           lines: [
@@ -231,10 +231,10 @@ export const LESSONS = [
       { say: 'Stage 1 is stricter because the warm range, about 70°F to 125°F, is where many germs multiply fastest. Get through it quickly.' },
       {
         check: {
-          ask: 'A big pot of chili is at 135°F at 2:00 PM. By 3:30 PM it is 90°F. What should the cook do?',
+          ask: 'A big pot of chili is at 135°F at 2:00 PM. By 3:30 PM it is only down to 100°F. What should the cook do?',
           replies: ['Nothing, it is cooling normally', 'Wait until 6:00 PM, then check it', 'Move it to the cooler and check again tomorrow', 'Act now: it is behind. Split it into shallow pans and use an ice bath'],
           right: 3,
-          why: 'It should be at 70°F by 4:00 PM, and it is still at 90°F. Splitting it into shallow pans and an ice bath speeds the cooling. Waiting would run out the clock.',
+          why: 'It must reach 70°F by 4:00 PM, and at 3:30 it is still 30 degrees away, with the slow part of cooling ahead. Shallow pans and an ice bath speed it up. Waiting runs out the clock.',
         },
       },
       { say: 'A thermometer is only as good as its calibration. The simple check is the ice point: crushed ice and water, stirred, should read 32°F.' },
@@ -308,7 +308,7 @@ export const LESSONS = [
             'Stage 1 used 2 of the 6 hours. Subtract.',
           ],
           solution: 'The soup is allowed 6 hours in total from 1:00 PM, which is until 7:00 PM. It used 2 hours for stage 1, so it has 6 − 2 = 4 hours left to reach 41°F.',
-          after: 'Stage 2 is easier on paper than in a walk-in. A big pot can take most of those four hours just to drop 20 degrees.',
+          after: 'Stage 2 is easier on paper than in a walk-in. A big pot can take most of those four hours just to drop the last 29 degrees.',
         },
       },
       {
@@ -328,7 +328,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'TCS food', means: 'food that needs time and temperature control for safety, because germs grow in it quickly' },
-      { term: 'danger zone', means: 'the range between 41°F and 135°F where bacteria multiply fastest' },
+      { term: 'danger zone', means: 'the range between 41°F and 135°F where bacteria can multiply' },
       { term: 'cross-contamination', means: 'the spread of germs from one food or surface to another' },
       { term: 'calibration', means: 'checking and adjusting a thermometer so its reading is correct' },
       { term: 'ice-point method', means: 'calibrating a probe in a slurry of ice and water, which should read 32°F' },
@@ -396,7 +396,7 @@ export const LESSONS = [
       },
       { say: 'Many priority problems are fixed in front of you: the cook discards the pot or sanitizes the board. You still write it, marked corrected on site.' },
       {
-        say: 'A good violation answers four questions: what you saw, where, how much, and which rule. A vague note will lose in an appeal.',
+        say: 'A good violation answers four questions: what you saw, where, how much, and which rule. Then add the fix. A vague note will lose in an appeal.',
         board: {
           title: 'Writing a violation',
           lines: [
@@ -424,10 +424,10 @@ export const LESSONS = [
           starter: 'Cooler is too warm and food is bad.',
           tests: [
             { name: '30 to 90 words', words: [30, 90] },
-            { name: 'Gives the measured temperature in °F', uses: '\\d{2}\\s?°\\s?F' },
-            { name: 'States the 41°F cold-holding rule', uses: '41' },
+            { name: 'Gives the measured temperature in °F', uses: '\\d{2}\\s?(°|degrees)\\s?F' },
+            { name: 'States the 41°F cold-holding rule', uses: '\\b41\\s?(°|degrees)\\s?F' },
             { name: 'Says where: names the cooler or unit', uses: 'walk-in|cooler|reach-in|refrigerator', flags: 'i' },
-            { name: 'Says what was done or required', uses: 'moved|discard|corrected|must|required|repair', flags: 'i' },
+            { name: 'Says what was done or required', uses: 'moved|moving|discard|corrected|repair|recheck|removed|re-?inspect', flags: 'i' },
             { name: 'Leaves out opinion words', lacks: '\\b(dirty|disgusting|filthy|gross|bad|terrible)\\b', flags: 'i' },
           ],
           hints: [
@@ -436,14 +436,14 @@ export const LESSONS = [
             'End with the correction: what the person in charge did, or what is required, such as moving the food and repairing the unit.',
           ],
           solution: 'Walk-in cooler 1: cooked chicken measured 51°F with a probe, and the unit’s air thermometer read 50°F. Cold-held TCS food must be 41°F or below. The person in charge moved the chicken to a working reach-in cooler. The walk-in must be repaired and rechecked.',
-          review: 'Look for the four parts: what, where, how much, the rule, and the correction. Reward numbers and plain facts. Point out any opinion word.',
+          review: 'Look for the five parts: what, where, how much, the rule, and the correction. Reward numbers and plain facts. Point out any opinion word.',
           after: 'You wrote a fact, a number and a rule. An owner can fix that, and a hearing officer can check it.',
         },
       },
       {
-        say: 'Here is a typical points scheme. Yours will differ. The sheet starts at 100 and takes points off, more for the riskier items.',
+        say: 'Here is a simple practice scheme. Real sheets differ by place. It starts at 100 and takes points off, more for the riskier items.',
         board: {
-          title: 'A model scoring sheet (local sheets differ)',
+          title: 'A practice scoring sheet (real ones differ)',
           lines: [
             'Start at 100',
             'Priority violation: −5 each',
@@ -704,7 +704,7 @@ export const EXAM = [
     why: 'Lettuce is not cooked afterward, and the board still carries the chicken’s germs. A damp rag is not sanitizing. Contaminated equipment.',
   },
   {
-    ask: 'What is the highest temperature at which a cold-held TCS food, such as sliced melon, is allowed to be?',
+    ask: 'By the Food Code, what is the highest temperature at which a cold-held TCS food, such as sliced melon, may be kept?',
     replies: ['41°F', '45°F', '50°F', '55°F'],
     right: 0,
     why: 'Cold holding is 41°F or below. Each degree above spends time in the danger zone.',

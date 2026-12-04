@@ -36,7 +36,7 @@ export const LESSONS = [
       },
       { say: 'I counted salmon for years. A river does not hand you a number. You walk, you sample, and you estimate. How you estimate is what we learn today.' },
       {
-        say: 'A population is all the individuals of one species in one area. Two numbers describe it: how many, and how they are spread out.',
+        say: 'A population is all the individuals of one species in one area. Three things describe it: how many, how crowded, and how spread out.',
         board: {
           title: 'Describing a population',
           lines: [
@@ -83,7 +83,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Growth is fastest near K over two: many breeders, plenty of room. At K, growth stops. Above K, it turns negative.' },
+      { say: 'Growth is fastest at half of K: many breeders, plenty of room. At K, growth stops. Above K, it turns negative.' },
       {
         check: {
           ask: 'In the logistic model, what is the growth rate when N equals K?',
@@ -287,15 +287,14 @@ export const LESSONS = [
         lab: {
           title: 'Two trays of pitfall-trap insects',
           at: 2,
-          intro: 'Come to the sample shelf. Marisol has two trays of pitfall-trap insects, a woodlot and a cornfield edge. Treat each kind as one species.',
-          steps: [
+          intro: 'Come to the sample shelf. Marisol has two trays of pitfall-trap insects, a woodlot and a cornfield edge. Treat each kind as one species.',          steps: [
             {
               do: 'Count the woodlot tray',
-              see: 'Marisol’s labels read: ants 20, ground beetles 15, spiders 10, crickets 5. That is 50 insects of 4 kinds.',
+              see: 'Marisol’s labels read: ants 20, ground beetles 15, earwigs 10, crickets 5. That is 50 insects of 4 kinds.',
             },
             {
               do: 'Count the cornfield tray',
-              see: 'This tray reads: ants 46, ground beetles 2, spiders 1, crickets 1. Also 50 insects of 4 kinds.',
+              see: 'This tray reads: ants 46, ground beetles 2, earwigs 1, crickets 1. Also 50 insects of 4 kinds.',
             },
             {
               do: 'Compare the richness',
@@ -357,7 +356,7 @@ export const LESSONS = [
     ],
     recap: [
       'Interactions are sorted by effect on each partner: competition (−, −), predation or parasitism (+, −), mutualism (+, +), commensalism (+, 0).',
-      'Competitive exclusion removes a weaker competitor unless the species use different resources, so niches differ. Rivals shrink the realized niche.',
+      'Competitive exclusion removes the weaker competitor unless the species use different resources. Rivals shrink the realized niche.',
       'A keystone species affects its community far more than its numbers suggest.',
       'Diversity combines richness with evenness. Simpson’s 1 − D is the chance two random individuals are different species.',
     ],
@@ -434,7 +433,7 @@ export const LESSONS = [
           ask: 'Pines cast shade, and pine seedlings cannot grow in it. Oak seedlings do fine in low light and slowly replace the pines. Which idea fits?',
           replies: ['Facilitation, since pines help oaks', 'Tolerance, since oaks do well in the conditions pines leave', 'Primary succession'],
           right: 1,
-          why: 'Pines do not make anything easier for oaks. Oaks simply tolerate the shade that stops pine seedlings, so they take over. Old fields are secondary succession.',
+          why: 'Nothing here says pines make life easier for oaks. Oaks simply tolerate the shade that stops pine seedlings, so they take over. Old fields are secondary succession.',
         },
       },
       {
@@ -693,7 +692,7 @@ export const LESSONS = [
           after: 'Report it as 13 ± 0.7 beetles per trap (mean ± SE). Without the plus-minus, a number is just a guess.',
         },
       },
-      { say: 'Comparing two groups? If the means differ by much more than their standard errors, the gap is probably real. A statistical test puts a number on it.' },
+      { say: 'Comparing two groups? If the means differ by far more than their standard errors, chance alone is unlikely. A statistical test puts a number on it.' },
       { say: 'A p-value asks: if only chance were at work, how often would I see a gap this big? Small p: rarely. It never says how big or important the gap is.' },
       {
         check: {
@@ -743,7 +742,7 @@ export const EXAM = [
     ask: 'A population of 200 mice grows by a factor λ = 1.5 each year, with no limits. About how many mice are there after 2 years?',
     replies: ['300', '450', '600', '500'],
     right: 1,
-    why: '200 × 1.5 = 300 after year 1, then 300 × 1.5 = 450 after year 2. That is 200 × 1.5², not 200 + 2 × 100.',
+    why: '200 × 1.5 = 300 after year 1, then 300 × 1.5 = 450 after year 2. That is 200 × 1.5². Growth compounds on each year’s new total, so it is not a fixed number added each year.',
   },
   {
     ask: 'A population has N = 500, r = 0.4 per year and carrying capacity K = 1,000. Using dN/dt = rN(1 − N/K), how many individuals does it add per year?',

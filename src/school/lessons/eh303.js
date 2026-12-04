@@ -49,7 +49,7 @@ export const LESSONS = [
         board: {
           title: 'Eliminate and substitute',
           lines: [
-            'Eliminate: remove it (premixed paint, no mixing, no fumes)',
+            'Eliminate: remove it (a job done at ground level, no ladder)',
             'Substitute: a milder material or process',
             'Best done early, in the design: “prevention through design”',
             'Check what the swap brings with it',
@@ -152,7 +152,7 @@ export const LESSONS = [
     ],
     recap: [
       'The hierarchy ranks fixes: elimination, substitution, engineering, administrative, then PPE.',
-      'Higher controls change the hazard itself and work without anyone remembering to do anything.',
+      'Higher controls remove, replace or isolate the hazard, and work without anyone remembering to do anything.',
       'Administrative controls and PPE depend on people’s behavior, so they sit lower.',
       'Real programs layer several controls, with PPE as the last line of defense.',
     ],
@@ -202,7 +202,7 @@ export const LESSONS = [
           lines: [
             '+3 dB = twice the sound energy',
             '+10 dB sounds about twice as loud',
-            'Quiet talk about 60 dBA · lawn mower around 90',
+            'Normal talk about 60 dBA · lawn mower around 90',
             'A chain saw is over 100 dBA',
           ],
         },
@@ -278,8 +278,8 @@ export const LESSONS = [
           intro: 'Come to the sampling station. Cal has a pump on the stand and a filter from a worker who cuts concrete block all day.',
           steps: [
             {
-              do: 'Calibrate the pump to 2.0 liters a minute',
-              see: 'A soap bubble rises through a clear tube. You time it and adjust the pump until its volume matches 2.0 L/min. You will check again after the shift.',
+              do: 'Calibrate the pump to its 2.0 liters a minute',
+              see: 'A soap bubble rises through a clear tube. You time it and adjust the pump until the air it moves is exactly 2.0 L/min. You check again after the shift.',
             },
             {
               do: 'Clip the pump on, the filter at the collar',
@@ -324,7 +324,7 @@ export const LESSONS = [
             'STEL: 15-minute average not to be exceeded',
             'Ceiling: never exceed, even for an instant',
             'OSHA PEL is law · NIOSH REL and ACGIH TLV are advice',
-            'Limits are listed in the safety data sheet, section 8',
+            'Look up a chemical’s limit in OSHA’s tables and NIOSH’s guide',
           ],
         },
       },
@@ -432,7 +432,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now the records. Larger employers keep three forms: the Log (Form 300), the incident report (Form 301) and the annual summary (Form 300A).',
+        say: 'Now the records. Most employers with over 10 workers keep three forms: the Log (300), the incident report (301) and the annual summary (300A).',
         board: {
           title: 'The injury and illness log',
           lines: [
@@ -507,7 +507,7 @@ export const LESSONS = [
           lines: [
             'TRIR = recordable cases × 200,000 ÷ hours worked',
             '200,000 = 100 workers × 40 h × 50 weeks',
-            'Same method with DART cases gives the DART rate',
+            'Same method on days-away or restricted cases: the DART rate',
           ],
         },
       },
@@ -547,7 +547,7 @@ export const LESSONS = [
       { term: 'safety data sheet (SDS)', means: 'a 16-section document describing a chemical’s hazards, limits and first aid' },
       { term: 'recordable', means: 'an injury or illness that must go on the OSHA log' },
       { term: 'first aid', means: 'simple care such as cleaning, bandaging or an over-the-counter pill; not recordable on its own' },
-      { term: 'TRIR', means: 'total recordable incident rate: cases per 100 full-time workers a year' },
+      { term: 'TRIR', means: 'total recordable incident (case) rate: recordable cases per 100 full-time workers a year' },
       { term: 'general duty clause', means: 'the law’s requirement to keep the workplace free of recognized serious hazards' },
     ],
     homework: {
@@ -693,7 +693,7 @@ export const LESSONS = [
           ask: 'Maria starts on a roofing crew in July, with no recent heat work. Her usual shift is 8 hours. By NIOSH’s 20 percent rule, how long on day 1?',
           replies: ['About 1.6 hours', '4 hours', '6.4 hours', '8 hours with extra water'],
           right: 0,
-          why: '20 percent of 8 hours is 1.6 hours. Each day adds another 20 percent, so she reaches a full day in a week.',
+          why: '20 percent of 8 hours is 1.6 hours. Each day adds another 20 percent, so she reaches a full day on day 5.',
         },
       },
       {

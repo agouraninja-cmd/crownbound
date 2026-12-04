@@ -126,9 +126,10 @@ export const LESSONS = [
       {
         solve: {
           title: 'Steady-state error',
-          prompt: 'A proportional controller with K = 19 controls a plant with DC gain 1. For a unit step reference, what is the steady-state error?',
+          prompt: 'A proportional controller with K = 19 controls a plant with DC gain 1. For a unit step reference, what is the steady-state error, as a decimal?',
           answer: 0.05,
           tolerance: 0.001,
+          accept: ['5%'],
           hints: [
             'Use e = r ÷ (1 + K G), with r = 1, K = 19 and G = 1.',
             'e = 1 ÷ (1 + 19) = 1 ÷ 20.',
@@ -174,6 +175,8 @@ export const LESSONS = [
       { term: 'error', means: 'reference minus measured output: e = r − y' },
       { term: 'disturbance', means: 'an outside influence on the plant that the controller does not command' },
       { term: 'negative feedback', means: 'feeding back the output so that a rise in it lowers the command' },
+      { term: 'sensor', means: 'the device that measures the output and feeds it back, like a float or a thermometer' },
+      { term: 'actuator', means: 'the part that acts on the plant on the controller’s command: a valve, heater or motor' },
     ],
     homework: {
       deed: 'Find five feedback loops in your daily life and sort them',
@@ -377,7 +380,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Measure the time constant of a cooling mug of warm water',
-      how: 'Pour warm tap water into a mug. With a kitchen thermometer, log the temperature every 3 minutes for 18 minutes, plus the room’s. Subtract room temperature from each reading. On a spreadsheet find the time when that gap has fallen to 37% of its start. That time is τ.',
+      how: 'Pour hot tap water into a mug. With a kitchen thermometer, log the temperature every 5 minutes for an hour, plus the room’s. Subtract room temperature from each reading. Find the time when that gap has fallen to 37% of its start. If it never gets there, use τ = t ÷ ln(starting gap ÷ gap at t).',
     },
   },
 
@@ -692,7 +695,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run proportional only, with a low Kp',
-              see: 'The block warms slowly and stops well short of 60°C. Once there’s no error, the heater has nothing to push with, so it settles at an offset below the target.',
+              see: 'The block warms slowly and stops well short of 60°C. The heater needs an error to push with, so it settles where heat in equals heat lost, below the target.',
             },
             {
               do: 'Raise Kp a lot',
@@ -779,7 +782,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Simulate and tune a PID loop in a spreadsheet',
-      how: 'In Google Sheets or Excel make a column of time steps (dt = 0.1). Model a plant: y[n+1] = y[n] + 0.1 × (u[n] − y[n]). Setpoint 1. Compute e, a running integral I and D = (e − e_prev) ÷ dt, then u = Kp e + Ki I + Kd D. Try Kp = 2, then add Ki = 1, then Kd = 0.2. Chart y each time.',
+      how: 'In Google Sheets or Excel make a column of time steps (dt = 0.1). Model a plant: y[n+1] = y[n] + 0.1 × (u[n] − y[n]). Setpoint 1. Compute e, a running integral I and D = (e − e_prev) ÷ dt, then u = Kp e + Ki I + Kd D. Run 200 steps. Try Kp = 2 (y stalls near 0.67), then add Ki = 5 (y reaches 1, with some overshoot), then Kd = 0.2 (a little less overshoot). Chart y each time.',
     },
   },
 ];

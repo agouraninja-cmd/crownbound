@@ -285,7 +285,7 @@ export const LESSONS = [
             },
             {
               do: 'Cut sleep from 8 hours to 5',
-              see: 'In studies of short sleep, ghrelin runs higher and leptin runs lower, and people report more appetite for sweet and starchy foods.',
+              see: 'In some studies of short sleep, ghrelin runs higher and leptin runs lower, and people report more appetite for sweet and starchy foods.',
             },
             {
               do: 'Read the board’s note',
@@ -484,7 +484,7 @@ export const LESSONS = [
         },
       },
       { say: 'Some food choices make a deficit easier to live with: protein and fiber-rich foods fill you up, and ultra-processed snacks are easy to overeat.' },
-      { say: 'What about exercise? It does not add much weight loss on its own, mostly because people eat more or move less afterwards. It helps in other ways.' },
+      { say: 'What about exercise? On its own it adds little weight loss: the kcal it burns are modest, and people often eat more or move less afterwards.' },
       { say: 'It improves blood pressure, blood sugar and mood even when the scale barely moves. It protects muscle in a diet, and it predicts keeping weight off.' },
       { say: 'U.S. guidelines say 150 to 300 minutes a week of moderate activity, plus muscle strengthening on two or more days. More helps with weight.' },
       {
@@ -624,7 +624,7 @@ export const LESSONS = [
         },
       },
       { say: 'These are habits seen in people who succeeded, not proof of cause. They fit what we know, and they are practical, so they make good coaching topics.' },
-      { say: 'Now the skill that matters most: counseling. The best approach for change is motivational interviewing: guiding, not lecturing.' },
+      { say: 'Now the skill that matters most: counseling. A well-tested approach to change is motivational interviewing: guiding, not lecturing.' },
       {
         say: 'Its core moves spell OARS. You ask open questions, offer affirmations, reflect back what you heard and summarize.',
         board: {
@@ -686,7 +686,7 @@ export const LESSONS = [
           after: 'Short, curious and kind. Most of the work was listening. That is the real technique.',
         },
       },
-      { say: 'Now your limits. A coach is not a dietitian or doctor. In many U.S. states only licensed people may give personal nutrition therapy. Check yours.' },
+      { say: 'Now your limits. A coach is not a dietitian or doctor. In many U.S. states the law limits who may give individual diet plans. Check yours.' },
       {
         say: 'Refer on when something is beyond your role, and do it warmly. These are the common times to send someone to a physician or dietitian.',
         board: {
@@ -816,12 +816,12 @@ export const EXAM = [
     ask: 'Which statement about exercise and weight is best supported?',
     replies: [
       'Exercise alone usually causes large weight loss',
-      'Exercise helps health and keeping weight off, even when the scale moves little',
       'Exercise has no effect on health unless weight drops',
       'Exercise makes weight loss impossible',
+      'Exercise helps health and keeping weight off, even when the scale moves little',
     ],
-    right: 1,
-    why: 'Exercise on its own adds a modest loss, mostly because people compensate. It still improves health markers, protects muscle and predicts maintenance.',
+    right: 3,
+    why: 'Exercise on its own adds a modest loss: it burns few kcal and people often compensate. It still improves health markers, protects muscle and predicts maintenance.',
   },
   {
     ask: 'A client asks which prescription weight-loss medicine to take. What is the right response?',

@@ -54,7 +54,7 @@ export const LESSONS = [
             'new cases ÷ total person-years at risk',
             'A: 3 yrs, well · B: 2 yrs, then ill · stops counting',
             'C: 1 yr, then moved away · D: 4 yrs, well',
-            'Person-years = 3 + 2 + 1 + 4 = 10; 1 case → 0.1 per year',
+            'Person-years = 3+2+1+4 = 10; 1 case → 0.1 per person-year',
           ],
         },
       },
@@ -366,7 +366,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Chance does something clever: it balances the groups, even on things you never thought to measure. That is why a trial is the strongest design.' },
+      { say: 'Chance does something clever: it tends to balance the groups, even on things you never measured. That is why a trial is the strongest design.' },
       { say: 'But you cannot randomize people to smoke or to live near a toxic site. When an exposure is harmful, you need cohort and case-control studies.' },
       {
         check: {
@@ -398,7 +398,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why does randomizing people to a treatment make a trial more trustworthy than a cohort study?',
           look: ['random', 'chance', 'balance', 'groups', 'confound'],
-          model: 'Random assignment balances the two groups on everything, including things nobody measured, so a difference in outcome is likely due to the treatment. In a cohort, exposed and unexposed people may differ in other ways.',
+          model: 'Random assignment tends to balance the two groups on everything, including things nobody measured, so a difference in outcome is likely due to the treatment. In a cohort, exposed and unexposed people may differ in other ways.',
         },
       },
       { pause: PAUSE },
@@ -408,7 +408,7 @@ export const LESSONS = [
       'A cohort study starts with the exposure and follows people forward. It gives risks and a relative risk.',
       'A case-control study starts with cases and controls and looks back. It gives an odds ratio, never a risk.',
       'Controls must come from the same population the cases came from.',
-      'A randomized trial assigns the exposure by chance, which balances the groups. It is the strongest design for treatments.',
+      'A randomized trial assigns the exposure by chance, which tends to balance the groups. It is the strongest design for treatments.',
     ],
     words: [
       { term: 'cohort', means: 'a group of people followed forward in time' },
@@ -520,7 +520,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read Lupe’s line list',
-              see: 'Twelve cases so far, all with vomiting, cramps and diarrhea. All but one ate at the Sunday church supper. Illness began Sunday night to Monday afternoon.',
+              see: 'Twelve cases so far, all with vomiting, cramps and diarrhea. All but one ate at the Sunday church supper. Illness began Sunday night to Tuesday morning.',
             },
             {
               do: 'Pin each case’s home on the map',
@@ -580,7 +580,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Attack rates at the supper',
-          prompt: '40 people attended. Chicken salad: 30 people ate it and 24 became ill. 10 did not eat it and 2 became ill. How many times higher is the attack rate in those who ate it?',
+          prompt: 'Lupe’s team later interviews all 40 people who attended. Chicken salad: 30 people ate it and 24 became ill. 10 did not eat it and 2 became ill. How many times higher is the attack rate in those who ate it?',
           answer: 4,
           tolerance: 0.05,
           unit: 'times',
@@ -694,7 +694,7 @@ export const LESSONS = [
           lines: [
             '1. Associated with the exposure',
             '2. Associated with the outcome (a risk factor itself)',
-            '3. NOT a step on the path from exposure to outcome',
+            '3. NOT on the path between them (not a mediator)',
             'Classic: age, sex, smoking, income',
           ],
         },
@@ -735,7 +735,7 @@ export const LESSONS = [
             },
             {
               do: 'Name the confounder',
-              ask: 'Smoking linked to coffee drinking and to lung disease. What is smoking in this study?',
+              ask: 'Smoking is linked to coffee drinking and to lung disease. What is smoking in this study?',
               replies: ['A confounder', 'A mediator', 'An outcome'],
               right: 0,
               why: 'It is tied to the exposure (coffee) and to the outcome (lung disease), and it does not sit between them on a causal path. That is a confounder.',
@@ -847,7 +847,7 @@ export const EXAM = [
   },
   {
     ask: 'A case-control study has 50 exposed cases, 50 unexposed cases, 20 exposed controls and 80 unexposed controls. What is the odds ratio?',
-    replies: ['2.5', '4', '1', '5'],
+    replies: ['2.5', '5', '1', '4'],
     right: 3,
     why: 'OR = (a × d) ÷ (b × c) = (50 × 80) ÷ (20 × 50) = 4,000 ÷ 1,000 = 4. Here a = exposed cases, b = exposed controls, c = unexposed cases, d = unexposed controls.',
   },
@@ -855,7 +855,7 @@ export const EXAM = [
     ask: 'Which design is best for testing a new treatment when it is ethical to assign it?',
     replies: ['A randomized controlled trial', 'A case-control study', 'A cross-sectional survey', 'A line list'],
     right: 0,
-    why: 'Randomization balances the groups on everything, measured or not. That is why a trial is the strongest design for a treatment.',
+    why: 'Randomization tends to balance the groups on everything, measured or not. That is why a trial is the strongest design for a treatment.',
   },
   {
     ask: 'Twelve people become sick after a banquet. Which comes first in an investigation?',

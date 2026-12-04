@@ -133,7 +133,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Critical damping is what a car's shock absorbers aim for: the bump gone fast, without bouncing. Too stiff and it crawls; too soft and it wallows." },
+      { say: "Critical damping is what a door closer aims for: shut fast, no bounce. Car shocks are tuned a bit softer, so a bump dies in a bounce or two." },
       {
         check: {
           ask: 'A 1 kg mass on a spring with k = 100 N/m is damped with b = 30 kg/s. Which regime is it in?',
@@ -174,7 +174,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'terminal speed', means: 'the steady speed at which drag balances the driving force, so acceleration is zero' },
-      { term: 'time constant', means: 'τ = m/b, the time scale on which linear drag brings a speed to within 37% of its final value' },
+      { term: 'time constant', means: 'τ = m/b, the time scale of linear drag: after one τ the speed has covered 63% of the way to its final value' },
       { term: 'quadratic drag', means: 'a drag force proportional to speed squared, typical of large, fast objects in air' },
       { term: 'angular frequency', means: 'ω = √(k/m), how many radians per second the oscillator advances' },
       { term: 'damping', means: 'a force, usually proportional to velocity, that drains an oscillator of energy' },
@@ -338,7 +338,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Speed at the far point',
-          prompt: 'A satellite in a long orbit has perigee r_p = 7,000 km, where its speed is 9.88 km/s, and apogee r_a = 42,000 km. What is its speed at apogee?',
+          prompt: 'A satellite in a long orbit has perigee r_p = 7,000 km, where its speed is 9.88 km/s, and apogee r_a = 42,000 km, both measured from Earth\'s center. What is its speed at apogee?',
           answer: 1.65,
           tolerance: 0.02,
           unit: 'km/s',
@@ -347,7 +347,7 @@ export const LESSONS = [
             'v_a = v_p × (r_p / r_a) = 9.88 × (7,000 / 42,000) = 9.88 ÷ 6.',
           ],
           solution: 'L is conserved: r_p v_p = r_a v_a. So v_a = 9.88 × 7,000 / 42,000 = 9.88 / 6 = 1.65 km/s. Six times as far, one sixth the speed. (Vis-viva gives the 9.88 km/s at perigee with a = 24,500 km.)',
-          after: 'This is a geostationary transfer orbit, the kind that lifts a satellite from low orbit to 36,000 km up. It crawls at the top.',
+          after: 'This is close to a geostationary transfer orbit, the kind that lifts a satellite from low orbit to 36,000 km up. It crawls at the top.',
         },
       },
       {
@@ -373,7 +373,7 @@ export const LESSONS = [
       { term: 'escape speed', means: 'the minimum speed to leave a body for good, √(2GM/r)' },
     ],
     homework: {
-      deed: 'Compute the height of a geostationary orbit from T = 24 h',
+      deed: 'Compute the height of a geostationary orbit',
       how: 'Use T² = (4π²/GM) r³ with GM = 3.986×10¹⁴ m³/s² and the sidereal day T = 86,164 seconds. Solve for r (you should get about 4.22×10⁷ m), then subtract Earth\'s radius, 6.371×10⁶ m. The altitude should come out near 35,800 km. Write the steps on paper.',
       link: 'https://phet.colorado.edu/en/simulations/gravity-and-orbits',
     },
@@ -472,7 +472,7 @@ export const LESSONS = [
               why: 'T = 2π√(l/g) goes as the square root of l. One quarter the length gives half the period: about 1.0 second.',
             },
             {
-              do: 'Release the long pendulum from 90 degrees',
+              do: 'Set it back to 1 meter and release from 90 degrees',
               see: 'The swing is slower than before: about 18% longer than the small-angle value. The sin θ in the exact equation is not θ, so large swings are not quite harmonic.',
             },
           ],
@@ -498,7 +498,7 @@ export const LESSONS = [
       { say: 'Notice what the pendulum did. No tension, no components of gravity along the rod, no free-body diagram. One coordinate and one subtraction.' },
       { pause: 'Questions? This is the lesson where it feels like cheating. If it does, say so, and we will go through the pendulum once more.' },
       {
-        say: 'Now the Atwood machine: two masses on a string over a pulley. One coordinate, x of mass 1, covers everything because the string length is fixed.',
+        say: 'Now the Atwood machine: two masses on a string over a light, frictionless pulley. One coordinate x covers both, because the string length is fixed.',
         board: {
           title: 'Atwood machine',
           lines: [
@@ -513,7 +513,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Acceleration of the Atwood machine',
-          prompt: 'Masses m₁ = 3 kg and m₂ = 1 kg hang on a light string over a frictionless pulley. Use g = 9.8 m/s² and the equation from the board. What is the acceleration?',
+          prompt: 'Masses m₁ = 3 kg and m₂ = 1 kg hang on a light string over a light, frictionless pulley. Use g = 9.8 m/s² and the equation from the board. What is the acceleration?',
           answer: 4.9,
           tolerance: 0.05,
           unit: 'm/s²',
@@ -553,7 +553,7 @@ export const LESSONS = [
           example: 'Write L = T − V in coordinates that match the motion, then use Euler-Lagrange. A constraint is built into the coordinates, so forces like tension never enter.',
         },
       },
-      { say: 'Hold on to this. In quantum mechanics and field theory the Lagrangian is the starting point. Newton\'s equations are the special case.' },
+      { say: 'Hold on to this. In quantum mechanics and field theory the Lagrangian is the starting point, and Newton\'s equations come out of it.' },
     ],
     recap: [
       'Lagrangian method: write L = T − V in convenient coordinates q, then solve d/dt(∂L/∂q̇) = ∂L/∂q.',
@@ -665,7 +665,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A diver tucks into a tight ball in mid-air. What happens to her spin rate, if no outside torque acts?',
-          replies: ['It increases, because I decreases', 'It decreases, because I decreases', 'It stays the same', 'It increases, because her energy increases'],
+          replies: ['It increases, because I decreases', 'It decreases, because I decreases', 'It stays the same, because her mass is unchanged', 'It decreases, because her energy is conserved'],
           right: 0,
           why: 'With no outside torque, L = I ω is conserved. Tucking lowers I, so ω must rise. Her rotational energy also rises, because her muscles do work pulling in.',
         },
@@ -727,7 +727,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One more warning. A rigid body has three principal axes. Spin it about the largest or smallest and it is steady; about the middle one it flips.',
+        say: 'One more warning. A rigid body has three principal axes. Spin it about the axis of largest or smallest I and it is steady; the middle one flips.',
         board: {
           title: 'Spinning bodies in space',
           lines: [
@@ -757,7 +757,7 @@ export const LESSONS = [
       { term: 'torque', means: 'the turning effect of a force, τ = r F sin θ, in newton-meters' },
       { term: 'parallel axis theorem', means: 'I = I_cm + M d², for an axis a distance d from the center of mass' },
       { term: 'rolling without slipping', means: 'rolling with the contact point at rest, so v = ωR' },
-      { term: 'principal axes', means: 'the three perpendicular axes of a rigid body about which it can spin steadily' },
+      { term: 'principal axes', means: 'the three perpendicular axes of a rigid body; spun exactly on one, it keeps that axis (the middle one is unstable)' },
       { term: 'angular momentum', means: 'L = Iω for a body spinning about a fixed axis' },
     ],
     homework: {

@@ -211,7 +211,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Picture a lawyer at lunch with a friend. She says, “I’m helping a bakery that’s about to be sued.” She meant no harm. Did she break a rule?' },
+      { say: 'Picture a lawyer at lunch with a friend. She says, “I’m helping Dalton Bakery. It’s about to be sued.” She meant no harm. Did she break a rule?' },
       { say: 'She did. That is Rule 1.6, the duty of confidentiality. Learn it first.' },
       {
         say: 'Here is how far the duty reaches.',
@@ -248,13 +248,13 @@ export const LESSONS = [
           lines: [
             'A communication between client and lawyer',
             'Made in confidence, to get legal advice',
-            'The client holds it; only the client can waive it',
+            'The client holds it and decides whether to waive it',
             'It protects the talk, not the underlying facts',
             'Lost if the talk is shared with an outsider',
           ],
         },
       },
-      { say: 'Your Evidence class gave you the outline. Here is how it sits beside the duty.' },
+      { say: 'If you have taken Evidence, you know this outline already. Here is how it sits beside the duty.' },
       {
         say: 'Put them side by side. Copy this down.',
         board: {
@@ -513,7 +513,7 @@ export const LESSONS = [
               ask: 'For Mia, she will argue a lease clause means X. For another client, in another court, she will argue it means not-X. Conflict?',
               replies: ['Always', 'Usually not: arguing both positions in different cases is not direct adversity', 'Yes, and it can’t be cured'],
               right: 1,
-              why: 'The ABA says that is ordinarily not a conflict. It becomes one only if one case would materially hurt the other, say a ruling would bind both.',
+              why: 'The ABA says that is ordinarily not a conflict. It becomes one only if a win in one case would set a precedent that badly weakens the other client’s position.',
             },
             {
               do: 'Check matter four',
@@ -551,7 +551,8 @@ export const LESSONS = [
         },
       },
       { say: 'Two more ideas. Rule 1.10 imputes a conflict across the firm: one lawyer’s is usually every lawyer’s. Moving the work down the hall won’t fix it.' },
-      { say: 'The Model Rule lets a firm screen a new hire’s old-client conflict in some cases. Many states don’t. And no dropping a client like a hot potato.' },
+      { say: 'The Model Rule lets a firm screen a new hire’s old-client conflict in some cases. States differ on this, so check yours.' },
+      { say: 'A firm also can’t cure a conflict by dropping the client it would sue, like a hot potato. Courts still treat him as a current client.' },
       {
         say: 'And Rule 1.8 lists traps that look small. Here are four.',
         board: {
@@ -559,7 +560,7 @@ export const LESSONS = [
           lines: [
             'Business deal with a client: fair, in writing, other counsel',
             'Substantial gifts from a client: never ask for one',
-            'Sex with a current client: banned',
+            'Sex with a client: banned, unless it began before the case',
             'Someone else pays: client consents, payer gets no control',
           ],
         },
@@ -694,7 +695,7 @@ export const LESSONS = [
             'Never mix them (commingling) or use them (conversion)',
             'Advance fees stay in trust until they are earned',
             'Earned fees come out promptly',
-            'Keep records five years; give a prompt accounting',
+            'Keep records five years (ABA); give a prompt accounting',
           ],
         },
       },

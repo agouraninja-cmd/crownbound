@@ -58,7 +58,7 @@ export const LESSONS = [
       },
       { say: 'Mistakes at the front travel all the way down. A misspelled name or wrong ID number may not hurt until the claim bounces weeks later.' },
       { say: 'In the middle, the care is written up, each service or supply gets a charge, and a coder assigns codes from the notes. You learned that in HIM 301.' },
-      { say: 'At the back end, the claim goes out. Physician offices use the CMS-1500 form and hospitals use the UB-04. Both travel electronically as 837 files.' },
+      { say: 'At the back end, the claim goes out. Physicians use the CMS-1500 form and hospitals the UB-04. Both travel electronically as 837 files.' },
       { say: 'The payer then decides: pay, pay part, or deny. It sends a remittance advice back to the hospital and an explanation of benefits to the patient.' },
       {
         say: 'Now the money words. You need them exactly, because a patient’s bill is built from them.',
@@ -179,7 +179,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read a real explanation of benefits line by line',
-      how: 'Find an explanation of benefits (EOB) from your own insurance or a family member’s, with permission, or a sample online. Circle four numbers: the amount billed, the allowed amount, what the plan paid and what the patient owes. Check that the three add up to the billed amount, plus any write-off. If they do not, find the line that explains the gap.',
+      how: 'Find an explanation of benefits (EOB) from your own insurance or a family member’s, with permission, or a sample online. Circle four numbers: the amount billed, the allowed amount, what the plan paid and what the patient owes. Check that the plan’s payment, the patient’s share and the write-off add up to the amount billed. If they do not, find the line that explains the gap.',
       link: 'https://www.healthcare.gov/glossary/',
     },
   },
@@ -230,7 +230,7 @@ export const LESSONS = [
           why: 'Payers test whether the diagnosis justifies the procedure. A sprained ankle does not call for a head CT, so the claim is flagged for medical necessity.',
         },
       },
-      { say: 'How the payer pays depends on the contract. Three ways cover most of what you will see.' },
+      { say: 'How the payer pays depends on the contract. Four ways cover most of what you will see.' },
       {
         say: 'Here is the map of payment methods.',
         board: {
@@ -327,7 +327,7 @@ export const LESSONS = [
             },
             {
               do: 'Read Priyanka’s query',
-              see: '“Dr. Hale, the chart shows oxygen at 6 L, a rate of 32 and a face mask. Can you clarify the clinical significance? Options: acute respiratory failure; other, please specify; unable to determine.”',
+              see: '“Dr. Hale, the chart shows oxygen at 6 L, a rate of 32 and a face mask. Can you clarify the clinical significance? Options: acute respiratory failure; hypoxemia only; other, please specify; unable to determine.”',
             },
             {
               do: 'Read the doctor’s answer and regroup',
@@ -427,7 +427,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Most lines are routine. CO-45 is just the contract at work, the contractual adjustment from earlier. The ones to chase are 50, 29 and 197.' },
+      { say: 'Most lines are routine. CO-45 is just the contract at work, the contractual adjustment from earlier. The ones to look into are 50, 29 and 197.' },
       {
         check: {
           ask: 'A remittance line reads PR-2, $60. What does it mean?',
@@ -466,7 +466,7 @@ export const LESSONS = [
           after: 'An appeal that is cheap and likely to win should never be skipped. The team that skips them is giving money away.',
         },
       },
-      { say: 'Appeals have strict deadlines. In original Medicare, the first level, a redetermination, must be requested within 120 days of the notice.' },
+      { say: 'Appeals have strict deadlines. In original Medicare, the first level, a redetermination, must be requested within 120 days of receiving the notice.' },
       {
         say: 'Medicare has five levels, and other payers have their own. Check the letter and the contract each time.',
         board: {
@@ -499,7 +499,7 @@ export const LESSONS = [
               ask: 'What should the team do?',
               replies: ['Appeal with the reference number and the phone log', 'Write the claim off', 'Bill the patient for the whole MRI'],
               right: 0,
-              why: 'The hospital has proof the approval existed. An appeal puts it in front of the payer. Writing off is giving up money it earned.',
+              why: 'The hospital has proof the approval existed. An appeal, or a corrected claim if the payer allows one, puts it in front of the payer. Writing off gives up money it earned.',
             },
             {
               do: 'Look at the letter’s date',
@@ -530,10 +530,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Your hospital’s own review shows a payer paid $20,000 too much on a set of claims. What should the hospital do?',
+          ask: 'Your hospital’s own review shows Medicare paid $20,000 too much on a set of claims. What should the hospital do?',
           replies: ['Keep it, since the payer’s system made the error', 'Wait for the payer to ask', 'Report and return it within the required time'],
           right: 2,
-          why: 'Knowing about money that is not yours and keeping it is a False Claims Act risk. The right course is to report and return it, with advice from compliance.',
+          why: 'Keeping money you know is not yours is a False Claims Act risk with Medicare. The right course is to report and return it, with advice from compliance.',
         },
       },
       {
@@ -802,7 +802,7 @@ export const EXAM = [
     why: 'Expected net gain = 0.50 × $1,800 − $50 = $900 − $50 = $850. The $900 forgets the cost of the appeal.',
   },
   {
-    ask: 'A hospital’s own review finds that a payer overpaid it $20,000. What should it do?',
+    ask: 'A hospital’s own review finds that Medicare overpaid it $20,000. What should it do?',
     replies: ['Report and return it within the required time', 'Keep it, since the payer made the mistake', 'Spend it on the department that earned it', 'Wait to see if the payer notices'],
     right: 0,
     why: 'Keeping money you know is not yours is a False Claims Act risk. The hospital should report and return the overpayment, generally within 60 days of identifying it.',

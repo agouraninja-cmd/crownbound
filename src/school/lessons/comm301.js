@@ -94,11 +94,11 @@ export const LESSONS = [
               do: 'Check the last card',
               ask: 'What went missing first, and what was the cost?',
               replies: [
-                'The action: no one now owns calling customers',
                 'The reason, so people were annoyed',
                 'The word "please", so people were offended',
+                'The action: no one now owns calling customers',
               ],
-              right: 0,
+              right: 2,
               why: 'The first layer dropped the one instruction that required someone to do something. Reasons can be lost and the job still works. A lost action means customers show up Tuesday to no truck.',
             },
           ],
@@ -147,7 +147,7 @@ export const LESSONS = [
             'links = n × (n − 1) ÷ 2',
             '4 people: 4 × 3 ÷ 2 = 6 links',
             '6 people: 6 × 5 ÷ 2 = 15 links',
-            'Double the team, and the links nearly quadruple',
+            'Double the team, and the links more than quadruple',
           ],
         },
       },
@@ -287,11 +287,11 @@ export const LESSONS = [
               do: 'Listen for what is missing',
               ask: 'Which answers is a listener still missing after that announcement?',
               replies: [
-                'What changes, when, and what it means for me',
                 'Only the speaker’s name',
+                'What changes, when, and what it means for me',
                 'Only how long the speech was',
               ],
-              right: 0,
+              right: 1,
               why: 'The draft has no day, no time and no reason. A listener has to guess, and guessing is how worry starts.',
             },
             {
@@ -302,11 +302,11 @@ export const LESSONS = [
               do: 'Listen once more',
               ask: 'Why did the second version work better?',
               replies: [
-                'It led with the change and answered what people ask',
                 'It was louder',
                 'It used bigger words',
+                'It led with the change and answered what people ask',
               ],
-              right: 0,
+              right: 2,
               why: 'The listener hears the news at once, then the reason and the impact. Plain facts also sound sincere.',
             },
           ],
@@ -337,7 +337,7 @@ export const LESSONS = [
         code: {
           title: 'Announce a change',
           kind: 'write',
-          prompt: 'Your team’s Friday shift change starts next Monday: the morning shift moves from 8 to 7 to meet a new delivery time. Weekend shifts stay the same. Write the announcement to staff in 4 to 8 sentences. Say what changes, when, why, what stays, and who to ask.',
+          prompt: 'Your team’s shift change starts next Monday: the morning shift moves from 8 to 7 to meet a new delivery time. Weekend shifts stay the same. Write the announcement to staff in 4 to 8 sentences. Say what changes, when, why, what stays, and who to ask.',
           starter: 'We are excited to announce some changes to our scheduling to better serve our valued customers going forward.',
           tests: [
             { name: 'Four to eight sentences', sentences: [4, 8] },
@@ -546,7 +546,7 @@ export const LESSONS = [
           after: 'Percentages let you compare months of different size. Four in ten is easy to say to a boss.',
         },
       },
-      { say: 'To answer an upset customer, make four moves. Acknowledge what happened. Apologize if at fault. Act, and say when. Then follow up on that date.' },
+      { say: 'Putting things right is called service recovery. It takes four moves. Acknowledge what happened. Apologize if at fault. Act, and say when. Follow up.' },
       {
         say: 'And avoid three habits: arguing about policy first, copying a form letter, and the non-apology, "sorry if you were upset."',
         board: {
@@ -666,7 +666,7 @@ export const LESSONS = [
       },
       { say: 'This is the rule that saves careers: say only what is confirmed, and say what you do not know. Then give a time you will update, and keep it.' },
       {
-        say: 'In 1982, after people died from poisoned Tylenol capsules in Chicago, Johnson & Johnson pulled the product nationwide to protect the public.',
+        say: 'In 1982, after people died from poisoned Tylenol capsules in the Chicago area, Johnson & Johnson pulled the product nationwide to protect the public.',
         board: {
           title: 'Principles that hold up',
           lines: [
@@ -685,8 +685,8 @@ export const LESSONS = [
           title: 'Match the response to the blame (Coombs)',
           lines: [
             'Victim: a storm, a rumor, a hack on a careful firm',
-            'Accidental: a mishap no one meant',
-            'Preventable: human error or misconduct',
+            'Accidental: a technical failure no one meant',
+            'Preventable: human error or misconduct by the firm',
             'More blame calls for a stronger apology and fix',
           ],
         },
@@ -718,18 +718,18 @@ export const LESSONS = [
             },
             {
               do: 'Record your first take',
-              see: 'You say: "We are sorry for any inconvenience." Kofi plays it back and winces. The leak was not an inconvenience; it was the shop’s error, and "any inconvenience" sounds like a form letter.',
+              see: 'You say: "We are sorry for any inconvenience." Kofi plays it back and winces. The leak was not an inconvenience; it was the shop’s own file, and "any inconvenience" sounds like a form letter.',
             },
             {
               do: 'Fix the apology',
               ask: 'Which sentence is best?',
               replies: [
                 'Mistakes were made.',
-                'We are sorry. We left this file open, and we have locked it.',
+                'We are sorry. Your email address was public for two days. The file is now locked.',
                 'We are sorry if anyone was concerned.',
               ],
               right: 1,
-              why: 'It owns the fault, uses "we," and says what was done. The other two avoid blame with the passive voice or with "if."',
+              why: 'It apologizes plainly with "we," says what happened to the reader’s data and what was done, and claims nothing about the cause. The others dodge with the passive voice or "if."',
             },
             {
               do: 'Add the next update time and the advice',
@@ -785,7 +785,7 @@ export const LESSONS = [
             'Start with the confirmed facts: what was exposed, for how long, and that it is now locked.',
             'Say what was not exposed, apologize with "we", tell readers what to watch for, and give a time for the next update.',
           ],
-          solution: 'A file of customer email addresses was open on the web for two days. We found it and have locked it. No passwords or payment details were in it. We are sorry that we left it open. Please be careful with any email that asks you to click a link or share information. We are still reviewing how this happened, and we will update you by Friday at noon.',
+          solution: 'A file of customer email addresses was open on the web for two days. We found it and have locked it. No passwords or payment details were in it. We are sorry that your email addresses were open to the public. Please be careful with any email that asks you to click a link or share information. We are still reviewing how this happened, and we will update you by Friday at noon.',
           review: 'Does the statement give only confirmed facts, say what was not involved, apologize plainly with "we", tell readers what to do, and promise an update, with no non-apology?',
           after: 'Short, true and specific. In a crisis, that is already most of the job.',
         },

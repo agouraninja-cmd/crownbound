@@ -118,7 +118,7 @@ export const LESSONS = [
             'Draw chairs: 18 an hour   ← slowest',
             'Labeling: 30 an hour',
             'The station can finish 18 patients an hour, at most',
-            'Faster sign-in only makes the line before the chairs',
+            'Faster sign-in only lengthens the line before the chairs',
           ],
         },
       },
@@ -276,10 +276,10 @@ export const LESSONS = [
             },
             {
               do: 'Ask why it is there',
-              see: 'Winston checks: rooms are filled in order of arrival, faster than the provider can see patients. The queue just moved from the waiting room into the exam room.',
+              see: 'Winston checks: patients are roomed in order of arrival, whether or not the provider is ready, so exam rooms fill with people waiting. The queue moved into the exam room.',
             },
           ],
-          record: 'In your own words: why did speeding up rooming not shorten the visit?',
+          record: 'In your own words: why would speeding up rooming alone not shorten this visit?',
           after: 'Lean says go and see. A map takes an hour and shows what no meeting can. Fix the wait, not the person.',
         },
       },
@@ -411,11 +411,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Avedis Donabedian gave us a simple way to sort measures: structure, process and outcome.' },
+      { say: 'Avedis Donabedian gave us a simple way to sort measures: structure, process and outcome. Improvement teams add a fourth: balancing.' },
       {
         say: 'Take heart attack care as an example.',
         board: {
-          title: 'Donabedian, with a heart attack example',
+          title: 'Four kinds of measure: a heart attack example',
           lines: [
             'STRUCTURE: what you have. A cath lab, 24-hour staff',
             'PROCESS: what you do. Minutes from door to artery open',
@@ -534,7 +534,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Most improvement projects fail the same way: a big plan, rolled out everywhere at once, never tested. Today you learn the way that works.',
+        say: 'Many improvement projects stumble the same way: a big plan, rolled out everywhere at once, never tested. Today you learn the way that works.',
         board: {
           title: 'HCA 304 · Lesson 4: Leading an Improvement',
           lines: [
@@ -598,32 +598,32 @@ export const LESSONS = [
         lab: {
           title: 'One PDSA cycle at Westside Clinic',
           at: 1,
-          intro: 'Come to the whiteboard wall. Winston is at the clinic’s aim: waits from 22 to 12 minutes. He wants to test a change. Let’s run one cycle.',
+          intro: 'Come to the whiteboard wall. Winston is at the clinic’s aim: waits from 22 to 12 minutes. He has an idea to test. Let’s run one cycle.',
           steps: [
             {
               do: 'Plan the test',
-              ask: 'The idea: room a patient only when the provider is ready. Which plan is best?',
-              replies: ['Change all six clinics next month', 'One provider, one morning, ten patients, prediction written first', 'Tell staff to try harder'],
+              ask: 'The idea: a medical assistant finishes the medication list and screening questions before the provider walks in. Which plan is best?',
+              replies: ['Change every clinic in the system next month', 'One provider, one morning, ten patients, prediction written first', 'Tell staff to try harder'],
               right: 1,
               why: 'A small test costs little and teaches fast. Writing a prediction, say 12 minutes, makes the Study step honest.',
             },
             {
               do: 'Do the test',
-              see: 'Tuesday morning, Dr. Bell’s ten patients. A medical assistant rooms the next patient only when Dr. Bell says “ready.” Average wait: about 10 minutes, down from 22. Twice, the provider waited for a room.',
+              see: 'Tuesday, Dr. Bell’s ten patients. The assistant preps each one first, so visits run shorter. Wait for Dr. Bell: about 10 minutes, down from 22. Twice the assistant fell behind, and patients waited longer to be roomed.',
             },
             {
               do: 'Study the result',
-              ask: 'Prediction: 12 minutes. Result: 10, with some idle provider time. What do you conclude?',
-              replies: ['Proven: roll it out everywhere tomorrow', 'Failed: the wait was not zero', 'Promising, and a new problem showed up: provider idle time'],
+              ask: 'Prediction: 12 minutes. Result: 10, with two slow roomings. What do you conclude?',
+              replies: ['Proven: roll it out everywhere tomorrow', 'Failed: the wait was not zero', 'Promising, and a new problem showed up: slower rooming'],
               right: 2,
               why: 'The result beat the prediction, but a side effect appeared, which is what a balancing measure is for. One morning is encouraging, not proof.',
             },
             {
               do: 'Act on it',
               ask: 'What is the best next step?',
-              replies: ['Adopt it clinic-wide now', 'Abandon it: providers should never wait', 'Adapt it: keep one room ready in advance and test it for a week'],
+              replies: ['Adopt it clinic-wide now', 'Abandon it: providers should never wait', 'Adapt it: start the prep earlier in the day and test it for a week'],
               right: 2,
-              why: 'Adapt: the idea works, but it needs a tweak. Another small cycle with a buffer room tests the fix before spreading it.',
+              why: 'Adapt: the idea works, but it needs a tweak. Another small cycle with earlier prep tests the fix before spreading it.',
             },
             {
               do: 'Chart it',
@@ -655,7 +655,7 @@ export const LESSONS = [
           tests: [
             { name: 'Starts with Aim:', uses: '^\\s*Aim:', flags: 'im' },
             { name: 'Gives a starting number and a target', uses: 'from[^.]*\\d[^.]*\\bto\\b[^.]*\\d', flags: 'i' },
-            { name: 'Gives a date: by …', uses: 'by\\s+(\\w+\\s+\\d|\\d|the end|end of)', flags: 'i' },
+            { name: 'Gives a date: by …', uses: 'by\\s+(\\w+\\s+\\d|\\d|the end|end of|next|this|(mon|tues|wednes|thurs|fri|satur|sun)day|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))', flags: 'i' },
             { name: 'A second paragraph starts with Test:', uses: '\\n\\s*\\n\\s*Test:', flags: 'i' },
             { name: 'Includes a prediction', uses: 'predict|expect|prediction', flags: 'i' },
             { name: 'Watches for a side effect', uses: 'balanc|also (track|measure|watch)|make sure|watch', flags: 'i' },

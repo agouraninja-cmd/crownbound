@@ -129,7 +129,7 @@ export const LESSONS = [
               why: 'Spreading the same voltage across five times the distance gives a fifth of the field. It sits far below 3 MV/m, so the air holds.',
             },
             {
-              do: 'Strike the cage around the tower’s base',
+              do: 'Send a spark to the cage around the tower’s base',
               see: 'The sparks hit the metal cage and run to ground. Inside it, Teodor’s hand is untouched: E inside a conductor’s shell is zero. A hard-topped metal car is safe in a storm for the same reason.',
             },
           ],
@@ -382,7 +382,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'A coil pulled from a field',
+          title: 'A field switched off',
           prompt: 'A 500-turn coil has a square loop 10 cm on a side, held face-on in a uniform 0.2 T field. The field switches off in 0.05 s. What average emf is induced?',
           answer: 20,
           tolerance: 0.2,
@@ -733,13 +733,13 @@ export const LESSONS = [
       },
       { say: 'Gain does not make power. It steers it. A dish or a Yagi squeezes the doughnut into a beam. Add 3 dB and the intensity in that direction doubles.' },
       {
-        say: 'Then distance. A wave spreads over a bigger sphere as it goes, so the received power falls with the square of the distance, and with frequency too.',
+        say: 'Then distance. A wave spreads over a bigger sphere, so power falls with distance squared. A small isotropic antenna at higher frequency catches less.',
         board: {
           title: 'Free-space path loss',
           lines: [
             'FSPL (dB) = 92.45 + 20 log₁₀ f(GHz) + 20 log₁₀ d(km)',
             'Doubling distance: +6 dB of loss',
-            'Doubling frequency: +6 dB of loss',
+            'Doubling frequency: +6 dB (isotropic antennas)',
             'Example: 1 GHz, 1 km → 92.45 dB',
           ],
         },
@@ -803,7 +803,7 @@ export const LESSONS = [
       'A wire longer than about λ/10 behaves as a transmission line, with characteristic impedance Z₀ = √(L′/C′) and wave speed 1/√(L′C′).',
       'A load that differs from Z₀ reflects part of the wave: Γ = (Z_L − Z₀)/(Z_L + Z₀). Open is +1, short is −1, matched is 0.',
       'A half-wave dipole is about λ/2 long, fed at 73 Ω, and radiates in a doughnut. Gain steers power but never creates it.',
-      'Free-space path loss rises 6 dB each time distance or frequency doubles.',
+      'Free-space path loss rises 6 dB each time distance doubles, and, for isotropic antennas, each time frequency doubles.',
     ],
     words: [
       { term: 'transmission line', means: 'two conductors that guide a wave, where the wire’s length matters to the signal' },
@@ -811,7 +811,7 @@ export const LESSONS = [
       { term: 'reflection coefficient', means: 'Γ = (Z_L − Z₀)/(Z_L + Z₀): the fraction of the wave’s voltage that comes back' },
       { term: 'VSWR', means: 'voltage standing wave ratio; 1 is a perfect match, larger is worse' },
       { term: 'dipole', means: 'an antenna of two rods fed in the middle; the half-wave dipole is about λ/2 long' },
-      { term: 'path loss', means: 'power lost as a wave spreads out over distance; 6 dB for every doubling' },
+      { term: 'path loss', means: 'power lost as a wave spreads out over distance; 6 dB for every doubling of distance' },
     ],
     homework: {
       deed: 'Work out the antenna length for three signals you use',

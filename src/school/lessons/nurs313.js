@@ -97,7 +97,7 @@ export const LESSONS = [
           why: 'Experienced staff do best with a clear goal and trust. Step-by-step orders waste their skill, and silence leaves them without support.',
         },
       },
-      { say: 'Now teamwork. Hospitals use a program from the government called TeamSTEPPS, built on four skills.' },
+      { say: 'Now teamwork. Hospitals use TeamSTEPPS, a program built by the U.S. government (AHRQ and the Defense Department) around four skills.' },
       {
         say: 'Four skills, and a handful of tools that make each one real.',
         board: {
@@ -218,7 +218,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Every nurse has made a near-miss. The question for a leader is what happens next: blame, or learning. That decides whether the next one is reported.',
+        say: 'Nearly every nurse has had a near miss. The leader’s question is what happens next: blame, or learning. That decides whether the next one is reported.',
         board: {
           title: 'Lesson 2: Quality and Patient Safety',
           lines: [
@@ -320,19 +320,6 @@ export const LESSONS = [
           after: 'Fair is not the same as soft. A just culture punishes recklessness and rewards reporting.',
         },
       },
-      {
-        check: {
-          ask: 'Your unit wants to try a new handoff form. What is the best first test, using PDSA?',
-          replies: [
-            'Start it on every unit at once',
-            'Try it with one nurse and one patient on one shift, then study what happened',
-            'Wait a year and survey everyone',
-            'Print the form and hope it is used',
-          ],
-          right: 1,
-          why: 'PDSA starts tiny so that a bad idea fails cheaply and a good one grows. You learn from one shift before you ask a hundred nurses to change.',
-        },
-      },
       { say: 'Once you know the cause, test a fix. Never roll it out hospital-wide on day one. Use a small cycle: plan, do, study, act, called PDSA.' },
       {
         say: 'Each cycle is tiny: one nurse, one patient, one shift. Then you learn and go again, bigger.',
@@ -346,7 +333,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Last tool: when many things could go wrong, which do you fix first? A failure-mode score gives a rough ranking, and the math is easy.' },
+      {
+        check: {
+          ask: 'Your unit wants to try a new handoff form. What is the best first test, using PDSA?',
+          replies: [
+            'Start it on every unit at once',
+            'Try it with one nurse and one patient on one shift, then study what happened',
+            'Wait a year and survey everyone',
+            'Print the form and hope it is used',
+          ],
+          right: 1,
+          why: 'PDSA starts tiny so that a bad idea fails cheaply and a good one grows. You learn from one shift before you ask a hundred nurses to change.',
+        },
+      },
+      { say: 'Last tool: when many things could go wrong, which do you fix first? FMEA, failure mode and effects analysis, ranks them, and the math is easy.' },
       {
         say: 'Score each risk from 1 to 10 on three things, then multiply.',
         board: {
@@ -385,7 +385,7 @@ export const LESSONS = [
             'B = 6 × 6 × 4 = 144, the highest.',
           ],
           solution: 'A: 9 × 2 × 5 = 90. B: 6 × 6 × 4 = 144. C: 10 × 1 × 3 = 30. B is highest, so fix step B first, even though C is the most severe.',
-          after: 'Step C is the most dangerous, but it almost never happens and is easy to catch. B is the one hurting people.',
+          after: 'C is the most dangerous but rarely happens and is easy to catch. Real teams still review any very high severity on its own.',
         },
       },
       { pause: PAUSE },
@@ -489,7 +489,7 @@ export const LESSONS = [
           lines: [
             'HCAHPS: patients’ survey of their hospital stay',
             'Readmissions program: lower pay for too many 30-day returns',
-            'Hospital-acquired conditions: pay cut for harms like infections',
+            'Hospital-acquired conditions: lower pay for the most harms',
             'What gets measured gets your unit’s attention.',
           ],
         },
@@ -552,11 +552,11 @@ export const LESSONS = [
               ask: 'You support the bill. Which action will do the most good?',
               replies: ['Post angrily online', 'Call or write your own legislator’s office with a short, specific request', 'Wait'],
               right: 1,
-              why: 'Offices count and log messages from voters in their district. A short, specific, polite note from a constituent is noticed, and an angry post is not.',
+              why: 'Many offices tally the messages they get from voters in their district. A short, specific, polite note from a constituent is noticed, and an angry post is not.',
             },
           ],
           record: 'In your own words: whose voice is missing when a policy is decided, and how could a nurse supply it?',
-          after: 'Nurses are the largest group of health professionals. Few of us ever tell our legislator what we see.',
+          after: 'Nurses are the largest group of health professionals. A legislator can only weigh what they hear.',
         },
       },
       { say: 'Advocacy is not only the capitol. It runs on three levels: for one patient, for your unit or organization, and for the public through policy.' },
@@ -596,7 +596,7 @@ export const LESSONS = [
           ],
           solution: 'Dear Senator Alvarez, I am a nurse at a hospital in your district, and I am writing about Senate Bill 100. I see the results of missing school nurses every week. For example, last month a child came to our emergency room with an asthma attack that began at school and went untreated for an hour. A nurse on site could have given treatment right away. Please vote yes on Senate Bill 100. Thank you for your time and for serving our community.',
           review: 'The professor looks for who the writer is, the bill named, one specific reason from real work, a clear ask, and a courteous close, all short enough to read in a minute.',
-          after: 'That fits on half a page. A message like it, from a constituent, is what offices count.',
+          after: 'That fits on half a page. A message like it, from a constituent, is the kind an office notices.',
         },
       },
       { pause: PAUSE },
@@ -625,7 +625,7 @@ export const LESSONS = [
     homework: {
       deed: 'Find your state board of nursing and your legislator, and send one message',
       how: 'Look up your state board of nursing and read one page of the nurse practice act. Find your state legislator at your state’s website. Write a short message, following the five parts on the board, about one issue you care about. Send it, or keep it ready if you need to check your employer’s policy first.',
-      link: 'https://www.ncsbn.org/boards.htm',
+      link: 'https://www.ncsbn.org',
     },
   },
 
@@ -790,9 +790,9 @@ export const LESSONS = [
             {
               do: 'Fix the measures',
               ask: 'Which set is better?',
-              replies: ['Percent of observed opportunities with hand hygiene; infection rate; soap use', 'Staff mood; staff mood; staff mood', 'Posters hung'],
+              replies: ['Percent of observed opportunities with hand hygiene; infection rate; skin irritation', 'Staff mood; staff mood; staff mood', 'Posters hung'],
               right: 0,
-              why: 'A process measure (observed hygiene), an outcome (infections) and a balancing check (soap use or skin irritation) cover the change from three sides.',
+              why: 'A process measure (observed hygiene), an outcome (infections) and a balancing check (skin irritation, to see if the change hurts anything) cover the change from three sides.',
             },
             {
               do: 'Ask who must say yes',
@@ -929,7 +929,7 @@ export const EXAM = [
       'A call asking him to “do something about health care”',
     ],
     right: 2,
-    why: 'Offices log specific, courteous requests from voters. A message with one bill, one reason and one ask is easy to count and act on.',
+    why: 'Offices pay most attention to specific, courteous requests from voters. A message with one bill, one reason and one ask is easy to act on.',
   },
   {
     ask: 'Which capstone aim is SMART?',

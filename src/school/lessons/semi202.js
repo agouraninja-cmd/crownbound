@@ -62,7 +62,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'People are the biggest source. We shed skin constantly, and a person walking can put out millions of particles a minute.' },
+      { say: 'People are the biggest source. We shed skin constantly, and a person walking in ordinary clothes can put out millions of particles a minute.' },
       { say: 'So the air is filtered and kept moving. Filters in the ceiling push air straight down in a steady curtain, and it leaves through the perforated floor.' },
       {
         say: 'Cleanliness is a number. The old U.S. class counts particles of half a micron or larger in one cubic foot of air.',
@@ -130,7 +130,7 @@ export const LESSONS = [
               ask: 'Why do operators carry wafers between tools in sealed pods?',
               replies: [
                 'To keep wafers cool between tools',
-                'Each wafer rides in its own clean mini-environment',
+                'The pod is a small clean environment that travels with the wafers',
                 'To stop the wafers from being scratched by gloves',
               ],
               right: 1,
@@ -442,7 +442,7 @@ export const LESSONS = [
       },
       { say: 'Wet etching is cheap and very selective. But it eats sideways under the resist, an undercut as big as the depth. That ruins small features.' },
       { say: 'Plasma etching accelerates ions with an electric field so they hit the wafer straight down. The walls come out vertical and the line stays as drawn.' },
-      { say: 'The gas is picked for the film. Fluorine chemistry, such as CF₄ or CHF₃, etches oxide. SF₆, or chlorine and HBr, etch silicon.' },
+      { say: 'The gas is picked for the film. Fluorocarbons such as CHF₃ or C₄F₈ etch oxide. SF₆, or chlorine and HBr, etch silicon.' },
       {
         check: {
           ask: 'A 0.5 µm film is wet-etched isotropically through a 2.0 µm resist opening, just to clear it. About how wide is the opening in the film at the top?',
@@ -464,7 +464,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Dry oxygen grows a slow, dense oxide, which is right for a thin gate. Steam grows thick oxide fast, which suits isolation.' },
+      { say: 'Dry oxygen grows a slow, dense oxide, right for a thin gate. Steam grows thick oxide fast, which suits thick insulating layers.' },
       { say: 'Copper is hard to etch. So fabs build it backward: etch trenches in the insulator, fill them with copper, polish the excess away. That is damascene.' },
       { say: 'CMP, chemical-mechanical polishing, uses a slurry and a spinning pad to make the surface flat. Flat matters, because the next layer must focus.' },
       { say: 'Now changing. A furnace used to soak dopants in. Today almost all go in by ion implantation: an accelerator fires dopant ions into the wafer.' },
@@ -489,12 +489,13 @@ export const LESSONS = [
           answer: 99.9,
           tolerance: 1,
           unit: '× 10¹² ions/cm²',
+          accept: ['9.99e13', '1e14'],
           hints: [
             'Charge delivered = I × t = 0.0010 A × 11.2 s. Ions = charge ÷ q.',
             'Charge = 0.0112 C, so ions = 6.99 × 10¹⁶. Divide by the 700 cm² area, then express in units of 10¹².',
           ],
-          solution: 'Charge = 0.0010 × 11.2 = 0.0112 C. Ions = 0.0112 ÷ 1.602 × 10⁻¹⁹ = 6.99 × 10¹⁶. Dose = 6.99 × 10¹⁶ ÷ 700 = 9.99 × 10¹³ = 99.9 × 10¹² ions/cm².',
-          after: 'About 10¹⁴ ions per square centimeter, a typical source and drain dose.',
+          solution: 'Charge = 0.0010 × 11.2 = 0.0112 C. Ions = 0.0112 ÷ (1.602 × 10⁻¹⁹) = 6.99 × 10¹⁶. Dose = 6.99 × 10¹⁶ ÷ 700 = 9.99 × 10¹³ = 99.9 × 10¹² ions/cm².',
+          after: 'About 10¹⁴ ions per square centimeter, typical for a light implant. Heavy source and drain implants run near 10¹⁵.',
         },
       },
       {
@@ -626,6 +627,7 @@ export const LESSONS = [
       },
       { say: 'Isolation first. Neighboring transistors must not talk, so shallow trenches are etched, filled with oxide and polished flat: shallow trench isolation.' },
       { say: 'The gate is next: a thin insulator over the silicon, and the gate on top. It is the most critical mask of the flow, with the smallest lines.' },
+      { say: 'This is the classic planar flow. Leading chips use fins, a high-k insulator and a metal gate, with extra steps that SEMI 301 explains.' },
       {
         say: 'Now the clever step. The source and drain are implanted after the gate exists, so the gate itself acts as the mask.',
         board: {
@@ -656,11 +658,11 @@ export const LESSONS = [
         lab: {
           title: 'A cutaway transistor',
           at: 0,
-          intro: 'Come back to the demonstration table. Mireille has a cutaway model of a finished transistor and its wiring, one layer at a time.',
+          intro: 'Come back to the demonstration table. I have a cutaway model of a finished transistor and its wiring, one layer at a time.',
           steps: [
             {
               do: 'Lift off the top metal layer',
-              see: 'Below it are copper lines in an insulating layer, and tungsten plugs that drop down toward the transistor. A modern chip has a dozen or more wiring layers like this.',
+              see: 'Below it are more copper lines, joined by copper vias, in layers of insulator. A modern chip has a dozen or more wiring layers like this.',
             },
             {
               do: 'Lift away the insulator',

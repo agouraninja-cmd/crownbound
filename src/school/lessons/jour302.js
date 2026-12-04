@@ -444,15 +444,15 @@ export const LESSONS = [
       {
         solve: {
           title: "A percent change",
-          prompt: "The city paid Greenline $412,000 last year and $515,000 this year. By what percent did payments rise?",
+          prompt: "The city paid a paving company $160,000 last year and $200,000 this year. By what percent did payments rise?",
           answer: 25,
           unit: "percent",
           accept: ["25%"],
           hints: [
             "Percent change is (new − old) ÷ old. First find the difference.",
-            "515,000 − 412,000 = 103,000. Now divide by the old number, 412,000.",
+            "200,000 − 160,000 = 40,000. Now divide by the old number, 160,000.",
           ],
-          solution: "The difference is 515,000 − 412,000 = 103,000. 103,000 ÷ 412,000 = 0.25, which is a 25% increase.",
+          solution: "The difference is 200,000 − 160,000 = 40,000. 40,000 ÷ 160,000 = 0.25, which is a 25% increase.",
           after: "Always divide by the old number. Dividing by the new one gives 20%, a different and wrong answer.",
         },
       },
@@ -481,7 +481,7 @@ export const LESSONS = [
           lines: [
             "Count: how many. Rate: how many compared with how big",
             "Rate per 1,000 = count ÷ population × 1,000",
-            "Town A: 30 complaints, 6,000 people: 30 ÷ 6,000 × 1,000 = 5",
+            "Town C: 12 complaints, 4,000 people: 12 ÷ 4,000 × 1,000 = 3",
             "Compare rates when sizes differ",
           ],
         },
@@ -616,7 +616,7 @@ export const LESSONS = [
             "Two independent sources for each key fact",
             "Check that a document is real: who made it, when, how you got it",
             "Distrust a perfect fit. Look for what would disprove it",
-            "Note what you could not confirm, and leave it out",
+            "List what you could not confirm; keep it out of the story",
           ],
         },
       },
@@ -697,7 +697,7 @@ export const LESSONS = [
               do: "Check the draft for overclaims",
               ask: "Your draft says “The director stole $112,000.” Which rewrite does the record support?",
               replies: [
-                "“The city paid $112,000 more than the contract's $300,000 cap, records show.”",
+                "“Records show the city paid $112,000 more than the contract's original $300,000 cap.”",
                 "“The director pocketed $112,000 meant for parks.”",
                 "“A scandal shook the parks department.”",
               ],
@@ -748,7 +748,7 @@ export const LESSONS = [
         },
       },
       { say: "Before it runs, a lawyer or senior editor should read it. Keep your notes, documents and call logs. If challenged, your file is your defense." },
-      { say: "And if you get it wrong, correct it at once, openly, and at the top of the story. A fast, plain correction builds more trust than it costs." },
+      { say: "And if you get it wrong, correct it at once, openly, with a note readers cannot miss. A fast, plain correction builds more trust than it costs." },
       {
         check: {
           ask: "After publication, you learn the register contained a typing error and the overpayment was $12,000 less. What do you do?",

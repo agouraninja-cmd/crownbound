@@ -66,7 +66,7 @@ export const LESSONS = [
         board: {
           title: 'Need → requirement',
           lines: [
-            'Safe → holds 50 lb; no yielding at 150 lb',
+            'Safe → no yielding at 150 lb (3 × a 50 lb bike)',
             'Easy → installs with a drill in under 20 min',
             'Cheap → cost under $8 each at 1,000 units',
             'Fits → studs are 16 in apart; hits two studs',
@@ -164,15 +164,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Score the pulley hoist',
-          prompt: 'Weights: Strength 0.4, Cost 0.3, Install 0.2, Looks 0.1. The pulley hoist scores 3, 5, 4 and 3 on those criteria. What is its weighted total?',
-          answer: 3.8,
+          prompt: 'Weights: Strength 0.4, Cost 0.3, Install 0.2, Looks 0.1. The pulley hoist scores 3, 2, 2 and 4 on those criteria. What is its weighted total?',
+          answer: 2.6,
           tolerance: 0.01,
           hints: [
             'Multiply each score by its weight: 3 × 0.4, 5 × 0.3, 4 × 0.2, 3 × 0.1.',
-            'That is 1.2 + 1.5 + 0.8 + 0.3. Add them.',
+            'That is 1.2 + 0.6 + 0.4 + 0.4. Add them.',
           ],
-          solution: '3 × 0.4 = 1.2. 5 × 0.3 = 1.5. 4 × 0.2 = 0.8. 3 × 0.1 = 0.3. Total = 1.2 + 1.5 + 0.8 + 0.3 = 3.8.',
-          after: '3.8 beats the hook’s 3.7 and the rail’s 3.6, but only by a hair. What would you check before trusting it?',
+          solution: '3 × 0.4 = 1.2. 2 × 0.3 = 0.6. 2 × 0.2 = 0.4. 4 × 0.1 = 0.4. Total = 1.2 + 0.6 + 0.4 + 0.4 = 2.6.',
+          after: '2.6 puts the hoist well behind the hook’s 3.7 and the rail’s 3.6. A gap that big is not noise.',
         },
       },
       {
@@ -274,7 +274,7 @@ export const LESSONS = [
       { say: 'Dimension each feature once. A missing dimension stops a job. A dimension given twice can contradict itself, and then the machinist has to guess.' },
       { say: "No part is made exactly. A tolerance says how far a size may drift and still be good. 25.00 plus or minus 0.05 means 24.95 to 25.05." },
       {
-        say: 'Tighter is not better. Every thousandth you tighten means slower cuts, more inspection and more scrap.',
+        say: 'Tighter is not better. Every bit you tighten means slower cuts, more inspection and more scrap.',
         board: {
           title: 'Tolerance',
           lines: [
@@ -309,7 +309,7 @@ export const LESSONS = [
             'The shaft can never touch the hole',
           ],
           right: 1,
-          why: 'Smallest hole 20.00 minus largest shaft 20.02 is −0.02: a tight fit. Largest hole 20.03 minus smallest shaft 19.98 is 0.05 loose. The same parts give both.',
+          why: 'Smallest hole 20.00 minus largest shaft 20.02 is −0.02: a tight fit. Largest hole 20.03 minus smallest shaft 19.98 is 0.05 loose. The same parts give both: a transition fit.',
         },
       },
       { say: 'Tolerances also add along a chain of parts. The worst-case stack adds every tolerance. Three parts end to end, ±0.05, ±0.10 and ±0.05, give ±0.20.' },
@@ -328,36 +328,43 @@ export const LESSONS = [
       { say: 'There are statistical stacks too, which add the tolerances in a root-sum-square. They are less pessimistic. But worst case is the safe place to start.' },
       {
         lab: {
-          title: 'Checking a shaft with a micrometer',
+          title: 'Does the pin fit the hole?',
           at: 1,
-          intro: 'Come over to the lathe. Hollis has a shaft on the drawing at 25.00 ± 0.02 millimeters, and a micrometer in his hand.',
+          intro: 'Come over to the lathe. Hollis has made pins and a plate for a pivot. The drawing’s limits are chalked up: hole 12.00 to 12.05, pin 11.93 to 11.97.',
           steps: [
             {
-              do: 'Zero the micrometer',
-              see: 'Close the anvil and spindle on nothing. It reads 0.000. A micrometer that does not zero lies to you from the first cut.',
+              do: 'Try the loosest pair: smallest pin, biggest hole',
+              ask: 'Hollis sets an 11.93 pin in a 12.05 hole. How big is the gap, and is that the most play the drawing allows?',
+              replies: [
+                '0.12 mm, the most play the drawing allows',
+                '0.03 mm, the most play the drawing allows',
+                '0.12 mm, the least play the drawing allows',
+              ],
+              right: 0,
+              why: '12.05 − 11.93 = 0.12 mm. A smallest pin in the largest hole is the loosest the drawing can ever produce.',
             },
             {
-              do: 'Measure the shaft',
-              ask: 'The thimble reads 25.03 mm against the drawing’s 25.00 ± 0.02. What does Hollis do?',
+              do: 'Try the tightest pair: biggest pin, smallest hole',
+              see: 'An 11.97 pin goes into a 12.00 hole with a drop of oil. The gap is 0.03 mm: snug, but the pin turns by hand. That is the minimum clearance.',
+            },
+            {
+              do: 'Measure another pin from that morning’s batch',
+              see: 'The micrometer reads 11.99 mm. The pin slides into the 12.00 hole easily, but the gap is only 0.01 mm. Hollis tags it red.',
+            },
+            {
+              do: 'Judge that pin',
+              ask: 'That pin reads 11.99 and slides into the hole. Does it pass inspection?',
               replies: [
-                'Accept it; it is close enough',
-                'Not yet good: it is above the upper limit of 25.02',
-                'Accept it; 25.03 is inside ±0.05',
+                'Yes: it fits, so it is good',
+                'No: it is over the drawing’s upper limit of 11.97',
+                'Yes: 11.99 is under the hole’s 12.00',
               ],
               right: 1,
-              why: 'The limits are 24.98 to 25.02. 25.03 is 0.01 over the top. The ±0.05 belongs to a different drawing. Tolerance is whatever the drawing says.',
-            },
-            {
-              do: 'Take a skim cut and measure again',
-              see: 'Hollis takes a light cut and reads 25.01. Now it passes. A shaft cut too big can be cut smaller. One cut too small cannot be fixed.',
-            },
-            {
-              do: 'Check the bore with a go/no-go gauge',
-              see: 'The “go” end slides in, and the “no-go” end will not. That is a pass: the hole is not too small and not too big.',
+              why: 'Inspection checks the drawing’s limits, not whether it fits one hole. Over 11.97, a pin can leave less than the 0.03 mm clearance the design needs.',
             },
           ],
-          record: 'In your own words: why does a machinist leave a shaft slightly large at first?',
-          after: 'Hollis says it best: measure twice, cut once. Metal doesn’t grow back.',
+          record: 'In your own words: why check a part against the drawing’s limits instead of just trying it in a hole?',
+          after: 'A tolerance is a promise to every other part. Hollis keeps it on every cut. Metal doesn’t grow back.',
         },
       },
       {
@@ -459,10 +466,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Watch the orientation. The h is the height along the load, so stand the bar tall. Laid flat, it is sixteen times less stiff, because h is cubed." },
+      { say: "Watch the orientation: h is the side along the load. Laid flat, this bar is 16 times less stiff and its stress is 4 times higher." },
       { say: "Compare the stress with the yield strength. Common structural steel, A36, yields at about 36,000 psi. The ratio is the factor of safety." },
       {
-        say: 'The factor of safety is how many times stronger the part is than the load demands. Our requirement from lesson one was at least 3.',
+        say: 'The factor of safety is how many times stronger the part is than the load demands. Lesson one’s 150 lb on a 50 lb bike is a factor of 3.',
         board: {
           title: 'Factor of safety',
           lines: [
@@ -529,7 +536,7 @@ export const LESSONS = [
         lab: {
           title: 'Two bars, one sharp corner',
           at: 2,
-          intro: 'Come over to the test bench. Priyanka has two identical flat steel bars, one with a sharp inside corner, one with a rounded one.',
+          intro: 'Come over to the test bench. Priyanka has two flat steel bars, the same but for one corner: one inside corner is sharp, the other rounded.',
           steps: [
             {
               do: 'Load the sharp-cornered bar, cycle after cycle',
@@ -551,7 +558,7 @@ export const LESSONS = [
               why: 'A sharp corner crowds the force into a tiny spot, so the local stress is far above the average. A generous radius lets it spread out.',
             },
             {
-              do: 'Look at the broken surface',
+              do: 'Cycle the sharp bar until it breaks, then look',
               see: 'The fracture shows smooth ripples spreading from the corner, then a rough patch where the last bit tore. A crack grew a little with every cycle. That is fatigue.',
             },
             {
@@ -578,7 +585,7 @@ export const LESSONS = [
             'M = 500 lb·in. I = 0.25 × 3.375 ÷ 12 = 0.0703 in⁴. c = 0.75 in. Now σ = M·c ÷ I.',
           ],
           solution: 'M = 50 × 10 = 500 lb·in. I = 0.25 × 1.5³ ÷ 12 = 0.0703 in⁴. c = 0.75 in. σ = 500 × 0.75 ÷ 0.0703 ≈ 5,333 psi. Factor of safety = 36,000 ÷ 5,333 ≈ 6.8.',
-          after: 'Factor of safety about 6.8, well above 3. Bending is not what will break this arm. Something else will, and FMEA is how we find it.',
+          after: 'Factor of safety about 6.8: the arm stays elastic even at 150 lb (16,000 psi). Bending is not what will break it. FMEA finds what will.',
         },
       },
       {
@@ -723,7 +730,7 @@ export const LESSONS = [
         lab: {
           title: 'Proof load, then failure',
           at: 2,
-          intro: 'Come over to the test bench. Priyanka’s bracket is in the rig. The requirement: hold 450 lb, which is 3 times the 150 lb working load.',
+          intro: 'Come over to the test bench. This is Priyanka’s own bracket, in the rig. Her team’s requirement: hold 450 lb, 3 times its 150 lb working load.',
           steps: [
             {
               do: 'Hang the 150 lb working load for a minute',
@@ -739,7 +746,7 @@ export const LESSONS = [
               replies: [
                 'Yes: it held far above 450 lb',
                 'No: it missed the 900 lb prediction',
-                'It cannot be judged until it is retested',
+                'No: a part that breaks has failed',
               ],
               right: 0,
               why: 'The requirement is 450 lb, and it carried 810. The 900 lb figure was a prediction, not a requirement. But the model was 10% off, and that needs an explanation.',
@@ -786,7 +793,7 @@ export const LESSONS = [
           answer: 5.4,
           tolerance: 0.05,
           hints: ['Divide the failure load by the working load.', '810 ÷ 150 = ?'],
-          solution: '810 ÷ 150 = 5.4. The bracket had a factor of safety of 5.4 against failure, well above the required 3.',
+          solution: '810 ÷ 150 = 5.4. The bracket had a factor of safety of 5.4 against failure, above the 3 its team required.',
           after: '5.4 against a requirement of 3. A reviewer would call that comfortable, and might ask if it is heavier than it needs to be.',
         },
       },

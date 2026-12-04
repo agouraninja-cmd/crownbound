@@ -130,7 +130,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Pull the plain bar',
-              see: 'The dial climbs steadily. The needle stalls at the yield point, then creeps up as the bar thins, necks like taffy, and breaks. Its ends are cup-and-cone.',
+              see: 'The dial climbs steadily. The needle stalls at the yield point and creeps up as the steel work-hardens. Then the bar necks like taffy, the load falls, and it breaks in a cup-and-cone.',
             },
             {
               do: 'Read the yield load',
@@ -232,8 +232,8 @@ export const LESSONS = [
       },
       { say: 'Fatigue is damage that builds with every cycle. A tiny crack starts at a flaw and grows a little each time. Then the part left over breaks suddenly.' },
       { say: 'The ripples on that axle’s break are the crack’s growth rings, called beach marks. Most parts that fail in service fail this way, not by one overload.' },
-      { say: 'It gives no warning. In the 1950s the first jet airliner, the Comet, cracked from fatigue at the square corners of its windows.' },
-      { say: 'The windows were redesigned with rounded corners. And cycles add up fast: a shaft at 1800 rpm sees a million turns in under ten hours.' },
+      { say: 'It gives little warning. In the 1950s the first jet airliner, the Comet, cracked from fatigue at the corners of its cabin cutouts. Several crashed.' },
+      { say: 'Later airliners got rounded windows. And cycles add up fast: a shaft at 1800 rpm sees a million turns in under ten hours.' },
       {
         say: 'To describe a cycle, use its two pieces: the steady part, the mean stress, and the swing around it, the alternating stress.',
         board: {
@@ -262,7 +262,7 @@ export const LESSONS = [
             'Stress amplitude S against cycles to fail N (log scale)',
             'Steel: flattens near 10⁶ cycles, the endurance limit Se',
             'Below Se: effectively infinite life',
-            'Aluminum has no flat part: quote its strength at ~10⁸',
+            'Aluminum has no flat part: quote its strength at ~5×10⁸',
           ],
         },
       },
@@ -279,7 +279,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Surface finish matters because cracks start at scratches. Shot peening, which leaves the surface in compression, helps a lot. Every factor is below 1.' },
+      { say: 'Surface finish matters because cracks start at scratches. Shot peening, which leaves the surface in compression, helps. The factors are 1 or less.' },
       { say: 'Notches count too. In fatigue use Kf = 1 + q(Kt − 1), where q, from 0 to 1, is notch sensitivity. Sharp fillets and keyways are the usual culprits.' },
       {
         lab: {
@@ -381,9 +381,9 @@ export const LESSONS = [
       { say: 'Take that home: design the corner, not just the cross-section. Next, we use all of this to design a shaft.' },
     ],
     recap: [
-      'Fatigue is a crack grown by repeated stress, often far below yield. It gives no warning.',
+      'Fatigue is a crack grown by repeated stress, often far below yield. It gives little warning.',
       'A cycle has a mean stress (max + min)/2 and an alternating stress (max − min)/2.',
-      'A real part’s endurance limit is Se = ka kb … × 0.5 Sut, and every factor is below 1.',
+      'A real part’s endurance limit is Se = ka kb … × 0.5 Sut, and the factors are 1 or less.',
       'Goodman: σa/Se + σm/Sut = 1/n. Round fillets, smooth surfaces and low mean stress all help.',
     ],
     words: [
@@ -396,7 +396,7 @@ export const LESSONS = [
       { term: 'Goodman line', means: 'a design line combining mean and alternating stress into a safety factor' },
     ],
     homework: {
-      deed: 'Break a paper clip and a bit of wire by fatigue, then look at the ends',
+      deed: 'Break paper clips by fatigue, then look at the ends',
       how: 'Bend a steel paper clip 90° back and forth and count the bends to break. Do it with a second clip using a smaller bend and count again, up to 200. Write down both counts, and describe how each break looks. Be careful with the sharp ends.',
     },
   },
@@ -486,14 +486,14 @@ export const LESSONS = [
             },
             {
               do: 'Watch him change tools',
-              see: 'Hollis fits an insert with a 1.5 mm nose radius and cuts the next shoulder. The inside corner becomes a smooth curve, a fillet.',
+              see: 'Hollis fits an insert with a 1.2 mm nose radius and cuts the next shoulder. The inside corner becomes a smooth curve, a fillet.',
             },
             {
               do: 'Compare under rotating bending',
               ask: 'Which shoulder lasts longer in a shaft in rotating bending?',
               replies: ['The sharp corner, since it is stiffer', 'The filleted one, with a lower Kt', 'They are the same'],
               right: 1,
-              why: 'A larger fillet radius lowers the stress concentration. The sharp corner peaks the stress where the fatigue crack starts. Roughly 2.5 or more against about 1.7 for a generous fillet.',
+              why: 'A larger fillet radius lowers the stress concentration. The sharp corner peaks the stress where the fatigue crack starts. For a 1.5-to-1 step, Kt is about 2.5 or more sharp, 1.7 filleted.',
             },
             {
               do: 'Measure the bearing seat',
@@ -508,7 +508,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does Hollis want a fillet on the shoulder, and why is the bearing seat measured so closely?',
-          after: 'One more detail: the shoulder’s fillet must be smaller than the bearing’s own corner radius, or the bearing will ride up on it and not sit square.',
+          after: 'One catch: where a bearing sits on a shoulder, the fillet must be smaller than its corner radius, or it rides up. Then use a spacer ring.',
         },
       },
       {
@@ -713,7 +713,7 @@ export const LESSONS = [
       },
       { say: 'Now bolts. A bolt is not just a pin. Tightened, it stretches like a stiff spring and squeezes the parts together. That stretch is called the preload.' },
       {
-        say: 'Preload is set by the bolt’s strength. Proof load is the load a bolt carries without permanent stretch. Preload is a fraction of it.',
+        say: 'Proof load is what a bolt carries without permanent stretch; preload is a fraction of it. Textbooks use 600 MPa for 8.8; ISO lists 580.',
         board: {
           title: 'Bolt preload',
           lines: [

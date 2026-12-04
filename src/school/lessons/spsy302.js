@@ -63,14 +63,14 @@ export const LESSONS = [
           why: 'Practice stayed the same, but exams and short sleep added load and took recovery away. Flat times are often a load problem, not a character problem.',
         },
       },
-      { say: 'Sport scientists describe a spectrum. At the mild end is functional overreaching: a hard block, a few flat days, then a rebound after rest.' },
+      { say: 'Sport scientists describe a spectrum. At the mild end is functional overreaching: a hard block, a dip of days to weeks, then a rebound after rest.' },
       {
         say: 'Further along, the same tiredness lasts longer. The names depend on how long recovery takes.',
         board: {
           title: 'The overtraining spectrum',
           lines: [
-            'Functional overreaching: flat for days, then stronger',
-            'Nonfunctional overreaching: flat or worse for weeks',
+            'Functional overreaching: flat for days to weeks, then stronger',
+            'Nonfunctional overreaching: flat or worse for weeks to months',
             'Overtraining syndrome: months; mood, sleep, health suffer',
             'The difference is how long recovery takes',
             'You can only be sure of the label looking back',
@@ -126,7 +126,7 @@ export const LESSONS = [
       },
       { say: 'Overtraining is mostly about the body’s load. Burnout is about the athlete’s relationship with the sport. The two overlap, and either can come alone.' },
       {
-        say: 'The researcher Ralph Raedeke described burnout as three parts that show up together.',
+        say: 'The researcher Thomas Raedeke described burnout as three parts that show up together.',
         board: {
           title: 'Athlete burnout: three parts',
           lines: [
@@ -255,7 +255,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now depression. It is not just sadness. It is a medical condition, and athletes get it as often as anyone, though they often hide it.',
+        say: 'Now depression. It is not just sadness. It is a medical condition, and athletes get it too, though they often hide it.',
         board: {
           title: 'Depression: nine signs',
           lines: [
@@ -271,14 +271,14 @@ export const LESSONS = [
       { say: 'Locker-room culture says tough it out, and that stigma stops athletes asking. A calm coach who treats it as a health issue changes that.' },
       {
         check: {
-          ask: 'A sophomore has lost interest in her sport, sleeps poorly, feels worthless and can’t concentrate, nearly daily for three weeks. What does it suggest?',
+          ask: 'She lost interest in her sport, sleeps badly, feels tired and worthless and can’t focus, nearly daily for three weeks. What does it suggest?',
           replies: [
             'A bad attitude that needs tougher coaching',
             'Possible depression, so she should see a licensed professional',
             'Ordinary tiredness that a rest day will fix',
           ],
           right: 1,
-          why: 'Four of the nine signs, nearly daily for weeks, is the pattern clinicians look for. Do not diagnose her, but do connect her to someone who can.',
+          why: 'Five of the nine signs, loss of interest among them, nearly daily for weeks, is the pattern clinicians look for. Do not diagnose her, but do connect her to someone who can.',
         },
       },
       { say: 'A common screening tool is the PHQ-9. Nine questions about the past two weeks, each scored 0 to 3. Add them up for a total between 0 and 27.' },
@@ -526,7 +526,7 @@ export const LESSONS = [
                 'Why don’t you just go to bed earlier?',
               ],
               right: 1,
-              why: 'It is a reflection: it says what you heard and keeps her talking. The other two give advice or a why-question, which makes people defend themselves.',
+              why: 'It is a reflection: it says what you heard and keeps her talking. The other two give advice, one of them dressed up as a question, which makes people defend themselves.',
             },
             {
               do: 'Listen on',
@@ -536,11 +536,11 @@ export const LESSONS = [
               do: 'Name what you heard',
               ask: 'What kind of talk is “my timing is worse when I’m tired”?',
               replies: [
-                'Sustain talk: she wants to keep things as they are',
                 'Change talk: a reason to sleep more',
+                'Sustain talk: she wants to keep things as they are',
                 'Nothing important',
               ],
-              right: 1,
+              right: 0,
               why: 'It is a reason for change, spoken in her own words. Those words move people more than anything you could say.',
             },
             {
@@ -548,11 +548,11 @@ export const LESSONS = [
               ask: 'Which response draws out more?',
               replies: [
                 'Exactly, so sleep is important. Go to bed earlier.',
-                'So when you’re tired, your timing slips. Say more about that.',
                 'Okay, but you know you cannot skip film.',
+                'So when you’re tired, your timing slips. Say more about that.',
               ],
-              right: 1,
-              why: 'It reflects her change talk and asks for more. The first takes over the decision. The third argues against her.',
+              right: 2,
+              why: 'It reflects her change talk and asks for more. The first takes over the decision. The second argues against her.',
             },
             {
               do: 'Ask the scale question',
@@ -578,7 +578,7 @@ export const LESSONS = [
         code: {
           title: 'Three reflections',
           kind: 'write',
-          prompt: 'An athlete says, “I’m sick of being the one who fixes everyone’s mistakes on this team, and nobody even notices.” Write three reflections, one per line, each beginning with “You.” No questions, no advice.',
+          prompt: 'An athlete says, “I’m sick of being the one who fixes everyone’s mistakes on this team, and nobody even notices.” Write three reflections, one per line, each beginning with “You.” No questions, and no advice words: no “should,” “need to,” “must” or “just.”',
           starter: 'Why don’t you tell the coach?\nYou should just stop caring.',
           tests: [
             { name: 'Three lines that begin with “You”', count: '(^|\\n)\\s*you\\b', min: 3, flags: 'i' },
@@ -653,8 +653,8 @@ export const LESSONS = [
         board: {
           title: 'Who helps with what',
           lines: [
-            'Psychologist, counselor, clinical social worker: therapy',
-            'Psychiatrist (a medical doctor): diagnosis and medication',
+            'Psychologist, counselor, social worker: diagnosis, therapy',
+            'Psychiatrist (a medical doctor): medication, diagnosis',
             'Team or sports medicine doctor: medical causes, RED-S',
             'Registered dietitian: fueling and eating plans',
             'Mental performance consultant: skills, not treatment',
@@ -924,7 +924,7 @@ export const EXAM = [
     replies: [
       'I promise to tell no one, whatever happens',
       'I will tell the whole team so they can support you',
-      'What you say stays private except for safety, and I will tell you first',
+      'What you say stays private, except when safety or the law requires me to share it',
       'I can’t discuss that kind of thing',
     ],
     right: 2,
@@ -946,7 +946,7 @@ export const EXAM = [
     replies: [
       'Six is too low. You must do better.',
       'Then I will set a bedtime for you.',
-      'What would it take to make it a ten?',
+      'A 6 is fine. Let’s get back to your drills.',
       'Why a 6 and not a 3?',
     ],
     right: 3,

@@ -89,7 +89,7 @@ export const LESSONS = [
           lines: [
             'residual = actual − predicted',
             'RD −40: predicted 76.3, actual 79: residual +2.7',
-            'R² = r² = 0.97² = 0.93',
+            'R² = r² = 0.967² = 0.93',
             'About 93% of the spread in wins goes with RD',
           ],
         },
@@ -111,7 +111,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the fit',
-              see: 'The line runs close to every dot. The biggest miss is the team at −80, which won 68 but is predicted at 71.9, a residual of −3.9.',
+              see: 'The line runs close to every dot. The biggest miss is the team at −80, which won 68 but is predicted at 71.8, a residual of −3.8.',
             },
             {
               do: 'Read a prediction inside the data',
@@ -298,11 +298,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the line at halftime',
-              see: 'The line sits at 52 percent for the home team after a see-saw first half. Neither side has an edge.',
+              see: 'The line for this illustrative game sits at 52 percent for the home team after a see-saw first half. Neither side has an edge.',
             },
             {
               do: 'Watch a late three',
-              see: 'With two minutes left, the home team hits a three to go up 4. The line jumps from 58 percent to 79 percent in one play.',
+              see: 'With two minutes left, the home team hits a three to go up 4. The line jumps from 63 percent to 88 percent in one play.',
             },
             {
               do: 'Compare with the same play early',
@@ -313,7 +313,7 @@ export const LESSONS = [
             },
             {
               do: 'Find the biggest swing',
-              see: 'Hana circles one moment: a turnover at the one-minute mark that flips the line from 79 to 44 percent. A single possession mattered more than the whole third quarter.',
+              see: 'Hana circles one moment: a turnover at the one-minute mark that drops the line from 91 to 74 percent. One possession moved it more than the whole third quarter did.',
             },
           ],
           record: 'In your own words: why does the same play change a team\'s chances more late in a game than early?',
@@ -444,7 +444,7 @@ export const LESSONS = [
             'Win % ≈ RS² ÷ (RS² + RA²)',
             'RS = 800, RA = 700',
             '640,000 ÷ (640,000 + 490,000) = 0.566',
-            '0.566 × 162 = 91.8 wins',
+            '0.566 × 162 = 91.7 wins',
           ],
         },
       },

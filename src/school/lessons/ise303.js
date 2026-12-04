@@ -15,7 +15,7 @@ export const LESSONS = [
     title: 'Queues, waiting lines and bottlenecks',
     minutes: 13,
     goals: [
-      'Compute utilization, and the average line and wait for a one-server queue',
+      'Compute utilization, and the number and time in a one-server system',
       'Use Little’s law to link people in a system, arrival rate and time',
       'Find the bottleneck of a chain of stations and say what speeding it up does',
     ],
@@ -259,7 +259,7 @@ export const LESSONS = [
             },
             {
               do: 'Take the earliest card: clock to 0',
-              see: 'Customer 1 arrives and the server is idle, so service starts at once. You write a new card: end of service for customer 1 at time 4. The list now has five cards.',
+              see: 'Customer 1 arrives and the server is idle, so service starts at once. You write a new card: end of service for customer 1 at time 4. The list now has four cards.',
             },
             {
               do: 'Take the next card',
@@ -301,7 +301,7 @@ export const LESSONS = [
         say: 'Here is the whole loop, written as pseudocode. Real code, in any language, looks like this.',
         board: {
           title: 'The event loop',
-          code: 'clock = 0\nschedule(first arrival)\nwhile events remain and clock < end:\n  e = earliest event in list\n  clock = e.time\n  if e is an arrival:\n    server free? start service, schedule its end\n    else: join the line\n  if e is an end of service:\n    line empty? server idle\n    else: next one starts, schedule its end\n  record what you want to measure',
+          code: 'clock = 0; schedule(first arrival)\nwhile events remain and clock < end:\n  e = earliest event in list\n  clock = e.time\n  if e is an arrival:\n    schedule the next arrival\n    server free? start it, schedule its end\n    else: join the line\n  if e is an end of service:\n    line empty? server idle\n    else: next one starts, schedule its end\n  record what you want to measure',
         },
       },
       {
@@ -505,7 +505,7 @@ export const LESSONS = [
           lines: [
             'Reorder point = daily demand × lead time + safety stock',
             'Demand 20/day, lead time 5 days → 100 units cover the wait',
-            'Safety stock covers demand that runs high or late delivery',
+            'Safety stock covers demand running high or late delivery',
             'Safety stock = z × σ of demand over the lead time',
             'z = 1.645 for a 95% chance of not running out',
           ],
@@ -634,7 +634,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Takt time',
-          prompt: 'A plant runs one shift of 8 hours with a 30-minute lunch and two 15-minute breaks. Customers want 120 units a day. What is the takt time, in minutes per unit?',
+          prompt: 'A plant runs one 8-hour shift. Inside it are a 30-minute lunch and two 15-minute breaks, when no one works. Customers want 120 units a day. What is the takt time, in minutes per unit?',
           answer: 3.5,
           tolerance: 0.05,
           unit: 'minutes per unit',
@@ -683,7 +683,7 @@ export const LESSONS = [
             'Transport · Inventory · Motion · Waiting',
             'Overproduction · Overprocessing · Defects',
             'Toyota called overproduction the worst: it feeds the others',
-            'Value-added: what the customer pays for',
+            'Value stream: every step; value-added is what they pay for',
             'Value-added time is often a small part of total lead time',
           ],
         },

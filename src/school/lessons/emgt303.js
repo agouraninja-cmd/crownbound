@@ -48,7 +48,7 @@ export const LESSONS = [
       { say: 'Cliffs are hazards. A cliff with a fence, a sign and nobody near it is a small risk. The same cliff at a crowded overlook with no fence is not.' },
       {
         check: {
-          ask: 'A tall ladder leans against a shed. Another person says, "The ladder is a hazard." Another says, "Falling is the risk." Who is right?',
+          ask: 'A tall ladder leans against a shed. One person says, "The ladder is a hazard." Another says, "Falling is the risk." Who is right?',
           replies: ['Both: the ladder is the source, and the risk is how likely and how bad a fall is', 'Only the first: the risk is the ladder itself', 'Neither: a hazard must be a fire or explosion'],
           right: 0,
           why: 'A hazard is the source of harm: the ladder, the height. Risk puts a likelihood and a severity on the harm. Hazards come in every kind, not only fires.',
@@ -135,6 +135,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Carmakers saw this problem. Their 2019 AIAG-VDA handbook dropped RPN for Action Priority, a table that looks at severity first.' },
       {
         check: {
           ask: 'A failure would be caught by an alarm every single time, long before it hurts anyone. What detection score fits?',
@@ -289,7 +290,7 @@ export const LESSONS = [
               ask: 'If the two valves fail independently, what is the chance both fail on one demand?',
               replies: ['0.0009', '0.06', '0.03'],
               right: 0,
-              why: 'Both fail: 0.03 × 0.03 = 0.0009, about 1 in 1,100. Adding would give 0.06, which is the chance of one or the other failing, not both.',
+              why: 'Both fail: 0.03 × 0.03 = 0.0009, about 1 in 1,100. Adding would give 0.06, which is close to the chance that one or the other fails (about 0.059), not both.',
             },
             {
               do: 'Check what the two share',
@@ -342,7 +343,7 @@ export const LESSONS = [
             '0.004 × 500,000 = ?',
           ],
           solution: 'Expected annual loss = 0.004 × $500,000 = $2,000 per year. In any one year it is $0 or $500,000, but over a long run it averages $2,000.',
-          after: 'Two thousand a year is a fair price to pay for protection, though not more than about that.',
+          after: 'On these numbers, a measure that removed this risk completely would be worth up to about $2,000 a year.',
         },
       },
       {
@@ -517,7 +518,7 @@ export const LESSONS = [
       },
       { say: 'Above 3.3% the retrofit pays. Below it, it does not. Now the question is no longer a guess at p, only whether p is above or below 0.033.' },
       {
-        say: 'The branches are options. Engineers rank them, strongest first: remove the hazard, swap it, engineer around it, write procedures, hand out gear.',
+        say: 'Safety options rank too. Engineers list controls strongest first: remove the hazard, swap it, engineer around it, write procedures, hand out gear.',
         board: {
           title: 'The hierarchy of controls',
           lines: [
@@ -692,7 +693,7 @@ export const LESSONS = [
           ask: 'A crew sees a small leak on each test. Each time the plant keeps running, so they stop writing the leak up. What is happening?',
           replies: ['A normal piece of machinery, no action needed', 'Normalization of deviance: a warning sign is becoming routine', 'An active failure by one operator'],
           right: 1,
-          why: 'The leak has not hurt anyone yet, so it came to feel normal. That is how Challenger and Columbia happened. Surviving a warning sign is not proof it is safe.',
+          why: 'The leak has not hurt anyone yet, so it came to feel normal. That is the pattern behind Challenger and Columbia. Surviving a warning sign is not proof it is safe.',
         },
       },
       {
@@ -806,7 +807,7 @@ export const EXAM = [
     ask: 'A dam is built to a standard with a 2% chance of being overtopped in any year. About how likely is at least one overtopping in 10 years?',
     replies: ['About 18%', 'About 20%, since 2% × 10 is exact', 'About 2%', 'About 98%'],
     right: 0,
-    why: '1 − 0.98¹⁰ = 1 − 0.817 = 0.18. Simply multiplying gives 20% and overstates it a little, because the chances of a flood in different years overlap.',
+    why: '1 − 0.98¹⁰ = 1 − 0.817 = 0.18. Simply multiplying gives 20% and overstates it a little, because the chances of overtopping in different years overlap.',
   },
   {
     ask: 'A plant has a 0.004 chance a year of a chemical release that would cost $750,000. What is its expected annual loss?',
@@ -822,8 +823,8 @@ export const EXAM = [
   },
   {
     ask: 'Do nothing: 0.1 chance of a $40,000 loss. Fix it: $5,000 now, then the chance drops to 0.02. Which has the lower expected cost?',
-    replies: ['Fixing it: it cuts the chance from 0.1 to 0.02', 'Doing nothing: $4,000 against $5,800 for fixing', 'They tie at $5,000', 'Neither: expected costs cannot be compared'],
-    right: 1,
+    replies: ['Fixing it: it cuts the chance from 0.1 to 0.02', 'They tie at $5,000', 'Neither: expected costs cannot be compared', 'Doing nothing: $4,000 against $5,800 for fixing'],
+    right: 3,
     why: 'Do nothing costs 0.1 × 40,000 = $4,000. Fixing costs 5,000 + 0.02 × 40,000 = $5,800. On these numbers doing nothing wins, unless the loss is bigger or likelier.',
   },
   {
@@ -840,8 +841,8 @@ export const EXAM = [
   },
   {
     ask: 'A refinery has leaked slightly from the same valve for two years with no accident, and nobody reports it any more. This is best described as...',
-    replies: ['Good safety, since nothing has happened', 'Normalization of deviance', 'A near miss that was reported well', 'An active failure by a technician'],
-    right: 1,
+    replies: ['Good safety, since nothing has happened', 'A near miss that was reported well', 'An active failure by a technician', 'Normalization of deviance'],
+    right: 3,
     why: 'A deviation that has caused no harm has become routine. The lack of an accident reflects luck or margin, not safety. Challenger followed that same pattern.',
   },
   {

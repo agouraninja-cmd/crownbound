@@ -48,7 +48,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'One distance puts you somewhere on a huge sphere around that satellite. Three satellites cross three spheres at a point. That is your position.' },
+      { say: 'One distance puts you on a huge sphere around that satellite. Three spheres cross at two points, and only one is down on Earth. That is you.' },
       { say: 'Why four? A receiver’s clock is cheap, and a millionth of a second of error is a 300 meter mistake. The fourth satellite solves for the clock.' },
       {
         check: {
@@ -170,7 +170,7 @@ export const LESSONS = [
             'The ratio of boom width to advance is 90 ÷ 84 = 1.0714.',
             '160 × 1.0714 = 171.43 acres sprayed. The field is 160, so subtract.',
           ],
-          solution: 'Area sprayed = 160 × 90 ÷ 84 = 171.43 acres. Extra = 171.43 − 160 = 11.43 acres. At $18 an acre of product, that is about $206 a pass.',
+          solution: 'Area sprayed = 160 × 90 ÷ 84 = 171.43 acres. Extra = 171.43 − 160 = 11.43 acres. At $18 an acre of product, that is about $206 wasted every time the field is sprayed.',
           after: 'Add fuel, time and the tired operator at midnight, and you see why farms buy guidance.',
         },
       },
@@ -258,7 +258,7 @@ export const LESSONS = [
           ask: 'A monitor totals 12,500 bushels for a field. Scale tickets for the same grain add up to 11,500. What do you do?',
           replies: ['Trust the monitor, since it uses GPS', 'Average the two numbers together', 'Trust neither and stop mapping', 'Adjust the calibration to match the scale, then correct the data'],
           right: 3,
-          why: 'The scale is the reference. A monitor that reads 8 percent high needs its calibration changed, and the logged data adjusted. Then the map’s relative picture is also trustworthy.',
+          why: 'The scale is the reference. A monitor that reads about 9 percent high needs its calibration changed, and the logged data adjusted. Then the map’s relative picture is also trustworthy.',
         },
       },
       { say: 'Soil can be mapped too. A sensor pulled behind a vehicle measures electrical conductivity, which tracks clay and moisture.' },
@@ -275,7 +275,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'NDVI is a ratio, so it takes the changing sunlight out of the picture. It shows how much green there is. It does not say why green is missing.' },
+      { say: 'NDVI is a ratio, so it mostly cancels out changing sunlight. It shows how much green there is. It does not say why green is missing.' },
       {
         solve: {
           title: 'Compute an NDVI',
@@ -494,7 +494,7 @@ export const LESSONS = [
             },
             {
               do: 'Cross a zone line in the prescription',
-              see: 'The tablet’s tractor icon crosses the line from 28,000 to 34,000. The meter needs a moment to speed up, so the rate catches up about a second after the line.',
+              see: 'The tablet’s tractor icon crosses the line from 28,000 to 34,000. The meter needs a moment to speed up, so the rate catches up a second or two after the line.',
             },
             {
               do: 'Open the as-applied log',
@@ -643,19 +643,19 @@ export const LESSONS = [
         },
       },
       { say: 'Interoperability matters too. ISOBUS, ISO 11783, lets a tractor, display and implement from different makers share one plug and language.' },
-      { say: 'Protect your files: keep your own copy, use strong passwords and two-step sign-in, and back up three copies, two media, one off the farm.' },
       {
-        say: 'Think about coverage. RTK over cellular needs signal. In a dead spot the tractor falls back to a coarser position. Know where that is.',
+        say: 'Protect your files: keep your own copy, use strong passwords and two-step sign-in, and back up three copies, two media, one off the farm.',
         board: {
           title: 'Protect your data',
           lines: [
             'Keep your own copy of every file',
             'Backups: 3 copies, 2 kinds of media, 1 off the farm',
             'Strong password and two-step sign-in',
-            'Know where your RTK signal drops out',
+            'Install updates on the tablet and display',
           ],
         },
       },
+      { say: 'Think about coverage too. RTK over cellular needs signal. In a dead spot the tractor falls back to a coarser position. Know where that is.' },
       {
         check: {
           ask: 'You switch from one brand’s monitor to another’s. What would have made the move easy?',
@@ -776,7 +776,7 @@ export const EXAM = [
     ask: 'A sprayer has a 60 ft boom and each pass advances 56 ft. About how much extra product does it apply?',
     replies: ['4%', '7%', '10%', '14%'],
     right: 1,
-    why: '60 ÷ 56 = 1.071, about 7 percent too much. Dividing the 4 ft overlap by the 60 ft boom gives 6.7 percent and misses the point: the product is spread over only 56 ft of new ground.',
+    why: '60 ÷ 56 = 1.071, so it applies about 7 percent more than the field needs. The 4 ft overlap is about 7 percent of the 56 ft of new ground each pass covers.',
   },
   {
     ask: 'A combine with a 30 ft header travels 1,452 ft and takes in 5,400 lb of soybeans. A bushel is 60 lb. What is the yield?',

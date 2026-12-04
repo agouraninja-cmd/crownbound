@@ -57,7 +57,7 @@ export const LESSONS = [
             'Power distance: comfort with unequal power',
             'Individualism ↔ collectivism: “I” or “we” first',
             'Uncertainty avoidance: ease with the unknown',
-            'Achievement ↔ care (once “masculinity ↔ femininity”)',
+            'Masculinity ↔ femininity: achievement or care first',
             'Long-term orientation · Indulgence ↔ restraint',
           ],
         },
@@ -293,10 +293,10 @@ export const LESSONS = [
           title: 'Dates, times, numbers, units',
           lines: [
             'Dates: 5 April 2026, or 2026-04-05',
-            'Times: 3:00 PM Central (UTC−6), or a 24-hour clock',
+            'Times: 3:00 PM Eastern Standard Time (UTC−5), or 15:00',
             'Units: give both when needed: 5 miles (8 km)',
             'Money: name the currency: 50 US dollars, not “$50”',
-            'Large numbers: write “1,000,000,” not “a million-ish”',
+            'Numbers: 1,000.50 reads as 1.000,50 in much of Europe',
           ],
         },
       },
@@ -361,9 +361,9 @@ export const LESSONS = [
           tests: [
             { name: 'Three to six sentences', sentences: [3, 6] },
             { name: 'Drops the idioms', lacks: '\\b(touch base|asap|swamped|hit the ground|ballpark|eod|piece of cake|slam dunk)\\b', flags: 'i' },
-            { name: 'Has a date with a month name', uses: '\\b(January|February|March|April|May|June|July|August|September|October|November|December)\\b', flags: 'i' },
+            { name: 'Has a date with a month name and a day', uses: '\\b(\\d{1,2}(st|nd|rd|th)?\\s+(of\\s+)?(January|February|March|April|May|June|July|August|September|October|November|December)|(January|February|March|April|May|June|July|August|September|October|November|December)\\s+\\d{1,2}(st|nd|rd|th)?)\\b', flags: 'i' },
             { name: 'Has a time of day', uses: '\\b\\d{1,2}(:\\d\\d)?\\s*(AM|PM)\\b|\\b\\d{1,2}:\\d\\d\\b', flags: 'i' },
-            { name: 'Names a time zone', uses: '\\b(UTC|GMT|EST|EDT|CST|CDT|PST|PDT|CET|Eastern|Central|Pacific|Berlin|London|Tokyo|Mumbai|Manila|time)\\b', flags: 'i' },
+            { name: 'Names a time zone', uses: '\\b(UTC|GMT|EST|EDT|CST|CDT|PST|PDT|CET|CEST|IST|Eastern|Central|Pacific|Berlin|London|Tokyo|Mumbai|Manila|New York|time zone)\\b', flags: 'i' },
             { name: '25 to 90 words', words: [25, 90] },
           ],
           hints: [
@@ -689,7 +689,7 @@ export const LESSONS = [
           title: 'Convert a call time',
           prompt: 'A call is set for 9:00 AM in New York in January (UTC−5). Mumbai is UTC+5:30. What time is it in Mumbai when the call starts? Answer like 7:30 PM.',
           answer: '7:30 PM',
-          accept: ['7:30pm', '19:30', '7.30 PM'],
+          accept: ['7:30pm', '7:30 p.m.', '19:30', '1930', '7.30 PM', '7:30 in the evening'],
           hints: [
             'Convert 9:00 AM New York to UTC first.',
             '9:00 + 5 hours = 14:00 UTC.',
@@ -766,7 +766,7 @@ export const LESSONS = [
             { name: 'Three to five sentences', sentences: [3, 5] },
             { name: 'Mentions time zones or meeting times', uses: '\\b(time zones?|UTC|local time|meeting times?|overlap|core hours)\\b', flags: 'i' },
             { name: 'Mentions written records (notes, written, document, summary, recorded)', uses: '\\b(notes|written|document|summary|recorded|recording|wiki|record)\\b', flags: 'i' },
-            { name: 'Shares the burden (rotate, alternate, take turns, share)', uses: '\\b(rotate|rotates|rotating|alternate|alternating|take turns|in turn|share|shared)\\b', flags: 'i' },
+            { name: 'Shares the burden (rotate, alternate, take turns, share)', uses: '\\b(rotate|rotates|rotating|rotation|alternate|alternates|alternating|take turns|taking turns|in turn|by turns|burden|equally|fairly)\\b', flags: 'i' },
             { name: '35 to 110 words', words: [35, 110] },
           ],
           hints: [

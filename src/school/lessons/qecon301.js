@@ -38,7 +38,7 @@ export const LESSONS = [
       },
       { say: 'Every optimization problem has three parts. Say them out loud before you touch an equation. Most mistakes are made in the setup, not the calculus.' },
       {
-        say: 'Here is her problem from last year, in full. She picks apples x and nuts y. Apples cost $2, nuts cost $4, and she has $80.',
+        say: 'Here is a problem like the ones from ECON 201, in full. A shopper picks apples x and nuts y. Apples cost $2, nuts cost $4, and she has $80.',
         board: {
           title: 'The consumer’s problem',
           lines: [
@@ -54,7 +54,7 @@ export const LESSONS = [
         lab: {
           title: 'Sliding along the budget line',
           at: 0,
-          intro: 'Come over to the demonstration table. Lena has a budget line on a card and a bead to slide along it. Watch the utility number.',
+          intro: 'Come over to the demonstration table. I have a budget line on a card and a bead to slide along it. Watch the utility number.',
           steps: [
             { do: 'Put the bead at x = 10, y = 15', see: 'Utility reads 150. The bead sits on the line: 2(10) + 4(15) = 80, so every dollar is spent.' },
             { do: 'Slide it to x = 20, y = 10', see: 'Utility reads 200. You gave up 5 nuts and gained 10 apples, and you are better off.' },
@@ -234,7 +234,7 @@ export const LESSONS = [
         lab: {
           title: 'One more dollar',
           at: 0,
-          intro: 'Back to the demonstration table. Lena will raise the budget by one dollar and we will see what that dollar is worth.',
+          intro: 'Back to the demonstration table. I will raise the budget by one dollar and we will see what that dollar is worth.',
           steps: [
             { do: 'Read the best bundle at m = $80', see: 'x = 20, y = 10, utility 200. The multiplier on the card reads λ = 5.' },
             { do: 'Raise the budget to m = $81', see: 'The best bundle moves to x = 20.25, y = 10.125. Utility is now 205.03.' },
@@ -260,12 +260,12 @@ export const LESSONS = [
       },
       { say: 'Firms use the same machine, with the goal reversed. A firm wants the cheapest way to make a given output q using labor L and capital K.' },
       {
-        say: 'Labor costs w per unit, capital costs r. Output is the square root of L times K. Here is the Lagrangian, with λ attached to the output target.',
+        say: 'Labor costs w per unit, capital costs r. Output is the square root of L times K. Here is the Lagrangian, written Z because L is taken by labor.',
         board: {
           title: 'Cost minimization',
           lines: [
             'Minimize wL + rK subject to √(L·K) = q',
-            'L = wL + rK + λ(q − √(L·K))',
+            'Z = wL + rK + λ(q − √(L·K))',
             'w = λ·MPL     r = λ·MPK',
             'Divide: w/r = MPL/MPK',
             'Cheapest mix: input prices match marginal products',
@@ -433,10 +433,10 @@ export const LESSONS = [
       { say: 'You often know that sign without solving anything.' },
       {
         check: {
-          ask: 'A firm’s first-order condition is F(q, w) = 0 with F_q < 0 at the maximum, and F_w > 0. If w rises, what happens to q?',
+          ask: 'A firm’s first-order condition is F(q, z) = 0 with F_q < 0 at the maximum, and F_z > 0. If the parameter z rises, what happens to q?',
           replies: ['q falls', 'q rises', 'q stays the same', 'It cannot be told'],
           right: 1,
-          why: 'dq/dw = −F_w/F_q = −(positive)/(negative), which is positive. The second-order condition fixes the sign of F_q, so the answer is known without a formula.',
+          why: 'dq/dz = −F_z/F_q = −(positive)/(negative), which is positive. The second-order condition fixes the sign of F_q, so the answer is known without a formula.',
         },
       },
       {
@@ -477,7 +477,7 @@ export const LESSONS = [
             'dV/dθ = ∂f/∂θ at the best x: only the direct effect',
             'Firm: π = pq − q³/3, q* = √p, π* = (2/3)p^(3/2)',
             'dπ*/dp = √p = q*: profit rises by output per $1 of price',
-            'Consumer: dV/dm = λ. The shadow price again.',
+            'Constrained: differentiate the Lagrangian: dV/dm = λ',
           ],
         },
       },
@@ -499,7 +499,7 @@ export const LESSONS = [
             'The envelope theorem says dπ*/dp equals the quantity produced, q*.',
             'q* = √p = √36. Or differentiate: (2/3)(3/2)√36.',
           ],
-          solution: 'Hotelling’s result: dπ*/dp = q*. The firm sets p = q², so q* = √36 = 6. Check by differentiating: (2/3)(3/2)p^(1/2) = √36 = 6. Profit rises by about $6 per $1 of price.',
+          solution: 'Hotelling’s lemma: dπ*/dp = q*. The firm sets p = q², so q* = √36 = 6. Check by differentiating: (2/3)(3/2)p^(1/2) = √36 = 6. Profit rises by about $6 per $1 of price.',
           after: 'Six. A seller who makes six units gains six dollars of profit from each dollar of price.',
         },
       },
@@ -590,7 +590,7 @@ export const LESSONS = [
           ask: 'An economy grows continuously at 5% a year. About how long does it take to double?',
           replies: ['About 5 years', 'About 14 years', 'About 20 years', 'About 50 years'],
           right: 1,
-          why: 'Doubling time is ln 2 / 0.05 = 13.9 years. The rule of 70 gives 70 ÷ 5 = 14. Waiting 20 years would be a mistake: that is the doubling time at about 3.5%.',
+          why: 'Doubling time is ln 2 / 0.05 = 13.9 years. The rule of 70 gives 70 ÷ 5 = 14. The answer of 20 years is 100 ÷ 5, the time to add 100% if growth never compounded.',
         },
       },
       { say: 'A fixed growth rate forever is too simple. Capital has diminishing returns: the hundredth machine adds less than the first.' },
@@ -617,7 +617,7 @@ export const LESSONS = [
             'k* = (0.2/0.05)² = 4² = 16;  y* = √16 = 4',
             'k₁ = 1 + 0.2(1) − 0.05(1) = 1.15',
             'k₂ = 1.15 + 0.2√1.15 − 0.05(1.15) ≈ 1.307',
-            'Growth is steady at first, then slows near 16',
+            'The growth rate falls as k climbs toward 16',
             'Starting above 16, k would fall back to 16',
           ],
         },
@@ -656,7 +656,7 @@ export const LESSONS = [
         },
       },
       { say: 'Saving changes the level of income, not its long-run growth. Growth that never stops needs better ideas, not just more machines.' },
-      { say: 'Lagrange comes back here. Choosing a whole path of saving, given the law of motion, is a constrained problem: the Ramsey model.' },
+      { say: 'Lagrange comes back here. Choosing a whole path of saving, given the law of motion, is a constrained problem too: the Ramsey model.' },
       { pause: PAUSE },
       {
         solve: {
@@ -712,7 +712,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a Solow economy on a spreadsheet and change the saving rate',
-      how: 'In a spreadsheet, put k = 1 in the first row. Use the rule k(next) = k + s·√k − δ·k with s = 0.2 and δ = 0.05. Fill 60 rows and watch k approach 16. Then change s to 0.3 and find the new steady state with k* = (s/δ)². Do the numbers match?',
+      how: 'In a spreadsheet, put k = 1 in the first row. Use the rule k(next) = k + s·√k − δ·k with s = 0.2 and δ = 0.05. Fill 150 rows and watch k climb toward 16 (it reaches about 15.5). Then change s to 0.3, compute k* = (s/δ)² = 36, and check that k climbs toward it. Do the numbers match?',
     },
   },
 ];

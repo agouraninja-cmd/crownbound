@@ -22,7 +22,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to the speed half of strength coaching. Teams are won on the first three steps more often than people think.',
+        say: 'Welcome to the speed half of strength coaching. In many sports the first few steps decide who gets there first.',
         board: {
           title: 'SC 302 · Lesson 1: Sprint mechanics',
           lines: [
@@ -89,7 +89,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Watch a start with no sled',
-              see: 'Mele pushes out of a crouch with a long forward lean. Her ankle, knee and hip straighten together on every push. By step four she is already starting to rise.',
+              see: 'Mele pushes out of a crouch with a long forward lean. Her ankle, knee and hip straighten together on every push. She rises gradually, a little more with each step.',
             },
             {
               do: 'Watch a second start, standing tall',
@@ -273,14 +273,6 @@ export const LESSONS = [
         },
       },
       {
-        check: {
-          ask: 'A jump session has 8 exercises of 3 sets of 5 jumps, for a beginner. What is wrong?',
-          replies: ['Nothing; more jumps are always better', 'That is 120 contacts, above a beginner’s usual 80 to 100', 'Beginners should not do any sets'],
-          right: 1,
-          why: '8 × 3 × 5 = 120 contacts. A beginner does better at about 80 to 100. Drop an exercise or a set, and keep every jump crisp.',
-        },
-      },
-      {
         say: 'Count foot contacts. Every landing is a contact, and the total number in a session is the main dose. More is not better.',
         board: {
           title: 'Foot contacts per session (a common guide)',
@@ -293,6 +285,14 @@ export const LESSONS = [
         },
       },
       { say: 'Quality beats quantity. Rest fully between sets, so every jump is fast. A tired jump is a slow, sloppy jump and an injury risk.' },
+      {
+        check: {
+          ask: 'A coach runs a hard jump session on Monday. When is the earliest sensible time for the next hard one?',
+          replies: ['Tuesday, because jumps are quick', 'Wednesday or Thursday, 48 to 72 hours later', 'The same day, in the evening'],
+          right: 1,
+          why: 'Hard jumping loads muscles, tendons and joints, which need about 48 to 72 hours to recover. Monday to Wednesday or Thursday fits.',
+        },
+      },
       { say: 'The old rule said an athlete must squat one and a half times his body weight first. That is only a rule of thumb. Landing control matters more.' },
       {
         solve: {
@@ -332,7 +332,7 @@ export const LESSONS = [
             '9.81 × 0.25 = 2.4525. Divide by 8, then multiply by 100 for centimeters.',
           ],
           solution: 't² = 0.25. 9.81 × 0.25 = 2.4525. Divide by 8: 0.3066 m, or about 30.7 cm (12 inches).',
-          after: 'Half a second in the air is a 12 inch jump. A phone video at 60 frames per second can measure it.',
+          after: 'Half a second in the air is a 12 inch jump. A phone video at 60 frames per second can get you close.',
         },
       },
       {
@@ -387,7 +387,7 @@ export const LESSONS = [
       },
       { say: 'Back to the energy systems. Bursts of seconds use the phosphagen system. Up to a couple of minutes leans on glycolysis. Longer, the aerobic system.' },
       {
-        say: 'Here is a standard guide. Work longer, rest shorter, as the effort gets longer. The ratio is work to rest.',
+        say: 'Here is a standard guide. As the effort gets longer, the rest shrinks compared with the work. The ratio is work to rest.',
         board: {
           title: 'Intervals by energy system (typical)',
           lines: [
@@ -412,7 +412,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice there are no long, slow runs. A game has a long aerobic base, but it is built by the practices, the games and the 15-15 days.' },
+      { say: 'Notice there are no long, slow runs. A game has a long aerobic base, but it is built by the practices, the games and the aerobic interval days.' },
       { say: 'Choose intervals that look like the sport. A soccer player repeats short sprints with short recoveries. A distance runner needs long, steady efforts.' },
       {
         check: {
@@ -475,7 +475,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A popular interval is fifteen seconds hard, fifteen easy, repeated for minutes. It trains the aerobic system hard, and field sports use it.' },
+      { say: 'A popular interval is fifteen seconds hard, fifteen easy, repeated for minutes. Short rests keep the heart rate up, so the aerobic system works hard.' },
+      { say: 'Once you have a measured max, aim intervals at a percent of it. Hard aerobic intervals often target about 85 to 95 percent of max heart rate.' },
       {
         solve: {
           title: 'Rest for a sprint set',
@@ -493,9 +494,9 @@ export const LESSONS = [
       { say: 'Progress by adding reps, then shortening rests a little, or lengthening the efforts. Change one thing at a time, and keep a record.' },
       {
         explain: {
-          ask: 'In your own words: why does a 5–10 second sprint get a long rest, but a 3-minute run a short one?',
+          ask: 'In your own words: why does a 5–10 second sprint get a rest ten or more times its length, but a 3-minute run only one to three times?',
           look: ['phosphagen', 'recover', 'aerobic', 'ratio'],
-          model: 'Short sprints use the phosphagen system, which empties fast and refills slowly, so each sprint needs a long rest to be fast. A 3-minute run is aerobic, and the aerobic system recovers quickly, so the rest can be short.',
+          model: 'A short sprint drains the phosphagen system, which is slow to recover, so the rest must be many times the length of the work. A 3-minute run is aerobic and leaves that store mostly intact, so a smaller work-to-rest ratio is enough.',
         },
       },
       { pause: PAUSE },
@@ -634,7 +635,7 @@ export const LESSONS = [
             'Short overreaching: tired for days, then better than before',
             'Long overreaching: weeks to recover, performance down',
             'Overtraining syndrome: months, a medical problem',
-            'Cure for all of them: rest, food, sleep, less load',
+            'First steps for all of them: rest, food, sleep, less load',
           ],
         },
       },
@@ -658,11 +659,11 @@ export const LESSONS = [
           tests: [
             { name: 'Between 40 and 110 words', words: [40, 110] },
             { name: 'Three to five sentences', sentences: [3, 5] },
-            { name: 'Names the jump or the numbers', uses: 'jump|inches|24|21' },
-            { name: 'Mentions sleep or recovery', uses: 'sleep|rest|recover' },
-            { name: 'Says the load will be reduced or lightened', uses: 'lighter|less|reduce|cut|lower|ease' },
-            { name: 'Sets a time to check again', uses: 'week|days|check|re-?test|again' },
-            { name: 'Does not blame him', lacks: 'lazy|bad|weak|fault' },
+            { name: 'Names the jump or the numbers', uses: 'jump|inches|24|21', flags: 'i' },
+            { name: 'Mentions sleep or recovery', uses: 'sleep|rest|recover', flags: 'i' },
+            { name: 'Says the load will be reduced or lightened', uses: 'lighter|less|reduce|cut|lower|ease', flags: 'i' },
+            { name: 'Sets a time to check again', uses: 'week|days|check|re-?test|again', flags: 'i' },
+            { name: 'Does not blame him', lacks: 'lazy|fault|slack|not trying', flags: 'i' },
           ],
           hints: [
             'Start with what you noticed: his jump, his sleep.',
@@ -712,7 +713,7 @@ export const EXAM = [
   },
   {
     ask: 'During the drive phase of a sprint, where should the feet land?',
-    replies: ['Well in front of the hips, to reach far', 'Near or behind the hips, under a forward-leaning body', 'Behind the hips, with the head up and the chest tall', 'Wherever feels comfortable'],
+    replies: ['Well in front of the hips, to reach far', 'Near or behind the hips, under a forward-leaning body', 'Directly under a tall, upright body, as at top speed', 'Wherever feels comfortable'],
     right: 1,
     why: 'In acceleration the body leans, and the foot lands near or behind the hips so the push goes backward. Reaching in front acts as a brake.',
   },

@@ -56,7 +56,7 @@ export const LESSONS = [
         },
       },
       { say: "Animals have rules too." },
-      { say: "Organic livestock get organic feed and real access to the outdoors, and they are never given growth hormones or routine antibiotics." },
+      { say: "Organic livestock get organic feed and real access to the outdoors, and they are never given growth hormones or antibiotics." },
       {
         say: 'How does anyone know a farm follows the rules? It is paperwork and inspection.',
         board: {
@@ -66,7 +66,7 @@ export const LESSONS = [
             'Apply to a USDA-accredited certifier and pay its fees',
             'Keep records: seed, inputs, harvests, sales',
             'Annual on-site inspection, sometimes unannounced',
-            'Under $5,000 a year in organic sales: exempt, but no seal',
+            '$5,000 or less a year in organic sales: exempt, but no seal',
           ],
         },
       },
@@ -108,8 +108,8 @@ export const LESSONS = [
             '372 ÷ 400 = 0.93.',
             'Now compare it to the 95% and 70% cutoffs on the board.',
           ],
-          solution: '372 ÷ 400 = 0.93, so 93%. That is under 95, so it cannot say "organic" or carry the seal, but it is over 70, so it may say "made with organic ingredients."',
-          after: 'Two points short of the seal. Companies fight over those two points all the time.',
+          solution: '372 ÷ 400 = 0.93, so 93%. That is under 95, so it cannot say "organic" or carry the seal, but it is over 70, so it may say "made with organic" and name the ingredients.',
+          after: 'Two points short of the seal. The line is hard: 94.9 percent does not get it.',
         },
       },
       {
@@ -122,7 +122,7 @@ export const LESSONS = [
       },
       { say: "And what organic is not. It is not a promise of pesticide-free food. It is not a nutrition claim, and it does not mean local or small." },
       { say: "It is a promise about how the farm worked." },
-      { say: "Small sellers can skip certification under $5,000 a year in organic sales. They must still follow the rules, but cannot use the seal." },
+      { say: "Small sellers can skip certification at $5,000 or less a year in organic sales. They must still follow the rules, but cannot use the seal." },
       { say: "Ask them about their methods." },
       {
         explain: {
@@ -341,7 +341,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Microbes build their bodies with about 25 to 30 parts carbon for every 1 part nitrogen, by weight. That is the carbon to nitrogen ratio, or C:N.' },
+      { say: 'Microbes eat about 25 to 30 parts carbon for every 1 part nitrogen, by weight. That is the carbon to nitrogen ratio, or C:N.' },
       {
         say: 'Materials differ a lot. These are rough figures, and real ones vary with age and moisture.',
         board: {
@@ -381,11 +381,11 @@ export const LESSONS = [
         lab: {
           title: 'The hot bin',
           at: 2,
-          intro: 'Come over to the mist bed. Finn has a lidded bin of compost under the bench with a long probe thermometer in it. Let us follow it.',
+          intro: 'Come over to the mist bed. Finn keeps a cubic-yard compost bin here, with a lid and a long probe thermometer. Let us follow it.',
           steps: [
             { do: 'Read the probe on day 1', see: 'The thermometer reads 68°F. The mix of straw, cow manure and scraps is damp, loose and smells fresh. It has only just begun.' },
             { do: 'Read it on day 3, and lift the lid', see: 'The probe reads 125°F, and steam rises when the lid comes off. Microbes are breathing hard on the easy food, and breathing gives off heat.' },
-            { do: 'Read it on day 5', ask: 'The probe reads 145°F. What does that tell you?', replies: ['Heat-loving microbes are active; the pile is working', 'Something is on fire', 'The compost is finished'], right: 0, why: 'A hot pile means thermophilic microbes are busy. The 131°F to 160°F range kills many weed seeds and disease organisms. It is not a sign of fire or of being done.' },
+            { do: 'Read it on day 5', ask: 'The probe reads 145°F. What does that tell you?', replies: ['Heat-loving microbes are active; the pile is working', 'Something is on fire', 'The compost is finished'], right: 0, why: 'A hot pile means thermophilic microbes are busy. Above 131°F kills many weed seeds and disease organisms. It is not a sign of fire or of being done.' },
             { do: 'Read it on day 14, then turn the pile with a fork', see: 'It has cooled to 95°F, since the easy food is used up and oxygen is low. After turning, steam rises and the temperature climbs again, as the cooler outer layers move to the hot center.' },
             { do: 'Think about the turning', ask: 'Why did Finn turn the pile?', replies: ['To add oxygen and bring outer material into the hot core', 'To cool it permanently', 'To kill the worms'], right: 0, why: 'Microbes use up the oxygen. Turning brings in fresh air, and it moves cooler edges into the middle so all of it heats and breaks down.' },
           ],
@@ -445,7 +445,7 @@ export const LESSONS = [
     recap: [
       'A pile needs carbon (browns), nitrogen (greens), moisture like a wrung-out sponge, and air.',
       'The target is about 25 to 30 parts carbon to 1 part nitrogen; C:N = total carbon ÷ total nitrogen.',
-      'Hot piles, 131–160°F, kill many weed seeds and pathogens; turning restores oxygen.',
+      'Hot piles, above 131°F, kill many weed seeds and pathogens; turning restores oxygen.',
       'Finished compost is dark, crumbly and earthy; it builds soil more than it feeds crops fast.',
     ],
     words: [

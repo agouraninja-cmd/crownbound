@@ -147,7 +147,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A Phase I environmental assessment reviews records and a visit to see what the land was used for. If it finds a concern, a Phase II tests the soil.' },
+      { say: 'A Phase I environmental assessment reviews records and visits the site to learn its past use. If it finds a concern, a Phase II tests the soil.' },
       {
         check: {
           ask: 'A site is cheap because there is no sewer line to the property. What is the right way to treat that fact?',
@@ -301,7 +301,7 @@ export const LESSONS = [
             'Yield on cost = NOI ÷ total cost = 7.06%',
             'Spread = 7.06% − 6.0% = about 1.06 points',
             'Margin on cost = 3,000,000 ÷ 17,000,000 = 17.6%',
-            'Rule of thumb: spread of 1–2 points, a margin in the teens',
+            'Rule of thumb: spread of 1–2 points, margin of 15% or more',
           ],
         },
       },
@@ -423,7 +423,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'If your project follows every zoning rule, it is allowed by right. The city must approve it if the plans meet the code. Anything else needs a vote.',
+        say: 'If your project follows every zoning rule, it is allowed by right: the city must approve plans that meet the code. Anything else needs a decision.',
         board: {
           title: 'Kinds of approval',
           lines: [
@@ -555,8 +555,8 @@ export const LESSONS = [
           tests: [
             { name: 'Between 60 and 130 words', words: [60, 130] },
             { name: 'Says what is proposed (apartments or homes)', uses: 'apartment|homes|units', flags: 'i' },
-            { name: 'Names a concern (traffic, parking, height, noise)', uses: 'traffic|parking|height|noise|shadow|construction', flags: 'i' },
-            { name: 'Invites them to meet, call or write', uses: 'meeting|call|email|questions|feedback', flags: 'i' },
+            { name: 'Names two concerns (traffic, parking, height, noise…)', count: 'traffic|parking|height|noise|shadow|construction', min: 2, flags: 'i' },
+            { name: 'Invites them to meet, call or write', uses: 'meet|call|email|write|questions|feedback|join', flags: 'i' },
             { name: 'At least 4 sentences', sentences: [4, null] },
             { name: 'Does not dismiss them', lacks: 'don.t worry|nimby', flags: 'i' },
           ],
@@ -831,7 +831,7 @@ export const EXAM = [
     why: 'Yearly interest = 3,000,000 × 0.06 = $180,000. Four months is a third of a year: $60,000. Taxes and fees come on top.',
   },
   {
-    ask: 'In a construction loan, why does the lender hold back retainage from payments to the builder?',
+    ask: 'In a construction loan, why is retainage held back from payments to the builder?',
     replies: ['To keep the builder motivated to finish and fix defects', 'To lower the loan’s interest rate', 'To pay the city’s fees', 'To fund the developer’s profit'],
     right: 0,
     why: 'Holding back 5–10% until the work is complete and accepted gives the builder a reason to finish and correct problems.',

@@ -61,9 +61,9 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The meaning parts are a small cast. You met 氵 in CHIN 102. Learn these six and you will guess well: water, speech, plants, food, person, hand.',
+        say: 'The meaning parts are a small cast. You met 氵 in CHIN 102. Learn these five and you will guess well: water, speech, plants, food, hand.',
         board: {
-          title: 'Six meaning parts',
+          title: 'Five meaning parts',
           lines: [
             '氵 water:  河 river · 洗 wash · 清 clear',
             '讠 speech: 说 speak · 请 please · 谢 thank',
@@ -116,7 +116,7 @@ export const LESSONS = [
           why: '日 hints at sun or day, and 青 gives the sound. 晴天, qíngtiān, is a sunny day.',
         },
       },
-      { say: 'Be honest about the limits. Sounds have drifted over two thousand years. The sound part is a rough guide: often the vowel, not always the tone.' },
+      { say: 'Be honest about the limits. Sounds have drifted over two thousand years. 猜, cāi, to guess, holds 青 too, but sounds far from qīng. A rough guide only.' },
       { say: 'Sometimes the sound part sits on the left: 期, qī, is 其, qí, plus 月. And some characters are only pictures, with no parts to read: 山, 日, 月, 人.' },
       {
         say: 'So the method has five steps. Meaning part. Sound part. A guess. A check in the sentence. Then the dictionary, to be sure.',
@@ -160,7 +160,7 @@ export const LESSONS = [
               ask: 'An animal, sounding something like “miáo”. Which fits?',
               replies: ['A cat, māo', 'A horse, mǎ', 'A fish, yú'],
               right: 0,
-              why: '猫, māo, is a cat. 犭 says animal, and 苗 is close in sound. Notice the vowel is near, but the first letter and the tone moved.',
+              why: '猫, māo, is a cat. 犭 says animal, and 苗 is close in sound. Notice the sound is near: the m is the same, but the ending and the tone moved.',
             },
           ],
           record: 'Pick one character from this lesson and write its meaning part, its sound part and your guess.',
@@ -174,7 +174,7 @@ export const LESSONS = [
       { speak: { text: '你吃饭了吗？', say: 'Nǐ chī fàn le ma? · nee chrr fahn luh mah', means: 'Have you eaten?' } },
       { phrase: { text: '请洗手。', say: 'Qǐng xǐ shǒu. · ching shee show', means: 'Please wash your hands.' } },
       { translate: { ask: 'Type in pinyin: Please wash your hands.', accept: ['qǐng xǐ shǒu', 'qǐng xǐshǒu', '请洗手'], hint: 'qǐng + xǐ (wash) + shǒu (hand)' } },
-      { translate: { ask: 'Type in pinyin: Today is a sunny day.', accept: ['jīntiān shì qíngtiān', 'jīntiān shì qíng tiān', 'jīntiān qíngtiān', '今天是晴天', '今天晴天'], hint: 'today + is + a sunny day' } },
+      { translate: { ask: 'Type in pinyin: Today is a sunny day.', accept: ['jīntiān shì qíngtiān', 'jīntiān shì qíng tiān', 'jīntiān qíngtiān', '今天是晴天', '今天晴天', 'jīntiān shì ge qíngtiān', '今天是个晴天'], hint: 'today + is + a sunny day' } },
       { listen: { text: '我很忙，没有时间。', ask: 'What did the speaker say?', replies: ['I am busy and have no time.', 'I am hungry and want to eat.', 'The river is clear.'], right: 0, why: 'Wǒ hěn máng, méiyǒu shíjiān. 忙 (忄 heart + 亡 wáng) means busy.' } },
       { listen: { text: '河水很清。', ask: 'What did she say about the water?', replies: ['It is cold.', 'It is clear.', 'It is deep.'], right: 1, why: 'Héshuǐ hěn qīng. 清 qīng is clear, the same sound part as 请.' } },
       { explain: { ask: 'A new character appears on a sign. Explain how you would try to read it.', look: ['meaning', 'sound', 'guess', 'context', 'dictionary'], model: 'Find the meaning part and the sound part. Make a guess about the field and the rough sound, check it in the sentence, then look it up in a dictionary.' } },
@@ -182,7 +182,7 @@ export const LESSONS = [
     ],
     recap: [
       'Most characters have a meaning part (妈: 女) and a sound part (妈: 马). Real words, 妈 mā, 吗 ma and 骂 mà, share 马.',
-      'Learn the common meaning parts: 氵 water, 讠 speech, 艹 plants, 饣 food, 亻 person, 扌 hand, 忄 heart.',
+      'Learn the common meaning parts: 氵 water, 讠 speech, 艹 plants, 饣 food, 扌 hand, 忄 heart.',
       'The sound part is a rough guide, often the vowel. Tone and first letter may differ, and the sound part may sit on the left.',
       'Five steps: meaning part, sound part, guess, check in context, look it up.',
     ],
@@ -253,7 +253,7 @@ export const LESSONS = [
       },
       { say: 'But the sum is not always the meaning. 东西, east-west, means “thing”. 马上, on a horse, means “right away”. Treat words as words.' },
       {
-        say: 'The first tool is anchors: small words that are almost never part of something bigger. They cut the line for you.',
+        say: 'The first tool is anchors: small words that usually stand alone. They are the best places to cut the line. Check the result.',
         board: {
           title: 'Anchors',
           lines: [
@@ -302,7 +302,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Sometimes a line splits two ways. 乒乓球拍卖完了 is famous. It can be a sale of table-tennis balls that is over, or paddles that have sold out.',
+        say: 'Sometimes a line splits two ways. 乒乓球拍卖完了 is famous. It can be an auction of table-tennis balls that is over, or paddles that have sold out.',
         board: {
           title: 'Two ways to cut',
           lines: [
@@ -358,7 +358,7 @@ export const LESSONS = [
       { phrase: { text: '他在看电视。', say: 'Tā zài kàn diànshì. · tah dzigh kahn dyen-shrr', means: 'He is watching TV.' } },
       { speak: { text: '我们明天坐火车去北京。', say: 'Wǒmen míngtiān zuò huǒchē qù Běijīng. · woh-men ming-tyen dzwoh hwoh-chuh chyew bay-jing', means: 'Tomorrow we are taking the train to Beijing.' } },
       { translate: { ask: 'Type in pinyin: I like Beijing roast duck.', accept: ['wǒ xǐhuan běijīng kǎoyā', 'wǒ xǐhuān běijīng kǎoyā', '我喜欢北京烤鸭'], hint: 'I + like + Beijing + roast duck' } },
-      { translate: { ask: 'Type in pinyin: He is not my teacher.', accept: ['tā bú shì wǒ de lǎoshī', 'tā bù shì wǒ de lǎoshī', '他不是我的老师', '她不是我的老师'], hint: 'he + not + is + my + teacher' } },
+      { translate: { ask: 'Type in pinyin: He is not my teacher.', accept: ['tā bú shì wǒ de lǎoshī', 'tā bù shì wǒ de lǎoshī', 'tā búshì wǒ de lǎoshī', '他不是我的老师', '她不是我的老师'], hint: 'he + not + is + my + teacher' } },
       { listen: { text: '他在看电视。', ask: 'What is he doing?', replies: ['Watching TV', 'Taking the subway', 'Eating roast duck'], right: 0, why: 'Tā zài kàn diànshì. 在 before a verb means he is doing it now; 电视 is television.' } },
       { note: { prompt: 'Write one line of Chinese you know with no spaces, then mark the words with slashes.', example: '我们明天去北京 → 我们 / 明天 / 去 / 北京' } },
       { pause: PAUSE },
@@ -441,12 +441,12 @@ export const LESSONS = [
       { say: 'Notice how short everything is. A sign has two to four characters. A dish has three to five. Short, patterned lines can be learned whole.' },
       { say: 'Some names tell stories, not recipes. 鱼香肉丝 has no fish in it. 鱼香 is a sauce style. 麻婆豆腐, Mapo tofu, is a spicy tofu dish. Ask, or point.' },
       {
-        say: 'Spice and portion marks matter. 辣, là, is spicy. Many places offer levels. 素菜 is a vegetable dish. 份, fèn, is a portion.',
+        say: 'Spice and portion marks matter. 辣, là, is spicy. Many places offer levels. 素菜 is a vegetarian dish. 份, fèn, is a portion.',
         board: {
           title: 'Spice, size and price',
           lines: [
             '辣 là — spicy · 微辣 mild · 中辣 medium · 特辣 extra',
-            '素菜 sùcài — vegetable dish',
+            '素菜 sùcài — vegetarian dish',
             '大份 large · 小份 small',
             '38元/份 — 38 yuan a portion',
           ],
@@ -460,7 +460,7 @@ export const LESSONS = [
           why: '排骨 is ribs. The other dishes are named for a vegetable, and the cooking word says stir-fried or cold-tossed.',
         },
       },
-      { say: 'Mrs. Qiu will hand you a paper menu in a moment. Let me show you how a sentence on a menu or a bill is read, then you will try it.' },
+      { say: 'Mrs. Qiu will hand you a paper menu in a moment. Try it: find the heading first, then the cooking word, then the ingredient.' },
       {
         lab: {
           title: 'The paper menu',
@@ -507,7 +507,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The letter in front of a train number tells you the kind. G is high-speed. D is a fast bullet train. K is an ordinary, slower train.' },
+      { say: 'The letter in front of a train number tells you the kind. G is high-speed. D is a fast bullet train. K is a conventional, slower train.' },
       {
         check: {
           ask: 'A ticket says G123 and 二等座, with 08:30开. What can you tell?',
@@ -584,9 +584,9 @@ export const LESSONS = [
       { speak: { text: '我要一个西红柿炒鸡蛋。', say: 'Wǒ yào yí ge xīhóngshì chǎo jīdàn. · woh yow ee guh shee-hohng-shrr chow jee-dahn', means: 'I would like a tomato and egg stir-fry.' } },
       { speak: { text: '这个有肉吗？', say: 'Zhège yǒu ròu ma? · juh-guh yoh roh mah', means: 'Is there meat in this one?' } },
       { speak: { text: '一张二等座。', say: 'Yì zhāng èr děng zuò. · ee jahng ar dung dzwoh', means: 'One second-class seat, please.' } },
-      { translate: { ask: 'Type in pinyin: Is there meat in this one?', accept: ['zhège yǒu ròu ma', 'zhè ge yǒu ròu ma', '这个有肉吗'], hint: 'this one + has + meat + ma' } },
+      { translate: { ask: 'Type in pinyin: Is there meat in this one?', accept: ['zhège yǒu ròu ma', 'zhè ge yǒu ròu ma', 'zhèi ge yǒu ròu ma', 'zhège yǒu méiyǒu ròu', '这个有肉吗', '这个有没有肉'], hint: 'this one + has + meat + ma' } },
       { translate: { ask: 'Type in pinyin: One second-class seat.', accept: ['yì zhāng èr děng zuò', 'yī zhāng èr děng zuò', 'yì zhāng èrděngzuò', '一张二等座'], hint: 'one (zhāng) + second class + seat' } },
-      { translate: { ask: 'Type in pinyin: No smoking.', accept: ['jìnzhǐ xīyān', 'jìn zhǐ xī yān', '禁止吸烟'], hint: 'forbidden + smoke' } },
+      { translate: { ask: 'Type in pinyin: No smoking.', accept: ['jìnzhǐ xīyān', 'jìn zhǐ xī yān', 'qǐngwù xīyān', '禁止吸烟', '请勿吸烟'], hint: 'forbidden + smoke' } },
       { listen: { text: '我要一份红烧肉。', ask: 'What does she order?', replies: ['Red-braised pork', 'Fried rice', 'Tomato and egg'], right: 0, why: 'Wǒ yào yí fèn hóngshāo ròu. 红烧肉 is red-braised pork, and 份 is a portion.' } },
       { listen: { text: '这趟车八点半开。', ask: 'When does the train leave?', replies: ['At 8:00', 'At 8:30', 'At 9:30'], right: 1, why: 'Zhè tàng chē bā diǎn bàn kāi. 八点半 is half past eight, and 开 means departs.' } },
       { explain: { ask: 'Explain how to read an unfamiliar dish name on a menu.', look: ['heading', 'cooking', 'ingredient', 'ask'], model: 'Find the heading, then the cooking word such as 炒 or 烤, then the main ingredient. If the name tells a story, ask or point.' } },
@@ -594,7 +594,7 @@ export const LESSONS = [
     ],
     recap: [
       'Menus have headings (凉菜 热菜 汤 主食 饮料). Dish names give the cooking word and the ingredient: 炒 烤 蒸 炸 红烧.',
-      '辣 is spicy (微辣 mild, 中辣 medium, 特辣 extra), 素菜 is a vegetable dish, 份 is a portion and 38元 a price.',
+      '辣 is spicy (微辣 mild, 中辣 medium, 特辣 extra), 素菜 is a vegetarian dish, 份 is a portion and 38元 a price.',
       'A ticket shows two stations, the date, the time (08:30开), the train (G, D, K) and the seat (二等座).',
       '禁止 and 请勿 mean forbidden and please do not. 小心 means careful, 营业中 open and 休息中 closed.',
     ],
@@ -605,7 +605,7 @@ export const LESSONS = [
       { term: '主食 (zhǔshí)', means: 'staple food', say: 'joo-shrr' },
       { term: '炒 (chǎo)', means: 'to stir-fry', say: 'chow' },
       { term: '辣 (là)', means: 'spicy', say: 'lah' },
-      { term: '素菜 (sùcài)', means: 'vegetable dish', say: 'soo-tsigh' },
+      { term: '素菜 (sùcài)', means: 'vegetarian dish', say: 'soo-tsigh' },
       { term: '车次 (chēcì)', means: 'train number', say: 'chuh-tsuh' },
       { term: '二等座 (èrděngzuò)', means: 'second-class seat', say: 'ar-dung-dzwoh' },
       { term: '禁止 (jìnzhǐ)', means: 'forbidden', say: 'jin-jrr' },
@@ -681,10 +681,10 @@ export const LESSONS = [
             { do: 'Read the second message', see: 'It says 好的，我在门口。 门口 is door (门) plus mouth (口): the doorway. Mrs. Qiu says: “他到了门口。” He has reached the door.' },
             {
               do: 'Read the third message',
-              ask: 'The last message is 你的中文进步很快，666！ What does it mean?',
-              replies: ['It is six o’clock', 'Six people are coming', 'Great job, you are improving quickly'],
+              ask: 'The last message is 你做的菜真好吃，666！ What does it mean?',
+              replies: ['It is six o’clock', 'Six people are coming', 'Great: the dish you made is really tasty'],
               right: 2,
-              why: '进步很快 means improving fast, and 666 is slang for great.',
+              why: '做的菜真好吃 means the dish you made is really tasty, and 666 is slang for great.',
             },
           ],
           record: 'Write a three-line text conversation in Chinese: someone arrives and the other is late.',
@@ -711,7 +711,7 @@ export const LESSONS = [
             '本市地铁十号线昨天正式开通。',
             '新线路全长二十五公里，共有二十个车站。',
             '市民从东站坐到西站，只要四十分钟。',
-            '市长说，新地铁会让大家出门更方便。',
+            '市长说：“新地铁会让大家出门更方便。”',
           ],
         },
       },
@@ -771,7 +771,7 @@ export const LESSONS = [
               right: 0,
               why: '地铁 is subway, 十号线 is Line 10 and 开通 is to open to traffic.',
             },
-            { do: 'Look up 正式', see: 'You type zhengshi into the dictionary: 正式, official, formal. Old Zhang nods: “昨天正式开通,” it officially opened yesterday.' },
+            { do: 'Look up 正式', see: 'You type zhengshi into the dictionary: 正式, official, formal. Old Zhang nods: “昨天正式开通。” It officially opened yesterday.' },
             {
               do: 'Find the when',
               ask: 'Which word tells you WHEN it opened?',
@@ -806,7 +806,7 @@ export const LESSONS = [
       { speak: { text: '收到，谢谢！', say: 'Shōudào, xièxie! · show-dow, shyeh-shyeh', means: 'Got it, thanks!' } },
       { speak: { text: '地铁十号线昨天开通了。', say: 'Dìtiě shí hào xiàn zuótiān kāitōng le. · dee-tyeh shrr how shyen dzwoh-tyen kigh-tohng luh', means: 'Subway Line 10 opened yesterday.' } },
       { translate: { ask: 'Type in pinyin: Got it, thanks.', accept: ['shōudào xièxie', 'shōudào xièxiè', 'shōudào xiè xie', '收到谢谢'], hint: 'shōudào + thanks' } },
-      { translate: { ask: 'Type in pinyin: I will be there soon.', accept: ['wǒ mǎshàng dào', 'wǒ mǎshàng dào le', 'mǎshàng dào', '我马上到', '马上到'], hint: 'I + mǎshàng + arrive' } },
+      { translate: { ask: 'Type in pinyin: I will be there soon.', accept: ['wǒ mǎshàng dào', 'wǒ mǎshàng dào le', 'wǒ mǎshàng jiù dào', 'mǎshàng dào', '我马上到', '我马上就到', '马上到'], hint: 'I + mǎshàng + arrive' } },
       { listen: { text: '这个城市有三百万人。', ask: 'How many people live in this city?', replies: ['300,000', '3,000,000', '30,000'], right: 1, why: 'Zhège chéngshì yǒu sān bǎi wàn rén. 三百万 is 300 × 10,000 = 3,000,000.' } },
       { listen: { text: '我到了，你在哪儿？', ask: 'What does the speaker want to know?', replies: ['Where you are', 'What time it is', 'How much it costs'], right: 0, why: 'Wǒ dào le, nǐ zài nǎr? 到了 means arrived and 你在哪儿 means where are you.' } },
       { note: { prompt: 'Write the three steps you will follow the next time a headline has an unknown word.', example: '1 read the headline  2 underline unknown words  3 look up the whole word' } },

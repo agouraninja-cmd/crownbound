@@ -386,8 +386,8 @@ export const LESSONS = [
           after: 'That is the trick. Brackets first, translation second. Even a news sentence comes apart when you start at the end.',
         },
       },
-      { translate: { ask: 'Write in Japanese (romaji is fine): the book I read yesterday', accept: ['昨日読んだ本', '私が昨日読んだ本', 'きのうよんだほん', 'kinō yonda hon', 'kinou yonda hon', 'watashi ga kinō yonda hon', 'watashi ga kinou yonda hon'], hint: 'kinō … hon' } },
-      { translate: { ask: 'Write in Japanese (romaji is fine): a quiet town', accept: ['静かな町', 'しずかなまち', 'shizuka na machi'], hint: 'shizuka … machi' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): the book I read yesterday', accept: ['昨日読んだ本', '私が昨日読んだ本', 'きのう読んだ本', '昨日よんだ本', 'きのうよんだほん', 'わたしがきのうよんだほん', 'kino yonda hon', 'kinō yonda hon', 'kinou yonda hon', 'watashi ga kinō yonda hon', 'watashi ga kinou yonda hon'], hint: 'kinō … hon' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): a quiet town', accept: ['静かな町', 'しずかな町', 'しずかなまち', 'shizuka na machi', 'shizukana machi'], hint: 'shizuka … machi' } },
       {
         listen: {
           text: '先生が書いた本',
@@ -507,9 +507,9 @@ export const LESSONS = [
       },
       { say: 'A shop often hangs one board with 営業中 on one side and 準備中 on the other. Turn it over: open, or not yet. It is not “closed forever”.' },
       {
-        say: 'Another family ends in 禁止, “prohibited”. The front of it tells you what is forbidden.',
+        say: 'Another family is built on 禁, “prohibit”: 禁止, “prohibited”. The front of the sign tells you what is forbidden.',
         board: {
-          title: 'Signs that end in 禁止 (kinshi)',
+          title: 'Prohibitions (禁止) and door words',
           lines: [
             '禁煙 kin’en — no smoking',
             '駐車禁止 chūsha kinshi — no parking',
@@ -545,8 +545,8 @@ export const LESSONS = [
         },
       },
       { say: '午前 is gozen, a.m., and 午後 is gogo, p.m. 定休日 is the regular closing day, a day every week. A one-time closing says 臨時休業, “temporary closing”.' },
-      { speak: { text: '本日は休業です。', say: 'honjitsu wa kyūgyō desu · hohn-jee-tsoo wah kyoo-gyoh dess', means: 'We are closed today' } },
       { phrase: { text: '本日は休業です。', say: 'honjitsu wa kyūgyō desu · hohn-jee-tsoo wah kyoo-gyoh dess', means: 'We are closed today' } },
+      { speak: { text: '本日は休業です。', say: 'honjitsu wa kyūgyō desu · hohn-jee-tsoo wah kyoo-gyoh dess', means: 'We are closed today' } },
       { phrase: { text: '定休日は水曜日です。', say: 'teikyūbi wa suiyōbi desu · teh-kyoo-bee wah soo-ee-yoh-bee dess', means: 'Our regular closing day is Wednesday' } },
       // the third lab: the tea house, with Mrs. Shirakawa
       {
@@ -688,7 +688,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Look at the shape of the first sentence. 発表した at the end is the main verb. Everything before と is what was announced.' },
+      { say: 'Look at the first sentence. 発表した at the end is the main verb. What was announced sits just before と: 市立図書館の開館時間を四月から延ばす.' },
       { say: 'A date opens the sentence with no に: 十二日、. In dates past ten you say the number plus にち: じゅうににち, the 12th.' },
       {
         say: 'Sentences 3 and 4 give the reason, and a quote. Watch the clause in front of 声, “voices”. It is the same trick you learned last time.',
@@ -696,13 +696,13 @@ export const LESSONS = [
           title: 'Sentences 3 and 4',
           lines: [
             '仕事や学校の帰りに本を借りたいという声が多かったためだ。',
-            'Many asked to borrow books on the way home. Hence this.',
+            'It is because many asked to borrow books on the way home.',
             '市の担当者は「ぜひ利用してください」と話している。',
             'A city official says, “Please do use it.”',
           ],
         },
       },
-      { say: '借りたいという声 is a clause before a noun, with という joining them: “voices that say they want to borrow”. ためだ closes with “because of that”.' },
+      { say: '借りたいという声 is a clause before a noun, with という joining them: “voices that say they want to borrow”. ためだ closes it with “it is because of this”.' },
       { say: 'And 〜と話している is the quote ending. What comes before と is what the person says. Reporters use it all the time.' },
       {
         check: {
@@ -727,7 +727,7 @@ export const LESSONS = [
       },
       { say: 'If the first guess is not in the dictionary, try the next. A website like jisho.org will often work the form out for you.' },
       {
-        say: 'Look up whole words, not single kanji. 開館 is “opening a library or hall”. 開 plus 館 on their own will not tell you that.',
+        say: 'Look up whole words, not single kanji. 発表 is “announce”, but 発 (emit) and 表 (show) only hint at it. The whole word has its own entry.',
         board: {
           title: 'A dictionary habit',
           lines: [
@@ -780,7 +780,7 @@ export const LESSONS = [
               ask: 'Why did the city extend the hours?',
               replies: ['People wanted to borrow books after work or school', 'The old building needed repairs', 'The library was too crowded at noon'],
               right: 0,
-              why: '借りたいという声が多かった: there were many voices saying they want to borrow. ためだ ends the sentence with “that is why”.',
+              why: '借りたいという声が多かった: there were many voices saying they want to borrow. ためだ ends the sentence with “it is because of this”.',
             },
           ],
           record: 'Write a two-sentence English summary of the story, and mark the word that was hardest to find.',

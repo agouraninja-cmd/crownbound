@@ -199,8 +199,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Identify five rocks or minerals near you with the pocket tests',
-      how: 'Collect five different stones from a yard, a creek or a roadcut (leave private land alone). Test each: scratch it with a coin and a steel nail, check its streak on the back of a tile, note its color and grain, and put a drop of vinegar on it. Write what you found and guess the rock family. Check your guesses against the free USGS minerals pages.',
-      link: 'https://www.usgs.gov/educational-resources/minerals-rocks-and-the-rock-cycle',
+      how: 'Collect five different stones from a yard, a creek or a roadcut (leave private land alone). Test each: scratch it with a coin and a steel nail, check its streak on the back of a tile, note its color and grain, and put a drop of vinegar on it. Write what you found and guess the rock family. Check your guesses against a free mineral guide, such as Mindat or the USGS pages.',
     },
   },
 
@@ -504,11 +503,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Magmatic deposits form as a big body of magma cools. Heavy minerals like chromite crystallize early and sink, forming layers, like cream settling.' },
+      { say: 'Magmatic deposits form as a big body of magma cools. Heavy minerals like chromite crystallize early and sink into layers, like sand in water.' },
       { say: 'Hydrothermal is the big one. Hot water, heated by magma, carries dissolved metals through cracks. As it cools or reacts, the metals fall out as veins.' },
       { say: 'A porphyry copper deposit is a giant version: thousands of tiny veinlets through a huge volume of rock. The grade is low, but the size is enormous.' },
       { say: 'Weathering makes deposits too. In warm, wet climates rain strips out soluble elements and leaves aluminum. That residue is bauxite, its main ore.' },
-      { say: 'Placers: gold and other heavy grains settle where a stream slows. Banded iron formations are iron laid down in seas over two billion years ago.' },
+      { say: 'Placers: gold and other heavy grains settle where a stream slows. Banded iron formations settled in ancient seas, mostly over two billion years ago.' },
       { say: 'Shape sets the mining. Veins are narrow and steep, so they are mined underground. A big low-grade porphyry is mined from an open pit.' },
       {
         check: {
@@ -724,7 +723,7 @@ export const LESSONS = [
       {
         say: 'Samples go to a lab for assay. A good program slips in controls: standards of known grade, blanks with nothing in them, and duplicates.',
       },
-      { say: 'If a blank comes back with gold in it, the lab is contaminating samples. If a standard reads wrong, the lab’s machine is off. Never skip them.' },
+      { say: 'If a blank comes back with gold in it, samples are being contaminated. If a standard reads wrong, the lab’s results are off. Never skip them.' },
       { say: 'Every meter of core is logged: rock type, veins, breaks and alteration, and a photo of each tray. Do it the same day, while the rock is fresh.' },
       {
         say: 'One more trap. Drill holes are rarely at right angles to a vein, so the length in the hole is longer than the real width of the ore. Correct for it.',

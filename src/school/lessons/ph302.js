@@ -320,7 +320,7 @@ export const LESSONS = [
           lines: [
             'Vaccinated 200: 20 flu, 180 no flu',
             'Unvaccinated 200: 40 flu, 160 no flu · 60 flu in all',
-            'Expected flu per group = 200 × 60 ÷ 400 = 30',
+            'Expected: flu 200×60÷400 = 30; no flu 200×340÷400 = 170',
             'χ² adds (observed − expected)² ÷ expected for each cell',
             'Cells: 3.33 + 0.59 + 3.33 + 0.59 = 7.84',
           ],
@@ -421,7 +421,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run a chi-square test on a small table',
-      how: 'Open an online calculator such as GraphPad QuickCalcs and choose the chi-square test for a 2×2 table. Enter the flu-vaccine numbers from class (20 / 180 and 40 / 160). Check that you get about 7.84. Then change the numbers and see how p changes.',
+      how: 'Open an online calculator such as GraphPad QuickCalcs and choose the chi-square test for a 2×2 table. Enter the flu-vaccine numbers from class (20 / 180 and 40 / 160). Check that you get about 7.84 (the plain version, without the Yates correction). Then change the numbers and see how p changes.',
       link: 'https://www.graphpad.com/quickcalcs/',
     },
   },
@@ -687,7 +687,7 @@ export const LESSONS = [
           lines: [
             'Month 2: 1 death, 10 at risk → S = 1 × 9/10 = 0.90',
             'Month 4: 1 death, 9 at risk → S = 0.90 × 8/9 = 0.80',
-            'Month 5: 1 censored (no step, 7 now at risk later)',
+            'Month 5: 1 censored: no step, but at risk drops from 8 to 7',
             'Month 7: 1 death, 7 at risk → S = 0.80 × 6/7 = 0.69',
           ],
         },

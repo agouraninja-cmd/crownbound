@@ -348,14 +348,14 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which statute lets a citizen group in many cases sue to make a company follow its permit, after giving notice?',
+          ask: 'A federal agency plans a project that would likely push a listed fish toward extinction. What does the Endangered Species Act say?',
           replies: [
-            'Citizen-suit provisions of laws like the Clean Water Act and Clean Air Act',
-            'Only NEPA',
-            'No environmental law allows that',
+            'Nothing; the Act binds only private landowners',
+            'It must not jeopardize a listed species, so it has to change or rethink the project',
+            'The agency may go ahead as long as it publishes a study',
           ],
-          right: 0,
-          why: 'Most major environmental laws include a citizen-suit section. Typically a group gives 60 days’ notice, and if the government has not acted, it may sue to enforce the law.',
+          right: 1,
+          why: 'The Act binds federal agencies too: they must not jeopardize a listed species. That is why a nearly finished dam was halted over a snail darter, until Congress stepped in.',
         },
       },
       {
@@ -454,6 +454,7 @@ export const LESSONS = [
         },
       },
       { say: 'Agencies often hand daily work to the states. The state runs the permits and EPA oversees it. That arrangement is called cooperative federalism.' },
+      { say: 'The last rung is not the government’s. Under most major laws a citizen group can sue a violator after 60 days’ notice if the government has not acted.' },
       {
         check: {
           ask: 'A factory has quietly dumped waste for years and reports nothing. The government has not acted. In many laws, what can a local group do?',
@@ -489,7 +490,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 50 and 140 words', words: [50, 140] },
             { name: 'Four to eight sentences', sentences: [4, 8] },
-            { name: 'States a position (support, oppose or urge)', uses: '\\b(support|oppose|urge|ask)', flags: 'i' },
+            { name: 'States a position (support, oppose or urge)', uses: '\\b(support|oppose|urge)', flags: 'i' },
             { name: 'Gives a reason with because or since', uses: '\\b(because|since)\\b', flags: 'i' },
             { name: 'Includes a number', uses: '\\d' },
             { name: 'Makes a request (I ask, please or I request)', uses: '\\b(I ask|I urge|please|I request|I recommend)\\b', flags: 'i' },
@@ -634,8 +635,8 @@ export const LESSONS = [
         },
       },
       { say: 'In 1982 residents of Warren County, North Carolina, a largely Black rural county, lay in the road to stop trucks of PCB-tainted soil.' },
-      { say: 'A 1987 report by the United Church of Christ found hazardous waste sites were more likely in communities of color. Later studies agreed.' },
-      { say: 'In 1994 an executive order told federal agencies to weigh these effects. A later president can change an order, so check what is in force.' },
+      { say: 'A 1987 United Church of Christ report found hazardous waste sites more likely in communities of color. Later studies found similar patterns.' },
+      { say: 'In 1994 an executive order told agencies to weigh these effects. Presidents can change orders, and this one was withdrawn in 2025. Check what stands.' },
       {
         check: {
           ask: 'A highway brings $30 million in net benefits, but its diesel exhaust settles mostly on one low-income area. What does the justice question ask?',

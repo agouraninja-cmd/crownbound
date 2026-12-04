@@ -224,7 +224,7 @@ export const LESSONS = [
     goals: [
       'Tell sudden cardiac arrest from a heart attack, and act in the first minutes',
       'Recognize exertional heat stroke and cool first, transport second',
-      'Tell heat stroke from low sodium from drinking too much',
+      'Tell heat stroke from low blood sodium caused by drinking too much',
     ],
     steps: [
       {
@@ -497,7 +497,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the pre-workout\'s "supplement facts"',
-              see: 'It lists a "proprietary blend" of twelve ingredients totaling 340 mg, with no amount for each. There is no third-party seal on the tub, only the words "tested and trusted."',
+              see: 'It lists a "proprietary blend" of twelve ingredients totaling 6,000 mg, with no amount for each. There is no third-party seal on the tub, only the words "tested and trusted."',
             },
             {
               do: 'Ask what the blend hides',
@@ -573,7 +573,7 @@ export const LESSONS = [
             '2 The athlete reports to the control station',
             '3 Urine is given under observation, split into A and B',
             '4 The athlete lists medicines and supplements taken',
-            '5 The lab tests A; B is kept if A is positive',
+            '5 The lab tests A; B is stored for a re-test if A is positive',
           ],
         },
       },
@@ -830,7 +830,7 @@ export const EXAM = [
       'A resting pulse of 58 in a distance runner',
       'A recent cold',
       'A relative who died suddenly of heart disease at age 40',
-      'Being tall',
+      'A sprained ankle last year',
     ],
     right: 2,
     why: 'A relative who died of heart disease before 50 is a positive family history. A slow resting pulse in a trained athlete is usually normal.',

@@ -48,7 +48,7 @@ export const LESSONS = [
         },
       },
       { say: 'Notice the pattern: raw meat and poultry carry these germs. Cooking is the kill step, so a burger needs cooking all the way through.' },
-      { say: 'Grinding mixes surface germs into the middle of the meat. A whole steak is clean inside, but ground beef has no safe raw middle.' },
+      { say: 'Grinding mixes surface germs into the middle of the meat. A whole steak is mostly clean inside, but ground beef has no safe raw middle.' },
       {
         say: 'Listeria is the odd one. It survives salt and cold, and it grows slowly in the fridge. It is a serious danger in pregnancy and for older adults.',
         board: {
@@ -105,12 +105,12 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the case list',
-              see: 'Forty people came. Fifteen got ill, mostly with watery diarrhea and cramps, no vomiting or fever. They fell sick 8 to 16 hours after the 1 PM meal.',
+              see: 'Forty people came. Fifteen got ill, mostly with watery diarrhea and cramps, no vomiting or fever. They fell sick 10 to 16 hours after the 1 PM meal.',
             },
             {
               do: 'Think about the timing',
-              ask: 'Cramps and diarrhea 8 to 16 hours after a meal. Which type of cause fits best?',
-              replies: ['A spore former like C. perfringens in a held-warm dish', 'Staph toxin, which makes people ill in about an hour', 'A chemical on the plates, which makes people ill in minutes'],
+              ask: 'Cramps and diarrhea 10 to 16 hours after a meal. Which type of cause fits best?',
+              replies: ['A spore former like C. perfringens in a held-warm dish', 'Staph toxin, which makes people ill within a few hours', 'A chemical on the plates, which makes people ill in minutes'],
               right: 0,
               why: 'About 6 to 24 hours with cramps and diarrhea but little vomiting or fever points to C. perfringens. Staph toxin works within hours, and chemicals work faster still.',
             },
@@ -246,11 +246,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Probe the chili at the coldest spot',
-              see: 'The center of the deep pot reads 190°F. Joon puts the probe in the middle, away from the pot wall, since the center cools last.',
+              see: 'The center of the deep pot reads 190°F off the stove. Joon puts the probe in the middle, away from the pot wall, since the center cools last.',
             },
             {
               do: 'Cool it two ways, and probe each',
-              see: 'The deep pot left in the walk-in is still 120°F two hours later. The same chili split into shallow pans on ice is down to 68°F.',
+              see: 'Both start at 135°F. Two hours later the deep pot in the walk-in is still 120°F. The same chili split into shallow pans on ice is down to 68°F.',
             },
             {
               do: 'Set the critical limits',
@@ -566,7 +566,7 @@ export const LESSONS = [
         lab: {
           title: 'Trace a lot, forward and back',
           at: 0,
-          intro: 'Come to the demonstration table. Lot codes, shipping logs and a flour sack. A customer reports a bad cracker. Find out how far the problem goes.',
+          intro: 'Come to the demonstration table. Lot codes, shipping logs and a flour sack. A customer got sick from a cracker. Find how far it goes.',
           steps: [
             {
               do: 'Read the lot code on the cracker box',
@@ -574,7 +574,7 @@ export const LESSONS = [
             },
             {
               do: 'Trace back: check the flour',
-              see: 'Flour lot F-88 came from one mill. The supplier reports that the same flour lot also went into two other products you made on Monday and Wednesday.',
+              see: 'The lab finds Salmonella in the cracker and in a kept sample of flour lot F-88. The mill says that lot also went into two other products made Monday and Wednesday.',
             },
             {
               do: 'Trace forward: check the shipping log',
@@ -600,7 +600,7 @@ export const LESSONS = [
           tolerance: 0.1,
           unit: '%',
           hints: ['Recovered ÷ shipped, times 100.', '1,170 ÷ 1,950 = 0.6.'],
-          solution: 'Recovery rate = 1,170 ÷ 1,950 = 0.60 = 60%. A mock recall tests whether the plant can find its product fast. Many companies aim to account for all of it within hours, so 60% means more work.',
+          solution: 'Recovery rate = 1,170 ÷ 1,950 = 0.60 = 60%. A mock recall tests whether the plant can find its product fast and account for all of it, so 60% means more work.',
           after: 'Sixty percent is a signal to improve the records, before a real recall.',
         },
       },
@@ -651,7 +651,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check three products you own for lot codes and recall notices',
-      how: 'Find the lot code or best-by date on three packaged foods. Then go to fda.gov/safety/recalls or fsis.usda.gov and look at this month\'s recalls. Write down one recall: the food, the hazard, and which class you think it is.',
+      how: 'Find the lot code or best-by date on three packaged foods. Then open the FDA recalls page (the link) or fsis.usda.gov and look at this month\'s recalls. Write down one recall: the food, the hazard, and which class you think it is.',
       link: 'https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts',
     },
   },

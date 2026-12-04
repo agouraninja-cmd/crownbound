@@ -96,7 +96,7 @@ export const LESSONS = [
         },
       },
       { say: 'Now a sentence with every job. Count the cases as I say it: who writes, with whom, to whom, what, and about what.' },
-      { phrase: { text: 'Сестра с подругой пишет брату письмо о Москве.', say: 'sees-TRAH s pah-DROO-goy PEE-shet BRAH-too pees-MOH ah mahs-KVYEH', means: 'The sister and her friend are writing the brother a letter about Moscow.' } },
+      { phrase: { text: 'Сестра с подругой пишут брату письмо о Москве.', say: 'sees-TRAH s pah-DROO-goy PEE-shoot BRAH-too pees-MOH ah mahs-KVYEH', means: 'The sister and her friend are writing the brother a letter about Moscow.' } },
       {
         listen: {
           text: 'Брат пишет сестре письмо.',
@@ -305,7 +305,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You have met this root before. Пошёл, пришёл and ушёл from RUSS 201 are the same prefixes on the past of идти. Now you know why they look alike.' },
+      { say: 'You have met this idea before. Пошёл, пришёл and ушёл from RUSS 201 are the same kinds of prefixes on the past of идти, to go.' },
       { phrase: { text: 'Вход. Выход.', say: 'FKHOHT. VIH-khaht', means: 'Entrance. Exit.' } },
       { phrase: { text: 'Где расписание поездов?', say: 'gdyeh rahs-pee-SAH-nee-yeh pah-yez-DOHF', means: 'Where is the train timetable?' } },
       { speak: { text: 'Вход. Выход.', say: 'FKHOHT. VIH-khaht', means: 'Entrance. Exit.' } },
@@ -365,7 +365,7 @@ export const LESSONS = [
           after: 'You took every word apart without a dictionary. That is the skill.',
         },
       },
-      { translate: { ask: 'Write in Russian: He is a writer.', accept: ['Он писатель', 'on pisatel', 'on pisatel\''], hint: 'Он + пис- + -тель.' } },
+      { translate: { ask: 'Write in Russian: He is a writer.', accept: ['Он писатель', 'Он — писатель', 'on pisatel', 'on pisatel\''], hint: 'Он + пис- + -тель.' } },
       { translate: { ask: 'Write in Russian: Please sign here.', accept: ['Подпишите здесь, пожалуйста', 'Подпишите здесь', 'Пожалуйста, подпишите здесь', 'podpishite zdes pozhaluysta', 'podpishite zdes', 'pozhaluysta podpishite zdes'], hint: 'Под- + писать in the polite command, then здесь.' } },
       { speak: { text: 'Запишите мой номер, пожалуйста.', say: 'zah-pee-SHEE-tyeh moy NOH-myer pah-ZHAH-loo-stah', means: 'Please write down my number.' } },
       {
@@ -465,7 +465,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now messages. People type fast and shorten what they can. Many shortcuts keep a word’s first and last letters, or just its consonants.',
+        say: 'Now messages. People type fast and shorten what they can. Many shortcuts clip the end of a word, or keep just its consonants.',
         board: {
           title: 'Shortcuts you will see',
           lines: [
@@ -484,7 +484,7 @@ export const LESSONS = [
           lines: [
             'щас = сейчас          right now',
             'чё = что             what (casual)',
-            'СПб = Санкт-Петербург · мск = Москва, in the time “по мск”',
+            'СПб = Санкт-Петербург · “по мск” = Moscow time',
             'Привет!)))           hi, with a big smile',
             'ё is often typed as е: всё → все, берёт → берет',
           ],
@@ -502,7 +502,7 @@ export const LESSONS = [
           ask: 'A friend texts «норм, а ты?». What is she saying?',
           replies: ['No, and you?', 'Fine, and you?', 'Normal? Who are you?'],
           right: 1,
-          why: 'Норм is нормально, fine or OK: the first and last letters of a longer word. А ты? is “and you?” in the friendly form. It is not a “no.”',
+          why: 'Норм is нормально, fine or OK, clipped short. А ты? is “and you?” in the friendly form. It is not a “no.”',
         },
       },
       {
@@ -608,7 +608,7 @@ export const LESSONS = [
           title: 'RUSS 301 · Lesson 4: Real texts',
           lines: [
             'A menu: dish + с / из / в / без',
-            'A headline: past tense, a colon, no little words',
+            'A headline: the past for news, no “is”, a label and a colon',
             'Pushkin: free word order, endings hold it together',
           ],
         },
@@ -649,13 +649,14 @@ export const LESSONS = [
           lines: [
             'В Москве открылась новая станция метро',
             'A new metro station opened in Moscow.',
-            'Погода: завтра в Петербурге будет дождь',
-            'Weather: rain in Petersburg tomorrow.',
-            'News uses the past; a colon can stand in for a verb.',
+            'Погода: сегодня в Петербурге дождь',
+            'Weather: rain in Petersburg today.',
+            'News often uses the past; Russian drops the present “is”.',
           ],
         },
       },
-      { say: 'В Москве is “in Moscow.” Открылась is past and feminine, to agree with станция, the doer. In the second line, the colon replaces a whole “is.”' },
+      { say: 'В Москве is “in Moscow.” Открылась is past and feminine, to agree with станция, the doer.' },
+      { say: 'In the second line the colon only labels the topic. There is no verb: Russian leaves out the present “is.”' },
       {
         check: {
           ask: '«Школьники из Казани победили на олимпиаде». Where did they win?',
@@ -776,7 +777,7 @@ export const LESSONS = [
     ],
     recap: [
       'A menu line is a dish plus a little phrase: со сметаной, из грибов, в соусе, без сахара. Read the preposition with its case.',
-      'Headlines use the past for news, a colon in place of a verb, and drop little words.',
+      'Headlines often use the past for news, put a label before a colon, and leave out the present “is”.',
       'In verse, the doer can come last: голос нежный, черты. The endings still say who did what.',
       'One method reads all three: find the nominative, read each ending, and guess long words from their parts.',
     ],
@@ -841,9 +842,9 @@ export const EXAM = [
   },
   {
     ask: 'Which cursive letter looks like a Latin u?',
-    replies: ['и', 'у', 'ц', 'ч'],
+    replies: ['и', 'у', 'ч', 'ь'],
     right: 0,
-    why: 'Cursive и looks like a u. Cursive у has a tail and looks more like y. Cursive т looks like m, д like g and п like n.',
+    why: 'Cursive и looks like a u. Cursive у has a tail and looks more like y, and ь looks like b. Cursive т looks like m, д like g and п like n.',
   },
   {
     ask: 'A friend texts «Спс!))». What does she mean?',

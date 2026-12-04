@@ -59,7 +59,7 @@ export const LESSONS = [
           title: 'The CIA triad',
           lines: [
             'Confidentiality: only the right people can read it',
-            'Integrity: it is not changed without anyone knowing',
+            'Integrity: it is not changed without permission',
             'Availability: it works when people need it',
             'Every attack hurts at least one of the three',
           ],
@@ -345,7 +345,7 @@ export const LESSONS = [
       { say: 'It was not meant to destroy anything, but it copied itself so fast that machines choked. It led to the first emergency response team.' },
       { say: 'Modern ransomware often steals your data before locking it. Then they threaten to publish it. Police agencies generally advise against paying.' },
       {
-        say: 'Defenses, in order of how much they help for the cost. None is clever. All are housekeeping.',
+        say: 'Defenses that help the most for the cost. None is clever. All are housekeeping.',
         board: {
           title: 'Housekeeping that stops most attacks',
           lines: [
@@ -458,11 +458,11 @@ export const LESSONS = [
       { say: 'Attackers also spam push approvals at 3 a.m. until someone taps yes to make it stop. That is called MFA fatigue. Never approve one you did not start.' },
       { say: 'Now passwords. See the password board? Eight lowercase letters is only about 200 billion possibilities. That sounds like a lot. It is minutes.' },
       {
-        say: 'The common-sense rules from the people who write U.S. government guidance (NIST) are different from what many sites still ask.',
+        say: 'U.S. government guidance (NIST) now says some things that differ from what many sites still ask of you.',
         board: {
           title: 'What current guidance says',
           lines: [
-            'Make it long. Allow spaces. Four random words is great',
+            'Make it long. Allow spaces. Random words make a good one',
             'Check new passwords against lists of leaked ones',
             'Do not force changes on a schedule; change after a breach',
             'Never reuse one password across sites',
@@ -562,7 +562,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'Last piece: encryption, the maths that keeps secrets secret. Even the hash that guards your password. See you there.' },
+      { say: 'Last piece: encryption, the math that keeps secrets secret. Even the hash that guards your password. See you there.' },
     ],
     recap: [
       'Authentication proves who you are. Authorization decides what you may do. The factors: know, have, are.',
@@ -574,7 +574,7 @@ export const LESSONS = [
       { term: 'authentication', means: 'proving who you are' },
       { term: 'authorization', means: 'deciding what an authenticated person may do' },
       { term: 'MFA', means: 'multi-factor authentication: two or more different kinds of factor' },
-      { term: 'passkey', means: 'a login tied to your device and one real site, with no password to type' },
+      { term: 'passkey', means: 'a login made from a key pair, tied to one real site, with no password to type' },
       { term: 'password manager', means: 'an app that makes, stores and fills a different strong password for every site' },
       { term: 'least privilege', means: 'giving only the access a job needs' },
       { term: 'RBAC', means: 'role-based access control: rights come from the role a person holds' },
@@ -704,7 +704,7 @@ export const LESSONS = [
             {
               do: 'Hash “Hello” with a capital H',
               ask: 'Now it begins 185f8db3, nothing like the first. Could you work backward from 2cf24dba… to the word “hello”?',
-              replies: ['Yes, by reversing the maths', 'No: only by guessing words and hashing each one', 'Yes, with the right key'],
+              replies: ['Yes, by reversing the math', 'No: only by guessing words and hashing each one', 'Yes, with the right key'],
               right: 1,
               why: 'A hash is one-way and has no key. Attackers “crack” one by hashing a huge list of guesses and looking for a match, which is why weak passwords fall.',
             },
@@ -742,11 +742,11 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: how do the public key, the private key and a certificate work together when you visit your bank?',
           look: ['public', 'private', 'certificate', 'trust'],
-          model: 'The bank’s certificate, signed by a CA I trust, says its public key belongs to the bank. My browser uses that key to set up a shared secret that only the bank’s private key can complete, then both sides encrypt with it.',
+          model: 'The bank’s certificate, signed by a CA I trust, says its public key belongs to the bank. Only the bank’s private key can prove that, so my browser knows who it is talking to. Then we agree a shared secret and both encrypt with it.',
         },
       },
       { pause: PAUSE },
-      { say: 'That is the class. Think like a defender, expect people to be tricked, prove identity twice, and trust the maths. Network Security is next.' },
+      { say: 'That is the class. Think like a defender, expect people to be tricked, prove identity twice, and trust the math. Network Security is next.' },
     ],
     recap: [
       'Symmetric encryption uses one shared key and is fast. Public-key encryption uses a pair and solves sharing; the two work together.',
@@ -785,14 +785,14 @@ export const EXAM = [
   },
   {
     ask: 'Which link really belongs to the owner of example.org?',
-    replies: ['https://example.org.account-check.example.net/', 'https://login.example.org/', 'https://example.org-login.example.net/', 'https://example.net/example.org/'],
-    right: 1,
-    why: 'Read the host from the right. Only the second ends in example.org. The others end in example.net, with example.org used as decoration.',
+    replies: ['https://example.org.account-check.example.net/', 'https://example.org-login.example.net/', 'https://example.net/example.org/', 'https://login.example.org/'],
+    right: 3,
+    why: 'Read the host from the right. Only the last ends in example.org. The others end in example.net, with example.org used as decoration.',
   },
   {
     ask: 'Attackers try the password “Summer1!” once on each of 5,000 accounts. What are they doing?',
-    replies: ['Brute force on one account', 'Credential stuffing', 'Spraying', 'A phishing attack'],
-    right: 2,
+    replies: ['Spraying', 'Brute force on one account', 'Credential stuffing', 'A phishing attack'],
+    right: 0,
     why: 'One common password across many accounts, staying under lockout limits. Brute force hammers one account, and stuffing uses leaked matched pairs.',
   },
   {
@@ -809,14 +809,14 @@ export const EXAM = [
   },
   {
     ask: 'A new hire in accounting is given every folder on the shared drive, “just in case.” Which principle is broken?',
-    replies: ['Defense in depth', 'Least privilege', 'Non-repudiation', 'Salting'],
-    right: 1,
+    replies: ['Least privilege', 'Defense in depth', 'Non-repudiation', 'Salting'],
+    right: 0,
     why: 'People should get only the access their job needs. Extra access means a stolen account does extra damage.',
   },
   {
     ask: 'You want to send Maya a message only she can read, using public-key encryption. What do you use to lock it?',
-    replies: ['Your private key', 'Maya’s private key', 'Maya’s public key', 'A hash of the message'],
-    right: 2,
+    replies: ['Your private key', 'Maya’s private key', 'A hash of the message', 'Maya’s public key'],
+    right: 3,
     why: 'Maya publishes her public key for anyone to lock messages. Only her private key opens them.',
   },
   {

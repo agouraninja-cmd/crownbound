@@ -25,9 +25,10 @@ const choices = (t) => {
 };
 const letters = (cs) => (cs.length === 0 ? [''] : (SWAPS[cs[0]] ?? [cs[0]]).flatMap((x) => letters(cs.slice(1)).map((r) => x + r)));
 const roman = (...templates) => [...new Set(templates.flatMap(choices).flatMap((t) => letters([...t])))];
-// the Arabic as a keyboard may give it: ة typed as ه, a hamzated alif typed bare, ى typed as ي
-const LOOSE = [[/ة/g, 'ه'], [/[أإآ]/g, 'ا'], [/ى/g, 'ي']];
-const arabic = (...texts) => [...new Set(texts.flatMap((t) => LOOSE.reduce((all, [from, to]) => all.flatMap((x) => [x, x.replace(from, to)]), [t])))];
+// the Arabic as a keyboard may give it, letter by letter (so a half-hamzated answer counts too):
+// ة typed as ه, a hamzated alif typed bare, ى typed as ي
+const LOOSE = (c) => (c === 'ة' ? [c, 'ه'] : /[أإآ]/.test(c) ? [c, 'ا'] : c === 'ى' ? [c, 'ي'] : [c]);
+const arabic = (...texts) => [...new Set(texts.flatMap((t) => [...t].reduce((all, c) => all.flatMap((s) => LOOSE(c).map((x) => s + x)), [''])))];
 
 export const LESSONS = [
   // ───────────────────────────────────────────────────────────── Lesson 1
@@ -164,7 +165,7 @@ export const LESSONS = [
           after: 'Plans, and a polite no. With those two you can arrange almost anything.',
         },
       },
-      { translate: { ask: 'Write in Arabic or romanization: “I will drink coffee tomorrow.”', accept: [...arabic('سأشرب قهوة غدا'), ...roman('{sa-a|sa}shrab qahwa{|h} ghadan')], hint: 'sa- + ashrab, then coffee and tomorrow' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I will drink coffee tomorrow.”', accept: [...arabic('سأشرب قهوة غدا', 'سوف أشرب قهوة غدا', 'غدا سأشرب قهوة'), ...roman('{sa-a|sa}shrab qahwa{|h} ghadan', 'sawfa ashrab qahwa{|h} ghadan')], hint: 'sa- + ashrab, then coffee and tomorrow' } },
       { translate: { ask: 'Write in Arabic or romanization: “We will not travel.”', accept: [...arabic('لن نسافر'), ...roman('lan nusāfir')], hint: 'lan + the we form of the present' } },
       {
         listen: {
@@ -603,7 +604,7 @@ export const LESSONS = [
       { say: 'To say “than,” use مِنْ. Before an ال word it is said مِنَ: الْمَدِينَة أَكْبَر مِنَ الْقَرْيَة, “The city is bigger than the village.”' },
       { phrase: { text: 'الْمَدِينَة أَكْبَر مِنَ الْقَرْيَة', say: 'al-madīna akbar mina l-qarya · al-ma-DEE-na AK-bar MI-na l-QAR-ya', means: 'The city is bigger than the village' } },
       { phrase: { text: 'الْقِطَار أَسْرَع مِنَ الْحَافِلَة', say: 'al-qiṭār asraʿ mina l-ḥāfila · al-qi-TAAR AS-raʿ MI-na l-HAA-fi-la', means: 'The train is faster than the bus' } },
-      { say: 'The أَفْعَل word does not change for gender: أَكْبَر fits الْبَيْت (m) and الْمَدِينَة (f). One less thing to match.' },
+      { say: 'The “more” word does not change for gender: أَكْبَر fits الْبَيْت (m) and الْمَدِينَة (f). One less thing to match.' },
       {
         say: 'Now the best. أَفْضَل is “better,” and with ال, الْأَفْضَل is “the best.” أَحْسَن, from حَسَن, also means better. And “more expensive” is أَغْلَى.',
         board: {
@@ -619,7 +620,7 @@ export const LESSONS = [
       { speak: { text: 'هَذَا هُوَ الْأَفْضَل', say: 'hādhā huwa l-afḍal · HAA-dhaa HU-wa l-AF-dal', means: 'This is the best' } },
       { say: 'Another way to say “the most …”: put the أَفْعَل word before a noun with no ال. أَجْمَل مَدِينَة is “the most beautiful city.”' },
       { phrase: { text: 'هَذِهِ أَجْمَل مَدِينَة', say: 'hādhihi ajmal madīna · HAA-dhi-hi AJ-mal ma-DEE-na', means: 'This is the most beautiful city' } },
-      { say: 'Family uses it too. أَخِي الْأَكْبَر is “my older brother.” For a sister the form changes: أُخْتِي الْكُبْرَى, “my older sister.”' },
+      { say: 'Family uses it too. أَخِي الْأَكْبَر is “my older brother.” With ال the form can change for a sister: أُخْتِي الْكُبْرَى, “my older sister.”' },
       {
         say: 'Now إِذَا, “if.” After إِذَا the verb looks like the past but means the present or future. The result part uses سَـ or the present.',
         board: {
@@ -675,7 +676,7 @@ export const LESSONS = [
         lab: {
           title: 'Prices at the table',
           at: 0,
-          intro: 'Come to the demonstration table. Samir has laid out a small paper, a big paper and a magazine, with prices. Let us compare them.',
+          intro: 'Come to the demonstration table. Samir has brought over a small paper, a big paper and a magazine, with prices. Let us compare them.',
           steps: [
             { do: 'Lay out the three', see: 'A thin paper at 2 dinars, a thick paper at 3, and a heavy magazine at 5. A little card says, in Arabic: الْمَجَلَّة أَغْلَى.' },
             {
@@ -687,8 +688,8 @@ export const LESSONS = [
             },
             {
               do: 'Point at the thin paper',
-              ask: 'Which sentence says “this is the cheapest”?',
-              replies: ['هَذِهِ هِيَ الْأَغْلَى', 'هَذِهِ هِيَ الْأَكْبَر', 'هَذِهِ هِيَ الْأَرْخَص'],
+              ask: 'Which sentence says “this one is the cheapest”?',
+              replies: ['هَذَا هُوَ الْأَغْلَى', 'هَذَا هُوَ الْأَكْبَر', 'هَذَا هُوَ الْأَرْخَص'],
               right: 2,
               why: 'الْأَرْخَص is “the cheapest,” with ال. الْأَغْلَى is the most expensive, and الْأَكْبَر is the biggest.',
             },
@@ -706,7 +707,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Arabic or romanization: “The city is bigger than the village.”', accept: [...arabic('المدينة أكبر من القرية'), ...roman('al-madīna akbar mina al-qarya{|h}', 'al-madīna akbar mina l-qarya{|h}', 'al-madīna akbar min al-qarya{|h}')], hint: 'the city + bigger + than + the village' } },
-      { translate: { ask: 'Write in Arabic or romanization: “This is the best.”', accept: [...arabic('هذا هو الأفضل'), ...roman('hādhā huwa al-afḍal', 'hādhā huwa l-afḍal')], hint: 'hadha huwa + al-' } },
+      { translate: { ask: 'Write in Arabic or romanization: “This is the best.”', accept: [...arabic('هذا هو الأفضل', 'هذا الأفضل'), ...roman('hādhā huwa al-afḍal', 'hādhā huwa l-afḍal', 'hādhā al-afḍal', 'hādhā l-afḍal')], hint: 'hadha huwa + al-' } },
       {
         listen: {
           text: 'الْقِطَار أَسْرَع مِنَ الْحَافِلَة',
@@ -727,7 +728,7 @@ export const LESSONS = [
     ],
     recap: [
       'Make “more” with the أَفْعَل pattern, then مِنْ for “than”: الْمَدِينَة أَكْبَر مِنَ الْقَرْيَة.',
-      'The أَفْعَل word does not change for gender. With ال it is “the best”: الْأَفْضَل.',
+      'The “more” word does not change for gender. With ال it is “the best”: الْأَفْضَل.',
       'Put the أَفْعَل word before a noun with no ال for “the most”: أَجْمَل مَدِينَة.',
       'إِذَا takes a past form with a future meaning, and the result takes سَـ. For “if not,” use إِذَا لَمْ.',
     ],

@@ -146,7 +146,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How long a rod?',
-          prompt: 'A billet 80 mm in diameter and 200 mm long is drawn down to a rod 40 mm in diameter. Volume stays constant. How long is the rod, in millimeters?',
+          prompt: 'A billet 80 mm in diameter and 200 mm long is extruded to a rod 40 mm in diameter. Volume stays constant. How long is the rod, in millimeters?',
           answer: 800,
           unit: 'mm',
           hints: [
@@ -154,7 +154,7 @@ export const LESSONS = [
             'The area depends on diameter squared. The diameter halves, so the area drops by (80/40)² = 4. The length rises 4 times.',
           ],
           solution: 'A1 / A2 = (80 / 40)² = 4. L2 = L1 × (A1 / A2) = 200 × 4 = 800 mm. The same metal, in a thinner, longer shape.',
-          after: '800 mm. Real drawing needs force to match: the stress must stay below the rod’s strength, or it breaks instead of stretching.',
+          after: '800 mm. The metal was only moved, never removed. Real extruding takes a big press to push it through the die.',
         },
       },
       { pause: PAUSE },
@@ -307,7 +307,7 @@ export const LESSONS = [
           after: 'That is how every shop works: measure, cut a little, measure again. Metal does not grow back.',
         },
       },
-      { say: 'Surface finish is part of the cut too. A finer feed and a sharp tool leave a smoother surface, and a slower, deeper rough pass saves time.' },
+      { say: 'Finish is part of the cut too. A fine feed leaves a smooth surface. A deep, heavy rough pass saves time, then a light finish pass sets the size.' },
       { say: 'Now you try the spindle speed on your own. The method is the one on the board.' },
       {
         solve: {
@@ -600,7 +600,7 @@ export const LESSONS = [
         },
       },
       { say: 'Fewer parts is the biggest one. A part you remove cannot fail, be lost or be put in wrong, and need not be ordered, stocked or assembled.' },
-      { say: 'Tolerance is the sneaky cost. Going from turned to ground to lapped surfaces tightens it each time, and each step often doubles the price or more.' },
+      { say: 'Tolerance is the sneaky cost. Going from turned to ground to lapped surfaces tightens it each time, and each step can multiply the price.' },
       {
         lab: {
           title: 'Which tolerances matter?',

@@ -65,7 +65,7 @@ export const LESSONS = [
             '10 to 20 minutes, then take it off',
             'Skin check: before, during and after',
             'You feel: cold, then burning, then aching, then numbness',
-            'Stop at numbness. Never sleep with ice on.',
+            'Off at numbness or 20 minutes. Never sleep with ice on.',
           ],
         },
       },
@@ -94,7 +94,7 @@ export const LESSONS = [
             },
             {
               do: 'Decide when to stop',
-              ask: 'The skin is pink and numb after fifteen minutes. What now?',
+              ask: 'The skin is pink and numb, and the timer reads fifteen minutes. What now?',
               replies: ['Take it off; the treatment has done its work', 'Leave it for an hour to be thorough', 'Add more ice'],
               right: 0,
               why: 'Ten to twenty minutes is the window. Longer does not help more, and it risks skin and nerve injury. Remove it, check the skin, and let it rewarm.',
@@ -273,7 +273,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A coach asks you to use TENS on a parent who has a pacemaker, who has a sore shoulder. What do you do?',
+          ask: 'A coach asks you to use TENS on a parent who has a pacemaker and a sore shoulder. What do you do?',
           replies: [
             'Use low intensity, and keep it away from the chest',
             'Decline, and refer to a physician',
@@ -368,7 +368,7 @@ export const LESSONS = [
               ask: 'With the head held in one spot, what happens?',
               replies: ['A hot spot forms and can burn', 'Nothing changes', 'The tissue heals faster'],
               right: 0,
-              why: 'Sound energy piles up in one place, producing a hot spot. Keep the head moving the entire time. A person might feel burning and say nothing.',
+              why: 'Sound energy piles up in one place, producing a hot spot. Keep the head moving the entire time, and ask the athlete to say at once if it burns.',
             },
           ],
           record: 'In your own words: why must the ultrasound head always move?',
@@ -492,7 +492,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not rush the heavy work. Tissue is weakest in the proliferation phase, so go light early and heavier only as it proves it can take it.' },
-      { say: 'Early on, strength work is light, perhaps 40 to 60 percent of that estimate, with many reps. Heavier loads come later, if the tissue tolerates them.' },
+      { say: 'Early on, load is light: 40 to 60 percent of that estimate, so 24 to 36 lb here, for many reps. Heavier comes later, if the tissue tolerates it.' },
       {
         say: 'Then control. A strong muscle that fires late still lets the joint roll. Balance and timing training teaches the whole limb to react.',
         board: {
@@ -823,15 +823,15 @@ export const EXAM = [
     why: 'Heat adds blood flow to tissue that is already swollen. Save it for stiffness once the acute phase has passed.',
   },
   {
-    ask: 'What best describes how the evidence stands on ice for healing?',
+    ask: 'A coach says an injured player is ready because three weeks have passed. What should return to play be based on?',
     replies: [
-      'It speeds healing a great deal',
-      'It dulls pain, and evidence that it speeds healing is weak',
-      'It always delays healing',
-      'It has never been studied',
+      'A fixed number of weeks for that injury',
+      'Passing tests of pain, swelling, strength and function, then physician clearance',
+      'How much the athlete wants to play',
+      'How hard the athlete practiced before the injury',
     ],
     right: 1,
-    why: 'Ice reduces pain well. Studies do not show a clear healing benefit, so it is used for comfort, with limits.',
+    why: 'A calendar is a guess, and healing varies. Criteria show what the tissue can take, and the physician clears the athlete medically.',
   },
   {
     ask: 'An athlete wants pain relief with a comfortable buzz and no muscle contraction. Which is the best choice?',
@@ -847,12 +847,12 @@ export const EXAM = [
   {
     ask: 'Which person should not be treated with electrical stimulation?',
     replies: [
-      'An athlete with a sore shoulder and healthy skin',
       'An athlete with a pacemaker',
+      'An athlete with a sore shoulder and healthy skin',
       'An athlete with a stiff hamstring',
       'An athlete with a bruised thigh from a week ago',
     ],
-    right: 1,
+    right: 0,
     why: 'Current may interfere with an implanted device, and a pacemaker is a firm contraindication. Refer to a physician.',
   },
   {
@@ -886,7 +886,7 @@ export const EXAM = [
   {
     ask: 'In a single-leg hop for distance, the injured leg hops 132 cm and the other hops 150 cm. What is the LSI, and does it meet a 90% criterion?',
     replies: [
-      '112%, which passes',
+      '114%, which passes',
       '90%, which passes',
       '78%, which does not pass',
       '88%, which does not pass',

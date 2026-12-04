@@ -295,7 +295,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Drip has more: it can carry fertilizer in the water, called fertigation. Emitters are rated in gallons per hour, often 0.5 or 1.',
+        say: 'Drip can also carry fertilizer in the water, which is called fertigation. Emitters are rated in gallons per hour, often 0.5 or 1.',
         board: {
           title: 'Choosing a system',
           lines: [
@@ -442,14 +442,14 @@ export const LESSONS = [
               ask: 'The slope cannot change. Which practice does the most for the least money?',
               replies: ['Leave residue on the surface, or plant a cover crop', 'Build a concrete channel on every field', 'Plow deeper in the fall'],
               right: 0,
-              why: 'Cover costs almost nothing and works everywhere. Practices like terraces and waterways are for the steeper, longer slopes where cover alone is not enough.',
+              why: 'Cover is the cheapest practice and works almost everywhere. Practices like terraces and waterways are for the steeper, longer slopes where cover alone is not enough.',
             },
           ],
           record: 'In your own words: how does a raindrop start erosion, and how does cover stop it?',
           after: 'Soil is made over centuries and lost in a season. That is why every conservation plan starts with cover.',
         },
       },
-      { say: 'Erosion comes in stages. Sheet erosion peels a thin layer evenly. Rills are small channels. Gullies are cuts too deep to drive a tractor across.' },
+      { say: 'Erosion comes in stages. Sheet erosion peels a thin layer evenly. Rills are small channels. Gullies are too deep to smooth with ordinary tillage.' },
       {
         say: 'To predict erosion, engineers use the Revised Universal Soil Loss Equation, RUSLE. It multiplies the factors that drive and fight erosion.',
         board: {
@@ -464,6 +464,7 @@ export const LESSONS = [
         },
       },
       { say: 'You cannot change the rain or the soil much. You can change C and P: how the ground is covered, and whether you farm on the contour or build terraces.' },
+      { say: 'Contour rows run across the slope and slow the water. Terraces cut a long slope into short ones. A grassed waterway carries the rest off in grass.' },
       {
         check: {
           ask: 'A farmer leaves corn stalks on the surface instead of plowing them under. Which RUSLE factor changes most?',
@@ -500,7 +501,7 @@ export const LESSONS = [
             '54 × C (0.05) = 2.7. Then × P (0.6).',
           ],
           solution: '150 × 0.30 × 1.2 = 54. × 0.05 = 2.7. × 0.6 = 1.62 tons per acre per year, down from 10.8.',
-          after: 'Two changes cut the loss by 85 percent, and now it is under a typical T value.',
+          after: 'Two changes cut the loss by 85 percent, down to a level many soils can tolerate.',
         },
       },
       {
@@ -589,12 +590,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The motor or engine must supply that brake horsepower, with a margin. A farm’s power bill for pumping is often one of its biggest costs.' },
+      { say: 'The motor or engine must supply that brake horsepower, with a margin. On an irrigated farm, the pumping power bill is often one of the biggest costs.' },
       {
         check: {
           ask: 'A pump lifts water 30 ft, loses 10 ft to pipe friction, and must deliver 50 psi at the sprinklers. About what total head is that?',
           replies: ['90 ft', '40 ft', '155 ft', '115 ft'],
-          right: 3,
+          right: 2,
           why: '50 psi × 2.31 = 115.5 ft. Add 30 for lift and 10 for friction: 155.5 ft. The pressure term is the biggest, and it is the one people forget to convert to feet.',
         },
       },

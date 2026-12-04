@@ -88,7 +88,7 @@ export const LESSONS = [
             'Gingivitis: gums only; bone and ligament intact',
             'Reversible: with good cleaning it clears in days to weeks',
             'Periodontitis: ligament and bone are being destroyed',
-            'Bone loss is permanent; treatment stops it from worsening',
+            'Lost bone does not return on its own; treatment stops more loss',
           ],
         },
       },
@@ -117,7 +117,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the teeth under the lamp',
-              see: 'They look clean. Plaque is nearly colorless, and that is exactly why patients believe they have brushed enough.',
+              see: 'They look clean. Plaque is pale and hard to see, and that is exactly why patients believe they have brushed enough.',
             },
             {
               do: 'Paint on the disclosing solution and rinse',
@@ -227,7 +227,7 @@ export const LESSONS = [
       },
       { say: 'The corners, distal and mesial, are where disease starts first. The probe tilts a little there to reach under the contact between neighboring teeth.' },
       {
-        say: 'What do the numbers mean? Use the depth together with bleeding. One number alone does not decide anything.',
+        say: 'What do the numbers mean? Use the depth together with bleeding on probing, BOP. One number alone does not decide anything.',
         board: {
           title: 'Reading probing depths',
           lines: [
@@ -240,7 +240,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'At the middle facial of #9 the probe reads 2 mm and a line of blood appears a few seconds later. What does that site show?',
+          ask: 'At the middle facial of #9 the probe reads 2 mm and a line of blood appears within 30 seconds. What does that site show?',
           replies: [
             'Healthy tissue, since 2 mm is normal',
             'Periodontitis, because it bleeds',
@@ -286,8 +286,8 @@ export const LESSONS = [
               why: 'Five millimeters or more with bleeding is a site of likely periodontitis. You record it carefully and the dentist assesses the whole picture.',
             },
             {
-              do: 'Wait a few seconds, then look at the gum',
-              see: 'At #30 distal a thin red line shows. #9 is dry and pink. You mark BOP at the first site only.',
+              do: 'Wait about 30 seconds, then look at the gum',
+              see: 'At #30 distal a thin red line shows. #9 is dry and pink. You mark BOP at #30 distal only.',
             },
             {
               do: 'Measure recession on #27: margin against the CEJ',
@@ -364,7 +364,7 @@ export const LESSONS = [
       { term: 'probing depth', means: 'the depth in millimeters from the gum margin to the bottom of the pocket' },
       { term: 'recession', means: 'the gum margin shrinking down the root, away from the CEJ' },
       { term: 'clinical attachment loss', means: 'how far support has been lost, from the CEJ to the pocket bottom' },
-      { term: 'bleeding on probing', means: 'blood a few seconds after probing; a sign of inflamed tissue' },
+      { term: 'bleeding on probing', means: 'BOP: blood within about 30 seconds of probing; a sign of inflamed tissue' },
       { term: 'furcation', means: 'the space where the roots of a molar divide' },
       { term: 'mobility', means: 'how much a tooth moves when pushed' },
     ],
@@ -416,7 +416,7 @@ export const LESSONS = [
           title: 'Where fluoride comes from',
           lines: [
             'Drinking water: 0.7 mg per liter (U.S. recommendation)',
-            'Toothpaste: about 1,000 to 1,500 ppm fluoride',
+            'Toothpaste: about 1,000 to 1,100 ppm fluoride (U.S.)',
             'Varnish: 5% sodium fluoride = 22,600 ppm fluoride',
             'ppm = milligrams of fluoride per kilogram of product',
           ],
@@ -472,11 +472,11 @@ export const LESSONS = [
           replies: [
             'Place the sealant anyway; it will set',
             'Rinse the mouth with fluoride and continue',
-            'Re-isolate, dry again, and re-etch if the surface lost its chalky look',
+            'Re-isolate, rinse and dry, and etch the tooth again',
             'Skip the light-curing',
           ],
           right: 2,
-          why: 'Moisture ruins the bond. Dry and re-isolate, and if the frosted look is gone, etch again. A sealant on a wet tooth will leak or fall out.',
+          why: 'Saliva leaves a film that blocks the bond. Re-isolate, rinse and dry, then etch again. A sealant on a wet tooth will leak or fall out.',
         },
       },
       {
@@ -503,9 +503,9 @@ export const LESSONS = [
             {
               do: 'Imagine saliva touches the tooth',
               ask: 'Saliva wets the etched tooth. What do you do?',
-              replies: ['Continue, the sealant sets anyway', 'Re-isolate, dry, and re-etch if needed', 'Apply fluoride and move on'],
+              replies: ['Continue, the sealant sets anyway', 'Re-isolate, dry, and etch again', 'Apply fluoride and move on'],
               right: 1,
-              why: 'The bond depends on a clean, dry, etched surface. Re-isolate and dry it. If the surface lost its chalky look, etch again.',
+              why: 'The bond depends on a clean, dry, etched surface, and saliva spoils it. Re-isolate, rinse and dry, then etch again until it looks chalky.',
             },
             {
               do: 'Light-cure, then check with the explorer and the bite',
@@ -541,7 +541,7 @@ export const LESSONS = [
     ],
     recap: [
       'Fluoride works on the tooth surface. It helps minerals go back into early damage and makes enamel resist acid.',
-      'Water in the U.S. is recommended at 0.7 mg/L, toothpaste has about 1,000 to 1,500 ppm, and 5% sodium fluoride varnish has 22,600 ppm.',
+      'Water in the U.S. is recommended at 0.7 mg/L, toothpaste has about 1,000 to 1,100 ppm, and 5% sodium fluoride varnish has 22,600 ppm.',
       'A rice-sized smear until age 3 and a pea-sized amount from 3 to 6. Teach children to spit.',
       'Sealants seal the pits and grooves of back teeth, and the tooth must stay clean and dry while you place it.',
     ],
@@ -598,7 +598,7 @@ export const LESSONS = [
         },
       },
       { say: 'Scrubbing hard feels like cleaning, but it wears down gum and root. Soft bristles, light pressure. An electric brush with a timer helps many patients.' },
-      { say: 'A toothbrush cannot reach between teeth. That is a third of every tooth surface, where gum disease and cavities between teeth begin.' },
+      { say: 'A toothbrush cannot reach between teeth. That is two of a tooth\'s five surfaces, where gum disease and cavities between teeth begin.' },
       {
         say: 'There are several ways to clean between teeth. The best tool is the one the patient will really use.',
         board: {
@@ -628,7 +628,7 @@ export const LESSONS = [
       { say: 'After brushing, spit out the foam and skip the water rinse, so the fluoride keeps working. Mouthwash is an extra, not a replacement for cleaning.' },
       { say: 'Tobacco is the most important thing you can talk about after plaque. Ask, advise, and offer help. In the U.S. the quitline is 1-800-QUIT-NOW, free.' },
       {
-        say: 'Now how to teach it. Lectures fail. People change when they hear their own reasons, so your best tool is a question.',
+        say: 'Now how to teach it. Lectures fail. People change when they hear their own reasons, so ask. This style is called motivational interviewing.',
         board: {
           title: 'Talking so people change',
           lines: [
@@ -673,8 +673,8 @@ export const LESSONS = [
               why: 'The open question hands the problem to him. Lectures and threats make a person defend himself instead of thinking.',
             },
             {
-              do: 'Show him the plaque in the hand mirror',
-              see: 'Marcus sees pink stain between his lower front teeth and says, "Oh. Right there, huh." Seeing it himself works better than hearing it from you.',
+              do: 'Disclose his plaque and hand him the mirror',
+              see: 'The solution stains pink between his lower front teeth. Marcus looks in the mirror and says, "Oh. Right there, huh." Seeing it himself works better than hearing it from you.',
             },
             {
               do: 'Help Marcus pick one small goal',
@@ -816,10 +816,10 @@ export const EXAM = [
       'Apply the sealant and cure it',
       'Rinse with fluoride and continue',
       'Tell the patient to swallow and carry on',
-      'Re-isolate, dry, and re-etch if the chalky look is gone',
+      'Re-isolate, rinse and dry, and etch the tooth again',
     ],
     right: 3,
-    why: 'The sealant bonds only to clean, dry, etched enamel. Re-isolate and dry, and etch again if the frosted surface is lost.',
+    why: 'The sealant bonds only to clean, dry, etched enamel. Saliva spoils the etch, so re-isolate, rinse and dry, and etch again.',
   },
   {
     ask: 'A patient sips a sugary soda slowly for three hours. Why is this worse for the teeth than drinking it quickly with lunch?',

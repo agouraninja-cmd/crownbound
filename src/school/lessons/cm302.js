@@ -27,7 +27,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `Preconstruction is the stretch between award and mobilization. You read the contract again, set the budget, buy the work and plan the site.`,
+        say: `Here, preconstruction is the stretch between award and mobilization. You read the contract again, set the budget, buy the work and plan the site.`,
         board: {
           title: 'Between award and shovel',
           lines: [
@@ -135,7 +135,7 @@ export const LESSONS = [
                 'The drywall sub, automatically',
               ],
               right: 0,
-              why: `Both scopes pass it to “others.” Each side assumes the other has it. This is a classic gap, and it appears as a change request at the worst moment.`,
+              why: `Neither scope takes it, and one passes it to “others.” Each side assumes the other has it. This is a classic gap, and it appears as a change request at the worst moment.`,
             },
             {
               do: 'Close the gap',
@@ -698,7 +698,7 @@ export const LESSONS = [
             'Item, location, trade, due date, status',
             'Pre-punch before the architect walks',
             'Walk room by room, with photos',
-            'Finish the small things fast; they leave the biggest taste',
+            'Finish small things fast: they are the owner’s last impression',
           ],
         },
       },

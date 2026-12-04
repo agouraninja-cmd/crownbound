@@ -48,7 +48,7 @@ export const LESSONS = [
       },
       { say: 'Start with water, the enemy number one. Rain gets behind siding all the time. The wall must assume it will and send it back out.' },
       {
-        say: 'Four forces drive water in: gravity, capillary suction, wind pushing it, and air pressure pulling it. A good wall defends against all four.',
+        say: 'Four forces drive water in: gravity, wind-driven momentum, capillary suction and air pressure. A good wall defends against all four.',
         board: {
           title: 'Water control',
           lines: [
@@ -123,7 +123,7 @@ export const LESSONS = [
         },
       },
       { say: 'Air carries far more moisture through a hole than diffusion ever moves through solid material. Seal the air first. Choose the vapor class second.' },
-      { say: 'Heat is the fourth layer: insulation. It should be continuous where possible, because metal and wood framing pass heat much better than insulation.' },
+      { say: 'Heat is the fourth layer: insulation. Keep it continuous, because wood and metal framing pass heat better. Those paths are called thermal bridges.' },
       {
         check: {
           ask: 'A builder covers the outside of a stud wall with taped rigid foam board. Which control layers can that board help with?',
@@ -278,7 +278,7 @@ export const LESSONS = [
           ask: 'On a drawing at 1/4 inch to the foot, a wall measures 3¼ inches. How long is the real wall?',
           replies: ['3¼ feet', '13 feet', '26 feet', '0.8 feet'],
           right: 1,
-          why: 'Each 1/4 inch stands for one foot. 3¼ in. ÷ ¼ in. per foot = 13 feet. Multiplying instead of dividing would give the wrong direction.',
+          why: 'Each 1/4 inch stands for one foot. 3¼ in. ÷ ¼ in. per foot = 13 feet. Multiplying instead gives 0.8 feet, the wrong direction.',
         },
       },
       {
@@ -288,7 +288,7 @@ export const LESSONS = [
           answer: 6.75,
           tolerance: 0.01,
           unit: 'inches',
-          accept: ['6 3/4', '6-3/4'],
+          accept: ['6 3/4', '6-3/4', '6¾'],
           hints: [
             'Paper inches = real feet × scale. The scale is 3/4 = 0.75 inch per foot.',
             '9 × 0.75 = ?',
@@ -450,7 +450,7 @@ export const LESSONS = [
             '600 × 1 × 0.623 = ?',
           ],
           solution: 'One inch on 1 ft² is 144 in³ ÷ 231 in³ per gallon = 0.623 gal. On 600 ft², that is 600 × 0.623 = 374 gallons, from one inch of rain.',
-          after: 'That is a bathtub-and-a-half in an hour. A bad flashing detail gets that load in one spot.',
+          after: 'That is roughly eight bathtubs of water. A bad flashing detail gets that load in one spot.',
         },
       },
       { note: { prompt: 'In your own words: list the five rules of flashing, and name one place on a building where you would apply them first.', example: 'Slope out, lap upper over lower, give it a way out, do not trap water, back it up. Start at the windows.' } },
@@ -501,7 +501,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with the rules. In the U.S. each state or city adopts a building code, usually the International Building Code, the IBC, for most buildings.' },
-      { say: 'Houses and small townhouses use the International Residential Code, the IRC. The local building official can add changes. Always check.' },
+      { say: 'Houses use the International Residential Code, the IRC. The local building official, the “authority having jurisdiction,” can add rules. Always check.' },
       {
         say: 'The code asks two questions first. What is the building used for, and what is it built of? The answers set nearly everything else.',
         board: {
@@ -661,10 +661,10 @@ export const EXAM = [
     why: 'Class I is 0.1 perm or less, such as polyethylene sheet or foil. Class II is 0.1 to 1 perm and Class III is 1 to 10 perms.',
   },
   {
-    ask: 'Why do wall studs reduce a wall’s real insulating value below the batt’s label?',
-    replies: ['They are a different color', 'They are a thermal bridge: wood passes heat better than insulation', 'They add air leaks only', 'They are never in the wall'],
+    ask: 'A wall assembly earns a 1-hour fire-resistance rating. What does that mean?',
+    replies: ['The assembly will never burn', 'It survived the standard test fire for at least one hour', 'Everyone has exactly one hour to leave', 'Its materials stop burning after one hour'],
     right: 1,
-    why: 'Wood framing is a much poorer insulator than the batt beside it, so heat takes the shortcut through the studs. Continuous insulation reduces this.',
+    why: 'A rating is a time: the assembly as built lasted at least that long in the standard test fire (ASTM E119). It does not mean the wall cannot burn.',
   },
   {
     ask: 'On a wall section of a wood-frame wall, what layer sits just outside the wood sheathing?',
@@ -691,9 +691,9 @@ export const EXAM = [
     why: 'Gallons = 400 × 0.5 × 0.623 = 124.6, about 125. Forget the half-inch and you get 250, double the real flow.',
   },
   {
-    ask: 'A small building has an unprotected noncombustible steel frame with no fire rating. Which construction type is it?',
-    replies: ['Type IIB', 'Type VA', 'Type IA', 'Type VB'],
-    right: 0,
-    why: 'Noncombustible means Type I or II. With no rating on the frame, it is IIB. Types V are wood frame, and IA has a heavily protected frame.',
+    ask: 'A new office building has a steel frame, wrapped and sprayed to earn a 2-hour fire rating. Which construction type is it?',
+    replies: ['Type IIB', 'Type VA', 'Type IB', 'Type VB'],
+    right: 2,
+    why: 'Steel is noncombustible, so it is Type I or II. A 2-hour frame is Type IB (IA needs 3 hours). IIB has no rating, and the Type V buildings are wood.',
   },
 ];

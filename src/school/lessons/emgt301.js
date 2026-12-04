@@ -43,8 +43,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'You are designing a smart thermostat. Which item is outside the system boundary but still matters to the design?',
-          replies: ['The temperature sensor on its circuit board', 'The home\'s heating furnace it must switch on', 'The thermostat\'s own software', 'The display on its front'],
-          right: 1,
+          replies: ['The temperature sensor on its circuit board', 'The thermostat\'s own software', 'The display on its front', 'The home\'s heating furnace it must switch on'],
+          right: 3,
           why: 'The furnace is something the thermostat talks to but your team does not design. It crosses the boundary through an interface, so you must know its voltage and signals.',
         },
       },
@@ -67,7 +67,7 @@ export const LESSONS = [
         lab: {
           title: 'Fixing vague requirements',
           at: 0,
-          intro: 'Come over to the demonstration table. Bea has four requirements from a real kickoff, and every one of them has a flaw.',
+          intro: 'Come over to the demonstration table. Bea has three requirements from a real kickoff, and every one of them has a flaw.',
           steps: [
             {
               do: 'Read "The device should be fast"',
@@ -87,8 +87,8 @@ export const LESSONS = [
             {
               do: 'Split it',
               ask: 'How should the sentence be handled?',
-              replies: ['Keep it as one requirement', 'Make three, each with its own number', 'Delete the word "cheap" and keep the rest'],
-              right: 1,
+              replies: ['Make three, each with its own number', 'Keep it as one requirement', 'Delete the word "cheap" and keep the rest'],
+              right: 0,
               why: 'One requirement, one test. Splitting also lets you trace each to its own need, and drop or change one without touching the others.',
             },
             {
@@ -205,8 +205,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A team puts power control, display drawing and wireless in one tangled block of code. What is the main risk?',
-          replies: ['It will run slower on every device', 'A change in one function can break the others, so testing and fixes spread everywhere', 'It will cost more to print the manual', 'Nothing, because one block is simpler'],
-          right: 1,
+          replies: ['It will run slower on every device', 'It will cost more to print the manual', 'A change in one function can break the others, so testing and fixes spread everywhere', 'Nothing, because one block is simpler'],
+          right: 2,
           why: 'Tight coupling means a change ripples. Separate parts with clear interfaces let you modify and test one thing at a time.',
         },
       },
@@ -248,7 +248,7 @@ export const LESSONS = [
             },
             {
               do: 'Try a dynamic microphone with 48 V on',
-              see: 'Teo says that is usually fine for a balanced dynamic mic, since it ignores the voltage. But he checks first. Unbalanced or ribbon models can be damaged. The ICD would say.',
+              see: 'Teo says that is usually fine for a balanced dynamic mic, since it ignores the voltage. But he checks first. Some ribbon mics and badly wired cables can be damaged. The ICD would say.',
             },
             {
               do: 'Name the lesson',
@@ -295,8 +295,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'In a trade study the team agrees the weights first, then scores the options. Why that order?',
-          replies: ['It is faster to calculate', 'So the weights reflect what matters, not a push toward a favorite option', 'Because scores must always be done last by law', 'So that every option ties'],
-          right: 1,
+          replies: ['It is faster to calculate', 'Because the rules say scores always come last', 'So that every option ties', 'So the weights reflect what matters, not a push toward a favorite option'],
+          right: 3,
           why: 'Choosing weights before seeing totals keeps the study honest. Picking weights after you see the result lets a bias hide inside the numbers.',
         },
       },
@@ -324,7 +324,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do a weighted trade study for a real purchase',
-      how: 'Choose something you might buy, such as a laptop or bike. Pick three options and three criteria. Set the weights (adding to 100) before you score. Score 1 to 5, compute each total, then change one weight by 15 points and see if the winner changes. Write one sentence on what that tells you.',
+      how: 'Choose something you might buy, such as a laptop or bike. Pick three options and three criteria. Set the weights (adding to 100) before you score. Score 1 to 5, compute each total, then move 15 points of weight from one criterion to another and see if the winner changes. Write one sentence on what that tells you.',
     },
   },
 
@@ -397,7 +397,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Set up the meter at 1 m',
-              see: 'Teo sets a sound level meter exactly one meter from the speaker, on its axis. A tape measure matters: moving the meter changes the reading.',
+              see: 'Teo hangs foam wedges around the speaker so reflections do not inflate the reading, then sets a meter exactly 1 m away, on its axis. Moving it changes the reading.',
             },
             {
               do: 'Play the test tone and read the meter',
@@ -408,7 +408,7 @@ export const LESSONS = [
             },
             {
               do: 'Check what you used',
-              see: 'This was a test: the real hardware, measured under controlled conditions. Reading the datasheet instead would have been analysis, and looking at the label inspection.',
+              see: 'This was a test: the real hardware, measured under controlled conditions. Calculating it from the driver\'s datasheet would have been analysis, and checking the label for the model number, inspection.',
             },
             {
               do: 'Now ask the user question',
@@ -417,8 +417,8 @@ export const LESSONS = [
             {
               do: 'Decide what this shows',
               ask: 'What kind of problem is this?',
-              replies: ['A verification failure', 'A validation problem: the requirement may have been wrong', 'A manufacturing defect'],
-              right: 1,
+              replies: ['A verification failure', 'A manufacturing defect', 'A validation problem: the requirement may have been wrong'],
+              right: 2,
               why: 'The speaker did what the document said, so verification passed. But if the real use needs more volume, the requirement was the mistake. That is why users test early.',
             },
           ],
@@ -456,8 +456,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which is validation, not verification?',
-          replies: ['Measuring that the phone weighs under 200 g', 'Having ten real commuters try the app and report what confuses them', 'Running the unit test suite on a build', 'Inspecting that the label has the right model number'],
-          right: 1,
+          replies: ['Measuring that the phone weighs under 200 g', 'Running the unit test suite on a build', 'Having ten real commuters try the app and report what confuses them', 'Inspecting that the label has the right model number'],
+          right: 2,
           why: 'Real users in real use test whether the product meets the true need. The others check against a written requirement, which is verification.',
         },
       },
@@ -542,8 +542,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'A gate review finds the design works, but two open risks are not yet understood and a fix is planned within three weeks. What fits best?',
-          replies: ['Stop the project for good', 'Go with conditions: proceed once the two risks are closed by a named date', 'Ignore the risks and go', 'Cancel the review'],
-          right: 1,
+          replies: ['Go with conditions: proceed once the two risks are closed by a named date', 'Stop the project for good', 'Ignore the risks and go', 'Cancel the review'],
+          right: 0,
           why: 'A conditional go allows progress while forcing the open items to close by a date. Stopping is too harsh for fixable risks, and ignoring them is how surprises get big.',
         },
       },
@@ -616,8 +616,8 @@ export const LESSONS = [
       {
         check: {
           ask: 'Your team can spend extra money to make exactly one task shorter. Which choice helps the finish date?',
-          replies: ['A task that has 3 weeks of slack', 'Any task on the critical path', 'The task that is most fun to work on', 'The cheapest task, wherever it is'],
-          right: 1,
+          replies: ['A task that has 3 weeks of slack', 'The task that is most fun to work on', 'The cheapest task, wherever it is', 'A task on the critical path'],
+          right: 3,
           why: 'Only critical-path tasks control the end date. A task with slack can already take longer without delay, so speeding it up buys nothing.',
         },
       },

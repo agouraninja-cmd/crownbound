@@ -61,7 +61,7 @@ export const LESSONS = [
       },
       { say: 'It is all or none. Below threshold, nothing. At threshold, a full spike. A stronger stimulus does not make a bigger spike. It makes more of them.' },
       {
-        say: 'The spike travels because each patch of membrane triggers the next one. In unmyelinated axons that is slow, about a meter a second.',
+        say: 'The spike travels because each patch of membrane triggers the next one. In thin unmyelinated axons that is slow, about a meter a second.',
         board: {
           title: 'Speed of a nerve',
           lines: [
@@ -114,7 +114,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what are the two things that must happen for an action potential to end?',
-          after: 'That experiment, on squid axons, won Hodgkin and Huxley the Nobel Prize in 1963.',
+          after: 'Work like this, on squid axons, won Hodgkin and Huxley a share of the 1963 Nobel Prize.',
         },
       },
       {
@@ -130,7 +130,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Inside a fiber, the pattern repeats in units called sarcomeres. Thin filaments are actin; thick ones are myosin.' },
+      { say: 'Inside a fiber, the pattern repeats in units called sarcomeres, Z line to Z line. Thin filaments are actin; thick ones are myosin.' },
       { say: 'Calcium uncovers binding sites on actin. Myosin heads grab on, swivel and pull, and let go only when a new ATP arrives. The filaments slide.' },
       {
         solve: {
@@ -150,7 +150,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A muscle shortens. Along its sarcomeres, which part stays the same length?',
-          replies: ['The distance from one Z line to the next', 'The thin actin filaments themselves', 'The gap between the Z lines and the thick filaments', 'The overlap of actin and myosin'],
+          replies: ['The distance from one Z line to the next', 'The thin actin filaments themselves', 'The stretch of thin filament with no myosin over it', 'The overlap of actin and myosin'],
           right: 1,
           why: 'Filaments keep their length. Muscles shorten because actin and myosin slide past each other, so the sarcomere gets shorter and the overlap bigger.',
         },
@@ -465,7 +465,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Think about the numbers. You filter about 180 liters a day and make one or two of urine. Over 99 percent is reclaimed.' },
+      { say: 'Think about the numbers. You filter about 180 liters a day and make one or two of urine. About 99 percent is reclaimed.' },
       { say: 'A doctor’s measure of filtering is clearance: how much blood is cleared of a substance each minute. Clearance = urine conc. × flow ÷ plasma conc.' },
       {
         solve: {
@@ -517,7 +517,7 @@ export const LESSONS = [
     recap: [
       'Digestion cuts food into absorbable units; most absorption is across the villi of the small intestine.',
       'Bile emulsifies fat; amylase, pepsin and the pancreas’s enzymes do the chemical cutting.',
-      'The nephron filters about 180 L a day and reclaims over 99%: clearance = urine conc. × flow ÷ plasma conc.',
+      'The nephron filters about 180 L a day and reclaims about 99%: clearance = urine conc. × flow ÷ plasma conc.',
       'ADH opens water channels in the collecting duct, so dehydration gives small, concentrated urine.',
     ],
     words: [
@@ -531,7 +531,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Run the starch and iodine test on a cracker at home',
-      how: 'Chew a plain unsalted cracker for a full minute without swallowing, and notice when it turns sweet. Then put a cracker piece in each of two cups: one with water, one with water and some chewed cracker (your saliva). Wait 15 minutes. If you have tincture of iodine (a drugstore antiseptic, handle carefully), add a drop to each and note the colors. Write three sentences on what amylase did.',
+      how: 'Chew a plain unsalted cracker for a full minute without swallowing, and notice when it turns sweet. Then put a cracker piece in each of two cups: one with water, one with water and some chewed cracker (your saliva). Wait 15 minutes. If you have tincture of iodine (a drugstore antiseptic, handle carefully), add a drop to each and note the colors. Never taste or eat anything the iodine touched. Write three sentences on what amylase did.',
     },
   },
 
@@ -614,7 +614,7 @@ export const LESSONS = [
           intro: 'Come over to the demonstration table. These graphs are glucose tolerance tests: each person drank 75 g of glucose after fasting overnight.',
           steps: [
             {
-              do: 'Read person A, with normal control',
+              do: 'Read person A, with normal glucose control',
               see: 'Fasting glucose is 88 mg/dL. It rises to about 140 in the first hour and is back near 100 by two hours.',
             },
             {
@@ -663,7 +663,7 @@ export const LESSONS = [
             'Two doublings: 5 × 2 × 2.',
           ],
           solution: 'Going from 10 °C to 30 °C is two 10-degree steps. Each step doubles the rate: 5 × 2 = 10 at 20 °C, 10 × 2 = 20 at 30 °C.',
-          after: 'That is why a cold lizard is slow. A mammal pays heavily in food to hold 37 °C, and in return runs at the same speed night and day.',
+          after: 'That is why a cold lizard is slow. A mammal pays heavily in food to hold 37 °C, and in return can be active night or day.',
         },
       },
       { say: 'The thyroid sets your metabolic pace. The pituitary sends TSH, the thyroid releases its hormone, and once high, the hormone turns TSH down.' },
@@ -710,16 +710,16 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A neuron reaches threshold and fires. Then the same neuron is stimulated three times as strongly. What does the second spike look like?',
+    ask: 'A neuron reaches threshold and fires. Once it has recovered, the same neuron is stimulated three times as strongly. What does the second spike look like?',
     replies: ['Three times as tall', 'Half as tall', 'The same size, possibly followed by more spikes', 'Absent, since it already fired'],
     right: 2,
     why: 'Action potentials are all or none. A stronger stimulus makes spikes more frequent, not bigger.',
   },
   {
-    ask: 'A nerve is tested at two sites 0.30 m apart. The responses differ by 5.0 ms. How fast is the signal?',
-    replies: ['6 m/s', '15 m/s', '60 m/s', '600 m/s'],
-    right: 2,
-    why: 'Speed = distance ÷ time = 0.30 m ÷ 0.005 s = 60 m/s. Using the difference cancels the delay at the synapse and in the muscle.',
+    ask: 'A nerve is tested at two sites 0.40 m apart. The responses differ by 8.0 ms. How fast is the signal?',
+    replies: ['0.02 m/s', '5 m/s', '500 m/s', '50 m/s'],
+    right: 3,
+    why: 'Speed = distance ÷ time = 0.40 m ÷ 0.008 s = 50 m/s. Using the difference cancels the delay at the synapse and in the muscle.',
   },
   {
     ask: 'In a sarcomere, what lets myosin heads release their grip on actin after a pull?',
@@ -729,14 +729,14 @@ export const EXAM = [
   },
   {
     ask: 'A patient has a heart rate of 60 and a stroke volume of 90 mL. What is the cardiac output?',
-    replies: ['150 mL/min', '1.5 L/min', '5.4 L/min', '54 L/min'],
-    right: 2,
+    replies: ['150 mL/min', '5.4 L/min', '1.5 L/min', '54 L/min'],
+    right: 1,
     why: 'CO = HR × SV = 60 × 90 mL = 5,400 mL/min = 5.4 L/min.',
   },
   {
     ask: 'Which sequence is correct for blood returning from the body?',
-    replies: ['Right atrium, right ventricle, lungs, left atrium, left ventricle', 'Left atrium, left ventricle, lungs, right atrium, right ventricle', 'Right ventricle, right atrium, lungs, left ventricle', 'Right atrium, lungs, right ventricle, left atrium'],
-    right: 0,
+    replies: ['Left atrium, left ventricle, lungs, right atrium, right ventricle', 'Right ventricle, right atrium, lungs, left ventricle', 'Right atrium, lungs, right ventricle, left atrium', 'Right atrium, right ventricle, lungs, left atrium, left ventricle'],
+    right: 3,
     why: 'Blood returns to the right atrium, goes to the right ventricle, then to the lungs, comes back to the left atrium and is pumped by the left ventricle to the body.',
   },
   {
@@ -747,20 +747,20 @@ export const EXAM = [
   },
   {
     ask: 'Why does an iodine drop stay amber in a starch tube after saliva has been added and warmed?',
-    replies: ['The saliva added iodine', 'Amylase in the saliva broke the starch down', 'Starch evaporated', 'The saliva turned the starch into protein'],
-    right: 1,
+    replies: ['Amylase in the saliva broke the starch down', 'The saliva added iodine', 'Starch evaporated', 'The saliva turned the starch into protein'],
+    right: 0,
     why: 'Iodine goes blue-black only with starch. Salivary amylase cut the starch into sugars, so there was no starch left to turn it dark.',
   },
   {
     ask: 'A runner finishes a hot race and drinks nothing. What are the hormone and the kidney’s response?',
-    replies: ['ADH falls; large volume of pale urine', 'ADH rises; small volume of dark, concentrated urine', 'Insulin rises; dark urine', 'ADH rises; the kidney filters more'],
-    right: 1,
+    replies: ['ADH falls; large volume of pale urine', 'Insulin rises; dark urine', 'ADH rises; small volume of dark, concentrated urine', 'ADH rises; the kidney filters more'],
+    right: 2,
     why: 'Dehydration raises ADH, which opens water channels in the collecting duct, so the kidney reclaims more water. Urine is scant and concentrated.',
   },
   {
     ask: 'Two hours after drinking glucose, a person’s blood sugar is 230 mg/dL, and fasting was 130. What does this pattern suggest?',
-    replies: ['A healthy insulin response', 'The glucagon loop is overactive', 'The glucose-lowering loop, insulin, is not working properly', 'The person did not fast'],
-    right: 2,
+    replies: ['A healthy insulin response', 'The pituitary is releasing too much ADH', 'The person did not fast', 'The glucose-lowering loop, insulin, is not working properly'],
+    right: 3,
     why: 'Glucose that stays high after a sugar load means insulin is missing or cells are not answering it. Both numbers are in the diabetic range and call for a doctor’s assessment.',
   },
   {

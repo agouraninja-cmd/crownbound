@@ -214,7 +214,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A motor with a flat torque–speed line stalls at 2 N·m and spins freely at 300 rad/s. At what point does it produce the most power?',
+          ask: 'A motor with a straight-line torque–speed curve stalls at 2 N·m and spins freely at 300 rad/s. At what point does it produce the most power?',
           replies: ['At stall, 2 N·m and 0 rad/s', 'At no-load, 0 N·m and 300 rad/s', 'Near 1 N·m and 150 rad/s', 'It is the same everywhere'],
           right: 2,
           why: 'At stall the speed is zero, so power is zero. At no load the torque is zero, so power is zero again. Between them the product peaks at the midpoint: 1 × 150 = 150 W.',
@@ -457,7 +457,7 @@ export const LESSONS = [
             'Acceleration: I = (1/3)(2)(0.5²) = 0.167, so I·α = 0.167 × 6 = 1.0 N·m. Add them.',
           ],
           solution: 'Gravity: m g (L/2) = 2 × 9.81 × 0.25 = 4.905 N·m. Acceleration: I = (1/3) m L² = 0.1667 kg·m², so I α = 0.1667 × 6 = 1.0 N·m. Total about 5.9 N·m.',
-          after: 'About 5.9 N·m. Most of it holds the rod up, a lesson in why arms sag when the power goes out.',
+          after: 'About 5.9 N·m. Most of it holds the rod up, which is why many arm joints carry a brake for when the power goes out.',
         },
       },
       {
@@ -510,7 +510,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The most common gripper is the parallel-jaw gripper: two fingers that close on a part.' },
+      { say: 'Whatever sits at the end of an arm is its end effector. The most common is the parallel-jaw gripper: two fingers that close on a part.' },
       { say: 'Simple, strong and cheap, but each one fits a limited range of shapes.' },
       { say: 'A vacuum gripper uses suction cups. It handles boxes and flat sheets fast, with no squeezing.' },
       { say: 'But it needs a sealed, fairly smooth surface, and it fails on porous things.' },

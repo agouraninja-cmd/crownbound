@@ -130,7 +130,7 @@ export const LESSONS = [
             },
             {
               do: 'Scan the wristband and a medicine',
-              see: 'The wristband scan shows Mr. Alvarez. The second scan, for metoprolol 25 mg, matches the order. A green check appears. This is the system working as built.',
+              see: 'The wristband scan shows Mr. Alvarez. The scan of metoprolol 25 mg matches the order, and a green check appears. It proves the right drug, not a safe moment: you still check his pulse and pressure.',
             },
             {
               do: 'Check the flowsheet',
@@ -269,7 +269,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Picture a “dose too high” warning popping up for a nurse who cannot change the order. Wrong person. It belongs with the prescriber or pharmacist.' },
+      { say: 'Picture a “dose too high” warning shown only to a unit clerk, who cannot change the order. Wrong person: it belongs with the prescriber or pharmacist.' },
       {
         check: {
           ask: 'An alert fires after a patient has been discharged, reminding you to give a medication. Which “right” has failed most clearly?',
@@ -317,7 +317,7 @@ export const LESSONS = [
       },
       { say: 'You can measure it. Count the alerts that fired. Count how many led someone to change course. That share is how often the alert is useful.' },
       {
-        say: 'A simple measure for this is the positive predictive value. For an alert, it is the share of alerts that were truly right.',
+        say: 'A simple measure is the action rate: the share of alerts that led someone to act. It is a close cousin of positive predictive value.',
         board: {
           title: 'How often is an alert useful?',
           lines: [
@@ -347,15 +347,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'After the tune-up',
-          prompt: 'The hospital narrows the alert to a few high-risk drug pairs. The next month it fires 75 times, and 30 of them led to a changed order. What percent were useful?',
+          prompt: 'The hospital narrows the alert to a few high-risk drug pairs. The next month it fires 60 times, and 24 of them led to a changed order, the same 24 as before. What percent were useful?',
           answer: 40,
           unit: 'percent',
           hints: [
             'Same method: the useful ones divided by all the alerts that fired.',
-            '30 ÷ 75 = 0.4.',
+            '24 ÷ 60 = 0.4.',
             '0.4 × 100 = 40.',
           ],
-          solution: '30 ÷ 75 = 0.40, or 40 percent. The alert is more than six times as useful, and nurses and pharmacists now see far fewer.',
+          solution: '24 ÷ 60 = 0.40, or 40 percent. The alert keeps every useful catch and is more than six times as useful, and nurses and pharmacists now see far fewer.',
           after: 'The same hospital now has more useful alerts and less noise. That is a safer system, not a quieter one.',
         },
       },
@@ -424,7 +424,7 @@ export const LESSONS = [
         },
       },
       { say: 'PHI includes the obvious, a name or a record number, and the less obvious, such as a face in a photo, a birth date or an address.' },
-      { say: 'You may use PHI for treatment, payment and the hospital’s operations. Beyond that, sharing needs the patient’s written authorization.' },
+      { say: 'You may use PHI for treatment, payment and the hospital’s operations. Beyond that, sharing usually needs the patient’s written authorization.' },
       {
         say: 'Even for allowed uses, the rule is to use only what you need. This is the minimum necessary standard.',
         board: {
@@ -465,8 +465,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'If you think PHI went where it should not, tell your privacy officer at once. Affected people must be told within sixty days.' },
-      { say: 'A fast report beats a hidden mistake every time. Hospitals can often contain a breach quickly, and nurses who report are not the ones in trouble.' },
+      { say: 'If you think PHI went where it should not, tell your privacy officer at once. By law, affected people must be told without delay and within 60 days.' },
+      { say: 'A fast report beats a hidden mistake every time. Hospitals can often contain a breach quickly, and an honest, prompt report is treated far better.' },
       { say: 'Now the screen. Telehealth is care delivered at a distance, and it has several forms.' },
       {
         say: 'Know the four forms. Nurses work in all of them.',
@@ -509,7 +509,7 @@ export const LESSONS = [
             },
             {
               do: 'Read look 4',
-              see: 'A resident’s badge opened forty charts in an hour, none of them his patients. Carla says, “A report like this goes to the privacy officer. Software spots the pattern within a day.”',
+              see: 'A resident’s badge opened forty charts in an hour, none of them his patients. Carla says, “A report like this goes to the privacy officer. Software often flags a pattern like that.”',
             },
           ],
           record: 'In your own words: what is the difference between caring about a person and having a work reason to open her chart?',
@@ -530,7 +530,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Where the patient sits matters. Licensure usually follows the patient’s state, so a visit across a state line may be out of bounds. Check your state.' },
+      { say: 'Where the patient sits matters. You generally must be licensed where the patient is, unless a compact covers both states. Check your state.' },
       {
         code: {
           title: 'Open a virtual visit',
@@ -764,9 +764,9 @@ export const LESSONS = [
             {
               do: 'Choose the fix',
               ask: 'What should the unit do?',
-              replies: ['Leave it; the number looks better', 'Remove the default so a person must choose, and restate the earlier weeks', 'Delete the dashboard'],
+              replies: ['Leave it; the number looks better', 'Remove the default so a person must choose, and flag week 5 on as unreliable', 'Delete the dashboard'],
               right: 1,
-              why: 'A default answer records nothing about care. Make the nurse choose, and note on the chart that the old and new numbers are not comparable.',
+              why: 'A default answer records nothing about care. Make the nurse choose, flag the weeks it was live, and note on the dashboard that they are not comparable with weeks 1 to 4.',
             },
           ],
           record: 'In your own words: why is a number that improves suddenly a reason to be careful?',
@@ -841,7 +841,7 @@ export const EXAM = [
     why: 'Copied text carries old facts forward. A later nurse or provider assumes it describes today and may make a decision on it.',
   },
   {
-    ask: 'An alert interrupts a nurse to say that a patient’s pharmacy-level drug dose is high, but only a prescriber can change the order. Which of the five rights is weakest?',
+    ask: 'A “dose too high” alert is sent only to the unit clerk, who cannot change or question an order. Which of the five rights is weakest?',
     replies: ['Right person', 'Right time', 'Right information', 'Right format'],
     right: 0,
     why: 'The warning goes to someone who cannot act on it. It would work better for the prescriber or pharmacist, who can change the order.',

@@ -61,7 +61,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A common farm building is post-frame, the pole barn. Large posts hold trusses, girts and steel siding.' },
+      { say: 'A common farm building is post-frame, the pole barn. Big posts hold the trusses and the girts, the sideways boards that carry the siding.' },
       { say: 'It is fast, cheap per square foot, and good for shops and machine sheds.' },
       { say: 'Each post carries the roof area halfway to the next support in each direction. That is its tributary area.' },
       { say: 'Load on the post equals that area times the load in psf.' },
@@ -181,6 +181,8 @@ export const LESSONS = [
       { term: 'footing', means: 'the base that spreads a post’s load over the soil' },
       { term: 'post-frame', means: 'a building held by large posts, also called a pole barn' },
       { term: 'bottom chord', means: 'the lower member of a truss, which ties its ends together' },
+      { term: 'purlin', means: 'a horizontal roof beam that carries the roof covering to the trusses' },
+      { term: 'girt', means: 'a horizontal wall board between posts that carries the siding' },
     ],
     homework: {
       deed: 'Look up the design snow and wind loads for your address',
@@ -301,7 +303,7 @@ export const LESSONS = [
             },
             {
               do: 'Meter jar B',
-              see: 'The meter reads 15.9 percent. The kernels feel cool and a little heavier in the hand.',
+              see: 'The meter reads 14.9 percent. The kernels feel cool and a little heavier in the hand.',
             },
             {
               do: 'Meter jar C',
@@ -322,7 +324,7 @@ export const LESSONS = [
               why: 'Mixing makes a damp pocket that molds, and moisture moves through a bin. Wet grain needs drying or quick sale, not hiding in a bigger pile.',
             },
           ],
-          record: 'In your own words: why will corn at 16 percent last through winter but not through summer?',
+          record: 'In your own words: why will corn at 15 percent last until spring but not through summer?',
           after: 'Moisture and temperature decide how long grain keeps. Check both, and write the numbers down.',
         },
       },
@@ -363,7 +365,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write the three moisture numbers you would use for your own farm’s corn, and what each is for.',
-          example: 'Corn at 15 percent is for use before spring; 13 to 14 for summer; over 18 gets dried first.',
+          example: 'Corn at 15 percent is for use before spring; 13 to 14 for summer; anything wetter gets dried first.',
         },
       },
       { pause: PAUSE },
@@ -433,7 +435,7 @@ export const LESSONS = [
           lines: [
             'System kW = yearly kWh used ÷ yearly kWh per kW',
             '24,000 kWh ÷ 1,200 = 20 kW',
-            'Find your kWh per kW in NREL’s free PVWatts',
+            'Find your kWh per kW in the free PVWatts tool',
             'Shade and tilt change the number',
           ],
         },
@@ -453,7 +455,7 @@ export const LESSONS = [
           after: 'A calculator like PVWatts uses your actual address and tilt. Treat this as a first look.',
         },
       },
-      { say: 'Many utilities pay or credit you for extra power. Rules differ by state and utility, so ask before you buy.' },
+      { say: 'Many utilities credit you for extra power, called net metering. Rules differ by state and utility, so ask before you buy.' },
       { say: 'Programs like USDA’s REAP have helped farms with costs, so check what is open.' },
       {
         check: {
@@ -471,7 +473,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Face the panel straight at the lamp',
-              see: 'The meter settles near ten watts. Call that full output for this lamp.',
+              see: 'The meter settles near three watts. Call that full output for this lamp.',
             },
             {
               do: 'Tilt the panel 60 degrees away',
@@ -482,7 +484,7 @@ export const LESSONS = [
             },
             {
               do: 'Shade one cell with a card',
-              see: 'The output falls by far more than one cell’s share. Cells are wired in a string, and a shaded one chokes the current. Shade matters a lot.',
+              see: 'The output falls by far more than one cell’s share. Cells are wired in a string, and a shaded one chokes the current. Bypass diodes soften it, but shade costs a lot.',
             },
             {
               do: 'Let the lamp warm the panel a minute',
@@ -589,7 +591,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate the yearly output of a 10 kW solar array at your address',
-      how: 'Open NREL’s free PVWatts calculator, enter an address you know, set system size to 10 kW, and accept the default tilt. Write down the yearly kWh it predicts and the kWh per kW. Then change the tilt or add some shading loss and see how the number moves.',
+      how: 'Open PVWatts, the free solar calculator from the U.S. Department of Energy’s national lab, enter an address you know, set system size to 10 kW, and accept the default tilt. Write down the yearly kWh it predicts and the kWh per kW. Then change the tilt or add some shading loss and see how the number moves.',
       link: 'https://pvwatts.nrel.gov/',
     },
   },
@@ -765,10 +767,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You can trim only one load. A 10 hp fan runs 3,000 hours a year. A set of lights costs the same per hour but runs 500 hours. Where do you look first?',
-          replies: ['The lights, since they are easy', 'Both are equal, so it does not matter', 'The fan, since its hours and power are far larger', 'Neither; budgets do not change anything'],
+          ask: 'You can trim only one load. A 10 hp fan (8 kW) runs 3,000 hours a year. A set of lights (1 kW) runs 500. Where do you look first?',
+          replies: ['The lights, since they are easy', 'Both are equal, so it does not matter', 'The fan, since its power and its hours are far larger', 'Neither; budgets do not change anything'],
           right: 2,
-          why: 'A budget points to the big numbers. The fan’s kWh dwarfs the lights’, so a more efficient motor or a speed control saves far more. Check the biggest loads first.',
+          why: 'A budget points to the big numbers. The fan uses about 24,000 kWh a year and the lights 500, so a better motor or a speed control saves far more. Start with the biggest loads.',
         },
       },
       {
@@ -822,16 +824,16 @@ export const EXAM = [
     why: '3,000 ÷ 1,500 = 2 sq ft. Dividing the other way gives 0.5, and adding the numbers gives nonsense.',
   },
   {
-    ask: 'You are laying out a farm shop and hay shed. Which choice is best?',
-    replies: ['Hay and fuel inside the shop', 'Hay shed beside the fuel tank', 'Hay stored in the animal barn', 'Hay shed apart from the shop, fuel and animals'],
+    ask: 'The power is out in January and you want to run a portable generator for the barn. What is the safe way?',
+    replies: ['In the barn doorway with the door cracked open', 'Plugged into a dryer outlet with a homemade cord', 'In the shop with the exhaust fan running', 'Outdoors, away from openings, through a transfer switch'],
     right: 3,
-    why: 'Hay can heat up and ignite and a fire spreads fast. Keeping it apart from the shop, fuel and livestock keeps one fire from taking everything.',
+    why: 'Engines make carbon monoxide, so run it outdoors well away from openings. A transfer switch keeps power from back-feeding onto the utility lines and hurting a lineworker.',
   },
   {
-    ask: 'A 40 ft by 30 ft shop has a 10 ft ceiling. You want 4 air changes an hour. What airflow in cfm?',
-    replies: ['300 cfm', '800 cfm', '12,000 cfm', '200 cfm'],
+    ask: 'A 2 kW heater runs 6 hours a day for 30 days. Electricity costs $0.15 per kWh. About what is the monthly cost?',
+    replies: ['$1.80', '$54', '$9', '$540'],
     right: 1,
-    why: 'Volume = 40 × 30 × 10 = 12,000 cu ft. 12,000 × 4 ÷ 60 = 800 cfm.',
+    why: 'kWh = 2 kW × 6 h × 30 days = 360 kWh. 360 × $0.15 = $54. Leaving out the hours or the days gives the too-small $9 or $1.80.',
   },
   {
     ask: 'A barn exhausts 800 cfm. It is 20°F outside and 60°F inside. How much heat does warming that air take?',
@@ -843,7 +845,7 @@ export const EXAM = [
     ask: 'You must store corn through the summer. Which moisture content is the right target?',
     replies: ['16 to 17 percent', '18 to 20 percent', '13 to 14 percent', '22 to 25 percent'],
     right: 2,
-    why: 'Corn that will be held through warm months needs about 13 to 14 percent. Wetter corn can be held only until spring, and over 18 percent must be dried first.',
+    why: 'Corn held through warm months needs about 13 to 14 percent. Corn at about 15 percent keeps only until spring, and wetter corn must be dried before it is binned.',
   },
   {
     ask: 'A grain bin top is crusted and the grain beneath will not flow. What should you do?',

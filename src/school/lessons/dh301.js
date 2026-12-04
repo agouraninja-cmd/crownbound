@@ -153,7 +153,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Explain what you are about to do',
-              see: 'Marcus nods. "Thanks for telling me. Will it hurt?" You say: no pain, a plastic bite tab, a second or so per image, and you step away for each one.',
+              see: 'Marcus nods. "Thanks for telling me. Will it hurt?" You say: no pain, a plastic bite tab, a fraction of a second per image, and you step away for each one.',
             },
             {
               do: 'Remove glasses and his retainer',
@@ -317,7 +317,7 @@ export const LESSONS = [
           why: 'Foreshortening comes from too much vertical angulation. Elongation, with stretched teeth, comes from too little. A backwards film gives a herringbone pattern, and movement gives blur.',
         },
       },
-      { say: 'Comfort matters too. For a strong gag reflex, relax the patient, have him breathe through his nose, take back images last, and work calmly.' },
+      { say: 'Comfort matters too. For a strong gag reflex, relax the patient, have them breathe through the nose, take back images last, and work calmly.' },
       { say: 'Infection control: gloves, a barrier sleeve on the sensor, a holder from a sealed pouch, and clean hands after. The sensor never goes in bare.' },
       {
         lab: {
@@ -327,7 +327,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Choose the sensor size',
-              see: 'Three sizes lie on the table. For an adult\'s back teeth you pick the standard size 2. A child would get a smaller size 0 or 1.',
+              see: 'Three sizes lie on the table. For an adult\'s back teeth you pick the standard size 2. A small child would get a size 0.',
             },
             {
               do: 'Set the sensor in the holder',
@@ -521,7 +521,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Staging uses probing and other findings too. And remember: X-rays show bone already lost. They cannot show inflamed gums or very early loss.' },
+      { say: 'Staging uses probing and other findings too, and 1 to 2 mm of that distance is normal. X-rays show bone already lost, not inflamed gums or early loss.' },
       {
         solve: {
           title: 'Bone loss as a percent',
@@ -545,8 +545,8 @@ export const LESSONS = [
           title: 'Things that fool you',
           lines: [
             'Cervical burnout: dark band at the necks of teeth, no decay',
-            'Mental foramen: dark round spot near lower premolar roots',
-            'Sinus floor: dark space above upper molar roots',
+            'Mental foramen: dark spot by lower premolar roots (periapical)',
+            'Sinus floor: dark space above upper molar roots (periapical)',
             'Overlap: a closed contact can hide or fake decay',
             'Dark band with sharp, smooth edges and no symptoms: look twice',
           ],
@@ -640,7 +640,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Tell the main filling materials apart and how each is placed',
-      'Choose a safe polish and fluoride around composite and porcelain',
+      'Choose a safe fluoride around composite and porcelain',
       'Take an alginate impression and pour a model correctly',
     ],
     steps: [

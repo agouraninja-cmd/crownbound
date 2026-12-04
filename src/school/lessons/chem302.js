@@ -237,7 +237,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Back to the Retort Room. Today is titration, the oldest precise method in chemistry, and still the one many labs run by habit.",
+        say: "Back to the Retort Room. Today is titration, one of the oldest precise methods in chemistry, and still run in labs every day.",
         board: {
           title: 'CHEM 302 · Lesson 2: Titration',
           lines: [
@@ -329,7 +329,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You titrate vinegar (acetic acid) with NaOH. The equivalence point is at a pH a little above 8. Which indicator suits?',
+          ask: 'You titrate vinegar (acetic acid) with NaOH. The equivalence point is at a pH near 8.8. Which indicator suits?',
           replies: ['Methyl orange, 3.1–4.4', 'Bromothymol blue, 6.0–7.6', 'Phenolphthalein, 8.2–10', 'Any of them: the jump is steep'],
           right: 2,
           why: 'The indicator should change inside the steep jump, near the equivalence pH. Methyl orange would change early and bromothymol blue near pH 7, both too soon for a weak acid.',
@@ -358,7 +358,7 @@ export const LESSONS = [
             },
             {
               do: 'Slow to a drop at a time',
-              see: 'At 16.50 mL the pink lingers. One drop later, at 16.60 mL, a faint pink holds for 30 seconds. That is the endpoint. Stop.',
+              see: 'At 16.55 mL the pink lingers for a moment. One drop later, at 16.60 mL, a faint pink holds for 30 seconds. That is the endpoint. Stop.',
             },
             {
               do: 'Read the burette',
@@ -463,7 +463,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Come to the spectrometer wall in a moment. First, a question: how do you measure how much of a dye is in a cup, without tasting it?",
+        say: "Come to the spectrometer in a moment. First, a question: how do you measure how much of a dye is in a cup, without tasting it?",
         board: {
           title: 'CHEM 302 · Lesson 3: Spectroscopy',
           lines: [
@@ -750,7 +750,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what made the green spot into bands, and what do the Rf values tell you?',
-          after: 'Same method a forensic or food lab uses, on a bigger scale. Rf is how you tell the bands apart on a plate.',
+          after: 'Forensic and food labs use this same method. Rf is how you tell the bands apart on a plate.',
         },
       },
       {
@@ -800,9 +800,6 @@ export const LESSONS = [
       },
       {
         say: 'Now the amount. Peak area follows a calibration line, the same as the dye did. Run standards, then the sample, and compare.',
-      },
-      {
-        say: 'Injections vary a little. So analysts add an internal standard, a known amount of a different compound, to every vial and use the ratio of areas.',
         board: {
           title: 'Quantitation',
           lines: [
@@ -815,6 +812,9 @@ export const LESSONS = [
         },
       },
       {
+        say: 'Injections vary a little. So analysts add an internal standard, a known amount of a different compound, to every vial and use the ratio of areas.',
+      },
+      {
         check: {
           ask: 'Why add the same internal standard to every vial before injection?',
           replies: ['It makes the peaks taller', 'It cancels small differences in how much was injected', 'It shortens the run'],
@@ -825,7 +825,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Caffeine in a drink',
-          prompt: 'A 50.0 mg/L caffeine standard gives a peak area of 2,000. You dilute a drink 1 to 2 (5.00 mL made up to 10.00 mL) and its caffeine peak has area 1,500. How much caffeine is in the undiluted drink?',
+          prompt: 'A 50.0 mg/L caffeine standard gives a peak area of 2,000. You dilute a drink by half (5.00 mL made up to 10.00 mL) and its caffeine peak has area 1,500. How much caffeine is in the undiluted drink?',
           answer: 75,
           tolerance: 0.5,
           unit: 'mg/L',

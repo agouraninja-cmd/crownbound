@@ -96,7 +96,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "That's why a milk jug (HDPE) is stiff and a grocery bag (LDPE) is soft and stretchy. Straight chains stack like logs. Branched chains tangle." },
+      { say: "That's why a milk jug (HDPE) is stiff and a sandwich bag (LDPE) is soft and stretchy. Straight chains stack like logs. Branched chains tangle." },
       {
         lab: {
           title: 'Pulling chains: bag, rubber band, cold',
@@ -128,10 +128,10 @@ export const LESSONS = [
               replies: [
                 'Its chains lost their crosslinks in the cold',
                 'It melted and then froze brittle',
-                'It went below its glass transition, so its chains could not move',
+                'It got so cold that its chains froze in place and could not move',
               ],
               right: 2,
-              why: 'Rubber is far above its glass transition at room temperature, so its chains move freely. At −196 °C it is far below it. Chains freeze in place and the band is glassy.',
+              why: 'At room temperature the rubber’s chains move freely. At −196 °C they freeze in place, so the band is hard and glassy. The temperature where that change happens has a name. You meet it next.',
             },
           ],
           record: 'In your own words: what was different about the chains in the rubber band and in the bag strip?',
@@ -151,7 +151,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Tg isn't melting. Melting is crystals breaking up, at Tm. A fully crystalline sample has Tm. An amorphous plastic like polystyrene has only a Tg." },
+      { say: "Tg isn't melting. Melting is crystals breaking up, at Tm. Polyethylene has crystals, so it has a Tm. Amorphous polystyrene has only a Tg." },
       {
         solve: {
           title: 'How many units in a PVC chain?',
@@ -503,7 +503,7 @@ export const LESSONS = [
                 'The head cracks in half cleanly',
               ],
               right: 1,
-              why: 'The head is locked in compression, and the core is under tension. The break in the tail releases that stored energy, and the crack runs through the whole drop at about a mile per second.',
+              why: 'The skin of the head is locked in compression, and the core is under tension. The break in the tail releases that stored energy, and the crack runs through the whole drop at about a mile per second.',
             },
             {
               do: 'Score a glass slide and bend it',
@@ -515,7 +515,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'A crack cannot grow in a surface that is being squeezed. So glassmakers put the skin in compression on purpose.',
+        say: 'A crack has trouble opening in a surface that is being squeezed. So glassmakers put the skin in compression on purpose.',
         board: {
           title: 'Making glass tougher',
           lines: [
@@ -528,6 +528,7 @@ export const LESSONS = [
         },
       },
       { say: 'A tempered side window shatters into small blunt pieces. That is safer than daggers, and it is also why you never drill or cut one.' },
+      { say: 'Chemical strengthening gets the same squeeze with ions: bigger potassium ions crowd into the surface in place of sodium. Phone glass is made this way.' },
       {
         solve: {
           title: 'How much stress breaks cracked glass?',
@@ -540,7 +541,7 @@ export const LESSONS = [
             '√(3.1416×10⁻⁵) = 0.005605. Now divide 0.75 by that.',
           ],
           solution: 'π a = 3.1416 × 1.0×10⁻⁵ = 3.1416×10⁻⁵. √ = 5.605×10⁻³. σ_f = 0.75 ÷ 5.605×10⁻³ = 133.8 ≈ 134 MPa. With a 1 mm flaw the same glass fails near 13 MPa.',
-          after: 'Real window glass often fails far below its ideal strength for just this reason: bigger flaws.',
+          after: 'Real window glass often fails at a lower stress than this, because its flaws are bigger than 10 µm.',
         },
       },
       {
@@ -799,7 +800,7 @@ export const EXAM = [
     why: 'DP = chain molar mass ÷ repeat-unit mass = 84,150 ÷ 28.05 = 3,000 units.',
   },
   {
-    ask: 'Why is a milk jug (HDPE) stiffer than a grocery bag (LDPE), though both are polyethylene?',
+    ask: 'Why is a milk jug (HDPE) stiffer than a sandwich bag (LDPE), though both are polyethylene?',
     replies: [
       'HDPE has more branches, which lock together',
       'HDPE contains crosslinks and LDPE does not',
@@ -810,7 +811,7 @@ export const EXAM = [
     why: 'Linear chains stack tidily and crystallize to a higher fraction, giving a denser, stiffer, higher-melting plastic. Branches get in the way.',
   },
   {
-    ask: 'A rubber hose is stiff and glassy on a day far below its glass transition temperature. What happens as it warms past Tg?',
+    ask: 'A rubber hose has been cooled far below its glass transition temperature, and it is stiff and glassy. What happens as it warms past Tg?',
     replies: [
       'It melts into a liquid',
       'It becomes harder still',

@@ -47,7 +47,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why one bundle? Farm states don’t have enough votes alone. Nutrition programs bring in members from cities. Each side votes for the other’s part.' },
-      { say: 'The most recent full farm bill is the 2018 law. Congress has extended and changed parts of it since. Check congress.gov for where it stands today.' },
+      { say: 'The last full farm bill I know of is the 2018 law. Congress has extended and changed parts of it since. Check congress.gov for where it stands.' },
       {
         say: 'A farm bill is organized into titles. In the 2018 law there were twelve. These are the ones you’ll meet most.',
         board: {
@@ -62,7 +62,7 @@ export const LESSONS = [
         },
       },
       { say: 'Most farm bill money is mandatory spending. The formulas are written in the law, so payments flow without a new vote each year.' },
-      { say: 'Some other items need discretionary spending: money Congress must appropriate every year, such as a lot of research grants and USDA staff.' },
+      { say: 'Some other items need discretionary spending: money Congress must appropriate every year, such as many research grants and USDA staff.' },
       {
         check: {
           ask: 'A program’s payment rules are written into the farm bill, and anyone who qualifies is paid. What kind of spending is it?',
@@ -84,6 +84,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Why so big? SNAP pays anyone who qualifies, and it helps tens of millions of people a month. Farm programs reach far fewer people.' },
       {
         lab: {
           title: 'Filing programs under their titles',
@@ -220,13 +221,13 @@ export const LESSONS = [
       },
       { say: 'Two kinds of plan. Yield protection pays for lost bushels at the spring price. Revenue protection also guards against a price drop.' },
       {
-        say: 'The projected price comes from February’s futures market, the harvest price from October’s. Revenue protection uses the higher of the two.',
+        say: 'For corn and soybeans, the projected price comes from February’s futures market, the harvest price from October’s. Revenue protection uses the higher.',
         board: {
           title: 'Revenue protection (RP), per acre',
           lines: [
             'Guarantee = APH × coverage × HIGHER of projected, harvest',
             'Revenue to count = actual yield × harvest price',
-            'Payment = guarantee − revenue to count (if positive)',
+            'Payment (indemnity) = guarantee − revenue to count, if positive',
             'Yield protection: (guaranteed bu − actual bu) × projected',
           ],
         },
@@ -284,6 +285,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'ARC-CO uses county revenue: county yield times national price, against a benchmark from recent years. If revenue falls below it, ARC pays.' },
       {
         say: 'PLC’s formula: reference price minus the market year average price, times the PLC yield, times 85 percent of base acres.',
         board: {
@@ -292,6 +294,7 @@ export const LESSONS = [
             'Rate = reference price − higher of (average price, loan rate)',
             'Payment = rate × PLC yield × 85% of base acres',
             'Example: reference $4.00, average price $3.60 → rate $0.40',
+            'Law may raise the “effective” reference price; check each year',
           ],
         },
       },
@@ -470,7 +473,7 @@ export const LESSONS = [
         },
       },
       { say: 'If a subsidy goes with the land, part of it gets bid into land prices and rents. The benefit leaks to landowners, not just farmers.' },
-      { say: 'Trade rules limit this. In the World Trade Organization, countries agreed to cap the most price-distorting support, which pushes surplus abroad.' },
+      { say: 'Trade rules limit this. In the World Trade Organization, countries agreed to cap trade-distorting support, which can flood world markets with surplus.' },
       { say: 'Every program has winners and losers. Sugar is an example: U.S. policy keeps its price above the world price. Growers gain, buyers pay more.' },
       {
         check: {
@@ -515,7 +518,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In two or three sentences, explain who might gain and who might lose when a country puts a tariff on U.S. soybeans.',
-          look: ['buyers', 'farmers', 'price', 'supply', 'retaliation'],
+          look: ['buyers', 'farmers', 'price', 'supply', 'aid'],
           model: 'Soybean farmers lose a buyer, so supply at home grows and prices fall. Foreign buyers pay more or switch suppliers. Home processors may get cheaper beans. Governments sometimes pay farmers aid to offset the loss.',
         },
       },
@@ -574,14 +577,14 @@ export const LESSONS = [
             'Benefit = maximum allotment − 30% of net monthly income',
             'The maximum depends on household size, set each year',
             'Eligibility rules and amounts change: check your state',
-            'Example: max $700, net income $600 → 700 − 180 = $520',
+            'Practice: max $700, net income $600 → 700 − 180 = $520',
           ],
         },
       },
       { say: 'Other food programs sit elsewhere. School meals and WIC have their own laws. TEFAP, which gives commodity foods to food banks, is in the farm bill.' },
       {
         check: {
-          ask: 'A household of three has a maximum SNAP allotment of $600 and net income of $500 a month. Using the simple formula, the benefit is…',
+          ask: 'For practice: a household of three has a maximum SNAP allotment of $600 and net income of $500 a month. Using the simple formula, the benefit is…',
           replies: ['$450', '$150', '$600', '$100'],
           right: 0,
           why: '30% of $500 is $150. $600 − $150 = $450. A household with no income would get the full maximum.',
@@ -804,7 +807,7 @@ export const EXAM = [
     why: 'When payments follow the land, they get bid into land values, so landowners may gain more than farmers. The others are arguments in favor.',
   },
   {
-    ask: 'A household’s maximum SNAP allotment is $500 and its net monthly income is $400. With the simple formula, the benefit is…',
+    ask: 'In a practice case, a household’s maximum SNAP allotment is $500 and its net monthly income is $400. With the simple formula, the benefit is…',
     replies: [
       '$380',
       '$100',

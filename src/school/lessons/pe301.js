@@ -48,7 +48,7 @@ export const LESSONS = [
             'FAPE: free appropriate public education',
             '   at no cost to the family, shaped to the child',
             'LRE: least restrictive environment',
-            '   with non-disabled peers as much as possible',
+            '   with non-disabled peers as much as is appropriate',
           ],
         },
       },
@@ -86,8 +86,8 @@ export const LESSONS = [
           title: 'A measurable PE goal',
           lines: [
             'WEAK: “Maya will get better at throwing.”',
-            'STRONG: “By May, Maya will throw a beanbag',
-            '   overhand into a 3-foot hoop from 10 feet,',
+            'STRONG: “By May, Maya will throw a beanbag with',
+            '   two hands into a 3-foot hoop from 10 feet,',
             '   4 of 5 tries, in two checks in a row.”',
           ],
         },
@@ -145,7 +145,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the PE goal',
-              see: 'By May, Maya will throw a beanbag overhand into a 3-foot hoop from 10 feet, 4 of 5 tries, in two checks in a row.',
+              see: 'By May, Maya will throw a beanbag with two hands into a 3-foot hoop from 10 feet, 4 of 5 tries, in two checks in a row.',
             },
             {
               do: 'Plan to track the goal',
@@ -299,7 +299,7 @@ export const LESSONS = [
         say: 'People can change too. A peer partner can help, but train the partner. Helping does not mean doing it for her. Give each student a role she can own.',
       },
       {
-        say: 'There are two kinds of change, and the law treats them differently.',
+        say: 'There are two kinds of change, and schools treat them differently.',
         board: {
           title: 'Accommodation or modification',
           lines: [
@@ -466,7 +466,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Autism is a spectrum: differences in communication, repeated behaviors and sensory experience. Some say “autistic person.” Ask the family.',
+        say: 'Autism is a spectrum: differences in communication, repeated behaviors and sensory experience. Some prefer “autistic,” some “has autism.” Ask them.',
       },
       {
         say: 'A gym is a hard place for many autistic students: loud, echoing, unpredictable. Your tools are predictability, preview, and a calmer way to signal.',
@@ -663,7 +663,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Describe goalball, boccia, sitting volleyball and wheelchair basketball',
-      'Choose a way of including students: open, modified, parallel or separate',
+      'Choose a way of including students: open, modified, parallel, separate or reverse',
       'Use respectful words and plan an adapted sport day where everyone plays',
     ],
     steps: [
@@ -824,7 +824,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Words matter. Say “a student who uses a wheelchair,” not “wheelchair-bound.” Say athlete, not “inspiring.” When unsure, ask the person.',
+        say: 'Words matter. Say “a student who uses a wheelchair,” not “wheelchair-bound.” Say “athlete,” not “inspiring” for just playing. When unsure, ask.',
       },
       {
         note: {
@@ -937,12 +937,12 @@ export const EXAM = [
   {
     ask: 'The unit goal is “dribble the length of the gym.” A student’s IEP team decides he will dribble half the length. What is this?',
     replies: [
-      'An accommodation',
-      'A modification decided by the IEP team',
       'A mistake',
+      'An accommodation',
       'Cheating',
+      'A modification decided by the IEP team',
     ],
-    right: 1,
+    right: 3,
     why: 'The expectation itself has changed, which is a modification. Only the IEP team makes that decision, not the teacher alone.',
   },
   {

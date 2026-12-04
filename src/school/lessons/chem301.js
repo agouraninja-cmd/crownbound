@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'On my family’s farm I learned that a coffee bean is mostly protein and sugar, and that roasting changes both. Chemistry in a cup. Start with the unit.' },
+      { say: 'On my family’s farm I learned that a coffee bean holds proteins, sugars and oils, and roasting changes them all. Chemistry in a cup. Start small.' },
       {
         say: 'An amino acid has a central carbon, the alpha carbon. Around it: an amino group, a carboxyl group, a hydrogen and a side chain called R.',
         board: {
@@ -92,7 +92,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why does a chain fold? Mostly to hide its oily side chains from water. They bury in a core; charged ones face out. That is the hydrophobic effect.' },
-      { say: 'Around 1960 Christian Anfinsen unfolded ribonuclease with urea, then removed the urea. It refolded and worked again: the sequence told it how.' },
+      { say: 'Around 1960 Christian Anfinsen unfolded ribonuclease with urea and a reducing agent, then removed both. It refolded and worked again.' },
       { say: 'One small change in the sequence can ruin a shape. In sickle cell disease one glutamate in hemoglobin’s beta chain is replaced by valine, an oily one.' },
       {
         solve: {
@@ -157,7 +157,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why did Anfinsen’s experiment show that the amino acid sequence contains the instructions for folding?',
           look: ['unfolded', 'refolded', 'sequence', 'urea', 'active'],
-          model: 'He unfolded ribonuclease with urea and then removed the urea. With no cell or helper present, the chain refolded and the enzyme worked again. So the sequence alone holds what the fold needs.',
+          model: 'He unfolded ribonuclease with urea and a reducing agent, then removed both. With no cell or helper present, the chain refolded and the enzyme worked again. So the sequence holds what the fold needs.',
         },
       },
       { pause: PAUSE },
@@ -418,7 +418,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The carbon of the glucose you ate leaves in your breath. Those carbon atoms were sugar a few minutes before.' },
+      { say: 'The carbon of the glucose you ate leaves as the CO₂ you breathe out. Breathing is how you get rid of burned food.' },
       {
         say: 'The carriers pay out at the electron transport chain. NADH hands electrons down proteins in the inner mitochondrial membrane. Oxygen waits at the end.',
         board: {
@@ -432,7 +432,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The gradient is the key idea. Peter Mitchell proposed it in 1961 and won a Nobel Prize. Electron energy is stored as a proton gradient.' },
+      { say: 'The gradient is the key idea. Peter Mitchell proposed it in 1961 and later won a Nobel Prize. Electron energy is stored as a proton gradient.' },
       {
         check: {
           ask: 'Cyanide blocks the last protein of the electron transport chain, where electrons reach oxygen. What happens in the cell?',
@@ -510,7 +510,7 @@ export const LESSONS = [
       'Glycolysis turns one glucose into 2 pyruvate, a net 2 ATP and 2 NADH, with no oxygen needed.',
       'The citric acid cycle finishes the carbon as CO₂ and fills carriers with electrons: NADH and FADH₂.',
       'The electron transport chain pumps protons; ATP synthase uses the gradient to make about 2.5 ATP per NADH and 1.5 per FADH₂.',
-      'About 30–32 ATP per glucose with oxygen; fermentation recycles NAD⁺ for only 2.',
+      'About 30–32 ATP per glucose with oxygen; fermentation only recycles NAD⁺ and nets just 2 ATP.',
     ],
     words: [
       { term: 'glycolysis', means: 'the ten-step pathway in the cytoplasm that splits glucose into two pyruvates' },
@@ -522,7 +522,7 @@ export const LESSONS = [
       { term: 'fermentation', means: 'making ethanol or lactate from pyruvate to regenerate NAD⁺ without oxygen' },
     ],
     homework: {
-      deed: 'Bake with yeast and work out where the bubbles came from',
+      deed: 'Watch yeast ferment sugar and explain the bubbles',
       how: 'Mix a half teaspoon of dry yeast and a teaspoon of sugar in half a cup of warm (not hot) water. Cover and wait 15 minutes, then note the foam. Repeat with no sugar. Write four sentences naming the pathway, the gas made and why the sugarless cup stayed flat.',
     },
   },
@@ -570,7 +570,7 @@ export const LESSONS = [
           lines: [
             'A pairs with T (two hydrogen bonds)',
             'G pairs with C (three hydrogen bonds)',
-            'Chargaff: A = T and G = C in every genome',
+            'Chargaff: A = T and G = C in double-stranded DNA',
             '5′ ATGC 3′ pairs with 3′ TACG 5′',
           ],
         },
@@ -614,14 +614,14 @@ export const LESSONS = [
       {
         solve: {
           title: 'Transcribe a template strand',
-          prompt: 'The template strand reads 3′-TACGGATTC-5′. What mRNA does RNA polymerase build, written 5′ to 3′ in capital letters with no spaces?',
-          answer: 'AUGCCUAAG',
+          prompt: 'The template strand reads 3′-TACGCAATC-5′. What mRNA does RNA polymerase build, written 5′ to 3′ in capital letters with no spaces?',
+          answer: 'AUGCGUUAG',
           hints: [
             'Pair each base: T with A, A with U, C with G, G with C. Remember, RNA has U, not T.',
             'The template’s 3′ end pairs with the mRNA’s 5′ end, so pairing left to right gives the mRNA 5′ to 3′: T→A, A→U, C→G … AUG so far.',
           ],
-          solution: 'Template 3′-T A C G G A T T C-5′ pairs to A U G C C U A A G, written 5′ to 3′. The mRNA is 5′-AUGCCUAAG-3′: three codons, AUG, CCU, AAG.',
-          after: 'AUG is the start codon and also methionine. Next the ribosome reads three letters at a time.',
+          solution: 'Template 3′-T A C G C A A T C-5′ pairs to A U G C G U U A G, written 5′ to 3′. The mRNA is 5′-AUGCGUUAG-3′: three codons, AUG, CGU, UAG.',
+          after: 'AUG starts, CGU is arginine, and UAG says stop. Next the ribosome reads three letters at a time.',
         },
       },
       { say: 'Not all of the mRNA is read the moment it is made. In cells with a nucleus the RNA is first trimmed and capped, and then it goes out to the ribosomes.' },
@@ -682,7 +682,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'How much DNA is in the tube?',
-          prompt: 'A 1:10 dilution of a DNA stock reads A260 = 0.40. For double-stranded DNA, an A260 of 1.0 equals 50 µg/mL. What is the concentration of the undiluted stock, in µg/mL?',
+          prompt: 'A 10-fold dilution of a DNA stock (1 part stock, 9 parts buffer) reads A260 = 0.40. For double-stranded DNA, an A260 of 1.0 equals 50 µg/mL. What is the concentration of the undiluted stock, in µg/mL?',
           answer: 200,
           tolerance: 1,
           unit: 'µg/mL',
@@ -690,7 +690,7 @@ export const LESSONS = [
             'First the diluted sample: 0.40 × 50 µg/mL.',
             'That is 20 µg/mL in the dilution. The stock is 10 times stronger.',
           ],
-          solution: 'Diluted sample: 0.40 × 50 µg/mL = 20 µg/mL. It was diluted 1:10, so the stock is 10 × 20 = 200 µg/mL.',
+          solution: 'Diluted sample: 0.40 × 50 µg/mL = 20 µg/mL. It was diluted 10-fold, so the stock is 10 × 20 = 200 µg/mL.',
           after: 'Two hundred micrograms a milliliter is a fine yield for a quick extraction.',
         },
       },
@@ -722,7 +722,7 @@ export const LESSONS = [
     homework: {
       deed: 'Transcribe and translate a short gene on paper',
       how: 'Invent a template strand of 15 bases, such as 3′-TACCCGTTTAATACT-5′. Write the mRNA it makes (5′ to 3′). Then split it into codons and, using a codon table from a biochemistry book or a free online one, write the amino acid for each, stopping at a stop codon. Then change one base and say whether the protein changed.',
-      link: 'https://www.ncbi.nlm.nih.gov/Class/MLACourse/Modules/MolBioReview/genetic_code.html',
+      link: 'https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi',
     },
   },
 ];
@@ -736,9 +736,9 @@ export const EXAM = [
   },
   {
     ask: 'A protein’s buried core is made of oily side chains. A mutation puts a charged side chain in one core position. What is the likely result?',
-    replies: ['No effect, since folding ignores side chains', 'The fold is strained, since a charge does not suit the oily core', 'The protein folds tighter', 'The peptide bonds break'],
-    right: 1,
-    why: 'The hydrophobic effect drives folding, so a charge in an oily core is out of place and can misfold the protein, as in sickle cell hemoglobin.',
+    replies: ['No effect, since folding ignores side chains', 'The protein folds tighter', 'The peptide bonds break', 'The fold is strained, since a charge does not suit the oily core'],
+    right: 3,
+    why: 'The hydrophobic effect drives folding, so a charge in an oily core is out of place and can strain or misfold the protein.',
   },
   {
     ask: 'On an SDS gel, a protein runs between the 50 and 37 kDa ladder bands, closer to 50. Which is the best estimate of its size?',
@@ -748,8 +748,8 @@ export const EXAM = [
   },
   {
     ask: 'An enzyme speeds a reaction a thousandfold. What is true of the reaction’s equilibrium?',
-    replies: ['It moves a thousandfold toward the products', 'It is unchanged', 'It moves toward the reactants', 'It disappears'],
-    right: 1,
+    replies: ['It moves a thousandfold toward the products', 'It moves toward the reactants', 'It is unchanged', 'It disappears'],
+    right: 2,
     why: 'A catalyst lowers the hill both ways, so it reaches equilibrium sooner without changing where it is.',
   },
   {
@@ -760,14 +760,14 @@ export const EXAM = [
   },
   {
     ask: 'A new drug resembles an enzyme’s substrate and binds its active site reversibly. What does it do to Km and Vmax?',
-    replies: ['Raises Km; Vmax unchanged', 'Lowers Vmax; Km unchanged', 'Lowers both', 'Raises both'],
-    right: 0,
+    replies: ['Lowers Vmax; Km unchanged', 'Lowers both', 'Raises both', 'Raises Km; Vmax unchanged'],
+    right: 3,
     why: 'It is a competitive inhibitor. Extra substrate can still outcompete it, so Vmax is the same, but half speed takes more substrate, so Km rises.',
   },
   {
     ask: 'In which place does most of the ATP from one glucose get made?',
-    replies: ['Glycolysis in the cytoplasm', 'The citric acid cycle directly', 'ATP synthase driven by the proton gradient', 'The step that makes acetyl-CoA'],
-    right: 2,
+    replies: ['ATP synthase driven by the proton gradient', 'The citric acid cycle directly', 'Glycolysis in the cytoplasm', 'The step that makes acetyl-CoA'],
+    right: 0,
     why: 'Glycolysis and the cycle make only a few ATP directly. Most come from ATP synthase, driven by the proton gradient built by the electron transport chain.',
   },
   {

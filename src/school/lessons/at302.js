@@ -133,7 +133,7 @@ export const LESSONS = [
             },
             {
               do: 'Test balance: feet together, then one foot, then heel to toe',
-              see: 'She holds each stance for 20 seconds with her hands on her hips and eyes closed. You count her errors: she steps out of the heel-to-toe stance twice and sways in the other two.',
+              see: 'She tries each stance for 20 seconds with her hands on her hips and eyes closed. You count her errors: she steps out of the heel-to-toe stance twice and sways in the other two.',
             },
             {
               do: 'Check for red flags',
@@ -170,7 +170,7 @@ export const LESSONS = [
         },
       },
       { say: 'Step 6 is back to the game. Each step takes at least 24 hours, and symptoms must not return. If they do, drop back a step and try again.' },
-      { say: 'School comes first. The brain also has to read, focus and take tests. A student returns to class gradually, too, with breaks and fewer demands.' },
+      { say: 'School comes first. The brain also has to read and focus. A student eases back: light reading at home, then part days with breaks, then a full day.' },
       { say: 'Recovery varies. Many adults feel normal within a few weeks. Children and teens often take longer, up to a month, so patience is part of your care.' },
       {
         solve: {
@@ -365,7 +365,7 @@ export const LESSONS = [
         },
       },
       { say: 'Too high is a problem too. Very high sugar, especially with ketones, can make hard exercise unsafe. Follow the athlete\'s plan and call the doctor.' },
-      { say: 'Low sugar is the emergency to know cold, because it comes on fast. High sugar builds over hours. That is why the trainer carries glucose, not insulin.' },
+      { say: 'Low sugar comes on fast; high sugar builds over hours. You carry glucose, not insulin. Glucagon is only for the trained, as the athlete\'s plan says.' },
       {
         say: 'Infections run through teams. Start with the neck check: symptoms above the neck, like a stuffy nose, are often fine to train with.',
         board: {
@@ -603,7 +603,7 @@ export const LESSONS = [
       {
         explain: {
           ask: 'A coach says the star player has to play Friday and your exam says she should sit. What do you do, and what do you write?',
-          look: ['physician', 'document', 'athlete', 'health', 'chain'],
+          look: ['physician', 'document', 'athlete', 'health', 'supervisor'],
           model: 'I put the athlete\'s health first and follow the medical return rules, with the team physician making the final decision, not the coach. I tell the coach the status, notify my supervisor if there is pressure, and document the exam, my recommendation and who I told.',
         },
       },
@@ -669,13 +669,13 @@ export const LESSONS = [
         say: 'Your athletes are teenagers, so you also work with parents and explain things at their level. You may notice trouble others miss.',
       },
       {
-        say: 'College next: more staff and equipment, a team physician, often one sport each. The athletes are adults and consent for themselves.',
+        say: 'College next: more staff and equipment, a team physician, often one sport each. Most athletes are adults and consent for themselves.',
         board: {
           title: 'College and clinic',
           lines: [
             'College: team physician, rehab staff, one sport each',
             'Travel with the team; heavy schedule',
-            'Athletes 18 and over consent for themselves',
+            'Adult athletes consent for themselves',
             'Clinic: outpatient sports medicine, with PTs and doctors',
             'Clinic work is by appointment, with insurance billing',
           ],
@@ -911,21 +911,21 @@ export const EXAM = [
       'She says it hurt for two days',
       'Likely a mild sprain',
       'Plan: ice and recheck tomorrow',
-      'Swelling over the outer ankle; ankle motion limited by pain',
+      'Swelling over the outer ankle; she walked four steps with a limp',
     ],
     right: 3,
     why: 'Objective is what you observed or measured. What the athlete says is S, your impression is A, and the plan is P.',
   },
   {
-    ask: 'You wrote the wrong side in a note you signed yesterday. What is the right correction?',
+    ask: 'During practice you count 20 seconds from a lightning flash to its thunder. What is the right call?',
     replies: [
-      'Erase and rewrite it',
-      'Throw away the note and start over',
-      'Draw one line through it, write the right side, then initial and date',
-      'Leave it, since nobody will notice',
+      'Keep playing until the storm is closer',
+      'Move everyone to a safe shelter and wait 30 minutes after the last thunder',
+      'Move to shelter, then resume as soon as the thunder stops',
+      'Send only the players who are afraid indoors',
     ],
-    right: 2,
-    why: 'A single line leaves the original readable, and your initials and date show who changed it and when. Erasing or hiding looks like concealment.',
+    right: 1,
+    why: 'Thunder within 30 seconds of the flash means shelter. Play waits until 30 minutes after the last thunder, and any new thunder restarts the count.',
   },
   {
     ask: 'What are the four parts a person must show to prove negligence?',

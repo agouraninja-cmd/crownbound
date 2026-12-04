@@ -140,7 +140,7 @@ export const LESSONS = [
           after: 'That edge near 1,100 nm is the band gap, seen from outside. Every semiconductor has its own.',
         },
       },
-      { say: 'This is how real instruments work. Your phone’s camera sensor is silicon, so it sees visible light and near-infrared, such as a TV remote’s beam.' },
+      { say: 'Real instruments work this way. Silicon sensors see a remote’s 940 nm beam, but not 1,550 nm: that camera is made of indium gallium arsenide.' },
       {
         check: {
           ask: 'Germanium’s gap is 0.67 eV, smaller than silicon’s. At the same temperature, compared with silicon, germanium has...',
@@ -194,7 +194,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compute three cutoff wavelengths and watch a remote on your phone camera',
-      how: 'Using λ = 1,240 ÷ Eg, compute the cutoff wavelength for germanium (0.67 eV), silicon (1.12 eV) and gallium arsenide (1.42 eV). Write the three on paper, then say which are infrared. Then open your phone’s camera, point a TV remote at it and press a button. Many phones show a faint purple glow: silicon sensing the remote’s infrared, near 940 nm.',
+      how: 'Using λ = 1,240 ÷ Eg, compute the cutoff wavelength for germanium (0.67 eV), silicon (1.12 eV) and gallium arsenide (1.42 eV). Write the three on paper, then say which are infrared. Then open your phone’s camera, point a TV remote at it and press a button. Some phones, often on the front camera, show a faint purple glow: silicon sensing the remote’s infrared, near 940 nm.',
     },
   },
 
@@ -291,7 +291,7 @@ export const LESSONS = [
             'Nearly every donor gives an electron, so n ≈ 2 × 10¹⁶.',
             'Mass action: p = ni² ÷ n = 10²⁰ ÷ (2 × 10¹⁶). Do the division.',
           ],
-          solution: 'n ≈ ND = 2 × 10¹⁶ cm⁻³. p = ni² ÷ n = 10²⁰ ÷ 2 × 10¹⁶ = 5 × 10³ = 5,000 holes per cm³.',
+          solution: 'n ≈ ND = 2 × 10¹⁶ cm⁻³. p = ni² ÷ n = 10²⁰ ÷ (2 × 10¹⁶) = 5 × 10³ = 5,000 holes per cm³.',
           after: 'Five thousand holes against twenty quadrillion electrons. Electrons dominate completely.',
         },
       },
@@ -303,7 +303,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Touch both probes to wafer A',
-              see: 'One probe is held near 80 °C, the other stays at room temperature, joined by a sensitive voltmeter. It reads a few millivolts, with the hot probe positive.',
+              see: 'One probe is held near 80 °C, the other stays at room temperature, joined by a sensitive voltmeter. It reads tens of millivolts, with the hot probe positive.',
             },
             {
               do: 'Decide what the sign means',
@@ -556,9 +556,9 @@ export const LESSONS = [
           unit: 'A/cm²',
           hints: [
             'First find the gradient: change in density ÷ distance, in cm⁻⁴.',
-            'Gradient = 10¹⁶ ÷ 5 × 10⁻⁵ = 2 × 10²⁰. Now J = q × Dn × gradient with q = 1.602 × 10⁻¹⁹ C.',
+            'Gradient = 10¹⁶ ÷ (5 × 10⁻⁵) = 2 × 10²⁰. Now J = q × Dn × gradient with q = 1.602 × 10⁻¹⁹ C.',
           ],
-          solution: 'Gradient = (2 − 1) × 10¹⁶ ÷ 5 × 10⁻⁵ cm = 2 × 10²⁰ cm⁻⁴. J = q Dn gradient = 1.602 × 10⁻¹⁹ × 35 × 2 × 10²⁰ = 1,121 A/cm².',
+          solution: 'Gradient = (2 − 1) × 10¹⁶ ÷ (5 × 10⁻⁵ cm) = 2 × 10²⁰ cm⁻⁴. J = q Dn gradient = 1.602 × 10⁻¹⁹ × 35 × 2 × 10²⁰ = 1,121 A/cm².',
           after: 'More than a thousand amps per square centimeter, with no battery at all. Gradients are strong.',
         },
       },
@@ -616,7 +616,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Take a piece of p-type silicon, join a piece of n-type to it, and you have the most important structure in electronics.',
+        say: 'Dope one half of a silicon crystal p-type and the other half n-type, and you have the most important structure in electronics.',
         board: {
           title: 'SEMI 201 · Lesson 4: The P-N junction',
           lines: [

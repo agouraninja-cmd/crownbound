@@ -46,7 +46,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to ARAB 302. For six classes you have learned one Arabic, the one in books and on the news. Today you meet all the others.',
+        say: 'Welcome to ARAB 302. For seven classes you have learned one Arabic, the one in books and on the news. Today you meet all the others.',
         board: {
           title: 'ARAB 302 · One written, many spoken',
           lines: [
@@ -196,8 +196,8 @@ export const LESSONS = [
       { speak: { text: 'كَيْفَ حَالُك؟', say: 'kayfa ḥāluk · KAY-fa HAA-luk', means: 'How are you? (formal)' } },
       { speak: { text: 'بدّي قهوة', say: 'biddī ʾahwe · BID-dee ʾAH-we', means: 'I want coffee (Levantine)' } },
       { speak: { text: 'أبغى قهوة', say: 'abghā gahwa · ab-GHAA GAH-wa', means: 'I want coffee (Gulf)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “How are you?” in formal Arabic.', accept: [...arabic('كيف حالك'), ...roman('kayfa ḥāl{uk|ak|ik}', 'kayfa ḥāl{uka|aka|ika}')], hint: 'kayfa + your state (ḥāl) + you' } },
-      { translate: { ask: 'Write in Arabic or romanization: “I want coffee,” Egyptian, a man speaking.', accept: [...arabic('عايز قهوة', 'عاوز قهوة', 'عايز أهوة', 'عاوز أهوة'), ...roman('ʿāyiz {q|ʾ|g}ahwa', 'ʿāwiz {q|ʾ|g}ahwa')], hint: 'the Egyptian “want” for a man, then coffee' } },
+      { translate: { ask: 'Write in Arabic or romanization: “How are you?” in formal Arabic.', accept: [...arabic('كيف حالك', 'كيف حالكم', 'كيف الحال'), ...roman('kayfa ḥāl{uk|ak|ik}', 'kayfa ḥāl{uka|aka|ika}', 'kayfa ḥālukum', 'kayfa {a|}l-ḥāl')], hint: 'kayfa + your state (ḥāl) + you' } },
+      { translate: { ask: 'Write in Arabic or romanization: “I want coffee,” Egyptian, a man speaking.', accept: [...arabic('عايز قهوة', 'عاوز قهوة', 'عايز أهوة', 'عاوز أهوة', 'أنا عايز قهوة', 'أنا عاوز قهوة', 'أنا عايز أهوة', 'أنا عاوز أهوة'), ...roman('{anā |}ʿāy{i|e}z {q|ʾ|g}ahwa', '{anā |}ʿāw{i|e}z {q|ʾ|g}ahwa')], hint: 'the Egyptian “want” for a man, then coffee' } },
       {
         listen: {
           text: 'بِدِّي قَهْوَة',
@@ -324,7 +324,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'إن شاء الله goes with what has not happened yet: “See you tomorrow, God willing.” It is modesty about the future. Tone tells you how firm it is.' },
+      { say: 'إن شاء الله goes with what has not happened yet: “See you tomorrow, God willing.” The future is in God’s hands. Tone tells you how firm the plan is.' },
       { say: 'ما شاء الله is different. It is for what is already here: a good result, a new baby, a lovely house. It is praise, and a wish that it stays safe.' },
       { phrase: { text: 'مَبْرُوك! اللَّه يُبَارِك فِيك', say: 'mabrūk! Allāh yubārik fīk · mab-ROOK! al-LAAH yu-BAA-rik FEEK', means: 'Congratulations! God bless you.' } },
       { phrase: { text: 'إِنْ شَاءَ اللَّه', say: 'in shāʾa llāh · in SHAA-ʾa l-LAAH', means: 'God willing' } },
@@ -481,7 +481,7 @@ export const LESSONS = [
           title: 'ARAB 302 · Names and titles',
           lines: [
             'يا + title:   يا أستاذ   yā ustādh',
-            'حضرتك   ḥaḍratak — “your honor,” a polite “you”',
+            'حضرتك   ḥaḍratak — “your presence,” a polite “you”',
             'أبو / أم + a son’s name:   أم خليل',
             'ابن / بنت:   son of / daughter of',
           ],
@@ -527,7 +527,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'حضرتك is most common in Egypt and the Levant. It is never rude to use it. If you are unsure whether to say أنت or حضرتك, say حضرتك.' },
+      { say: 'حضرتك is most common in Egypt and the Levant. It is a safe choice with someone older or new to you. With close friends it sounds stiff.' },
       { phrase: { text: 'حضرتك من فين؟', say: 'ḥaḍratak min fēn? · HAD-ra-tak min FEEN', means: 'Where are you from, sir? (Egyptian)' } },
       {
         say: 'Now a favorite custom: أبو and أم. Abū is “father of,” umm is “mother of.” A name like أم خليل means Khalil’s mother.',
@@ -543,7 +543,7 @@ export const LESSONS = [
         },
       },
       { say: 'In careful speech after يا, أبو becomes أبا: يا أبا خليل. In dialect people just say يا أبو خليل. Either way, it is warm.' },
-      { say: 'In many places, calling a mother by her name as a mother, like Umm Khalil, is warmer and more polite than using her first name.' },
+      { say: 'In many places, calling a mother “Umm Khalil” is warmer and more polite than using her first name.' },
       { phrase: { text: 'هَذِهِ أُمّ خَلِيل', say: 'hādhihi umm khalīl · HAA-dhi-hi UMM kha-LEEL', means: 'This is Umm Khalil' } },
       {
         say: 'Now full names. Ibn is “son of,” bint is “daughter of.” Some names are pure words, and many are the names of famous scholars.',
@@ -620,7 +620,7 @@ export const LESSONS = [
       { speak: { text: 'مَرْحَبًا يَا دُكْتُور أَحْمَد', say: 'marḥaban yā duktūr aḥmad · MAR-ha-ban yaa duk-TOOR AḤ-mad', means: 'Hello, Dr. Ahmad' } },
       { speak: { text: 'تَشَرَّفْنَا', say: 'tasharrafnā · ta-shar-RAF-naa', means: 'Pleased to meet you' } },
       { translate: { ask: 'Write in Arabic or romanization: “Hello, professor!”', accept: [...arabic('أهلا يا أستاذ', 'مرحبا يا أستاذ'), ...roman('{ahlan|marḥaban|marḥaba} yā ustā{dh|z}')], hint: 'a greeting, then yā and the teacher’s title' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Mother of Khalil”', accept: [...arabic('أم خليل'), ...roman('umm khalīl')], hint: 'umm + Khalil’s name' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Mother of Khalil”', accept: [...arabic('أم خليل'), ...roman('um{m|} khalīl')], hint: 'umm + Khalil’s name' } },
       {
         listen: {
           text: 'يَا دُكْتُورَة لَيْلَى',
@@ -700,7 +700,7 @@ export const LESSONS = [
             'Take the small cup (فنجان) in your right hand',
             'The host refills it until you signal “enough”',
             'To signal, tilt the cup gently from side to side',
-            'Dates (تمر) come with it; the coffee is bitter, with cardamom',
+            'Dates (تمر) come with it; the coffee is plain, with cardamom',
           ],
         },
       },
@@ -723,7 +723,7 @@ export const LESSONS = [
       },
       { say: 'والله means “by God,” and adds sincerity: والله شبعان, “honestly, I’m full.” Put a hand on your chest as you say it. It is thanks, not rejection.' },
       { say: 'A good guest also accepts something. Refusing everything can hurt. Take one small piece, then use شكرا، يكفي for the rest.' },
-      { phrase: { text: 'شُكْرًا، وَاللَّه شَبْعَان', say: 'shukran, wallāhi shabʿān · SHUK-ran, wal-LAA-hi shab-ʿAAN', means: 'Thanks, honestly, I’m full' } },
+      { phrase: { text: 'شُكْرًا، وَاللَّه شَبْعَان', say: 'shukran, wallāh shabʿān · SHUK-ran, wal-LAAH shab-ʿAAN', means: 'Thanks, honestly, I’m full' } },
       {
         check: {
           ask: 'Which hand takes the coffee cup?',
@@ -753,7 +753,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'تسلم إيدك، سفرة دايمة', say: 'tislam īdak, sufra dāyma · tis-LAM EE-dak, SUF-ra DAA-yi-ma', means: 'Bless your hands; may your table always be set' } },
+      { phrase: { text: 'تسلم إيدك، سفرة دايمة', say: 'tislam īdak, sufra dāyma · tis-LAM EE-dak, SUF-ra DAAY-ma', means: 'Bless your hands; may your table always be set' } },
       {
         say: 'Hosts have their words as well. Welcome a guest, and say goodbye in pairs, too.',
         board: {
@@ -813,10 +813,10 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'تَفَضَّل، اِشْرَب قَهْوَة', say: 'tafaḍḍal, ishrab qahwa · ta-FAD-dal, ISH-rab QAH-wa', means: 'Please, have some coffee' } },
-      { speak: { text: 'شُكْرًا، وَاللَّه شَبْعَان', say: 'shukran, wallāhi shabʿān · SHUK-ran, wal-LAA-hi shab-ʿAAN', means: 'Thanks, honestly, I’m full' } },
+      { speak: { text: 'شُكْرًا، وَاللَّه شَبْعَان', say: 'shukran, wallāh shabʿān · SHUK-ran, wal-LAAH shab-ʿAAN', means: 'Thanks, honestly, I’m full' } },
       { speak: { text: 'مَعَ السَّلَامَة', say: 'maʿa s-salāma · ma-ʿas-sa-LAA-ma', means: 'Goodbye (go with safety)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Thanks, that’s enough.”', accept: [...arabic('شكرا يكفي'), ...roman('shukran yakfī')], hint: 'shukran + yak… (it suffices)' } },
-      { translate: { ask: 'Write in Arabic or romanization: “Welcome! Make yourself at home.”', accept: [...arabic('أهلا وسهلا البيت بيتك'), ...roman('ahlan wa sahlan al-bayt baytak')], hint: 'ahlan … + “the house is yours”' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Thanks, that’s enough.”', accept: [...arabic('شكرا يكفي', 'شكرا كفاية', 'شكرا كفى'), ...roman('shukran yakfī', 'shukran kifāya', 'shukran kafā')], hint: 'shukran + yak… (it suffices)' } },
+      { translate: { ask: 'Write in Arabic or romanization: “Welcome! Make yourself at home.”', accept: [...arabic('أهلا وسهلا البيت بيتك', 'أهلا البيت بيتك'), ...roman('ahlan wa sahlan {a|}l-bayt baytak', 'ahlan {a|}l-bayt baytak')], hint: 'ahlan … + “the house is yours”' } },
       {
         listen: {
           text: 'تَسْلَم إِيدَك',

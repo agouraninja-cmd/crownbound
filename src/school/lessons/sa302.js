@@ -420,7 +420,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'The weights become shooting 0.6, defense 0.2, athleticism 0.2. Who comes out ahead, A (8, 6, 7) or B (6, 9, 8)?',
-          replies: ['A, 7.4 to 7.0', 'B, 7.3 to 7.2', 'A tie at 7.2', 'B, 7.4 to 7.0'],
+          replies: ['A, 7.4 to 7.0', 'B, 7.3 to 7.2', 'A tie, 7.2 each', 'B, 7.4 to 7.0'],
           right: 0,
           why: 'A: 0.6 × 8 + 0.2 × 6 + 0.2 × 7 = 4.8 + 1.2 + 1.4 = 7.4. B: 3.6 + 1.8 + 1.6 = 7.0. A small change in the weights flipped the answer.',
         },
@@ -794,8 +794,8 @@ export const EXAM = [
   },
   {
     ask: 'An athlete\'s resting heart rate baseline is 50 ± 2. This morning it is 56. Which is true?',
-    replies: ['It is normal, the variation is small', 'It is 3 SDs above her usual, worth a check-in', 'It is 6 SDs below her usual', 'Resting heart rate cannot be compared'],
-    right: 1,
+    replies: ['It is normal, the variation is small', 'Resting heart rate cannot be compared', 'It is 6 SDs below her usual', 'It is 3 SDs above her usual, worth a check-in'],
+    right: 3,
     why: 'z = (56 − 50) ÷ 2 = 3, three standard deviations above her own normal. That is a reason to ask how she feels, not a diagnosis.',
   },
   {

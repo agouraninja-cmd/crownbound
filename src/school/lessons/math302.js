@@ -324,7 +324,7 @@ export const LESSONS = [
           replies: [
             'The step is wrong, because you cannot add 1 to both sides',
             'The claim is true, so nothing is wrong',
-            'There is no base case: it is false for n = 1',
+            'The base case fails: the claim is false for n = 1',
           ],
           right: 2,
           why: 'The step is fine as an implication. But 1 = 2 is false, so the first domino never falls. Without a true base case, the step proves nothing.',
@@ -336,11 +336,11 @@ export const LESSONS = [
           replies: [
             'Let a = 2j and b = 2k',
             'Let a = 2k and b = 2k + 1',
-            'Assume a + b is odd',
+            'Let a = 2k and b = 2k, the same k for both',
             'Try a = 4 and b = 6',
           ],
           right: 0,
-          why: 'Use the definition with two separate whole numbers: a = 2j, b = 2k, so a + b = 2(j + k). Reply two makes b odd, and one example is not a proof.',
+          why: 'Use the definition with two separate whole numbers: a = 2j, b = 2k, so a + b = 2(j + k). Reply two makes b odd, reply three forces a = b, and one example is not a proof.',
         },
       },
       {
@@ -614,7 +614,7 @@ export const LESSONS = [
           ask: 'A graph has 6 vertices, each of degree 3. How many edges does it have?',
           replies: ['6', '9', '18', '12'],
           right: 1,
-          why: 'The degrees sum to 6 × 3 = 18. That is twice the number of edges, so there are 9 edges. A graph is possible: two triangles joined by three edges.',
+          why: 'The degrees sum to 6 × 3 = 18. That is twice the number of edges, so there are 9 edges. Such a graph exists: two triangles joined by three edges.',
         },
       },
       {
@@ -693,7 +693,7 @@ export const LESSONS = [
             'a ~ b when a − b is a multiple of 3',
             'Reflexive: a − a = 0, a multiple of 3',
             'Symmetric: if a − b = 3k then b − a = −3k',
-            'Transitive: 3j + 3k = 3(j + k)',
+            'Transitive: (a − b) + (b − c) = 3j + 3k = 3(j + k)',
             'It splits the integers into 3 classes, by remainder.',
           ],
         },
@@ -701,7 +701,7 @@ export const LESSONS = [
       { say: 'The same idea runs the real world. Delivery routes, power grids and the internet are graphs, and these exact algorithms run on them every second.' },
       {
         check: {
-          ask: '"Is a friend of" on a set of people usually fails which property?',
+          ask: 'Ignoring whether a person is their own friend, which property does "is a friend of" usually fail?',
           replies: [
             'Symmetric',
             'Transitive',

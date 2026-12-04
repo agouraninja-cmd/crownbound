@@ -64,11 +64,11 @@ export const LESSONS = [
         check: {
           ask: 'A student samples a pond only where the shore is a short walk from the parking lot. The pond is large and has a marshy far side. What is the problem?',
           replies: [
-            'Nothing, as long as the instruments are calibrated',
             'The sample is biased toward the easy shore, so it may not represent the pond',
+            'Nothing, as long as the instruments are calibrated',
             'The sample is too large',
           ],
-          right: 1,
+          right: 0,
           why: 'Calibration fixes instrument error, not where you chose to stand. Convenient spots are often unlike the rest of the pond, so the average could be off in a way more samples will not cure.',
         },
       },
@@ -91,10 +91,10 @@ export const LESSONS = [
           ask: 'A 40-acre farm is 30 acres of upland field and 10 acres of low, wet bottomland. You want to test soil nitrate and take 20 samples. Which plan is best?',
           replies: [
             '20 samples at random locations inside the bottomland only',
-            '15 random samples in the upland and 5 in the bottomland, kept apart in the analysis',
             'All 20 along the farm road, which is easy to walk',
+            '15 random samples in the upland and 5 in the bottomland, kept apart in the analysis',
           ],
-          right: 1,
+          right: 2,
           why: 'Upland and bottomland behave differently, so treat them as two strata. Matching samples to area (30:10 is 15:5) keeps it fair. One stratum or the road leaves the rest unknown.',
         },
       },
@@ -463,7 +463,7 @@ export const LESSONS = [
           title: 'Latitude and longitude',
           lines: [
             'Latitude: 0° equator, +90° north pole, −90° south pole',
-            'Longitude: 0° Greenwich, +east, −west (the U.S. is negative)',
+            'Longitude: 0° Greenwich, +east, −west (lower 48: negative)',
             'Degrees-minutes-seconds: 47° 36′ 22″ N',
             'Decimal degrees: 47.6061 (GIS prefers this)',
             '1° = 60′ and 1′ = 60″',

@@ -252,7 +252,7 @@ export const LESSONS = [
         },
       },
       { say: 'Not all ice is equal. Sea ice floats, already displacing its own weight in water. Ice on land is different: when it melts, new water reaches the sea.' },
-      { say: 'Greenland’s ice sheet holds enough water for about seven meters of sea level. Antarctica’s holds over fifty. Melting it all would take centuries.' },
+      { say: 'Greenland’s ice sheet holds enough water for about seven meters of sea level. Antarctica’s holds over fifty. Melting it all would take many centuries.' },
       {
         lab: {
           title: 'Sea ice vs land ice, in a tank',
@@ -272,7 +272,7 @@ export const LESSONS = [
             },
             {
               do: 'Wait for both to melt',
-              see: 'Tank A’s water level stays at the tape mark. In Tank B, the melted ice runs off the brick and the level climbs well above the tape.',
+              see: 'Tank A’s water level stays at the tape mark. In Tank B, the melted ice runs off the brick and the level climbs above the tape.',
             },
             {
               do: 'Connect it to the real world',
@@ -291,15 +291,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now carbon. Carbon moves among reservoirs: air, ocean, plants, soil, rock. Most of it sits in the ocean. The air holds the smallest, most active part.',
+        say: 'Now carbon. It moves among reservoirs: air, ocean, plants, soil, rock. Rock holds the most but moves slowly. In the fast cycle, the ocean holds most.',
         board: {
-          title: 'Carbon reservoirs (gigatons of carbon, approximate)',
+          title: 'Fast carbon reservoirs (gigatons of carbon, approximate)',
           lines: [
             'Ocean (dissolved): about 38,000',
             'Soils: about 1,500–2,400',
-            'Fossil fuel reserves: several thousand',
+            'Atmosphere: about 890 (now)',
             'Plants: about 450–650',
-            'Atmosphere: about 880 (now)',
+            'Fossil fuel reserves: roughly 1,000–2,000',
           ],
         },
       },
@@ -322,7 +322,7 @@ export const LESSONS = [
         board: {
           title: 'Where the carbon we emit goes',
           lines: [
-            'Emissions: about 10 GtC per year (fuel + land clearing)',
+            'Emissions: about 10 GtC a year (mostly fuel, some land)',
             'About 45% stays in the air (the airborne fraction)',
             'The rest goes into the ocean and into land plants and soils',
             'Conversion: 1 ppm of CO₂ ≈ 2.13 GtC',
@@ -379,7 +379,7 @@ export const LESSONS = [
     recap: [
       'Oceans store most of the extra heat. Sea level rises from thermal expansion and from melting ice on land, not from floating sea ice.',
       'Carbon moves among air, ocean, plants, soil and rock. Fossil fuels move ancient carbon into the air in decades.',
-      'About half of emitted CO₂ stays in the air. 10 GtC × 0.45 ÷ 2.13 GtC per ppm ≈ 2.1 ppm a year.',
+      'Just under half of emitted CO₂ stays in the air. 10 GtC × 0.45 ÷ 2.13 GtC per ppm ≈ 2.1 ppm a year.',
       'Dissolved CO₂ makes the ocean more acidic. A 0.1 pH drop means 26% more hydrogen ions.',
     ],
     words: [
@@ -528,7 +528,7 @@ export const LESSONS = [
             '0.006 ppm a year. Now divide 2.4 by 0.006.',
           ],
           solution: 'Past rate: 60 ÷ 10,000 = 0.006 ppm per year. Today’s: 2.4 ppm per year. 2.4 ÷ 0.006 = 400 times faster. The real deglacial figure on the board gives 240.',
-          after: 'However you cut it, today’s rise is far faster than the natural changes in the ice record.',
+          after: 'Ice cores blur about a century, so this compares averages. Even so, today’s rise is far faster than the natural changes in the ice record.',
         },
       },
       {
@@ -766,8 +766,8 @@ export const EXAM = [
   },
   {
     ask: 'In which case does melting ice raise sea level?',
-    replies: ['Ice floating in the Arctic Ocean', 'Ice on top of Greenland', 'Ice floating in a glass', 'None of them'],
-    right: 1,
+    replies: ['Ice on top of Greenland', 'Ice floating in the Arctic Ocean', 'Ice floating in a glass', 'None of them'],
+    right: 0,
     why: 'Land ice adds new water to the sea. Floating ice already displaces its own weight, so melting it changes the level very little.',
   },
   {
@@ -806,8 +806,8 @@ export const EXAM = [
   },
   {
     ask: 'Using ΔT = 3 °C × log₂(C ÷ C₀), what is the eventual warming if CO₂ rises from 280 ppm to 560 ppm?',
-    replies: ['1.5 °C', '6 °C', '0.5 °C', '3 °C'],
-    right: 3,
+    replies: ['3 °C', '1.5 °C', '6 °C', '0.5 °C'],
+    right: 0,
     why: '560 ÷ 280 = 2, which is one doubling, so ΔT = 3 × 1 = 3 °C. Each further doubling would add about another 3 °C.',
   },
   {

@@ -337,7 +337,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'The tariff rises from $5 to $10 in this market. What happens to government revenue?',
-          replies: ['It doubles', 'It stays near $200: imports shrink as the tariff grows', 'It falls to zero', 'It triples'],
+          replies: ['It doubles, to $400, as the tariff doubles', 'It stays at $200, since imports shrink', 'It falls to zero, since imports stop', 'It rises, but by less than double'],
           right: 1,
           why: 'At $5: 40 imports × $5 = $200. At $10: 20 imports × $10 = $200. A higher tariff shrinks the imports it taxes, so revenue does not simply double.',
         },
@@ -532,7 +532,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A foreign firm sells shirts at $8 in the U.S. and $12 at home. Local makers say they are being hurt. What is this?',
-          replies: ['Dumping: it may draw an anti-dumping duty if injury is shown', 'A safeguard', 'Most-favored-nation treatment', 'A quota'],
+          replies: ['Dumping: it may draw a duty if injury is shown', 'A safeguard: a temporary tariff on a surge of imports', 'Most-favored-nation treatment of a trading partner', 'A quota on the number of shirts that may enter'],
           right: 0,
           why: 'Selling abroad below the home price is dumping. Duties require two findings: dumping and injury to local producers. Low prices alone are not illegal.',
         },
@@ -603,8 +603,8 @@ export const LESSONS = [
           title: 'Two sides of one ledger',
           lines: [
             'Current account deficit: money sent abroad on net',
-            'Financial account surplus: foreign money invested here',
-            'They add to zero (apart from measurement error)',
+            'Net capital inflow: foreign money invested here, on net',
+            'The two match exactly (apart from measurement error)',
             'A deficit means borrowing from, or selling assets to, foreigners',
             'A surplus means lending to, or buying assets from, them',
           ],
@@ -715,7 +715,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A story says, “We have a $50 billion deficit with Country Z, so Z is cheating.” What is the best reply?',
-          replies: ['Agree: a deficit means unfair play', 'A bilateral figure says little; look at the overall balance, saving and investment', 'Raise tariffs on Z', 'Ignore deficits altogether'],
+          replies: ['Agree: a deficit with one country proves unfair play', 'A bilateral gap says little; look at the total balance and saving', 'Raise tariffs on Z until the bilateral deficit is gone', 'Ignore deficits altogether, since they never matter'],
           right: 1,
           why: 'The total balance reflects national saving and investment. A deficit with one country can be offset by surpluses with others. Cheating needs separate evidence, such as subsidies or dumping.',
         },
@@ -736,7 +736,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which fact would make a trade deficit more worrying?',
-          replies: ['It is large in dollars', 'Foreigners hold some of its bonds', 'It is mostly with one country', 'It funds consumption, not investment, and keeps rising against GDP'],
+          replies: ['It is large in dollars, in a very big economy', 'Foreigners hold some of its bonds and stocks', 'It is concentrated in trade with just one country', 'It funds consumption, not investment, and rises against GDP'],
           right: 3,
           why: 'Size alone says little, since GDP is large too. Trouble comes when borrowing pays for consumption, not growth, and the debt rises faster than income, so lenders may grow wary.',
         },
@@ -781,7 +781,7 @@ export const LESSONS = [
       { term: 'trade balance', means: 'exports minus imports of goods and services' },
       { term: 'trade deficit', means: 'a trade balance below zero: imports larger than exports' },
       { term: 'current account', means: 'the trade balance plus income from abroad and transfers' },
-      { term: 'financial account', means: 'the record of assets bought and sold across borders' },
+      { term: 'financial account', means: 'the record of assets bought and sold across borders (official tables show net borrowing as a negative)' },
       { term: 'national saving', means: 'income left after consumption and government spending' },
       { term: 'reserve currency', means: 'a currency that many countries hold for trade and savings, such as the dollar' },
       { term: 'bilateral balance', means: 'the trade balance between just two countries' },
@@ -809,7 +809,7 @@ export const EXAM = [
   },
   {
     ask: 'Why can free trade leave some workers worse off even if the country gains overall?',
-    replies: ['It cannot', 'Trade lowers all wages equally', 'Import-competing industries shrink, and their workers may lose jobs or pay', 'Exports always fall'],
+    replies: ['It cannot: if the total gains, nobody can lose', 'Trade lowers every worker’s wage by the same amount', 'Import-competing industries shrink, so their workers may lose jobs or pay', 'Exports always fall when a country opens to trade'],
     right: 2,
     why: 'Total gains exceed total losses, but losses fall on particular industries and places. Whether winners compensate losers is a policy choice.',
   },
@@ -851,8 +851,8 @@ export const EXAM = [
   },
   {
     ask: 'Which is the best response to “We run a trade deficit, so we are being cheated”?',
-    replies: ['It is correct, since deficits mean cheating', 'A deficit reflects saving and investment, and may fund productive investment; cheating needs other evidence', 'Deficits never matter', 'A tariff will remove it'],
-    right: 1,
+    replies: ['A deficit reflects saving and investment; cheating needs other evidence', 'It is correct: any deficit means a partner is cheating us', 'Deficits never matter, whatever they are used to pay for', 'A tariff will remove it, since tariffs set the total balance'],
+    right: 0,
     why: 'The balance equals S − I and is matched by a capital inflow. Whether it is a problem depends on what the borrowing is for. Cheating needs evidence such as subsidies or dumping.',
   },
 ];
