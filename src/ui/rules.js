@@ -356,6 +356,11 @@ export function rulesHtml() {
       road maps to its professions — how to become a doctor, a lawyer, a nurse, an engineer and more
       (${PATHS.length} in all) — and will help you look for an internship or a job. The course catalogue's Degrees
       tab shows what each degree is made of and how far you've got.</p>
+      <p class="muted"><b>A class</b> is sixteen lessons in four units. <b>Foundations</b> teaches the ideas;
+      <b>Practice</b> works them on harder, realistic cases until they are sure; <b>On the Job</b> shows how people paid
+      to do this work really do it today — the cases, the tools, the documents, the safety; and <b>Your Project</b> is
+      one real project you carry out in your own life over four lessons and keep, for a portfolio or a résumé. The
+      class menu shows one unit at a time ("Another unit…" for the rest).</p>
       <p class="muted"><b>In class.</b> Sit at any desk and your professor teaches: real subjects, with homework for
       your own life. You need not stay in your seat — a movement key stands you up, and you may walk the room, read
       its displays (E) and go up to the board while the lesson goes on; any desk sits you back down. Walking out of
