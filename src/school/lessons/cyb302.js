@@ -319,7 +319,7 @@ export const LESSONS = [
         code: {
           title: 'Find the break in the chain',
           kind: 'js',
-          prompt: 'Each entry in a chain of custody is one handoff: `{ from, to, at }`, with `at` written like `\'2026-03-14 09:30\'`. The first entry is the seizure.\n\nWrite `checkChain(chain)`. It returns the index of the FIRST entry that breaks the chain, or `-1` if the chain is sound. An entry breaks it when its `from` is not the previous entry\'s `to` (the giver never held it), or when its `at` is earlier than the previous entry\'s `at` (time ran backwards). Entry 0 never breaks it.',
+          prompt: 'Each entry in a chain of custody is one handoff: `{ from, to, at }`, with `at` written like `\'2026-03-14 09:30\'`. The first entry is the seizure.\n\nWrite `checkChain(chain)`. It returns the index of the FIRST entry that breaks the chain, or `-1` if the chain is sound. An entry breaks it when its `from` is not the previous entry\'s `to` (the giver never held it), or when its `at` is earlier than the previous entry\'s `at` (time ran backwards; the same minute is fine). Compare the whole `at`, date and time: a handoff at 08:00 the next morning is later than one at 23:50. Entry 0 never breaks it.',
           starter: `const chain = [
   { from: 'Officer Diaz', to: 'Zeke', at: '2026-03-14 04:10' },
   { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' },
@@ -340,10 +340,12 @@ console.log(checkChain(chain));
             { name: 'time running backwards breaks it', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }, { from: 'Zeke', to: 'Anneke', at: '2026-03-14 09:30' }, { from: 'Anneke', to: 'Zeke', at: '2026-03-14 11:00' }, { from: 'Zeke', to: 'Cabinet 3', at: '2026-03-14 10:45' }])", expect: 3 },
             { name: 'a wrong giver at entry 1 is found', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }, { from: 'Anneke', to: 'Cabinet 3', at: '2026-03-15 08:00' }])", expect: 1 },
             { name: 'a chain of one entry is sound', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 04:10' }])", expect: -1 },
+            { name: 'a handoff the next morning is not time running backwards', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 23:50' }, { from: 'Zeke', to: 'Anneke', at: '2026-03-15 08:00' }])", expect: -1 },
+            { name: 'two handoffs in the same minute are fine', run: "checkChain([{ from: 'Diaz', to: 'Zeke', at: '2026-03-14 09:30' }, { from: 'Zeke', to: 'Cabinet 3', at: '2026-03-14 09:30' }])", expect: -1 },
           ],
           hints: [
             'Loop with `for (let i = 1; i < chain.length; i++)`, and keep `const prev = chain[i - 1]` beside `chain[i]`.',
-            'Times written as `YYYY-MM-DD HH:MM` sort as plain text, so `chain[i].at < prev.at` means time ran backwards.',
+            'Stamps written as `YYYY-MM-DD HH:MM` compare as plain text in time order (the year first, the minutes last), so `chain[i].at < prev.at` means time ran backwards.',
             'Inside the loop: `if (chain[i].from !== prev.to || chain[i].at < prev.at) return i;` — and after the loop, `return -1;`.',
           ],
           solution: `const chain = [
@@ -517,7 +519,7 @@ console.log(checkChain(chain));
         code: {
           title: 'Merge three logs into one timeline',
           kind: 'js',
-          prompt: 'Each log entry has `time` (the clock\'s own `\'HH:MM\'`), `offset` (its time zone in hours from UTC: `-5` for U.S. Eastern Standard, `0` for UTC), `fast` (minutes its clock runs fast; negative means slow), `source` and `what`.\n\nWrite `toUtc(time, offset, fast)`: the true UTC time as `\'HH:MM\'`, two digits each, wrapping past midnight. UTC is local time minus the offset, and the true time is the logged time minus `fast`.\n\nThen write `timeline(entries)`: one line per entry, `\'02:39 web: probed the login page\'` (the UTC time, a space, the source, a colon and a space, then what), sorted by time. All these times fall on one UTC night, so the lines sort as plain text.',
+          prompt: 'Each log entry has `time` (the clock\'s own `\'HH:MM\'`), `offset` (its time zone in hours from UTC: `-5` for U.S. Eastern Standard, `0` for UTC), `fast` (minutes its clock runs fast; negative means slow), `source` and `what`.\n\nWrite `toUtc(time, offset, fast)`: the true UTC time as `\'HH:MM\'`, two digits each, wrapping past midnight. UTC is local time minus the offset, and the true time is the logged time minus `fast`.\n\nThen write `timeline(entries)`: it returns an ARRAY of strings, one per entry, like `\'02:39 web: probed the login page\'` (the UTC time, a space, the source, a colon and a space, then what), sorted by time. All these times fall on one UTC night, so the lines sort as plain text.\n\nThe logs are the intrusion from the watch wall, as the machines wrote them. The auth server\'s clock turned out to run 4 minutes fast, so its raw lines read 4 minutes later than the corrected times you saw on the board.',
           starter: `const logs = [
   { time: '02:48', offset: 0, fast: 4, source: 'auth', what: 'accepted password for admin' },
   { time: '21:39', offset: -5, fast: 0, source: 'web', what: 'probed the login page' },
@@ -527,7 +529,7 @@ console.log(checkChain(chain));
 ];
 
 function toUtc(time, offset, fast) {
-  const [h, m] = time.split(':').map(Number);
+  const [h, m] = time.split(':').map(Number); // '21:39' gives h = 21, m = 39
   // the minutes since midnight, corrected, then back to HH:MM
 
   return time;
@@ -546,11 +548,12 @@ console.log(timeline(logs));
             { name: 'a UTC clock that keeps time is left alone', run: "toUtc('09:05', 0, 0)", expect: '09:05' },
             { name: 'UTC+1 at 00:30 is 23:30 the day before', run: "toUtc('00:30', 1, 0)", expect: '23:30' },
             { name: 'the timeline, in order', run: 'timeline(logs)', expect: ['02:39 web: probed the login page', '02:41 auth: 15 failed logins for admin', '02:44 auth: accepted password for admin', '02:46 auth: new user support2', '03:05 firewall: server cut off'] },
+            { name: 'another night: a slow Eastern clock and a UTC one', run: "timeline([{ time: '23:58', offset: -5, fast: -3, source: 'vpn', what: 'login from abroad' }, { time: '04:59', offset: 0, fast: 0, source: 'mail', what: 'rule forwards all mail' }])", expect: ['04:59 mail: rule forwards all mail', '05:01 vpn: login from abroad'] },
           ],
           hints: [
-            'Work in minutes since midnight: `let mins = h * 60 + m - offset * 60 - fast;` Then wrap it into one day with `mins = ((mins % 1440) + 1440) % 1440;`.',
-            'Back to text: the hours are `Math.floor(mins / 60)` and the minutes `mins % 60`; `String(n).padStart(2, \'0\')` gives two digits.',
-            '`timeline` is `entries.map((e) => toUtc(e.time, e.offset, e.fast) + \' \' + e.source + \': \' + e.what).sort()`.',
+            'Work in minutes since midnight: \'21:39\' is 21 * 60 + 39. Take away the offset (in minutes, `offset * 60`) and the `fast` minutes, then turn the minutes back into HH:MM.',
+            'A day has 1440 minutes, and `((mins % 1440) + 1440) % 1440` brings any count back into one day, even a negative one. Then the hours are `Math.floor(mins / 60)`, the minutes `mins % 60`, and `String(n).padStart(2, \'0\')` gives two digits.',
+            '`let mins = h * 60 + m - offset * 60 - fast;` then wrap, pad and join with \':\'. And `timeline` is `entries.map((e) => toUtc(e.time, e.offset, e.fast) + \' \' + e.source + \': \' + e.what).sort()`.',
           ],
           solution: `const logs = [
   { time: '02:48', offset: 0, fast: 4, source: 'auth', what: 'accepted password for admin' },
@@ -749,7 +752,7 @@ console.log(timeline(logs));
             { name: 'Between 45 and 110 words', words: [45, 110] },
             { name: 'Says when it happened (March 14 or 02:44)', uses: 'march 14|02:44', flags: 'i' },
             { name: 'Names the account support2', uses: 'support2' },
-            { name: 'Says the server was disconnected, isolated or contained', uses: 'disconnect|isolat|contain|unplug' },
+            { name: 'Says the server was disconnected, isolated or contained', uses: 'disconnect|isolat|contain|unplug|offline|cut off', flags: 'i' },
             { name: 'Says what was changed (password or two-factor)', uses: 'password|two-factor|2fa|mfa', flags: 'i' },
             { name: 'No blame words', lacks: '\\b(careless|lazy|stupid|negligent|fault)\\b', flags: 'i' },
           ],

@@ -123,7 +123,7 @@ export const LESSONS = [
         code: {
           title: 'Which Three Letters Apply?',
           kind: 'js',
-          prompt: 'Linux does this check in its own code, not in JavaScript; the slate runs JavaScript, so you will write the same rule here.\n\nWrite `permsFor(file, user, groups)`. `file` has an `owner`, a `group` and nine `perms` letters, like `\'rw-r-----\'`. `user` is a name and `groups` is the list of groups that user is in.\n\nReturn the three letters that apply to that user, as a string: the owner\'s three (letters 1–3) if the user is the owner; otherwise the group\'s (letters 4–6) if the file\'s group is in `groups`; otherwise the others\' (letters 7–9). Check the owner first, even when the group has more rights.',
+          prompt: 'Linux does this check in its own code, not in JavaScript; the slate runs JavaScript, so you will write the same rule here.\n\nWrite `permsFor(file, user, groups)`. `file` has an `owner`, a `group` and nine `perms` letters, like `\'rw-r-----\'`. `user` is a name and `groups` is the list of groups that user is in.\n\nReturn the three letters that apply to that user, as a string: the owner\'s three (letters 1–3) if the user is the owner; otherwise the group\'s (letters 4–6) if the file\'s group is in `groups`; otherwise the others\' (letters 7–9). Check the owner first, even when the group has more rights.\n\nTwo tools help: `text.slice(start, end)` gives the letters from position `start` up to, but not including, `end` (positions count from 0, so letter 1 is at position 0), and `list.includes(x)` is `true` when `x` is in the list.',
           starter: `const payroll = { owner: 'hr', group: 'hr', perms: 'rw-r-----' };
 
 function permsFor(file, user, groups) {
@@ -685,8 +685,8 @@ console.log(permsFor(payroll, 'maria', ['maria', 'hr'])); // r--
         code: {
           title: 'A Disk Check with Two Levels',
           kind: 'js',
-          prompt: 'Real checks run in a monitoring tool or a shell script; the slate runs JavaScript, so you will write the same check here.\n\nFirst finish `level(percent)`: return `\'ok\'` below 80, `\'warning\'` from 80 up to 89, and `\'critical\'` at 90 or more.\n\nThen, in the loop, print a line only for the disks that need a person, in the form `CRITICAL /var 92%` (the level in capitals, the mount, the percent used). Print nothing for a disk that is ok.',
-          starter: `// Each disk as df -h reports it, in GB
+          prompt: 'Real checks run in a monitoring tool or a shell script; the slate runs JavaScript, so you will write the same check here.\n\nFirst finish `level(percent)`: return `\'ok\'` below 80, `\'warning\'` from 80 up to 89, and `\'critical\'` at 90 or more.\n\nThen finish `alerts(disks)`. It returns a list with one line for each disk that needs a person, in the order of the disks, in the form `\'CRITICAL /var 92%\'`: the level in capital letters, a space, the mount, a space, the percent used and a `%`. A disk that is ok gets no line. `percentUsed(disk)` is written for you, and the loop at the bottom prints the lines.\n\nTwo tools help: `text.toUpperCase()` gives the text in capitals, and `lines.push(x)` adds `x` to the end of a list.',
+          starter: `// Each disk's space, in GB
 const disks = [
   { mount: '/', used: 12, size: 40 },
   { mount: '/var', used: 46, size: 50 },
@@ -694,14 +694,23 @@ const disks = [
   { mount: '/backup', used: 400, size: 500 },
 ];
 
+function percentUsed(disk) {
+  return Math.round((disk.used / disk.size) * 100);
+}
+
 function level(percent) {
   // 'ok' below 80, 'warning' from 80, 'critical' from 90
   return 'ok';
 }
 
-for (const disk of disks) {
-  const percent = Math.round((disk.used / disk.size) * 100);
-  // print only the disks that need a person
+function alerts(disks) {
+  const lines = [];
+  // one line for each disk that needs a person, like 'CRITICAL /var 92%'
+  return lines;
+}
+
+for (const line of alerts(disks)) {
+  console.log(line);
 }
 `,
           tests: [
@@ -710,13 +719,19 @@ for (const disk of disks) {
             { name: '89 percent is still a warning', run: 'level(89)', expect: 'warning' },
             { name: '90 percent is critical', run: 'level(90)', expect: 'critical' },
             { name: 'it alerts on /var, /home and /backup only', logs: ['CRITICAL /var 92%', 'WARNING /home 85%', 'WARNING /backup 80%'] },
+            {
+              name: 'it works on another server’s disks too',
+              run: "alerts([{ mount: '/data', used: 45, size: 50 }, { mount: '/tmp', used: 3, size: 10 }, { mount: '/srv', used: 81, size: 100 }])",
+              expect: ['CRITICAL /data 90%', 'WARNING /srv 81%'],
+            },
+            { name: 'a healthy server gives no alerts', run: "alerts([{ mount: '/', used: 10, size: 40 }])", expect: [] },
           ],
           hints: [
-            'Check the higher level first: `if (percent >= 90) return \'critical\';` then the 80 line, then `\'ok\'`.',
-            'In the loop, keep the level in a variable and skip the disk when it is `\'ok\'`: `if (state === \'ok\') continue;`',
-            'After the skip, `console.log(state.toUpperCase() + \' \' + disk.mount + \' \' + percent + \'%\');` prints a line like `WARNING /home 85%`.',
+            'In `level`, check the higher level first: `if (percent >= 90) return \'critical\';` then the 80 line, then `\'ok\'`.',
+            'In `alerts`, loop over the disks: `for (const disk of disks)`. Work out `const state = level(percentUsed(disk));` and only when it is not `\'ok\'`, push a line.',
+            'Inside the loop: `const percent = percentUsed(disk); const state = level(percent); if (state !== \'ok\') lines.push(state.toUpperCase() + \' \' + disk.mount + \' \' + percent + \'%\');`',
           ],
-          solution: `// Each disk as df -h reports it, in GB
+          solution: `// Each disk's space, in GB
 const disks = [
   { mount: '/', used: 12, size: 40 },
   { mount: '/var', used: 46, size: 50 },
@@ -724,17 +739,30 @@ const disks = [
   { mount: '/backup', used: 400, size: 500 },
 ];
 
+function percentUsed(disk) {
+  return Math.round((disk.used / disk.size) * 100);
+}
+
 function level(percent) {
   if (percent >= 90) return 'critical';
   if (percent >= 80) return 'warning';
   return 'ok';
 }
 
-for (const disk of disks) {
-  const percent = Math.round((disk.used / disk.size) * 100);
-  const state = level(percent);
-  if (state === 'ok') continue;
-  console.log(\`\${state.toUpperCase()} \${disk.mount} \${percent}%\`);
+function alerts(disks) {
+  const lines = [];
+  for (const disk of disks) {
+    const percent = percentUsed(disk);
+    const state = level(percent);
+    if (state !== 'ok') {
+      lines.push(state.toUpperCase() + ' ' + disk.mount + ' ' + percent + '%');
+    }
+  }
+  return lines;
+}
+
+for (const line of alerts(disks)) {
+  console.log(line);
 }
 `,
           after: 'Three alerts, and the healthy disk stays quiet. Two levels and no noise is what keeps people reading the alerts that matter.',

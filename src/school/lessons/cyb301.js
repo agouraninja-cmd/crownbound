@@ -353,7 +353,7 @@ export const LESSONS = [
         code: {
           title: 'Pick the open ports out of a scan',
           kind: 'js',
-          prompt: 'The scan from the board is below, one string a row. Write `openPorts(lines)`: it returns an array of the port NUMBERS (numbers, not text) whose state is exactly `open`, in the order they appear.\n\nSkip the header row. Skip `closed` and `filtered` ports, and also `open|filtered`, which nmap prints when it could not tell. For the board\'s scan the answer is `[22, 23, 80]`.',
+          prompt: 'Testers often do this with grep or a few lines of Python; the slate runs JavaScript, and the idea is the same. The scan from the board is below, one string a row. Write `openPorts(lines)`: it returns an array of the port NUMBERS (numbers, not text) whose state is exactly `open`, in the order they appear.\n\nSkip the header row. Skip `closed` and `filtered` ports, and also `open|filtered`, which nmap prints when it could not tell. For the board\'s scan the answer is `[22, 23, 80]`.\n\nTwo tools: the columns are padded with runs of spaces, so a plain `split(\' \')` leaves empty strings, but `row.split(/\\s+/)` splits on any run of spaces. And `parseInt("22/tcp")` reads the number at the front: 22.',
           starter: 'const scan = [\n  \'PORT      STATE     SERVICE       VERSION\',\n  \'22/tcp    open      ssh           OpenSSH 6.6.1p1\',\n  \'23/tcp    open      telnet\',\n  \'80/tcp    open      http          Apache httpd 2.4.7\',\n  \'3389/tcp  filtered  ms-wbt-server\',\n];\n\nfunction openPorts(lines) {\n  const ports = [];\n  // For each row: split it into words, and keep\n  // the port number if the state is "open".\n  return ports;\n}\n\nconsole.log(openPorts(scan));\n',
           tests: [
             { name: 'The board\'s scan gives 22, 23 and 80', run: 'openPorts(scan)', expect: [22, 23, 80] },
@@ -362,8 +362,8 @@ export const LESSONS = [
             { name: 'A scan with nothing open gives an empty list', run: 'openPorts(["PORT STATE SERVICE", "25/tcp filtered smtp"])', expect: [] },
           ],
           hints: [
-            'Loop over the rows. `row.split(/\\s+/)` turns one row into its words: the port, the state, the service and so on.',
-            'The state is the second word, `words[1]`. Keep the row only when it is exactly "open". The header\'s second word is "STATE", so it drops out by itself.',
+            'Loop over the rows with `for (const row of lines)`. `const words = row.split(/\\s+/);` gives, for the first port, `["22/tcp", "open", "ssh", …]`: the port is `words[0]`, the state `words[1]`.',
+            'Keep the row only when `words[1]` is exactly "open". Checking whether the row merely includes "open" would let `open|filtered` in. The header\'s second word is "STATE", so it drops out by itself.',
             'For a row you keep, `parseInt(words[0])` turns "22/tcp" into 22. Push that: `if (words[1] === "open") ports.push(parseInt(words[0]));`',
           ],
           solution: 'const scan = [\n  \'PORT      STATE     SERVICE       VERSION\',\n  \'22/tcp    open      ssh           OpenSSH 6.6.1p1\',\n  \'23/tcp    open      telnet\',\n  \'80/tcp    open      http          Apache httpd 2.4.7\',\n  \'3389/tcp  filtered  ms-wbt-server\',\n];\n\nfunction openPorts(lines) {\n  const ports = [];\n  for (const row of lines) {\n    const words = row.split(/\\s+/);\n    if (words[1] === \'open\') ports.push(parseInt(words[0]));\n  }\n  return ports;\n}\n\nconsole.log(openPorts(scan));\n',
@@ -657,7 +657,7 @@ export const LESSONS = [
         code: {
           title: 'A dictionary attack on a stolen hash',
           kind: 'js',
-          prompt: 'From the practice shop you have a stolen, unsalted password hash, `stolen`, and a short wordlist of common passwords. The `hash` function is a toy stand-in for MD5; leave it as it is.\n\nWrite `crack(target, words)`: hash each word in turn and return the first word whose hash equals `target`. If no word matches, return `null`.',
+          prompt: 'Real crackers such as hashcat are written in C and run on graphics cards; the slate runs JavaScript, and the loop is the same. From the practice shop you have a stolen, unsalted password hash, `stolen`, and a short list of common passwords, `wordlist`. The `hash` function is a toy stand-in for MD5; leave it as it is.\n\nWrite `crack(target, words)`: hash each word in turn and return the first word whose hash equals `target`. If no word matches, return `null`.',
           starter: '// A toy hash for practice. Real ones are MD5, NTLM or bcrypt.\nfunction hash(text) {\n  let h = 7;\n  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;\n  return h.toString(16);\n}\n\nconst stolen = \'af3429b\';\nconst wordlist = [\'123456\', \'password\', \'qwerty\', \'dragon\', \'sunshine\', \'letmein\'];\n\nfunction crack(target, words) {\n  // Guess, hash, compare.\n  return null;\n}\n\nconsole.log(crack(stolen, wordlist));\n',
           tests: [
             { name: 'The stolen hash is cracked from the wordlist', run: 'crack(stolen, wordlist)', expect: 'dragon' },
@@ -671,7 +671,7 @@ export const LESSONS = [
             'In the loop: `if (hash(word) === target) return word;` and after the loop: `return null;`',
           ],
           solution: '// A toy hash for practice. Real ones are MD5, NTLM or bcrypt.\nfunction hash(text) {\n  let h = 7;\n  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 1000000007;\n  return h.toString(16);\n}\n\nconst stolen = \'af3429b\';\nconst wordlist = [\'123456\', \'password\', \'qwerty\', \'dragon\', \'sunshine\', \'letmein\'];\n\nfunction crack(target, words) {\n  for (const word of words) {\n    if (hash(word) === target) return word;\n  }\n  return null;\n}\n\nconsole.log(crack(stolen, wordlist));\n',
-          after: '“dragon” fell at the fourth guess. A long passphrase was not on the list at all. A slow, salted hash makes every turn of that loop cost far more.',
+          after: '“dragon” fell at the fourth guess. A long passphrase was not on the list at all. A slow hash makes every turn of that loop cost far more, and a salt means running the whole loop again for every account.',
         },
       },
       {
