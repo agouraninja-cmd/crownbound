@@ -164,7 +164,7 @@ export const LESSONS = [
           after: 'Good. A family tree is how Spanish speakers often start a long conversation. Now you can too.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I have two sisters.', accept: ['tengo dos hermanas', 'yo tengo dos hermanas'], hint: 'tener, yo form, then dos …' } },
+      { translate: { ask: 'Write in Spanish: I have two sisters.', accept: ['Tengo dos hermanas.', 'Yo tengo dos hermanas.'], hint: 'tener, yo form, then dos …' } },
       { translate: { ask: 'Write in Spanish: my brothers', accept: ['mis hermanos'], hint: 'Plural, so mis.' } },
       {
         listen: {
@@ -327,8 +327,8 @@ export const LESSONS = [
           after: 'That is a whole café visit. The same few phrases work in a hundred cafés. Joaquín says you are a regular already.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I like the coffee.', accept: ['me gusta el café'], hint: 'me gusta + el café' } },
-      { translate: { ask: 'Write in Spanish: A coffee with milk, please.', accept: ['un café con leche, por favor', 'un café con leche por favor', 'un café con leche'], hint: 'un … con … , por favor' } },
+      { translate: { ask: 'Write in Spanish: I like the coffee.', accept: ['Me gusta el café.'], hint: 'me gusta + el café' } },
+      { translate: { ask: 'Write in Spanish: A coffee with milk, please.', accept: ['Un café con leche, por favor.', 'Un café con leche por favor.', 'Un café con leche.'], hint: 'un … con … , por favor' } },
       {
         listen: {
           text: '¿Qué desea?',
@@ -509,8 +509,8 @@ export const LESSONS = [
           after: 'Now you can read any clock and make any appointment. That alone opens a lot of Spanish.',
         },
       },
-      { translate: { ask: 'Write in Spanish: It is three thirty.', accept: ['son las tres y media', 'son las tres y treinta'], hint: 'son las … y media' } },
-      { translate: { ask: 'Write in Spanish: Today is Friday.', accept: ['hoy es viernes'], hint: 'hoy es …' } },
+      { translate: { ask: 'Write in Spanish: It is three thirty.', accept: ['Son las tres y media.', 'Son las tres y treinta.'], hint: 'son las … y media' } },
+      { translate: { ask: 'Write in Spanish: Today is Friday.', accept: ['Hoy es viernes.'], hint: 'hoy es …' } },
       {
         listen: {
           text: 'Son las cinco y cuarto.',
@@ -704,8 +704,8 @@ export const LESSONS = [
           after: 'Carmen says: you speak like someone who has lived here a month. The pattern does the work for you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I eat at two.', accept: ['como a las dos', 'yo como a las dos'], hint: 'comer, yo form, a las …' } },
-      { translate: { ask: 'Write in Spanish: We live in Chicago.', accept: ['vivimos en chicago', 'nosotros vivimos en chicago'], hint: 'vivir, nosotros form' } },
+      { translate: { ask: 'Write in Spanish: I eat at two.', accept: ['Como a las dos.', 'Yo como a las dos.'], hint: 'comer, yo form, a las …' } },
+      { translate: { ask: 'Write in Spanish: We live in Chicago.', accept: ['Vivimos en Chicago.', 'Nosotros vivimos en Chicago.'], hint: 'vivir, nosotros form' } },
       {
         listen: {
           text: 'Mi hermana estudia por la noche.',

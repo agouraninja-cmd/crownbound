@@ -162,8 +162,8 @@ export const LESSONS = [
           after: 'You gave an opinion and a reason, and nobody got angry. That is German conversation at its best.',
         },
       },
-      { translate: { ask: 'Write in German with dass: I think the food is good.', accept: ['ich denke, dass das essen gut ist', 'ich finde, dass das essen gut ist', 'ich glaube, dass das essen gut ist'], hint: 'ich denke, dass … ist' } },
-      { translate: { ask: 'Write in German: I stay home because I am tired.', accept: ['ich bleibe zu hause, weil ich müde bin', 'ich bleibe zuhause, weil ich müde bin', 'ich bleibe zu hause, weil ich muede bin', 'ich bleibe daheim, weil ich müde bin'], hint: 'weil ich … bin' } },
+      { translate: { ask: 'Write in German with dass: I think the food is good.', accept: ['Ich denke, dass das Essen gut ist.', 'ich finde, dass das essen gut ist', 'ich glaube, dass das essen gut ist'], hint: 'ich denke, dass … ist' } },
+      { translate: { ask: 'Write in German: I stay home because I am tired.', accept: ['Ich bleibe zu Hause, weil ich müde bin.', 'ich bleibe zuhause, weil ich müde bin', 'ich bleibe zu hause, weil ich muede bin', 'ich bleibe daheim, weil ich müde bin'], hint: 'weil ich … bin' } },
       {
         listen: {
           text: 'Ich finde, dass der Film zu lang war.',
@@ -352,8 +352,8 @@ export const LESSONS = [
           after: 'Now you can read a simple forecast and a simple plan. The future is mostly the present in disguise.',
         },
       },
-      { translate: { ask: 'Write in German: Tomorrow I am traveling to Vienna.', accept: ['morgen reise ich nach wien', 'ich reise morgen nach wien', 'morgen fahre ich nach wien', 'ich fahre morgen nach wien', 'morgen werde ich nach wien reisen', 'ich werde morgen nach wien reisen', 'morgen werde ich nach wien fahren', 'ich werde morgen nach wien fahren'], hint: 'morgen … ich … nach Wien' } },
-      { translate: { ask: 'Write in German: I am looking forward to the weekend.', accept: ['ich freue mich auf das wochenende'], hint: 'ich freue mich …' } },
+      { translate: { ask: 'Write in German: Tomorrow I am traveling to Vienna.', accept: ['Morgen reise ich nach Wien.', 'ich reise morgen nach wien', 'morgen fahre ich nach wien', 'ich fahre morgen nach wien', 'morgen werde ich nach wien reisen', 'ich werde morgen nach wien reisen', 'morgen werde ich nach wien fahren', 'ich werde morgen nach wien fahren'], hint: 'morgen … ich … nach Wien' } },
+      { translate: { ask: 'Write in German: I am looking forward to the weekend.', accept: ['Ich freue mich auf das Wochenende.'], hint: 'ich freue mich …' } },
       {
         listen: {
           text: 'Nächstes Jahr werde ich in Wien studieren.',
@@ -538,8 +538,8 @@ export const LESSONS = [
           after: 'Three scenes, three polite sentences. Politeness in German is not about more words. It is about the right verb.',
         },
       },
-      { translate: { ask: 'Write in German: I would like a glass of water, please.', accept: ['ich hätte gern ein glas wasser, bitte', 'ich hätte gerne ein glas wasser, bitte', 'ich hätte gern ein glas wasser bitte', 'ich hätte gerne ein glas wasser bitte', 'ich hätte bitte ein glas wasser', 'ich haette gern ein glas wasser, bitte', 'ich haette gerne ein glas wasser, bitte'], hint: 'ich hätte gern …' } },
-      { translate: { ask: 'Write in German, formally: Could you help me, please?', accept: ['könnten sie mir bitte helfen', 'würden sie mir bitte helfen', 'könnten sie mir helfen bitte', 'bitte, könnten sie mir helfen', 'koennten sie mir bitte helfen', 'wuerden sie mir bitte helfen'], hint: 'könnten Sie mir …' } },
+      { translate: { ask: 'Write in German: I would like a glass of water, please.', accept: ['Ich hätte gern ein Glas Wasser, bitte.', 'ich hätte gerne ein glas wasser, bitte', 'ich hätte gern ein glas wasser bitte', 'ich hätte gerne ein glas wasser bitte', 'ich hätte bitte ein glas wasser', 'ich haette gern ein glas wasser, bitte', 'ich haette gerne ein glas wasser, bitte'], hint: 'ich hätte gern …' } },
+      { translate: { ask: 'Write in German, formally: Could you help me, please?', accept: ['Könnten Sie mir bitte helfen?', 'würden sie mir bitte helfen', 'könnten sie mir helfen bitte', 'bitte, könnten sie mir helfen', 'koennten sie mir bitte helfen', 'wuerden sie mir bitte helfen'], hint: 'könnten Sie mir …' } },
       {
         listen: {
           text: 'Könnten Sie das bitte wiederholen?',
@@ -733,8 +733,8 @@ export const LESSONS = [
           after: 'Wishes and feelings: this is where German stops being a textbook and starts being yours.',
         },
       },
-      { translate: { ask: 'Write in German: If I had time, I would travel.', accept: ['wenn ich zeit hätte, würde ich reisen', 'ich würde reisen, wenn ich zeit hätte', 'wenn ich zeit haette, wuerde ich reisen'], hint: 'wenn ich … hätte, würde ich …' } },
-      { translate: { ask: 'Write in German: I wish I could fly.', accept: ['ich wünschte, ich könnte fliegen', 'ich wuenschte, ich koennte fliegen'], hint: 'ich wünschte, ich …' } },
+      { translate: { ask: 'Write in German: If I had time, I would travel.', accept: ['Wenn ich Zeit hätte, würde ich reisen.', 'ich würde reisen, wenn ich zeit hätte', 'wenn ich zeit haette, wuerde ich reisen'], hint: 'wenn ich … hätte, würde ich …' } },
+      { translate: { ask: 'Write in German: I wish I could fly.', accept: ['Ich wünschte, ich könnte fliegen.', 'ich wuenschte, ich koennte fliegen'], hint: 'ich wünschte, ich …' } },
       {
         listen: {
           text: 'Wenn ich reich wäre, würde ich reisen.',

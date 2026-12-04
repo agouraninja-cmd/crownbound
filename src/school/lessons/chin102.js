@@ -423,7 +423,7 @@ export const LESSONS = [
       { say: 'Watch the tones: wǒ yǒu and nǐ yǒu are two third tones in a row. The first rises, as in nǐ hǎo: wó yǒu, ní yǒu.' },
       { phrase: { text: '你有妹妹吗？', say: 'Nǐ yǒu mèimei ma? · nee yoh may-may mah', means: 'Do you have a younger sister?' } },
       { speak: { text: '你有妹妹吗？', say: 'Nǐ yǒu mèimei ma? · nee yoh may-may mah', means: 'Do you have a younger sister?' } },
-      { speak: { text: '我没有哥哥', say: 'Wǒ méiyǒu gēge · wuh may-yoh guh-guh', means: 'I do not have an older brother' } },
+      { speak: { text: '我没有哥哥。', say: 'Wǒ méiyǒu gēge · wuh may-yoh guh-guh', means: 'I do not have an older brother' } },
       {
         say: 'To count people or things, Chinese puts a measure word between the number and the noun. The most common is 个, gè.',
         board: {
@@ -451,7 +451,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: '我家有三口人', say: 'Wǒ jiā yǒu sān kǒu rén · wuh jyah yoh sahn koh run', means: 'There are three people in my family' } },
+      { phrase: { text: '我家有三口人。', say: 'Wǒ jiā yǒu sān kǒu rén · wuh jyah yoh sahn koh run', means: 'There are three people in my family' } },
       // the third lab: family cards at the demonstration table
       {
         lab: {
@@ -502,10 +502,10 @@ export const LESSONS = [
           why: 'With a measure word, two is liǎng: liǎng gè jiějie. The order is number, measure word, noun.',
         },
       },
-      { translate: { ask: 'Type in pinyin: I have a younger sister.', accept: ['wǒ yǒu yí gè mèimei', 'wo you yi ge meimei', 'wǒ yǒu mèimei', '我有一个妹妹', '我有妹妹'], hint: 'wǒ yǒu + younger sister' } },
-      { translate: { ask: 'Type in pinyin: I do not have an older brother.', accept: ['wǒ méiyǒu gēge', 'wo meiyou gege', 'wǒ méi yǒu gēge', '我没有哥哥'], hint: 'wǒ méiyǒu + older brother' } },
-      { listen: { text: '我有两个姐姐', ask: 'How many older sisters does she have?', replies: ['One', 'Three', 'Two'], right: 2, why: 'Liǎng gè jiějie: two older sisters. Liǎng is two when counting things.' } },
-      { speak: { text: '我有妹妹', say: 'Wǒ yǒu mèimei · wuh yoh may-may', means: 'I have a younger sister' } },
+      { translate: { ask: 'Type in pinyin: I have a younger sister.', accept: ['Wǒ yǒu yí gè mèimei.', 'wǒ yǒu yí gè mèimei', 'wo you yi ge meimei', 'wǒ yǒu mèimei', '我有一个妹妹', '我有妹妹'], hint: 'wǒ yǒu + younger sister' } },
+      { translate: { ask: 'Type in pinyin: I do not have an older brother.', accept: ['Wǒ méiyǒu gēge.', 'wǒ méiyǒu gēge', 'wo meiyou gege', 'wǒ méi yǒu gēge', '我没有哥哥'], hint: 'wǒ méiyǒu + older brother' } },
+      { listen: { text: '我有两个姐姐。', ask: 'How many older sisters does she have?', replies: ['One', 'Three', 'Two'], right: 2, why: 'Liǎng gè jiějie: two older sisters. Liǎng is two when counting things.' } },
+      { speak: { text: '我有妹妹。', say: 'Wǒ yǒu mèimei · wuh yoh may-may', means: 'I have a younger sister' } },
       { pause: PAUSE },
       { note: { prompt: 'Write three sentences about your own family, in pinyin or characters.', example: 'Wǒ yǒu yí gè mèimei. Wǒ méiyǒu gēge. Wǒ jiā yǒu sān kǒu rén.' } },
       { say: 'You can now say who is in your family and who is not. That is real conversation. Next time: numbers, dates and your day.' },
@@ -605,7 +605,7 @@ export const LESSONS = [
       },
       { say: 'In 星期一 the 一 stays yī, because it ends the word. Only before another syllable does 一 change, as in yí gè.' },
       { say: 'Three handy time words: 今天 jīntiān is today, 明天 míngtiān is tomorrow, 昨天 zuótiān is yesterday. Ask Jīntiān xīngqī jǐ? for the day.' },
-      { phrase: { text: '今天星期五', say: 'Jīntiān xīngqī wǔ · jin-tyen sheeng-chee woo', means: 'Today is Friday' } },
+      { phrase: { text: '今天星期五。', say: 'Jīntiān xīngqī wǔ · jin-tyen sheeng-chee woo', means: 'Today is Friday' } },
       { phrase: { text: '今天几号？', say: 'Jīntiān jǐ hào? · jin-tyen jee how', means: 'What is the date today?' } },
       { speak: { text: '星期五', say: 'xīngqī wǔ · sheeng-chee woo', means: 'Friday' } },
       {
@@ -636,9 +636,9 @@ export const LESSONS = [
         },
       },
       { say: 'Some everyday verbs: 起床 qǐchuáng, to get up. 吃饭 chī fàn, to eat a meal. 去学校 qù xuéxiào, to go to school. 睡觉 shuìjiào, to sleep.' },
-      { phrase: { text: '我七点起床', say: 'Wǒ qī diǎn qǐchuáng · wuh chee dyen chee-chwahng', means: 'I get up at seven o’clock' } },
-      { speak: { text: '我七点起床', say: 'Wǒ qī diǎn qǐchuáng · wuh chee dyen chee-chwahng', means: 'I get up at seven' } },
-      { speak: { text: '我明天去学校', say: 'Wǒ míngtiān qù xuéxiào · wuh meeng-tyen choo shweh-shyow', means: 'I go to school tomorrow' } },
+      { phrase: { text: '我七点起床。', say: 'Wǒ qī diǎn qǐchuáng · wuh chee dyen chee-chwahng', means: 'I get up at seven o’clock' } },
+      { speak: { text: '我七点起床。', say: 'Wǒ qī diǎn qǐchuáng · wuh chee dyen chee-chwahng', means: 'I get up at seven' } },
+      { speak: { text: '我明天去学校。', say: 'Wǒ míngtiān qù xuéxiào · wuh meeng-tyen choo shweh-shyow', means: 'I go to school tomorrow' } },
       // the fourth lab: the number hands and the day card at the market stall
       {
         lab: {
@@ -696,8 +696,8 @@ export const LESSONS = [
           why: 'The time goes before the verb: Wǒ bā diǎn qù xuéxiào.',
         },
       },
-      { translate: { ask: 'Type in pinyin: I get up at seven.', accept: ['wǒ qī diǎn qǐchuáng', 'wo qi dian qichuang', 'wǒ qī diǎn qǐ chuáng', '我七点起床'], hint: 'wǒ + time + verb' } },
-      { translate: { ask: 'Type in pinyin: Today is Friday.', accept: ['jīntiān xīngqī wǔ', 'jintian xingqiwu', 'jīntiān xīngqīwǔ', '今天星期五', 'jīntiān shì xīngqī wǔ', 'jintian shi xingqiwu', '今天是星期五'], hint: 'jīntiān + xīngqī + five' } },
+      { translate: { ask: 'Type in pinyin: I get up at seven.', accept: ['Wǒ qī diǎn qǐchuáng.', 'wǒ qī diǎn qǐchuáng', 'wo qi dian qichuang', 'wǒ qī diǎn qǐ chuáng', '我七点起床'], hint: 'wǒ + time + verb' } },
+      { translate: { ask: 'Type in pinyin: Today is Friday.', accept: ['Jīntiān xīngqī wǔ.', 'jīntiān xīngqī wǔ', 'jintian xingqiwu', 'jīntiān xīngqīwǔ', '今天星期五', 'jīntiān shì xīngqī wǔ', 'jintian shi xingqiwu', '今天是星期五'], hint: 'jīntiān + xīngqī + five' } },
       { listen: { text: '二十五', ask: 'What number did you hear?', replies: ['Fifty-two', 'Twenty-five', 'Fifteen'], right: 1, why: 'Èr shí wǔ: two-ten-five, 25. Fifty-two would begin with wǔ, five.' } },
       { pause: PAUSE },
       {

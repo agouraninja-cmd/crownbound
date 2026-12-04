@@ -145,9 +145,9 @@ export const LESSONS = [
           after: 'Watch who offers, accept with a name, and keep the whole sentence on one side. That is the rule in real life.',
         },
       },
-      { translate: { ask: 'Write in German: Shall we use du? (the offer)', accept: ['wollen wir uns duzen', 'wollen wir uns nicht duzen', 'sollen wir uns duzen', 'duzen wir uns', 'können wir uns duzen', 'koennen wir uns duzen', 'wir können uns duzen', 'wir können uns gern duzen', 'wir koennen uns duzen', 'wir koennen uns gern duzen', 'wollen wir du sagen', 'sagen wir du'], hint: 'Wollen wir uns …' } },
-      { translate: { ask: 'Write in German: What is your name? (to a friend)', accept: ['wie heißt du', 'wie heisst du', 'wie heißt du denn', 'wie ist dein name'], hint: 'Wie heißt …' } },
-      { translate: { ask: 'Write in German: Can you help me? (to your boss, formal)', accept: ['können sie mir helfen', 'koennen sie mir helfen', 'könnten sie mir helfen', 'koennten sie mir helfen', 'können sie mir bitte helfen', 'koennen sie mir bitte helfen', 'könnten sie mir bitte helfen', 'koennten sie mir bitte helfen'], hint: 'Können … Sie … ?' } },
+      { translate: { ask: 'Write in German: Shall we use du? (the offer)', accept: ['Wollen wir uns duzen?', 'wollen wir uns nicht duzen', 'sollen wir uns duzen', 'duzen wir uns', 'können wir uns duzen', 'koennen wir uns duzen', 'wir können uns duzen', 'wir können uns gern duzen', 'wir koennen uns duzen', 'wir koennen uns gern duzen', 'wollen wir du sagen', 'sagen wir du'], hint: 'Wollen wir uns …' } },
+      { translate: { ask: 'Write in German: What is your name? (to a friend)', accept: ['Wie heißt du?', 'wie heisst du', 'wie heißt du denn', 'wie ist dein name'], hint: 'Wie heißt …' } },
+      { translate: { ask: 'Write in German: Can you help me? (to your boss, formal)', accept: ['Können Sie mir helfen?', 'koennen sie mir helfen', 'könnten sie mir helfen', 'koennten sie mir helfen', 'können sie mir bitte helfen', 'koennen sie mir bitte helfen', 'könnten sie mir bitte helfen', 'koennten sie mir bitte helfen'], hint: 'Können … Sie … ?' } },
       {
         listen: {
           text: 'Wir können uns gern duzen.',
@@ -334,8 +334,8 @@ export const LESSONS = [
           after: 'You hear them now. A little word placed well is the difference between a textbook sentence and real German.',
         },
       },
-      { translate: { ask: 'Write in German: Come along! (friendly, with doch)', accept: ['komm doch mit', 'kommt doch mit', 'kommen sie doch mit'], hint: 'Komm … mit' } },
-      { translate: { ask: 'Write in German: Can you help me for a moment? (du, with mal)', accept: ['kannst du mir mal helfen', 'kannst du mal helfen', 'kannst du mir bitte mal helfen', 'kannst du mir mal kurz helfen', 'kannst du mir kurz mal helfen', 'könntest du mir mal helfen', 'koenntest du mir mal helfen', 'könntest du mir bitte mal helfen', 'koenntest du mir bitte mal helfen'], hint: 'Kannst du … helfen' } },
+      { translate: { ask: 'Write in German: Come along! (friendly, with doch)', accept: ['Komm doch mit!', 'kommt doch mit', 'kommen sie doch mit'], hint: 'Komm … mit' } },
+      { translate: { ask: 'Write in German: Can you help me for a moment? (du, with mal)', accept: ['Kannst du mir mal helfen?', 'kannst du mal helfen', 'kannst du mir bitte mal helfen', 'kannst du mir mal kurz helfen', 'kannst du mir kurz mal helfen', 'könntest du mir mal helfen', 'koenntest du mir mal helfen', 'könntest du mir bitte mal helfen', 'koenntest du mir bitte mal helfen'], hint: 'Kannst du … helfen' } },
       {
         listen: {
           text: 'Ich drücke dir die Daumen!',
@@ -513,8 +513,8 @@ export const LESSONS = [
           after: 'A date, a currency and a greeting tell you where a page was printed. Real readers do this without thinking.',
         },
       },
-      { translate: { ask: 'Write in German: I come from Switzerland.', accept: ['ich komme aus der schweiz', 'ich bin aus der schweiz'], hint: 'Ich komme aus der …' } },
-      { translate: { ask: 'Write the Austrian word for January.', accept: ['jänner', 'jaenner'], hint: 'It begins with J and has an ä.' } },
+      { translate: { ask: 'Write in German: I come from Switzerland.', accept: ['Ich komme aus der Schweiz.', 'ich bin aus der schweiz'], hint: 'Ich komme aus der …' } },
+      { translate: { ask: 'Write the Austrian word for January.', accept: ['Jänner', 'jaenner'], hint: 'It begins with J and has an ä.' } },
       {
         listen: {
           text: 'Grüezi, ein Billett nach Bern, bitte.',
@@ -697,9 +697,9 @@ export const LESSONS = [
           after: 'Ten minutes, with real phrases and real rescues. This is what speaking German is like, mistakes and all.',
         },
       },
-      { translate: { ask: 'Write in German: Pardon? Slower, please.', accept: ['wie bitte langsamer bitte', 'wie bitte bitte langsamer', 'wie bitte langsamer', 'wie bitte noch einmal langsamer bitte', 'wie bitte etwas langsamer bitte'], hint: 'Wie …, langsamer, …' } },
-      { translate: { ask: 'Write in German: It was nice to meet you.', accept: ['es war schön, dich kennenzulernen', 'es war schoen dich kennenzulernen', 'es war schön dich kennenzulernen', 'es war schön, dich kennen zu lernen', 'schön, dich kennenzulernen', 'es war nett, dich kennenzulernen', 'es war schön, sie kennenzulernen', 'es war schoen sie kennenzulernen', 'schoen dich kennenzulernen', 'es war nett sie kennenzulernen', 'es hat mich gefreut dich kennenzulernen'], hint: 'Es war schön, dich …' } },
-      { translate: { ask: 'Write in German: And you? (to a friend)', accept: ['und du', 'und bei dir', 'und dir'], hint: 'Two words, or und bei …' } },
+      { translate: { ask: 'Write in German: Pardon? Slower, please.', accept: ['Wie bitte? Langsamer, bitte.', 'wie bitte bitte langsamer', 'wie bitte langsamer', 'wie bitte noch einmal langsamer bitte', 'wie bitte etwas langsamer bitte'], hint: 'Wie …, langsamer, …' } },
+      { translate: { ask: 'Write in German: It was nice to meet you.', accept: ['Es war schön, dich kennenzulernen.', 'es war schoen dich kennenzulernen', 'es war schön dich kennenzulernen', 'es war schön, dich kennen zu lernen', 'schön, dich kennenzulernen', 'es war nett, dich kennenzulernen', 'es war schön, sie kennenzulernen', 'es war schoen sie kennenzulernen', 'schoen dich kennenzulernen', 'es war nett sie kennenzulernen', 'es hat mich gefreut dich kennenzulernen'], hint: 'Es war schön, dich …' } },
+      { translate: { ask: 'Write in German: And you? (to a friend)', accept: ['Und du?', 'und bei dir', 'und dir'], hint: 'Two words, or und bei …' } },
       {
         listen: {
           text: 'Entschuldigung, ich habe das nicht verstanden.',

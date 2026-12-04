@@ -157,8 +157,8 @@ export const LESSONS = [
           why: 'Os meninos is eles, and the past of eles in -ar verbs is -aram: jogaram. Jogou is one person, and jogam is the present.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: Yesterday I worked.', accept: ['ontem eu trabalhei', 'ontem trabalhei', 'eu trabalhei ontem', 'trabalhei ontem'], hint: 'Ontem eu …' } },
-      { translate: { ask: 'Write in Portuguese: She opened the door.', accept: ['ela abriu a porta', 'abriu a porta'], hint: 'Ela … a porta.' } },
+      { translate: { ask: 'Write in Portuguese: Yesterday I worked.', accept: ['Ontem eu trabalhei.', 'ontem trabalhei', 'eu trabalhei ontem', 'trabalhei ontem'], hint: 'Ontem eu …' } },
+      { translate: { ask: 'Write in Portuguese: She opened the door.', accept: ['Ela abriu a porta.', 'abriu a porta'], hint: 'Ela … a porta.' } },
       { speak: { text: 'Eu estudei português ontem.', say: 'EH-oo ehs-too-DAY por-too-GEHS ON-tayn (nasal)', means: 'I studied Portuguese yesterday.' } },
       {
         listen: {
@@ -347,8 +347,8 @@ export const LESSONS = [
           why: 'After a question about the party, foi is the past of ser: it was. Ótimo describes the party. If foi were the verb ir, it would need a place.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: Yesterday I went to the market.', accept: ['ontem eu fui ao mercado', 'ontem fui ao mercado', 'eu fui ao mercado ontem', 'fui ao mercado ontem', 'ontem eu fui no mercado', 'ontem fui no mercado'], hint: 'Ontem eu … ao mercado.' } },
-      { translate: { ask: 'Write in Portuguese: I had a great day.', accept: ['eu tive um dia ótimo', 'tive um dia ótimo', 'eu tive um ótimo dia', 'tive um ótimo dia'], hint: 'Eu … um dia ótimo.' } },
+      { translate: { ask: 'Write in Portuguese: Yesterday I went to the market.', accept: ['Ontem eu fui ao mercado.', 'ontem fui ao mercado', 'eu fui ao mercado ontem', 'fui ao mercado ontem', 'ontem eu fui no mercado', 'ontem fui no mercado'], hint: 'Ontem eu … ao mercado.' } },
+      { translate: { ask: 'Write in Portuguese: I had a great day.', accept: ['Eu tive um dia ótimo.', 'tive um dia ótimo', 'eu tive um ótimo dia', 'tive um ótimo dia'], hint: 'Eu … um dia ótimo.' } },
       { speak: { text: 'Eu não fiz nada.', say: 'EH-oo NOW (nasal) FEES NAH-duh', means: 'I did nothing.' } },
       {
         listen: {
@@ -531,8 +531,8 @@ export const LESSONS = [
           why: 'Eram is the imperfeito of ser, plural because the hour is plural. Eram oito horas: it was eight o’clock. At one o’clock it is Era uma hora.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: When I was a child, I lived in Recife.', accept: ['quando eu era criança, eu morava em recife', 'quando eu era criança eu morava em recife', 'quando eu era criança, morava em recife', 'quando eu era criança morava em recife', 'eu morava em recife quando era criança', 'eu morava em recife quando eu era criança', 'morava em recife quando era criança', 'morava em recife quando eu era criança', 'quando era criança, eu morava em recife', 'quando era criança eu morava em recife', 'quando era criança, morava em recife', 'quando era criança morava em recife'], hint: 'Quando eu … criança, eu …' } },
-      { translate: { ask: 'Write in Portuguese: I used to play with my friends.', accept: ['eu brincava com os meus amigos', 'eu brincava com meus amigos', 'brincava com os meus amigos', 'brincava com meus amigos', 'eu costumava brincar com os meus amigos', 'eu costumava brincar com meus amigos'], hint: 'Eu … com os meus amigos.' } },
+      { translate: { ask: 'Write in Portuguese: When I was a child, I lived in Recife.', accept: ['Quando eu era criança, eu morava em Recife.', 'quando eu era criança eu morava em recife', 'quando eu era criança, morava em recife', 'quando eu era criança morava em recife', 'eu morava em recife quando era criança', 'eu morava em recife quando eu era criança', 'morava em recife quando era criança', 'morava em recife quando eu era criança', 'quando era criança, eu morava em recife', 'quando era criança eu morava em recife', 'quando era criança, morava em recife', 'quando era criança morava em recife'], hint: 'Quando eu … criança, eu …' } },
+      { translate: { ask: 'Write in Portuguese: I used to play with my friends.', accept: ['Eu brincava com os meus amigos.', 'eu brincava com meus amigos', 'brincava com os meus amigos', 'brincava com meus amigos', 'eu costumava brincar com os meus amigos', 'eu costumava brincar com meus amigos'], hint: 'Eu … com os meus amigos.' } },
       { speak: { text: 'Eu tinha dez anos.', say: 'EH-oo CHEEN-yuh DEHS AH-noos', means: 'I was ten years old.' } },
       { speak: { text: 'Eram duas horas e chovia.', say: 'EH-row (nasal) DOO-ahs OH-rahs ee shoh-VEE-uh', means: 'It was two o’clock and it was raining.' } },
       {
@@ -734,8 +734,8 @@ export const LESSONS = [
           after: 'Uma história de verdade! The scene in the imperfeito and the action in the perfeito.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: It was raining when I arrived.', accept: ['chovia quando eu cheguei', 'chovia quando cheguei', 'estava chovendo quando eu cheguei', 'estava chovendo quando cheguei', 'quando eu cheguei, chovia', 'quando eu cheguei estava chovendo', 'quando cheguei, chovia', 'quando cheguei estava chovendo'], hint: 'Use chovia or estava chovendo.' } },
-      { translate: { ask: 'Write in Portuguese: I was sleeping when the phone rang.', accept: ['eu estava dormindo quando o telefone tocou', 'estava dormindo quando o telefone tocou', 'eu dormia quando o telefone tocou', 'dormia quando o telefone tocou', 'o telefone tocou quando eu estava dormindo', 'o telefone tocou quando eu dormia', 'quando o telefone tocou, eu estava dormindo', 'quando o telefone tocou eu estava dormindo', 'quando o telefone tocou, eu dormia', 'quando o telefone tocou eu dormia'], hint: 'Eu estava …' } },
+      { translate: { ask: 'Write in Portuguese: It was raining when I arrived.', accept: ['Chovia quando eu cheguei.', 'chovia quando cheguei', 'estava chovendo quando eu cheguei', 'estava chovendo quando cheguei', 'quando eu cheguei, chovia', 'quando eu cheguei estava chovendo', 'quando cheguei, chovia', 'quando cheguei estava chovendo'], hint: 'Use chovia or estava chovendo.' } },
+      { translate: { ask: 'Write in Portuguese: I was sleeping when the phone rang.', accept: ['Eu estava dormindo quando o telefone tocou.', 'estava dormindo quando o telefone tocou', 'eu dormia quando o telefone tocou', 'dormia quando o telefone tocou', 'o telefone tocou quando eu estava dormindo', 'o telefone tocou quando eu dormia', 'quando o telefone tocou, eu estava dormindo', 'quando o telefone tocou eu estava dormindo', 'quando o telefone tocou, eu dormia', 'quando o telefone tocou eu dormia'], hint: 'Eu estava …' } },
       { speak: { text: 'Era uma vez uma menina que morava no interior.', say: 'EH-ruh OO-muh VEHS OO-muh meh-NEE-nuh kee moh-RAH-vuh noo een-teh-ree-OR', means: 'Once upon a time there was a girl who lived in the countryside.' } },
       { speak: { text: 'Primeiro eu fui ao mercado, depois voltei para casa.', say: 'pree-MAY-roo EH-oo FOO-ee ow mer-KAH-doo deh-POYS vohw-TAY PAH-ruh KAH-zuh', means: 'First I went to the market, then I went back home.' } },
       {

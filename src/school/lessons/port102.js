@@ -170,7 +170,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: my mother', accept: ['minha mãe', 'a minha mãe'], hint: 'Feminine: minha …' } },
-      { translate: { ask: 'Write in Portuguese: I have two brothers.', accept: ['eu tenho dois irmãos', 'tenho dois irmãos'], hint: 'Tenho dois …' } },
+      { translate: { ask: 'Write in Portuguese: I have two brothers.', accept: ['Eu tenho dois irmãos.', 'eu tenho dois irmãos', 'tenho dois irmãos'], hint: 'Tenho dois …' } },
       {
         note: {
           prompt: 'Write three sentences about your own family in Portuguese, using tenho and meu or minha.',
@@ -361,7 +361,7 @@ export const LESSONS = [
           why: 'Mais alguma coisa? asks whether you want anything more. How much is quanto é? and here or to go is aqui ou para levar?',
         },
       },
-      { translate: { ask: 'Write in Portuguese: I would like a coffee, please.', accept: ['eu queria um café, por favor', 'queria um café, por favor', 'eu queria um café por favor', 'por favor, eu queria um café'], hint: 'Eu queria … por favor.' } },
+      { translate: { ask: 'Write in Portuguese: I would like a coffee, please.', accept: ['Eu queria um café, por favor.', 'eu queria um café, por favor', 'queria um café, por favor', 'eu queria um café por favor', 'por favor, eu queria um café'], hint: 'Eu queria … por favor.' } },
       { translate: { ask: 'Write in Portuguese: orange juice', accept: ['suco de laranja', 'um suco de laranja', 'o suco de laranja'], hint: 'suco de …' } },
       { translate: { ask: 'Write in Portuguese: a water without gas', accept: ['uma água sem gás', 'água sem gás'], hint: 'Água is feminine: uma …' } },
       {
@@ -572,9 +572,9 @@ export const LESSONS = [
           why: 'Às oito e meia is half past eight: 8:30. Às oito would be eight o’clock.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: It is two thirty.', accept: ['são duas e meia', 'são duas e trinta', 'são duas horas e meia'], hint: 'São … e meia.' } },
-      { translate: { ask: 'Write in Portuguese: Friday', accept: ['sexta', 'sexta-feira', 'sexta feira'], hint: 'The sixth day.' } },
-      { translate: { ask: 'Write in Portuguese: Today is Sunday.', accept: ['hoje é domingo'], hint: 'Hoje é …' } },
+      { translate: { ask: 'Write in Portuguese: It is two thirty.', accept: ['São duas e meia.', 'são duas e meia', 'são duas e trinta', 'são duas horas e meia'], hint: 'São … e meia.' } },
+      { translate: { ask: 'Write in Portuguese: Friday', accept: ['sexta-feira', 'sexta', 'sexta feira'], hint: 'The sixth day.' } },
+      { translate: { ask: 'Write in Portuguese: Today is Sunday.', accept: ['Hoje é domingo.', 'hoje é domingo'], hint: 'Hoje é …' } },
       {
         explain: {
           ask: 'Explain how to say one o’clock and half past three in Portuguese, and how to say “at three thirty.”',
@@ -769,9 +769,9 @@ export const LESSONS = [
           why: 'Acordo is I wake up, às sete is at seven, and tomo café is I have coffee. She says nothing about work or lunch.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: I work from nine to five.', accept: ['eu trabalho das nove às cinco', 'trabalho das nove às cinco'], hint: 'Trabalho das …' } },
-      { translate: { ask: 'Write in Portuguese: We eat at noon.', accept: ['nós comemos ao meio-dia', 'comemos ao meio-dia', 'a gente come ao meio-dia'], hint: 'Comemos …' } },
-      { translate: { ask: 'Write in Portuguese: I speak a little Portuguese.', accept: ['eu falo um pouco de português', 'falo um pouco de português'], hint: 'um pouco de …' } },
+      { translate: { ask: 'Write in Portuguese: I work from nine to five.', accept: ['Eu trabalho das nove às cinco.', 'eu trabalho das nove às cinco', 'trabalho das nove às cinco'], hint: 'Trabalho das …' } },
+      { translate: { ask: 'Write in Portuguese: We eat at noon.', accept: ['Nós comemos ao meio-dia.', 'nós comemos ao meio-dia', 'comemos ao meio-dia', 'a gente come ao meio-dia'], hint: 'Comemos …' } },
+      { translate: { ask: 'Write in Portuguese: I speak a little Portuguese.', accept: ['Eu falo um pouco de português.', 'eu falo um pouco de português', 'falo um pouco de português'], hint: 'um pouco de …' } },
       {
         explain: {
           ask: 'Explain how to conjugate a regular verb like falar or comer for eu and for nós.',

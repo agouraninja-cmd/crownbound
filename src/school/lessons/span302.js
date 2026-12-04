@@ -167,9 +167,9 @@ export const LESSONS = [
           after: 'You just picked the right “you” five times in a row. The trick is not the rule. It is paying attention to who is in front of you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: How are you? (formal, to one person)', accept: ['¿cómo está usted?', 'cómo está usted', '¿cómo está?', 'cómo está', '¿cómo está usted hoy?'], hint: 'cómo + está' } },
-      { translate: { ask: 'Write in Spanish: Shall we use tú with each other?', accept: ['¿nos tuteamos?', 'nos tuteamos', '¿podemos tutearnos?', 'podemos tutearnos', '¿nos tratamos de tú?', 'nos podemos tutear', '¿nos podemos tutear?', 'tuteémonos'], hint: 'one word: tutear, plural nos' } },
-      { translate: { ask: 'Write in Spanish: Where are you from? (vos form)', accept: ['¿de dónde sos?', 'de dónde sos', '¿vos de dónde sos?', 'vos de dónde sos', 'de dónde sos vos', '¿de dónde sos vos?'], hint: 'de dónde + the vos form of ser' } },
+      { translate: { ask: 'Write in Spanish: How are you? (formal, to one person)', accept: ['¿Cómo está usted?', 'cómo está usted', '¿cómo está?', 'cómo está', '¿cómo está usted hoy?'], hint: 'cómo + está' } },
+      { translate: { ask: 'Write in Spanish: Shall we use tú with each other?', accept: ['¿Nos tuteamos?', 'nos tuteamos', '¿podemos tutearnos?', 'podemos tutearnos', '¿nos tratamos de tú?', 'nos podemos tutear', '¿nos podemos tutear?', 'tuteémonos'], hint: 'one word: tutear, plural nos' } },
+      { translate: { ask: 'Write in Spanish: Where are you from? (vos form)', accept: ['¿De dónde sos?', 'de dónde sos', '¿vos de dónde sos?', 'vos de dónde sos', 'de dónde sos vos', '¿de dónde sos vos?'], hint: 'de dónde + the vos form of ser' } },
       {
         listen: {
           text: '¿Quiere usted un café?',
@@ -346,9 +346,9 @@ export const LESSONS = [
           after: 'You heard fillers, a tag and an idiom in two minutes. Spoken Spanish is made of them.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Okay, see you at eight. (Spain)', accept: ['vale, nos vemos a las ocho', 'vale nos vemos a las ocho', 'vale, quedamos a las ocho', 'vale, hasta las ocho', 'vale, nos vemos a las 8', 'vale, quedamos a las 8', 'vale, hasta las 8'], hint: 'vale + nos vemos + a las…' } },
-      { translate: { ask: 'Write in Spanish: No idea.', accept: ['ni idea', 'no tengo ni idea', 'ni idea alguna'], hint: 'ni + idea' } },
-      { translate: { ask: 'Write in Spanish: It’s no problem.', accept: ['no pasa nada', 'no hay problema', 'no es problema', 'no hay ningún problema', 'no es ningún problema', 'ningún problema', 'no importa'], hint: 'no pasa …' } },
+      { translate: { ask: 'Write in Spanish: Okay, see you at eight. (Spain)', accept: ['Vale, nos vemos a las ocho.', 'vale nos vemos a las ocho', 'vale, quedamos a las ocho', 'vale, hasta las ocho', 'vale, nos vemos a las 8', 'vale, quedamos a las 8', 'vale, hasta las 8'], hint: 'vale + nos vemos + a las…' } },
+      { translate: { ask: 'Write in Spanish: No idea.', accept: ['Ni idea.', 'no tengo ni idea', 'ni idea alguna'], hint: 'ni + idea' } },
+      { translate: { ask: 'Write in Spanish: It’s no problem.', accept: ['No pasa nada.', 'no hay problema', 'no es problema', 'no hay ningún problema', 'no es ningún problema', 'ningún problema', 'no importa'], hint: 'no pasa …' } },
       {
         listen: {
           text: 'Pues nada, me voy. ¡Hasta luego!',
@@ -526,7 +526,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Spanish: the cell phone (Latin America)', accept: ['el celular', 'celular', 'mi celular', 'el teléfono celular'], hint: 'not móvil, that is Spain' } },
       { translate: { ask: 'Write in Spanish: the potato (Latin America)', accept: ['la papa', 'papa'], hint: 'not patata' } },
-      { translate: { ask: 'Write in Spanish: I take the bus. (Latin America, no coger)', accept: ['tomo el autobús', 'tomo el bus', 'tomo el camión', 'tomo el colectivo', 'yo tomo el autobús', 'yo tomo el bus', 'tomo la guagua'], hint: 'tomar, not coger' } },
+      { translate: { ask: 'Write in Spanish: I take the bus. (Latin America, no coger)', accept: ['Tomo el autobús.', 'tomo el bus', 'tomo el camión', 'tomo el colectivo', 'yo tomo el autobús', 'yo tomo el bus', 'tomo la guagua'], hint: 'tomar, not coger' } },
       {
         listen: {
           text: 'Mi carro está en el estacionamiento.',
@@ -720,9 +720,9 @@ export const LESSONS = [
           after: 'That is a real conversation: open, ask, react, repair, close. You will do exactly that in the real world.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Can you repeat that, please?', accept: ['¿puedes repetir, por favor?', 'puedes repetir por favor', '¿puedes repetirlo, por favor?', '¿puede repetir, por favor?', '¿puedes repetir?', '¿puede repetir?', 'repite, por favor', 'por favor, ¿puedes repetir?'], hint: 'poder + repetir' } },
-      { translate: { ask: 'Write in Spanish: It has been a pleasure.', accept: ['ha sido un placer', 'fue un placer', 'ha sido un gusto', 'ha sido un placer conocerte', 'fue un placer conocerte'], hint: 'ha sido + un …' } },
-      { translate: { ask: 'Write in Spanish: I have to go.', accept: ['me tengo que ir', 'tengo que irme', 'tengo que ir', 'me tengo que marchar', 'tengo que marcharme', 'debo irme', 'me debo ir'], hint: 'tener que + ir' } },
+      { translate: { ask: 'Write in Spanish: Can you repeat that, please?', accept: ['¿Puedes repetir, por favor?', 'puedes repetir por favor', '¿puedes repetirlo, por favor?', '¿puede repetir, por favor?', '¿puedes repetir?', '¿puede repetir?', 'repite, por favor', 'por favor, ¿puedes repetir?'], hint: 'poder + repetir' } },
+      { translate: { ask: 'Write in Spanish: It has been a pleasure.', accept: ['Ha sido un placer.', 'fue un placer', 'ha sido un gusto', 'ha sido un placer conocerte', 'fue un placer conocerte'], hint: 'ha sido + un …' } },
+      { translate: { ask: 'Write in Spanish: I have to go.', accept: ['Me tengo que ir.', 'tengo que irme', 'tengo que ir', 'me tengo que marchar', 'tengo que marcharme', 'debo irme', 'me debo ir'], hint: 'tener que + ir' } },
       {
         listen: {
           text: 'Perdona, ¿puedes hablar más despacio?',

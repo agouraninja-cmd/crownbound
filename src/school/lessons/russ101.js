@@ -680,7 +680,7 @@ export const LESSONS = [
       },
       { translate: { ask: 'Write in Russian: Hello (formal)', accept: ['Здравствуйте', 'zdravstvuyte', 'zdravstvuite', 'zdravstvujte', 'zdrastvuyte', 'zdrastvuite'], hint: 'Start with the letter З. The first в is silent in speech but written.' } },
       { translate: { ask: 'Write in Russian: Thank you', accept: ['Спасибо', 'spasibo'], hint: 'Starts with с and ends in -ибо.' } },
-      { translate: { ask: 'Write in Russian: My name is Anna.', accept: ['Меня зовут Анна', 'menya zovut anna', 'menia zovut anna'], hint: 'Меня зовут + the name.' } },
+      { translate: { ask: 'Write in Russian: My name is Anna.', accept: ['Меня зовут Анна.', 'menya zovut anna', 'menia zovut anna'], hint: 'Меня зовут + the name.' } },
       {
         listen: {
           text: 'Как вас зовут?',
@@ -692,7 +692,7 @@ export const LESSONS = [
       },
       {
         listen: {
-          text: 'До свидания',
+          text: 'До свидания!',
           ask: 'What did you hear?',
           replies: ['Thank you', 'Goodbye', 'Excuse me'],
           right: 1,

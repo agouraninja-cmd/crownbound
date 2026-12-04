@@ -330,8 +330,8 @@ export const LESSONS = [
           why: 'A friend speaks to you with tu, so you return it: “E tu?” E Lei would be too formal, and arrivederci is a goodbye.',
         },
       },
-      { translate: { ask: 'Write in Italian: Good morning', accept: ['buongiorno', 'buon giorno'], hint: 'buon…' } },
-      { translate: { ask: 'Write in Italian: How are you? (Lei)', accept: ['come sta', 'come sta lei'], hint: 'come + the “he/she” verb ending' } },
+      { translate: { ask: 'Write in Italian: Good morning', accept: ['Buongiorno!', 'buongiorno', 'buon giorno'], hint: 'buon…' } },
+      { translate: { ask: 'Write in Italian: How are you? (Lei)', accept: ['Come sta?', 'come sta', 'come sta lei'], hint: 'come + the “he/she” verb ending' } },
       {
         listen: {
           text: 'Buonasera, come sta?',
@@ -483,8 +483,8 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'È Maria. È americana.', say: 'EH mah-REE-ah. EH ah-meh-ree-KAH-nah', means: 'She is Maria. She is American.' } },
-      { translate: { ask: 'Write in Italian: My name is Paul.', accept: ['mi chiamo paul', 'mi chiamo paolo', 'sono paul', 'sono paolo', 'io sono paul', 'io sono paolo'], hint: 'mi chia… + your name' } },
-      { translate: { ask: 'Write in Italian: I am from Dallas.', accept: ['sono di dallas', 'io sono di dallas'], hint: 'sono + di + the city' } },
+      { translate: { ask: 'Write in Italian: My name is Paul.', accept: ['Mi chiamo Paul.', 'mi chiamo paul', 'mi chiamo paolo', 'sono paul', 'sono paolo', 'io sono paul', 'io sono paolo'], hint: 'mi chia… + your name' } },
+      { translate: { ask: 'Write in Italian: I am from Dallas.', accept: ['Sono di Dallas.', 'sono di dallas', 'io sono di dallas'], hint: 'sono + di + the city' } },
       {
         listen: {
           text: 'Come si chiama?',

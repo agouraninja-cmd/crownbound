@@ -149,9 +149,9 @@ export const LESSONS = [
           after: 'Stem plus ending. That is the whole machine for every regular verb you will meet.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Yesterday I talked with my mother.', accept: ['ayer hablé con mi madre', 'hablé con mi madre ayer', 'ayer hablé con mi mamá', 'hablé con mi mamá ayer', 'ayer yo hablé con mi madre', 'hablé ayer con mi madre', 'hablé ayer con mi mamá'], hint: 'ayer … con mi madre — mind the accent', lenient: false } },
-      { translate: { ask: 'Write in Spanish: They ate at home.', accept: ['comieron en casa', 'ellos comieron en casa', 'ellas comieron en casa'], hint: 'comer, ellos' } },
-      { translate: { ask: 'Write in Spanish: I arrived late.', accept: ['llegué tarde', 'yo llegué tarde'], hint: 'llegar ends in -gar', lenient: false } },
+      { translate: { ask: 'Write in Spanish: Yesterday I talked with my mother.', accept: ['Ayer hablé con mi madre.', 'hablé con mi madre ayer', 'ayer hablé con mi mamá', 'hablé con mi mamá ayer', 'ayer yo hablé con mi madre', 'hablé ayer con mi madre', 'hablé ayer con mi mamá'], hint: 'ayer … con mi madre — mind the accent', lenient: false } },
+      { translate: { ask: 'Write in Spanish: They ate at home.', accept: ['Comieron en casa.', 'ellos comieron en casa', 'ellas comieron en casa'], hint: 'comer, ellos' } },
+      { translate: { ask: 'Write in Spanish: I arrived late.', accept: ['Llegué tarde.', 'yo llegué tarde'], hint: 'llegar ends in -gar', lenient: false } },
       {
         listen: {
           text: 'Anoche ella escribió una carta.',
@@ -329,9 +329,9 @@ export const LESSONS = [
           after: 'That is the day-book of a real person. Fui, hice, tuve and dije carry most of any ordinary day.',
         },
       },
-      { translate: { ask: 'Write in Spanish: We went to the park.', accept: ['fuimos al parque', 'nosotros fuimos al parque'], hint: 'ir, nosotros' } },
-      { translate: { ask: 'Write in Spanish: She had to work.', accept: ['tuvo que trabajar', 'ella tuvo que trabajar'], hint: 'tener que + infinitive' } },
-      { translate: { ask: 'Write in Spanish: I said no.', accept: ['dije que no', 'yo dije que no'], hint: 'decir, yo' } },
+      { translate: { ask: 'Write in Spanish: We went to the park.', accept: ['Fuimos al parque.', 'nosotros fuimos al parque'], hint: 'ir, nosotros' } },
+      { translate: { ask: 'Write in Spanish: She had to work.', accept: ['Tuvo que trabajar.', 'ella tuvo que trabajar'], hint: 'tener que + infinitive' } },
+      { translate: { ask: 'Write in Spanish: I said no.', accept: ['Dije que no.', 'yo dije que no'], hint: 'decir, yo' } },
       {
         listen: {
           text: 'Ayer mis padres vinieron a cenar.',
@@ -519,9 +519,9 @@ export const LESSONS = [
           after: 'That is the imperfect at work: the scene, the habits, the feel of a time.',
         },
       },
-      { translate: { ask: 'Write in Spanish: When I was a boy, I played soccer.', accept: ['cuando era niño, jugaba al fútbol', 'cuando era niño jugaba fútbol', 'cuando era pequeño, jugaba al fútbol', 'cuando era niña, jugaba al fútbol', 'jugaba al fútbol cuando era niño', 'de niño jugaba al fútbol', 'cuando yo era niño jugaba al fútbol', 'cuando era chico jugaba al fútbol', 'cuando era pequeño jugaba fútbol', 'de pequeño jugaba al fútbol'], hint: 'cuando era … + jugar in the imperfect' } },
-      { translate: { ask: 'Write in Spanish: We used to go to the beach.', accept: ['íbamos a la playa', 'nosotros íbamos a la playa', 'solíamos ir a la playa'], hint: 'ir has its own imperfect' } },
-      { translate: { ask: 'Write in Spanish: It was cold.', accept: ['hacía frío', 'hacia frio'], hint: 'weather uses hacer' } },
+      { translate: { ask: 'Write in Spanish: When I was a boy, I played soccer.', accept: ['Cuando era niño, jugaba al fútbol.', 'cuando era niño jugaba fútbol', 'cuando era pequeño, jugaba al fútbol', 'cuando era niña, jugaba al fútbol', 'jugaba al fútbol cuando era niño', 'de niño jugaba al fútbol', 'cuando yo era niño jugaba al fútbol', 'cuando era chico jugaba al fútbol', 'cuando era pequeño jugaba fútbol', 'de pequeño jugaba al fútbol'], hint: 'cuando era … + jugar in the imperfect' } },
+      { translate: { ask: 'Write in Spanish: We used to go to the beach.', accept: ['Íbamos a la playa.', 'nosotros íbamos a la playa', 'solíamos ir a la playa'], hint: 'ir has its own imperfect' } },
+      { translate: { ask: 'Write in Spanish: It was cold.', accept: ['Hacía frío.', 'hacia frio'], hint: 'weather uses hacer' } },
       {
         listen: {
           text: 'Mi abuela siempre cocinaba los domingos.',
@@ -720,9 +720,9 @@ export const LESSONS = [
           after: 'Scene, events, reaction. Every story, from a joke to a novel, is built that way.',
         },
       },
-      { translate: { ask: 'Write in Spanish: It was raining when I arrived.', accept: ['llovía cuando llegué', 'cuando llegué, llovía', 'cuando llegué llovía', 'estaba lloviendo cuando llegué', 'llovía cuando yo llegué', 'cuando yo llegué llovía'], hint: 'llover in the imperfect; llegar, yo' } },
-      { translate: { ask: 'Write in Spanish: I was reading when the phone rang.', accept: ['leía cuando sonó el teléfono', 'yo leía cuando sonó el teléfono', 'cuando sonó el teléfono, leía', 'cuando sonó el teléfono yo leía', 'leía cuando el teléfono sonó', 'estaba leyendo cuando sonó el teléfono'], hint: 'leer in the imperfect; sonar in the preterite' } },
-      { translate: { ask: 'Write in Spanish: I met Marta last year.', accept: ['conocí a marta el año pasado', 'el año pasado conocí a marta', 'yo conocí a marta el año pasado'], hint: 'conocer, preterite, plus a' } },
+      { translate: { ask: 'Write in Spanish: It was raining when I arrived.', accept: ['Llovía cuando llegué.', 'cuando llegué, llovía', 'cuando llegué llovía', 'estaba lloviendo cuando llegué', 'llovía cuando yo llegué', 'cuando yo llegué llovía'], hint: 'llover in the imperfect; llegar, yo' } },
+      { translate: { ask: 'Write in Spanish: I was reading when the phone rang.', accept: ['Leía cuando sonó el teléfono.', 'yo leía cuando sonó el teléfono', 'cuando sonó el teléfono, leía', 'cuando sonó el teléfono yo leía', 'leía cuando el teléfono sonó', 'estaba leyendo cuando sonó el teléfono'], hint: 'leer in the imperfect; sonar in the preterite' } },
+      { translate: { ask: 'Write in Spanish: I met Marta last year.', accept: ['Conocí a Marta el año pasado.', 'el año pasado conocí a marta', 'yo conocí a marta el año pasado'], hint: 'conocer, preterite, plus a' } },
       {
         listen: {
           text: 'Cuando llegué, todos dormían.',

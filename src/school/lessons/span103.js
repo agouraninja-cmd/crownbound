@@ -153,7 +153,7 @@ export const LESSONS = [
           after: 'Muy bien. You asked, ordered, added up and paid, all in Spanish. Carmen says you can come back anytime.',
         },
       },
-      { translate: { ask: 'Write in Spanish: How much does it cost?', accept: ['¿cuánto cuesta?', 'cuánto cuesta', '¿cuánto es?', 'cuánto es'], hint: '¿Cuánto …?' } },
+      { translate: { ask: 'Write in Spanish: How much does it cost?', accept: ['¿Cuánto cuesta?', 'cuánto cuesta', '¿cuánto es?', 'cuánto es'], hint: '¿Cuánto …?' } },
       { translate: { ask: 'Write in Spanish: a green shirt', accept: ['una camisa verde', 'la camisa verde', 'camisa verde'], hint: 'Color after the noun.' } },
       { translate: { ask: 'Write in Spanish: five hundred euros', accept: ['quinientos euros', 'quinientos'], hint: 'Irregular: not cincocientos.' } },
       {
@@ -351,9 +351,9 @@ export const LESSONS = [
           after: 'That is the whole skill: ask, understand, and check. Real towns are bigger, but the sentences are the same.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Where is the bank?', accept: ['¿dónde está el banco?', 'dónde está el banco'], hint: '¿Dónde está …?' } },
-      { translate: { ask: 'Write in Spanish: The hotel is on the left.', accept: ['el hotel está a la izquierda', 'está a la izquierda el hotel'], hint: 'a la …' } },
-      { translate: { ask: 'Write in Spanish: The pharmacy is next to the bank.', accept: ['la farmacia está al lado del banco'], hint: 'al lado de + el = ?' } },
+      { translate: { ask: 'Write in Spanish: Where is the bank?', accept: ['¿Dónde está el banco?', 'dónde está el banco'], hint: '¿Dónde está …?' } },
+      { translate: { ask: 'Write in Spanish: The hotel is on the left.', accept: ['El hotel está a la izquierda.', 'está a la izquierda el hotel'], hint: 'a la …' } },
+      { translate: { ask: 'Write in Spanish: The pharmacy is next to the bank.', accept: ['La farmacia está al lado del banco.'], hint: 'al lado de + el = ?' } },
       {
         listen: {
           text: 'Siga todo recto y gire a la derecha.',
@@ -556,9 +556,9 @@ export const LESSONS = [
           after: 'Perfecto. Asking a person out, any way, is a skill. Now you can do it in two languages.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I am going to the park.', accept: ['voy al parque', 'yo voy al parque'], hint: 'a + el = ?' } },
-      { translate: { ask: 'Write in Spanish: We are going to eat at two.', accept: ['vamos a comer a las dos', 'nosotros vamos a comer a las dos'], hint: 'vamos a + infinitive' } },
-      { translate: { ask: 'Write in Spanish: My birthday is on March 12.', accept: ['mi cumpleaños es el doce de marzo', 'mi cumpleaños es el 12 de marzo'], hint: 'el doce de …' } },
+      { translate: { ask: 'Write in Spanish: I am going to the park.', accept: ['Voy al parque.', 'yo voy al parque'], hint: 'a + el = ?' } },
+      { translate: { ask: 'Write in Spanish: We are going to eat at two.', accept: ['Vamos a comer a las dos.', 'nosotros vamos a comer a las dos'], hint: 'vamos a + infinitive' } },
+      { translate: { ask: 'Write in Spanish: My birthday is on March 12.', accept: ['Mi cumpleaños es el doce de marzo.', 'mi cumpleaños es el 12 de marzo'], hint: 'el doce de …' } },
       {
         listen: {
           text: 'El sábado vamos a comer con mi familia.',
@@ -741,9 +741,9 @@ export const LESSONS = [
           after: 'The boot is the one shape you need for dozens of verbs: preferir, dormir, volver and more. You will meet them again.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I want a coffee.', accept: ['quiero un café', 'yo quiero un café'], hint: 'querer, yo form' } },
-      { translate: { ask: 'Write in Spanish: Can I pay by card?', accept: ['¿puedo pagar con tarjeta?', 'puedo pagar con tarjeta'], hint: '¿Puedo + infinitive …?' } },
-      { translate: { ask: 'Write in Spanish: We have to work on Saturday.', accept: ['tenemos que trabajar el sábado', 'el sábado tenemos que trabajar'], hint: 'tenemos que + infinitive' } },
+      { translate: { ask: 'Write in Spanish: I want a coffee.', accept: ['Quiero un café.', 'yo quiero un café'], hint: 'querer, yo form' } },
+      { translate: { ask: 'Write in Spanish: Can I pay by card?', accept: ['¿Puedo pagar con tarjeta?', 'puedo pagar con tarjeta'], hint: '¿Puedo + infinitive …?' } },
+      { translate: { ask: 'Write in Spanish: We have to work on Saturday.', accept: ['Tenemos que trabajar el sábado.', 'el sábado tenemos que trabajar'], hint: 'tenemos que + infinitive' } },
       {
         listen: {
           text: 'Quiero ir, pero tengo que trabajar.',

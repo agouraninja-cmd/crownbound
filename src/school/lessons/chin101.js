@@ -111,7 +111,7 @@ export const LESSONS = [
       },
       { phrase: { text: '妈妈', say: 'māma · mah-mah (the second one is light)', means: 'mom' } },
       { say: 'Now a famous sentence that uses all four. Mom rides a horse: Māma qí mǎ. And Mom scolds the horse: Māma mà mǎ. One tone changes everything.' },
-      { speak: { text: '妈妈骑马', say: 'Māma qí mǎ · mah-mah chee mah', means: 'Mom rides a horse' } },
+      { speak: { text: '妈妈骑马。', say: 'Māma qí mǎ · mah-mah chee mah', means: 'Mom rides a horse' } },
       {
         say: 'Tones matter for every syllable, not just ma. Here are two more words, spelled the same way except for the tone.',
         board: {
@@ -541,11 +541,11 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: '我是学生', say: 'Wǒ shì xuésheng · wuh shrr shweh-shung', means: 'I am a student' } },
+      { phrase: { text: '我是学生。', say: 'Wǒ shì xuésheng · wuh shrr shweh-shung', means: 'I am a student' } },
       { say: 'The verb is shì: am, are, is. It is the same for everyone: wǒ shì, nǐ shì, tā shì. No am, are, is changes.' },
-      { speak: { text: '我是学生', say: 'Wǒ shì xuésheng · wuh shrr shweh-shung', means: 'I am a student' } },
+      { speak: { text: '我是学生。', say: 'Wǒ shì xuésheng · wuh shrr shweh-shung', means: 'I am a student' } },
       { say: 'Mandarin has no “a” or “the”. Wǒ shì xuésheng is just “I am student”. Say it that way and you are right.' },
-      { phrase: { text: '你是老师', say: 'Nǐ shì lǎoshī · nee shrr low-shrr', means: 'You are a teacher' } },
+      { phrase: { text: '你是老师。', say: 'Nǐ shì lǎoshī · nee shrr low-shrr', means: 'You are a teacher' } },
       {
         say: 'Your name uses a different verb: jiào, “to be called”. And the usual way to ask someone’s name is nǐ jiào shénme míngzi?',
         board: {
@@ -561,7 +561,7 @@ export const LESSONS = [
       { phrase: { text: '你叫什么名字？', say: 'Nǐ jiào shénme míngzi? · nee jyow shun-muh meeng-dzuh', means: 'What is your name?' } },
       { speak: { text: '我叫', say: 'Wǒ jiào … · wuh jyow …', means: 'My name is … (add your own name)' } },
       { say: 'In Chinese names the family name comes first: in Wáng Lì, Wáng is the family name. For your own name, say it as you always do.' },
-      { phrase: { text: '很高兴认识你', say: 'Hěn gāoxìng rènshi nǐ · hun gow-sheeng run-shrr nee', means: 'Nice to meet you' } },
+      { phrase: { text: '很高兴认识你。', say: 'Hěn gāoxìng rènshi nǐ · hun gow-sheeng run-shrr nee', means: 'Nice to meet you' } },
       {
         say: 'Now the question word. Take any statement and put ma on the end. Nothing else changes. Ma is neutral tone: light and short.',
         board: {
@@ -576,7 +576,7 @@ export const LESSONS = [
       },
       { phrase: { text: '你好吗？', say: 'Nǐ hǎo ma? · nee how mah', means: 'How are you?' } },
       { say: 'The standard answer is “wǒ hěn hǎo”: I’m well. Hěn means very, but here it is light. With a word like hǎo, a plain statement needs it.' },
-      { speak: { text: '我很好', say: 'Wǒ hěn hǎo · wuh hun how', means: 'I’m well' } },
+      { speak: { text: '我很好。', say: 'Wǒ hěn hǎo · wuh hun how', means: 'I’m well' } },
       { say: 'Hěn hǎo is two third tones in a row, so hěn rises, just as in nǐ hǎo: wǒ hén hǎo. The page keeps the original marks.' },
       // the second lab: the introduction at the stall
       {
@@ -615,7 +615,7 @@ export const LESSONS = [
       },
       { say: 'Two kinds of no: bù is “not” before a verb, as in bú shì. Méi is “did not have”. CHIN 102 brings méi, with yǒu.' },
       { say: 'You can say where you are from the same way. Měiguó rén is American. Zhōngguó rén is Chinese. Rén means person.' },
-      { phrase: { text: '我是美国人', say: 'Wǒ shì Měiguó rén · wuh shrr may-gwoh run', means: 'I am American' } },
+      { phrase: { text: '我是美国人。', say: 'Wǒ shì Měiguó rén · wuh shrr may-gwoh run', means: 'I am American' } },
       { speak: { text: '你是老师吗？', say: 'Nǐ shì lǎoshī ma? · nee shrr low-shrr mah', means: 'Are you a teacher?' } },
       {
         check: {
@@ -633,8 +633,8 @@ export const LESSONS = [
           why: 'Bú shì: 不 turns into bú before the fourth tone of shì.',
         },
       },
-      { translate: { ask: 'Type in pinyin: I am a student.', accept: ['wǒ shì xuésheng', 'wo shi xuesheng', 'wo3 shi4 xue2sheng', '我是学生'], hint: 'wǒ shì + student' } },
-      { translate: { ask: 'Type in pinyin: Are you a teacher? (use ma)', accept: ['nǐ shì lǎoshī ma', 'ni shi laoshi ma', 'ni3 shi4 lao3shi1 ma', '你是老师吗'], hint: 'nǐ shì … ma' } },
+      { translate: { ask: 'Type in pinyin: I am a student.', accept: ['Wǒ shì xuésheng.', 'wǒ shì xuésheng', 'wo shi xuesheng', 'wo3 shi4 xue2sheng', '我是学生'], hint: 'wǒ shì + student' } },
+      { translate: { ask: 'Type in pinyin: Are you a teacher? (use ma)', accept: ['Nǐ shì lǎoshī ma?', 'nǐ shì lǎoshī ma', 'ni shi laoshi ma', 'ni3 shi4 lao3shi1 ma', '你是老师吗'], hint: 'nǐ shì … ma' } },
       { listen: { text: '你叫什么名字？', ask: 'What did she ask?', replies: ['Where are you?', 'What is your name?', 'Are you a student?'], right: 1, why: 'Nǐ jiào shénme míngzi? asks for your name, with jiào, “to be called”.' } },
       { pause: PAUSE },
       {

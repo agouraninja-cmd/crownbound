@@ -146,7 +146,7 @@ export const LESSONS = [
           after: 'Benissimo! That is a real family conversation, and you can carry it on in any Italian kitchen.',
         },
       },
-      { translate: { ask: 'Write in Italian: I have a brother.', accept: ['ho un fratello', 'io ho un fratello'], hint: 'ho + un + …' } },
+      { translate: { ask: 'Write in Italian: I have a brother.', accept: ['Ho un fratello.', 'io ho un fratello'], hint: 'ho + un + …' } },
       { translate: { ask: 'Write in Italian: my sister', accept: ['mia sorella'], hint: 'No article before a single family member.' } },
       {
         listen: {
@@ -312,7 +312,7 @@ export const LESSONS = [
           why: 'After a meal, Italians drink a small caffè. Cappuccino is a morning drink, and ordering it late is not wrong, but it stands out.',
         },
       },
-      { translate: { ask: 'Write in Italian: I would like a water, please.', accept: ['vorrei un’acqua, per favore', 'vorrei un’acqua per favore', 'vorrei un acqua per favore', 'vorrei acqua per favore'], hint: 'vorrei + un’… + per favore' } },
+      { translate: { ask: 'Write in Italian: I would like a water, please.', accept: ['Vorrei un’acqua, per favore.', 'vorrei un’acqua per favore', 'vorrei un acqua per favore', 'vorrei acqua per favore'], hint: 'vorrei + un’… + per favore' } },
       { translate: { ask: 'Write in Italian: two coffees', accept: ['due caffè', 'due caffe'], hint: 'caffè does not change in the plural.' } },
       {
         listen: {
@@ -492,8 +492,8 @@ export const LESSONS = [
       },
       { speak: { text: 'Che ore sono? Sono le tre e mezza.', say: 'keh OH-reh SOH-noh? SOH-noh leh TREH eh MEHD-dzah', means: 'What time is it? It’s three thirty.' } },
       { say: 'Practice with real life. Every time you look at your phone this week, say the time in Italian. Do it until it is automatic.' },
-      { translate: { ask: 'Write in Italian: It is two thirty.', accept: ['sono le due e mezza', 'sono le due e trenta', 'sono le 2 e mezza', 'sono le due e mezzo'], hint: 'sono le … e …' } },
-      { translate: { ask: 'Write in Italian: Today is Monday.', accept: ['oggi è lunedì', 'oggi e lunedi', 'oggi è lunedi'], hint: 'oggi è + the day, not capitalized' } },
+      { translate: { ask: 'Write in Italian: It is two thirty.', accept: ['Sono le due e mezza.', 'sono le due e trenta', 'sono le 2 e mezza', 'sono le due e mezzo'], hint: 'sono le … e …' } },
+      { translate: { ask: 'Write in Italian: Today is Monday.', accept: ['Oggi è lunedì.', 'oggi e lunedi', 'oggi è lunedi'], hint: 'oggi è + the day, not capitalized' } },
       { translate: { ask: 'Write in Italian: At eight', accept: ['alle otto', 'alle 8'], hint: 'a + le + the number' } },
       {
         listen: {
@@ -674,9 +674,9 @@ export const LESSONS = [
           why: 'Only io, tu, lui/lei and loro take -isc-; noi and voi do not. So “we finish” is finiamo.',
         },
       },
-      { translate: { ask: 'Write in Italian: I work every day.', accept: ['lavoro ogni giorno', 'io lavoro ogni giorno', 'lavoro tutti i giorni'], hint: 'lavorare, first person' } },
-      { translate: { ask: 'Write in Italian: She sleeps at eleven.', accept: ['dorme alle undici', 'lei dorme alle undici', 'lei dorme alle 11', 'dorme alle 11'], hint: 'dormire, he/she form' } },
-      { translate: { ask: 'Write in Italian: We eat dinner at eight.', accept: ['ceniamo alle otto', 'noi ceniamo alle otto', 'ceniamo alle 8', 'mangiamo alle otto', 'noi mangiamo alle otto'], hint: 'cenare, noi form, ending -iamo' } },
+      { translate: { ask: 'Write in Italian: I work every day.', accept: ['Lavoro ogni giorno.', 'io lavoro ogni giorno', 'lavoro tutti i giorni'], hint: 'lavorare, first person' } },
+      { translate: { ask: 'Write in Italian: She sleeps at eleven.', accept: ['Dorme alle undici.', 'lei dorme alle undici', 'lei dorme alle 11', 'dorme alle 11'], hint: 'dormire, he/she form' } },
+      { translate: { ask: 'Write in Italian: We eat dinner at eight.', accept: ['Ceniamo alle otto.', 'noi ceniamo alle otto', 'ceniamo alle 8', 'mangiamo alle otto', 'noi mangiamo alle otto'], hint: 'cenare, noi form, ending -iamo' } },
       {
         listen: {
           text: 'Studiamo il lunedì e il giovedì.',

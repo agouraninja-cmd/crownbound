@@ -143,8 +143,8 @@ export const LESSONS = [
           after: 'That is the passé composé at work. A whole day can be told with nothing more than this.',
         },
       },
-      { translate: { ask: 'Write in French: I ate an apple.', accept: ['j’ai mangé une pomme', 'j’ai mangé la pomme', 'j’ai mangé une pomme hier'], hint: 'J’ai … une pomme.' } },
-      { translate: { ask: 'Write in French: We did not see the movie.', accept: ['nous n’avons pas vu le film', 'nous n’avons pas vu un film'], hint: 'Nous n’… pas vu …' } },
+      { translate: { ask: 'Write in French: I ate an apple.', accept: ['J’ai mangé une pomme.', 'j’ai mangé la pomme', 'j’ai mangé une pomme hier'], hint: 'J’ai … une pomme.' } },
+      { translate: { ask: 'Write in French: We did not see the movie.', accept: ['Nous n’avons pas vu le film.', 'nous n’avons pas vu un film'], hint: 'Nous n’… pas vu …' } },
       {
         listen: {
           text: 'Hier, nous avons visité le musée.',
@@ -326,8 +326,8 @@ export const LESSONS = [
           after: 'Très bien. Before you write, always ask: is there a direct object, or am I going somewhere?',
         },
       },
-      { translate: { ask: 'Write in French: She went to Paris.', accept: ['elle est allée à paris', 'elle est allée à paris hier'], hint: 'Elle est all… à Paris. (feminine)' } },
-      { translate: { ask: 'Write in French: I did not go out. (a man speaking)', accept: ['je ne suis pas sorti', 'je ne suis pas sorti hier'], hint: 'Je ne … pas sorti.' } },
+      { translate: { ask: 'Write in French: She went to Paris.', accept: ['Elle est allée à Paris.', 'elle est allée à paris hier'], hint: 'Elle est all… à Paris. (feminine)' } },
+      { translate: { ask: 'Write in French: I did not go out. (a man speaking)', accept: ['Je ne suis pas sorti.', 'je ne suis pas sorti hier'], hint: 'Je ne … pas sorti.' } },
       {
         listen: {
           text: 'Nous sommes rentrés très tard.',
@@ -499,8 +499,8 @@ export const LESSONS = [
           after: 'Voilà. You painted a picture of your childhood without counting a single event.',
         },
       },
-      { translate: { ask: 'Write in French: When I was little, I lived in a small town.', accept: ['quand j’étais petit, j’habitais dans une petite ville', 'quand j’étais petit j’habitais dans une petite ville', 'quand j’étais petite, j’habitais dans une petite ville', 'quand j’étais petite j’habitais dans une petite ville', 'quand j’étais petit, j’habitais dans une petite ville.', 'quand j’étais petit, j’habitais dans un petit village', 'quand j’étais petit j’habitais dans un petit village', 'quand j’étais petite, j’habitais dans un petit village', 'quand j’étais petit, je vivais dans une petite ville', 'quand j’étais petite, je vivais dans une petite ville', 'quand j’étais petit, je vivais dans un petit village', 'quand j’étais petite, je vivais dans un petit village'], hint: 'Quand j’… petit, j’habit… dans …' } },
-      { translate: { ask: 'Write in French: It was raining.', accept: ['il pleuvait'], hint: 'Pleuvoir: il pleuv…' } },
+      { translate: { ask: 'Write in French: When I was little, I lived in a small town.', accept: ['Quand j’étais petit, j’habitais dans une petite ville.', 'quand j’étais petit j’habitais dans une petite ville', 'quand j’étais petite, j’habitais dans une petite ville', 'quand j’étais petite j’habitais dans une petite ville', 'quand j’étais petit, j’habitais dans une petite ville.', 'quand j’étais petit, j’habitais dans un petit village', 'quand j’étais petit j’habitais dans un petit village', 'quand j’étais petite, j’habitais dans un petit village', 'quand j’étais petit, je vivais dans une petite ville', 'quand j’étais petite, je vivais dans une petite ville', 'quand j’étais petit, je vivais dans un petit village', 'quand j’étais petite, je vivais dans un petit village'], hint: 'Quand j’… petit, j’habit… dans …' } },
+      { translate: { ask: 'Write in French: It was raining.', accept: ['Il pleuvait.'], hint: 'Pleuvoir: il pleuv…' } },
       { speak: { text: 'Quand j’étais petit, j’habitais à la campagne.', say: 'kahN zhay-teh puh-tee, zhah-bee-teh ah lah kahN-pah-nyuh', means: 'When I was little, I lived in the country.' } },
       {
         listen: {
@@ -678,8 +678,8 @@ export const LESSONS = [
           after: 'Bravo. Scene, event, event, ending: that is how French stories are told.',
         },
       },
-      { translate: { ask: 'Write in French: It was raining when I went out. (a man speaking)', accept: ['il pleuvait quand je suis sorti', 'il pleuvait lorsque je suis sorti'], hint: 'Il pleuv… quand je suis …' } },
-      { translate: { ask: 'Write in French: Suddenly, the door opened.', accept: ['soudain, la porte s’est ouverte', 'soudain la porte s’est ouverte', 'tout à coup, la porte s’est ouverte', 'tout à coup la porte s’est ouverte', 'la porte s’est soudain ouverte', 'la porte s’est ouverte soudain'], hint: 'Soudain, la porte s’est …' } },
+      { translate: { ask: 'Write in French: It was raining when I went out. (a man speaking)', accept: ['Il pleuvait quand je suis sorti.', 'il pleuvait lorsque je suis sorti'], hint: 'Il pleuv… quand je suis …' } },
+      { translate: { ask: 'Write in French: Suddenly, the door opened.', accept: ['Soudain, la porte s’est ouverte.', 'soudain la porte s’est ouverte', 'tout à coup, la porte s’est ouverte', 'tout à coup la porte s’est ouverte', 'la porte s’est soudain ouverte', 'la porte s’est ouverte soudain'], hint: 'Soudain, la porte s’est …' } },
       { speak: { text: 'Il pleuvait. Je marchais. Soudain, j’ai vu un chat.', say: 'eel pluh-veh. zhuh mahr-sheh. soo-daN, zhay vew uhN shah', means: 'It was raining. I was walking. Suddenly, I saw a cat.' } },
       {
         listen: {

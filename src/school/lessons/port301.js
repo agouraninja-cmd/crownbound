@@ -101,7 +101,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Aluga-se apartamento', say: 'ah-LOO-gah-see ah-pahr-chee-MAYN-too (nasal)', means: 'Apartment for rent' } },
-      { translate: { ask: 'Write in Portuguese, as a sign: No parking.', accept: ['proibido estacionar', 'não estacione', 'não estacionar', 'é proibido estacionar', 'proibido estacionar aqui', 'estacionamento proibido', 'proibida a estacionar'], hint: 'Proibido …' } },
+      { translate: { ask: 'Write in Portuguese, as a sign: No parking.', accept: ['Proibido estacionar', 'proibido estacionar', 'não estacione', 'não estacionar', 'é proibido estacionar', 'proibido estacionar aqui', 'estacionamento proibido'], hint: 'Proibido …' } },
       {
         say: 'Now a notice, the kind taped to the door of an apartment building. Read it once for the gist: who, what, when. Do not stop at the words you miss.',
         board: {
@@ -176,7 +176,7 @@ export const LESSONS = [
       { say: 'Menus also say how a dish is cooked: grelhado is grilled, frito fried, assado roasted, cozido boiled. Learn those and you can order.' },
       { speak: { text: 'Eu queria o prato do dia, por favor.', say: 'EH-oo keh-REE-uh oo PRAH-too doo JEE-uh por fah-VOR', means: 'I would like the dish of the day, please.' } },
       { speak: { text: 'Quanto custa o suco de laranja?', say: 'KWAHN-too KOOS-tah oo SOO-koo jee lah-RAHN-zhuh', means: 'How much is the orange juice?' } },
-      { translate: { ask: 'Write in Portuguese: The restroom is closed.', accept: ['o banheiro está fechado', 'o banheiro esta fechado', 'banheiro fechado', 'o banheiro fechou', 'o sanitário está fechado'], hint: 'O banheiro … fechado.' } },
+      { translate: { ask: 'Write in Portuguese: The restroom is closed.', accept: ['O banheiro está fechado.', 'o banheiro esta fechado', 'banheiro fechado', 'o banheiro fechou', 'o sanitário está fechado'], hint: 'O banheiro … fechado.' } },
       {
         listen: {
           text: 'O prato do dia é frango grelhado com arroz.',
@@ -328,7 +328,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Eu pretendo ler o jornal hoje.', say: 'EH-oo preh-TAYN-doo leh-HAR oo zhor-NAHW OH-zhee', means: 'I intend to read the paper today.' } },
-      { translate: { ask: 'Write in Portuguese: I am watching the news.', accept: ['eu estou assistindo ao jornal', 'estou assistindo ao jornal', 'eu estou assistindo o jornal', 'estou assistindo o jornal', 'eu estou assistindo às notícias', 'estou assistindo às notícias', 'eu assisto ao jornal', 'assisto ao jornal', 'estou assistindo ao noticiário', 'eu estou assistindo ao noticiário', 'estou vendo o jornal', 'eu estou vendo o jornal', 'estou vendo as notícias', 'eu estou vendo as notícias'], hint: 'Eu estou … ao jornal.' } },
+      { translate: { ask: 'Write in Portuguese: I am watching the news.', accept: ['Eu estou assistindo ao jornal.', 'estou assistindo ao jornal', 'eu estou assistindo o jornal', 'estou assistindo o jornal', 'eu estou assistindo às notícias', 'estou assistindo às notícias', 'eu assisto ao jornal', 'assisto ao jornal', 'estou assistindo ao noticiário', 'eu estou assistindo ao noticiário', 'estou vendo o jornal', 'eu estou vendo o jornal', 'estou vendo as notícias', 'eu estou vendo as notícias'], hint: 'Eu estou … ao jornal.' } },
       {
         say: 'Now an article. The main facts are in its first sentences. Read for who, what, where, when, how much. A word you miss may not matter.',
         board: {
@@ -385,7 +385,7 @@ export const LESSONS = [
       { speak: { text: 'Prefeitura anuncia obras.', say: 'preh-fay-TOO-ruh ah-NOON-see-uh OH-brahs', means: 'City hall announces construction.' } },
       { phrase: { text: 'A entrada é gratuita.', say: 'ah ayn-TRAH-duh EH grah-too-EE-tuh', means: 'Entry is free.' } },
       { speak: { text: 'Eu assisto ao jornal toda manhã.', say: 'EH-oo ah-SEES-too ow zhor-NAHW toh-duh mahn-YAHN (nasal)', means: 'I watch the news every morning.' } },
-      { translate: { ask: 'Write in Portuguese: The library is free.', accept: ['a biblioteca é gratuita', 'a biblioteca é grátis', 'a biblioteca e gratuita', 'a biblioteca é de graça'], hint: 'A biblioteca … gratuita.' } },
+      { translate: { ask: 'Write in Portuguese: The library is free.', accept: ['A biblioteca é gratuita.', 'a biblioteca é grátis', 'a biblioteca e gratuita', 'a biblioteca é de graça'], hint: 'A biblioteca … gratuita.' } },
       {
         listen: {
           text: 'Atualmente, a biblioteca abre aos sábados.',
@@ -558,8 +558,8 @@ export const LESSONS = [
           why: 'Atenciosamente is the standard formal closing. Bjs, valeu, flw and kkk are for friends. Between them, Abs or Abraço is friendly but still polite.',
         },
       },
-      { translate: { ask: 'Write in Portuguese, as a text: I am coming today too.', accept: ['eu vou hoje também', 'vou hoje também', 'eu vou hj tb', 'vou hj tb', 'tb vou hj', 'eu venho hoje também', 'venho hoje também', 'eu também vou hoje', 'também vou hoje', 'eu também venho hoje', 'hoje eu também vou', 'eu também vou hj', 'tb vou hoje'], hint: 'Eu … hoje …' } },
-      { translate: { ask: 'Write in Portuguese: Thanks, see you tomorrow.', accept: ['obrigado, até amanhã', 'obrigado até amanhã', 'obrigada, até amanhã', 'obrigada até amanhã', 'valeu, até amanhã', 'valeu até amanhã', 'obrigado, a gente se vê amanhã', 'obrigada, a gente se vê amanhã', 'obrigado, nos vemos amanhã', 'obrigada, nos vemos amanhã', 'obrigado, te vejo amanhã', 'obrigada, te vejo amanhã', 'valeu, a gente se vê amanhã'], hint: 'Obrigado, até …' } },
+      { translate: { ask: 'Write in Portuguese, as a text: I am coming today too.', accept: ['Eu vou hoje também.', 'vou hoje também', 'eu vou hj tb', 'vou hj tb', 'tb vou hj', 'eu venho hoje também', 'venho hoje também', 'eu também vou hoje', 'também vou hoje', 'eu também venho hoje', 'hoje eu também vou', 'eu também vou hj', 'tb vou hoje'], hint: 'Eu … hoje …' } },
+      { translate: { ask: 'Write in Portuguese: Thanks, see you tomorrow.', accept: ['Obrigado, até amanhã.', 'obrigado até amanhã', 'obrigada, até amanhã', 'obrigada até amanhã', 'valeu, até amanhã', 'valeu até amanhã', 'obrigado, a gente se vê amanhã', 'obrigada, a gente se vê amanhã', 'obrigado, nos vemos amanhã', 'obrigada, nos vemos amanhã', 'obrigado, te vejo amanhã', 'obrigada, te vejo amanhã', 'valeu, a gente se vê amanhã'], hint: 'Obrigado, até …' } },
       {
         listen: {
           text: 'Segue em anexo o contrato.',
@@ -703,7 +703,7 @@ export const LESSONS = [
       { speak: { text: 'O cheiro do pão acorda a rua inteira.', say: 'oo SHAY-roo doo POWN (nasal) ah-KOR-duh ah HOO-uh een-TAY-ruh', means: 'The smell of bread wakes the whole street.' } },
       { phrase: { text: 'Eu estou com sono.', say: 'EH-oo ehs-TOH kohm SOH-noo', means: 'I am sleepy.' } },
       { speak: { text: 'Eu estou com sono hoje.', say: 'EH-oo ehs-TOH kohm SOH-noo OH-zhee', means: 'I am sleepy today.' } },
-      { translate: { ask: 'Write in Portuguese: The bakery opens at five.', accept: ['a padaria abre às cinco', 'a padaria abre as cinco', 'a padaria abre às 5', 'a padaria abre às cinco horas', 'a padaria abre às 5h'], hint: 'A padaria … às cinco.' } },
+      { translate: { ask: 'Write in Portuguese: The bakery opens at five.', accept: ['A padaria abre às cinco.', 'a padaria abre as cinco', 'a padaria abre às 5', 'a padaria abre às cinco horas', 'a padaria abre às 5h'], hint: 'A padaria … às cinco.' } },
       {
         say: 'The last line: Se eu parar is if I stop, the future subjunctive from PORT 202. Quem acorda o bairro? is the joke: he is the alarm clock.',
         board: {

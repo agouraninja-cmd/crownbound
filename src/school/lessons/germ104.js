@@ -162,8 +162,8 @@ export const LESSONS = [
           after: 'Gute Reise! You bought a ticket, found the platform and read the time. Trains are the best place to practice numbers.',
         },
       },
-      { translate: { ask: 'Write in German: A ticket to Berlin, please.', accept: ['eine fahrkarte nach berlin', 'eine fahrkarte nach berlin bitte', 'einmal nach berlin', 'einmal nach berlin bitte', 'ein ticket nach berlin', 'ein ticket nach berlin bitte'], hint: 'Eine Fahrkarte nach …' } },
-      { translate: { ask: 'Write in German: Do you have a room free?', accept: ['haben sie ein zimmer frei', 'haben sie ein zimmer frei?'], hint: 'Haben Sie … frei? Zimmer is neuter.' } },
+      { translate: { ask: 'Write in German: A ticket to Berlin, please.', accept: ['Eine Fahrkarte nach Berlin, bitte.', 'eine fahrkarte nach berlin', 'eine fahrkarte nach berlin bitte', 'einmal nach berlin', 'einmal nach berlin bitte', 'ein ticket nach berlin', 'ein ticket nach berlin bitte'], hint: 'Eine Fahrkarte nach …' } },
+      { translate: { ask: 'Write in German: Do you have a room free?', accept: ['Haben Sie ein Zimmer frei?', 'haben sie ein zimmer frei', 'haben sie ein zimmer frei?'], hint: 'Haben Sie … frei? Zimmer is neuter.' } },
       {
         listen: {
           text: 'Der Zug nach Wien fährt um sechzehn Uhr zehn von Gleis vier ab.',
@@ -354,8 +354,8 @@ export const LESSONS = [
           after: 'Gute Besserung! A little German at the pharmacy goes a long way. Pharmacists are usually patient and helpful.',
         },
       },
-      { translate: { ask: 'Write in German: My head hurts.', accept: ['mein kopf tut weh', 'mir tut der kopf weh', 'der kopf tut mir weh'], hint: 'Mein Kopf … weh. One thing, so which verb form?' } },
-      { translate: { ask: 'Write in German: I need a doctor.', accept: ['ich brauche einen arzt', 'ich brauche einen doktor'], hint: 'Ich brauche … Arzt is masculine, and brauchen takes the accusative.' } },
+      { translate: { ask: 'Write in German: My head hurts.', accept: ['Mein Kopf tut weh.', 'mein kopf tut weh', 'mir tut der kopf weh', 'der kopf tut mir weh'], hint: 'Mein Kopf … weh. One thing, so which verb form?' } },
+      { translate: { ask: 'Write in German: I need a doctor.', accept: ['Ich brauche einen Arzt.', 'ich brauche einen arzt', 'ich brauche einen doktor'], hint: 'Ich brauche … Arzt is masculine, and brauchen takes the accusative.' } },
       {
         listen: {
           text: 'Mein Hals tut weh, und ich habe Fieber.',
@@ -567,8 +567,8 @@ export const LESSONS = [
           after: 'Siebenundsiebzig Grad Fahrenheit. Warm, but not hot. Pack a light jacket.',
         },
       },
-      { translate: { ask: 'Write in German: Berlin is bigger than Vienna.', accept: ['berlin ist größer als wien', 'berlin ist groesser als wien'], hint: 'Groß needs an umlaut and -er. Then als.' } },
-      { translate: { ask: 'Write in German: It is raining.', accept: ['es regnet', 'es regnet.'], hint: 'Es + the verb regnen.' } },
+      { translate: { ask: 'Write in German: Berlin is bigger than Vienna.', accept: ['Berlin ist größer als Wien.', 'berlin ist größer als wien', 'berlin ist groesser als wien'], hint: 'Groß needs an umlaut and -er. Then als.' } },
+      { translate: { ask: 'Write in German: It is raining.', accept: ['Es regnet.', 'es regnet', 'es regnet.'], hint: 'Es + the verb regnen.' } },
       {
         listen: {
           text: 'Morgen ist es kälter als heute. Es sind nur fünf Grad.',
@@ -758,8 +758,8 @@ export const LESSONS = [
           after: 'Sehr gut! Wo or wohin: ask the question first, and the case will follow. That is the whole trick.',
         },
       },
-      { translate: { ask: 'Write in German: I am going into the city.', accept: ['ich gehe in die stadt', 'ich fahre in die stadt'], hint: 'Movement toward, so the accusative: die Stadt.' } },
-      { translate: { ask: 'Write in German: I am in the park.', accept: ['ich bin im park', 'ich bin in dem park'], hint: 'Position, so the dative: in dem becomes im.' } },
+      { translate: { ask: 'Write in German: I am going into the city.', accept: ['Ich gehe in die Stadt.', 'ich gehe in die stadt', 'ich fahre in die stadt'], hint: 'Movement toward, so the accusative: die Stadt.' } },
+      { translate: { ask: 'Write in German: I am in the park.', accept: ['Ich bin im Park.', 'ich bin im park', 'ich bin in dem park'], hint: 'Position, so the dative: in dem becomes im.' } },
       {
         listen: {
           text: 'Wir fahren morgen in die Schweiz. Dort sind wir im Hotel am See.',

@@ -338,7 +338,7 @@ export const LESSONS = [
       { say: 'In Spain you hear hasta luego leaving a shop, even from people you will never see again. There it simply means bye.' },
       { phrase: { text: 'Hasta luego', say: 'AHS-tah LWEH-goh', means: 'See you later; bye' } },
       { speak: { text: 'Hasta mañana', say: 'AHS-tah mah-NYAH-nah', means: 'See you tomorrow' } },
-      { translate: { ask: 'Write in Spanish: Good afternoon', accept: ['buenas tardes'], hint: 'buenas …' } },
+      { translate: { ask: 'Write in Spanish: Good afternoon', accept: ['Buenas tardes'], hint: 'buenas …' } },
       { translate: { ask: 'Write in Spanish, to a friend: How are you?', accept: ['¿Cómo estás?', '¿Qué tal?', '¿Cómo estás tú?'], hint: 'The tú form of the verb ends in -s.' } },
       { say: 'One thing from the street: in Spain, two friends or a man and a woman often greet with a kiss on each cheek. In formal moments, people shake hands.' },
       {

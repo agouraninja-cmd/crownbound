@@ -176,8 +176,8 @@ export const LESSONS = [
       },
       { speak: { text: 'Je voudrais la formule à dix-huit euros.', say: 'zhuh voo-dreh lah fohr-mewl ah deez-weet uh-roh', means: 'I would like the 18-euro set menu.' } },
       { speak: { text: 'Plat du jour, service compris.', say: 'plah dew zhoor, sehr-vees kohN-pree', means: 'Dish of the day, service included.' } },
-      { translate: { ask: 'Write in French, as a sign: No smoking.', accept: ['défense de fumer', 'interdit de fumer', 'il est interdit de fumer', 'ne pas fumer', 'interdiction de fumer', 'il est défendu de fumer', 'défense de fumer ici', 'interdit de fumer ici'], hint: 'Défense de …' } },
-      { translate: { ask: 'Write in French, as a sign: Closed on Sunday.', accept: ['fermé le dimanche', 'fermé dimanche', 'fermé les dimanches', 'fermé tous les dimanches', 'fermeture le dimanche'], hint: 'Fermé le …' } },
+      { translate: { ask: 'Write in French, as a sign: No smoking.', accept: ['Défense de fumer', 'défense de fumer', 'interdit de fumer', 'il est interdit de fumer', 'ne pas fumer', 'interdiction de fumer', 'il est défendu de fumer', 'défense de fumer ici', 'interdit de fumer ici'], hint: 'Défense de …' } },
+      { translate: { ask: 'Write in French, as a sign: Closed on Sunday.', accept: ['Fermé le dimanche', 'fermé le dimanche', 'fermé dimanche', 'fermé les dimanches', 'fermé tous les dimanches', 'fermeture le dimanche'], hint: 'Fermé le …' } },
       {
         explain: {
           ask: 'Explain how to read a sign or a menu in French when you meet words you do not know.',
@@ -355,7 +355,7 @@ export const LESSONS = [
           after: 'Titre, source, faux amis: you read a real news page. Reporters write the same way every day, so it gets easier fast.',
         },
       },
-      { translate: { ask: 'Write in French: I am currently reading the newspaper.', accept: ['je lis actuellement le journal', 'actuellement, je lis le journal', 'actuellement je lis le journal', 'en ce moment, je lis le journal', 'en ce moment je lis le journal', 'je suis en train de lire le journal', 'je lis le journal en ce moment', 'je lis le journal actuellement'], hint: 'Actuellement, je … le journal' } },
+      { translate: { ask: 'Write in French: I am currently reading the newspaper.', accept: ['Actuellement, je lis le journal.', 'je lis actuellement le journal', 'actuellement je lis le journal', 'en ce moment, je lis le journal', 'en ce moment je lis le journal', 'je suis en train de lire le journal', 'je lis le journal en ce moment', 'je lis le journal actuellement'], hint: 'Actuellement, je … le journal' } },
       { translate: { ask: 'Write in French: the library (a place to borrow books).', accept: ['la bibliothèque', 'une bibliothèque', 'bibliothèque'], hint: 'la biblio…' } },
       {
         listen: {
@@ -528,8 +528,8 @@ export const LESSONS = [
           after: 'You moved from a text to a letter and kept the tone right. The same eye reads both.',
         },
       },
-      { translate: { ask: 'Write in French: I would like to visit the studio.', accept: ['je souhaiterais visiter le studio', 'je voudrais visiter le studio', 'j’aimerais visiter le studio', 'je souhaite visiter le studio', 'je voudrais bien visiter le studio'], hint: 'Je souhaiterais … le studio' } },
-      { translate: { ask: 'Write in French the opening of a formal letter to someone whose name you do not know.', accept: ['madame, monsieur', 'madame monsieur', 'madame, monsieur,'], hint: 'Madame, …' } },
+      { translate: { ask: 'Write in French: I would like to visit the studio.', accept: ['Je souhaiterais visiter le studio.', 'je voudrais visiter le studio', 'j’aimerais visiter le studio', 'je souhaite visiter le studio', 'je voudrais bien visiter le studio'], hint: 'Je souhaiterais … le studio' } },
+      { translate: { ask: 'Write in French the opening of a formal letter to someone whose name you do not know.', accept: ['Madame, Monsieur,', 'madame, monsieur', 'madame monsieur'], hint: 'Madame, …' } },
       {
         listen: {
           text: 'Ne t’inquiète pas, j’arrive dans dix minutes.',
@@ -714,7 +714,7 @@ export const LESSONS = [
           why: 'Ouvrit is ouvrir, opened, and vit is voir, saw. Marc opened the door and saw a cat.',
         },
       },
-      { translate: { ask: 'Say it as people do in conversation. Write « Il prit la lampe. » in the passé composé.', accept: ['il a pris la lampe'], hint: 'Il a … la lampe' } },
+      { translate: { ask: 'Say it as people do in conversation. Write « Il prit la lampe. » in the passé composé.', accept: ['Il a pris la lampe.'], hint: 'Il a … la lampe' } },
       { translate: { ask: 'Write the infinitive of the verb in « ils finirent » (a single word).', accept: ['finir'], hint: 'It ends in -ir' } },
       {
         explain: {

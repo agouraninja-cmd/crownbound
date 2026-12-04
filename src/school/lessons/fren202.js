@@ -143,8 +143,8 @@ export const LESSONS = [
           after: 'Voilà. You gave a view, agreed, disagreed with grace and gave a reason. That is the whole game.',
         },
       },
-      { translate: { ask: 'Write in French: I think it is a good idea.', accept: ['je pense que c’est une bonne idée', 'je crois que c’est une bonne idée', 'je trouve que c’est une bonne idée', 'à mon avis, c’est une bonne idée', 'à mon avis c’est une bonne idée', 'selon moi, c’est une bonne idée'], hint: 'Je pense que c’… une bonne …' } },
-      { translate: { ask: 'Write in French: You are right.', accept: ['tu as raison', 'vous avez raison'], hint: 'Tu as …' } },
+      { translate: { ask: 'Write in French: I think it is a good idea.', accept: ['Je pense que c’est une bonne idée.', 'je crois que c’est une bonne idée', 'je trouve que c’est une bonne idée', 'à mon avis, c’est une bonne idée', 'à mon avis c’est une bonne idée', 'selon moi, c’est une bonne idée'], hint: 'Je pense que c’… une bonne …' } },
+      { translate: { ask: 'Write in French: You are right.', accept: ['Tu as raison.', 'vous avez raison'], hint: 'Tu as …' } },
       {
         listen: {
           text: 'Tu as tort, je ne suis pas d’accord.',
@@ -308,8 +308,8 @@ export const LESSONS = [
           after: 'Très bien. Predictions, promises and plans: all with the same six endings.',
         },
       },
-      { translate: { ask: 'Write in French, with the futur simple: Tomorrow I will call you.', accept: ['demain, je t’appellerai', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain', 'demain, je te téléphonerai', 'demain je te téléphonerai', 'je te téléphonerai demain', 'demain, je vous téléphonerai', 'demain je vous téléphonerai', 'je vous téléphonerai demain'], hint: 'Demain, je t’appel… (futur)' } },
-      { translate: { ask: 'Write in French: We will be in Paris next week.', accept: ['nous serons à paris la semaine prochaine', 'la semaine prochaine, nous serons à paris', 'la semaine prochaine nous serons à paris', 'on sera à paris la semaine prochaine', 'la semaine prochaine, on sera à paris'], hint: 'Nous ser… à Paris …' } },
+      { translate: { ask: 'Write in French, with the futur simple: Tomorrow I will call you.', accept: ['Demain, je t’appellerai.', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain', 'demain, je te téléphonerai', 'demain je te téléphonerai', 'je te téléphonerai demain', 'demain, je vous téléphonerai', 'demain je vous téléphonerai', 'je vous téléphonerai demain'], hint: 'Demain, je t’appel… (futur)' } },
+      { translate: { ask: 'Write in French: We will be in Paris next week.', accept: ['Nous serons à Paris la semaine prochaine.', 'la semaine prochaine, nous serons à paris', 'la semaine prochaine nous serons à paris', 'on sera à paris la semaine prochaine', 'la semaine prochaine, on sera à paris'], hint: 'Nous ser… à Paris …' } },
       { speak: { text: 'Il y aura du soleil.', say: 'eel ee oh-rah dew soh-lehy', means: 'There will be sunshine.' } },
       {
         listen: {
@@ -478,8 +478,8 @@ export const LESSONS = [
           after: 'Parfait. Real or imagined: you now know which pair of tenses to pick.',
         },
       },
-      { translate: { ask: 'Write in French: I would like a glass of water, please.', accept: ['je voudrais un verre d’eau, s’il vous plaît', 'je voudrais un verre d’eau s’il vous plaît', 'je voudrais un verre d’eau', 'j’aimerais un verre d’eau, s’il vous plaît', 'j’aimerais un verre d’eau s’il vous plaît', 'j’aimerais un verre d’eau', 'je voudrais un verre d’eau, s’il te plaît', 'je voudrais un verre d’eau s’il te plaît', 'j’aimerais un verre d’eau, s’il te plaît', 'j’aimerais un verre d’eau s’il te plaît'], hint: 'Je voudr… un verre d’eau.' } },
-      { translate: { ask: 'Write in French: If I were rich, I would buy a house.', accept: ['si j’étais riche, j’achèterais une maison', 'si j’étais riche j’achèterais une maison', 'si j’étais riche, j’achèterais une maison.', 'j’achèterais une maison si j’étais riche'], hint: 'Si j’ét… riche, j’achèt… une maison.' } },
+      { translate: { ask: 'Write in French: I would like a glass of water, please.', accept: ['Je voudrais un verre d’eau, s’il vous plaît.', 'je voudrais un verre d’eau s’il vous plaît', 'je voudrais un verre d’eau', 'j’aimerais un verre d’eau, s’il vous plaît', 'j’aimerais un verre d’eau s’il vous plaît', 'j’aimerais un verre d’eau', 'je voudrais un verre d’eau, s’il te plaît', 'je voudrais un verre d’eau s’il te plaît', 'j’aimerais un verre d’eau, s’il te plaît', 'j’aimerais un verre d’eau s’il te plaît'], hint: 'Je voudr… un verre d’eau.' } },
+      { translate: { ask: 'Write in French: If I were rich, I would buy a house.', accept: ['Si j’étais riche, j’achèterais une maison.', 'si j’étais riche j’achèterais une maison', 'si j’étais riche, j’achèterais une maison.', 'j’achèterais une maison si j’étais riche'], hint: 'Si j’ét… riche, j’achèt… une maison.' } },
       { speak: { text: 'À ta place, je dirais la vérité.', say: 'ah tah plahs, zhuh dee-reh lah vay-ree-tay', means: 'In your place, I would tell the truth.' } },
       {
         listen: {
@@ -670,8 +670,8 @@ export const LESSONS = [
           after: 'Excellent. The stew was good, and so was your French.',
         },
       },
-      { translate: { ask: 'Write in French: I have to leave.', accept: ['il faut que je parte', 'je dois partir', 'il faut que je m’en aille', 'il faut que j’y aille', 'je dois m’en aller', 'je dois y aller'], hint: 'Il faut que je … (partir)' } },
-      { translate: { ask: 'Write in French: I want you to come.', accept: ['je veux que tu viennes', 'je veux que vous veniez'], hint: 'Je veux que tu vienn…' } },
+      { translate: { ask: 'Write in French: I have to leave.', accept: ['Il faut que je parte.', 'je dois partir', 'il faut que je m’en aille', 'il faut que j’y aille', 'je dois m’en aller', 'je dois y aller'], hint: 'Il faut que je … (partir)' } },
+      { translate: { ask: 'Write in French: I want you to come.', accept: ['Je veux que tu viennes.', 'je veux que vous veniez'], hint: 'Je veux que tu vienn…' } },
       { speak: { text: 'Je veux que tu viennes.', say: 'zhuh vuh kuh tew vyehn', means: 'I want you to come.' } },
       {
         listen: {

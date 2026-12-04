@@ -445,7 +445,7 @@ export const LESSONS = [
         },
       },
       { say: 'Notice that me drops its e: m’appelle, said as one word. French does this with short words like je, me, le and de before a vowel. That is elision.' },
-      { speak: { text: 'Je suis, tu es, il est', say: 'zhuh swee, tew eh, eel eh', means: 'I am, you are, he is' } },
+      { speak: { text: 'je suis, tu es, il est', say: 'zhuh swee, tew eh, eel eh', means: 'I am, you are, he is' } },
       { speak: { text: 'nous sommes, vous êtes, ils sont', say: 'noo suhm, voo zeht, eel sohN', means: 'we are, you are, they are' } },
       {
         check: {
@@ -529,9 +529,9 @@ export const LESSONS = [
           why: 'Je m’appelle Claire is her name, and canadienne is the feminine form of Canadian.',
         },
       },
-      { translate: { ask: 'Write in French: My name is Marc.', accept: ['je m’appelle marc', 'je suis marc'], hint: 'Je m’… and your name.' } },
-      { translate: { ask: 'Write in French: We are students.', accept: ['nous sommes étudiants', 'nous sommes étudiantes', 'nous sommes des étudiants', 'nous sommes des étudiantes'], hint: 'Nous … étudiants.' } },
-      { translate: { ask: 'Write in French: I am from Boston.', accept: ['je suis de boston', 'je viens de boston'], hint: 'Je … de Boston.' } },
+      { translate: { ask: 'Write in French: My name is Marc.', accept: ['Je m’appelle Marc.', 'je suis marc'], hint: 'Je m’… and your name.' } },
+      { translate: { ask: 'Write in French: We are students.', accept: ['Nous sommes étudiants.', 'nous sommes étudiantes', 'nous sommes des étudiants', 'nous sommes des étudiantes'], hint: 'Nous … étudiants.' } },
+      { translate: { ask: 'Write in French: I am from Boston.', accept: ['Je suis de Boston.', 'je viens de boston'], hint: 'Je … de Boston.' } },
       {
         explain: {
           ask: 'Explain how French shows that a person is a man or a woman in words like étudiant and américain.',

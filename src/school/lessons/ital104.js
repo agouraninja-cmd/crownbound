@@ -174,8 +174,8 @@ export const LESSONS = [
           after: 'Ticket stamped, room booked. That is a day of travel taken care of.',
         },
       },
-      { translate: { ask: 'Write in Italian: A ticket to Rome, please.', accept: ['un biglietto per roma, per favore', 'un biglietto per roma per favore', 'un biglietto per roma'], hint: 'un biglietto per + the city.' } },
-      { translate: { ask: 'Write in Italian: I have a reservation.', accept: ['ho una prenotazione'], hint: 'avere: ho. Una prenotazione is feminine.' } },
+      { translate: { ask: 'Write in Italian: A ticket to Rome, please.', accept: ['Un biglietto per Roma, per favore.', 'un biglietto per roma per favore', 'un biglietto per roma'], hint: 'un biglietto per + the city.' } },
+      { translate: { ask: 'Write in Italian: I have a reservation.', accept: ['Ho una prenotazione.'], hint: 'avere: ho. Una prenotazione is feminine.' } },
       { translate: { ask: 'Write in Italian: round trip', accept: ['andata e ritorno'], hint: 'The trip out, and the trip back.' } },
       {
         listen: {
@@ -376,9 +376,9 @@ export const LESSONS = [
           after: 'You can now say what is wrong and get help, all in Italian. That is real confidence when you are far from home.',
         },
       },
-      { translate: { ask: 'Write in Italian: My stomach hurts.', accept: ['mi fa male lo stomaco', 'mi fa male la pancia', 'ho mal di stomaco', 'ho mal di pancia', 'lo stomaco mi fa male', 'la pancia mi fa male', 'ho male allo stomaco', 'ho male alla pancia'], hint: 'Mi fa male, then lo stomaco or la pancia.' } },
-      { translate: { ask: 'Write in Italian: My feet hurt.', accept: ['mi fanno male i piedi', 'i piedi mi fanno male', 'ho male ai piedi'], hint: 'Plural, so fanno.' } },
-      { translate: { ask: 'Write in Italian: I have a fever.', accept: ['ho la febbre', 'ho febbre'], hint: 'avere + la febbre.' } },
+      { translate: { ask: 'Write in Italian: My stomach hurts.', accept: ['Mi fa male lo stomaco.', 'mi fa male la pancia', 'ho mal di stomaco', 'ho mal di pancia', 'lo stomaco mi fa male', 'la pancia mi fa male', 'ho male allo stomaco', 'ho male alla pancia'], hint: 'Mi fa male, then lo stomaco or la pancia.' } },
+      { translate: { ask: 'Write in Italian: My feet hurt.', accept: ['Mi fanno male i piedi.', 'i piedi mi fanno male', 'ho male ai piedi'], hint: 'Plural, so fanno.' } },
+      { translate: { ask: 'Write in Italian: I have a fever.', accept: ['Ho la febbre.', 'ho febbre'], hint: 'avere + la febbre.' } },
       {
         listen: {
           text: 'Mi fa male la schiena da una settimana.',
@@ -603,7 +603,7 @@ export const LESSONS = [
           after: 'You are describing the world now: colors, sizes, people. That is half of any conversation.',
         },
       },
-      { translate: { ask: 'Write in Italian: My sister is tall and blonde.', accept: ['mia sorella è alta e bionda'], hint: 'Both adjectives take the feminine ending.' } },
+      { translate: { ask: 'Write in Italian: My sister is tall and blonde.', accept: ['Mia sorella è alta e bionda.'], hint: 'Both adjectives take the feminine ending.' } },
       { translate: { ask: 'Write in Italian: a small hotel', accept: ['un piccolo albergo', 'un albergo piccolo', 'un piccolo hotel', 'un hotel piccolo'], hint: 'Piccolo may go before the noun.' } },
       { translate: { ask: 'Write in Italian: the red tomatoes', accept: ['i pomodori rossi'], hint: 'Masculine plural: i pomodori, and rosso → rossi.' } },
       {
@@ -834,9 +834,9 @@ export const LESSONS = [
           after: 'Small talk is a real skill. In Italy the weather is the start of every conversation.',
         },
       },
-      { translate: { ask: 'Write in Italian: Today it is cold.', accept: ['oggi fa freddo', 'fa freddo oggi'], hint: 'The weather uses fa.' } },
-      { translate: { ask: 'Write in Italian: It is raining.', accept: ['piove', 'sta piovendo'], hint: 'One word: a verb.' } },
-      { translate: { ask: 'Write in Italian: Rome is bigger than Bologna.', accept: ['roma è più grande di bologna'], hint: 'più + adjective + di.' } },
+      { translate: { ask: 'Write in Italian: Today it is cold.', accept: ['Oggi fa freddo.', 'fa freddo oggi'], hint: 'The weather uses fa.' } },
+      { translate: { ask: 'Write in Italian: It is raining.', accept: ['Piove.', 'sta piovendo'], hint: 'One word: a verb.' } },
+      { translate: { ask: 'Write in Italian: Rome is bigger than Bologna.', accept: ['Roma è più grande di Bologna.'], hint: 'più + adjective + di.' } },
       {
         listen: {
           text: 'Domani nevica in montagna.',

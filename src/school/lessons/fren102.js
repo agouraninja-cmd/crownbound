@@ -156,9 +156,9 @@ export const LESSONS = [
           why: 'Deux frères is two brothers, and une sœur is one sister. Mind the order of the numbers.',
         },
       },
-      { translate: { ask: 'Write in French: I have a sister.', accept: ['j’ai une sœur'], hint: 'J’ai … sœur.' } },
+      { translate: { ask: 'Write in French: I have a sister.', accept: ['J’ai une sœur.'], hint: 'J’ai … sœur.' } },
       { translate: { ask: 'Write in French: my father', accept: ['mon père'], hint: 'Père is masculine.' } },
-      { translate: { ask: 'Write in French: We have two children.', accept: ['nous avons deux enfants', 'on a deux enfants'], hint: 'Nous … deux enfants.' } },
+      { translate: { ask: 'Write in French: We have two children.', accept: ['Nous avons deux enfants.', 'on a deux enfants'], hint: 'Nous … deux enfants.' } },
       {
         explain: {
           ask: 'Explain how you choose between mon, ma and mes, and what changes before a vowel.',
@@ -324,7 +324,7 @@ export const LESSONS = [
       },
       { phrase: { text: 'L’addition, s’il vous plaît.', say: 'lah-dee-syohN, seel voo pleh', means: 'The check, please.' } },
       { speak: { text: 'C’est combien ?', say: 'seh kohN-byaN', means: 'How much is it?' } },
-      { translate: { ask: 'Write in French: I would like a tea, please.', accept: ['je voudrais un thé, s’il vous plaît', 's’il vous plaît, je voudrais un thé'], hint: 'Je voudrais un …' } },
+      { translate: { ask: 'Write in French: I would like a tea, please.', accept: ['Je voudrais un thé, s’il vous plaît.', 's’il vous plaît, je voudrais un thé'], hint: 'Je voudrais un …' } },
       { translate: { ask: 'Write in French: some bread', accept: ['du pain'], hint: 'Pain is masculine.' } },
       {
         note: {
@@ -520,8 +520,8 @@ export const LESSONS = [
           why: 'Deux heures et demie is half past two: 2:30. Et quart would be 2:15.',
         },
       },
-      { translate: { ask: 'Write in French: It is two o’clock.', accept: ['il est deux heures', 'il est 2 heures'], hint: 'Il est deux …' } },
-      { translate: { ask: 'Write in French: Today is Friday.', accept: ['aujourd’hui, c’est vendredi', 'aujourd’hui c’est vendredi', 'c’est vendredi aujourd’hui', 'aujourd’hui, nous sommes vendredi', 'aujourd’hui, on est vendredi'], hint: 'Aujourd’hui, c’est …' } },
+      { translate: { ask: 'Write in French: It is two o’clock.', accept: ['Il est deux heures.', 'il est 2 heures'], hint: 'Il est deux …' } },
+      { translate: { ask: 'Write in French: Today is Friday.', accept: ['Aujourd’hui, c’est vendredi.', 'aujourd’hui c’est vendredi', 'c’est vendredi aujourd’hui', 'aujourd’hui, nous sommes vendredi', 'aujourd’hui, on est vendredi'], hint: 'Aujourd’hui, c’est …' } },
       {
         explain: {
           ask: 'Explain the difference between “lundi” and “le lundi,” and how you say half past the hour.',
@@ -696,8 +696,8 @@ export const LESSONS = [
           why: 'Travaillons and mangeons both end in -ons, which means nous: we. The morning is for work, the afternoon for lunch.',
         },
       },
-      { translate: { ask: 'Write in French: I work in the morning.', accept: ['je travaille le matin', 'le matin, je travaille', 'le matin je travaille'], hint: 'Je travaille … matin.' } },
-      { translate: { ask: 'Write in French: We live in Boston.', accept: ['nous habitons à boston', 'nous habitons a boston', 'nous habitons boston'], hint: 'Nous habit… à Boston.' } },
+      { translate: { ask: 'Write in French: I work in the morning.', accept: ['Je travaille le matin.', 'le matin, je travaille', 'le matin je travaille'], hint: 'Je travaille … matin.' } },
+      { translate: { ask: 'Write in French: We live in Boston.', accept: ['Nous habitons à Boston.', 'nous habitons a boston', 'nous habitons boston'], hint: 'Nous habit… à Boston.' } },
       {
         note: {
           prompt: 'Write four sentences about a normal day of yours, each with a time of day and an -er verb. Add one with ne … pas.',

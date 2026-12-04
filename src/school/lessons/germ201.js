@@ -158,8 +158,8 @@ export const LESSONS = [
           after: 'Habe in second place, participle last. That one frame carries most of the German you will say about the past.',
         },
       },
-      { translate: { ask: 'Write in German: Yesterday I drank tea.', accept: ['gestern habe ich tee getrunken', 'ich habe gestern tee getrunken'], hint: 'habe … getrunken' } },
-      { translate: { ask: 'Write in German: We played soccer.', accept: ['wir haben fußball gespielt', 'wir haben fussball gespielt'], hint: 'wir haben … gespielt' } },
+      { translate: { ask: 'Write in German: Yesterday I drank tea.', accept: ['Gestern habe ich Tee getrunken.', 'ich habe gestern tee getrunken'], hint: 'habe … getrunken' } },
+      { translate: { ask: 'Write in German: We played soccer.', accept: ['Wir haben Fußball gespielt.', 'wir haben fussball gespielt'], hint: 'wir haben … gespielt' } },
       {
         listen: {
           text: 'Ich habe gestern lange geschlafen.',
@@ -345,8 +345,8 @@ export const LESSONS = [
           after: 'Gut gemacht! Now you can tell a day that moves, not just one that sits still.',
         },
       },
-      { translate: { ask: 'Write in German: I went to the park. (on foot)', accept: ['ich bin in den park gegangen', 'ich bin zum park gegangen', 'ich bin in den park gelaufen', 'ich bin zu fuß in den park gegangen', 'ich bin zu fuss in den park gegangen'], hint: 'bin … gegangen' } },
-      { translate: { ask: 'Write in German: We stayed at home.', accept: ['wir sind zu hause geblieben', 'wir sind zuhause geblieben'], hint: 'sind … geblieben' } },
+      { translate: { ask: 'Write in German: I went to the park. (on foot)', accept: ['Ich bin in den Park gegangen.', 'ich bin zum park gegangen', 'ich bin in den park gelaufen', 'ich bin zu fuß in den park gegangen', 'ich bin zu fuss in den park gegangen'], hint: 'bin … gegangen' } },
+      { translate: { ask: 'Write in German: We stayed at home.', accept: ['Wir sind zu Hause geblieben.', 'wir sind zuhause geblieben'], hint: 'sind … geblieben' } },
       {
         listen: {
           text: 'Wir sind nach Italien geflogen.',
@@ -536,9 +536,9 @@ export const LESSONS = [
       },
       { say: 'Notice that nobody used the Perfekt in that talk. That is how it sounds at a real table: war, hatte, modals.' },
       { speak: { text: 'Ich wollte schlafen.', say: 'ihh VOL-tuh SHLAH-fen', means: 'I wanted to sleep.' } },
-      { translate: { ask: 'Write in German: I had no time.', accept: ['ich hatte keine zeit'], hint: 'ich hatte …' } },
-      { translate: { ask: 'Write in German: We were at home.', accept: ['wir waren zu hause', 'wir waren zuhause'], hint: 'wir waren …' } },
-      { translate: { ask: 'Write in German: He had to work.', accept: ['er musste arbeiten'], hint: 'er musste …' } },
+      { translate: { ask: 'Write in German: I had no time.', accept: ['Ich hatte keine Zeit.'], hint: 'ich hatte …' } },
+      { translate: { ask: 'Write in German: We were at home.', accept: ['Wir waren zu Hause.', 'wir waren zuhause'], hint: 'wir waren …' } },
+      { translate: { ask: 'Write in German: He had to work.', accept: ['Er musste arbeiten.'], hint: 'er musste …' } },
       {
         listen: {
           text: 'Ich konnte gestern nicht kommen.',
@@ -700,8 +700,8 @@ export const LESSONS = [
           after: 'That is how a German tale reads. Now you can follow a simple tale, verb by verb.',
         },
       },
-      { translate: { ask: 'Write in German, the written past: She lived in a small house.', accept: ['sie lebte in einem kleinen haus', 'sie wohnte in einem kleinen haus'], hint: 'sie lebte …' } },
-      { translate: { ask: 'Write in German: He went into the forest.', accept: ['er ging in den wald'], hint: 'er ging …' } },
+      { translate: { ask: 'Write in German, the written past: She lived in a small house.', accept: ['Sie lebte in einem kleinen Haus.', 'sie wohnte in einem kleinen haus'], hint: 'sie lebte …' } },
+      { translate: { ask: 'Write in German: He went into the forest.', accept: ['Er ging in den Wald.'], hint: 'er ging …' } },
       {
         listen: {
           text: 'Der König hatte drei Söhne.',

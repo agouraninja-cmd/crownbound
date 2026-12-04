@@ -610,8 +610,8 @@ export const LESSONS = [
         },
       },
       { say: 'When は marks the topic, it is said wa. That’s why こんにちは ends in wa: it began as “konnichi wa” — “as for today…”.' },
-      { phrase: { text: 'わたしは がくせい です', say: 'watashi wa gakusei desu · wah-tah-shee wah gah-koo-seh dess', means: 'I am a student' } },
-      { speak: { text: 'わたしは がくせい です', say: 'watashi wa gakusei desu · wah-tah-shee wah gah-koo-seh dess', means: 'I am a student' } },
+      { phrase: { text: 'わたしは がくせい です。', say: 'watashi wa gakusei desu · wah-tah-shee wah gah-koo-seh dess', means: 'I am a student' } },
+      { speak: { text: 'わたしは がくせい です。', say: 'watashi wa gakusei desu · wah-tah-shee wah gah-koo-seh dess', means: 'I am a student' } },
       { say: 'Once it’s clear who is talking, Japanese speakers usually drop watashi wa. “Hajimemashite. Mizushima desu.” sounds more natural.' },
       { phrase: { text: 'よろしく おねがいします', say: 'yoroshiku onegaishimasu · yoh-rohsh-koo oh-neh-guy-shee-mahss', means: 'Please treat me kindly; I look forward to working with you' } },
       { speak: { text: 'よろしく おねがいします', say: 'yoroshiku onegaishimasu · yoh-rohsh-koo oh-neh-guy-shee-mahss', means: 'Please treat me kindly' } },
@@ -628,12 +628,12 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'がくせい ですか', say: 'gakusei desu ka · gah-koo-seh dess kah', means: 'Are you a student?' } },
+      { phrase: { text: 'がくせい ですか。', say: 'gakusei desu ka · gah-koo-seh dess kah', means: 'Are you a student?' } },
       { say: 'Your voice rises a little on ka, much like an English question. In careful writing, the 。 at the end is enough; no ？ needed.' },
       { say: 'Iie, chigaimasu means “no, that’s different.” It’s the polite way to correct a wrong guess about you.' },
       {
         listen: {
-          text: 'おなまえは なんですか',
+          text: 'おなまえは なんですか。',
           ask: 'What did she ask?',
           replies: ['Are you a student?', 'What is your name?', 'How are you?'],
           right: 1,
@@ -692,7 +692,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Japanese (romaji is fine): Nice to meet you', accept: ['はじめまして', 'hajimemashite'], hint: 'haji…' } },
-      { translate: { ask: 'Write in Japanese (romaji is fine): Are you a student?', accept: ['がくせいですか', 'gakusei desu ka'], hint: 'gakusei …' } },
+      { translate: { ask: 'Write in Japanese (romaji is fine): Are you a student?', accept: ['がくせい ですか。', 'がくせいですか', 'gakusei desu ka'], hint: 'gakusei …' } },
       {
         check: {
           ask: 'Which introduction has a mistake in it?',

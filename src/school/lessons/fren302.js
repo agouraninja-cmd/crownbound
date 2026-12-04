@@ -141,8 +141,8 @@ export const LESSONS = [
       },
       { speak: { text: 'Vous pouvez me tutoyer.', say: 'voo poo-vay muh tew-twah-yay', means: 'You can use tu with me.' } },
       { speak: { text: 'Tu as ton téléphone ?', say: 'tew ah tohN tay-lay-fohn', means: 'Do you have your phone?' } },
-      { translate: { ask: 'Write in French: Shall we use tu with each other?', accept: ['on se tutoie', 'on peut se tutoyer', 'on se dit tu', 'est-ce qu’on se tutoie', 'est-ce qu’on peut se tutoyer', 'on peut se tutoyer ?', 'est-ce qu’on peut se dire tu'], hint: 'On se …' } },
-      { translate: { ask: 'Change to tu: « Vous avez votre carte ? »', accept: ['tu as ta carte', 'as-tu ta carte', 'as tu ta carte', 'est-ce que tu as ta carte'], hint: 'Tu as … carte ?' } },
+      { translate: { ask: 'Write in French: Shall we use tu with each other?', accept: ['On se tutoie ?', 'on peut se tutoyer', 'on se dit tu', 'est-ce qu’on se tutoie', 'est-ce qu’on peut se tutoyer', 'on peut se tutoyer ?', 'est-ce qu’on peut se dire tu'], hint: 'On se …' } },
+      { translate: { ask: 'Change to tu: « Vous avez votre carte ? »', accept: ['Tu as ta carte ?', 'as-tu ta carte', 'as tu ta carte', 'est-ce que tu as ta carte'], hint: 'Tu as … carte ?' } },
       {
         listen: {
           text: 'On peut se tutoyer, si vous voulez.',
@@ -318,8 +318,8 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'Du coup, on fait quoi ?', say: 'dew koo, ohN feh kwah', means: 'So, what do we do?' } },
-      { translate: { ask: 'Write in spoken French (with on): We’re going to the movies.', accept: ['on va au cinéma', 'on va au ciné', 'on va au cine', 'on y va, au cinéma', 'on va au cinéma ce soir'], hint: 'On … au ciné' } },
-      { translate: { ask: 'Write, as a friend would say it, without ne: I don’t know.', accept: ['je sais pas', 'j’sais pas', 'chais pas', 'chai pas', 'sais pas', 'chépa', 'ché pas'], hint: 'Je sais …' } },
+      { translate: { ask: 'Write in spoken French (with on): We’re going to the movies.', accept: ['On va au cinéma.', 'on va au ciné', 'on va au cine', 'on y va, au cinéma', 'on va au cinéma ce soir'], hint: 'On … au ciné' } },
+      { translate: { ask: 'Write, as a friend would say it, without ne: I don’t know.', accept: ['Je sais pas.', 'j’sais pas', 'chais pas', 'chai pas', 'sais pas', 'chépa', 'ché pas'], hint: 'Je sais …' } },
       {
         listen: {
           text: 'On a pas le temps, du coup on part.',
@@ -497,7 +497,7 @@ export const LESSONS = [
         },
       },
       { speak: { text: 'J’ai le cafard.', say: 'zhay luh kah-fahr', means: 'I’m feeling down.' } },
-      { translate: { ask: 'Write in French the idiom for “It’s pouring” (raining ropes).', accept: ['il pleut des cordes', 'il tombe des cordes'], hint: 'Il pleut des …' } },
+      { translate: { ask: 'Write in French the idiom for “It’s pouring” (raining ropes).', accept: ['Il pleut des cordes.', 'il tombe des cordes'], hint: 'Il pleut des …' } },
       { translate: { ask: 'Write the Belgian and Swiss French word for 70 (one word).', accept: ['septante'], hint: 'It starts with sept-' } },
       {
         listen: {
@@ -671,8 +671,8 @@ export const LESSONS = [
       },
       { say: 'And keep your tu or vous steady. Whichever you chose at the start, stay with it for the whole evening, unless someone invites the switch.' },
       { speak: { text: 'C’était délicieux, merci !', say: 'seh-teh day-lee-syuh, mehr-see', means: 'It was delicious, thank you!' } },
-      { translate: { ask: 'Write in French: Can you repeat, please? (use vous)', accept: ['vous pouvez répéter, s’il vous plaît', 'vous pouvez répéter s’il vous plaît', 'pouvez-vous répéter, s’il vous plaît', 'pouvez-vous répéter s’il vous plaît', 'pouvez vous répéter s’il vous plaît', 'vous pouvez répéter', 'pouvez-vous répéter', 'pouvez vous répéter', 'répétez, s’il vous plaît', 'pardon, vous pouvez répéter, s’il vous plaît', 'vous pourriez répéter, s’il vous plaît', 'pourriez-vous répéter, s’il vous plaît', 'pourriez vous répéter s’il vous plaît'], hint: 'Vous pouvez …' } },
-      { translate: { ask: 'Write in French: How do you say “fork” in French?', accept: ['comment dit-on fork en français', 'comment dit on fork en français', 'comment dit-on fork en français ?', 'comment dire fork en français', 'comment dit-on « fork » en français', 'comment on dit fork en français'], hint: 'Comment dit-on … en français ?' } },
+      { translate: { ask: 'Write in French: Can you repeat, please? (use vous)', accept: ['Vous pouvez répéter, s’il vous plaît ?', 'vous pouvez répéter s’il vous plaît', 'pouvez-vous répéter, s’il vous plaît', 'pouvez-vous répéter s’il vous plaît', 'pouvez vous répéter s’il vous plaît', 'vous pouvez répéter', 'pouvez-vous répéter', 'pouvez vous répéter', 'répétez, s’il vous plaît', 'pardon, vous pouvez répéter, s’il vous plaît', 'vous pourriez répéter, s’il vous plaît', 'pourriez-vous répéter, s’il vous plaît', 'pourriez vous répéter s’il vous plaît'], hint: 'Vous pouvez …' } },
+      { translate: { ask: 'Write in French: How do you say “fork” in French?', accept: ['Comment dit-on « fork » en français ?', 'comment dit-on fork en français', 'comment dit on fork en français', 'comment dire fork en français', 'comment on dit fork en français'], hint: 'Comment dit-on … en français ?' } },
       {
         listen: {
           text: 'Je ne sais pas comment dire… c’est un truc pour ouvrir.',

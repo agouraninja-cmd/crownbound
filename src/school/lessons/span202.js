@@ -160,9 +160,9 @@ export const LESSONS = [
           after: 'That is a tertulia. Nobody is trying to win. People give a view, give a reason and keep the talk going.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I think the book is interesting.', accept: ['creo que el libro es interesante', 'pienso que el libro es interesante', 'me parece que el libro es interesante', 'me parece interesante el libro', 'opino que el libro es interesante', 'yo creo que el libro es interesante'], hint: 'creo que + the present of ser' } },
-      { translate: { ask: 'Write in Spanish: In my opinion, it is difficult.', accept: ['en mi opinión, es difícil', 'en mi opinión es difícil', 'para mí es difícil', 'para mí, es difícil'], hint: 'en mi …, es …' } },
-      { translate: { ask: 'Write in Spanish: I agree with you.', accept: ['estoy de acuerdo contigo', 'yo estoy de acuerdo contigo', 'estoy de acuerdo con usted', 'de acuerdo contigo'], hint: 'estoy de acuerdo + with you (tú form: one word)' } },
+      { translate: { ask: 'Write in Spanish: I think the book is interesting.', accept: ['Creo que el libro es interesante.', 'pienso que el libro es interesante', 'me parece que el libro es interesante', 'me parece interesante el libro', 'opino que el libro es interesante', 'yo creo que el libro es interesante'], hint: 'creo que + the present of ser' } },
+      { translate: { ask: 'Write in Spanish: In my opinion, it is difficult.', accept: ['En mi opinión, es difícil.', 'en mi opinión es difícil', 'para mí es difícil', 'para mí, es difícil'], hint: 'en mi …, es …' } },
+      { translate: { ask: 'Write in Spanish: I agree with you.', accept: ['Estoy de acuerdo contigo.', 'yo estoy de acuerdo contigo', 'estoy de acuerdo con usted', 'de acuerdo contigo'], hint: 'estoy de acuerdo + with you (tú form: one word)' } },
       {
         listen: {
           text: 'Para mí, esta novela es muy aburrida.',
@@ -360,9 +360,9 @@ export const LESSONS = [
           after: 'Forecasts and horoscopes are the future tense at work. Read one in Spanish every few days and it will become second nature.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Tomorrow I will talk with my boss.', accept: ['mañana hablaré con mi jefe', 'hablaré con mi jefe mañana', 'mañana hablaré con mi jefa', 'hablaré con mi jefa mañana'], hint: 'hablar + the future ending for yo', lenient: false } },
-      { translate: { ask: 'Write in Spanish: We will have an exam next week.', accept: ['tendremos un examen la semana que viene', 'la semana que viene tendremos un examen', 'tendremos un examen la próxima semana', 'la próxima semana tendremos un examen'], hint: 'tener has an irregular stem' } },
-      { translate: { ask: 'Write in Spanish: It will rain tomorrow.', accept: ['mañana lloverá', 'lloverá mañana'], hint: 'llover is regular in the future' } },
+      { translate: { ask: 'Write in Spanish: Tomorrow I will talk with my boss.', accept: ['Mañana hablaré con mi jefe.', 'hablaré con mi jefe mañana', 'mañana hablaré con mi jefa', 'hablaré con mi jefa mañana'], hint: 'hablar + the future ending for yo', lenient: false } },
+      { translate: { ask: 'Write in Spanish: We will have an exam next week.', accept: ['Tendremos un examen la semana que viene.', 'la semana que viene tendremos un examen', 'tendremos un examen la próxima semana', 'la próxima semana tendremos un examen'], hint: 'tener has an irregular stem' } },
+      { translate: { ask: 'Write in Spanish: It will rain tomorrow.', accept: ['Mañana lloverá.', 'lloverá mañana'], hint: 'llover is regular in the future' } },
       {
         listen: {
           text: 'El año que viene viajaremos a México.',
@@ -541,9 +541,9 @@ export const LESSONS = [
           after: 'Manners in Spanish live in the verb. A small change like podría or quisiera makes people want to help you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I would like a coffee, please.', accept: ['me gustaría un café, por favor', 'me gustaría un café por favor', 'quisiera un café, por favor', 'quisiera un café por favor', 'por favor, me gustaría un café', 'por favor, quisiera un café', 'me gustaría un café', 'quisiera un café'], hint: 'me gustaría or quisiera + un café' } },
-      { translate: { ask: 'Write in Spanish: Could you help me?', accept: ['¿podría ayudarme?', '¿podrías ayudarme?', '¿me podría ayudar?', '¿me podrías ayudar?'], hint: 'poder in the conditional + ayudar + me' } },
-      { translate: { ask: 'Write in Spanish: You should rest.', accept: ['deberías descansar', 'deberías descansar un poco', 'debería descansar', 'debes descansar'], hint: 'deber in the conditional + descansar' } },
+      { translate: { ask: 'Write in Spanish: I would like a coffee, please.', accept: ['Me gustaría un café, por favor.', 'me gustaría un café por favor', 'quisiera un café, por favor', 'quisiera un café por favor', 'por favor, me gustaría un café', 'por favor, quisiera un café', 'me gustaría un café', 'quisiera un café'], hint: 'me gustaría or quisiera + un café' } },
+      { translate: { ask: 'Write in Spanish: Could you help me?', accept: ['¿Podría ayudarme?', '¿podrías ayudarme?', '¿me podría ayudar?', '¿me podrías ayudar?'], hint: 'poder in the conditional + ayudar + me' } },
+      { translate: { ask: 'Write in Spanish: You should rest.', accept: ['Deberías descansar.', 'deberías descansar un poco', 'debería descansar', 'debes descansar'], hint: 'deber in the conditional + descansar' } },
       {
         listen: {
           text: 'Disculpe, ¿podría decirme dónde está la estación?',
@@ -740,9 +740,9 @@ export const LESSONS = [
           after: 'Hopes, doubts and feelings. Now you can say the things that make a conversation worth having.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I hope you have a good day.', accept: ['espero que tengas un buen día', 'espero que tengas un buen dia', 'espero que tenga un buen día', 'yo espero que tengas un buen día'], hint: 'espero que + tener, tú, subjunctive' } },
-      { translate: { ask: 'Write in Spanish: I want you to come.', accept: ['quiero que vengas', 'yo quiero que vengas', 'quiero que venga', 'quiero que usted venga'], hint: 'venir gives veng-' } },
-      { translate: { ask: 'Write in Spanish: I don’t think it will rain.', accept: ['no creo que llueva', 'no pienso que llueva', 'no creo que vaya a llover', 'yo no creo que llueva'], hint: 'no creo que + subjunctive of llover' } },
+      { translate: { ask: 'Write in Spanish: I hope you have a good day.', accept: ['Espero que tengas un buen día.', 'espero que tengas un buen dia', 'espero que tenga un buen día', 'yo espero que tengas un buen día'], hint: 'espero que + tener, tú, subjunctive' } },
+      { translate: { ask: 'Write in Spanish: I want you to come.', accept: ['Quiero que vengas.', 'yo quiero que vengas', 'quiero que venga', 'quiero que usted venga'], hint: 'venir gives veng-' } },
+      { translate: { ask: 'Write in Spanish: I don’t think it will rain.', accept: ['No creo que llueva.', 'no pienso que llueva', 'no creo que vaya a llover', 'yo no creo que llueva'], hint: 'no creo que + subjunctive of llover' } },
       {
         listen: {
           text: 'Espero que vengas a mi fiesta.',

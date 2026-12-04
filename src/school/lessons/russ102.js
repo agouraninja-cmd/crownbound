@@ -152,7 +152,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: my book', accept: ['моя книга', 'moya kniga', 'moia kniga', 'moja kniga'], hint: 'Feminine: use моя.' } },
-      { translate: { ask: 'Write in Russian: This is my house.', accept: ['Это мой дом', 'eto moy dom', 'eto moi dom', 'eto moj dom'], hint: 'Это + мой + the noun. No word for “is.”' } },
+      { translate: { ask: 'Write in Russian: This is my house.', accept: ['Это мой дом.', 'eto moy dom', 'eto moi dom', 'eto moj dom'], hint: 'Это + мой + the noun. No word for “is.”' } },
       {
         listen: {
           text: 'моё окно',
@@ -332,12 +332,12 @@ export const LESSONS = [
           after: 'You described a whole family in Russian. That is more than most tourists ever do.',
         },
       },
-      { translate: { ask: 'Write in Russian: I have a brother.', accept: ['У меня есть брат', 'u menya yest brat', 'u menya est brat', 'u menia est brat'], hint: 'У + меня + есть + the noun.' } },
-      { translate: { ask: 'Write in Russian: Do you have a sister? (to a friend)', accept: ['У тебя есть сестра', 'u tebya yest sestra', 'u tebya est sestra', 'u tebia est sestra'], hint: 'Same as I have, with тебя for “you.”' } },
-      { translate: { ask: 'Write in Russian: His name is Anton.', accept: ['Его зовут Антон', 'yego zovut anton', 'ego zovut anton', 'evo zovut anton', 'yevo zovut anton'], hint: 'его + зовут + the name.' } },
+      { translate: { ask: 'Write in Russian: I have a brother.', accept: ['У меня есть брат.', 'u menya yest brat', 'u menya est brat', 'u menia est brat'], hint: 'У + меня + есть + the noun.' } },
+      { translate: { ask: 'Write in Russian: Do you have a sister? (to a friend)', accept: ['У тебя есть сестра?', 'u tebya yest sestra', 'u tebya est sestra', 'u tebia est sestra'], hint: 'Same as I have, with тебя for “you.”' } },
+      { translate: { ask: 'Write in Russian: His name is Anton.', accept: ['Его зовут Антон.', 'yego zovut anton', 'ego zovut anton', 'evo zovut anton', 'yevo zovut anton'], hint: 'его + зовут + the name.' } },
       {
         listen: {
-          text: 'У меня есть сестра',
+          text: 'У меня есть сестра.',
           ask: 'What did you hear?',
           replies: ['I have a sister', 'I have a brother', 'Do you have a sister?'],
           right: 0,
@@ -507,12 +507,12 @@ export const LESSONS = [
           after: 'You built twelve verb forms. Most verbs follow one of these two patterns. The odd ones, like хотеть, you learn one by one.',
         },
       },
-      { translate: { ask: 'Write in Russian: I read', accept: ['читаю', 'Я читаю', 'chitayu', 'ya chitayu', 'chitaiu', 'ya chitaiu', 'ia chitaiu'], hint: 'Stem читА- plus the ending for я.' } },
-      { translate: { ask: 'Write in Russian: I do not understand.', accept: ['Я не понимаю', 'не понимаю', 'ya ne ponimayu', 'ne ponimayu', 'ya ne ponimaiu', 'ia ne ponimaiu', 'ne ponimaiu'], hint: 'не goes before the verb понимаю.' } },
-      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем', 'работаем', 'my rabotayem', 'my rabotaem', 'my rabotaiem', 'rabotayem', 'rabotaem'], hint: 'мы + работать with the -ем ending.' } },
+      { translate: { ask: 'Write in Russian: I read', accept: ['Я читаю.', 'читаю', 'chitayu', 'ya chitayu', 'chitaiu', 'ya chitaiu', 'ia chitaiu'], hint: 'Stem читА- plus the ending for я.' } },
+      { translate: { ask: 'Write in Russian: I do not understand.', accept: ['Я не понимаю.', 'не понимаю', 'ya ne ponimayu', 'ne ponimayu', 'ya ne ponimaiu', 'ia ne ponimaiu', 'ne ponimaiu'], hint: 'не goes before the verb понимаю.' } },
+      { translate: { ask: 'Write in Russian: We work.', accept: ['Мы работаем.', 'работаем', 'my rabotayem', 'my rabotaem', 'my rabotaiem', 'rabotayem', 'rabotaem'], hint: 'мы + работать with the -ем ending.' } },
       {
         listen: {
-          text: 'Он говорит по-русски',
+          text: 'Он говорит по-русски.',
           ask: 'What did she say?',
           replies: ['He speaks Russian', 'I speak Russian', 'They speak Russian'],
           right: 0,
@@ -684,11 +684,11 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Russian: a new book', accept: ['новая книга', 'novaya kniga', 'novaia kniga'], hint: 'Книга is feminine, so новая.' } },
-      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Я люблю чай', 'люблю чай', 'ya lyublyu chay', 'ya lyublyu chai', 'lyublyu chay', 'lyublyu chai', 'ya liubliu chai', 'liubliu chai'], hint: 'я люблю + the noun.' } },
-      { translate: { ask: 'Write in Russian: The window is big.', accept: ['Окно большое', 'okno bolshoe', 'okno bolshoye', 'okno bolshoie'], hint: 'Окно is neuter, so the adjective ends -ое.' } },
+      { translate: { ask: 'Write in Russian: I like tea.', accept: ['Я люблю чай.', 'люблю чай', 'ya lyublyu chay', 'ya lyublyu chai', 'lyublyu chay', 'lyublyu chai', 'ya liubliu chai', 'liubliu chai'], hint: 'я люблю + the noun.' } },
+      { translate: { ask: 'Write in Russian: The window is big.', accept: ['Окно большое.', 'okno bolshoe', 'okno bolshoye', 'okno bolshoie'], hint: 'Окно is neuter, so the adjective ends -ое.' } },
       {
         listen: {
-          text: 'Это красивая книга',
+          text: 'Это красивая книга.',
           ask: 'What did she say?',
           replies: ['This is a pretty book', 'This is a new book', 'This is a big house'],
           right: 0,

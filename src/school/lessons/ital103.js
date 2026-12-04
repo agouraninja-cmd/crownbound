@@ -175,7 +175,7 @@ export const LESSONS = [
           after: 'That is a whole purchase, start to finish. In a real market it takes about thirty seconds.',
         },
       },
-      { translate: { ask: 'Write in Italian: How much are the tomatoes?', accept: ['quanto costano i pomodori', 'quanto costano i pomodori?'], hint: 'More than one thing, so costano.' } },
+      { translate: { ask: 'Write in Italian: How much are the tomatoes?', accept: ['Quanto costano i pomodori?'], hint: 'More than one thing, so costano.' } },
       { translate: { ask: 'Write in Italian: a kilo of lemons', accept: ['un chilo di limoni'], hint: 'After an amount: di, with no article.' } },
       { translate: { ask: 'Write the number in Italian words: 250', accept: ['duecentocinquanta', 'duecento cinquanta'], hint: 'Two hundred is one word: duecento…' } },
       {
@@ -388,9 +388,9 @@ export const LESSONS = [
       },
       { phrase: { text: 'È lontano? No, è vicino.', say: 'EH lohn-TAH-noh? NOH, EH vee-CHEE-noh', means: 'Is it far? No, it is near.' } },
       { speak: { text: 'Grazie mille!', say: 'GRAHT-tsyeh MEEL-leh', means: 'Thanks a lot!' } },
-      { translate: { ask: 'Write in Italian: Where is the bank?', accept: ['dov’è la banca', 'dove è la banca', 'scusi dov’è la banca'], hint: 'dov’è + la + the place.' } },
+      { translate: { ask: 'Write in Italian: Where is the bank?', accept: ['Dov’è la banca?', 'dove è la banca', 'scusi dov’è la banca'], hint: 'dov’è + la + the place.' } },
       { translate: { ask: 'Write in Italian: next to the church', accept: ['accanto alla chiesa'], hint: 'accanto a + la = accanto alla …' } },
-      { translate: { ask: 'Write in Italian, to a stranger: Turn left.', accept: ['giri a sinistra'], hint: 'giri + a + the side.' } },
+      { translate: { ask: 'Write in Italian, to a stranger: Turn left.', accept: ['Giri a sinistra.'], hint: 'giri + a + the side.' } },
       {
         listen: {
           text: 'Giri a destra alla farmacia.',
@@ -596,8 +596,8 @@ export const LESSONS = [
           after: 'That is how plans are made. Day, hour, place, and a yes.',
         },
       },
-      { translate: { ask: 'Write in Italian: Tomorrow I go to the market.', accept: ['domani vado al mercato', 'vado al mercato domani'], hint: 'Time word + vado + al mercato.' } },
-      { translate: { ask: 'Write in Italian: See you at eight.', accept: ['ci vediamo alle otto', 'ci vediamo alle 8'], hint: 'ci vediamo, then alle + the hour.' } },
+      { translate: { ask: 'Write in Italian: Tomorrow I go to the market.', accept: ['Domani vado al mercato.', 'vado al mercato domani'], hint: 'Time word + vado + al mercato.' } },
+      { translate: { ask: 'Write in Italian: See you at eight.', accept: ['Ci vediamo alle otto.', 'ci vediamo alle 8'], hint: 'ci vediamo, then alle + the hour.' } },
       { translate: { ask: 'Write the date in Italian words: May 3', accept: ['il tre maggio', 'tre maggio'], hint: 'il + number + month, no capital.' } },
       {
         listen: {
@@ -786,9 +786,9 @@ export const LESSONS = [
           after: 'Three small verbs, and you can ask, explain and refuse. Use them every day.',
         },
       },
-      { translate: { ask: 'Write in Italian: I have to go to the bank.', accept: ['devo andare in banca', 'devo andare alla banca'], hint: 'devo + the infinitive andare.' } },
-      { translate: { ask: 'Write in Italian: I can’t come tomorrow.', accept: ['non posso venire domani', 'domani non posso venire'], hint: 'non + posso + venire.' } },
-      { translate: { ask: 'Write in Italian: Do you want a coffee? (to a friend)', accept: ['vuoi un caffè', 'vuoi un caffe'], hint: 'tu form of volere: vuoi.' } },
+      { translate: { ask: 'Write in Italian: I have to go to the bank.', accept: ['Devo andare in banca.', 'devo andare alla banca'], hint: 'devo + the infinitive andare.' } },
+      { translate: { ask: 'Write in Italian: I can’t come tomorrow.', accept: ['Non posso venire domani.', 'domani non posso venire'], hint: 'non + posso + venire.' } },
+      { translate: { ask: 'Write in Italian: Do you want a coffee? (to a friend)', accept: ['Vuoi un caffè?', 'vuoi un caffe'], hint: 'tu form of volere: vuoi.' } },
       {
         listen: {
           text: 'Non possiamo uscire stasera.',

@@ -145,9 +145,9 @@ export const LESSONS = [
           after: 'Sehr gut. You just sorted real German nouns into genders. That habit will make everything later easier.',
         },
       },
-      { translate: { ask: 'Write in German: I have a sister.', accept: ['ich habe eine schwester'], hint: 'Ich habe … Schwester. Which word for “a” fits a feminine noun?' } },
-      { translate: { ask: 'Write in German: my father', accept: ['mein vater'], hint: 'Mein or meine? The word is der Vater.' } },
-      { translate: { ask: 'Write in German: the girl (with its article)', accept: ['das mädchen', 'das maedchen'], hint: 'The ending -chen decides the article.' } },
+      { translate: { ask: 'Write in German: I have a sister.', accept: ['Ich habe eine Schwester.', 'ich habe eine schwester'], hint: 'Ich habe … Schwester. Which word for “a” fits a feminine noun?' } },
+      { translate: { ask: 'Write in German: my father', accept: ['mein Vater', 'mein vater'], hint: 'Mein or meine? The word is der Vater.' } },
+      { translate: { ask: 'Write in German: the girl (with its article)', accept: ['das Mädchen', 'das mädchen', 'das maedchen'], hint: 'The ending -chen decides the article.' } },
       {
         listen: {
           text: 'Ich habe zwei Brüder und eine Schwester.',
@@ -330,8 +330,8 @@ export const LESSONS = [
         },
       },
       { say: 'Counter manners: say Guten Morgen when you walk in, Bitte and Danke as you ask and receive, and Tschüss or Auf Wiedersehen as you leave.' },
-      { translate: { ask: 'Write in German: I would like a coffee.', accept: ['ich möchte einen kaffee', 'ich möchte einen kaffee bitte', 'ich möchte einen kaffee, bitte'], hint: 'Ich möchte … Kaffee. It is der Kaffee, masculine.' } },
-      { translate: { ask: 'Write in German: a pretzel and a roll', accept: ['eine brezel und ein brötchen'], hint: 'Brezel is feminine and Brötchen is neuter.' } },
+      { translate: { ask: 'Write in German: I would like a coffee.', accept: ['Ich möchte einen Kaffee.', 'ich möchte einen kaffee', 'ich möchte einen kaffee bitte', 'ich möchte einen kaffee, bitte'], hint: 'Ich möchte … Kaffee. It is der Kaffee, masculine.' } },
+      { translate: { ask: 'Write in German: a pretzel and a roll', accept: ['eine Brezel und ein Brötchen', 'eine brezel und ein brötchen'], hint: 'Brezel is feminine and Brötchen is neuter.' } },
       { speak: { text: 'Das ist alles, danke.', say: 'dahs ist AH-less, DAHN-kuh', means: 'That is all, thanks.' } },
       {
         listen: {
@@ -521,9 +521,9 @@ export const LESSONS = [
           why: 'The day after Monday is Dienstag, Tuesday. Mittwoch is Wednesday, the middle of the week, and Sonntag is Sunday.',
         },
       },
-      { translate: { ask: 'Write in German: It is half past six.', accept: ['es ist halb sieben'], hint: 'Halb plus the NEXT hour.' } },
-      { translate: { ask: 'Write in German: It is a quarter to three.', accept: ['es ist viertel vor drei'], hint: 'Es ist Viertel … drei.' } },
-      { translate: { ask: 'Write in German: on Friday', accept: ['am freitag'], hint: 'Am plus the day.' } },
+      { translate: { ask: 'Write in German: It is half past six.', accept: ['Es ist halb sieben.', 'es ist halb sieben'], hint: 'Halb plus the NEXT hour.' } },
+      { translate: { ask: 'Write in German: It is a quarter to three.', accept: ['Es ist Viertel vor drei.', 'es ist viertel vor drei'], hint: 'Es ist Viertel … drei.' } },
+      { translate: { ask: 'Write in German: on Friday', accept: ['am Freitag', 'am freitag'], hint: 'Am plus the day.' } },
       {
         listen: {
           text: 'Es ist halb neun.',
@@ -714,8 +714,8 @@ export const LESSONS = [
           why: 'Schlafen is one of the verbs that takes an umlaut with du and er: du schläfst, er schläft.',
         },
       },
-      { translate: { ask: 'Write in German: I get up at seven.', accept: ['ich stehe um sieben auf', 'ich stehe um sieben uhr auf', 'um sieben stehe ich auf', 'um sieben uhr stehe ich auf', 'ich stehe um 7 uhr auf'], hint: 'The verb is stehe, and auf goes at the very end.' } },
-      { translate: { ask: 'Write in German, starting with “Heute”: Today I am learning German.', accept: ['heute lerne ich deutsch'], hint: 'Verb second: Heute lerne …' } },
+      { translate: { ask: 'Write in German: I get up at seven.', accept: ['Ich stehe um sieben auf.', 'ich stehe um sieben auf', 'ich stehe um sieben uhr auf', 'um sieben stehe ich auf', 'um sieben uhr stehe ich auf', 'ich stehe um 7 uhr auf'], hint: 'The verb is stehe, and auf goes at the very end.' } },
+      { translate: { ask: 'Write in German, starting with “Heute”: Today I am learning German.', accept: ['Heute lerne ich Deutsch.', 'heute lerne ich deutsch'], hint: 'Verb second: Heute lerne …' } },
       {
         listen: {
           text: 'Am Abend esse ich Brot und Käse.',

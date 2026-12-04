@@ -330,9 +330,9 @@ export const LESSONS = [
           why: 'Boa noite is good evening, and tudo bem? is how’s it going? Bom dia would be good morning, and tchau is goodbye.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: Good morning', accept: ['bom dia'], hint: 'Bom, not boa.' } },
-      { translate: { ask: 'Write in Portuguese: Thank you (you are a woman)', accept: ['obrigada'], hint: 'It ends in the letter a.' } },
-      { translate: { ask: 'Write in Portuguese: See you tomorrow', accept: ['até amanhã', 'ate amanha'], hint: 'até …' } },
+      { translate: { ask: 'Write in Portuguese: Good morning', accept: ['Bom dia', 'bom dia'], hint: 'Bom, not boa.' } },
+      { translate: { ask: 'Write in Portuguese: Thank you (you are a woman)', accept: ['Obrigada', 'obrigada'], hint: 'It ends in the letter a.' } },
+      { translate: { ask: 'Write in Portuguese: See you tomorrow', accept: ['Até amanhã', 'até amanhã', 'ate amanha'], hint: 'até …' } },
       {
         note: {
           prompt: 'Write which greeting you will use at breakfast, mid-afternoon and bedtime, and one way you could answer tudo bem?',
@@ -518,9 +518,9 @@ export const LESSONS = [
           why: 'Prazer is nice to meet you, and Eu sou a Clara is I am Clara. She said nothing about where she was from.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: My name is Ana.', accept: ['meu nome é ana', 'eu me chamo ana', 'o meu nome é ana', 'meu nome e ana'], hint: 'Meu nome …' } },
-      { translate: { ask: 'Write in Portuguese: I am from Chicago.', accept: ['sou de chicago', 'eu sou de chicago'], hint: 'Sou de …' } },
-      { translate: { ask: 'Write in Portuguese: We are students.', accept: ['somos estudantes', 'nós somos estudantes'], hint: 'Somos …' } },
+      { translate: { ask: 'Write in Portuguese: My name is Ana.', accept: ['Meu nome é Ana.', 'meu nome é ana', 'eu me chamo ana', 'o meu nome é ana', 'meu nome e ana'], hint: 'Meu nome …' } },
+      { translate: { ask: 'Write in Portuguese: I am from Chicago.', accept: ['Sou de Chicago.', 'sou de chicago', 'eu sou de chicago'], hint: 'Sou de …' } },
+      { translate: { ask: 'Write in Portuguese: We are students.', accept: ['Somos estudantes.', 'somos estudantes', 'nós somos estudantes'], hint: 'Somos …' } },
       {
         explain: {
           ask: 'Explain how you would say your name, where you are from and one thing you are, using ser.',
@@ -723,7 +723,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write the number in Portuguese words: 15', accept: ['quinze'], hint: 'It starts like KEEN.' } },
-      { translate: { ask: 'Write in Portuguese: I am twenty years old.', accept: ['eu tenho vinte anos', 'tenho vinte anos', 'eu tenho 20 anos', 'tenho 20 anos'], hint: 'Tenho … anos.' } },
+      { translate: { ask: 'Write in Portuguese: I am twenty years old.', accept: ['Eu tenho vinte anos.', 'eu tenho vinte anos', 'tenho vinte anos', 'eu tenho 20 anos', 'tenho 20 anos'], hint: 'Tenho … anos.' } },
       { translate: { ask: 'Write the number in Portuguese words: 38', accept: ['trinta e oito'], hint: 'Tens, e, unit.' } },
       {
         explain: {

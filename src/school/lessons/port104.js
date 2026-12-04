@@ -190,7 +190,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in Portuguese: a round trip ticket', accept: ['uma passagem de ida e volta', 'uma passagem ida e volta', 'passagem de ida e volta', 'passagem ida e volta', 'ida e volta'], hint: 'uma passagem de … e …' } },
-      { translate: { ask: 'Write in Portuguese: How much is it per night?', accept: ['quanto é a diária', 'quanto custa a diária', 'quanto é por noite', 'quanto custa por noite', 'qual é a diária', 'qual é o valor da diária', 'qual o valor da diária', 'quanto é a noite', 'quanto custa a noite'], hint: 'Quanto … a diária?' } },
+      { translate: { ask: 'Write in Portuguese: How much is it per night?', accept: ['Quanto é a diária?', 'quanto é a diária', 'quanto custa a diária', 'quanto é por noite', 'quanto custa por noite', 'qual é a diária', 'qual é o valor da diária', 'qual o valor da diária', 'quanto é a noite', 'quanto custa a noite'], hint: 'Quanto … a diária?' } },
       {
         listen: {
           text: 'O ônibus chega ao meio-dia.',
@@ -392,8 +392,8 @@ export const LESSONS = [
       { say: 'Brazil’s public health system is the SUS, and an emergency room is a pronto-socorro. Ask: Onde fica o pronto-socorro?' },
       { phrase: { text: 'Chame uma ambulância!', say: 'SHAH-mee OO-muh an-boo-LAN-syuh', means: 'Call an ambulance!' } },
       { speak: { text: 'Preciso de um médico.', say: 'preh-SEE-zoo jee oom MEH-jee-koo', means: 'I need a doctor.' } },
-      { translate: { ask: 'Write in Portuguese: I have a headache.', accept: ['estou com dor de cabeça', 'eu estou com dor de cabeça', 'estou com uma dor de cabeça', 'tô com dor de cabeça', 'tenho dor de cabeça', 'eu tenho dor de cabeça'], hint: 'Estou com … de cabeça.' } },
-      { translate: { ask: 'Write in Portuguese: I need a doctor.', accept: ['preciso de um médico', 'eu preciso de um médico', 'preciso de médico', 'eu preciso de médico'], hint: 'Preciso … um médico.' } },
+      { translate: { ask: 'Write in Portuguese: I have a headache.', accept: ['Estou com dor de cabeça.', 'estou com dor de cabeça', 'eu estou com dor de cabeça', 'estou com uma dor de cabeça', 'tô com dor de cabeça', 'tenho dor de cabeça', 'eu tenho dor de cabeça'], hint: 'Estou com … de cabeça.' } },
+      { translate: { ask: 'Write in Portuguese: I need a doctor.', accept: ['Preciso de um médico.', 'preciso de um médico', 'eu preciso de um médico', 'preciso de médico', 'eu preciso de médico'], hint: 'Preciso … um médico.' } },
       {
         listen: {
           text: 'Estou com dor de ouvido.',
@@ -592,8 +592,8 @@ export const LESSONS = [
           after: 'Ser for what it is, estar for how it is today. Asking yourself that question will get you to the right verb almost every time.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: She is tired today.', accept: ['ela está cansada hoje', 'hoje ela está cansada'], hint: 'Ela … cansada hoje.' } },
-      { translate: { ask: 'Write in Portuguese: He is tall.', accept: ['ele é alto', 'ele e alto'], hint: 'Ele … alto.' } },
+      { translate: { ask: 'Write in Portuguese: She is tired today.', accept: ['Ela está cansada hoje.', 'ela está cansada hoje', 'hoje ela está cansada'], hint: 'Ela … cansada hoje.' } },
+      { translate: { ask: 'Write in Portuguese: He is tall.', accept: ['Ele é alto.', 'ele é alto', 'ele e alto'], hint: 'Ele … alto.' } },
       {
         listen: {
           text: 'Ele está estudando na biblioteca.',
@@ -803,8 +803,8 @@ export const LESSONS = [
           after: 'Weather is the first thing people talk about anywhere. Now you can join in.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: It is very hot today.', accept: ['hoje faz muito calor', 'faz muito calor hoje', 'hoje está muito quente', 'está muito quente hoje', 'hoje está fazendo muito calor', 'está fazendo muito calor hoje'], hint: 'Hoje faz … calor.' } },
-      { translate: { ask: 'Write in Portuguese: The bus is cheaper than the plane.', accept: ['o ônibus é mais barato do que o avião', 'o ônibus é mais barato que o avião', 'o ônibus é mais barato do que avião', 'o ônibus é mais barato que avião'], hint: 'O ônibus é … barato … o avião.' } },
+      { translate: { ask: 'Write in Portuguese: It is very hot today.', accept: ['Hoje faz muito calor.', 'hoje faz muito calor', 'faz muito calor hoje', 'hoje está muito quente', 'está muito quente hoje', 'hoje está fazendo muito calor', 'está fazendo muito calor hoje'], hint: 'Hoje faz … calor.' } },
+      { translate: { ask: 'Write in Portuguese: The bus is cheaper than the plane.', accept: ['O ônibus é mais barato do que o avião.', 'o ônibus é mais barato do que o avião', 'o ônibus é mais barato que o avião', 'o ônibus é mais barato do que avião', 'o ônibus é mais barato que avião'], hint: 'O ônibus é … barato … o avião.' } },
       {
         listen: {
           text: 'Hoje está chovendo e faz frio.',

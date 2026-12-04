@@ -157,9 +157,9 @@ export const LESSONS = [
           after: 'That is a trip. A station anywhere in the Spanish-speaking world runs on these same few questions.',
         },
       },
-      { translate: { ask: 'Write in Spanish: A round-trip ticket to Seville, please.', accept: ['un billete de ida y vuelta a sevilla, por favor', 'un billete de ida y vuelta a sevilla por favor', 'un billete de ida y vuelta a sevilla', 'un boleto de ida y vuelta a sevilla, por favor', 'un boleto de ida y vuelta a sevilla por favor'], hint: 'un billete de … y …' } },
-      { translate: { ask: 'Write in Spanish: What time does the train leave?', accept: ['¿a qué hora sale el tren?', 'a qué hora sale el tren'], hint: '¿A qué hora …?' } },
-      { translate: { ask: 'Write in Spanish: I have a reservation.', accept: ['tengo una reserva', 'tengo una reservación'], hint: 'tener, yo form' } },
+      { translate: { ask: 'Write in Spanish: A round-trip ticket to Seville, please.', accept: ['Un billete de ida y vuelta a Sevilla, por favor.', 'un billete de ida y vuelta a sevilla por favor', 'un billete de ida y vuelta a sevilla', 'un boleto de ida y vuelta a sevilla, por favor', 'un boleto de ida y vuelta a sevilla por favor'], hint: 'un billete de … y …' } },
+      { translate: { ask: 'Write in Spanish: What time does the train leave?', accept: ['¿A qué hora sale el tren?', 'a qué hora sale el tren'], hint: '¿A qué hora …?' } },
+      { translate: { ask: 'Write in Spanish: I have a reservation.', accept: ['Tengo una reserva.', 'tengo una reservación'], hint: 'tener, yo form' } },
       {
         listen: {
           text: 'El tren sale a las dieciocho cuarenta.',
@@ -358,10 +358,10 @@ export const LESSONS = [
           after: 'That is the whole visit. If you ever need it abroad, you will say it calmly. Better still: you will help someone else.',
         },
       },
-      { translate: { ask: 'Write in Spanish: My head hurts.', accept: ['me duele la cabeza'], hint: 'me duele + la …' } },
-      { translate: { ask: 'Write in Spanish: My feet hurt.', accept: ['me duelen los pies'], hint: 'more than one: duelen' } },
-      { translate: { ask: 'Write in Spanish: I have a fever.', accept: ['tengo fiebre', 'tengo una fiebre'], hint: 'tener, yo form' } },
-      { translate: { ask: 'Write in Spanish: I need a doctor.', accept: ['necesito un médico', 'necesito un doctor', 'necesito una médica', 'necesito una doctora'], hint: 'necesitar, yo form' } },
+      { translate: { ask: 'Write in Spanish: My head hurts.', accept: ['Me duele la cabeza.'], hint: 'me duele + la …' } },
+      { translate: { ask: 'Write in Spanish: My feet hurt.', accept: ['Me duelen los pies.'], hint: 'more than one: duelen' } },
+      { translate: { ask: 'Write in Spanish: I have a fever.', accept: ['Tengo fiebre.', 'tengo una fiebre'], hint: 'tener, yo form' } },
+      { translate: { ask: 'Write in Spanish: I need a doctor.', accept: ['Necesito un médico.', 'necesito un doctor', 'necesito una médica', 'necesito una doctora'], hint: 'necesitar, yo form' } },
       {
         listen: {
           text: '¿Dónde le duele?',
@@ -545,9 +545,9 @@ export const LESSONS = [
           after: 'The pairs you just heard are the hardest part of ser and estar. The rest is practice.',
         },
       },
-      { translate: { ask: 'Write in Spanish: I am tired.', accept: ['estoy cansado', 'estoy cansada'], hint: 'estar, yo form' } },
-      { translate: { ask: 'Write in Spanish: She is tall.', accept: ['ella es alta', 'es alta'], hint: 'a trait: ser' } },
-      { translate: { ask: 'Write in Spanish: The soup is cold.', accept: ['la sopa está fría', 'la sopa esta fria'], hint: 'a state: estar' } },
+      { translate: { ask: 'Write in Spanish: I am tired.', accept: ['Estoy cansado.', 'estoy cansada'], hint: 'estar, yo form' } },
+      { translate: { ask: 'Write in Spanish: She is tall.', accept: ['Ella es alta.', 'es alta'], hint: 'a trait: ser' } },
+      { translate: { ask: 'Write in Spanish: The soup is cold.', accept: ['La sopa está fría.', 'la sopa esta fria'], hint: 'a state: estar' } },
       {
         listen: {
           text: 'Mi madre es alta, pero hoy está enferma.',
@@ -735,10 +735,10 @@ export const LESSONS = [
           after: 'Weather and comparing together make half of all small talk. Now you have both.',
         },
       },
-      { translate: { ask: 'Write in Spanish: It is cold.', accept: ['hace frío', 'hace frio'], hint: 'hace + noun' } },
-      { translate: { ask: 'Write in Spanish: It is raining.', accept: ['llueve', 'está lloviendo'], hint: 'one word' } },
-      { translate: { ask: 'Write in Spanish: Madrid is bigger than Seville.', accept: ['madrid es más grande que sevilla'], hint: 'más … que' } },
-      { translate: { ask: 'Write in Spanish: I am hot.', accept: ['tengo calor'], hint: 'People have heat.' } },
+      { translate: { ask: 'Write in Spanish: It is cold.', accept: ['Hace frío.', 'hace frio'], hint: 'hace + noun' } },
+      { translate: { ask: 'Write in Spanish: It is raining.', accept: ['Llueve.', 'está lloviendo'], hint: 'one word' } },
+      { translate: { ask: 'Write in Spanish: Madrid is bigger than Seville.', accept: ['Madrid es más grande que Sevilla.'], hint: 'más … que' } },
+      { translate: { ask: 'Write in Spanish: I am hot.', accept: ['Tengo calor.'], hint: 'People have heat.' } },
       {
         listen: {
           text: 'Hoy hace mucho frío y nieva.',

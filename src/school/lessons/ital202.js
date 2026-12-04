@@ -149,8 +149,8 @@ export const LESSONS = [
           after: 'You have just had an argument in Italian. Be proud: the better it goes, the more it sounds like a friendship.',
         },
       },
-      { translate: { ask: 'Write in Italian: In my opinion the film is boring.', accept: ['secondo me il film è noioso', 'secondo me il film e noioso', 'per me il film è noioso'], hint: 'Secondo me + il film + è + noioso.' } },
-      { translate: { ask: 'Write in Italian: I don’t agree.', accept: ['non sono d’accordo', 'io non sono d’accordo'], hint: 'Non + sono + d’accordo.' } },
+      { translate: { ask: 'Write in Italian: In my opinion the film is boring.', accept: ['Secondo me il film è noioso.', 'secondo me il film e noioso', 'per me il film è noioso'], hint: 'Secondo me + il film + è + noioso.' } },
+      { translate: { ask: 'Write in Italian: I don’t agree.', accept: ['Non sono d’accordo.', 'io non sono d’accordo'], hint: 'Non + sono + d’accordo.' } },
       {
         listen: {
           text: 'Secondo me hai ragione, ma è troppo caro.',
@@ -329,8 +329,8 @@ export const LESSONS = [
           after: 'Now you can read the weather map and the stars the way an Italian does, with a little doubt in your voice.',
         },
       },
-      { translate: { ask: 'Write in Italian: Tomorrow I will go to Rome.', accept: ['domani andrò a roma', 'andrò a roma domani', 'domani io andrò a roma'], hint: 'Andare uses the stem andr-.' } },
-      { translate: { ask: 'Write in Italian: Next week we will leave.', accept: ['la settimana prossima partiremo', 'partiremo la settimana prossima', 'la prossima settimana partiremo', 'partiremo la prossima settimana', 'noi partiremo la settimana prossima', 'la settimana prossima noi partiremo'], hint: 'Partire → partir- + -emo.' } },
+      { translate: { ask: 'Write in Italian: Tomorrow I will go to Rome.', accept: ['Domani andrò a Roma.', 'andrò a roma domani', 'domani io andrò a roma'], hint: 'Andare uses the stem andr-.' } },
+      { translate: { ask: 'Write in Italian: Next week we will leave.', accept: ['La settimana prossima partiremo.', 'partiremo la settimana prossima', 'la prossima settimana partiremo', 'partiremo la prossima settimana', 'noi partiremo la settimana prossima', 'la settimana prossima noi partiremo'], hint: 'Partire → partir- + -emo.' } },
       {
         listen: {
           text: 'Domani avrò un esame e non dormirò molto.',
@@ -503,8 +503,8 @@ export const LESSONS = [
           after: 'Vorrei and potrebbe will open doors anywhere in Italy. The words are small, but the tone is everything.',
         },
       },
-      { translate: { ask: 'Write in Italian: Could you help me? (to a stranger, formal)', accept: ['potrebbe aiutarmi', 'mi potrebbe aiutare', 'lei potrebbe aiutarmi', 'potrebbe aiutarmi per favore', 'mi potrebbe aiutare per favore', 'potrebbe aiutarmi per cortesia'], hint: 'Lei form: potrebbe + aiutarmi.' } },
-      { translate: { ask: 'Write in Italian: I would like to visit Venice.', accept: ['mi piacerebbe visitare venezia', 'vorrei visitare venezia'], hint: 'Mi piacerebbe or vorrei + visitare.' } },
+      { translate: { ask: 'Write in Italian: Could you help me? (to a stranger, formal)', accept: ['Potrebbe aiutarmi?', 'mi potrebbe aiutare', 'lei potrebbe aiutarmi', 'potrebbe aiutarmi per favore', 'mi potrebbe aiutare per favore', 'potrebbe aiutarmi per cortesia'], hint: 'Lei form: potrebbe + aiutarmi.' } },
+      { translate: { ask: 'Write in Italian: I would like to visit Venice.', accept: ['Mi piacerebbe visitare Venezia.', 'vorrei visitare venezia'], hint: 'Mi piacerebbe or vorrei + visitare.' } },
       {
         listen: {
           text: 'Dovresti riposare di più.',
@@ -706,8 +706,8 @@ export const LESSONS = [
           after: 'You used the subjunctive, the sound of careful Italian. Keep penso che and spero che on your lips.',
         },
       },
-      { translate: { ask: 'Write in Italian: I think you are right. (to a friend)', accept: ['penso che tu abbia ragione', 'credo che tu abbia ragione', 'mi sembra che tu abbia ragione'], hint: 'Penso che + tu + abbia ragione.' } },
-      { translate: { ask: 'Write in Italian: I hope the weather is nice.', accept: ['spero che faccia bel tempo', 'spero che faccia bello', 'spero che il tempo sia bello', 'spero che ci sia bel tempo'], hint: 'Fare takes the form faccia.' } },
+      { translate: { ask: 'Write in Italian: I think you are right. (to a friend)', accept: ['Penso che tu abbia ragione.', 'credo che tu abbia ragione', 'mi sembra che tu abbia ragione'], hint: 'Penso che + tu + abbia ragione.' } },
+      { translate: { ask: 'Write in Italian: I hope the weather is nice.', accept: ['Spero che faccia bel tempo.', 'spero che faccia bello', 'spero che il tempo sia bello', 'spero che ci sia bel tempo'], hint: 'Fare takes the form faccia.' } },
       {
         listen: {
           text: 'Spero che tu venga alla festa.',

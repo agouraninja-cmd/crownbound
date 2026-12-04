@@ -173,9 +173,9 @@ export const LESSONS = [
           after: 'That is how every German reader does it: from the end, one piece at a time. The long words are just a chain.',
         },
       },
-      { translate: { ask: 'Write the sign in German: Exit', accept: ['ausgang', 'der ausgang'], hint: 'It begins with the word for out.' } },
-      { translate: { ask: 'Write in German: potato soup', accept: ['kartoffelsuppe', 'die kartoffelsuppe'], hint: 'One word. Potato first, soup last.' } },
-      { translate: { ask: 'Write a sign in German: No smoking', accept: ['rauchen verboten', 'nicht rauchen', 'bitte nicht rauchen', 'rauchverbot', 'rauchen nicht gestattet'], hint: 'Use a form of the word verboten, or nicht.' } },
+      { translate: { ask: 'Write the sign in German: Exit', accept: ['Ausgang', 'der ausgang'], hint: 'It begins with the word for out.' } },
+      { translate: { ask: 'Write in German: potato soup', accept: ['Kartoffelsuppe', 'die kartoffelsuppe'], hint: 'One word. Potato first, soup last.' } },
+      { translate: { ask: 'Write a sign in German: No smoking', accept: ['Rauchen verboten', 'nicht rauchen', 'bitte nicht rauchen', 'rauchverbot', 'rauchen nicht gestattet'], hint: 'Use a form of the word verboten, or nicht.' } },
       {
         listen: {
           text: 'Heute ist die Gemüsesuppe das Tagesgericht.',
@@ -352,8 +352,8 @@ export const LESSONS = [
           after: 'You got the main points of a real-style article with no dictionary. That is exactly how readers skim the news.',
         },
       },
-      { translate: { ask: 'Write in German: The bridge was built.', accept: ['die brücke wurde gebaut', 'die bruecke wurde gebaut', 'die brücke ist gebaut worden'], hint: 'wurde + the participle, at the end.' } },
-      { translate: { ask: 'Write in German: The street is being closed.', accept: ['die straße wird gesperrt', 'die strasse wird gesperrt'], hint: 'wird + gesperrt, at the end.' } },
+      { translate: { ask: 'Write in German: The bridge was built.', accept: ['Die Brücke wurde gebaut.', 'die bruecke wurde gebaut', 'die brücke ist gebaut worden'], hint: 'wurde + the participle, at the end.' } },
+      { translate: { ask: 'Write in German: The street is being closed.', accept: ['Die Straße wird gesperrt.', 'die strasse wird gesperrt'], hint: 'wird + gesperrt, at the end.' } },
       {
         listen: {
           text: 'Die Schule wird im Herbst eröffnet.',
@@ -518,8 +518,8 @@ export const LESSONS = [
           after: 'Three styles, one skill: look at the greeting and the pronoun, and you know how to answer.',
         },
       },
-      { translate: { ask: 'Write in German: Dear Mr. Schmidt,', accept: ['sehr geehrter herr schmidt'], hint: 'Sehr geehrt… and watch the ending for a man.' } },
-      { translate: { ask: 'Write in German: Thank you for your message. (formal)', accept: ['vielen dank für ihre nachricht', 'danke für ihre nachricht', 'vielen dank fuer ihre nachricht', 'danke fuer ihre nachricht', 'besten dank für ihre nachricht', 'vielen dank für ihre mail', 'vielen dank für ihre e-mail', 'ich danke ihnen für ihre nachricht'], hint: 'Ihre, with a capital I.' } },
+      { translate: { ask: 'Write in German: Dear Mr. Schmidt,', accept: ['Sehr geehrter Herr Schmidt,'], hint: 'Sehr geehrt… and watch the ending for a man.' } },
+      { translate: { ask: 'Write in German: Thank you for your message. (formal)', accept: ['Vielen Dank für Ihre Nachricht.', 'danke für ihre nachricht', 'vielen dank fuer ihre nachricht', 'danke fuer ihre nachricht', 'besten dank für ihre nachricht', 'vielen dank für ihre mail', 'vielen dank für ihre e-mail', 'ich danke ihnen für ihre nachricht'], hint: 'Ihre, with a capital I.' } },
       {
         listen: {
           text: 'Mit freundlichen Grüßen, Mia Weber',
@@ -732,8 +732,8 @@ export const LESSONS = [
           after: 'You read the opening of a real Grimm tale without a dictionary. The rest is the same pattern again and again.',
         },
       },
-      { translate: { ask: 'Write in German: Once upon a time there was a king.', accept: ['es war einmal ein könig', 'es war einmal ein koenig'], hint: 'Es war einmal …' } },
-      { translate: { ask: 'Write the Präteritum of gehen: he went.', accept: ['er ging', 'ging', 'sie ging', 'es ging'], hint: 'A strong verb: it changes its vowel.' } },
+      { translate: { ask: 'Write in German: Once upon a time there was a king.', accept: ['Es war einmal ein König.', 'es war einmal ein koenig'], hint: 'Es war einmal …' } },
+      { translate: { ask: 'Write the Präteritum of gehen: he went.', accept: ['Er ging.', 'ging', 'sie ging', 'es ging'], hint: 'A strong verb: it changes its vowel.' } },
       {
         listen: {
           text: 'Es war einmal ein armer Müller.',

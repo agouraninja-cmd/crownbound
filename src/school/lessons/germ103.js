@@ -195,8 +195,8 @@ export const LESSONS = [
           after: 'Sechs Euro vierzig. If you can add it in euros, you can pay for it in German.',
         },
       },
-      { translate: { ask: 'Write in German: How much is the bread?', accept: ['was kostet das brot', 'wie viel kostet das brot', 'wieviel kostet das brot'], hint: 'Was … das Brot? One thing, so which verb ending?' } },
-      { translate: { ask: 'Write in German: 250 grams of cheese', accept: ['zweihundertfünfzig gramm käse', 'zweihundertfünfzig gramm käse bitte', '250 gramm käse', '250 gramm käse bitte'], hint: 'One word for 250. Then Gramm, then the thing.' } },
+      { translate: { ask: 'Write in German: How much is the bread?', accept: ['Was kostet das Brot?', 'was kostet das brot', 'wie viel kostet das brot', 'wieviel kostet das brot'], hint: 'Was … das Brot? One thing, so which verb ending?' } },
+      { translate: { ask: 'Write in German: 250 grams of cheese', accept: ['zweihundertfünfzig Gramm Käse', 'zweihundertfünfzig gramm käse', 'zweihundertfünfzig gramm käse bitte', '250 gramm käse', '250 gramm käse bitte'], hint: 'One word for 250. Then Gramm, then the thing.' } },
       {
         listen: {
           text: 'Das macht neun Euro neunzig.',
@@ -393,8 +393,8 @@ export const LESSONS = [
           after: 'Sehr gut! You gave directions in German and the dative came out right. Keep looking at the article before you speak.',
         },
       },
-      { translate: { ask: 'Write in German: The post office is next to the bank.', accept: ['die post ist neben der bank', 'die post ist neben der bank.'], hint: 'Neben takes the dative. Bank is feminine.' } },
-      { translate: { ask: 'Write in German: I am going by bus.', accept: ['ich fahre mit dem bus', 'ich fahre mit dem bus.'], hint: 'Mit always takes the dative. Bus is masculine.' } },
+      { translate: { ask: 'Write in German: The post office is next to the bank.', accept: ['Die Post ist neben der Bank.', 'die post ist neben der bank', 'die post ist neben der bank.'], hint: 'Neben takes the dative. Bank is feminine.' } },
+      { translate: { ask: 'Write in German: I am going by bus.', accept: ['Ich fahre mit dem Bus.', 'ich fahre mit dem bus', 'ich fahre mit dem bus.'], hint: 'Mit always takes the dative. Bus is masculine.' } },
       {
         listen: {
           text: 'Gehen Sie geradeaus und dann die zweite Straße links.',
@@ -597,8 +597,8 @@ export const LESSONS = [
           after: 'Prima! Plans, a date and a day trip. That is how most German conversations about the week sound.',
         },
       },
-      { translate: { ask: 'Write in German: Tomorrow I am going to Cologne.', accept: ['morgen fahre ich nach köln', 'ich fahre morgen nach köln', 'morgen gehe ich nach köln', 'ich gehe morgen nach köln', 'morgen fahre ich nach koeln', 'ich fahre morgen nach koeln'], hint: 'Morgen first, then the verb, then ich.' } },
-      { translate: { ask: 'Write in German: On Saturday I am meeting friends.', accept: ['am samstag treffe ich freunde', 'am samstag treffe ich meine freunde', 'ich treffe am samstag freunde', 'ich treffe am samstag meine freunde', 'am samstag treffe ich mich mit freunden', 'am samstag treffe ich mich mit meinen freunden', 'ich treffe mich am samstag mit freunden'], hint: 'Am Samstag, then the verb treffen with ich.' } },
+      { translate: { ask: 'Write in German: Tomorrow I am going to Cologne.', accept: ['Morgen fahre ich nach Köln.', 'morgen fahre ich nach köln', 'ich fahre morgen nach köln', 'morgen gehe ich nach köln', 'ich gehe morgen nach köln', 'morgen fahre ich nach koeln', 'ich fahre morgen nach koeln'], hint: 'Morgen first, then the verb, then ich.' } },
+      { translate: { ask: 'Write in German: On Saturday I am meeting friends.', accept: ['Am Samstag treffe ich Freunde.', 'am samstag treffe ich freunde', 'am samstag treffe ich meine freunde', 'ich treffe am samstag freunde', 'ich treffe am samstag meine freunde', 'am samstag treffe ich mich mit freunden', 'am samstag treffe ich mich mit meinen freunden', 'ich treffe mich am samstag mit freunden'], hint: 'Am Samstag, then the verb treffen with ich.' } },
       {
         listen: {
           text: 'Mein Geburtstag ist am dritten Oktober.',
@@ -779,8 +779,8 @@ export const LESSONS = [
           after: 'Genau. The clip at each end: modal in second place, infinitive at the end. Everything else goes between.',
         },
       },
-      { translate: { ask: 'Write in German: I have to work today.', accept: ['ich muss heute arbeiten', 'heute muss ich arbeiten'], hint: 'Ich muss … The other verb goes last.' } },
-      { translate: { ask: 'Write in German: Can you help me, please?', accept: ['können sie mir bitte helfen', 'können sie mir helfen', 'koennen sie mir bitte helfen', 'kannst du mir bitte helfen', 'kannst du mir helfen'], hint: 'The modal starts the question. Helfen goes last.' } },
+      { translate: { ask: 'Write in German: I have to work today.', accept: ['Ich muss heute arbeiten.', 'ich muss heute arbeiten', 'heute muss ich arbeiten'], hint: 'Ich muss … The other verb goes last.' } },
+      { translate: { ask: 'Write in German: Can you help me, please?', accept: ['Können Sie mir bitte helfen?', 'können sie mir bitte helfen', 'können sie mir helfen', 'koennen sie mir bitte helfen', 'kannst du mir bitte helfen', 'kannst du mir helfen'], hint: 'The modal starts the question. Helfen goes last.' } },
       {
         listen: {
           text: 'Am Samstag kann ich leider nicht kommen. Ich muss arbeiten.',

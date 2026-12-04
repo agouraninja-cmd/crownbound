@@ -164,8 +164,8 @@ export const LESSONS = [
           after: 'That is the whole trick. Read the spelling, trust the rules, and you can say any German word out loud, even before you know what it means.',
         },
       },
-      { translate: { ask: 'Spell the word you hear as KAY-zuh (cheese).', accept: ['käse', 'der käse', 'kaese', 'der kaese'], hint: 'It has an ä and ends in e.' } },
-      { translate: { ask: 'Write in German: street', accept: ['straße', 'die straße', 'strasse', 'die strasse'], hint: 'It starts with Str, and the ß sounds like ss.' } },
+      { translate: { ask: 'Spell the word you hear as KAY-zuh (cheese).', accept: ['Käse', 'der käse', 'kaese', 'der kaese'], hint: 'It has an ä and ends in e.' } },
+      { translate: { ask: 'Write in German: street', accept: ['Straße', 'die straße', 'strasse', 'die strasse'], hint: 'It starts with Str, and the ß sounds like ss.' } },
       {
         explain: {
           ask: 'Explain how you know whether a ch is the soft sound of “ich” or the hard sound of “Bach.”',
@@ -333,11 +333,11 @@ export const LESSONS = [
           why: 'Tschüss is a casual bye, and bis morgen means until tomorrow. Gute Nacht would have been the third one.',
         },
       },
-      { translate: { ask: 'Write in German: Good evening', accept: ['guten abend'], hint: 'It begins with Guten.' } },
+      { translate: { ask: 'Write in German: Good evening', accept: ['Guten Abend', 'guten abend'], hint: 'It begins with Guten.' } },
       {
         translate: {
           ask: 'Write in German, formal: How are you? (to a stranger)',
-          accept: ['wie geht es ihnen', 'wie geht’s ihnen', 'wie geht\'s ihnen'],
+          accept: ['Wie geht es Ihnen?', 'wie geht es ihnen', 'wie geht’s ihnen', 'wie geht\'s ihnen'],
           hint: 'Wie geht es … ? Which word fits for Sie?',
         },
       },
@@ -545,8 +545,8 @@ export const LESSONS = [
       },
       { phrase: { text: 'Wie schreibt man das?', say: 'vee SHRYPT man DAHS', means: 'How do you spell that?' } },
       { speak: { text: 'Freut mich! Schön, Sie kennenzulernen.', say: 'FROYT mihh! SHUHN, zee KEN-nen-tsoo-LAIR-nen', means: 'Nice to meet you! A pleasure to meet you.' } },
-      { translate: { ask: 'Write in German: My name is Anna.', accept: ['mein name ist anna', 'ich heiße anna', 'ich heisse anna'], hint: 'Mein Name … Anna.' } },
-      { translate: { ask: 'Write in German: I am from Canada.', accept: ['ich komme aus kanada', 'ich bin aus kanada'], hint: 'Use komme, and “from” is aus.' } },
+      { translate: { ask: 'Write in German: My name is Anna.', accept: ['Mein Name ist Anna.', 'mein name ist anna', 'ich heiße anna', 'ich heisse anna'], hint: 'Mein Name … Anna.' } },
+      { translate: { ask: 'Write in German: I am from Canada.', accept: ['Ich komme aus Kanada.', 'ich komme aus kanada', 'ich bin aus kanada'], hint: 'Use komme, and “from” is aus.' } },
       {
         listen: {
           text: 'Ich komme aus Österreich, aber ich wohne in Berlin.',
@@ -753,7 +753,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in German: 21', accept: ['einundzwanzig'], hint: 'Ones first, then und, then the ten, all one word.' } },
-      { translate: { ask: 'Write in German: I am twenty.', accept: ['ich bin zwanzig', 'ich bin zwanzig jahre alt'], hint: 'Ich bin …' } },
+      { translate: { ask: 'Write in German: I am twenty.', accept: ['Ich bin zwanzig.', 'ich bin zwanzig', 'ich bin zwanzig jahre alt'], hint: 'Ich bin …' } },
       {
         listen: {
           text: 'Meine Nummer ist null drei null, zwölf, vierunddreißig, sechsundfünfzig.',

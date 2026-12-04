@@ -176,9 +176,9 @@ export const LESSONS = [
           after: 'You just read a real menu word by word, with no dictionary. That is the whole skill.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Do not smoke. (polite command, usted)', accept: ['no fume', 'no fume aquí', 'no fume por favor', 'por favor no fume', 'prohibido fumar'], hint: 'no + the usted command of fumar' } },
-      { translate: { ask: 'Write in Spanish: Close the door, please. (usted)', accept: ['cierre la puerta, por favor', 'cierre la puerta por favor', 'por favor, cierre la puerta', 'cierre usted la puerta', 'cierre usted la puerta, por favor', 'cierre la puerta'], hint: 'cerrar → yo cierro → cierre' } },
-      { translate: { ask: 'Write in Spanish: Rooms for rent.', accept: ['se alquilan habitaciones', 'se alquilan cuartos', 'habitaciones en alquiler', 'cuartos en alquiler', 'habitaciones se alquilan'], hint: 'se + alquilar, plural' } },
+      { translate: { ask: 'Write in Spanish: Do not smoke. (polite command, usted)', accept: ['No fume.', 'no fume', 'no fume aquí', 'no fume por favor', 'por favor no fume', 'prohibido fumar'], hint: 'no + the usted command of fumar' } },
+      { translate: { ask: 'Write in Spanish: Close the door, please. (usted)', accept: ['Cierre la puerta, por favor.', 'cierre la puerta por favor', 'por favor, cierre la puerta', 'cierre usted la puerta', 'cierre usted la puerta, por favor', 'cierre la puerta'], hint: 'cerrar → yo cierro → cierre' } },
+      { translate: { ask: 'Write in Spanish: Rooms for rent.', accept: ['Se alquilan habitaciones.', 'se alquilan cuartos', 'habitaciones en alquiler', 'cuartos en alquiler', 'habitaciones se alquilan'], hint: 'se + alquilar, plural' } },
       {
         listen: {
           text: 'Espere su turno, por favor.',
@@ -369,8 +369,8 @@ export const LESSONS = [
           after: 'That is how a reader works: the headline, the lead, the patterns, and a calm guess at the rest.',
         },
       },
-      { translate: { ask: 'Write in Spanish: What does the headline say?', accept: ['¿qué dice el titular?', 'qué dice el titular', '¿qué dice el titular de hoy?'], hint: 'qué dice + el titular' } },
-      { translate: { ask: 'Write in Spanish: Prices are going up.', accept: ['los precios suben', 'suben los precios', 'los precios están subiendo', 'los precios aumentan', 'aumentan los precios', 'los precios están aumentando', 'los precios van subiendo'], hint: 'precios + subir' } },
+      { translate: { ask: 'Write in Spanish: What does the headline say?', accept: ['¿Qué dice el titular?', 'qué dice el titular', '¿qué dice el titular de hoy?'], hint: 'qué dice + el titular' } },
+      { translate: { ask: 'Write in Spanish: Prices are going up.', accept: ['Los precios suben.', 'suben los precios', 'los precios están subiendo', 'los precios aumentan', 'aumentan los precios', 'los precios están aumentando', 'los precios van subiendo'], hint: 'precios + subir' } },
       { translate: { ask: 'Write in Spanish: the university', accept: ['la universidad', 'universidad'], hint: '-ty is -dad' } },
       {
         listen: {
@@ -558,9 +558,9 @@ export const LESSONS = [
           after: 'You can now read all three voices: friend, advertiser, official. And you can answer in the right one.',
         },
       },
-      { translate: { ask: 'Write in Spanish: Dear Mr. López:', accept: ['estimado señor lópez', 'estimado sr. lópez', 'estimado señor lopez'], hint: 'estimado + señor + the surname' } },
-      { translate: { ask: 'Write in Spanish: I attach my résumé.', accept: ['adjunto mi currículum', 'adjunto mi curriculum', 'adjunto mi currículo', 'adjunto mi currículum vítae', 'adjunto mi cv'], hint: 'adjuntar → adjunto' } },
-      { translate: { ask: 'Write in Spanish: Kind regards. (formal closing)', accept: ['un cordial saludo', 'saludos cordiales', 'atentamente', 'cordialmente'], hint: 'un cordial …' } },
+      { translate: { ask: 'Write in Spanish: Dear Mr. López:', accept: ['Estimado señor López:', 'estimado sr. lópez', 'estimado señor lopez'], hint: 'estimado + señor + the surname' } },
+      { translate: { ask: 'Write in Spanish: I attach my résumé.', accept: ['Adjunto mi currículum.', 'adjunto mi curriculum', 'adjunto mi currículo', 'adjunto mi currículum vítae', 'adjunto mi cv'], hint: 'adjuntar → adjunto' } },
+      { translate: { ask: 'Write in Spanish: Kind regards. (formal closing)', accept: ['Un cordial saludo.', 'saludos cordiales', 'atentamente', 'cordialmente'], hint: 'un cordial …' } },
       {
         listen: {
           text: 'Quedamos a las cinco en la plaza.',
@@ -762,8 +762,8 @@ export const LESSONS = [
           after: 'Four hundred years apart, and you can read both. That is what the habits give you.',
         },
       },
-      { translate: { ask: 'Write in Spanish: What does this word mean?', accept: ['¿qué significa esta palabra?', 'qué significa esta palabra', '¿qué quiere decir esta palabra?', 'qué quiere decir esta palabra'], hint: 'qué significa …' } },
-      { translate: { ask: 'Write in Spanish: It was a rainy afternoon.', accept: ['era una tarde de lluvia', 'era una tarde lluviosa', 'era una tarde con lluvia'], hint: 'era = it was (the scene)' } },
+      { translate: { ask: 'Write in Spanish: What does this word mean?', accept: ['¿Qué significa esta palabra?', 'qué significa esta palabra', '¿qué quiere decir esta palabra?', 'qué quiere decir esta palabra'], hint: 'qué significa …' } },
+      { translate: { ask: 'Write in Spanish: It was a rainy afternoon.', accept: ['Era una tarde de lluvia.', 'era una tarde lluviosa', 'era una tarde con lluvia'], hint: 'era = it was (the scene)' } },
       { translate: { ask: 'Write in Spanish: The next day', accept: ['al día siguiente', 'el día siguiente', 'al otro día', 'al día después', 'el día después'], hint: 'al día …' } },
       { say: 'While reading you can also ask a person. Keep this question in your pocket, and use it only after you have guessed once.' },
       { phrase: { text: '¿Qué significa esta palabra?', say: 'keh seeg-nee-FEE-kah EHS-tah pah-LAH-brah', means: 'What does this word mean?' } },

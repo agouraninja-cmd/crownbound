@@ -189,7 +189,7 @@ export const LESSONS = [
       { speak: { text: 'Aceita Pix?', say: 'ah-SAY-tuh PEEKS', means: 'Do you take Pix?' } },
       { speak: { text: 'Quanto fica tudo?', say: 'KWAN-too FEE-kuh TOO-doo', means: 'How much is it all?' } },
       { say: 'If the price is high, a polite way is: Está caro! Then ask, Tem desconto? Do you have a discount? Many sellers will lower it a little.' },
-      { translate: { ask: 'Write in Portuguese: How much is the pineapple?', accept: ['quanto custa o abacaxi', 'quanto é o abacaxi', 'quanto custa um abacaxi', 'quanto é um abacaxi'], hint: 'Quanto … o abacaxi?' } },
+      { translate: { ask: 'Write in Portuguese: How much is the pineapple?', accept: ['Quanto custa o abacaxi?', 'quanto custa o abacaxi', 'quanto é o abacaxi', 'quanto custa um abacaxi', 'quanto é um abacaxi'], hint: 'Quanto … o abacaxi?' } },
       { translate: { ask: 'Write in Portuguese: two hundred reais', accept: ['duzentos reais', 'duzentos reais.'], hint: 'duzentos …' } },
       {
         listen: {
@@ -388,8 +388,8 @@ export const LESSONS = [
       { say: 'Two more questions help a lot: É longe? Is it far? And Dá para ir a pé? Can you walk it? The answer is often: Fica a cinco minutos a pé.' },
       { phrase: { text: 'Dá para ir a pé?', say: 'DAH PAH-ruh EER ah PEH', means: 'Can you walk there?' } },
       { speak: { text: 'Onde fica o banheiro?', say: 'OHN-jee FEE-kuh oo bah-NYAY-roo', means: 'Where is the bathroom?' } },
-      { translate: { ask: 'Write in Portuguese: Where is the pharmacy?', accept: ['onde fica a farmácia', 'onde é a farmácia'], hint: 'Onde … a farmácia?' } },
-      { translate: { ask: 'Write in Portuguese: Turn left.', accept: ['vire à esquerda', 'vire a esquerda', 'vira à esquerda', 'vira a esquerda', 'vire para a esquerda', 'vire pra esquerda', 'vira pra esquerda', 'dobre à esquerda', 'dobre a esquerda'], hint: 'Vire … esquerda.' } },
+      { translate: { ask: 'Write in Portuguese: Where is the pharmacy?', accept: ['Onde fica a farmácia?', 'onde fica a farmácia', 'onde é a farmácia'], hint: 'Onde … a farmácia?' } },
+      { translate: { ask: 'Write in Portuguese: Turn left.', accept: ['Vire à esquerda.', 'vire à esquerda', 'vire a esquerda', 'vira à esquerda', 'vira a esquerda', 'vire para a esquerda', 'vire pra esquerda', 'vira pra esquerda', 'dobre à esquerda', 'dobre a esquerda'], hint: 'Vire … esquerda.' } },
       {
         listen: {
           text: 'A padaria fica atrás da igreja.',
@@ -595,8 +595,8 @@ export const LESSONS = [
       { phrase: { text: 'Que pena! Eu tenho um compromisso.', say: 'kee PEH-nuh EH-oo TEN-yoo oom kohn-proh-MEE-soo', means: 'What a pity! I have another commitment.' } },
       { say: 'Notice Não vou, não. Brazilians often repeat the não after a no, and the sim after a yes: Vou, sim. It is clear and friendly, not rude.' },
       { speak: { text: 'Vamos à praia no sábado?', say: 'VAH-moos ah PRY-uh noo SAH-bah-doo', means: 'Shall we go to the beach on Saturday?' } },
-      { translate: { ask: 'Write in Portuguese: I am going to study tomorrow.', accept: ['eu vou estudar amanhã', 'vou estudar amanhã', 'amanhã eu vou estudar', 'amanhã vou estudar'], hint: 'Eu vou … amanhã.' } },
-      { translate: { ask: 'Write in Portuguese: Shall we eat?', accept: ['vamos comer', 'vamos almoçar', 'vamos jantar'], hint: 'Vamos …?' } },
+      { translate: { ask: 'Write in Portuguese: I am going to study tomorrow.', accept: ['Eu vou estudar amanhã.', 'eu vou estudar amanhã', 'vou estudar amanhã', 'amanhã eu vou estudar', 'amanhã vou estudar'], hint: 'Eu vou … amanhã.' } },
+      { translate: { ask: 'Write in Portuguese: Shall we eat?', accept: ['Vamos comer?', 'vamos comer', 'vamos almoçar', 'vamos jantar'], hint: 'Vamos …?' } },
       {
         listen: {
           text: 'Vamos ao cinema na sexta?',
@@ -789,8 +789,8 @@ export const LESSONS = [
           after: 'Quero, posso, tenho que. With those three and an infinitive you can say a surprising amount.',
         },
       },
-      { translate: { ask: 'Write in Portuguese: I want a juice, please.', accept: ['eu quero um suco, por favor', 'quero um suco, por favor', 'quero um suco por favor', 'eu quero um suco por favor', 'por favor, eu quero um suco', 'eu queria um suco, por favor', 'queria um suco, por favor', 'eu queria um suco por favor', 'queria um suco por favor'], hint: 'Eu … um suco' } },
-      { translate: { ask: 'Write in Portuguese: I have to study tomorrow.', accept: ['eu tenho que estudar amanhã', 'tenho que estudar amanhã', 'eu tenho de estudar amanhã', 'tenho de estudar amanhã', 'amanhã eu tenho que estudar', 'amanhã tenho que estudar'], hint: 'Tenho … estudar …' } },
+      { translate: { ask: 'Write in Portuguese: I want a juice, please.', accept: ['Eu quero um suco, por favor.', 'eu quero um suco, por favor', 'quero um suco, por favor', 'quero um suco por favor', 'eu quero um suco por favor', 'por favor, eu quero um suco', 'eu queria um suco, por favor', 'queria um suco, por favor', 'eu queria um suco por favor', 'queria um suco por favor'], hint: 'Eu … um suco' } },
+      { translate: { ask: 'Write in Portuguese: I have to study tomorrow.', accept: ['Eu tenho que estudar amanhã.', 'eu tenho que estudar amanhã', 'tenho que estudar amanhã', 'eu tenho de estudar amanhã', 'tenho de estudar amanhã', 'amanhã eu tenho que estudar', 'amanhã tenho que estudar'], hint: 'Tenho … estudar …' } },
       {
         listen: {
           text: 'Você pode falar mais devagar?',

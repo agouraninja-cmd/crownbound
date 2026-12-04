@@ -163,8 +163,8 @@ export const LESSONS = [
         },
       },
       { say: 'A small thing: in Brazil people say te even with você, as in Eu te ligo and Posso te ajudar? The textbook word, lhe, sounds formal in most of Brazil.' },
-      { translate: { ask: 'Write in Portuguese: Would you like a coffee? (to an older man, formal)', accept: ['o senhor gostaria de um café', 'o senhor quer um café', 'o senhor aceita um café', 'o senhor gostaria de café', 'o senhor quer café', 'o senhor aceita café', 'o senhor gostaria de um cafezinho', 'o senhor quer um cafezinho', 'o senhor aceita um cafezinho', 'o senhor gostaria de tomar um café', 'o senhor quer tomar um café'], hint: 'O senhor … de um café?' } },
-      { translate: { ask: 'Write in Portuguese: How are you? (to an older woman, formal)', accept: ['como a senhora está', 'como a senhora esta', 'a senhora está bem', 'a senhora esta bem', 'como vai a senhora', 'como está a senhora', 'como a senhora vai', 'tudo bem com a senhora', 'a senhora vai bem'], hint: 'Como a senhora …?' } },
+      { translate: { ask: 'Write in Portuguese: Would you like a coffee? (to an older man, formal)', accept: ['O senhor gostaria de um café?', 'o senhor quer um café', 'o senhor aceita um café', 'o senhor gostaria de café', 'o senhor quer café', 'o senhor aceita café', 'o senhor gostaria de um cafezinho', 'o senhor quer um cafezinho', 'o senhor aceita um cafezinho', 'o senhor gostaria de tomar um café', 'o senhor quer tomar um café'], hint: 'O senhor … de um café?' } },
+      { translate: { ask: 'Write in Portuguese: How are you? (to an older woman, formal)', accept: ['Como a senhora está?', 'como a senhora esta', 'a senhora está bem', 'a senhora esta bem', 'como vai a senhora', 'como está a senhora', 'como a senhora vai', 'tudo bem com a senhora', 'a senhora vai bem'], hint: 'Como a senhora …?' } },
       {
         listen: {
           text: 'O senhor quer sentar aqui?',
@@ -330,8 +330,8 @@ export const LESSONS = [
       { phrase: { text: 'Pode quebrar um galho para mim?', say: 'POH-jee keh-BRAR oom GAH-lyoo PAH-ruh MEEN (nasal)', means: 'Can you do me a favor?' } },
       { speak: { text: 'Estou com saudade de você.', say: 'ehs-TOH kohm sow-DAH-jee jee voh-SEH', means: 'I miss you.' } },
       { speak: { text: 'Então, tipo, foi assim, né.', say: 'ayn-TOWN CHEE-poo FOY ah-SEEN NEH (nasal)', means: 'So, like, that is how it was, right.' } },
-      { translate: { ask: 'Write in Portuguese: Just a moment, please.', accept: ['um minutinho, por favor', 'só um minutinho', 'só um minutinho, por favor', 'um momento, por favor', 'só um momento', 'só um momento, por favor', 'um momentinho, por favor', 'só um momentinho, por favor', 'um minuto, por favor', 'só um minuto, por favor'], hint: 'Um … por favor.' } },
-      { translate: { ask: 'Write in Portuguese: Would you like a little coffee?', accept: ['quer um cafezinho', 'aceita um cafezinho', 'você aceita um cafezinho', 'você quer um cafezinho', 'você gostaria de um cafezinho', 'gostaria de um cafezinho', 'quer tomar um cafezinho', 'você quer tomar um cafezinho', 'o senhor quer um cafezinho', 'a senhora quer um cafezinho', 'o senhor aceita um cafezinho', 'a senhora aceita um cafezinho'], hint: 'Quer um …?' } },
+      { translate: { ask: 'Write in Portuguese: Just a moment, please.', accept: ['Um minutinho, por favor.', 'só um minutinho', 'só um minutinho, por favor', 'um momento, por favor', 'só um momento', 'só um momento, por favor', 'um momentinho, por favor', 'só um momentinho, por favor', 'um minuto, por favor', 'só um minuto, por favor'], hint: 'Um … por favor.' } },
+      { translate: { ask: 'Write in Portuguese: Would you like a little coffee?', accept: ['Quer um cafezinho?', 'aceita um cafezinho', 'você aceita um cafezinho', 'você quer um cafezinho', 'você gostaria de um cafezinho', 'gostaria de um cafezinho', 'quer tomar um cafezinho', 'você quer tomar um cafezinho', 'o senhor quer um cafezinho', 'a senhora quer um cafezinho', 'o senhor aceita um cafezinho', 'a senhora aceita um cafezinho'], hint: 'Quer um …?' } },
       {
         listen: {
           text: 'Pois é, fazer o quê?',
@@ -549,8 +549,8 @@ export const LESSONS = [
       { speak: { text: 'Me dá um café, por favor.', say: 'mee DAH oom kah-FEH por fah-VOR', means: 'Give me a coffee, please. (Brazil)' } },
       { speak: { text: 'Eu quero um suco de laranja.', say: 'EH-oo KEH-roo oom SOO-koo jee lah-RAHN-zhuh', means: 'I want an orange juice. (Brazil)' } },
       { say: 'Spelling got closer after a 1990 agreement. A few differences remain, such as Antônio in Brazil against António in Portugal. Reading either is easy.' },
-      { translate: { ask: 'Write in Portuguese (Brazil): I take the bus.', accept: ['eu pego o ônibus', 'pego o ônibus', 'eu vou de ônibus', 'vou de ônibus', 'eu tomo o ônibus', 'tomo o ônibus', 'eu pego ônibus', 'pego ônibus'], hint: 'Eu pego o …' } },
-      { translate: { ask: 'Write in Portuguese (Brazil): Where is the restroom?', accept: ['onde fica o banheiro', 'onde é o banheiro', 'onde está o banheiro', 'cadê o banheiro', 'onde tem um banheiro'], hint: 'Onde … o banheiro?' } },
+      { translate: { ask: 'Write in Portuguese (Brazil): I take the bus.', accept: ['Eu pego o ônibus.', 'pego o ônibus', 'eu vou de ônibus', 'vou de ônibus', 'eu tomo o ônibus', 'tomo o ônibus', 'eu pego ônibus', 'pego ônibus'], hint: 'Eu pego o …' } },
+      { translate: { ask: 'Write in Portuguese (Brazil): Where is the restroom?', accept: ['Onde fica o banheiro?', 'onde é o banheiro', 'onde está o banheiro', 'cadê o banheiro', 'onde tem um banheiro'], hint: 'Onde … o banheiro?' } },
       {
         listen: {
           text: 'Vou de autocarro para o trabalho.',
@@ -735,8 +735,8 @@ export const LESSONS = [
       { phrase: { text: 'Foi ótimo conversar com você!', say: 'FOY AW-chee-moo kohn-vehr-SAR kohm voh-SEH', means: 'It was great talking with you!' } },
       { speak: { text: 'Foi ótimo! A gente se fala. Tchau!', say: 'FOY AW-chee-moo. ah ZHAYN-chee see FAH-luh. CHOW', means: 'That was great! We will talk. Bye!' } },
       { say: 'Speak slowly if you need to. Caetano is in no hurry, and neither is anyone who truly wants to talk with you.' },
-      { translate: { ask: 'Write in Portuguese: Could you repeat that, please?', accept: ['pode repetir, por favor', 'você pode repetir, por favor', 'o senhor pode repetir, por favor', 'a senhora pode repetir, por favor', 'pode repetir', 'poderia repetir, por favor', 'você poderia repetir, por favor', 'o senhor poderia repetir, por favor', 'a senhora poderia repetir, por favor', 'pode repetir isso, por favor', 'poderia repetir isso, por favor'], hint: 'Pode … por favor?' } },
-      { translate: { ask: 'Write in Portuguese: How do you say “umbrella” in Portuguese?', accept: ['como se diz umbrella em português', 'como se diz “umbrella” em português', 'como se diz "umbrella" em português', 'como se diz umbrella em portugues', 'como é que se diz umbrella em português', 'como se fala umbrella em português', 'como se diz umbrella em portugues'], hint: 'Como se … em português?' } },
+      { translate: { ask: 'Write in Portuguese: Could you repeat that, please?', accept: ['Pode repetir, por favor?', 'você pode repetir, por favor', 'o senhor pode repetir, por favor', 'a senhora pode repetir, por favor', 'pode repetir', 'poderia repetir, por favor', 'você poderia repetir, por favor', 'o senhor poderia repetir, por favor', 'a senhora poderia repetir, por favor', 'pode repetir isso, por favor', 'poderia repetir isso, por favor'], hint: 'Pode … por favor?' } },
+      { translate: { ask: 'Write in Portuguese: How do you say “umbrella” in Portuguese?', accept: ['Como se diz “umbrella” em português?', 'como se diz umbrella em português', 'como se diz "umbrella" em português', 'como se diz umbrella em portugues', 'como é que se diz umbrella em português', 'como se fala umbrella em português', 'como se diz umbrella em portugues'], hint: 'Como se … em português?' } },
       {
         listen: {
           text: 'Nossa, que pena! Posso te ajudar?',
