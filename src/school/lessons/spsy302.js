@@ -35,7 +35,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Every athlete lives on stress. A hard set tears down muscle, and the body rebuilds it stronger. That is training working as it should.' },
+      { say: 'Every athlete lives on stress. A hard set strains the muscles, and the body rebuilds them a little stronger. That is training working as it should.' },
       { say: 'The growth does not happen in the workout. It happens in the rest after it. Stress, then recovery, then adaptation. Skip the middle and it breaks.' },
       {
         say: 'Here is the whole idea on one board.',
@@ -133,7 +133,7 @@ export const LESSONS = [
             'Exhaustion: emotional and physical, not fixed by a weekend',
             'Reduced sense of accomplishment: “nothing I do counts”',
             'Sport devaluation: “I don’t care about this anymore”',
-            'Sport feels like an obligation, not a choice',
+            'Often with it: sport feels like an obligation, not a choice',
           ],
         },
       },
@@ -185,14 +185,14 @@ export const LESSONS = [
     ],
     recap: [
       'Growth comes from stress followed by recovery. Load means all the stress in an athlete’s life.',
-      'Overreaching, nonfunctional overreaching and overtraining differ by how long recovery takes.',
+      'Functional overreaching, nonfunctional overreaching and overtraining syndrome differ by how long recovery takes.',
       'Burnout has three parts: exhaustion, reduced accomplishment and devaluing the sport.',
       'Change load, control, variety and balance. Weeks of hopelessness mean a referral.',
     ],
     words: [
       { term: 'load', means: 'all the stress on an athlete: training, school, work, travel and emotions' },
       { term: 'functional overreaching', means: 'a planned hard stretch with a short dip, followed by a rebound after rest' },
-      { term: 'nonfunctional overreaching', means: 'weeks of flat or worse performance despite rest' },
+      { term: 'nonfunctional overreaching', means: 'weeks to months of flat or worse performance despite rest' },
       { term: 'overtraining syndrome', means: 'a long decline in performance, health and mood that takes months to resolve' },
       { term: 'burnout', means: 'exhaustion, reduced sense of accomplishment and devaluing of the sport' },
       { term: 'recovery', means: 'sleep, food, easy days and time away, when the body adapts' },
@@ -233,14 +233,14 @@ export const LESSONS = [
           title: 'Nerves or something more?',
           lines: [
             'Nerves: tied to the event, and they ease once play begins',
-            'Anxiety disorder: heavy worry on most days, for months',
+            'Generalized anxiety: heavy worry most days, for months',
             'It feels hard to control and spreads past sport',
             'It shows in sleep, tense muscles, restlessness, focus',
             'Panic: a sudden surge, pounding heart, fear of dying',
           ],
         },
       },
-      { say: 'A clinician looks for excessive worry on more days than not for at least six months. You never need to count that. You only notice.' },
+      { say: 'For generalized anxiety, a clinician looks for excessive worry more days than not for at least six months. You never count that. You notice.' },
       { say: 'A first panic attack deserves a medical check, because heart and breathing problems can feel the same. Tell the athlete it is common and treatable.' },
       {
         check: {
@@ -293,7 +293,7 @@ export const LESSONS = [
             'Add the last four, 2 + 1 + 2 + 0 = 5, to the 9.',
           ],
           solution: '2 + 1 + 3 + 2 + 1 + 2 + 1 + 2 + 0 = 14. Bands: 0–4 minimal, 5–9 mild, 10–14 moderate, 15–19 moderately severe, 20–27 severe. So 14 is in the moderate band.',
-          after: 'A score is a screen, not a diagnosis. It tells a clinician where to look. The last item asks about self-harm, and any yes there matters on its own.',
+          after: 'A score is a screen, not a diagnosis; it tells a clinician where to look. The last item asks about self-harm: any score above zero there matters.',
         },
       },
       { say: 'Whatever the total, any answer above zero on the last question, about death or self-harm, needs a quick talk with a professional. Lesson 4 covers how.' },
@@ -388,7 +388,7 @@ export const LESSONS = [
     ],
     recap: [
       'Nerves are tied to events and fade. Anxiety that is heavy, long and wide-reaching deserves a referral.',
-      'Depression has nine signs; five or more nearly every day for two weeks. The PHQ-9 is a screen, not a diagnosis.',
+      'Depression: five or more of nine signs, low mood or lost interest among them, nearly every day for two weeks. The PHQ-9 is a screen.',
       'Eating-disorder warning signs are rigid food rules, extra exercise, preoccupation, withdrawal and body signs like stress fractures.',
       'Notice, ask, connect. Talk about what you have seen, not weight, and bring in a doctor and a clinician.',
     ],
@@ -501,7 +501,7 @@ export const LESSONS = [
           title: 'Change talk: DARN, then CAT',
           lines: [
             'Desire: “I want to sleep better”',
-            'Ability · Reason · Need: “I can” · “It hurts my timing”',
+            'Ability · Reason · Need: “I can” · “for my timing” · “I have to”',
             'Commitment: “I will go to bed at 11”',
             'Activation · Taking steps: “I’m ready” · “I did it twice”',
             'Sustain talk: reflect it, then look for the other side',
@@ -578,7 +578,7 @@ export const LESSONS = [
         code: {
           title: 'Three reflections',
           kind: 'write',
-          prompt: 'An athlete says, “I’m sick of being the one who fixes everyone’s mistakes on this team, and nobody even notices.” Write three reflections, one per line, each beginning with “You.” No questions, and no advice words: no “should,” “need to,” “must” or “just.”',
+          prompt: 'An athlete says, “I’m sick of being the one who fixes everyone’s mistakes on this team, and nobody even notices.” Write three reflections, one per line, each beginning with “You.” No questions, and no advice words: no “should,” “need to,” “must,” “ought” or “just.”',
           starter: 'Why don’t you tell the coach?\nYou should just stop caring.',
           tests: [
             { name: 'Three lines that begin with “You”', count: '(^|\\n)\\s*you\\b', min: 3, flags: 'i' },
@@ -753,7 +753,7 @@ export const LESSONS = [
           after: 'A phone number given is often not used. A call made together often is.',
         },
       },
-      { say: 'Now boundaries. Your role as coach, trainer or consultant is real and limited. You are not the athlete’s therapist, and trying to be one can do harm.' },
+      { say: 'Now boundaries. Your role is real and limited: that is your scope of practice. You are not the athlete’s therapist, and trying to be one can do harm.' },
       {
         say: 'Boundaries protect the athlete and you.',
         board: {
@@ -812,7 +812,7 @@ export const LESSONS = [
         code: {
           title: 'Open a referral conversation',
           kind: 'write',
-          prompt: 'An athlete you coach has seemed hopeless for three weeks. Write what you would say to open a referral conversation: what you noticed, that you care, a professional to see, and an offer of help.',
+          prompt: 'An athlete you coach has seemed hopeless for three weeks. Write what you would say to open a referral conversation: what you noticed, that you care, a professional to see, and an offer of help. No labels or put-downs.',
           starter: 'You seem depressed. Just try to cheer up.',
           tests: [
             { name: 'About 40 to 140 words', words: [40, 140] },
@@ -820,7 +820,7 @@ export const LESSONS = [
             { name: 'Says you care', uses: 'care|worried|concerned', flags: 'i' },
             { name: 'Names a professional', uses: 'counselor|counseling|therapist|psychologist|doctor|professional', flags: 'i' },
             { name: 'Offers real help', uses: 'with you|go with|walk you|sit with|help you|together', flags: 'i' },
-            { name: 'No labels or put-downs', lacks: 'crazy|weak|snap out|get over|toughen|sure it.s nothing|dramatic|you (have|are) (depressed|depression)', flags: 'i' },
+            { name: 'No labels or put-downs', lacks: 'crazy|you.re weak|you are weak|snap out|get over it|toughen|sure it.s nothing|dramatic|you (have|are) (depressed|depression)', flags: 'i' },
           ],
           hints: [
             'Begin with what you saw: “I’ve noticed…” and say you care.',
@@ -849,7 +849,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'referral', means: 'connecting someone to a professional better placed to help' },
-      { term: 'warm handoff', means: 'staying with the person while they take the step to reach help' },
+      { term: 'warm referral', means: 'staying with the person while they reach help; also called a warm handoff' },
       { term: 'scope of practice', means: 'the limits of what your role and training allow you to do' },
       { term: 'confidentiality', means: 'keeping what is shared private, within limits set by safety and law' },
       { term: 'mandated reporter', means: 'a person required by law to report suspected abuse; rules vary by state' },

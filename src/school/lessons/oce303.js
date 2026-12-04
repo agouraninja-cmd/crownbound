@@ -26,7 +26,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Tow a hull at steady speed and the water pushes back. That push is resistance R. At constant speed, your thrust must equal it exactly." },
+      { say: "Tow a hull at steady speed and the water pushes back. That push is resistance R. At constant speed, the pull on the tow rope must equal it exactly." },
       { say: "Most of it comes from two causes. Friction from water sliding along the skin, and waves, which carry energy away from the ship." },
       { say: "Friction first. Water sticks to the hull, so a thin layer of slowed water, the boundary layer, drags along beside it. Shearing that layer costs force." },
       {
@@ -34,7 +34,7 @@ export const LESSONS = [
         board: {
           title: 'Friction resistance',
           lines: [
-            'Re = V L / v   (v = 1.19e-6 m²/s, seawater about 15 C)',
+            'Re = V L / ν   (ν = 1.19e-6 m²/s, seawater about 15 C)',
             'Cf = 0.075 / (log10(Re) - 2)²     ITTC-1957 line',
             'Rf = ½ ρ S V² Cf',
             'S = wetted surface area, ρ = 1025 kg/m³ for seawater',
@@ -60,7 +60,7 @@ export const LESSONS = [
           ask: 'The same ship doubles its speed. Friction resistance goes up by roughly:',
           replies: ['Twice, because speed doubled', 'A bit under four times', 'Eight times', 'It stays about the same'],
           right: 1,
-          why: 'Rf has V² in it, so four times. But Cf falls a little as Re grows, so the real factor is slightly under four. Power, force times speed, rises by nearly eight.',
+          why: 'Rf has V² in it, so four times. But Cf falls a little as Re grows, so the real factor is slightly under four. Power, force times speed, rises by a bit over seven.',
         },
       },
       { say: "Now waves. A hull pushes water aside and creates a wave system, bow wave, stern wave, and a train of waves behind. That energy never comes back." },
@@ -176,7 +176,7 @@ export const LESSONS = [
     words: [
       { term: 'resistance', means: 'the force of the water pushing back on a hull moving at steady speed' },
       { term: 'boundary layer', means: 'the thin layer of water next to the hull that is slowed by friction' },
-      { term: 'Reynolds number', means: 'V L / v: the ratio that governs friction and whether flow is smooth or turbulent' },
+      { term: 'Reynolds number', means: 'V L / ν (ν the kinematic viscosity): the ratio that governs friction and whether flow is smooth or turbulent' },
       { term: 'Froude number', means: 'V / sqrt(g L): the ratio that governs wave-making; same Fn gives the same wave pattern' },
       { term: 'wetted surface', means: 'the area of hull under water; friction acts over all of it' },
       { term: 'effective power', means: 'resistance times speed: the power needed just to tow the hull' },
@@ -305,7 +305,7 @@ export const LESSONS = [
           ask: 'Two ships need the same thrust at the same speed. Which propeller is the more efficient?',
           replies: ['A small one spinning fast', 'A large one turning slowly', 'Efficiency does not depend on size', 'The one with the most blades'],
           right: 1,
-          why: 'A larger disc handles the same thrust with a smaller speed change in the water, which wastes less energy. That is why big ships turn huge screws at 80 to 120 rpm.',
+          why: 'A larger disc handles the same thrust with a smaller speed change in the water, which wastes less energy. That is why big ships turn huge screws at roughly 60 to 120 rpm.',
         },
       },
       {
@@ -344,13 +344,13 @@ export const LESSONS = [
         solve: {
           title: 'Propulsive efficiency',
           prompt: 'The same propeller has η0 = 0.64. The hull has w = 0.25 and t = 0.15, and ηR = 1.0. Find ηD = η0 × ηR × ηH, where ηH = (1 - t) / (1 - w). Two decimals.',
-          answer: 0.72,
+          answer: 0.725,
           tolerance: 0.01,
           hints: [
             'First ηH = 0.85 ÷ 0.75 = 1.133.',
             'Now multiply 0.64 × 1.0 × 1.133.',
           ],
-          solution: 'ηH = 0.85 / 0.75 = 1.133. ηD = 0.64 × 1.0 × 1.133 = 0.725. About 0.72: the ship gets 72 percent of shaft power back as tow power.',
+          solution: 'ηH = 0.85 / 0.75 = 1.133. ηD = 0.64 × 1.0 × 1.133 = 0.725, so 0.72 or 0.73 (with η0 unrounded, 0.637, it is 0.72). The ship gets about 72 percent of shaft power back as tow power.',
           after: 'Check: R = T(1 - t) = 66.4 × 0.85 = 56.5 kN; × 4.8 m/s = 271 kW tow power. 271 ÷ 376 kW at the shaft = 0.72.',
         },
       },
@@ -471,8 +471,9 @@ export const LESSONS = [
           why: 'Resonance happens when the forcing period equals the natural period. 13 s is the roll period. The captain changes course or speed to move Te away from it.',
         },
       },
-      { say: "A related danger is parametric roll. In following seas, when the encounter period nears half the roll period, big roll can build." },
-      { say: "Come to the wave tank. Dana has a floating model with her roll period marked. We will sweep the waves through it." },
+      { say: "A related danger is parametric roll. Waves about a ship length long change the waterline as they pass, and with it GM." },
+      { say: "In head or following seas, if the encounter period is near half the roll period, that pumping can build a big roll." },
+      { say: "Come to the wave tank. Dana has a floating model with its roll period marked. We will sweep the waves through it." },
       {
         lab: {
           title: 'Sweeping waves through a model',
@@ -487,13 +488,13 @@ export const LESSONS = [
               right: 0,
               why: 'In waves much longer than the hull, it simply rides the surface, so its heave is about equal to the wave height. The response ratio tends to one.',
             },
-            { do: 'Set wave period to the roll period', see: 'The roll grows with each wave: 2 degrees, 5, 9, 14. The crest-to-crest rhythm matches the model\'s own swing. The tank wall marks show it is resonating.' },
+            { do: 'Turn it side-on, set the waves to its roll period', see: 'The roll grows with each wave: 2 degrees, 5, 9, 14. The crest-to-crest rhythm matches the model\'s own swing. The tank wall marks show it is resonating.' },
             {
               do: 'Dana lowers the ballast and repeats',
               ask: 'Lower ballast means higher GM. What happens to the roll period and the resonance?',
               replies: ['The period gets shorter and the resonance moves to shorter waves', 'The period gets longer', 'Nothing changes'],
               right: 0,
-              why: 'Higher GM gives Tφ shorter. The resonance peak slides to faster waves. The model is stiffer, and it is now out of step with the long waves it was rolling in.',
+              why: 'Higher GM gives Tφ shorter. The resonance peak slides to shorter-period waves. The model is stiffer, and it is now out of step with the long waves it was rolling in.',
             },
           ],
           record: 'In your own words: how would you move a ship out of resonance in a real storm?',
@@ -513,7 +514,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Pitch and heave are worst in head seas when the wave length is near the ship length. That is why captains slow down or turn into a different angle." },
+      { say: "Pitch and heave are worst in head seas when the wave length is near the ship length. That is why captains slow down or change heading." },
       { say: "Seakeeping limits protect people and cargo: seasickness, bow slamming, water on deck, the propeller leaving the water." },
       { pause: 'Any questions so far? The sign in the encounter formula is the most common slip.' },
       {
@@ -628,7 +629,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Where does the cube law come from? Resistance goes about as V squared, and power is force times speed, so power goes as V cubed. Past the hump, worse." },
+      { say: "Where does the cube law come from? Resistance goes about as V², and power is force times speed, so power goes as V³. Near the wave hump it is worse." },
       {
         check: {
           ask: 'A small displacement boat wants to go 20 percent faster without the engine growing much. Which helps most?',
@@ -652,7 +653,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Take a 0.2 m diameter, 1.5 m long vehicle. A = 0.03 m². V = 1.5 m/s, ηo = 0.5, hotel load 15 W, battery 1000 Wh.",
+        say: "Take a 0.2 m diameter, 1.5 m long vehicle. A = π (0.1)², about 0.03 m². V = 1.5 m/s, ηo = 0.5, hotel load 15 W, battery 1000 Wh.",
         board: {
           title: 'AUV at 1.5 m/s',
           lines: [

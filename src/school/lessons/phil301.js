@@ -30,7 +30,7 @@ export const LESSONS = [
           lines: [
             'Knowledge as justified true belief (JTB)',
             'Gettier cases: JTB without knowledge',
-            'Replies: reliability, no-luck, and moving on',
+            'Replies: reliability and no luck',
           ],
         },
       },
@@ -51,7 +51,7 @@ export const LESSONS = [
       { say: 'Check each part. If you only believed it and it were false, that is a mistake, not knowledge. If you believed it but had no reason, that is a guess.' },
       {
         check: {
-          ask: 'Maya guesses the winner of a coin toss before it lands, says “heads,” and is right. Which part of JTB fails?',
+          ask: 'Before a fair coin is tossed, Maya feels sure it will land heads, though she has no reason to think so. It lands heads. Which part of JTB fails?',
           replies: [
             'Truth',
             'Belief',
@@ -59,10 +59,10 @@ export const LESSONS = [
             'None; she knew',
           ],
           right: 2,
-          why: 'Her belief was true, and she believed it. But a lucky guess has no good reasons behind it, so she did not know. This is why justification is on the list.',
+          why: 'Her belief was true, and she held it. But a hunch about a fair coin has no good reasons behind it, so she did not know. This is why justification is on the list.',
         },
       },
-      { say: 'For centuries, JTB was widely taken as the starting point. Then in 1963 Edmund Gettier, at Wayne State University, published a three-page paper.' },
+      { say: 'By the mid-1900s, JTB was widely held as the standard analysis. Then in 1963 Edmund Gettier of Wayne State University published a three-page paper.' },
       { say: 'He gave cases of justified true belief where someone clearly does not know. Here is the classic shape in a simple form. Then you try it.' },
       {
         lab: {
@@ -110,9 +110,9 @@ export const LESSONS = [
         },
       },
       { say: 'One reply is reliabilism, linked to Alvin Goldman: knowledge is true belief produced by a reliable process, like good eyesight or sound reasoning.' },
-      { say: 'Check it on the clock. A stopped clock is not a reliable process, so no knowledge, even though your reasons seemed good. That fits our verdict.' },
+      { say: 'Check it on the clock. Reading a stopped clock is not a reliable process, so no knowledge, though your reasons seemed good. That fits our verdict.' },
       {
-        say: 'Another reply says knowledge needs no luck. Your belief must be true not by accident, but because of the fact itself.',
+        say: 'Another reply says knowledge rules out luck. Your belief must be safe: one that could not easily have been false.',
         board: {
           title: 'Two fixes',
           lines: [
@@ -224,7 +224,7 @@ export const LESSONS = [
             'C caused E if: had C not happened, E would not have',
             'A match is struck and lights; no strike, no flame',
             'Test it with “what if not?”',
-            'Trouble: two causes at once (preemption)',
+            'Trouble: a backup cause waiting to act (preemption)',
           ],
         },
       },
@@ -238,7 +238,7 @@ export const LESSONS = [
             'The test cannot say',
           ],
           right: 1,
-          why: 'Regular succession is not cause. The counterfactual test asks what would have happened without the crow, and the sun would have risen anyway.',
+          why: 'A simple regularity view seems to count crow-then-dawn as cause and effect. The counterfactual test asks what would happen without the crow: the sun rises anyway.',
         },
       },
       { say: 'Now the one that touches you most. Philosophers call it personal identity: what makes the person tomorrow the same person as you?' },
@@ -246,7 +246,7 @@ export const LESSONS = [
         lab: {
           title: 'The ship, and then you',
           at: 0,
-          intro: 'Come to the demonstration table, where the ship puzzle sits. We will change one plank at a time. Then I will ask about you.',
+          intro: 'Come to the demonstration table, where the ship of Theseus model sits. We will change one plank at a time. Then I will ask about you.',
           steps: [
             {
               do: 'Replace the first plank',
@@ -280,7 +280,7 @@ export const LESSONS = [
           lines: [
             'Same person: connected by memory and consciousness',
             'Reid’s case: a boy is flogged; as an officer he recalls it;',
-            'as a general he recalls the officer but not the boy. Same man?',
+            'as a general he recalls the officer, not the boy. Same person?',
             'Fix: overlapping chains of memory and character',
           ],
         },
@@ -323,7 +323,7 @@ export const LESSONS = [
             'The answer is the number of rival candidates, not the number of planks.',
           ],
           solution: 'Two: the repaired ship (continuous in form and use) and the reassembled ship (same original matter). That is why the case is a puzzle and not a riddle with one right answer.',
-          after: 'Hobbes spotted the puzzle in the 1600s. Now you see why persons raise the same problem.',
+          after: 'Hobbes added the second ship in the 1600s. Now you see why persons raise the same problem.',
         },
       },
       { pause: PAUSE },
@@ -411,7 +411,7 @@ export const LESSONS = [
           lines: [
             'Easy: how the brain sorts signals, stores memory, guides action',
             'Hard: why there is something it is like to feel at all',
-            'Experience is called “qualia”: the feel of red, of pain',
+            'The felt qualities are called “qualia”: the feel of red, of pain',
             'Is the hard problem real? Philosophers disagree',
           ],
         },
@@ -454,7 +454,7 @@ export const LESSONS = [
             {
               do: 'Weigh the two',
               ask: 'If the physicalist reply is right, what is Mary’s new knowledge?',
-              replies: ['A new skill or way of knowing something she already knew', 'A new magical fact', 'Nothing at all'],
+              replies: ['A new skill or way of knowing something she already knew', 'A fact that no physical science could state', 'Nothing at all'],
               right: 0,
               why: 'The ability reply says seeing red gives her know-how, such as recognizing and imagining red, not a new fact about the world. Whether that is satisfying is exactly the debate.',
             },
@@ -479,7 +479,7 @@ export const LESSONS = [
       {
         say: 'Functionalism, from Hilary Putnam and others, says what makes a state mental is the job it does, not what it is made of. A mind is like software.',
         board: {
-          title: 'Two theories of mind',
+          title: 'Theories of mind',
           lines: [
             'Physicalism: the mind is wholly physical',
             'Identity theory: mental states are brain states',
@@ -489,14 +489,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That last line is why functionalism matters for AI. If a mind is defined by its role, silicon might do what neurons do. Lesson four takes that up.' },
+      { say: 'Most functionalists are physicalists, but on their view silicon might do what neurons do. That is why it matters for AI, in lesson four.' },
       {
         say: 'Scientists build theories too. Global workspace theory says consciousness is information broadcast widely across the brain.',
         board: {
-          title: 'Scientific theories of consciousness',
+          title: 'How science studies consciousness',
           lines: [
             'Global workspace: information shared across the brain',
-            'Integrated information: how tightly a system’s parts work as one',
+            'Integrated information: how far a system’s parts act as one',
             'Neural correlates: which brain activity goes with experience',
             'None is settled; each is tested against evidence',
           ],
@@ -524,7 +524,7 @@ export const LESSONS = [
           accept: ['a bat'],
           hints: [
             'It flies at night and navigates by echolocation.',
-            'It is a mammal that is not a bird, and it hangs upside down to sleep.',
+            'It is the only mammal that truly flies, and it hangs upside down to rest.',
           ],
           solution: 'A bat. Nagel chose it because bats sense the world by echolocation, so different from our senses that it is hard to imagine their point of view. The paper is “What Is It Like to Be a Bat?”',
           after: 'The title is famous because the question seems so simple and the answer so hard.',
@@ -554,7 +554,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read about Mary’s room and write which reply persuades you',
-      how: 'Read the short Stanford Encyclopedia entry on the knowledge argument, or any 1000-word summary of Mary’s room. Write a paragraph: does Mary learn a new fact or an ability? Name the reply that persuades you most and one objection to it.',
+      how: 'Read the first sections of the Stanford Encyclopedia entry on the knowledge argument, or any 1000-word summary of Mary’s room. Write a paragraph: does Mary learn a new fact or an ability? Name the reply that persuades you most and one objection to it.',
       link: 'https://plato.stanford.edu/entries/qualia-knowledge/',
     },
   },
@@ -583,7 +583,7 @@ export const LESSONS = [
         },
       },
       { say: 'In 1950 Alan Turing swapped “Can machines think?” for a game. A judge chats by text with a human and a machine. Can the judge tell which is which?' },
-      { say: 'If the judge cannot reliably tell, Turing argued, we have little ground to deny it thinks. He called it the imitation game. Today: the Turing test.' },
+      { say: 'If the judge cannot reliably tell, Turing argued, we have little ground to deny it thinks. He called it the imitation game, now the Turing test.' },
       {
         say: 'It is a behavior test. Notice what it measures and what it leaves out.',
         board: {
@@ -692,7 +692,7 @@ export const LESSONS = [
           starter: 'A machine that passes the Turing test would think.',
           tests: [
             { name: 'At least 80 words', words: [80, null] },
-            { name: 'Takes a side', uses: '\\b(would (not )?(think|show|prove|understand|be thinking|be enough|count)|does(n.t| not) (think|show|prove|understand|mean)|do(n.t| not) think|could (not )?think|(is|isn.t|is not|would be|would not be) enough|not enough|I agree|I disagree|proves?)\\b', flags: 'i' },
+            { name: 'Takes a side', uses: '\\b(would (not )?(think|show|prove|understand|be thinking|be enough|count)|does(n.t| not) (think|show|prove|understand|mean)|do(n.t| not) think|could (not )?think|can(not|.t| not)? think|(is|isn.t|is not|would be|would not be) enough|not enough|I agree|I disagree|proves?)\\b', flags: 'i' },
             { name: 'Uses Turing or Searle (or the Chinese room)', uses: '\\b(Turing|Searle|Chinese room)\\b', flags: 'i' },
             { name: 'Says which of intelligence, understanding or consciousness it means', uses: '\\b(intelligen|understand|conscious)\\w*', flags: 'i' },
             { name: 'Answers an objection', uses: '\\b(however|objection|but|critic|reply|some will say)\\b', flags: 'i' },
@@ -748,7 +748,7 @@ export const EXAM = [
       'A good memory',
     ],
     right: 2,
-    why: 'A hunch is not a good reason. His belief is true and he holds it, but it is not justified, so by even the traditional analysis he does not know.',
+    why: 'A hunch is not a good reason. His belief is true and he holds it, but it is not justified, so even by the traditional analysis he does not know.',
   },
   {
     ask: 'You see a clock showing 3:00, it has always been right, and it is 3:00, but the clock stopped a day ago. What does this case show?',

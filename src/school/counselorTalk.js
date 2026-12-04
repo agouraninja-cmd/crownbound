@@ -694,13 +694,21 @@ export function stepDeed(path, i) {
 
 async function pathTalk(ctx) {
   const { say, here } = ctx;
-  const paths = pathsOfCampus(here);
-  if (!paths.length) return;
-  let p = paths[0];
-  if (paths.length > 1) {
-    p = await menu(say, 'Which one? Each is the real road, as it’s done today.', paths.map((x) => ({ label: fitLabel(cap(roleOf(x)), x.title), value: x })), [{ label: 'Never mind', value: null }]);
-    if (!p) return;
+  // this peak's roads first; any other peak's are hers to read out too (a doctor's road asked for on the
+  // Commons, a lawyer's on Heartsease), so no student is told "not here" and left to guess which peak
+  let campus = here;
+  let p = null;
+  for (;;) {
+    const paths = pathsOfCampus(campus);
+    const ask = campus === here ? 'Which one? Each is the real road, as it’s done today.' : `The roads ${peakName(campus)} teaches toward:`;
+    const another = { label: 'A career on another campus…', value: 'another' };
+    p = await menu(say, ask, paths.map((x) => ({ label: fitLabel(cap(roleOf(x)), x.title), value: x })), [another, { label: 'Never mind', value: null }]);
+    if (p !== 'another') break;
+    const c = await pickPeak(ctx, 'Which campus teaches toward it?', { exclude: campus });
+    if (!c) return;
+    campus = c;
   }
+  if (!p) return;
   const n = p.steps.length;
   const ticked = () => new Set(pathTicks(p.id));
   await sayAll(say, `${p.title}: ${NUMBER[n] ?? n} steps. Tick off each one you’ve done — I’ll keep track.`);

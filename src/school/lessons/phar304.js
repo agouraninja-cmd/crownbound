@@ -47,7 +47,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two identifiers: a name and a birth date. Two people can share a name, so a birth date separates them. We check both, every time.' },
-      { say: 'The sig is the directions. It once came from the Latin signa, meaning label. Pharmacists turn it into plain words for the patient.' },
+      { say: 'The sig is the directions. It is short for the Latin signa, meaning “write” or “label”. Pharmacists turn it into plain words for the patient.' },
       {
         say: 'Old Latin shorthand still shows up on prescriptions. Learn the common ones, and learn which ones got banned for causing mistakes.',
         board: {
@@ -86,9 +86,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which way of writing a dose is safest?',
-          replies: ['.5 mg', '0.5 mg', '0.50 mg', '5. mg'],
+          replies: ['.5 mg', '0.5 mg', '0.50 mg', '.50 mg'],
           right: 1,
-          why: 'A zero before the point makes the dot hard to miss. A trailing zero like 0.50 adds nothing and invites a mistake, and .5 or 5. are easy to misread as 5.',
+          why: 'A zero before the point makes the dot hard to miss. A bare .5 is easily read as 5, and a trailing zero, as in 0.50 or .50, adds nothing and invites a mistake.',
         },
       },
       {
@@ -99,18 +99,18 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the first prescription',
-              see: 'It says: “Lisinopril 10 mg tablets. Sig: 1 tab po qd. Disp #30.” The writing is neat. The prescriber’s number is at the top.',
+              see: 'It says: “Lisinopril 10 mg tablets. Sig: 1 tab po q.d. Disp #30.” It is handwritten in a hurry, and the dot after the q could pass for an i.',
             },
             {
               do: 'Decide what to do about “qd”',
-              ask: 'The sig uses qd. What is the best action?',
-              replies: ['Dispense it as daily, since that is clearly what it means', 'Call the prescriber to clarify, and write “daily” on the label', 'Dispense four times a day to be safe'],
+              ask: 'The sig uses q.d. What is the best action?',
+              replies: ['Dispense it as daily, since that is surely what it means', 'Call the prescriber to clarify, and write “daily” on the label', 'Dispense four times a day to be safe'],
               right: 1,
-              why: 'The intent is probably daily, but qd can be misread as qid. A short call confirms it, and the label reads “once daily” in plain words.',
+              why: 'Daily is likely, but a q.d. with a stray mark reads as q.i.d., four times a day. A short call confirms it, and the label says “once daily” in plain words.',
             },
             {
               do: 'Read the second prescription',
-              see: 'It says: “Prednisone 5.0 mg tab, 1 daily.” The dot is faint on the photocopy. It could be 5.0, or 50. Both are real tablet strengths.',
+              see: 'It says: “Prednisone 5.0 mg tab, 1 daily.” The dot is faint on the fax. It could be 5.0, or 50. Both are real tablet strengths.',
             },
             {
               do: 'Decide what to do about the dose',
@@ -365,7 +365,7 @@ export const LESSONS = [
           title: 'PHAR 304 · Lesson 3: Errors and systems',
           lines: [
             'Error: a preventable mistake in the medication process',
-            'Almost every harm has many steps, not one bad person',
+            'Most harm has several causes, not one bad person',
             'Fix the system, not just the person',
           ],
         },
@@ -379,7 +379,7 @@ export const LESSONS = [
             'Layers: prescriber check · pharmacist check · scan · nurse check',
             'Each has holes (tired people, interruptions, bad labels)',
             'Harm = holes line up in every layer',
-            'More layers means fewer errors',
+            'More independent layers: fewer errors get through',
           ],
         },
       },
@@ -437,7 +437,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Some drugs deserve extra layers. The Institute for Safe Medication Practices keeps a list of high-alert drugs. Mistakes with them are rarer but worse.',
+        say: 'The Institute for Safe Medication Practices lists high-alert drugs. Errors with them are not always more common, but they do more harm.',
         board: {
           title: 'High-alert medications (examples)',
           lines: [
@@ -664,7 +664,7 @@ export const LESSONS = [
             { name: 'Says twice a day', uses: 'twice|two times|morning and evening', flags: 'i' },
             { name: 'Says how long to keep going', uses: '10 days|ten days|finish|until', flags: 'i' },
             { name: 'Invites questions', uses: 'question|\\bask', flags: 'i' },
-            { name: 'No shorthand or jargon', lacks: '\\b(po|bid|q\\.?d|orally|b\\.i\\.d\\.)\\b', flags: 'i' },
+            { name: 'No shorthand or jargon', lacks: '\\b(po|p\\.o|bid|b\\.i\\.d|q\\.?d|orally)\\b', flags: 'i' },
           ],
           hints: [
             'Write as if speaking to the parent: “Give her…”. Spell out any shorthand.',
@@ -741,7 +741,7 @@ export const EXAM = [
     ask: 'A calcium supplement keeps an antibiotic from being absorbed because it binds the drug in the gut. What kind of interaction is this?',
     replies: ['Pharmacodynamic, because both act on the gut', 'An allergy', 'Pharmacokinetic, because it changes the amount absorbed', 'A contraindication'],
     right: 2,
-    why: 'It changes how much of the drug gets into the body, so it is a pharmacokinetic (levels) interaction. Separating the doses is a common fix, as the label says.',
+    why: 'It changes how much of the drug gets into the body, so it is a pharmacokinetic (levels) interaction. Separating the doses is a common fix, as many antibiotic labels say.',
   },
   {
     ask: 'In the Swiss cheese model, when does harm reach a patient?',
@@ -756,7 +756,7 @@ export const EXAM = [
     why: 'Category B is an error that occurred but did not reach the patient. Reporting it as a near miss helps the system improve.',
   },
   {
-    ask: 'A pharmacy asks “be more careful” after an error with look-alike names. Which change would be stronger?',
+    ask: 'A pharmacy asks “be more careful” after an error with look-alike names. Which change would be strongest?',
     replies: ['Add tall-man lettering and separate the look-alike drugs on the shelf', 'Ask staff to work faster', 'Blame the person involved', 'Tell patients to check their own medicine'],
     right: 0,
     why: 'Fixing the system with tall-man letters and separated stock helps every worker every day. Asking for more care alone fails when people are tired or interrupted.',

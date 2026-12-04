@@ -396,6 +396,33 @@ for (const major of ['cs', 'software', 'english', 'engineering', 'business', 'ps
   ok('pathTicks keeps only the road’s own steps, once each', S.pathTicks('doctor').join(',') === '1');
 }
 
+// every counselor reads out any peak's roads ("A career on another campus…"): a doctor's road asked on
+// the Commons, a lawyer's on Heartsease — each walked from every other peak, its first step ticked
+{
+  const missed = [];
+  for (const here of C.RING) {
+    for (const there of C.RING.filter((c) => c !== here)) {
+      for (const p of C.pathsOfCampus(there)) {
+        fresh({ met: ['counselor', `advisor:${here}`] });
+        const role = p.title.replace(/^How to become\s+/i, '');
+        const label = role[0].toUpperCase() + role.slice(1);
+        const r = await talk(here, [/^How do I become/, 'A career on another campus', C.CAMPUSES[there].name, (rs) => rs.findIndex((x) => x === label || x === p.title), 'I’ve done this one', 'Stop here', 'Not now'], `${here} road ${there}/${p.id}`);
+        if (!S.pathTicks(p.id).includes(0) || !has(r.said, new RegExp(`^${esc(p.title)}`))) missed.push(`${here}→${p.id}`);
+      }
+    }
+  }
+  ok('every counselor walks every other peak’s roads too', !missed.length, missed.slice(0, 6).join(','));
+}
+// a class whose lessons were all heard before the final tests came (an older save): "only its test is left"
+{
+  fresh({ met: ['counselor'] });
+  S.setMajor('cs');
+  const L = await import(`${W}/school/lessonLoader.js`);
+  for (const id of L.lessonIds('cs101')) S.school().done = { ...(S.school().done ?? {}), [id]: '2026-12-01' };
+  const r = await talk('commons', ['Where do I find', 'My next class'], 'old save, CS 101 heard');
+  ok('an older save’s next class, all heard: CS 101, its final test left', has(r.said, /CS 101/) && has(r.said, /only its final test is left/));
+}
+
 // a save with none of the new fields: nothing breaks
 {
   fresh({ met: ['counselor'] });

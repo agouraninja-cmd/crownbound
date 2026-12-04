@@ -26,7 +26,7 @@ export const LESSONS = [
           lines: [
             'Learn instruments by what they DO',
             'Families: cut, grasp, clamp, retract, suction',
-            'Names usually honor the surgeon who designed them',
+            'Many names honor the surgeon who designed them',
             'Today: the ones you will hand every day',
           ],
         },
@@ -47,7 +47,7 @@ export const LESSONS = [
       },
       { say: 'Blades go on and off with a needle holder (you meet it shortly), never your fingers. Grip the blade\'s back edge and slide it on until it clicks.' },
       {
-        say: 'Scissors come in two families. Metzenbaum scissors have long, thin blades for delicate tissue. Mayo scissors are heavy, for tough tissue and sutures.',
+        say: 'Scissors come in two families. Metzenbaum scissors are long and light, with fine blades for delicate tissue. Mayo scissors are heavy, for tough work.',
         board: {
           title: 'Scissors',
           lines: [
@@ -122,8 +122,8 @@ export const LESSONS = [
           intro: 'Come over to the instrument tray. Everything is laid out by family. I will describe a job. You choose the instrument.',
           steps: [
             {
-              do: 'Pick up the long, thin-bladed scissors',
-              see: 'They are light, with slim curved blades and a long shank, made to slide under delicate tissue. These are Metzenbaum scissors. The heavy pair beside them are Mayo.',
+              do: 'Pick up the long, light scissors',
+              see: 'They are light, with short, slim curved blades on long handles, made to slide under delicate tissue. These are Metzenbaum scissors. The heavy pair beside them are Mayo.',
             },
             {
               do: 'Compare the hemostats on the tray',
@@ -188,7 +188,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Build a 20-card instrument flashcard deck',
-      how: "Search images for each instrument named today (Metzenbaum, Mayo, Kelly, Crile, Mosquito, Kocher, Adson, DeBakey, Babcock, Allis, Army-Navy, Weitlaner, Balfour, Yankauer, Poole, Mayo-Hegar). Put a picture or sketch on one side of an index card, and its name, family and use on the other. Quiz yourself until you get 15 right in a row.",
+      how: "Search images for each instrument named today (Metzenbaum, Mayo, Kelly, Crile, Mosquito, Kocher, right-angle, Adson, DeBakey, Babcock, Allis, towel clamp, Army-Navy, Richardson, Deaver, Weitlaner, Gelpi, Balfour, Yankauer, Poole, Mayo-Hegar — pick 20). Put a picture or sketch on one side of an index card, and its name, family and use on the other. Quiz yourself until you get 15 right in a row.",
     },
   },
 
@@ -225,14 +225,14 @@ export const LESSONS = [
             'Hold clamps and scissors at the box lock, forceps at the tips',
             'Place the handle firmly in the palm',
             'Working end points where it will be used',
-            'Curved clamps: curve up, toward the patient',
+            'Curved clamps: curve up, matching the curve of the hand',
           ],
         },
       },
       { say: 'The firm touch matters. If the surgeon is looking at the wound and feels nothing, the instrument may slip away. Make sure the hand closes on it.' },
       { say: 'Say nothing fancy when you pass. A quiet pass, with the name only if the surgeon did not look, keeps the room calm and the team focused.' },
-      { say: 'A ring-handled clamp or scissors is held at the box lock, rings toward the surgeon, so the rings land on the fingers and the tips face away.' },
-      { say: 'Forceps are different. You hold them near the tips, and the handle end lands in the palm. Hospitals vary, so learn your own team\'s way.' },
+      { say: 'A ring-handled clamp or scissors is held at the box lock, rings toward the surgeon, so the rings land in the palm, tips pointed the way they work.' },
+      { say: 'Forceps are different. You hold them near the tips, so the surgeon takes the handle like a pencil. Hospitals vary, so learn your own team\'s way.' },
       {
         say: 'Sharps are different. Blades and needles cut the team too. Many hospitals use a neutral zone: you set the sharp in a tray, the surgeon lifts it.',
         board: {
@@ -263,13 +263,13 @@ export const LESSONS = [
             {
               do: 'Pass the Kelly clamp',
               ask: 'You hold the Kelly at the box lock. Which way should its curve point as you place it in my palm?',
-              replies: ['Down, toward the floor', 'Up, toward the patient', 'Sideways'],
+              replies: ['Down, toward the floor', 'Up, matching the curve of my hand', 'Sideways'],
               right: 1,
               why: 'A curved clamp is used with its curve pointing up, so it is handed that way. The surgeon can then use it without turning it over.',
             },
             {
               do: 'Pass the Metzenbaum scissors',
-              see: 'You hold the scissors at the box lock, finger rings toward me. The rings land on my fingers and I close my hand on them without looking.',
+              see: 'You hold the scissors at the box lock, finger rings toward me. The rings land in my palm and I close my hand on them without looking.',
             },
             {
               do: 'Set the scalpel in the neutral zone',
@@ -398,7 +398,7 @@ export const LESSONS = [
             'Absorbable: gut, polyglactin (Vicryl), poliglecaprone (Monocryl)',
             'Absorbable, long-lasting: polydioxanone (PDS)',
             'Nonabsorbable: nylon, polypropylene, silk, steel wire',
-            'Monofilament: one smooth strand; braided: twisted strands',
+            'Monofilament: one smooth strand; braided: strands woven together',
           ],
         },
       },
@@ -458,7 +458,7 @@ export const LESSONS = [
             },
             {
               do: 'Load the needle on the holder',
-              see: 'You grip the needle in the flat part of its body, about a third of the way from the swage, with the jaw tips only. The point curves away from your palm.',
+              see: 'You grip the needle in the flat part of its body, about a third of the way from the swage, with the jaw tips only. The ratchet closes on the first click or two: firm, but not enough to bend the needle.',
             },
             {
               do: 'Hold the strand tidy',
@@ -522,7 +522,7 @@ export const LESSONS = [
       'A suture packet tells you the material, size, whether it absorbs, the length and the needle. More zeros means a thinner thread.',
       'Round needles are for soft tissue and bowel, cutting and reverse cutting for tough tissue and skin. Never touch a needle with fingers.',
       'Monopolar current goes through the patient to a return pad. Bipolar current passes only between the two forceps tips.',
-      'Place the return pad on clean, dry muscle. Keep the pencil in its holder. Fuel, oxygen and a spark cause a fire.',
+      'Place the return pad on clean, dry skin over a large muscle. Keep the pencil in its holder. Fuel, oxygen and a spark cause a fire.',
     ],
     words: [
       { term: 'absorbable suture', means: 'a thread that dissolves in the body over time' },
@@ -563,8 +563,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A retained sponge or instrument is called a never event: it should never happen, and it is almost always preventable by a careful count.' },
-      { say: 'We count three kinds of things: sponges, sharps and instruments. Sharps means needles, blades and anything else that could be lost in a wound.' },
+      { say: 'A retained sponge or instrument is called a never event: it should never happen. A careful count is our main defense against it.' },
+      { say: 'We count three kinds of things: sponges, sharps and instruments. Sharps means needles, blades and other small items that cut or pierce.' },
       {
         say: 'You and the circulating nurse count together, out loud, each of you seeing each item. Then it is written down, and both of you agree.',
         board: {
@@ -579,7 +579,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sponges carry an X-ray-visible marker. They come in packs of a set number, and a pack with the wrong number is set aside. Never cut a sponge.' },
-      { say: 'Counting is never rushed or done from memory. If the surgeon is mid-step, the count waits a moment, but it is never skipped.' },
+      { say: 'A count is never rushed or done from memory. If the surgeon is mid-step, it waits a moment. In a true emergency, policy may call for an X-ray instead.' },
       { say: 'All sponges are counted aloud, one by one, and kept separate from other trash. Used sponges go in the counted bag or holder, never in the general bin.' },
       {
         say: 'During the case, you keep your own count in your head, too. When a sharp goes on, you note it. When it comes back, you note that.',
@@ -730,11 +730,11 @@ export const EXAM = [
     ask: 'A surgeon needs scissors to dissect delicate tissue near a vessel. Which pair do you hand?',
     replies: ['Heavy straight Mayo scissors', 'Metzenbaum scissors', 'Suture scissors', 'A Kocher clamp'],
     right: 1,
-    why: 'Metzenbaum scissors have long, thin blades made for delicate tissue. Mayo scissors are for heavy tissue and suture, and suture scissors cut only suture.',
+    why: 'Metzenbaum scissors are long and light, with fine blades made for delicate tissue. Mayo scissors are for heavy tissue and suture, and suture scissors cut only suture.',
   },
   {
     ask: 'A surgeon asks for a #11 blade. Which job is it best at?',
-    replies: ['Stabbing and cutting in tight spots', 'A long abdominal incision', 'Cutting heavy bone', 'Trimming suture ends'],
+    replies: ['Stabbing and cutting in tight spots', 'A long abdominal incision', 'Cutting heavy bone', 'Clamping a small vessel'],
     right: 0,
     why: 'A #11 has a pointed tip, so it works for stab incisions and tight spots. The large curved #20 or #22 blades are for long incisions.',
   },
@@ -746,7 +746,7 @@ export const EXAM = [
   },
   {
     ask: 'You hand the surgeon a curved clamp. Which way should its curve point as you place it in the palm?',
-    replies: ['Down', 'Up, toward the patient', 'Sideways', 'It does not matter'],
+    replies: ['Down', 'Up, matching the curve of the hand', 'Sideways', 'It does not matter'],
     right: 1,
     why: 'A curved clamp is used with its curve pointing up, so it is passed that way. Then the surgeon uses it without turning it.',
   },

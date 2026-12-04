@@ -38,7 +38,7 @@ export const LESSONS = [
       },
       { say: 'Try this. Suppose tomorrow every law, police officer and court vanished. No one is in charge. What would your street look like in a month?' },
       { say: 'Whatever you pictured, you just did what these thinkers did. They imagined life with no government, the state of nature, and asked what follows.' },
-      { say: 'Thomas Hobbes wrote Leviathan in 1651, just after a civil war had torn England apart. He had seen what happens when the rules break down.' },
+      { say: 'Thomas Hobbes wrote Leviathan in 1651, as England’s civil wars ended. He had watched order break down, much of it from exile in Paris.' },
       {
         say: 'His reasoning is a chain, and each link is plausible. Copy it down.',
         board: {
@@ -52,7 +52,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'His cure is a sovereign: one authority strong enough to keep the peace. People give up some freedom for safety. That bargain is the social contract.' },
+      { say: 'His cure is a sovereign: one authority strong enough to keep the peace. People give up much freedom for safety. That bargain is the social contract.' },
       {
         check: {
           ask: 'On Hobbes’s view, why would two peaceful neighbors with no government still end up in conflict?',
@@ -132,8 +132,9 @@ export const LESSONS = [
         board: {
           title: 'Social contract: the objection',
           lines: [
-            'Hume (1748): no one signed; most people could not leave',
-            'Reply: “tacit consent” by staying and using the benefits',
+            'Hume (1748): no one alive ever actually signed it',
+            'Defense: “tacit consent” (Locke): you stay and use the benefits',
+            'Hume: staying is no consent if you cannot afford to leave',
             'Better reply: a hypothetical contract (Rawls, next time)',
             'The theory tests authority; it is not a history',
           ],
@@ -206,7 +207,7 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a kitchen puzzle. Two children share one cake. One cuts, the other chooses. Why does the cutter cut evenly?' },
-      { say: 'Because the cutter does not know which piece she will get. That is the seed of John Rawls’s idea. His book A Theory of Justice came out in 1971.' },
+      { say: 'Because the other child picks first, she cannot cut in her own favor. That is the seed of John Rawls’s idea, in A Theory of Justice (1971).' },
       {
         say: 'He asks you to design society’s rules without knowing who you will be in it. That ignorance is the veil.',
         board: {
@@ -234,7 +235,7 @@ export const LESSONS = [
               ask: 'If you could land anywhere, including at the bottom, which would a careful person choose?',
               replies: ['Society A, for the big top prizes', 'Society B, since even the bottom is secure', 'It makes no difference'],
               right: 1,
-              why: 'Rawls argued that with stakes this high, people would guard against the worst case, which makes B the safer pick. Some people would gamble on A, and critics press that point.',
+              why: 'Rawls argued that with stakes this high you would guard against the worst case (he called it the maximin rule), so B. Some would gamble on A, and critics press that point.',
             },
             {
               do: 'Flip your card',
@@ -327,13 +328,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Both have critics. Sandel says Rawls ignores our communities. Amartya Sen asks what people can actually do. Susan Okin asks about the family.',
+        say: 'Critics too. Sandel: Rawls’s chooser is cut off from the communities that make us. Amartya Sen: what can people really do? Susan Okin: the family.',
         board: {
           title: 'Critics',
           lines: [
             'Sandel: we are shaped by communities, not blank choosers',
             'Sen: look at real capabilities, not just goods',
-            'Okin: justice must reach inside the family',
+            'Okin: justice must reach inside the family (she faults both)',
             'Each asks what the two theories leave out',
           ],
         },
@@ -408,9 +409,9 @@ export const LESSONS = [
           why: 'Nobody interferes, so his negative liberty is intact. But he is not steering his life by his own real purposes, and that is what positive liberty is about.',
         },
       },
-      { say: 'Mill’s harm principle, which you met in PHIL 202, is a rule about negative liberty: the state may interfere only to stop harm to others.' },
+      { say: 'Mill’s harm principle (On Liberty, 1859) is a rule about negative liberty: the state may interfere with you only to prevent harm to others.' },
       { say: 'Some add that liberty is worth little without the means to use it, like money or schooling. Rawls calls this its worth; Berlin kept the two apart.' },
-      { say: 'Now equality. Everyone is for equality of something. The question is of what: votes, opportunity, income, welfare, respect?' },
+      { say: 'Now equality. As Amartya Sen pointed out, nearly every theory wants equality of something. The question is of what: votes, chances, income, welfare?' },
       {
         say: 'Different answers give different politics. Here are the common ones.',
         board: {
@@ -425,7 +426,7 @@ export const LESSONS = [
       },
       { say: 'Most people accept the first two. The fight is over opportunity and outcome. To equalize outcomes, the state may have to limit some free exchanges.' },
       { say: 'That is the old tension. Some say liberty and equality conflict. Others, like Rawls, say fair equality is what makes liberty real for everyone.' },
-      { say: 'Now democracy. Why should the majority decide? Here is one clever argument, from the Marquis de Condorcet, in 1785.' },
+      { say: 'Now democracy. Why should the majority decide? In 1785 the Marquis de Condorcet gave a clever argument for it and found a puzzle. The puzzle first.' },
       {
         lab: {
           title: 'The voting cycle at the round table',
@@ -459,13 +460,13 @@ export const LESSONS = [
           after: 'That is Condorcet’s paradox. In 1951 Kenneth Arrow proved a far broader result about ranked voting with three or more options.',
         },
       },
-      { say: 'Arrow’s theorem does not say democracy is broken. It says every voting method makes trade-offs, so how a group votes can shape what it chooses.' },
+      { say: 'Arrow’s theorem does not say democracy is broken. It says every ranked voting method makes trade-offs, so how a group votes can shape what it chooses.' },
       {
-        say: 'Back to Condorcet. His point: if each voter is more likely right than wrong, a bigger majority is even likelier to be right. Here is the arithmetic.',
+        say: 'Condorcet’s argument: if each voter is likelier right than wrong, the bigger the group, the likelier its majority is right. Here is the arithmetic.',
         board: {
           title: 'Condorcet’s jury theorem',
           lines: [
-            'Each voter independently right with probability p > 0.5',
+            'Two options; each voter independently right with chance p > 0.5',
             'Majority of 3 is right with probability',
             '  3·p²·(1−p) + p³',
             'More voters means the majority is more likely right',
@@ -521,7 +522,7 @@ export const LESSONS = [
       { term: 'equality of opportunity', means: 'the same chance to succeed regardless of birth' },
       { term: 'Condorcet paradox', means: 'majority preferences that go in a circle, leaving no clear winner' },
       { term: 'Arrow’s theorem', means: 'no ranked voting method with three or more options meets all of a short list of fairness conditions' },
-      { term: 'jury theorem', means: 'if voters are independent and each likelier right than wrong, bigger majorities are likelier right' },
+      { term: 'jury theorem', means: 'if voters are independent and each likelier right than wrong, the larger the group, the likelier its majority is right' },
     ],
     homework: {
       deed: 'Hold a real three-option vote with two friends and check for a cycle',
@@ -552,18 +553,18 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1846 Henry David Thoreau spent a night in jail for refusing a tax he said backed slavery and a war. He later wrote Resistance to Civil Government.' },
-      { say: 'In 1963 Martin Luther King Jr. wrote his Letter from Birmingham Jail, answering clergymen who told him to wait. It is the best-known defense.' },
+      { say: 'In 1846 Henry David Thoreau spent a night in jail for refusing a tax he said backed slavery and war. His essay on it is now called Civil Disobedience.' },
+      { say: 'In 1963 Martin Luther King Jr. wrote his Letter from Birmingham Jail, answering clergymen who told him to wait. It is a classic defense of the idea.' },
       {
         say: 'Philosophers, John Rawls among them, give civil disobedience a careful definition. Copy it.',
         board: {
           title: 'Civil disobedience',
           lines: [
-            'Public: done openly, not in secret',
+            'Breaks a law, openly: in public, not in secret',
             'Nonviolent',
             'Conscientious: from a moral conviction',
             'Aimed at changing a law or policy',
-            'Accepts the legal penalty (King, Thoreau)',
+            'Accepts the legal penalty (Rawls, King; some disagree)',
           ],
         },
       },
@@ -606,7 +607,7 @@ export const LESSONS = [
       { say: 'King argued that whoever breaks an unjust law openly, and accepts the penalty, shows the highest respect for the law.' },
       {
         check: {
-          ask: 'Why do Thoreau and King accept arrest instead of avoiding it?',
+          ask: 'Why does King say a protester should accept arrest instead of avoiding it?',
           replies: [
             'They cannot escape',
             'It shows sincerity and respect for the rule of law, and exposes the injustice',
@@ -632,7 +633,7 @@ export const LESSONS = [
         },
       },
       { say: 'Finally, the world. Do we owe the same to a stranger in another country as to a neighbor? Peter Singer put it sharply in 1972.' },
-      { say: 'You pass a child drowning in a shallow pond. Saving her would ruin your shoes. Everyone says save her. Singer asks: what changes if she is far away?' },
+      { say: 'You see a child drowning in a shallow pond. Saving her would muddy your clothes. Everyone says save her. Singer asks: what if she is far away?' },
       {
         say: 'He argues distance does not matter morally, so we may owe far more to strangers than we give. Others stress special duties. Copy both sides.',
         board: {
@@ -651,7 +652,7 @@ export const LESSONS = [
           replies: [
             'Children do not drown',
             'We owe special duties to those close to us, and distant aid is less certain',
-            'Shoes are very valuable',
+            'Clothes are very valuable',
             'Moral claims have no force',
           ],
           right: 1,

@@ -443,11 +443,12 @@ function extraHtml(x, key, lesson) {
   }
   // a lab, written up: what was done and what was seen; a reading or a prediction is a quick question
   if (x.kind === 'lab') {
+    const did = (d) => `${inline(d)}${/[.!?:…]$/.test(String(d).trim()) ? '' : '.'}`; // (a step may end in its own ? or .)
     const steps = x.steps
       .map((st, i) =>
         st.ask
-          ? `<li><b>${inline(st.do)}.</b> ${checkHtml({ ask: st.ask, replies: st.replies, right: st.right, why: st.why }, `${key}:lab:${i}`, { bare: true })}</li>`
-          : `<li><b>${inline(st.do)}.</b> ${inline(st.see)}</li>`
+          ? `<li><b>${did(st.do)}</b> ${checkHtml({ ask: st.ask, replies: st.replies, right: st.right, why: st.why }, `${key}:lab:${i}`, { bare: true })}</li>`
+          : `<li><b>${did(st.do)}</b> ${inline(st.see)}</li>`
       )
       .join('');
     return `<div class="lib-box lib-lab">

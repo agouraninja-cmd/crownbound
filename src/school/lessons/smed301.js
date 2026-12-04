@@ -53,9 +53,9 @@ export const LESSONS = [
           title: 'The 14-point heart screen: history',
           lines: [
             'ABOUT YOU (7): chest pain or pressure with exercise;',
-            '  fainting with no clear cause; unusual breathlessness or',
-            '  fatigue; a known murmur; high blood pressure; ever told',
-            '  to stop sport; heart tests ordered before',
+            '  fainting with no clear cause; unexplained breathlessness,',
+            '  fatigue or palpitations; a known murmur; high blood',
+            '  pressure; ever told to stop sport; heart tests ordered',
           ],
         },
       },
@@ -73,7 +73,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A 16-year-old swimmer says she fainted twice in the pool last summer. She feels fine now. What does the screen do with that answer?',
+          ask: 'A 16-year-old swimmer says she fainted twice while swimming laps last summer. She feels fine now. What does the screen do with that answer?',
           replies: [
             'Ignores it, since she feels fine now',
             'Treats it as a red flag and sends her for a heart evaluation before clearance',
@@ -129,7 +129,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'There are four clearance outcomes: cleared; cleared with recommendations; not cleared until further evaluation; and not cleared for certain sports.',
+        say: 'Outcomes: cleared; cleared with recommendations; not cleared pending evaluation; cleared for certain sports only; or not cleared for any sport.',
       },
       {
         say: 'What are we looking for? Mostly inherited conditions. One is hypertrophic cardiomyopathy, where the heart muscle thickens.',
@@ -144,7 +144,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'It is a leading cause of sudden cardiac death in young U.S. athletes. It is also rare, on the order of one in tens of thousands a year.' },
+      { say: 'It is a leading cause of sudden cardiac death in young U.S. athletes. Such deaths are rare: about one in tens of thousands of athletes a year.' },
       { say: 'Estimates differ from study to study, and that uncertainty is itself part of the debate over screening.' },
       {
         say: 'Now the debate. A 12-lead ECG records the heart\'s electrical rhythm and can catch some conditions a history misses. Should every athlete have one?',
@@ -199,7 +199,7 @@ export const LESSONS = [
     recap: [
       'A PPE looks for conditions that could be dangerous or limit play. Best about six weeks before the season, and it cannot find everything.',
       'The heart screen has 14 points: 7 on history, 3 on family, 4 on exam. Exercise fainting, chest pain and a relative\'s early death are red flags.',
-      'Clearance is cleared, cleared with recommendations, not cleared pending evaluation, or not cleared for certain sports.',
+      'Clearance is cleared, cleared with recommendations, not cleared pending evaluation, cleared for certain sports only, or not cleared for any sport.',
       'ECG screening finds some conditions but also gives false positives, so it is debated. 4% of 2,000 healthy athletes is 80 false flags.',
     ],
     words: [
@@ -244,7 +244,7 @@ export const LESSONS = [
         board: {
           title: 'Arrest vs. heart attack',
           lines: [
-            'Heart attack: a blocked artery; person is awake and in pain',
+            'Heart attack: a blocked artery; person is usually awake, in pain',
             'Cardiac arrest: the heart\'s electricity fails; collapse',
             'Signs: unresponsive and not breathing normally',
             '  gasping may look like breathing, but it is not',
@@ -253,13 +253,13 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The key is the clock. Each minute without CPR and a shock lowers survival by roughly 7 to 10 percent. Aim for a shock within three minutes.',
+        say: 'The key is the clock. Each minute without CPR and a shock lowers survival by roughly 7 to 10 percent. Aim for a shock within 3 to 5 minutes.',
         board: {
           title: 'The first minutes',
           lines: [
             '1 Recognize: unresponsive, not breathing normally',
             '2 Call 911 and send for the AED',
-            '3 Start chest compressions: 100–120 a minute, 2 inches deep',
+            '3 Start chest compressions: 100–120 a minute, at least 2 inches',
             '4 Attach the AED and follow it; shock if it advises',
             '5 Resume compressions at once; do not stop until EMS',
           ],
@@ -354,7 +354,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Cooling time can be worked out. Studies of ice-water immersion show a body cooling at about 0.2 degrees Celsius a minute. We will use that figure.',
+        say: 'Cooling time can be worked out. Studies of ice-water immersion report about 0.15 to 0.35°C a minute. We will use 0.2°C a minute.',
       },
       {
         solve: {
@@ -375,10 +375,10 @@ export const LESSONS = [
         board: {
           title: 'Not every collapse is heat stroke',
           lines: [
-            'Low sodium: sodium under 135; headache, bloating, confusion',
+            'Low sodium (under 135 mmol/L): headache, bloating, confusion',
             '  from overdrinking; the temperature is not high',
             'That is why you take the temperature first',
-            'Sickle cell trait: weak legs, cramps, breathless; stop at once',
+            'Sickle cell trait: weak legs, pain, breathless; stop at once',
             'Prevention: acclimatize over 10–14 days, drink to thirst',
           ],
         },
@@ -408,14 +408,14 @@ export const LESSONS = [
       'Cardiac arrest: unresponsive, not breathing normally. Call 911, compress, use the AED. Each minute costs roughly 7 to 10 percent of survival.',
       'Heat stroke is a core temperature above 104°F (40°C) with confusion or collapse. A rectal temperature is the only reliable reading.',
       'Cool first, transport second: cold-water immersion to about 102°F (38.9°C).',
-      'Low blood sodium (sodium under 135) from overdrinking looks like heat illness but has a normal temperature. Acclimatize over 10 to 14 days.',
+      'Low blood sodium (under 135 mmol/L) from overdrinking looks like heat illness but has a normal temperature. Acclimatize over 10 to 14 days.',
     ],
     words: [
       { term: 'sudden cardiac arrest', means: 'the heart\'s electrical system fails and the heart stops pumping; the person collapses' },
       { term: 'AED', means: 'automated external defibrillator: a device that analyzes the heart rhythm and delivers a shock if needed' },
       { term: 'exertional heat stroke', means: 'core temperature above 104°F (40°C) with confusion or collapse during or after exercise' },
       { term: 'cold-water immersion', means: 'cooling the whole body in an ice-water tub; the fastest treatment for heat stroke' },
-      { term: 'hyponatremia', means: 'low blood sodium, in athletes often from drinking too much; sodium under 135' },
+      { term: 'hyponatremia', means: 'low blood sodium (under 135 mmol/L), in athletes often from drinking too much' },
       { term: 'acclimatization', means: 'the body adapting to heat over 10 to 14 days of gradual exposure' },
     ],
     homework: {
@@ -457,7 +457,7 @@ export const LESSONS = [
             'Listed if it meets 2 of 3: boosts performance,',
             '  harms health, or violates the spirit of sport',
             'Some banned at all times, some only in competition',
-            'The U.S. body is USADA; schools have their own lists',
+            'The U.S. body is USADA; the NCAA keeps its own list',
           ],
         },
       },
@@ -578,7 +578,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Some athletes need a banned medicine for a real condition. A therapeutic use exemption, a TUE, allows it with medical proof, approved in advance.',
+        say: 'Some athletes need a banned medicine for an illness. A therapeutic use exemption, a TUE, allows it with medical proof, usually granted in advance.',
       },
       {
         check: {
@@ -589,7 +589,7 @@ export const LESSONS = [
             'Ask her doctor and the anti-doping organization for a TUE before competing',
           ],
           right: 2,
-          why: 'A TUE exists so that athletes are never forced to choose between health and sport. It needs proof and must be approved before competition.',
+          why: 'A TUE exists so that athletes are never forced to choose between health and sport. It needs medical proof and, in most cases, approval before she competes.',
         },
       },
       {
@@ -773,7 +773,7 @@ export const LESSONS = [
             'Delay single-sport specialization if possible',
             'At least 1 day off a week; 2–3 months a year off a sport',
             'Rule of thumb: hours of sport a week no more than age',
-            'Pitch limits by age: 11–12 years, 85 a game',
+            'Pitch limits by age: 11–12 years, 85 a day',
             'Strength training is safe with supervision and good form',
           ],
         },
@@ -802,7 +802,7 @@ export const LESSONS = [
       { say: 'In both groups, the best medicine is attention. Ask early, listen, and never treat a warning sign as normal.' },
     ],
     recap: [
-      'Energy availability is (calories eaten minus exercise calories) divided by fat-free mass. Under about 30 kcal/kg/day is low.',
+      'Energy availability is (calories eaten minus exercise calories) divided by fat-free mass. Under about 30 kcal/kg FFM/day is low.',
       'RED-S from low energy brings missed periods, weak bones and stress fractures, fatigue and illness. A missed period is a warning sign.',
       'Growing athletes have weak growth plates, so a twist or overuse can injure the plate. Osgood-Schlatter, Sever\'s and Little League elbow are common.',
       'Protect them: one day off a week, months off a sport, hours of sport no more than age, and pitch limits.',

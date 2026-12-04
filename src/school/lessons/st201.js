@@ -31,7 +31,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "In the 1840s a Vienna doctor named Semmelweis made doctors wash their hands in a chlorine solution. Deaths in his maternity ward dropped sharply." },
+      { say: "In the 1840s Ignaz Semmelweis, a doctor in Vienna, made doctors wash their hands in a chlorine solution. Deaths in his maternity ward dropped sharply." },
       { say: 'Some twenty years later Joseph Lister used carbolic acid on wounds and instruments. Deaths from surgical infection fell, and surgery grew far safer.' },
       {
         say: 'The germs that matter here are bacteria, viruses and fungi. Some bacteria also make the toughest form of all, and it is our test: the spore.',
@@ -61,11 +61,14 @@ export const LESSONS = [
       },
       { say: 'Which level an item needs depends on where it goes. A classification named for Dr. Spaulding sorts every item into three groups.' },
       {
-        say: 'Critical items enter tissue or blood: sterilize them. Semicritical touch mucous membranes: high-level disinfection at least. Noncritical touch skin.',
+        say: 'Critical items enter sterile tissue or blood: they must be sterilized. Semicritical items touch mucous membranes: high-level disinfection at least.',
+      },
+      {
+        say: 'Noncritical items touch only intact skin, like a blood pressure cuff: cleaning and a low-level disinfectant are enough.',
       },
       {
         check: {
-          ask: 'A tech must prepare three items. Which one MUST be sterilized before use?',
+          ask: 'A tech must prepare four items. Which one MUST be sterilized before use?',
           replies: ['A blood pressure cuff', 'A scalpel that will cut tissue', 'An overbed table', 'A stethoscope'],
           right: 1,
           why: 'A scalpel enters tissue, so it is a critical item. The cuff, table and stethoscope touch only intact skin or nothing, so cleaning and disinfecting is enough.',
@@ -84,7 +87,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Why wash first? Dried blood and tissue shelter the germs, which are called the bioburden. Steam cannot kill what it cannot touch.' },
+      { say: 'Why wash first? Dried blood and tissue shelter the germs on an item, its bioburden. Steam cannot kill what it cannot touch.' },
       { say: 'Steam sterilization, in an autoclave, works by moist heat. Hot steam at the right pressure damages the proteins germs need to live.' },
       {
         say: 'Two things must be true: steam reaches every surface, and it stays hot long enough. Air pockets block steam, so hinged tools go in open.',
@@ -106,6 +109,7 @@ export const LESSONS = [
           why: 'Steam has to touch every surface. A locked ratchet and a closed box joint can trap air and leave the inside of the joint unsterilized. Hinged tools go in open.',
         },
       },
+      { say: 'Not everything can take steam. Heat-sensitive items, like some scopes, go through a low-temperature method: hydrogen peroxide gas or ethylene oxide.' },
       {
         lab: {
           title: 'Reading a sterilized load',
@@ -119,7 +123,7 @@ export const LESSONS = [
             {
               do: 'Open the pack and read the indicator inside',
               ask: 'The strip inside the pack shows its full color change. What does that tell you?',
-              replies: ['Steam conditions reached the center of the pack', 'Every spore in the load is dead', 'The tray stays sterile for ten years'],
+              replies: ['Steam conditions were met where the strip sat', 'Every spore in the load is dead', 'The tray stays sterile for ten years'],
               right: 0,
               why: 'An internal chemical indicator shows the conditions were met where it sat. Proof about spores comes from a biological test. How long a pack stays sterile depends on its wrap and handling.',
             },
@@ -163,7 +167,7 @@ export const LESSONS = [
             'Six D-values, each 1.5 minutes. 6 × 1.5 = ?',
           ],
           solution: '1,000,000 → 1 is a drop of 10⁶, which is 6 logs. Each log takes one D-value, 1.5 min. 6 × 1.5 = 9 minutes.',
-          after: 'Real cycles run far longer than that. A wide safety margin is built in: we want the chance of a live spore to be vanishingly small.',
+          after: 'Real cycles run far longer than that. A wide safety margin is built in: the chance of one live spore must be one in a million or less.',
         },
       },
       {
@@ -185,7 +189,7 @@ export const LESSONS = [
     words: [
       { term: 'sterile', means: 'free of all living microbes, including spores' },
       { term: 'spore', means: 'a dormant, very tough form made by some bacteria' },
-      { term: 'bioburden', means: 'the germs living on an item, and the soil that shelters them' },
+      { term: 'bioburden', means: 'the number of living germs on an item before it is sterilized' },
       { term: 'autoclave', means: 'a machine that sterilizes with pressurized steam' },
       { term: 'biological indicator', means: 'a vial of live spores run with a load to prove sterilization' },
       { term: 'chemical indicator', means: 'a strip or tape that changes color when sterilizing conditions are met' },
@@ -193,7 +197,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Write the road of an instrument from memory, then check it',
-      how: "On paper, list the five stops an instrument takes from use to storage, and add one sentence on why each matters. Then check yourself against today's board. Next, find a pouch or sterile package at home or a pharmacy (a bandage, a syringe, a suture kit) and look for its indicator mark and expiry or sterility notice.",
+      how: "On paper, list the five stops an instrument takes from use to storage, and add one sentence on why each matters. Then check yourself against today's board. Next, find a pouch or sterile package at home or a pharmacy (a sterile gauze pad or a bandage) and find its sterile symbol (STERILE R for radiation, STERILE EO for ethylene oxide) and its expiry date.",
     },
   },
 
@@ -249,7 +253,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The old ten-minute brush scrub is gone. Follow the label of the product your hospital uses, exactly, for exactly as long as it says.' },
+      { say: 'The old ten-minute brush scrub is no longer the standard. Follow the label of the product your hospital uses, exactly, for exactly as long as it says.' },
       { say: 'Why hands up? Water runs downhill. Held up, it carries germs from your fingertips down toward your elbows, away from the cleanest part.' },
       {
         lab: {
@@ -293,7 +297,7 @@ export const LESSONS = [
         board: {
           title: 'Drying and gowning',
           lines: [
-            'Dry fingers → elbow, then the other arm; never go back',
+            'Dry fingers → elbow; other arm with the other end',
             'Lift the gown by the inside of the neckline only',
             'Step back from the table; let the gown fall open',
             'Slide arms in; hands stay inside the cuffs',
@@ -322,13 +326,14 @@ export const LESSONS = [
         },
       },
       { say: 'Gloves go on after the gown, using the closed method. Your hands never leave the cuffs until the glove is over them.' },
-      { say: 'With closed gloving you lay the glove on your sleeve, fingers toward your elbow, then pull its cuff up over your hand, working through the fabric.' },
+      { say: 'For closed gloving, lay the glove palm to palm on your sleeved hand, fingers toward the elbow. Through the sleeve, stretch its cuff over your hand.' },
+      { say: 'Then work your fingers in. Once gloved, you close a wraparound gown: hand its tie card to the circulator, turn, and take back the tie.' },
       {
         check: {
           ask: 'You are gowned and gloved at the table. Which hand position keeps you sterile?',
           replies: ['Hands folded under your armpits', 'Hands hanging at your sides', 'Hands in front, above the waist and below the shoulders', 'Hands resting on your hips'],
           right: 2,
-          why: 'Armpits are not sterile, and below the waist your hands are out of sight and below the field. Keep hands in front, between the chest and the waist.',
+          why: 'Armpits are not sterile, and below the waist your hands are out of sight and below the field. Keep hands in front of you, above the waist and below the shoulders, where you can see them.',
         },
       },
       {
@@ -339,7 +344,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Dry your hands and arms with the towel',
-              see: 'You hold the towel by one end over the pack and pat each hand dry from fingers toward the elbow. The towel drops in the used linen.',
+              see: 'You lift the towel, step back and let it fall open, clear of your scrubs. One end dries one arm, fingers to elbow; the other end dries the other. It goes in the linen hamper.',
             },
             {
               do: 'Lift the gown out and step back',
@@ -354,7 +359,7 @@ export const LESSONS = [
             },
             {
               do: 'Glove with the closed method',
-              see: 'Through the cuff, you set the first glove on, fingers toward your elbow, and pull it onto the hand. Same for the second. Your skin never touches the outside of a glove.',
+              see: 'Through the sleeve, you lay the first glove palm to palm, fingers toward your elbow, and stretch its cuff over the gown cuff. Same for the second. Bare skin never touches a glove.',
             },
             {
               do: 'Have Rosalind tie the back',
@@ -389,7 +394,7 @@ export const LESSONS = [
       { term: 'closed gloving', means: 'putting on gloves with hands kept inside the gown cuffs' },
       { term: 'circulating nurse', means: 'the team member who is not sterile and fetches supplies' },
       { term: 'scrubbed', means: 'being sterile: gowned and gloved and working at the field' },
-      { term: 'sterile area of a gown', means: 'the front from chest to table height and the sleeves' },
+      { term: 'sterile area of a gown', means: 'the front from chest to table height, and the sleeves to two inches above the elbow' },
     ],
     homework: {
       deed: 'Time and practice a proper hand wash at home',
@@ -420,7 +425,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Every package is checked three times: before you pick it up, before it is opened, and again as it opens. The check is a habit, not a ritual.' },
+      { say: 'Every package is checked before it is opened, and looked at again as it opens. The check is a habit, done every time, for every pack.' },
       {
         say: 'Check four things: the wrap is dry and unbroken, the indicator has changed, the label is still in date, and the seal is intact.',
         board: {
@@ -428,7 +433,7 @@ export const LESSONS = [
           lines: [
             'Wrap: dry, no holes, tears, or marks of water',
             'Indicator: changed as it should',
-            'Label: not expired or past its event rule',
+            'Label: the right item, and not past any expiry date',
             'Seal: intact; rigid containers\' locks and filters in place',
           ],
         },
@@ -478,7 +483,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sterile to sterile, always. A sterile person touches sterile things. A nonsterile person touches nothing on the field and stays a foot or more away.' },
-      { say: 'Liquids need care. The circulator pours into a basin at the very edge of the field, never reaching over it, so nothing splashes onto a drape.' },
+      { say: 'Liquids need care. The basin sits at the edge of the field, and the circulator pours slowly and low, never reaching over it, so nothing splashes.' },
       { say: 'Why? A wet drape wicks germs through it from underneath. That is called strike-through, and a soaked area is no longer sterile.' },
       {
         lab: {
@@ -499,11 +504,11 @@ export const LESSONS = [
             },
             {
               do: 'Take the instruments from the tray',
-              see: 'You lift each instrument with your gloved hands, clear of the wrap edges. The wrap is held back by Rosalind. You never touch the one-inch border.',
+              see: 'You open the inner wrap yourself, then lift the instrument tray straight up and onto the back table. Your gloves stay clear of the wrap\'s one-inch border and its edges.',
             },
             {
               do: 'Arrange the Mayo stand and back table',
-              see: 'The most used instruments sit on the Mayo stand, a small tray over the patient, in order of use. The back table holds the rest, set out so you can find them without looking.',
+              see: 'The most used instruments sit on the Mayo stand, a small tray over the patient, in order of use. The back table holds the rest, set out the same way every time so you can find them fast.',
             },
             {
               do: 'Let Rosalind pour saline into the basin',
@@ -621,8 +626,8 @@ export const LESSONS = [
           why: 'You touched a nonsterile surface, so the glove is contaminated. You say so and change it. Hoping nobody noticed is the one choice that can harm the patient.',
         },
       },
-      { say: 'A puncture in a glove also means a possible exposure to blood. After you change the glove, report the injury and follow your hospital\'s exposure plan.' },
-      { say: 'Many surgical teams wear two pairs of gloves. When the outer pair tears, the inner one is still whole, and you change the outer at once.' },
+      { say: 'A puncture in a glove may also mean exposure to blood. After you change the glove, check your skin and report any injury under the exposure plan.' },
+      { say: 'Many surgical teams wear two pairs of gloves. When the outer glove tears, the inner one usually still protects you, and you change the outer at once.' },
       { say: 'Say it out loud: "I touched the table rail. I need a new glove." No one is scolded for reporting a break. The silent one is the danger.' },
       {
         lab: {
@@ -656,7 +661,7 @@ export const LESSONS = [
               ask: 'You turned your head and your sleeve brushed your mask. What is the break?',
               replies: ['None, a mask is clean', 'The sleeve touched a nonsterile surface, so the gown must be changed', 'Only your face is contaminated'],
               right: 1,
-              why: 'A mask is not sterile. Touching it contaminates the sleeve. The gown and gloves are changed, with help from the circulator.',
+              why: 'A mask is not sterile. Touching it contaminates the sleeve. The gown and gloves are changed with the circulator\'s help (some hospitals allow a sterile sleeve over it).',
             },
             {
               do: 'Rosalind: a nonsterile visitor leans over the field',
@@ -708,7 +713,7 @@ export const LESSONS = [
       'Say a break aloud at once. The hidden break is the one that harms the patient.',
     ],
     words: [
-      { term: 'contaminated', means: 'no longer sterile because it touched something nonsterile' },
+      { term: 'contaminated', means: 'no longer sterile: touched by something nonsterile, wet through, torn or dropped' },
       { term: 'break in sterility', means: 'any event that makes a sterile item or field no longer sterile' },
       { term: 'antibiotic prophylaxis', means: 'an antibiotic given before surgery to help prevent infection' },
       { term: 'double gloving', means: 'wearing two pairs of gloves so a tear in one is covered by the other' },
@@ -716,7 +721,7 @@ export const LESSONS = [
       { term: 'exposure plan', means: 'the hospital\'s steps to take after contact with blood or body fluid' },
     ],
     homework: {
-      deed: 'Read a hospital\'s infection-prevention tips and list three you can use',
+      deed: 'Read the CDC\'s surgical infection guidance and list three steps',
       how: "Search for the CDC's guidance on preventing surgical site infection. Read it, then write down three prevention steps and mark which ones a surgical technologist controls directly and which belong to someone else on the team. Add the single habit from today you most want to build.",
     },
   },
@@ -757,7 +762,7 @@ export const EXAM = [
     ask: 'Which part of a sterile gown is considered sterile?',
     replies: ['The front from chest to table level and the sleeves', 'The whole gown, front and back', 'The neckline and shoulders', 'Everything below the waist'],
     right: 0,
-    why: 'Only the front from chest to table level, and the sleeves to two inches above the elbow, stay in the sterile area. The back, neckline, shoulders and underarms are not.',
+    why: 'Only the front from chest to table level, and the sleeves from two inches above the elbow down to the cuff, stay in the sterile area. The back, neckline, shoulders and underarms are not.',
   },
   {
     ask: 'Why does the circulating nurse tie the back of your gown?',
