@@ -27,7 +27,7 @@ export const LESSONS = [
         board: {
           title: 'AGEN 302 · Lesson 1: Loads and layouts',
           lines: [
-            'Dead, live and wind loads, in pounds per square foot',
+            'Dead, live, snow and wind loads, in pounds per square foot',
             'The load path: roof to truss to post to footing to soil',
             'Footing area = load ÷ soil bearing',
             'Layout: doors, drainage, hay and fuel kept apart',
@@ -35,22 +35,23 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Dead load is the building’s own weight. Live load comes and goes: snow, people, stored hay. Wind pushes walls sideways and lifts roofs.',
+        say: 'Dead load is the building’s own weight. Live load comes and goes: people, equipment, hay. Snow sits on the roof; wind pushes walls and lifts roofs.',
         board: {
           title: 'The loads',
           lines: [
             'Dead: trusses, roofing, the structure itself',
-            'Live: snow, equipment, stored goods',
+            'Live: people, equipment, stored goods',
+            'Snow: its own load in the code, often the biggest',
             'Wind: pushes walls, lifts the roof (uplift)',
             'Measured in pounds per square foot (psf)',
           ],
         },
       },
-      { say: 'Design snow and wind loads depend on where you are, from almost nothing on the Gulf coast to heavy in the north.' },
+      { say: 'Design snow loads run from zero on the Gulf coast to heavy in the north. Design winds are highest on the hurricane coasts.' },
       { say: 'They come from your local building code, so look yours up.' },
       { say: 'Some states exempt farm buildings from permits. The exemption does not exempt the roof from gravity, so design it as if the inspector were coming.' },
       {
-        say: 'Every load follows a path to the ground, and the weakest link on that path sets the limit. A barn is only as strong as its smallest piece.',
+        say: 'Every load follows a path to the ground, and the weakest link on that path sets the limit. A barn is only as strong as its weakest piece.',
         board: {
           title: 'The load path',
           lines: [
@@ -106,7 +107,7 @@ export const LESSONS = [
           intro: 'Come to the demonstration table. I built a model roof truss from wood strips with a string for the bottom chord. We will load it.',
           steps: [
             {
-              do: 'Rest the truss on two supports',
+              do: 'Rest the truss on two smooth blocks',
               see: 'The two sloping top strips lean together at the peak. The bottom string is pulled snug between the two ends.',
             },
             {
@@ -116,9 +117,9 @@ export const LESSONS = [
             {
               do: 'Predict, then cut the bottom string',
               ask: 'What happens when you cut the string?',
-              replies: ['Nothing; the top strips hold it up', 'The supports spread and the truss folds flat', 'The peak jumps upward'],
+              replies: ['Nothing; the top strips hold it up', 'The ends slide apart and the truss folds flat', 'The peak jumps upward'],
               right: 1,
-              why: 'Without the bottom chord, nothing holds the ends together. The sloping rafters push the supports apart, and the truss folds. The chord is a tie, not a decoration.',
+              why: 'Without the bottom chord, nothing holds the ends together. The sloping top strips push the ends outward, and the truss folds. The chord is a tie, not a decoration.',
             },
             {
               do: 'Move the weight beside the left support',
@@ -169,14 +170,14 @@ export const LESSONS = [
       { say: 'Next time: air and heat in the building, and how to keep grain from spoiling.' },
     ],
     recap: [
-      'Dead load is the building’s weight, live load is snow and contents, wind pushes and lifts; all are in psf and come from local code.',
+      'Dead load is the building’s weight, live load is people and contents, snow sits on the roof, wind pushes and lifts; all in psf, from local code.',
       'Loads follow a path: roof, purlins, trusses, posts, footings, soil. The weakest link sets the limit.',
       'A post carries its tributary area times the psf; a footing’s area is the load ÷ the soil’s allowable bearing.',
       'Lay out for the biggest door, water running away, hay and fuel kept apart, and room to grow.',
     ],
     words: [
       { term: 'dead load', means: 'the weight of the building itself' },
-      { term: 'live load', means: 'weight that comes and goes, like snow, people and stored goods' },
+      { term: 'live load', means: 'weight that comes and goes, like people, equipment and stored goods' },
       { term: 'tributary area', means: 'the part of a roof or floor that one post or wall carries' },
       { term: 'footing', means: 'the base that spreads a post’s load over the soil' },
       { term: 'post-frame', means: 'a building held by large posts, also called a pole barn' },
@@ -333,7 +334,7 @@ export const LESSONS = [
         board: {
           title: 'Aeration',
           lines: [
-            'Cool the grain as the weather cools; warm it back in spring',
+            'Cool the grain as the weather cools; keep it cool into summer',
             'About 0.1 cfm per bushel to cool',
             'Natural-air drying: about 1 cfm per bushel or more',
             'Goal: the whole bin at one temperature',
@@ -445,7 +446,7 @@ export const LESSONS = [
           title: 'Size a farm array',
           prompt: 'A farm uses 36,000 kWh a year. At its site, a kilowatt of panels makes about 1,400 kWh a year. How many kilowatts of panels would cover the year’s use?',
           answer: 25.7,
-          tolerance: 0.1,
+          tolerance: 0.3,
           unit: 'kW',
           hints: [
             'Divide the yearly use by what one kW makes in a year.',
@@ -650,7 +651,7 @@ export const LESSONS = [
       { say: 'A GFCI protects people. It compares the current going out and coming back.' },
       { say: 'If they differ by about five thousandths of an amp, it cuts power in a fraction of a second.' },
       { say: 'Use GFCIs in wet places like milking areas, wash bays and outdoor outlets, and press the test button every month.' },
-      { say: 'Low-level stray voltage can bother animals, so call an electrician.' },
+      { say: 'If cows shy from a waterer or the milking stall, suspect stray voltage, a small shock animals feel, and call an electrician.' },
       {
         say: 'Before you work on anything electrical, switch it off at the disconnect, lock it, tag it and test that it is dead. Keep the key in your pocket.',
         board: {

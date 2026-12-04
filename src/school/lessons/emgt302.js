@@ -111,7 +111,7 @@ export const LESSONS = [
         board: {
           title: 'The one-on-one',
           lines: [
-            'Same time each week; never skip it lightly',
+            'Same time each week or two; never skip it lightly',
             'Their agenda first, yours second',
             'Ask: What is in your way? What do you want more of?',
             'Write down what you promise, and do it',
@@ -132,7 +132,7 @@ export const LESSONS = [
           after: 'Three and a half hours. That is a big chunk of a week, and still among the best-spent.',
         },
       },
-      { say: 'Notice the math. At ten reports it is five hours a week, before the rest of the job. That is one reason teams stay a manageable size.' },
+      { say: 'Notice the math: ten reports at 30 minutes is five hours a week. Your span of control, the number of direct reports you have, has real limits.' },
       { pause: 'Questions? If you have been a lead, a captain or a group project coordinator, tell me what felt hardest to hand off.' },
       {
         note: {
@@ -184,7 +184,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Psychologist Bruce Tuckman mapped stages teams often pass through. A map, not a law. He later added a fifth, adjourning, at the end. Copy the four.',
+        say: 'Psychologist Bruce Tuckman mapped stages teams often pass through: a map, not a law. With Mary Ann Jensen he later added a fifth, adjourning.',
         board: {
           title: 'Tuckman\'s stages',
           lines: [
@@ -204,7 +204,7 @@ export const LESSONS = [
           why: 'Friction over how to work is classic storming. Name the issue, let both be heard, and agree on a decision rule. Ignoring it lets it harden.',
         },
       },
-      { say: 'Trust has a specific ingredient: psychological safety, a term from Amy Edmondson of Harvard. People believe they will not be punished for speaking up.' },
+      { say: 'Trust has a key ingredient: psychological safety, studied by Amy Edmondson of Harvard. People believe they will not be punished for speaking up.' },
       { say: 'Google studied its own teams, in Project Aristotle, and ranked safety first of five factors. Admitting mistakes early lets others fix them early.' },
       { say: 'A leader builds safety by example. Say "I was wrong about that." Thank the person who brings bad news. Never shoot the messenger.' },
       {
@@ -518,7 +518,7 @@ export const LESSONS = [
         },
       },
       { say: 'A strategy is not a wish list. It is a set of choices: where we will compete, what we will do, and, just as important, what we will not do.' },
-      { say: 'Every yes costs a no. A team of eight can do only so much. The leader\'s job is to make sure the work they pick is the work that matters most.' },
+      { say: 'Every yes costs a no, and what you give up is the opportunity cost. A team of eight can do only so much, so pick the work that matters most.' },
       { say: 'Strategy also answers "why us?" A team with no edge over the alternatives is just busy.' },
       {
         say: 'Start from three questions. If you cannot answer them, no roadmap will save you. Copy them.',
@@ -622,6 +622,10 @@ export const LESSONS = [
               see: 'Bea moves "Research a new sensor" to Later. It is a seed with unclear payoff. It stays on the wall, so it is not forgotten, but it gets no promised date.',
             },
             {
+              do: 'Place the rest',
+              see: 'The user guide joins the crash fix in Now, since the next release needs it. Bluetooth pairing and the cost cut go in Next. The redesign goes to Later.',
+            },
+            {
               do: 'Explain the columns',
               ask: 'Why use Now, Next and Later instead of exact dates for everything?',
               replies: ['Because dates are illegal', 'Because the team dislikes calendars', 'Because the further out the work, the less certain it is, so a promise would mislead'],
@@ -664,10 +668,10 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A new manager notices she still does the hardest engineering tasks herself. What is the best course of action?',
-    replies: ['Keep doing them; she is the fastest', 'Stop all engineering work for the team', 'Hire a second manager', 'Delegate outcomes to her team and spend her time on direction and coaching'],
+    ask: 'On a now-next-later roadmap, what does an item in the Later column tell a customer?',
+    replies: ['It will ship on a fixed date next year', 'It has been cancelled', 'It is the team\'s top priority', 'It is a direction the team means to explore, not a promise of a date'],
     right: 3,
-    why: 'Her output is now the team\'s output. Keeping the hard tasks makes her a bottleneck and robs the team of growth.',
+    why: 'The further out the work, the less certain it is, so Later shows intent and order, not a date. Only near items get firm plans; a roadmap is not a contract.',
   },
   {
     ask: 'Which delegation gives the engineer the most to work with?',
@@ -694,10 +698,10 @@ export const EXAM = [
     why: 'An action without an owner and a date has no one to ask and nothing to check. "Marcus tests supply B by Thursday" is something a team can follow up.',
   },
   {
-    ask: 'A working group grows from 6 people to 10. By how many does the number of pairs who could need to talk grow?',
-    replies: ['4', '15', '45', '30'],
+    ask: 'An hour before a demo, a teammate is about to push a change that disables a safety interlock on the test rig. Which conflict style fits?',
+    replies: ['Accommodating: let it go, to keep goodwill', 'Avoiding: stay out of it', 'Compromising: disable it for half the demo', 'Competing: stop the change firmly, and talk it through afterward'],
     right: 3,
-    why: 'For 6 people the pairs are 6 × 5 ÷ 2 = 15. For 10 they are 10 × 9 ÷ 2 = 45. The difference is 30.',
+    why: 'Safety is the case for competing: act firmly when being wrong is costly and there is no time. Giving way, staying out or meeting halfway all leave the hazard in place.',
   },
   {
     ask: 'Which feedback follows the situation, behavior, impact pattern?',
@@ -721,6 +725,6 @@ export const EXAM = [
     ask: 'A project has reach 800, impact 2, confidence 100% and effort 2 person-months. A second has reach 3,000, impact 1, confidence 50%, effort 5. Which scores higher by RICE?',
     replies: ['The second, 300 against 800', 'The first, 1,600 against 300', 'The first, 800 against 300', 'They tie'],
     right: 2,
-    why: 'First: 800 × 2 × 1 ÷ 2 = 800. Second: 3,000 × 1 × 0.5 ÷ 5 = 300. The first scores higher, mostly because of its higher confidence and lower effort.',
+    why: 'First: 800 × 2 × 1 ÷ 2 = 800. Second: 3,000 × 1 × 0.5 ÷ 5 = 300. The first wins: its higher impact, full confidence and lower effort outweigh the second\'s larger reach.',
   },
 ];

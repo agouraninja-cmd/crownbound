@@ -36,7 +36,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Here is the surprise. If you simply start selling, you already have a structure. In the U.S. it is a sole proprietorship, and it needs no filing.' },
+      { say: 'Here is the surprise. If you simply start selling, you already have a structure: alone, a sole proprietorship; with a partner, a general partnership.' },
+      { say: 'Neither needs a filing, and neither protects your own money. We start with the one-person kind, because most founders begin there.' },
       {
         say: 'A sole proprietorship is you. The business and you are the same legal person. That is simple and cheap, and it carries a real risk.',
         board: {
@@ -55,7 +56,7 @@ export const LESSONS = [
         board: {
           title: 'LLC',
           lines: [
-            'Formed by filing with a state; a fee and an annual report',
+            'Formed by filing with a state; a fee, often an annual report',
             'Members are generally not personally liable for its debts',
             'Taxed by default as a pass-through: profit flows to owners',
             'An operating agreement says who owns and decides what',
@@ -141,7 +142,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the first card',
-              ask: 'Sunniva sells scarves at weekend markets, alone, for $3,000 a season. What is the minimum she needs to start?',
+              ask: 'Sunniva sells scarves at weekend markets, alone, for $3,000 a season. What must she file to have a legal structure?',
               replies: [
                 'Nothing: she is a sole proprietor, though an LLC would protect her',
                 'A C corporation',
@@ -153,9 +154,9 @@ export const LESSONS = [
             {
               do: 'Read the second card',
               ask: 'A two-person bike repair shop with customers’ bikes in its garage. Which structure fits best?',
-              replies: ['An LLC', 'Staying a sole proprietorship', 'A C corporation with venture capital'],
+              replies: ['An LLC', 'A general partnership, with no filing', 'A C corporation with venture capital'],
               right: 0,
-              why: 'Customers’ property and shared ownership create real liability. An LLC with an operating agreement protects both owners.',
+              why: 'Customers’ property and shared ownership create real liability, and a general partnership shields neither owner. An LLC with an operating agreement protects both.',
             },
             {
               do: 'Read the third card',
@@ -185,7 +186,7 @@ export const LESSONS = [
             '1 Search the name  2 File articles of organization',
             '3 Name a registered agent (receives legal papers)',
             '4 Write an operating agreement',
-            '5 Pay the fee; fees run from about $50 to a few hundred dollars',
+            '5 Pay the state fee: from under $50 to about $500',
             'Check your state: names and fees vary',
           ],
         },
@@ -211,7 +212,7 @@ export const LESSONS = [
       { term: 'articles of organization', means: 'The document filed with a state to create an LLC; some states use another name.' },
       { term: 'operating agreement', means: 'An LLC’s written rules: who owns what, who decides, how profit is shared.' },
       { term: 'registered agent', means: 'A person or service in the state who receives legal papers for the business.' },
-      { term: 'DBA', means: '“Doing business as”: registering a name other than your own legal name.' },
+      { term: 'DBA', means: '“Doing business as”: registering a trade name other than your own, or your company’s, legal name.' },
     ],
     homework: {
       deed: 'Look up your state’s LLC filing steps and fee',
@@ -257,7 +258,7 @@ export const LESSONS = [
       },
       { say: 'Watch for sites that charge you to “file” an EIN. The IRS charges nothing. Go to irs.gov and apply there.' },
       {
-        say: 'Next, a business bank account. The bank wants your EIN and formation papers. Never run business through a personal account; it protects your shield.',
+        say: 'Next, a business bank account. The bank wants your EIN and formation papers. Keep business money out of your own account; it protects your shield.',
         board: {
           title: 'The business account',
           lines: [
@@ -306,11 +307,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'On marketplaces like Etsy or Amazon, the platform often collects the tax for you in most states. Read its rules; you may still need to file.' },
+      { say: 'On marketplaces like Etsy or Amazon, the platform collects the tax for you in nearly every state. Your own direct sales are still yours to handle.' },
       { say: 'Services are taxed differently. Many states tax goods and exempt most services. The rules differ a lot, so ask your state’s revenue department.' },
       { say: 'A home business may also need a zoning permit. Ask your city before you hang a sign or have customers come to the house.' },
       { say: 'First you register with the state for a sales tax permit. Collecting before you register is a problem. Then you collect, record and send it in.' },
-      { say: 'Since South Dakota v. Wayfair (2018), states can make out-of-state sellers collect tax past a sales threshold, called nexus. Check each state.' },
+      { say: 'Since South Dakota v. Wayfair (2018), states can make out-of-state sellers collect once sales there pass a threshold. That link is called nexus.' },
       {
         solve: {
           title: 'Backing the tax out',
@@ -471,8 +472,7 @@ export const LESSONS = [
           after: 'Right. Profitable on paper, thin in the bank. That gap is how good businesses get in trouble.',
         },
       },
-      { say: 'Your best check is the bank statement. Once a month, make sure every line in your records matches a line at the bank.' },
-      { say: 'Fix it with terms. Ask for a deposit, send invoices the day the work is done, and follow up when one is late. Cash-flow management is mostly asking.' },
+      { say: 'Close the gap with terms. Ask for a deposit, send invoices the day the work is done, and follow up when one is late. Managing cash is mostly asking.' },
       {
         check: {
           ask: 'A business shows a $6,000 profit for March but has $400 in the bank. What is the most likely cause?',
@@ -486,6 +486,7 @@ export const LESSONS = [
           why: 'Sales on credit count as profit when billed but become cash only when paid. Tracking what is owed to you shows the gap.',
         },
       },
+      { say: 'And keep your books honest against the bank. Once a month, make sure every line in your records matches a line on the bank statement.' },
       {
         say: 'Now taxes. A sole proprietor or LLC member is self-employed. No one withholds, so you pay income tax and self-employment tax yourself.',
         board: {
@@ -559,13 +560,13 @@ export const LESSONS = [
       { say: 'Home policies often skip business equipment and customers, and personal auto may not cover deliveries. Ask an agent what yours excludes.' },
       {
         lab: {
-          title: 'Cashbox and the insurance wall',
+          title: 'The cash log and a windy afternoon',
           at: 1,
           intro: 'Over at the stalls, Sunniva has two things to show you: her cash log and what a windy afternoon taught her about risk.',
           steps: [
             {
               do: 'Read her cash log',
-              see: 'Sales: $620 on Saturday. Of that, $140 is a deposit on a big order for next month, and $35 is sales tax. The notebook has three columns: sales, tax, deposit.',
+              see: 'Cash taken: $620 on Saturday. Of that, $140 is a deposit on a big order for next month, and $35 is sales tax. The notebook has three columns: sales, tax, deposit.',
             },
             {
               do: 'Spend the cash',
@@ -580,7 +581,7 @@ export const LESSONS = [
             },
             {
               do: 'A gust of wind',
-              see: 'A wind tips her display, and a customer’s bag is torn. It could have hurt someone. Sunniva checks the market’s policy: it covers the booth, not her.',
+              see: 'A wind tips her display, and a customer’s bag is torn. It could have hurt someone. Sunniva checks the market’s policy: it covers the market itself, not the sellers.',
             },
             {
               do: 'Choose a policy',
@@ -785,14 +786,14 @@ export const LESSONS = [
             },
             {
               do: 'Close the sale',
-              see: 'The customer buys the $16 one and asks for the blue-gray color. Sunniva writes “blue-gray” in her notebook. A first sale also tells her what to make next.',
+              see: 'The customer buys the $16 one and asks for the rust-red color. Sunniva writes “rust-red” in her notebook. A first sale also tells her what to make next.',
             },
             {
               do: 'Ask for more',
               ask: 'After the sale, what should Sunniva say?',
               replies: [
                 '“Thanks, bye.”',
-                '“Would you tell your sister about my stall, and here is my card?”',
+                '“If your sister loves it, would you tell your friends? Here is my card.”',
                 '“Do you want anything else?”',
               ],
               right: 1,

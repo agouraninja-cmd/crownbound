@@ -54,9 +54,9 @@ export const LESSONS = [
         board: {
           title: 'Available water, rough values',
           lines: [
-            'Sand: about 1 inch per foot of soil',
+            'Sand: about 0.5–1 inch per foot of soil',
             'Sandy loam: about 1.5 in/ft',
-            'Silt loam: about 2 in/ft',
+            'Silt loam: about 2–2.5 in/ft',
             'Root zone × in/ft = total available water',
             'Irrigate before half of it is used (MAD ≈ 50%)',
           ],
@@ -185,7 +185,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do a soil moisture test with a kitchen scale and oven',
-      how: 'Take a cup of soil from a garden or yard, 4 to 6 inches down. Weigh it in a clean container, bake it at about 200 °F for a couple of hours until the weight stops falling, and weigh it again. Compute (wet − dry) ÷ dry. If you can, look up your soil’s available water on the free USDA Web Soil Survey.',
+      how: 'Take a cup of soil from a garden or yard, 4 to 6 inches down. Weigh it in a clean container, bake it at about 220 °F (labs dry soil at 105 °C) for several hours until the weight stops falling, and weigh it again. Compute (wet − dry) ÷ dry. If you can, look up your soil’s available water on the free USDA Web Soil Survey.',
       link: 'https://websoilsurvey.nrcs.usda.gov/',
     },
   },
@@ -216,19 +216,19 @@ export const LESSONS = [
       { say: 'Surface irrigation is the oldest: open a gate and let water run down furrows or flood a basin. It is cheap to run, but hard to control.' },
       { say: 'Water arrives sooner at the top of a furrow than at the bottom. The top gets more than it needs, or the bottom gets too little.' },
       {
-        say: 'Efficiency is the share of applied water that ends up used by the crop. These are typical, not promises. Management matters as much as hardware.',
+        say: 'Efficiency is the share of applied water left in the root zone for the crop. These are typical, not promises. Management matters as much as hardware.',
         board: {
           title: 'Typical application efficiency',
           lines: [
             'Surface (furrow, flood): about 50–70%',
-            'Sprinkler and center pivot: about 75–90%',
+            'Sprinkler about 65–85%, center pivot about 75–90%',
             'Drip: about 85–95%',
             'Gross water = net need ÷ efficiency',
             '1.5 in needed at 75% efficiency: 1.5 ÷ 0.75 = 2.0 in',
           ],
         },
       },
-      { say: 'Cost matters as much as efficiency. Surface is cheapest to build. Labor, energy and the price of water decide what pays back.' },
+      { say: 'Cost matters as much as efficiency. Surface is usually cheapest to build. Labor, energy and the price of water decide what pays back.' },
       { say: 'The lost water is evaporation, wind drift, runoff, and deep drainage past the roots. Each system wastes water in its own way.' },
       {
         say: 'A center pivot is a pipe on wheeled towers, pivoting around a point in the field. Each tower has its own motor. The outer tower runs fastest.',
@@ -245,7 +245,7 @@ export const LESSONS = [
       },
       { say: 'The outer end covers far more ground each minute, so it needs more water per foot. Its nozzles are bigger or closer. The inside towers need less.' },
       { say: 'A quarter section is 160 acres. A pivot there waters about 126, which is π over 4 of the square. Corner kits or other systems may reach the rest.' },
-      { say: 'Smaller or odd-shaped fields use solid-set or hand-move sprinkler lines, with heads on risers in a grid. They cost less than a pivot per field.' },
+      { say: 'Small or odd-shaped fields use hand-move or solid-set sprinkler lines on risers. Hand-move is cheap to buy but costly in labor; solid-set the reverse.' },
       {
         check: {
           ask: 'A pivot has a radius of 1,000 feet. About how many acres does it water?',
@@ -294,8 +294,9 @@ export const LESSONS = [
           after: 'Drip costs more to install and needs care, but where water or labor is scarce it pays back.',
         },
       },
+      { say: 'Drip can also carry fertilizer in the water, which is called fertigation. Emitters are rated in gallons per hour, often 0.5, 1 or 2.' },
       {
-        say: 'Drip can also carry fertilizer in the water, which is called fertigation. Emitters are rated in gallons per hour, often 0.5 or 1.',
+        say: 'So which system? The crop, the shape and slope of the field, the soil and the water supply decide it.',
         board: {
           title: 'Choosing a system',
           lines: [
@@ -319,7 +320,7 @@ export const LESSONS = [
             '1,742,400 × π is about 5,473,900 ft². Divide by 43,560.',
           ],
           solution: '1,320² = 1,742,400 ft². × π = 5,473,900 ft². ÷ 43,560 = 125.7 acres.',
-          after: 'That is the most common size: the "quarter-section" pivot. Everything about its pumping starts from this area.',
+          after: 'That is the classic size: the "quarter-section" pivot. Everything about its pumping starts from this area.',
         },
       },
       {
@@ -347,7 +348,7 @@ export const LESSONS = [
       'The application rate must stay below the soil’s infiltration rate, or water runs off.',
     ],
     words: [
-      { term: 'application efficiency', means: 'the share of applied water that the crop uses' },
+      { term: 'application efficiency', means: 'the share of applied water stored in the root zone, where the crop can use it' },
       { term: 'center pivot', means: 'a rotating sprinkler line on motorized towers around a fixed center' },
       { term: 'emitter', means: 'the small fitting on a drip line that lets water out slowly' },
       { term: 'fertigation', means: 'putting fertilizer on a crop through the irrigation water' },
@@ -470,7 +471,7 @@ export const LESSONS = [
           ask: 'A farmer leaves corn stalks on the surface instead of plowing them under. Which RUSLE factor changes most?',
           replies: ['R, the rainfall factor', 'K, the soil factor', 'C, the cover factor', 'LS, the slope factor'],
           right: 2,
-          why: 'Residue is cover, which is the C factor. Rain (R), soil type (K) and slope (LS) stay as they were. C and P are the ones a farmer can change.',
+          why: 'Residue is cover, which is the C factor. Rain (R), soil type (K) and slope (LS) stay as they were. C and P are the ones a farmer can change most easily.',
         },
       },
       { say: 'The goal is the tolerable loss, called T. It is often 1 to 5 tons per acre per year, set by how fast the soil can rebuild. Stay under it.' },
@@ -579,7 +580,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Then horsepower. Water horsepower is the work done on the water. The pump itself is not perfect, so shaft horsepower is higher.',
+        say: 'Then horsepower. Water horsepower is the power given to the water. The pump is not perfect, so the brake (shaft) horsepower it takes is higher.',
         board: {
           title: 'Pump horsepower',
           lines: [
@@ -723,7 +724,7 @@ export const LESSONS = [
       { term: 'friction loss', means: 'the pressure that water loses to the pipe walls as it flows' },
       { term: 'brake horsepower', means: 'the power a motor must supply to the pump shaft' },
       { term: 'cavitation', means: 'vapor bubbles forming and collapsing in a pump, which damages the impeller' },
-      { term: 'evapotranspiration', means: 'the water lost from a crop field by evaporation and plant use' },
+      { term: 'evapotranspiration', means: 'the water lost from a field by evaporation from the soil and transpiration from the plants' },
       { term: 'crop coefficient (Kc)', means: 'the factor that turns reference ET into a crop’s own water use at a growth stage' },
     ],
     homework: {

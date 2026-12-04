@@ -64,7 +64,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'Wollen wir uns duzen?', say: 'VOL-en veer oonts DOOT-sen', means: 'Shall we use du?' } },
+      { phrase: { text: 'Wollen wir uns duzen?', say: 'VOL-en veer OONS DOOT-sen', means: 'Shall we use du?' } },
       { phrase: { text: 'Darf ich Ihnen das Du anbieten?', say: 'dahrf ihh EE-nen dahs DOO AHN-bee-ten', means: 'May I offer you the du?' } },
       { speak: { text: 'Gern! Ich bin Tom.', say: 'GAIRN! ihh bin TOM', means: 'Gladly! I am Tom.' } },
       {
@@ -80,7 +80,7 @@ export const LESSONS = [
         },
       },
       { say: 'Declining is allowed, and plenty of people do it. A calm, friendly Ich bleibe lieber beim Sie is polite, not rude.' },
-      { speak: { text: 'Ich bleibe lieber beim Sie, wenn das okay ist.', say: 'ihh BLY-buh LEE-ber bime ZEE, ven dahs oh-KAY ist', means: 'I would rather stay with Sie, if that is okay.' } },
+      { speak: { text: 'Ich bleibe lieber beim Sie, wenn das okay ist.', say: 'ihh BLY-buh LEE-buh bime ZEE, ven dahs oh-KAY ist', means: 'I would rather stay with Sie, if that is okay.' } },
       {
         check: {
           ask: 'You are 20 and your professor is 55. At a party she says: Wir können uns gern duzen. What do you answer?',
@@ -104,7 +104,7 @@ export const LESSONS = [
       },
       { say: 'Sie also takes capitals: Sie, Ihnen, Ihr. And with Sie you add the title and last name: Frau Weber, Herr Becker. Never Frau Anna.' },
       { say: 'The mix is the trap. Wie heißt Sie? is wrong, and so is Kommen du? Choose a side at the start of the sentence and stay on it.' },
-      { speak: { text: 'Wollen wir uns duzen?', say: 'VOL-en veer oonts DOOT-sen', means: 'Shall we use du?' } },
+      { speak: { text: 'Wollen wir uns duzen?', say: 'VOL-en veer OONS DOOT-sen', means: 'Shall we use du?' } },
       { phrase: { text: 'Wie heißt du?', say: 'vee HYSST doo', means: 'What is your name? (du)' } },
       { phrase: { text: 'Wie heißen Sie?', say: 'vee HY-sen zee', means: 'What is your name? (Sie)' } },
       {
@@ -130,7 +130,7 @@ export const LESSONS = [
               ask: 'How do you thank a stranger who serves you?',
               replies: ['Danke, kannst du das bitte so lassen?', 'Danke schön, könnten Sie mir noch Wasser bringen?', 'Hey, was machst du?'],
               right: 1,
-              why: 'A waiter is a stranger doing a job, so Sie is the safe choice. The first option mixes du into a sentence to a stranger.',
+              why: 'A waiter is a stranger doing a job, so Sie is the safe choice. The first and third replies say du to a stranger.',
             },
             { do: 'An older regular, Herr Brandt, sits down', see: 'He says Guten Abend and nothing about du. You say Guten Abend, Herr Brandt and wait. If he offers the du, you accept.' },
             {
@@ -138,14 +138,14 @@ export const LESSONS = [
               ask: 'Which reply sounds natural at this table?',
               replies: ['Ich bin Sam, freut mich.', 'Mein Name ist Sam, sehr erfreut.', 'Ich bin Sam, und Sie?'],
               right: 0,
-              why: 'Uwe used du and his first name, so you do the same: Ich bin Sam, freut mich. Mixing in Sie would sound cold and confused.',
+              why: 'Uwe used du and his first name, so you do the same: Ich bin Sam, freut mich. Sehr erfreut is stiffly formal, and Sie would sound cold.',
             },
           ],
           record: 'Write three people you know and whether you would say du or Sie to each, and why.',
           after: 'Watch who offers, accept with a name, and keep the whole sentence on one side. That is the rule in real life.',
         },
       },
-      { translate: { ask: 'Write in German: Shall we use du? (the offer)', accept: ['wollen wir uns duzen', 'sollen wir uns duzen', 'duzen wir uns', 'können wir uns duzen', 'koennen wir uns duzen', 'wir können uns duzen', 'wir können uns gern duzen', 'wollen wir du sagen', 'sagen wir du'], hint: 'Wollen wir uns …' } },
+      { translate: { ask: 'Write in German: Shall we use du? (the offer)', accept: ['wollen wir uns duzen', 'wollen wir uns nicht duzen', 'sollen wir uns duzen', 'duzen wir uns', 'können wir uns duzen', 'koennen wir uns duzen', 'wir können uns duzen', 'wir können uns gern duzen', 'wir koennen uns duzen', 'wir koennen uns gern duzen', 'wollen wir du sagen', 'sagen wir du'], hint: 'Wollen wir uns …' } },
       { translate: { ask: 'Write in German: What is your name? (to a friend)', accept: ['wie heißt du', 'wie heisst du', 'wie heißt du denn', 'wie ist dein name'], hint: 'Wie heißt …' } },
       { translate: { ask: 'Write in German: Can you help me? (to your boss, formal)', accept: ['können sie mir helfen', 'koennen sie mir helfen', 'könnten sie mir helfen', 'koennten sie mir helfen', 'können sie mir bitte helfen', 'koennen sie mir bitte helfen', 'könnten sie mir bitte helfen', 'koennten sie mir bitte helfen'], hint: 'Können … Sie … ?' } },
       {
@@ -176,15 +176,15 @@ export const LESSONS = [
     words: [
       { term: 'duzen', means: 'to say du to someone', say: 'DOOT-sen' },
       { term: 'siezen', means: 'to say Sie to someone', say: 'ZEET-sen' },
-      { term: 'Wollen wir uns duzen?', means: 'Shall we use du?', say: 'VOL-en veer oonts DOOT-sen' },
+      { term: 'Wollen wir uns duzen?', means: 'Shall we use du?', say: 'VOL-en veer OONS DOOT-sen' },
       { term: 'das Du anbieten', means: 'to offer the du', say: 'dahs DOO AHN-bee-ten' },
       { term: 'gern', means: 'gladly', say: 'GAIRN' },
-      { term: 'Ich bleibe lieber beim Sie.', means: 'I would rather stay with Sie.', say: 'ihh BLY-buh LEE-ber bime ZEE' },
+      { term: 'Ich bleibe lieber beim Sie.', means: 'I would rather stay with Sie.', say: 'ihh BLY-buh LEE-buh bime ZEE' },
       { term: 'Wie heißt du?', means: 'What is your name? (du)', say: 'vee HYSST doo' },
       { term: 'Wie heißen Sie?', means: 'What is your name? (Sie)', say: 'vee HY-sen zee' },
       { term: 'Ihnen', means: 'you (Sie, to / for)', say: 'EE-nen' },
       { term: 'dir', means: 'you (du, to / for)', say: 'DEER' },
-      { term: 'Brüderschaft trinken', means: 'to drink to the du', say: 'BREW-der-shahft TRIN-ken' },
+      { term: 'Brüderschaft trinken', means: 'to drink to the du', say: 'BREW-duh-shahft TRIN-ken' },
       { term: 'der Chef, die Chefin', means: 'the boss', say: 'dair SHEF, dee SHEF-in' },
     ],
     homework: {
@@ -250,7 +250,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Komm doch mit!', say: 'kom dokh MIT', means: 'Come along, why don’t you!' } },
-      { say: 'Say it with a warm, rising voice, and the doch turns an order into an invitation. Without the doch it sounds like a command.' },
+      { say: 'Say it with a warm, friendly voice, and the doch turns an order into an invitation. Without the doch it sounds like a command.' },
       { speak: { text: 'Komm doch mit!', say: 'kom dokh MIT', means: 'Come along, why don’t you!' } },
       {
         say: 'Now mal. It means just or for a moment, and it makes a request lighter. Helfen Sie mir mal is softer than Helfen Sie mir.',
@@ -321,21 +321,21 @@ export const LESSONS = [
               right: 1,
               why: 'The question was negative, and the answer is a yes: he has one. So Doch, ich habe eins. Nein would deny it, and Ja would agree with the keins.',
             },
-            { do: 'Uwe: Er hat die Prüfung bestanden. Schwein gehabt!', see: 'He taps the table. Schwein gehabt means lucky. It means: what a lucky break!' },
+            { do: 'Uwe: Er hat die Prüfung bestanden. Schwein gehabt!', see: 'He taps the table. Schwein gehabt, literally had pig, means: what a lucky break!' },
             {
               do: 'Uwe: Mein Chef redet von Zahlen. Ich verstehe nur Bahnhof.',
               ask: 'What does Uwe mean?',
               replies: ['He cannot follow the numbers', 'He is at a train station', 'He wants to go home by train'],
               right: 0,
-              why: 'Nur Bahnhof is the idiom: I understand nothing of it. It has nothing to do with trains, just like all it’s Greek to me has nothing to do with Greece.',
+              why: 'Nur Bahnhof is the idiom: I understand nothing of it. It has nothing to do with trains, just as it’s all Greek to me has nothing to do with Greece.',
             },
           ],
           record: 'Write one sentence with doch, one with mal and one with ja or halt, about your own day, in German.',
           after: 'You hear them now. A little word placed well is the difference between a textbook sentence and real German.',
         },
       },
-      { translate: { ask: 'Write in German: Come along! (friendly, with doch)', accept: ['komm doch mit', 'kommt doch mit'], hint: 'Komm … mit' } },
-      { translate: { ask: 'Write in German: Can you help me for a moment? (du, with mal)', accept: ['kannst du mir mal helfen', 'kannst du mal helfen', 'kannst du mir bitte mal helfen', 'kannst du mir mal kurz helfen', 'könntest du mir mal helfen', 'koenntest du mir mal helfen'], hint: 'Kannst du … helfen' } },
+      { translate: { ask: 'Write in German: Come along! (friendly, with doch)', accept: ['komm doch mit', 'kommt doch mit', 'kommen sie doch mit'], hint: 'Komm … mit' } },
+      { translate: { ask: 'Write in German: Can you help me for a moment? (du, with mal)', accept: ['kannst du mir mal helfen', 'kannst du mal helfen', 'kannst du mir bitte mal helfen', 'kannst du mir mal kurz helfen', 'kannst du mir kurz mal helfen', 'könntest du mir mal helfen', 'koenntest du mir mal helfen', 'könntest du mir bitte mal helfen', 'koenntest du mir bitte mal helfen'], hint: 'Kannst du … helfen' } },
       {
         listen: {
           text: 'Ich drücke dir die Daumen!',
@@ -404,7 +404,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'German is official in Germany, Austria, Switzerland and Liechtenstein. Parts of Belgium, Luxembourg and northern Italy use it too.' },
+      { say: 'German is official in Germany, Austria, Switzerland, Liechtenstein and Luxembourg, and in eastern Belgium and South Tyrol in northern Italy.' },
       {
         say: 'Look at the board. A quick sketch of the three homes. The capitals and the money are the first things any visitor needs.',
         board: {
@@ -418,7 +418,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say where you come from with aus: aus Deutschland, aus Österreich, aus der Schweiz. The Schweiz is feminine, so it takes der.' },
+      { say: 'Say where you come from with aus: aus Deutschland, aus Österreich, aus der Schweiz. It is die Schweiz, and aus takes the dative: der.' },
       { phrase: { text: 'Ich komme aus Österreich.', say: 'ihh KOM-uh ows UHS-tuh-ryhh', means: 'I come from Austria.' } },
       { phrase: { text: 'Ich komme aus der Schweiz.', say: 'ihh KOM-uh ows dair SHVITES', means: 'I come from Switzerland.' } },
       {
@@ -447,7 +447,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Words differ too. The same thing may have three names. Standard German understands all of them, but you will hear the local one in a shop.',
+        say: 'Words differ too. The same thing may have three names. All of them are good German, and you will hear the local one in a shop.',
         board: {
           title: 'One thing, three names',
           lines: [
@@ -461,13 +461,13 @@ export const LESSONS = [
       },
       { say: 'Many are food. Eis is ice cream in Germany and Austria, Glace in Switzerland. Austria says Marille for apricot. The Swiss say Billett for ticket.' },
       {
-        say: 'Time speaks locally too. In much of southern Germany and Austria, viertel drei means a quarter of the way to three: that is 2:15, not 2:45.',
+        say: 'Time speaks locally too. In parts of southern and eastern Germany and in Austria, viertel drei means a quarter of the way to three: 2:15, not 2:45.',
         board: {
           title: 'The quarter hours',
           lines: [
             'halb drei = 2:30 (everywhere)',
-            'viertel drei = 2:15 (south, Austria)',
-            'dreiviertel drei = 2:45 (south, Austria)',
+            'viertel drei = 2:15 (south and east, Austria)',
+            'dreiviertel drei = 2:45 (south and east, Austria)',
             'Elsewhere: Viertel nach zwei / Viertel vor drei',
           ],
         },
@@ -485,7 +485,7 @@ export const LESSONS = [
         say: 'The biggest surprise: in German Switzerland people speak Schweizerdeutsch, dialects unlike the German you know. They write standard German.',
       },
       { say: 'A Swiss person will usually switch to Hochdeutsch, standard German, if you do not follow the dialect. Do not be shy to ask.' },
-      { say: 'Swiss spelling drops the ß altogether and writes ss. So Straße becomes Strasse there. Same word, same sound, one letter fewer.' },
+      { say: 'Swiss spelling drops the ß altogether and writes ss. So Straße becomes Strasse there. Same word, same sound, just spelled with ss.' },
       {
         lab: {
           title: 'Three front pages',
@@ -502,7 +502,7 @@ export const LESSONS = [
             },
             { do: 'Read a headline on the third page', see: 'A story on a village festival in Bayern, with Grüß Gott in the caption. That is the Bavarian greeting, and it points to the south.' },
             {
-              do: 'Frau Seidel asks: Wie spät ist es? and points at 2:15',
+              do: 'Frau Seidel asks: Wie spät ist es? and points at the clock',
               ask: 'A Viennese guest says: viertel drei. What time?',
               replies: ['2:45', '2:15', '3:15'],
               right: 1,
@@ -537,8 +537,8 @@ export const LESSONS = [
     recap: [
       'German is spoken in Germany (Berlin, euro), Austria (Wien, euro) and Switzerland (Bern, Franken), with Liechtenstein too.',
       'Greetings: Moin in the north, Grüß Gott and Servus in Bavaria and Austria, Grüezi in Switzerland. Servus is also goodbye.',
-      'Words differ: Paradeiser, Erdapfel and Jänner in Austria; Velo, Billett and Glace in Switzerland. Viertel drei is 2:15 in the south.',
-      'Switzerland speaks dialect and writes standard German with ss for ß. Anyone will switch to Hochdeutsch if you ask.',
+      'Words differ: Paradeiser, Erdapfel and Jänner in Austria; Velo, Billett and Glace in Switzerland. Viertel drei is 2:15 in the south and east.',
+      'Switzerland speaks dialect and writes standard German with ss for ß. Most people will switch to Hochdeutsch if you ask.',
     ],
     words: [
       { term: 'Deutschland', means: 'Germany', say: 'DOYTCH-lahnt' },
@@ -551,11 +551,11 @@ export const LESSONS = [
       { term: 'der Paradeiser', means: 'tomato (Austria)', say: 'dair pah-rah-DY-zuh' },
       { term: 'der Jänner', means: 'January (Austria)', say: 'dair YEN-uh' },
       { term: 'das Velo', means: 'bicycle (Switzerland)', say: 'dahs VAY-loh' },
-      { term: 'das Billett', means: 'ticket (Switzerland)', say: 'dahs bil-YET' },
+      { term: 'das Billett', means: 'ticket (Switzerland)', say: 'dahs BIL-et' },
       { term: 'Hochdeutsch', means: 'standard German', say: 'HOHKH-doytch' },
     ],
     homework: {
-      deed: 'Listen to German radio from all three countries and compare',
+      deed: 'Read German news from all three countries and compare',
       how: 'Open one German news site, one Austrian and one Swiss: for example tagesschau.de, orf.at and srf.ch. For each, write the greeting or date style you notice, two words you do not know, and one price or number with its currency. Compare in five lines.',
       link: 'https://www.srf.ch',
     },
@@ -646,8 +646,8 @@ export const LESSONS = [
         },
       },
       { say: 'Do not freeze. Say Moment, ich überlege, which gives you thinking time, and say Also or Na ja as filler. Every German does it too.' },
-      { phrase: { text: 'Wie bitte? Langsamer, bitte.', say: 'vee BIT-uh? LAHNG-zah-mer, BIT-uh', means: 'Pardon? Slower, please.' } },
-      { phrase: { text: 'Moment, ich überlege kurz.', say: 'moh-MENT, ihh ew-ber-LAY-guh KOORTS', means: 'One moment, I am thinking.' } },
+      { phrase: { text: 'Wie bitte? Langsamer, bitte.', say: 'vee BIT-uh? LAHNG-zah-muh, BIT-uh', means: 'Pardon? Slower, please.' } },
+      { phrase: { text: 'Moment, ich überlege kurz.', say: 'moh-MENT, ihh ew-buh-LAY-guh KOORTS', means: 'One moment, I am thinking.' } },
       { speak: { text: 'Wie sagt man “rollercoaster” auf Deutsch?', say: 'vee ZAHKT mahn ROH-ler-koh-ster owf DOYTCH', means: 'How do you say “rollercoaster” in German?' } },
       { say: 'You can also talk around a missing word: it is a thing you sit in, like a car but bigger. People will give you the word, and you learn it.' },
       {
@@ -697,8 +697,8 @@ export const LESSONS = [
           after: 'Ten minutes, with real phrases and real rescues. This is what speaking German is like, mistakes and all.',
         },
       },
-      { translate: { ask: 'Write in German: Pardon? Slower, please.', accept: ['wie bitte langsamer bitte', 'wie bitte bitte langsamer', 'wie bitte langsamer', 'wie bitte noch einmal langsamer bitte'], hint: 'Wie …, langsamer, …' } },
-      { translate: { ask: 'Write in German: It was nice to meet you.', accept: ['es war schön, dich kennenzulernen', 'es war schoen dich kennenzulernen', 'es war schön dich kennenzulernen', 'es war schön, dich kennen zu lernen', 'schön, dich kennenzulernen', 'es war nett, dich kennenzulernen', 'es war schön, sie kennenzulernen'], hint: 'Es war schön, dich …' } },
+      { translate: { ask: 'Write in German: Pardon? Slower, please.', accept: ['wie bitte langsamer bitte', 'wie bitte bitte langsamer', 'wie bitte langsamer', 'wie bitte noch einmal langsamer bitte', 'wie bitte etwas langsamer bitte'], hint: 'Wie …, langsamer, …' } },
+      { translate: { ask: 'Write in German: It was nice to meet you.', accept: ['es war schön, dich kennenzulernen', 'es war schoen dich kennenzulernen', 'es war schön dich kennenzulernen', 'es war schön, dich kennen zu lernen', 'schön, dich kennenzulernen', 'es war nett, dich kennenzulernen', 'es war schön, sie kennenzulernen', 'es war schoen sie kennenzulernen', 'schoen dich kennenzulernen', 'es war nett sie kennenzulernen', 'es hat mich gefreut dich kennenzulernen'], hint: 'Es war schön, dich …' } },
       { translate: { ask: 'Write in German: And you? (to a friend)', accept: ['und du', 'und bei dir', 'und dir'], hint: 'Two words, or und bei …' } },
       {
         listen: {
@@ -706,7 +706,7 @@ export const LESSONS = [
           ask: 'What does the speaker say?',
           replies: ['I did not understand that', 'I did not know him', 'I have not been there'],
           right: 0,
-          why: 'Das nicht verstanden is not understood that, and Entschuldigung is excuse me. A polite way to ask someone to repeat.',
+          why: 'Ich habe das nicht verstanden is I did not understand that, and Entschuldigung is excuse me. A polite way to ask someone to repeat.',
         },
       },
       {
@@ -722,7 +722,7 @@ export const LESSONS = [
     recap: [
       'A conversation has five moves: greet, share about yourself, ask back (Und du?), react (Echt? Cool!), and close.',
       'When you are lost say Wie bitte? Langsamer, bitte. Was heißt … auf Deutsch? Wie sagt man …? and talk around the missing word.',
-      'Fillers such as also, na ja and Moment, ich überlege buy you time. Mistakes do not matter as long as you keep talking.',
+      'Fillers such as also, na ja and Moment, ich überlege buy you time. Mistakes matter far less than keeping the talk going.',
       'Toast with Prost and eye contact; close with Es war schön, dich kennenzulernen. Wir sehen uns!',
     ],
     words: [
@@ -730,13 +730,13 @@ export const LESSONS = [
       { term: 'Echt?', means: 'Really?', say: 'EHHT' },
       { term: 'Wie bitte?', means: 'Pardon?', say: 'vee BIT-uh' },
       { term: 'Noch einmal, bitte.', means: 'Once more, please.', say: 'nokh INE-mahl BIT-uh' },
-      { term: 'langsamer', means: 'slower', say: 'LAHNG-zah-mer' },
+      { term: 'langsamer', means: 'slower', say: 'LAHNG-zah-muh' },
       { term: 'Wie sagt man …?', means: 'How do you say …?', say: 'vee ZAHKT mahn' },
       { term: 'Ich weiß das Wort nicht.', means: 'I don’t know the word.', say: 'ihh VISE dahs VORT nihht' },
       { term: 'Prost!', means: 'Cheers!', say: 'PROHST' },
       { term: 'Zum Wohl!', means: 'Cheers! (to your health)', say: 'tsoom VOHL' },
       { term: 'kennenlernen', means: 'to get to know', say: 'KEN-en-lair-nen' },
-      { term: 'Wir sehen uns!', means: 'See you!', say: 'veer ZAY-en oonts' },
+      { term: 'Wir sehen uns!', means: 'See you!', say: 'veer ZAY-en OONS' },
       { term: 'Mach’s gut!', means: 'Take care!', say: 'MAHKHS GOOT' },
     ],
     homework: {
@@ -764,7 +764,7 @@ export const EXAM = [
     ask: 'Which pair is correct, with du or Sie matched? (Can you help me?)',
     replies: ['Können Sie mir helfen? / Kannst du mir helfen?', 'Kannst Sie mir helfen? / Können du mir helfen?', 'Kannst du mir helfen? / Können dich mir helfen?', 'Können Sie dir helfen? / Kannst du Ihnen helfen?'],
     right: 0,
-    why: 'Sie takes können and mir; du takes kannst and mir. The other pairs mix a du verb with Sie, or the reverse.',
+    why: 'Sie takes können and du takes kannst; me stays mir in both. The other pairs mix du forms with Sie forms.',
   },
   {
     ask: 'Hast du keinen Hunger? You are in fact hungry. What answer is right?',
@@ -776,7 +776,7 @@ export const EXAM = [
     ask: 'Which sentence is a gentle, light request?',
     replies: ['Gib mir das Salz!', 'Gib mir endlich das Salz!', 'Kannst du mir mal das Salz geben?', 'Das Salz ist halt hier.'],
     right: 2,
-    why: 'Kannst du mir mal … is the gentle request with mal. The first is a plain order, and halt would only make a shrug.',
+    why: 'Kannst du mir mal … is the gentle request with mal. The first is a plain order, endlich adds impatience, and halt would only make a shrug.',
   },
   {
     ask: 'A friend is about to take a driving test. What do you say?',
@@ -785,7 +785,7 @@ export const EXAM = [
     why: 'Ich drücke dir die Daumen is the German fingers-crossed before a test. Schwein gehabt is said after good luck, and the others mean I don’t care or I can’t follow.',
   },
   {
-    ask: 'On a Swiss bus a man holds out his ticket. Which word does he use for it?',
+    ask: 'On a Swiss bus a man holds out his ticket. Which word is he most likely to use for it?',
     replies: ['Fahrkarte', 'Rechnung', 'Fahrschein', 'Billett'],
     right: 3,
     why: 'Billett is the Swiss word for a ticket. Fahrkarte and Fahrschein are what you hear in Germany, and Rechnung is a bill.',
@@ -798,7 +798,7 @@ export const EXAM = [
   },
   {
     ask: 'In German-speaking Switzerland you speak standard German and the person answers in dialect. What is the best move?',
-    replies: ['Leave, because Swiss people hate German', 'Say that Swiss German does not exist', 'Ask politely and they will usually switch to Hochdeutsch', 'Write down everything in French'],
+    replies: ['Leave, because the Swiss never speak standard German', 'Say that Swiss German does not exist', 'Ask politely and they will usually switch to Hochdeutsch', 'Write down everything in French'],
     right: 2,
     why: 'People speak dialect among themselves but write standard German, and they will usually switch to Hochdeutsch with a visitor who asks.',
   },

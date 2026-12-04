@@ -9,7 +9,7 @@ import {
   school, enroll, heroName, meetProfessor, setMajor, setMinor, dropMinor, beginPhd, leavePhd,
   tickPath, pathTicks, postDaily, calendarDays, deedsOn,
 } from '../state/state.js';
-import { finishedClass } from './progress.js';
+import { finishedClass, classProgress } from './progress.js';
 
 // The counselors of Highstrand University (RUNTIME §4). Every peak has one —
 // Maren at the Commons' gate, where the road from the village arrives, and
@@ -284,11 +284,15 @@ async function sayClass(ctx, head, classId) {
   const line = `${head} ${c.code}, ${c.title}, ${placeOf(classId, ctx.here)}.`;
   const teacher = ROOMS[c.room]?.teacher;
   const written = lessonCount(classId) > 0;
-  const tail = written ? (teacher ? `${teacher.short} will look after you.` : null) : 'Its lessons are still being written.';
+  // every lesson heard (a save from before the final tests, say): only its test is left — said, not left to guess
+  const testLeft = written && classProgress(school(), classId).heardAll;
+  const tail = testLeft
+    ? 'You’ve heard all its lessons: only its final test is left.'
+    : written ? (teacher ? `${teacher.short} will look after you.` : null) : 'Its lessons are still being written.';
   const both = tail && withTail(line, tail);
   if (both) return ctx.say(both);
   await sayAll(ctx.say, line);
-  if (!written) await ctx.say(tail);
+  if (!written || testLeft) await ctx.say(tail);
 }
 
 // ---------- the talk ----------

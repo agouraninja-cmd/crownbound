@@ -33,7 +33,7 @@ export const LESSONS = [
         },
       },
       { say: 'Picture a company that trains a model on ten years of its past hiring. The model learns what a good hire looks like. Which hires were chosen before?' },
-      { say: 'If past managers favored one kind of applicant, the model learns it faithfully. Amazon reportedly dropped such a tool in 2018.' },
+      { say: 'If past managers favored one kind of applicant, the model learns it faithfully. In 2018 Reuters reported that Amazon had dropped such a tool.' },
       {
         say: 'That is the first source of bias, and there are four to know. The data may not even be wrong. It may just record an unfair world.',
         board: {
@@ -47,7 +47,7 @@ export const LESSONS = [
         },
       },
       { say: 'Sampling bias: the 2018 Gender Shades study found far higher face-analysis errors for darker-skinned women, who were rare in common benchmark data.' },
-      { say: 'A health tool used past spending as a stand-in for illness. Black patients had spent less at the same level of illness, so they ranked lower.' },
+      { say: 'A health tool used past spending as a stand-in for illness. Less had been spent on Black patients at the same level of illness, so they ranked lower.' },
       { say: 'Proxies make “just remove the race column” fail. A zip code, a school name or a purchase history can carry the same information back in.' },
       {
         check: {
@@ -126,7 +126,8 @@ export const LESSONS = [
         },
       },
       { say: 'Selection rate looks only at outcomes. Often we also care about mistakes. Who gets wrongly flagged? Who gets wrongly missed?' },
-      { say: 'ProPublica studied COMPAS, a court risk score, in 2016. Black defendants who did not reoffend were almost twice as likely to be rated high risk.' },
+      { say: 'ProPublica studied COMPAS, a risk score used in U.S. courts, in 2016. It looked at the defendants who did not go on to reoffend.' },
+      { say: 'Among them, Black defendants had been labeled higher risk almost twice as often as white defendants.' },
       { say: 'The maker replied that at each score, both groups reoffended at similar rates. Both sets of numbers were right. They used different ideas of fair.' },
       {
         solve: {
@@ -420,7 +421,7 @@ export const LESSONS = [
         lab: {
           title: 'A red-team morning',
           at: 2,
-          intro: 'Come to the crystal lattice. Linh runs a red-team session on a refund bot. She will show attempts as they land and ask you to rank them.',
+          intro: 'Come to the crystal lattice. Linh runs a red-team session on a refund bot. She will show attempts as they land, and you will choose a fix.',
           steps: [
             {
               do: 'Watch the first batch of attempts',
@@ -457,7 +458,7 @@ export const LESSONS = [
             'Divide the attempts that got through by all attempts.',
             '12 ÷ 400 = 0.03.',
           ],
-          solution: '12 ÷ 400 = 0.03, which is 3%. That may sound small. If a million people use the bot, 3% of attempts is a lot of bad outcomes.',
+          solution: '12 ÷ 400 = 0.03, which is 3%. That may sound small, but at scale it is not: 3% of a million attempts is 30,000 that get through.',
           after: 'A rate means little without the volume and the severity behind it.',
         },
       },
@@ -668,7 +669,7 @@ export const LESSONS = [
             { name: 'Says how to measure it', uses: 'measure|audit|compare|track|\\brates?\\b', flags: 'i' },
             { name: 'Names a safeguard', uses: 'safeguard|review|human|oversight|appeal|pause', flags: 'i' },
             { name: 'Names who is accountable', uses: 'accountable|responsible|owner|answers for', flags: 'i' },
-            { name: 'No empty reassurance', lacks: 'nobody needs to worry|\\bis fine\\b', flags: 'i' },
+            { name: 'No empty reassurance', lacks: 'nobody needs to worry|\\bis fine\\b(?!-)', flags: 'i' },
           ],
           hints: [
             'Start with the risk: unfair rejection of one group is a good one for a resume tool.',

@@ -48,7 +48,7 @@ export const LESSONS = [
             'Radiant temperature of the surfaces around you',
             'Humidity',
             'Air speed',
-            'Clothing, and how active you are (not ours to control)',
+            'Clothing and activity: two more, set by the person',
           ],
         },
       },
@@ -86,7 +86,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "A city with 6,000 heating degree days a year heats far more than one with 1,000. Add up a season's days and you can predict the bill." },
+      { say: "A city with 6,000 heating degree days a year heats far more than one with 1,000. Add up a season's days and you can estimate the heating bill." },
       { say: "Air speed matters too. A gentle breeze feels cooling in summer, but the same breeze in a cold room is a draft, and people dislike drafts." },
       { say: "Humidity matters both ways. Too dry and noses and wood suffer. Too damp and mold grows. Most rooms aim for 30 to 60 percent." },
       {
@@ -127,7 +127,7 @@ export const LESSONS = [
             },
             {
               do: 'Point it at the single-pane window',
-              see: 'The glass reads about 40°F. Air at the window is 70°F, but the glass surface is 30 degrees colder.',
+              see: 'The glass reads about 40°F. The room air is 70°F, but the glass surface is 30 degrees colder.',
             },
             {
               do: 'Sit one foot from the glass',
@@ -175,7 +175,7 @@ export const LESSONS = [
     words: [
       { term: 'comfort zone', means: 'the range of conditions where most people feel neither hot nor cold' },
       { term: 'radiant temperature', means: 'the average temperature of the surfaces around you' },
-      { term: 'relative humidity', means: 'how much moisture air holds, as a percent of its maximum' },
+      { term: 'relative humidity', means: 'the moisture in the air, as a percent of the most it could hold at that temperature' },
       { term: 'heating degree days', means: 'a measure of cold: 65°F minus the average daily temperature' },
       { term: 'thermal mass', means: 'heavy material that stores heat and evens out temperature swings' },
       { term: 'climate zone', means: 'a region grouped by temperature and moisture, numbered 1 to 8' },
@@ -206,7 +206,7 @@ export const LESSONS = [
             'Where is the sun? Altitude and azimuth',
             'Face glass toward the sun you want',
             'An overhang shades summer but not winter',
-            'Daylight reaches about twice the window height',
+            'Daylight reaches 1.5 to 2 times the window head height',
           ],
         },
       },
@@ -231,7 +231,7 @@ export const LESSONS = [
             'Circles: altitude. The center is straight overhead.',
             'Spokes: compass direction, or azimuth',
             'Each curve is one date. June rides highest, near the center.',
-            'Dots on the curves are hours of the day',
+            'Hour lines cross the curves: the sun at each hour',
             'A short, low curve is a winter day',
           ],
         },
@@ -259,12 +259,12 @@ export const LESSONS = [
         },
       },
       {
-        say: "Now size the shade. A horizontal overhang above the window casts a shadow whose depth is its projection times the tangent of the sun's altitude.",
+        say: "Now size the shade. At noon on a south wall, an overhang's shadow reaches down its projection times the tangent of the sun's altitude.",
         board: {
           title: 'Sizing an overhang',
           lines: [
             'Shade depth = projection × tan(sun altitude)',
-            '2 ft overhang at the top of the window, at 40°N',
+            '2 ft overhang at the top of a south window, 40°N, noon',
             'Winter noon (26.5°): 2 × 0.5 = 1 ft of shade',
             'Summer noon (73.5°): 2 × 3.4 = 6.8 ft of shade',
             'A 5 ft window: mostly sunlit in December, shaded in June',
@@ -317,7 +317,7 @@ export const LESSONS = [
             },
             {
               do: 'Set it for June 21, noon',
-              see: 'The lamp is almost overhead. The overhang shadow covers the whole window. No sun reaches the floor.',
+              see: 'The lamp stands high in the south. The overhang shadow covers the whole window. No sun reaches the floor.',
             },
             {
               do: 'Turn the model so its window faces west. Set June 21, 5 PM',
@@ -366,12 +366,12 @@ export const LESSONS = [
     recap: [
       'Noon sun altitude is 90° − latitude + declination (+23.5° June, −23.5° December). A sun-path diagram shows altitude and direction by date and hour.',
       'In the northern hemisphere, glass on the south side takes winter sun and is easy to shade. East and west need fins, shutters or screens.',
-      'An overhang shades projection × tan(altitude). Daylight reaches about 1.5 to 2 times the window head height.',
+      'At noon on a south wall, an overhang shades projection × tan(altitude). Daylight reaches about 1.5 to 2 times the window head height.',
     ],
     words: [
       { term: 'altitude', means: 'the sun’s angle above the horizon' },
       { term: 'azimuth', means: 'the sun’s compass direction' },
-      { term: 'declination', means: 'how far north or south of the equator the sun is overhead that day' },
+      { term: 'declination', means: 'the latitude where the noon sun stands straight overhead that day' },
       { term: 'overhang', means: 'a roof or shade projecting above a window to block high sun' },
       { term: 'SHGC', means: 'solar heat gain coefficient: the fraction of the sun’s heat a window lets in' },
       { term: 'clerestory', means: 'a high window that lights the deep part of a room' },
@@ -420,9 +420,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Per inch: fiberglass batt about R-3 to R-3.8, cellulose about R-3.5, closed-cell spray foam about R-6, rigid foam board about R-4 to R-5." },
+      { say: "Per inch: fiberglass batt about R-3 to R-3.8, cellulose about R-3.5, closed-cell spray foam about R-6, rigid foam board about R-4 to R-6, by type." },
       {
-        say: "Now put numbers on heat loss. A BTU is a bit of heat. One kilowatt-hour is 3,412 BTU. Here is the formula and a worked case.",
+        say: "Now put numbers on heat loss. A BTU warms a pound of water by 1°F. One kilowatt-hour is 3,412 BTU. Here is the formula and a worked case.",
         board: {
           title: 'Heat loss, per hour',
           lines: [
@@ -494,8 +494,8 @@ export const LESSONS = [
             'Leaks carry heat and moisture with the air',
             'Blower door: a fan pulls the house to −50 pascals',
             'ACH50: air changes an hour at that pressure',
-            'Many U.S. codes: 3 ACH50 or less (check your edition)',
-            'Passive House target: 0.6 ACH50',
+            'U.S. energy codes: 3 to 5 ACH50 at most, by zone and edition',
+            'Passive House (PHI) limit: 0.6 ACH50',
           ],
         },
       },
@@ -524,7 +524,7 @@ export const LESSONS = [
             },
             {
               do: 'Run the blower door fan at −50 pascals',
-              see: 'Soren’s smoke pencil streams sideways at the outlet boxes, window edges and the joint at the floor. The cold stream at an outlet reads close to 40°F.',
+              see: 'Soren’s smoke pencil shows air pulled into the room at the outlet boxes, window edges and the joint at the floor. A probe held in the stream at an outlet reads near 40°F.',
             },
             {
               do: 'Choose the first fix for a drafty old house',
@@ -618,7 +618,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "A heat pump is a refrigerator run in reverse. It moves heat from outside air or the ground into the house, three or so kWh for each one it uses." },
+      { say: "A heat pump is an air conditioner run in reverse. It moves heat from outside air or the ground indoors, about three kWh of heat for each one it uses." },
       {
         say: "COP is its efficiency: heat delivered per energy used. Let's compare two ways to heat a home for a season, using the BTU conversion.",
         board: {
@@ -736,7 +736,7 @@ export const LESSONS = [
             'That is about 8,792 kWh of heat. Divide it by the COP of 3.',
           ],
           solution: '30,000,000 BTU ÷ 3,412 = 8,792 kWh of heat. With COP 3, electricity = 8,792 ÷ 3 = about 2,931 kWh. Resistance heat would use all 8,792 kWh.',
-          after: 'About 2,931 kWh, a third of what resistance heat would draw. That is why heat pumps are everywhere now.',
+          after: 'About 2,931 kWh, a third of what resistance heat would draw. That is why heat pumps are catching on so fast.',
         },
       },
       {
@@ -796,7 +796,7 @@ export const EXAM = [
     why: 'South glass sees the low noon sun in winter and the high noon sun in summer, which a short overhang can block. East and west sun is low and hard to shade.',
   },
   {
-    ask: 'A 3 ft overhang sits at the top of a window. The sun is 60° high (tan 60° is about 1.7). About how far down does its shadow reach?',
+    ask: 'A 3 ft overhang sits at the top of a south window. At noon the sun is 60° high (tan 60° is about 1.7). About how far down does its shadow reach?',
     replies: ['1.8 ft', '3 ft', '5.1 ft', '9 ft'],
     right: 2,
     why: 'Shade depth = projection × tan(altitude) = 3 × 1.7 = 5.1 ft. The higher the sun, the deeper the shade.',

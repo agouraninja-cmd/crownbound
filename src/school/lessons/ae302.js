@@ -64,7 +64,7 @@ export const LESSONS = [
       { say: 'Offices and shops are usually three-phase: three hot wires. A common one is 120/208 volts, with any hot to neutral at 120 and any two hots at 208.' },
       {
         check: {
-          ask: 'On a 120/240-volt house service, you touch a meter’s leads to the two hot bus bars in the panel. What does it read?',
+          ask: 'On a 120/240-volt house service, an electrician touches a meter’s leads to the two hot wires. What does it read?',
           replies: ['0 volts, because both are hot', '120 volts', '240 volts', '60 volts'],
           right: 2,
           why: 'The two hot legs are on opposite halves of the transformer winding, so between them you get 240 V. Either one to neutral is 120 V.',
@@ -163,7 +163,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read your home’s panel and sketch its one-line diagram',
-      how: 'With the panel door closed, read the labels on the outside of the main panel. Open only the front cover door (never the inner cover) and read the main breaker size and each branch breaker’s amps and labels. Sketch the one-line diagram: street, meter, main, then each circuit and what it serves. Note any breaker that is double-wide: that is a 240 V circuit.',
+      how: 'Open only the panel’s small hinged door; never unscrew or remove the cover behind it. Read the main breaker’s size and each branch breaker’s amps and its label. Sketch the one-line diagram: street, meter, main, then each circuit and what it serves. Note any breaker two slots tall with its handles tied together: that is a 240 V circuit.',
     },
   },
 
@@ -205,7 +205,7 @@ export const LESSONS = [
         },
       },
       { say: 'The breaker is the fuse for the wire. It trips before the wire gets dangerously hot. A 15-amp breaker on 14-gauge wire is a matched pair.' },
-      { say: 'Put a 30-amp breaker on 14-gauge wire and the pair is broken. 25 amps can flow through that wire, and it overheats long before the breaker trips.' },
+      { say: 'Put a 30-amp breaker on 14-gauge wire and the pair is broken. 25 amps can flow in that wire for hours without a trip, and the wire runs far too hot.' },
       {
         check: {
           ask: 'An electrician finds a 20-amp breaker feeding a circuit wired with 14-gauge cable. What is the problem?',
@@ -230,7 +230,7 @@ export const LESSONS = [
             },
             {
               do: 'Swap in a 30 A breaker, still on 14 AWG',
-              see: 'At 25 amps, the breaker does not trip. The insulation on the test loop begins to smoke and soften. Pilar hits the stop button.',
+              see: 'At 25 amps, the breaker does not trip. The wire’s readout climbs well past the cable’s 60 °C rating, and the breaker never notices. Pilar hits the stop button.',
             },
             {
               do: 'Choose the fix',
@@ -293,7 +293,7 @@ export const LESSONS = [
             'R = 240 × 2.0 ÷ 1,000 = 0.48 Ω. Then V = I × R.',
           ],
           solution: 'Wire length = 2 × 120 = 240 ft. R = 240 ft × 2.0 Ω per 1,000 ft = 0.48 Ω. V = 16 A × 0.48 Ω = 7.68 V, which is 6.4% of 120 V. Too much: use a thicker wire.',
-          after: 'Going up to 10 AWG would cut it to about 4.6 V. Long runs often go up one size, or two.',
+          after: 'Going up to 10 AWG cuts it to about 4.6 V, still 3.8%. 8 AWG brings it to about 2.9 V, under 3%. Long runs often go up one size, or two.',
         },
       },
       { say: 'Last, one more safety device. A GFCI trips in about a fortieth of a second if current leaks to ground, as through a person. It is required near water.' },
@@ -311,7 +311,7 @@ export const LESSONS = [
       'Breaker and wire are a pair: 14 AWG with 15 A, 12 with 20 A, 10 with 30 A, 8 with 40 A, for copper house cable.',
       'A breaker protects the wire. A bigger breaker on thin wire turns the wire into the fuse.',
       'A continuous load (3 hours or more) needs a breaker of 125% of the load, then the next standard size.',
-      'Voltage drop is I × R over the round trip of wire. Keep a branch circuit near 3%, and thicken the wire on long runs.',
+      'Voltage drop is I × R over the round trip of wire. Keep a branch circuit to about 3% or less, and thicken the wire on long runs.',
     ],
     words: [
       { term: 'branch circuit', means: 'the wiring from a breaker to the outlets and lights it serves' },
@@ -373,7 +373,7 @@ export const LESSONS = [
         },
       },
       { say: 'A footcandle is the light of one candle on a surface one foot away. Lux is the metric version, so its numbers run about ten times bigger.' },
-      { say: 'Color has two numbers. Color temperature: 2700 K looks warm, like candlelight; 5000 K cool, like daylight. CRI, up to 100, says how true colors look.' },
+      { say: 'Color has two numbers. Color temperature: 2700 K looks warm, like an old bulb; 5000 K cool, like daylight. CRI, up to 100, says how true colors look.' },
       { say: 'How much light does a task need? A hallway needs only a little. Reading and desk work need several times more. Detailed work needs more still.' },
       { say: 'Good lighting is also layered: general light for the room, task light where you work, and accent light for walls and art.' },
       {
@@ -392,7 +392,7 @@ export const LESSONS = [
         lab: {
           title: 'Light meter and the inverse square',
           at: 2,
-          intro: 'Back to the frame. A downlight hangs over the table, and Pilar has a footcandle meter on a stand. Move it and read.',
+          intro: 'Back to the bay. A downlight hangs from the frame over a bench, and Pilar has a footcandle meter on a stand. Move it and read.',
           steps: [
             {
               do: 'Set the meter 4 ft under the downlight',
@@ -407,7 +407,7 @@ export const LESSONS = [
             },
             {
               do: 'Change the lamp to warm, then cool white',
-              see: 'The warm lamp (2700 K) glows yellowish, like candlelight. The cool one (5000 K) is bluer, like daylight. Both put out the same lumens, so the meter reads the same: color is not brightness.',
+              see: 'The warm lamp (2700 K) glows yellowish, like an incandescent bulb. The cool one (5000 K) is bluer, like daylight. Both put out the same lumens, so the meter reads the same: color is not brightness.',
             },
             {
               do: 'Put a red apple under two lamps',
@@ -460,7 +460,7 @@ export const LESSONS = [
       },
       { note: { prompt: 'In your own words: why do we need two factors, CU and LLF, when we plan how many fixtures to hang?', example: 'Not all the light reaches the desk, and lamps dim and get dirty over time.' } },
       { pause: PAUSE },
-      { say: 'Last time for light: controls, emergency lighting and solar. They take what we’ve built and make it smart, safe and green.' },
+      { say: 'Next, our last lesson: controls, emergency lighting and solar. They take what we’ve built and make it smart, safe and green.' },
     ],
     recap: [
       'Lumens are light put out; footcandles (lumens per ft²) are light landing on a surface; efficacy is lumens per watt.',
@@ -540,10 +540,10 @@ export const LESSONS = [
             },
             {
               do: 'Step out of the occupancy sensor’s view',
-              see: 'The lights stay on at first, as the sensor waits out its delay. In a building that delay is often five to thirty minutes. Then the panel clicks off.',
+              see: 'The lights stay on at first, as the sensor waits out its delay. In a building it is often set at 10 to 20 minutes; energy codes allow no more than 20. Then the panel clicks off.',
             },
             {
-              do: 'Pull the main breaker',
+              do: 'Switch off the table’s power',
               see: 'The room goes dark for an instant. Then a pair of small battery-backed fixtures glows by the door, and the exit sign above it stays lit.',
             },
             {
@@ -558,7 +558,7 @@ export const LESSONS = [
           after: 'Controls like these are now part of the energy code. They pay for themselves in a few years.',
         },
       },
-      { say: 'Emergency lighting has numbers. Along the way out, the light must average at least one footcandle and never fall below 0.1 anywhere.' },
+      { say: 'Emergency lighting has numbers. On the floor along the way out, the light must average at least one footcandle and never fall below 0.1 anywhere.' },
       { say: 'Bigger backup is a generator plus an automatic transfer switch, an ATS. When the utility drops, it starts the generator and moves the loads over.' },
       {
         say: 'The code sorts these into classes by what the loads protect, and how fast power must return.',
@@ -603,6 +603,7 @@ export const LESSONS = [
           lines: [
             'The solar breaker feeds into the panel’s bus bars',
             'A common limit (NEC 705): main + solar breaker ≤ 120% of bus',
+            'The solar breaker then goes at the far end from the main',
             '200 A bus: 240 A total → main 200 A, solar breaker ≤ 40 A',
             'Rapid shutdown: firefighters can de-energize the roof',
           ],
@@ -628,14 +629,14 @@ export const LESSONS = [
             '24 ÷ (4 × 0.80) = 24 ÷ 3.2.',
           ],
           solution: 'kW = 24 kWh ÷ (4 h × 0.80) = 24 ÷ 3.2 = 7.5 kW. Roof space, budget and the utility’s rules often decide how much of that is built.',
-          after: 'In many places solar covers only part of a house’s use. A battery shifts the rest toward evening.',
+          after: 'In many places solar covers only part of a house’s use. A battery stores the midday surplus for the evening.',
         },
       },
       {
         explain: {
-          ask: 'In your own words: why does a solar breaker add to a panel’s load limit instead of simply fitting wherever there is a spare slot?',
+          ask: 'In your own words: why can’t a solar breaker simply go into any panel that has a spare slot?',
           look: ['bus', 'bar', 'feed', 'both', 'limit', '120'],
-          model: 'Power can reach the bus bars from two sources, the utility main breaker and the solar breaker. The bus must be able to carry the sum of both if they feed it together. The 120% rule caps the total of the two breakers at 120% of the bus rating.',
+          model: 'Power can reach the bus bars from two sources at once, the utility through the main breaker and the solar through its own breaker. Together they can feed the loads more current than either breaker lets through, and no breaker watches the bus itself. So the code caps the two breakers’ sum, commonly at 120% of the bus rating, with the solar breaker at the far end of the bus.',
         },
       },
       { pause: PAUSE },
@@ -658,7 +659,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Estimate your home’s solar output with a free tool',
-      how: 'Open PVWatts, the free solar calculator from the U.S. national renewable energy laboratory (long known as NREL). Enter your address, keep its default settings and a 5 kW system, and note the yearly kWh. Divide by 365 for a daily number. Compare it to the kWh on your last power bill divided by the days in the bill.',
+      how: 'Open PVWatts, the free solar calculator from the U.S. national renewable energy laboratory (long known as NREL). Enter your address, set the system size to 5 kW, keep its other default settings, and note the yearly kWh. Divide by 365 for a daily number. Compare it to the kWh on your last power bill divided by the days in the bill.',
       link: 'https://pvwatts.nrel.gov/',
     },
   },
@@ -690,7 +691,7 @@ export const EXAM = [
     why: '12 AWG copper house cable is limited to a 20 A breaker. The 15 A goes with 14 AWG and the 30 A with 10 AWG.',
   },
   {
-    ask: 'A lighting circuit carries 18 amps continuously for 10 hours a day. What is the smallest standard breaker?',
+    ask: 'A fixed electric heater on its own circuit draws 18 amps for hours at a time, a continuous load. What is the smallest standard breaker?',
     replies: ['20 A', '25 A', '30 A', '40 A'],
     right: 1,
     why: 'A continuous load needs 125% of its current: 18 × 1.25 = 22.5 A. The next standard breaker size is 25 A. A 20 A breaker would be overloaded.',
@@ -714,7 +715,7 @@ export const EXAM = [
     why: 'Each fixture delivers 5,000 × 0.7 × 0.8 = 2,800 lm. 20,000 ÷ 2,800 = 7.1, so you need 8. Without the factors you would hang only 4 and the room would be dim.',
   },
   {
-    ask: 'A footcandle meter reads 80 fc one meter below a small downlight. You raise the meter to twice the distance. What does it read?',
+    ask: 'A footcandle meter reads 80 fc four feet below a small downlight. You raise the meter to twice the distance. What does it read?',
     replies: ['40 fc', '20 fc', '10 fc', '160 fc'],
     right: 1,
     why: 'Light from a small source follows the inverse square law. Twice the distance gives a quarter of the light: 80 ÷ 4 = 20 fc.',

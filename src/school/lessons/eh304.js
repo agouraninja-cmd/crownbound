@@ -42,7 +42,7 @@ export const LESSONS = [
             '1. Food from unsafe sources',
             '2. Inadequate cooking',
             '3. Improper holding temperatures',
-            '4. Contaminated equipment',
+            '4. Contaminated equipment (raw food touching or dripping)',
             '5. Poor personal hygiene',
           ],
         },
@@ -89,11 +89,11 @@ export const LESSONS = [
             'Shiga toxin-producing E. coli · Salmonella Typhi',
             'Nontyphoidal Salmonella',
             'Vomiting or diarrhea: exclude, return after 24 h symptom-free',
-            'Sore throat with fever: restrict from food work',
+            'Sore throat with fever: restrict, no work with exposed food',
           ],
         },
       },
-      { say: 'Handwashing is a priority item, and the rule is exact: warm water, soap, about 20 seconds, a paper towel. Then no bare hands on ready-to-eat food.' },
+      { say: 'Handwashing is a priority item: warm water, soap, about 20 seconds, a single-use towel or a dryer. Then no bare hands on ready-to-eat food.' },
       {
         lab: {
           title: 'Read the prep line',
@@ -109,7 +109,7 @@ export const LESSONS = [
               ask: 'Which risk factor does the 47°F reading show?',
               replies: ['Improper holding temperature', 'Unsafe source', 'Poor personal hygiene'],
               right: 0,
-              why: 'Cut tomatoes are held cold, at 41°F or below. At 47°F bacteria are multiplying. Raw chicken above them is a second problem we will meet next lesson.',
+              why: 'Cut tomatoes are held cold, at 41°F or below. At 47°F bacteria can multiply. Raw chicken above them is a second problem we will meet next lesson.',
             },
             {
               do: 'Watch the cook at the prep sink',
@@ -118,9 +118,9 @@ export const LESSONS = [
             {
               do: 'Decide what he should have done',
               ask: 'What should he have done before touching the bread?',
-              replies: ['Nothing: bread is not a risky food', 'Wiped his hands on a clean apron', 'Washed with soap and warm water for about 20 seconds, then dried with a single-use towel'],
+              replies: ['Nothing: bread is not a risky food', 'Wiped his hands on a clean apron', 'Washed with soap and warm water for 20 seconds, dried on a single-use towel, gloved up'],
               right: 2,
-              why: 'Bread is ready to eat: nothing later kills germs on it. Proper handwashing comes first, and an apron is not a towel.',
+              why: 'Bread is ready to eat: nothing later kills germs on it. Wash properly first, then gloves or tongs, never bare hands. An apron is not a towel.',
             },
             {
               do: 'Check the delivery bin by the back door',
@@ -198,7 +198,7 @@ export const LESSONS = [
             'Also cut melons, cut tomatoes, cut leafy greens, sprouts',
             'Hold cold at 41°F or below',
             'Hold hot at 135°F or above',
-            'Between them: bacteria multiply',
+            'Between them: bacteria can multiply',
           ],
         },
       },
@@ -210,7 +210,7 @@ export const LESSONS = [
             '165°F: poultry, stuffing, stuffed foods',
             '155°F for 17 seconds: ground meat, injected meats',
             '145°F for 15 seconds: whole beef, pork, fish, eggs',
-            '135°F: cooked vegetables and grains held hot',
+            '135°F: vegetables, grains and beans cooked for hot holding',
           ],
         },
       },
@@ -222,8 +222,9 @@ export const LESSONS = [
           title: 'Cooling cooked food',
           lines: [
             'Stage 1: from 135°F to 70°F within 2 hours',
-            'Stage 2: from 70°F to 41°F in the next 4 hours',
+            'Stage 2: from 70°F on down to 41°F',
             'Total: 135°F to 41°F within 6 hours',
+            'Stage 1 took the full 2 hours? Stage 2 gets the other 4',
             'Shallow pans, ice baths, ice paddles, blast chillers',
           ],
         },
@@ -239,7 +240,7 @@ export const LESSONS = [
       },
       { say: 'A thermometer is only as good as its calibration. The simple check is the ice point: crushed ice and water, stirred, should read 32°F.' },
       { say: 'Probe the thickest part of the food, away from bone, and wait for the reading to settle. Sanitize the probe between foods, or you spread germs.' },
-      { say: 'Thawing has three safe ways: in the refrigerator, under cool running water, or in the microwave if cooked at once. Never on the counter.' },
+      { say: 'Thaw in the refrigerator, under cool running water, in the microwave if it is cooked at once, or as part of cooking. Never on the counter.' },
       {
         lab: {
           title: 'Calibrate, then probe',
@@ -269,7 +270,7 @@ export const LESSONS = [
               ask: 'Cooked rice reads 128°F and has sat there since lunch, about four hours. What is right?',
               replies: ['Turn up the table and keep serving', 'Discard it: it has been in the danger zone too long', 'Stir it and check again in an hour'],
               right: 1,
-              why: 'Hot food must stay at 135°F or above. Four hours below that, and nobody can know how far bacteria grew. Discard it.',
+              why: 'Hot food must stay at 135°F or above. Nobody knows how long it has been below that, maybe hours, or how far bacteria grew. Discard it.',
             },
           ],
           record: 'In your own words: how does the ice-point check make a probe reading worth believing?',
@@ -336,7 +337,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check your fridge temperature and your thermometer',
-      how: 'Put a thermometer in your refrigerator for a few hours and read it. Make it 41°F or colder. Then calibrate any food thermometer you own with an ice-water slurry. Rearrange one shelf so raw meat is on the bottom. 15 minutes.',
+      how: 'Put a thermometer in your refrigerator for a few hours and read it. Home advice is 40°F or colder (restaurants use 41°F). Then calibrate any food thermometer you own with an ice-water slurry. Rearrange one shelf so raw meat is on the bottom. 15 minutes.',
       link: 'https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperature',
     },
   },
@@ -365,7 +366,7 @@ export const LESSONS = [
       },
       { say: 'There is no national score. Some places start at 100 and take points off. Some give A, B and C cards for the window. Others pass or fail. Learn yours.' },
       {
-        say: 'A routine inspection is unannounced, during busy hours, so you see the real kitchen. You also see follow-ups, complaints and pre-opening checks.',
+        say: 'A routine inspection is unannounced, while food is being made, to see the real kitchen. You also see follow-ups, complaints and pre-opening checks.',
         board: {
           title: 'Walking an inspection',
           lines: [
@@ -424,18 +425,18 @@ export const LESSONS = [
           starter: 'Cooler is too warm and food is bad.',
           tests: [
             { name: '30 to 90 words', words: [30, 90] },
-            { name: 'Gives the measured temperature in °F', uses: '\\d{2}\\s?(°|degrees)\\s?F' },
-            { name: 'States the 41°F cold-holding rule', uses: '\\b41\\s?(°|degrees)\\s?F' },
+            { name: 'Gives the measured temperature in °F', uses: '\\b5[01]\\s?(°|degrees)\\s?F', flags: 'i' },
+            { name: 'States the 41°F cold-holding rule', uses: '\\b41\\s?(°|degrees)\\s?F', flags: 'i' },
             { name: 'Says where: names the cooler or unit', uses: 'walk-in|cooler|reach-in|refrigerator', flags: 'i' },
-            { name: 'Says what was done or required', uses: 'moved|moving|discard|corrected|repair|recheck|removed|re-?inspect', flags: 'i' },
+            { name: 'Says what was done or required', uses: 'moved|moving|discard|corrected|repair|recheck|removed|thrown|transferred|re-?inspect', flags: 'i' },
             { name: 'Leaves out opinion words', lacks: '\\b(dirty|disgusting|filthy|gross|bad|terrible)\\b', flags: 'i' },
           ],
           hints: [
             'Start with where: “Walk-in cooler:” then what you found.',
             'Add the number you measured and the rule: cold-held TCS food must be 41°F or below.',
-            'End with the correction: what the person in charge did, or what is required, such as moving the food and repairing the unit.',
+            'End with the correction: what the person in charge did, or what is required, such as discarding the food and repairing the unit.',
           ],
-          solution: 'Walk-in cooler 1: cooked chicken measured 51°F with a probe, and the unit’s air thermometer read 50°F. Cold-held TCS food must be 41°F or below. The person in charge moved the chicken to a working reach-in cooler. The walk-in must be repaired and rechecked.',
+          solution: 'Walk-in cooler 1: cooked chicken measured 51°F with a probe, and the unit’s air thermometer read 50°F. Cold-held TCS food must be 41°F or below. No one knew how long it had been warm, so the person in charge discarded it. The walk-in must be repaired and rechecked before it holds food.',
           review: 'Look for the five parts: what, where, how much, the rule, and the correction. Reward numbers and plain facts. Point out any opinion word.',
           after: 'You wrote a fact, a number and a rule. An owner can fix that, and a hearing officer can check it.',
         },
@@ -471,7 +472,7 @@ export const LESSONS = [
           ask: 'Kitchen A has six core violations. Kitchen B has one priority violation: hot soup held at 110°F. Which is the bigger concern?',
           replies: ['A: six is more than one', 'Neither, they are the same', 'A: core items cause most illness', 'B: it is a direct illness risk'],
           right: 3,
-          why: 'Soup at 110°F is in the danger zone, where bacteria multiply fast. Six cosmetic items are a smaller risk than one that can make people sick.',
+          why: 'Soup at 110°F is in the danger zone, where bacteria multiply fast. Six general cleanliness items are a smaller risk than one that can make people sick.',
         },
       },
       {
@@ -529,7 +530,7 @@ export const LESSONS = [
       },
       { say: 'A food business needs a permit from the local or state health authority. Operating without one is itself a violation.' },
       { say: 'Before it opens, a new or remodeled kitchen goes through plan review, then a pre-opening inspection. A permit does not transfer to a new owner.' },
-      { say: 'There are special permits too: temporary events, food trucks tied to a base kitchen, farmers markets. Some states allow low-risk home sales.' },
+      { say: 'Special permits cover temporary events, food trucks tied to a base kitchen and farmers markets. Most states allow low-risk foods made at home.' },
       {
         say: 'Most problems are solved by teaching. Escalation is for repeated or serious ones. Here is a typical ladder, which varies by place.',
         board: {
@@ -585,7 +586,7 @@ export const LESSONS = [
         board: {
           title: 'Rough incubation clues',
           lines: [
-            'Staph aureus toxin: about 1–6 hours, vomiting first',
+            'Staph aureus toxin: 30 minutes to 8 hours, vomiting first',
             'Norovirus: about 12–48 hours',
             'Salmonella: 6 hours to 6 days, often 12–72 hours',
             'Hepatitis A: weeks',
@@ -597,7 +598,7 @@ export const LESSONS = [
           ask: 'Guests at a picnic begin vomiting about three hours after eating. Which germ fits best?',
           replies: ['A preformed toxin, such as Staph aureus', 'Norovirus', 'Hepatitis A', 'Salmonella'],
           right: 0,
-          why: 'Illness this fast with vomiting suggests a toxin already in the food. The others take a day or longer to cause symptoms.',
+          why: 'Illness this fast with vomiting suggests a toxin already in the food. The others take at least 6 hours, usually a day or more.',
         },
       },
       {
@@ -630,7 +631,7 @@ export const LESSONS = [
             },
             {
               do: 'Sign the chain-of-custody form',
-              see: 'Everyone who handles the sample signs and times the form. If the result is ever challenged, it shows the sample was never left unwatched.',
+              see: 'Everyone who handles the sample signs and times the form. If the result is ever challenged, it shows who had the sample at every moment, so no one could tamper with it.',
             },
           ],
           record: 'In your own words: why do investigators label samples so carefully, and write down who handled them?',
@@ -707,7 +708,7 @@ export const EXAM = [
     ask: 'By the Food Code, what is the highest temperature at which a cold-held TCS food, such as sliced melon, may be kept?',
     replies: ['41°F', '45°F', '50°F', '55°F'],
     right: 0,
-    why: 'Cold holding is 41°F or below. Each degree above spends time in the danger zone.',
+    why: 'Cold holding is 41°F or below. Anything warmer is in the danger zone, where bacteria can multiply.',
   },
   {
     ask: 'To what temperature must ground beef be cooked, for 17 seconds?',
@@ -719,7 +720,7 @@ export const EXAM = [
     ask: 'Hot soup at 135°F is being cooled. In how long must it reach 70°F?',
     replies: ['4 hours', '1 hour', '6 hours', '2 hours'],
     right: 3,
-    why: 'Stage 1 of cooling is 135°F to 70°F within 2 hours. Then 70°F to 41°F in the next 4 hours, 6 hours in all.',
+    why: 'Stage 1 of cooling is 135°F to 70°F within 2 hours. Then on to 41°F, within 6 hours in all.',
   },
   {
     ask: 'A walk-in holds cooked fish, a tray of cut melon, raw ground beef and raw chicken. Which goes on the lowest shelf?',
@@ -749,7 +750,7 @@ export const EXAM = [
     ask: 'Guests start vomiting about three hours after eating at a picnic. Which cause fits best?',
     replies: ['Hepatitis A', 'A preformed toxin, such as Staph aureus', 'Norovirus', 'E. coli O157'],
     right: 1,
-    why: 'Fast onset with vomiting points to a toxin already in the food. The others take a day or more to cause symptoms.',
+    why: 'Fast onset with vomiting points to a toxin already in the food. The others take at least half a day, often far longer.',
   },
   {
     ask: 'Of 40 guests who ate the chicken, 10 became ill. What is the attack rate for the chicken?',

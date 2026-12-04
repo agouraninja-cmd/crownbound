@@ -33,18 +33,19 @@ export const LESSONS = [
       { say: 'Look at the shelves behind me. Every one of those volumes began as a single question. Not a topic. A question.' },
       { say: 'A topic is “social media and teenagers.” You could read about it for a lifetime. A question can be answered in a few years. That’s the difference.' },
       {
-        say: 'In Research Methods you tested questions four ways. A dissertation keeps the idea and adds a hard one: the answer must be new.',
+        say: 'In Research Methods you tested questions four ways. A dissertation keeps all four and adds a hard fifth: the answer must be new.',
         board: {
-          title: 'Four tests for a question',
+          title: 'Tests for a dissertation question',
           lines: [
-            'Researchable: evidence you can actually gather',
-            'Original: no one has answered it yet',
-            'Significant: someone would care about the answer',
+            'Answerable: evidence could settle it, not just opinion',
+            'Specific: who, what, where and when are named',
             'Doable: finished in the years and money you have',
+            'Worth it: someone would care about the answer',
+            'New: no one has answered it yet',
           ],
         },
       },
-      { say: 'The test most students fail is the last. “Why do people become radicalized?” is important, but nobody can finish it. Shrink it until it fits.' },
+      { say: 'The test most students fail is “doable.” “Why do people become radicalized?” is important, but nobody can finish it. Shrink it until it fits.' },
       {
         check: {
           ask: 'Which question is the best size for a dissertation?',
@@ -145,7 +146,7 @@ export const LESSONS = [
             'That is 16 months. Subtract it from 24.',
           ],
           solution: '4 + 6 + 3 + 3 = 16 months planned. 24 − 16 = 8 months for analysis and drafting.',
-          after: 'Eight months, and nothing goes wrong. That’s why people build slack in. Most plans run late; good ones have a spare month.',
+          after: 'Eight months, if nothing goes wrong. That’s why people build slack in. Most plans run late; good ones have a spare month.',
         },
       },
       {
@@ -182,7 +183,7 @@ export const LESSONS = [
       { say: 'Next: the two chapters that carry the proposal into the dissertation, the literature review and the method.' },
     ],
     recap: [
-      'A good question is researchable, original, significant and doable in the time you have. A topic is not a question.',
+      'A good question is answerable, specific, doable and worth it, and a dissertation’s must also be new. A topic is not a question.',
       'A gap statement says what we know, what we do not, and why it matters. Your question comes straight out of it.',
       'A proposal holds the problem, the question, a short review, the method and a timeline, and your committee agrees to it.',
     ],
@@ -266,7 +267,7 @@ export const LESSONS = [
         code: {
           title: 'Close the review',
           kind: 'write',
-          prompt: 'Imagine a review chapter with three sections. Adults: strong evidence that sleep helps memory. Teenagers: a survey linking sleep to grades. Children under 12: almost nothing. Write its closing paragraph: sum up, name the gap, state the question.',
+          prompt: 'Imagine a review chapter with three sections. Adults: strong evidence that sleep helps memory. Teenagers: a survey linking sleep to grades. Young children: a few small studies, none in a school day. Write its closing paragraph: sum up, name the gap, state the question.',
           starter: 'This chapter reviewed research on sleep and memory in adults, teenagers and children.',
           tests: [
             { name: 'Sums up the adult research', uses: 'adult', flags: 'i' },
@@ -281,7 +282,7 @@ export const LESSONS = [
             'Sum up the first two sections in a sentence: strong for adults, a hint for teenagers.',
             'Then say what no one has tested and why it matters, and end on your question.',
           ],
-          solution: 'Research on sleep and memory is strong for adults and suggestive for teenagers, where one survey links more sleep to higher grades. For children under 12, however, almost nothing has been tested, so we do not know whether the pattern holds for them. This gap matters because schools set nap and schedule rules for young children, and those rules deserve evidence. My question is therefore this: does an afternoon nap improve what kindergartners remember from a morning lesson? The method chapter describes how I will find out.',
+          solution: 'Research on sleep and memory is strong for adults and suggestive for teenagers, where one survey links more sleep to higher grades. For young children, however, there are only a few small studies and none in an ordinary school day, so we do not know whether the pattern holds in a classroom. This gap matters because schools set nap and schedule rules for young children, and those rules deserve evidence. My question is therefore this: does an afternoon nap improve what kindergartners remember from a morning lesson? The method chapter describes how I will find out.',
           review: 'Does it sum up the sections, name a specific gap, and end with a question the method chapter could answer?',
           after: 'That paragraph is the narrow end of the funnel. Everything before it leads here, and the method chapter picks up where it stops.',
         },
@@ -400,13 +401,13 @@ export const LESSONS = [
     recap: [
       'A dissertation review is a funnel: themes that argue, then a closing paragraph that names the gap and states your question.',
       'A method chapter must let a stranger repeat the study, with details and reasons for each choice.',
-      'In the U.S., research with people needs IRB review first. Plan response rates by dividing the number you need by the rate you expect.',
+      'In the U.S., research with people needs IRB review first. Plan invitations by dividing the number you need by the response rate you expect.',
     ],
     words: [
       { term: 'synthesis', means: 'combining several sources into one claim, instead of summarizing each in turn' },
       { term: 'literature review', means: 'the chapter that shows what is known and leads the reader to the gap' },
       { term: 'method', means: 'the chapter that says how the study was done, in repeatable detail' },
-      { term: 'IRB', means: 'Institutional Review Board, which in the U.S. must review and approve research with human participants' },
+      { term: 'IRB', means: 'Institutional Review Board, which in the U.S. reviews research with people before it starts and approves it or rules it exempt' },
       { term: 'response rate', means: 'the share of people invited who actually respond' },
     ],
     homework: {
@@ -445,7 +446,7 @@ export const LESSONS = [
           title: 'A pace you can keep',
           lines: [
             'Pick a daily time and a modest word count',
-            'Many people manage 300–500 words on a writing day',
+            'Start modest: 300–500 words on a writing day',
             'Words needed ÷ words a day = writing days',
             'Writing days ÷ days a week = weeks',
           ],
@@ -527,7 +528,7 @@ export const LESSONS = [
             },
             {
               do: 'Put the lines in a better order',
-              see: 'You drag the lines into a chain: the problem, the evidence, the explanation, what it means. Now you can see which paragraphs to write or move.',
+              see: 'You reorder the lines into a chain: the problem, the evidence, the explanation, what it means. Now you can see which paragraphs to write or move.',
             },
           ],
           record: 'In your own words: what did the reverse outline show that rereading would not have?',
@@ -577,13 +578,13 @@ export const LESSONS = [
             'Move your point, that the teachers felt unprepared, to the front.',
             'Then give the evidence (the interviews, what teachers said) and end with what it means.',
           ],
-          solution: 'New teachers in the interviews felt unprepared for their first year. Most of the hour-long interviews returned to one complaint: little training in managing a classroom. Several teachers said they learned more in their first week than in their whole program. Taken together, these accounts suggest that new teachers need more support.',
-          review: 'Does the first sentence state a claim? Do the next sentences give evidence for it? Does the last say what it means?',
+          solution: 'Most of the new teachers we interviewed felt unprepared for the job. In hour-long interviews, they said they had received little training before they began. Taken together, these accounts suggest that new teachers need more support.',
+          review: 'Does the first sentence state a claim? Do the next sentences give evidence for it? Does the last say what it means? Did you keep to what the notes say, adding no new findings?',
           after: 'Same facts, but now a reader knows from the first line where the paragraph is going.',
         },
       },
       { say: 'Last piece: feedback. Give your advisor a rough chapter early, not a polished one late, and ask a real question like “Is the argument clear?”' },
-      { say: 'When comments come back, list them as big, medium or small and fix the big ones first. You needn’t agree with every one, but each deserves an answer.' },
+      { say: 'Sort the comments that come back into big, medium and small; fix the big ones first. You don’t have to agree with all, but answer each one.' },
       {
         explain: {
           ask: 'Explain why you should revise structure before sentences, and what a reverse outline does.',
@@ -888,7 +889,7 @@ export const EXAM = [
       'List each chapter in order',
     ],
     right: 1,
-    why: 'Many readers see only the abstract, so it has to carry the whole project, including the result. Detailed background and chapter lists belong elsewhere.',
+    why: 'Many readers see only the abstract, so it has to carry the whole project, including the result. Promising results later hides the one thing they came for.',
   },
   {
     ask: 'At your defense a committee member asks about a paper you haven’t read. What is the best answer?',
@@ -896,7 +897,7 @@ export const EXAM = [
       'Say you know it well and talk around it',
       'Say it is not relevant',
       'Say you haven’t read it, say what you expect it shows and why, and offer to read it',
-      'Ask the member to explain it to you',
+      'Ask the member to move on to another question',
     ],
     right: 2,
     why: 'Honesty with reasoning earns respect and shows how you think. Bluffing can be caught and weakens trust in your other answers.',

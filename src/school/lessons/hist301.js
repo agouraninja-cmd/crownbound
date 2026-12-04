@@ -27,7 +27,7 @@ export const LESSONS = [
         board: {
           title: 'HIST 301 · Lesson 1: Primary and secondary sources',
           lines: [
-            'Primary: made at the time, by someone who was there',
+            'Primary: made at the time, or by someone who was there',
             'Secondary: made later, by someone interpreting',
             'The kind depends on your question',
             'Primary does not mean true',
@@ -112,7 +112,7 @@ export const LESSONS = [
             },
             {
               do: 'Look at the census page',
-              ask: 'The census page lists every household in town, written by a census taker at the door. What is it?',
+              ask: 'The census page lists the households on one street, written by a census taker at the door. What is it?',
               replies: ['A primary source', 'A secondary source', 'A tertiary source'],
               right: 0,
               why: 'It was made at the time by an official who visited the homes. It is a government record, and one of the most used primary sources there is.',
@@ -168,7 +168,7 @@ export const LESSONS = [
       'Strong research uses both, for different jobs.',
     ],
     words: [
-      { term: 'primary source', means: 'Evidence created at the time by someone who lived it' },
+      { term: 'primary source', means: 'Evidence from the time you study, or from someone who lived it' },
       { term: 'secondary source', means: 'A later interpretation built from evidence' },
       { term: 'tertiary source', means: 'A guide or summary of secondary sources, such as an encyclopedia' },
       { term: 'evidence', means: 'Material a historian reasons from, such as a letter or a ledger' },
@@ -232,7 +232,7 @@ export const LESSONS = [
       },
       { say: 'Many archives have rules. Often you use pencil, not pen, and you may photograph pages if allowed. Check the rules and request boxes ahead.' },
       {
-        say: 'Now databases. The Library of Congress and the National Archives put records online. Chronicling America holds scanned U.S. newspapers, 1756 to 1963.',
+        say: 'Now databases. The Library of Congress and the National Archives put records online. Chronicling America has U.S. newspapers from the 1700s to 1963.',
         board: {
           title: 'Places to look (U.S.)',
           lines: [
@@ -345,12 +345,12 @@ export const LESSONS = [
       { term: 'finding aid', means: 'A guide listing what a collection holds, by box and folder' },
       { term: 'collection', means: 'The papers of one person, family or office, kept together' },
       { term: 'Boolean search', means: 'Using AND, OR and NOT to shape what a search finds' },
-      { term: 'OCR', means: 'Software that reads scanned text; it makes errors on old print' },
+      { term: 'OCR', means: 'Optical character recognition: software that turns a scan into text; it errs on old print' },
     ],
     homework: {
       deed: 'Find one primary source in a free online archive',
-      how: 'Go to Chronicling America (chroniclingamerica.loc.gov) or the National Archives catalog. Search a topic with a date limit, open one hit, and write down its title, date, page and link.',
-      link: 'https://chroniclingamerica.loc.gov',
+      how: 'Go to Chronicling America (on loc.gov) or the National Archives catalog. Search a topic with a date limit, open one hit, and write down its title, date, page and link.',
+      link: 'https://www.loc.gov/collections/chronicling-america/',
     },
   },
 
@@ -436,7 +436,7 @@ export const LESSONS = [
         lab: {
           title: 'The letter against the ledger',
           at: 1,
-          intro: 'Come over to the source cases. The letter and ledger in them are made up for this room. Pilar will help us read them together.',
+          intro: 'Come over to the source cases. Pilar has set out another made-up letter and more pages of the ship’s ledger. We will read them together.',
           steps: [
             {
               do: 'Read the letter’s claim',
@@ -506,7 +506,7 @@ export const LESSONS = [
             'It was aimed at ordinary citizens during a war. Say so.',
             'Finish by saying what it is good evidence of: how the government tried to persuade people.',
           ],
-          solution: 'The purpose of this poster was to persuade citizens to lend money to the government during the war. Its audience was the American public, who saw it on walls and in shops. It treats a small purchase as a way to fight. It does not prove how many people actually bought bonds. It is strong evidence of how the government tried to turn war spending into a personal duty.',
+          solution: 'The purpose of this poster was to persuade citizens to lend money to the government during the war. Its audience was the American public, who saw it on walls and in shops. It treats buying a bond as a way to fight. It does not prove how many people actually bought bonds. It is strong evidence of how the government tried to turn war spending into a personal duty.',
           review: 'A good answer names who made it and why, who it was meant for, and what it can and cannot show. It treats the poster’s bias as evidence of the persuasion, not as a reason to dismiss it.',
           after: 'You read the poster for what it wanted, not just what it said. That is the habit.',
         },
@@ -575,6 +575,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The newest Chicago edition (2024) lets you leave out the place: (Prairie Press, 2010). Many teachers still want it, so we keep it here.' },
       { say: 'Later notes are shorter: last name, short title, page. Chicago prefers that to “ibid.,” though some instructors still accept it.' },
       {
         say: 'An article’s note is built the same way. The article title goes in quotation marks, the journal is italic, and the volume, issue and year follow.',
@@ -594,7 +595,7 @@ export const LESSONS = [
           ask: 'You cite the same book a second time, on a later page. Which note fits Chicago style?',
           replies: [
             'Marlowe, Harvest Towns, 47.',
-            'Ada Marlowe, Harvest Towns (Chicago: Prairie Press, 2010), 47. in full, always',
+            'The full first note again, with page 47, every time',
             'A footnote is not needed the second time',
           ],
           right: 0,
@@ -610,13 +611,13 @@ export const LESSONS = [
             'Copying words without quotation marks',
             'Close paraphrase: same shape, a few words swapped',
             'Using another’s idea or evidence without a note',
-            'Making up a source you never read',
+            'Related: citing a source that does not exist (fabrication)',
           ],
         },
       },
       { say: 'To use exact words, use quotation marks and a note. To paraphrase, change the structure and the words, and still add a note: the idea is theirs.' },
       { say: 'Common knowledge needs no note, like “World War II ended in 1945.” If a fact is in many general sources, you may skip it. If you hesitate, cite.' },
-      { say: 'One current warning. If a tool suggests a source, find it and read it. Citing something you never opened, or that does not exist, is fabrication.' },
+      { say: 'One warning: if a tool suggests a source, find it and read it. Never cite what you have not read. Citing a source that does not exist is fabrication.' },
       {
         lab: {
           title: 'Which sentences need a note?',
@@ -673,10 +674,11 @@ export const LESSONS = [
         code: {
           title: 'Write a footnote',
           kind: 'write',
-          prompt: 'Write note number 1 for the invented book Harvest Towns by Ada Marlowe, published in Chicago by Prairie Press in 2010. You are citing page 45. Italics are not needed.',
+          prompt: 'Write note number 1 for the invented book Harvest Towns by Ada Marlowe, published in Chicago by Prairie Press in 2010. You are citing page 45. Include the place of publication. Italics are not needed.',
           starter: 'Marlowe, Ada. Harvest Towns. 2010.',
           tests: [
             { name: 'Starts with note number 1', uses: '^\\s*1\\.\\s*Ada Marlowe,' },
+            { name: 'Gives the title after the author', uses: 'Marlowe,\\s*Harvest Towns\\s*\\(' },
             { name: 'Gives place, publisher and year in parentheses', uses: '\\(Chicago: Prairie Press, 2010\\)' },
             { name: 'Ends with the page number', uses: ',\\s*45\\.?\\s*$' },
             { name: 'Author name not reversed', lacks: 'Marlowe, Ada' },
@@ -702,7 +704,7 @@ export const LESSONS = [
     recap: [
       'Chicago footnotes: full note first, short notes after, and a bibliography at the end.',
       'Quote with quotation marks and a note; paraphrase in your own structure and still cite.',
-      'Plagiarism includes close paraphrase, uncited ideas and made-up sources.',
+      'Plagiarism includes copying, close paraphrase and uncited ideas; citing a made-up source is fabrication.',
       'Common knowledge needs no note; if you hesitate, cite.',
     ],
     words: [

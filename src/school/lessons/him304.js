@@ -179,7 +179,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read a real explanation of benefits line by line',
-      how: 'Find an explanation of benefits (EOB) from your own insurance or a family member’s, with permission, or a sample online. Circle four numbers: the amount billed, the allowed amount, what the plan paid and what the patient owes. Check that the plan’s payment, the patient’s share and the write-off add up to the amount billed. If they do not, find the line that explains the gap.',
+      how: 'Find an explanation of benefits (EOB) from your own insurance or a family member’s, with permission, or a sample online. Circle four numbers: the amount billed, the allowed amount, what the plan paid and what the patient owes. The write-off is the amount billed minus the allowed amount. Check that the plan’s payment, the patient’s share and the write-off add up to the amount billed. If they do not, find the line that explains the gap.',
       link: 'https://www.healthcare.gov/glossary/',
     },
   },
@@ -208,7 +208,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Every claim answers five questions: who, who pays, what, why and how much.',
+        say: 'Every claim answers the same questions: who was treated, who pays, who gave the care, what was done, why, how much, when and where.',
         board: {
           title: 'The parts of a claim',
           lines: [
@@ -216,11 +216,11 @@ export const LESSONS = [
             'Provider and facility NPI: who gave the care',
             'Procedure codes (CPT) and charges: what, how much',
             'Diagnosis codes (ICD-10-CM): why it was needed',
-            'Dates and place of service',
+            'Dates and place of service: when and where',
           ],
         },
       },
-      { say: 'The NPI is the National Provider Identifier, ten digits. Every provider and facility has one, and claims use it instead of a name.' },
+      { say: 'The NPI is the National Provider Identifier, ten digits. Every provider and facility that bills has one, and claims use it instead of a name.' },
       { say: 'Notice the pair: procedure and diagnosis. The diagnosis is the reason the service was needed. A payer reads the two together for medical necessity.' },
       {
         check: {
@@ -267,7 +267,7 @@ export const LESSONS = [
       { say: 'Hospitals are paid differently for a stay. Medicare’s inpatient system, since 1983, pays one amount per discharge, set by a DRG.' },
       { say: 'A program called a grouper reads the principal diagnosis, secondary diagnoses, procedures and discharge status from the codes. It returns one MS-DRG.' },
       {
-        say: 'Each MS-DRG has a relative weight, one for an average case. Heavier cases weigh more. Payment is roughly the weight times the hospital’s base rate.',
+        say: 'Each MS-DRG has a relative weight: 1.0 is an average case. Heavier cases weigh more. Payment is roughly the weight times the hospital’s base rate.',
         board: {
           title: 'DRG payment',
           lines: [
@@ -409,7 +409,7 @@ export const LESSONS = [
             'Rejection: bounced at the door (format, missing field)',
             'Fix it and send it again. No appeal.',
             'Soft denial: processed, but fixable (missing info)',
-            'Hard denial: final (filing deadline missed, not covered)',
+            'Hard denial: usually final (late filing, not covered)',
           ],
         },
       },
@@ -436,7 +436,7 @@ export const LESSONS = [
           why: 'PR means patient responsibility, and reason 2 is coinsurance. Group CO would mean a provider write-off, so PR-2 is a bill for the patient.',
         },
       },
-      { say: 'Denials have causes, and most start at the front: registration, eligibility and authorization. Coding and documentation come next, then late filing.' },
+      { say: 'The most common denials start at the front: registration, eligibility and authorization. Coding and documentation come next, then late filing.' },
       { say: 'Good teams track the denial rate, denials divided by claims sent, and work the causes. Appeals fix one claim. Fixing the cause fixes the next hundred.' },
       {
         say: 'A worked example. Then you decide whether an appeal is worth it.',
@@ -518,8 +518,8 @@ export const LESSONS = [
         },
       },
       { say: 'Not all checking comes before payment. Payers and the government audit claims afterwards. Recovery audit contractors are paid from what they recover.' },
-      { say: 'An audit can find an overpayment, and the payer then asks for the money back. A hospital may appeal that too. If it finds one itself, it must act.' },
-      { say: 'A provider that identifies a Medicare overpayment must generally report and return it within 60 days of identifying it. Check the current rule.' },
+      { say: 'If an audit finds an overpayment, the payer takes it back, often out of later payments: recoupment. A hospital may appeal that too.' },
+      { say: 'A hospital that finds a Medicare overpayment itself must generally report and return it within 60 days of identifying it. Check the current rule.' },
       {
         check: {
           ask: 'A clearinghouse bounces a claim back because the patient’s ZIP code is missing. What is the right step?',
@@ -547,7 +547,7 @@ export const LESSONS = [
       { say: 'Next time, the other side of the coin: getting claims right the first time.' },
     ],
     recap: [
-      'A rejection bounces before the payer decides: fix and resend. A denial was processed: correct it or appeal. Hard denials are final.',
+      'A rejection bounces before the payer decides: fix and resend. A denial was processed: correct it or appeal. Hard denials are usually final.',
       'A remittance gives a group code (CO provider, PR patient) and a reason code, such as 1, 2, 3, 45, 50, 29 or 197.',
       'Denial rate is denied claims divided by claims sent. An appeal is worth it when chance of winning times amount beats its cost.',
       'Appeals have strict deadlines. An overpayment the hospital finds must generally be reported and returned within 60 days.',

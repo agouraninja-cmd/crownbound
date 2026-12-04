@@ -49,7 +49,7 @@ export const LESSONS = [
       { say: 'Notice the last line. A whispered hallway comment is PHI. So is a file, a fax and a screen. The medium never matters.' },
       { say: 'What makes information identifying? A name, of course. But also a medical record number, a phone number or a full birth date.' },
       {
-        say: 'HIPAA lists eighteen kinds of identifiers. Remove them all and the data is “de-identified”, free of the rule. Here are the main ones.',
+        say: 'HIPAA lists eighteen kinds of identifiers. Remove all 18, with nothing left that points to a person, and the data is “de-identified.”',
         board: {
           title: 'Identifiers (a sample of the 18)',
           lines: [
@@ -73,7 +73,7 @@ export const LESSONS = [
       { say: 'It binds business associates too: a billing firm, a shredder or a cloud host that handles PHI for them, under a written agreement.' },
       { say: 'Your employer is not a covered entity just because it holds your sick note. And a school nurse’s files are usually education records instead.' },
       {
-        say: 'Now the core: when may PHI be used or disclosed? Three purposes need no signature from the patient. The rest need it.',
+        say: 'Now the core: when may PHI be used or disclosed? Three purposes need no signature, and the law allows a few more. The rest need the patient’s.',
         board: {
           title: 'Uses and disclosures',
           lines: [
@@ -126,19 +126,19 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why is a spoken sentence PHI, and when is a count not?',
-          after: 'Names, numbers and the details that point to a person are what the rule protects. Counts and statistics are free to share.',
+          after: 'Names, numbers and the details that point to a person are what the rule protects. Counts that point to no one are free to share.',
         },
       },
       {
         solve: {
           title: 'Count the identifiers',
-          prompt: 'A note says: “Age 45, admitted March 3, from the state of Ohio, cell phone on file, diagnosis asthma, born in 1980.” How many of these six details are identifiers under the list on the board?',
+          prompt: 'A note says: “Age 45, admitted March 3, from the state of Ohio, cell phone 614-555-0142, diagnosis asthma, born in 1980.” How many of these six details are identifiers under the list on the board?',
           answer: 2,
           hints: [
             'Check each against the board: dates other than the year, phone numbers, addresses smaller than a state.',
             'The admission date is a date more specific than a year, and a phone number is on the list. What about age 45, Ohio, asthma and 1980?',
           ],
-          solution: 'The admission date (March 3) and the cell phone number are identifiers. Age 45, the state alone, the diagnosis and the year of birth are allowed. That is 2.',
+          solution: 'The admission date (March 3) and the cell phone number (614-555-0142) are identifiers. Age 45, the state alone, the diagnosis and the year of birth are allowed. That is 2.',
           after: 'Two. A single date is enough to make a record identifiable, and that surprises many people.',
         },
       },
@@ -162,7 +162,7 @@ export const LESSONS = [
     recap: [
       'PHI is individually identifiable health information, held by a covered entity or associate, in any form.',
       'The 18 identifiers include names, record numbers, phone numbers and any date more specific than a year.',
-      'Covered entities are plans, clearinghouses and providers; business associates need a written agreement.',
+      'Covered entities are plans, clearinghouses and providers that bill electronically; business associates need a written agreement.',
       'Treatment, payment and operations need no signature. Other uses need authorization. Share the minimum necessary.',
     ],
     words: [
@@ -171,7 +171,7 @@ export const LESSONS = [
       { term: 'business associate', means: 'an outside company that handles PHI for a covered entity, under a written agreement' },
       { term: 'TPO', means: 'treatment, payment and health care operations: uses allowed without a signature' },
       { term: 'minimum necessary', means: 'sharing only the part of the information a task actually needs' },
-      { term: 'de-identified', means: 'with all 18 identifiers removed, so it is no longer PHI' },
+      { term: 'de-identified', means: 'with the 18 identifiers removed and nothing left that points to a person, so it is no longer PHI' },
       { term: 'authorization', means: 'the patient’s signed permission for a use the rule does not already allow' },
     ],
     homework: {
@@ -218,7 +218,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Thirty days is the long-standing limit. A shorter federal limit has been issued, so check the HHS site for its date. State law may be shorter too.' },
+      { say: 'Thirty days is the long-standing limit. HHS has proposed a shorter one, so check its site for the rule in force. State law may be shorter too.' },
       { say: 'What does the patient not get? Psychotherapy notes, and information gathered for a lawsuit, are kept out of the right of access.' },
       { say: 'Access may also be denied if a licensed professional judges it likely to endanger someone’s life or safety. Such a denial can be reviewed.' },
       {
@@ -421,6 +421,7 @@ export const LESSONS = [
       },
       { say: 'Here is a word people misread. Some standards are “required” and some are “addressable.” Addressable does not mean optional.' },
       { say: 'An addressable standard must be assessed. If reasonable, do it. If not, document why and use an equal measure. Encryption is the usual case.' },
+      { say: 'In 2025, HHS proposed making nearly every standard required, encryption included. Check whether that change is now final.' },
       {
         lab: {
           title: 'Spot the weaknesses at a workstation',
@@ -471,7 +472,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Encrypted data that was lost is not a breach, if the key was not lost with it. That is why many hospitals encrypt every laptop and phone.' },
+      { say: 'Lost data that was properly encrypted needs no notice, if the key was not lost with it. That is why many hospitals encrypt every laptop and phone.' },
       {
         solve: {
           title: 'The breach deadline',
@@ -520,7 +521,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Audit your own device and desk for three safeguards',
-      how: 'Pick the computer you use most. Check three things and write the result: does it lock itself after a few minutes, is the disk encrypted (BitLocker on Windows, FileVault on a Mac), and does each account have its own password. Write one thing you would change. Then read two entries in the HHS breach portal to see what real breaches look like.',
+      how: 'Pick the computer you use most. Check three things and write the result: does it lock itself after a few minutes, is the disk encrypted (BitLocker or Device encryption on Windows, FileVault on a Mac), and does each account have its own password. Write one thing you would change. Then read two entries in the HHS breach portal to see what real breaches look like.',
       link: 'https://ocrportal.hhs.gov/ocr/breach/',
     },
   },
@@ -605,18 +606,18 @@ export const LESSONS = [
             'Treatment, payment, operations (TPO)',
             'Public health: reportable diseases, as the law requires',
             'Court order: only what the order says',
-            'Subpoena: only with the patient’s notice or a court assurance',
+            'Subpoena: only with assurance of notice or a protective order',
             'Family involved in care: if the patient does not object',
           ],
         },
       },
+      { say: 'A subpoena, even one a clerk signs, is not a court order. We then need his authorization, or assurance he was told or a protective order sought.' },
       { say: 'Last, write it down. Gus logs the date, who got the record, what was sent and why. That log is how we answer a patient’s request for an accounting.' },
-      { say: 'A subpoena is not a court order. One signed by a lawyer or clerk is not enough. We need a judge’s order, the patient’s notice or a protective order.' },
       {
         lab: {
-          title: 'Four requests at the window',
+          title: 'Three requests at the window',
           at: 1,
-          intro: 'Come to the file shelves. Gus has four requests on the counter. Decide each, as he does, before he stamps it.',
+          intro: 'Come to the file shelves. Gus has three requests on the counter. Decide each, as he does, before he stamps it.',
           steps: [
             {
               do: 'Request one',
@@ -739,7 +740,7 @@ export const EXAM = [
     ask: 'A patient requests a copy of his chart. Under the long-standing HIPAA rule, what is the time limit to respond?',
     replies: ['30 days, with one 30-day extension', '5 business days', '60 days, with one 60-day extension', 'There is no time limit'],
     right: 0,
-    why: 'The long-standing rule is 30 days, with one 30-day extension and written notice. A shorter federal limit has been issued, and state law may be shorter.',
+    why: 'The long-standing rule is 30 days, with one 30-day extension and written notice. HHS has proposed a shorter federal limit, and state law may be shorter.',
   },
   {
     ask: 'We refuse a patient’s request to amend his record. What may he do?',
@@ -757,7 +758,7 @@ export const EXAM = [
     ask: 'The Security Rule calls a standard “addressable.” What does that mean?',
     replies: ['It may be skipped', 'It applies only to paper', 'It is for the security officer alone', 'Assess it: do it, or document why not and use an equal measure'],
     right: 3,
-    why: 'Addressable does not mean optional. It must be assessed, and either carried out or replaced by a documented equivalent.',
+    why: 'Addressable does not mean optional. It must be assessed, and either carried out or replaced by a documented equivalent. HHS has proposed making most of them required.',
   },
   {
     ask: 'A breach affecting 800 patients is found on June 1. What is the outer limit to notify the patients?',
@@ -769,6 +770,6 @@ export const EXAM = [
     ask: 'A subpoena arrives signed by a court clerk only, with no patient notice and no court order. What should the records clerk do?',
     replies: ['Send the whole chart', 'Send nothing and say nothing', 'Ask for authorization or satisfactory assurance, and refer it to the privacy officer', 'Phone the patient’s employer'],
     right: 2,
-    why: 'A bare subpoena is not a court order. The clerk needs the patient’s notice, a protective order or authorization, and the privacy officer decides.',
+    why: 'A bare subpoena is not a court order. The clerk needs the patient’s authorization, or assurance that he was told or a protective order sought. The privacy officer decides.',
   },
 ];

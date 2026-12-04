@@ -210,7 +210,7 @@ export const LESSONS = [
       },
       { say: 'Soil first, because everything else sits on it. Field B is on an 8 percent slope beside the creek. How much soil is it losing? We can estimate.' },
       {
-        say: 'The Revised Universal Soil Loss Equation, RUSLE, multiplies five factors. NRCS and extension offices use it every day.',
+        say: 'The Revised Universal Soil Loss Equation, RUSLE, multiplies five factors. NRCS conservationists use it, in its RUSLE2 software, to plan fields.',
         board: {
           title: 'Soil loss: A = R × K × LS × C × P',
           lines: [
@@ -218,12 +218,12 @@ export const LESSONS = [
             'R: rainfall energy.  K: how easily the soil erodes',
             'LS: slope length and steepness',
             'C: cover and tillage (lower is better)',
-            'P: support practices like contour strips',
+            'P: support practices like contour farming',
           ],
         },
       },
       {
-        say: 'Practice numbers for Field B: R 150, K 0.30, LS 1.6. With plow tillage after corn, C is 0.30. Then A = 150 × 0.30 × 1.6 × 0.30 = 21.6 tons.',
+        say: 'Practice numbers for Field B: R 150, K 0.30, LS 1.6. With conventional tillage (plowing), C is 0.30. Then A = 150 × 0.30 × 1.6 × 0.30 = 21.6 tons.',
         board: {
           title: 'Field B today (practice numbers)',
           lines: [
@@ -234,7 +234,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'T is the tolerable soil loss: the most a field can lose and still keep producing. Most soils: 3 to 5 tons an acre a year. Say Field B’s is 5.' },
+      { say: 'T is the tolerable soil loss: the most a field can lose a year and keep producing indefinitely. Most soils: 3 to 5 tons. Say Field B’s is 5.' },
       { say: 'No-till drops Field B to 7.2. Better, but still above T. We need another factor. Contour farming, a support practice, cuts P to about 0.5–0.6.' },
       {
         solve: {
@@ -249,7 +249,7 @@ export const LESSONS = [
             '72 × 0.10 = 7.2. Multiply by P = 0.5.',
           ],
           solution: '150 × 0.30 × 1.6 = 72. × C 0.10 = 7.2. × P 0.5 = 3.6 tons/acre/year, under a T of 5. (Real R, K, LS, C and P values come from NRCS tables and software.)',
-          after: 'Under T. And notice how: two moderate changes beat one big one.',
+          after: 'Under T. Neither practice got there alone; the two together did.',
         },
       },
       {
@@ -328,7 +328,7 @@ export const LESSONS = [
             'Usable per bale: 1,056 × 0.85 = 897.6 lb. Divide 108,000 by it.',
           ],
           solution: '30 × 30 × 120 = 108,000 lb dry matter. Per bale: 1,200 × 0.88 = 1,056; usable 1,056 × 0.85 = 897.6. 108,000 ÷ 897.6 = 120.3, so about 120 bales.',
-          after: 'That’s a number the Lindqvists can compare with what their hayfield makes.',
+          after: 'That’s a number the Lindqvists can price: hay they bale themselves, or hay they buy.',
         },
       },
       { say: 'Now the fit. Calving in April might clash with spring planting. Manure from the cows could feed Field A. Plans must work together.' },
@@ -358,8 +358,8 @@ export const LESSONS = [
     ],
     words: [
       { term: 'RUSLE', means: 'Revised Universal Soil Loss Equation: estimates soil lost per acre per year' },
-      { term: 'tolerable soil loss (T)', means: 'the most soil a field can lose a year and still keep its productivity' },
-      { term: 'contour strips', means: 'bands of crop and grass planted across the slope to slow runoff' },
+      { term: 'tolerable soil loss (T)', means: 'the most soil a field can lose a year and still keep its productivity indefinitely' },
+      { term: 'contour farming', means: 'tilling and planting across the slope, along its contour, so the rows slow runoff' },
       { term: 'rotation', means: 'growing different crops in a planned order on the same field' },
       { term: 'dry matter', means: 'what feed weighs once its water is taken out' },
       { term: 'stocking rate', means: 'how many animals a given pasture area supports' },
@@ -437,7 +437,7 @@ export const LESSONS = [
         },
       },
       { say: 'The partial budget shows cash. It doesn’t show the soil kept, the creek protected or the land’s long-term value. Say both.' },
-      { say: 'Before spending, check where help exists: conservation programs may cover part of a practice, and the extension office can tell you which.' },
+      { say: 'Before spending, check where help exists: conservation programs may pay part of a practice for a few years. The local NRCS office knows which.' },
       {
         check: {
           ask: 'The partial budget shows −$10.20 an acre. What should an honest adviser say?',
@@ -477,7 +477,7 @@ export const LESSONS = [
             'Subtract the $780 cost.',
           ],
           solution: 'Price: 4.40 × 0.85 = $3.74. Revenue: 195 × 3.74 = $729.30. Margin: $729.30 − $780 = −$50.70 an acre.',
-          after: 'A 15 percent drop moves a $78 profit to a $50 loss. That’s why you test before you commit.',
+          after: 'A 15 percent drop turns a $78 profit into a loss of about $51. That’s why you test before you commit.',
         },
       },
       {
@@ -660,7 +660,7 @@ export const LESSONS = [
             {
               do: 'Answer the lender',
               ask: 'The lender asks: “What if corn drops 15 percent?” Which answer is best?',
-              replies: ['“It won’t.”', '“I tested it: about −$51 an acre, so we keep a reserve and pilot first.”', '“Let me get back to you.”'],
+              replies: ['“It won’t.”', '“I tested it: corn would lose about $51 an acre, so we keep a reserve and pilot first.”', '“Let me get back to you.”'],
               right: 1,
               why: 'It shows you tested the risk, gives a number and states the safeguard. Don’t promise what you can’t control.',
             },
@@ -712,7 +712,7 @@ export const LESSONS = [
             'Then say what to do first, and what it costs: about $918 a year for all of Field B, after cost-share.',
             'End with the main risk (a low corn price) and the safeguard (a pilot and a reserve).',
           ],
-          solution: 'Bell Creek Farm’s biggest problem is soil loss on Field B, which erodes at an estimated 21.6 tons an acre a year under conventional tillage. We recommend starting there with no-till and a rye cover crop, adding contour farming to bring the loss near 3.6 tons. The change costs about $918 a year on all of Field B after cost-share, mostly for seed and a small yield drag. The main risk is a low corn price, so we would pilot it on 30 acres first and keep a cash reserve. If the pilot works, we would expand to all of Field B the next year.',
+          solution: 'Bell Creek Farm’s biggest problem is soil loss on Field B, which erodes at an estimated 21.6 tons an acre a year under conventional tillage. We recommend starting there with no-till and a rye cover crop, adding contour farming to bring the loss under 4 tons, within what the soil can tolerate. The change costs about $918 a year on all of Field B after cost-share, mostly for seed and a small yield drag. The main risk is a low corn price, so we would pilot it on 30 acres first and keep a cash reserve. If the pilot works, we would expand to all of Field B the next year.',
           review: 'The problem with a number, a clear first recommendation, the honest yearly cost, the main risk with a safeguard, and a short paragraph a busy panel could act on.',
           after: 'If you gave that paragraph to a farm family, they could decide. That’s the goal.',
         },

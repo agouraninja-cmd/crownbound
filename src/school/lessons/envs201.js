@@ -44,14 +44,14 @@ export const LESSONS = [
             'Nitrogen (N₂): 78%',
             'Oxygen (O₂): 21%',
             'Argon: 0.9%',
-            'Carbon dioxide (CO₂): about 0.04%, or about 420 ppm',
+            'Carbon dioxide (CO₂): about 0.04%, or just over 420 ppm',
             'Water vapor: 0–4%, varies; methane, ozone: trace',
           ],
         },
       },
       { say: 'The lowest layer, the troposphere, holds most of the air and all our weather, up to 8 to 16 km. Above it is the stratosphere, with the ozone layer.' },
       {
-        say: 'Now the energy budget. Sunlight delivers about 1,361 watts per square meter to a surface facing the Sun. But Earth is a sphere, mostly turned away.',
+        say: 'Now the energy budget. Sunlight brings about 1,361 watts per square meter to a surface facing the Sun. But half of Earth is always in night.',
         board: {
           title: 'Energy in',
           lines: [
@@ -161,7 +161,7 @@ export const LESSONS = [
         },
       },
       { say: 'Greenhouse gases do the work. Water vapor, CO₂, methane and nitrous oxide absorb outgoing infrared, then re-emit it every way, some back down.' },
-      { say: 'Nitrogen and oxygen are 99% of the air, but they barely touch infrared. The few gases that do absorb it set the surface temperature.' },
+      { say: 'Nitrogen and oxygen are 99% of the air, but they barely touch infrared. The few gases that do absorb it are what keep the surface warm.' },
       {
         check: {
           ask: 'Which statement about the atmosphere is right?',
@@ -174,7 +174,7 @@ export const LESSONS = [
           why: 'Greenhouse gases are a trace but absorb infrared leaving the surface. Nitrogen and oxygen let it pass. Reflecting sunlight is albedo, a different effect.',
         },
       },
-      { say: 'The natural greenhouse effect keeps us from freezing. The concern is that we strengthen it: CO₂ was about 280 ppm before industry, about 420 now.' },
+      { say: 'The natural greenhouse effect keeps us from freezing. The concern is that we strengthen it: CO₂ was about 280 ppm before industry. It is over 420 now.' },
       { say: 'Feedbacks amplify change. Air holds about 7% more water vapor per degree of warming, and vapor is a greenhouse gas. That is a positive feedback.' },
       {
         check: {
@@ -194,7 +194,7 @@ export const LESSONS = [
       { pause: PAUSE },
     ],
     recap: [
-      'Weather is today’s air, and climate is its long-run average. Air is mostly nitrogen and oxygen, with about 420 ppm of CO₂.',
+      'Weather is today’s air, and climate is its long-run average. Air is mostly nitrogen and oxygen, with over 420 ppm of CO₂.',
       'Earth absorbs (S ÷ 4)(1 − albedo) ≈ 238 W/m², and must radiate the same, which at E = σT⁴ means about 255 K.',
       'Greenhouse gases absorb outgoing infrared and warm the surface from −18 °C to about +15 °C.',
       'Feedbacks amplify warming. Melting ice (albedo) and water vapor are two positive ones.',
@@ -238,7 +238,7 @@ export const LESSONS = [
       },
       { say: 'Salmon spend years in the open ocean. If the water shifts a few degrees, the food web they depend on moves. The ocean is part of the climate.' },
       { say: 'Oceans cover about 71% of Earth. Water takes a lot of heat to warm up, so the ocean is a huge heat store. Over 90% of the extra heat is in it.' },
-      { say: 'Currents move that heat. Winds drive surface currents like the Gulf Stream. In the deep, cold, salty water sinks and creeps toward the equator.' },
+      { say: 'Currents move that heat. Winds drive surface currents like the Gulf Stream. Near the poles, cold salty water sinks and creeps deep toward the equator.' },
       {
         say: 'Sea level is rising for two reasons. Scientists track both, and they are the same order of size.',
         board: {
@@ -252,7 +252,7 @@ export const LESSONS = [
         },
       },
       { say: 'Not all ice is equal. Sea ice floats, already displacing its own weight in water. Ice on land is different: when it melts, new water reaches the sea.' },
-      { say: 'Greenland’s ice sheet holds enough water for about seven meters of sea level. Antarctica’s holds over fifty. Melting it all would take many centuries.' },
+      { say: 'Greenland’s ice holds enough water for about seven meters of sea level. Antarctica’s, over fifty. Melting them would take centuries to millennia.' },
       {
         lab: {
           title: 'Sea ice vs land ice, in a tank',
@@ -293,12 +293,12 @@ export const LESSONS = [
       {
         say: 'Now carbon. It moves among reservoirs: air, ocean, plants, soil, rock. Rock holds the most but moves slowly. In the fast cycle, the ocean holds most.',
         board: {
-          title: 'Fast carbon reservoirs (gigatons of carbon, approximate)',
+          title: 'Carbon reservoirs (gigatons of carbon, approximate)',
           lines: [
+            'Rocks: tens of millions (the slow cycle)',
             'Ocean (dissolved): about 38,000',
-            'Soils: about 1,500–2,400',
-            'Atmosphere: about 890 (now)',
-            'Plants: about 450–650',
+            'Soils: about 1,500–2,400     Plants: about 450–650',
+            'Atmosphere: about 900 (now)',
             'Fossil fuel reserves: roughly 1,000–2,000',
           ],
         },
@@ -318,11 +318,11 @@ export const LESSONS = [
       { say: 'Plants take CO₂ in through photosynthesis, and plants, animals and microbes release it by respiration. That fast cycle balances over a year or so.' },
       { say: 'A slow cycle: rock weathering pulls carbon from the air and volcanoes return it, over hundreds of thousands of years. It is the long-term thermostat.' },
       {
-        say: 'Burning coal, oil and gas moves carbon stored for millions of years into the air in decades. We now add about 10 gigatons of carbon a year.',
+        say: 'Burning fuel moves carbon stored for millions of years into the air in decades. With land clearing, we now add about 11 gigatons of carbon a year.',
         board: {
           title: 'Where the carbon we emit goes',
           lines: [
-            'Emissions: about 10 GtC a year (mostly fuel, some land)',
+            'Emissions: about 11 GtC a year (10 from fuel, 1 from land)',
             'About 45% stays in the air (the airborne fraction)',
             'The rest goes into the ocean and into land plants and soils',
             'Conversion: 1 ppm of CO₂ ≈ 2.13 GtC',
@@ -333,15 +333,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'How fast CO₂ rises',
-          prompt: 'Humans emit about 10 GtC a year, and 45% stays in the atmosphere. If 1 ppm of CO₂ equals 2.13 GtC, by how many ppm does atmospheric CO₂ rise in a year? Give one decimal place.',
-          answer: 2.1,
+          prompt: 'Humans emit about 11 GtC a year, and 45% stays in the atmosphere. If 1 ppm of CO₂ equals 2.13 GtC, by how many ppm does atmospheric CO₂ rise in a year? Give one decimal place.',
+          answer: 2.3,
           tolerance: 0.1,
           unit: 'ppm per year',
           hints: [
-            'First find the carbon that stays in the air: 10 × 0.45.',
-            '4.5 GtC stays. Divide by 2.13 GtC per ppm.',
+            'First find the carbon that stays in the air: 11 × 0.45.',
+            '4.95 GtC stays. Divide by 2.13 GtC per ppm.',
           ],
-          solution: '10 GtC × 0.45 = 4.5 GtC stays in the air. 4.5 ÷ 2.13 = 2.1 ppm per year. That is close to the 2 to 2.5 ppm a year that observatories actually record.',
+          solution: '11 GtC × 0.45 = 4.95 GtC stays in the air. 4.95 ÷ 2.13 = 2.3 ppm per year. That is close to the roughly 2.4 ppm a year that observatories measured over the past decade.',
           after: 'A calculation from emissions matches the measured rise. That agreement is one of the strongest facts in climate science.',
         },
       },
@@ -366,7 +366,7 @@ export const LESSONS = [
           why: 'pH is a log scale. A drop of 0.1 means the hydrogen ions are 10^0.1 = 1.26 times as many, a 26% rise. That is why a small pH change is a big chemical one.',
         },
       },
-      { say: 'Corals, oysters and some plankton build shells of calcium carbonate. In more acidic water that costs more energy, and thin shells dissolve.' },
+      { say: 'Corals, oysters and some plankton build shells and skeletons of calcium carbonate. Acidic water makes that cost more, and can dissolve thin shells.' },
       {
         explain: {
           ask: 'In your own words: the ocean absorbs CO₂ from the air. Why is that both helpful and a problem?',
@@ -379,7 +379,7 @@ export const LESSONS = [
     recap: [
       'Oceans store most of the extra heat. Sea level rises from thermal expansion and from melting ice on land, not from floating sea ice.',
       'Carbon moves among air, ocean, plants, soil and rock. Fossil fuels move ancient carbon into the air in decades.',
-      'Just under half of emitted CO₂ stays in the air. 10 GtC × 0.45 ÷ 2.13 GtC per ppm ≈ 2.1 ppm a year.',
+      'Just under half of emitted CO₂ stays in the air. 11 GtC × 0.45 ÷ 2.13 GtC per ppm ≈ 2.3 ppm a year.',
       'Dissolved CO₂ makes the ocean more acidic. A 0.1 pH drop means 26% more hydrogen ions.',
     ],
     words: [
@@ -408,7 +408,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Thermometers only go back about 170 years. To know what climate did before that, scientists read natural archives. Today we read two of the best.',
+        say: 'Global thermometer records begin about 1850. To know what climate did before that, scientists read natural archives. Today we read two of the best.',
         board: {
           title: 'ENVS 201 · Lesson 3: Evidence from the past',
           lines: [
@@ -422,13 +422,13 @@ export const LESSONS = [
       { say: 'A fish scale has rings, and so does a fish’s ear bone. I used them to age salmon. The same idea, read over centuries, is how climate scientists work.' },
       { say: 'A proxy is something shaped by climate that kept a record. We cannot measure past temperature directly, so we read the proxy and calibrate it.' },
       {
-        say: 'Start with ice. In Greenland and Antarctica, snow never melts. Each year’s snow buries the last, compresses, and traps bubbles of that year’s air.',
+        say: 'Start with ice. High on the ice sheets of Greenland and Antarctica, snow never melts. It piles up, is squeezed into ice and seals in bubbles of air.',
         board: {
           title: 'What an ice core holds',
           lines: [
             'Annual layers: counted like rings, back thousands of years',
             'Trapped air bubbles: ancient air, measured directly',
-            'Oxygen isotope ratio: tracks the temperature',
+            'Water isotopes (oxygen, hydrogen): track the temperature',
             'Dust and ash: volcanic eruptions, windy periods',
           ],
         },
@@ -442,7 +442,7 @@ export const LESSONS = [
             'Ice ages (glacial): CO₂ about 180 ppm',
             'Warm spells between ice ages: about 280–300 ppm',
             'Never above about 300 ppm in 800,000 years',
-            'Today: about 420 ppm',
+            'Today: over 420 ppm',
           ],
         },
       },
@@ -528,7 +528,7 @@ export const LESSONS = [
             '0.006 ppm a year. Now divide 2.4 by 0.006.',
           ],
           solution: 'Past rate: 60 ÷ 10,000 = 0.006 ppm per year. Today’s: 2.4 ppm per year. 2.4 ÷ 0.006 = 400 times faster. The real deglacial figure on the board gives 240.',
-          after: 'Ice cores blur about a century, so this compares averages. Even so, today’s rise is far faster than the natural changes in the ice record.',
+          after: 'Core air blurs over decades to centuries, so this compares averages. Even so, today’s rise is far faster than the natural changes in the ice record.',
         },
       },
       {
@@ -553,7 +553,7 @@ export const LESSONS = [
     ],
     recap: [
       'Proxies like ice cores and tree rings record past climate. They are calibrated against modern measurements and checked against each other.',
-      'Ice-core bubbles hold ancient air. For 800,000 years CO₂ stayed between about 180 and 300 ppm. It is about 420 ppm now.',
+      'Ice-core bubbles hold ancient air. For 800,000 years CO₂ stayed between about 180 and 300 ppm. It is over 420 ppm now.',
       'Orbital cycles pace the ice ages. CO₂ and the ice-albedo feedback amplify them.',
       'Wide tree rings mean good growth and thin rings mean stress. Matching patterns across trees, cross-dating, make the record dependable.',
     ],
@@ -596,7 +596,7 @@ export const LESSONS = [
       },
       { say: 'In my field we plan around models all the time. How many salmon can be taken this year? A model answers it, with a margin for error stated up front.' },
       { say: 'A model is a simplified, working copy of something real. It is not the truth. It is a tool for a particular question, judged by how well it answers.' },
-      { say: 'A climate model splits air, ocean, ice and land into boxes, often about 100 km wide. In each box it solves the physics of energy, motion and water.' },
+      { say: 'A climate model splits air, ocean, ice and land into boxes, often 100 km or so across. In each box it solves the physics of energy, motion and water.' },
       {
         say: 'Start simple. Add greenhouse gas and the planet takes in more than it sends out. That imbalance is a forcing, in watts per square meter.',
         board: {
@@ -614,7 +614,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Warming from today’s CO₂',
-          prompt: 'CO₂ was about 280 ppm before industry and is about 420 ppm now. With a climate sensitivity of 3 °C per doubling, find the eventual warming: ΔT = 3 × log₂(420 ÷ 280). Give it to one decimal.',
+          prompt: 'CO₂ was about 280 ppm before industry and is now over 420 ppm; use 420. With a climate sensitivity of 3 °C per doubling, find the eventual warming: ΔT = 3 × log₂(420 ÷ 280). Give it to one decimal.',
           answer: 1.8,
           tolerance: 0.1,
           unit: '°C',
@@ -623,7 +623,7 @@ export const LESSONS = [
             'log₂(1.5) = ln(1.5) ÷ ln(2) = 0.585. Multiply by 3.',
           ],
           solution: '420 ÷ 280 = 1.5. log₂(1.5) = 0.585 doublings. ΔT = 3 × 0.585 = 1.75, about 1.8 °C once the climate has fully adjusted.',
-          after: 'The world has warmed about 1.1 to 1.3 °C so far. The oceans are still catching up, and some sunlight-blocking air pollution holds back the rest.',
+          after: 'The world has warmed about 1.3 °C so far. The oceans are still catching up, and some sunlight-blocking air pollution holds back the rest.',
         },
       },
       { say: 'That gap matters. The climate does not respond at once. The ocean takes decades to warm, so today’s warming lags the CO₂ already added.' },
@@ -656,11 +656,11 @@ export const LESSONS = [
         lab: {
           title: 'Reading the scenario printouts',
           at: 0,
-          intro: 'Come to the demonstration table. Three printed curves lie side by side: warming from now to 2100 under low, middle and very high emissions.',
+          intro: 'At the demonstration table, three printed curves lie side by side: warming since 1850–1900 out to 2100 under low, middle and very high emissions.',
           steps: [
             {
-              do: 'Read the three curves near the year 2100',
-              see: 'The low line ends near 1.8 °C, the middle near 2.7 °C and the high near 4.4 °C, each with a shaded band around it.',
+              do: 'Read the three curves over 2081–2100',
+              see: 'Averaged over those years, the low line sits near 1.8 °C, the middle near 2.7 °C and the high near 4.4 °C, each with a shaded band around it.',
             },
             {
               do: 'Ask why the lines differ',
@@ -771,10 +771,10 @@ export const EXAM = [
     why: 'Land ice adds new water to the sea. Floating ice already displaces its own weight, so melting it changes the level very little.',
   },
   {
-    ask: 'Humans emit about 10 GtC a year and about 45% stays in the air. With 2.13 GtC per ppm, about how many ppm does CO₂ rise per year?',
-    replies: ['4.7 ppm', '10 ppm', '2.1 ppm', '0.2 ppm'],
+    ask: 'Humans emit about 11 GtC a year and about 45% stays in the air. With 2.13 GtC per ppm, about how many ppm does CO₂ rise per year?',
+    replies: ['5.2 ppm', '11 ppm', '2.3 ppm', '0.2 ppm'],
     right: 2,
-    why: '10 × 0.45 = 4.5 GtC stays in the air. 4.5 ÷ 2.13 = 2.1 ppm. If all of it stayed, the rise would be about 4.7 ppm.',
+    why: '11 × 0.45 = 4.95 GtC stays in the air. 4.95 ÷ 2.13 ≈ 2.3 ppm. If all of it stayed, the rise would be about 5.2 ppm.',
   },
   {
     ask: 'Ocean pH falls from 8.2 to 8.1. By what factor does the hydrogen ion concentration change?',
@@ -794,7 +794,7 @@ export const EXAM = [
     why: 'When many trees on similar sites show the same pattern, the cause is shared climate rather than something specific to one tree. Thin rings mean stress on a water-limited slope.',
   },
   {
-    ask: 'In ice-core records over 800,000 years, CO₂ never went above about 300 ppm. What does today’s level of about 420 ppm tell us?',
+    ask: 'In ice-core records over 800,000 years, CO₂ never went above about 300 ppm. What does today’s level of over 420 ppm tell us?',
     replies: [
       'It is within the natural range',
       'It is a measurement error',
@@ -811,7 +811,7 @@ export const EXAM = [
     why: '560 ÷ 280 = 2, which is one doubling, so ΔT = 3 × 1 = 3 °C. Each further doubling would add about another 3 °C.',
   },
   {
-    ask: 'Two projections for 2100 differ by about 2.6 °C: one shows about 1.8 °C of warming and the other about 4.4 °C. What mainly explains the gap?',
+    ask: 'Two projections for late this century differ by about 2.6 °C: one shows about 1.8 °C of warming and the other about 4.4 °C. What mainly explains the gap?',
     replies: [
       'Different assumptions about future emissions',
       'The models disagree on basic physics',

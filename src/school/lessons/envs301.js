@@ -224,7 +224,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Earth Day was April 22, 1970. That year Congress passed the Clean Air Act. The Environmental Protection Agency opened its doors in December.' },
+      { say: 'Earth Day was April 22, 1970. That year Congress passed the modern Clean Air Act. The Environmental Protection Agency opened its doors in December.' },
       { say: 'Remember the pattern: Congress writes a law, an agency like the EPA writes the detailed rules, and states often run the program day to day.' },
       {
         say: 'The Clean Air Act is built on health. EPA sets national air quality standards for six common pollutants. Each state must plan how to meet them.',
@@ -255,12 +255,13 @@ export const LESSONS = [
           lines: [
             'Point source: a pipe, a ditch, a discrete outlet',
             'NPDES permit: limits + monitoring + reporting',
-            'Nonpoint source: runoff from fields, streets, lawns',
+            'Nonpoint source: runoff from farm fields and open land',
             'Section 404: Army Corps permit to dredge or fill wetlands',
           ],
         },
       },
-      { say: 'The key words are point source. A pipe can be permitted and inspected. Runoff from ten thousand lawns has no pipe, and the law reaches it only weakly.' },
+      { say: 'The key words are point source. A pipe can be permitted and inspected. Runoff from ten thousand fields has no pipe, and the law reaches it weakly.' },
+      { say: 'One catch: a city’s storm sewers gather street runoff into pipes, so most cities need stormwater permits too. Farm runoff is exempt by law.' },
       {
         lab: {
           title: 'A pipe and the runoff',
@@ -316,7 +317,7 @@ export const LESSONS = [
             'Listed as endangered or threatened on the best science alone',
             'It is illegal to "take" a listed animal: harm, harass, kill',
             'Federal agencies must not jeopardize a listed species',
-            'Critical habitat can be set aside',
+            'Critical habitat is designated; it binds federal actions only',
           ],
         },
       },
@@ -457,14 +458,14 @@ export const LESSONS = [
       { say: 'The last rung is not the government’s. Under most major laws a citizen group can sue a violator after 60 days’ notice if the government has not acted.' },
       {
         check: {
-          ask: 'A factory has quietly dumped waste for years and reports nothing. The government has not acted. In many laws, what can a local group do?',
+          ask: 'A factory has dumped waste for years, still does, and reports nothing. The government has not acted. In many laws, what can a local group do?',
           replies: [
             'Give notice, wait the required period, and then sue to enforce the law',
             'Nothing; only the government may enforce',
             'Fine the factory directly',
           ],
           right: 0,
-          why: 'Citizen-suit provisions let a group enforce the law when the government does not, usually after giving 60 days’ notice. A group cannot fine anyone itself; a court orders the remedy.',
+          why: 'Citizen-suit provisions let a group enforce the law when the government does not, after 60 days’ notice, for a violation still going on. A group cannot fine anyone itself; a court orders the remedy.',
         },
       },
       { say: 'Not every rule is a big one. Agencies also issue guidance, which explains how they read a rule. Guidance is not binding the way a rule is.' },
@@ -490,7 +491,7 @@ export const LESSONS = [
           tests: [
             { name: 'Between 50 and 140 words', words: [50, 140] },
             { name: 'Four to eight sentences', sentences: [4, 8] },
-            { name: 'States a position (support, oppose or urge)', uses: '\\b(support|oppose|urge)', flags: 'i' },
+            { name: 'States a position (support, oppose or urge)', uses: '\\b(support\\w*|oppos(e|ed|es|ing|ition)|urg(e|ed|es|ing))\\b', flags: 'i' },
             { name: 'Gives a reason with because or since', uses: '\\b(because|since)\\b', flags: 'i' },
             { name: 'Includes a number', uses: '\\d' },
             { name: 'Makes a request (I ask, please or I request)', uses: '\\b(I ask|I urge|please|I request|I recommend)\\b', flags: 'i' },
@@ -558,7 +559,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Federal agencies do this for major rules, and many cities do it for big projects: a bridge, a dam, a standard on mercury from power plants.' },
+      { say: 'Federal agencies do this for major rules, such as a limit on mercury from power plants. Governments also do it for big projects: a bridge, a dam.' },
       {
         say: 'Costs are often easy to price: equipment, labor, lost output. Benefits take more work: health costs avoided, flood damage prevented, fish caught.',
         board: {
@@ -597,7 +598,7 @@ export const LESSONS = [
         solve: {
           title: 'Is the wetland worth it?',
           prompt: 'Restoring a wetland costs $100,000 now. It will avoid $150,000 in flood damage 10 years from now. Use a 4% discount rate: PV = FV ÷ (1.04)^10, with 1.04^10 = 1.4802. What is the present value of the benefit?',
-          answer: 101336,
+          answer: 101338,
           tolerance: 100,
           unit: 'dollars',
           hints: [
@@ -629,8 +630,8 @@ export const LESSONS = [
             'EPA’s idea: fair treatment and meaningful involvement',
             'of all people, whatever their race, origin or income',
             'Warren County, N.C., 1982: a PCB landfill protest',
-            'Title VI of the Civil Rights Act (1964): no discrimination',
-            'in programs that get federal money',
+            'Title VI, Civil Rights Act (1964): no discrimination by race,',
+            'color or national origin in federally funded programs',
           ],
         },
       },

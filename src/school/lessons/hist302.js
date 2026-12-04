@@ -35,13 +35,13 @@ export const LESSONS = [
       },
       { say: 'Students usually begin with a topic: the railroads, the Cold War, medieval cities. A topic tells you where to look. It does not tell you what to find.' },
       {
-        say: 'A research question is a puzzle your evidence can help solve. It usually starts with “how” or “why.” “What” and “did” get a list or a yes.',
+        say: 'A research question is a puzzle your evidence can solve. It usually asks “how” or “why.” A “what” or “did” question often gets only a list or a yes.',
         board: {
           title: 'From topic to question',
           lines: [
             'Topic: railroads',
             'Narrower: farmers and railroads in the Midwest, 1870s',
-            'Question: why did farmers who depended on railroads',
+            'Question: why did Midwest farmers who relied on railroads',
             'organize against railroad rates in the 1870s?',
           ],
         },
@@ -114,7 +114,7 @@ export const LESSONS = [
             },
             {
               do: 'Card two: “Did Napoleon lose at Waterloo?”',
-              see: 'It is a yes-or-no question with a settled answer. Nobody can argue it, so there is nothing to argue. It fails the “arguable” test.',
+              see: 'It is a yes-or-no question with a settled answer. Nobody disputes the answer, so there is nothing to argue. It fails the “arguable” test.',
             },
             {
               do: 'Card three: a question with no sources',
@@ -484,7 +484,7 @@ export const LESSONS = [
           intro: 'Come to the demonstration table. A student paragraph is cut into sentences on cards. Name the job of each. The sources are invented.',
           steps: [
             {
-              do: 'Card one: “Farmers felt cheated by shippers.”',
+              do: 'Card one: “Farmers felt cheated by the railroads.”',
               ask: 'What is this sentence doing?',
               replies: ['Evidence', 'Claim: it states the paragraph’s point', 'Analysis'],
               right: 1,
@@ -539,7 +539,7 @@ export const LESSONS = [
           starter: 'Farmers were upset about rates.',
           tests: [
             { name: 'Between 70 and 150 words', words: [70, 150] },
-            { name: 'Mentions the letter as evidence', uses: 'letter' },
+            { name: 'Mentions the letter as evidence', uses: '\\bletter\\b', flags: 'i' },
             { name: 'Explains with an analysis word', uses: '\\b(shows|suggests|indicates|reveals|demonstrates)\\b', flags: 'i' },
             { name: 'Names a limit or complication', uses: '\\b(however|although|but|yet|one letter|only one)\\b', flags: 'i' },
             { name: 'Argues from the source, not opinion', lacks: '\\bI think\\b', flags: 'i' },
@@ -586,7 +586,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'thesis', means: 'Your arguable answer to the research question' },
-      { term: 'topic sentence', means: 'The first sentence of a paragraph, stating its point' },
+      { term: 'topic sentence', means: 'The sentence that states a paragraph’s point, usually its first' },
       { term: 'evidence', means: 'A fact, quotation or detail drawn from a source' },
       { term: 'analysis', means: 'Your explanation of what the evidence shows' },
       { term: 'counterargument', means: 'An objection a reasonable reader might raise' },
@@ -659,9 +659,8 @@ export const LESSONS = [
           why: 'A confused reader is information. Find the exact spot, then fix the writing. Your goal is to be understood by readers who are not in your head.',
         },
       },
-      { say: 'Now the talk. Many research talks run ten minutes, then questions. You cannot say it all. Choose the question, answer, three points and an example.' },
       {
-        say: 'Slides should hold images, a map or a short quotation, not paragraphs. If the audience reads your slide, they stop listening to you.',
+        say: 'Now the talk. Many research talks run ten minutes, then questions. You cannot say it all. Choose the question, answer, three points and an example.',
         board: {
           title: 'A ten-minute talk',
           lines: [
@@ -672,6 +671,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Slides should hold images, a map or a short quotation, not paragraphs. If the audience reads your slide, they stop listening to you.' },
       {
         say: 'Then comes the defense. It is not a trial. People ask because they took you seriously. Expect questions on evidence, method and meaning.',
         board: {
@@ -679,7 +679,7 @@ export const LESSONS = [
           lines: [
             'Why this evidence and not other sources?',
             'What would change your mind?',
-            'How do you know it was not just luck or exception?',
+            'How do you know your case is typical?',
             'So what? Why does this matter?',
           ],
         },
@@ -708,7 +708,7 @@ export const LESSONS = [
               ask: '“What evidence would change your mind?” What is the strongest approach?',
               replies: [
                 'Nothing could',
-                'Name a record that would contradict your thesis, like falling rate tables',
+                'Name evidence against it, such as farmers organizing as hard where rates were low',
                 'Ask the committee what they think',
               ],
               right: 1,
@@ -730,7 +730,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Time the talk',
-          prompt: 'You plan to speak at about 140 words a minute (a common pace; yours may differ). Your talk is 8 minutes. How many words should the script hold?',
+          prompt: 'You plan to speak at about 140 words a minute (a common pace; yours may differ). Your talk has an 8-minute limit. How many words should the script hold?',
           answer: 1120,
           tolerance: 0,
           hints: [

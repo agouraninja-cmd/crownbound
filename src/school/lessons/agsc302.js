@@ -73,11 +73,11 @@ export const LESSONS = [
       },
       { say: 'The Congressional Budget Office, CBO, scores a bill’s cost over ten years. It depends on prices: when crop prices fall, commodity payments rise.' },
       {
-        say: 'Now the biggest surprise. Historically, about three-quarters of farm bill spending has been on the nutrition title, mostly SNAP.',
+        say: 'Now the biggest surprise. In recent farm bills, three-quarters or more of the spending has gone to the nutrition title, mostly SNAP.',
         board: {
           title: 'Where the money goes (rough picture)',
           lines: [
-            'Nutrition (mostly SNAP): about three-quarters, historically',
+            'Nutrition (mostly SNAP): three-quarters or more',
             'Crop insurance: a large share of the rest',
             'Commodities and conservation: smaller pieces',
             'Shares move with prices and rules; check the latest CBO score',
@@ -165,7 +165,7 @@ export const LESSONS = [
     ],
     recap: [
       'A farm bill is a multi-year federal package covering commodities, conservation, nutrition, credit, rural development, crop insurance and more.',
-      'Most of its spending is mandatory: formulas in the law, not a yearly vote. Nutrition, mostly SNAP, has historically been about three-quarters.',
+      'Most of its spending is mandatory: formulas in the law, not a yearly vote. Nutrition, mostly SNAP, has been three-quarters or more of it.',
       'Programs also change through other laws, and some USDA programs, like school meals, are not in the farm bill at all.',
     ],
     words: [
@@ -277,15 +277,14 @@ export const LESSONS = [
         board: {
           title: 'PLC and ARC',
           lines: [
-            'PLC: pays if the national average price is below a',
-            '   reference price set in law',
-            'ARC-CO: pays if county revenue falls below a benchmark',
+            'PLC pays: national average price below a reference price',
+            'ARC-CO pays: county revenue below a set share of a benchmark',
             'Paid on base acres, not this year’s crop; limits apply',
             'The farmer elects one per crop; check the rates each year',
           ],
         },
       },
-      { say: 'ARC-CO uses county revenue: county yield times national price, against a benchmark from recent years. If revenue falls below it, ARC pays.' },
+      { say: 'ARC-CO uses county revenue: county yield times national price. It pays when that falls below a set share, 86 to 90 percent, of a recent benchmark.' },
       {
         say: 'PLC’s formula: reference price minus the market year average price, times the PLC yield, times 85 percent of base acres.',
         board: {
@@ -313,7 +312,7 @@ export const LESSONS = [
               ask: 'Does crop insurance pay?',
               replies: ['Yes — yield fell below the guarantee', 'No — insurance only covers price', 'No — hail is excluded'],
               right: 0,
-              why: 'Hail is a covered natural cause, and 90 is below 144. The shortfall is paid at the projected price.',
+              why: 'Hail is a covered natural cause, and 90 is below 144. The 54-bushel shortfall is paid, at about the spring price.',
             },
             {
               do: 'Check the PLC jar',
@@ -349,7 +348,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A farmer planted soybeans on a base acre history that was corn. Does PLC for corn still pay on those base acres?',
+          ask: 'A farm’s base acres are corn base, but this year the farmer planted soybeans on them. Can PLC for corn still pay on those base acres?',
           replies: ['No — he didn’t plant corn', 'Yes — payments follow base acres, not planting', 'Only if he plants corn next year'],
           right: 1,
           why: 'Base acres are an old record, decoupled from today’s planting. Payment depends on the election and the price, not on what grew.',
@@ -366,7 +365,7 @@ export const LESSONS = [
     ],
     recap: [
       'Crop insurance guarantees a share of the farm’s average yield or revenue. It pays when this year’s result on this farm falls short.',
-      'Revenue protection uses the higher of projected and harvest price; yield protection values lost bushels at the projected price.',
+      'Revenue protection sets its guarantee at the higher of projected and harvest price; yield protection values lost bushels at the projected price.',
       'PLC and ARC pay on base acres when national prices or county revenue fall short, whatever is planted.',
     ],
     words: [
@@ -472,7 +471,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'If a subsidy goes with the land, part of it gets bid into land prices and rents. The benefit leaks to landowners, not just farmers.' },
+      { say: 'If a subsidy goes with the land, part of it is capitalized: bid into land prices and rents. The benefit leaks to landowners, not just farmers.' },
       { say: 'Trade rules limit this. In the World Trade Organization, countries agreed to cap trade-distorting support, which can flood world markets with surplus.' },
       { say: 'Every program has winners and losers. Sugar is an example: U.S. policy keeps its price above the world price. Growers gain, buyers pay more.' },
       {
@@ -568,7 +567,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with SNAP. States run it under federal rules, and the federal government pays most benefits. Households get a monthly food benefit on a card.' },
+      { say: 'Start with SNAP. States run it; the federal government has paid all benefits, though a 2025 law will make some states share. Benefits come on a card.' },
       {
         say: 'The benefit has a simple idea: a household is expected to spend about 30 percent of its net income on food. SNAP covers the rest, up to a maximum.',
         board: {
@@ -598,12 +597,12 @@ export const LESSONS = [
             'CRP: yearly rent to keep fragile land in cover, 10–15 years',
             'EQIP: shares the cost of a practice (buffer, waterway…)',
             'CSP: pays for good stewardship across the whole farm',
-            'Easements: a permanent deal to protect land or wetland',
+            'Easements: a long-term or permanent deal to protect land',
           ],
         },
       },
       { say: 'EQIP, run by NRCS, pays part of what a practice costs. It is often up to 75 percent, and more for some beginning farmers.' },
-      { say: 'Conservation compliance links them. A farmer who plows highly erodible land without a plan, or drains a wetland, can lose some payments.' },
+      { say: 'Conservation compliance ties it together: farm highly erodible land without a plan, or drain a wetland, and you can lose most USDA farm benefits.' },
       {
         lab: {
           title: 'Matching programs on the farm map',
@@ -671,7 +670,7 @@ export const LESSONS = [
             'Farms need roads, water, broadband, schools, clinics',
             'USDA Rural Development: loans and grants for them',
             'Farm Service Agency: farm loans, including beginners',
-            'Extension: research and advice (Title VII helps pay)',
+            'Extension: research and advice (authorized in Title VII)',
           ],
         },
       },
@@ -752,7 +751,7 @@ export const EXAM = [
     why: 'Guarantee: 150 × 0.70 = 105 bu. Shortfall: 105 − 90 = 15 bu. At the projected price: 15 × $5 = $75.',
   },
   {
-    ask: 'Revenue protection pays in a year when the harvest price is HIGHER than the projected price. The guarantee is based on…',
+    ask: 'In a year when the harvest price is HIGHER than the projected price, the revenue protection guarantee is based on…',
     replies: [
       'The projected price',
       'The average of the two',

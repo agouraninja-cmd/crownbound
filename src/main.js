@@ -2513,7 +2513,9 @@ function walkToStation() {
   } catch {
     points = null;
   }
-  player.walkRoute(points?.length ? points : [{ x: st.x, z: st.z }], () => {}, { yields: true, facing: st.facing });
+  // (there, the eye comes round behind him to what is on the station: left where it was at his desk, it
+  // looked him in the face, his head over the whole lab)
+  player.walkRoute(points?.length ? points : [{ x: st.x, z: st.z }], () => orbitCam.glideTo((st.facing ?? player.facing) + Math.PI, 0.3, 0.7), { yields: true, facing: st.facing });
 }
 
 // a display he walks up to (an orrery, a model, a plaque): its words on a small card. In class the

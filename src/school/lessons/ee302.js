@@ -109,7 +109,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Connect a resistor load and view V and I',
-              see: 'The two traces peak together: pf = 1. Multiply them point by point and the power trace is always above zero. All of it does work.',
+              see: 'The two traces peak together: pf = 1. Multiply them point by point and the power trace never dips below zero. All of it does work.',
             },
             {
               do: 'Swap in a motor-like coil',
@@ -146,7 +146,7 @@ export const LESSONS = [
             'I = 1,200 ÷ (120 × 0.8) = 1,200 ÷ 96.',
           ],
           solution: 'P = V I cos φ. I = P ÷ (V × pf) = 1,200 ÷ (120 × 0.8) = 1,200 ÷ 96 = 12.5 A. At unity power factor the same watts would need only 10 A.',
-          after: 'That extra 2.5 A is the sloshing current. It heats the wiring and does no work.',
+          after: 'The reactive part of the current is 7.5 A, at right angles to the 10 A that works. Together they make 12.5 A, and all of it heats the wiring.',
         },
       },
       {
@@ -189,7 +189,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compare watts and volt-amps on three appliance labels',
-      how: 'Find three appliances with a label listing volts, amps and watts (a power tool, a fan, a laptop charger). Compute V × A for each and divide the listed watts by it. Which has the lowest ratio? Motors usually do. If you can, check with a plug-in watt meter.',
+      how: 'Find three appliances whose labels list volts, amps and watts (a fan, a power drill, a space heater). Compute V × A for each and divide the listed watts by it. Label figures are rough ratings, so the ratio only hints at the power factor. Which is lowest? Motors usually are; a heater should be near 1. A plug-in watt meter that shows PF gives the real figure.',
     },
   },
 
@@ -284,7 +284,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Tesla and Ferraris saw this in the 1880s. The field drags the rotor round with no brushes and no starting winding. Induction motors run the world.' },
+      { say: 'Tesla and Ferraris saw this in the 1880s. The field drags the rotor around with no brushes or starting winding. Induction motors are everywhere.' },
       {
         check: {
           ask: 'An electrician swaps two of the three supply wires on a three-phase motor by mistake. What happens?',
@@ -393,7 +393,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find the three phases on the power poles near you',
-      how: 'Walk around your neighborhood and look up at the poles (from the ground, staying well clear of the wires). Count the wires on top: three high wires are the three phases and one lower wire is the neutral. Photograph a pole with a transformer and note whether one, two or three transformers hang on it.',
+      how: 'Walk around your neighborhood and look up at the poles (from the ground, staying well clear of the wires). A three-phase line has three phase wires up high, often on a crossarm, with the neutral below them; a side street may carry only one phase. Lower still run the 120/240 V wires to the houses. Photograph a pole with a transformer and note whether one, two or three transformers hang on it.',
     },
   },
 
@@ -404,7 +404,7 @@ export const LESSONS = [
     minutes: 14,
     goals: [
       'Use the turns ratio to find voltages and currents in a transformer',
-      'Size a transformer in kVA from a load’s real power and pf',
+      'Size a transformer in kVA and read a simple one-line diagram',
       'Explain why long-distance power travels at high voltage',
     ],
     steps: [
@@ -434,8 +434,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Real transformers are very good. Big ones reach 98 to 99.5 percent. The losses are heat in the windings, and heat in the iron from the changing flux.' },
-      { say: 'The iron core is built from thin laminated sheets. That blocks the swirling eddy currents you met in EE 301 and cuts the core’s heat.' },
+      { say: 'Utility transformers are 98 to over 99.5 percent efficient. The losses are heat in the windings, and heat in the iron from the changing flux.' },
+      { say: 'The iron core is built from thin laminated sheets. That blocks the eddy currents the changing flux drives in the iron, and cuts the core’s heat.' },
       { say: 'It works only on AC. DC makes no changing flux. Then only the winding’s small resistance limits the current, and the primary overheats in seconds.' },
       {
         check: {
@@ -477,21 +477,35 @@ export const LESSONS = [
           lines: [
             'Generator:  15–25 kV',
             'Step-up to transmission:  115, 138, 230, 345, 500, 765 kV',
-            'Substation steps down to about 12.47 kV (7.2 kV to ground)',
+            'Substation steps down, often to 12.47 kV (7.2 kV to ground)',
             'Pole transformer: 240 / 120 V to your service',
           ],
         },
       },
-      { say: 'A line has resistance, reactance and capacitance. Voltage drops along it, more for lagging loads. Operators keep voltage within a few percent.' },
-      { say: 'At 60 Hz the wavelength is 5,000 km. So lines up to a few hundred km are modeled with lumped parts. Only longer ones need EE 301’s distributed model.' },
       {
-        check: {
-          ask: 'Delivering the same power, a line’s voltage is raised from 69 kV to 138 kV. What happens to its resistive loss?',
-          replies: ['It halves', 'It falls to a quarter', 'It doubles', 'It stays the same'],
-          right: 1,
-          why: 'Doubling the voltage halves the current. Loss goes as I², so it falls to one quarter. That square is what makes high voltage worth the expense of insulators and tall towers.',
+        say: 'Engineers draw all of this on a one-line diagram. One line stands for all three phases, and each part is a symbol labeled with its rating.',
+        board: {
+          title: 'Reading a one-line diagram',
+          lines: [
+            'One line = all three phase wires of a circuit',
+            'Circle with ~ (or G): a generator',
+            'Two overlapping circles: a transformer, with kVA and voltages',
+            'Small square: a circuit breaker',
+            'Heavy bar: a bus, where lines and feeders meet',
+          ],
         },
       },
+      { say: 'Read one the way the power flows: generator, step-up transformer, breaker, bus, lines out. To size a transformer, add up every load drawn below it.' },
+      {
+        check: {
+          ask: 'On a one-line diagram, a single line runs from a transformer to a breaker. What does it stand for?',
+          replies: ['One wire', 'All three phase wires of that circuit', 'Only the neutral', 'A control cable for the breaker'],
+          right: 1,
+          why: 'A one-line diagram draws a balanced three-phase circuit as one line, to keep a big system readable. The labels beside each symbol give ratings, like kVA and voltages.',
+        },
+      },
+      { say: 'A line has resistance, inductance and capacitance. Voltage drops along it, more for lagging loads. Operators keep voltage within a few percent.' },
+      { say: 'At 60 Hz the wavelength is 5,000 km. So lines up to a few hundred km are modeled with lumped parts. Longer ones need EE 301’s distributed model.' },
       {
         check: {
           ask: 'A step-down transformer drops 12,470 V to 240 V. Which winding uses the thicker wire?',
@@ -521,11 +535,11 @@ export const LESSONS = [
               why: 'The secondary delivers 12 V × 1 A = 12 W. Power in equals power out, so the primary current is 12 W ÷ 120 V = 0.1 A. Current goes the opposite way from voltage.',
             },
             {
-              do: 'Watch the secondary voltage as the load is added',
+              do: 'Compare the secondary voltage with and without the load',
               see: 'The voltage sags a little under load, because of the winding’s resistance. The transformer hums at twice the line frequency as the iron flexes with the flux.',
             },
             {
-              do: 'Feel the transformer’s case after a few minutes',
+              do: 'Touch the case (never the terminals) after a few minutes',
               see: 'It’s warm. That warmth is the loss: the copper’s I²R and the iron’s heating. Big utility transformers are oil-filled, with radiators to carry the same heat away.',
             },
           ],
@@ -575,9 +589,9 @@ export const LESSONS = [
     ],
     recap: [
       'An ideal transformer: V₁/V₂ = N₁/N₂ and I₁/I₂ = N₂/N₁, so power in equals power out. It works only on AC.',
-      'Real units are 98–99.5% efficient. They are rated in kVA, since heat depends on current and voltage, not pf.',
-      'Line loss is I²R. For the same power, raising the voltage ten times cuts the loss to a hundredth.',
-      'The grid steps up for transmission and down at substations and poles. Lines up to a few hundred km can be modeled with lumped parts.',
+      'Utility units are 98 to over 99.5% efficient. They are rated in kVA, since heat depends on current and voltage, not pf.',
+      'Line loss is I²R. For the same power, ten times the voltage cuts the loss to a hundredth. Lines up to a few hundred km can use lumped parts.',
+      'The grid steps up for transmission and down at substations and poles. A one-line diagram draws all three phases as a single line.',
     ],
     words: [
       { term: 'transformer', means: 'two coils on one core that change an AC voltage by their turns ratio' },
@@ -586,6 +600,7 @@ export const LESSONS = [
       { term: 'step-up / step-down', means: 'a transformer that raises, or lowers, the voltage' },
       { term: 'line loss', means: 'power turned to heat in the resistance of a line: I²R' },
       { term: 'substation', means: 'a site where transformers and breakers step voltage down and route power' },
+      { term: 'one-line diagram', means: 'a drawing of a power system with one line for all three phases and a symbol for each part' },
     ],
     homework: {
       deed: 'Read three power adapter labels and compare input with output',
@@ -616,9 +631,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Bulk electricity is hard to store. Batteries and pumped hydro are growing, but most power is used the instant it is made. Supply must match load.' },
+      { say: 'Bulk electricity is hard to store. Batteries and pumped hydro help, but most power is used the instant it is made. Supply must match load.' },
       {
-        say: 'The signal is frequency. Generators and motors spin together at 60 Hz. If load beats supply, they slow down. If supply beats load, they speed up.',
+        say: 'The signal is frequency. Big generators turn in step with the 60 Hz wave. If load beats supply, they slow down. If supply beats load, they speed up.',
         board: {
           title: 'Frequency tells the balance',
           lines: [
@@ -642,7 +657,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Solar, wind and batteries connect through inverters and bring little spinning inertia. Grids add fast batteries and special inverters to make up.' },
+      { say: 'Solar and wind connect through inverters and add little spinning inertia. Grids make up for it with fast batteries and grid-forming inverters.' },
       {
         check: {
           ask: 'A large power plant trips offline suddenly. What happens to the grid’s frequency right away?',
@@ -676,7 +691,7 @@ export const LESSONS = [
             'Decide: overcurrent, distance, differential relays',
             'Act: breaker opens in 2–3 cycles (33–50 ms at 60 Hz)',
             'Closest breaker opens first: zones of protection',
-            'Reclose after about a second if the fault was temporary',
+            'Reclose after about a second, in case the fault was temporary',
           ],
         },
       },
@@ -707,7 +722,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Run a current at twice the relay’s setting',
-              see: 'The relay’s disc creeps round slowly and takes many seconds to trip the breaker. A small overload may be a motor starting, so the relay gives it time.',
+              see: 'The relay’s disc creeps around slowly and takes many seconds to trip the breaker. A small overload may be a motor starting, so the relay gives it time.',
             },
             {
               do: 'Raise it to ten times the setting',
@@ -755,8 +770,8 @@ export const LESSONS = [
             'One cycle at 60 Hz lasts 1 ÷ 60 of a second.',
             '3 ÷ 60 = 0.05 s.',
           ],
-          solution: 'One cycle is 1 ÷ 60 s = 16.7 ms. Three cycles is 3 ÷ 60 = 0.05 s = 50 ms. In that time the fault current has gone through only three cycles of the wave.',
-          after: 'The relay’s decision takes about a cycle and the breaker’s opening the other two.',
+          solution: 'One cycle is 1 ÷ 60 s = 16.7 ms. Three cycles is 3 ÷ 60 = 0.05 s = 50 ms. That is quicker than a blink of an eye.',
+          after: 'Add the relay’s decision, often about a cycle, and the whole fault is cleared in roughly four cycles, under 70 ms.',
         },
       },
       {
@@ -781,7 +796,7 @@ export const LESSONS = [
       { term: 'fault', means: 'an unplanned low-impedance path, like a short circuit, with very large current' },
       { term: 'relay', means: 'a device that senses current or voltage and decides to open a breaker' },
       { term: 'circuit breaker', means: 'a switch that can safely interrupt very large currents' },
-      { term: 'recloser', means: 'a breaker that closes itself after a pause to clear temporary faults' },
+      { term: 'recloser', means: 'a breaker that closes itself again after a pause, to restore service after a temporary fault' },
     ],
     homework: {
       deed: 'Watch your region’s grid for a day and describe its demand',

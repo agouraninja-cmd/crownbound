@@ -114,7 +114,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two pieces, and both agree with the doer. The -ता piece (ता, ती, ते) and the था piece (था, थी, थे, थीं) change together.' },
-      { phrase: { text: 'मैं रोज़ क्रिकेट खेलता था', say: 'maiṅ roz krikeṭ kheltā thā · mai(n) roz kri-ket kel-taa thaa', means: 'I used to play cricket every day (a man)' } },
+      { phrase: { text: 'मैं रोज़ क्रिकेट खेलता था', say: 'maiṅ roz krikeṭ kheltā thā · mai(n) roz kri-ket khel-taa thaa', means: 'I used to play cricket every day (a man)' } },
       { speak: { text: 'हम गाँव में रहते थे', say: 'ham gāṅv meṅ rahte the · hum gaa(n)v meh(n) reh-teh theh', means: 'We used to live in a village' } },
       {
         check: {
@@ -181,8 +181,8 @@ export const LESSONS = [
           after: 'That is the sound of a childhood story. Pairs like पहले and अब, then and now, carry it.',
         },
       },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I used to play cricket every day.', accept: [...dv('मैं रोज़ क्रिकेट खेलता था', 'मैं रोज़ क्रिकेट खेलती थी', 'मैं हर दिन क्रिकेट खेलता था', 'मैं हर दिन क्रिकेट खेलती थी', 'मैं रोज़ाना क्रिकेट खेलता था', 'मैं रोज़ाना क्रिकेट खेलती थी', 'मैं हर रोज़ क्रिकेट खेलता था', 'मैं हर रोज़ क्रिकेट खेलती थी', 'मैं क्रिकेट रोज़ खेलता था', 'मैं क्रिकेट रोज़ खेलती थी'), ...rom(MAIN, `${ROZ}|har din|har roz|rozana`, 'cricket|kricket|criket', 'khelta|kheltaa|kheltee|khelti', `${THA}|${THI}`)], hint: 'main roz cricket … tha' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Yesterday I was at home.', accept: [...dv('मैं कल घर पर था', 'मैं कल घर पर थी', 'कल मैं घर पर था', 'कल मैं घर पर थी', 'मैं कल घर पे था', 'मैं कल घर पे थी', 'कल मैं घर पे था', 'कल मैं घर पे थी'), ...rom(MAIN, KAL, 'ghar', 'par|pe', `${THA}|${THI}`), ...rom(KAL, MAIN, 'ghar', 'par|pe', `${THA}|${THI}`)], hint: 'main kal ghar par …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I used to play cricket every day.', accept: [...dv('मैं रोज़ क्रिकेट खेलता था', 'मैं रोज़ क्रिकेट खेलती थी', 'मैं हर दिन क्रिकेट खेलता था', 'मैं हर दिन क्रिकेट खेलती थी', 'मैं रोज़ाना क्रिकेट खेलता था', 'मैं रोज़ाना क्रिकेट खेलती थी', 'मैं हर रोज़ क्रिकेट खेलता था', 'मैं हर रोज़ क्रिकेट खेलती थी', 'मैं क्रिकेट रोज़ खेलता था', 'मैं क्रिकेट रोज़ खेलती थी'), ...rom(MAIN, `${ROZ}|har din|har roz|rozana`, 'cricket|kricket|criket', 'khelta|kheltaa', THA), ...rom(MAIN, `${ROZ}|har din|har roz|rozana`, 'cricket|kricket|criket', 'kheltee|khelti', THI)], hint: 'main roz cricket … tha' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Yesterday I was at home.', accept: [...dv('मैं कल घर पर था', 'मैं कल घर पर थी', 'कल मैं घर पर था', 'कल मैं घर पर थी', 'मैं कल घर पे था', 'मैं कल घर पे थी', 'कल मैं घर पे था', 'कल मैं घर पे थी', 'मैं कल घर में था', 'मैं कल घर में थी', 'कल मैं घर में था', 'कल मैं घर में थी'), ...rom(MAIN, KAL, 'ghar', 'par|pe|mein|me', `${THA}|${THI}`), ...rom(KAL, MAIN, 'ghar', 'par|pe|mein|me', `${THA}|${THI}`)], hint: 'main kal ghar par …' } },
       { note: { prompt: 'In Hindi: where did you live as a child, and what three things did you use to do? Use था, थी or थे and अब for today.', example: 'बचपन में मैं गाँव में रहता था। मैं रोज़ खेलता था। अब मैं शहर में रहता हूँ।' } },
       { pause: PAUSE },
     ],
@@ -203,7 +203,7 @@ export const LESSONS = [
       { term: 'अक्सर (aksar)', means: 'often', say: 'uk-sur' },
       { term: 'हर (har)', means: 'every; each', say: 'hur' },
       { term: 'गाँव (gāṅv)', means: 'village', say: 'gaa(n)v' },
-      { term: 'खेलता था (kheltā thā)', means: 'used to play', say: 'kel-taa thaa' },
+      { term: 'खेलता था (kheltā thā)', means: 'used to play', say: 'khel-taa thaa' },
       { term: 'रहना (rahnā)', means: 'to live; to stay', say: 'reh-naa' },
       { term: 'साल (sāl)', means: 'year', say: 'saal' },
     ],
@@ -249,7 +249,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'मैं बाज़ार गया', say: 'maiṅ bāzār gayā · mai(n) baa-zaar ga-yaa', means: 'I went to the market (a man)' } },
-      { say: 'Notice there is no word for “to” before बाज़ार. The place goes right in front of the verb, as in मैं स्टेशन जा रहा हूँ.' },
+      { say: 'Notice there is no word for “to” with बाज़ार. The place goes right in front of the verb, as in मैं स्टेशन जा रहा हूँ.' },
       { say: 'A group of women says गईं. A mixed group, or a group with one man in it, says गए. And a polite आप to one man also says गए.' },
       { speak: { text: 'वह स्कूल गई', say: 'vah skūl gaī · vuh skool ga-ee', means: 'She went to school' } },
       {
@@ -275,7 +275,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Many verbs with no object follow this: root plus आ, ई, ए or ईं. After a vowel, as in सोना, a y slips in before आ and ए. Only जाना is irregular.',
+        say: 'Many verbs with no object follow this: root plus आ, ई, ए or ईं. After a vowel, as in सोना, a y slips in before आ and ए. Only जाना is irregular here.',
         board: {
           title: 'The same pattern',
           lines: [
@@ -383,7 +383,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Tell the story of your last trip out in Hindi, in six sentences',
-      how: 'Think of the last time you went somewhere: school, a shop, a friend’s. Write six sentences about it in Hindi: where you went (गया or गई), how (से), with whom (के साथ), when you arrived (पहुँचा or पहुँची) and when you came back (आया, आई or लौटा). Say them aloud, then record yourself on your phone once.',
+      how: 'Think of the last time you went somewhere: school, a shop, a friend’s. Write six sentences about it in Hindi: where you went (गया or गई), how (से), with whom (के साथ), when you arrived (पहुँचा or पहुँची) and when you came back (आया, आई, लौटा or लौटी). Say them aloud, then record yourself on your phone once.',
     },
   },
 
@@ -463,7 +463,7 @@ export const LESSONS = [
         board: {
           title: 'Four endings, four irregulars',
           lines: [
-            'देखना:  देखा · देखी · देखे · देखीं',
+            'देखना (regular):  देखा · देखी · देखे · देखीं',
             'पीना:   पिया · पी · पिए · पीं',
             'करना:   किया · की · किए · कीं',
             'लेना:   लिया · ली · लिए · लीं',
@@ -477,7 +477,6 @@ export const LESSONS = [
       { phrase: { text: 'उसने फ़िल्म देखी', say: 'usne film dekhī · us-neh film deh-khee', means: 'He (or she) saw a film' } },
       { phrase: { text: 'तुमने क्या किया?', say: 'tumne kyā kiyā? · tum-neh kyaa ki-yaa', means: 'What did you do?' } },
       { speak: { text: 'तुमने क्या किया?', say: 'tumne kyā kiyā? · tum-neh kyaa ki-yaa', means: 'What did you do?' } },
-      { phrase: { text: 'मैंने सीता को देखा', say: 'maiṅne sītā ko dekhā · mai(n)-neh see-taa ko deh-khaa', means: 'I saw Sita' } },
       { say: 'क्या, “what,” always takes the plain masculine singular verb: तुमने क्या किया? It acts like the default, and that is the key to the next point.' },
       {
         say: 'When there is no object, or the object has को, the verb cannot match it. It stays masculine singular. That is the default.',
@@ -491,6 +490,7 @@ export const LESSONS = [
           ],
         },
       },
+      { phrase: { text: 'मैंने सीता को देखा', say: 'maiṅne sītā ko dekhā · mai(n)-neh see-taa ko deh-khaa', means: 'I saw Sita' } },
       {
         check: {
           ask: 'Which sentence says “I saw Sita”? (Sita is a woman.)',
@@ -499,7 +499,8 @@ export const LESSONS = [
           why: 'With को the verb stops matching the object and stays देखा. And it needs ने, since seeing is a verb of doing.',
         },
       },
-      { say: 'ने does NOT appear in the present, habit or future, or with last lesson’s verbs: जाना, आना, बैठना, सोना. Compare मैं चाय पीता था with मैंने चाय पी.' },
+      { say: 'ने belongs to this past, and to its “have done” and “had done” forms: मैंने देखा है, I have seen; मैंने देखा था, I had seen.' },
+      { say: 'Never with the habit, “am doing” or the future, or with last lesson’s verbs: जाना, आना, बैठना, सोना. Compare मैं चाय पीता था with मैंने चाय पी.' },
       { say: 'A few verbs, such as लाना, “to bring,” take no ने: वह पानी लाई. The verb follows the doer, she. You will meet more as you read.' },
       { say: 'Let us practice with real food. Sarla Aunty is back on the swing, and she has put out a tray. Go and answer her questions.' },
       {
@@ -553,7 +554,7 @@ export const LESSONS = [
       'The simple past of verbs of doing (eat, drink, see, do, read) takes ने after the doer: मैंने, तुमने, उसने, हमने, आपने, उन्होंने.',
       'With ने, the verb matches the thing, not the doer: मैंने चाय पी, मैंने दूध पिया, मैंने दो रोटियाँ खाईं.',
       'With को, or with no object, the verb stays masculine singular: मैंने सीता को देखा, तुमने क्या किया?',
-      'ने never appears in the present, habit or future, and never with जाना or आना. करना, लेना, देना, पीना are irregular.',
+      'ने never comes with the habit (पीता था), “am doing” or the future, and never with जाना or आना. करना, लेना, देना, पीना are irregular.',
     ],
     words: [
       { term: 'ने (ne)', means: 'marks the doer, in the simple past of doing verbs', say: 'neh' },
@@ -716,7 +717,7 @@ export const LESSONS = [
         },
       },
       { listen: { text: 'पहले मैंने खाना खाया, फिर मैं सोया', ask: 'What did the speaker do first?', replies: ['He ate', 'He slept', 'He went out'], right: 0, why: 'पहले is “first,” and what comes with it is खाना खाया, “ate.” फिर brings the next thing: he slept.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): First I went to the market, then I came home.', accept: [...dv('पहले मैं बाज़ार गया, फिर घर आया', 'पहले मैं बाज़ार गया, फिर मैं घर आया', 'पहले मैं बाज़ार गई, फिर घर आई', 'पहले मैं बाज़ार गई, फिर मैं घर आई'), ...rom('pehle|pahle', MAIN, BAZAR, 'gaya|gayi|gai|gayee', 'phir|fir', 'ghar', 'aaya|aaya|aya|aayi|aai|aayee'), ...rom('pehle|pahle', MAIN, BAZAR, 'gaya|gayi|gai|gayee', 'phir|fir', MAIN, 'ghar', 'aaya|aya|aayi|aai|aayee')], hint: 'pehle main bazaar gaya, phir …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): First I went to the market, then I came home.', accept: [...dv('पहले मैं बाज़ार गया, फिर घर आया', 'पहले मैं बाज़ार गया, फिर मैं घर आया', 'पहले मैं बाज़ार गई, फिर घर आई', 'पहले मैं बाज़ार गई, फिर मैं घर आई'), ...rom('pehle|pahle', MAIN, BAZAR, 'gaya', 'phir|fir', `${MAIN}|`, 'ghar', 'aaya|aya'), ...rom('pehle|pahle', MAIN, BAZAR, 'gayi|gai|gayee', 'phir|fir', `${MAIN}|`, 'ghar', 'aayi|aai|aayee')], hint: 'pehle main bazaar gaya, phir …' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): I did not go because it was raining.', accept: [...dv('मैं नहीं गया क्योंकि बारिश हो रही थी', 'मैं नहीं गई क्योंकि बारिश हो रही थी', 'बारिश हो रही थी इसलिए मैं नहीं गया', 'बारिश हो रही थी इसलिए मैं नहीं गई'), ...rom(MAIN, 'nahin|nahi|nahee', 'gaya|gayi|gai', 'kyonki|kyunki|kyonkii', 'barish|baarish', 'ho', 'rahi', THI), ...rom('barish|baarish', 'ho', 'rahi', THI, 'isliye|isiliye|islie', MAIN, 'nahin|nahi|nahee', 'gaya|gayi|gai')], hint: 'main nahin gaya kyonki …' } },
       { note: { prompt: 'In Hindi, tell the story of yesterday in five sentences: पहले, फिर, उसके बाद, आख़िर में, and one reason with क्योंकि.', example: 'पहले मैं उठा। फिर मैंने चाय पी। उसके बाद मैं स्कूल गया। मैं देर से पहुँचा क्योंकि बारिश हो रही थी।' } },
       { pause: PAUSE },
@@ -764,7 +765,7 @@ export const EXAM = [
     why: 'Several males: खेलते थे, both pieces in the plural masculine. खेलते हैं is the present habit.',
   },
   {
-    ask: 'Which sentence says “Yesterday she did not come to school”?',
+    ask: 'Which sentence says “Yesterday she did not come to school”? (She is a little girl in your class.)',
     replies: ['कल वह स्कूल नहीं आई', 'कल वह स्कूल नहीं आया', 'कल वह स्कूल नहीं आए', 'कल वह स्कूल नहीं आईं'],
     right: 0,
     why: 'One woman, past of आना: आई, with नहीं before it. There is no था in this past. आया is for a man.',
