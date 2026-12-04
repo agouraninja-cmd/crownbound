@@ -156,8 +156,8 @@ export const LESSONS = [
       { phrase: { text: 'شُكْرًا', say: 'shukran · SHOOK-ran', means: 'Thank you' } },
       { phrase: { text: 'مَعَ السَّلَامَة', say: 'maʿa s-salāma · MA-a s-sa-LAA-ma', means: 'Goodbye (with peace)' } },
       { speak: { text: 'شُكْرًا', say: 'shukran · SHOOK-ran', means: 'Thank you' } },
-      { translate: { ask: 'Say “thank you” in Arabic (letters or romanization).', accept: ['شكرا', 'شُكْرًا', 'shukran', 'shokran', 'shukraan'], hint: 'shuk…' } },
-      { translate: { ask: 'Say “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مع السلامه', 'مَعَ السَّلَامَة', 'maʿa salama', 'ma3a as-salama', 'maa assalama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'it starts with ma…' } },
+      { translate: { ask: 'Write “thank you” in Arabic (letters or romanization).', accept: ['شكرا', 'شُكْرًا', 'shukran', 'shokran', 'shukraan'], hint: 'shuk…' } },
+      { translate: { ask: 'Write “goodbye” in Arabic: “with peace.”', accept: ['مع السلامة', 'مع السلامه', 'مَعَ السَّلَامَة', 'maʿa salama', 'ma3a as-salama', 'maa assalama', 'maa salama', 'ma salama', 'maa as-salama', 'ma3a salama', 'maa s-salama'], hint: 'it starts with ma…' } },
       {
         listen: {
           text: 'مَسَاءُ الخَيْر',

@@ -90,6 +90,7 @@
 #sc-bar .sc-bar-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 #sc-bar .sc-btn { font-size: 14px; padding: 4px 10px; }
 #sc-bar .sc-btn.on { background: linear-gradient(#3b918b, var(--sc-teal)); color: #f6efdc; }
+#sc-bar.testing .sc-btn:not([data-act='leave']) { display: none; } /* a final test: only Leave is his */
 
 /* ---------- the board card: what is on the slate board, readable at any size ---------- */
 

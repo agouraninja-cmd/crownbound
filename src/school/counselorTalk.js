@@ -348,8 +348,8 @@ async function visit(ctx, opening) {
     const paths = pathsOfCampus(here);
     const roles = paths.map((p) => roleOf(p));
     const items = [
-      { label: m ? fitLabel(`Change my major (now ${m.name})`, 'Change my major') : 'I’d like to choose a major', go: () => choose(ctx, true) },
-      { label: minor ? fitLabel(`My minor (${minor.name})`, 'My minor') : 'I’d like to add a minor', go: () => minorTalk(ctx) },
+      { label: m ? fitLabel(`Change my major — now ${m.name}`, 'Change my major') : 'I’d like to choose a major', go: () => choose(ctx, true) },
+      { label: minor ? fitLabel(`My minor: ${minor.name}`, 'My minor') : 'I’d like to add a minor', go: () => minorTalk(ctx) },
       { label: majorById(book?.phd?.field) ? 'My doctorate (PhD)' : 'Tell me about a doctorate (PhD)', go: () => phdTalk(ctx) },
       ...(paths.length ? [{ label: fitLabel(`How do I become ${andList(roles.slice(0, 2), 'or')}${roles.length > 2 ? '…' : ''}?`, `How do I become ${roles[0]}…?`, 'How do I become a …?'), go: () => pathTalk(ctx) }] : []),
       { label: 'Help me find an internship or a job', go: () => jobTalk(ctx) },
@@ -686,8 +686,13 @@ export function stepDeed(path, i) {
   const first = sentencesOf(s)[0];
   let text = first.length <= 110 ? first : null;
   if (!text) {
-    const clause = first.match(/^(.{20,108}?)[,;:—]/);
-    text = clause ? clause[1].trim() : first.slice(0, first.lastIndexOf(' ', 105)) + '…';
+    // its first clause — unless that is only a lead-in ("In the first two years", "For a technician job",
+    // nothing to do), then the longest that fits; with no clause, cut before a bracket or an "and"
+    const clause = first.match(/^(.{20,108}?)[,;:—]/)?.[1];
+    const longest = first.match(/^(.{20,108})[,;:—]/)?.[1];
+    const leadIn = clause && /^(In|For|On|At|When|If|Once|After|Before|During|As|By|With|To)\b/.test(clause);
+    const cut = Math.max(first.lastIndexOf(' (', 108), first.lastIndexOf(' and ', 108), first.lastIndexOf(' then ', 108));
+    text = ((leadIn ? longest : clause) ?? (cut > 20 ? first.slice(0, cut) : first.slice(0, first.lastIndexOf(' ', 105)) + '…')).trim();
   }
   return text.replace(/[.,;:]$/, '');
 }

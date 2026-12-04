@@ -624,6 +624,10 @@ async function finalTest(say, c) {
   card?.classList.add('hidden');
   showBar(`Final test`, `${c.code} · ${T.short}`);
   setProgress(0);
+  // during the test the bar keeps only Leave (Ask, Notebook, Board and Read aloud do nothing then: school.css), and
+  // the wall board is wiped to the test's name — the last lesson's homework is not left up over it
+  bar?.classList.add('testing');
+  live.classroom?.board?.write?.({ title: `${c.code} · Final test`, lines: ['No notes. No questions.', 'Take your time.'] }, { atOnce: true });
   // seated he stays, from the moment the test is put to him ("Ready?") — not only once it has begun: else a
   // movement key while he decides stands him up, and "Begin the test" has him take it on his feet
   SCHOOL.test = true;
@@ -647,6 +651,7 @@ async function finalTest(say, c) {
     );
   } finally {
     SCHOOL.test = false;
+    bar?.classList.remove('testing');
     card?.classList.toggle('hidden', !prefs.board);
   }
 }
