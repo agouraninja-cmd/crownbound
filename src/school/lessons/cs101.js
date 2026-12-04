@@ -2696,7 +2696,7 @@ export const CS101 = [
         '1. Make a messy list of 10 names or emails: yours, friends you already text, or invented ones. Include extra spaces, mixed capitals and at least two duplicates.',
         '2. In your cs101 folder make clean.js. Put the list in an array of strings.',
         '3. Write cleanEmail (or cleanName) and use map to clean the whole list.',
-        '4. Count the unique entries: use a lookup object like last lesson, with each cleaned entry as a key, then Object.keys(...).length.',
+        '4. Count the unique entries: use a lookup object like last lesson, with each cleaned entry as a key, then Object.entries(...).length.',
         '5. Print the cleaned list and the count. Check it by eye against your original.',
         '6. Run it with: node clean.js and keep it.',
       ),
@@ -2944,7 +2944,7 @@ export const CS101 = [
         '5. Write one sentence per bug in a comment: what went wrong and why the fix works.',
         '6. Run the fixed file. No error and no assertion message means you won. Keep the file.',
       ),
-      link: 'https://developer.chrome.com/docs/devtools/javascript',
+      link: 'https://developer.mozilla.org/en-US/docs/Web/API/console',
     },
   },
   // ───────────────────────────────────────────────────────────── Lesson 11
@@ -3052,7 +3052,7 @@ export const CS101 = [
           hints: [
             "parseOrders: const rows = text.trim().split(/\\r?\\n/).slice(1);  then loop, skip any row that is blank after trim.",
             "For each row: const [date, product, qty, price] = row.split(',');  and return { date, product, qty: Number(qty), price: Number(price) }.",
-            'revenueByProduct and totalRevenue: use qty * price per order, and finish with Math.round(x * 100) / 100.',
+            'revenueByProduct and totalRevenue: use qty * price per order, and finish with Math.round(x * 100) / 100. (Object.keys(totals) gives the list of keys, handy for rounding each total.)',
           ],
           solution: lines(
             'const csv = [',
@@ -3185,7 +3185,7 @@ export const CS101 = [
         '1. Make a small spreadsheet in Google Sheets or Excel with at least 8 rows and a header. Use something real and not private: your own study hours, workouts, or a club\'s supplies.',
         '2. Export it: File, Download, Comma-separated values (Sheets), or Save As CSV (Excel). Put it in your cs101 folder as data.csv.',
         '3. Open data.csv in VS Code and read it as plain text.',
-        '4. Write report.js that reads it with require("fs").readFileSync("data.csv", "utf8"), parses it, and totals one number by one column. (Lesson 16 explains reading files in more detail. Copy the line for now.)',
+        '4. Write report.js that reads it with require("fs").readFileSync("data.csv", "utf8"), parses it, and totals one number by one column. (Lesson 16 explains reading files in more detail. Copy the line for now. If Node says require is not defined, ask for help or see lesson 16.)',
         '5. Check your total against the spreadsheet\'s own SUM. If they differ, find out why.',
         '6. Write a 4-sentence summary email in the format from class: the answer first, the numbers, how you checked, a next step. Send it to a friend, or save it as email.txt.',
       ),
@@ -3450,8 +3450,9 @@ export const CS101 = [
         board: {
           title: 'Ticket #214',
           lines: [
-            'Order of exactly $100 was charged $95, not $90',
-            'A $50 order shows $47, with no cents',
+            'An order of exactly $100 was charged $95, not $90',
+            'An order of exactly $50 got no discount at all',
+            'A $59.99 order showed $57, with no cents',
             'Rule: $100+ gets 10% off, $50 to $99.99 gets 5%',
             'Under $50: no discount. Round to the cent.',
           ],
@@ -3504,7 +3505,7 @@ export const CS101 = [
       },
       { say: "Notice what we have not done: rewritten the function. A small, targeted change is easy to review and unlikely to break something else." },
       {
-        say: "There is a second bug, and a quick trace finds it too. Math.round with no multiplying rounds to a whole dollar. That is why $47.50 became $47.",
+        say: "A second bug: Math.round with no multiplying rounds to a whole dollar. That is why $59.99 came out as $57, not $56.99.",
         board: {
           title: 'The two fixes',
           lines: ['> becomes >= (the rule says "or more")', 'Round to cents: Math.round(x * 100) / 100'],
@@ -3748,6 +3749,7 @@ export const CS101 = [
           ],
         },
       },
+      { say: "Tools for checks: typeof x names a value's kind ('string', 'number'). Array.isArray(x) asks if it is a list; Number.isInteger(x), a whole number." },
       { say: "Rather than crash on a bad record, split the file into good orders and problems. The partner fixes theirs; your shop keeps running." },
       { say: "A problem message should name the record and say what is wrong plainly: order 2, missing id. The reader may not be a programmer." },
       {
@@ -3782,7 +3784,7 @@ export const CS101 = [
           ],
           hints: [
             'Wrap JSON.parse in try { } catch (err) { return { good: [], problems: [\'not valid JSON\'] }; }',
-            'Check Array.isArray(data) next, then loop with forEach((o, i) => ...) and let n = i + 1.',
+            'Check Array.isArray(data) next, then loop (a plain for loop with i works) and let n = i + 1.',
             'Count problems before and after checking each order; if the count did not change, push the order into good.',
           ],
           solution: lines(
@@ -4213,7 +4215,7 @@ export const CS101 = [
           hints: [
             'parseLog: for each row after the first, skip blanks, then const [date, category, amount, note] = row.split(\',\');',
             'Push { date, category: category.trim().toLowerCase(), amount: Number(amount), note }.',
-            'totalsByCategory: totals[c] = (totals[c] || 0) + amount, then round each with Math.round(x * 100) / 100.',
+            'totalsByCategory: totals[c] = (totals[c] || 0) + amount, then round each with Math.round(x * 100) / 100. (Object.keys(totals) gives the list of keys, handy for that.)',
           ],
           solution: lines(
             'const csv = [',
@@ -4507,7 +4509,7 @@ export const CS101 = [
             { name: 'an empty file is fine', run: "parseLog('date,category,amount,note')", expect: { entries: [], bad: [] } },
           ],
           hints: [
-            "Inside the loop: skip if rows[i].trim() === ''. Then const [date, category, amount, ...rest] = rows[i].split(',');",
+            "Inside the loop: skip if rows[i].trim() === ''. Then const [date, category, amount, ...rest] = rows[i].split(',');  (the three dots collect everything left over into a list)",
             "Clean the amount: (amount || '').replace('$', '').trim(). A blank clean amount is bad before you call Number.",
             "If all is well, push { date: date.trim(), category: cat, amount: n, note: rest.join(',').trim() }; otherwise bad.push(i + 1) and continue.",
           ],
@@ -4651,7 +4653,7 @@ export const CS101 = [
     homework: {
       deed: 'Write tests.js with 5 checks including bad lines, then improve the report',
       how: lines(
-        '1. In your money-log folder make tests.js. Copy parseLog and your other functions into a file called log.js and export them (module.exports = { parseLog, totalsByCategory, report };), then require them in tracker.js and tests.js.',
+        '1. This is a bigger task, so plan two sittings. In your money-log folder move parseLog, totalsByCategory, totalSpent and report into log.js, with this one new line at the bottom: module.exports = { parseLog, totalsByCategory, totalSpent, report };  At the top of tracker.js (and of the tests.js you are about to make) pick them up with: const { parseLog, totalsByCategory, totalSpent, report } = require(\'./log.js\');  That is all you need to know for now; CS 104 goes deeper.',
         '2. In tests.js add the check helper from class and at least five checks: the sample week, a blank line, a text amount, a missing category and a refund.',
         '3. Make the checks pass. If one fails, fix the code, not the test, unless the test is wrong.',
         '4. Change tracker.js to use { entries, bad } from the new parseLog. Add a deliberately bad line to your expenses.csv and make tracker.js print which line was skipped.',
