@@ -97,7 +97,7 @@ export const LESSONS = [
           why: 'Goal first, evidence second: decide what proof you’ll accept, such as fixing five broken citations. Slides, stories and minutes come after.',
         },
       },
-      { say: 'Now the clock. Students pay full attention for less time than you think, so break a class into chunks: talk a while, then make them do something.' },
+      { say: 'Now the clock. Attention fades sooner than you think, so break a class into chunks: a short mini-lecture, then something for students to do.' },
       {
         say: 'Here is a plan for a 50-minute class. Notice that the students are working for about as long as you are talking.',
         board: {
@@ -111,6 +111,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'The 38–46 block is a formative check: a quick look, while there is still time to adjust, at who has it and who doesn’t.' },
       { say: 'Plans always run long. When time gets short, cut your talking, never the practice. Practice is where the learning happens.' },
       {
         solve: {
@@ -288,7 +289,7 @@ export const LESSONS = [
         },
       },
       { say: 'When a student is stuck, ask what they’ve tried before you give a hint. Often they find it themselves, and they remember it better.' },
-      { say: 'And never skip the ending. A lab without a discussion of the results is just a task; the thinking happens when you compare and explain.' },
+      { say: 'And never skip the debrief. A lab without a discussion of the results is just a task; the thinking happens when you compare and explain.' },
       {
         check: {
           ask: 'A group in lab calls you over: “Our results are weird.” What do you do first?',
@@ -407,7 +408,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A title like “Results” says nothing. A title like “Reading quizzes raised scores by a letter grade” tells the audience what to look for in the figure.' },
+      { say: '“Results” says nothing. A claim title, like “Reading quizzes raised scores by a letter grade,” tells the audience what to look for in the figure.' },
       {
         lab: {
           title: 'Two versions of one slide',
@@ -466,7 +467,7 @@ export const LESSONS = [
           after: 'Ten slides, and that’s a ceiling. Plan nine and leave yourself room to breathe.',
         },
       },
-      { say: 'Last, questions. Listen to the whole question. Repeat or rephrase it so everyone hears it. Answer shortly and honestly.' },
+      { say: 'Last, the Q&A. Listen to the whole question. Repeat or rephrase it so everyone hears it. Answer shortly and honestly.' },
       { say: 'If you don’t know, say so: “I don’t know. Here is how I’d find out.” That is a strong answer, and far better than bluffing.' },
       {
         check: {
@@ -565,7 +566,7 @@ export const LESSONS = [
         board: {
           title: 'Cutting jargon',
           lines: [
-            '“Statistically significant” → “too big to be a fluke”',
+            '“Statistically significant” → “unlikely to be a fluke”',
             '“Randomized trial” → “we flipped a coin to decide who got what”',
             '“Systolic pressure” → “the top number”',
             'If you must use a term, define it once in plain words',
@@ -580,16 +581,16 @@ export const LESSONS = [
             'Analogy: “A vaccine is a wanted poster for your immune system.”',
             'Say where the analogy stops working',
             'Scale: “1 in 4” beats “25.3 percent”',
-            'Scale: “a pool’s worth” beats “2.5 million liters”',
+            'Scale: “an Olympic pool” beats “2.5 million liters”',
           ],
         },
       },
-      { say: 'A good analogy is accurate where it counts, and you say where it stops working. “A vaccine is like a wanted poster for your immune system.”' },
+      { say: 'A good analogy is accurate where it counts, and you say where it stops. A poster shows a face; your immune cells still do the catching.' },
       {
         lab: {
           title: 'Explaining it to a neighbor',
           at: 1,
-          intro: 'Come to the round table. Nasser will be your neighbor, smart but new to the subject. Explain a blood pressure study to him.',
+          intro: 'Come to the round table. Nasser will be your neighbor, smart but new to the subject. Explain an imagined blood pressure study to him.',
           steps: [
             {
               do: 'Open the way a researcher would',
@@ -616,7 +617,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: what changed when you opened with the human problem?',
-          after: 'Asking the listener to say it back is the best test there is. You find out in a minute what no amount of rehearsing will tell you.',
+          after: 'Asking the listener to say it back, called teach-back, is the best test there is. In a minute you learn what rehearsing never tells you.',
         },
       },
       { say: 'Let’s turn that into writing. Here is a sentence from a paper, packed with jargon. Your job is to say it to a neighbor.' },
@@ -624,7 +625,7 @@ export const LESSONS = [
         code: {
           title: 'Say it to a neighbor',
           kind: 'write',
-          prompt: 'Rewrite this for a neighbor with no medical background, in 40 to 110 words. Say why it matters first. Do not use the words randomized, systolic, significant, or p-value.',
+          prompt: 'Here is the result of an imagined study. Rewrite it for a neighbor with no medical background, in 40 to 110 words. Say why it matters first. Do not use the words randomized, systolic, significant, or p-value.',
           starter: 'Our randomized controlled trial found that daily text reminders produced a statistically significant reduction in systolic blood pressure (p < 0.05).',
           tests: [
             { name: 'Between 40 and 110 words', words: [40, 110] },
@@ -645,7 +646,7 @@ export const LESSONS = [
       { say: 'One caution: simple is not the same as false. Don’t overclaim to be catchy. “Might help” is plainer and more honest than “cures.”' },
       {
         check: {
-          ask: 'Your study found a link, not a cause. Which line is right for a news interview?',
+          ask: 'A different study only watched people, so it found a link, not a cause. Which line is right for a news interview?',
           replies: [
             '“We proved that reminders fix blood pressure.”',
             '“Reminded people did better. We can’t say it’s the reminders alone, but it’s promising.”',
@@ -664,7 +665,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'That’s the series’ last teaching lesson. Whatever you study, your work is only as useful as the people who understand it.' },
+      { say: 'That’s the last lesson of this class. Whatever you study, your work is only as useful as the people who understand it.' },
     ],
     recap: [
       'The curse of knowledge makes experts forget what it was like not to know. Plan for the listener who has never heard your terms.',
@@ -746,8 +747,8 @@ export const EXAM = [
     replies: [
       'Do the step for them',
       'Tell them to ask another group',
-      'Ask what they’ve tried and what they expected',
       'Wait until they finish',
+      'Ask what they’ve tried and what they expected',
     ],
     right: 3,
     why: 'Asking what they tried shows where they’re stuck and teaches them to troubleshoot; often they find the fix themselves.',

@@ -77,8 +77,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "At Fn about 0.4 the bow wave crest sits at the bow and the next crest at the stern. The hull sits in a trough between them: bow up, stern down." },
-      { say: "Push past that and a displacement hull climbs its own bow wave. Wave resistance rises far faster than V squared. That is the hump." },
+      { say: "At Fn about 0.4 the bow wave crest sits at the bow and the next crest at the stern. The hull sits in the trough between them, its middle sunk low." },
+      { say: "Push past that and the stern sinks, the bow rises, and the hull climbs its own bow wave. Wave resistance climbs far faster than V squared: the hump." },
       {
         check: {
           ask: 'A sailboat has a waterline length of 36 feet. Its hull speed, 1.34 √L, is about:',
@@ -211,7 +211,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Remember Ibrahim's wing? A propeller blade is a wing too. It meets the water at an angle and makes lift, and that lift points mostly forward." },
+      { say: "Think of Ibrahim's wing models. A propeller blade is a wing too. It meets the water at an angle and makes lift, and that lift points mostly forward." },
       { say: "Each blade sees two motions. The ship's forward speed through the water, called Va, the speed of advance, and the blade's own turning speed." },
       { say: "A blade slice at radius r turns at 2π n r, with n in revolutions per second. Put the two together and you get the angle the water hits it." },
       {
@@ -227,7 +227,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Why dimensionless? A model propeller and the real one give the same KT and KQ at the same J. One chart serves every size." },
+      { say: "Why dimensionless? A model propeller and the real one give nearly the same KT and KQ at the same J. One chart serves every size." },
       {
         check: {
           ask: 'A propeller turns at 3 rev/s, diameter 2 m, in water advancing at 3 m/s. J is:',
@@ -237,14 +237,14 @@ export const LESSONS = [
         },
       },
       {
-        say: "Here is a real set of open-water numbers. Copy the row at J = 0.6; we use it all lesson.",
+        say: "Here are open-water numbers for one example propeller, typical in shape. Copy the row at J = 0.6; we use it all lesson.",
         board: {
           title: 'Open-water chart (one propeller)',
           lines: [
             'J      KT      KQ       η0',
             '0.2    0.34    0.040    0.27',
             '0.4    0.28    0.036    0.50',
-            '0.6    0.20    0.030    0.64   <- best',
+            '0.6    0.20    0.030    0.64   <- best row',
             '0.8    0.12    0.025    0.61',
           ],
         },
@@ -302,8 +302,8 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A tug and a container ship need the same thrust. Which can use the more efficient propeller?',
-          replies: ['The one that spins fast with a tiny propeller', 'The one with a large, slowly turning propeller', 'Efficiency does not depend on size', 'The one with the most blades'],
+          ask: 'Two ships need the same thrust at the same speed. Which propeller is the more efficient?',
+          replies: ['A small one spinning fast', 'A large one turning slowly', 'Efficiency does not depend on size', 'The one with the most blades'],
           right: 1,
           why: 'A larger disc handles the same thrust with a smaller speed change in the water, which wastes less energy. That is why big ships turn huge screws at 80 to 120 rpm.',
         },
@@ -351,7 +351,7 @@ export const LESSONS = [
             'Now multiply 0.64 × 1.0 × 1.133.',
           ],
           solution: 'ηH = 0.85 / 0.75 = 1.133. ηD = 0.64 × 1.0 × 1.133 = 0.725. About 0.72: the ship gets 72 percent of shaft power back as tow power.',
-          after: 'Check it against the lesson: 271 kW of tow power over 376 kW at the shaft is 0.72. The books balance.',
+          after: 'Check: R = T(1 - t) = 66.4 × 0.85 = 56.5 kN; × 4.8 m/s = 271 kW tow power. 271 ÷ 376 kW at the shaft = 0.72.',
         },
       },
       {
@@ -420,7 +420,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Restoring forces matter. Push a ship down and extra buoyancy pushes it back up. Tilt it and the righting moment from lesson OCE 301 swings it back." },
+      { say: "Restoring forces matter. Push a ship down and extra buoyancy pushes it back up. Tilt it and the righting moment from OCE 301 swings it back." },
       { say: "Anything with a restoring force and some mass oscillates. It has a natural period, like a pendulum or a spring. Ships have one per motion." },
       {
         say: "For roll, the stiffness is the metacentric height GM. A larger GM means a stronger restoring moment and a quicker roll.",
@@ -471,7 +471,7 @@ export const LESSONS = [
           why: 'Resonance happens when the forcing period equals the natural period. 13 s is the roll period. The captain changes course or speed to move Te away from it.',
         },
       },
-      { say: "A related danger is parametric roll. When the encounter period is near half the roll period, big roll can build. Container ships have suffered it." },
+      { say: "A related danger is parametric roll. In following seas, when the encounter period nears half the roll period, big roll can build." },
       { say: "Come to the wave tank. Dana has a floating model with her roll period marked. We will sweep the waves through it." },
       {
         lab: {
@@ -509,7 +509,7 @@ export const LESSONS = [
             'Short waves: RAO near 0. Long waves: heave RAO near 1.',
             'Peak near the natural frequency (resonance)',
             'Response spectrum = RAO² × wave spectrum',
-            'Significant motion = 4 × sqrt(m0 of that response spectrum)',
+            'Significant peak-to-trough = 4 sqrt(m0), m0 = area under it',
           ],
         },
       },
@@ -550,7 +550,7 @@ export const LESSONS = [
             'ωe = 0.785 + 0.628 = 1.413. Te = 2π / 1.413.',
           ],
           solution: 'ω = 0.7854. ω²V/g = 0.6169 × 10 ÷ 9.81 = 0.629. ωe = 1.414 rad/s. Te = 2π ÷ 1.414 = 4.44 s. The wave period was 8 s, but the ship feels 4.4 s.',
-          after: 'Almost half. The ship meets the sea faster than the sea passes, and every motion is judged at the encounter period.',
+          after: 'A bit over half. The ship runs into the crests, so they arrive sooner, and every motion is judged at the encounter period.',
         },
       },
       { say: "Next time we put resistance, propulsion and motions together and design a small boat, and an underwater vehicle." },
@@ -614,7 +614,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Step two is old Archimedes. The vessel's weight in water must equal the weight of the water displaced. Weight sets the volume; volume sets the size." },
+      { say: "Step two is old Archimedes. The vessel's weight must equal the weight of the water it displaces. Weight sets the volume; volume sets the size." },
       {
         say: "Speed is the next big decision, because it sets the hull type. The Froude number tells you which regime you are in.",
         board: {
@@ -628,7 +628,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The cube law again: resistance goes about as V squared, and power is force times speed, so power goes as V cubed, even before the hump." },
+      { say: "Where does the cube law come from? Resistance goes about as V squared, and power is force times speed, so power goes as V cubed. Past the hump, worse." },
       {
         check: {
           ask: 'A small displacement boat wants to go 20 percent faster without the engine growing much. Which helps most?',
@@ -639,7 +639,7 @@ export const LESSONS = [
       },
       { say: "Now an underwater vehicle, an AUV. Deep down it makes no surface waves, so wave resistance drops out. Friction and form drag remain." },
       {
-        say: "For a smooth, streamlined body we write drag with a drag coefficient on the frontal area A. A length-to-diameter ratio of about 4 to 7 keeps drag low.",
+        say: "For a smooth, streamlined body we write drag with a drag coefficient on the frontal area A. A length-to-diameter ratio of about 4 to 8 keeps drag low.",
         board: {
           title: 'AUV power and endurance',
           lines: [
@@ -664,14 +664,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Now speed up to 3 m/s. Drag is four times, thrust power eight times: 208 W. Add 15 W of hotel and you have 223 W. Endurance falls to 4.5 hours." },
+      { say: "Now speed up to 3 m/s. Drag is four times and power eight times: 208 W electric. Add 15 W of hotel and you have 223 W. Endurance falls to 4.5 hours." },
       { say: "Slower is not always better: the hotel load burns while you creep. Best range comes where propulsion power is half the hotel power: here about 1 m/s." },
       {
         check: {
           ask: 'An AUV must cover the longest possible distance on one battery. Compared with a very slow crawl, the best speed is:',
           replies: ['As slow as possible', 'Fast enough that propulsion power is about half the hotel load', 'The top speed', 'It makes no difference'],
           right: 1,
-          why: 'Energy per meter is power divided by speed. Crawling spends hotel energy for almost no distance. Going fast spends propulsion energy at V cubed. The best speed sits between.',
+          why: 'Energy per meter is power divided by speed. Crawling spends hotel energy for almost no distance. Going fast spends propulsion energy per meter as V squared. The best speed sits between.',
         },
       },
       { say: "Back at the room, the demonstration table has an AUV hull on a stand. Let's work out the weight, because a submarine must be nearly neutral." },

@@ -33,7 +33,7 @@ export const LESSONS = [
       { say: 'Look at the shelves behind me. Every one of those volumes began as a single question. Not a topic. A question.' },
       { say: 'A topic is “social media and teenagers.” You could read about it for a lifetime. A question can be answered in a few years. That’s the difference.' },
       {
-        say: 'Here are four tests a dissertation question has to pass.',
+        say: 'In Research Methods you tested questions four ways. A dissertation keeps the idea and adds a hard one: the answer must be new.',
         board: {
           title: 'Four tests for a question',
           lines: [
@@ -75,7 +75,7 @@ export const LESSONS = [
         check: {
           ask: 'A student says: “Nobody has studied my topic.” Why is that usually a weak gap statement?',
           replies: [
-            'Because it is probably false',
+            'Because a dissertation should never be about something new',
             'Because it never says what is known or why the answer would matter',
             'Because committees dislike confidence',
             'Because gaps must be about methods',
@@ -88,7 +88,7 @@ export const LESSONS = [
         lab: {
           title: 'Find the question in a bound dissertation',
           at: 2,
-          intro: 'Come to the dissertation shelves. Take one volume down. Let’s see how a finished one introduces itself.',
+          intro: 'Come to the dissertation shelves. Take one volume down; this one is made up, but its shape is real. See how it introduces itself.',
           steps: [
             {
               do: 'Open to the table of contents',
@@ -96,10 +96,10 @@ export const LESSONS = [
             },
             {
               do: 'Read page two of Chapter 1',
-              ask: 'It says: “Many studies show that sleep helps memory in adults. Almost none have tested young children.” Which part is the gap?',
+              ask: 'It says: “Many studies show that sleep helps memory in adults. Few have tested young children in an ordinary school day.” Which part is the gap?',
               replies: [
                 'Many studies show that sleep helps memory in adults',
-                'Almost none have tested young children',
+                'Few have tested young children in an ordinary school day',
                 'The whole paragraph is background',
               ],
               right: 1,
@@ -118,7 +118,7 @@ export const LESSONS = [
           after: 'Each of these books does the same thing. It names what is known, points at what isn’t, and asks one question about it.',
         },
       },
-      { say: 'The proposal is the plan built on your question. Many programs call it a prospectus. Your committee reads it and says yes, or tells you what to fix.' },
+      { say: 'You wrote a one-page proposal in Research Methods. A dissertation’s is the long version, a prospectus. Your committee says yes or what to fix.' },
       {
         say: 'Proposals vary by field and school, but they share a skeleton.',
         board: {
@@ -128,7 +128,7 @@ export const LESSONS = [
             'The question (and any sub-questions)',
             'A brief review of the literature',
             'The method: how you will answer it',
-            'A timeline, and why it matters',
+            'A timeline, and the work’s significance',
           ],
         },
       },
@@ -205,7 +205,7 @@ export const LESSONS = [
     title: 'The literature review and the method',
     minutes: 13,
     goals: [
-      'Organize a literature review by theme so it builds an argument',
+      'Shape a literature review as a funnel that ends at your question',
       'Write a method section another researcher could repeat',
       'Plan how many people to ask so you end up with enough',
     ],
@@ -221,8 +221,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'You wrote a literature review in an earlier class. A dissertation review is longer, and it has a different job: to lead the reader to your gap.' },
-      { say: 'Think of the review as a funnel. It starts wide, with the broad area, and narrows chapter by chapter until the reader is standing at your gap.' },
+      { say: 'You wrote a literature review in an earlier class. A dissertation review is longer, with a new job: leading the reader to your gap and question.' },
+      { say: 'Think of the review as a funnel. It starts wide, with the broad area, and narrows section by section until the reader is standing at your gap.' },
       { say: 'Its shape matters. Many students write “Smith found this. Jones found that.” That’s a list. A reader can’t tell what any of it adds up to.' },
       {
         say: 'Organize by idea, not by author.',
@@ -238,7 +238,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which is the best sentence in a literature review?',
+          ask: 'In a review of imagined sleep studies, which is the best sentence?',
           replies: [
             'Alvarez studied 40 students. Brandt studied 900 high schoolers.',
             'Alvarez and Brandt both link sleep to better memory, though neither tested children.',
@@ -249,28 +249,41 @@ export const LESSONS = [
           why: 'It cites two sources in service of one claim, compares them, and hints at the gap. The first is a list, the others say nothing a reader can use.',
         },
       },
+      { say: 'You practiced synthesis in Scholarly Reading & Writing. A dissertation review adds one job: its last paragraph hands the reader over to your question.' },
+      {
+        say: 'That closing paragraph sums up, names the gap, and asks the question. After it, the reader is ready for your method.',
+        board: {
+          title: 'The closing paragraph of a review',
+          lines: [
+            'What the sections showed, in a sentence or two',
+            'What none of them did: the gap, and why it matters',
+            'Your question, written as a question',
+            'A pointer to the method chapter that follows',
+          ],
+        },
+      },
       {
         code: {
-          title: 'Synthesize three studies',
+          title: 'Close the review',
           kind: 'write',
-          prompt: 'Imagine three studies. Alvarez: in a lab, 40 college students who slept 8 hours recalled more words than those kept awake. Brandt: a survey of 900 high schoolers found more sleep went with higher grades. Chen: with 60 adults, the memory benefit of sleep was smaller for material they found boring. None tested children under 12. Write one paragraph that names all three, says what they agree on, and states the gap.',
-          starter: 'Alvarez found sleep helps memory. Brandt found sleep helps memory. Chen found sleep helps memory.',
+          prompt: 'Imagine a review chapter with three sections. Adults: strong evidence that sleep helps memory. Teenagers: a survey linking sleep to grades. Children under 12: almost nothing. Write its closing paragraph: sum up, name the gap, state the question.',
+          starter: 'This chapter reviewed research on sleep and memory in adults, teenagers and children.',
           tests: [
-            { name: 'Names Alvarez', uses: 'alvarez', flags: 'i' },
-            { name: 'Names Brandt', uses: 'brandt', flags: 'i' },
-            { name: 'Names Chen', uses: 'chen', flags: 'i' },
-            { name: 'Compares or contrasts', uses: '\\b(but|however|although|while|whereas|though|differ|agree|together|taken together)\\b', flags: 'i' },
-            { name: 'States the gap: young children', uses: 'child|younger|under 12|young', flags: 'i' },
+            { name: 'Sums up the adult research', uses: 'adult', flags: 'i' },
+            { name: 'Sums up the teenage research', uses: 'teen|adolescent|high school', flags: 'i' },
+            { name: 'Names the gap: young children', uses: 'child|younger|under 12|young', flags: 'i' },
+            { name: 'Marks what is missing (but, yet, however, few, none…)', uses: '\\b(but|yet|however|few|little|none|unknown|remains|missing|unanswered)\\b', flags: 'i' },
+            { name: 'States the research question, ending in a question mark', uses: '\\?' },
             { name: 'Three to six sentences', sentences: [3, 6] },
-            { name: 'Between 50 and 140 words', words: [50, 140] },
+            { name: 'Between 50 and 130 words', words: [50, 130] },
           ],
           hints: [
-            'Make one claim first: what do all three studies together suggest about sleep and memory?',
-            'Then note how they differ (a lab, a survey, boring material), and end with what none of them tested.',
+            'Sum up the first two sections in a sentence: strong for adults, a hint for teenagers.',
+            'Then say what no one has tested and why it matters, and end on your question.',
           ],
-          solution: 'Alvarez, Brandt and Chen together suggest that sleep supports memory and learning. Alvarez found it in a lab with college students, and Brandt found it in a survey of high schoolers, though Chen’s work with adults shows the benefit shrinks for boring material. None of these studies tested children under 12, so whether the pattern holds for young children remains unknown.',
-          review: 'Does it open with a claim, not a list? Does it compare the studies? Does it end by naming a gap the research question can fill?',
-          after: 'That is synthesis. Three summaries became one claim and a hole to fill. Do that for every paragraph and the review writes itself.',
+          solution: 'Research on sleep and memory is strong for adults and suggestive for teenagers, where one survey links more sleep to higher grades. For children under 12, however, almost nothing has been tested, so we do not know whether the pattern holds for them. This gap matters because schools set nap and schedule rules for young children, and those rules deserve evidence. My question is therefore this: does an afternoon nap improve what kindergartners remember from a morning lesson? The method chapter describes how I will find out.',
+          review: 'Does it sum up the sections, name a specific gap, and end with a question the method chapter could answer?',
+          after: 'That paragraph is the narrow end of the funnel. Everything before it leads here, and the method chapter picks up where it stops.',
         },
       },
       { say: 'The method chapter has a different test: could a stranger, with your chapter in hand, repeat what you did? If not, something’s missing.' },
@@ -321,13 +334,13 @@ export const LESSONS = [
           after: 'Detail and reasons. Say what you did, and why you did it that way instead of another.',
         },
       },
-      { say: 'If your study involves people, there’s one more step. In the U.S., an Institutional Review Board, the IRB, must approve it before data.' },
+      { say: 'If your study involves people, there’s one more step. In the U.S., an Institutional Review Board (IRB) must approve it, or rule it exempt, first.' },
       {
         say: 'Build that wait into your timeline. It can take weeks, and you can’t start collecting until it comes through.',
         board: {
           title: 'People as participants',
           lines: [
-            'In the U.S., the IRB must approve before data collection',
+            'In the U.S., the IRB must review it before data collection',
             'Participants are told what the study is and may leave',
             'Protect their privacy: store data safely',
             'Apply early; reviewers often ask for changes',
@@ -385,20 +398,20 @@ export const LESSONS = [
       { say: 'Next: writing a whole chapter, and making it better.' },
     ],
     recap: [
-      'A dissertation review argues: group sources by theme, make a claim in each paragraph, and end at the gap.',
+      'A dissertation review is a funnel: themes that argue, then a closing paragraph that names the gap and states your question.',
       'A method chapter must let a stranger repeat the study, with details and reasons for each choice.',
-      'In the U.S., research with people needs IRB approval first. Plan response rates by dividing the number you need by the rate you expect.',
+      'In the U.S., research with people needs IRB review first. Plan response rates by dividing the number you need by the rate you expect.',
     ],
     words: [
       { term: 'synthesis', means: 'combining several sources into one claim, instead of summarizing each in turn' },
       { term: 'literature review', means: 'the chapter that shows what is known and leads the reader to the gap' },
       { term: 'method', means: 'the chapter that says how the study was done, in repeatable detail' },
-      { term: 'IRB', means: 'Institutional Review Board, which in the U.S. must approve research with human participants' },
+      { term: 'IRB', means: 'Institutional Review Board, which in the U.S. must review and approve research with human participants' },
       { term: 'response rate', means: 'the share of people invited who actually respond' },
     ],
     homework: {
-      deed: 'Draft one synthesized paragraph and one method paragraph',
-      how: 'From your own topic, take three sources and write one paragraph that makes a single claim about all of them and ends on the gap. Then write a short method paragraph (who, how many, what you will measure, why) and have someone say what they’d need to repeat it.',
+      deed: 'Draft a review’s closing paragraph and one method paragraph',
+      how: 'From your own topic, write the closing paragraph of your review: what the sources showed, the gap, and your question. Then write a short method paragraph (who, how many, what you will measure, why) and have someone say what they’d need to repeat it.',
     },
   },
 
@@ -425,7 +438,7 @@ export const LESSONS = [
         },
       },
       { say: 'Nasser says it best: write badly first. A bad page can be improved; a blank page can’t. Drafting and editing are different jobs.' },
-      { say: 'The students who finish are rarely the most gifted. They’re the ones who write most days, a little at a time, for months.' },
+      { say: 'Finishing depends less on brilliance than on habit: writing most days, a little at a time, for months.' },
       {
         say: 'Set a number you can keep, and do the math to see when you’ll finish.',
         board: {
@@ -486,7 +499,7 @@ export const LESSONS = [
           lines: [
             '1. Structure: does the chapter’s order make sense?',
             '2. Paragraphs: one claim each, supported',
-            '3. Sentences: clear, short, active',
+            '3. Sentences: clear, direct, no padding',
             '4. Proofreading: typos, citations, formatting — last',
           ],
         },
@@ -551,7 +564,7 @@ export const LESSONS = [
         code: {
           title: 'Put the claim first',
           kind: 'write',
-          prompt: 'Revise this paragraph so its first sentence makes the claim. Keep it to 3–6 sentences and 30–90 words, and still mention the interviews.',
+          prompt: 'Revise this paragraph of imagined interview notes so its first sentence makes the claim. Keep it to 3–6 sentences and 30–90 words, and still mention the interviews.',
           starter: 'Some data came from interviews. Interviews lasted about an hour. The interviews showed that most teachers felt unprepared. Teachers said they got little training. This shows that new teachers need more support.',
           tests: [
             { name: 'First sentence states the claim (unprepared, need more, little training)', uses: '^[^.!?]*\\b(unprepared|need more|more support|little training|not prepared)\\b', flags: 'i' },
@@ -624,7 +637,7 @@ export const LESSONS = [
       { say: 'An abstract has to stand alone. Someone searching a database may read your abstract and nothing else, and decide from it whether to read more.' },
       { say: 'Write it last, when you know what you found. It’s a summary of the whole dissertation, not an introduction to it.' },
       {
-        say: 'Most abstracts cover five things, one to two sentences each.',
+        say: 'Most abstracts cover five things, in about this order.',
         board: {
           title: 'The five parts of an abstract',
           lines: [
@@ -702,7 +715,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Your advisor won’t let you defend until the work is ready, so by the time you’re at the table, the hardest part is behind you.' },
+      { say: 'In most programs your advisor won’t let you defend until the work is ready, so at the table the hardest part is usually behind you.' },
       {
         lab: {
           title: 'A mock defense at the round table',
@@ -745,7 +758,7 @@ export const LESSONS = [
         },
       },
       { say: 'Prepare a short list: why this question, why this method, your main finding in one sentence, your two biggest limits and what comes next.' },
-      { say: 'After the defense come revisions, then formatting and submission through your graduate school. Then you’re done, and you may call yourself Doctor.' },
+      { say: 'After the defense come revisions, then formatting and submission through your graduate school. Then the degree is yours.' },
       {
         check: {
           ask: 'The committee says “pass with revisions.” What does that usually mean?',
@@ -867,15 +880,15 @@ export const EXAM = [
     why: 'Revise from big to small. Polishing sentences in a paragraph you may cut or move is wasted effort, so settle structure first.',
   },
   {
-    ask: 'Which opening sentence is the best topic sentence for a paragraph about your interview results?',
+    ask: 'What must an abstract do?',
     replies: [
-      'Interviews were done in the fall.',
-      'Next, the interviews.',
-      'Interviews are used in many fields.',
-      'Most participants described the program as helpful but too short.',
+      'Promise that the results will be discussed in later chapters',
+      'Stand on its own, giving the question, method, main finding and what it means',
+      'Review earlier studies in detail so readers have background',
+      'List each chapter in order',
     ],
-    right: 3,
-    why: 'It states a claim the paragraph can back with quotes. The others announce or describe without saying anything that needs proof.',
+    right: 1,
+    why: 'Many readers see only the abstract, so it has to carry the whole project, including the result. Detailed background and chapter lists belong elsewhere.',
   },
   {
     ask: 'At your defense a committee member asks about a paper you haven’t read. What is the best answer?',
