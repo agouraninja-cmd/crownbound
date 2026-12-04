@@ -222,7 +222,7 @@ export const LESSONS = [
           title: 'The basic pass',
           lines: [
             'Surgeon holds out a hand, palm open',
-            'You hold the tips or box lock, not the handle',
+            'Hold clamps and scissors at the box lock, forceps at the tips',
             'Place the handle firmly in the palm',
             'Working end points where it will be used',
             'Curved clamps: curve up, toward the patient',

@@ -818,10 +818,10 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A child bounces a ball while hopping on one foot across the floor. Which families of fundamental skills is she using?',
-    replies: ['Locomotor only', 'Locomotor and manipulative', 'Manipulative and stability only', 'Stability only'],
+    ask: 'A child skips across the gym while bouncing a ball. Which families of fundamental skills is she using?',
+    replies: ['Locomotor only', 'Locomotor and manipulative', 'Manipulative only', 'Stability only'],
     right: 1,
-    why: 'Hopping is locomotor and bouncing is manipulative. Balancing on one foot also uses stability, but the choice that names the two clearly in use is locomotor and manipulative.',
+    why: 'Skipping is locomotor and bouncing a ball is manipulative. Real games mix the families, which is why the basics must be solid.',
   },
   {
     ask: 'A ten-year-old throws with feet planted and arm only, facing the wall. What can you say about her?',

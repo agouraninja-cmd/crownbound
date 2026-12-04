@@ -159,6 +159,14 @@ export const LESSONS = [
       },
       { say: 'One quirk: lighter cattle sell for more per pound than heavy ones. So the stocker’s gain is worth less per pound than the calf he bought.' },
       {
+        check: {
+          ask: 'A stocker buys a 500 lb calf at $2.60 a pound and sells him at 800 lb for $2.20 a pound. How much value did the animal gain, before costs?',
+          replies: ['$460', '$300', '$1,760', '$120'],
+          right: 0,
+          why: 'Bought: 500 × 2.60 = $1,300. Sold: 800 × 2.20 = $1,760. The gain in value is $460, which must cover feed, labor, death loss and interest.',
+        },
+      },
+      {
         explain: {
           ask: 'In your own words: how do the cow-calf farm, the stocker and the feedlot each make money, and what does each one risk?',
           look: ['calf', 'gain', 'feed', 'price'],
@@ -308,7 +316,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Milk quality is measured by two counts and a temperature. Somatic cells, mostly white blood cells, show udder health. Bacteria count shows cleanliness.',
+        say: 'Milk quality has two counts and a temperature. Somatic cells, mostly white blood cells, show udder health. Bacteria count shows cleanliness.',
         board: {
           title: 'Milk quality numbers',
           lines: [
@@ -432,7 +440,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now broiler chickens. Chicks come to a house of 20,000 birds or more, on shavings, with fans and heaters set by sensors. They reach about six pounds in six to seven weeks.',
+        say: 'Now broilers. Chicks go into a house of 20,000 or more, on shavings, with fans and heaters on sensors. They reach about 6 lb in 6 to 7 weeks.',
         board: {
           title: 'Broiler production',
           lines: [
@@ -459,7 +467,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Layers are hens kept for eggs. A pullet starts laying around 18 to 20 weeks, peaks near 90 percent at about six months old, and is replaced after a year or so.',
+        say: 'Layers are hens kept for eggs. A pullet starts laying at 18 to 20 weeks, peaks near 90 percent by six months, and is replaced after a year or so.',
         board: {
           title: 'Layer housing in the U.S.',
           lines: [
@@ -510,7 +518,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Grade tells quality: AA, A or B, from the shell, white, yolk and air cell. Size tells weight per dozen. Eggs are washed, kept cool and sold within weeks.',
+        say: 'Grade tells quality: AA, A or B, from the shell, white, yolk and air cell. Size tells weight per dozen. Eggs are washed and kept cool.',
       },
       {
         solve: {
@@ -578,7 +586,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last lesson of the sequence. Every system we studied makes manure and eats from land. Today we look at both, and at what it costs the world around the farm.',
+        say: 'Last lesson. Every system we studied makes manure and eats from land. Today we look at both, and at what they cost the world around the farm.',
         board: {
           title: 'ANSC 302 · Lesson 4: Pasture, manure, sustainability',
           lines: [
@@ -666,7 +674,7 @@ export const LESSONS = [
       },
       { say: 'Now manure. A dairy cow makes well over a hundred pounds a day. It holds nitrogen, phosphorus and potassium, the same nutrients crops need.' },
       {
-        say: 'Used well, manure feeds the next crop and saves fertilizer. Used badly, the nutrients wash into streams, feed algae and foul lakes, or leach into wells.',
+        say: 'Used well, manure feeds the next crop and saves fertilizer. Used badly, nutrients wash into streams, feed algae, or leach into wells.',
         board: {
           title: 'A manure plan',
           lines: [
@@ -695,7 +703,7 @@ export const LESSONS = [
       { say: 'Farms store manure in lagoons, pits or piles, or compost it.' },
       { say: 'Each loses a little nitrogen to the air and makes methane. Covered and well-kept storage loses less.' },
       {
-        say: 'Livestock sustainability is about trade-offs. Ruminants turn grass on land that cannot grow crops into food. But they release methane, and manure can pollute water.',
+        say: 'Sustainability is about trade-offs. Ruminants turn grass from land that cannot grow crops into food. But they release methane, and manure can pollute.',
         board: {
           title: 'Weighing it fairly',
           lines: [

@@ -23,7 +23,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to the advanced class. One gym, three students: one uses a wheelchair, one has autism, one has a heart condition. First the law, then the equipment.',
+        say: 'Welcome to the advanced class. One gym, three students: one uses a wheelchair, one has autism, one has a heart condition. First the law.',
         board: {
           title: 'PE 301 · Lesson 1: The Law and the IEP',
           lines: [
@@ -38,7 +38,7 @@ export const LESSONS = [
         say: 'The law is IDEA, the Individuals with Disabilities Education Act. Congress first passed it in 1975, and it has been updated several times since.',
       },
       {
-        say: 'A student is eligible when she has a disability in one of thirteen listed categories and needs special education because of it. IDEA covers ages 3 to 21.',
+        say: 'A student is eligible with a disability in one of thirteen listed categories that makes special education necessary. IDEA covers ages 3 to 21.',
       },
       {
         say: 'Two ideas hold up the whole law. Learn these two phrases cold.',
@@ -52,14 +52,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'PE is named in the law. IDEA lists physical education as part of special education, and every student with a disability must get a chance at the regular PE program.' },
+      { say: 'PE is named in the law. IDEA lists it as part of special education, and students with disabilities must get a chance at the regular PE program.' },
       {
         check: {
           ask: 'A school says a student who uses a wheelchair cannot do PE and sends her to the library each day. What is the law’s answer?',
           replies: [
             'That is fine; PE is optional',
             'Only the principal can decide',
-            'She must be given the chance to take part in regular PE, with supports, unless her IEP says otherwise',
+            'She must get the chance at regular PE, with supports, unless her IEP says otherwise',
             'She must take PE alone',
           ],
           right: 2,
@@ -79,9 +79,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The team includes the parents, a general education teacher, a special education teacher, a school district representative, and the student when appropriate.' },
+      { say: 'The team includes the parents, a general and a special education teacher, a district representative, and the student when appropriate.' },
       {
-        say: 'The IEP is reviewed at least once a year, and the student is re-evaluated at least every three years. Goals must be measurable, like the objectives you wrote in PE 201.',
+        say: 'An IEP is reviewed at least yearly, and the student is re-evaluated at least every three years. Goals must be measurable, like your PE 201 objectives.',
         board: {
           title: 'A measurable PE goal',
           lines: [
@@ -105,7 +105,7 @@ export const LESSONS = [
           why: 'It says what he will do, how well, under what conditions, and by when. The others cannot be counted or checked.',
         },
       },
-      { say: 'Some students have a 504 plan instead. It comes from Section 504 of the Rehabilitation Act of 1973, a civil rights law. It requires schools to give equal access.' },
+      { say: 'Some students have a 504 plan instead. It comes from Section 504 of the Rehabilitation Act of 1973, a civil rights law that requires equal access.' },
       {
         say: 'A student with asthma or diabetes may have a 504 plan with PE accommodations. It does not need special education services or individual goals.',
         board: {
@@ -161,6 +161,9 @@ export const LESSONS = [
             {
               do: 'Read the services page',
               see: 'Adapted PE consultation once a month, a peer helper, a chair on the sideline for rests, and PE with her own class.',
+            },
+            {
+              do: 'Make your call',
               ask: 'Where does Maya have PE?',
               replies: [
                 'Alone in the library',
@@ -263,7 +266,16 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Equipment has the biggest menu. Balloons and beach balls move slowly. Bells inside a ball give sound. A tee holds a ball still. A ramp lets a ball roll without a throw.',
+        say: 'Equipment has the biggest menu. Slow balls, bells for sound, a tee that holds the ball still, a ramp that lets a ball roll without a throw.',
+        board: {
+          title: 'Equipment ideas',
+          lines: [
+            'SLOWER: balloon, beach ball, foam ball',
+            'EASIER TO TRACK: bright color, a bell inside',
+            'EASIER TO HIT: a tee, a larger bat, a ramp',
+            'EASIER TO REACH: lower hoop, wider target',
+          ],
+        },
       },
       {
         check: {
@@ -278,9 +290,11 @@ export const LESSONS = [
           why: 'Contrast and sound give her another way to track the ball. Faster rolling or removing the ball makes it harder or ends her turn.',
         },
       },
+      { say: 'Before you change anything, find out what truly gets in the way. Is it speed, reach, sight, sound or fatigue? Change that one thing first.' },
       {
         say: 'Task changes are rule changes. Wheelchair tennis lets the ball bounce twice. It is still tennis. The point of the game stays the same.',
       },
+      { say: 'Other examples: more time to respond, fewer steps to a goal, a point for a try, or a slower tempo for the whole class.' },
       {
         say: 'People can change too. A peer partner can help, but train the partner. Helping does not mean doing it for her. Give each student a role she can own.',
       },
@@ -358,7 +372,7 @@ export const LESSONS = [
         say: 'That idea has a name: universal design. Plan for the widest range of students from the start. Offer three target distances and let students choose.',
       },
       {
-        say: 'Safety first. Some students have medical limits, such as heart conditions or seizure disorders. The IEP, the nurse or a doctor’s note will tell you what is not allowed.',
+        say: 'Safety first. Some students have medical limits, like heart conditions or seizures. The IEP, the nurse or a doctor’s note says what is not allowed.',
       },
       {
         say: 'And ask the student. She knows her body and what works. A question like “What would make this easier?” is worth more than a guess.',
@@ -452,7 +466,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Autism is a spectrum. It includes differences in social communication, repeated behaviors and interests, and sensory experience. Some people prefer “autistic person.” Ask the family.',
+        say: 'Autism is a spectrum: differences in communication, repeated behaviors and sensory experience. Some say “autistic person.” Ask the family.',
       },
       {
         say: 'A gym is a hard place for many autistic students: loud, echoing, unpredictable. Your tools are predictability, preview, and a calmer way to signal.',
@@ -480,11 +494,12 @@ export const LESSONS = [
           why: 'Sound can be painful for some students. A visual signal works for everyone, and headphones give him control. Telling him to get used to it ignores the cause.',
         },
       },
+      { say: 'Also, say what you mean. Idioms like “hop to it” can be confusing. Use clear, concrete words, and show the move as well as saying it.' },
       {
         say: 'A visual schedule is a row of cards: “First warm-up. Then station. Then parachute. Then done.” A student can look and know what is next.',
       },
       {
-        say: 'If a student is overwhelmed, it is not defiance. Stay calm, use few words, lower demands and give space. Follow the student’s behavior plan if there is one.',
+        say: 'A student who is overwhelmed is not defying you. Stay calm, use few words, lower demands and give space. Follow any behavior plan.',
       },
       {
         lab: {
@@ -525,6 +540,9 @@ export const LESSONS = [
             {
               do: 'Spot the overload',
               see: 'The echo of shouting from the next group rises. Sam steps back from the wall and covers his ears.',
+            },
+            {
+              do: 'Make your call',
               ask: 'What is your next move?',
               replies: [
                 'Tell him to push through',
@@ -540,7 +558,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now ADHD, attention-deficit/hyperactivity disorder. It affects attention, impulse control and activity level. PE is often a place where these students do well.',
+        say: 'Now ADHD, attention-deficit/hyperactivity disorder. It affects attention, impulses and activity level. PE is often where these students shine.',
         board: {
           title: 'Teaching a student with ADHD',
           lines: [
@@ -569,7 +587,7 @@ export const LESSONS = [
         say: 'Never take away PE as a punishment, and never keep a student from PE to finish work. Students who need to move are the last ones who should lose it.',
       },
       {
-        say: 'Now mobility needs. Students may use wheelchairs, walkers, crutches or prostheses. Causes include cerebral palsy, spina bifida and injuries. Many tire faster.',
+        say: 'Now mobility needs. Students may use wheelchairs, walkers, crutches or prostheses, for many reasons. Many tire faster than classmates.',
         board: {
           title: 'Teaching a student with a mobility need',
           lines: [
@@ -581,6 +599,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Include the whole class in understanding. A short, kind talk about why we adapt helps students see it as normal and fair.' },
       {
         say: 'A chair or a walker is part of a student’s body space. Do not touch it, lean on it or move it without asking. Speak at her level.',
       },
@@ -661,10 +680,10 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In 1948, Dr. Ludwig Guttmann held a sports day at Stoke Mandeville in England for veterans with spinal cord injuries. The first official Paralympic Games were in Rome in 1960.',
+        say: 'In 1948 Dr. Ludwig Guttmann held a sports day in Stoke Mandeville, England, for veterans with spinal cord injuries. The first Paralympics: Rome, 1960.',
       },
       {
-        say: 'Special Olympics, for people with intellectual disabilities, began in 1968 under Eunice Kennedy Shriver. Its Unified Sports put athletes with and without disabilities on one team.',
+        say: 'Special Olympics, for people with intellectual disabilities, began in 1968 under Eunice Kennedy Shriver. Unified Sports mix athletes on one team.',
       },
       {
         say: 'Four sports work well in a school gym, and each teaches something different.',
@@ -679,7 +698,20 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Goalball began in 1946 for veterans with vision loss and joined the Paralympics in 1976. Teams of three roll a ball with bells toward a goal as wide as the court.',
+        say: 'Goalball began in 1946 for veterans with vision loss and joined the Paralympics in 1976.',
+      },
+      {
+        say: 'Teams of three roll a ball with bells at the other end’s goal, and the other team blocks with their bodies.',
+        board: {
+          title: 'Goalball',
+          lines: [
+            'Three players a side, all in eyeshades',
+            'A ball with bells inside, rolled along the floor',
+            'The goal is as wide as the court, 9 m',
+            'Court: 18 m long, 9 m wide',
+            'Silence while the ball is in play',
+          ],
+        },
       },
       {
         check: {
@@ -695,7 +727,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Boccia is a precision sport, played seated, for people with significant physical disabilities. Players throw or roll leather balls close to a white jack. It has been in the Paralympics since 1984.',
+        say: 'Boccia is a precision sport played seated, for people with significant physical disabilities. Balls are aimed at a white jack. Paralympic since 1984.',
       },
       {
         say: 'Players who cannot throw use a ramp and push the ball with a hand, head or a pointer. In school, use soft balls and a floor line. Everyone can aim.',
@@ -728,6 +760,9 @@ export const LESSONS = [
             {
               do: 'Take the eyeshades off',
               see: 'Light comes back. You see the court you only heard, and you notice that the player beside you had a much better ear than you did.',
+            },
+            {
+              do: 'Make your call',
               ask: 'What did the game ask of you?',
               replies: [
                 'Listening, body control and teamwork',
@@ -743,7 +778,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Sitting volleyball is played on a smaller court, 10 by 6 meters, with a low net. Players stay seated, with some part of the body from trunk to buttocks on the floor.',
+        say: 'Sitting volleyball uses a smaller court, 10 by 6 meters, and a low net. Players stay seated and keep their seat on the floor.',
       },
       {
         say: 'Wheelchair basketball uses the same 10-foot hoop as standing basketball. After two pushes of the chair a player must dribble, pass or shoot.',
@@ -789,7 +824,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Words matter. Say “a student who uses a wheelchair,” not “confined to” or “wheelchair-bound.” Say an athlete, not “inspiring.” When unsure, ask the person.',
+        say: 'Words matter. Say “a student who uses a wheelchair,” not “wheelchair-bound.” Say athlete, not “inspiring.” When unsure, ask the person.',
       },
       {
         note: {
@@ -933,7 +968,7 @@ export const EXAM = [
     why: 'A job and movement meet her need, and short instructions match how she attends. Taking away PE punishes a need and removes the activity she benefits from.',
   },
   {
-    ask: 'You set up cones for a course for a student who uses a wheelchair. How wide is the least gap the ADA accepts for an accessible path, and what is better?',
+    ask: 'You set cones for a course that a student who uses a wheelchair will ride. What is the ADA’s minimum width for an accessible path, and what works better?',
     replies: [
       '24 inches; narrower is better',
       '36 inches; wider is better so she can turn',

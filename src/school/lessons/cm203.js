@@ -26,7 +26,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `OSHA is the Occupational Safety and Health Administration, part of the U.S. Department of Labor. Congress created it in 1970 to set and enforce workplace safety rules.` },
+      { say: `OSHA is the Occupational Safety and Health Administration, in the U.S. Department of Labor. Congress created it in 1970 to enforce safety law.` },
       {
         say: `Construction has its own rulebook. Renata can quote it: Part 1926. Most other workplaces follow Part 1910.`,
         board: {
@@ -40,8 +40,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `See the hard hats on the shelf? Hard hats became a job-site rule on big bridges in the 1930s. Most safety rules have a story like that. Somebody got hurt first.` },
-      { say: `You have rights under the law. A workplace free of known serious hazards. Training you can understand. And protective equipment your employer pays for.` },
+      { say: `Sites often ask for an OSHA 10-hour card, and supervisors for the 30-hour. It shows you took the course; it is not a license. Some states require it.` },
+      { say: `See the hard hats on the shelf? They became a job-site rule on big bridges in the 1930s. Most safety rules have a story like that: somebody got hurt.` },
+      { say: `You have rights under the law. A workplace free of known serious hazards. Training you can understand. Protective equipment your employer pays for.` },
       {
         say: `Those are the main ones. There are a few more, and they all come down to this: you may speak up without being punished.`,
         board: {
@@ -83,12 +84,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `A death must be reported to OSHA within 8 hours. A hospital admission, an amputation or the loss of an eye: within 24 hours. The number is 1-800-321-OSHA.` },
-      { say: `On a site with many companies, OSHA can cite the employer that created a hazard, the one exposed to it, the one that must fix it, or the one in control.` },
-      { say: `You will hear “competent person” all week. It means someone who can spot hazards and has the authority to stop the work and fix them. It is a power, not a title.` },
+      { say: `A death must be reported to OSHA within 8 hours. A hospital admission, amputation or loss of an eye: within 24 hours. The number is 1-800-321-OSHA.` },
+      { say: `On a site with many companies, OSHA can cite the employer that created a hazard, the one exposed to it, the one who must fix it, or the one in charge.` },
+      { say: `You will hear “competent person” all week. It means someone who spots hazards and has authority to stop work and fix them. It is a power, not a title.` },
       { pause: `Any questions so far? Rights and duties are worth getting straight now, because we build on them all week.` },
       {
-        say: `OSHA picked out four hazards behind more than half of construction deaths. Falls. Struck-by. Caught-in or between. Electrocution. We call them the Focus Four.`,
+        say: `Four hazards are behind more than half of construction deaths: falls, struck-by, caught-in or between, and electrocution. We call them the Focus Four.`,
         board: {
           title: 'The Focus Four',
           lines: [
@@ -100,7 +101,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `Every control sits on a ladder. Best is to remove the hazard. Worst, and last, is protective gear. People forget that gear is the last line, not the first.`,
+        say: `Every control sits on a ladder. Best is to remove the hazard. Last is protective gear. People forget that gear is the last line, not the first.`,
         board: {
           title: 'Hierarchy of controls',
           lines: [
@@ -224,7 +225,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `In construction, anyone at an unprotected edge six feet or more above a lower level must be protected. General industry says four. Construction says six.`,
+        say: `In construction, anyone at an unprotected edge six feet or more above a lower level must be protected. General industry says four.`,
         board: {
           title: 'Height rules',
           lines: [
@@ -236,7 +237,7 @@ export const LESSONS = [
         },
       },
       { say: `Those are legal minimums. A fall from less than six feet can still kill. A good supervisor treats the number as a floor, not a target.` },
-      { say: `There are three ways to protect a worker at an edge: guardrails, safety nets, or a personal fall arrest system. Guardrails come first when you can build them.` },
+      { say: `Three ways to protect a worker at an edge: guardrails, safety nets, or a personal fall arrest system. Guardrails come first when you can build them.` },
       {
         say: `A guardrail works with no effort from the worker. That is why it ranks above a harness. Here are the numbers.`,
         board: {
@@ -249,7 +250,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Holes are fall hazards too. Cover every one, secure the cover so it can’t slide, mark it HOLE or COVER, and build it to carry twice the load that could cross it.` },
+      { say: `Holes are fall hazards too. Cover every one, secure the cover, mark it HOLE or COVER, and build it to carry twice the load that could cross it.` },
       {
         check: {
           ask: `A top rail on a deck edge measures 36 inches above the floor. Is that acceptable?`,
@@ -276,8 +277,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `The shock absorber is what keeps the stop gentle. With a harness, the force on your body is limited to 1,800 pounds. A bare rope would break your back.` },
-      { say: `Hanging in a harness is dangerous too. Blood pools in the legs and a person can black out. Plan the rescue before anyone ties off. Rescue must be prompt.` },
+      { say: `The shock absorber keeps the stop gentle. With a harness, the force on your body is limited to 1,800 pounds. A bare rope would break your back.` },
+      { say: `Hanging in a harness is dangerous too. Blood pools in the legs and a person can black out. Plan the rescue before anyone ties off.` },
       {
         check: {
           ask: `A worker clips his lanyard to a guardrail post. What is wrong with that?`,
@@ -318,8 +319,8 @@ export const LESSONS = [
           after: 'Four feet. Amos counts it off in his boot lengths. Find your own rule, then check it with a tape.',
         },
       },
-      { say: `A ladder must be there wherever there is a step up or down of 19 inches or more and no stairs or ramp. Crews that skip that rule climb on stacked block.` },
-      { say: `Scaffolds follow their own rules. Fall protection starts at 10 feet. Platforms must be fully planked. The scaffold must hold four times its heaviest load.` },
+      { say: `A ladder or stairs must be there wherever there is a step up or down of 19 inches or more and no ramp. Crews that skip it climb on stacked block.` },
+      { say: `Scaffolds have their own rules. Fall protection starts at 10 feet. Platforms must be fully planked. A scaffold must hold four times its heaviest load.` },
       { say: `A competent person inspects the scaffold before every shift. If a brace is missing or the platform has a gap, nobody climbs until it is fixed.` },
       {
         lab: {
@@ -417,15 +418,15 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Soil is heavy. A cubic foot can weigh about 100 pounds, so one cubic yard can weigh well over a ton. A person buried by it cannot breathe.` },
+      { say: `Soil is heavy. A cubic foot can weigh about 100 pounds, so one cubic yard can weigh more than a ton. A person buried by it cannot breathe.` },
       {
-        say: `Here are the trench rules. Copy them exactly. They are on the OSHA 10 test and, more important, on the job.`,
+        say: `Here are the trench rules. Copy them exactly. They are in every OSHA 10- and 30-hour course and, more important, on the job.`,
         board: {
           title: 'Trench rules',
           lines: [
             'Protective system at 5 feet deep, unless solid rock',
             'Competent person inspects daily and after rain',
-            'Ladder or ramp: 25 feet of travel at most, if 4 ft deep',
+            'Ladder or ramp within 25 feet of travel, if 4 ft or deeper',
             'Spoil pile and tools at least 2 feet from the edge',
             '20 feet or deeper: a registered engineer designs it',
           ],
@@ -444,7 +445,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Soil comes in three types. Type A is the firmest, like stiff clay. Type C is the worst: loose sand, gravel, or anything wet. If no one classified it, treat it as Type C.` },
+      { say: `Soil comes in types. Type A is the firmest, like stiff clay. Type C is the worst: loose sand, gravel, or anything wet. If unclassified, assume Type C.` },
       {
         say: `Slopes are written horizontal to vertical. The looser the soil, the farther back you must lay the wall.`,
         board: {
@@ -473,7 +474,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: `A crew dug a trench yesterday and it was inspected. Heavy rain fell overnight. This morning the foreman says yesterday’s inspection is good enough. Right?`,
+          ask: `A trench was inspected yesterday. Heavy rain fell overnight. This morning the foreman says yesterday’s inspection is good enough. Is he right?`,
           replies: [
             `Yes. The inspection lasts a week.`,
             `Yes, if the soil looks dry on top.`,
@@ -484,7 +485,7 @@ export const LESSONS = [
           why: `The competent person must inspect daily and after any rainstorm or event that could change the soil. Water adds weight and takes away strength.`,
         },
       },
-      { say: `Two more things before anyone goes down. Call 811 days ahead so utilities get marked. And test the air before entering a trench more than four feet deep if bad air is possible.` },
+      { say: `Two more things. Call 811 days ahead so utilities get marked. And test the air before entering a trench over four feet deep if bad air is possible.` },
       {
         say: `Now struck-by. Things fall, fly, swing and roll. Each has its own control.`,
         board: {
@@ -497,8 +498,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Never stand under a suspended load. Never stand between a backing truck and a wall. That second one is both struck-by and caught-between. Know where the wall is.` },
-      { say: `Caught-in or between means crushed, pinned or pulled in. Guards cover gears and belts. And before anyone clears a jam or makes a repair, the machine is locked out.` },
+      { say: `Never stand under a suspended load. Never stand between a backing truck and a wall: that is both struck-by and caught-between. Know where the wall is.` },
+      { say: `Caught-in or between means crushed, pinned or pulled in. Guards cover gears and belts. Before anyone clears a jam, the machine is locked out.` },
       {
         check: {
           ask: `A concrete mixer jams. A worker wants to reach in and clear it while the motor idles. What is the right control?`,
@@ -513,7 +514,7 @@ export const LESSONS = [
         },
       },
       {
-        say: `Last, electricity. It can kill at a few milliamps through the chest. On a site the rules center on cords, tools and power lines.`,
+        say: `Last, electricity. A fraction of an amp through the chest can stop a heart. On a site the rules center on cords, tools and power lines.`,
         board: {
           title: 'Electrical rules',
           lines: [
@@ -525,7 +526,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `A GFCI compares the current going out with the current coming back. If about five milliamps leak, perhaps through you, it shuts off in a fraction of a second.` },
+      { say: `A GFCI compares current going out with current coming back. If about five milliamps leak, perhaps through you, it shuts off in a fraction of a second.` },
       {
         lab: {
           title: 'Testing a cord and a GFCI',
@@ -622,7 +623,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Start with a plan. A good site safety plan names the competent persons, the emergency contacts, the nearest hospital, the main hazards and how new workers get oriented.` },
+      { say: `Start with a plan. A site safety plan names competent persons, emergency contacts, the nearest hospital, main hazards and how new hires are oriented.` },
       {
         say: `The tool for planning one task is the job hazard analysis, the JHA. Some companies call it a JSA. Four moves.`,
         board: {
@@ -661,7 +662,7 @@ export const LESSONS = [
           why: `A guardrail is physical and can be checked. Reminders, speed and signs depend on people remembering, and people do not always remember.`,
         },
       },
-      { say: `A JHA tells you what could go wrong. A toolbox talk tells the crew. It is a short safety talk, about ten minutes or less, at the start of the shift or week.` },
+      { say: `A JHA tells you what could go wrong. A toolbox talk tells the crew: a short safety talk, ten minutes or less, at the start of a shift or week.` },
       {
         say: `Good toolbox talks follow a shape. Keep it to one topic, tied to the work the crew will do that day.`,
         board: {
@@ -675,7 +676,20 @@ export const LESSONS = [
           ],
         },
       },
-      { say: `Renata never reads from a binder. She stands where the work is, holds up the actual ladder, and asks the newest worker a question. People remember what they do and say.` },
+      {
+        check: {
+          ask: `A foreman reads four pages of safety rules aloud for 40 minutes on Monday. Nobody asks anything. What is the best fix?`,
+          replies: [
+            `Nothing. Reading the rules satisfies the law.`,
+            `Make it longer so nothing is missed.`,
+            `Cut it to one topic tied to today’s work, tell a story, and ask the crew a question.`,
+            `Hand out the pages and skip the talk.`,
+          ],
+          right: 2,
+          why: `A toolbox talk works when it is short, specific to today’s job and two-way. Long readings are forgotten by lunch.`,
+        },
+      },
+      { say: `Renata never reads from a binder. She stands where the work is, holds up the real ladder, and asks the newest worker a question.` },
       {
         lab: {
           title: 'The morning walk with Renata',
@@ -769,9 +783,9 @@ export const LESSONS = [
           after: 'A rate of 4. Owners ask for this number when they pick a contractor, which is why safety is also good business.',
         },
       },
-      { say: `When an OSHA inspector arrives, they check credentials and hold an opening talk. Priority goes to imminent danger first, then deaths and severe injuries, then complaints.` },
+      { say: `An OSHA inspector shows credentials and holds an opening talk. Imminent danger comes first, then deaths and severe injuries, then complaints.` },
       {
-        say: `A violation can be serious, willful or repeat. Willful and repeat penalties can be about ten times the serious maximum. Amounts are adjusted for inflation each year.`,
+        say: `A violation can be serious, willful or repeat. Willful and repeat penalties can run about ten times the serious maximum.`,
         board: {
           title: 'Citations',
           lines: [

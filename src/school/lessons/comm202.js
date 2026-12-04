@@ -121,7 +121,7 @@ export const LESSONS = [
             '8 × 7 = 56. Then divide by 2.',
           ],
           solution: 'Pairs = 8 × 7 ÷ 2 = 56 ÷ 2 = 28. The 5-person team had 10 pairs, so three more people nearly tripled the connections to keep up.',
-          after: 'That is why small teams move faster. Past about six or seven, groups usually split up the talk on purpose.',
+          after: 'That is why small teams move faster. Many teams stay at about five to seven people for this reason.',
         },
       },
       {
@@ -242,7 +242,7 @@ export const LESSONS = [
       },
       { say: 'Now the agenda. An agenda is a short list of what you will cover, in order. Send it before the meeting so people can prepare.' },
       {
-        say: 'A good agenda item has three things: the question, who leads it, and how many minutes it gets. Total the minutes, and make sure they fit.',
+        say: 'A good agenda item has three things: the question, who leads it, and a time box, the minutes it gets. Total the minutes and make sure they fit.',
         board: {
           title: 'A short agenda',
           lines: [
@@ -265,7 +265,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The facilitator has a quiet superpower: “Let’s park that for later.” It honors the idea and keeps the meeting on track.' },
+      { say: 'The facilitator has a quiet superpower: “Let’s put that in the parking lot.” It honors the idea, saves it for later and keeps the meeting on track.' },
       { say: 'Here is a number that changes behavior. Every meeting has a price, and you can work it out in one line.' },
       {
         solve: {
@@ -287,11 +287,11 @@ export const LESSONS = [
           ask: 'A meeting runs long because three people keep returning to an old topic. What should the facilitator do?',
           replies: [
             'Let it run, since every opinion matters',
-            'Write the topic on a parking list, promise a time to return to it, and move on',
+            'Put the topic in the parking lot, promise a time to return to it, and move on',
             'End the meeting immediately without a decision',
           ],
           right: 1,
-          why: 'Parking an item respects the speaker and protects the agenda. Letting it run robs the decision item; ending with no decision wastes everyone’s time.',
+          why: 'Parking an item in the lot respects the speaker and protects the agenda. Letting it run robs the decision item; ending with no decision wastes everyone’s time.',
         },
       },
       {
@@ -612,7 +612,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice what is missing: doing everything. Leaders who grab all the work make a team of spectators, and burn out.' },
+      { say: 'Notice what is missing: doing everything. A leader delegates, handing over a task and its ownership. Grabbing all the work breeds spectators.' },
       {
         check: {
           ask: 'Aisha leads a project. A teammate is stuck waiting for access to a shared folder. What is the leader’s best move?',
@@ -626,7 +626,7 @@ export const LESSONS = [
         },
       },
       { say: 'You lead without bossing by asking more than telling: “What do you need from me?” “What is your view?” People work harder on plans they helped shape.' },
-      { say: 'Now the other side. Most of the time you are a member, not the leader. The best members are reliable, and a team learns that first.' },
+      { say: 'Now the other side. Most of the time you are a member, not the leader. That skill is called followership, and it starts with being reliable.' },
       {
         say: 'A good member does a few things again and again.',
         board: {
@@ -642,7 +642,7 @@ export const LESSONS = [
       },
       { say: 'The second line is the big one. Bad news early is a small problem. The same news on the deadline is a disaster, because no one can adjust.' },
       {
-        say: 'Then feedback. A simple frame: say the specific behavior, the effect it had, and a request. It keeps feedback about actions, not about who someone is.',
+        say: 'Then feedback. Here is a cousin of COMM 201’s SBI that adds a request: the specific behavior, its effect, and a request. It keeps feedback on actions.',
         board: {
           title: 'Behavior, effect, request',
           lines: [
@@ -730,8 +730,8 @@ export const LESSONS = [
           tests: [
             { name: 'Between 40 and 100 words', words: [40, 100] },
             { name: 'Names the original deadline (Friday)', uses: 'friday', flags: 'i' },
-            { name: 'Gives a new date or time (“by”, “on”, “before”)', uses: '\\b(by|on|before)\\s+(monday|tuesday|wednesday|thursday|saturday|sunday|\\d|tomorrow|noon|tonight)', flags: 'i' },
-            { name: 'Says what help is needed or offered (“can”, “could”, “would”)', uses: '\\b(could|can|would|will)\\b', flags: 'i' },
+            { name: 'Gives a new date or time (“by”, “on”, “before”)', uses: '\\b(by|on|before)\\s+(the\\s+)?(next\\s+|this\\s+)?(monday|tuesday|wednesday|thursday|saturday|sunday|weekend|\\d|tomorrow|noon|tonight|midnight|end of)|\\b(by|on|before)\\s+next\\s+friday', flags: 'i' },
+            { name: 'Asks for or offers help (“could”, “can”, “would”, “please”)', uses: '\\b(could|can|would|please)\\b', flags: 'i' },
             { name: 'No blaming or hedging', lacks: 'not my fault|whatever|it might|probably', flags: 'i' },
           ],
           hints: [

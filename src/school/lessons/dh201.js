@@ -406,7 +406,7 @@ export const LESSONS = [
         },
       },
       { say: 'You can feel two. Clench and touch the back corner of your jaw: that bulge is the masseter. Clench again with a hand on your temple: temporalis.' },
-      { say: 'The pterygoids are deep inside, behind the upper molars. A jaw that deviates to one side when opening often points at one lateral pterygoid.' },
+      { say: 'The pterygoids are deep inside, behind the upper molars. A jaw that swings to one side when opening can point to a problem in a lateral pterygoid.' },
       {
         check: {
           ask: 'A patient clenches their teeth hard. Which muscle bulges at the back corner of the cheek, over the angle of the jaw?',

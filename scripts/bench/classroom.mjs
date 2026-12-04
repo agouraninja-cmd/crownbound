@@ -95,11 +95,11 @@ try {
   // the fixture class put in the Lantern Room's catalogue, as a language class with its stations
   await g(async (room) => {
     const cat = await import('/src/school/catalogue.js');
-    cat.CLASSES.push({ id: 'sample101', code: 'SPAN 101', title: 'Spanish for the Bench', level: 'basic', room: 'wren', needs: ['cs101'], learn: [], campus: cat.ROOMS.wren.campus, blurb: 'A fixture.', world: '', lessons: 4 });
-    Object.assign(cat.ROOMS.wren, { lang: room.lang, stations: room.stations });
+    cat.CLASSES.push({ id: 'sample101', code: 'SPAN 101', title: 'Spanish for the Bench', level: 'basic', room: 'tambunan', needs: ['cs101'], learn: [], campus: cat.ROOMS.tambunan.campus, blurb: 'A fixture.', world: '', lessons: 4 });
+    Object.assign(cat.ROOMS.tambunan, { lang: room.lang, stations: room.stations });
   }, ROOM);
   await g(() => window.__game.school.goAtOnce('campus'));
-  check(await until(() => window.__game.places.place() === 'campus' && !!window.__game.places.away()?.classrooms?.wren, null, 180000), 'at Highstrand, the classroom built');
+  check(await until(() => window.__game.places.place() === 'campus' && !!window.__game.places.away()?.classrooms?.tambunan, null, 180000), 'at Highstrand, the classroom built');
   await wait(1500);
 
   const shown = () => g(() => window.__game.folk.talkShown());
@@ -166,7 +166,7 @@ try {
   };
 
   // ---------- 1. sit, and the class begins ----------
-  const seat = await g(() => window.__game.places.away().classrooms.wren.seats[1]);
+  const seat = await g(() => window.__game.places.away().classrooms.tambunan.seats[1]);
   await g((s) => window.__game.player.respawn(s.x - 0.4, s.z, s.y + 0.3), seat);
   await wait(800);
   check(/desk/.test((await prompt()) ?? ''), `a desk offered (${await prompt()})`);
@@ -214,7 +214,7 @@ try {
   check(/listening booth/.test(labLine?.text ?? '') && labLine?.until, 'the lab’s intro stands until he comes (with "Show me from here")');
   await wait(800);
   const wm = await g(() => ({ hidden: document.getElementById('waymark').classList.contains('hidden'), text: document.getElementById('waymark').textContent }));
-  check(!wm.hidden && /demonstration table/i.test(wm.text), `the waymark hangs over the station (${wm.text})`);
+  check(!wm.hidden && /demonstration table|listening booth/i.test(wm.text), `the waymark hangs over the station (${wm.text})`);
   check(/^go to /.test((await prompt()) ?? ''), `E offers "${await prompt()}"`);
   await page.screenshot({ path: 'scripts/bench/classroom-lab-waymark.png' });
   await page.keyboard.press('KeyE');
@@ -302,7 +302,7 @@ try {
   // ---------- 6. out of the room: the lesson paused, its place kept ----------
   await drive((s) => (/^Now the question you will use/.test(s.text) ? 'stop' : usual(s)));
   const room = await g(() => {
-    const c = window.__game.places.away().classrooms.wren;
+    const c = window.__game.places.away().classrooms.tambunan;
     return { box: c.box, y: c.y };
   });
   const door = { x: room.box.minX + 2.6, z: room.box.maxZ + 1.4 };

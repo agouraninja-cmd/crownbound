@@ -119,13 +119,19 @@ try {
     }
     return 'max';
   };
-  const menu = (s) => {
+  // on through the menus toward `goal` (a line): SPAN 101, its test, "Take it anyway"; a menu not foreseen stops it
+  const toward = (goal) => (s) => {
+    if (goal(s)) return 'stop';
     const r = s.replies ?? [];
     if (!r.length) return 'enter';
     const at = (re) => r.findIndex((x) => re.test(x));
-    if (at(/^SPAN 101/) >= 0) return at(/^SPAN 101/);
-    if (at(/^Take the final test|^Test passed/) >= 0) return at(/^Take the final test|^Test passed/);
-    return 0;
+    for (const re of [/^SPAN 101/, /^Take the final test|^Test passed/, /^Take it anyway/]) if (at(re) >= 0) return at(re);
+    console.log(`  (a menu not foreseen: “${s.text}” — ${r.join(' | ')})`);
+    return 'stop';
+  };
+  const leave = async () => {
+    await page.keyboard.press('Escape');
+    return until(() => !window.__game.school.inClass(), null, 8000);
   };
   const seat = await g(() => window.__game.places.away().classrooms.tambunan.seats[1]);
   const sitDown = async () => {
@@ -148,7 +154,7 @@ try {
   check(await inClass(), 'and the class goes on');
 
   // ---------- 2. "Ready?": held in his chair already ----------
-  const ready = await drive((s) => (s.replies?.includes('Begin the test') ? 'stop' : menu(s)));
+  const ready = await drive(toward((s) => s.replies?.includes('Begin the test')));
   check(ready?.replies?.includes('Begin the test'), `the test put to him (${ready?.text?.slice(0, 40)})`);
   check(await g(() => !window.__game.school.classRoaming()), 'at "Ready?" the keys are the class’s');
   const b0 = await body();
@@ -162,14 +168,35 @@ try {
   check(await until(() => !window.__game.school.testing(), null, 5000), 'and no test under way');
 
   // ---------- 3. asked standing: "Sit me down", the walk taken back ----------
-  const lessons = await drive((s) => (s.replies?.[0] === 'Take the final test' ? 'stop' : 'enter'));
-  check(lessons?.replies?.[0] === 'Take the final test', 'back at the class’s lessons, the test first');
+  check(await leave(), 'Esc: out of the class');
+  await wait(1200);
+  check(await sitDown(), 'seated again, the class began');
+  const lessons = await drive(toward((s) => s.replies?.[0] === 'Take the final test'));
+  check(lessons?.replies?.[0] === 'Take the final test', 'at the class’s lessons, the test first');
   await page.keyboard.down('KeyS');
   await wait(1500);
   await page.keyboard.up('KeyS');
   check((await body()).mode === 'normal', 'stood up');
+  // stood well away from every desk, so the walk back lasts long enough to be taken back (beside his own desk he
+  // is sat down again before a key can be pressed: the game is right, and this bench raced it)
+  const apart = await g((room) => {
+    const G = window.__game;
+    const c = G.places.away().classrooms[room];
+    const p = G.player.pos;
+    let best = null;
+    for (let x = c.box.minX + 0.8; x <= c.box.maxX - 0.8; x += 0.4) {
+      for (let z = c.box.minZ + 0.8; z <= c.box.maxZ - 0.8; z += 0.4) {
+        if (G.places.away().colliders.some((k) => (k.r !== undefined ? Math.hypot(k.x - x, k.z - z) < k.r + 0.5 : k.minX !== undefined && x > k.minX - 0.5 && x < k.maxX + 0.5 && z > k.minZ - 0.5 && z < k.maxZ + 0.5 && (k.y0 === undefined || (k.y0 < p.y + 1.6 && k.y1 > p.y + 0.1))))) continue;
+        const d = Math.min(...c.seats.map((q) => Math.hypot(q.x - x, q.z - z)));
+        if (!best || d > best.d) best = { x, z, d };
+      }
+    }
+    if (best) p.set(best.x, p.y, best.z);
+    return best?.d ?? 0;
+  }, 'tambunan');
+  check(apart > 2, `stood ${apart.toFixed(1)} from the nearest desk`);
   await page.keyboard.press('1'); // Take the final test
-  const take = await drive((s) => (/^Take a seat first/.test(s.text) ? 'stop' : menu(s)));
+  const take = await drive(toward((s) => /^Take a seat first/.test(s.text)));
   check(/^Take a seat first/.test(take?.text ?? ''), 'asked to take a seat first');
   await page.keyboard.press('1'); // Sit me down
   check(await until(() => /^This way/.test(window.__game.folk.talkShown()?.text ?? ''), null, 8000), 'walked to a desk, a line in hand');
@@ -178,10 +205,10 @@ try {
   await page.keyboard.up('KeyA');
   const t0 = Date.now();
   check(await until(() => /^Sit down at any desk/.test(window.__game.folk.talkShown()?.text ?? ''), null, 6000), `the walk taken back: the class goes on at once (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
-  check(await g(() => !window.__game.school.testing() && window.__game.school.inClass()), 'no test, still in class');
+  check(await g(() => !window.__game.school.testing() && window.__game.school.inClass() && window.__game.player.mode !== 'desk'), 'no test, still in class, not sat down');
 
   // ---------- 4. Esc on that walk ----------
-  const take2 = await drive((s) => (/^Take a seat first/.test(s.text) ? 'stop' : menu(s)));
+  const take2 = await drive(toward((s) => /^Take a seat first/.test(s.text)));
   check(/^Take a seat first/.test(take2?.text ?? ''), 'asked again to take a seat');
   await page.keyboard.press('1');
   check(await until(() => /^This way/.test(window.__game.folk.talkShown()?.text ?? ''), null, 8000), 'walked to a desk again');
@@ -193,7 +220,8 @@ try {
   // ---------- 5. every question answered, then Esc ----------
   await wait(1500);
   check(await sitDown(), 'seated again, the class began');
-  await drive((s) => (s.replies?.includes('Begin the test') ? 'stop' : menu(s)));
+  const ready2 = await drive(toward((s) => s.replies?.includes('Begin the test')));
+  check(ready2?.replies?.includes('Begin the test'), 'the test put to him again');
   await page.keyboard.press('1'); // Begin the test
   let asked = 0;
   const last = await drive((s) => {

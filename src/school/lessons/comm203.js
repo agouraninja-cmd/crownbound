@@ -152,7 +152,7 @@ export const LESSONS = [
           starter: 'You should come to the study group. It is good for you and everyone should do it.',
           tests: [
             { name: 'Between 40 and 100 words', words: [40, 100] },
-            { name: 'Ethos: say who you are or what you have done (I, my, I’ve)', uses: '\\b(I|my|I’ve|I have|I’m)\\b', flags: '' },
+            { name: 'Ethos: say who you are or what you have done (“I raised…”, “I’ve…”)', uses: '\\bI (have|am|was|ran|led|got|took|went|made|did|taught|built|wrote|won|read|gave|kept|found|saw|felt|(?!need\\b|feed\\b)[a-z]+ed)\\b|\\bI[’\']ve\\b|\\bI[’\']m\\b|\\bmy [a-z]+ years?\\b', flags: 'i' },
             { name: 'Pathos: a feeling or a small scene', uses: 'feel|worried|stress|proud|relief|remember|imagine|nervous|tired|afraid|lonely|confident', flags: 'i' },
             { name: 'Logos: a reason or a number', uses: 'because|so that|therefore|\\d', flags: 'i' },
             { name: 'Asks for something clear (join, come, sign)', uses: 'join|come|sign|bring|show up', flags: 'i' },
@@ -210,7 +210,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Start with the claim. A claim is a statement someone could disagree with. “Cats exist” is a fact. “The school should start later” is a claim.',
+        say: 'Start with the claim. A claim is a statement someone could disagree with. “Cats exist” is not in dispute. “The school should start later” is a claim.',
         board: {
           title: 'Three kinds of claim',
           lines: [
@@ -258,7 +258,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Evidence does not speak for itself. Tell the audience what it means: “That is more than one rider in every five minutes.”' },
+      { say: 'Evidence does not speak for itself. Tell the audience what it means: “140 of 200 is 70 percent, seven in every ten students.”' },
       {
         check: {
           ask: 'A speaker claims a park needs more benches, because “45 seniors use it daily.” What unstated assumption must the audience accept?',
@@ -271,7 +271,7 @@ export const LESSONS = [
           why: 'The bridge from “seniors use it” to “more benches” is that seniors need seats. If the audience does not accept that, the speaker must support it.',
         },
       },
-      { say: 'Now the other side. A one-sided argument works only on people who already agree. Name the best objection, then answer it fairly.' },
+      { say: 'Now the other side. A one-sided argument works only on people who agree. Name the best objection, the counterargument, then give your rebuttal.' },
       {
         say: 'Here is the pattern. State the objection in words its supporters would accept, then respond with evidence or a better plan.',
         board: {
@@ -343,7 +343,7 @@ export const LESSONS = [
             { name: 'Makes a policy claim (should, ought, must)', uses: '\\b(should|ought to|must|needs? to)\\b', flags: 'i' },
             { name: 'Gives a reason (because, since, so that)', uses: 'because|since|so that|therefore', flags: 'i' },
             { name: 'Includes a specific number as evidence', uses: '\\d', flags: '' },
-            { name: 'Names an objection (some say, critics, however, although)', uses: 'some (say|worry|argue)|critics|opponents|however|although|but', flags: 'i' },
+            { name: 'Names an objection (some worry, critics, however, although)', uses: 'some( people)? (may |might )?(say|worry|argue|think|object|fear)|others (say|worry|argue)|critics|opponents|skeptics|however|although|even though|concern|objection', flags: 'i' },
           ],
           hints: [
             'Open with your claim, then give a reason with “because”.',
@@ -381,7 +381,7 @@ export const LESSONS = [
     title: 'Spotting fallacies and spin',
     minutes: 13,
     goals: [
-      'Name six common fallacies and spot them in a sentence',
+      'Name eight common fallacies and spot them in a sentence',
       'Read statistics and wording for spin, such as relative versus absolute change',
       'Respond to a fallacy without using one yourself',
     ],
@@ -392,7 +392,7 @@ export const LESSONS = [
           title: 'COMM 203 · Lesson 3: Fallacies and spin',
           lines: [
             'A fallacy is a trick of reasoning that feels right',
-            'Six common ones, with names',
+            'Eight common ones, with names',
             'How numbers and words can be spun',
             'Responding without a fallacy of your own',
           ],
@@ -589,7 +589,7 @@ export const LESSONS = [
         board: {
           title: 'Monroe’s motivated sequence',
           lines: [
-            '1. Attention: grab it, and say why it matters',
+            '1. Attention: grab it and lead to your subject',
             '2. Need: show the problem and why it matters to them',
             '3. Satisfaction: present your solution',
             '4. Visualization: show life with and without it',
@@ -650,6 +650,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'That split is my rule of thumb for planning, not part of Monroe’s pattern. Adjust it to your topic, but do budget the time.' },
       {
         solve: {
           title: 'How many words for the solution',
@@ -671,7 +672,7 @@ export const LESSONS = [
         lab: {
           title: 'Deliver the speech',
           at: 1,
-          intro: 'Take the lectern. You will give the opening and close of a persuasive speech. Fatima is timing, and Wen is listening.',
+          intro: 'Take the lectern. You will run through a five-minute persuasive speech. Fatima is timing, and Wen is listening.',
           steps: [
             {
               do: 'Open with a story',
@@ -717,10 +718,10 @@ export const LESSONS = [
           starter: 'So that is why I think you should care. Please think about it. Thanks for listening.',
           tests: [
             { name: 'Between 40 and 100 words', words: [40, 100] },
-            { name: 'Paints a picture (picture, imagine, or see)', uses: 'picture|imagine|see |envision', flags: 'i' },
-            { name: 'Gives a place or a date in the ask', uses: 'monday|tuesday|wednesday|thursday|friday|saturday|sunday|tonight|tomorrow|today|this week|by the door|at the table|on \\w+ \\d', flags: 'i' },
+            { name: 'Paints a picture (picture, imagine, envision)', uses: 'picture|imagine|envision|see (a|an|the|our|your|how|what|us)\\b', flags: 'i' },
+            { name: 'Gives a place or a date in the ask', uses: 'monday|tuesday|wednesday|thursday|friday|saturday|sunday|tonight|tomorrow|today|this week|weekend|next week|by the door|at the (table|desk|door|entrance)|room \\d|at \\d|\\d\\s*(am|pm|a\\.m\\.|p\\.m\\.)|on \\w+ \\d', flags: 'i' },
             { name: 'Uses a clear action verb (sign, join, bring, donate, vote, email, come)', uses: '\\b(sign|join|bring|donate|vote|email|come|text|call|register)\\b', flags: 'i' },
-            { name: 'No vague ending (think about it, I hope, maybe)', lacks: 'think about it|I hope|maybe|sometime', flags: 'i' },
+            { name: 'No vague ending (think about it, I hope, maybe)', lacks: 'think about it|I hope|\\bmaybe\\b|\\bsometime\\b', flags: 'i' },
           ],
           hints: [
             'Open with “Imagine…” and one concrete image of life after the change.',

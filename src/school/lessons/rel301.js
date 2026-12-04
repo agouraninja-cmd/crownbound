@@ -481,7 +481,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the Book of Mormon',
-              see: 'First published in 1830, the same year the church was organized. Latter-day Saints hold it as scripture alongside the Bible. After years of conflict they moved west; in 1847 Brigham Young led pioneers to Utah.',
+              see: 'First published in 1830, the same year the church was organized. Latter-day Saints hold it as scripture alongside the Bible. After conflict they moved west; in 1847 Brigham Young led pioneers to the Salt Lake Valley.',
             },
             {
               do: 'Look at the Guru Granth Sahib',
