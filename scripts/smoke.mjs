@@ -4457,7 +4457,13 @@ try {
       return /plough left outside the gate/.test(text) && /C sets the plough down/.test(text);
     });
     if (!told) errors.push('plough: How to Play does not tell of the plough');
+    // (the settings do not shut on an Esc within 300 ms of their opening — panels.js, the browser's own Esc handed
+    // on — and a quiet machine gets from openPanel to the key sooner than that: left open, the realm waits under
+    // them and step 12 never runs. So the key is pressed as a hand would, and the panel seen to be shut.)
+    await new Promise((r) => setTimeout(r, 350));
     await page.keyboard.press('Escape');
+    await new Promise((r) => setTimeout(r, 100));
+    if (await page.evaluate(() => window.__game.openPanelId())) errors.push('plough: Esc did not shut the settings');
 
     // 12) spent with the plough in his hands: he lets go of it and walks home
     const spentWith = await page.evaluate(async () => {
