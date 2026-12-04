@@ -732,7 +732,7 @@ export function renderMap(body, info) {
   if (at === 'hollin' && !planViewChosen) planView = 'road';
   // at the university: the Peaks of Highstrand beside the realm (src/ui/peaksmap.js), the peak he is on marked
   const peak = at === 'campus' ? info.travel?.peak ?? 'commons' : null;
-  const uniSide = () => `<h2>The Peaks of Highstrand</h2>
+  const uniSide = () => `<h2>Highstrand University</h2>
           ${peaksSvg(peak, { id: 'pk-map' })}
           <p class="map-away">You are on ${peakFull(peak)}. ${CAMPUSES[peak]?.about ?? ''}</p>`;
   const paint = () => {

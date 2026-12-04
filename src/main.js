@@ -398,6 +398,17 @@ onChange((reason) => {
   if (reason === 'day' && resting && !staminaSpent()) wakeFromRest('A new day — your strength is back. Up you get!');
 });
 
+// A tab left open across a new build of the game: the files it would fetch next (a class's lessons, a peak, the
+// campus) are gone from the server, and every class and flight would fail until the page is loaded again. Vite says
+// when a file it went for could not be had (vite:preloadError); he is told what mends it, once. The error is left
+// to go on to whoever asked for the file — the classroom's and the roads' own lines still say what happened.
+let staleTold = false;
+window.addEventListener('vite:preloadError', () => {
+  if (staleTold) return;
+  staleTold = true;
+  toast('A part of the game could not be loaded. If it keeps happening, reload the page — the game may have been updated.', 'grim');
+});
+
 // E hurries the walk home
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE' && homeward && !e.repeat) hurryHome();
