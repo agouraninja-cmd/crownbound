@@ -260,7 +260,7 @@ export const LESSONS = [
             {
               do: 'Follow smoke into the dead-end heading',
               ask: 'Smoke drifts a few meters into the dead end, then hangs there. What fixes it?',
-              replies: ['Leave it, air will diffuse in', 'Run an auxiliary fan and duct to the face', 'Open it into the return'],
+              replies: ['Leave it, air will diffuse in', 'Run an auxiliary fan and duct to the face', 'Run the main fan faster'],
               right: 1,
               why: 'A main fan cannot push air into a blind end. A small fan and duct carry fresh air to the face and bring dirty air back out.',
             },
@@ -336,7 +336,7 @@ export const LESSONS = [
           ask: 'Your plan runs a tunnel toward old workings that may be flooded. Which step comes first?',
           replies: ['Probe-drill ahead to find the water before breaking in', 'Blast ahead quickly to get past it', 'Trust the old map', 'Add a second fan'],
           right: 0,
-          why: 'Old maps are often wrong. Drilling probe holes ahead tells you where the water is before the face breaks through. Quecreek is why that rule is taught.',
+          why: 'Old maps are often wrong. Drilling probe holes ahead tells you where the water is before the face breaks through. Quecreek is a reminder of why.',
         },
       },
       {
@@ -804,8 +804,8 @@ export const EXAM = [
   },
   {
     ask: 'Which step in a safety plan is the strongest protection against a known hazard?',
-    replies: ['Issue personal protective equipment', 'Remove or drain the hazard', 'Post a warning sign', 'Train workers to be careful'],
-    right: 1,
+    replies: ['Issue personal protective equipment', 'Post a warning sign', 'Remove or drain the hazard', 'Train workers to be careful'],
+    right: 2,
     why: 'Removing the hazard protects everyone and depends on nobody remembering anything. Signs, training and equipment are weaker layers that come after.',
   },
 ];

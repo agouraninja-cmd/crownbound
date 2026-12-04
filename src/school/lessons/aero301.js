@@ -133,7 +133,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Engineers compare wings with one equation. The air's pressure at speed V is q, and lift is q times area times a coefficient.",
+        say: "Engineers compare wings with one equation. The dynamic pressure at speed V is q, and lift is q times area times a coefficient.",
         board: {
           title: "The lift and drag equations",
           lines: [
@@ -182,7 +182,7 @@ export const LESSONS = [
           lines: [
             "skin friction: air dragging on the surface (boundary layer)",
             "pressure drag: a wide wake behind a blunt shape",
-            "streamlining cuts pressure drag, not friction",
+            "streamlining shrinks the wake and so cuts pressure drag",
             "induced drag: the price of lift (next lesson)",
           ],
         },
@@ -278,7 +278,7 @@ export const LESSONS = [
             "AR = b² / S   (b = wingspan, S = wing area)",
             "rectangular wing: AR = b / c",
             "sailplane: about 20 to 40",
-            "airliner: about 8 to 10 · small airplane: about 6 to 8",
+            "airliner: about 8 to 11 · small airplane: about 6 to 8",
             "fighter jet: about 2 to 4",
           ],
         },
@@ -347,7 +347,7 @@ export const LESSONS = [
               ask: "A sailplane has no engine and flies at high C_L. Which wing would you pick?",
               replies: ["The long, narrow wing", "The short, wide wing"],
               right: 0,
-              why: "A sailplane lives at high lift coefficient with no thrust to waste. Induced drag is most of its drag, so it wants the highest aspect ratio it can build.",
+              why: "A sailplane lives at high lift coefficient with no thrust to waste. Induced drag is a large part of its drag, so it wants the highest aspect ratio it can build.",
             },
           ],
           record: "In your own words: where did the air curling at the wingtip come from, and what did it cost the wing?",
@@ -439,7 +439,7 @@ export const LESSONS = [
     homework: {
       deed: "Compare the aspect ratio of three aircraft",
       how: "Look up the wingspan and wing area of a sailplane, a light airplane such as a Cessna 172, and an airliner such as an A320 or a 737. Work out AR = b²/S for each. Write which should have the least induced drag at the same C_L and why. It is fine to use an encyclopedia page for the numbers.",
-      link: "https://www.grc.nasa.gov/www/k-12/airplane/induced.html",
+      link: "https://en.wikipedia.org/wiki/Lift-induced_drag",
     },
   },
 
@@ -552,7 +552,7 @@ export const LESSONS = [
               ask: "Using sin μ = c/v for a paddle at twice wave speed, what is the half-angle?",
               replies: ["30°", "45°", "60°"],
               right: 0,
-              why: "sin μ = c/v = 1/2, so μ = 30°. Faster boats leave narrower wedges, and so do faster airplanes.",
+              why: "sin μ = c/v = 1/2, so μ = 30°. In this shallow tank a faster paddle leaves a narrower wedge, and so does a faster airplane.",
             },
           ],
           record: "In your own words: why does the wake become a wedge once the paddle outruns the waves?",
@@ -595,9 +595,9 @@ export const LESSONS = [
           unit: "m/s",
           hints: [
             "First the speed of sound: a = √(1.4 × 287 × 216.65). Start with 1.4 × 287 = 401.8.",
-            "401.8 × 216.65 = 87,048, and its square root is 295.0 m/s. Multiply by 0.85.",
+            "401.8 × 216.65 = 87,050, and its square root is 295.0 m/s. Multiply by 0.85.",
           ],
-          solution: "a = √(1.4 × 287 × 216.65) = √87,048 = 295.0 m/s. V = M × a = 0.85 × 295.0 = 250.8 m/s, about 903 km/h.",
+          solution: "a = √(1.4 × 287 × 216.65) = √87,050 = 295.0 m/s. V = M × a = 0.85 × 295.0 = 250.8 m/s, about 903 km/h.",
           after: "Close to 900 km an hour. That is the speed an airliner is designed around.",
         },
       },
@@ -668,7 +668,7 @@ export const LESSONS = [
     homework: {
       deed: "Compute the speed of sound where you are today",
       how: "Look up today's temperature, turn it into kelvin (°C + 273.15), and use a = √(1.4 × 287 × T), about 20.05 × √T in m/s. At 20°C you get about 343 m/s. Then find the Mach number of a car at 65 mph (29 m/s). At the next thunderstorm, count seconds from flash to thunder and multiply by a to estimate the distance.",
-      link: "https://www.grc.nasa.gov/www/k-12/airplane/sound.html",
+      link: "https://en.wikipedia.org/wiki/Speed_of_sound",
     },
   },
 
@@ -787,11 +787,11 @@ export const LESSONS = [
             },
           ],
           record: "In your own words: in this run, which angle would you cruise at, and what gave it away?",
-          after: "A table like that is what a tunnel gives a designer: coefficients, an efficient angle, and a stall limit.",
+          after: "A table like that is what a tunnel gives a designer: coefficients, and the angle to fly at for the best efficiency.",
         },
       },
       {
-        say: "Cruising near the best L/D gives the most distance per unit of fuel. Range grows with L/D. That is why the designer wants that peak.",
+        say: "Flying near the best L/D gets about the most distance from the fuel. Range grows with L/D, so the designer wants that peak.",
         board: {
           title: "From data to design",
           lines: [
@@ -907,10 +907,10 @@ export const EXAM = [
     why: "a = √(401.8 × 250) = √100,450 ≈ 317 m/s. 340 is for 288 K, 295 for 217 K. Colder air means slower sound.",
   },
   {
-    ask: "A jet flies at Mach 1.25. A plane overhead hears a sonic boom when the cone's edge passes it. What is the cone's half-angle?",
-    replies: ["37°", "45°", "80°", "53°"],
+    ask: "A jet flies at Mach 1.5. What is the half-angle of its Mach cone, from sin μ = 1/M?",
+    replies: ["30°", "45°", "48°", "42°"],
     right: 3,
-    why: "sin μ = 1/M = 0.8, so μ = 53°. Faster flight narrows the cone: at Mach 2 it is 30°.",
+    why: "sin μ = 1/1.5 = 0.667, so μ = 42°. The 48° is the complement. Faster flight narrows the cone: at Mach 2 it is 30°.",
   },
   {
     ask: "A supersonic jet's inlet forms a normal shock. How is the flow just behind that shock?",

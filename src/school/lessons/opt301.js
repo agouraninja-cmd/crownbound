@@ -149,7 +149,7 @@ export const LESSONS = [
             'sin 40° = 0.643. So sin θ₂ = 0.643 ÷ 1.33 = 0.483. Take the inverse sine.',
           ],
           solution: 'sin θ₂ = (1.00 × 0.6428) ÷ 1.33 = 0.4833. θ₂ = sin⁻¹(0.4833) = 28.9°. It bends toward the normal, as it must going into water.',
-          after: 'That bending is why a spear looks to be somewhere else than where the fish is.',
+          after: 'That bending is why a fish in a pond is never quite where it looks to be. Spear fishers aim below the image.',
         },
       },
       {
@@ -504,7 +504,7 @@ export const LESSONS = [
         },
       },
       { say: 'Two stars closer than that angle merge into one blob in a perfect 100 mm telescope. A bigger mirror is not just brighter. It sees finer detail.' },
-      { say: 'The Hubble Space Telescope’s mirror is 2.4 meters across. In visible light that allows roughly 0.05 arcseconds, above the air’s blur.' },
+      { say: 'The Hubble Space Telescope’s mirror is 2.4 meters across. In visible light that allows roughly 0.06 arcseconds, above the air’s blur.' },
       {
         check: {
           ask: 'You want to resolve details half as large, with the same wavelength. What should you do to a telescope’s aperture?',
@@ -582,7 +582,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'See interference and diffraction with a laser pointer or a CD',
-      how: 'Part 1: lay a CD or DVD on a table and shine a laser pointer, never at anyone’s eyes, at a grazing angle onto the shiny side; watch the pattern on a wall. Part 2: pull a single hair taut across the beam of a laser pointer on a far wall. The dark and bright stripes you see are diffraction. Measure the stripe spacing on the wall and the distance. Hair width ≈ λL ÷ spacing, in the same unit as λ.',
+      how: 'Part 1: lay a CD or DVD on a table and shine a laser pointer, never at anyone’s eyes, at a grazing angle onto the shiny side; keep stray reflections off faces and watch the pattern on a wall. Part 2: pull a single hair taut across the beam of a laser pointer on a far wall. The dark and bright stripes you see are diffraction. Measure the stripe spacing on the wall and the distance. Hair width ≈ λL ÷ spacing, in the same unit as λ.',
     },
   },
 
@@ -658,7 +658,7 @@ export const LESSONS = [
           ask: 'Light polarized vertically hits an analyzer set at 30° from vertical. What fraction of its power passes?',
           replies: ['25%', '50%', '87%', '75%'],
           right: 3,
-          why: 'Malus’s law: cos² 30° = (0.866)² = 0.75. At 60° it would be 25%, a common mix-up, because people take the cosine and forget to square it.',
+          why: 'Malus’s law: cos² 30° = (0.866)² = 0.75. Taking the cosine and forgetting to square it gives 87%, a common mix-up. At 60° the answer would be 25%.',
         },
       },
       { say: 'Polaroid sheet is plastic stretched so its long molecules line up. Edwin Land made it a product in the 1930s, and your sunglasses use it today.' },
@@ -727,7 +727,7 @@ export const LESSONS = [
             'Divide 600 nm by 4 × 1.38 = 5.52.',
           ],
           solution: 't = λ ÷ (4n) = 600 nm ÷ (4 × 1.38) = 600 ÷ 5.52 = 108.7 nm. The wave inside the film has wavelength 600 ÷ 1.38 = 434.8 nm, and t is a quarter of that.',
-          after: 'A ten-thousandth of a hair’s width. Optics factories hold coatings to this accuracy every day.',
+          after: 'Less than a hundredth of a hair’s width. Optics factories hold coatings to this accuracy every day.',
         },
       },
       {

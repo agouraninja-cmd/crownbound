@@ -149,7 +149,7 @@ export const LESSONS = [
             'Heat added is h3 − h2 = 2729. Net work is 713 − 3 = 710.',
           ],
           solution: 'Turbine: h3 − h4 = 3116 − 2403 = 713. Pump: h2 − h1 = 387 − 384 = 3. Net = 710 kJ/kg. Heat in: h3 − h2 = 3116 − 387 = 2729. η = 710 ÷ 2729 = 0.26, or 26%.',
-          after: 'Twenty-six percent, against 43 percent for the high-pressure plant. Pressure and temperature are worth the steel.',
+          after: 'Twenty-six percent, against 43 percent. Hotter, higher-pressure steam and a colder condenser are worth the steel.',
         },
       },
       {
@@ -240,7 +240,7 @@ export const LESSONS = [
         },
       },
       { say: 'Higher ratio is better, but the limit is the turbine inlet temperature. Compressing more heats the air, and the blades can only survive so much.' },
-      { say: 'Here is the catch. The compressor eats half or more of what the turbine makes. A steam plant’s pump took one percent. That is the back work ratio.' },
+      { say: 'Here is the catch. The compressor eats half or more of the turbine’s work. A steam plant’s pump took one percent. That share is the back work ratio.' },
       { say: 'Real simple-cycle machines turn roughly 35 to 40 percent of the fuel into electricity. The rest leaves as exhaust, often above 500 degrees Celsius.' },
       {
         check: {

@@ -32,7 +32,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to the capstone of the supply chain series. Everything else, what to buy, make and ship, starts with a guess about what customers will want.',
+        say: 'Welcome back to the Warehouse. Everything in a chain, what to buy, make and ship, starts with a guess about what customers will want.',
         board: {
           title: 'SCM 304 · Lesson 1: Forecasting',
           lines: [
@@ -319,7 +319,7 @@ export const LESSONS = [
       },
       { say: 'Now the question of how many warehouses. More sites bring the goods closer, so delivery is faster and cheaper per order. But there is a catch.' },
       {
-        say: 'Each site needs its own safety stock. The total does not just add up. For equal sites it grows with the square root of the number of sites.',
+        say: 'Each site needs its own safety stock. For equal sites with independent demand, the total grows with the square root of the number of sites.',
         board: {
           title: 'The square-root rule',
           lines: [
@@ -396,7 +396,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Researchers described it in the 1990s from real data. Diaper sales were steady, since babies use them steadily, yet orders to the factory swung.' },
+      { say: 'Researchers named it in the 1990s. A well-known case was diapers: babies use them steadily, yet orders to the factory swung.' },
       { say: 'The effect is that orders are more variable than sales, and the variability gets worse at each step toward the factory. Nobody planned it.' },
       {
         say: 'Each link makes a sensible decision. It forecasts from the orders it receives, and holds stock to cover them. Put those together and watch.',
@@ -414,7 +414,7 @@ export const LESSONS = [
         lab: {
           title: 'The chain on the table',
           at: 0,
-          intro: 'Come over to the demonstration table. Four crates stand in a row: shop, retailer, distributor and factory. Let us run one week.',
+          intro: 'Come over to the demonstration table. Three crates stand in a row: retailer, distributor and factory, with shoppers in front. Let us run one week.',
           steps: [
             {
               do: 'Set the steady state',
@@ -710,7 +710,7 @@ export const LESSONS = [
           why: '5 × 2,000 × 0.015 = 150 kg. Multiply tonnes, kilometers and the factor. 1,500 would be a slip of a decimal place.',
         },
       },
-      { say: 'The circular idea closes the loop. Instead of make, use, throw away, goods are repaired, reused, remade or recycled. Returns from last class feed it.' },
+      { say: 'The circular idea closes the loop. Instead of make, use, throw away, goods are repaired, reused, remade or recycled. Returns, from SCM 303, feed it.' },
       { say: 'Design for this up front. A product that comes apart in one step is easier to repair, and one made of one material is easier to recycle.' },
       {
         note: {

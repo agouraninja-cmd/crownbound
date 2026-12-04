@@ -474,9 +474,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A city borrows $100 million at 4%, interest-only, for 25 years. How much interest does it pay in total?',
-          replies: ['$4 million', '$25 million', '$100 million', '$125 million'],
+          replies: ['$4 million', '$25 million', '$100 million', '$200 million'],
           right: 2,
-          why: 'Interest per year is 0.04 × 100 = $4M. Over 25 years that is 25 × 4 = $100M. The $125M is interest plus the loan; the question asked for interest only.',
+          why: 'Interest per year is 0.04 × 100 = $4M. Over 25 years that is 25 × 4 = $100M. The $200M is interest plus the loan; the question asked for interest only.',
         },
       },
       { say: 'Bonds are often repaid from a dedicated tax, such as on hotel rooms or rental cars, so visitors pay part of it. Details vary by place.' },
@@ -576,7 +576,7 @@ export const LESSONS = [
             '0.04 × 150 = 6 million a year. Multiply by 20 years.',
           ],
           solution: 'Yearly interest = 0.04 × $150M = $6M. Over 20 years = 20 × 6 = $120M, on top of repaying the $150M.',
-          after: 'Interest alone is almost the loan again. That is the cost the ribbon-cutting speech skips.',
+          after: 'Interest alone is most of the loan again. That is the cost the ribbon-cutting speech skips.',
         },
       },
       { say: 'Taxes are not the whole benefit. Fans feel real pride in a team. Economists call that a consumption benefit. It counts; it is just not a tax receipt.' },
@@ -712,7 +712,7 @@ export const LESSONS = [
           after: 'Right. And if two comparable sales disagree, you show a range, not one number.',
         },
       },
-      { say: 'Now sponsorship. A brand pays to be seen with a team. Your SM 201 class covered what a brand buys; here we put a price on whether it was worth it.' },
+      { say: 'Now sponsorship. A brand pays to be seen with a team. SM 201 covers what a brand buys; here we put a price on whether it was worth it.' },
       {
         say: 'The first yardstick is exposure. Count how many times fans see or hear the brand, called impressions. Then price them.',
         board: {
@@ -730,16 +730,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'The sponsor’s CPM',
-          prompt: 'A company pays $900,000 for a season-long sponsorship that delivers an estimated 30 million impressions. What is the cost per thousand impressions, in dollars?',
-          answer: 30,
+          prompt: 'A company pays $900,000 for a season-long sponsorship that delivers an estimated 20 million impressions. What is the cost per thousand impressions, in dollars?',
+          answer: 45,
           unit: 'dollars',
-          accept: ['$30'],
+          accept: ['$45'],
           hints: [
-            'How many thousands of impressions are 30 million?',
-            '30,000,000 ÷ 1,000 = 30,000. Divide $900,000 by that.',
+            'How many thousands of impressions are 20 million?',
+            '20,000,000 ÷ 1,000 = 20,000. Divide $900,000 by that.',
           ],
-          solution: '30,000,000 impressions = 30,000 thousands. CPM = 900,000 ÷ 30,000 = $30.',
-          after: 'Thirty dollars per thousand. Whether that is cheap depends on what other media would cost the same company.',
+          solution: '20,000,000 impressions = 20,000 thousands. CPM = 900,000 ÷ 20,000 = $45.',
+          after: 'Forty-five dollars per thousand. Whether that is cheap depends on what other media would cost the same company.',
         },
       },
       { say: 'Exposure is only part of it. Smart brands want customers. So the second yardstick is return on investment: what it earned compared with what it cost.' },
@@ -872,9 +872,9 @@ export const EXAM = [
   },
   {
     ask: 'A city borrows $80 million at 5%, interest-only, for 20 years. How much interest does it pay over the life of the bond?',
-    replies: ['$4 million', '$20 million', '$100 million', '$80 million'],
+    replies: ['$4 million', '$20 million', '$160 million', '$80 million'],
     right: 3,
-    why: 'Yearly interest = 0.05 × 80 = $4M. Over 20 years that is 20 × 4 = $80M. The $100M is the loan plus the interest.',
+    why: 'Yearly interest = 0.05 × 80 = $4M. Over 20 years that is 20 × 4 = $80M. The $4M is one year only; the $160M adds the loan back in.',
   },
   {
     ask: 'Fans spend $40M a year at a stadium. Half would have been spent elsewhere in town. The sales tax is 10%. What is the NEW tax revenue?',

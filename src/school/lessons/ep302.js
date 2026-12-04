@@ -31,7 +31,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Your ear does this already. A violin and a flute play the same note, yet sound different. They differ only in the recipe of harmonics mixed into it." },
+      { say: "Your ear does this already. A violin and a flute play the same note, yet sound different. They differ mostly in the recipe of harmonics mixed into it." },
       {
         say: "Here is the claim, for a signal with period 2π. Add a constant, then a sine and a cosine at each whole-number frequency, with the right weights.",
         board: {
@@ -324,7 +324,7 @@ export const LESSONS = [
             "c = 2 × 0.65 × 110 = 143 m/s.",
           ],
           solution: "c = 2 L f₁ = 2 × 0.65 m × 110 Hz = 143 m/s. The third harmonic would sound at 3 × 110 = 330 Hz, since fₙ = n f₁ on an ideal string.",
-          after: "Waves on the string move at 143 m/s, about half the speed of sound in air. The air carries the pitch to your ear.",
+          after: "Waves on the string move at 143 m/s, well under half the speed of sound in air. The air carries the pitch to your ear.",
         },
       },
       {
@@ -412,7 +412,7 @@ export const LESSONS = [
           intro: "Come to the demonstration table. Ellis has a mass on a spring with a small oil damper, driven by a motor whose speed you can set.",
           steps: [
             { do: "Drive it slowly, far below its natural frequency", see: "The mass moves up and down in step with the driver. The amplitude is small, about F/ω₀², just the spring stretching." },
-            { do: "Raise the drive to the natural frequency", see: "The amplitude grows large. The mass reaches its top when the driver is a quarter-cycle behind: a 90 degree lag. The damper soaks up the push." },
+            { do: "Raise the drive to the natural frequency", see: "The amplitude grows large. The mass reaches each peak a quarter-cycle after the driver does: a 90 degree lag. The damper soaks up the push." },
             { do: "Drive it far above the natural frequency", see: "The amplitude shrinks. The mass moves opposite to the driver: it is nearly 180 degrees out of phase, and it hardly moves, as the mass is too slow to follow." },
             {
               do: "Fit a weak damper in place of the oil one",
@@ -453,7 +453,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Engineers call this the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's shock absorber is built for a Q near one half." },
+      { say: "Engineers call this the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's shock absorber is built for a Q of only one or two." },
       {
         check: {
           ask: "Damping on an oscillator is reduced. What happens to the poles of its response, and to the resonance?",
@@ -678,7 +678,7 @@ export const LESSONS = [
             "x₂ = 2.25 − (5.0625 − 5)/4.5 = 2.25 − 0.01389 = 2.23611.",
           ],
           solution: "x₁ = 2 − (4 − 5)/4 = 2.25. x₂ = 2.25 − (2.25² − 5)/(2 × 2.25) = 2.25 − 0.0625/4.5 = 2.236111. The true √5 is 2.236068, so two steps give four digits.",
-          after: "Two steps from a rough guess. Newton's method is how your calculator takes square roots.",
+          after: "Two steps from a rough guess. Newton's method is the idea behind many square-root routines in computers.",
         },
       },
       { say: "How wrong is the answer? Run two step sizes and compare. If they agree to three digits, trust about three. One run alone proves nothing." },
@@ -715,20 +715,20 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: "A signal is odd: f(−x) = −f(x), with period 2π. Which Fourier terms does it need?",
-    replies: ["Only sines", "Only cosines", "Both, equally", "None: its series is zero"],
-    right: 0,
+    replies: ["Only cosines", "Only sines", "Both, equally", "None: its series is zero"],
+    right: 1,
     why: "The cosine integrals aₙ = (1/π)∫ f cos(nx) dx vanish for an odd f, since the integrand is odd. Only sines remain, as in the square wave.",
   },
   {
     ask: "A square wave's Fourier series is (4/π)[sin x + sin 3x / 3 + sin 5x / 5 + …]. Why are the even harmonics missing?",
-    replies: ["The wave has a jump", "The wave is even", "The wave has half-period symmetry, so even harmonics cancel", "Even harmonics carry no power"],
+    replies: ["The wave has a jump", "The wave is even", "The wave has half-period symmetry, so even harmonics cancel", "Its period is 2π, so only odd n fit"],
     right: 2,
     why: "The wave repeats flipped after half a period: f(x + π) = −f(x). That cancels every even harmonic, leaving odd ones. Evenness would remove sines, which is a different symmetry.",
   },
   {
     ask: "A short pulse is stretched to ten times its width in time. What happens to the width of its frequency spectrum?",
-    replies: ["It gets ten times wider", "It stays the same", "It gets ten times narrower", "It becomes a single line"],
-    right: 2,
+    replies: ["It gets ten times narrower", "It stays the same", "It gets ten times wider", "It becomes a single line"],
+    right: 0,
     why: "Width in time and width in frequency are inversely related. A pulse ten times longer has a spectrum ten times narrower, since the zeros sit at k = 2π/a.",
   },
   {
@@ -757,8 +757,8 @@ export const EXAM = [
   },
   {
     ask: "f(z) = 1/(z² + 4). Which closed-loop result gives the integral of 1/(x² + 4) over the whole real line?",
-    replies: ["2πi × residue at z = 2i, giving π/2", "2πi × residue at z = 2, giving π", "The integral does not exist", "2πi × residue at z = −2i, giving −π/2"],
-    right: 0,
+    replies: ["2πi × residue at z = 2, giving π", "The integral does not exist", "2πi × residue at z = −2i, giving −π/2", "2πi × residue at z = 2i, giving π/2"],
+    right: 3,
     why: "Close the loop in the upper half plane. The only pole inside is at 2i, with residue 1/(2 · 2i) = 1/(4i). 2πi × that is π/2, which equals π/a for a = 2.",
   },
   {
@@ -769,8 +769,8 @@ export const EXAM = [
   },
   {
     ask: "Newton's method on x² = 10 starts at x₀ = 3. What is x₁?",
-    replies: ["3.1667", "3.3333", "3.0000", "3.1623"],
-    right: 0,
+    replies: ["3.3333", "3.0000", "3.1667", "3.1623"],
+    right: 2,
     why: "x₁ = 3 − (9 − 10)/(2 × 3) = 3 + 1/6 = 3.1667. The true value is 3.1623, so one step already gets two digits. 3.1623 is the answer itself, not one step.",
   },
 ];

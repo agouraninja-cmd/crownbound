@@ -81,7 +81,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ravi, over there, is practicing on old prescriptions. He is right that qd is banned. A QD read as QID turns one dose a day into four.' },
+      { say: 'Ravi, over there, is practicing on old prescriptions. He is right that qd is on the Do Not Use list. A QD read as QID turns one dose a day into four.' },
       { say: 'Decimal points are the worst. A smudged 5.0 mg looks like 50 mg. A .5 mg with a missed dot looks like 5 mg. Both are tenfold errors.' },
       {
         check: {
@@ -110,26 +110,26 @@ export const LESSONS = [
             },
             {
               do: 'Read the second prescription',
-              see: 'It says: “Warfarin 5.0 mg tab, 1 daily.” The dot is faint on the photocopy. It could be 5.0, or 50.',
+              see: 'It says: “Prednisone 5.0 mg tab, 1 daily.” The dot is faint on the photocopy. It could be 5.0, or 50. Both are real tablet strengths.',
             },
             {
               do: 'Decide what to do about the dose',
-              ask: 'Warfarin comes in small strengths. What do you do about “5.0 mg”?',
-              replies: ['Assume 5 mg and fill it', 'Call to confirm the strength, and ask for “5 mg” without the trailing zero', 'Fill 50 mg, in case it is that'],
+              ask: 'Prednisone comes in 5 mg and 50 mg tablets. What do you do about “5.0 mg”?',
+              replies: ['Assume 5 mg and fill it', 'Call to confirm the strength, and ask for “5 mg” without the trailing zero', 'Ask the patient which strength he remembers'],
               right: 1,
-              why: 'A trailing zero invites a tenfold error, and warfarin is dangerous at the wrong dose. Confirm with the prescriber and ask for it written as 5 mg.',
+              why: 'A trailing zero invites a tenfold error, and both strengths exist, so the mistake would not look odd. Confirm with the prescriber and ask for it written as 5 mg.',
             },
             {
               do: 'Read the third prescription',
-              see: 'It says: “Levothyroxine 50 mcg, 1 tab daily on an empty stomach, #90, refills 3.” Everything is clear, with name, DOB and signature.',
+              see: 'It says: “Levothyroxine 50 mcg, 1 tab daily on an empty stomach, #90, refills 3.” Everything is clear, with name, DOB and signature. Nothing here to question.',
             },
           ],
-          record: 'In your own words: which of the three problems would you have been most likely to miss, and why?',
-          after: 'Reading is a skill. You slow down on exactly the things that look routine.',
+          record: 'In your own words: which of the three prescriptions would you have been most likely to misread, and why?',
+          after: 'Reading is a skill. Two of three needed a call. Slow down most on the ones that look routine.',
         },
       },
       {
-        say: 'After reading, you verify. Is the patient right, the drug, the strength, the dose, the route, and the timing? That is the five rights.',
+        say: 'After reading, you verify. Is the patient right, the drug, the dose, the route, and the timing? Those are the five rights.',
         board: {
           title: 'Verify before you fill',
           lines: [
@@ -235,7 +235,7 @@ export const LESSONS = [
         },
       },
       { say: 'Examples. Calcium or iron can bind some antibiotics in the gut and keep them from being absorbed. That is a levels problem.' },
-      { say: 'Grapefruit juice can raise levels of some statins, like simvastatin. Rifampin does the opposite: it speeds up enzymes and can weaken the pill.' },
+      { say: 'Grapefruit juice can raise levels of some statins, like simvastatin. Rifampin does the opposite: it speeds up enzymes and can weaken birth control.' },
       { say: 'Now effects. Opioids and benzodiazepines both slow breathing. Together they can be fatal, and the FDA put a boxed warning on the pair.' },
       {
         check: {
@@ -278,14 +278,14 @@ export const LESSONS = [
             },
             {
               do: 'Read a second profile',
-              see: 'Ms. Reyes uses a nitroglycerin patch for chest pain. A prescription arrives for sildenafil for erectile dysfunction, from a different doctor.',
+              see: 'Mr. Reyes uses a nitroglycerin patch for chest pain. A prescription arrives for sildenafil for erectile dysfunction, from a different doctor.',
             },
             {
               do: 'Decide whether to fill it',
               ask: 'Nitrates and sildenafil together can drop blood pressure dangerously. What is the right move?',
               replies: ['Fill it with a warning to space them apart', 'Do not dispense; call the prescriber, since this combination is contraindicated', 'Fill half the dose'],
               right: 1,
-              why: 'Nitrates and sildenafil together are contraindicated because the blood pressure can fall too far. Spacing does not make it safe. Call, and do not dispense.',
+              why: 'Nitrates and sildenafil together are contraindicated because blood pressure can fall too far. A daily nitrate leaves no safe gap. Call, and do not dispense.',
             },
             {
               do: 'Check an allergy note',
@@ -321,7 +321,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'List every medicine you or a family member take. Look up one pair on MedlinePlus and note what it says about taking them together.',
-          example: 'Ibuprofen and lisinopril: MedlinePlus says to talk to a doctor, because together they can affect the kidneys.',
+          example: 'Ibuprofen and lisinopril: together they can strain the kidneys, so I would ask a pharmacist before combining them.',
         },
       },
       { pause: PAUSE },
@@ -343,7 +343,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check one drug pair on MedlinePlus or DailyMed',
-      how: 'Choose two things you or a family member take together, including supplements. Search each at MedlinePlus (medlineplus.gov) and read the section on interactions. Write down what it says and one question you would ask a pharmacist.',
+      how: 'Choose two things you or a family member take together, including supplements. Search each at MedlinePlus (medlineplus.gov) and read what it says about other medicines. Write down what it says and one question you would ask a pharmacist.',
       link: 'https://medlineplus.gov/druginformation.html',
     },
   },
@@ -423,7 +423,7 @@ export const LESSONS = [
             {
               do: 'Choose a shelf layout',
               ask: 'Metformin and metronidazole are neighbors and easy to confuse. What is the best fix?',
-              replies: ['Store them next to each other for convenience', 'Separate them on the shelf and add a bar-code scan', 'Move them to a higher shelf'],
+              replies: ['Store them next to each other for convenience', 'Separate them on the shelf and add a barcode scan', 'Move them to a higher shelf'],
               right: 1,
               why: 'Separating look-alikes and scanning each bottle’s barcode attacks the error at two points. Height does not change what a rushed eye sees.',
             },
@@ -448,6 +448,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'A smart pump knows each drug’s safe limits. Type in a rate that is too high and it warns you, or stops. It is one more layer.' },
       { say: 'An independent double check means a second person does the math without seeing the first answer. If they just look and nod, it is a rubber stamp.' },
       {
         solve: {
@@ -484,7 +485,7 @@ export const LESSONS = [
           lines: [
             'A: could cause an error · B: error, never reached patient',
             'C: reached patient, no harm · D: needed monitoring',
-            'E: temporary harm · F: harm, hospital stay longer',
+            'E: temporary harm · F: harm needing hospital care',
             'G: permanent harm · H: life-saving help needed',
             'I: the patient died',
           ],
@@ -654,14 +655,15 @@ export const LESSONS = [
         code: {
           title: 'Write the counseling words',
           kind: 'write',
-          prompt: 'A parent is picking up amoxicillin 400 mg/5 mL suspension: 5 mL twice a day for 10 days. In plain words, write what you would say. Cover shaking it, how often, how long, and invite questions.',
+          prompt: 'A parent is picking up amoxicillin 400 mg/5 mL suspension: 5 mL twice a day for 10 days. In plain words, write what you would say. Cover the amount, shaking it, how often, how long, and invite questions.',
           starter: 'Take 5 mL PO BID x 10 days. Shake. Refrigerate if label says.',
           tests: [
             { name: 'About 40 to 120 words', words: [40, 120] },
             { name: 'Says to shake it', uses: 'shake', flags: 'i' },
+            { name: 'Gives the amount, 5 mL', uses: '5 ?(mL|milliliters?)|five (mL|milliliters?)', flags: 'i' },
             { name: 'Says twice a day', uses: 'twice|two times|morning and evening', flags: 'i' },
             { name: 'Says how long to keep going', uses: '10 days|ten days|finish|until', flags: 'i' },
-            { name: 'Invites questions', uses: 'question|ask|call', flags: 'i' },
+            { name: 'Invites questions', uses: 'question|\\bask', flags: 'i' },
             { name: 'No shorthand or jargon', lacks: '\\b(po|bid|q\\.?d|orally|b\\.i\\.d\\.)\\b', flags: 'i' },
           ],
           hints: [
@@ -706,10 +708,10 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A prescription says “Warfarin 5.0 mg, 1 daily”, and the decimal point is faint. What is the best practice?',
+    ask: 'A prescription says “Prednisone 5.0 mg, 1 daily”, and the decimal point is faint. What is the best practice?',
     replies: ['Fill 5 mg; it is probably right', 'Fill 50 mg to be safe', 'Call the prescriber to confirm the dose and ask for it written as 5 mg', 'Ask the patient what dose he thinks it is'],
     right: 2,
-    why: 'A trailing zero can turn 5 into 50, a tenfold overdose of a high-risk drug. Confirm with the prescriber instead of guessing.',
+    why: 'A trailing zero can turn 5 into 50, a tenfold overdose, and both strengths exist. Confirm with the prescriber instead of guessing.',
   },
   {
     ask: 'A sig reads “1 tab po qid prn nausea”. In plain words, what should the patient do?',

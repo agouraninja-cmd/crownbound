@@ -73,7 +73,7 @@ export const LESSONS = [
           at: 0,
           intro: "Come to the demonstration table. Ellis has an oscilloscope, a small LED, a photodiode and a long cable. We will find a signal under the noise.",
           steps: [
-            { do: "Connect the probe to nothing and look", see: "A wobbling 60 Hz sine wave, a hundred microvolts tall. The probe picks up the building's wiring: electromagnetic interference, not thermal noise." },
+            { do: "Connect the probe to nothing and look", see: "A wobbling 60 Hz sine wave, several millivolts tall. The probe picks up the building's wiring: electromagnetic interference, not thermal noise." },
             { do: "Switch to a shielded, twisted cable", see: "The hum drops to a tiny fraction. Shielding blocks electric fields, and twisting makes magnetic pickup cancel. A bare wire is an antenna." },
             { do: "Switch on the dim LED and look at the photodiode signal", see: "A very faint square wave, buried in fuzz. One sweep barely shows it. The fuzz is random, so it changes each sweep." },
             {
@@ -119,9 +119,9 @@ export const LESSONS = [
       {
         check: {
           ask: "You want less Johnson noise from a sensor circuit. Which change helps?",
-          replies: ["Use a larger resistor", "Widen the bandwidth", "Warm the circuit", "Use a smaller resistor or narrower bandwidth"],
+          replies: ["Use a larger resistor", "Widen the bandwidth", "Warm the circuit", "Narrow the bandwidth"],
           right: 3,
-          why: "Noise voltage is √(4kTRΔf). Less R, less Δf or less T all reduce it. The square root means you need four times less R to halve the noise.",
+          why: "Noise voltage is √(4kTRΔf). Less R, less Δf or less T all reduce it, and only a narrower bandwidth is on the list. You need four times less Δf to halve the noise.",
         },
       },
       {
@@ -136,7 +136,7 @@ export const LESSONS = [
             "Multiply by R Δf = 10⁵ × 10³ = 10⁸, then take the square root: √(1.657e-12) V.",
           ],
           solution: "v = √(4 × 1.381e-23 × 300 × 1e5 × 1e3) = √(1.657e-12) = 1.29e-6 V = 1.29 μV. With a 1 kΩ resistor the same bandwidth gives 0.13 μV, ten times less, since R is a hundred times smaller.",
-          after: "Over a microvolt from a plain resistor, with nothing connected. That is a floor you cannot dig below.",
+          after: "Over a microvolt from a plain resistor, with nothing connected. That is a floor for this resistor, temperature and bandwidth.",
         },
       },
       { say: "A sensor with a large resistance is a noisy one. Put its amplifier right beside it, on a short shielded cable, before the noise piles up." },
@@ -391,6 +391,7 @@ export const LESSONS = [
             "High vacuum: 10⁻¹ down to about 10⁻⁷ Pa",
             "Ultra-high vacuum: below about 10⁻⁷ Pa",
             "Rough: scroll or rotary pump. High: a turbo pump",
+            "Between 1 and 0.1 Pa: medium. Boundaries vary by source.",
           ],
         },
       },
@@ -403,7 +404,7 @@ export const LESSONS = [
           at: 0,
           intro: "Come to the demonstration table. Ellis has a glass bell jar over a marshmallow, a cup of room-temperature water, a small bell and a pressure gauge.",
           steps: [
-            { do: "Start the rough pump and watch the gauge", see: "The pressure falls from 101 kPa. The marshmallow swells to nearly twice its size: the air trapped in it is pushing out against less and less outside." },
+            { do: "Start the rough pump and watch the gauge", see: "The pressure falls from 101 kPa. The marshmallow swells visibly: the air trapped in it is pushing out against less and less outside." },
             { do: "Keep pumping and watch the water", see: "At around 2.3 kPa the 20 °C water begins to boil, with no heat added. The water cools itself as it boils off. Cold bubbling water is a strange sight." },
             {
               do: "Explain why it boils",
@@ -414,11 +415,11 @@ export const LESSONS = [
             },
             { do: "Ring the bell on its soft mount", see: "As the air thins the ring fades away to almost silence, though you still see the clapper strike. Sound needs gas to carry it." },
             {
-              do: "Estimate the mean free path at 0.1 Pa",
-              ask: "The gauge reads 0.1 Pa. Using λ ≈ 6.8 × 10⁻³ Pa·m / P, the mean free path is about:",
-              replies: ["6.8 cm", "6.8 nm", "68 m"],
+              do: "Estimate the mean free path at 1 Pa",
+              ask: "The gauge reads 1 Pa. Using λ ≈ 6.8 × 10⁻³ Pa·m / P, the mean free path is about:",
+              replies: ["6.8 mm", "6.8 μm", "68 m"],
               right: 0,
-              why: "λ = 6.8e-3 / 0.1 = 0.068 m = 6.8 cm. At this pressure a molecule crosses the jar's width easily, but it still hits other molecules a few times.",
+              why: "λ = 6.8e-3 / 1 = 0.0068 m = 6.8 mm. The jar is about 20 cm wide, so a molecule still collides with others dozens of times crossing it. A rough pump stops here.",
             },
           ],
           record: "In your own words: what changed for the marshmallow and the water when the pressure fell?",
@@ -436,7 +437,7 @@ export const LESSONS = [
             "λ = 6.8 × 10⁻³ / P, with P in pascals.",
             "6.8e-3 / 1.0e-4 = 68 m.",
           ],
-          solution: "λ = 6.8e-3 Pa·m / 1.0e-4 Pa = 68 m. The chamber is only a meter or two across, so a molecule hits a wall thousands of times before it hits another molecule. Gas now acts as separate particles.",
+          solution: "λ = 6.8e-3 Pa·m / 1.0e-4 Pa = 68 m. The chamber is only a meter or two across, so a molecule hits a wall dozens of times before it hits another molecule. Gas now acts as separate particles.",
           after: "Sixty-eight meters, in a room-sized box. Beams of electrons and atoms can fly straight, as in a particle accelerator.",
         },
       },
@@ -512,7 +513,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Boil water at room temperature with a syringe",
-      how: "You need a large plastic syringe (60 mL, no needle) and a little warm tap water, no hotter than 40 °C. Draw in about 10 mL of water and then pull the plunger back to trap a lot of space. Cap the tip with a finger and pull the plunger hard. You should see the water bubble as the pressure falls below its vapor pressure. Write two sentences explaining why it boils without being heated.",
+      how: "You need a large plastic syringe (60 mL, no needle) and a little warm tap water, no hotter than 40 °C. Draw in about 10 mL of water, hold the tip up and push out every bit of air, then seal the tip firmly with a cap or a finger. Pull the plunger back hard. Small bubbles should form as the pressure falls to the water's vapor pressure. Write two sentences explaining why it boils without being heated.",
     },
   },
 
@@ -666,9 +667,9 @@ export const LESSONS = [
       {
         check: {
           ask: "You measure g = 9.74 ± 0.03 m/s² and the accepted value is 9.81. Is your result consistent with it?",
-          replies: ["Yes, they differ by only 0.07", "Not clearly: the gap is more than two uncertainties, so look for a systematic error", "Yes, since the uncertainty is small", "No: the result must exactly equal 9.81"],
+          replies: ["Yes, they differ by only 0.07", "Probably not: the gap is 2.3 uncertainties", "Yes, since the quoted uncertainty is small", "No, the result must equal 9.81 exactly"],
           right: 1,
-          why: "The gap is 0.07, or 0.07/0.03 = 2.3 uncertainties: a warning of a systematic error, such as length measured to the wrong point. Agree within uncertainty, not exactly.",
+          why: "The gap is 0.07, or 0.07/0.03 = 2.3 uncertainties: a warning of a systematic error, such as a length measured to the wrong point. Agree within uncertainty, not exactly.",
         },
       },
       { say: "Last, how to report. Give value, uncertainty and units, the uncertainty to one or two digits and the value rounded to match: 9.80 ± 0.04 m/s²." },

@@ -283,7 +283,7 @@ export const LESSONS = [
             },
             {
               do: 'Let the buyer open at $44',
-              see: 'The seller shakes its head: that is below its floor. An opening outside the zone shows the buyer has not done its homework, and the talk turns sour.',
+              see: 'The seller shakes its head: $44 is below its floor of $46, so it can never be a deal. An opening far outside the zone, with no reason behind it, can sour the talk.',
             },
             {
               do: 'Settle at $49',
@@ -704,7 +704,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the paper trail',
-              see: 'Marcus shows the fabric’s certificate of origin. It names a mill the supplier never listed with us. This supplier has a sub-supplier we have not audited.',
+              see: 'Marcus shows the fabric’s customs papers. They name a mill the supplier never listed with us. This supplier has a sub-supplier we have not audited.',
             },
             {
               do: 'Decide what that means',
@@ -782,7 +782,7 @@ export const EXAM = [
     ask: 'Weights: quality 50%, price 30%, delivery 20%. P scores quality 9, price 5, delivery 6. Q scores 7, 8, 8. Who wins?',
     replies: ['P, with 7.2', 'Q, with 7.5', 'Q, with 7.3', 'P, with 7.8'],
     right: 1,
-    why: 'P: 4.5 + 1.5 + 1.2 = 7.2. Q: 3.5 + 2.4 + 1.6 = 7.5. Q wins because the heavy weight on quality is balanced by its good price and delivery.',
+    why: 'P: 4.5 + 1.5 + 1.2 = 7.2. Q: 3.5 + 2.4 + 1.6 = 7.5. P leads on quality, but Q is well ahead on price and delivery, which carry half the weight together.',
   },
   {
     ask: 'Why should a buyer improve its BATNA before a negotiation starts?',

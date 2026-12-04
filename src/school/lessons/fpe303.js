@@ -40,7 +40,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The exit part is the one that is fire-rated. An enclosed stair is a protected tube. Once you are inside it, the fire can no longer reach you." },
+      { say: "The exit part is the one that is fire-rated. An enclosed stair is a protected tube, built so that fire and smoke are kept out while you go down." },
       {
         say: "How many people? Codes give each use a floor area per person. Divide the area by it for the load. These are U.S. model-code values; check yours.",
         board: {
@@ -88,7 +88,7 @@ export const LESSONS = [
           lines: [
             "ASET: available safe egress time (until conditions turn deadly)",
             "RSET: required safe egress time (people actually out)",
-            "RSET = detection + alarm + pre-movement + travel",
+            "RSET = detection + alarm + pre-movement + travel/queue",
             "Safe if ASET > RSET, with a margin",
           ],
         },
@@ -197,7 +197,7 @@ export const LESSONS = [
     ],
     recap: [
       "A means of egress has exit access, exit and exit discharge. Occupant load is area ÷ a factor; width is 0.2 in per person, 0.3 on stairs.",
-      "Safe design means ASET > RSET. RSET adds detection, alarm, pre-movement and travel. Pre-movement is often the biggest piece.",
+      "Safe design means ASET > RSET. RSET adds detection, alarm, pre-movement and travel with any queue. Pre-movement is often the biggest piece.",
       "People take the familiar way, look for others and delay. Exits must be obvious, clear and spread apart.",
       "Time through a door is people ÷ (1.3 × effective width). Doors, not walking, usually set the evacuation time.",
     ],
@@ -337,6 +337,7 @@ export const LESSONS = [
           lines: [
             "Char rate ≈ 1.5 in per hour (nominal)",
             "Charred wood carries no load; the core still does",
+            "Real designs add ~0.6 in of heat-weakened wood under the char",
             "Reduced section: b − 2c wide, d − c deep (3 sides)",
             "Section modulus S = b d² / 6",
           ],
@@ -378,7 +379,7 @@ export const LESSONS = [
             "S = 9 × 22.5² / 6.",
           ],
           solution: "Width = 12 − 3 = 9 in. Depth = 24 − 1.5 = 22.5 in. S = 9 × 22.5² / 6 = 9 × 506.25 / 6 = 759 in³. The original was 12 × 24² / 6 = 1,152 in³, so about 66 percent remains.",
-          after: "Two thirds of the stiffness after an hour of fire. Designers oversize timber to allow for this.",
+          after: "Two thirds of the bending strength after an hour of fire. Designers oversize timber to allow for this.",
         },
       },
       {
@@ -418,7 +419,7 @@ export const LESSONS = [
     goals: [
       "Explain how fire barriers, doors, dampers and firestopping keep a fire in its compartment",
       "Estimate the pressure the stack effect puts across a tall building",
-      "Check a pressurized stair's door force and size a smoke exhaust",
+      "Check a pressurized stair's door force and estimate the smoke a fire plume makes",
     ],
     steps: [
       {
@@ -544,7 +545,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Large open spaces like atriums use exhaust instead. Fans pull smoke from the top to keep a clear layer of air above people's heads.",
+        say: "Large open spaces like atriums use exhaust instead. Fans pull smoke from the top to keep the smoke layer high, with clear air at head height.",
       },
       {
         say: "The exhaust must match what the plume makes. It grows with fire size and with height. Above the flame, this is the standard equation.",
@@ -567,11 +568,11 @@ export const LESSONS = [
           tolerance: 1,
           unit: "Pa",
           hints: [
-            "1/263.15 = 0.0038001 and 1/294.15 = 0.0033995.",
-            "The difference is 0.0004006. Multiply by 3,460 and by 40.",
+            "1/263.15 = 0.0038001 and 1/294.15 = 0.0033996.",
+            "The difference is 0.0004005. Multiply by 3,460 and by 40.",
           ],
-          solution: "1/To − 1/Ti = 0.0038001 − 0.0033995 = 0.0004006. Δp = 3,460 × 0.0004006 × 40 = 55.4 Pa. Over a door, that is a strong push for smoke to rise up the stair.",
-          after: "About 55 pascals. A stair door needs only a tiny fraction of an inch of water to keep smoke out, so this matters.",
+          solution: "1/To − 1/Ti = 0.0038001 − 0.0033996 = 0.0004005. Δp = 3,460 × 0.0004005 × 40 = 55.4 Pa. Over a door, that is a strong push for smoke to rise up the stair.",
+          after: "About 55 pascals, or 0.22 in. of water. A stair needs only about 0.05 in. to hold smoke out, so the stack is a big push.",
         },
       },
       {
@@ -723,7 +724,7 @@ export const LESSONS = [
             {
               do: "Hollis asks about the margin",
               ask: "Hollis: your RSET is 280 and your ASET is 400. How should you describe this?",
-              replies: ["A margin of 120 s, 1.4 times safer, subject to checking assumptions", "Perfectly safe, no further question", "A failure, since 400 is not 280"],
+              replies: ["A margin of 120 s (ratio 1.4), subject to checking assumptions", "Perfectly safe, no further question", "A failure, since 400 is not 280"],
               right: 0,
               why: "Margin = 400 − 280 = 120 s, and the ratio is 1.43. Say so, then show what changes it. 'Perfectly safe' is not an engineering statement.",
             },
@@ -865,8 +866,8 @@ export const EXAM = [
   },
   {
     ask: "A pressurized stair gives a door force of 40 lbf. What must the designer do?",
-    replies: ["Nothing, the stair is working", "Add more fan flow", "Lower the pressure so that force is 30 lbf or less", "Remove the door closer only"],
-    right: 2,
+    replies: ["Nothing, the stair is working", "Lower the pressure so that force is 30 lbf or less", "Add more fan flow", "Remove the door closer only"],
+    right: 1,
     why: "People must be able to open the door. Door force grows with pressure difference, so lower it until the force is within the limit of about 30 lbf.",
   },
   {

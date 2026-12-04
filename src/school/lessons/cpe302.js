@@ -72,7 +72,7 @@ export const LESSONS = [
             'clear bit 5:   PORTB &= ~(1 << 5);',
             'toggle bit 5:  PORTB ^= (1 << 5);',
             'read bit 5:    (PINB >> 5) & 1',
-            'Never write PORTB = ...  unless you mean all 8 pins',
+            'Never write PORTB = ...  unless you mean the whole port',
           ],
         },
       },
@@ -310,7 +310,7 @@ if (!(PIND & (1 << PIND2))) {
         board: {
           title: 'Bounce, one press',
           lines: [
-            'What your finger did:   1 1 1 0 0 0 0 0 0 0 1 1 1',
+            'What your finger did:   1 1 1 0 0 0 0 0 0 0 1 1 1 1',
             'What the pin did:       1 1 1 0 1 0 1 0 0 0 1 0 1 1',
             'One press: the program sees several',
             'Fix: accept a change only when it holds for ~20 ms',
@@ -613,7 +613,7 @@ console.log(countPresses([1, 1, 0, 0, 0, 1, 1, 1]));`,
             },
             {
               do: 'Pull the lever once more',
-              see: 'The counter lamps jump to the ISR’s address, and the spot where main left off is saved on the stack. The processor has switched off further interrupts for now.',
+              see: 'The counter lamps jump to the ISR’s address, and the spot where main left off is saved on the stack. On this chip, further interrupts are switched off for now.',
             },
             {
               do: 'Pull until the ISR returns',
@@ -624,7 +624,7 @@ console.log(countPresses([1, 1, 0, 0, 0, 1, 1, 1]));`,
             },
             {
               do: 'Press the button during an ISR',
-              see: 'Nothing happens at first. Interrupts are off while an ISR runs. The press is remembered as a flag and served once the ISR returns. That is why an ISR must be short.',
+              see: 'Nothing happens at first. On this chip interrupts are off while an ISR runs. The press is kept as a flag and served once the ISR returns. So an ISR must be short.',
             },
           ],
           record: 'In your own words: what does the chip save when an interrupt arrives, and why?',
@@ -845,7 +845,7 @@ console.log(compareValue(16000000, 64, 1000));`,
         board: {
           title: 'Choosing a bus',
           lines: [
-            'UART: 2 devices, no clock, slowest. GPS, debug text',
+            'UART: 2 devices, no clock wire. GPS, debug text',
             'I2C: 2 wires, many devices, ~100–400 kbit/s',
             'SPI: 3 wires + 1 per device, the fastest',
             'Slow sensors, few pins: I2C',
@@ -880,11 +880,11 @@ console.log(compareValue(16000000, 64, 1000));`,
             },
             {
               do: 'Open the I2C trace',
-              see: 'Two lines. SCL ticks steadily. SDA changes only while SCL is low and is read while it is high. The one exception is the start: SDA falls while SCL is high.',
+              see: 'Two lines. SCL ticks steadily. SDA changes only while SCL is low and is read while it is high. Only start (SDA falls) and stop (SDA rises) happen while SCL is high.',
             },
             {
               do: 'Read the first byte on SDA',
-              ask: 'The first byte after start is 1 0 0 1 0 0 0 0, highest bit first. Which address, and what direction?',
+              ask: 'The first byte after start is 1 0 0 1 0 0 0 0, highest bit first. Which 7-bit address, and what direction?',
               replies: ['0x48, a write', '0x48, a read', '0x90, a write'],
               right: 0,
               why: 'The top seven bits, 1001000, are 0x48. The last bit is the direction: 0 means the controller will write. A 1 would make the byte 0x91, a read.',

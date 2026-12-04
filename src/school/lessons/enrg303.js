@@ -65,7 +65,7 @@ export const LESSONS = [
       },
       { say: 'Wiring next. Panels in series add voltage with the same current. Panels in parallel add current at the same voltage. An inverter has a voltage window.' },
       {
-        say: 'You build strings to fit the window. The code makes you correct the open-circuit voltage for the coldest day, because voltage rises as cells get cold.',
+        say: 'You build strings to fit the window. The U.S. electrical code makes you correct open-circuit voltage for the coldest day: voltage rises in the cold.',
         board: {
           title: 'Strings',
           lines: [
@@ -183,8 +183,8 @@ export const LESSONS = [
       { term: 'bypass diode', means: 'a diode that lets current skirt a shaded group of cells' },
     ],
     homework: {
-      deed: 'Size a solar system for a real home with NREL’s PVWatts',
-      how: 'Find a month of electric bills for your home or a relative’s and compute kWh per day. Open the PVWatts calculator, enter the address, and try a system size. Compare its output with your own sizing formula (daily kWh ÷ peak sun hours × derate). Write down both numbers and what differs.',
+      deed: 'Size a solar system for a real home with PVWatts',
+      how: 'Find a month of electric bills for your home or a relative’s and compute kWh per day. Open the PVWatts calculator, enter the address, and try a system size. Compare its output with your own sizing formula (daily kWh ÷ (peak sun hours × derate)). Write down both numbers and what differs.',
       link: 'https://pvwatts.nrel.gov/',
     },
   },
@@ -332,7 +332,7 @@ export const LESSONS = [
             '½ × 1.225 × 5,027 × 1,000 = 3.08 MW in the wind. Multiply by 0.40.',
           ],
           solution: 'A = π × 80² ÷ 4 = 5,027 m². Wind power = ½ × 1.225 × 5,027 × 10³ = 3.08 × 10⁶ W. Output = 0.40 × 3.08 = 1.23 MW.',
-          after: 'About 1.2 megawatts. Lift the wind to 12 m/s and you would have 1.7 times more.',
+          after: 'About 1.2 megawatts. Lift the wind to 12 m/s and you would have 1.7 times as much.',
         },
       },
       {
@@ -520,7 +520,7 @@ export const LESSONS = [
             'That is 2.943 × 10¹² J. Divide by 3.6 × 10⁹.',
           ],
           solution: 'E = 1,000 × 9.81 × 300 × 10⁶ = 2.943 × 10¹² J. In MWh: 2.943 × 10¹² ÷ 3.6 × 10⁹ = 817.5, about 818 MWh.',
-          after: 'About 818 megawatt-hours stored, minus the round-trip losses. That is a city’s evening in one lake.',
+          after: 'About 818 megawatt-hours stored, minus the round-trip losses. That is about what 25,000 homes use in a day.',
         },
       },
       {

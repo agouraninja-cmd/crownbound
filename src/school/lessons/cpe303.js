@@ -35,7 +35,7 @@ export const LESSONS = [
       },
       { say: 'Your laptop runs a browser, music, chat and dozens of background tasks on a few cores. The OS switches among them faster than you notice.' },
       {
-        say: 'A program is a file on disk. A process is that program running, with everything it needs. Open the browser twice and you have two processes.',
+        say: 'A program is a file on disk. A process is that program running, with all it needs. Run one program in two terminal windows: two processes.',
         board: {
           title: 'What a process holds',
           lines: [
@@ -60,7 +60,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Waiting matters most. A disk read takes millions of cycles. While one process waits, the OS runs another, and the processor stays busy.' },
+      { say: 'Waiting matters most. A disk read costs hundreds of thousands of cycles or more. While one process waits, the OS runs another.' },
       { say: 'To switch, the OS saves the leaving process’s registers and program counter into its PCB, and loads the next one’s. That is a context switch.' },
       { say: 'A context switch is pure overhead. While the OS swaps, no one’s code runs. It takes microseconds, so doing it a thousand times a second is fine.' },
       { say: 'How does the OS get control from a process that never gives it up? A timer, like the ones from Embedded Systems. It interrupts every few milliseconds.' },
@@ -202,7 +202,7 @@ console.log(avgWaitFCFS([6, 3, 1]));`,
             'Waits are 0, 8 and 12. Add them and divide by 3.',
           ],
           solution: 'Job 1 waits 0. Job 2 waits 8. Job 3 waits 8 + 4 = 12. The total is 20, and 20 ÷ 3 = 6.67. Run shortest first (2, 4, 8) and the waits are 0, 2, 6: an average of 2.67.',
-          after: 'Same three jobs, a quarter of the waiting, just by putting the short ones first.',
+          after: 'Same three jobs, less than half the waiting, just by putting the short ones first.',
         },
       },
       {
@@ -321,7 +321,7 @@ counter++;           // critical section
 pthread_mutex_unlock(&m);`,
         },
       },
-      { say: 'A thread waiting for a lock sits in the waiting state and burns no time. Keep critical sections short, or the threads queue up and lose their speed.' },
+      { say: 'A thread waiting for a mutex normally sits in the waiting state and uses no processor time. Keep critical sections short, or threads queue up.' },
       {
         lab: {
           title: 'Two clerks, one balance',
@@ -334,13 +334,13 @@ pthread_mutex_unlock(&m);`,
             },
             {
               do: 'Let both read at the same moment',
-              ask: 'Both read 100 before either subtracts. What is the final balance?',
-              replies: ['$20: nothing went wrong', '−$60: both passed the check and both withdrew', '$100: both refused'],
+              ask: 'Both see 100 and decide there is enough. Each then takes 80 out, one after the other. What is the final balance?',
+              replies: ['$20: only one withdrawal can happen', '−$60: both passed the check and both withdrew', '$100: both refused'],
               right: 1,
               why: 'Each saw 100, each decided there was enough, and each subtracted 80: 100 − 80 − 80 = −60. The check and the withdrawal were two steps, with a gap between.',
             },
             {
-              do: 'Put one lock round check and subtract',
+              do: 'Put one lock around the check and the subtract',
               see: 'Now B waits at the lock until A is finished. B reads the new balance, 20, and refuses. The check and the subtract became one indivisible step.',
             },
             {
@@ -734,7 +734,7 @@ console.log(translate(100, { 0: 5 }));`,
           lines: [
             'size in bytes',
             'owner and group, permissions',
-            'timestamps: made, changed, read',
+            'timestamps: when it was last read and last changed',
             'link count: how many names point here',
             'pointers to the file’s data blocks',
           ],
@@ -743,7 +743,7 @@ console.log(translate(100, { 0: 5 }));`,
       { say: 'Files fill whole blocks. A 10,000-byte file takes three 4 KB blocks, 12,288 bytes, so 2,288 are wasted in the last one.' },
       { say: 'How are the blocks found? Contiguous space is fast but leaves gaps. Linked blocks make random access slow. Unix chose an index: the inode lists them.' },
       {
-        say: 'An inode has room for twelve direct pointers. Past that, an indirect block is a block full of pointers: with 4 KB blocks and 4-byte pointers, 1,024.',
+        say: 'In classic Unix an inode has twelve direct pointers. Past those, an indirect block holds more: 1,024 of them with 4 KB blocks and 4-byte pointers.',
         board: {
           title: 'How far an inode reaches (4 KB blocks, 4-byte pointers)',
           lines: [

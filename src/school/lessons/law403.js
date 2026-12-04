@@ -65,14 +65,14 @@ export const LESSONS = [
       { say: 'Say Priya inherits $50,000 and keeps it in her own account. It stays separate. Poured into a joint account, it may become marital.' },
       {
         check: {
-          ask: 'Marco owned a car before marrying. During the marriage he kept it titled to himself and used only his own money on it. Is it likely marital?',
+          ask: 'Marco owned a car before marrying. He kept it in his name and paid its upkeep only from savings he had before the wedding. Is it likely marital?',
           replies: ['Yes — everything in a marriage is shared', 'Yes — he drove it daily', 'No — premarital and kept separate, so it is likely his separate property', 'It cannot be classified'],
           right: 2,
           why: 'Property owned before marriage and kept separate generally stays separate. Mixing funds or putting the other spouse on the title could change that, but nothing here did.',
         },
       },
       {
-        say: 'Then the split. Nine states, like California and Texas, use community property: half and half. Most others use equitable distribution.',
+        say: 'Then the split. Nine states, like California and Arizona, use community property: generally half and half. Most others use equitable distribution.',
         board: {
           title: 'Dividing marital property',
           lines: [
@@ -86,6 +86,7 @@ export const LESSONS = [
       { say: 'Equitable means fair, not necessarily equal. A judge looks at the whole picture: a ten-year and a two-year marriage can end very differently.' },
       { say: 'Spousal support, once called alimony, is money one spouse pays the other. Courts weigh the marriage’s length, incomes, need and ability to pay.' },
       { say: 'Some support is for a set time, to let someone retrain. After a long marriage it may last longer. Rules and amounts vary a great deal by state.' },
+      { say: 'A prenuptial agreement is a contract, signed before the wedding, on how property and support go if the marriage ends. Courts enforce fair ones.' },
       {
         check: {
           ask: 'After a short marriage, both spouses work and earn about the same. Is long-term spousal support likely?',
@@ -105,7 +106,7 @@ export const LESSONS = [
               ask: 'A home bought during the marriage, with wages from both spouses, in both names. Marital or separate?',
               replies: ['Marital — bought during the marriage with earnings', 'Separate — it has a deed', 'Whoever lives there'],
               right: 0,
-              why: 'Purchased during the marriage with marital earnings, it is marital. A deed in one name does not change that in most states.',
+              why: 'Purchased during the marriage with marital earnings, it is marital. Even a deed in one name would not change that in most states.',
             },
             {
               do: 'Read the inheritance letter',
@@ -156,14 +157,14 @@ export const LESSONS = [
     recap: [
       'A valid marriage needs capacity and, in most states, a license and ceremony. Every state allows no-fault divorce.',
       'Marital property, earned or bought during the marriage, is divided. Separate property, owned before or by gift or inheritance, usually is not.',
-      'Community property states split marital property half and half; the rest divide it fairly, not always equally. Support depends on need.',
+      'Community property states generally split marital property half and half; the rest divide it fairly, not always equally. Support depends on need.',
     ],
     words: [
       { term: 'no-fault divorce', means: 'a divorce granted without proving that either spouse did wrong' },
       { term: 'marital property', means: 'property earned or acquired during the marriage, subject to division' },
       { term: 'separate property', means: 'property owned before marriage, or received as a gift or inheritance' },
       { term: 'commingling', means: 'mixing separate and marital funds so they are hard to tell apart' },
-      { term: 'community property', means: 'a system that splits marital property half and half' },
+      { term: 'community property', means: 'a system that generally splits marital property half and half' },
       { term: 'equitable distribution', means: 'a system that divides marital property fairly, not always equally' },
       { term: 'spousal support', means: 'money one spouse pays the other after divorce; also called alimony' },
       { term: 'prenuptial agreement', means: 'a contract signed before marriage about property and support' },
@@ -237,7 +238,7 @@ export const LESSONS = [
       },
       { say: 'A judge may hear from the child, usually in private, and may appoint a guardian ad litem, someone who looks into the child’s interests and reports.' },
       { say: 'Two practical rules. A custody order can be changed if things change a lot. Moving far away usually needs the other parent’s consent or a court’s.' },
-      { say: 'Which state’s court decides? A uniform law, the UCCJEA, says the child’s home state: where the child lived with a parent for the last six months.' },
+      { say: 'Which state’s court decides? The uniform UCCJEA law says the child’s home state: where the child lived with a parent for six months before the case.' },
       {
         say: 'Now money. Both parents owe a duty to support their child, whether or not they were married or have custody. Support is set by state formula.',
         board: {
@@ -245,7 +246,7 @@ export const LESSONS = [
           lines: [
             'Most states: the income shares model',
             '  combine both parents’ incomes, find the basic cost of a child',
-            '  from the state’s table, each pays their share of income',
+            '  from the state’s table; each pays a share by income',
             'Add-ons: health insurance, child care, extra needs',
             'It belongs to the child: parents cannot waive it',
           ],
@@ -268,7 +269,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the child’s record',
-              ask: 'Ellie, 8, has long lived in one house and school. A can keep her there; B plans a move two states away. Which factor leans toward A?',
+              ask: 'Ellie, 8, has always lived in one home and gone to one school. Parent A would keep her there; Parent B plans a move two states away. What favors A?',
               replies: ['Stability and ties to home and school', 'Higher income', 'Which parent filed first'],
               right: 0,
               why: 'A child’s settled home, school and friends weigh heavily. Moving the child far away is a big change, and courts look at whether it serves the child.',
@@ -307,7 +308,7 @@ export const LESSONS = [
             'A’s share is 60%. Take 60% of the $1,500.',
           ],
           solution: 'Combined income is $6,000 + $4,000 = $10,000. A earns 60% of it. A’s share of $1,500 is 0.60 × $1,500 = $900 a month. B’s is $600. (The $1,500 is a made-up table amount; real tables vary by state.)',
-          after: 'The parent the child lives with is treated as paying their own share directly, so the other parent usually pays the support.',
+          after: 'If the child lives with B, B is treated as spending B’s share directly, so A pays A’s $900 to B.',
         },
       },
       { pause: PAUSE },
@@ -365,7 +366,7 @@ export const LESSONS = [
       { say: 'A will is a document, effective only at death, that says who gets your property and who will handle your estate. You can change it until you die.' },
       { say: 'The person who makes it is the testator. A person who inherits by will is a beneficiary. The one named to carry out the will is the executor.' },
       {
-        say: 'Courts ask three questions before they honor a will.',
+        say: 'Courts ask three questions before they honor a will. They also look for fraud or pressure on the testator.',
         board: {
           title: 'A valid will',
           lines: [
@@ -373,7 +374,7 @@ export const LESSONS = [
             '  who his family is, and what the will does',
             'Intent: he meant this paper to be his will',
             'Formalities: in writing, signed, with two witnesses',
-            'No fraud, duress or undue influence',
+            'Also: no fraud, duress or undue influence',
           ],
         },
       },
@@ -390,7 +391,7 @@ export const LESSONS = [
       },
       { say: 'A will can be revoked by a new will, by a signed statement of revocation, or by a physical act like burning or tearing it, meant to revoke.' },
       { say: 'To change a small part, a person can sign a codicil, an amendment with the same formalities. Many people just write a new will.' },
-      { say: 'There are limits. In most states a spouse can claim an elective share, a set portion, instead of the will’s gift. A child can usually be disinherited.' },
+      { say: 'There are limits. In many states a spouse can claim an elective share, a set portion, instead of the will’s gift. A child can usually be disinherited.' },
       {
         say: 'Suppose there is no will. That is intestacy, and state statutes say who gets the property. The patterns are similar everywhere; the details differ.',
         board: {
@@ -448,7 +449,7 @@ export const LESSONS = [
             },
             {
               do: 'Ask Rosalind what notarizing adds',
-              see: 'Rosalind presses the stamp. “A notary can make a will self-proving, so the court accepts it without calling the witnesses. I do not decide whether it is a good will, or advise on what to put in it.”',
+              see: 'Rosalind presses the stamp. “I notarize the witnesses’ sworn statement. That makes a will self-proving, so the court needs no witnesses. I don’t judge whether it is a good will, or advise on it.”',
             },
             {
               do: 'Read the third will',
@@ -473,7 +474,7 @@ export const LESSONS = [
             'Ann’s branch gets one third, $100,000. Her two children split that equally.',
           ],
           solution: 'Three branches, one per child: $300,000 ÷ 3 = $100,000 a branch. Ann’s branch is split between her two children: $100,000 ÷ 2 = $50,000 each.',
-          after: 'Some states divide differently, such as per capita at each generation. Check your state’s intestacy statute.',
+          after: 'Other states use per capita at each generation, which splits some family trees differently. Check your state’s intestacy statute.',
         },
       },
       { pause: PAUSE },
@@ -487,7 +488,7 @@ export const LESSONS = [
     ],
     recap: [
       'A valid will needs capacity, intent and the formalities: usually in writing, signed, with two witnesses. A self-proving affidavit helps in court.',
-      'A will is revoked by a new will or statement, or by a physical act with intent. A spouse may claim an elective share in most states.',
+      'A will is revoked by a new will or statement, or by a physical act with intent. In many states a spouse may claim an elective share.',
       'Without a will, intestacy passes property to a spouse and descendants, then parents and siblings. Per stirpes divides by family branch.',
     ],
     words: [
@@ -734,7 +735,7 @@ export const EXAM = [
   },
   {
     ask: 'A couple agrees in writing at divorce that neither will pay child support. What will a court likely do?',
-    replies: ['Enforce it exactly', 'Enforce it if both are notarized', 'Apply the state guidelines, since support is the child’s right and cannot be waived', 'Cancel the divorce'],
+    replies: ['Enforce it exactly', 'Enforce it if it is notarized', 'Apply the state guidelines, since support is the child’s right and cannot be waived', 'Cancel the divorce'],
     right: 2,
     why: 'Child support belongs to the child, so parents can’t waive it. A court sets it by the guidelines and can modify it later.',
   },

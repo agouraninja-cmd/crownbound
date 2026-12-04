@@ -96,7 +96,7 @@ export const LESSONS = [
           title: 'Month-one interest',
           prompt: 'You borrow $20,000 at 8% a year (APR). How much interest do you owe in the first month?',
           answer: 133.33,
-          tolerance: 0.05,
+          tolerance: 0.5,
           unit: 'dollars',
           accept: ['$133.33', '133.33'],
           hints: [
@@ -182,7 +182,7 @@ export const LESSONS = [
             },
             {
               do: 'Weigh a loan',
-              ask: 'She could borrow $600 at 10% a year for one year, about $33 of interest. If the extra scarves earn $200, is it worth it?',
+              ask: 'She could borrow $600 at 10% a year, repaid monthly over one year: about $33 of interest. If the extra scarves bring $200 of profit, is it worth it?',
               replies: [
                 'Yes: $200 earned beats about $33 of interest',
                 'No: any loan is a bad idea',
@@ -289,7 +289,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Next, venture capital. A VC firm does not use its own money. It raises a fund from limited partners: pensions, universities, wealthy families.',
+        say: 'Next, venture capital. A VC firm invests mostly other people’s money, raised from limited partners: pensions, universities, wealthy families.',
         board: {
           title: 'How a VC fund works',
           lines: [
@@ -362,7 +362,7 @@ export const LESSONS = [
         lab: {
           title: 'Which money fits which business?',
           at: 0,
-          intro: 'Come to the demonstration table. I have five business cards laid out and three funding tags. Let’s match them.',
+          intro: 'Come to the demonstration table. I have four business cards laid out and three funding tags. Let’s match them.',
           steps: [
             {
               do: 'Pick up the first card',
@@ -380,14 +380,14 @@ export const LESSONS = [
             },
             {
               do: 'Pick up the third card',
-              see: 'A woodworking studio, three employees, owner wants to keep it small and own it. Alderic, the mentor, shakes his head at the VC tag: “She’d have to sell it. That’s not what she wants.”',
+              see: 'A woodworking studio, three employees; the owner wants to keep it small and own it. The VC tag will not stay on this card: a fund would push her to grow huge or sell, and she wants neither.',
             },
             {
               do: 'Pick up the fourth card',
               ask: 'A first-time founder with an idea, no product and no sales, wants $20,000 to build a prototype. Who is likeliest to write that check?',
               replies: ['A large VC fund', 'An angel investor or friends and family', 'The SBA directly'],
               right: 1,
-              why: 'Very early and small is angel territory. A big fund wants more traction, and the SBA does not invest or lend directly.',
+              why: 'Very early and small is angel territory. A big fund wants more traction, and the SBA does not invest; it backs loans that banks make.',
             },
           ],
           record: 'In your own words: which kind of money fits your idea, and what is the one reason it does not fit the others?',
@@ -405,7 +405,7 @@ export const LESSONS = [
     ],
     recap: [
       'Angels are wealthy individuals investing their own money, often very early; U.S. private raises usually go to accredited investors.',
-      'A VC fund invests other people’s money from limited partners and must return many times it within about ten years.',
+      'A VC fund invests mostly other people’s money from limited partners and must return many times that money within about ten years.',
       'Since most investments fail, a VC needs a few giant outcomes, so it backs large markets and fast growth.',
       'Match the money to the business: steady and local fits loans or bootstrapping; fast and huge can fit venture capital.',
     ],
@@ -547,8 +547,9 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Y Combinator introduced the SAFE. It is quick and cheap, but it still costs ownership later. Add up what you have promised before you raise again.' },
       {
-        say: 'Y Combinator introduced the SAFE. It is quick and cheap, but it still costs ownership later. Add up what you have promised before you raise again.',
+        say: 'A priced round starts with a term sheet, an outline of the deal. Most of it is non-binding. Valuation is only one line in it.',
         board: {
           title: 'Terms in a term sheet',
           lines: [
@@ -783,10 +784,10 @@ export const LESSONS = [
           starter: 'We are raising',
           tests: [
             { name: 'States a dollar amount', uses: '\\$\\s?\\d' },
-            { name: 'Says how many months it will last', uses: '\\d+\\s*(-\\s*)?months?', flags: 'i' },
+            { name: 'Gives the months as a number, like 18 months', uses: '\\d+\\s*(-\\s*)?months?', flags: 'i' },
             { name: 'Names a milestone or goal it reaches', uses: '\\b(reach|milestone|customers|revenue|launch|hire)', flags: 'i' },
             { name: 'Between three and five sentences', sentences: [3, 5] },
-            { name: 'Under 90 words', words: [25, 90] },
+            { name: 'Between 25 and 90 words', words: [25, 90] },
             { name: 'No vague “some funding”', lacks: 'some funding', flags: 'i' },
           ],
           hints: [

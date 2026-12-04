@@ -47,7 +47,7 @@ export const LESSONS = [
           lines: [
             '1.4 D',
             '1.2 D + 1.6 L + 0.5 (Lr or S or R)',
-            '1.2 D + 1.6 W + L + 0.5 (Lr or S or R)',
+            '1.2 D + 1.0 W + L + 0.5 (Lr or S or R)',
             '0.9 D + 1.0 E   (and more)',
             'Design for the one that gives the biggest Ru',
           ],
@@ -106,7 +106,7 @@ export const LESSONS = [
               right: 0,
               why: 'Load = stress × area = 60 ksi × 0.31 in² = 18.6 kips. Yielding is where the bar starts to stretch without taking more load.',
             },
-            { do: 'Hold at yield and watch the gauge', see: 'The bar stretches several percent while the load barely changes. This plateau is ductility: a steel member bends and sags before it breaks, and warns you.' },
+            { do: 'Hold at yield and watch the gauge', see: 'The bar stretches a percent or two while the load barely changes. This plateau is ductility: a steel member bends and sags before it breaks, and warns you.' },
             { do: 'Keep loading to the break', see: 'The bar hardens and carries more, up to about 28 kips (a minimum of 90 ksi). It then necks down and snaps in a cup-and-cone shape. The load falls.' },
             {
               do: 'Apply the LRFD idea to the yield load',
@@ -244,7 +244,7 @@ export const LESSONS = [
           why: 'An under-reinforced beam cracks, sags and warns. Over-reinforced beams crush the concrete suddenly, with little warning. The code’s strain limit keeps beams on the warning side.',
         },
       },
-      { say: 'Cover matters too. About an inch and a half to two inches of concrete over the bars keeps rust and fire away from the steel.' },
+      { say: 'Cover matters too. Usually 1.5 to 2 inches of concrete over the steel, and 3 against soil, keeps rust and fire away from the bars.' },
       { say: 'Come over to the testing machine. Nadia has set a reinforced concrete beam on two supports under the loading head. We will take it to failure.' },
       {
         lab: {
@@ -289,14 +289,14 @@ export const LESSONS = [
           after: '146 kip-ft. Notice that most of the answer is the steel times the lever arm.',
         },
       },
-      { pause: 'Any questions on bending? Moving the steel lower, which raises d, gives a longer lever arm and a stronger beam for free.' },
+      { pause: 'Any questions on bending? A deeper beam raises d and lengthens the lever arm, the cheapest way to add bending strength.' },
       { say: 'Bending is half the story. Shear is the other half, and the cracks you just watched near the supports were its signature.' },
       {
         say: 'Now shear. The concrete itself resists some. Stirrups, loops of steel around the main bars, add the rest. Nominal shear is Vc plus Vs.',
         board: {
           title: 'Shear strength',
           lines: [
-            'Vc = 2 √f′c × bw × d      (f′c in psi, Vc in lb)',
+            'Vc = 2 √f′c × bw × d   (psi, lb; normal-weight concrete)',
             'Vs = Av × fyt × d ÷ s',
             'φ Vn = 0.75 (Vc + Vs)',
             'Stirrups no farther apart than d/2',
@@ -306,7 +306,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Two beams are alike, but beam B’s steel sits 2 inches lower, so its d is 2 inches larger. Which has more bending strength?',
+          ask: 'Two beams are alike, but beam B is 2 inches deeper, so its steel sits lower and its d is 2 inches larger. Which has more bending strength?',
           replies: ['Beam A, the higher steel', 'Beam B, the longer lever arm', 'They are exactly equal', 'Neither has any'],
           right: 1,
           why: 'Mn = As fy (d − a/2): a larger d gives a longer lever arm between the pull and the push, so more moment for the same steel.',
@@ -447,7 +447,7 @@ export const LESSONS = [
               right: 0,
               why: 'Euler’s load is π² E I ÷ L². With I = 0.00307 in⁴ and L = 30 in it is about 0.98 kip. The long bar fails at a seventh of what the stub carries.',
             },
-            { do: 'Unload and look at the bar', see: 'It springs back straight. It never yielded. It buckled elastically, which is a failure of stiffness and geometry, not of material strength.' },
+            { do: 'Unload and look at the bar', see: 'Let off soon after it bows, it springs back straight. It never yielded. It buckled elastically, which is a failure of stiffness and geometry, not of material strength.' },
             {
               do: 'Compress the 60-inch bar',
               ask: 'Its length is doubled. How does the buckling load change?',
@@ -457,7 +457,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why did the long bar fail at a tiny fraction of the stub’s load?',
-          after: 'Slenderness is the killer. Real columns are shaped so they are not slender: a wide, hollow or boxy section.',
+          after: 'Slenderness is the killer. Real columns stay well under KL/r of 200 and are wide, hollow or boxy so they are not slender.',
         },
       },
       { say: 'The ends matter. A column fixed at both ends buckles at a higher load than a pinned one. A flagpole, fixed only at its base, is the worst case.' },
@@ -500,7 +500,7 @@ export const LESSONS = [
             'Fcr = 38.4 ksi. φPn = 0.90 × 38.4 × 12.0.',
           ],
           solution: 'KL/r = 120 in ÷ 2.0 in = 60. Fe = π² × 29,000 ÷ 3,600 = 79.5 ksi. Fy/Fe = 0.629 so Fcr = 0.658^0.629 × 50 = 38.4 ksi. φPn = 0.90 × 38.4 × 12.0 = 415 kips.',
-          after: '415 kips. A column that holds 415 kips has to be at least as strong as the 86-kip load you factored earlier.',
+          after: '415 kips. A column that holds 415 kips carries the 86-kip load from Lesson 1 with plenty to spare.',
         },
       },
       {
@@ -559,7 +559,7 @@ export const LESSONS = [
             'Concrete column: concrete squeeze + steel bars',
             'Ties: keep the bars from bowing out',
             'Bolts and welds: carry load across a joint',
-            'The weak link is often the connection',
+            'A joint can be the weak link if no one checks it',
           ],
         },
       },
@@ -775,9 +775,9 @@ export const EXAM = [
   },
   {
     ask: 'A steel column has KL/r = 60, Fcr = 38.4 ksi and Ag = 12.0 in². What is its design strength φPn, with φ = 0.90?',
-    replies: ['415 kips', '576 kips', '461 kips', '345 kips'],
+    replies: ['415 kips', '540 kips', '461 kips', '345 kips'],
     right: 0,
-    why: 'φPn = 0.90 × 38.4 × 12.0 = 414.7 kips. The 576 would be the yield load without buckling, and 461 would drop φ.',
+    why: 'φPn = 0.90 × 38.4 × 12.0 = 414.7 kips. The 540 would be the yield strength with no buckling, and 461 would leave out φ.',
   },
   {
     ask: 'In the formula for a tied concrete column, why is Po multiplied by 0.80 and by φ = 0.65?',

@@ -131,7 +131,7 @@ export const LESSONS = [
               why: "A CG further forward is further ahead of the neutral point, so the margin grows. The glider gets steadier and also flies a bit faster.",
             },
             {
-              do: "Bend the elevator edge up and launch",
+              do: "Slide the weight forward, bend the elevator edge up",
               ask: "With the weight far forward the glider flies nose-low. Bending the elevator's trailing edge up makes it:",
               replies: [
                 "Fly with its nose higher",
@@ -283,10 +283,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: "A plane's phugoid period is 30 s at 60 m/s. Using T ≈ 4.44 V/g, about what is it at 120 m/s?",
-          replies: ["15 s", "30 s", "60 s", "120 s"],
+          ask: "A plane's phugoid period is 27 s at 60 m/s. Using T ≈ 4.44 V/g, about what is it at 120 m/s?",
+          replies: ["14 s", "27 s", "54 s", "108 s"],
           right: 2,
-          why: "T is proportional to V, so doubling the speed doubles the period: about 60 s. The slower the oscillation, the easier it is for a pilot to damp it by hand.",
+          why: "T is proportional to V, so doubling the speed doubles the period: about 54 s. The slower the oscillation, the easier it is for a pilot to damp it by hand.",
         },
       },
       { say: "In clouds, with no horizon to see, a pilot who ignores the phugoid watches speed and height drift slowly. An autopilot has to handle it too." },
@@ -632,7 +632,7 @@ export const LESSONS = [
           after: "About 4.8 kilometers per second. Orbit needs roughly twice that, which is why rockets need stages.",
         },
       },
-      { say: "That is why rockets use stages. When a tank is empty, drop it. The rest of the rocket now has a better mass ratio for the next burn." },
+      { say: "Stages are the fix. When a tank is empty, drop it. The rest of the rocket then has a better mass ratio for the next burn." },
       {
         explain: {
           ask: "In your own words: why does a high-bypass turbofan burn less fuel than a turbojet at the same thrust?",
@@ -660,7 +660,7 @@ export const LESSONS = [
     homework: {
       deed: "Compute the Δv of a real rocket stage",
       how: "Pick a rocket stage (for instance one used by a current launch vehicle) and look up its engine's vacuum Isp and its full and empty masses in an encyclopedia page or the maker's guide. Work out the mass ratio and Δv = Isp g₀ ln(m₀/m_f). Write down how it compares with the roughly 9 to 10 km/s needed to reach low Earth orbit.",
-      link: "https://www.grc.nasa.gov/www/k-12/airplane/thrust1.html",
+      link: "https://en.wikipedia.org/wiki/Tsiolkovsky_rocket_equation",
     },
   },
 
@@ -786,7 +786,7 @@ export const LESSONS = [
       },
       { say: "A geostationary orbit, GEO, is about 42,164 km from Earth's center. There the period is one day, so the satellite stays over one spot on the equator." },
       { say: "The coast along the transfer ellipse takes half its period: about five hours from low orbit to GEO. Then the second burn." },
-      { say: "A launch from Florida also starts tilted 28.5° from the equator. Fixing the tilt is folded into the second burn, which then costs about 1.8 km/s." },
+      { say: "A launch from Florida leaves the orbit tilted 28.5°. Fixing that in the second burn raises it to about 1.8 km/s. Our budget skips the tilt." },
       {
         solve: {
           title: "First burn of a Hohmann transfer",

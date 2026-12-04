@@ -110,7 +110,7 @@ export const LESSONS = [
             'The parts weigh 12.098940 u. Subtract 12.000000 u to get Δm = 0.098940 u. Then multiply by 931.5 MeV per u.',
           ],
           solution: 'Parts: 6(1.007825) + 6(1.008665) = 6.046950 + 6.051990 = 12.098940 u. Δm = 12.098940 − 12.000000 = 0.098940 u. BE = 0.098940 × 931.5 = 92.2 MeV, or 7.68 MeV per nucleon.',
-          after: 'Carbon-12 is 7.68 per nucleon, a bit under helium-4. Helium is unusually tight, and that matters for the next topic.',
+          after: 'Carbon-12 is 7.68 per nucleon, above helium-4’s 7.07, so the curve is still rising. Helium-4 is a spike only against its light neighbors.',
         },
       },
       { say: 'Now decay. A nucleus with the wrong mix of neutrons and protons, or simply too much mass, is unstable. It changes, and it throws something out.' },
@@ -205,7 +205,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why does the mass of a nucleus come out less than the mass of its protons and neutrons apart?',
           look: ['energy', 'binding', 'released', 'mass'],
-          model: 'When nucleons bind together, energy is released, and by E = mc² that energy carried away some mass. The missing mass is the mass defect, and it equals the binding energy: the energy needed to pull the nucleus apart.',
+          model: 'When nucleons bind together, energy is released, and by E = mc² that energy carried away some mass. The missing mass is the mass defect, and its energy equivalent, Δm × c², is the binding energy: the energy needed to pull the nucleus apart.',
         },
       },
       { pause: PAUSE },
@@ -582,7 +582,7 @@ export const LESSONS = [
             'That is 0.0001 Gy. With w_R = 1, that is 0.0001 Sv. Convert to mSv by multiplying by 1000.',
           ],
           solution: 'D = 0.007 J ÷ 70 kg = 1 × 10⁻⁴ Gy = 0.1 mGy. H = D × 1 = 0.1 mSv. That is 0.2% of the annual 50 mSv limit.',
-          after: 'A tiny amount of energy can still matter, because it is spent on atoms in living cells. Keep both ideas in mind.',
+          after: 'The energy is tiny: even a deadly whole-body dose, about 4 Gy, is only about 280 J in 70 kg. The harm comes from where it lands, in cells.',
         },
       },
       {

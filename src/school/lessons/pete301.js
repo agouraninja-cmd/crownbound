@@ -160,7 +160,7 @@ export const LESSONS = [
             '(60 − 15) = 45. Divide 45 by 25.',
           ],
           solution: 'Temperature gained = 60 − 15 = 45 °C. Gradient = 25 °C per km. Depth = 45 ÷ 25 = 1.8 km. Real basins differ, so a real model uses a measured gradient.',
-          after: 'About 1.8 km. Real sources often lie deeper because the cooking takes millions of years of heat.',
+          after: 'About 1.8 km. The window runs on to about 120 °C, which is near 4 km down at this gradient.',
         },
       },
       {
@@ -452,7 +452,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Viscosity is how thick a fluid is. Hot oil and oil with dissolved gas is thinner. Thick oil flows slowly, so heavy crude is hard to produce.' },
+      { say: 'Viscosity is how thick a fluid is. Hot oil, and oil with dissolved gas, is thinner. Thick oil flows slowly, so heavy crude is hard to produce.' },
       {
         say: 'Where the reservoir sits on the plot decides its type. Mostly it comes down to temperature compared with the envelope.',
         board: {
@@ -469,7 +469,7 @@ export const LESSONS = [
       {
         lab: {
           title: 'The PVT cell',
-          intro: 'Come over to the demonstration table. This glass cell holds a live oil sample at reservoir temperature, 200 °F. We will lower the pressure.',
+          intro: 'Come over to the demonstration table. This glass cell holds live oil at 200 °F. We will lower its pressure, in psia (pounds per square inch absolute).',
           steps: [
             {
               do: 'Load the live oil at 5,000 psia',
@@ -541,7 +541,7 @@ export const LESSONS = [
             'Stock-tank barrels = reservoir barrels ÷ Bo.',
             '2,000,000 ÷ 1.25.',
           ],
-          solution: 'Stock-tank volume = reservoir volume ÷ Bo = 2,000,000 ÷ 1.25 = 1,600,000 STB. A fifth of the volume stays behind as gas shrinks out.',
+          solution: 'Stock-tank volume = reservoir volume ÷ Bo = 2,000,000 ÷ 1.25 = 1,600,000 STB. A fifth of the volume is lost as gas leaves the oil.',
           after: 'Always ask which barrel a number means.',
         },
       },

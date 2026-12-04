@@ -121,11 +121,11 @@ export const LESSONS = [
               do: 'Place the application',
               ask: 'Maria wants to start medical school right after graduation. When does she submit her application?',
               replies: [
-                'The summer after her junior year',
                 'The summer after she graduates',
                 'In the fall of her senior year',
+                'The summer after her junior year',
               ],
-              right: 0,
+              right: 2,
               why: 'Applications open in the spring and are filed in early summer, about a year before the class starts. A junior who applies that summer can enter right after Year 4.',
             },
             {
@@ -145,7 +145,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Plan B is not a betrayal. Fewer than half of applicants are admitted to any school in a typical year. The AAMC publishes the exact numbers each year.',
+        say: 'Plan B is not a betrayal. In a typical year, fewer than half of applicants are accepted anywhere. The AAMC publishes the exact numbers each year.',
         board: {
           title: 'Plan B, ahead of time',
           lines: [
@@ -222,7 +222,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the format. Three sections test science and psychology. The fourth, CARS, tests reading. It is a long day, about seven and a half hours.',
+        say: 'Here is the format. Three sections test science and psychology. The other, CARS, tests reading. It is a long day, about seven and a half hours.',
         board: {
           title: 'The four sections',
           lines: [
@@ -278,26 +278,26 @@ export const LESSONS = [
             {
               do: 'Add the sections',
               ask: 'What is the total score?',
-              replies: ['505', '515', '495'],
-              right: 0,
+              replies: ['515', '495', '505'],
+              right: 2,
               why: '126 + 124 + 128 + 127 = 505. The total is just the four scaled scores added together.',
             },
             {
               do: 'Find the weak section',
               ask: 'Which section is lowest, and so where is the most room to grow?',
-              replies: ['Bio and Biochem', 'CARS', 'Psych and Soc'],
-              right: 1,
-              why: 'CARS is the lowest at 124. That does not make the student weak: 124 is a little under the middle, while the others are well above it.',
+              replies: ['CARS', 'Bio and Biochem', 'Psych and Soc'],
+              right: 0,
+              why: 'CARS is the lowest at 124, just under the midpoint of 125. That does not make the student weak: all four scores sit close together, within a few points.',
             },
             {
               do: 'Pick a plan for CARS',
-              ask: 'This student retakes. What should the CARS study look like?',
+              ask: 'The student wants to raise CARS. What should the study look like?',
               replies: [
-                'Daily timed passages, with careful review of each miss',
                 'Memorizing a glossary of terms',
                 'Skipping CARS practice to study science',
+                'Daily timed passages, with careful review of each miss',
               ],
-              right: 0,
+              right: 2,
               why: 'CARS rewards a reading skill, built by regular timed practice and understanding why wrong answers are wrong. Memorizing facts will not help it.',
             },
           ],
@@ -352,11 +352,11 @@ export const LESSONS = [
         check: {
           ask: 'A student scores 495 on her first full-length practice exam, four weeks before her test date. What is the best response?',
           replies: [
-            'Cancel and reschedule without looking at what went wrong',
             'Review the exam in detail, adjust the plan, and decide whether to move the date',
+            'Cancel and reschedule without looking at what went wrong',
             'Ignore it; the real test will be different',
           ],
-          right: 1,
+          right: 0,
           why: 'A practice score is data. Reviewing it tells her what to fix. If the plan cannot close the gap in time, moving the date is a smart choice, since schools see every attempt.',
         },
       },
@@ -547,7 +547,7 @@ export const LESSONS = [
           prompt: 'Write a short email asking a physician if you could shadow them. Greet them by name, say who you are, say when you are free, and thank them.',
           starter: 'Hey, can I follow you around at work?',
           tests: [
-            { name: 'Greets them by name (Dear Dr. …)', uses: 'Dear (Dr\\.|Doctor|Professor) ?[A-Z][a-z]+' },
+            { name: 'Greets them by name (Dear Dr. …)', uses: 'Dear (Dr\\.?|Doctor|Professor|Prof\\.) ?[A-Z][A-Za-z\'’-]+' },
             { name: 'Says you want to shadow', uses: 'shadow', flags: 'i' },
             { name: 'Offers when you are free', uses: '(Monday|Tuesday|Wednesday|Thursday|Friday|weekend|summer|break|afternoon|morning|weeks?|hours?)' },
             { name: 'Says thank you', uses: 'thank', flags: 'i' },
@@ -560,7 +560,7 @@ export const LESSONS = [
             'End by thanking them and offering to send a resume or answer questions.',
           ],
           solution: 'Dear Dr. Patel,\n\nMy name is Alex Kim and I am a sophomore at State University studying biology. I would be grateful for the chance to shadow you in clinic, because I want to learn what internal medicine is really like. I am free Tuesday and Thursday afternoons and any time during winter break. Thank you for considering my request. I would be happy to send a resume.\n\nSincerely,\nAlex Kim',
-          review: 'Is it polite and specific? Does it say who the student is, why this doctor, and when he is free? Is it short enough to read in half a minute?',
+          review: 'Is it polite and specific? Does it say who the student is, why this doctor, and when the student is free? Is it short enough to read in half a minute?',
           after: 'A short, specific, polite email is what most doctors answer. Send one this week.',
         },
       },
@@ -725,11 +725,11 @@ export const LESSONS = [
               do: 'Choose your first response',
               ask: 'What is the best first step?',
               replies: [
-                'Talk to her privately, listen, and encourage her to correct it',
                 'Report her to the dean at once without speaking to her',
+                'Talk to her privately, listen, and encourage her to correct it',
                 'Say nothing; it is only one data point',
               ],
-              right: 0,
+              right: 1,
               why: 'Start by speaking with her and encouraging honesty. Research integrity is not optional, so if she refuses to correct it, you would escalate to the lab leader. Silence would make you part of it.',
             },
             {
@@ -740,11 +740,11 @@ export const LESSONS = [
               do: 'Pick your answer',
               ask: 'Which answer fits?',
               replies: [
-                'Tell the lab director, since falsified data can harm patients later',
-                'Accept her excuse and move on',
+                'Accept her refusal and move on',
                 'Quit the lab quietly',
+                'Tell the lab director, since falsified data can harm patients later',
               ],
-              right: 0,
+              right: 2,
               why: 'Data that is false can mislead people who rely on it. You would explain the situation to the person in charge calmly and factually. The point is thinking aloud, not trapping you.',
             },
           ],
@@ -757,10 +757,10 @@ export const LESSONS = [
           ask: 'The interviewer asks, "Tell me about a time you failed." What is the best answer?',
           replies: [
             'I have never failed at anything',
-            'A real, specific failure, what you learned, and what you did differently',
             'A "failure" that is secretly a strength',
+            'A real, specific failure, what you learned, and what you did differently',
           ],
-          right: 1,
+          right: 2,
           why: 'Interviewers want honesty and growth. A real example with a clear lesson shows maturity. Claiming perfection, or a fake weakness, will not convince anyone.',
         },
       },
@@ -808,14 +808,14 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A college senior asks which major to choose to get into medical school. What is the best advice?',
+    ask: 'A college freshman asks which major to choose to get into medical school. What is the best advice?',
     replies: [
-      'Biology is required; nothing else counts',
       'Choose a subject you can do well in, and finish the prerequisites',
+      'Biology is required; nothing else counts',
       'Pick the easiest major to guarantee a high GPA',
       'Avoid the humanities completely',
     ],
-    right: 1,
+    right: 0,
     why: 'Any major is accepted. Schools care about the prerequisites, a strong record and a real reason for medicine. A subject you enjoy and can do well in is the best choice.',
   },
   {
@@ -833,11 +833,11 @@ export const EXAM = [
     ask: 'A student answers 40 of the 59 questions on one MCAT section and leaves the rest blank, to avoid losing points. What is the mistake?',
     replies: [
       'There is a large penalty for guessing',
-      'There is no penalty for wrong answers, so blanks only cost her points',
       'Blanks are counted as correct',
+      'There is no penalty for wrong answers, so blanks only cost her points',
       'Blank answers are scored half credit',
     ],
-    right: 1,
+    right: 2,
     why: 'The MCAT is scored by the number right, with no deduction for wrong answers. A blank scores nothing, so guessing can only help.',
   },
   {
@@ -854,12 +854,12 @@ export const EXAM = [
   {
     ask: 'Which study habit is most useful for the CARS section?',
     replies: [
-      'Memorizing a long list of science facts',
       'Timed practice passages with careful review of each miss',
+      'Memorizing a long list of science facts',
       'Reading only textbooks about chemistry',
       'Skipping CARS until the last week',
     ],
-    right: 1,
+    right: 0,
     why: 'CARS tests reading and reasoning with no outside facts. It improves with regular timed passages and understanding why wrong choices are wrong.',
   },
   {
@@ -889,21 +889,21 @@ export const EXAM = [
     replies: [
       'The summer after she graduates',
       'In the spring of her senior year',
-      'In the early summer before her senior year',
       'After she has her acceptances',
+      'In the early summer before her senior year',
     ],
-    right: 2,
-    why: 'Applications open in May and are filed in early summer, about a year before the class begins. Applying early matters because many schools review them as they arrive.',
+    right: 3,
+    why: 'Applications open in May and are filed in early summer, more than a year before the class begins. Applying early matters because many schools review them as they arrive.',
   },
   {
     ask: 'Which is the strongest opening for a personal statement?',
     replies: [
+      'On a Tuesday afternoon in a clinic waiting room, I translated a letter for Mrs. Alvarez, line by line.',
       'I have always wanted to help people.',
       'Medicine is a noble and rewarding profession.',
-      'On a Tuesday afternoon in a clinic waiting room, I translated a letter for Mrs. Alvarez, line by line.',
       'Ever since I was a child, I have loved science.',
     ],
-    right: 2,
+    right: 0,
     why: 'A specific scene with a detail shows the reader something. The other openings are claims or clichés that countless applicants write.',
   },
   {

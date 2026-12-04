@@ -405,7 +405,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Prompt neutrons leave a fission in about a billionth of a second. If all were prompt, a generation would last about a ten-thousandth of a second.' },
+      { say: 'Prompt neutrons come out of a fission almost instantly. If all were prompt, a generation would last about a ten-thousandth of a second.' },
       { say: 'At that pace, k = 1.001 means power grows tenfold in about a quarter of a second, and about 20,000-fold in one second. No one could react.' },
       {
         say: 'But about 0.65% of fission neutrons are delayed. They come from fragments that decay first and then emit one, from 0.2 to 55 seconds later.',
@@ -426,7 +426,7 @@ export const LESSONS = [
         check: {
           ask: 'Why would a reactor with no delayed neutrons be almost impossible to control?',
           replies: [
-            'Its power would respond in fractions of a millisecond to a small change in k',
+            'Each generation would last a fraction of a millisecond, so power would grow far too fast',
             'Its k would always be below 1',
             'It would produce no heat',
             'Its fuel would not need moderation',
@@ -504,18 +504,18 @@ export const LESSONS = [
             },
             {
               do: 'Withdraw the rods a small step and wait',
-              see: 'The count settles at 200 per minute. Marguerite writes down 1 over the count: it fell from 0.0100 to 0.0050.',
+              see: 'The count settles at 125 per minute. Marguerite writes down 1 over the count: it fell from 0.0100 to 0.0080.',
             },
             {
               do: 'Withdraw another step and wait',
-              ask: 'The count is 400 per minute now. What is 1/count, and where is the plot heading?',
-              replies: ['0.0025, toward zero as k nears 1', '0.0025, away from zero', '0.04, toward zero'],
+              ask: 'The count is 167 per minute now. What is 1/count, and where is the plot heading?',
+              replies: ['0.0060, toward zero as k nears 1', '0.0060, away from zero', '0.06, toward zero'],
               right: 0,
-              why: '1 ÷ 400 = 0.0025. The inverse count falls toward zero as the core nears critical, because the count heads toward infinity at k = 1. Extending the line gives where critical lies.',
+              why: '1 ÷ 167 = 0.0060. The inverse count falls toward zero as the core nears critical, because the count heads toward infinity at k = 1. Extending the line gives where critical lies.',
             },
             {
               do: 'Extend the line to zero before the next step',
-              ask: 'The line points to critical two steps further out. Why not withdraw the rods all at once to get there?',
+              ask: 'The line, falling 0.0020 a step, points to critical three steps further out. Why not withdraw the rods all at once to get there?',
               replies: [
                 'A big step could overshoot critical and raise power too fast',
                 'The rods would melt in the open air',
@@ -543,7 +543,7 @@ export const LESSONS = [
           why: 'Less moderation means fewer thermal neutrons, so k falls. This negative coefficient, like the Doppler effect, is why a well-designed reactor steadies itself instead of running away.',
         },
       },
-      { say: 'One more trap. After shutdown, iodine-135 decays into xenon-135, which absorbs neutrons at about 2.6 million barns. Restarts can wait a day.' },
+      { say: 'One more trap. After a shutdown, iodine-135 keeps decaying into xenon-135, which absorbs neutrons at 2.6 million barns. A restart may wait a day.' },
       {
         explain: {
           ask: 'In your own words: how do delayed neutrons and negative feedback together make a reactor safe to steer?',
@@ -597,7 +597,7 @@ export const LESSONS = [
         },
       },
       { say: 'Uranium ore is mined, milled into a powder, and turned into a gas, uranium hexafluoride. Only as a gas can it be enriched.' },
-      { say: 'Natural uranium is 99.3% U-238 and 0.72% U-235. A centrifuge spins the gas, and the slightly lighter U-235 drifts toward the center.' },
+      { say: 'Natural uranium is 99.3% U-238 and 0.72% U-235 by atoms, 0.711% by weight. A centrifuge spins the gas, and the lighter U-235 drifts inward.' },
       {
         say: 'Each centrifuge stage gives a tiny change, so thousands are linked in cascades. The leftover, with less U-235 than nature, is called tails.',
         board: {
@@ -614,7 +614,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'A newer reactor design needs fuel at 15% U-235. Which category is it?',
-          replies: ['Natural uranium', 'LEU, low-enriched', 'HALEU, high-assay low-enriched', 'Weapons-grade'],
+          replies: ['Natural uranium', 'Ordinary power-reactor LEU, 3 to 5%', 'HALEU, high-assay low-enriched', 'Weapons-grade'],
           right: 2,
           why: 'HALEU is uranium enriched above 5% and below 20%. Ordinary power-reactor fuel is below 5%, and weapons-grade is above 90%.',
         },
@@ -755,7 +755,7 @@ export const LESSONS = [
             'The cladding is used up as fuel',
           ],
           right: 0,
-          why: 'Fission products absorb neutrons and U-235 falls, so k_eff sinks until even rods and boron removed cannot hold the reactor critical. Spent fuel still holds under 1% U-235 and some plutonium.',
+          why: 'Fission products absorb neutrons and U-235 falls, so k_eff sinks until, even with rods out and boron gone, the core cannot stay critical. Spent fuel still holds under 1% U-235 and some plutonium.',
         },
       },
       {
@@ -822,7 +822,7 @@ export const EXAM = [
     why: 'k∞ = η f p ε = 1.70 × 0.80 × 0.80 × 1.00 = 1.088, about 1.09. Slightly above 1 leaves room for leakage and fuel use.',
   },
   {
-    ask: 'Prompt neutrons appear in nanoseconds. Why is a reactor’s power still practical to control?',
+    ask: 'Prompt neutrons appear almost instantly. Why is a reactor’s power still practical to control?',
     replies: [
       'Delayed neutrons stretch the response to seconds',
       'Reactors run only at k = 2',

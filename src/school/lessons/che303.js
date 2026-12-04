@@ -54,7 +54,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the temperatures along the steel rod',
-              see: 'The steel rod is 0.5 m long with a cross-section of 2 cm², or 0.0002 m². One end is at 325 °C and the other end in the open at 25 °C.',
+              see: 'The steel rod is 0.5 m long, wrapped in insulation, with a cross-section of 2 cm², or 0.0002 m². One end is at 325 °C and the other end is held at 25 °C.',
             },
             {
               do: 'Work out the heat conducted',
@@ -281,7 +281,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Start the water, then bleed ammonia into the air',
-              see: 'A drop of indicator in the water turns pink wherever the water has taken up ammonia. A pink band spreads through the lower column. The top inches stay clear.',
+              see: 'A drop of indicator in the water turns pink wherever the water has taken up ammonia. The pink spreads down the column, deepest at the bottom where the water has taken up the most. Near the top it is faint.',
             },
             {
               do: 'Smell the air going in and the air coming out',
@@ -384,7 +384,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Heat the flask and watch the thermometer',
-              see: 'The mixture boils well below the 100 °C of water, because ethanol boils at 78 °C. As time passes the thermometer climbs toward 100 °C.',
+              see: 'The mixture boils below the 100 °C of water, because ethanol boils at 78 °C. As time passes the thermometer climbs toward 100 °C.',
             },
             {
               do: 'Collect three cuts in separate jars',
@@ -448,7 +448,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'First the plain balances. Feed F, with a light fraction z, splits into distillate D and bottoms B. Example: 100 kmol/h at z = 0.40.',
+        say: 'First the plain balances. Feed F has a fraction z of the light component, the one easier to boil. Example: 100 kmol/h at z = 0.40.',
         board: {
           title: 'Column material balance',
           lines: [

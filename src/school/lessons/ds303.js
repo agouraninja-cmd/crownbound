@@ -123,7 +123,7 @@ export const LESSONS = [
       { say: "Question four bites. App data leaves out people without the app. A survey with a 10 percent response may hear mostly from the strongly opinionated." },
       {
         check: {
-          ask: "A dataset of 5-star reviews is used to study how customers feel about a store. What is the biggest risk?",
+          ask: "A dataset of star-rating reviews is used to study how customers feel about a store. What is the biggest risk?",
           replies: ['Reviews are too short', 'Only customers who chose to write a review are included, and they may differ from the rest', 'Stars are not numbers', 'There are too many columns'],
           right: 1,
           why: "People who write reviews are often those who loved or hated the store. This selection bias means your sample may not describe all customers.",
@@ -134,6 +134,7 @@ export const LESSONS = [
           title: 'How much usable data?',
           prompt: "A dataset has 2,400 rows. Your question needs median income, and 18% of the rows have it missing. How many rows have income and can be used?",
           answer: 1968,
+          tolerance: 0,
           hints: [
             "First find the missing rows: 18% of 2,400.",
             "That is 432 missing. Subtract from 2,400, or take 82% of 2,400.",
@@ -152,7 +153,7 @@ export const LESSONS = [
             { name: 'at least 12 words', words: [12, 60] },
             { name: 'one sentence', sentences: [1, 1] },
             { name: 'a question, ending with ?', uses: '\\?\\s*$' },
-            { name: 'names a time span', uses: '\\b(19|20)\\d{2}\\b|\\b(since|during|before|after|last (year|month))\\b', flags: 'i' },
+            { name: 'names a time (a year, since, during, before, after)', uses: '\\b(19|20)\\d{2}\\b|\\b(since|during|before|after|last (year|month))\\b', flags: 'i' },
             { name: 'no vague filler', lacks: "\\b(going on|stuff|things|everything)\\b", flags: 'i' },
           ],
           hints: [
@@ -218,7 +219,7 @@ export const LESSONS = [
       { say: "A quasi-identifier is harmless alone but identifies someone in combination: ZIP code, birth date, gender, job title, a rare diagnosis." },
       { say: "In the 1990s Latanya Sweeney showed how this works. A state released hospital records with names removed. She matched them to a public voter list." },
       { say: "She found the records of the state's governor. Three ordinary columns were enough to single out most Americans. Removing the name was not enough." },
-      { say: "Netflix learned the same in 2006. It released ratings for a prize with names removed. Researchers later matched many users to public movie reviews." },
+      { say: "Netflix learned the same in 2006. It released ratings for a prize with names removed. Researchers later matched some users to public movie reviews." },
       {
         check: {
           ask: "A dataset has no names, only ZIP code, birth date, gender and a diagnosis. Is it anonymous?",
@@ -414,7 +415,7 @@ export const LESSONS = [
       },
       { say: "Why care? You will find a mistake after you have a result, and want to fix it and rerun everything. Reproducibility is how you do that safely." },
       { say: "Notebooks help. You can mix code, charts and words. But cells can run in any order, and the notebook remembers values you have since deleted." },
-      { say: "The test is simple. Restart the kernel and run all cells from the top. If the notebook still works and gives the same answers, it is in good shape." },
+      { say: "The test: restart the kernel, the engine that runs your code, and run all cells from the top. If the answers match, the notebook is in good shape." },
       {
         lab: {
           title: 'Restart and run all',
@@ -423,7 +424,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Look at the cell numbers on the left',
-              see: "They read 1, 2, 5, 3, 4. Kofi ran cells out of order. Cell 5 computed the average from a variable that cell 3 changed afterward.",
+              see: "They read 1, 2, 5, 3, 4 from top to bottom. The third cell on the page was run fifth, after the two below it had changed what it uses.",
             },
             {
               do: "Run the last cell: it prints 'average price: 41.2'",
@@ -431,7 +432,7 @@ export const LESSONS = [
             },
             {
               do: "Choose 'Restart kernel and run all'",
-              see: "Cell 4 stops with an error: name 'prices_clean' is not defined. That variable was made by a cell Kofi later deleted. It only existed in memory.",
+              see: "A cell stops with an error: name 'prices_clean' is not defined. The cell that made it was deleted days ago, but the variable lived on in memory.",
             },
             {
               do: 'Think about what Kofi would have told a reader',
@@ -441,8 +442,8 @@ export const LESSONS = [
               why: "A result no one can regenerate is a claim, not evidence. The restart test found the broken link, and Kofi could fix it in a minute.",
             },
             {
-              do: 'Fix the order and run all again',
-              see: "Cells run top to bottom: load, clean, summarize, chart. It finishes. The average is now 39.8, not 41.2. The old number came from stale values in memory.",
+              do: 'Put the cleaning cell back in order, run all again',
+              see: "The cells now read load, clean, summarize, chart, top to bottom. It finishes. The average is 39.8, not 41.2. The old number came from stale values in memory.",
             },
           ],
           record: "In your own words: why can a notebook give a wrong answer even though every cell looks correct?",
@@ -470,8 +471,9 @@ export const LESSONS = [
           title: 'Seeds and a fixed split',
           code: code(
             'import numpy as np',
-            'from sklearn.model_selection import \\',
-            '    train_test_split',
+            'from sklearn.model_selection import (',
+            '    train_test_split,',
+            ')',
             '',
             'rng = np.random.default_rng(42)',
             '',
@@ -569,6 +571,7 @@ export const LESSONS = [
           title: 'The expected count',
           prompt: "Your raw file has 2,500 rows. You expect 5% to be exact repeats, which your cleaning removes. A check asserts the cleaned table has exactly how many rows?",
           answer: 2375,
+          tolerance: 0,
           hints: [
             "5% of 2,500 is 125.",
             "2,500 - 125 = 2,375.",
@@ -590,6 +593,7 @@ export const LESSONS = [
       "Use git to keep history, keep keys and big raw data out of the repository, and add checks that stop the analysis early with a clear message.",
     ],
     words: [
+      { term: 'kernel', means: 'the engine behind a notebook that runs your code and remembers its variables' },
       { term: 'reproducible', means: 'rerunnable by someone else, from raw data, with the same result' },
       { term: 'seed', means: 'a starting number that makes random steps the same on every run' },
       { term: 'environment', means: 'the tools and versions your code ran with' },
@@ -684,11 +688,11 @@ export const LESSONS = [
               see: "Eighty-seven words and nine bullets. The audience will read, and stop listening to you. Odalys cuts it to the chart, the title and one sentence.",
             },
             {
-              do: 'Look at the chart: six colors and an axis starting at 800',
+              do: 'Look at the chart: six colors and a legend far away',
               ask: "What does she fix first?",
-              replies: ['Add more colors', 'Highlight the two lines that matter, grey the rest, and start the axis honestly', 'Make the font smaller'],
+              replies: ['Add more colors', 'Highlight the two lines that matter, grey the rest, and label them directly', 'Make the font smaller'],
               right: 1,
-              why: "One accent color on the two lines in the story, grey for the rest, and an honest axis. The eye goes where you want, and nobody feels tricked.",
+              why: "One accent color on the two lines in the story, grey for the rest, and labels on the lines. The eye goes where you want, with no legend to hunt for.",
             },
             {
               do: 'Read the cleaned slide aloud, once',
@@ -780,6 +784,7 @@ export const LESSONS = [
         },
       },
       { pause: "Any questions, about the talk or about the whole capstone? After this, the project is yours." },
+      { say: "Publish it where people can find it: a GitHub repository with the README on top and the report beside the code. Keep private data out." },
       { say: "Finish the project, put it where people can see it, and be ready to explain it. When someone asks what you can do, you will have an answer to show." },
     ],
     recap: [

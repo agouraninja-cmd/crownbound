@@ -76,7 +76,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Mix the dye into the base and start the timer',
-              see: 'A deep purple solution begins to fade. A photometer reads absorbance, which is proportional to the dye’s concentration.',
+              see: 'A deep purple solution begins to fade. The base is in large excess, so only the dye’s concentration matters. A photometer reads absorbance, proportional to the dye.',
             },
             {
               do: 'Read the absorbance every 2 minutes',
@@ -441,7 +441,7 @@ export const LESSONS = [
             },
             {
               do: 'Add a spoonful of manganese dioxide powder',
-              see: 'It foams at once, giving off oxygen. A glowing splint held at the mouth bursts into flame. The flask grows warm.',
+              see: 'It foams at once, giving off oxygen. A glowing splint held at the mouth relights. The flask grows warm.',
             },
             {
               do: 'Feel the flask',
@@ -459,7 +459,7 @@ export const LESSONS = [
             },
             {
               do: 'Add the same powder to fresh peroxide',
-              see: 'Foam and oxygen again, just as fast. The same powder works as many times as you like, until it is poisoned or clogged.',
+              see: 'Foam and oxygen again, just as fast. The same powder works again and again, until it is poisoned or clogged.',
             },
           ],
           record: 'In your own words: what changes when you add a catalyst, and what stays the same?',
@@ -485,7 +485,7 @@ export const LESSONS = [
             'ln(k₂/k₁) = 9,622 × 7.937 × 10⁻⁵ = 0.764. Take e to that power.',
           ],
           solution: 'Ea/R = 80,000 / 8.314 = 9,622 K. 1/350 − 1/360 = 7.937 × 10⁻⁵ per K. ln(k₂/k₁) = 0.764, so k₂/k₁ = e^0.764 = 2.15. The rate more than doubles.',
-          after: 'Higher activation energy means more sensitivity to temperature. Check it against the 1.9 we had at 50 kJ/mol.',
+          after: 'Higher activation energy means more sensitivity to temperature. Compare it with the 1.9 we got at 50 kJ/mol near 300 K.',
         },
       },
       {

@@ -42,6 +42,7 @@ export const LESSONS = [
         },
       },
       { say: 'Time matters: some patients can get clot-busting medicine if they arrive within about four and a half hours of when they were last known well.' },
+      { say: 'Many teach BE FAST now, adding sudden loss of Balance and sudden Eye trouble. In the U.S., any of these signs means call 911.' },
       {
         check: {
           ask: 'A man at dinner suddenly slurs his words and his right mouth droops. He says he feels fine. What do you do first?',
@@ -218,7 +219,7 @@ export const LESSONS = [
             'Supervision, or contact guard: someone near, a hand ready',
             'Minimal assist: patient does 75% or more',
             'Moderate assist: patient does 50 to 74%',
-            'Maximal assist: patient does 25 to 49%; under 25% total',
+            'Maximal assist: 25 to 49%. Total assist: under 25%',
           ],
         },
       },
@@ -252,14 +253,14 @@ export const LESSONS = [
           ask: 'A patient with right-side weakness uses a cane. In which hand does he hold it?',
           replies: ['His right hand, on the weak side', 'His left hand, the strong side', 'Either hand, they are the same', 'He should carry it, not use it'],
           right: 1,
-          why: 'The cane goes in the hand opposite the weak leg, so with a weak right leg it goes in the left hand. It widens his base of support on the side that needs it.',
+          why: 'The cane goes in the hand opposite the weak leg, so with a weak right leg it goes in the left hand. It moves forward with the weak leg and takes some load off it.',
         },
       },
       {
         lab: {
           title: 'The walk, the gait and the stopwatch',
           at: 1,
-          intro: 'Come to the parallel bars. Priya will show a foot-drop walk. Walt volunteers for the timed walk, with a gait belt on.',
+          intro: 'Come to the parallel bars. Priya plays a patient with a weak right side. Walt volunteers for the timed walk. Both wear a gait belt.',
           steps: [
             {
               do: 'Fit the gait belt',
@@ -267,6 +268,13 @@ export const LESSONS = [
               replies: ['Snug around the waist, over clothing', 'Around the chest, loose', 'Around the knees'],
               right: 0,
               why: 'The belt sits at the waist, snug enough that you can grip it with a hand under it, so you can steady the patient at their center of mass.',
+            },
+            {
+              do: 'Guard her stand-pivot',
+              ask: 'Priya sits on the mat table, weak right side. She will pivot to a chair on her left. Where do you stand?',
+              replies: ['On her weak right side, hands on the belt', 'On her strong left side, in the chair’s way', 'Behind her, pulling her up by the arms'],
+              right: 0,
+              why: 'You guard the weak side, block her right knee with yours and hold the belt. She pivots toward the strong side, so the chair is on her left.',
             },
             {
               do: 'Watch Priya’s foot-drop walk',
@@ -281,7 +289,7 @@ export const LESSONS = [
             },
             {
               do: 'Time Walt over 10 meters',
-              see: 'Two tape marks, ten meters apart. Walt walks at his usual pace with his walker. The stopwatch reads 14 seconds from the start line to the finish.',
+              see: 'Two tape marks, ten meters apart, with a few steps of runway before the first. Walt walks at his usual pace with his walker. The stopwatch reads 14 seconds between the marks.',
             },
             {
               do: 'Work out the speed',
@@ -332,7 +340,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Time a walk and compute walking speed',
-      how: 'Mark 10 meters with a tape measure or about 33 feet in a hallway. Have someone with a stopwatch time you at your normal pace. Compute 10 ÷ seconds. Repeat after 3 days. Compare with the categories on the board.',
+      how: 'Mark 10 meters with a tape measure or about 33 feet in a hallway. Start a few steps before the first mark. Have someone with a stopwatch time you at your normal pace between the marks. Compute 10 ÷ seconds. Repeat after 3 days. Compare with the categories on the board.',
     },
   },
 
@@ -454,7 +462,7 @@ export const LESSONS = [
               why: 'Only the prescriber or pharmacist changes medicines. You flag the concern and send your test results, since sedatives and blood pressure drugs raise fall risk.',
             },
           ],
-          record: 'In your own words: what are the three things that put Walt at risk, and what would you do about each?',
+          record: 'In your own words: what things put Walt at risk, and what would you do about each?',
           after: 'A fall, a slow walk, a failed tandem stance and five medicines: together they make a plan, with exercise first.',
         },
       },
@@ -555,7 +563,7 @@ export const LESSONS = [
         },
       },
       { say: 'Diabetes first. Exercise lowers blood sugar. A patient on insulin or similar drugs can go too low, with sweating, shakiness, confusion. Know the plan.' },
-      { say: 'Check glucose before exercise. At about 70 mg/dL or less, treat the low first with fast sugar. Many plans add a snack under 100 if on insulin.' },
+      { say: 'Check glucose first. At about 70 mg/dL or less, treat the low with fast sugar. Many plans add a snack below about 90 to 100 if on insulin.' },
       { say: 'Foot care matters, too. Numb feet can hide blisters. Check shoes and socks before and the skin after. That is routine, not extra.' },
       { say: 'Heart disease and high blood pressure: start gently, warm up and cool down, and never hold the breath while straining. Breathe out on the effort.' },
       {
@@ -606,7 +614,7 @@ export const LESSONS = [
               ask: 'What is a sensible step before exercise?',
               replies: ['Exercise right now', 'Take some carbohydrate first, then recheck', 'Give him more insulin'],
               right: 1,
-              why: 'On insulin with a glucose under 100, many guidelines advise taking carbohydrate before exercise, since activity will lower it further.',
+              why: 'On insulin with a glucose below about 90 to 100, many guidelines advise taking carbohydrate before exercise, since activity will lower it further.',
             },
             {
               do: 'Set the effort',
@@ -692,10 +700,10 @@ export const EXAM = [
     why: 'The cane goes opposite the weak leg, so a weak right leg means the cane in the left hand.',
   },
   {
-    ask: 'A patient walks 10 meters in 25 seconds. What is her speed, and in which range is it?',
-    replies: ['0.4 m/s, at the household and limited-community border', '2.5 m/s, community walking', '4.0 m/s, community walking', '0.25 m/s, household walking'],
+    ask: 'A patient walks 10 meters in 16 seconds. What is her speed, and in which range is it?',
+    replies: ['About 0.63 m/s, limited community walking', 'About 1.6 m/s, community walking', 'About 0.16 m/s, household walking', 'About 6.3 m/s, community walking'],
     right: 0,
-    why: '10 ÷ 25 = 0.4 m/s, right at the boundary of household and limited-community walking. Dividing seconds by meters would wrongly give 2.5.',
+    why: '10 ÷ 16 is about 0.63 m/s, in the 0.4 to 0.8 range for limited community walking. Dividing seconds by meters would wrongly give 1.6.',
   },
   {
     ask: 'An older woman answers yes to “Have you fallen in the past year?” on the three screening questions. What is next?',
@@ -719,7 +727,7 @@ export const EXAM = [
     ask: 'A patient on insulin has a glucose of 85 mg/dL before a walk. What is a sensible step?',
     replies: ['Walk at once, hard', 'Skip insulin', 'Check the heart rate only', 'Take some carbohydrate first, then recheck'],
     right: 3,
-    why: 'Exercise lowers glucose. On insulin with a value under about 100, many guidelines advise some carbohydrate first and rechecking.',
+    why: 'Exercise lowers glucose. On insulin with a value below about 90 to 100, many guidelines advise some carbohydrate first and rechecking.',
   },
   {
     ask: 'A 60-year-old not on a pulse-slowing medicine wants moderate exercise. Using 220 minus age and 70%, what is the upper pulse target?',

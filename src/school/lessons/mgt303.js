@@ -113,6 +113,7 @@ export const LESSONS = [
           title: 'Your own budget',
           prompt: 'A team estimates a conference at: venue $12,000, food $8,500, speakers $6,000 and printing $1,500. The sponsor requires a 10% contingency. What is the total budget in dollars?',
           answer: 30800,
+          tolerance: 0.5,
           unit: 'dollars',
           accept: ['$30,800', '30800.00'],
           hints: [
@@ -204,7 +205,7 @@ export const LESSONS = [
       },
       { say: 'A work breakdown structure splits a deliverable into smaller deliverables, level by level, until each piece can be estimated and owned by one person.' },
       {
-        say: 'Here is a WBS for the shop website. Notice the pieces are things, not just activities. Copy the shape.',
+        say: 'Here is a WBS for the shop website. Notice each box names a piece of the finished result. Copy the shape.',
         board: {
           title: 'WBS: shop website',
           lines: [
@@ -287,7 +288,7 @@ export const LESSONS = [
           replies: [
             'Task C, which has slack',
             'Task A, which comes first and is on the critical path',
-            'Task C and task E together, counting only C',
+            'Task C, because it is the shortest task',
             'Nothing can shorten the project',
           ],
           right: 1,
@@ -320,7 +321,7 @@ export const LESSONS = [
               ask: 'C now ends on day 6. Does the finish date move?',
               replies: ['Yes, to day 16', 'No, it stays at day 15'],
               right: 1,
-              why: 'D still waits for B, which ends on day 7. C’s extra day is eaten by its 2 days of slack, so the finish holds.',
+              why: 'D still waits for B, which ends on day 7. C’s extra day uses one of its 2 days of slack, so the finish holds.',
             },
             {
               do: 'Slip task B by one day',
@@ -374,7 +375,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Draw a WBS and a simple network for a real project of yours',
-      how: 'Pick a project you will really do: a move, a party, a school project. Break it into at least eight work packages. Write a duration and a predecessor for each. Find the longest chain by adding durations, and circle your critical path.',
+      how: 'Pick a project you will really do: a move, a party, a school project. Break it into at least eight work packages. Write a duration and a predecessor for each. Find the longest chain by adding durations, and circle your critical path. Then draw the tasks as bars on a timeline, a Gantt chart.',
     },
   },
 
@@ -665,10 +666,10 @@ export const LESSONS = [
             },
             {
               do: 'Pull cards in order',
-              ask: 'Taking cards from the top, which set fits in 20 points?',
+              ask: 'Taking cards from the top, and skipping any that would go over, which set fits in 20 points?',
               replies: ['Login, Search, Cart', 'Login, Search, Wish list', 'Login, Cart, Reviews'],
               right: 1,
-              why: 'Login 8 + Search 5 + Wish list 3 = 16. Login, Search, Cart is 21, over the limit. Cart is the next card but does not fit, so a smaller one may be pulled with the team’s agreement.',
+              why: 'Login 8 + Search 5 = 13. Cart (8) would make 21, over the limit, so the team skips to the Wish list (3) for 16. Login, Search, Cart and Login, Cart, Reviews both total 21.',
             },
             {
               do: 'Move cards to Doing',

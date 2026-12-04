@@ -102,7 +102,7 @@ export const LESSONS = [
           after: 'Good dies go on to packaging. The map file travels with the wafer, so the machine that picks dies knows which ones to leave behind.',
         },
       },
-      { say: 'Yield is good dies over all dies. There is a yield for each stage: the fab’s, wafer sort’s, assembly’s and the final test’s, and they multiply.' },
+      { say: 'Yield is good dies over all dies. There is a yield for each stage: wafer sort’s, assembly’s and the final test’s, and they multiply.' },
       {
         say: 'How many dies fit on a wafer? The round wafer wastes its edge, so you subtract a ring of partial dies from the simple area ratio.',
         board: {
@@ -113,6 +113,14 @@ export const LESSONS = [
             '300 mm wafer, 100 mm² die:',
             '70,686 ÷ 100 − 942.5 ÷ 14.14 = 706.9 − 66.6 ≈ 640',
           ],
+        },
+      },
+      {
+        check: {
+          ask: 'Using the formula, about how many 200 mm² dies fit on a 300 mm wafer?',
+          replies: ['About 353, the area ratio alone', 'About 306', 'About 47, the edge term alone', 'About 600'],
+          right: 1,
+          why: 'Area ratio: 70,686 ÷ 200 = 353. Edge loss: 942.5 ÷ √400 = 942.5 ÷ 20 = 47. Subtract: 353 − 47 ≈ 306 dies. A bigger die wastes more of the edge.',
         },
       },
       { say: 'Now why dies fail. Random defects, such as particles, land on a wafer at some density. A die is good only if no defect lands on its area.' },
@@ -404,7 +412,7 @@ export const LESSONS = [
           lines: [
             'Bumps on pads across the whole face: an area array',
             'Flip the die, align it, and reflow the solder',
-            'Bumps: about a hundred microns across; no long wires',
+            'Bumps: tens of microns up to ~100 across; no long wires',
             'Number of bumps ≈ (die side ÷ bump pitch)²',
           ],
         },
@@ -418,7 +426,7 @@ export const LESSONS = [
           why: 'Edge length doubles when the side doubles, and area is the side squared, so it quadruples. That is why an area array pulls ahead as chips grow.',
         },
       },
-      { say: 'One problem. Silicon expands about 3 parts per million per degree, an organic substrate about five times as much. Heating shears the bumps.' },
+      { say: 'One problem. Silicon expands about 3 parts per million per degree, an organic substrate about 15. Heating shears the bumps.' },
       { say: 'The cure is underfill: a thin epoxy that flows between die and substrate, fills the gaps between bumps and spreads the stress across the whole face.' },
       {
         say: 'Now a bigger idea. Why not just build one huge chip? Because yield falls exponentially with area. Remember Y = e to the minus A times D0?',
@@ -443,14 +451,14 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Chiplets must talk fast. The fix is 2.5D: an interposer, a thin silicon slice with wiring far finer than a circuit board, joined down by TSVs.',
+        say: 'Chiplets must talk fast. The fix is 2.5D: an interposer, a thin silicon slice with wiring far finer than a circuit board, with TSVs through it.',
         board: {
           title: '2.5D and 3D',
           lines: [
             '2.5D: dies side by side on a silicon interposer',
             'TSV: through-silicon via, a vertical wire through a die',
             '3D: dies stacked, joined by TSVs or direct bonding',
-            'Hybrid bonding: copper pad to copper pad, ~10 µm or less',
+            'Hybrid bonding: copper to copper, pitch ~10 µm or less',
           ],
         },
       },
@@ -461,7 +469,7 @@ export const LESSONS = [
           intro: 'Come to the demonstration table. I have three cutaway samples side by side: a wire-bonded part, a flip chip, and a big interposer module.',
           steps: [
             {
-              do: 'Look at the wire-bonded part with its lid off',
+              do: 'Look at the wire-bonded part, cut open',
               see: 'A ring of fine loops runs from the die’s edge to the leads around it. The middle of the die’s face has no connections at all.',
             },
             {
@@ -492,7 +500,7 @@ export const LESSONS = [
         },
       },
       { say: 'Then 3D, stacking dies. Memory is the best known: high-bandwidth memory stacks several DRAM dies, thinned and joined by vertical TSVs, on a base die.' },
-      { say: 'The finest joins are hybrid bonds. Copper pads, polished flush with oxide, are pressed together face to face, at a pitch of a few microns to ten.' },
+      { say: 'The finest joins are hybrid bonds. Copper pads, polished almost flush with the oxide, are bonded face to face, at a pitch of a few microns to ten.' },
       { say: 'The costs: a stack traps heat, and yields multiply. Eight dies at 99% each leave only 0.99⁸, about 92%, good. So test each die first.' },
       {
         solve: {
@@ -504,7 +512,7 @@ export const LESSONS = [
             'How many bumps fit along one side? 12 mm ÷ 0.15 mm.',
             'There are 80 along each side. A square grid has 80 × 80 of them.',
           ],
-          solution: 'Along one side: 12 ÷ 0.15 = 80 bumps. A square grid holds 80 × 80 = 6,400 bumps. A single ring of 50 µm wire bond pads around the edge would hold about 48 mm ÷ 0.05 mm = 960.',
+          solution: 'Along one side: 12 ÷ 0.15 = 80 bumps. A square grid holds 80 × 80 = 6,400 bumps. Wire bond pads at a 50 µm pitch around the edge would hold about 48 mm ÷ 0.05 mm = 960.',
           after: 'Almost seven times the connections of a ring of wire bonds, in the same footprint.',
         },
       },
@@ -622,12 +630,13 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'If that test ran at 125 °C, its hours count 78 times over at a 55 °C use. The rate there is 1,500 ÷ 78, about 19 FIT.' },
       {
         check: {
           ask: 'A test runs 500 devices for 1,000 hours. One fails. What is the failure rate in FIT?',
           replies: ['20 FIT', '200 FIT', '2,000 FIT', '20,000 FIT'],
           right: 2,
-          why: 'Device-hours = 500 × 1,000 = 500,000. FIT = 1 ÷ 500,000 × 10⁹ = 2,000. Real reports add a statistical confidence limit, which a single failure cannot give on its own.',
+          why: 'Device-hours = 500 × 1,000 = 500,000. FIT = 1 ÷ 500,000 × 10⁹ = 2,000. Real reports add a statistical confidence limit, so one failure in a small test is only a rough guide.',
         },
       },
       {
@@ -642,7 +651,7 @@ export const LESSONS = [
             'Ea ÷ k = 8,123. Times 0.000682 is 5.54. AF = e^5.54 ≈ 254. Then 254 × 1,000 hours ÷ 8,760 hours per year.',
           ],
           solution: 'Ea ÷ k = 0.7 ÷ 8.617×10⁻⁵ = 8,123. 1/313.15 − 1/398.15 = 0.000682. Product = 5.54. AF = e^5.54 ≈ 254. 1,000 h × 254 = 254,000 h ÷ 8,760 h per year = 29 years.',
-          after: 'Almost thirty years from forty-one days in an oven. That is why the whole industry uses it, with care.',
+          after: 'Almost thirty years from about six weeks in an oven. That is why the whole industry uses it, with care.',
         },
       },
       {

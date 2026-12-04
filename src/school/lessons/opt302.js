@@ -47,7 +47,7 @@ export const LESSONS = [
         },
       },
       { say: 'There are three ways a photon and an atom can interact. First, absorption: the atom takes the photon and an electron jumps up.' },
-      { say: 'Second, spontaneous emission: an excited atom drops on its own, at a random time, and sends a photon in a random direction. A light bulb works so.' },
+      { say: 'Second, spontaneous emission: an excited atom drops by itself, at a random time, sending a photon in a random direction. LEDs and neon signs glow so.' },
       {
         say: 'Third, stimulated emission, predicted by Einstein in 1917. A passing photon makes an excited atom drop and emit a clone: same direction, color, phase.',
         board: {
@@ -62,7 +62,7 @@ export const LESSONS = [
       },
       { say: 'So one photon in can give two out, then four, then eight. That is amplification. There is a catch: the same photon can also be absorbed.' },
       {
-        say: 'In normal matter most atoms sit in the lower level. At 633 nm and room temperature the upper level’s share is about 10⁻³³.',
+        say: 'In normal matter most atoms sit in the lower level. For a gap that matches 633 nm light, at room temperature, the upper level’s share is about 10⁻³³.',
       },
       { say: 'So photons are absorbed far more often than cloned. To win, push more atoms into the upper level than the lower. That is population inversion.' },
       {
@@ -151,7 +151,7 @@ export const LESSONS = [
             'Use E ≈ 1240 eV·nm ÷ λ, with λ in nanometers.',
             '1240 ÷ 1064.',
           ],
-          solution: 'E = 1240 ÷ 1064 = 1.165 eV, about 1.17 eV. Infrared photons carry less energy than visible ones, which is why they cannot make a silicon detector work at long range.',
+          solution: 'E = 1240 ÷ 1064 = 1.165 eV, about 1.17 eV. Infrared photons carry less energy than visible ones. The next lesson shows why that matters for detectors.',
           after: 'This line is the workhorse of cutting, welding and medical lasers.',
         },
       },
@@ -233,7 +233,7 @@ export const LESSONS = [
           lines: [
             'λ (nm) ≈ 1240 ÷ Eg (eV)',
             'GaAs: Eg = 1.42 eV → 870 nm, near infrared',
-            'InGaP alloys: red, orange, yellow',
+            'AlGaInP alloys: red, orange, yellow',
             'InGaN alloys: green and blue (about 2.7 eV for blue)',
             'Silicon: Eg = 1.12 eV, a poor emitter (indirect gap)',
           ],
@@ -372,7 +372,7 @@ export const LESSONS = [
             'λ ≈ 1240 ÷ Eg.',
             '1240 ÷ 1.90.',
           ],
-          solution: 'λ ≈ 1240 ÷ 1.90 = 652.6 nm, a red LED. A band gap of 2.7 eV would give 459 nm, blue. Mixing alloys, such as aluminium and gallium in a phosphide, tunes the gap.',
+          solution: 'λ ≈ 1240 ÷ 1.90 = 652.6 nm, a red LED. A band gap of 2.7 eV would give 459 nm, blue. Mixing alloys, such as aluminum and gallium in a phosphide, tunes the gap.',
           after: 'Alloy engineering is how one factory makes every color of LED.',
         },
       },
@@ -464,7 +464,7 @@ export const LESSONS = [
           why: 'The acceptance angle satisfies sin θ = NA, so a larger NA means a wider cone. Multimode fibers have larger NA, which makes them easy to couple light into.',
         },
       },
-      { say: 'The first practical low-loss fiber came in 1970, at 20 dB per kilometer. Today’s fiber is a hundred times clearer, which opened long-distance light.' },
+      { say: 'The first practical low-loss fiber came in 1970, at 20 dB per kilometer. Today’s fiber loses a hundred times less, which made long links possible.' },
       { say: 'Light still fades in glass, from absorption and mostly from scattering by tiny density variations. Telecom engineers measure the loss in decibels.' },
       {
         say: 'A decibel is a log of a power ratio. Every 3 dB is a factor of two. Fiber loss is quoted in dB per kilometer, so a long link’s losses simply add.',
@@ -506,7 +506,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does a tight bend make a fiber lose light?',
-          after: 'The cutback method, measuring before and after a length, is how every fiber link is checked in the field.',
+          after: 'Power in, power out, over a known length. Cutback measurements and field testers all rest on that simple comparison.',
         },
       },
       {
@@ -565,15 +565,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Pulse spreading',
-          prompt: 'A source of width 0.2 nm sends pulses through 50 km of standard fiber with D = 17 ps/(nm·km). By how much does a pulse spread, in picoseconds?',
-          answer: 170,
-          tolerance: 2,
+          prompt: 'A source of width 0.5 nm sends pulses through 40 km of standard fiber with D = 17 ps/(nm·km). By how much does a pulse spread, in picoseconds?',
+          answer: 340,
+          tolerance: 4,
           unit: 'ps',
           hints: [
             'Δt = D × L × Δλ.',
-            '17 × 50 × 0.2.',
+            '17 × 40 × 0.5.',
           ],
-          solution: 'Δt = 17 ps/(nm·km) × 50 km × 0.2 nm = 170 ps. Halving the source width halves the spread, so a narrow laser is the cure.',
+          solution: 'Δt = 17 ps/(nm·km) × 40 km × 0.5 nm = 340 ps. Halving the source width halves the spread, so a narrow laser is the cure.',
           after: 'That is why long, fast links use narrow-line lasers.',
         },
       },
@@ -680,7 +680,7 @@ export const LESSONS = [
               ask: 'What power do you expect at 2 V?',
               replies: ['5 mW, from cos²(π/4)', '2.5 mW', '7.1 mW'],
               right: 0,
-              why: 'P = 10 mW × cos²(π × 2 ÷ 8) = 10 × cos²(45°) = 10 × 0.5 = 5 mW. The curve is smooth, not linear, so the half-way voltage gives half the power only by luck of the shape.',
+              why: 'P = 10 mW × cos²(π × 2 ÷ 8) = 10 × cos²(45°) = 10 × 0.5 = 5 mW. The curve is smooth, not linear. Half of V_π lands on the middle of the curve, where the output is half.',
             },
             {
               do: 'Send a square voltage wave, 0 V and 4 V, and read the output',
@@ -696,15 +696,7 @@ export const LESSONS = [
           ask: 'A Mach–Zehnder modulator has V_π = 4 V. At what voltage is its output at a minimum?',
           replies: ['0 V', '2 V', '4 V', '8 V'],
           right: 2,
-          why: 'cos²(πV ÷ 2V_π) is zero when πV ÷ 2V_π = π/2, so V = V_π = 4 V. At 8 V the phase has gone a full cycle further and the output is bright again.',
-        },
-      },
-      {
-        check: {
-          ask: 'A Bragg grating sensor reflects 1548.6 nm. The fiber is not stretched, but the temperature rises. What happens to the reflected wavelength?',
-          replies: ['It shifts to a longer wavelength', 'It shifts to a shorter wavelength', 'It does not change', 'The grating stops reflecting'],
-          right: 0,
-          why: 'Heat expands the fiber and raises its index, so λ_B = 2 n_eff Λ grows, about 10 pm per kelvin. This is why strain sensors need a temperature reference.',
+          why: 'cos²(πV ÷ 2V_π) is zero when πV ÷ 2V_π = π/2, so V = V_π = 4 V. At 8 V the phase difference reaches a full 2π and the output is bright again.',
         },
       },
       { say: 'Now sensing. A fiber Bragg grating is a stretch of fiber where the core index varies in tiny regular steps, a few centimeters of them.' },
@@ -722,6 +714,14 @@ export const LESSONS = [
         },
       },
       { say: 'Because a grating’s color is the reading, many of them can share one fiber, each at its own color, like beads on a string.' },
+      {
+        check: {
+          ask: 'A Bragg grating sensor reflects 1548.6 nm. The fiber is not stretched, but the temperature rises. What happens to the reflected wavelength?',
+          replies: ['It shifts to a longer wavelength', 'It shifts to a shorter wavelength', 'It does not change', 'The grating stops reflecting'],
+          right: 0,
+          why: 'Heat expands the fiber and raises its index, so λ_B = 2 n_eff Λ grows, about 10 pm per kelvin. This is why strain sensors need a temperature reference.',
+        },
+      },
       { say: 'Bridges, wind turbine blades and pipelines carry such sensors. Pulse oximeters in clinics use light too: red near 660 nm and infrared near 940 nm.' },
       {
         say: 'Now displays. An LCD has a white backlight behind a polarizer. A liquid crystal twists the polarization, and a second polarizer passes or blocks it.',
@@ -870,8 +870,8 @@ export const EXAM = [
   },
   {
     ask: 'A link launches 0 dBm into 80 km of fiber at 0.25 dB/km, with no other losses. What power arrives?',
-    replies: ['−20 dBm', '−80 dBm', '+20 dBm', '−0.25 dBm'],
-    right: 0,
+    replies: ['−80 dBm', '+20 dBm', '−20 dBm', '−0.25 dBm'],
+    right: 2,
     why: 'The loss is 0.25 × 80 = 20 dB, so the received power is 0 − 20 = −20 dBm, which is 10 μW. Decibel losses simply add.',
   },
   {

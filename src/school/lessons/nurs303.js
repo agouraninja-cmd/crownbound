@@ -49,8 +49,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Hildegard Peplau, a pioneer of psychiatric nursing, described three phases: orientation, when you meet and set terms, then working, then termination.' },
-      { say: 'In the working phase you do the real work together. In termination you review what changed and say goodbye honestly. Do not vanish on a patient.' },
+      { say: 'Hildegard Peplau, a pioneer of psychiatric nursing, mapped how the relationship grows. Texts teach three phases: orientation, working, termination.' },
+      { say: 'Orientation is meeting and setting terms. Working is the real work together. In termination you say goodbye honestly. Do not vanish on a patient.' },
       { say: 'Never promise to keep secrets. Say: “What you tell me stays private, unless I worry about your safety. Then I must tell the team.”' },
       {
         check: {
@@ -510,7 +510,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Psychosis has many causes: schizophrenia, severe mania or depression, drugs, and medical illness. Sudden onset in an older or ill patient is delirium.' },
+      { say: 'Psychosis has many causes: schizophrenia, severe mood episodes, drugs, illness. Sudden onset, especially in an older or ill patient, may be delirium.' },
       { say: 'Delirium is an emergency. It comes fast, shifts through the day, and often follows infection, new medicines or low oxygen. Call the provider.' },
       { say: 'With voices and delusions, do not argue and do not agree. Say what you perceive and what he feels: “I don’t hear voices, but I see this scares you.”' },
       { say: 'Always ask what the voices say. Command hallucinations, voices that order him to hurt himself or someone else, are a safety emergency.' },
@@ -610,7 +610,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'His last drink was 40 hours ago. He now sees bugs on the wall, with pulse 124, BP 168/98, temperature 100.8 °F and confusion. What is this?',
+          ask: 'His last drink was 60 hours ago. He now sees bugs on the wall, with pulse 124, BP 168/98, temperature 100.8 °F and confusion. What is this?',
           replies: [
             'Delirium tremens: a medical emergency; call the provider now',
             'Ordinary nerves',
@@ -618,7 +618,7 @@ export const LESSONS = [
             'An allergic reaction',
           ],
           right: 0,
-          why: 'Confusion, hallucinations, fever, fast pulse and high blood pressure two days after the last drink are DTs. It can be fatal without prompt treatment.',
+          why: 'Confusion, hallucinations, fever, fast pulse and high blood pressure two to three days after the last drink are DTs. It can be fatal without prompt treatment.',
         },
       },
       {
@@ -717,7 +717,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Suicide is among the leading causes of death in the U.S., close to fifty thousand deaths a year recently. Someone who asks can prevent much of it.' },
+      { say: 'Suicide is among the leading causes of death in the U.S., close to fifty thousand a year recently. Asking, and acting on the answer, can prevent it.' },
       { say: 'The biggest myth is that asking about suicide plants the idea. Research does not show that. Asking often brings relief. Silence does the harm.' },
       {
         say: 'Know the risk factors, so you know whom to ask. The strongest single one is a past attempt. No list is a prediction, but a pile of them is a warning.',
@@ -805,7 +805,7 @@ export const LESSONS = [
                 'Promise to keep it secret and check back in an hour',
               ],
               right: 1,
-              why: 'High risk means someone stays with him, in sight, until the team decides. A written promise does not protect him, and a secret leaves him alone with it.',
+              why: 'High risk means someone stays with him, in sight, until the team decides. A written promise has not been shown to protect him, and a secret leaves him alone with it.',
             },
             {
               do: 'Make the room safe',
@@ -829,7 +829,7 @@ export const LESSONS = [
           why: 'A sudden calm after despair, with giving things away, can mean a decision has been made. Ask directly and tell the team at once.',
         },
       },
-      { say: 'Many units used to have patients sign a “no-harm contract.” It does not protect anyone. What works is a safety plan, made together, in writing.' },
+      { say: 'Many units once had patients sign a “no-harm contract.” No evidence shows it protects anyone. A written safety plan, made together, has evidence.' },
       { say: 'A safety plan lists his warning signs, what he can do himself, people and places for distraction, people to ask for help, 988, and a safer space.' },
       { say: 'Document his own words in quotation marks, your risk questions and his answers, the observation level, and who you told and when. Facts, not guesses.' },
       {
@@ -908,7 +908,7 @@ export const LESSONS = [
     ],
     recap: [
       'Ask about suicide directly. Asking does not plant the idea. A specific plan with means at hand is the highest risk.',
-      'A promise does not keep anyone safe. Stay with a high-risk patient, remove hazards, report, and build a written safety plan.',
+      'A promise has not been shown to keep anyone safe. Stay with a high-risk patient, remove hazards, report, and build a written safety plan.',
       'De-escalate with calm, space, an angle, an open exit, acknowledgment, choices and clear limits. Never say “calm down.”',
       'Seclusion and restraint are a last resort for immediate danger, with an order, a one-hour face-to-face check and a debrief.',
     ],

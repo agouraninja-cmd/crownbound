@@ -109,7 +109,7 @@ export const LESSONS = [
         lab: {
           title: 'Does this lens meet the spec?',
           at: 1,
-          intro: 'On the optical table Ellis hands you a lens, a sensor and the customer’s spec: field of view near 30°, f/4, pixels no smaller than the blur allows.',
+          intro: 'On the optical table Ellis hands you a lens, a sensor and the customer’s spec: a field of view near 30° at f/4. We check each line.',
           steps: [
             {
               do: 'Focus a distant window and measure lens-to-sensor distance',
@@ -308,7 +308,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Focus a collimated white-light beam through the singlet',
-              see: 'The spot is a bright core with a halo, and red and blue fringes. The best focus for red and for blue are about a millimeter apart.',
+              see: 'The spot is a bright core with a halo, and red and blue fringes. The best focus for red and for blue lie a millimeter or two apart.',
             },
             {
               do: 'Close the iris in front of the singlet by half',
@@ -450,7 +450,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: why does one fringe correspond to half a wavelength of mirror motion?',
-          after: 'A ruler made of light. You just measured a displacement in units smaller than a hair’s width, by counting.',
+          after: 'A ruler made of light. You just measured a motion smaller than a hair’s width, by counting.',
         },
       },
       {
@@ -477,8 +477,8 @@ export const LESSONS = [
           why: 'A full fringe of bending is one fringe, which is λ/2 of surface height: 316.4 nm. The light travels down and back, so the surface error counts twice in the path.',
         },
       },
+      { say: 'One older version: Newton’s rings. A lens resting on a flat plate shows circular fringes where the air gap grows. Opticians use them to check curves.' },
       { say: 'Modern interferometers move the reference a quarter fringe at a time, record several pictures, and compute the height at every pixel.' },
-      { say: 'One more version: Newton’s rings. A lens resting on a flat plate shows circular fringes where the air gap grows. Opticians use them to check curves.' },
       { say: 'That is phase-shifting interferometry. It reads a surface to about a hundredth of a wavelength, and the output is a color map of hills and valleys.' },
       {
         lab: {
@@ -723,14 +723,6 @@ export const LESSONS = [
       },
       { say: 'Lidar has limits. Heavy fog and rain scatter the pulse, bright sunlight adds background, and very dark or very shiny surfaces return little light.' },
       {
-        check: {
-          ask: 'A delivery robot must see a painted stop sign and also measure how far a curb is in the dark. Which sensor suits each job?',
-          replies: ['Lidar for both', 'Camera for the sign, lidar for the curb', 'Lidar for the sign, camera for the curb in the dark', 'Neither can do either'],
-          right: 1,
-          why: 'A camera reads color and text, which lidar does not see. Lidar measures range directly with its own light, so it works in the dark. That pairing is why robots use both.',
-        },
-      },
-      {
         say: 'A camera finds depth too, using two views. The farther an object is, the less its position shifts between them. That shift is the disparity.',
         board: {
           title: 'Stereo depth',
@@ -754,6 +746,14 @@ export const LESSONS = [
             'Sparser, no color; fog, rain and glare can hurt it',
             'Self-driving systems often fuse both',
           ],
+        },
+      },
+      {
+        check: {
+          ask: 'A delivery robot must see a painted stop sign and also measure how far a curb is in the dark. Which sensor suits each job?',
+          replies: ['Lidar for both', 'Camera for the sign, lidar for the curb', 'Lidar for the sign, camera for the curb in the dark', 'Neither can do either'],
+          right: 1,
+          why: 'A camera reads color and text, which lidar does not see. Lidar measures range directly with its own light, so it works in the dark. That pairing is why robots use both.',
         },
       },
       {

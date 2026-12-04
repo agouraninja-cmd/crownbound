@@ -58,7 +58,7 @@ export const LESSONS = [
             'Google Scholar: broad, free, shows who cited a paper',
             'PubMed: biomedicine and health',
             'arXiv: preprints in physics, math and computer science',
-            'JSTOR, SSRN: humanities and social science, law, economics',
+            'JSTOR: humanities, social science · SSRN: law, economics',
           ],
         },
       },
@@ -77,11 +77,11 @@ export const LESSONS = [
       },
       { say: 'Now the search itself. Break your question into its main ideas, then list other words for each. People do not all use your word.' },
       {
-        say: 'Search tools understand a few small operators. They are the same almost everywhere.',
+        say: 'Search tools understand a few small operators. Library databases take all of these. Google Scholar takes quotes and OR, but not * or parentheses.',
         board: {
           title: 'Building a search',
           lines: [
-            'AND narrows: sleep AND teenagers',
+            'AND narrows: sleep AND teenagers. NOT drops a word.',
             'OR widens: teenagers OR adolescents',
             '"quotes" keep a phrase together: "sleep duration"',
             'Wildcard * covers endings: adolescen* → adolescent, adolescence',
@@ -172,7 +172,8 @@ export const LESSONS = [
             { name: 'quotes at least one phrase', uses: '"[^"]+\\s[^"]+"' },
             { name: 'uses a * wildcard', uses: '\\w\\*' },
             { name: 'uses parentheses', uses: '\\([^)]*\\bOR\\b[^)]*\\)' },
-            { name: 'covers sleep and teenagers', uses: 'sleep', flags: 'i' },
+            { name: 'covers sleep', uses: 'sleep|bedtime', flags: 'i' },
+            { name: 'covers teenagers', uses: 'teen|adolescen|youth', flags: 'i' },
           ],
           hints: [
             'Make one group of words for each idea: sleep, teenagers, phones.',
@@ -208,7 +209,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Find and sort ten papers on a question that matters to you',
-      how: 'Write a search with synonyms, AND, OR, quotes and a wildcard. Run it in Google Scholar or your library’s search. Find a review article, follow its references, and log ten papers in a spreadsheet with the five columns from the board. About 25 minutes.',
+      how: 'Write a search with synonyms, AND, OR, quotes and a wildcard. Run it in your library’s search (Google Scholar skips some of these, so simplify there). Find a review article, follow its references, and log ten papers in a spreadsheet with the five columns from the board. About 25 minutes.',
       link: 'https://scholar.google.com',
     },
   },
@@ -303,7 +304,7 @@ export const LESSONS = [
               see: 'It says: “We surveyed 60 students at one college. Those who used a planner reported lower stress than those who did not. We conclude that planners reduce student stress.”',
             },
             {
-              do: 'Ask the first three questions',
+              do: 'Ask what they did',
               ask: 'What did the researchers actually do?',
               replies: [
                 'Assigned students to use planners and measured stress',
@@ -397,7 +398,7 @@ export const LESSONS = [
             { name: 'says what they did', uses: '\\b(surveyed|compared|asked|measured|studied|collected)\\b', flags: 'i' },
             { name: 'gives the number or group', uses: '\\b(60|sixty)\\b', flags: 'i' },
             { name: 'states a finding', uses: '\\b(lower|less|reported|found|fewer)\\b', flags: 'i' },
-            { name: 'names a limit', uses: '\\b(however|but|limit|limitation|cannot|can’t|can\'t|not show|does not show|did not|only|one college|one small)\\b', flags: 'i' },
+            { name: 'names a limit', uses: '\\b(however|but|limit|limitation|cannot|can’t|can\'t|not show|does not|doesn’t|not prove|chose|chosen|self-selected|small|confound\\w*|cause|causal|caused)\\b', flags: 'i' },
           ],
           hints: [
             'Sentence one: who did what to whom. “The authors surveyed 60 students at one college…”',
@@ -493,7 +494,7 @@ export const LESSONS = [
           title: 'Quote, paraphrase, summarize',
           lines: [
             'QUOTE: exact words in quotation marks, plus the citation',
-            '   (and a page number for books). Use rarely.',
+            '   (with a page number where there is one). Use rarely.',
             'PARAPHRASE: one idea in your own words and structure. Cite.',
             'SUMMARY: the main points of a whole work, shorter. Cite.',
             'Use a quote when the exact wording itself matters.',
@@ -566,7 +567,7 @@ export const LESSONS = [
             },
             {
               do: 'Judge paraphrase B',
-              ask: 'B: “Per Hale (2019), interns who heard from supervisors weekly felt more sure of themselves by summer’s end than those who heard once.” Verdict?',
+              ask: 'B: “Hale (2019) found interns given written comments weekly felt more sure of themselves by summer’s end than interns given them at once.” Verdict?',
               replies: [
                 'Acceptable: new wording and structure, credited',
                 'Plagiarism: the idea is Hale’s',
@@ -629,17 +630,18 @@ export const LESSONS = [
             { name: 'one or two sentences', sentences: [1, 2] },
             { name: 'between 15 and 50 words', words: [15, 50] },
             { name: 'cites Hale and the year', uses: 'Hale,?\\s*\\(?2019\\)?|\\(Hale,?\\s*2019\\)', flags: 'i' },
-            { name: 'keeps the idea: interns and feedback', uses: '\\binterns?\\b[^.]*\\b(feedback|comments|notes|input|heard)\\b|\\b(feedback|comments|notes|input|heard)\\b[^.]*\\binterns?\\b', flags: 'i' },
+            { name: 'keeps the idea: interns and feedback', uses: '\\b(interns?|trainees?)\\b[^.]*\\b(feedback|comments|notes|input|heard|critique|responses|reviews)\\b|\\b(feedback|comments|notes|input|heard|critique|responses|reviews)\\b[^.]*\\b(interns?|trainees?)\\b', flags: 'i' },
             { name: 'does not copy “weekly written feedback”', lacks: 'weekly written feedback', flags: 'i' },
             { name: 'does not copy “higher confidence by the end”', lacks: 'higher confidence by the end', flags: 'i' },
             { name: 'does not copy “only at the end”', lacks: 'only at the end', flags: 'i' },
+            { name: 'does not copy “end of the summer”', lacks: 'end of the summer', flags: 'i' },
           ],
           hints: [
             'Look away from the sentence and say what it means to a friend. Then write that.',
             'Use different words for “weekly written feedback,” “confidence,” and “end of the summer.”',
             'Add the credit: “According to Hale (2019), …” or end with (Hale, 2019).',
           ],
-          solution: 'According to Hale (2019), interns who got a note from their supervisors every week felt more sure of themselves by summer’s end than interns who heard back just once, at the finish.',
+          solution: 'According to Hale (2019), interns who were given comments on paper every week felt more sure of themselves by summer’s end than interns who heard back just once, at the finish.',
           review: 'Is the idea intact, in new words and a new structure, and credited to Hale (2019)? Does it avoid claiming cause where the source only found a link?',
           after: 'That is the move you will make hundreds of times: close the source, say it plainly, give credit.',
         },
@@ -707,7 +709,7 @@ export const LESSONS = [
             'BY PAPER (weak): Smith did this. Jones did that. Lee did...',
             '   A list. The reader must find the pattern.',
             'BY THEME (strong): “Three studies link late-night phone use to',
-            '   shorter sleep (Smith, 2019; Jones, 2020; Lee, 2021), but...”',
+            '   shorter sleep (Jones, 2020; Lee, 2021; Smith, 2019), but...”',
             '   The writer shows the pattern.',
           ],
         },
@@ -718,7 +720,7 @@ export const LESSONS = [
           ask: 'Which opening sentence of a body paragraph is organized by theme?',
           replies: [
             'Smith (2019) surveyed 200 teens about sleep.',
-            'Several studies link evening screen use to shorter sleep (Smith, 2019; Lee, 2021).',
+            'Several studies link evening screen use to shorter sleep (Lee, 2021; Smith, 2019).',
             'The next paper, by Jones, was published in 2020.',
             'This section describes ten articles.',
           ],
@@ -744,7 +746,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting note cards at the round table',
           at: 1,
-          intro: 'Come to the round table. Nasser has spread out cards, one per paper. Help him find the themes before he writes a word.',
+          intro: 'Come to the round table. Nasser has spread out practice cards, one per paper. Help him find the themes before he writes a word.',
           steps: [
             {
               do: 'Read the cards aloud',
@@ -831,7 +833,7 @@ export const LESSONS = [
             { name: 'cites Okafor', uses: 'Okafor', flags: 'i' },
             { name: 'uses years in citations', count: '\\b(2018|2020|2022)\\b', min: 3 },
             { name: 'marks a contrast', uses: '\\b(however|but|in contrast|whereas|although|yet|unlike)\\b', flags: 'i' },
-            { name: 'names a gap', uses: '\\b(unclear|unknown|little is known|remains|gap|has not|have not|few studies|no study)\\b', flags: 'i' },
+            { name: 'names a gap', uses: '\\b(unclear|unknown|little is known|not (yet )?(known|clear|studied|understood|tested)|unanswered|unexplored|missing|remains|gap|has not|have not|few studies|no (study|studies|research))\\b', flags: 'i' },
             { name: 'does not open with a source’s name', lacks: '^\\s*(Rivera|Chen|Okafor)\\b', flags: 'i' },
           ],
           hints: [
@@ -952,15 +954,15 @@ export const EXAM = [
     why: 'Without the source and page you cannot quote or cite it correctly, and you may later treat someone’s words as your own. Record the full citation before the note.',
   },
   {
-    ask: 'Which sentence is a real paraphrase of: “Interns given weekly feedback felt more confident than interns given none”?',
+    ask: 'A made-up source says: “Interns given weekly feedback felt more confident than interns given none.” Which is a real, credited paraphrase?',
     replies: [
       '“Interns given weekly feedback felt more confident than interns given none.” (Hale, 2019)',
-      'Interns with regular feedback felt more confident than others (Hale, 2019).',
-      '“Interns given feedback each week felt more confident than interns given none.”',
+      'Interns who heard back each week felt more sure of themselves than the rest (Hale, 2019).',
+      'Interns given feedback each week felt more confident than interns given none.',
       'Interns felt more confident.',
     ],
     right: 1,
-    why: 'It uses new wording and structure and credits the source. The first is a copy without quotation marks, the third changes a few words and cites nothing, and the fourth takes the idea uncredited.',
+    why: 'It uses new wording and structure and credits the source. The first is an exact quotation, not a paraphrase; the third swaps a few words and cites nothing; the fourth takes the idea uncredited.',
   },
   {
     ask: 'Which is the correct APA in-text citation for a 2019 paper by Garcia, Singh and Moreau?',
@@ -979,7 +981,7 @@ export const EXAM = [
       'Smith (2019) wrote a paper about sleep.',
       'The next article I read was by Lee.',
       'Here are summaries of six articles.',
-      'Several studies link late-night screen use to shorter sleep, though effects vary (Smith, 2019; Lee, 2021).',
+      'Several studies link late-night screen use to shorter sleep, though effects vary (Lee, 2021; Smith, 2019).',
     ],
     right: 3,
     why: 'It states a theme, gathers the sources under it, and hints at a difference to explain. The others announce papers one at a time, which is a list, not a synthesis.',

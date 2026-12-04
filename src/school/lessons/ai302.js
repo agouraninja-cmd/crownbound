@@ -58,10 +58,9 @@ export const LESSONS = [
           why: 'Rare words are built from known pieces. Nothing is thrown away, and a piece the tokenizer knows is cheaper than spelling the word out.',
         },
       },
-      { say: 'Tokens matter in real life. You pay per token.' },
-      { say: 'A model has a context window, the most tokens it can handle at once. And tokens explain some strange mistakes.' },
-      { say: 'Ask a model how many r’s are in “strawberry”. It never saw the letters one by one.' },
-      { say: 'It saw a few chunks. Counting letters inside a chunk is awkward for it.' },
+      { say: 'Tokens matter in real life. You pay per token, and a model’s context window, the most it can handle at once, is counted in tokens.' },
+      { say: 'Tokens also explain strange mistakes. Ask a model how many r’s are in “strawberry” and it may miscount: it never saw the letters one by one.' },
+      { say: 'It saw a few chunks, and counting letters inside a chunk is awkward for it.' },
       { say: 'Now the second step. A token ID is just a label, like a locker number.' },
       { say: 'Locker 4,217 is not “close” to locker 4,218 in meaning. We need numbers that carry meaning.' },
       {
@@ -88,7 +87,7 @@ export const LESSONS = [
             },
             {
               do: 'Light “bank” in “the river bank”',
-              see: 'It glows among “shore”, “water” and “mud”. Linh says: “A modern model gives a word a new vector for each sentence, so one word can sit in two places.”',
+              see: 'It glows among “shore”, “water” and “mud”. Linh says: “This is the vector after the model reads the sentence. Its layers adjust it, so one word can sit in two places.”',
             },
             {
               do: 'Light “bank” in “a bank loan”',
@@ -263,6 +262,7 @@ export const LESSONS = [
           prompt: 'A token scores two others: 2 for the first and 0 for the second. Use softmax. What weight does the first one get? (e² = 7.389.)',
           answer: 0.88,
           tolerance: 0.01,
+          accept: ['88%', '88'],
           hints: [
             'The weights are e² and e⁰ = 1, each divided by their total.',
             '7.389 / (7.389 + 1) = 7.389 / 8.389.',
@@ -484,6 +484,7 @@ export const LESSONS = [
           prompt: 'Scores 2, 1 and 0. Divide by T = 0.5 to get 4, 2 and 0. With e⁴ = 54.6, e² = 7.39 and e⁰ = 1, what probability does the top token get?',
           answer: 0.867,
           tolerance: 0.005,
+          accept: ['86.7%', '86.7'],
           hints: [
             'The total is 54.6 + 7.39 + 1.',
             'Divide 54.6 by 62.99.',
@@ -492,7 +493,7 @@ export const LESSONS = [
           after: 'And a temperature of exactly 0 is greedy: always the top.',
         },
       },
-      { say: 'Another dial is top-p. Keep the smallest group of top tokens whose probabilities add to p, drop the rest, and sample from what is left.' },
+      { say: 'Another dial is top-p. Keep the smallest group of top tokens whose probabilities add up to at least p, drop the rest, and sample from what is left.' },
       { say: 'It cuts the long tail of silly choices.' },
       {
         code: {
@@ -552,7 +553,7 @@ export const LESSONS = [
       { term: 'RLHF', means: 'reinforcement learning from human feedback: tuning a model toward answers people rank higher' },
       { term: 'hallucination', means: 'a fluent statement the model produces that is false or has no basis' },
       { term: 'temperature', means: 'a setting that divides the scores before softmax: low is steady, high is varied' },
-      { term: 'top-p', means: 'sampling only from the smallest set of top tokens whose probabilities add up to p' },
+      { term: 'top-p', means: 'sampling only from the smallest set of top tokens whose probabilities add up to at least p' },
     ],
     homework: {
       deed: 'Run one prompt at three temperatures',
@@ -572,7 +573,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Now the practical part. A prompt is the only control you have over a model you did not train. Treat it like code: write it carefully, and test it.',
+        say: 'Now the practical part. A prompt is your main control over a model you did not train. Treat it like code: write it carefully, and test it.',
         board: {
           title: 'AI 302 · Lesson 4: Prompting as engineering',
           lines: [

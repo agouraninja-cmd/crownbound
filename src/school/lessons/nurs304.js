@@ -30,7 +30,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome to your last nursing class. In month three on the job you will be the nurse deciding who does what. Today we practice that, on purpose.',
+        say: 'Welcome to your last nursing class. On the job you will soon decide who does what on a shift. Today we practice that, on purpose.',
         board: {
           title: 'NURS 304 · Lesson 1: Delegation and prioritization',
           lines: [
@@ -125,7 +125,7 @@ export const LESSONS = [
               ask: 'Who takes the admission of Mr. Reyes, with chest pain?',
               replies: ['You, the RN', 'Dana, the LPN', 'Marcus, the assistant'],
               right: 0,
-              why: 'A new patient with chest pain is unstable and needs a full assessment. Both stay with the RN, who may then ask for help with tasks.',
+              why: 'A new patient with chest pain is unstable and needs a full assessment. Both the admission and the assessment stay with the RN, who may then ask for help.',
             },
             {
               do: 'Assign task B',
@@ -192,7 +192,7 @@ export const LESSONS = [
           title: 'START triage: tag colors',
           lines: [
             'Walking → green, minor',
-            'Not breathing after airway opened → black',
+            'No breathing after airway opened → black (breathes → red)',
             'Breathing over 30 a minute → red, immediate',
             'No radial pulse, or can’t follow commands → red',
             'Everyone else → yellow, delayed',
@@ -304,7 +304,7 @@ export const LESSONS = [
         },
       },
       { say: 'Describe what you saw, not what you think the person is. “You were careless” starts a fight. “You skipped the scan” starts a conversation.' },
-      { say: 'If something is unsafe and no one listens, go up the chain of command: the person, the charge nurse, the manager or supervisor, then the physician.' },
+      { say: 'If something is unsafe and no one listens, go up the chain of command: the person, the charge nurse, the manager or house supervisor, then higher.' },
       { say: 'Say it plainly at each step: “I am concerned. The patient’s pressure is falling and I need you to see him now.” Speaking up is part of your job.' },
       { say: 'Event reports belong here too. Use the hospital’s system, write only facts, never blame, and never write in the chart that a report was filed.' },
       {
@@ -918,8 +918,8 @@ export const EXAM = [
   },
   {
     ask: 'In a disaster, a woman is walking toward you holding a bleeding forearm. What START triage tag is right?',
-    replies: ['Green', 'Red', 'Yellow', 'Black'],
-    right: 0,
+    replies: ['Black', 'Green', 'Yellow', 'Red'],
+    right: 1,
     why: 'In START, anyone who can walk is green, a minor injury that can wait. Check her again later, because people change.',
   },
   {
@@ -964,12 +964,12 @@ export const EXAM = [
   {
     ask: 'Which is the most useful way to review a practice question you missed?',
     replies: [
-      'Read the rationale, find why you missed it, and note the pattern in an error log',
       'Skip it, since you will not see it again',
       'Memorize the letter of the right answer',
       'Redo the same test until you score 100',
+      'Read the rationale, find why you missed it, and note the pattern in an error log',
     ],
-    right: 0,
+    right: 3,
     why: 'Learning why you missed it, whether a knowledge gap, misreading or rushing, is what improves the next answer. Memorizing a letter teaches nothing.',
   },
 ];

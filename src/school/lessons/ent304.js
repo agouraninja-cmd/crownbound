@@ -137,7 +137,7 @@ export const LESSONS = [
         lab: {
           title: 'Matching structure to the founder',
           at: 0,
-          intro: 'Come to the demonstration table. I have four founder cards and four structure tags. Match each one and tell me why.',
+          intro: 'Come to the demonstration table. I have four cards on the table. Work through each one and tell me why.',
           steps: [
             {
               do: 'Read the first card',
@@ -159,7 +159,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the third card',
-              see: 'A software founder plans to raise a seed round from venture investors. Alderic taps the “C corporation” tag: “Funds usually insist on it. Ask a startup lawyer before you file.”',
+              see: 'A software founder plans to raise a seed round from venture investors. The “C corporation” tag fits: funds usually insist on it. Ask a startup lawyer before you file.',
             },
             {
               do: 'Read the fourth card',
@@ -310,7 +310,7 @@ export const LESSONS = [
       { say: 'Services are taxed differently. Many states tax goods and exempt most services. The rules differ a lot, so ask your state’s revenue department.' },
       { say: 'A home business may also need a zoning permit. Ask your city before you hang a sign or have customers come to the house.' },
       { say: 'First you register with the state for a sales tax permit. Collecting before you register is a problem. Then you collect, record and send it in.' },
-      { say: 'Since the 2018 case South Dakota v. Wayfair, states can make out-of-state sellers collect tax past a sales threshold. Check each state.' },
+      { say: 'Since South Dakota v. Wayfair (2018), states can make out-of-state sellers collect tax past a sales threshold, called nexus. Check each state.' },
       {
         solve: {
           title: 'Backing the tax out',
@@ -359,15 +359,15 @@ export const LESSONS = [
             },
             {
               do: 'Put the tax aside',
-              see: 'Sunniva drops $1.68 into a separate envelope marked “state.” Alderic nods: “That money is on loan to you until the filing date.”',
+              see: 'Sunniva drops $1.68 into a separate envelope marked “state.” She says: “That money is only on loan to me until the filing date.”',
             },
             {
-              do: 'Check a permit',
+              do: 'A customer offers cash',
               ask: 'A visitor offers to buy for cash and says “skip the tax, I won’t tell.” What should she do?',
               replies: [
                 'Take the cash and skip the tax',
                 'Charge the tax as normal',
-                'Lower the price by the tax amount and call it even',
+                'Lower the price by the tax amount and leave tax off the receipt',
               ],
               right: 1,
               why: 'The tax is owed whether or not anyone notices. Tell the customer it is the law, charge it and record it.',
@@ -444,7 +444,7 @@ export const LESSONS = [
       },
       { say: 'Keep records at least three years in most cases, longer for some. The IRS can ask, and a lender will want them too.' },
       {
-        say: 'Now profit versus cash. Profit is sales minus costs. Cash is what is actually in the bank. A business can be profitable and broke at the same time.',
+        say: 'Now profit versus cash. Profit is sales minus costs, counted when you bill. Cash is what is in the bank. A business can be profitable and broke.',
         board: {
           title: 'Profit is not cash',
           lines: [
@@ -528,7 +528,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The 100%-of-last-year rule is 110% if your income was over $150,000. Missing a payment can bring an underpayment penalty. Put money aside every month.' },
+      { say: 'The 100% rule becomes 110% if last year’s adjusted gross income was over $150,000. Missing a payment can bring a penalty. Save every month.' },
       {
         check: {
           ask: 'A new freelancer earns $2,000 a month and has not paid any tax by April 20. What is the lesson?',
@@ -561,7 +561,7 @@ export const LESSONS = [
         lab: {
           title: 'Cashbox and the insurance wall',
           at: 1,
-          intro: 'Over at the stalls, Sunniva has two things to show you: her cash log and a stall that nearly lost money in one afternoon.',
+          intro: 'Over at the stalls, Sunniva has two things to show you: her cash log and what a windy afternoon taught her about risk.',
           steps: [
             {
               do: 'Read her cash log',
@@ -569,18 +569,18 @@ export const LESSONS = [
             },
             {
               do: 'Spend the cash',
-              ask: 'She wants to spend $620 on yarn. How much is actually hers to spend today?',
+              ask: 'She wants to treat the whole $620 as free money. How much is truly hers to spend as she likes today?',
               replies: [
                 'All $620',
                 '$445: take out the tax and the deposit for later work',
                 '$140, just the deposit',
               ],
               right: 1,
-              why: 'The $35 tax goes to the state, and the $140 deposit covers work not yet done. $620 − $35 − $140 = $445.',
+              why: 'The $35 tax goes to the state, and the $140 deposit is owed as work, or a refund, until the order is filled. $620 − $35 − $140 = $445.',
             },
             {
               do: 'A gust of wind',
-              see: 'A wind tips her display, and a customer’s bag is torn. Alderic asks: “What would you do if she was hurt?” Sunniva says the market’s insurance covers the booth, not her.',
+              see: 'A wind tips her display, and a customer’s bag is torn. It could have hurt someone. Sunniva checks the market’s policy: it covers the booth, not her.',
             },
             {
               do: 'Choose a policy',
@@ -679,7 +679,7 @@ export const LESSONS = [
           title: 'Employer FICA',
           prompt: 'You pay an employee $3,000 a month. You owe a matching employer FICA tax of 7.65% of her pay. How much is that each month?',
           answer: 229.5,
-          tolerance: 0.1,
+          tolerance: 0.5,
           unit: 'dollars',
           accept: ['$229.50', '229.50'],
           hints: [
@@ -894,20 +894,20 @@ export const EXAM = [
   },
   {
     ask: 'A shop’s register holds $2,160, which includes 8% sales tax on all sales. How much sales tax does the shop owe the state?',
-    replies: ['$160', '$172.80', '$200', '$216'],
+    replies: ['$172.80', '$216', '$160', '$200'],
     right: 2,
-    why: 'Price × 1.08 = $2,160, so the price is $2,000 and the tax is $200. Taking 8% of $2,160 gives the wrong $172.80.',
+    why: 'Price × 1.08 = $2,160, so the price is $2,000 and the tax is $160. Taking 8% of $2,160 gives the wrong $172.80.',
   },
   {
-    ask: 'A business invoices a customer $4,000 due in 30 days, and pays $2,500 for supplies today. It had $1,000 in the bank. What is its cash today?',
-    replies: ['−$1,500', '$1,500', '$2,500', '$4,500'],
+    ask: 'A business invoices a customer $4,000 due in 30 days, and pays $2,500 for supplies today. It had $3,000 in the bank. What is its cash today?',
+    replies: ['$500', '$4,500', '$1,500', '$2,500'],
     right: 0,
-    why: 'Cash only moves when money does: $1,000 − $2,500 = −$1,500. The $4,000 is owed to her, not yet in the bank. It will cause a shortfall.',
+    why: 'Cash only moves when money does: $3,000 − $2,500 = $500. The $4,000 is owed to the business, not yet in the bank. Profit on paper is higher than cash.',
   },
   {
     ask: 'A sole proprietor’s net profit is $50,000. Using net profit × 0.9235 × 15.3%, about how much self-employment tax does she owe?',
-    replies: ['$2,300', '$7,650', '$7,065', '$11,300'],
-    right: 2,
+    replies: ['$2,300', '$7,650', '$11,300', '$7,065'],
+    right: 3,
     why: '$50,000 × 0.9235 = $46,175. × 0.153 = $7,064.78, about $7,065. (Straight 15.3% of $50,000, $7,650, skips the adjustment.)',
   },
   {
@@ -934,8 +934,8 @@ export const EXAM = [
   },
   {
     ask: 'You need 12 customers. One in four conversations ends in a sale, and one in three messages starts a conversation. About how many messages do you send?',
-    replies: ['36', '48', '144', '12'],
-    right: 2,
+    replies: ['36', '48', '12', '144'],
+    right: 3,
     why: 'Conversations needed = 12 ÷ 0.25 = 48. Messages needed = 48 ÷ (1/3) = 144.',
   },
 ];

@@ -63,20 +63,21 @@ export const LESSONS = [
         },
       },
       { say: 'Inflammation is not the enemy. It brings in the cells that clean up and start repair. Our job early is to protect the injury, not to switch it off.' },
+      { say: 'What each phase needs: protection in the first, gentle movement in the second, and steadily rising load in the third.' },
       {
         say: 'A well-known recent guide has two parts: PEACE for the first days, then LOVE. It replaced the older RICE habit.',
         board: {
           title: 'PEACE & LOVE',
           lines: [
-            'PEACE: Protect, Elevate, Avoid routine anti-inflammatories,',
-            '  Compress, Educate (the body heals; do not over-treat)',
+            'PEACE: Protect, Elevate, Avoid anti-inflammatory drugs and',
+            '  routine icing, Compress, Educate (the body heals itself)',
             'LOVE: Load (move as pain allows), Optimism,',
             '  Vascularization (easy cardio), Exercise (restore it)',
           ],
         },
       },
-      { say: 'Whether to take an anti-inflammatory medicine is for the patient’s doctor or pharmacist to say. The evidence is still debated.' },
-      { say: 'Not every twisted ankle needs an X-ray. The Ottawa ankle rules help: bone tenderness at set spots, or being unable to take four steps, means imaging.' },
+      { say: 'The authors doubt routine anti-inflammatory drugs and icing, since inflammation starts repair. Evidence is thin; medicine is the doctor’s call.' },
+      { say: 'Not every twisted ankle needs an X-ray. Ottawa rules: with ankle pain, image if the back edge of an ankle bone is tender or four steps are impossible.' },
       {
         say: 'Now tendons. A tendon is a rope of collagen. When it hurts from overuse, such as the Achilles of a runner, we call it tendinopathy.',
         board: {
@@ -104,7 +105,7 @@ export const LESSONS = [
         lab: {
           title: 'An ankle after a twist',
           at: 2,
-          intro: 'Come to the treatment table. Priya is playing a soccer player whose ankle rolled yesterday. Take her history, then examine it.',
+          intro: 'Come to the treatment table. Priya is playing a soccer player whose ankle rolled four days ago. Take her history, then examine it.',
           steps: [
             {
               do: 'Ask how it happened',
@@ -112,7 +113,7 @@ export const LESSONS = [
             },
             {
               do: 'Look and feel',
-              see: 'The outer ankle, in front of and below the bone, is puffy and beginning to bruise, and tender there. The bone itself, the back edge of the outer ankle bone, is not tender.',
+              see: 'The outer ankle, in front of and below the bone, is puffy and bruised, and tender there. The bone itself, the back edge of the outer ankle bone, is not tender.',
             },
             {
               do: 'Apply the Ottawa ankle rules',
@@ -123,7 +124,7 @@ export const LESSONS = [
                 'Yes: any bruise means an X-ray',
               ],
               right: 1,
-              why: 'Imaging is for pain at the ankle bones plus bone tenderness at set spots, or not being able to take four steps. Soft-tissue swelling and bruising alone do not count.',
+              why: 'With ankle pain, imaging is for tenderness on the bone at the back edge of either ankle bone, or not being able to take four steps. Swelling and bruising alone do not count.',
             },
             {
               do: 'Draw the heel forward',
@@ -154,7 +155,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A runner’s tendon pain is 2/10 during the exercise, rises to 3/10 afterward, and is back to 2/10 the next morning. What do you do?',
+          ask: 'A runner’s tendon pain is 2/10 during the exercise and 3/10 afterward, and is back to its usual 1/10 the next morning. What do you do?',
           replies: ['Stop the program for a week', 'Keep the dose; the pain settled by morning', 'Cut the load in half right away', 'Add more weight every day'],
           right: 1,
           why: 'A little pain that settles by the next morning means the tendon coped with the load. You can hold it, and raise it slowly when sessions stay comfortable.',
@@ -202,7 +203,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Walt will help today. A joint replacement swaps a worn-out joint surface for metal and plastic. The surgery takes an hour. Rehab takes months.',
+        say: 'Walt will help today. A joint replacement swaps a worn-out joint surface for metal and plastic. The surgery takes an hour or two. Rehab takes months.',
         board: {
           title: 'PT 301 · Lesson 2: After joint surgery',
           lines: ['Early goals after a knee replacement', 'Hip precautions', 'Weight-bearing orders and stairs', 'Warning signs'],
@@ -241,7 +242,7 @@ export const LESSONS = [
             'Behind the hip (posterior): no bending past 90 degrees,',
             '  no crossing the legs, no turning the knee inward',
             'From the front (anterior): often avoid extension',
-            '  and twisting outward; fewer limits to many',
+            '  and turning the leg outward; many have no limits',
             'Many surgeons now relax them. Always follow the order.',
           ],
         },
@@ -292,7 +293,7 @@ export const LESSONS = [
               ask: 'Now he goes down again. Which leg goes first?',
               replies: ['His left leg, the strong one', 'His right leg, the operated one'],
               right: 1,
-              why: 'Down with the bad: the operated leg steps down first while the strong leg controls the lowering. The walker or cane goes first, too.',
+              why: 'Down with the bad: the operated leg steps down first, with the cane or rail, while the strong leg controls the lowering.',
             },
             {
               do: 'Have him lift the leg on the mat',
@@ -346,7 +347,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Practice the stair rule and a quad set with a friend or relative',
-      how: 'On a staircase with a rail, say “up with the good, down with the bad” and walk it as if your right leg was the weak one, while a friend watches. Then do 10 quad sets on the floor, holding each for 5 seconds. Write what you noticed.',
+      how: 'On a staircase with a rail, say “up with the good, down with the bad” and walk it as if your right leg were the weak one, while a friend watches. Then do 10 quad sets on the floor, holding each for 5 seconds. Write what you noticed.',
     },
   },
 
@@ -382,7 +383,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Grades I and II are used for pain. Grades III and IV stretch a stiff joint. Grade V, the “crack”, is a separate skill with extra screening.' },
+      { say: 'Grades I and II are for pain. Grades III and IV stretch a stiff joint to its end feel, the firm stop you sense. Grade V, the “crack”, takes training.' },
       {
         check: {
           ask: 'A knee will not bend past 100 degrees, and the stiffness, not pain, is the problem. Which grade fits best?',
@@ -397,7 +398,7 @@ export const LESSONS = [
         board: {
           title: 'Common modalities',
           lines: [
-            'Cold: pain relief, early swelling; 10 to 15 minutes',
+            'Cold: short-term pain relief; 10 to 15 minutes',
             'Heat: stiffness, sore muscles; about 15 to 20 minutes',
             'TENS: pain relief with a buzzing current',
             'NMES: current that makes a muscle contract',
@@ -412,20 +413,20 @@ export const LESSONS = [
       {
         check: {
           ask: 'An ankle was twisted yesterday. It is warm, swollen and bruised. A patient asks for a heat pack. What do you suggest?',
-          replies: ['Heat, it feels good', 'Cold or compression, plus protected movement', 'A hot bath and a stretch', 'Heat, then heavy exercise'],
+          replies: ['Heat, it feels good', 'Compression and protected movement, not heat', 'A hot bath and a stretch', 'Heat, then heavy exercise'],
           right: 1,
-          why: 'Heat adds blood flow to a freshly swollen joint and can increase swelling. In the first days, cold, compression and gentle movement are the safer choices.',
+          why: 'Heat adds blood flow to a freshly swollen joint and can increase swelling. In the first days, protect it, compress it and keep it moving gently. Cold is optional, for comfort.',
         },
       },
       {
-        say: 'Before any hands or machines, screen. Ask, look and test, every time, because the risks are rare but serious.',
+        say: 'Before any hands or machines, screen for contraindications, reasons not to treat. Ask, look and test every time; the risks are rare but serious.',
         board: {
           title: 'Screen before you treat',
           lines: [
             'Skin: broken, burned, infected, rash?',
             'Sensation: can they feel hot, cold, sharp?',
             'Red flags: suspected fracture, clot, cancer, infection',
-            'Device: pacemaker, pregnancy, metal near the area',
+            'Device: pacemaker or implanted electronics, pregnancy',
             'Ask, then explain what they should feel',
           ],
         },
@@ -523,7 +524,7 @@ export const LESSONS = [
     ],
     recap: [
       'Joint mobilization has five grades: I and II for pain, III and IV for stiffness, V a thrust that needs advanced training.',
-      'Cold eases pain and early swelling, and heat eases stiffness. Neither goes on skin that cannot feel.',
+      'Cold can ease pain for a while, and heat eases stiffness. Neither goes on skin that cannot feel.',
       'TENS is a strong, comfortable tingle; NMES makes a muscle contract; ultrasound has only modest evidence.',
       'Screen skin, sensation, red flags and devices before every treatment, then reassess with the same measurement.',
     ],
@@ -618,7 +619,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'After a torn ACL, one well-known study found that athletes who waited nine months or more had far fewer re-injuries than those who went back early.' },
+      { say: 'In one well-known ACL study, athletes who returned before nine months, or before passing strength and hop tests, had more knee re-injuries.' },
       { say: 'The decision is shared: the athlete, the surgeon, the therapist and the coach. Everyone looks at the same numbers, and nobody decides alone.' },
       {
         lab: {
@@ -628,11 +629,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Mark the floor',
-              see: 'Priya lays a tape measure straight on the floor and marks a start line. The athlete stands on one leg behind it, hands on hips.',
+              see: 'Priya lays a tape measure straight on the floor and marks a start line. She stands on one leg behind it, hands on hips, to show the test.',
             },
             {
               do: 'Watch one single hop',
-              see: 'Priya, who is uninjured, hops as far as she can and lands on the same foot. She holds still for two seconds. The distance counts only if she holds the landing.',
+              see: 'Priya, who is uninjured, hops as far as she can and lands on the same foot. She holds still for two seconds. The hop counts only if she holds the landing.',
             },
             {
               do: 'Read the athlete’s card',

@@ -27,7 +27,7 @@ export const LESSONS = [
         },
       },
       { say: "A lithium-ion cell stores energy by moving lithium ions. Charging pushes them into the graphite side. Discharging lets them flow back." },
-      { say: "That outside wire is your motor. Ions go one way inside the cell, electrons go the same way through the car, and the electrons do the work." },
+      { say: "That outside wire is your motor. Ions travel through the cell, electrons are forced around through the car, and the electrons do the work." },
       {
         say: "Three numbers describe a cell. Voltage, capacity in amp-hours, and from them the energy, in watt-hours.",
         board: {
@@ -287,7 +287,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "The inverter controls two things. How fast the pattern repeats sets the speed of the field. How big the pulses are sets the current, so the torque." },
+      { say: "It controls two things. How fast the pattern repeats sets the field’s speed. How wide the pulses are sets the voltage, so the current and torque." },
       {
         say: "The rotor follows the field. Its speed depends on the frequency and the number of poles. Count poles, divide, and you know the rpm.",
         board: {
@@ -446,7 +446,7 @@ export const LESSONS = [
         },
       },
       { say: "So at 108 km/h this car needs 14.6 kilowatts at the wheels. Divide by the speed: about 13.5 kWh per 100 km." },
-      { say: "Add drivetrain losses of about ten percent and it is 15 kWh per 100 km. That matches real cars." },
+      { say: "Add drivetrain losses of about ten percent and it is 15 kWh per 100 km. That is in line with efficient real cars at this speed." },
       { say: "Other things matter. Cold slows the chemistry and the heater draws power, so range can drop by a fifth or more in freezing weather." },
       { say: "Weight and hills count too. Preheating the car while it is plugged in helps." },
       {
@@ -565,7 +565,7 @@ export const LESSONS = [
             },
             { do: 'Roll the target toward the radar at 30 m/s (scaled)', see: 'A 77 GHz radar reads a frequency shift of about 15.4 kHz: the Doppler effect. The shift gives the closing speed directly, plus the range from echo time.' },
             {
-              do: 'Cover the radar with a plastic panel and a wet cloth',
+              do: 'Cover the radar with a plastic panel and spray mist',
               ask: 'What does the radar still measure well?',
               replies: ['Distance and speed of the target', 'The color of a traffic light', 'The text on a sign'],
               right: 0,

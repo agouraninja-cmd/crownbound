@@ -143,7 +143,7 @@ export const LESSONS = [
       {
         check: {
           ask: "Moving one unit of energy into block A raises S_A by 5 units and lowers S_B by 2 units. Does it happen on its own?",
-          replies: ["No, total S would fall by 3", "Yes, total S rises by 3", "Only if A is already hotter", "Yes, since energy is conserved"],
+          replies: ["No, total S would fall by 3", "Yes, total S rises by 3", "Only if A is already hotter", "No, energy cannot move between blocks"],
           right: 1,
           why: "Total entropy rises by 5 − 2 = 3, so the move is overwhelmingly likely. A gains more entropy per unit of energy, so A is the colder block. Heat flows hot to cold.",
         },
@@ -161,7 +161,7 @@ export const LESSONS = [
             "ln 2 = 0.6931, and 1.381 × 10⁻²³ × 0.6931 = 9.57 × 10⁻²⁴ J/K.",
           ],
           solution: "ΔS = k ln(2Ω) − k ln Ω = k ln 2 = (1.381 × 10⁻²³ J/K)(0.693) = 9.57 × 10⁻²⁴ J/K. Doubling the states always adds k ln 2. That is one bit of information.",
-          after: "k ln 2 is the entropy of one bit. It is also the minimum heat a computer must dump to erase one bit, at the temperature T.",
+          after: "k ln 2 is the entropy of one bit. Erasing one bit must dump at least kT ln 2 of heat into the surroundings.",
         },
       },
       {
@@ -261,7 +261,7 @@ export const LESSONS = [
           intro: "Come to the demonstration table. Ellis has three identical glow sticks, a beaker of ice water, one at room temperature, and one of hot tap water.",
           steps: [
             { do: "Snap the three sticks and drop one in each beaker", see: "All three start to glow. The one in hot water is clearly brightest, and the one in ice water is dim." },
-            { do: "Wait ten minutes and look again", see: "The hot stick has faded to almost nothing: it burned through its chemicals fast. The cold stick still glows, dimly. Ellis says it will last through the night." },
+            { do: "Come back after several hours", see: "The hot stick has gone dark: it burned through its chemicals fast. The ice-water stick is still glowing, dimly. Ellis says it will last through the night." },
             {
               do: "Predict the speed-up",
               ask: "The reaction needs about 0.5 eV to get going, so rate ∝ e^(−0.5 eV/kT). Going from 280 K to 310 K speeds it up by about:",
@@ -384,7 +384,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: "Test the Arrhenius law with two cups and a thermometer",
-      how: "Drop one effervescent antacid tablet in a cup of cold tap water and another in a cup of warm water (use a thermometer; try about 10 °C and 40 °C). Time how long each takes to stop fizzing. Convert the temperatures to kelvin and compute the ratio of times. Compare with e^((E_a/k)(1/T₁ − 1/T₂)) for E_a around 0.5 eV (E_a/k = 5800 K) and write two sentences on how close you were.",
+      how: "Drop one effervescent antacid tablet in a cup of cold tap water and another in a cup of warm water (use a thermometer; try about 10 °C and 40 °C). Time how long each takes to stop fizzing. Convert the temperatures to kelvin and compute the ratio of times. Compare with e^((E_a/k)(1/T₁ − 1/T₂)) for E_a around 0.5 eV (E_a/k = 5800 K). Then solve for the E_a your own times imply, and write two sentences on how close you were.",
     },
   },
 
@@ -446,7 +446,7 @@ export const LESSONS = [
           why: "An electron deep in the sea has all the nearby levels filled, so it cannot move up. Only electrons within about kT of the top find empty states to move to.",
         },
       },
-      { say: "That solves an old puzzle. If every electron took (3/2)kT, they would double copper's heat capacity. In fact they add about one percent." },
+      { say: "An old puzzle: if every electron took (3/2)kT, they would add half again to copper's heat capacity. In fact they add less than one percent." },
       {
         solve: {
           title: "The Fermi temperature",
@@ -528,7 +528,7 @@ export const LESSONS = [
             "300⁴ = 8.1 × 10⁹ K⁴.",
             "P = 5.670 × 10⁻⁸ × 1.00 × 8.1 × 10⁹ = 459 W.",
           ],
-          solution: "P = σAT⁴ = (5.670 × 10⁻⁸)(1.00)(300⁴) = 5.670e-8 × 8.1e9 = 459 W. A person at skin temperature loses roughly this much to cool walls, and takes back almost as much from them.",
+          solution: "P = σAT⁴ = (5.670 × 10⁻⁸)(1.00)(300⁴) = 5.670e-8 × 8.1e9 = 459 W. A person's skin radiates about twice this in all, but room walls send back nearly as much, so the net loss is only near 100 W.",
           after: "A square meter at room temperature radiates about 460 W. The surroundings send nearly the same back, so you do not freeze.",
         },
       },
@@ -607,7 +607,7 @@ export const LESSONS = [
           intro: "Come to the demonstration table. Ellis has a fire piston: a sealed glass tube, a tight plunger, and a pinch of char cloth in its tip.",
           steps: [
             { do: "Push the plunger in slowly and let go", see: "Nothing happens. The plunger bounces back out. The air warms a little but the glass wall carries the heat away as fast as you make it." },
-            { do: "Slam the plunger down hard", see: "A flash of orange blooms in the glass. The char cloth glows. Pulled out and blown on, it catches fire." },
+            { do: "Slam the plunger down hard", see: "A flash of orange blooms in the glass. The char cloth glows. Pulled out and blown on, it lights a wisp of dry tinder." },
             {
               do: "Why does only the fast push work?",
               ask: "Pick the best explanation.",
@@ -675,7 +675,7 @@ export const LESSONS = [
             "3.333 − 2.500 = 0.833 J/K.",
           ],
           solution: "The cold block gains 1000/300 = 3.333 J/K and the hot block loses 1000/400 = 2.500 J/K. The total change is +0.833 J/K. Positive, as the second law demands, so the flow is irreversible.",
-          after: "This is last lesson's rule in numbers: energy moves toward where it adds the most entropy.",
+          after: "This is Lesson 1's rule in numbers: energy moves toward where it adds the most entropy.",
         },
       },
       {
@@ -740,8 +740,8 @@ export const EXAM = [
     why: "Microstate counts multiply, and S = k ln Ω, so entropies add: S = S₁ + S₂ + … That additivity is the reason entropy is defined with a logarithm.",
   },
   {
-    ask: "Moving a small amount of energy from block A into block B raises S_B by 3 units and lowers S_A by 5 units. What does this tell you?",
-    replies: ["B is hotter than A", "The move will happen on its own", "A is colder than B", "The move cannot happen on its own"],
+    ask: "Moving a small amount of energy from block A into block B would raise S_B by 3 units and lower S_A by 5 units. Will it happen on its own?",
+    replies: ["Yes, since B gains entropy", "Yes, since energy is conserved", "Only if B is the colder block", "No, since the total entropy would fall"],
     right: 3,
     why: "Total entropy would fall by 2 units, which is overwhelmingly unlikely. A loses more entropy per unit of energy than B gains, so A is the colder block: heat will not flow cold to hot by itself.",
   },

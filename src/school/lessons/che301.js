@@ -50,7 +50,7 @@ export const LESSONS = [
           ask: 'A pump moves 2,000 L/h of a liquid with a density of 0.90 kg/L. What is the mass flow?',
           replies: ['2,222 kg/h', '1,800 kg/h', '0.00045 kg/h'],
           right: 1,
-          why: 'Mass flow = density × volumetric flow = 0.90 kg/L × 2,000 L/h = 1,800 kg/h. Dividing by the density gives kg⁻¹ nonsense. Check the units.',
+          why: 'Mass flow = density × volumetric flow = 0.90 kg/L × 2,000 L/h = 1,800 kg/h. Dividing by the density gives units of L²/(kg·h), which is nonsense. Check the units.',
         },
       },
       { say: 'Next, composition. A mass fraction is the mass of one species over the total mass. A mole fraction is moles of it over total moles.' },
@@ -295,7 +295,7 @@ export const LESSONS = [
             },
             {
               do: 'Slow the flow and sample again',
-              see: 'At half the flow the liquid spends twice as long in the column. The outlet now has 1.5 mol/h of A. More time, more conversion.',
+              see: 'Rahul slows the liquid so it spends twice as long in the column, and richens the feed so A still enters at 10.0 mol/h. The outlet now has 1.5 mol/h of A.',
             },
             {
               do: 'Turn on the second reaction',
@@ -548,7 +548,7 @@ export const LESSONS = [
       {
         check: {
           ask: 'How much heat warms 50 kg of steel (cp 0.49 kJ/(kg·K)) from 20 °C to 220 °C?',
-          replies: ['490 kJ', '12,250 kJ', '4,900 kJ', '21,000 kJ'],
+          replies: ['490 kJ', '5,390 kJ', '4,900 kJ', '21,000 kJ'],
           right: 2,
           why: 'Q = m cp ΔT = 50 × 0.49 × 200 = 4,900 kJ. Using 220 for ΔT would be the usual slip: you need the change, not the end temperature.',
         },
@@ -568,7 +568,7 @@ export const LESSONS = [
       },
       { say: 'Negative means the reaction gives off heat: exothermic. Positive means it takes heat in: endothermic. Burn it to liquid water and you get 890 kJ/mol.' },
       { say: 'Why the difference? Condensing the water gives back its latent heat. Always check which phase your products are in.' },
-      { say: 'For a reactor held at one temperature, the heat to remove is the extent times the heat of reaction: Q = ξ × ΔH(rxn).' },
+      { say: 'For a reactor held at one temperature, the heat added is the extent times the heat of reaction: Q = ξ × ΔH(rxn). A negative Q means heat removed.' },
       {
         check: {
           ask: 'A reaction has ΔH(rxn) = +90 kJ/mol and runs at 2 mol/h at constant temperature. What does the reactor need?',
@@ -596,7 +596,7 @@ export const LESSONS = [
             },
             {
               do: 'Calculate the heat the steel takes',
-              ask: 'Using cp = 0.49 kJ/(kg·K), how much heat does the bar absorb?',
+              ask: 'Taking cp = 0.49 kJ/(kg·K) as constant, how much heat does the bar absorb?',
               replies: ['857.5 kJ', '1,750 kJ', '0.86 kJ'],
               right: 0,
               why: 'Q = m cp ΔT = 2.0 × 0.49 × 875 = 857.5 kJ. The answer is in kJ because cp is in kJ per kg per kelvin.',
@@ -724,7 +724,7 @@ export const EXAM = [
     why: 'Theoretical O₂ is 2 × 20 = 40 mol/h. With 30% excess you feed 1.30 × 40 = 52 mol/h.',
   },
   {
-    ask: 'A feed has 100 mol of A. 20 mol of A leave, 50 mol of B are made and 30 mol of C. A reacts to B or C. What is the yield of B?',
+    ask: 'A feed has 100 mol of A. 20 mol of A leave, 50 mol of B are made and 30 mol of C. Yield of B is B made over the most B the A fed could give. What is it?',
     replies: ['80%', '62.5%', '50%', '20%'],
     right: 2,
     why: 'Yield of B = 50 made ÷ 100 possible = 50%. Conversion is 80%, and 62.5% is the fraction of the reacted A that became B.',

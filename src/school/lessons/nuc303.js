@@ -32,7 +32,7 @@ export const LESSONS = [
         },
       },
       { say: 'You have the thermodynamics from ENGR 203. I will use it freely. Today’s core is a typical large PWR making 3,000 megawatts of heat.' },
-      { say: 'About 90% of fission energy lands in the fuel itself, as fragments stop in the pellets. The rest spreads through the coolant and structures.' },
+      { say: 'More than 90% of fission energy lands in the fuel itself, as fragments stop in the pellets. The rest spreads through the coolant and structures.' },
       {
         say: 'So the heat path begins inside a pellet and runs outward, through each layer, to the water.',
         board: {
@@ -65,15 +65,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Coolant flow for a core',
-          prompt: 'A PWR core makes 3,000 MW of heat. Water enters at 290 °C and leaves at 323 °C. With c_p = 5.5 kJ/kg·K, what mass flow in kg/s carries the heat?',
-          answer: 16500,
+          prompt: 'A PWR core makes 3,000 MW of heat. Water enters at 290 °C and leaves at 323 °C. With c_p = 5.7 kJ/kg·K (hot, pressurized water), what mass flow in kg/s carries the heat?',
+          answer: 15950,
           tolerance: 100,
           unit: 'kg/s',
           hints: [
             'Q = ṁ c_p ΔT, so ṁ = Q ÷ (c_p ΔT). ΔT = 323 − 290 = 33 K. Use Q = 3,000,000 kW.',
-            'c_p ΔT = 5.5 × 33 = 181.5 kJ/kg. Then ṁ = 3,000,000 ÷ 181.5.',
+            'c_p ΔT = 5.7 × 33 = 188.1 kJ/kg. Then ṁ = 3,000,000 ÷ 188.1.',
           ],
-          solution: 'ΔT = 33 K. c_p ΔT = 5.5 × 33 = 181.5 kJ/kg. ṁ = 3,000,000 kW ÷ 181.5 kJ/kg = 16,500 kg/s. That is about 16 tonnes of water every second.',
+          solution: 'ΔT = 33 K. c_p ΔT = 5.7 × 33 = 188.1 kJ/kg. ṁ = 3,000,000 kW ÷ 188.1 kJ/kg = 15,950 kg/s. That is about 16 tonnes of water every second.',
           after: 'A real plant pumps about this much, through four loops. Lose that flow and the core heats very quickly.',
         },
       },
@@ -103,7 +103,7 @@ export const LESSONS = [
             'After 1 hour: about 1%',
             'After 1 day: about 0.5%',
             'For 3,000 MWt, 1% is 30 MW of heat',
-            'Enough to boil off a swimming pool’s worth of water in hours',
+            'Enough to boil away tonnes of water every hour',
           ],
         },
       },
@@ -165,7 +165,7 @@ export const LESSONS = [
           lines: [
             'Nucleate boiling: bubbles leave, heat transfer is excellent',
             'Critical heat flux: too many bubbles join into a film',
-            'DNBR = critical flux ÷ actual flux; keep it above 1.3',
+            'DNBR = critical flux ÷ actual flux; limit about 1.2 to 1.3',
             'Hot spots in the core set the limit, not the average',
           ],
         },
@@ -434,7 +434,7 @@ export const LESSONS = [
       { say: 'Engineers group accidents in two. Design basis accidents, like a pipe break, are handled by systems built for them. Beyond those are severe accidents.' },
       {
         lab: {
-          title: 'The stack of cheese slices',
+          title: 'Layers of defense: cards with holes',
           intro: 'Come to the demonstration table. Marguerite has a stack of clear cards, each with a few holes cut in it. Each card is a layer of defense.',
           steps: [
             {
@@ -469,7 +469,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Three accidents shaped modern practice, and each taught something different. In all three, the chain reaction was not the problem. Cooling was.',
+        say: 'Three accidents shaped modern practice. At two of them the trouble was cooling. At Chernobyl it was the chain reaction itself.',
         board: {
           title: 'Three accidents',
           lines: [
@@ -504,7 +504,7 @@ export const LESSONS = [
         board: {
           title: 'A simple risk calculation',
           lines: [
-            'Event: pipe break, once in 10 years = 0.1 per year',
+            'Event: loss of grid power, once in 10 years = 0.1 a year',
             'Two independent pump trains, each fails 0.01 on demand',
             'Both fail: 0.01 × 0.01 = 0.0001',
             'Core damage frequency = 0.1 × 0.0001 = 10⁻⁵ per year',
@@ -590,7 +590,7 @@ export const LESSONS = [
             'Dry cask: steel canister, inert helium, concrete overpack',
             'Air flows past it by natural convection, no pumps',
             'More than 80,000 tonnes is stored at U.S. sites',
-            'No permanent U.S. repository has opened yet',
+            'No U.S. repository for spent fuel has opened yet',
           ],
         },
       },
@@ -635,7 +635,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The U.S. sorts waste into classes by hazard, not by where it came from. Spent fuel is high-level waste, and it is the hardest to dispose of.',
+        say: 'The U.S. sorts waste into classes by where it came from and how hazardous it is. Spent fuel is high-level waste, the hardest to dispose of.',
         board: {
           title: 'Classes of waste',
           lines: [
@@ -672,7 +672,7 @@ export const LESSONS = [
             'Strontium-90: 29 years · Cesium-137: 30 years',
             'Plutonium-239: 24,100 years',
             'Rule of thumb: 10 half-lives leave under 0.1%',
-            'After about 10⁵ years, the waste is near the ore it came from',
+            'After roughly 10⁵ years, its hazard nears that of the ore',
           ],
         },
       },
@@ -784,8 +784,8 @@ export const EXAM = [
   },
   {
     ask: 'A plant makes 2,700 MW of heat and 900 MW of electricity. What is its thermal efficiency?',
-    replies: ['27%', '90%', '45%', '33%'],
-    right: 3,
+    replies: ['33%', '27%', '90%', '45%'],
+    right: 0,
     why: 'Efficiency = 900 ÷ 2,700 = 0.333, or 33%. The other 1,800 MW is rejected as waste heat.',
   },
   {

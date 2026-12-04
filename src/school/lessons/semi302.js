@@ -223,7 +223,7 @@ export const LESSONS = [
       },
       { say: 'You already know the process from SEMI 202. Now you are on the other side: you decide what shapes each mask holds.' },
       {
-        say: 'A simple cell is built from five layers. Each one matches a step in the flow you learned.',
+        say: 'A simple cell is drawn on five layers (real ones add implant layers too). Each matches a step in the flow you learned.',
         board: {
           title: 'The layers of a simple cell',
           lines: [
@@ -504,7 +504,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now power. Chips spend it three ways, and the first one dominates: charging and discharging all those capacitors, dynamic power.',
+        say: 'Now power. Chips spend it three ways, and in a busy chip the first usually dominates: charging and discharging all those capacitors, dynamic power.',
         board: {
           title: 'Power in a CMOS chip',
           lines: [
@@ -541,7 +541,7 @@ export const LESSONS = [
       },
       { say: 'The knobs follow the formula. Lower V is strongest. Lower f. Lower C with shorter wires. Lower α with clock gating, which stops idle logic switching.' },
       { say: 'Leakage is the other half: off gates still leak a little, so idle blocks can be powered down. Phones scale voltage and frequency together, constantly.' },
-      { say: 'All of it ends as heat. Temperature rise is power times thermal resistance. A 50 W chip on a heat sink of 0.8 °C per watt runs 40 degrees hot.' },
+      { say: 'All of it ends as heat. Temperature rise is power times thermal resistance. A 50 W chip at 0.8 °C per watt runs 40 degrees above the air.' },
       {
         explain: {
           ask: 'In your own words: why does cutting the supply voltage by 20% save more power than cutting the clock frequency by 20%?',
@@ -743,7 +743,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Solve three beginner problems on HDLBits',
-      how: 'Open HDLBits, a free site that runs Verilog in your browser. Work the first problems under Getting Started and Verilog Language (the wire, the inverter and the AND gate), then write the two-way multiplexer from class. Write down in a sentence why the code describes hardware, not instructions.',
+      how: 'Open HDLBits, a free site that runs Verilog in your browser. Work the first problems under Getting Started and Verilog Language, such as the simple wire, the inverter and the AND gate. Then find the 2-to-1 multiplexer under Circuits and write the one from class. Write down in a sentence why the code describes hardware, not instructions.',
       link: 'https://hdlbits.01xz.net',
     },
   },

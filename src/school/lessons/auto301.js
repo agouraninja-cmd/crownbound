@@ -57,9 +57,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A tire carries 3,500 N on a dry road with μ = 0.9. What is the most force it can deliver?',
-          replies: ['390 N', '3,150 N', '3,890 N', '31,500 N'],
+          replies: ['350 N', '3,150 N', '3,889 N', '31,500 N'],
           right: 1,
-          why: 'F max = μ N = 0.9 × 3,500 = 3,150 N. Dividing instead of multiplying gives 3,890 or 390, the common slip. A tire cannot deliver more than the road gives back.',
+          why: 'F max = μ N = 0.9 × 3,500 = 3,150 N. Dividing by μ instead of multiplying gives 3,889, the common slip; 31,500 is a slipped decimal. A tire cannot deliver more than the road gives back.',
         },
       },
       { say: "Notice what is missing from the formula: the width of the tire. In the simple model, grip comes from load and rubber, not from area. Let’s test that." },
@@ -79,13 +79,13 @@ export const LESSONS = [
             },
             { do: 'Stack a second identical block on top', see: 'The scale now reads about 80 N. Doubling the load doubled the friction force.' },
             {
-              do: 'Turn the bottom block onto its narrow side',
-              ask: 'The area touching the board is now half as big. What does the scale read?',
+              do: 'Remove the top block and stand the other on its edge',
+              ask: 'One block again, but the area touching the board is half as big. What does the scale read?',
               replies: ['About 20 N', 'About 40 N', 'About 80 N'],
               right: 1,
               why: 'In this model, friction depends on the load, not the area. The same 40 N. Racing tires do bend this rule a little, but it is the right first model.',
             },
-            { do: 'Wet the board and pull again', see: 'The scale drops to about 25 N, so μ is about 0.5. Water is a thin film between the rubber and the road, and it gives away a third of your grip.' },
+            { do: 'Wet the board and pull again', see: 'The scale drops to about 25 N, so μ is about 0.5. Water is a thin film between the rubber and the road, and it gives away more than a third of your grip.' },
           ],
           record: 'In your own words: what sets the most force a tire can deliver?',
           after: 'Load and friction. When the force you ask for goes over μ N, the tire slides. Everything else this course does is about managing that limit.',
@@ -345,14 +345,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Mass cancels, but notice the radius. Double the radius and the top speed goes up only by 1.4, not twice. Speed grows with the square root of radius." },
+      { say: "Mass cancels, but notice the radius. Double the radius and top speed rises only 1.4 times, not twice. Speed grows with the square root of radius." },
       {
         lab: {
           title: 'The turntable',
           at: 0,
           intro: "Back to the demonstration table. We have a turntable with two rubber pucks on it, one near the center and one near the edge. I will spin it up slowly.",
           steps: [
-            { do: 'Start the turntable slowly', see: 'Both pucks ride along, held by friction. The tiny force pulling each toward the center is all that keeps them on the circle.' },
+            { do: 'Start the turntable slowly', see: 'Both pucks ride along, held by friction. The friction force pulling each toward the center is all that keeps it on the circle.' },
             {
               do: 'Increase the speed steadily',
               ask: 'Which puck slides off first?',
@@ -531,13 +531,13 @@ export const LESSONS = [
       { say: "Here is a shortcut. A spring that sags 0.25 meters under the car’s weight gives about 1 hertz. More sag at rest means a softer, slower ride." },
       { say: "The spring seldom sits right at the wheel. It acts through a lever, so the rate at the wheel is the spring rate times the motion ratio squared." },
       {
-        say: "Passenger cars are tuned to a ride frequency of roughly 1 to 1.5 hertz. That is about the rate you walk. Sports cars go higher, at 2 hertz and more.",
+        say: "Passenger cars are tuned to a ride frequency of roughly 1 to 1.5 hertz. That feels gentle and settled. Sports cars go higher, near 2 hertz.",
         board: {
           title: 'Choosing a spring rate',
           lines: [
             'Turn the formula around:  k = m (2π f)²',
             'm = 400 kg, target f = 1.2 Hz',
-            'k = 400 × (7.54)² = 400 × 56.9 = 22,700 N/m',
+            'k = 400 × (7.54)² = 400 × 56.9 ≈ 22,700 N/m',
             'About 22.7 N per millimeter of compression',
           ],
         },
@@ -585,7 +585,7 @@ export const LESSONS = [
           after: 'The spring stores energy and sets the frequency. The damper removes it. A suspension needs both.',
         },
       },
-      { say: "A damper’s strength is its damping ratio. At 1 a bump brings no bounce at all. Road cars sit lower, about 0.2 to 0.4: a mild bounce or two." },
+      { say: "A damper’s strength is its damping ratio. At 1 a bump brings no bounce at all. Road cars use much less, about 0.2 to 0.4: a mild bounce or two." },
       { say: "The wheel and axle are a second, small mass: the unsprung mass. It hops at about 10 to 15 hertz. Lighter wheels follow the road better." },
       {
         say: "Springs let the body roll in a turn. An anti-roll bar, a steel rod linking left and right wheels, resists roll without stiffening the ride.",

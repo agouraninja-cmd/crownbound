@@ -51,7 +51,7 @@ export const LESSONS = [
       },
       { say: 'Implied actual authority fills the gaps. Lena told Omar “run the front counter.” She never said “make change,” but he plainly may.' },
       { say: 'Apparent authority looks at the outsider’s side. It comes from what the principal did, never from what the agent says.' },
-      { say: 'Say Lena fires Omar but leaves his apron on, and the flour company, which knows nothing, keeps taking his orders.' },
+      { say: 'Now say Lena fires Omar but tells no one outside, and a flour company that knows nothing keeps taking his orders. Hold that thought.' },
       {
         check: {
           ask: 'Lena fires Omar Monday but tells no suppliers. Tuesday he orders flour from a supplier who has dealt with him for years. Is Lena bound?',
@@ -101,7 +101,7 @@ export const LESSONS = [
         lab: {
           title: 'Whose deal is it?',
           at: 1,
-          intro: 'Come over to the signing table. Rosalind has stacked four purchase orders, each signed by an agent. You decide who is bound.',
+          intro: 'Come over to the signing table. Rosalind has stacked three purchase orders, each signed by an agent. You decide who is bound.',
           steps: [
             {
               do: 'Read the first order',
@@ -139,7 +139,7 @@ export const LESSONS = [
           prompt: 'Four deals by agents: (a) an employee buys supplies within his stated duties; (b) a stranger claims to be the owner’s agent and the owner did nothing to suggest it; (c) a fired agent, whom suppliers were never told about, orders on credit; (d) an agent exceeds his limit, and the owner keeps the goods. In how many is the principal bound?',
           answer: 3,
           hints: [
-            'Test each: actual authority, apparent authority, or ratification. Only one needs a source in the principal’s own conduct.',
+            'Test each deal for actual authority, apparent authority or ratification. Ask what the principal herself said or did.',
             '(a) has actual authority, (c) apparent authority, (d) ratification. (b) has none of the three.',
           ],
           solution: '(a) binds by actual authority; (c) by apparent authority, since the suppliers were never told; (d) by ratification, since she kept the goods. (b) fails: the owner did nothing to make anyone believe it. Three.',
@@ -157,7 +157,7 @@ export const LESSONS = [
     ],
     recap: [
       'A principal is bound by an agent’s actual authority, apparent authority built by her own conduct, or ratification.',
-      'An agent without authority is usually personally liable to the third party. An agent can’t make his own apparent authority.',
+      'An agent without authority is usually personally liable to the third party. An agent’s own claim cannot create apparent authority.',
       'An employer is liable for an employee’s torts within the scope of employment. The key test is the right to control the work.',
     ],
     words: [
@@ -181,7 +181,7 @@ export const LESSONS = [
     title: 'Partnerships and LLCs: sharing control, profit and risk',
     minutes: 14,
     goals: [
-      'Say how a general partnership forms, often by accident, and what its partners owe',
+      'Say how a general partnership forms, often by accident, and what its partners risk',
       'Explain what an LLC is and what its operating agreement does',
       'Compare partnerships and LLCs on liability, control and taxes',
     ],
@@ -220,22 +220,23 @@ export const LESSONS = [
           lines: [
             'Each partner is an agent: her deals bind the firm',
             'Liability is joint and several, and personal',
-            'A creditor may collect it all from any one partner',
+            'When the firm falls short, one partner can be made to pay it all',
             'That partner can then seek contribution from the others',
           ],
         },
       },
       { say: 'If Ben orders $10,000 of wax in the firm’s name and the firm can’t pay, the supplier can go after Ana’s house, though she never met the supplier.' },
+      { say: 'Usually a creditor tries the firm’s own assets first. When they run out, it may collect the rest from any one partner.' },
       {
         check: {
-          ask: 'Dee and Eli run a food truck, splitting profit, nothing in writing. Eli signs a $9,000 grill loan. The truck fails. Who can the bank pursue?',
+          ask: 'Dee and Eli run a food truck, splitting profit, nothing in writing. Eli signs a $9,000 grill loan for the truck. It fails. Who can the bank pursue?',
           replies: ['Only Eli, who signed', 'Only the truck, as a separate person', 'The firm, and either partner’s personal assets', 'No one — unwritten partnerships cannot borrow'],
           right: 2,
           why: 'Eli bound the partnership as its agent, and each partner is jointly and severally liable. The bank may reach Dee’s own assets, though she may seek contribution from Eli afterward.',
         },
       },
-      { say: 'Limited liability partnerships and limited partnerships exist too.' },
-      { say: 'In a limited partnership, a limited partner’s risk is capped, but a general partner still carries it all.' },
+      { say: 'Two relatives exist. In a limited partnership, a limited partner’s risk is capped at what he invested, but a general partner still carries it all.' },
+      { say: 'In a limited liability partnership, the partners are generally shielded from the firm’s debts too, though states differ on how far.' },
       {
         say: 'Most new small businesses choose a newer form: the limited liability company, or LLC. It shields owners and keeps a partnership’s flexibility.',
         board: {
@@ -250,8 +251,9 @@ export const LESSONS = [
         },
       },
       { say: 'The operating agreement is the LLC’s rulebook: who votes, who gets paid, how someone exits. LLC law gives wide freedom, so the paper matters.' },
-      { say: 'Taxes: by default a one-owner LLC is ignored for income tax, and a multi-owner LLC is taxed like a partnership.' },
-      { say: 'Profit passes through to members, who pay on their own returns.' },
+      { say: 'Member-managed means the owners run it. Manager-managed means they choose managers, who may even be outsiders.' },
+      { say: 'Taxes: a partnership pays no income tax itself. Profit passes through to the partners’ returns. A multi-owner LLC is taxed the same way by default.' },
+      { say: 'A one-owner LLC is simply ignored for income tax: the owner reports the profit directly.' },
       {
         check: {
           ask: 'Two classmates form an LLC, filing articles in their state. A supplier is unpaid. Are the members personally liable for the debt?',
@@ -262,9 +264,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Four founders, four forms',
+          title: 'Four cards, four forms',
           at: 0,
-          intro: 'Come to the demonstration table. I’ve set out four founders and a form for each. You decide what fits and what the law will say.',
+          intro: 'Come to the demonstration table. I’ve set out four cards. You decide which form fits each founder and what the law will say.',
           steps: [
             {
               do: 'Read the first card',
@@ -379,7 +381,7 @@ export const LESSONS = [
         },
       },
       { say: 'Shareholders don’t run the business. They vote on a short list: directors, and big changes like a merger or selling most of the assets.' },
-      { say: 'They also have rights: dividends only if the board declares them, a look at the books for a proper purpose, and a right to sue for the company.' },
+      { say: 'They also have rights: to inspect the books for a proper purpose, to sue for the company, and to share in dividends if the board declares any.' },
       { say: 'That last one is a derivative suit. The company was harmed, say by a director’s theft, and the company won’t sue, so a shareholder sues on its behalf.' },
       {
         check: {
@@ -391,6 +393,9 @@ export const LESSONS = [
       },
       {
         say: 'Directors act as a group, at a meeting with a quorum, not as individuals. A director alone can’t bind the corporation; officers do the acting.',
+      },
+      {
+        say: 'Shareholders elect the directors, and there are two ways to count the votes.',
         board: {
           title: 'Electing directors',
           lines: [
@@ -398,12 +403,13 @@ export const LESSONS = [
             '  the majority holder wins every seat',
             'Cumulative voting: all votes may go to one candidate',
             '  helps minority holders win a seat (if the state allows)',
-            'Shares to guarantee one seat = shares ÷ (seats + 1) + 1',
+            'Shares to guarantee a seat = shares ÷ (seats + 1), +1',
           ],
         },
       },
-      { say: 'Say 1,000 shares elect three directors. With straight voting, 501 shares win all three seats.' },
+      { say: 'Say 1,000 shares elect three directors. With straight voting, a holder of 501 shares wins all three seats.' },
       { say: 'With cumulative voting, a holder gets votes equal to shares times seats and may pile them on one candidate. It gives a minority a voice.' },
+      { say: 'In the formula, drop any fraction first, then add one. The “+1” is what makes the seat certain, not just possible.' },
       {
         say: 'Taxes shape the choice too. A regular C corporation pays tax on its profits, and shareholders pay again on dividends. That is double taxation.',
         board: {
@@ -429,7 +435,7 @@ export const LESSONS = [
         lab: {
           title: 'Who may decide?',
           at: 0,
-          intro: 'Come to the demonstration table. Four decisions are written on tags. Place each one with shareholders, the board or the officers.',
+          intro: 'Come to the demonstration table. Three decisions are written on tags. Say who makes each one: the shareholders, the board or the officers.',
           steps: [
             {
               do: 'Pick up the first tag',
@@ -471,7 +477,7 @@ export const LESSONS = [
             'For one seat the formula is total shares ÷ (directors + 1), then add one. Directors: 3, so divide by 4.',
             '1,000 ÷ 4 = 250. Add one: with 251 shares she cannot be shut out.',
           ],
-          solution: 'With 3 seats open, divide 1,000 by (3 + 1) = 250, then add one: 251 shares. She then has 753 votes of 3,000 cast. Spread evenly, four candidates would get 750 each, so her one candidate finishes in the top three.',
+          solution: 'With 3 seats open, divide 1,000 by (3 + 1) = 250, then add one: 251 shares. She has 753 of 3,000 votes. The others hold 2,247 votes, but pushing her out would take three rivals with 754 or more each, which is 2,262. Her candidate wins a seat.',
           after: 'The same shares can win nothing under straight voting, which is why minority holders ask for cumulative voting.',
         },
       },
@@ -541,19 +547,19 @@ export const LESSONS = [
         },
       },
       { say: 'Care is about process. A director should read the materials, ask questions and rely on reports in good faith.' },
-      { say: 'In Smith v. Van Gorkom, in 1985, directors approved a sale after a short meeting and were found liable.' },
-      { say: 'Loyalty is about conflict. A director who sells the company his own building is on both sides. Such a deal can stand if disclosed and fair.' },
+      { say: 'In Smith v. Van Gorkom (Delaware, 1985), directors approved a company’s sale after a short meeting. The court held they had breached the duty of care.' },
+      { say: 'Loyalty is about conflict. A director who sells the company a building is on both sides. It can stand if disclosed and approved by others, or fair.' },
       { say: 'The corporate opportunity doctrine is a loyalty rule: a director who learns of a chance that belongs to the firm must offer it first.' },
       {
         check: {
-          ask: 'A director learns a building next to the plant is for sale, just what the company wants. She quietly buys it herself. What is this?',
+          ask: 'At a board meeting, a director learns a building by the plant is for sale, just the space the company wants. She quietly buys it. What is this?',
           replies: ['A care problem — she bought too fast', 'No problem — she used her own money', 'A loyalty problem — she took a corporate opportunity', 'A tax problem only'],
           right: 2,
-          why: 'The chance came to her as a director and was one the company would want. She had to disclose it and give the company a chance first. Using her own money doesn’t cure it.',
+          why: 'The chance came to her as a director and was one the company wanted. She had to disclose it and give the company a chance first. Using her own money doesn’t cure it.',
         },
       },
       {
-        say: 'Or no one would serve on a board. So courts presume directors acted informed, in good faith and for the company: the business judgment rule.',
+        say: 'Boards need freedom to take risks. So courts presume directors acted informed, in good faith and for the company: the business judgment rule.',
         board: {
           title: 'Business judgment rule',
           lines: [
@@ -561,12 +567,12 @@ export const LESSONS = [
             'A bad result alone is not a breach',
             'Lost if: conflict of interest, bad faith, fraud,',
             '  or a decision made with no real information',
-            'Then the directors must prove the deal was fair',
+            'Then courts look harder; for a conflict, the deal must be fair',
           ],
         },
       },
       { say: 'A product flops, a factory goes in the wrong city: directors aren’t liable for being wrong, only for being careless or disloyal.' },
-      { say: 'Many states, Delaware among them, let a company’s articles shield directors from money damages for breaches of care, never for disloyalty.' },
+      { say: 'Many states, Delaware among them, let a company’s articles shield directors from money damages for care breaches, never for disloyalty or bad faith.' },
       {
         say: 'Now the veil. Normally a corporation’s debts are its own. If it fails, creditors take its assets and stop. Sometimes a court sets that aside.',
         board: {
@@ -592,7 +598,7 @@ export const LESSONS = [
         code: {
           title: 'Advise the supplier',
           kind: 'write',
-          prompt: 'Rina’s one-person company, Rina’s Roofing Inc., owes you $15,000 and has no money. Rina pays her rent from the company account, never held a meeting, and put in no capital. In three to five sentences, say whether you might pierce the veil and why.',
+          prompt: 'Rina’s one-person company, Rina’s Roofing Inc., owes you $15,000 and has no money. Rina pays her rent from the company account, never held a meeting, and put in no capital. In three to five sentences, say whether a court might pierce the veil and why.',
           starter: 'Rina’s company owes me, so Rina must pay.',
           tests: [
             { name: 'Mentions piercing the veil or alter ego', uses: 'pierc|alter ego|veil', flags: 'i' },
@@ -692,7 +698,7 @@ export const EXAM = [
     why: 'They formed a general partnership by conduct. Each partner is an agent, and liability is joint, several and personal, so the supplier may collect from either one.',
   },
   {
-    ask: 'Three people form an LLC by filing articles. A partner’s own reckless driving injures someone while on LLC business. What does limited liability do for her?',
+    ask: 'Three people form an LLC by filing articles. A member’s own reckless driving injures someone while on LLC business. What does limited liability do for her?',
     replies: ['It protects her from the LLC’s debts, not from liability for her own wrong', 'It protects her from every claim', 'It protects the injured person', 'It makes the LLC a partnership'],
     right: 0,
     why: 'Limited liability shields members from the company’s debts. It does not excuse a member’s own tort. She is personally responsible for her own negligence.',
@@ -707,7 +713,7 @@ export const EXAM = [
     ask: 'A company has 800 shares and elects four directors by cumulative voting. By the formula shares ÷ (seats + 1) + 1, how many shares guarantee a holder one seat?',
     replies: ['161', '201', '401', '801'],
     right: 0,
-    why: '800 ÷ (4 + 1) = 160, plus one is 161. With 161 shares she has 644 of 3,200 votes. Five equal candidates would get 640 each, so hers finishes in the top four.',
+    why: '800 ÷ (4 + 1) = 160, plus one is 161. With 161 shares she has 644 of 3,200 votes. The others hold 2,556 votes, and pushing her out would take four rivals with 645 or more each, which is 2,580.',
   },
   {
     ask: 'A board, after reading reports and getting advice, rejects a merger offer. The stock later rises, and a shareholder sues. What likely happens?',

@@ -77,7 +77,7 @@ export const LESSONS = [
             },
             {
               do: "Decide how to protect a bedroom",
-              ask: "A bedroom could have a smolder fire or a flaming fire. What is the sound choice?",
+              ask: "A bedroom could have a smolder fire or a flaming fire. What is the sensible choice?",
               replies: ["Ionization only, it is the cheapest", "Heat only, smoke is unreliable", "Smoke detection that responds to both kinds of fire"],
               right: 2,
               why: "You cannot predict the fire. Use photoelectric plus ionization, or a combination alarm. Heat alone is far too slow to give a sleeping person time.",
@@ -89,6 +89,7 @@ export const LESSONS = [
       },
       { say: "Heat detectors are slower, but tougher. They go where smoke would cause false alarms: kitchens, garages, boiler rooms, dusty shops." },
       { say: "A fixed-temperature heat detector trips at a set temperature, such as 135 degrees Fahrenheit. A rate-of-rise one trips when the air warms fast." },
+      { say: "Flame detectors watch for the ultraviolet or infrared light of a flame. They react fast and suit hangars and fuel areas, but they need a clear view." },
       {
         say: "Now placement. NFPA 72 is the National Fire Alarm and Signaling Code. Its basic spacing rule for smoke detectors is on the board.",
         board: {
@@ -244,7 +245,7 @@ export const LESSONS = [
           ask: "A museum wants sprinklers, but a pipe leak would ruin the art. Which system fits best?",
           replies: ["Wet, because it is fastest", "Preaction, which needs a detector signal before water enters", "Dry, because it is the cheapest", "No system, since water damages art"],
           right: 1,
-          why: "A preaction system keeps the pipes dry until a detector confirms a fire, and a head must open too. A broken pipe alone lets no water in.",
+          why: "A preaction system keeps the pipes dry until a detector signals a fire (a double-interlock type also needs a head to open). A broken pipe alone lets no water in.",
         },
       },
       {
@@ -288,7 +289,7 @@ export const LESSONS = [
         lab: {
           title: "Open a head on the rig",
           at: 2,
-          intro: "Come over to the sprinkler rig. Hollis has charged the line, and there are gauges on the pipe and a flow meter. Watch them while we open heads.",
+          intro: "Come over to the sprinkler rig. Hollis has charged the line, and there are gauges at the heads and a flow meter. Watch them while we open heads.",
           steps: [
             {
               do: "Read the gauge with every head closed",
@@ -296,7 +297,7 @@ export const LESSONS = [
             },
             {
               do: "Open one head fully",
-              see: "The flow meter climbs to about 30 gpm. The gauge dips to about 54 psi. That lower number is the residual pressure while water is flowing.",
+              see: "The flow meter climbs to about 40 gpm. The gauge dips to about 51 psi. That lower number is the residual pressure while water is flowing.",
             },
             {
               do: "Explain the dip",
@@ -307,7 +308,7 @@ export const LESSONS = [
             },
             {
               do: "Open a second head on the same branch",
-              see: "Total flow rises but each head flows less than before. The gauge falls again, to about 49 psi. The two heads are sharing a limited supply.",
+              see: "Total flow rises to about 67 gpm, but each head flows less than before, about 34 gpm. The gauge falls again, to about 36 psi. The two heads share a limited supply.",
             },
             {
               do: "Predict a head at 20 psi",
@@ -476,7 +477,7 @@ export const LESSONS = [
             },
           ],
           record: "In your own words: why is water wrong for a pool of burning liquid, and what does foam do instead?",
-          after: "Each answer took away something different: water cooled, foam sealed, CO2 starved the flame. Now we size them.",
+          after: "Water only pushed the fire around. Foam sealed the fuel and CO2 starved the flame. Now we size them.",
         },
       },
       {
@@ -513,6 +514,7 @@ export const LESSONS = [
           why: "Foam seals the surface of a flammable liquid. Wet chemical is for cooking oils, and powder for metal fires. Water spreads a floating liquid.",
         },
       },
+      { say: "Kitchens use wet chemical: a potassium-based solution that cools the hot oil and turns it to a soapy seal. Metal fires need dry powder, never water." },
       {
         say: "Gas now, for computer rooms, telecom closets and archives. A total flooding system fills the whole room with agent until the flame cannot survive.",
         board: {
@@ -594,7 +596,7 @@ export const LESSONS = [
             "Warm it first: 4.18 × (100 − 20) = 334 kJ.",
             "Then boil it: add 2,260 kJ. The boiling dominates.",
           ],
-          solution: "Warming: 1 × 4.18 × 80 = 334 kJ. Evaporating: 1 × 2,260 = 2,260 kJ. Total = 2,594 kJ. Nearly 90 percent of it is the evaporation, which is why fine droplets that fully boil are so effective.",
+          solution: "Warming: 1 × 4.18 × 80 = 334 kJ. Evaporating: 1 × 2,260 = 2,260 kJ. Total = 2,594 kJ. About 87 percent of it is the evaporation, which is why fine droplets that fully boil are so effective.",
           after: "About 2.6 megajoules a kilogram. That is the mist's real strength.",
         },
       },
@@ -702,11 +704,11 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Why 20 psi? A fire department pumper wants at least 20 psi on the main so the main is not crushed. The exponent 0.54 is the inverse of 1.85." },
+      { say: "Why 20 psi? A fire pumper needs it left on the main, so the main never nears vacuum. The exponent 0.54 is the inverse of 1.85." },
       {
         check: {
           ask: "Test A: static 70 psi, residual 60 psi at 1,200 gpm. Test B: static 70, residual 30 at the same flow. Which main is stronger?",
-          replies: ["B, since it dropped more", "A, since it lost less pressure for the same flow", "They are equal, the static is the same", "A, but only because its residual is round"],
+          replies: ["B, since it dropped more", "A, since it lost less pressure for the same flow", "They are equal, the static is the same", "B, because a lower residual shows more water in reserve"],
           right: 1,
           why: "Losing 10 psi while flowing 1,200 gpm means plenty in reserve. Losing 40 psi at the same flow means a weak main, with little left at higher flows.",
         },

@@ -104,8 +104,8 @@ export const LESSONS = [
             {
               do: 'Name what the water slide shows',
               ask: 'Distilled water has far less solute than the cell. What is it, compared with the cell?',
-              replies: ['Hypotonic', 'Hypertonic', 'Isotonic'],
-              right: 0,
+              replies: ['Hypertonic', 'Hypotonic', 'Isotonic'],
+              right: 1,
               why: 'Less solute outside means hypotonic. Water rushes in toward the higher solute concentration inside the cell, and the cell can burst.',
             },
             {
@@ -116,11 +116,11 @@ export const LESSONS = [
               do: 'Predict the shriveled cells',
               ask: 'Why did the cells shrink in 3% saline?',
               replies: [
-                'Water left the cells for the saltier fluid outside',
                 'Salt was pumped into the cells until they shrank',
                 'The membrane dissolved in the salt',
+                'Water left the cells for the saltier fluid outside',
               ],
-              right: 0,
+              right: 2,
               why: 'The solution is hypertonic, so water leaves the cells by osmosis. Salt does not pour in, because the membrane keeps ions out.',
             },
           ],
@@ -159,7 +159,7 @@ export const LESSONS = [
       {
         say: 'The route for a secreted protein such as insulin: made on the rough ER, vesicle to the Golgi, vesicle to the membrane, out.',
       },
-      { say: 'Mistakes at any stop cause disease. In cystic fibrosis a chloride channel misfolds and never reaches the membrane.' },
+      { say: 'Mistakes at any stop cause disease. In the most common form of cystic fibrosis a chloride channel misfolds and never reaches the membrane.' },
       {
         check: {
           ask: 'A mutation stops the Golgi from sending vesicles to the cell surface. Which cell job fails first?',
@@ -216,7 +216,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Last time: the cell’s skin. Today: how it listens. Almost every drug you will ever study works on this conversation.',
+        say: 'Last time: the cell’s skin. Today: how it listens. Many of the drugs you will study work on this conversation.',
         board: {
           title: 'BIOC 302 · Lesson 2: Cell signaling',
           lines: [
@@ -289,11 +289,11 @@ export const LESSONS = [
         check: {
           ask: 'Cortisol is a steroid hormone. Where is its receptor most likely found?',
           replies: [
-            'Inside the cell, because cortisol is oily and enters it',
             'On the surface, like insulin’s',
+            'Inside the cell, because cortisol is oily and enters it',
             'Only in the blood plasma',
           ],
-          right: 0,
+          right: 1,
           why: 'Steroids dissolve through the bilayer. Their receptor is inside, and the hormone-receptor pair then goes to the nucleus and changes which genes are read.',
         },
       },
@@ -328,22 +328,22 @@ export const LESSONS = [
               do: 'Predict a beta-blocker added first',
               ask: 'In a fresh dish, you add a beta-blocker first and then epinephrine. What happens to the beat?',
               replies: [
-                'Little speeding up: the receptor is blocked',
                 'Beating speeds up even more than before',
+                'Little speeding up: the receptor is blocked',
                 'The cells stop beating',
               ],
-              right: 0,
+              right: 1,
               why: 'A beta-blocker occupies the β receptor so epinephrine cannot activate it. The beat stays near baseline. This is how these drugs calm a racing heart.',
             },
             {
               do: 'Add a phosphodiesterase inhibitor',
               ask: 'You block the enzyme that breaks cAMP, then give epinephrine. What happens to the response?',
               replies: [
-                'Stronger and longer: cAMP is not cleared',
                 'Weaker: less cAMP is made',
                 'No change at all',
+                'Stronger and longer: cAMP is not cleared',
               ],
-              right: 0,
+              right: 2,
               why: 'Blocking the off switch keeps cAMP high for longer, so the response grows. Some drugs for severe heart failure work this way.',
             },
           ],
@@ -352,11 +352,11 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The third family, receptor tyrosine kinases, runs growth and insulin signals. Two receptors pair up and phosphorylate each other.',
+        say: 'The third family, receptor tyrosine kinases, runs growth and insulin signals. Once switched on, the paired receptors phosphorylate each other.',
         board: {
           title: 'Receptor tyrosine kinase (RTK)',
           lines: [
-            'Ligand binds → two receptors pair up',
+            'Ligand binds → the receptor pair switches on',
             'They add phosphates to each other’s tyrosines',
             'Docking proteins start kinase cascades',
             'Insulin: GLUT4 moves to the surface',
@@ -379,7 +379,7 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write the five steps of the epinephrine cascade in your own words, then mark the step that amplifies.',
+          prompt: 'Write the five steps of the epinephrine cascade in your own words, then mark two steps where the signal is amplified.',
           example: 'Epinephrine binds → G protein on → cyclase makes cAMP → PKA on → targets phosphorylated.',
         },
       },
@@ -437,7 +437,7 @@ export const LESSONS = [
           title: 'The cell cycle',
           lines: [
             'G1: growth and normal work',
-            'S: DNA is copied (46 chromosomes → 46 doubled ones)',
+            'S: DNA is copied (46 chromosomes, each now doubled)',
             'G2: final check and preparation',
             'M: mitosis, then the cell pinches in two (cytokinesis)',
             'G0: resting, not dividing (many neurons stay here)',
@@ -515,7 +515,7 @@ export const LESSONS = [
             },
             {
               do: 'Find a cell with two dark clumps at opposite ends',
-              see: 'The chromosomes have been pulled to either side, and a new wall is starting to form between them. This is late anaphase moving into telophase.',
+              see: 'The chromosomes have been pulled to opposite ends. In some cells a new wall, the cell plate, is forming between the clumps. This is telophase, the last stage of mitosis.',
             },
             {
               do: 'Count 200 cells',
@@ -525,11 +525,11 @@ export const LESSONS = [
               do: 'Interpret the count',
               ask: 'Most cells are in interphase. What does that tell you about the cell cycle?',
               replies: [
-                'Mitosis is only a short part of the cycle',
                 'Cells in interphase have stopped for good',
                 'The stain missed most of the dividing cells',
+                'Mitosis is only a short part of the cycle',
               ],
-              right: 0,
+              right: 2,
               why: 'In a population cycling at random, the share of cells in a phase is about the share of time spent there. Few in mitosis means mitosis is short. Interphase is long and busy.',
             },
           ],
@@ -570,16 +570,17 @@ export const LESSONS = [
       {
         say: 'Cancer takes several hits. Cells collect mutations over years. That is why risk rises with age, and why avoiding damage matters.',
       },
-      { say: 'Some viruses do this on purpose. High-risk HPV makes proteins that disable p53 and Rb, which can lead to cervical cancer. The HPV vaccine prevents it.' },
+      { say: 'The deadliest step is metastasis: cancer cells break away and settle in distant organs. That is why finding a tumor early matters so much.' },
+      { say: 'Some viruses do this on purpose. High-risk HPV disables p53 and Rb, which can lead to cervical cancer. The HPV vaccine helps prevent it.' },
       {
         check: {
           ask: 'A man inherits one broken copy of a tumor suppressor gene. Why does he have a higher cancer risk, even though most of his cells still work?',
           replies: [
-            'A single hit in any cell removes the last working copy',
             'The broken copy turns into an oncogene',
             'His cells cannot copy DNA',
+            'A single hit in any cell removes the last working copy',
           ],
-          right: 0,
+          right: 2,
           why: 'Every cell starts one hit down. Losing the one good copy in any single cell removes the brake. Someone born with two good copies needs two separate hits in the same cell.',
         },
       },
@@ -817,7 +818,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Check one stem cell claim against the evidence',
-      how: 'Search for a clinic that advertises stem cell treatment for any condition. Find its claim, then look for the condition on the FDA’s stem cell page and on ClinicalTrials.gov. Write four lines: the claim, what evidence you found, and your verdict.',
+      how: 'Search for a clinic that advertises stem cell treatment for any condition. Find its claim, then look for the condition on the FDA’s stem cell page and on ClinicalTrials.gov. Write three lines: the claim, what evidence you found, and your verdict.',
       link: 'https://www.closerlookatstemcells.org/',
     },
   },
@@ -825,7 +826,7 @@ export const LESSONS = [
 
 export const EXAM = [
   {
-    ask: 'A cell moves potassium ions into itself from an area where potassium is already more concentrated inside. What must be true of this transport?',
+    ask: 'A cell moves potassium ions inward even though potassium is already more concentrated inside the cell than outside. What must be true of this transport?',
     replies: [
       'It uses energy, because it goes uphill',
       'It needs no energy, because ions move freely',
@@ -927,11 +928,11 @@ export const EXAM = [
     ask: 'Why do red blood cells in a centrifuged tube sit at the bottom?',
     replies: [
       'They contain no water',
-      'They are denser than plasma and white cells',
       'They are attracted to the glass',
+      'They are denser than plasma and white cells',
       'They have the largest nucleus',
     ],
-    right: 1,
+    right: 2,
     why: 'A spin separates by density. Red cells are packed with hemoglobin and are the densest, so they pack at the bottom. They actually have no nucleus.',
   },
 ];

@@ -168,7 +168,7 @@ export const LESSONS = [
             { name: 'one sentence', sentences: [1, 1] },
             { name: 'between 12 and 40 words', words: [12, 40] },
             { name: 'ends with a question mark', uses: '\\?\\s*$' },
-            { name: 'names a group of people', uses: '\\b(students|teenagers|teens|adults|nurses|undergraduates|freshmen|first-year|workers|children|residents)\\b', flags: 'i' },
+            { name: 'names a group of people', uses: '\\b(students|teenagers|teens|adults|nurses|undergraduates|freshmen|first-year|first-years|workers|employees|children|residents|people|patients|teachers|women|men|athletes|participants)\\b', flags: 'i' },
             { name: 'sets a place or setting', uses: '\\b(at|in|within|among|across|on)\\b\\s+(a|an|one|the|this|two|three)?\\s*\\w+', flags: 'i' },
             { name: 'avoids judging words', lacks: '\\b(good|bad|better|worse|best|evil|should|ought|enough)\\b', flags: 'i' },
           ],
@@ -289,7 +289,7 @@ export const LESSONS = [
                 'A three-hour interview with one student',
               ],
               right: 0,
-              why: 'It is a describe question about a whole population. A sample survey, or payroll records if the college has them, gives numbers for the many.',
+              why: 'It is a describe question about a whole population. A survey of a random sample of students gives numbers for the many.',
             },
             {
               do: 'Turn over card two',
@@ -331,7 +331,7 @@ export const LESSONS = [
             'Confounder: a hidden factor tied to both A and B',
             'People who exercise may also be younger, or less stressed',
             'Random assignment: chance decides who gets the treatment',
-            'Chance spreads confounders evenly across the groups',
+            'Chance balances confounders across the groups, on average',
             'So a difference afterward points to the treatment',
           ],
         },
@@ -360,7 +360,7 @@ export const LESSONS = [
             'n = 100:  100 ÷ 10 = 10 points',
             'n = 625:  100 ÷ 25 = 4 points',
             'Four times the people → half the margin of error.',
-            'Works for a random sample; shares near 50%. Bias is separate.',
+            'Rough 95% figure. Random sample, shares near 50%. Not bias.',
           ],
         },
       },
@@ -394,7 +394,7 @@ export const LESSONS = [
     recap: [
       'Quantitative methods give numbers and comparisons; qualitative methods give meanings and reasons. Many good studies use both.',
       'The question picks the method: surveys and records describe, interviews and observation explain experience, experiments test cause.',
-      'Random assignment spreads hidden confounders evenly, which is why an experiment can say “because.” Without it, say “linked to.”',
+      'Random assignment balances hidden confounders across groups, on average. That is why an experiment can say “because.” Otherwise say “linked to.”',
       'For a random sample, the margin of error is roughly 100 ÷ √n percentage points. Quadruple the sample to halve it.',
     ],
     words: [
@@ -404,7 +404,7 @@ export const LESSONS = [
       { term: 'random assignment', means: 'letting chance decide which participants get which treatment' },
       { term: 'confounder', means: 'a hidden factor linked to both the cause and the effect being studied' },
       { term: 'sample', means: 'the part of a population you actually study' },
-      { term: 'margin of error', means: 'how far a sample result may plausibly be from the true value' },
+      { term: 'margin of error', means: 'how far a sample result may plausibly be from the true value, usually at 95% confidence' },
     ],
     homework: {
       deed: 'Match three of your own questions to the methods that fit them',
@@ -503,12 +503,12 @@ export const LESSONS = [
       { say: 'There is a second trap, and it is about the researcher’s freedom. Suppose you test twenty things and report only the one that “worked.”' },
       { say: 'Nothing in that story requires a villain. It only requires a person who wants a result and a spreadsheet with many columns.' },
       {
-        say: 'A common cutoff for “significant” is p below 0.05: about a 5 percent chance of a fluke on one test, if nothing real is going on.',
+        say: 'A common cutoff for “significant” is p below 0.05. If nothing real is going on, one test raises a false alarm about 5 percent of the time.',
         board: {
           title: 'Many tests, many flukes',
           lines: [
             'One test at the 5% level: 5% chance of a false alarm',
-            'Chance of NO false alarm in 20 tests: 0.95 × 0.95 × … (20 times)',
+            'No false alarm in 20 independent tests: 0.95 × 0.95 × … (20×)',
             '0.95 to the 20th power ≈ 0.36',
             'So at least one false alarm: 1 − 0.36 ≈ 64%',
             'Test enough things and something will look “significant.”',
@@ -576,7 +576,7 @@ export const LESSONS = [
           tests: [
             { name: 'between 3 and 6 sentences', sentences: [3, 6] },
             { name: 'begins with a date', uses: '^\\s*(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}/\\d{1,2}(/\\d{2,4})?|(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2})', flags: 'i' },
-            { name: 'says what was done', uses: '\\b(I|we)\\s+(interviewed|surveyed|collected|ran|recorded|coded|measured|observed|checked|cleaned|scheduled|read|transcribed|tested)', flags: 'i' },
+            { name: 'says what was done', uses: '\\b(I|we)\\s+(\\w+\\s+)?(interviewed|surveyed|collected|ran|recorded|coded|measured|observed|checked|cleaned|scheduled|read|transcribed|tested|met|wrote|reviewed|analyzed|compared|sent|emailed|called|visited|entered|logged|started|finished|spent|did)', flags: 'i' },
             { name: 'notes a problem or surprise', uses: '\\b(problem|issue|mistake|error|surprise|surprised|unexpected|missing|failed|late|unclear|noticed|forgot)\\b', flags: 'i' },
             { name: 'says what comes next', uses: '\\b(next|tomorrow|will|plan to|need to)\\b', flags: 'i' },
           ],
@@ -653,15 +653,15 @@ export const LESSONS = [
       { say: 'Respect for persons is why consent exists. Beneficence asks that risk be worth it. Justice asks who bears the burden and who benefits.' },
       {
         check: {
-          ask: 'A reading program is tested only at one wealthy school, then used at all schools. Which principle is most at stake?',
+          ask: 'A treatment is tested only on people in a poor neighborhood, though it will mostly be sold to wealthier patients elsewhere. Which principle?',
           replies: [
             'Respect for persons',
-            'Justice: who is included and who benefits',
+            'Justice: who bears the burden and who benefits',
             'Beneficence only',
-            'None: a wealthy school is fine',
+            'None: where the people live does not matter',
           ],
           right: 1,
-          why: 'Justice asks about fair selection and fair benefit. If one group is studied and others get the results, or one group carries the burden for another’s gain, justice is at issue.',
+          why: 'Justice asks about fair selection and fair benefit. When one group carries the burden of the study and another group gets the benefit, justice is at issue.',
         },
       },
       {
@@ -767,7 +767,7 @@ export const LESSONS = [
             { name: '5 to 9 sentences', sentences: [5, 9] },
             { name: 'asks a question', uses: '\\?' },
             { name: 'says why it matters', uses: '\\b(matter|matters|important|useful|help|helps|benefit|benefits|inform|informs|care)\\b', flags: 'i' },
-            { name: 'gives a number of participants', uses: '\\b\\d+\\s+(students|people|participants|adults|nurses|teachers|residents|volunteers|respondents|children|workers)', flags: 'i' },
+            { name: 'gives a number of participants', uses: '\\b(\\d[\\d,]*|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|a hundred|one hundred)\\s+([\\w-]+\\s+){0,3}(students|first-years|people|participants|adults|nurses|teachers|residents|volunteers|respondents|children|workers|employees|patients|teens|teenagers|parents|women|men|athletes)', flags: 'i' },
             { name: 'names a method', uses: '\\b(survey|interview|interviews|observe|observation|experiment|records|diary|questionnaire)\\b', flags: 'i' },
             { name: 'covers consent and privacy', uses: '\\bconsent\\b', flags: 'i' },
             { name: 'covers privacy', uses: '\\b(confidential|confidentiality|anonymous|privacy|codes|password)\\b', flags: 'i' },
@@ -850,7 +850,7 @@ export const EXAM = [
   {
     ask: 'Why can a well-run randomized experiment support a causal claim when most surveys cannot?',
     replies: [
-      'Chance spreads hidden factors evenly across groups, so differences point to the treatment',
+      'Chance balances hidden factors across the groups on average, so differences point to the treatment',
       'Experiments always use larger samples',
       'Surveys cannot collect numbers',
       'Experiments are never biased',
@@ -894,12 +894,12 @@ export const EXAM = [
   {
     ask: 'While cleaning your data you drop six rows that look wrong. Which practice is honest?',
     replies: [
-      'Delete them from your only copy and say nothing',
       'Keep the raw file untouched, state your rule for dropping rows, and log what was dropped and why',
+      'Delete them from your only copy and say nothing',
       'Keep only the rows that support your hypothesis',
       'Change the six values so they fit',
     ],
-    right: 1,
+    right: 0,
     why: 'Cleaning is allowed when it is checkable: raw data preserved, rule stated, changes logged. Deleting silently or fitting values to the hypothesis is the start of falsification.',
   },
   {

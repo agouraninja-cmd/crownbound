@@ -51,7 +51,7 @@ export const LESSONS = [
             'Wall: U = 0.5, A = 100 m², ΔT = 20 K',
             'Q = 0.5 × 100 × 20 = 1,000 W',
             'U × A = 50 W/K, lost per degree of difference',
-            'U.S. builders quote R-values: R is 1 ÷ U, in imperial units',
+            'U.S. builders quote R-values: R ≈ 5.7 ÷ U, in imperial units',
           ],
         },
       },
@@ -470,21 +470,21 @@ export const LESSONS = [
             },
             {
               do: 'Swap one pair of hoses to make it counterflow',
-              see: 'Cold water now leaves at 48 °C and hot water leaves at 27 °C. The cold outlet is hotter than the hot outlet.',
+              see: 'Cold water now leaves at 41 °C and hot water leaves at 34 °C. The cold outlet is hotter than the hot outlet.',
             },
             {
               do: 'Check the balance',
-              ask: 'Equal flows. The hot water fell by 33 K in counterflow. How much did the cold water rise?',
-              replies: ['15 K', '33 K', '45 K'],
+              ask: 'Equal flows. The hot water fell by 26 K in counterflow. How much did the cold water rise?',
+              replies: ['15 K', '26 K', '45 K'],
               right: 1,
-              why: 'Equal flows of the same fluid mean equal temperature changes. 15 + 33 = 48 °C, as the thermometer shows.',
+              why: 'Equal flows of the same fluid mean equal temperature changes. 15 + 26 = 41 °C, as the thermometer shows.',
             },
             {
               do: 'Compute the effectiveness',
-              ask: 'The most possible change is 60 − 15 = 45 K. Counterflow gave 33 K. About what is ε?',
-              replies: ['0.33', '0.55', '0.73'],
+              ask: 'The most possible change is 60 − 15 = 45 K. Counterflow gave 26 K. About what is ε?',
+              replies: ['0.26', '0.46', '0.58'],
               right: 2,
-              why: 'ε = 33 ÷ 45 = 0.73. The parallel run gave 21 K, so ε was about 0.47. Same exchanger, same flows, better arrangement.',
+              why: 'ε = 26 ÷ 45 = 0.58. The parallel run gave 21 K, so ε was about 0.47. Same exchanger, same flows, better arrangement.',
             },
           ],
           record: 'In your own words: why does the counterflow arrangement move more heat than parallel flow?',
@@ -547,7 +547,7 @@ export const LESSONS = [
     homework: {
       deed: 'Find three places in a building where heat is thrown away',
       how: 'Walk through a building you use (home, school, or a shop). Look for hot exhausts: a dryer vent, a refrigerator’s back coil, a warm bathroom fan, a water heater flue. For each, write what is hot, roughly how hot, and what could use that heat nearby. Pick the best one.',
-      link: 'https://www.energy.gov/energysaver/heat-recovery',
+      link: 'https://www.energy.gov/energysaver',
     },
   },
 
@@ -574,7 +574,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In the U.S., ASHRAE’s standard has three levels. Level I is a walk-through and the bills. Level II adds measuring. Level III is detailed design.' },
+      { say: 'In the U.S., ASHRAE’s standard has three levels. Level I is a walk-through and the bills. Level II adds measuring. Level III studies big projects.' },
       {
         say: 'The steps are the same at every level. Only the depth changes.',
         board: {

@@ -35,7 +35,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Prenatal care works because small checks catch big problems early. A blood pressure here, a lab there, and a bad outcome never happens.' },
+      { say: 'Prenatal care works because small checks catch big problems early. A blood pressure here, a lab there, and a bad outcome is often prevented.' },
       {
         say: 'A pregnancy is counted in weeks from the first day of the last menstrual period, the LMP, not from conception. That adds about two weeks.',
         board: {
@@ -57,7 +57,7 @@ export const LESSONS = [
           lines: [
             'LMP − 3 months + 7 days = due date',
             'Example: LMP Jan 1 → Oct 1 → Oct 8',
-            'Same as adding 280 days to the LMP',
+            'Close to adding 280 days to the LMP, give or take a few',
             'Early ultrasound may adjust the date',
             'Most babies arrive within 2 weeks of it',
           ],
@@ -80,13 +80,13 @@ export const LESSONS = [
       {
         say: 'Next, the shorthand every chart uses. Gravida is how many times she has been pregnant, counting this one. Para is births at 20 weeks or later.',
         board: {
-          title: 'Gravida and para (GTPAL)',
+          title: 'Gravida and para',
           lines: [
             'G = pregnancies, including the current one',
-            'P = births at 20 weeks or later (twins count once)',
-            'GTPAL: Term, Preterm, Abortions, Living children',
+            'P (para) = births at 20 weeks or later (twins count once)',
+            'GTPAL splits para: Term, Preterm; then Abortions, Living',
             'Losses before 20 weeks are “A”: miscarriages count',
-            'Example: G3 T1 P0 A1 L1',
+            'Example: G3 T1 P0 A1 L1 (G3 and P1 in two numbers)',
           ],
         },
       },
@@ -126,7 +126,7 @@ export const LESSONS = [
               ask: 'The tape from her pubic bone to the top of the uterus reads 34 cm. At 34 weeks, what does that mean?',
               replies: ['On track: within about 2 cm of her weeks', 'The baby is too big', 'The baby is too small'],
               right: 0,
-              why: 'From about 20 weeks, fundal height in centimeters roughly equals weeks of pregnancy, give or take 2. Thirty-four and 34 match.',
+              why: 'From about 20 weeks, fundal height in centimeters roughly equals weeks of pregnancy, give or take 2. A tape of 34 cm at 34 weeks is a match.',
             },
             {
               do: 'Listen with the Doppler',
@@ -150,7 +150,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A pregnant patient is Rh-negative and her partner is Rh-positive. What does she need around 28 weeks?',
+          ask: 'A pregnant patient is Rh-negative and her partner is Rh-positive. Which treatment is given because she is Rh-negative?',
           replies: ['A Tdap vaccine', 'A glucose challenge test', 'An Rh immune globulin injection', 'Nothing until labor'],
           right: 2,
           why: 'Her body could make antibodies against an Rh-positive baby’s blood. The injection, given about 28 weeks and again after birth if the baby is Rh-positive, prevents it.',
@@ -342,7 +342,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '7 to 10 is reassuring. 4 to 6 is moderately low and means the baby needs help. 0 to 3 is critically low, and the team starts resuscitation.' },
+      { say: '7 to 10 is reassuring. 4 to 6 is moderately low. 0 to 3 is critically low. Help never waits for the score: it starts with breathing and heart rate.' },
       {
         solve: {
           title: 'Score this baby',
@@ -601,8 +601,8 @@ export const LESSONS = [
           after: 'A rule of thumb is a starting point. The baby’s hunger cues and weight gain tell you whether it fits.',
         },
       },
-      { say: 'Spread over six feeds, that is five ounces a feed. In real life babies take more at one feed and less at the next, and that is fine.' },
-      { say: 'Three things stay out of the first year. No honey, because spores in it can cause infant botulism. No cow’s milk as a drink until 12 months.' },
+      { say: 'Hunger cues: rooting, hands to mouth, lip smacking. Crying is late. Never prop a bottle, and stop when she turns away or slows down.' },
+      { say: 'Two things stay out of the first year. No honey, because spores in it can cause infant botulism. No cow’s milk as a drink until 12 months.' },
       { say: 'And watch for choking: whole grapes, nuts, popcorn, hard candy and hot dog rounds are dangerous until about age four.' },
       {
         check: {
@@ -723,7 +723,7 @@ export const LESSONS = [
             'Back: put the baby down on her back every sleep',
             'Crib: firm, flat, with a fitted sheet only',
             'No pillows, blankets, bumpers or stuffed toys',
-            'Room-share but do not bed-share for at least 6 months',
+            'Crib in the parents’ room, not the parents’ bed: 6 to 12 months',
           ],
         },
       },
@@ -778,7 +778,7 @@ export const LESSONS = [
             'Dose = mg per kg × weight in kg',
             'Example: 10 mg/kg for a 20 kg child → 200 mg',
             'Check the order against the safe range per dose',
-            'Volume (mL) = dose ÷ concentration × volume given',
+            'Volume (mL) = dose ÷ mg in the liquid × mL of the liquid',
           ],
         },
       },
@@ -849,7 +849,7 @@ export const LESSONS = [
         board: {
           title: 'Call right away',
           lines: [
-            'Dehydration: no wet diaper in 8 hours, dry mouth, no tears',
+            'Dehydration: no wet diaper in 6 to 8 hours, dry mouth, no tears',
             '   sunken soft spot, very sleepy',
             'Breathing: fast, grunting, flaring, chest pulling in',
             '   blue lips, can’t drink or talk',

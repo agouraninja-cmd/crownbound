@@ -37,7 +37,7 @@ export const LESSONS = [
             'Intensity i: inches of rain per hour',
             'Return period T: a T-year storm has a 1/T yearly chance',
             '10-year: 10%    100-year: 1%',
-            'Rain tables: NOAA Atlas 14 (by place, duration, T)',
+            'Rain tables: NOAA Atlas 14 or your local manual',
             'Short storms are more intense than long ones',
           ],
         },
@@ -372,8 +372,8 @@ export const LESSONS = [
           why: 'Multiply by 2.31 ft per psi: 50 × 2.31 = 115.5 ft. A water tower 115 feet tall would give that pressure at its base.',
         },
       },
-      { say: 'The lost head turns into a trace of heat. It is why a long, narrow pipe needs a stronger pump than a short, wide one.' },
       { say: 'No pipe is frictionless. Water rubs the wall, loses energy, and the pressure drops along the way. That loss is what makes pumps necessary.' },
+      { say: 'The lost head turns into a trace of heat. It is why a long, narrow pipe needs a stronger pump than a short, wide one.' },
       {
         say: 'Darcy–Weisbach gives the loss: it grows with length and velocity squared, and shrinks with diameter. The friction factor f depends on pipe and flow.',
         board: {
@@ -409,7 +409,7 @@ export const LESSONS = [
         lab: {
           title: 'Pressure along a pipe',
           at: 0,
-          intro: 'A pump pushes tank water through the pipe. Three gauges sit along it at equal spacing. Start with the valve closed.',
+          intro: 'A pump pushes tank water through the pipe, held at a steady 40 psi at the start. Three gauges sit along it. Start with the valve closed.',
           steps: [
             { do: 'Read the gauges with the valve closed', see: 'All three read the same, 40 psi. With no flow there is no friction, so there is no loss. This is the static pressure.' },
             { do: 'Open the valve to 100 gpm and read again', see: 'The gauges read 38, 36 and 34 psi. Pressure falls steadily along the pipe: 2 psi per section. That is friction head loss.' },
@@ -546,7 +546,7 @@ export const LESSONS = [
           why: 'A single inlet cannot catch everything when the gutter flow is large. The bypass goes on to the next inlet down the street, which is why inlets are placed in a series.',
         },
       },
-      { say: 'Now the bigger problem. The 5-acre lot from Lesson One went from 4 cfs of peak to 18 cfs once paved. If it all goes downstream, the creek floods.' },
+      { say: 'Now the bigger problem. The 5-acre site from Lesson One goes from 4 cfs as lawn to 18 cfs once paved. If it all goes downstream, the creek floods.' },
       { say: 'The usual rule: after development, peak flow must not exceed the peak from the land before. A detention pond stores water and lets it out slowly.' },
       {
         say: 'A first estimate treats the storm as a triangle. The pond releases a steady Qo. The volume that must be stored is the part of the triangle above Qo.',

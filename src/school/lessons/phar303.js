@@ -38,7 +38,7 @@ export const LESSONS = [
       {
         say: 'Tablets first. A tablet is powder pressed into a solid. It must break apart, then dissolve, before the drug can be absorbed.',
         board: {
-          title: 'Tablets: swallowed and stay solid',
+          title: 'Tablets',
           lines: [
             'Plain (compressed): breaks up in the stomach',
             'Film-coated: thin coat hides taste, eases swallowing',
@@ -81,7 +81,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch the extended-release tablet',
-              see: 'It stays mostly intact for a long time, with only a slow haze leaving its surface. Its design releases drug gradually over hours.',
+              see: 'It holds its shape for hours, shedding drug slowly from its surface. Its design releases the drug gradually, not all at once.',
             },
           ],
           record: 'In your own words: why would a drug company coat a tablet instead of selling the plain one?',
@@ -236,8 +236,8 @@ export const LESSONS = [
           lines: [
             'very soluble: under 1 · freely soluble: 1 to 10',
             'soluble: 10 to 30 · sparingly soluble: 30 to 100',
-            'slightly soluble: 100 to 1,000',
-            'very slightly: 1,000 to 10,000; beyond that, insoluble',
+            'slightly soluble: 100 to 1,000 · very slightly: 1,000 to 10,000',
+            'practically insoluble: more than 10,000',
           ],
         },
       },
@@ -483,7 +483,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Grams of base',
-          prompt: 'You make 60 g of a 1% w/w cream. How many grams of cream base do you weigh out, with the drug in 0.6 g?',
+          prompt: 'You make 60 g of a 1% w/w cream. The drug is a powder. How many grams of cream base do you weigh out to go with it?',
           answer: 59.4,
           tolerance: 0.05,
           unit: 'g',
@@ -499,7 +499,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: why does a pharmacy label say the beyond-use date and not just “use by”? What would you check before compounding?',
           look: ['calculate', 'second', 'check', 'date'],
-          model: 'A compounded product has no manufacturer’s testing, so the pharmacy sets a shorter beyond-use date for it. Before compounding I calculate the amounts, have a second person check, and make sure the right ingredients are on hand.',
+          model: 'A compounded product has not had a manufacturer’s long stability testing, so the pharmacy sets a conservative, usually shorter, beyond-use date for it. Before compounding I calculate the amounts, have a second person check, and make sure the right ingredients are on hand.',
         },
       },
       { pause: PAUSE },
@@ -522,7 +522,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Make a 1% salt solution in your kitchen and check it',
-      how: 'You need a kitchen scale in grams and a measuring cup. First calculate how many grams of salt make 250 mL of a 1% w/v solution (2.5 g). Weigh it, dissolve it in part of the water, then add water up to 250 mL. Write the mg per mL (10). Do not drink it.',
+      how: 'You need a kitchen scale in grams and a 1-liter measuring jug. First calculate how many grams of salt make 1,000 mL of a 1% w/v solution (10 g). Weigh it, dissolve it in part of the water, then add water up to the 1 L mark. Write the mg per mL (10). A small batch would need a finer scale than a kitchen one, so you made a big one. Do not drink it.',
     },
   },
 
@@ -576,8 +576,8 @@ export const LESSONS = [
           title: 'Clean air',
           lines: [
             'HEPA filter: removes at least 99.97% of 0.3 micron particles',
-            'The hood’s work area is cleaned to ISO Class 5',
-            'The hood sits in a cleanroom, not an ordinary room',
+            'Air in the hood’s work area meets ISO Class 5',
+            'The hood usually sits in a cleanroom, not an ordinary room',
             'First air: air straight from the filter. Never block it',
           ],
         },
@@ -623,17 +623,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Pharmacies prove their staff can do it. In a media-fill test, the person runs the routine with growth broth. If it stays clear, no germs got in.',
+        say: 'Pharmacies prove their staff can do it. In a media-fill test, the person runs the whole routine using growth broth in place of drug.',
         board: {
           title: 'Proving it works',
           lines: [
-            'Media fill: aseptic routine with growth broth; stays clear',
+            'Media fill: aseptic routine with broth; incubate; stays clear',
             'Glove-fingertip test: fingertips pressed on agar plates',
             'Beyond-use date: depends on how and where it was made',
             'Endotoxin and sterility testing for some products',
           ],
         },
       },
+      { say: 'The filled vials are then incubated for about two weeks. If the broth stays clear, no germs got in. Cloudy means some did.' },
       { say: 'A sterile product’s beyond-use date depends on where it was made, how it was sterilized and how it is stored. A cleaner process buys a longer date.' },
       { say: 'Two kinds. A 503A pharmacy compounds for a patient on a prescription. A 503B outsourcing facility makes bigger batches under FDA oversight.' },
       {
@@ -668,7 +669,7 @@ export const LESSONS = [
             '500 mL ÷ 4 h = ?',
           ],
           solution: '500 mL ÷ 4 hours = 125 mL per hour.',
-          after: 'A pump with the wrong rate typed in is a classic error. We will see how safety systems catch it in PHAR 304.',
+          after: 'A pump with the wrong rate typed in is a classic error. PHAR 304 shows how smart pumps and double checks catch it.',
         },
       },
       {
@@ -679,7 +680,7 @@ export const LESSONS = [
         },
       },
       { pause: PAUSE },
-      { say: 'In one line: when it goes inside the body, sterility is the product.' },
+      { say: 'In one line: when a medicine is injected, sterility is part of the medicine.' },
     ],
     recap: [
       'Injected medicines bypass the body’s defenses, so they must be sterile.',
@@ -698,7 +699,7 @@ export const LESSONS = [
     homework: {
       deed: 'Wash your hands for 20 seconds, timed, and write the steps',
       how: 'Wash your hands as the CDC describes: wet, lather, scrub all surfaces including thumbs and under nails for 20 seconds, rinse, dry. Time it. Then write the steps on paper and compare them with the CDC’s page.',
-      link: 'https://www.cdc.gov/clean-hands/about/index.html',
+      link: 'https://www.cdc.gov/clean-hands/',
     },
   },
 ];

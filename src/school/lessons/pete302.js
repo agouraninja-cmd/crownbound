@@ -131,7 +131,7 @@ export const LESSONS = [
             'Mud weight in ppg (pounds per gallon); steel is 65.4 ppg',
             'Hook load = weight in air × BF',
             '200,000 lb in air, 10 ppg mud → BF = 1 − 0.153 = 0.847',
-            'Hook load = 200,000 × 0.847 = 169,000 lb',
+            'Hook load = 200,000 × 0.847 = 169,400 lb',
           ],
         },
       },
@@ -163,7 +163,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Pipe is racked in stands of three joints, about 90 feet. A bit change means pulling hundreds of stands, so a bit that lasts is worth a lot.' },
+      { say: 'Pipe is racked in stands of three joints, about 90 feet. A bit change can mean pulling a hundred or more stands, so a bit that lasts is worth a lot.' },
       {
         check: {
           ask: 'A bit wears out at 9,000 ft. What must the crew do before drilling can continue?',
@@ -456,7 +456,7 @@ export const LESSONS = [
             'Collapse: pressure outside is greater than inside',
             'Tension: the weight of the string hanging below',
             'Design factor = rating ÷ load, and it must be above 1',
-            '8,000 ft, 10 ppg mud: 4,160 psi; rating 5,000 → 1.20',
+            'Collapse at 8,000 ft, 10 ppg: 4,160 psi; rating 5,000 → 1.20',
           ],
         },
       },
@@ -475,7 +475,7 @@ export const LESSONS = [
           after: 'About 1.125, which is above 1.1. It meets a typical minimum.',
         },
       },
-      { say: 'After setting casing, the crew drills below the shoe and pressures up until the rock takes fluid. That leak-off test measures real strength.' },
+      { say: 'Below the casing shoe, its bottom end, the crew pressures up until the rock takes fluid. That leak-off test measures the rock’s real strength.' },
       {
         say: 'Now cement. Oilwell cement is Portland cement of special classes, G and H being the common ones, mixed with water into a slurry about 15.8 ppg.',
       },
@@ -487,7 +487,7 @@ export const LESSONS = [
             'Circulate the hole clean',
             'Pump spacer, then the cement slurry',
             'Release the top plug behind it',
-            'Displace with mud until the plug bumps the float collar',
+            'Displace with mud until the plug lands on the float collar',
             'Wait on cement (often 12–24 hours) before drilling out',
           ],
         },
@@ -554,7 +554,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'After the cement is pumped and the plug bumps, the crew waits before drilling out. Why?',
+          ask: 'After the cement is pumped and the plug lands, the crew waits before drilling out. Why?',
           replies: ['To let the cement set and gain strength', 'To cool the casing', 'To check the mud weight', 'To rest the crew'],
           right: 0,
           why: 'Cement is a liquid slurry when pumped. Drilling out too soon would break up soft cement and ruin the seal. A bond log can check it later.',
@@ -742,7 +742,7 @@ export const LESSONS = [
           after: 'Twelve ppg, circulated in slowly, brings the well back under control.',
         },
       },
-      { say: 'Two standard ways to kill a kick: the driller’s method circulates the influx out first, and wait and weight pumps kill mud at once.' },
+      { say: 'Two ways to kill a kick: the driller’s method circulates the influx out first, and wait and weight mixes the kill mud first, then circulates once.' },
       {
         say: 'In April 2010 the Macondo well in the Gulf of Mexico blew out and eleven people died. Barriers failed, and warning signs were misread.',
       },
@@ -802,7 +802,7 @@ export const EXAM = [
     ask: 'A drill string weighs 300,000 lb in air and hangs in 13 ppg mud (steel is 65.4 ppg). About what load does the hook carry?',
     replies: ['300,000 lb', '240,400 lb', '390,000 lb', '23,000 lb'],
     right: 1,
-    why: 'BF = 1 − 13 ÷ 65.4 = 0.801. Hook load = 300,000 × 0.801 = about 240,400 lb. Mud buoys the steel, so the hook carries less than the air weight.',
+    why: 'BF = 1 − 13 ÷ 65.4 = 0.8012. Hook load = 300,000 × 0.8012 = about 240,400 lb. Mud buoys the steel, so the hook carries less than the air weight.',
   },
   {
     ask: 'What is the hydrostatic pressure at 9,000 ft TVD in 10 ppg mud?',

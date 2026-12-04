@@ -223,7 +223,7 @@ export const LESSONS = [
     homework: {
       deed: "Sketch the flight envelope of a light airplane",
       how: "Look up the stall speed, maneuvering speed and load limits of a plane such as the Cessna 172 in its handbook or an encyclopedia page. On graph paper, draw speed across and load factor up. Draw the stall curve n = (V/V_S)², then the positive and negative load-factor lines and the dive speed. Shade the envelope.",
-      link: "https://www.grc.nasa.gov/www/k-12/airplane/index.html",
+      link: "https://en.wikipedia.org/wiki/Flight_envelope",
     },
   },
 
@@ -492,12 +492,12 @@ export const LESSONS = [
       { say: "A fatigue failure needs three things: loads that repeat, a tensile stress, and a flaw or notch where a crack can start." },
       { say: "Cracks do not start just anywhere. Holes, notches and sharp corners raise the stress locally. A round hole in a wide plate multiplies it by 3." },
       {
-        say: "In 1954 two de Havilland Comets, the first jet airliners, broke up in flight. A fuselage was pressurized again and again in a water tank.",
+        say: "In 1954 two de Havilland Comets, the first jet airliners, broke up in flight. Investigators pressurized a fuselage again and again in a water tank.",
         board: {
           title: "The Comet lesson",
           lines: [
             "two Comets lost in 1954, within three months",
-            "a fuselage was pressurized again and again in a tank",
+            "investigators pressurized a fuselage in a tank, over and over",
             "fatigue cracks grew from the corners of window cutouts",
             "stress concentration plus pressure cycles",
             "cutouts get generous radii and reinforcement",
@@ -615,7 +615,7 @@ export const LESSONS = [
             "a = 0.04 ÷ π = 0.01273 m. Turn meters into millimeters.",
           ],
           solution: "(K_c/σ)² = (30/150)² = 0.04 m. a = 0.04/π = 0.01273 m = 12.7 mm.",
-          after: "A crack the width of a thumb. Inspectors must find cracks long before then.",
+          after: "A crack about half an inch long. Inspectors must find cracks long before then.",
         },
       },
       {
@@ -642,7 +642,7 @@ export const LESSONS = [
     ],
     recap: [
       "Fatigue is damage from repeated loads far below the strength. Miner's rule: the failure sum Σ n/N reaches 1.",
-      "Holes and corners concentrate stress. Round windows and stop drills exist because of the lessons of the Comet and others.",
+      "Holes and corners concentrate stress. Rounded corners, reinforced cutouts and stop drills exist because of lessons like the Comet's.",
       "K = Yσ√(πa). A crack fractures when K reaches the toughness, and the critical length falls as stress squared rises.",
       "Damage tolerance assumes flaws exist, tracks their growth and inspects often enough to catch them first.",
     ],
@@ -917,10 +917,10 @@ export const EXAM = [
     why: "q = T/(2A) = 9,000 / 0.1 = 90,000 N/m = 90 N/mm. τ = q/t = 90 / 3 = 30 MPa.",
   },
   {
-    ask: "Skin between stringers buckles at 40 MPa. The stringers are moved to one third of the spacing, with the same skin. What is the new buckling stress?",
-    replies: ["360 MPa", "120 MPa", "13 MPa", "80 MPa"],
+    ask: "Skin between stringers buckles at 20 MPa. The stringers are moved to one third of the spacing, with the same skin. What is the new buckling stress?",
+    replies: ["180 MPa", "60 MPa", "6.7 MPa", "40 MPa"],
     right: 0,
-    why: "σ_cr varies as (t/b)². One third of the spacing makes (3)² = 9 times the stress: 9 × 40 = 360 MPa.",
+    why: "σ_cr varies as (t/b)². One third of the spacing makes (3)² = 9 times the stress: 9 × 20 = 180 MPa.",
   },
   {
     ask: "A part sees 10,000 cycles at a stress where it would last 40,000, then 6,000 cycles at a stress where it would last 12,000. By Miner's rule, how much life remains?",

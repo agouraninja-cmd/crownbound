@@ -91,7 +91,7 @@ export const LESSONS = [
           ask: 'An engine has four cylinders, each with a bore of 80 mm and a stroke of 90 mm. What is its displacement?',
           replies: ['1.2 liters', '1.8 liters', '2.3 liters', '7.2 liters'],
           right: 1,
-          why: 'One cylinder: (π ÷ 4) × 8.0² × 9.0 = 452 cm³. Four of them: 1,810 cm³, or 1.8 liters. Forgetting to square the bore is the usual slip.',
+          why: 'One cylinder: (π ÷ 4) × 8.0² × 9.0 = 452 cm³. Four of them: 1,810 cm³, or 1.8 liters. Leaving out the π ÷ 4 gives 2.3 liters, the usual slip.',
         },
       },
       {
@@ -256,7 +256,7 @@ export const LESSONS = [
         board: {
           title: 'What comes out',
           lines: [
-            'CO₂: the product, not a pollutant by law, but a greenhouse gas',
+            'CO₂: the main product of burning, and a greenhouse gas',
             'CO: carbon monoxide, from partial burning; poisonous',
             'HC: unburned hydrocarbons, from fuel that escaped burning',
             'NOx: nitrogen oxides, formed by high temperature; smog',
@@ -290,7 +290,7 @@ export const LESSONS = [
             {
               do: 'Check the catalyst temperature just after starting cold',
               ask: 'When does an engine produce most of its pollution?',
-              replies: ['At steady highway cruising', 'In the first minute after a cold start', 'At idle when fully warm'],
+              replies: ['At steady highway cruising', 'In the first minutes after a cold start', 'At idle when fully warm'],
               right: 1,
               why: 'A catalyst works only above about 250 to 300 °C, its light-off temperature. Until then, nearly everything passes through. That is why engines are tuned to heat it fast.',
             },
@@ -345,7 +345,7 @@ export const LESSONS = [
             'Air volume per second: 0.0015 × 33.33 × 0.9 = 0.045 m³/s. Multiply by 1.2 for kilograms.',
             'Air = 0.054 kg/s = 54 g/s. Now divide by 14.7.',
           ],
-          solution: 'Air volume/s = 0.0015 × (4,000 ÷ 2 ÷ 60) × 0.9 = 0.0015 × 33.33 × 0.9 = 0.045 m³/s. Air mass = 0.045 × 1.2 = 0.054 kg/s = 54 g/s. Fuel = 54 ÷ 14.7 = 3.67 g/s, about 5 liters of gasoline an hour.',
+          solution: 'Air volume/s = 0.0015 × (4,000 ÷ 2 ÷ 60) × 0.9 = 0.0015 × 33.33 × 0.9 = 0.045 m³/s. Air mass = 0.045 × 1.2 = 0.054 kg/s = 54 g/s. Fuel = 54 ÷ 14.7 = 3.67 g/s, about 18 liters of gasoline an hour at that load.',
           after: 'The computer does this arithmetic from the air sensor’s reading, and sets the injectors to match.',
         },
       },
@@ -373,7 +373,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Work out a year of your driving’s CO₂',
-      how: 'Look up a car’s combined fuel economy at fueleconomy.gov (yours, or one you might buy). Estimate a year’s miles (the U.S. average is a bit over 11,000). Gallons = miles ÷ mpg. Then multiply gallons by 8.89 kg of CO₂ per gallon of gasoline (EPA). Compare two cars and write down the difference.',
+      how: 'Look up a car’s combined fuel economy at fueleconomy.gov (yours, or one you might buy). Estimate a year’s miles (the U.S. average is roughly 11,000 to 13,000). Gallons = miles ÷ mpg. Then multiply gallons by 8.89 kg of CO₂ per gallon of gasoline (EPA). Compare two cars and write down the difference.',
       link: 'https://www.fueleconomy.gov',
     },
   },
@@ -456,7 +456,7 @@ export const LESSONS = [
         },
       },
       { say: "That is the ideal figure. Subtract about ten percent for the friction in the gearbox and the differential." },
-      { say: "That 7,875 newtons can push a 1,500 kilogram car at 5 meters a second squared, if the tires can hold it. In top gear the same engine pushes far less." },
+      { say: "After the 10 percent loss that is about 7,100 N. It could push a 1,500 kilogram car at nearly 5 m/s², if the tires hold. In top gear, far less." },
       {
         check: {
           ask: 'The engine and tires stay the same. Compared with 1st gear, what does 5th gear give at the wheels?',
@@ -527,7 +527,7 @@ export const LESSONS = [
       'A gear ratio divides speed and multiplies torque by the same number. Low gears give force, high gears give speed.',
       'Overall ratio is gear ratio times final drive. Wheel force is engine torque × ratio × efficiency ÷ tire radius.',
       'The top gear is picked from the cruising speed and the engine speed you want.',
-      'An open differential lets the wheels turn at different speeds in a corner, but sends torque to the wheel with less grip.',
+      'An open differential lets the wheels turn at different speeds in a corner, but its torque is limited by the wheel with less grip.',
     ],
     words: [
       { term: 'gear ratio', means: 'driven teeth divided by driver teeth; it divides speed and multiplies torque' },
@@ -605,7 +605,7 @@ export const LESSONS = [
               right: 0,
               why: 'An electric motor makes its maximum torque at zero rpm, and an engine at light load wastes most of its fuel. So the engine stays off.',
             },
-            { do: 'Press the pedal hard', see: 'The engine starts and the screen shows both pushing: the engine’s power plus the battery’s. The car has more power than either alone.' },
+            { do: 'Press the pedal hard', see: 'The engine starts. The screen shows the generator’s power joining the battery’s, both feeding the motor, so the car has more power than either alone.' },
             {
               do: 'Hold a steady cruise and watch the screen',
               ask: 'The engine makes more power than the wheels need, and the surplus goes into the battery. Why do this?',
@@ -673,7 +673,7 @@ export const LESSONS = [
             'Take 60 percent: 262,500 J. Divide by 3,600,000 to get kilowatt-hours.',
           ],
           solution: 'KE = ½ × 1,400 × 625 = 437,500 J. Recovered: 0.6 × 437,500 = 262,500 J. In kilowatt-hours: 262,500 ÷ 3,600,000 = 0.073 kWh.',
-          after: 'About the energy of running a light bulb for an hour. Ten stops, and you have saved a fraction of a cup of gasoline.',
+          after: 'About the energy of running a light bulb for an hour. Ten stops like that bank about 0.7 kilowatt-hours the engine never has to make.',
         },
       },
       {

@@ -35,7 +35,8 @@ export const LESSONS = [
       { say: "Extract means reading from the source. The source might be a database, a file someone emails you every morning, or an API on a website." },
       { say: "Transform is where most of the work lives. Dates arrive in five formats. Names have stray spaces. Amounts come as text with commas. You fix all of it." },
       { say: "Load means writing the clean result to its destination, usually a warehouse table. We meet warehouses next time." },
-      { say: "Notice the order. You never clean data in the source. You copy it out first, so the original is still there if your cleaning goes wrong." },
+      { say: "Many teams now load the raw data first and transform it inside the warehouse. That is called ELT. It is the same three stages in another order." },
+      { say: "Notice the classic order. You never clean data in the source. Copy it out first, so the original survives if your cleaning goes wrong." },
       {
         say: "Here is one raw record from a register file, and what we want after transform.",
         board: {
@@ -70,7 +71,7 @@ export const LESSONS = [
             {
               do: 'Look at the shape before touching anything',
               ask: "Row 6's date is 04/31/2025. What should the pipeline do with it?",
-              replies: ['Load it as it is', 'Reject it to a side pile and count it', 'Quietly change it to 30/04/2025'],
+              replies: ['Load it as it is', 'Reject it to a side pile and count it', 'Quietly change it to 04/30/2025'],
               right: 1,
               why: "April has 30 days, so April 31 cannot be real. Guessing a fix hides a problem. Set the row aside with a reason, count it, and let a person look.",
             },
@@ -164,6 +165,7 @@ export const LESSONS = [
           title: 'Read, loaded, rejected',
           prompt: "A pipeline reads 12,000 rows. 3% have impossible dates and go to the reject pile. Of the rest, 250 are exact repeats and are dropped. How many rows are loaded?",
           answer: 11390,
+          tolerance: 0,
           hints: [
             "First find the rejects: 3% of 12,000.",
             "That is 360 rejected, so 11,640 are left. Now take away the 250 repeats.",
@@ -232,7 +234,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "An app database is tuned to change one row quickly. A warehouse is tuned to read millions of rows and add them up. Same SQL, different engine inside." },
+      { say: "An app database (OLTP) is tuned to change one row fast. A warehouse (OLAP) is tuned to read millions of rows and total them. Same SQL, new engine." },
       { say: "Warehouses usually store data by column, not by row. A question about one column, like price, can then skip every other column on disk." },
       { say: "That is why a warehouse can total a billion prices quickly: it reads one column and ignores the rest of each row." },
       { say: "Modern warehouses such as BigQuery, Snowflake and Redshift run in the cloud. The tables inside still need a good shape. That shape is today's lesson." },
@@ -264,7 +266,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: "Which column belongs in the FACT table: the store's city, the product's category, or the quantity sold?",
+          ask: "Which of these belongs in the FACT table of a sales warehouse?",
           replies: ["The store's city", 'The quantity sold', "The product's category", 'The store\'s name'],
           right: 1,
           why: "Quantity is a measurement of one event, and you add it up. City and category describe things, so they live in dimensions and are reached through keys.",
@@ -385,7 +387,7 @@ export const LESSONS = [
             '  return totals;',
             '}',
           ),
-          after: "You wrote a join and a group by in twelve lines. A warehouse does the same over billions of rows.",
+          after: "You wrote a join and a group by in a few lines. A warehouse does the same over billions of rows.",
         },
       },
       {
@@ -508,7 +510,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Split the cards into three equal stacks',
-              see: "Each worker gets a stack of about 100 cards. No worker sees the others' cards. These stacks are the partitions of the data.",
+              see: "Each worker gets about 100 cards, one line of text on each. No worker sees the others' cards. These stacks are the partitions of the data.",
             },
             {
               do: 'Each worker tallies their own stack (map)',
@@ -523,10 +525,10 @@ export const LESSONS = [
             },
             {
               do: 'The owner adds the tallies (reduce)',
-              see: "31 + 28 + 36 = 95. 'the' appears 95 times across all 300 cards. No single worker ever held all of them.",
+              see: "31 + 28 + 36 = 95. 'the' appears 95 times across all 300 lines. No single worker ever held all of them.",
             },
             {
-              do: 'Suppose one worker gets a stack with 90% of the cards',
+              do: 'Suppose one worker gets a stack with 90% of the lines',
               ask: "What happens to the time the whole job takes?",
               replies: ['Nothing changes', 'It is set by the slowest worker, so the job crawls', 'It gets faster'],
               right: 1,
@@ -554,7 +556,7 @@ export const LESSONS = [
       { say: "Only an action, like count or write, makes Spark run the plan. That laziness lets it see the whole job first and skip work it does not need." },
       { say: "Spark can run SQL too. Many data engineers use spark.sql with the same select, join and group by you know from CS 202." },
       {
-        say: "Here is the word count in PySpark. It reads like pandas, but the file could be a terabyte.",
+        say: "Here is the word count in PySpark. Split each line into words, one row per word, then group and count. The file could be a terabyte.",
         board: {
           title: 'PySpark',
           code: code(
@@ -581,7 +583,7 @@ export const LESSONS = [
         code: {
           title: 'Map, then reduce',
           kind: 'js',
-          prompt: "Write `countWords(partitions)`. `partitions` is an array of partitions, each an array of text lines. First count the words in each partition on its own (map), then add those counts together (reduce). Words are lowercase, split on spaces. Return an object of word to count.",
+          prompt: "Write `countWords(partitions)`. `partitions` is an array of partitions, each an array of text lines. First count the words in each partition on its own (map), then add those counts together (reduce). Use `partitions.map` for the map step. Words are lowercase, split on spaces. Return an object of word to count.",
           starter: code(
             'function countWords(partitions) {',
             '  // map: one tally per partition',
@@ -593,7 +595,7 @@ export const LESSONS = [
             { name: 'counts across two partitions', run: 'countWords([["the cat the dog"], ["the bird"]])', expect: { the: 3, cat: 1, dog: 1, bird: 1 } },
             { name: 'handles several lines and an empty partition', run: 'countWords([["a b", "b c"], [], ["a a"]])', expect: { a: 3, b: 2, c: 1 } },
             { name: 'ignores capital letters', run: 'countWords([["Go go GO"]])', expect: { go: 3 } },
-            { name: 'has a map step and a reduce step', uses: '\\.map\\(' },
+            { name: 'uses .map over the partitions', uses: '\\.map\\(' },
           ],
           hints: [
             "Use `partitions.map(...)` to turn each partition into its own small tally object.",
@@ -626,6 +628,7 @@ export const LESSONS = [
           title: 'How many partitions?',
           prompt: "A table is 512 GB. Spark cuts it into partitions of 128 MB. Treat 1 GB as 1,024 MB. How many partitions, and so how many tasks, does reading it take?",
           answer: 4096,
+          tolerance: 0,
           hints: [
             "Convert the table to megabytes first: 512 x 1,024.",
             "That is 524,288 MB. Divide by 128 MB per partition.",
@@ -644,7 +647,7 @@ export const LESSONS = [
             "That is 64 waves at 30 seconds each, which is 1,920 seconds. Convert to minutes.",
           ],
           solution: "4,096 / 64 = 64 waves. 64 x 30 s = 1,920 s. 1,920 / 60 = 32 minutes. One machine running one task at a time would need 4,096 x 30 s, about 34 hours.",
-          after: "Thirty-two minutes instead of a day and a half. That is why we split work.",
+          after: "Thirty-two minutes instead of more than a day. That is why we split work.",
         },
       },
       {

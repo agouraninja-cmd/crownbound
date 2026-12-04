@@ -462,7 +462,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why choose at all? Because money, people and attention are limited. Every segment you add takes from the others.' },
-      { say: 'Risk climbs as you move away from what you know. Penetration builds on both. Diversification has to build both from scratch, so it fails most often.' },
+      { say: 'Risk climbs as you move away from what you know. Penetration builds on both. Diversification must build both from scratch, so it is the riskiest.' },
       {
         check: {
           ask: 'A coffee shop adds a line of pastries for its current customers. Which Ansoff move is that?',
@@ -554,6 +554,7 @@ export const LESSONS = [
           title: 'Relative share',
           prompt: 'Your firm holds 12% of a market. The largest rival holds 24%. What is your relative market share (your share divided by the largest rival’s)?',
           answer: 0.5,
+          accept: ['.5', '1/2'],
           hints: [
             'Divide your share by the largest rival’s share.',
             '12 ÷ 24.',
@@ -641,7 +642,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One measure per goal is not enough, and a hundred is too many. Kaplan and Norton proposed four views to keep a firm balanced.',
+        say: 'One number never tells the whole story. Kaplan and Norton proposed four views, each with its own KPIs, the key numbers you track.',
         board: {
           title: 'The balanced scorecard',
           lines: [
@@ -661,7 +662,7 @@ export const LESSONS = [
           lines: [
             'Lagging: profit, customers lost last year (the result)',
             'Leading: late deliveries this week, training hours',
-            'Lagging measures cannot be changed; they report',
+            'Lagging measures only report what already happened',
             'Leading measures can be acted on while it counts',
           ],
         },
@@ -683,7 +684,7 @@ export const LESSONS = [
         lab: {
           title: 'Choosing the measures',
           at: 1,
-          intro: 'Come to the boardroom table. Delphine’s bakery chain has chosen to win on freshness. Help her pick one measure for each view of the scorecard.',
+          intro: 'Come to the boardroom table. A bakery chain has chosen to win on freshness. Help Delphine pick one measure for each view of the scorecard.',
           steps: [
             {
               do: 'Read the strategy',
@@ -724,7 +725,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the financial view',
-              see: 'Delphine writes “profit per loaf, with a small price premium” in the financial box. If customers return and the premium holds, the story from skills to profit is complete.',
+              see: 'Delphine writes “profit per loaf, with a small price premium” in the financial box. If customers return and the premium holds, the chain from skills to profit is complete.',
             },
           ],
           record: 'In your own words: how would you know if a strategy you chose was not working, before the year ended?',

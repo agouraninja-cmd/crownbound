@@ -78,7 +78,7 @@ export const LESSONS = [
       },
       { say: 'Real freeway lanes carry roughly 2,000 to 2,400 passenger cars an hour at best. The model lands in the right neighborhood.' },
       { pause: 'Any questions so far? The idea that flow can fall as density rises is the part people find strangest.' },
-      { say: 'Come over to the demonstration table. Nadia has a ring track and a handful of toy cars. We will watch the curve happen.' },
+      { say: 'Come over to the demonstration table. It has a ring track and a handful of toy cars. We will watch the curve happen.' },
       {
         lab: {
           title: 'Cars on a ring track',
@@ -593,7 +593,7 @@ export const LESSONS = [
       },
       { say: 'A concrete slab is stiff and carries load as a plate, with joints cut in it. Asphalt bends a little and spreads load through its thickness.' },
       { say: 'Water is the great enemy. It softens subgrade and weakens base. So designers drain the layers, seal cracks, and crown the surface to shed rain.' },
-      { say: 'Traffic damages pavement, but not equally. Cars barely register. A loaded truck is what wears a road out. The proof came from a big test in the 1950s.' },
+      { say: 'Traffic damages pavement, but not equally. Cars barely register. A loaded truck wears a road out. The proof came from a big test in the late 1950s.' },
       {
         say: 'The AASHO Road Test found damage grows roughly with the fourth power of axle load. The standard unit is the 18,000-pound single axle, or one ESAL.',
         board: {
@@ -668,12 +668,12 @@ export const LESSONS = [
       },
       { say: 'So safer streets slow the drivers by design. Narrower lanes, curb extensions that shorten a crossing, speed humps, and roundabouts all work this way.' },
       {
-        say: 'A crossing also has to give the slowest walker time. The MUTCD design walking speed for clearance is 3.5 feet per second.',
+        say: 'A crossing also has to give walkers time. The MUTCD clearance speed is 3.5 feet per second, and slower where older people or children cross.',
         board: {
           title: 'Crossing time',
           lines: [
             'Time = crossing distance ÷ walking speed',
-            'Design speed 3.5 ft/s (MUTCD)',
+            'Walking speed 3.5 ft/s (MUTCD); use less for slow walkers',
             '60 ft street:  60 ÷ 3.5 = 17 s',
             'A median or curb extension cuts the distance',
           ],

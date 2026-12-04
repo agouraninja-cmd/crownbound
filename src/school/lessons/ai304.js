@@ -251,7 +251,7 @@ export const LESSONS = [
         lab: {
           title: 'Slicing the results',
           at: 2,
-        intro: 'Come to the crystal lattice. Linh has run 500 questions with known answers. The score looks good, and she will show you why that is not enough.',
+          intro: 'Come to the crystal lattice. Linh has run 500 questions with known answers. The score looks good, and she will show you why that is not enough.',
           steps: [
             {
               do: 'Read the overall pass rate',

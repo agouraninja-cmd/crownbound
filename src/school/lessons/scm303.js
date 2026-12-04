@@ -32,7 +32,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back to the Warehouse. Last time we bought things. Now we move them, and moving is where most of a chain’s cost and time goes.',
+        say: 'Welcome back to the Warehouse. Buying decides what comes in. Now we move it, and moving is a big share of a chain’s cost and time.',
         board: {
           title: 'SCM 303 · Lesson 1: Transportation',
           lines: [
@@ -189,7 +189,7 @@ export const LESSONS = [
       { term: 'intermodal', means: 'moving freight in one container by more than one mode, such as ship, rail and truck' },
       { term: 'truckload (TL)', means: 'a shipment that uses a whole trailer for a flat price' },
       { term: 'LTL', means: 'less-than-truckload: a small shipment priced per pallet and shared with others' },
-      { term: 'ton-mile', means: 'the cost unit of moving one ton one mile' },
+      { term: 'ton-mile', means: 'one ton moved one mile; freight rates are often compared per ton-mile' },
       { term: 'carrying cost', means: 'the cost of the money tied up in goods that are stored or in transit' },
       { term: 'surcharge', means: 'an extra fee added to a freight quote, such as for fuel' },
     ],
@@ -712,7 +712,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Multiplying is the point. Each step that is good alone still lets some orders fail, and the failures add up. Customers remember the failure.' },
+      { say: 'Multiplying is the point: good steps each let some orders fail, and the failures pile up. It is an estimate; counting flawless orders is exact.' },
       {
         check: {
           ask: 'A warehouse is 96% on time, 99% in full, 98% damage-free and 100% right on paperwork. What is its perfect-order rate?',

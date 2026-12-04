@@ -46,7 +46,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Sampling bias: the 2018 Gender Shades study found face-analysis error rates far higher for darker-skinned women, rare in the training sets.' },
+      { say: 'Sampling bias: the 2018 Gender Shades study found far higher face-analysis errors for darker-skinned women, who were rare in common benchmark data.' },
       { say: 'A health tool used past spending as a stand-in for illness. Black patients had spent less at the same level of illness, so they ranked lower.' },
       { say: 'Proxies make “just remove the race column” fail. A zip code, a school name or a purchase history can carry the same information back in.' },
       {
@@ -127,7 +127,7 @@ export const LESSONS = [
       },
       { say: 'Selection rate looks only at outcomes. Often we also care about mistakes. Who gets wrongly flagged? Who gets wrongly missed?' },
       { say: 'ProPublica studied COMPAS, a court risk score, in 2016. Black defendants who did not reoffend were almost twice as likely to be rated high risk.' },
-      { say: 'The maker answered that at each score, both groups reoffended at similar rates. Both claims were right. They used different definitions of fair.' },
+      { say: 'The maker replied that at each score, both groups reoffended at similar rates. Both sets of numbers were right. They used different ideas of fair.' },
       {
         solve: {
           title: 'Compare false positive rates',
@@ -665,10 +665,10 @@ export const LESSONS = [
             { name: 'Between 40 and 130 words', words: [40, 130] },
             { name: 'Four to six sentences', sentences: [4, 6] },
             { name: 'Names a risk', uses: 'risk|bias|unfair|privacy|error|harm', flags: 'i' },
-            { name: 'Says how to measure it', uses: 'measure|audit|compare|track|rate', flags: 'i' },
+            { name: 'Says how to measure it', uses: 'measure|audit|compare|track|\\brates?\\b', flags: 'i' },
             { name: 'Names a safeguard', uses: 'safeguard|review|human|oversight|appeal|pause', flags: 'i' },
             { name: 'Names who is accountable', uses: 'accountable|responsible|owner|answers for', flags: 'i' },
-            { name: 'No empty reassurance', lacks: 'nobody needs to worry|\\bfine\\b', flags: 'i' },
+            { name: 'No empty reassurance', lacks: 'nobody needs to worry|\\bis fine\\b', flags: 'i' },
           ],
           hints: [
             'Start with the risk: unfair rejection of one group is a good one for a resume tool.',
