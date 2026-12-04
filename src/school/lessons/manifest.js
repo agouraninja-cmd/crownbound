@@ -108,7 +108,7 @@ export const MANIFEST = {
   che301: 4,
   che302: 4,
   che303: 4,
-  chem101: 4,
+  chem101: 16,
   chem102: 4,
   chem201: 4,
   chem202: 4,
