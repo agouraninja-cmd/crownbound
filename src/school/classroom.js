@@ -4,7 +4,7 @@ import { toast } from '../ui/toasts.js';
 import { sfx } from '../ui/audio.js';
 import { esc, rich } from './rich.js';
 import { CLASSES, ROOMS, classById, stationsOf } from './catalogue.js';
-import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll, examOf } from './lessons/index.js';
+import { lessonsOf, lessonIds, lessonCount, loadLessons, loadAll, examOf, UNITS, unitOf } from './lessons/index.js';
 import { classProgress, finishedClass } from './progress.js';
 import { runLab, runSolve, runPhrase, runSpeak, runTranslate, runListen, closeSteps, languageName, phraseShown } from './steps.js';
 import { runTest } from './exam.js';
@@ -756,26 +756,50 @@ export async function holdClass({ room, classroom, scholar, openSlate, logDeed, 
         const inProgress = resume && all.find((l) => l.id === resume.lesson);
         const heardAll = all.every((l) => lessonDone(l.id));
         const next = all.find((l) => !lessonDone(l.id)) ?? all[0];
-        const order = inProgress ? [inProgress, ...all.filter((l) => l !== inProgress)] : [next, ...all.filter((l) => l !== next)];
-        const shown = order.slice(0, heardAll ? 6 : 7);
-        // the final test: offered once every lesson has been heard
+        const head = inProgress ?? next;
+        // its units (lessons/index.js, THE FOUR UNITS): the menu shows one unit at a time — the one the next lesson is
+        // in — and "Another unit…" goes to the others (a class still at its first unit has no such item)
+        const unitAt = (l) => unitOf(cls.id, all.indexOf(l) + 1);
+        const units = [...new Set(all.map(unitAt))];
+        const unitWord = (u) => `Unit ${u + 1} · ${UNITS[u]}`;
         const prog = classProgress(school(), cls.id);
-        const testItem = heardAll ? (prog.test?.passed ? 'Test passed ✓ — take it again' : 'Take the final test') : null;
-        const items = [...(testItem ? [testItem] : []), ...shown.map((l) => `Lesson ${all.indexOf(l) + 1}: ${l.title}${lessonDone(l.id) ? ' ✓' : l === inProgress ? ' (continue)' : ''}`), 'Back'];
-        const lead = inProgress
-          ? `We were partway through “${inProgress.title}”. Pick it up?`
-          : heardAll
-            ? prog.test?.passed
-              ? `You’ve heard every lesson of ${cls.code} and passed its test. Hear one again?`
-              : `You’ve heard every lesson of ${cls.code}. Its final test is waiting — or hear a lesson again.`
-            : `Lesson ${all.indexOf(next) + 1}, “${next.title}”, is next. Or choose another.`;
-        const r = await say(lead, { replies: items });
-        if (r === items.length - 1) continue;
-        if (testItem && r === 0) {
-          await finalTest(say, cls);
-          continue;
+        let showing = unitAt(head);
+        let lesson = null;
+        for (;;) {
+          const inUnit = all.filter((l) => unitAt(l) === showing);
+          const shown = (showing === unitAt(head) ? [head, ...inUnit.filter((l) => l !== head)] : inUnit).slice(0, 6);
+          // the final test: offered once every lesson has been heard
+          const testItem = heardAll ? (prog.test?.passed ? 'Test passed ✓ — take it again' : 'Take the final test') : null;
+          const other = units.length > 1 ? 'Another unit…' : null;
+          const items = [...(testItem ? [testItem] : []), ...shown.map((l) => `Lesson ${all.indexOf(l) + 1}: ${l.title}${lessonDone(l.id) ? ' ✓' : l === inProgress ? ' (continue)' : ''}`), ...(other ? [other] : []), 'Back'];
+          const where = units.length > 1 ? `${unitWord(showing)}. ` : '';
+          const lead =
+            showing !== unitAt(head)
+              ? `${where}Which lesson?`
+              : inProgress
+                ? `${where}We were partway through “${inProgress.title}”. Pick it up?`
+                : heardAll
+                  ? prog.test?.passed
+                    ? `You’ve heard every lesson of ${cls.code} and passed its test. Hear one again?`
+                    : `You’ve heard every lesson of ${cls.code}. Its final test is waiting — or hear a lesson again.`
+                  : `${where}Lesson ${all.indexOf(next) + 1}, “${next.title}”, is next. Or choose another.`;
+          const r = await say(lead, { replies: items });
+          if (r === items.length - 1) break;
+          if (testItem && r === 0) {
+            await finalTest(say, cls);
+            break;
+          }
+          if (other && r === items.length - 2) {
+            const heard = (u) => all.filter((l) => unitAt(l) === u && lessonDone(l.id)).length;
+            const of = (u) => all.filter((l) => unitAt(l) === u).length;
+            const ur = await say(`${cls.code} has ${units.length} units. Which one?`, { replies: [...units.map((u) => `${unitWord(u)} — ${heard(u)} of ${of(u)} heard`), 'Back'] });
+            if (ur < units.length) showing = units[ur];
+            continue;
+          }
+          lesson = shown[r - (testItem ? 1 : 0)];
+          break;
         }
-        let lesson = shown[r - (testItem ? 1 : 0)];
+        if (!lesson) continue;
         // lesson after lesson, while he wants another
         while (lesson) {
           const from = lesson === inProgress ? resumeAt(lesson.id) : 0;

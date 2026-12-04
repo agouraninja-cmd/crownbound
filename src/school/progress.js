@@ -17,7 +17,7 @@
 import { CONFIG } from '../state/config.js';
 import { lessonIds } from './lessonLoader.js';
 
-const T = () => CONFIG.school?.test ?? { questions: 8, pass: 6 };
+const T = () => CONFIG.school?.test ?? { questions: 12, pass: 9 };
 
 // the share right that passes, kept when fewer questions are drawn (a pool of 7: 6 of 7)
 export function passMarkFor(of) {

@@ -72,6 +72,19 @@ function plain(m) {
   }
 }
 
+// the class grown to `units` units of four: its lessons copied, renumbered and retitled; with `exam`, its test
+// grown to twenty by ten copies with their asking changed
+function grow(m, units, exam = false) {
+  const base = m.lessons.slice(0, 4);
+  for (let u = 1; u < units; u++) {
+    base.forEach((l, i) => {
+      const n = u * 4 + i + 1;
+      m.lessons.push({ ...structuredClone(l), id: `sample101-${n}`, title: `${l.title} (unit ${u + 1})` });
+    });
+  }
+  if (exam) m.exam.push(...structuredClone(m.exam).map((q, i) => ({ ...q, ask: `In a later unit, case ${i + 1}: ${q.ask}`.slice(0, 220), right: i % 4 })));
+}
+
 // lesson n (from 1), and things in it
 const lesson = (m, n) => m.lessons[n - 1];
 const steps = (m, n, kind) => lesson(m, n).steps.filter((s) => kind in s);
@@ -174,7 +187,7 @@ export const CASES = [
   { about: 'a lab button of 61 letters', wants: 'do is 61 letters, at most 60', change: (m) => (first(m, 3, 'lab').steps[0].do = letters(61)) },
   { about: 'a lab with nothing said after it', wants: 'lab.after is missing', change: (m) => delete first(m, 1, 'lab').after },
   { about: 'a lab’s question whose right answer is no reply', wants: 'the question.right must be the index of the right reply', change: (m) => (first(m, 1, 'lab').steps[1].right = 3) },
-  { about: 'a lab room’s class with a lab in one lesson only', wants: 'has a lab in at least 2 of its 4 lessons', change: (m) => drop(m, 3, 'lab') },
+  { about: 'a lab room’s class with a lab in one lesson only', wants: 'has a lab in at least 2 of its first 4 lessons', change: (m) => drop(m, 3, 'lab') },
 
   // ---- a problem ----
   { about: 'a tolerance on an answer that is a word', wants: 'solve.tolerance is for a number answer', change: (m) => (first(m, 3, 'solve').tolerance = 1) },
@@ -264,10 +277,16 @@ export const CASES = [
   // ---- the class ----
   {
     about: 'a class of five lessons',
-    wants: 'a class has 4 lessons (this file has 5)',
+    wants: 'a class is written in units',
+    also: ['has a lab in every later unit too'],
     change: (m) => m.lessons.push({ ...structuredClone(lesson(m, 4)), id: 'sample101-5', title: 'Once More, With Feeling' }),
   },
-  { about: 'a class of three lessons', wants: 'a class has 4 lessons (this file has 3)', change: (m) => m.lessons.pop() },
+  { about: 'a class of three lessons', wants: 'a class is written in units', change: (m) => m.lessons.pop() },
+  // the later units: the four lessons copied as more units (each with a lab, as a lab room's must), the test grown with them
+  { about: 'a class of two units (eight lessons)', change: (m) => grow(m, 2) },
+  { about: 'a class of all four units, and a final test of twenty', change: (m) => grow(m, 4, true) },
+  { about: 'all four units but a final test of ten', wants: 'the final test has 20 questions', change: (m) => grow(m, 4) },
+  { about: 'a later unit with no lab in a lab room', wants: 'lessons 5–8 have none', change: (m) => (grow(m, 2), m.lessons.slice(4).forEach((l) => (l.steps = l.steps.filter((s) => !('lab' in s))))) },
   { about: 'two lessons under one title', wants: 'lessons 1 and 2 share a title', change: (m) => (lesson(m, 2).title = lesson(m, 1).title) },
 
   // ---- a class in a room that speaks no language ----

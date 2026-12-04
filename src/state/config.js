@@ -216,11 +216,11 @@ export const CONFIG = {
   },
 
   // A class's final test at Highstrand, taken seated at a desk: `questions` of
-  // them drawn from the class's EXAM (ten written for each class — their shape
+  // them drawn from the class’s EXAM (twenty written for each class — their shape
   // is at the top of src/school/lessons/index.js), `pass` of those right to
   // pass, and any number of tries.
   school: {
-    test: { questions: 8, pass: 6 },
+    test: { questions: 12, pass: 9 },
   },
 
   // The roads of the kingdom (src/ui/journey.js): the places he can go now —

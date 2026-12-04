@@ -6,13 +6,14 @@
 // A CLASS'S FILE — ./<class id>.js, the class's code in lower case with the
 // space taken out ('MATH 201' → math201.js). It exports two things:
 //
-//   export const LESSONS = [ lesson, lesson, lesson, lesson ];   its lessons, in order: four of them
-//   export const EXAM = [ question, … ];                         its final test: ten questions (THE FINAL TEST, below)
+//   export const LESSONS = [ lesson × 16 ];   its lessons, in order: sixteen, in four units of four (THE FOUR UNITS, below)
+//   export const EXAM = [ question × 20 ];    its final test's questions: twenty (THE FINAL TEST, below)
 //
 // (The first 26 classes — CS, SE and ENG — were written before this. Each of
-// their files exports its lessons under its own name, CS101, ENG203 …: five or
-// six of them, at the longer measure they were written to, and no EXAM — their
-// final test is drawn from their lessons' own quick questions.)
+// their files exports its lessons under its own name, CS101, ENG203 …: first
+// the five or six they were written with, at the longer measure of their day
+// (their first unit), then three units of four at the new measure — and no
+// EXAM: their final test is drawn from their lessons' own quick questions.)
 //
 // NO FILE IN THIS FOLDER IS IMPORTED BY NAME — not here, not anywhere in src/.
 // There are hundreds of classes, and all their words at once would be most of
@@ -230,23 +231,77 @@
 //   A language lesson's `words` are its vocabulary, each with how it is said:
 //     { term: 'gracias', means: 'thank you', say: 'GRAH-syahs' }
 //
+// THE FOUR UNITS (2026-12-04, the owner: "Quadruple the coursework needed to
+// get a major. And also make sure the coursework helps them with real life
+// work and tasks."). A class is sixteen lessons in four units of four, each
+// unit with a job of its own — the first teaches, the other three make what
+// was taught into something he can DO, at work and in his own life:
+//
+//   Unit 1 · Foundations  (lessons 1–4)   the class's outline (the catalogue's `outline`): the
+//                                         ideas, the words, the first worked cases.
+//   Unit 2 · Practice     (lessons 5–8)   the same skills on harder, realistic material until they
+//                                         are sure: a worked example, then he does one, then one more
+//                                         on his own; the mistakes people really make and how to
+//                                         catch them; checking his own work. More doing, less talk —
+//                                         two activities a lesson where they fit.
+//   Unit 3 · On the Job   (lessons 9–12)  how the work is done today by people paid to do it: each
+//                                         lesson a realistic case (a client, a patient, a customer,
+//                                         a site, a codebase, a manager's request); the real tools
+//                                         and documents of the trade by their common names (a
+//                                         spreadsheet, a form, a standard, a checklist, a program);
+//                                         the standards, safety and ethics of the work; and the
+//                                         result told to someone (an email, a report, a handoff, a pitch).
+//   Unit 4 · Your Project (lessons 13–16) ONE real project carried through four lessons, done in his
+//                                         own life and his to keep: 13 plan it, 14 do it, 15 check
+//                                         and improve it, 16 finish and show it — and how to name it
+//                                         on a résumé, in a portfolio or in an interview, and what to
+//                                         learn next. Each lesson's homework is that step of the
+//                                         project, done for real.
+//
+// A later unit builds on the first and never re-teaches it: it names what was
+// taught and uses it. Every lesson of every unit keeps A NEW LESSON, BY THE
+// NUMBERS (below); a lesson's id runs on (math201-5 … math201-16; one of the
+// first 26: cs101-7 … cs101-18). A class taught in a lab room has a lab in
+// every later unit too. The final test grows with the class: ten questions on
+// unit 1, ten more on units 2–4.
+//
+// HOMEWORK IN UNITS 2–4 is a real task in the real world: 15–45 minutes; free
+// or nearly (a phone, a computer, paper, a library card, his own home and
+// life); it leaves something he can show (a page, a file, a log, a recording,
+// a message sent) so it can honestly be ticked off; and it is SAFE AND LEGAL.
+// No homework practises a licensed profession on another person (no
+// diagnosing or treating anyone, no legal or investment advice given), puts
+// real money at risk (a paper portfolio, never a real trade), does dangerous
+// work at home (no hazardous chemicals, no electrical, gas or roof work, no
+// power tools or heavy lifts without training and a spotter, nothing past his
+// fitness), or tests what is not his (security work only on his own machines
+// and the practice sites made for it). Where a real professional is needed,
+// the lesson says so.
+//
+// While the later units are being written a class may stand at one, two or
+// three units (4, 8 or 12 lessons): lessons-check notes it, and with --full
+// calls it a problem.
+//
 // THE FINAL TEST — every class ends in one, taken seated at a desk: until it
 // is over he may not get up, look in his notebook or ask. CONFIG.school.test
-// says how it runs: `questions` (8) of them drawn from the class's EXAM, `pass`
-// (6) of those right to pass, and any number of tries.
+// says how it runs: `questions` (12) of them drawn from the class's EXAM, `pass`
+// (9) of those right to pass, and any number of tries. (A smaller pool draws
+// them all and keeps the share: 8 of 10.)
 //
-//   EXAM = [ question × 10 ]        on the whole class, not on one lesson
+//   EXAM = [ question × 20 ]        on the whole class, not on one lesson: the first ten on
+//                                   unit 1, the next ten on units 2–4 (a class still at one to
+//                                   three units has the first ten only)
 //   question = { ask: '…', replies: ['…', '…', '…', '…'], right: 2, why: '…' }
 //     ask ≤ 220 letters · four replies, each ≤ 110 · `right` 0–3 · `why` ≤ 220, said after his answer
 //   The right answers are spread over the four places (at least three of the
-//   four are used); no question is asked twice; and no reply is "all of the
+//   four are used; all four in a test of twenty); no question is asked twice; and no reply is "all of the
 //   above" — or none, or both — for the replies are shuffled when the test is set.
 //
 // A NEW LESSON, BY THE NUMBERS — compact, about a ten-minute sitting. This is
 // what lessons-check holds every file that exports LESSONS to (the first 26
 // classes keep the measure they were written to):
 //
-//   a class      four lessons, and its EXAM
+//   a class      sixteen lessons in four units (THE FOUR UNITS), and its EXAM
 //   title        ≤ 60 letters; no two lessons of a class share one
 //   minutes      8–14
 //   goals        three
@@ -263,7 +318,7 @@
 //                kind 'write'). Code on the slate (kind 'js' or 'web') is for the computing
 //                classes alone — the ones taught on Coppercrown, the Tech Campus.
 //   A class taught in a lab room (ROOMS[room].lab) has a lab in at least two of
-//   its four lessons. Math, science, engineering, accounting and finance: a
+//   its first four lessons, and in at least one lesson of every later unit. Math, science, engineering, accounting and finance: a
 //   problem in most lessons. A language class: every lesson has at least four
 //   `phrase`, three `speak`, two `translate` and one `listen` — those are its
 //   activity.
@@ -294,4 +349,5 @@ export {
   loadLessons, loadAll, loadLesson,
   lessonsOf, lessonById, examOf,
   lessonCount, lessonIds, classOfLesson,
+  UNITS, unitOf, unitsOf, firstUnitLength,
 } from '../lessonLoader.js';

@@ -93,22 +93,24 @@ const ok = (cond, what) => {
 
 // ---------- the final test's draw ----------
 {
-  const T = CONFIG.school?.test ?? { questions: 8, pass: 6 };
-  ok(T.questions === 8 && T.pass === 6, `the config's test is 8 questions, 6 to pass (${T.questions}, ${T.pass})`);
+  const T = CONFIG.school?.test ?? { questions: 12, pass: 9 };
+  ok(T.questions === 12 && T.pass === 9, `the config's test is 12 questions, 9 to pass (${T.questions}, ${T.pass})`);
+  ok(passMarkFor(12) === 9, 'pass 9 of 12');
+  ok(passMarkFor(10) === 8, 'pass 8 of 10 (a class still at its first unit: a pool of ten)');
   ok(passMarkFor(8) === 6, 'pass 6 of 8');
   ok(passMarkFor(7) === 6, 'pass 6 of 7 (a pool of 7: the share kept, rounded up)');
   ok(passMarkFor(4) === 3, 'pass 3 of 4');
   ok(passMarkFor(0) === 0, 'nothing of nothing');
-  const pool = Array.from({ length: 10 }, (_, i) => ({ ask: `Q${i}`, replies: [`a${i}`, `b${i}`, `c${i}`, `d${i}`], right: i % 4, why: `because ${i}` }));
+  const pool = Array.from({ length: 20 }, (_, i) => ({ ask: `Q${i}`, replies: [`a${i}`, `b${i}`, `c${i}`, `d${i}`], right: i % 4, why: `because ${i}` }));
   let seed = 7;
   const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const seen = new Set();
   let order = 0;
   for (let k = 0; k < 200; k++) {
     const t = drawTest(pool, { rng });
-    ok(t.of === 8 && t.items.length === 8 && t.pass === 6, 'eight drawn of ten, six to pass');
+    ok(t.of === 12 && t.items.length === 12 && t.pass === 9, 'twelve drawn of twenty, nine to pass');
     const from = t.items.map((q) => q.from);
-    ok(new Set(from).size === 8, 'no question twice');
+    ok(new Set(from).size === 12, 'no question twice');
     for (const q of t.items) {
       const src = pool[q.from];
       ok(q.ask === src.ask, 'the question is the pool’s');
@@ -119,7 +121,7 @@ const ok = (cond, what) => {
       seen.add(q.from);
     }
   }
-  ok(seen.size === 10, 'every question of the pool drawn at one time or another');
+  ok(seen.size === 20, 'every question of the pool drawn at one time or another');
   ok(order > 400, 'the replies shuffled (not always in the written order)');
   const small = drawTest(pool.slice(0, 7), { rng });
   ok(small.of === 7 && small.pass === 6, 'a pool of seven: seven drawn, six to pass');

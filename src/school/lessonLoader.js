@@ -20,6 +20,9 @@
 //   lessonIds(classId)      → ['math201-1', …]      from the manifest: a lesson's id is always its
 //                                                   class's id, a hyphen, and its number from 1
 //   classOfLesson(lessonId) → 'math201'
+//   unitOf(classId, n)      → 0–3: which of its four units lesson n (from 1) is in (lessons/index.js,
+//                                                   THE FOUR UNITS); UNITS[i] is its name
+//   unitsOf(classId)        → [[1, 2, 3, 4], [5 … 8], …]  its lessons' numbers, unit by unit, from the manifest
 //
 // So counts and ids never wait ("3/5", "finished ✓", a class's `needs`), and
 // only the words do (teaching, a book, the study deck, the glossary): whoever
@@ -61,6 +64,23 @@ export function classOfLesson(lessonId) {
   const id = String(lessonId ?? '');
   const cut = id.lastIndexOf('-');
   return cut < 0 ? id : id.slice(0, cut);
+}
+
+// ---- its units (lessons/index.js, THE FOUR UNITS) ----
+
+export const UNITS = ['Foundations', 'Practice', 'On the Job', 'Your Project'];
+// the first 26 classes were written with five lessons (CS 101 with six) before
+// there were units: those are their first unit, and the units after run on in fours
+const FIRST_26 = /^(cs(10[1-4]|20[1-3]|30[1-3])|se(20[1-3]|30[1-3])|eng(10[1-4]|20[1-3]|30[1-3]))$/;
+export const firstUnitLength = (classId) => (classId === 'cs101' ? 6 : FIRST_26.test(classId ?? '') ? 5 : 4);
+export const unitOf = (classId, n) => {
+  const first = firstUnitLength(classId);
+  return n <= first ? 0 : Math.min(UNITS.length - 1, 1 + Math.floor((n - first - 1) / 4));
+};
+export function unitsOf(classId) {
+  const out = [];
+  for (let n = 1; n <= lessonCount(classId); n++) (out[unitOf(classId, n)] ??= []).push(n);
+  return out.filter(Boolean);
 }
 
 // ---- the words: fetched ----

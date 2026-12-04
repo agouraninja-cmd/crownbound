@@ -373,11 +373,11 @@ try {
     if (s.text === 'Which class today?') return s.replies.findIndex((x) => /^Nothing today/.test(x)); // (back at the class menu: up he gets)
     return usual(s);
   });
-  check(questions === 8, `eight questions asked, each once (${questions})`);
+  check(questions === 10, `ten questions asked — the whole pool of a class at its first unit — each once (${questions})`);
   // (aside is not in talkShown: count from what was said instead)
   const tests = await g(() => window.__game.getState().school?.tests?.sample101);
   check(tests?.passed && tests.best === 8 && tests.of === 8 && tests.tries === 1, `the test recorded: ${JSON.stringify(tests)}`);
-  check(said.some((t) => /^8 of 8 — passed\./.test(t)), 'told: "8 of 8 — passed."');
+  check(said.some((t) => /^10 of 10 — passed\./.test(t)), 'told: "10 of 10 — passed."');
   const prog = await g(async () => {
     const { classProgress, finishedClass } = await import('/src/school/progress.js');
     const b = window.__game.getState().school;

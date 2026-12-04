@@ -4,6 +4,7 @@
 //   node scripts/lessons-check.mjs               every class file in the folder
 //   node scripts/lessons-check.mjs cs101 math201 only these classes (a writer checking his own: quick)
 //   node scripts/lessons-check.mjs --quiet       (-q) only the classes with something to say, and the total
+//   node scripts/lessons-check.mjs --full        a class with fewer than its four units is a problem, not a note
 //   node scripts/lessons-check.mjs --fixtures    proves the checker itself, on scripts/fixtures/lessons/
 // Prints a line a class and a grand total, lists every problem, and exits 1 on
 // any. Web exercises' tests need a page to run in: here only their shape is
@@ -68,11 +69,17 @@ export const FIRST_CLASSES = new Set([
   'se201', 'se202', 'se203', 'se301', 'se302', 'se303',
   'eng101', 'eng102', 'eng103', 'eng104', 'eng201', 'eng202', 'eng203', 'eng301', 'eng302', 'eng303',
 ]);
+// How many lessons each of them was written with (its first unit, at the old
+// measure): CS 101 six, the rest five. The lessons after those — its three
+// later units, four lessons each — are held to the new measure.
+// (the game's loader says the same: firstUnitLength — kept in one place)
+import { firstUnitLength as firstLength } from '../src/school/lessonLoader.js';
 
 // The new measure, every number of it (src/school/lessons/index.js says the
 // same in words: change one, change the other). A pair is "from … to".
 const NEW = {
-  lessons: 4,
+  lessons: 4, // a UNIT: a class is written a unit of four lessons at a time …
+  full: 16, // … four units in all (THE FOUR UNITS in lessons/index.js); fewer is a note, or with --full a problem
   title: 60,
   minutes: [8, 14],
   goals: 3,
@@ -92,8 +99,8 @@ const NEW = {
   phrase: { text: 80, say: 100, means: 100 },
   translate: { accept: 120, hint: 100 },
   language: { phrase: 4, speak: 3, translate: 2, listen: 1 }, // at least so many in every language lesson
-  labLessons: 2, // of a lab room's four lessons, so many have a lab
-  exam: { questions: 10, ask: 220, replies: 4, reply: 110, why: 220, places: 3 },
+  labLessons: 2, // of a lab room's first four lessons, so many have a lab — and every later unit at least one
+  exam: { questions: 10, full: 20, ask: 220, replies: 4, reply: 110, why: 220, places: 3, fullPlaces: 4 }, // ten while the class has one unit to three, twenty once it has all four
 };
 const NEW_STEP_KEYS = [...STEP_KEYS, 'lab', 'solve', 'phrase', 'speak', 'translate', 'listen'];
 const LANGUAGE_STEPS = ['phrase', 'speak', 'translate', 'listen'];
@@ -516,12 +523,14 @@ function checkNewLesson(l, classId, n, room, bad) {
   return kinds;
 }
 
-// The final test: ten questions on the whole class.
-export function checkExam(exam, classId, bad) {
+// The final test: ten questions on the whole class — twenty once it has all
+// four units (the first ten on the first unit, ten more on the three after it).
+export function checkExam(exam, classId, bad, want = NEW.exam.questions) {
   const where = `${classId} EXAM`;
   const E = NEW.exam;
-  if (!Array.isArray(exam)) return bad.push(`${where}: must be a list of ${E.questions} questions`);
-  if (exam.length !== E.questions) bad.push(`${where}: the final test has ${E.questions} questions (this one has ${exam.length})`);
+  if (!Array.isArray(exam)) return bad.push(`${where}: must be a list of ${want} questions`);
+  if (exam.length !== want) bad.push(`${where}: the final test has ${want} questions${want === E.full ? ' once a class has all four units (ten on the first, ten more on the three after it)' : ''} (this one has ${exam.length})`);
+  const needPlaces = exam.length >= E.full ? E.fullPlaces : E.places;
   const asked = new Map();
   const places = new Set();
   exam.forEach((q, i) => {
@@ -537,8 +546,8 @@ export function checkExam(exam, classId, bad) {
     }
     if (Number.isInteger(q.right) && q.right >= 0 && q.right < E.replies) places.add(q.right);
   });
-  if (exam.length >= E.places && places.size < E.places) {
-    bad.push(`${where}: the right answers stand in only ${some(places.size, 'place')} of the four (${[...places].sort().map((p) => p + 1).join(', ') || 'none'}) — spread them over at least ${E.places}`);
+  if (exam.length >= E.places && places.size < needPlaces) {
+    bad.push(`${where}: the right answers stand in only ${some(places.size, 'place')} of the four (${[...places].sort().map((p) => p + 1).join(', ') || 'none'}) — spread them over at least ${needPlaces}`);
   }
 }
 
@@ -549,10 +558,12 @@ export function checkExam(exam, classId, bad) {
 export function checkClass(file, room = null) {
   const { id, lessons, exam, old = false } = file;
   const bad = [];
-  const counts = { lessons: lessons.length, exercises: 0, writing: 0, labs: 0, problems: 0, spoken: 0, exam: Array.isArray(exam) ? exam.length : null };
+  const counts = { lessons: lessons.length, exercises: 0, writing: 0, labs: 0, problems: 0, spoken: 0, exam: Array.isArray(exam) ? exam.length : null, short: false };
   const withLab = [];
+  // the first unit: four lessons (one of the first 26 classes: as many as it was written with)
+  const first = old ? firstLength(id) : NEW.lessons;
   lessons.forEach((l, i) => {
-    const kinds = old ? checkLesson(l, id, i + 1, bad) : checkNewLesson(l, id, i + 1, room, bad);
+    const kinds = old && i < first ? checkLesson(l, id, i + 1, bad) : checkNewLesson(l, id, i + 1, room, bad);
     counts.exercises += kinds.code ?? 0;
     counts.writing += kinds.write ?? 0;
     counts.labs += kinds.lab ?? 0;
@@ -560,12 +571,13 @@ export function checkClass(file, room = null) {
     counts.spoken += LANGUAGE_STEPS.reduce((sum, k) => sum + (kinds[k] ?? 0), 0);
     if (kinds.lab) withLab.push(i + 1);
   });
-  if (old) {
-    // (one of the first 26 may be given an EXAM of its own: then it is held to a final test's rules)
-    if (exam !== undefined && exam !== null) checkExam(exam, id, bad);
-    return { bad, counts };
-  }
-  if (lessons.length !== NEW.lessons) bad.push(`${id}: a class has ${NEW.lessons} lessons (this file has ${lessons.length})`);
+  // the units: the first, then up to three more of four lessons each
+  const later = lessons.length - first;
+  const units = 1 + Math.max(0, later) / NEW.lessons;
+  const fullCount = first + NEW.full - NEW.lessons;
+  if (later < 0 || later % NEW.lessons || units > NEW.full / NEW.lessons) {
+    bad.push(`${id}: a class is written in units — its first ${first} lessons, then up to three more units of ${NEW.lessons} (${first}, ${first + 4}, ${first + 8} or ${fullCount} lessons; this file has ${lessons.length})`);
+  } else counts.short = lessons.length < fullCount;
   const titles = new Map();
   lessons.forEach((l, i) => {
     if (!isText(l?.title)) return;
@@ -573,9 +585,21 @@ export function checkClass(file, room = null) {
     if (titles.has(key)) bad.push(`${id}: lessons ${titles.get(key)} and ${i + 1} share a title ("${clip(l.title)}")`);
     else titles.set(key, i + 1);
   });
-  if (room?.lab && withLab.length < NEW.labLessons) bad.push(`${id}: a class taught in a lab room has a lab in at least ${NEW.labLessons} of its ${NEW.lessons} lessons (${withLab.length ? `only lesson ${withLab.join(', ')} has one` : 'none has one'})`);
-  if (exam === undefined || exam === null) bad.push(`${id}: a class file exports EXAM, its final test (${NEW.exam.questions} questions)`);
-  else checkExam(exam, id, bad);
+  if (room?.lab) {
+    const inFirst = withLab.filter((n) => n <= first);
+    if (inFirst.length < NEW.labLessons) bad.push(`${id}: a class taught in a lab room has a lab in at least ${NEW.labLessons} of its first ${first} lessons (${inFirst.length ? `only lesson ${inFirst.join(', ')} has one` : 'none has one'})`);
+    for (let u = first; u < lessons.length; u += NEW.lessons) {
+      if (!withLab.some((n) => n > u && n <= u + NEW.lessons)) bad.push(`${id}: a class taught in a lab room has a lab in every later unit too — lessons ${u + 1}–${u + NEW.lessons} have none`);
+    }
+  }
+  const wantExam = lessons.length >= fullCount ? NEW.exam.full : NEW.exam.questions;
+  if (old) {
+    // (one of the first 26 may be given an EXAM of its own: then it is held to a final test's rules)
+    if (exam !== undefined && exam !== null) checkExam(exam, id, bad, wantExam);
+    return { bad, counts };
+  }
+  if (exam === undefined || exam === null) bad.push(`${id}: a class file exports EXAM, its final test (${wantExam} questions)`);
+  else checkExam(exam, id, bad, wantExam);
   return { bad, counts };
 }
 
@@ -583,7 +607,8 @@ export function checkClass(file, room = null) {
 
 // A class file read and judged: → { id, bad, notes, counts, lessons: n | null }
 // roomOf(id) → the room as the catalogue has it, or null; `inCatalogue` false: there is no catalogue to ask.
-async function judgeFile(id, dir, roomOf, inCatalogue = true) {
+// full: a class short of its four units is a problem (true), a note (false) or nothing said (null: the fixtures, one unit each)
+async function judgeFile(id, dir, roomOf, inCatalogue = true, full = false) {
   const out = { id, bad: [], notes: [], counts: null, lessons: null };
   if (!CLASS_ID.test(id)) {
     out.bad.push(`${id}: not a class's file name (a class id is letters then a number: math201.js)`);
@@ -617,6 +642,10 @@ async function judgeFile(id, dir, roomOf, inCatalogue = true) {
     const judged = checkClass({ id, lessons, exam: r.mod.EXAM, old }, room);
     out.bad.push(...judged.bad);
     out.counts = judged.counts;
+    if (judged.counts.short && full !== null) {
+      const units = 1 + (lessons.length - (old ? firstLength(id) : NEW.lessons)) / NEW.lessons;
+      (full ? out.bad : out.notes).push(`${id}: ${units} of its four units written (${lessons.length} lessons) — THE FOUR UNITS in src/school/lessons/index.js`);
+    }
   } catch (e) {
     // (a file so far from the shape that the checks themselves fell over)
     out.bad.push(`${id}: could not be judged — ${String(e?.message ?? e).split('\n')[0]}`);
@@ -658,9 +687,9 @@ async function readCatalogue() {
 
 async function main(args) {
   const flags = args.filter((a) => a.startsWith('-'));
-  const unknown = flags.filter((f) => !['--quiet', '-q', '--fixtures'].includes(f));
+  const unknown = flags.filter((f) => !['--quiet', '-q', '--fixtures', '--full'].includes(f));
   if (unknown.length) {
-    console.log(`lessons-check does not know ${unknown.join(', ')}. It takes class ids (cs101 math201), --quiet and --fixtures.`);
+    console.log(`lessons-check does not know ${unknown.join(', ')}. It takes class ids (cs101 math201), --quiet, --full and --fixtures.`);
     process.exitCode = 1;
     return;
   }
@@ -676,7 +705,8 @@ async function main(args) {
   const cat = await readCatalogue();
   if (cat.failed) (everything ? bad : notes).push(`the catalogue will not load (${cat.failed}) — every class was judged by the rules that need no room`);
 
-  const judged = await Promise.all(ids.map((id) => judgeFile(id, undefined, cat.roomOf, !cat.failed)));
+  const full = flags.includes('--full');
+  const judged = await Promise.all(ids.map((id) => judgeFile(id, undefined, cat.roomOf, !cat.failed, full)));
   const total = { classes: 0, lessons: 0, exercises: 0, writing: 0, labs: 0, problems: 0, spoken: 0, exams: 0 };
   const onShelf = {};
   let failing = 0;
@@ -771,7 +801,7 @@ async function proveOnFixtures() {
 
   // the files, read from the folder as the real ones are
   for (const f of FILES) {
-    const j = await judgeFile(f.id, FIXTURES_DIR, () => stationsOf(f.room), f.room !== undefined);
+    const j = await judgeFile(f.id, FIXTURES_DIR, () => stationsOf(f.room), f.room !== undefined, null);
     if (f.wants) refused(`${f.id}.js, ${f.about}`, j.bad, f.wants, f.also);
     else {
       // (a sound file is passed with nothing said of it — but for the note a fixture is there to raise)
