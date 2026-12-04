@@ -33,7 +33,7 @@ export const LESSONS = [
         },
       },
       { say: 'Your voice starts with air. Air from the lungs passes the vocal folds in your throat, which vibrate. Your mouth then shapes that sound into words.' },
-      { say: 'Think of a guitar. The strings are the vocal folds, the breath is the player\'s hand, and the guitar\'s body is your mouth, chest and head.' },
+      { say: 'Think of a guitar. The strings are the vocal folds, the breath is the player\'s hand, and the guitar\'s body is your throat, mouth and nose.' },
       { say: 'So the voice is a system: breath, vibration, shaping. If any part is tight, the whole sound suffers. We start from the bottom, with the body.' },
       {
         say: 'Posture first. Stand with ears over shoulders, shoulders over hips, and hips over ankles. Soft knees, never locked.',
@@ -70,7 +70,7 @@ export const LESSONS = [
             'Breathe only through her nose, however fast',
           ],
           right: 1,
-          why: 'Raised shoulders mean a shallow, upper-chest breath that makes the voice tight. A low breath uses the diaphragm and gives steady air. Holding the breath adds tension.',
+          why: 'Raised shoulders mean a shallow, upper-chest breath that makes the voice tight. A low breath lets the diaphragm move fully and gives steady air. Holding the breath adds tension.',
         },
       },
       {
@@ -203,7 +203,7 @@ export const LESSONS = [
           lines: [
             'Projection: reaching the back row, not shouting',
             'Articulation: crisp consonants, clear vowels',
-            'Range: pitch, pace, volume, pause',
+            'Range and variety: pitch, pace, volume, pause',
             'Always: breath and relaxed throat',
           ],
         },
@@ -234,7 +234,7 @@ export const LESSONS = [
           why: 'Pushing from the throat strains the vocal folds. Projection comes from low breath, a clear target, and meaning. Alignment and water help rather than hurt.',
         },
       },
-      { say: 'Next, articulation. Clear speech comes from the front of the mouth: lips, tongue and teeth. Consonants carry meaning to the back row.' },
+      { say: 'Next, articulation. Clear speech is shaped by the lips, the tongue and the teeth. Consonants carry meaning to the back row.' },
       { say: 'Think of your mouth as a shaping tool. Open it enough for vowels to ring, and let the tongue tip and lips do quick, exact work on consonants.' },
       { say: 'Vowels carry the sound; consonants carry the sense. "Cat", "bat", "pat" differ only by their first consonant. If you blur it, the word is lost.' },
       {
@@ -251,9 +251,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Speak to the gallery',
+          title: 'Speak to the back row',
           at: 2,
-          intro: 'Come up to the lighting gallery and look down at the stage. Bea will go to the back row of the house, and then we will swap places.',
+          intro: 'Come stand below the lighting gallery. Bea is climbing down from her lamps to sit in the back row, and you will speak to her from here.',
           steps: [
             {
               do: 'Say a line mumbled, from the stage',
@@ -272,19 +272,19 @@ export const LESSONS = [
               ask: 'Which try would you use for a long run of eight shows a week?',
               replies: [
                 'The mumble, to save energy',
-                'The shout, because it is loud',
+                'The pushed line, because it is loud',
                 'The crisp, targeted line on low breath',
               ],
               right: 2,
-              why: 'The crisp, targeted line carries to the back with the least strain. Shouting wears the voice out, and mumbling loses the audience.',
+              why: 'The crisp, targeted line carries to the back with the least strain. Pushing wears the voice out, and mumbling loses the audience.',
             },
           ],
           record: 'In your own words: what was the difference between loud and clear?',
-          after: 'Clear beats loud every time. A clear whisper reaches farther than a muddy shout.',
+          after: 'Clear beats loud every time. A clear line reaches farther than a muddy shout.',
         },
       },
-      { say: 'Resonance is the richness a voice gets from the spaces of the chest, mouth and head. A relaxed, open body adds resonance with no extra effort.' },
-      { say: 'Now range. A voice that stays on one pitch, one speed and one volume is a monotone, and a listener falls asleep. Variety keeps people with you.' },
+      { say: 'Resonance is the richness a voice gains as it rings in the open throat, mouth and nose. A relaxed, open body adds it with no extra effort.' },
+      { say: 'Now range: the span of pitches your voice can reach, low to high. One pitch, speed and volume makes a monotone. Variety keeps people listening.' },
       {
         say: 'You can vary four things. Pitch: how high or low. Pace: how fast. Volume: how loud or soft. Pause: a silence. Change one at a time, and on purpose.',
         board: {
@@ -334,9 +334,9 @@ export const LESSONS = [
           ],
           hints: [
             'Put a slash where a pause would help the listener, such as after "months" and before "open".',
-            'Try: "We worked for MONTHS / and now / the day has finally come / to OPEN the show."',
+            'Try: "We have worked for MONTHS / and now / the day has finally come / to OPEN the show."',
           ],
-          solution: 'We worked for MONTHS / and now / the day has finally come / to OPEN the show.',
+          solution: 'We have worked for MONTHS / and now / the day has finally come / to OPEN the show.',
           review: 'Are the pauses placed where they help meaning, and is the emphasis on words that matter? The sentence should still read clearly as the same sentence.',
           after: 'Read it aloud. Notice how pauses and stress turn a flat line into a living one.',
         },
@@ -351,11 +351,11 @@ export const LESSONS = [
     words: [
       { term: 'projection', means: 'sending a clear voice to the back of a room with breath and intention' },
       { term: 'articulation', means: 'shaping consonants and vowels clearly with lips, tongue and teeth' },
-      { term: 'range', means: 'the variety of pitch, pace and volume a voice can use' },
+      { term: 'range', means: 'the span of pitches a voice can reach, from its lowest note to its highest' },
       { term: 'pitch', means: 'how high or low a voice sounds' },
       { term: 'pace', means: 'the speed at which you speak' },
       { term: 'monotone', means: 'a voice that stays on one pitch and speed' },
-      { term: 'resonance', means: 'the richness a voice gets from the open spaces of the chest, mouth and head' },
+      { term: 'resonance', means: 'the richness a voice gains as it rings in the open spaces of the throat, mouth and nose' },
     ],
     homework: {
       deed: 'Record yourself reading one page twice, flat and then varied',
@@ -414,7 +414,7 @@ export const LESSONS = [
         },
       },
       { say: 'Second tool: the leading center. Pick a body part and let it lead you into the room: head, chest, hips or knees. Each suggests a different person.' },
-      { say: 'Lead with the chest and you look proud or brave. Lead with the head, curious or snooty. Lead with the hips, easygoing or sly.' },
+      { say: 'Lead with the chest and you look proud or brave. Lead with the head, thoughtful; with the chin, snooty. Lead with the hips, easygoing or sly.' },
       {
         lab: {
           title: 'Walk three people across the stage',
@@ -489,7 +489,7 @@ export const LESSONS = [
       },
       { say: 'Gesture works best when it comes from the want. A character who wants to push someone away may already be pushing. Let the objective move the body.' },
       { say: 'Do not play a cartoon. Pick one or two clear choices and commit. Audiences read small details, and a single honest choice beats five exaggerated ones.' },
-      { say: 'In real life, your own body is the best source. Borrow how a grandparent stands, how a coach walks. Real observation makes believable characters.' },
+      { say: 'Your best source is real people. Borrow how a grandparent stands or how a coach walks. Real observation makes believable characters.' },
       { pause: PAUSE },
       {
         note: {
@@ -511,9 +511,9 @@ export const LESSONS = [
           ],
           hints: [
             'Choose one weight word and one body part that leads. Then add one purposeful gesture from the hands or arms.',
-            'Try: "Marta enters light and quick, her chin leading. Her hands clutch her bag. She reaches toward the door as if to leave."',
+            'Try: "Marta enters light and quick, her head leading, tipped down. Her hands clutch her bag. She reaches toward the door as if to leave."',
           ],
-          solution: 'Marta enters light and quick, her chin leading the way. Her shoulders are drawn in, and she clutches her bag with both hands. She reaches toward the door, as if she would like to leave.',
+          solution: 'Marta enters light and quick, her head leading the way, tipped down. Her shoulders are drawn in, and she clutches her bag with both hands. She reaches toward the door, as if she would like to leave.',
           review: 'Does it use weight, a leading part and a gesture that shows what the character wants, in short sentences? The body should tell a story.',
           after: 'Now go and walk that character across a room. See if you can feel who she is.',
         },
@@ -550,7 +550,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Today we cover fights that look real and are completely safe. A good stage fight is a dance with a story. Nobody gets hurt, ever.',
+        say: 'Today we cover fights that look real and are completely safe. A good stage fight is a dance with a story, and its first rule is that nobody gets hurt.',
         board: {
           title: 'THEA 201 · Lesson 4: Safe fights and body stories',
           lines: [
@@ -589,7 +589,7 @@ export const LESSONS = [
           why: 'Speed builds a little at a time, and both partners confirm they are comfortable at each step. Jumping to full speed, or improvising, is how people get hurt.',
         },
       },
-      { say: 'Another rule: the person being attacked controls the scene. The partner "taking" the blow decides when to move, so the attacker never reaches.' },
+      { say: 'Another rule: the partner receiving the action controls it. They set the timing and do the moving themselves, so no real force ever lands on them.' },
       {
         say: 'Add the reaction and the story. Fights are about what each person wants. Know why your character is fighting, and the movement will feel true.',
         board: {
@@ -615,14 +615,14 @@ export const LESSONS = [
             },
             {
               do: 'Walk the move at half speed, with space between',
-              see: 'Your hands pass a hand\'s width from his shoulders, never touching. Marcus takes a small step back on his own timing and lets his arms fly out. It looks like a real shove.',
+              see: 'Your hands rest on his shoulders with no force at all. Marcus steps back on his own timing and lets his arms fly out. He makes the shove; it looks real.',
             },
             {
               do: 'Add the reaction and your eye contact',
               see: 'Marcus gasps and stumbles a half-step. You keep your eyes on his the whole time, checking that he is ready. The audience would swear the push was real.',
             },
             {
-              do: 'Review who controls the scene',
+              do: 'Review who controls the move',
               ask: 'In the push, who decides when the move is released and how it lands?',
               replies: [
                 'The attacker alone',
@@ -630,11 +630,11 @@ export const LESSONS = [
                 'The audience',
               ],
               right: 1,
-              why: 'The person receiving the action controls it. They set the timing, so the attacker never actually makes contact, and the reaction sells the hit.',
+              why: 'The person receiving the action controls it. They set the timing and move themselves, so no real force is used, and their reaction sells the push.',
             },
           ],
           record: 'In your own words: which safety rule mattered most in that push, and why?',
-          after: 'Safe, slow, agreed. That is how professionals fight eight shows a week without injury.',
+          after: 'Safe, slow, agreed. That is how professionals stay safe through eight shows a week.',
         },
       },
       { say: 'Never practice a fight with a friend on your own, just for fun. Real stage combat is learned in a class with a trained fight director in the room.' },
@@ -671,7 +671,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: what are three safety rules of stage combat, and why do they matter?',
           look: ['warm', 'slow', 'distance', 'choreograph', 'stop', 'partner'],
-          model: 'Choreograph the fight and never improvise, so both partners know every move. Start slow and build speed gradually, so mistakes happen at a safe speed. Keep distance and agree a stop word, so the attacker never touches and anyone can pause the action.',
+          model: 'Choreograph the fight and never improvise, so both partners know every move. Start slow and build speed gradually, so mistakes happen at a safe speed. Keep distance and agree a stop word, so no blow lands and anyone can stop the action.',
         },
       },
       {
@@ -691,14 +691,14 @@ export const LESSONS = [
             'Cover safety in order: warm up, agree a stop word, walk it slowly, then add the reaction.',
             'Try: "We warm up first. We agree that Hold means freeze. We walk the push slowly, then my partner stumbles back."',
           ],
-          solution: 'We warm up our shoulders and wrists first. We agree that "Hold" means everyone freezes. We walk the push slowly, with space between us, and build speed in steps. My partner decides the timing and reacts with a stumble and a gasp.',
-          review: 'Does the plan cover warm-up, a stop word, slow-first practice, distance and the partner\'s reaction? It should be safe and realistic, with no improvised blows.',
+          solution: 'We warm up our shoulders and wrists first. We agree that "Hold" means everyone freezes. We walk the push slowly, my hands on his shoulders with no force, and build speed in steps. My partner decides the timing and reacts with a stumble and a gasp.',
+          review: 'Does the plan cover warm-up, a stop word, slow-first practice, no real force, and the partner\'s reaction? It should be safe and realistic, with no improvised blows.',
           after: 'That is the plan a real fight director would ask for. Never skip a step.',
         },
       },
     ],
     recap: [
-      'Stage combat is choreographed and rehearsed slowly. Nothing is improvised and nothing really hits.',
+      'Stage combat is choreographed and rehearsed slowly. Nothing is improvised, and no blow carries real force.',
       'Safety rules: warm up, go slow first, keep distance, agree a stop word, and let the receiver control the timing.',
       'The reaction, not the force, sells the hit, and a fight call checks it before every show.',
       'Physical storytelling shows a beginning, middle and end through the body alone.',
@@ -738,7 +738,7 @@ export const EXAM = [
       'The breath is held for a count of ten',
     ],
     right: 1,
-    why: 'A low breath uses the diaphragm. The belly and lower ribs widen, and the shoulders stay quiet. Raised shoulders signal a high, shallow breath.',
+    why: 'A low breath lets the diaphragm move fully. The belly and lower ribs widen, and the shoulders stay quiet. Raised shoulders signal a high, shallow breath.',
   },
   {
     ask: 'An actor\'s voice is hoarse after a week of rehearsals with a lot of pushing. Which is the best first response?',
@@ -771,7 +771,7 @@ export const EXAM = [
       'Yawning widely',
     ],
     right: 2,
-    why: 'Tongue twisters practice quick, exact shaping with the tongue and lips. Humming and yawning release tension but do not drill consonants.',
+    why: 'Tongue twisters practice quick, exact shaping with the tongue and lips. A held note trains breath, humming warms resonance, and a yawn releases tension.',
   },
   {
     ask: 'A speaker uses the same pitch, pace and volume for ten minutes. Which change gives the best variety?',
@@ -815,7 +815,7 @@ export const EXAM = [
       'No one; it is improvised',
     ],
     right: 2,
-    why: 'The partner receiving the blow controls timing and reaction within the choreography. That is why the attacker never makes contact.',
+    why: 'The partner receiving the blow controls timing and reaction within the choreography. So no real force ever lands on them.',
   },
   {
     ask: 'A partner says "Hold" during a fight rehearsal. What must everyone do?',

@@ -258,7 +258,7 @@ export const LESSONS = [
           title: 'When to use sein',
           lines: [
             '1. Going somewhere: gehen, fahren, kommen, fliegen, laufen',
-            '2. Changing state: aufstehen, einschlafen, werden',
+            '2. Changing state: aufstehen, einschlafen, aufwachen',
             '3. Three special verbs: sein, bleiben, werden',
             'Everything else: haben',
           ],
@@ -341,11 +341,11 @@ export const LESSONS = [
               why: 'Falling asleep is a change of state. The helper depends on the verb, never on the time of day.',
             },
           ],
-          record: 'Write the list in two columns: verbs that take sein and verbs that take haben. Five verbs each.',
+          record: 'Write two sentences about your own morning: one with a sein verb and one with a haben verb. Circle each helper.',
           after: 'Gut gemacht! Now you can tell a day that moves, not just one that sits still.',
         },
       },
-      { translate: { ask: 'Write in German: I went to the park. (on foot)', accept: ['ich bin in den park gegangen', 'ich bin zum park gegangen'], hint: 'bin … gegangen' } },
+      { translate: { ask: 'Write in German: I went to the park. (on foot)', accept: ['ich bin in den park gegangen', 'ich bin zum park gegangen', 'ich bin in den park gelaufen', 'ich bin zu fuß in den park gegangen', 'ich bin zu fuss in den park gegangen'], hint: 'bin … gegangen' } },
       { translate: { ask: 'Write in German: We stayed at home.', accept: ['wir sind zu hause geblieben', 'wir sind zuhause geblieben'], hint: 'sind … geblieben' } },
       {
         listen: {
@@ -426,7 +426,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'You could say Ich bin müde gewesen, and it is correct. But nobody does. We say Ich war müde. It is shorter, and it sounds like a person.',
+        say: 'You could say Ich bin müde gewesen, and it is correct. But hardly anyone does. We say Ich war müde. It is shorter, and it sounds like a person.',
       },
       {
         say: 'War is the simple past of sein. Learn it as a set. Notice that ich and er, sie, es are the same.',
@@ -464,7 +464,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The modal verbs do the same. Take the present stem, drop the umlaut, add -te. So können becomes konnte, not könnte.',
+        say: 'The modal verbs do the same. Take the stem of the infinitive, drop the umlaut, add -te. So können becomes konnte, not könnte.',
         board: {
           title: 'The modals in the simple past',
           lines: [
@@ -478,7 +478,7 @@ export const LESSONS = [
       },
       { say: 'These are the verbs you use most, and the words people use most keep their old, short forms. That is why they skip the Perfekt.' },
       { say: 'Word order is the one you know from GERM 103. The modal is second, and the main verb is an infinitive at the end.' },
-      { say: 'Mögen works the same way: ich mochte. Ich mochte ihn nicht: I did not like him. Do not mix it up with möchte, would like.' },
+      { say: 'Mögen loses its umlaut, and its g too: ich mochte. Ich mochte ihn nicht: I did not like him. Do not mix it up with möchte, would like.' },
       {
         say: 'So: Ich musste gestern arbeiten. And with a time word first: Gestern musste ich arbeiten. The modal stays second.',
         board: {
@@ -498,7 +498,7 @@ export const LESSONS = [
           ask: 'Which sentence is correct? (I had to work yesterday.)',
           replies: ['Ich müsste gestern arbeiten.', 'Ich musste gestern arbeiten.', 'Ich mussten gestern arbeiten.'],
           right: 1,
-          why: 'In the simple past the umlaut disappears: musste. With the umlaut, müsste means would have to or should, which you will meet in GERM 202.',
+          why: 'In the simple past the umlaut disappears: musste. With the umlaut, müsste means would have to or should, a form for later.',
         },
       },
       {
@@ -608,7 +608,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The rule of thumb: speaking, use the Perfekt. Writing a story, a report or news, use the Präteritum. And war, hatte and the modals, always.' },
+      { say: 'The rule of thumb: speaking, use the Perfekt. Writing a story, a report or news, use the Präteritum. And war, hatte and the modals, in both worlds.' },
       {
         say: 'Regular verbs first. Take the stem, add -te, then the personal ending. This is the same -t you saw in the participle.',
         board: {
@@ -670,7 +670,7 @@ export const LESSONS = [
         },
       },
       { say: 'In the south, even storytellers speaking aloud prefer the Perfekt. In the north the Präteritum is heard a little more. Everyone reads both.' },
-      { say: 'In a tale the speakers still talk in the present tense inside quotation marks. The narrator uses the Präteritum.' },
+      { say: 'Inside quotation marks the characters talk the way people talk, often in the present. Only the narrator uses the Präteritum.' },
       { speak: { text: 'Er fand ein kleines Haus.', say: 'air FAHNT ine KLINE-ess HOWS', means: 'He found a little house.' } },
       {
         lab: {
@@ -697,7 +697,7 @@ export const LESSONS = [
             { do: 'Read the ending', see: '“Am nächsten Morgen stand auf dem Tisch ein goldener Becher.” Stand is stehen. Am nächsten Morgen is first, so the verb is second: the word-order rule never sleeps.' },
           ],
           record: 'Write a tale of your own in four sentences, each with a Präteritum verb. Begin with Es war einmal…',
-          after: 'That is how every German tale reads. Now you can read the Grimms, line by line.',
+          after: 'That is how a German tale reads. Now you can follow a simple tale, verb by verb.',
         },
       },
       { translate: { ask: 'Write in German, the written past: She lived in a small house.', accept: ['sie lebte in einem kleinen haus', 'sie wohnte in einem kleinen haus'], hint: 'sie lebte …' } },
@@ -729,13 +729,13 @@ export const LESSONS = [
         },
       },
       { pause: 'Fragen? Any questions about the Präteritum or the tale? Ask me. Hold V to talk, or type it.' },
-      { say: 'Jacob and Wilhelm Grimm collected these tales. Read one in German this week: you now know the grammar to follow it.' },
+      { say: 'Jacob and Wilhelm Grimm collected tales like these. Read one in German this week. The old words are hard, but you know the verbs that carry the story.' },
     ],
     recap: [
       'Written German tells stories in the Präteritum; speakers use the Perfekt, except for war, hatte and the modals.',
       'Regular verbs: stem + te (lebte, machte). Strong verbs change the stem (ging, kam, sah, gab); ich and er take no ending.',
       'Separable verbs send the prefix to the end: Er stand früh auf.',
-      'A tale narrates in the Präteritum; the characters’ words stay in the present.',
+      'A tale narrates in the Präteritum; the characters’ words inside quotes sound like everyday speech.',
     ],
     words: [
       { term: 'das Märchen', means: 'the fairy tale', say: 'dahs MAIR-hhen' },
@@ -753,7 +753,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read the first page of a Grimm fairy tale in German',
-      how: 'Open one Grimm tale in German, such as Der Froschkönig. Read the first paragraph. Underline every Präteritum verb and write its infinitive next to it. Use a dictionary only for those verbs, not for every word. Then retell the first paragraph in English in two sentences.',
+      how: 'Open one Grimm tale in German, such as Der Froschkönig. The original is old, so many words will be new: that is fine. Read the first paragraph. Underline every Präteritum verb and write its infinitive next to it. Look up only those verbs. A children’s version of the tale is fine too. Then retell the paragraph in English in two sentences.',
       link: 'https://de.wikisource.org/wiki/Kinder-_und_Hausm%C3%A4rchen',
     },
   },
@@ -791,7 +791,7 @@ export const EXAM = [
     why: 'Schlafen is a state, so ich habe geschlafen. Bleiben, aufstehen and kommen are change or movement and take sein.',
   },
   {
-    ask: 'Which form is right? “Gestern ___ ich sehr müde.”',
+    ask: 'Which form is right? “Gestern ___ ich sehr müde.” (Yesterday I was very tired.)',
     replies: ['war', 'bin', 'habe', 'wurde'],
     right: 0,
     why: 'Speakers use war for the past of sein. Ich bin gewesen exists but sounds stiff, and wurde means became.',

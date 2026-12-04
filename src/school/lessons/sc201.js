@@ -59,7 +59,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Bracing matters. A big breath and a tight midsection make a stiff trunk, so the load goes through your legs and not through your spine.' },
+      { say: 'Bracing matters. A big breath and a tight midsection make a stiff trunk, so your spine stays steady while your legs drive the bar.' },
       {
         check: {
           ask: 'Which of these is the best way to tell whether a squat is deep enough?',
@@ -89,9 +89,9 @@ export const LESSONS = [
       { say: 'The hinge is different from the squat. In a squat the knees travel forward a lot. In a hinge the hips travel back and the shins stay nearly upright.' },
       {
         lab: {
-          title: 'Watching a squat from three sides',
+          title: 'Watching a squat from two sides',
           at: 1,
-          intro: 'Come over to the lifting platforms. Mele is squatting an empty bar. Watch from three sides, as a coach should.',
+          intro: 'Come over to the lifting platforms. Mele is squatting an empty bar. Watch from the side and the front, as a coach should.',
           steps: [
             {
               do: 'Watch from the side',
@@ -116,7 +116,7 @@ export const LESSONS = [
               why: 'Hip crease below the top of the knee is the standard depth. A quarter squat stays well above it, and nobody needs to touch the floor.',
             },
           ],
-          record: 'In your own words: what are the three things you check on a squat from the side, and from the front?',
+          record: 'In your own words: what do you check on a squat from the side, and what from the front?',
           after: 'Side for the bar path and depth, front for the knees. A coach moves around the lifter and does not stand in one place.',
         },
       },
@@ -211,7 +211,7 @@ export const LESSONS = [
         },
       },
       { say: 'Before every set, take thirty seconds: look at the bar, the floor, the plates, the collars and the people nearby. It is cheap and it works.' },
-      { say: 'Most gym injuries are not from lifting heavy. They happen when a lift goes wrong and nobody planned what would happen next.' },
+      { say: 'Heavy lifting is not what hurts most people. Trouble comes when a lift goes wrong and nobody planned what would happen next.' },
       {
         say: 'A power rack has two parts that matter: the hooks the bar rests on, and the safety arms below it that catch it if a lift fails.',
         board: {
@@ -238,18 +238,18 @@ export const LESSONS = [
         },
       },
       { say: 'Set the hooks so the lifter can take the bar off with only a small dip. If they must stand on their toes to unrack it, the hooks are too high.' },
-      { say: 'Set the safety arms just below the bottom of the squat. A stuck lifter sits down onto the arms, the bar rests on them, and he slides out.' },
+      { say: 'Set the safety arms just below the bottom of the squat. A stuck lifter sinks lower, the bar settles on the arms, and he steps out.' },
       {
         check: {
           ask: 'A lifter squats 3 inches below parallel and his safety arms are set a foot below that. What is the risk?',
           replies: [
             'None, lower is always safer',
-            'If he fails, the bar falls on his back before it reaches the arms',
+            'If he fails at the bottom, the arms are too low to catch the bar and he is stuck under it',
             'The bar will not fit in the rack',
             'He will not be able to unrack it',
           ],
           right: 1,
-          why: 'Safeties that are too low do not catch the bar until it has fallen through the rest of the squat, with the lifter under it. They go just below the lowest depth.',
+          why: 'Safeties set far below his lowest depth cannot help a lifter stuck at the bottom: the bar is still on him and nothing takes it. They go just below the lowest depth.',
         },
       },
       {
@@ -290,7 +290,7 @@ export const LESSONS = [
               replies: [
                 'Uneven plates; match both sides, then add collars',
                 'Nothing; the lifter can balance it',
-                'The bar is too light; add more to the left',
+                'Only the collars are missing; add them and go',
               ],
               right: 0,
               why: 'Uneven loading tips the bar as soon as it leaves the rack. Match both sides, plate for plate, and secure them with collars so they cannot slide.',
@@ -315,7 +315,7 @@ export const LESSONS = [
       },
       { say: 'A good spotter stays calm and quiet. They do not touch the bar during a normal rep. They are ready, and the lifter should hardly know they are there.' },
       { say: 'If the bar stalls, the spotter helps just enough to finish the rep, or to rack it, and the set is over. Do not turn a failed rep into a tug of war.' },
-      { say: 'A squat is different. One spotter cannot catch a heavy squat, so use safety arms. Deadlifts and overhead presses are not spotted. The lifter lets go.' },
+      { say: 'A heavy squat is different: one spotter cannot catch it. Use safety arms. Deadlifts and overhead presses are usually not spotted. The lifter lets go.' },
       {
         check: {
           ask: 'During a bench set the bar is moving slowly but still rising. When should the spotter touch it?',
@@ -496,7 +496,7 @@ export const LESSONS = [
           ask: 'A snatch goes overhead but the lifter loses balance backward. What should he do?',
           replies: [
             'Hold on and try to bring it forward',
-            'Drop the bar behind or in front, and step away',
+            'Let go of the bar and step out of its way',
             'Bend his arms to pull it back down',
             'Squat to protect the bar',
           ],
@@ -752,9 +752,9 @@ export const EXAM = [
   },
   {
     ask: 'Which squat reaches the standard depth?',
-    replies: ['The thighs stop above parallel', 'The hip crease reaches the height of the knee cap', 'The hip crease drops below the top of the knee', 'The hamstrings touch the calves'],
+    replies: ['The thighs stop above parallel', 'The hip crease reaches the height of the knee cap', 'The hip crease drops below the top of the knee', 'The knees bend about 45 degrees'],
     right: 2,
-    why: 'The standard depth is the crease of the hip below the top of the knee. Stopping above that is a partial squat, and touching hamstrings to calves is extra.',
+    why: 'The standard depth is the crease of the hip below the top of the knee. Stopping at the top of the knee or above is a partial squat, and a 45 degree bend is a quarter squat.',
   },
   {
     ask: 'A lifter wants 225 lb on the bench with a 45 lb bar. How many pounds of plates go on each side?',

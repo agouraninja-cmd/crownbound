@@ -76,6 +76,7 @@ export const LESSONS = [
           why: 'After dass the verb goes to the end of its clause: dass das Essen gut ist. The other two leave ist in the wrong place.',
         },
       },
+      { say: 'After denke and glaube you may drop dass. Then the verb stays in second place: Ich denke, er hat recht. With dass, the verb goes last.' },
       {
         say: 'Now the reason. Weil means because, and it does exactly what dass does: comma before it, conjugated verb at the end.',
         board: {
@@ -129,7 +130,7 @@ export const LESSONS = [
             'Das stimmt. · Ich auch. · Da hast du recht.',
             'Ich bin einverstanden.',
             'Das sehe ich anders.',
-            'Ich bin nicht sicher, ob das stimmt.',
+            'Ich bin nicht sicher.',
           ],
         },
       },
@@ -162,7 +163,7 @@ export const LESSONS = [
         },
       },
       { translate: { ask: 'Write in German with dass: I think the food is good.', accept: ['ich denke, dass das essen gut ist', 'ich finde, dass das essen gut ist', 'ich glaube, dass das essen gut ist'], hint: 'ich denke, dass … ist' } },
-      { translate: { ask: 'Write in German: I stay home because I am tired.', accept: ['ich bleibe zu hause, weil ich müde bin', 'ich bleibe zuhause, weil ich müde bin'], hint: 'weil ich … bin' } },
+      { translate: { ask: 'Write in German: I stay home because I am tired.', accept: ['ich bleibe zu hause, weil ich müde bin', 'ich bleibe zuhause, weil ich müde bin', 'ich bleibe zu hause, weil ich muede bin', 'ich bleibe daheim, weil ich müde bin'], hint: 'weil ich … bin' } },
       {
         listen: {
           text: 'Ich finde, dass der Film zu lang war.',
@@ -348,10 +349,10 @@ export const LESSONS = [
             { do: 'Hear Frau Seidel', see: 'Frau Seidel sighs: “Hoffentlich scheint die Sonne am Samstag!” Hoffentlich means hopefully, and the verb scheint follows it directly.' },
           ],
           record: 'Write the forecast for your own tomorrow in German, with one werden sentence and one present sentence with a time word.',
-          after: 'Now you can read any forecast and any plan. The future is mostly the present in disguise.',
+          after: 'Now you can read a simple forecast and a simple plan. The future is mostly the present in disguise.',
         },
       },
-      { translate: { ask: 'Write in German: Tomorrow I am traveling to Vienna.', accept: ['morgen reise ich nach wien', 'ich reise morgen nach wien', 'morgen fahre ich nach wien', 'ich fahre morgen nach wien'], hint: 'morgen … ich … nach Wien' } },
+      { translate: { ask: 'Write in German: Tomorrow I am traveling to Vienna.', accept: ['morgen reise ich nach wien', 'ich reise morgen nach wien', 'morgen fahre ich nach wien', 'ich fahre morgen nach wien', 'morgen werde ich nach wien reisen', 'ich werde morgen nach wien reisen', 'morgen werde ich nach wien fahren', 'ich werde morgen nach wien fahren'], hint: 'morgen … ich … nach Wien' } },
       { translate: { ask: 'Write in German: I am looking forward to the weekend.', accept: ['ich freue mich auf das wochenende'], hint: 'ich freue mich …' } },
       {
         listen: {
@@ -481,7 +482,7 @@ export const LESSONS = [
             'Könnten Sie mir sagen,',
             '… wo der Bahnhof ist?',
             '… wann der Zug fährt?',
-            '… ob das Hotel ein Frühstück hat?',
+            '… wie viel das Zimmer kostet?',
             'Question words work like weil: verb last.',
           ],
         },
@@ -537,8 +538,8 @@ export const LESSONS = [
           after: 'Three scenes, three polite sentences. Politeness in German is not about more words. It is about the right verb.',
         },
       },
-      { translate: { ask: 'Write in German: I would like a glass of water, please.', accept: ['ich hätte gern ein glas wasser, bitte', 'ich hätte gerne ein glas wasser, bitte', 'ich hätte gern ein glas wasser bitte', 'ich hätte gerne ein glas wasser bitte'], hint: 'ich hätte gern …' } },
-      { translate: { ask: 'Write in German, formally: Could you help me, please?', accept: ['könnten sie mir bitte helfen', 'würden sie mir bitte helfen', 'könnten sie mir helfen bitte'], hint: 'könnten Sie mir …' } },
+      { translate: { ask: 'Write in German: I would like a glass of water, please.', accept: ['ich hätte gern ein glas wasser, bitte', 'ich hätte gerne ein glas wasser, bitte', 'ich hätte gern ein glas wasser bitte', 'ich hätte gerne ein glas wasser bitte', 'ich hätte bitte ein glas wasser', 'ich haette gern ein glas wasser, bitte', 'ich haette gerne ein glas wasser, bitte'], hint: 'ich hätte gern …' } },
+      { translate: { ask: 'Write in German, formally: Could you help me, please?', accept: ['könnten sie mir bitte helfen', 'würden sie mir bitte helfen', 'könnten sie mir helfen bitte', 'bitte, könnten sie mir helfen', 'koennten sie mir bitte helfen', 'wuerden sie mir bitte helfen'], hint: 'könnten Sie mir …' } },
       {
         listen: {
           text: 'Könnten Sie das bitte wiederholen?',
@@ -624,7 +625,7 @@ export const LESSONS = [
       { phrase: { text: 'Wenn ich Zeit hätte, würde ich reisen.', say: 'ven ihh TSITE HET-uh, VEWR-duh ihh RY-zen', means: 'If I had time, I would travel.' } },
       { say: 'The what-if pattern: hätte, wäre or a modal like könnte in the wenn clause. In the other clause, würde plus an infinitive at the end.' },
       {
-        say: 'You met würde last lesson as the polite werden. Here are all six forms. Haben, sein and the modals keep their own forms instead of würde.',
+        say: 'You met würde last lesson. Here are all six forms. Haben, sein and the modals keep their own forms (hätte, wäre, könnte) and skip würde.',
         board: {
           title: 'würde, hätte, wäre',
           lines: [
@@ -647,7 +648,7 @@ export const LESSONS = [
       },
       { say: 'In spoken German, würde is the habit for most verbs. In books you will meet shorter forms like ginge and käme. You can read them later.' },
       {
-        say: 'Wishes work the same way. Ich wünschte plus hätte, wäre or könnte is a wish that is not true. Ich wünsche mir plus a thing wishes for something real.',
+        say: 'Wishes work the same way. Ich wünschte plus hätte, wäre or könnte is a wish that is not true. Ich wünsche mir plus a thing asks for something real.',
         board: {
           title: 'Wishes',
           lines: [
@@ -665,11 +666,11 @@ export const LESSONS = [
           ask: 'What does “Ich wäre gern in Italien” express?',
           replies: ['I was in Italy', 'I will be in Italy', 'I would like to be in Italy'],
           right: 2,
-          why: 'Wäre gern is the polite wish: I would like to be. It does not say I was or I will be. It says I am not there, and I would like to be.',
+          why: 'Wäre gern is a wish: I would like to be. It does not say I was or I will be. It says I am not there, and I would like to be.',
         },
       },
       {
-        say: 'A different if: ob. It means whether, and it goes with questions you cannot answer. Ich weiß nicht, ob er kommt. I don’t know if he is coming.',
+        say: 'A different if: ob. It means whether, and it makes a yes-or-no question part of a sentence. Ich weiß nicht, ob er kommt. I don’t know if he is coming.',
         board: {
           title: 'wenn or ob?',
           lines: [
@@ -700,7 +701,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Watch out for temperature. Mir ist kalt means I am cold. Ich bin kalt would mean you are a cold person. The body takes the dative.' },
+      { say: 'Watch out for temperature. Mir ist kalt means I am cold. Ich bin kalt would mean you are a cold person. The one who feels it takes the dative: mir.' },
       { phrase: { text: 'Ich fühle mich gut.', say: 'ihh FEW-luh mihh GOOT', means: 'I feel good.' } },
       { speak: { text: 'Ich bin stolz auf dich.', say: 'ihh bin SHTOLTS owf DIHH', means: 'I am proud of you.' } },
       { speak: { text: 'Ich habe Angst vor Spinnen.', say: 'ihh HAH-buh AHNGST for SHPIN-en', means: 'I am afraid of spiders.' } },
@@ -732,8 +733,8 @@ export const LESSONS = [
           after: 'Wishes and feelings: this is where German stops being a textbook and starts being yours.',
         },
       },
-      { translate: { ask: 'Write in German: If I had time, I would travel.', accept: ['wenn ich zeit hätte, würde ich reisen'], hint: 'wenn ich … hätte, würde ich …' } },
-      { translate: { ask: 'Write in German: I wish I could fly.', accept: ['ich wünschte, ich könnte fliegen'], hint: 'ich wünschte, ich …' } },
+      { translate: { ask: 'Write in German: If I had time, I would travel.', accept: ['wenn ich zeit hätte, würde ich reisen', 'ich würde reisen, wenn ich zeit hätte', 'wenn ich zeit haette, wuerde ich reisen'], hint: 'wenn ich … hätte, würde ich …' } },
+      { translate: { ask: 'Write in German: I wish I could fly.', accept: ['ich wünschte, ich könnte fliegen', 'ich wuenschte, ich koennte fliegen'], hint: 'ich wünschte, ich …' } },
       {
         listen: {
           text: 'Wenn ich reich wäre, würde ich reisen.',
@@ -754,7 +755,7 @@ export const LESSONS = [
     ],
     recap: [
       'Wenn ich Zeit habe is a real maybe. Wenn ich Zeit hätte, würde ich … is a what-if.',
-      'Wishes: Ich wünschte, ich hätte / wäre / könnte …, or Ich wäre gern … for a polite wish.',
+      'Wishes: Ich wünschte, ich hätte / wäre / könnte …, or Ich wäre gern … for a simple wish.',
       'Ob means whether: Ich weiß nicht, ob er kommt. Wenn means if or when.',
       'Feelings: Ich fühle mich …, stolz auf + accusative, Angst vor + dative, Mir ist kalt.',
     ],

@@ -139,7 +139,7 @@ export const LESSONS = [
       { say: 'It is easy to explain but it ignores the time value of money and what happens after payback.' },
       {
         check: {
-          ask: 'Machine B costs $40,000, saves $12,000 a year for 5 years (NPV +$5,489). A is +$6,862. Same life, MARR 10%. Which do you buy?',
+          ask: 'Machine B costs $40,000, saves $12,000 a year for 5 years (NPV about +$5,490). A is +$6,862. Same life, MARR 10%. Which do you buy?',
           replies: ['B, because it costs less', 'B, because it pays back sooner', 'A, because it has the higher NPV', 'Neither'],
           right: 2,
           why: 'With the same life and the same MARR, pick the higher NPV: it adds the most value. Both pay back in about 3.3 years, so payback does not separate them, and the lower cost does not either.',
@@ -148,16 +148,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Is this machine worth it?',
-          prompt: 'A machine costs $50,000 and saves $15,000 a year for 5 years. MARR is 10%. The 10%, 5-year factor is 3.7908. What is the NPV in dollars?',
-          answer: 6862,
+          prompt: 'A machine costs $35,000 and saves $9,000 a year for 5 years. MARR is 10%, and the 10%, 5-year factor is 3.7908. What is the NPV in dollars? Type a loss as a negative number.',
+          answer: -883,
           tolerance: 5,
           unit: 'dollars',
           hints: [
-            'PV of savings = 15,000 × 3.7908.',
-            'That is $56,862. Subtract the $50,000 cost.',
+            'PV of savings = 9,000 × 3.7908.',
+            'That is $34,117. Subtract the $35,000 cost, and the result is below zero.',
           ],
-          solution: 'PV of savings = 15,000 × 3.7908 = $56,862. NPV = 56,862 − 50,000 = +$6,862. Positive, so the machine earns more than the 10% MARR.',
-          after: 'Positive NPV: yes. And you can say why: it beats the best alternative use of that money.',
+          solution: 'PV of savings = 9,000 × 3.7908 = $34,117. NPV = 34,117 − 35,000 = −$883. Negative, so the machine earns less than the 10% MARR. Payback is 3.9 years, which sounds fine, but it hides this.',
+          after: 'Negative NPV: no. The savings are real, but they do not earn the 10% you could get elsewhere.',
         },
       },
       { say: 'If the lives differ, you cannot compare NPVs directly.' },
@@ -277,33 +277,33 @@ export const LESSONS = [
         },
       },
       { say: 'Be clear on what depreciation is. It is a bookkeeping deduction, not a cash payment.' },
-      { say: 'The cash left when you bought the machine. Depreciation matters because the tax authority allows it as a deduction.' },
+      { say: 'The cash left once, on the day you bought the machine. Depreciation matters because the tax authority allows it as a deduction.' },
       {
         lab: {
           title: 'The tagged engine',
           at: 2,
-          intro: 'Come to the heat engine. Kofi has hung an asset tag on it, as the university does with equipment: purchase price, expected salvage and life.',
+          intro: 'Come to the heat engine. Kofi has hung an asset tag on it, as the university does with equipment: price, expected salvage and life.',
           steps: [
             {
               do: 'Read the asset tag',
-              see: 'The tag reads: cost $12,000; expected salvage $2,000; life 5 years; straight-line depreciation. Bought two years ago.',
+              see: 'The tag reads: cost $18,000; expected salvage $3,000; life 5 years; straight-line depreciation. Bought two years ago.',
             },
             {
               do: 'Work out the yearly depreciation',
               ask: 'What is the yearly straight-line depreciation on this engine?',
-              replies: ['$2,000', '$2,400', '$10,000'],
+              replies: ['$3,000', '$3,600', '$15,000'],
               right: 0,
-              why: '(12,000 − 2,000) / 5 = $2,000. The $2,400 forgets the salvage value, and $10,000 is the whole depreciable amount.',
+              why: '(18,000 − 3,000) / 5 = $3,000. The $3,600 forgets the salvage value, and $15,000 is the whole depreciable amount.',
             },
             {
               do: 'Find today’s book value, two years in',
               ask: 'What is the engine’s book value after two years?',
-              replies: ['$8,000', '$10,000', '$4,000'],
+              replies: ['$12,000', '$10,800', '$6,000'],
               right: 0,
-              why: 'Cost minus two years of depreciation: 12,000 − 2 × 2,000 = $8,000. Book value is an accounting figure, not necessarily what anyone would pay.',
+              why: 'Cost minus two years of depreciation: 18,000 − 2 × 3,000 = $12,000. The $10,800 forgets the salvage, and $6,000 is only the depreciation so far. Book value is not what anyone would pay.',
             },
             {
-              do: 'Imagine selling it today for $9,000',
+              do: 'Imagine selling it today for $13,000',
               ask: 'Selling above book value gives $1,000 extra. How is that treated?',
               replies: ['It is a taxable gain', 'It is ignored', 'It lowers the next depreciation'],
               right: 0,
@@ -339,8 +339,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Notice the tax shield. The $20,000 of depreciation saved 25% of it, $5,000, in tax. The U.S.' },
-      { say: 'federal corporate rate is 21 percent; states add more. We use 25 percent to keep arithmetic round.' },
+      { say: 'Notice the tax shield. The $20,000 of depreciation saved 25% of it, $5,000, in tax.' },
+      { say: 'In the U.S. the federal corporate rate is 21 percent, and states add more. We use 25 percent to keep the arithmetic round.' },
       {
         check: {
           ask: 'A machine’s depreciation this year is $8,000 and the tax rate is 25%. How much tax does the depreciation save?',
@@ -352,15 +352,15 @@ export const LESSONS = [
       {
         solve: {
           title: 'Cash flow after tax',
-          prompt: 'A machine earns $60,000 a year in revenue and costs $20,000 a year to run. It depreciates $20,000 a year, and the tax rate is 25%. What is the yearly after-tax cash flow in dollars?',
-          answer: 35000,
+          prompt: 'A machine earns $80,000 a year in revenue and costs $30,000 a year to run. It depreciates $20,000 a year, and the tax rate is 25%. What is the yearly after-tax cash flow in dollars?',
+          answer: 42500,
           tolerance: 1,
           unit: 'dollars',
           hints: [
-            'Taxable income = 60,000 − 20,000 − 20,000 = 20,000. Tax = 25% of that.',
-            'Tax is $5,000. Subtract it from the before-tax cash of $40,000, not from the taxable income.',
+            'Taxable income = 80,000 − 30,000 − 20,000 = 30,000. Tax = 25% of that.',
+            'Tax is $7,500. Subtract it from the before-tax cash of $50,000, not from the taxable income.',
           ],
-          solution: 'Before-tax cash = 60,000 − 20,000 = 40,000. Taxable income = 40,000 − 20,000 depreciation = 20,000. Tax = 0.25 × 20,000 = 5,000. After-tax cash flow = 40,000 − 5,000 = $35,000.',
+          solution: 'Before-tax cash = 80,000 − 30,000 = 50,000. Taxable income = 50,000 − 20,000 depreciation = 30,000. Tax = 0.25 × 30,000 = 7,500. After-tax cash flow = 50,000 − 7,500 = $42,500.',
         },
       },
       {
@@ -370,7 +370,7 @@ export const LESSONS = [
           model: 'Depreciation is deducted from income before tax is figured, so taxable income is lower and less tax is paid. No cash leaves for depreciation, so the tax saved stays as extra cash: the depreciation tax shield.',
         },
       },
-      { pause: 'Questions? The order of operations in the tax example is where most slips happen: deduct depreciation for the tax, then add it back for the cash.' },
+      { pause: 'Questions? The order in the tax example is where most slips happen: tax is figured after depreciation, but it is paid out of the cash before it.' },
       { say: 'Costs, depreciation and tax decide how much a project really leaves you.' },
       { say: 'Next, the part of the job no spreadsheet can settle: what you owe the people it touches.' },
     ],
@@ -410,7 +410,7 @@ export const LESSONS = [
         board: {
           title: 'Ethics and the Public',
           lines: [
-            'Engineers hold a license because the public trusts them',
+            'Licensing exists because the public must trust engineers',
             'Codes of ethics say what that trust requires',
             'Cases: two disasters, and how to reason about one',
             'What to do first when something looks unsafe',
@@ -445,13 +445,13 @@ export const LESSONS = [
         },
       },
       { say: 'Why does it outrank loyalty to the employer?' },
-      { say: 'Because the employer can fire you and the public cannot protect itself. The engineer is the only one who knows.' },
+      { say: 'Because the employer can fire you and the public cannot protect itself. The engineer is often the only one who knows.' },
       {
         check: {
           ask: 'Your manager says to certify a design you did not prepare or supervise, so the project can move on. What does the code say?',
-          replies: ['Sign it: the manager is responsible', 'Sign only if the client agrees', 'Do not sign work you did not direct or review', 'Sign and note your doubts in an email'],
+          replies: ['Sign it: the manager is responsible', 'Sign only if the client agrees', 'Do not sign work not prepared under your direction', 'Sign and note your doubts in an email'],
           right: 2,
-          why: 'A seal means “I took responsibility for this work”. Signing work you did not direct or review is deceptive, and it breaks the code. A private email does not undo a false signature.',
+          why: 'A seal means “I took responsibility for this work”. Signing work not prepared under your direction is deceptive, and it breaks the code. A private email does not undo a false signature.',
         },
       },
       { say: 'Two cases. In 1981 a hotel walkway in Kansas City collapsed during a dance and 114 people died.' },
@@ -478,7 +478,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the test log',
-              see: 'Of 20 valves tested at the rated pressure, 18 opened on time and 2 stuck. The note says: “Shipping Friday. Two in twenty is normal variation. Please sign off.”',
+              see: 'Of 20 valves tested at the rated pressure, 18 opened on time and 2 stuck. The note from Dana says: “Shipping Friday. Two in twenty is normal variation. Please sign off.”',
             },
             {
               do: 'Think about who is at risk',
@@ -536,7 +536,7 @@ export const LESSONS = [
           starter: 'Dana,\n\n',
           tests: [
             { name: 'Between 45 and 150 words', words: [45, 150] },
-            { name: 'At least 3 sentences', sentences: [3, 9] },
+            { name: 'At least 3 sentences', sentences: [3, 15] },
             { name: 'Cites the test data', uses: '\\b(tests?|data|results?|log)\\b', flags: 'i' },
             { name: 'Names the safety concern', uses: 'safe', flags: 'i' },
             { name: 'Proposes a next step', uses: '\\b(propose|recommend|suggest|would like to)\\b', flags: 'i' },
@@ -565,7 +565,7 @@ export const LESSONS = [
     ],
     recap: [
       'The first duty in the engineering codes is to hold paramount the safety, health and welfare of the public.',
-      'A seal means you took responsibility. Never sign work you did not direct or review.',
+      'A seal means you took responsibility. Never sign work that was not prepared under your direction.',
       'Work a case in steps: facts, who is affected, which codes, the options, and a choice you could explain publicly.',
       'When you see danger: document, tell the right person, propose a fix, escalate if ignored. Check company policy and your state’s laws.',
     ],
@@ -675,7 +675,7 @@ export const LESSONS = [
               ask: 'B (4 days) runs beside C (6 days). How many days can B slip without delaying the project?',
               replies: ['0 days', '2 days', '6 days'],
               right: 1,
-              why: 'B finishes at day 7 but D cannot start until C finishes at day 9. B has 9 − 7 = 2 days of float. A 3-day slip on B would delay everything.',
+              why: 'B finishes at day 7 but D cannot start until C finishes at day 9. B has 9 − 7 = 2 days of float. A 3-day slip on B would delay the whole project by a day.',
             },
           ],
           record: 'In your own words: why does a delay on task B not matter at first, but a delay on C always does?',
@@ -800,10 +800,10 @@ export const EXAM = [
     why: 'PV of savings = 6,000 × 3.1699 = $19,019, which is below the $20,000 cost, so NPV ≈ −$981. Payback is 3.3 years, but that ignores the time value of money.',
   },
   {
-    ask: 'A product sells for $75. Material and labor cost $45 a unit, and tooling is $90,000. How many units reach break-even?',
-    replies: ['1,200 units', '2,000 units', '3,000 units', '6,000 units'],
+    ask: 'A product sells for $60. Material and labor cost $42 a unit, and tooling is $72,000. How many units reach break-even?',
+    replies: ['1,200 units', '1,714 units', '4,000 units', '7,000 units'],
     right: 2,
-    why: 'Contribution = 75 − 45 = $30 per unit. Break-even = 90,000 / 30 = 3,000 units.',
+    why: 'Contribution = 60 − 42 = $18 per unit. Break-even = 72,000 / 18 = 4,000 units. Dividing by the price or by the variable cost skips the contribution.',
   },
   {
     ask: 'A $45,000 machine has a $5,000 salvage value and an 8-year life. It is depreciated straight line. What is its book value after 3 years?',
@@ -812,10 +812,10 @@ export const EXAM = [
     why: 'Depreciation = (45,000 − 5,000) / 8 = $5,000 a year. After 3 years, 45,000 − 15,000 = $30,000.',
   },
   {
-    ask: 'A company deducts $8,000 of depreciation this year and pays tax at 25%. How much tax does that deduction save?',
-    replies: ['$8,000', '$6,000', '$32,000', '$2,000'],
+    ask: 'A company deducts $12,000 of depreciation this year and pays tax at 30%. How much tax does that deduction save?',
+    replies: ['$12,000', '$8,400', '$40,000', '$3,600'],
     right: 3,
-    why: 'The tax shield is the rate times the deduction: 0.25 × 8,000 = $2,000. A deduction saves only the tax on it, not the full amount.',
+    why: 'The tax shield is the rate times the deduction: 0.30 × 12,000 = $3,600. A deduction saves only the tax on it, not the full amount.',
   },
   {
     ask: 'Which duty comes first in the engineering codes of ethics from NSPE and the major societies?',

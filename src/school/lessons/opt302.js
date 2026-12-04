@@ -123,7 +123,7 @@ export const LESSONS = [
             },
             {
               do: 'Turn a polarizing sheet in the beam',
-              see: 'The dot fades and nearly vanishes at one angle, and comes back at 90° to it. The laser beam is linearly polarized.',
+              see: 'The dot fades and nearly vanishes at one angle, and comes back at 90° to it. This laser’s beam is linearly polarized, as many helium-neon tubes are.',
             },
             {
               do: 'Compare a bulb: shine a flashlight on the same wall',
@@ -248,7 +248,7 @@ export const LESSONS = [
           ask: 'You want an LED that emits red light near 650 nm. About what band gap do you need?',
           replies: ['0.65 eV', '1.9 eV', '3.5 eV', '1240 eV'],
           right: 1,
-          why: 'Eg ≈ 1240 ÷ 650 = 1.9 eV. A band gap near 3.5 eV would give deep ultraviolet. That is why blue LEDs needed wide-gap nitrides, which took decades to master.',
+          why: 'Eg ≈ 1240 ÷ 650 = 1.9 eV. A band gap near 3.5 eV would give ultraviolet. That is why blue LEDs needed wide-gap nitrides, which took decades to master.',
         },
       },
       {

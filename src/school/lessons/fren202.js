@@ -58,7 +58,7 @@ export const LESSONS = [
       { phrase: { text: 'Qu’est-ce que tu en penses ?', say: 'kehs-kuh tew ahN pahNs', means: 'What do you think about it?' } },
       { say: 'That question is friendly and very common. With vous it is Qu’en pensez-vous ? Now the other half of a conversation: agreeing and disagreeing.' },
       {
-        say: 'Learn these as chunks. The strong ones are fine with friends. For strangers or teachers, use the soft ones on the right.',
+        say: 'Learn these as chunks. The blunt ones are fine with friends. With strangers or teachers, use the softer ones on the next board.',
         board: {
           title: 'Agreeing and disagreeing',
           lines: [
@@ -114,7 +114,7 @@ export const LESSONS = [
           why: 'Moi aussi means me too, and it agrees with a positive statement. Moi non plus agrees with a negative one, and pas du tout would reject it.',
         },
       },
-      { say: 'Short answers are useful too. Tu penses qu’il viendra ? Je pense que oui. Je crois que non. That oui and non mean it will or it won’t.' },
+      { say: 'Short answers are useful too. Tu penses qu’il a raison ? Je pense que oui. Je crois que non. Oui and non stand for the whole idea.' },
       {
         lab: {
           title: 'The cheese question',
@@ -150,7 +150,7 @@ export const LESSONS = [
           ask: 'What did she say?',
           replies: ['You are right, I agree.', 'You are wrong, I disagree.', 'I am not sure.'],
           right: 1,
-          why: 'Tu as tort means you are wrong, and je ne suis pas d’accord means I do not agree. Tort is said with the t: tohr.',
+          why: 'Tu as tort means you are wrong, and je ne suis pas d’accord means I do not agree. Tort is said tohr, with a silent final t.',
         },
       },
       {
@@ -248,10 +248,10 @@ export const LESSONS = [
       { phrase: { text: 'Demain, il fera beau.', say: 'duh-maN, eel fuh-rah boh', means: 'Tomorrow the weather will be nice.' } },
       {
         check: {
-          ask: 'You are going to Paris next week. Which sentence is right?',
+          ask: 'You will go to Paris next week. Which sentence uses the futur simple?',
           replies: ['La semaine prochaine, j’allerai à Paris.', 'La semaine prochaine, j’irai à Paris.', 'La semaine prochaine, je vais à Paris.'],
           right: 1,
-          why: 'Aller has the irregular stem ir-, so j’irai. J’allerai does not exist. Je vais à Paris is the present, and it also works in speech, but it is not the futur simple.',
+          why: 'Aller has the irregular stem ir-, so j’irai. J’allerai does not exist. Je vais à Paris is the present: people do say it, but it is not the futur simple.',
         },
       },
       { say: 'Check the stems before you write. Aller is j’irai, never j’allerai. Faire is je ferai, never je ferrai. Say them aloud until they feel natural.' },
@@ -307,7 +307,7 @@ export const LESSONS = [
           after: 'Très bien. Predictions, promises and plans: all with the same six endings.',
         },
       },
-      { translate: { ask: 'Write in French: Tomorrow I will call you.', accept: ['demain, je t’appellerai', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je t’appelerai', 'demain je t’appelerai', 'je t’appelerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain'], hint: 'Demain, je t’appel… (futur)' } },
+      { translate: { ask: 'Write in French: Tomorrow I will call you.', accept: ['demain, je t’appellerai', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je t’appelerai', 'demain je t’appelerai', 'je t’appelerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain', 'demain, je te téléphonerai', 'demain je te téléphonerai', 'je te téléphonerai demain', 'demain, je vous téléphonerai', 'demain je vous téléphonerai', 'je vous téléphonerai demain', 'demain, je t’appèlerai', 'demain je t’appèlerai', 'je t’appèlerai demain'], hint: 'Demain, je t’appel… (futur)' } },
       { translate: { ask: 'Write in French: We will be in Paris next week.', accept: ['nous serons à paris la semaine prochaine', 'la semaine prochaine, nous serons à paris', 'la semaine prochaine nous serons à paris'], hint: 'Nous ser… à Paris …' } },
       { speak: { text: 'Il y aura du soleil.', say: 'eel ee oh-rah dew soh-lehy', means: 'There will be sunshine.' } },
       {
@@ -477,8 +477,8 @@ export const LESSONS = [
           after: 'Parfait. Real or imagined: you now know which pair of tenses to pick.',
         },
       },
-      { translate: { ask: 'Write in French: I would like a glass of water, please.', accept: ['je voudrais un verre d’eau, s’il vous plaît', 'je voudrais un verre d’eau s’il vous plaît', 'je voudrais un verre d’eau', 'j’aimerais un verre d’eau, s’il vous plaît', 'j’aimerais un verre d’eau s’il vous plaît', 'j’aimerais un verre d’eau'], hint: 'Je voudr… un verre d’eau.' } },
-      { translate: { ask: 'Write in French: If I were rich, I would buy a house.', accept: ['si j’étais riche, j’achèterais une maison', 'si j’étais riche j’achèterais une maison', 'si j’étais riche, j’achèterais une maison.'], hint: 'Si j’ét… riche, j’achèt… une maison.' } },
+      { translate: { ask: 'Write in French: I would like a glass of water, please.', accept: ['je voudrais un verre d’eau, s’il vous plaît', 'je voudrais un verre d’eau s’il vous plaît', 'je voudrais un verre d’eau', 'j’aimerais un verre d’eau, s’il vous plaît', 'j’aimerais un verre d’eau s’il vous plaît', 'j’aimerais un verre d’eau', 'je voudrais un verre d’eau, s’il te plaît', 'je voudrais un verre d’eau s’il te plaît', 'j’aimerais un verre d’eau, s’il te plaît', 'j’aimerais un verre d’eau s’il te plaît'], hint: 'Je voudr… un verre d’eau.' } },
+      { translate: { ask: 'Write in French: If I were rich, I would buy a house.', accept: ['si j’étais riche, j’achèterais une maison', 'si j’étais riche j’achèterais une maison', 'si j’étais riche, j’achèterais une maison.', 'j’achèterais une maison si j’étais riche'], hint: 'Si j’ét… riche, j’achèt… une maison.' } },
       { speak: { text: 'À ta place, je dirais la vérité.', say: 'ah tah plahs, zhuh dee-reh lah vay-ree-tay', means: 'In your place, I would tell the truth.' } },
       {
         listen: {
@@ -574,6 +574,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'One catch: prendre and venir go back to the nous stem for nous and vous. Que nous prenions and que vous veniez, not prennions or viennions.' },
       {
         say: 'And what triggers it? These expressions are your cue. After any of them, think: que, then the subjunctive.',
         board: {
@@ -587,10 +588,10 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Il faut que je parte.', say: 'eel foh kuh zhuh pahrt', means: 'I have to leave. (It is necessary that I leave.)' } },
-      { phrase: { text: 'Il faut que tu fasses tes devoirs.', say: 'eel foh kuh tew fahs teh duh-vwahr', means: 'You have to do your homework.' } },
+      { phrase: { text: 'Il faut que tu fasses tes devoirs.', say: 'eel foh kuh tew fahs tay duh-vwahr', means: 'You have to do your homework.' } },
       { phrase: { text: 'Je veux que tu viennes.', say: 'zhuh vuh kuh tew vyehn', means: 'I want you to come.' } },
       { speak: { text: 'Il faut que je parte.', say: 'eel foh kuh zhuh pahrt', means: 'I have to leave.' } },
-      { speak: { text: 'Il faut que tu fasses tes devoirs.', say: 'eel foh kuh tew fahs teh duh-vwahr', means: 'You have to do your homework.' } },
+      { speak: { text: 'Il faut que tu fasses tes devoirs.', say: 'eel foh kuh tew fahs tay duh-vwahr', means: 'You have to do your homework.' } },
       { say: 'Say it aloud with a rhythm: il faut que, then the person, then the verb. The phrase il faut que is a doorway you walk through every time.' },
       {
         say: 'A handful of verbs are irregular, and they are the ones you use most. Learn these stems once.',
@@ -614,7 +615,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One more rule. If the subject is the same, use the infinitive. If it changes, use que and the subjunctive. Je veux partir, but je veux que tu partes.',
+        say: 'One more rule. For wishes, the same subject takes the infinitive; a new one takes que and the subjunctive. Je veux partir, but je veux que tu partes.',
         board: {
           title: 'Infinitive or subjunctive?',
           lines: [
@@ -668,7 +669,7 @@ export const LESSONS = [
           after: 'Excellent. The stew was good, and so was your French.',
         },
       },
-      { translate: { ask: 'Write in French: I have to leave.', accept: ['il faut que je parte', 'je dois partir', 'il faut partir'], hint: 'Il faut que je … (partir)' } },
+      { translate: { ask: 'Write in French: I have to leave.', accept: ['il faut que je parte', 'je dois partir', 'il faut partir', 'il faut que je m’en aille', 'il faut que j’y aille', 'je dois m’en aller', 'je dois y aller'], hint: 'Il faut que je … (partir)' } },
       { translate: { ask: 'Write in French: I want you to come.', accept: ['je veux que tu viennes', 'je veux que vous veniez'], hint: 'Je veux que tu vienn…' } },
       { speak: { text: 'Je veux que tu viennes.', say: 'zhuh vuh kuh tew vyehn', means: 'I want you to come.' } },
       {
@@ -729,7 +730,7 @@ export const EXAM = [
     ask: 'Which sentence is correct?',
     replies: ['Je pense qu’il a raison.', 'Je pense qu’il ait raison.', 'Je pense qu’il avoir raison.', 'Je pense qu’il aie raison.'],
     right: 0,
-    why: 'After je pense que, an ordinary affirmative opinion takes the present: il a raison. The subjunctive appears only when the opinion is negated: je ne pense pas qu’il ait raison.',
+    why: 'After je pense que, an ordinary affirmative opinion takes the present: il a raison. The subjunctive appears when the opinion is negated: je ne pense pas qu’il ait raison.',
   },
   {
     ask: 'Complete: “Demain, nous ___ le travail.” (finir)',
@@ -751,7 +752,7 @@ export const EXAM = [
   },
   {
     ask: 'Which request is the most polite?',
-    replies: ['Pourriez-vous m’aider ?', 'Aidez-moi.', 'Vous pouvez m’aider ?', 'Je veux de l’aide.'],
+    replies: ['Pourriez-vous m’aider ?', 'Aidez-moi.', 'Aide-moi !', 'Je veux de l’aide.'],
     right: 0,
     why: 'Pourriez-vous is the conditional of pouvoir. It makes the request a polite question. The others are direct, and je veux is a demand.',
   },

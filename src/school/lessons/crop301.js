@@ -132,7 +132,7 @@ export const LESSONS = [
               why: 'Herbicides are often selective. Choosing one for the wrong group wastes the spray and lets the weeds grow bigger while you wait.',
             },
             {
-              do: 'Look at the leaf with round holes',
+              do: 'Look at the leaf with holes',
               ask: 'The leaf has ragged holes and small dark green droppings, but no bug in sight. What made it?',
               replies: ['A sucking insect such as an aphid', 'A chewing insect such as a caterpillar', 'A fungus'],
               right: 1,
@@ -384,8 +384,8 @@ export const LESSONS = [
       },
       { say: 'Cultural controls are changes in how you farm that make the field a worse home for pests. They are often free, and they work before the pest arrives.' },
       { say: 'Crop rotation is the classic. A pest that feeds on one crop starves when you plant another. It also helps with disease, weeds and nematodes.' },
-      { say: 'Northern corn rootworm eggs are laid in corn and hatch the next spring. If soybeans stand there, the larvae have no corn root to eat.' },
-      { say: 'Watch for exceptions. In parts of the Corn Belt, some western corn rootworm now lay eggs in soybeans. Rotation then stops working there.' },
+      { say: 'Rootworm beetles lay eggs in cornfields in late summer. The eggs hatch next spring. If soybeans stand there, the larvae have no corn root to eat.' },
+      { say: 'Watch for exceptions. In parts of the Corn Belt, some western corn rootworm beetles now lay eggs in soybeans. Rotation then stops working there.' },
       {
         check: {
           ask: 'Which of these is a cultural control?',

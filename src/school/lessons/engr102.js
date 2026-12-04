@@ -120,7 +120,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Choose the front view that shows the most shape, then use as few views as you can. A simple washer may need only one. A bracket usually needs three.',
+        say: 'Pick the front view that shows the most shape, and use few views: a washer may need one, a bracket three. Then pick a scale that fits the sheet.',
         board: {
           title: 'Scale',
           lines: [
@@ -148,7 +148,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Pick a small object near you. Describe, in words, what its front, top and right views would each look like.',
-          example: 'A coffee mug: front shows a rectangle with a handle on the right; top shows a circle with a bump; right shows a rectangle with the handle in profile.',
+          example: 'A coffee mug: front shows a rectangle with a handle on the right; top shows a circle with a bump; right shows a rectangle with the handle seen end-on in the middle.',
         },
       },
       { say: 'Next time we add the numbers: how to say how big every feature is, and how much it may vary.' },
@@ -463,7 +463,7 @@ export const LESSONS = [
           at: 2,
           intro: 'Come to the testing machine. Maribel has two matching steel bars with a notch cut in the edge, one with a sharp inside corner and one rounded.',
           steps: [
-            { do: 'Cycle the sharp-corner bar at a modest load', see: 'The load is far below what would bend the bar. After many thousands of cycles a hairline crack starts at the sharp corner, grows each cycle, and the bar breaks.' },
+            { do: 'Cycle the sharp-corner bar at a modest load', see: 'The load is far below what would permanently stretch the bar. After many thousands of cycles a hairline crack starts at the sharp corner, grows each cycle, and the bar breaks.' },
             {
               do: 'Look at the rounded notch bar',
               ask: 'The same notch with a generous round at the inside corner, cycled at the same load. What do you expect?',
@@ -475,7 +475,7 @@ export const LESSONS = [
               right: 1,
               why: 'A sharp inside corner makes the stress pile up at one point, and cracks start there. A radius spreads the stress out, so the bar lasts far longer under repeated loads.',
             },
-            { do: 'Cycle the rounded notch bar the same way', see: 'It is still going long after the sharp bar would have broken, and when a crack finally starts, it starts later. The only difference is the radius.' },
+            { do: 'Cycle the rounded notch bar the same way', see: 'It runs on long after the sharp bar broke, for many times as many cycles, before a crack finally starts. The only difference is the radius.' },
             {
               do: 'Decide where to put fillets on a bracket',
               ask: 'Where would a designer add fillets on a loaded steel bracket?',
@@ -488,7 +488,7 @@ export const LESSONS = [
               why: 'Fillets belong at inside corners where the load turns. That is where stress concentrates and cracks begin. Outside edges are rounded for safety, not strength.',
             },
           ],
-          record: 'In your own words: why does a fillet help a part last longer without adding material?',
+          record: 'In your own words: why does rounding a corner help a part last longer, when it barely changes how much material there is?',
           after: 'The bolts on the shelf cracked this way, from sharp corners and threads. When you model a part, round the corners that carry load.',
         },
       },
@@ -504,7 +504,6 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Files matter too. A native file opens only in its own program. STEP is a neutral format other programs read. STL is what a 3D printer reads.' },
       { say: 'Same plate, now cut a hole through it. Removing material removes volume. The hole\'s volume is a cylinder: pi times radius squared times length.' },
       { pause: 'Questions? The workflow of sketch, constrain, extrude and add features is the heart of every CAD program.' },
       {
@@ -519,7 +518,7 @@ export const LESSONS = [
             'Hole volume = π × 10² × 10 = 3,141.6 mm³. Subtract it, then divide by 1000.',
           ],
           solution: 'Plate = 100 × 60 × 10 = 60,000 mm³. Hole = π × 10² × 10 ≈ 3,141.6 mm³. Remaining = 56,858.4 mm³ = 56.86 cm³.',
-          after: 'About 56.9 cm³. The hole removed barely five percent of the plate.',
+          after: 'About 56.9 cm³. The hole removed only about five percent of the plate.',
         },
       },
       {
@@ -537,6 +536,7 @@ export const LESSONS = [
           after: 'About 446 grams. A CAD program gives the same number in a click, and now you know how to check it.',
         },
       },
+      { say: 'Files matter too. A native file opens only in its own program. STEP is a neutral format others read. A 3D printer\'s slicer takes an STL mesh.' },
       {
         note: {
           prompt: 'In your own words: what are design intent and the feature tree, and why do they matter when a part has to change?',
@@ -562,7 +562,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Model a simple plate with a hole in free CAD and read its mass',
-      how: 'Install FreeCAD (free) or open Tinkercad in your browser. Model a plate 100 × 60 × 10 mm with a 20 mm hole in its center, tied to the plate\'s center if the program allows. Add a fillet to the plate\'s corners. If you can set the material to steel, read the mass and compare it with 446 g. Save a screenshot.',
+      how: 'Install FreeCAD (free) or open Tinkercad in your browser. Model a plate 100 × 60 × 10 mm with a 20 mm hole in its center, tied to the plate\'s center if the program allows. Add a fillet to the plate\'s corners. If you can set the material to steel, read the mass; if not, read the volume and multiply by 7.85 g/cm³. Compare it with 446 g: the rounded corners take off a gram or two. Save a screenshot.',
       link: 'https://www.freecad.org',
     },
   },
@@ -785,7 +785,7 @@ export const EXAM = [
     why: 'Third-angle layout puts the top view above the front and the right view to the right of it. Front and top share a width; front and right share a height.',
   },
   {
-    ask: 'On a drawing, a short-dashed line means…',
+    ask: 'On a drawing, a thin line of short dashes means…',
     replies: [
       'The centerline of a hole',
       'An edge you can see',
@@ -793,7 +793,7 @@ export const EXAM = [
       'A cutting plane',
     ],
     right: 2,
-    why: 'Short dashes mark hidden edges. Visible edges are thick solid lines, and centerlines are thin long-short-long lines.',
+    why: 'Thin short dashes mark hidden edges. Visible edges are thick solid lines, and centerlines are thin long-short-long lines.',
   },
   {
     ask: 'A part is 120 mm long and drawn at scale 1:4. How long is that edge on the paper, and what number goes in the dimension?',
@@ -863,7 +863,7 @@ export const EXAM = [
     why: 'Three slides (x, y, z) plus three turns about those axes make six degrees of freedom. Each mate removes some of them.',
   },
   {
-    ask: 'A shop gets a drawing set. Which sheet tells them how many of each bolt to buy for the assembly?',
+    ask: 'A shop gets a drawing set. Which part of it tells them how many of each bolt to buy for the assembly?',
     replies: [
       'The section view',
       'The revision table',

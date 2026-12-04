@@ -55,7 +55,7 @@ export const LESSONS = [
           title: 'The spine',
           lines: [
             'One sentence: who wants what, against what',
-            'Romeo and Juliet: young lovers try to love in a world at war',
+            'Romeo and Juliet: lovers try to love in a city split by a feud',
             'Every scene should serve it, push it or test it',
             'If a choice does not serve the spine, question it',
           ],
@@ -155,13 +155,13 @@ export const LESSONS = [
             { name: 'States a spine (wants, against, tries, fights)', uses: '\\b(wants?|tries|try|fights?|against|struggles?|must)\\b', flags: 'i' },
             { name: 'Gives a set choice', uses: '\\b(set|stage|walls?|furniture|platform|floor|room)\\b', flags: 'i' },
             { name: 'Gives a lighting choice', uses: '\\b(light|lights|lighting|shadow|glow|dim|warm|cool)\\b', flags: 'i' },
-            { name: 'Gives a costume choice', uses: '\\b(costume|costumes|clothes|clothing|dress|coat|colors?|fabric)\\b', flags: 'i' },
+            { name: 'Gives a costume choice', uses: '\\b(costumes?|clothes|clothing|dress(es)?|coats?|fabrics?|cloth|uniforms?|suits?|robes?|shoes|hats?)\\b', flags: 'i' },
           ],
           hints: [
             'First sentence: who wants what, against what. Then link each design choice back to it.',
             'Try "Because the spine is ..., the set will ..., the lights will ..., the costumes will ...".',
           ],
-          solution: 'The spine of Romeo and Juliet is that two young lovers try to love each other in a city at war with itself. Because the city is a cage, the set is a high stone wall with a single narrow gap. The lights stay cold and gray in the feud and turn warm and gold only when the lovers are alone. The costumes of the two families are two clashing colors, which the lovers slowly begin to mix.',
+          solution: 'The spine of Romeo and Juliet is that two young lovers try to love each other in a city split by a family feud. Because the city is a cage, the set is a high stone wall with a single narrow gap. The lights stay cold and gray in the feud and turn warm and gold only when the lovers are alone. The costumes of the two families are two clashing colors, which the lovers slowly begin to mix.',
           review: 'Does the first sentence say who wants what, against what? Does each design choice follow from the spine rather than from taste alone? Is it specific enough that a designer could begin work?',
           after: 'You have just done a director\'s first design meeting on paper. Every choice points to the same heart.',
         },
@@ -300,7 +300,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Cast with an open mind. Unless the script requires it, race, gender and body type should not decide who may play a part. This is inclusive casting.' },
+      { say: 'Cast with an open mind. Unless the story needs it, do not rule actors out by race, gender or body type. Many theaters call this inclusive casting.' },
       { say: 'Write each actor\'s notes on the audition form: what you saw, not a grade. A week later, "good energy" will not remind you of anything.' },
       { say: 'Think of the whole cast, too. Balance voices and energies. A show of strong actors who cannot listen to each other feels lifeless.' },
       {
@@ -309,12 +309,12 @@ export const LESSONS = [
       {
         solve: {
           title: 'Plan the audition day',
-          prompt: 'Twenty-four actors will audition. Each gets a 5-minute slot, plus 2 minutes between actors to switch. How many minutes of auditions should you plan, counting 7 minutes for each?',
+          prompt: 'Twenty-four actors will audition. Plan 7 minutes for each: a 5-minute slot plus 2 minutes to switch to the next actor. How many minutes of auditions is that in all?',
           answer: 168,
           unit: 'minutes',
           hints: [
-            'Each actor takes 5 + 2 minutes of your time.',
-            '5 + 2 = 7 minutes per actor.',
+            'Every actor gets the same 7 minutes of your day.',
+            'Multiply the number of actors by the minutes each one takes.',
             '24 × 7 = ?',
           ],
           solution: 'Each actor takes 5 + 2 = 7 minutes. 24 actors × 7 minutes = 168 minutes, which is 2 hours and 48 minutes. Add a break and some slack, so book three hours.',
@@ -406,7 +406,7 @@ export const LESSONS = [
           title: 'Principles of blocking',
           lines: [
             'Motivate every move with a want',
-            'Do not cover (block) one actor with another',
+            'Do not cover one actor with another',
             'Open the body toward the audience when possible',
             'Use levels and triangles for variety and depth',
           ],
@@ -429,26 +429,26 @@ export const LESSONS = [
         lab: {
           title: 'See the stage picture from above',
           at: 2,
-          intro: 'Come up to the lighting gallery. Bea has the best view of the stage in the house. Look down and tell me what the picture says.',
+          intro: 'Come up to the lighting gallery. Bea works up here, and from above you see the shape the actors make on the floor. Look down and tell me what it says.',
           steps: [
             {
-              do: 'Look at two actors standing in a straight line',
-              see: 'They stand side by side, both facing out, like people waiting for a bus. The picture is flat. Nothing tells you who matters.',
+              do: 'Look at three actors standing in a straight line',
+              see: 'They stand side by side, all facing out, like people waiting for a bus. The picture is flat. Nothing tells you who matters.',
             },
             {
               do: 'Ask the actors to form a triangle',
-              see: 'One steps forward and the other angles toward her, with a third behind. The eye now moves between three points. The picture has depth.',
+              see: 'One steps forward, one angles toward her, and the third stays back. The eye now moves between three points. The picture has depth.',
             },
             {
               do: 'Judge who has the focus',
-              ask: 'One actor stands still downstage while two upstage argue wildly. Whose picture draws the eye?',
-              replies: ['The two arguing, because of the motion', 'The still actor downstage, who is alone and near the audience', 'Neither'],
+              ask: 'Two actors upstage argue wildly while one stands still downstage. As a rule of thumb, where does the eye go first?',
+              replies: ['To the two arguing, because motion draws the eye', 'To the still actor, because downstage always wins', 'It cannot be predicted'],
               right: 0,
               why: 'Movement draws the eye. A still actor can compete only when everything around her is calmer or when she is placed to carry the scene.',
             },
             {
               do: 'Check that no one is covered',
-              see: 'From the gallery you see one actor is hidden behind another\'s shoulder. You ask the back actor to step a foot to one side. Both are now visible.',
+              see: 'Looking down, you see one actor standing exactly behind another along the audience\'s line of sight. From the seats she would be hidden. You ask her to step a foot to the side.',
             },
           ],
           record: 'In your own words: what does the audience see in the first picture of your play, and what do you want them to think?',
@@ -497,7 +497,7 @@ export const LESSONS = [
         },
       },
       { say: 'Safety comes first in physical scenes. Fights and intimate scenes are choreographed and rehearsed slowly, often with a trained coordinator.' },
-      { say: 'Always get clear consent for anything physical, let anyone stop at any time, and rehearse each touch the same way. No scene is worth a bruise.' },
+      { say: 'Get clear consent for anything physical, let anyone stop at any time, and keep the choreography the same each time. No scene is worth a bruise.' },
       {
         solve: {
           title: 'Plan your rehearsal hours',
@@ -701,10 +701,10 @@ export const LESSONS = [
           starter: 'Do not mess it up tonight.',
           tests: [
             { name: '40 to 100 words', words: [40, 100] },
-            { name: 'Says thank you', uses: '\\b(thank|thanks|grateful|proud)\\b', flags: 'i' },
+            { name: 'Says thank you', uses: '\\b(thank|thanks|grateful)\\b', flags: 'i' },
             { name: 'Names something specific (scene, moment, line)', uses: '\\b(scene|moment|line|act|ending|silence|laugh|song|pause)\\b', flags: 'i' },
             { name: 'Gives one thing to remember (listen, breathe, trust)', uses: '\\b(listen|breathe|trust|remember|enjoy|play)\\b', flags: 'i' },
-            { name: 'Avoids negative orders (do not mess, do not fail)', lacks: '\\b(mess up|screw up|do not fail|don\'t fail)\\b', flags: 'i' },
+            { name: 'Avoids negative orders (do not mess, do not fail)', lacks: '\\b(mess|screw)\\s+(it\\s+)?up\\b|\\b(do not|don[\'’]t)\\s+(fail|mess|screw|blow)\\b', flags: 'i' },
           ],
           hints: [
             'Thank them first, then say one real moment you love.',

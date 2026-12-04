@@ -830,8 +830,8 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'You borrow $12,000 at 6% a year. About how much interest do you owe in the first month?',
-    replies: ['$6', '$60', '$600', '$720'],
-    right: 1,
+    replies: ['$60', '$6', '$600', '$720'],
+    right: 0,
     why: 'Monthly rate is 6% ÷ 12 = 0.5%. 0.005 × $12,000 = $60.',
   },
   {
@@ -866,11 +866,11 @@ export const EXAM = [
     ask: 'A founder runs a steady local plumbing company and wants to grow 10% a year. Which funding fits best?',
     replies: [
       'A venture capital fund',
-      'A bank loan or reinvested profit',
       'A $10 million seed round',
       'A SAFE from an angel group',
+      'A bank loan or reinvested profit',
     ],
-    right: 1,
+    right: 3,
     why: 'Steady cash and modest growth suit loans and profit. VCs need a path to a very large outcome.',
   },
   {
@@ -887,14 +887,14 @@ export const EXAM = [
   },
   {
     ask: 'On a sale, an investor with $500,000 in 1x non-participating preferred owns 10%. The company sells for $2 million. What does the investor take?',
-    replies: ['$200,000', '$500,000', '$700,000', '$2,000,000'],
-    right: 1,
+    replies: ['$500,000', '$200,000', '$700,000', '$2,000,000'],
+    right: 0,
     why: '10% of $2 million is $200,000, less than the $500,000 preference, so the investor takes $500,000 back.',
   },
   {
     ask: 'Your company burns $18,000 a month and you want 24 months of runway. How much should the ask be, with no cushion?',
-    replies: ['$216,000', '$432,000', '$324,000', '$648,000'],
-    right: 1,
+    replies: ['$216,000', '$324,000', '$648,000', '$432,000'],
+    right: 3,
     why: 'Ask = burn × months = $18,000 × 24 = $432,000.',
   },
   {

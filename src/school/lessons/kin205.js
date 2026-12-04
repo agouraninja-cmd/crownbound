@@ -113,7 +113,7 @@ export const LESSONS = [
               ask: 'A 70 kg athlete wants 0.3 g/kg protein at this meal. About how much cooked chicken is that?',
               replies: ['20 g', '70 g', '300 g'],
               right: 1,
-              why: 'The target is 70 × 0.3 = 21 g. At about 31 g per 100 g, that is roughly 70 g of chicken, a piece the size of a deck of cards. Add the oats and eggs and you are well past it.',
+              why: 'The target is 70 × 0.3 = 21 g. At about 31 g per 100 g, that is roughly 70 g of chicken, a piece about the size of a deck of cards.',
             },
           ],
           record: 'In your own words: pick one meal you ate today and estimate its carbohydrate and protein in grams.',
@@ -124,13 +124,13 @@ export const LESSONS = [
         check: {
           ask: 'A teammate eats 100 g of protein in one huge dinner and little else all day. What is the best advice?',
           replies: [
-            'It is fine, only the daily total counts',
+            'It is fine, the body stores extra protein for later',
             'Split it into 4 or 5 feedings of about 20 to 40 g',
-            'Eat less, since extra protein turns into muscle',
+            'Eat it all at dinner, since extra protein turns into muscle',
             'Cut carbohydrate to make room for it',
           ],
           right: 1,
-          why: 'Muscle repair responds to a steady supply, so spreading protein across the day works better than one big dose. Cutting carbohydrate hurts the training that the protein is meant to support.',
+          why: 'The body does not store protein for later, and a steady supply suits muscle repair better than one big dose. Cutting carbohydrate hurts the training that the protein is meant to support.',
         },
       },
       {
@@ -145,14 +145,14 @@ export const LESSONS = [
             'Multiply the weight by 6: 60 × 6.',
           ],
           solution: 'The low end of the endurance range is 6 g per kg. 60 kg × 6 g/kg = 360 g a day. The high end would be 60 × 10 = 600 g.',
-          after: 'That is a lot of rice, fruit and bread. Many athletes under-eat carbohydrate by about half.',
+          after: 'That is a lot of rice, fruit and bread. Many athletes under-eat carbohydrate.',
         },
       },
       {
         explain: {
           ask: 'In your own words: why is carbohydrate set by how hard you train, while protein is set mostly by body weight?',
           look: ['glycogen', 'fuel', 'repair', 'train'],
-          model: 'Carbohydrate is the main fuel for hard effort and stores run low, so more training needs more of it. Protein repairs and builds tissue, and that need follows how much muscle you carry, not how long you train.',
+          model: 'Carbohydrate is the main fuel for hard effort and stores run low, so more training needs more of it. Protein repairs and builds tissue, and that need follows body size more than hours of training.',
         },
       },
       { pause: PAUSE },
@@ -421,7 +421,7 @@ export const LESSONS = [
             'Sweat is mostly water, with sodium and a little potassium',
             'Average near 900 mg sodium per liter; half or double is common',
             'Salty sweaters leave white crust on clothes and caps',
-            'Long, hot sessions (over an hour): add sodium to drinks or food',
+            'Long, hot sessions or salty sweaters: add sodium to fluids',
           ],
         },
       },
@@ -429,11 +429,11 @@ export const LESSONS = [
         lab: {
           title: 'The weigh-in on the sled track',
           at: 2,
-          intro: 'Come over to the sled track. Jo has just pushed a sled for an hour in a warm room, and Mele has the scale. Let us read it.',
+          intro: 'Come over to the sled track. Jo is pushing a sled for an hour in a warm room, and Mele has the scale. Let us read it.',
           steps: [
             {
               do: 'Read the weight before',
-              see: 'Before the session, Jo weighed 80.0 kg. He is pushing a loaded sled up and down the track for an hour. Mele notes he drank 0.4 L and did not use the bathroom.',
+              see: 'Before the session, Jo weighed 80.0 kg. He pushes a loaded sled up and down the track for an hour. Mele notes he drank 0.4 L and did not use the bathroom.',
             },
             {
               do: 'Read the weight after',
@@ -448,10 +448,10 @@ export const LESSONS = [
             },
             {
               do: 'Suggest what Jo should do next',
-              ask: 'His sweat loss is 1.6 kg + 0.4 L = 2.0 L. How much should he drink to restore it?',
-              replies: ['About 1 L', 'About 2.5 to 3 L, spread over the hours after', 'As much as he can, quickly'],
+              ask: 'He sweated 2.0 L and drank 0.4 L back, so he is 1.6 kg down. By the 125 to 150% rule, how much should he drink?',
+              replies: ['About 1 L', 'About 2.0 to 2.4 L, spread over the hours after', 'As much as he can, quickly'],
               right: 1,
-              why: 'At 125 to 150% of his 2.0 L loss, the target is 2.5 to 3 L, taken steadily and with some sodium from food. Chugging it all at once mostly leaves as urine.',
+              why: 'At 125 to 150% of his 1.6 kg loss, the target is 2.0 to 2.4 L, taken steadily and with some sodium from food. Chugging it all at once mostly leaves as urine.',
             },
           ],
           record: 'In your own words: how would you measure your own sweat rate in a hot practice?',
@@ -598,9 +598,9 @@ export const LESSONS = [
       },
       {
         lab: {
-          title: 'Three tubs on the table',
+          title: 'Two tubs on the table',
           at: 0,
-          intro: 'Come over to the demonstration table. I have three tubs. Read each label the way you would for an athlete you coach.',
+          intro: 'Come over to the demonstration table. I have two tubs. Read each label the way you would for an athlete you coach.',
           steps: [
             {
               do: 'Read the first tub, "Muscle Surge"',
@@ -652,7 +652,7 @@ export const LESSONS = [
             'EA = (intake − exercise energy) ÷ fat-free mass in kg',
             'About 45 kcal/kg a day or more: healthy',
             'Below about 30: low. The body cuts bone, hormones, immunity.',
-            'Called RED-S: relative energy deficiency in sport',
+            'It can lead to RED-S: relative energy deficiency in sport',
             'It happens to men and women, in any sport',
           ],
         },

@@ -752,14 +752,14 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'In a static CMOS gate, which transistors form the network that connects the output to ground?',
-    replies: ['PMOS transistors, because they pass a strong 0', 'NMOS transistors, because they pass a strong 0', 'NMOS and PMOS wired in a loop', 'Resistors that stand in for transistors'],
-    right: 1,
+    replies: ['NMOS transistors, because they pass a strong 0', 'PMOS transistors, because they pass a strong 0', 'NMOS and PMOS wired in a loop', 'Resistors that stand in for transistors'],
+    right: 0,
     why: 'NMOS passes a strong 0 and stalls on a 1, so NMOS makes the pull-down network. PMOS passes a strong 1 and makes the pull-up.',
   },
   {
     ask: 'A three-input NAND gate is built in static CMOS. How are its transistors arranged?',
-    replies: ['Three NMOS in parallel and three PMOS in series', 'Three NMOS in series and three PMOS in parallel', 'Three NMOS in series and three PMOS in series', 'Six NMOS in a row'],
-    right: 1,
+    replies: ['Three NMOS in parallel and three PMOS in series', 'Six NMOS in a row', 'Three NMOS in series and three PMOS in series', 'Three NMOS in series and three PMOS in parallel'],
+    right: 3,
     why: 'NAND pulls down only when all inputs are 1, so its NMOS are in series. Any one low input should pull up, so its PMOS are in parallel. Six transistors in all.',
   },
   {
@@ -776,20 +776,20 @@ export const EXAM = [
   },
   {
     ask: 'With a metal 1 rule of 3 λ width and 3 λ spacing, how many parallel wires fit side by side in a 45 λ channel?',
-    replies: ['7', '8', '9', '15'],
-    right: 1,
+    replies: ['8', '7', '9', '15'],
+    right: 0,
     why: 'N wires need 3N + 3(N − 1) = 6N − 3 λ. N = 8 uses 45 λ and fits exactly. N = 9 needs 51 λ.',
   },
   {
     ask: 'Why is the PMOS in a standard inverter drawn about twice as wide as the NMOS?',
-    replies: ['Holes move more slowly than electrons, so a wider PMOS is needed to pull up as hard as the NMOS pulls down', 'PMOS transistors carry less voltage', 'The n-well takes up extra space', 'So that the input capacitance is smaller'],
-    right: 0,
+    replies: ['So that the input capacitance is smaller', 'PMOS transistors carry less voltage', 'The n-well takes up extra space', 'Holes move more slowly than electrons, so a wider PMOS is needed to pull up as hard as the NMOS pulls down'],
+    right: 3,
     why: 'A PMOS carries current with holes, which are slower than electrons, so at the same width it is weaker. About twice the width makes the rising and falling edges match.',
   },
   {
     ask: 'A signal must drive a load 16 times the first inverter’s input capacitance. With the best stage effort of about 4, how many inverter stages are used?',
-    replies: ['1', '2', '4', '16'],
-    right: 1,
+    replies: ['1', '4', '2', '16'],
+    right: 2,
     why: 'Each stage multiplies the drive by about 4, and 4 × 4 = 16. Two stages, each with an effort of 4.',
   },
   {
@@ -800,8 +800,8 @@ export const EXAM = [
   },
   {
     ask: 'What does logic synthesis hand to the next step of the flow?',
-    replies: ['A set of masks', 'A netlist of standard cells meeting the clock constraint', 'The final GDSII file', 'The results of the testbench'],
-    right: 1,
+    replies: ['A set of masks', 'The results of the testbench', 'The final GDSII file', 'A netlist of standard cells meeting the clock constraint'],
+    right: 3,
     why: 'Synthesis turns RTL into a netlist of library cells under timing constraints. Placement, routing, signoff and tapeout come after it.',
   },
   {

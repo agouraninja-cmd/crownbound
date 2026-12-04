@@ -61,7 +61,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A bat swing. Purposely: you aim at him. Knowingly: you smash a window he is behind. Recklessly: you swing in a crowd. Negligently: you never looked.' },
+      { say: 'A bat swing. Purposely: you aim at him. Knowingly: you smash a window he leans on. Recklessly: you swing in a crowd. Negligently: you never looked.' },
       {
         check: {
           ask: 'A driver sees a crosswalk full of people and, knowing a crash is possible, speeds through anyway, hoping no one is hit. Which mental state?',
@@ -78,7 +78,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the elements of theft',
-              see: 'Taking someone else’s property, without their consent, intending to keep it permanently or deprive the owner of it for good. Three parts: a taking, property of another, and the intent.',
+              see: 'Taking someone else’s property, without their consent, intending to keep it permanently or deprive the owner of it for good. Four parts: a taking, property of another, no consent, and the intent.',
             },
             {
               do: 'Test the act',
@@ -115,7 +115,7 @@ export const LESSONS = [
             'The prosecution must prove EVERY element',
             'Standard: beyond a reasonable doubt (In re Winship, 1970)',
             'The defendant is presumed innocent',
-            'He need not prove anything, or testify',
+            'He need not testify, or prove his innocence',
             'Felony: punishable by over a year. Misdemeanor: up to a year',
           ],
         },
@@ -229,11 +229,11 @@ export const LESSONS = [
             '   harm, or extreme reckless disregard for life)',
             '   First degree: premeditated; in many states, felony murder',
             'VOLUNTARY MANSLAUGHTER: intent to kill, in the heat of passion',
-            'INVOLUNTARY MANSLAUGHTER: killing by recklessness',
+            'INVOLUNTARY MANSLAUGHTER: by recklessness, or gross negligence',
           ],
         },
       },
-      { say: 'Premeditated means thought out beforehand: a moment of reflection in some states, real planning in others. Second degree: intent to kill without that.' },
+      { say: 'Premeditated means thought out beforehand: a moment of reflection in some states, real planning in others. Second degree: most other murders.' },
       { say: 'Voluntary manslaughter: a killing in sudden rage, after provocation that would inflame an ordinary person, before cooling off, is less than murder.' },
       {
         check: {
@@ -356,14 +356,15 @@ export const LESSONS = [
       { say: 'Next time: crimes that were started, planned or helped but not finished by everyone. Attempt, conspiracy and accomplices.' },
     ],
     recap: [
-      'Murder needs malice; premeditation (often a felony too) makes it first degree. Voluntary manslaughter is sudden passion; involuntary, recklessness.',
+      'Murder needs malice; premeditation, or in many states a felony murder, makes it first degree. Voluntary manslaughter: sudden passion.',
+      'Involuntary manslaughter is a killing by recklessness or, in many states, by gross negligence.',
       'Larceny is taking another’s property to keep it; embezzlement and false pretenses reach other ways. Many states call all of it theft.',
       'Robbery is theft by force or threat. Burglary is entering with the intent to commit a crime, complete at the entry.',
     ],
     words: [
-      { term: 'malice', means: 'the culpable mental state for murder: intent to kill or harm, or extreme reckless disregard for life' },
+      { term: 'malice', means: 'the culpable mental state for murder: intent to kill or do serious harm, or extreme reckless disregard for life' },
       { term: 'premeditation', means: 'thinking about a killing beforehand; how much thought it takes varies by state' },
-      { term: 'manslaughter', means: 'a killing without the malice of murder: in sudden passion, or by recklessness' },
+      { term: 'manslaughter', means: 'a killing without the malice of murder: in sudden passion, or by recklessness or gross negligence' },
       { term: 'felony murder', means: 'a death during a dangerous felony, treated as murder even if not intended' },
       { term: 'larceny', means: 'taking another’s property without consent, intending to keep it permanently' },
       { term: 'embezzlement', means: 'keeping as your own property you were lawfully trusted to hold' },
@@ -448,7 +449,7 @@ export const LESSONS = [
               ask: 'At which card does a conspiracy exist, at the earliest?',
               replies: ['Card 1: the idea', 'Card 2: the agreement', 'Card 4: the note'],
               right: 1,
-              why: 'Conspiracy is the agreement. One person’s idea is not a crime. Some states and the federal general statute also require an overt act, like buying the mask.',
+              why: 'Conspiracy is the agreement. One person’s idea is not a crime. Most states and the general federal statute also require an overt act, like buying the mask.',
             },
             {
               do: 'Remove card five',
@@ -466,13 +467,13 @@ export const LESSONS = [
           lines: [
             'An agreement between two or more people',
             'Intent that the crime be carried out',
-            'Many states, and the federal statute, also need an overt act',
+            'Most states, and the general federal law, also need an overt act',
             'It is a separate crime from the crime planned',
-            'Conspirators answer for each other’s acts (Pinkerton, 1946)',
+            'Pinkerton (1946), in some courts: liable for partners’ crimes',
           ],
         },
       },
-      { say: 'Why punish an agreement? Groups are more dangerous than loners. And conspiracy is separate: one can be convicted of the plan and the crime.' },
+      { say: 'Why punish an agreement? Groups are more dangerous than loners. In most courts you can be convicted of both the plan and the crime.' },
       { say: 'Under Pinkerton (federal court, some states), a conspirator answers for a partner’s foreseeable crimes that further the plan. Join, and you risk more.' },
       {
         say: 'Last, helping. An accomplice is someone who intentionally helps another commit a crime.',
@@ -552,7 +553,7 @@ export const LESSONS = [
     ],
     recap: [
       'Attempt: intent plus a substantial step beyond preparation. A failed attempt is still a crime. Factual impossibility is no defense.',
-      'Conspiracy: an agreement to commit a crime, with intent. It is a separate crime, and conspirators can be liable for each other’s foreseeable acts.',
+      'Conspiracy: an agreement to commit a crime, with intent. A separate crime; in some courts, partners answer for each other’s foreseeable crimes.',
       'An accomplice helps a crime with the purpose of helping it succeed and is as guilty as the principal. Mere presence is not enough.',
     ],
     words: [
@@ -628,7 +629,7 @@ export const LESSONS = [
             'But an honest mistake of FACT can erase the mental state',
             'Voluntary drunkenness: rarely a defense; at most, it may',
             '   negate a specific intent in some states',
-            'Insanity is rarely used and rarely wins',
+            'Insanity is rarely raised, and hard to prove',
           ],
         },
       },
@@ -707,7 +708,7 @@ export const LESSONS = [
         },
       },
       { say: 'A police stop. This is general information, not legal advice. Stay calm, keep your hands visible, do not run or resist. You can fight it in court.' },
-      { say: 'Ask, “Am I free to go?” If yes, leave. Say, “I do not consent to a search.” It will not stop a lawful search, but it protects you later.' },
+      { say: 'Ask, “Am I free to go?” If yes, leave. Say, “I do not consent to a search.” It will not stop a lawful search, but it can help you in court later.' },
       { say: 'To stop questioning, say it clearly: “I am invoking my right to remain silent. I want a lawyer.” Then stop talking. Silence alone may not count.' },
       { pause: PAUSE },
       {
@@ -743,7 +744,7 @@ export const LESSONS = [
     ],
     recap: [
       'Self-defense: reasonable belief of imminent unlawful force, and force that fits. Duress and insanity excuse; mistake of law is no defense.',
-      'The Fourth, Fifth, Sixth and Eighth Amendments protect the accused: against illegal searches, self-incrimination, with a lawyer and a fair trial.',
+      'The Fourth, Fifth, Sixth and Eighth Amendments protect the accused: from illegal searches and forced self-incrimination; a lawyer, a fair trial.',
       'Miranda applies to custodial interrogation. To use your rights, say them clearly: silence, a lawyer, and no consent to a search.',
     ],
     words: [
@@ -753,10 +754,10 @@ export const LESSONS = [
       { term: 'probable cause', means: 'a fair probability, based on facts, that a crime occurred or evidence is in a place' },
       { term: 'exclusionary rule', means: 'evidence gained by violating the Constitution is usually not allowed at trial' },
       { term: 'Miranda warnings', means: 'the warnings police must give before custodial questioning' },
-      { term: 'custodial interrogation', means: 'questioning by police of a person under arrest or otherwise not free to leave' },
+      { term: 'custodial interrogation', means: 'police questioning of a person under arrest, or held in a way much like an arrest' },
     ],
     homework: {
-      deed: 'Write your own one-page police-stop card and read your state’s rules',
+      deed: 'Write your own police-stop card and read your state’s rules',
       how: 'On one index card, write: stay calm, hands visible; “Am I free to go?”; “I do not consent to a search”; “I am invoking my right to remain silent. I want a lawyer.” Then read your state’s ACLU “know your rights” page and note one thing that differs.',
       link: 'https://www.aclu.org/know-your-rights',
     },
@@ -801,7 +802,7 @@ export const EXAM = [
     why: 'She lawfully held the money and then converted it. Larceny requires taking from another’s possession. Many states fold all this into one crime, theft.',
   },
   {
-    ask: 'A man sneaks into an empty neighbor’s garage at night to steal a bike, and leaves when he hears a noise, taking nothing. Which crime is already complete?',
+    ask: 'A man sneaks into a neighbor’s empty garage at night to steal a bike, and leaves when he hears a noise, taking nothing. Which crime is already complete?',
     replies: ['Burglary: unlawful entry with intent', 'Robbery', 'Larceny', 'Nothing: no theft occurred'],
     right: 0,
     why: 'Burglary is complete on unlawful entry with the intent to commit a crime. Nothing has to be taken.',

@@ -409,7 +409,7 @@ export const LESSONS = [
         },
       },
       { say: 'The labels say P₂O₅ and K₂O for historical reasons, not because the soil holds oxides. Recommendations use the same units, so you can match them.' },
-      { say: 'The rest of the bag is carrier and filler. Urea at 46% N means a 50-pound bag has 23 pounds of N and 27 pounds of other stuff.' },
+      { say: 'Grade is a share of the whole bag. Urea at 46% N means a 50-pound bag has 23 pounds of N and 27 pounds of the rest of the compound and filler.' },
       {
         say: 'To get a rate in product, divide the pounds of nutrient you need by the grade written as a decimal. Here is a worked example.',
         board: {
@@ -442,7 +442,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Many states publish a maximum return to nitrogen tool. It gives the rate where the last pound of N just pays for itself. Check your state.' },
+      { say: 'Several Corn Belt states publish a maximum return to nitrogen tool. It gives the rate where the last pound of N just pays for itself.' },
       { say: 'Now manure. It is a complete fertilizer that varies a lot with the animal, the feed, the bedding and how it was stored. So test it.' },
       { say: 'Its ammonium N works fast but escapes as gas from the surface, so work it in within a day. Its organic N releases slowly, over years.' },
       { say: 'Manure has a trap: its N to P ratio is lower than corn needs. Apply to meet the N and you pile up more P than the crop removes.' },
@@ -738,6 +738,7 @@ export const LESSONS = [
       { term: '4Rs', means: 'right source, right rate, right time, right place' },
       { term: 'nutrient removal', means: 'the nutrients carried off the field in the harvested crop' },
       { term: 'buffer strip', means: 'a band of grass or trees between a field and a stream that traps runoff' },
+      { term: 'tile drainage', means: 'buried perforated pipes that carry extra water out of a wet field' },
     ],
     homework: {
       deed: 'Look up the health of a stream or lake near you',

@@ -346,7 +346,7 @@ export const LESSONS = [
             "3kT = 3 × 1.381 × 10⁻²³ × 300 = 1.243 × 10⁻²⁰ J.",
             "Divide by m: 1.243 × 10⁻²⁰ / 4.65 × 10⁻²⁶ = 2.67 × 10⁵ m²/s². Take the square root.",
           ],
-          solution: "v_rms = √(3 × 1.381e-23 × 300 / 4.65e-26) = √(2.67 × 10⁵) = 517 m/s. That is about 1,160 mph, a bit faster than the speed of sound in air, 343 m/s. Sound speed and molecular speed are close cousins.",
+          solution: "v_rms = √(3 × 1.381e-23 × 300 / 4.65e-26) = √(2.67 × 10⁵) = 517 m/s. That is about 1,160 mph, faster than sound in air at 343 m/s. Sound is carried by these molecules, so the two speeds are close cousins.",
           after: "Every molecule you breathe moves at about half a kilometer a second. Collisions keep it from going anywhere fast.",
         },
       },

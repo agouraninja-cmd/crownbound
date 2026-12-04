@@ -21,7 +21,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back to the Archive Room. This class is about the Europe you live in. It starts with a revolution born of debt and a bread shortage.',
+        say: 'Welcome back to the Archive Room. This class is about how modern Europe was made. It starts with a revolution born of debt and a bread shortage.',
         board: {
           title: 'HIST 203 · Lesson 1: Revolution and Napoleon',
           lines: [
@@ -50,7 +50,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'In 1788 a minister proposes taxing nobles and clergy like everyone else. Why was that so hard to do?',
+          ask: 'In the late 1780s a minister proposes taxing nobles and clergy like everyone else. Why was that so hard to do?',
           replies: [
             'The nobles had no money to tax',
             'The privileged orders defended their exemptions, and the king could not override them',
@@ -65,7 +65,7 @@ export const LESSONS = [
         lab: {
           title: 'How should the Estates vote?',
           at: 0,
-          intro: 'Come to the demonstration table. Tokens stand for the 1789 deputies: about 300 clergy, 300 nobles and 600 for the Third Estate.',
+          intro: 'Come to the demonstration table. Tokens stand for the 1789 deputies, in round numbers: 300 clergy, 300 nobles and 600 for the Third.',
           steps: [
             {
               do: 'Vote by order, the old way',
@@ -80,14 +80,14 @@ export const LESSONS = [
             },
             {
               do: 'Vote by head',
-              ask: 'Now each deputy has one vote, and the Third holds half the seats. What does it need to win?',
+              ask: 'Now each deputy has one vote, and the Third holds about half the seats. What does it need to win?',
               replies: [
                 'Nothing: it wins outright',
                 'A few deputies from the other two estates',
                 'Every deputy of its own',
               ],
               right: 1,
-              why: 'It had half of about 1,200 seats, so a few sympathetic clergy or nobles gave it a majority. Many did join, parish priests above all.',
+              why: 'It held about half of some 1,200 seats, so a few sympathetic clergy or nobles gave it a majority. Many did join, parish priests above all.',
             },
             {
               do: 'Read the Third Estate’s pamphlet',
@@ -412,7 +412,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In 1914 two alliance blocs faced off: France, Russia and Britain against Germany and Austria-Hungary. War plans ran on train timetables.' },
+      { say: 'In 1914 two blocs faced off: France, Russia and Britain against Germany and Austria-Hungary. War plans ran on train timetables.' },
       { say: 'On June 28, 1914, a young Bosnian Serb nationalist, Gavrilo Princip, shot Archduke Franz Ferdinand, heir to Austria-Hungary’s throne, in Sarajevo.' },
       {
         lab: {
@@ -452,7 +452,7 @@ export const LESSONS = [
             },
             {
               do: 'Look at the whole row',
-              ask: 'One assassination, six weeks, a continent at war. What best explains it?',
+              ask: 'One assassination, five weeks, a continent at war. What best explains it?',
               replies: [
                 'One man’s decision alone',
                 'Pure accident: no one could have stopped it',
@@ -520,15 +520,15 @@ export const LESSONS = [
           why: 'Appeasement meant concessions to avoid war, as at Munich in 1938. Critics later said it only encouraged Hitler. Others say Britain and France were not ready to fight.',
         },
       },
-      { say: 'Germany invaded Poland on September 1, 1939; Britain and France declared war. It ended in Europe on May 8, 1945, with 70 to 85 million dead worldwide.' },
+      { say: 'Germany invaded Poland on Sept. 1, 1939; Britain and France declared war. The war ended in Europe on May 8, 1945, after 70 to 85 million deaths.' },
       { say: 'Now the Holocaust. The Nazi state persecuted Jews from 1933. In 1935 the Nuremberg Laws took away citizenship; in 1938 mobs burned synagogues.' },
-      { say: 'After the invasion of the Soviet Union in 1941, killing squads shot Jews village by village. From 1942 came killing centers such as Treblinka.' },
+      { say: 'After the 1941 invasion of the Soviet Union, killing squads shot Jews village by village. From late 1941 on came killing centers such as Treblinka.' },
       {
         say: 'Here are the facts we can state with confidence.',
         board: {
           title: 'The Holocaust',
           lines: [
-            'About six million Jews murdered, 1933–1945',
+            'About six million Jews murdered by 1945',
             'Roma, disabled people, Poles and Soviet prisoners also killed',
             'Political opponents and gay men persecuted',
             'A state’s work: laws, lists, trains, many ordinary hands',

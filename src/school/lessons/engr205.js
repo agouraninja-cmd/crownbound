@@ -27,7 +27,7 @@ export const LESSONS = [
         },
       },
       { say: 'A fluid is anything that flows: water, oil, air.' },
-      { say: 'It cannot hold a shear, so at rest it pushes straight into every surface it touches. We measure that push as pressure.' },
+      { say: 'At rest a fluid cannot hold a sideways, or shear, force. So it pushes straight into every surface it touches. We measure that push as pressure.' },
       {
         say: 'Pressure is force divided by the area it acts on. Copy these down, including the difference between gauge and absolute pressure.',
         board: {
@@ -122,7 +122,7 @@ export const LESSONS = [
         lab: {
           title: 'The tank and the floating blocks',
           at: 0,
-          intro: 'Come to the demonstration table. Priya has filled a tall clear tank, with pressure sensors at three depths and a few blocks to try.',
+          intro: 'Come to the demonstration table. Priya has set out a tank with pressure sensors, a jug with side holes, and balls and blocks to try.',
           steps: [
             {
               do: 'Read the three pressure sensors',
@@ -243,7 +243,7 @@ export const LESSONS = [
           why: 'The cross-section area halves, so the speed doubles: 40 m² × 1 = 20 m² × 2 = 40 m³/s. Same flow, a narrower channel, a faster current.',
         },
       },
-      { say: 'Now energy. A pound of water at the top of a hill can fall, or it can be pushed by pressure, or it can be moving.' },
+      { say: 'Now energy. A bucket of water at the top of a hill can fall, or it can be pushed by pressure, or it can be moving.' },
       { say: 'Bernoulli says those three kinds add up to a constant.' },
       {
         say: 'Here is the equation, per unit volume. Each term is an energy per cubic meter, which is the same as a pressure.',
@@ -284,7 +284,7 @@ export const LESSONS = [
         lab: {
           title: 'Squeezing the airstream',
           at: 1,
-          intro: 'Come to the wind tunnel. Priya has fitted a narrowed test section and thin smoke streams, with a small manometer tapped into the wall.',
+          intro: 'Come to the wind tunnel. Priya has fitted a narrowed test section and smoke streams, with a manometer joining a wide tap and a narrow one.',
           steps: [
             {
               do: 'Start the fan and watch the smoke',
@@ -298,11 +298,11 @@ export const LESSONS = [
               why: 'Continuity: A₁v₁ = A₂v₂. Half the area means double the speed. The crowded smoke lines are the picture of it.',
             },
             {
-              do: 'Read the wall manometer in the narrow part',
-              ask: 'Its liquid moves toward the narrow section. What does that say about the pressure there?',
+              do: 'Read the manometer across the two taps',
+              ask: 'Its liquid climbs higher on the narrow-section side. What does that say about the pressure there?',
               replies: ['It is lower than in the wide part', 'It is higher than in the wide part', 'It is the same'],
               right: 0,
-              why: 'Faster air carries lower pressure, so the narrow section pulls the liquid toward it. That is Bernoulli measured, not just drawn.',
+              why: 'Liquid is pushed up the side with less pressure on it. Faster air carries lower pressure, so the narrow tap reads low. That is Bernoulli measured, not just drawn.',
             },
             {
               do: 'Put in the Pitot tube: it reads 600 Pa',
@@ -354,7 +354,7 @@ export const LESSONS = [
             '81 − 9 = 72. Then ½ × 1000 × 72 = 36,000 Pa.',
           ],
           solution: 'ΔP = ½ ρ (v₂² − v₁²) = ½ × 1000 × (81 − 9) = ½ × 1000 × 72 = 36,000 Pa = 36 kPa.',
-          after: 'Triple the speed and the pressure change grows ninefold. Speed is squared in the energy.',
+          after: 'Speed is squared in the energy: triple the speed and the ½ρv² term grows ninefold.',
         },
       },
       { say: 'Be careful where you use this. Bernoulli ignores friction, so it is poor for long pipes.' },
@@ -428,7 +428,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'You pump an oil 100 times as viscous as water through the same pipe at the same speed. What happens to Re?',
+          ask: 'An oil with 100 times water’s kinematic viscosity runs through the same pipe at the same speed. What happens to Re?',
           replies: ['It rises 100 times', 'It falls to one hundredth', 'It stays the same', 'It falls to one tenth'],
           right: 1,
           why: 'Re = v D / ν. A 100 times larger ν with the same v and D divides Re by 100. Thick fluids tend to stay smooth and layered.',
@@ -491,9 +491,9 @@ export const LESSONS = [
             {
               do: 'Close the valve at the end halfway',
               ask: 'The flow slows. What do the gauges do?',
-              replies: ['All readings fall', 'The gauges bunch closer together', 'The upstream readings rise'],
+              replies: ['All readings fall', 'The steps between gauges grow', 'The upstream readings rise'],
               right: 2,
-              why: 'The valve takes pressure at the far end. With less flow the friction in the pipe shrinks, so the whole line sits closer to the pump’s pressure: upstream readings rise.',
+              why: 'The valve now takes pressure at the far end. With less flow the friction in the pipe shrinks, so the line sits closer to the pump’s pressure: readings rise and the steps shrink.',
             },
             {
               do: 'Switch the pump off',
@@ -774,7 +774,7 @@ export const LESSONS = [
       { term: 'drag', means: 'the force on a body along the flow, opposing its motion through the fluid' },
       { term: 'lift', means: 'the force on a body across the flow, such as a wing holding up a plane' },
       { term: 'boundary layer', means: 'the thin layer of fluid next to a surface where speed rises from zero' },
-      { term: 'separation', means: 'the flow leaving a surface and leaving a wake behind a body' },
+      { term: 'separation', means: 'the flow peeling away from a surface and leaving a wake behind a body' },
       { term: 'angle of attack', means: 'the angle between a wing and the oncoming air' },
       { term: 'stall', means: 'the sudden loss of lift when flow separates at a high angle of attack' },
     ],

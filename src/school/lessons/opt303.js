@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Nobody orders a lens by its curvatures. A customer says, “I want a camera that reads a license plate at 20 meters.” Your job is to turn that into numbers.' },
+      { say: 'Nobody orders a lens by its curvatures. A customer says, “I want a camera that reads a license plate at 20 meters.” You turn that into numbers.' },
       {
         say: 'A good specification is measurable. It lists what the system must do, plus the limits it must stay within. Every line can be tested on a bench.',
         board: {
@@ -46,7 +46,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Start with field of view. A lens focused on a far scene forms its image one focal length behind. The sensor’s width then covers an angle that depends on f.' },
+      { say: 'Start with field of view. A lens focused on a far scene forms its image one focal length behind. The sensor’s width then covers an angle set by f.' },
       {
         say: 'Half the sensor width over the focal length is the tangent of half the angle. Solve it either way. A wider view means a shorter lens.',
         board: {
@@ -67,10 +67,11 @@ export const LESSONS = [
           why: 'For small angles FOV ≈ w ÷ f, so doubling f roughly halves the field. At wide angles the arctangent bends it slightly, but the direction is the same: longer lens, narrower view.',
         },
       },
-      { say: 'Now light. We saw that gathered light goes as 1 ÷ N². A system that must work at dusk needs a small f-number. A small N costs money, because the lens gets large.' },
-      { say: 'It also costs depth of field. A lower f-number makes the range of sharp distances thinner. A parking camera wants deep focus, so a higher N is a fair choice.' },
+      { say: 'Now light. Gathered light goes as 1 ÷ N², so a system for dusk needs a small f-number. A small N costs money, because the lens gets large.' },
+      { say: 'Two lenses with the same f-number let in the same light per pixel area. That is why f-number, not diameter alone, goes on the spec.' },
+      { say: 'It also costs depth of field: a lower f-number thins the range of sharp distances. A parking camera wants deep focus, so a higher N is fair.' },
       {
-        say: 'Resolution is the hard line. The sensor has pixels of pitch p. The finest pattern it can record has one cycle per two pixels: the Nyquist frequency, 1 ÷ (2p).',
+        say: 'Resolution is the hard line. The sensor has pixels of pitch p. Its finest pattern is one cycle per two pixels: the Nyquist frequency, 1 ÷ (2p).',
         board: {
           title: 'Sensor resolution',
           lines: [
@@ -82,9 +83,17 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Even a perfect lens cannot beat diffraction, which you met in the last course. The blur from a round aperture is the Airy disc, and its size grows with N.' },
       {
-        say: 'The disc out to its first dark ring has diameter 2.44 λ N. At f/4 and 550 nm, that is 5.4 micrometers, wider than a 2 μm pixel. A fast lens is easier on pixels.',
+        check: {
+          ask: 'A sensor has 2 μm pixels. Another has 1 μm pixels in the same size sensor. Which has the higher Nyquist frequency, and by how much?',
+          replies: ['The 2 μm one, by two times', 'They are equal', 'The 1 μm one, by two times', 'The 1 μm one, by four times'],
+          right: 2,
+          why: 'Nyquist = 1 ÷ (2p), so halving the pitch doubles it: 250 versus 500 lp/mm. But the lens must also deliver contrast at that frequency, which is often the real limit.',
+        },
+      },
+      { say: 'Even a perfect lens cannot beat diffraction, which you met in OPT 301. A round aperture blurs a point into the Airy disc, which grows with N.' },
+      {
+        say: 'Out to its first dark ring the disc is 2.44 λ N across. At f/4 and 550 nm that is 5.4 micrometers, wider than a 2 μm pixel.',
         board: {
           title: 'The Airy disc',
           lines: [
@@ -201,7 +210,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You have a spec. Now the work: choosing surfaces and glasses. Nobody does that by hand anymore. We use ray-trace software, but you must know what it does.',
+        say: 'You have a spec. Now choose surfaces and glasses. Nobody does that by hand anymore; ray-trace software does, but you must know what it does.',
         board: {
           title: 'OPT 303 · Lesson 2: Ray tracing and optimization',
           lines: [
@@ -212,12 +221,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The idea is plain. Send many rays from an object point through the surfaces, apply Snell’s law at each, and see where they land. That is sequential ray tracing.' },
+      { say: 'The idea is plain: send rays from an object point through the surfaces, apply Snell’s law at each, and see where they land. That is ray tracing.' },
       {
         say: 'If every ray ended at one point, the lens would be perfect. How far they miss is the error, and spot diagrams show exactly that.',
       },
       {
-        say: 'Start with the quick version. For rays near the axis, a single surface of radius R between indexes n and n′ follows a simple rule. Its power is φ = (n′ − n) ÷ R.',
+        say: 'Quick version first. For rays near the axis, a surface of radius R between indexes n and n′ has a simple rule. Its power is φ = (n′ − n) ÷ R.',
         board: {
           title: 'Paraxial trace, one surface',
           lines: [
@@ -229,12 +238,12 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'That is the paraxial answer, good for small angles. Now trace the same surface exactly, with a ray 10 mm from the axis. You need real Snell’s law, no small-angle shortcuts.' },
+      { say: 'That is the paraxial answer, good for small angles. Now trace the same surface exactly, with a ray 10 mm off axis, using real Snell’s law.' },
       {
-        say: 'The surface normal at height 10 mm makes sin i = 10 ÷ 50 = 0.2, so i = 11.54°. Snell gives sin r = 0.2 ÷ 1.5 = 0.1333, so r = 7.66°. The ray turns by i − r = 3.87°.',
+        say: 'At height 10 mm, sin i = 10 ÷ 50 = 0.2, so i = 11.54°. Snell: sin r = 0.2 ÷ 1.5 = 0.1333, r = 7.66°. The ray turns toward the axis by i − r = 3.87°.',
       },
       {
-        say: 'It crosses the axis at 10 ÷ tan 3.87° = 147.7 mm past the surface point, and that point sits 1.01 mm past the vertex. So the exact ray focuses at 148.7 mm, not 150.',
+        say: 'It crosses the axis 10 ÷ tan 3.87° = 147.7 mm past the surface point, which sits 1.01 mm past the vertex. So it focuses at 148.7 mm, not 150.',
         board: {
           title: 'Exact trace of the same ray',
           lines: [
@@ -254,7 +263,7 @@ export const LESSONS = [
           why: 'Rays at different heights focus at different points, even for one color on the axis. That is spherical aberration, and the 1.3 mm gap is its longitudinal size here.',
         },
       },
-      { say: 'Software traces thousands of rays this way at several wavelengths and field angles. It then reports spot size, wavefront error and MTF. Those are its report cards.' },
+      { say: 'Software traces thousands of rays this way, at several colors and field angles, and reports spot size, wavefront error and MTF.' },
       {
         say: 'To improve, the designer defines a merit function: one number, such as the RMS spot size summed over the field and colors. Lower is better.',
         board: {
@@ -268,10 +277,10 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The software varies the variables a little, retraces, and keeps the change if the merit function drops. It repeats. Zemax OpticStudio and Code V are widely used.' },
+      { say: 'It nudges the variables, retraces, and keeps a change if the merit function drops, then repeats. Zemax OpticStudio and Code V are widely used.' },
       { say: 'The catch: it finds the nearest valley. A poor starting design can end in a poor minimum. Experience gives the start, and the optimizer polishes it.' },
       {
-        say: 'Now a classic design by hand. An achromat needs a crown lens and a flint lens whose focal powers cancel the color error. The Abbe number V measures a glass’s dispersion.',
+        say: 'Now a classic design by hand. An achromat pairs a crown and a flint whose powers cancel the color error. The Abbe number V measures dispersion.',
         board: {
           title: 'Achromatic doublet',
           lines: [
@@ -279,15 +288,23 @@ export const LESSONS = [
             'Condition: φ₁ ÷ V₁ + φ₂ ÷ V₂ = 0   and   φ₁ + φ₂ = φ',
             'φ₁ = φ V₁ ÷ (V₁ − V₂),   φ₂ = −φ V₂ ÷ (V₁ − V₂)',
             'BK7 crown V₁ = 64.2, F2 flint V₂ = 36.4, f = 100 mm',
-            'φ₁ = 0.0231 mm⁻¹ (f₁ = 43.3 mm), φ₂ = −0.0131 mm⁻¹ (f₂ = −76.4 mm)',
+            'f₁ = 43.3 mm (φ₁ = 0.0231 mm⁻¹), f₂ = −76.4 mm',
           ],
+        },
+      },
+      {
+        check: {
+          ask: 'An optimizer ends at a design with a decent merit function, but a designer knows a very different layout could do better. Why did the optimizer stop?',
+          replies: ['It ran out of rays', 'It reached a local minimum nearby and could not climb out', 'Snell’s law failed', 'The merit function was zero'],
+          right: 1,
+          why: 'The optimizer moves downhill from its starting design. If it reaches a small valley, every nearby change looks worse, so it stops, even if a deeper valley lies elsewhere.',
         },
       },
       {
         lab: {
           title: 'Singlet versus doublet',
           at: 1,
-          intro: 'On the optical table Ellis has two lenses of about the same focal length: a plain singlet and a cemented achromatic doublet, with a camera to see each spot.',
+          intro: 'On the optical table Ellis has a plain singlet and a cemented doublet of about the same focal length, and a camera to see each spot.',
           steps: [
             {
               do: 'Focus a collimated white-light beam through the singlet',
@@ -350,8 +367,8 @@ export const LESSONS = [
       { say: 'A design on a screen is a promise. The next lesson shows how we measure whether the glass kept it.' },
     ],
     recap: [
-      'Ray tracing applies Snell’s law surface by surface. A paraxial trace is a fast approximation, and an exact trace shows aberrations such as spherical aberration.',
-      'A merit function sums image errors into one number. An optimizer varies curvatures, thicknesses and glasses to lower it, and may end in a local minimum.',
+      'Ray tracing applies Snell’s law at each surface. A paraxial trace is a fast estimate; an exact trace shows aberrations like spherical aberration.',
+      'A merit function sums image errors into one number. An optimizer varies the design to lower it, and can stall in a local minimum.',
       'An achromatic doublet pairs a positive crown with a negative flint so φ₁/V₁ + φ₂/V₂ = 0.',
       'More elements give more variables, which is why complex lenses can be much sharper.',
     ],
@@ -381,7 +398,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You built a design. Now, how do you know the glass matches it? You compare against a wavelength of light. Interferometers measure to a fraction of that.',
+        say: 'You built a design. How do you know the glass matches it? You compare against a wavelength of light. Interferometers measure a fraction of one.',
         board: {
           title: 'OPT 303 · Lesson 3: Interferometry and precision measurement',
           lines: [
@@ -394,7 +411,7 @@ export const LESSONS = [
       },
       { say: 'The Michelson interferometer splits a laser beam in two. Each half goes to a mirror and comes back. They rejoin at a detector, where they interfere.' },
       {
-        say: 'If one mirror moves back by half a wavelength, that beam’s path grows by a whole wavelength: out and back. Its phase advances one cycle and one fringe sweeps past.',
+        say: 'If one mirror moves back half a wavelength, that beam’s path grows a whole wavelength, out and back. One cycle of phase: one fringe sweeps past.',
         board: {
           title: 'Counting fringes',
           lines: [
@@ -437,7 +454,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'For testing a surface, replace one mirror with the part. Fizeau and Twyman–Green interferometers do this. Perfect flat means straight, evenly spaced fringes.',
+        say: 'To test a surface, put the part where a mirror was. Fizeau and Twyman–Green interferometers do this. A perfect flat gives straight, even fringes.',
       },
       {
         say: 'Any hill or dip bends a fringe. A fringe that shifts by a fraction of its spacing marks a surface height error of that fraction times λ/2.',
@@ -460,7 +477,8 @@ export const LESSONS = [
           why: 'A full fringe of bending is one fringe, which is λ/2 of surface height: 316.4 nm. The light travels down and back, so the surface error counts twice in the path.',
         },
       },
-      { say: 'Modern interferometers add a trick. They move the reference by a quarter of a fringe at a time and record several pictures, then compute the surface height at every pixel.' },
+      { say: 'Modern interferometers move the reference a quarter fringe at a time, record several pictures, and compute the height at every pixel.' },
+      { say: 'One more version: Newton’s rings. A lens resting on a flat plate shows circular fringes where the air gap grows. Opticians use them to check curves.' },
       { say: 'That is phase-shifting interferometry. It reads a surface to about a hundredth of a wavelength, and the output is a color map of hills and valleys.' },
       {
         lab: {
@@ -488,8 +506,18 @@ export const LESSONS = [
           after: 'Optical shops do this at every stage of polishing. The fringes tell the polisher where to take off glass.',
         },
       },
+      { say: 'Interferometers are also used on tough jobs. Telescope mirrors are tested this way before they ever see a star.' },
+      { say: 'Interferometers measure more than flats. They test whole lenses in transmission, mirror shapes, and even the flatness of silicon wafers for chips.' },
       {
-        say: 'Two conditions make all this work. Coherence: the beams must keep a steady phase, so path lengths must differ by less than the coherence length. And stillness.',
+        check: {
+          ask: 'A friend says a footstep near an interferometer should not matter, since the floor moves by only micrometers. What is wrong with that?',
+          replies: ['Nothing, the floor is too small a change', 'A fringe is only half a wavelength, about 0.3 μm, so micrometers sweep many fringes', 'The laser turns off', 'Footsteps change the laser’s color'],
+          right: 1,
+          why: 'One fringe is λ/2, about 316 nm for a HeNe laser. A micrometer of motion sweeps three fringes, which blurs the pattern. That is why tables float on air.',
+        },
+      },
+      {
+        say: 'Two conditions make it work. Coherence: the beams must keep a steady phase, so their paths must differ by less than the coherence length. And calm.',
         board: {
           title: 'What an interferometer needs',
           lines: [
@@ -573,7 +601,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'The last lesson of the series. A lens and a sensor make a camera. Add a pulsed laser and you have lidar. Today we compare them and learn what limits each.',
+        say: 'The last lesson of the series. A lens and a sensor make a camera. Add a pulsed laser and you have lidar. Today we compare them.',
         board: {
           title: 'OPT 303 · Lesson 4: Cameras, lidar and sensor systems',
           lines: [
@@ -584,9 +612,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'An image sensor is a grid of tiny photodiodes. Light makes electrons in each one. The electrons collected during the exposure are read out as a number.' },
+      { say: 'An image sensor is a grid of tiny photodiodes. Light makes electrons in each, and the electrons collected during exposure are read out as a number.' },
       {
-        say: 'To get color, each pixel sits under a red, green or blue filter. The usual Bayer pattern has two green for each red and blue, then software fills in the rest.',
+        say: 'For color, each pixel sits under a red, green or blue filter. The Bayer pattern has two greens for each red and blue; software fills in the rest.',
         board: {
           title: 'The image sensor',
           lines: [
@@ -598,9 +626,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Light arrives in discrete photons, at random. Even a perfect sensor sees fluctuation, because photons arriving in one pixel vary from frame to frame. That is shot noise.' },
+      { say: 'Light arrives as photons, at random. Even a perfect sensor sees the count in a pixel vary from frame to frame. That is shot noise.' },
       {
-        say: 'If the average count is N electrons, the typical fluctuation is √N. So the signal-to-noise ratio is N ÷ √N = √N. Collect more photons and you gain only as the square root.',
+        say: 'If the average count is N electrons, the typical fluctuation is √N. So signal-to-noise is N ÷ √N = √N. More photons help only as a square root.',
         board: {
           title: 'Photon noise',
           lines: [
@@ -646,7 +674,7 @@ export const LESSONS = [
           why: 'SNR = √N = √2,500 = 50. Mixing up N with its root, or squaring it, are the common slips.',
         },
       },
-      { say: 'Now lidar, light detection and ranging. A laser sends a short pulse, a detector waits for its echo, and a clock measures the delay. The round trip takes time.' },
+      { say: 'Now lidar, light detection and ranging. A laser sends a short pulse, a detector waits for the echo, and a clock measures the delay.' },
       {
         say: 'Light covers 30 centimeters in a nanosecond. The pulse goes there and back, so distance is half of speed times time.',
         board: {
@@ -691,7 +719,16 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Lidar uses near-infrared, often 905 nm, which silicon detectors see, or 1550 nm, which the eye’s front tissue absorbs, so more power is allowed. The latter needs InGaAs.',
+        say: 'Lidar uses near-infrared: 905 nm, which silicon sees, or 1550 nm, which the eye’s front tissue absorbs, so more power is allowed. That needs InGaAs.',
+      },
+      { say: 'Lidar has limits. Heavy fog and rain scatter the pulse, bright sunlight adds background, and very dark or very shiny surfaces return little light.' },
+      {
+        check: {
+          ask: 'A delivery robot must see a painted stop sign and also measure how far a curb is in the dark. Which sensor suits each job?',
+          replies: ['Lidar for both', 'Camera for the sign, lidar for the curb', 'Lidar for the sign, camera for the curb in the dark', 'Neither can do either'],
+          right: 1,
+          why: 'A camera reads color and text, which lidar does not see. Lidar measures range directly with its own light, so it works in the dark. That pairing is why robots use both.',
+        },
       },
       {
         say: 'A camera finds depth too, using two views. The farther an object is, the less its position shifts between them. That shift is the disparity.',
@@ -797,8 +834,8 @@ export const EXAM = [
   },
   {
     ask: 'A lens at f/2 and another at f/4 are used at 550 nm. Which has the smaller diffraction Airy disc, and by how much?',
-    replies: ['f/4, by half', 'f/2, by half', 'f/2, by a factor of four', 'They are equal'],
-    right: 1,
+    replies: ['f/4, by half', 'f/2, by a factor of four', 'f/2, by half', 'They are equal'],
+    right: 2,
     why: 'The Airy disc is 2.44 λ N, proportional to N. At f/2 it is 2.7 μm and at f/4 it is 5.4 μm. Fast lenses diffract less, though real aberrations are larger when opened wide.',
   },
   {
@@ -809,8 +846,8 @@ export const EXAM = [
   },
   {
     ask: 'What does a merit function do in lens design software?',
-    replies: ['Prices the lens', 'Scores the design as one number the optimizer tries to lower', 'Sets the glass’s index', 'Draws the lens’s outline'],
-    right: 1,
+    replies: ['Prices the lens', 'Sets the glass’s index', 'Draws the lens’s outline', 'Scores the design as one number the optimizer tries to lower'],
+    right: 3,
     why: 'A merit function combines errors, such as spot size across colors and field angles, into one number. The optimizer varies curvatures and spacings to lower it.',
   },
   {
@@ -833,8 +870,8 @@ export const EXAM = [
   },
   {
     ask: 'You average 16 identical frames of a dim scene dominated by photon noise. By what factor does the signal-to-noise ratio improve?',
-    replies: ['16', '4', '2', '256'],
-    right: 1,
+    replies: ['4', '16', '2', '256'],
+    right: 0,
     why: 'Sixteen frames collect sixteen times the photons, and SNR = √N, so it improves by √16 = 4. Gaining by the full number of frames is a common error.',
   },
   {

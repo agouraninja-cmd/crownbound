@@ -49,7 +49,7 @@ export const LESSONS = [
       { say: 'Old stages sloped upward toward the back, so walking away from the audience meant walking "up" the stage. The words stayed when the floors went flat.' },
       {
         check: {
-          ask: 'An actor faces the audience and walks toward the audience\'s right side of the stage. Which direction is that, in stage terms?',
+          ask: 'An actor faces the audience and walks to the side of the stage that is on the audience\'s right. Which direction is that, in stage terms?',
           replies: [
             'Stage right',
             'Stage left',
@@ -189,7 +189,7 @@ export const LESSONS = [
     ],
     recap: [
       'A floor plan is the set seen from above, drawn to scale and measured from the center line and the plaster line.',
-      'Stage left and right are the actor\'s left and right as he faces the audience; downstage is toward the audience.',
+      'Stage left and right are the actor\'s left and right as the actor faces the audience; downstage is toward the audience.',
       'A flat is a framed wall with a skin; it must be braced or weighted, and masking hides the wings.',
       'Safety comes first: protection, training, a partner, clear exits, and fire-safe materials.',
     ],
@@ -262,12 +262,12 @@ export const LESSONS = [
         say: 'Color comes from gels, thin sheets of colored plastic in front of the lamp. Warm colors like amber suggest sun and comfort. Cool ones suggest night.',
       },
       {
-        say: 'A gel is a filter, so it only removes light. A red gel lets red through and blocks the rest. A blue costume under red light looks nearly black.',
+        say: 'A gel is a filter, so it only removes light. A red gel lets red through and blocks most of the rest. Blue cloth under red light looks nearly black.',
         board: {
           title: 'Color and filters',
           lines: [
             'Warm: amber, pink. Cool: blue, lavender',
-            'A gel blocks every color except its own',
+            'A gel passes its own color and blocks most of the rest',
             'Light mixes by adding: red + green = yellow',
             'Red + green + blue light together = white',
           ],
@@ -316,7 +316,7 @@ export const LESSONS = [
             },
             {
               do: 'Push the shutters in to shape it',
-              see: 'The blades cut the circle into a square that fits the doorway exactly. The edge is crisp and the wall goes dark.',
+              see: 'The blades cut the circle into a rectangle that fits the doorway exactly. The edge is crisp and the wall goes dark.',
             },
             {
               do: 'Slip an amber gel into the frame',
@@ -346,9 +346,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Power matters too. A circuit has a limit. The rule is watts equals volts times amps. A theater outlet in the U.S. gives 120 volts on a 20-amp circuit.' },
+      { say: 'Power matters too. A circuit has a limit. The rule is watts equals volts times amps. A common U.S. stage circuit is 120 volts at 20 amps.' },
       {
-        say: 'So that circuit carries 120 times 20, or 2,400 watts. To stay safe, many crews load it to only 80 percent. That is 1,920 watts.',
+        say: 'So that circuit carries 120 times 20, or 2,400 watts. For a safety margin, many crews load it to only 80 percent. That is 1,920 watts.',
       },
       {
         solve: {
@@ -375,7 +375,7 @@ export const LESSONS = [
     ],
     recap: [
       'Light controls brightness, color, direction and movement; the main instruments are Fresnel, ellipsoidal, PAR and LED.',
-      'A gel is a filter: it blocks all colors but its own, so costume colors can change a lot under colored light.',
+      'A gel is a filter: it blocks most colors but its own, so costume colors can change a lot under colored light.',
       'Light each area from two sides at about 45 degrees, often one warm and one cool.',
       'A cue is a numbered, timed change; circuits are limited by watts = volts × amps, and safety cables are never skipped.',
     ],
@@ -390,7 +390,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Light a face with a lamp and photograph three angles',
-      how: 'Ask a friend or use a mirror. Use one lamp, in a dim room. Photograph the face lit from the front, from one side, and from above at about 45 degrees. Write one sentence on the mood each makes.',
+      how: 'Ask a friend or use a mirror. Use one lamp, in a dim room. Photograph the face lit from the front, from one side, and from straight above. Write one sentence on the mood each makes.',
     },
   },
 
@@ -448,9 +448,9 @@ export const LESSONS = [
         },
       },
       { say: 'Levels matter. Dialogue must stay clear over any music. A good designer sets effects under the voices so no line is lost.' },
-      { say: 'A safety note. Long exposure to loud sound damages hearing for good. About 85 decibels is the usual limit for a full workday. Keep levels fair.' },
+      { say: 'A safety note. Long exposure to loud sound damages hearing for good. About 85 dBA is the usual limit for an eight-hour day. Keep levels fair.' },
       {
-        say: 'Now props, short for properties. Anything an actor carries or uses that is not furniture, scenery or clothing. A letter, a teacup, a sword, a phone.',
+        say: 'Now props, short for properties: the movable objects on stage that are not scenery or costume. A letter, a teacup, a sword, a phone, a chair.',
         board: {
           title: 'Kinds of props',
           lines: [
@@ -486,7 +486,7 @@ export const LESSONS = [
             {
               do: 'Find a missing prop at half hour',
               ask: 'The bottle for Act 2 is not on the table at half hour. What does Marcus do?',
-              replies: ['Tell everyone to find a bottle, and use the spare', 'Say nothing and hope', 'Ask the actor to pretend with empty hands'],
+              replies: ['Find it or set the spare, and tell the actors about the change', 'Say nothing and hope', 'Ask the actor to pretend with empty hands'],
               right: 0,
               why: 'The stage manager finds or replaces the prop before places is called, and tells the actors about any change. Pretending is the last resort, not the plan.',
             },
@@ -518,10 +518,10 @@ export const LESSONS = [
             'Make the actor lift his arms less',
             'Cut the fight scene',
             'Rebuild the jacket so it lets him move, then test it in a fight rehearsal',
-            'Have the actor take the jacket off for the fight',
+            'Keep the jacket and hope the stitching stretches',
           ],
           right: 2,
-          why: 'A costume is for action as well as looks. Adding room under the arm and testing in rehearsal solves it. Changing the show or the actor for the clothes puts the cart before the horse.',
+          why: 'A costume is for action as well as looks. Adding room under the arm and testing in rehearsal solves it. Bending the show or the actor around the clothes puts the cart before the horse.',
         },
       },
       { say: 'Keep every costume in a labeled bag or on a rack with the actor\'s name. Wardrobe crews wash, mend and press before every show.' },
@@ -556,7 +556,7 @@ export const LESSONS = [
     ],
     recap: [
       'Sound has reinforcement and design jobs; feedback is a loop you break by lowering gain or moving the mic away from the speaker.',
-      'Protect hearing: long exposure to loud sound does lasting harm, with about 85 decibels the usual limit for a workday.',
+      'Protect hearing: long exposure to loud sound does lasting harm, with about 85 dBA (A-weighted decibels) the usual limit for an eight-hour day.',
       'A props list comes from reading the script; a taped props table shows at a glance when something is missing.',
       'A costume plot tracks every costume by character and scene, and costumes must let actors move.',
     ],
@@ -614,7 +614,7 @@ export const LESSONS = [
       { say: 'The stage manager sits in the wings or at a booth with a clear view and a headset, and is the one person every department can reach.' },
       { say: 'Pencil is the point. A show keeps changing. Cues move, lines are cut. The book must change with it, and everyone must work from the latest page.' },
       {
-        say: 'Now the calls. A call is an announcement at a fixed time before curtain. Cast and crew all hear them, so nobody is late and nothing is forgotten.',
+        say: 'Now the calls: announcements at set times before curtain, so nobody is late. These are the usual times, but each theater sets its own.',
         board: {
           title: 'The calls before curtain',
           lines: [
@@ -648,7 +648,7 @@ export const LESSONS = [
           lines: [
             'SM: "Standby lights 14, sound 15."',
             'Operators: "Lights standing by." "Sound standing by."',
-            'SM, at the right word: "Lights 14, go."',
+            'SM, at the right word: "Lights 14, go. Sound 15, go."',
             'The cue happens when go is said, not before',
           ],
         },
@@ -705,14 +705,14 @@ export const LESSONS = [
         say: 'The stage manager also writes reports. After each rehearsal or show, one goes to every department: what happened, what went wrong, what to fix.',
       },
       {
-        say: 'In an emergency, the stage manager is in charge backstage. If someone is hurt or there is a fire, the show stops and the audience is led out calmly.',
+        say: 'In an emergency, the stage manager is in charge backstage. If someone is hurt or there is a fire, the show stops and the emergency plan begins.',
       },
       {
         solve: {
           title: 'When does the show end?',
           prompt: 'Curtain is at 7:30 PM. Act 1 runs 55 minutes, intermission is 15 minutes, and Act 2 runs 50 minutes. At what time is the final blackout? Type it like 9:15.',
           answer: '9:30',
-          accept: ['9:30pm', '9:30 pm', '930'],
+          accept: ['9:30pm', '9:30 pm', '9:30 p.m.', '930', '09:30'],
           hints: [
             'Add the three times together to get the total minutes.',
             '55 + 15 + 50 = 120 minutes, which is two hours.',

@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'I will be honest with you the whole way, as I am with my patients. This road is long, competitive and expensive. It is also a real path that many people finish.' },
+      { say: 'I will be honest with you, as I am with my patients. This road is long, competitive and expensive. It is also a real path that many people finish.' },
       {
         say: 'Here is the road in the U.S. After a bachelor’s degree, medical school lasts four years. Then comes residency, where you train as a paid doctor.',
         board: {
@@ -48,9 +48,9 @@ export const LESSONS = [
       },
       { say: 'Add it up: eleven to fifteen years after high school before you practice on your own. That is not a reason to quit. It is a reason to plan.' },
       {
-        say: 'Two kinds of medical school. Allopathic schools grant the MD. Osteopathic schools grant the DO and add training in hands-on manipulation. Both train fully licensed physicians.',
+        say: 'Two kinds of medical school. Allopathic schools grant the MD. Osteopathic schools grant the DO, with extra hands-on training. Both make physicians.',
       },
-      { say: 'Both apply to the same residencies, though the process for each has its own application service. Look at both and decide which fits you.' },
+      { say: 'Since 2020 MD and DO graduates match into residencies through the same system. Look at both paths and decide which fits you.' },
       {
         say: 'Now the courses. Schools list prerequisites, and they differ, so check every school you like. This is the usual core.',
         board: {
@@ -222,7 +222,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Here is the format. Three sections test science and psychology. The fourth, CARS, tests reading. It is a long day, about seven and a half hours with breaks.',
+        say: 'Here is the format. Three sections test science and psychology. The fourth, CARS, tests reading. It is a long day, about seven and a half hours.',
         board: {
           title: 'The four sections',
           lines: [
@@ -236,10 +236,11 @@ export const LESSONS = [
       },
       { say: 'Most questions come in passages, a short article or experiment followed by several questions. A few stand alone. You answer on a computer.' },
       {
-        say: 'CARS is special. Its passages come from the humanities and social sciences, and you need no outside facts. You are scored on how well you read and reason.',
+        say: 'CARS is special. Its passages come from the humanities and social sciences, and you need no outside facts. It scores how well you read and reason.',
       },
+      { say: 'The exam runs on a computer at a testing center. You get a highlighter, a strike-out tool and a noteboard for scratch work. No calculator.' },
       {
-        say: 'Scoring: each section is scaled from 118 to 132, so the total runs 472 to 528. The midpoint is 500. There is no penalty for a wrong answer, so never leave one blank.',
+        say: 'Each section is scaled from 118 to 132, so the total runs 472 to 528. The midpoint is 500. A wrong answer costs nothing, so never leave one blank.',
         board: {
           title: 'Scoring',
           lines: [
@@ -263,6 +264,7 @@ export const LESSONS = [
           why: 'There is no penalty for wrong answers, only for blanks, which score nothing. Even a random guess has a chance of being right.',
         },
       },
+      { say: 'A percentile says what share of test takers you beat. To place yourself, compare your score with the typical student at each school you like.' },
       {
         lab: {
           title: 'Reading a sample score report',
@@ -283,8 +285,8 @@ export const LESSONS = [
             {
               do: 'Find the weak section',
               ask: 'Which section is lowest, and so where is the most room to grow?',
-              replies: ['CARS', 'Bio and Biochem', 'Psych and Soc'],
-              right: 0,
+              replies: ['Bio and Biochem', 'CARS', 'Psych and Soc'],
+              right: 1,
               why: 'CARS is the lowest at 124. That does not make the student weak: 124 is a little under the middle, while the others are well above it.',
             },
             {
@@ -315,9 +317,9 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The AAMC, the group that writes the MCAT, sells official practice questions and exams. Those are the closest to the real thing, so build your plan around them.' },
+      { say: 'The AAMC, which writes the MCAT, sells official practice questions and exams. They are closest to the real thing, so build your plan around them.' },
       {
-        say: 'Review is where the score is made. Keep an error log. For each miss, write why: a gap in content, a misread, or a rushed guess. Patterns tell you what to fix.',
+        say: 'Review is where the score is made. Keep an error log. For each miss, write why: a content gap, a misread or a rushed guess. Patterns show what to fix.',
       },
       {
         solve: {
@@ -412,7 +414,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The AAMC lists fifteen competencies it wants in new students, among them service, teamwork, ethics, reliability and resilience. Experiences are where you show them.',
+        say: 'The AAMC lists fifteen competencies it wants in new students, such as service, teamwork, ethics and resilience. Experiences are where you show them.',
       },
       {
         say: 'Start with shadowing. You follow a physician through the day, watch and ask questions. You do not touch patients or give any advice.',
@@ -427,6 +429,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'Be on time and dress as the clinic asks. Afterward write notes: what you saw, what surprised you and what you would ask next.' },
       { say: 'Naomi will tell you to ask the doctors how they really feel about the job. Do it. Their honest answers are worth more than any brochure.' },
       {
         say: 'Next, clinical experience: real work around patients. That might be an EMT, a scribe, a nursing assistant, a medical assistant or a hospice volunteer.',
@@ -453,7 +456,19 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Service is helping others, often outside medicine: a food bank, a tutoring program, a shelter. Schools like commitment over time and the care you show.',
+        check: {
+          ask: 'You emailed a professor about joining her lab, and a week has passed with no reply. What is the best move?',
+          replies: [
+            'Give up; she must not want students',
+            'Email again every day until she answers',
+            'Send one polite follow-up, and also ask a graduate student in the lab',
+          ],
+          right: 2,
+          why: 'Professors are busy and miss emails. One polite follow-up is normal, and graduate students often know whether the lab has room. Daily emails would annoy her.',
+        },
+      },
+      {
+        say: 'Service is helping others, often outside medicine: a food bank, a tutoring program, a shelter. Schools like commitment over time and care.',
       },
       {
         say: 'Research is asking a question and testing it. Most MD programs do not require it, but it is valued, and it is nearly essential if you want an MD-PhD.',
@@ -497,7 +512,7 @@ export const LESSONS = [
               ask: 'Which sentence about this experience is strongest in an application?',
               replies: [
                 'I worked in a research lab.',
-                'I prepared tissue slides for a team studying kidney injury and learned to repeat a failed stain, changing one variable at a time.',
+                'I prepared slides for a kidney team and learned to redo a failed stain.',
                 'Research taught me that science is hard.',
               ],
               right: 1,
@@ -508,6 +523,7 @@ export const LESSONS = [
           after: 'That is why schools like research: it shows patience with failure. Be specific about it.',
         },
       },
+      { say: 'Keep a simple journal as you go: the date, what you did, what you learned, one moment that stuck. In a year it is your application’s raw material.' },
       {
         say: 'Whatever you pick, depth beats a long list. A few activities done for a year or more, with real responsibility, say more than a dozen done once.',
       },
@@ -532,9 +548,9 @@ export const LESSONS = [
           starter: 'Hey, can I follow you around at work?',
           tests: [
             { name: 'Greets them by name (Dear Dr. …)', uses: 'Dear (Dr\\.|Doctor|Professor) ?[A-Z][a-z]+' },
-            { name: 'Says you want to shadow', uses: 'shadow' },
+            { name: 'Says you want to shadow', uses: 'shadow', flags: 'i' },
             { name: 'Offers when you are free', uses: '(Monday|Tuesday|Wednesday|Thursday|Friday|weekend|summer|break|afternoon|morning|weeks?|hours?)' },
-            { name: 'Says thank you', uses: 'thank' },
+            { name: 'Says thank you', uses: 'thank', flags: 'i' },
             { name: 'Is the right size: 45 to 130 words', words: [45, 130] },
             { name: 'Avoids the cold opening', lacks: 'to whom it may concern', flags: 'i' },
           ],
@@ -589,7 +605,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'You have the grades, the MCAT and some experiences. Now you put it into words. This lesson is the application: the forms, the statement and the interview.',
+        say: 'You have the grades, the MCAT and some experiences. Now you put it into words: the forms, the statement and the interview.',
         board: {
           title: 'BIOC 303 · Lesson 4: Applications',
           lines: [
@@ -622,13 +638,14 @@ export const LESSONS = [
             'Transcripts and MCAT score',
             'Experiences: up to 15 entries; mark 3 as most meaningful',
             'Letters: usually 3 or 4; ask recommenders early',
-            'Personal statement: about 5,300 characters (check this year’s limit)',
+            'Personal statement: about 5,300 characters (check the limit)',
             'Your list of schools',
           ],
         },
       },
+      { say: 'Letters: ask recommenders a month or two ahead. Give them your resume and a short note about what you did in their class or lab.' },
       {
-        say: 'Building the school list takes research. Compare your numbers with each school’s typical student, look at its mission, and include your home state’s public schools.',
+        say: 'Building a school list takes research. Compare your numbers with each school’s typical student, read its mission, and add your state’s public schools.',
       },
       {
         check: {
@@ -642,8 +659,9 @@ export const LESSONS = [
           why: 'Many schools use rolling review, so earlier applicants meet fewer competitors for the same spots. Late is still allowed, but it is a disadvantage.',
         },
       },
+      { say: 'Secondaries are each school’s own essays, such as why this school. Answer promptly, within a couple of weeks if you can, to that school’s question.' },
       {
-        say: 'The personal statement tells one story. Admissions readers see thousands. The ones that stand out use a moment, a person or a detail, not a broad claim.',
+        say: 'The personal statement tells one story. Readers see thousands. The ones that stand out use a moment, a person or a detail, not a broad claim.',
         board: {
           title: 'Show, do not tell',
           lines: [
@@ -679,7 +697,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now interviews. They come in two kinds: a traditional interview with one or two people, and the multiple mini interview, or MMI, a series of short stations.',
+        say: 'Now interviews. Two kinds: a traditional interview with one or two people, and the multiple mini interview, or MMI, a series of short stations.',
         board: {
           title: 'Interview formats',
           lines: [
@@ -691,7 +709,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Prepare by knowing your own application cold, by practicing out loud with a friend, and by thinking through a few common questions. Do not memorize scripts.',
+        say: 'Prepare by knowing your own application cold, practicing out loud with a friend, and thinking through common questions. Do not memorize scripts.',
       },
       {
         lab: {
@@ -747,7 +765,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'And be kind to yourself. Most applicants are not accepted on the first try, and many excellent doctors reapplied. A "no" is information, not a verdict.',
+        say: 'Be kind to yourself. Many applicants are not accepted the first time, and many excellent doctors reapplied. A "no" is information, not a verdict.',
         board: {
           title: 'Carrying on',
           lines: [
@@ -768,7 +786,7 @@ export const LESSONS = [
       { say: 'To sum up: file early, tell true stories, practice aloud, and treat the whole process as a long walk, not a sprint. You can do this.' },
     ],
     recap: [
-      'The cycle: primary application in early summer, secondary essays, interviews in fall and winter, offers in spring. Apply early.',
+      'The cycle: primary application in early summer, secondary essays, interviews from fall to spring, offers in spring. Apply early.',
       'The primary has transcripts, MCAT, experiences, letters and a personal statement. Rules and dates change, so check each year.',
       'A good statement shows a real scene with a detail and then reflects. It avoids clichés.',
       'Interviews are a conversation. Know your application, practice aloud, answer honestly, and think aloud in an ethics scenario.',

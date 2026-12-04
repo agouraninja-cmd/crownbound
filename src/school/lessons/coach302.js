@@ -123,7 +123,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read Jasper’s note',
-              see: 'Dana and Priya, both seniors, both want to start at setter. In yesterday’s huddle Dana snapped, “Maybe if you ever passed accurately, we’d win.” Priya went quiet. Practice is tomorrow.',
+              see: 'Dana and Priya, both seniors, both want to start at setter. In yesterday’s huddle Dana snapped, “Maybe if you ever set the ball accurately, we’d win.” Priya went quiet. Practice is tomorrow.',
             },
             {
               do: 'Choose your first move',
@@ -141,7 +141,7 @@ export const LESSONS = [
               ask: 'Which opening is best?',
               replies: [
                 'Dana, you were out of line and you know it.',
-                'Yesterday I heard you say Priya’s passing costs us wins. What was going on for you?',
+                'Yesterday I heard you say Priya’s setting costs us wins. What was going on for you?',
                 'I need you to just get along with Priya.',
               ],
               right: 1,

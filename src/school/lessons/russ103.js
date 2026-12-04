@@ -27,7 +27,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Привет! Until now you have named things. Today you ask for them, and Russian does something English never does: it changes the word.',
+        say: 'Привет! Until now you have named things. Today you ask for them, and Russian changes the noun itself, the way English changes he to him.',
         board: {
           title: 'RUSS 103 · Lesson 1: I want this',
           lines: [
@@ -164,8 +164,8 @@ export const LESSONS = [
           after: 'Dasha claps: «Молодец!» Feminine -а and -я change. Masculine things and neuter things stay put.',
         },
       },
-      { translate: { ask: 'Write in Russian: I want bread.', accept: ['Я хочу хлеб', 'Хочу хлеб', 'Я хочу хлеба', 'ya khochu khleb', 'khochu khleb', 'ya hochu hleb', 'hochu hleb'], hint: 'Хочу + the thing. No change for хлеб.' } },
-      { translate: { ask: 'Write in Russian: I want water.', accept: ['Я хочу воду', 'Хочу воду', 'Я хочу воды', 'Хочу воды', 'ya khochu vodu', 'khochu vodu', 'ya hochu vodu', 'hochu vodu'], hint: 'Water is feminine. Swap the last letter.' } },
+      { translate: { ask: 'Write in Russian: I want bread.', accept: ['Я хочу хлеб', 'Хочу хлеб', 'Я хочу хлеба', 'Хочу хлеба', 'ya khochu khleb', 'khochu khleb', 'ya hochu hleb', 'hochu hleb', 'ya khochu khleba', 'khochu khleba', 'ya hochu hleba', 'hochu hleba'], hint: 'Хочу + the thing. No change for хлеб.' } },
+      { translate: { ask: 'Write in Russian: I want water.', accept: ['Я хочу воду', 'Хочу воду', 'Я хочу воды', 'Хочу воды', 'ya khochu vodu', 'khochu vodu', 'ya hochu vodu', 'hochu vodu', 'ya khochu vody', 'khochu vody', 'ya hochu vody', 'hochu vody'], hint: 'Water is feminine. Swap the last letter.' } },
       {
         listen: {
           text: 'Я хочу сумку.',
@@ -239,7 +239,7 @@ export const LESSONS = [
       { say: 'Пожалуйста does two jobs. It means “please” when you ask, and “you’re welcome” when someone thanks you. Say it with a smile.' },
       { phrase: { text: 'Спасибо большое.', say: 'spah-SEE-bah bahl-SHOH-yeh', means: 'Thank you very much.' } },
       { phrase: { text: 'Пожалуйста.', say: 'pah-ZHAHL-stah', means: 'Please. / You’re welcome.' } },
-      { say: 'Most Russians say the middle of пожалуйста very fast, almost like pah-ZHAL-stah. Listen for that, and do not worry about every letter.' },
+      { say: 'Spelled out letter by letter it would be pah-ZHAH-loo-ees-tah, but almost everyone swallows the middle: pah-ZHAHL-stah. Say it the short way.' },
       {
         say: 'Можно means “it is possible” or “it is allowed.” Put a verb after it and you are asking permission. Можно войти? May I come in?',
         board: {
@@ -253,7 +253,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Можно войти?', say: 'MOHZH-nah vigh-TEE', means: 'May I come in?' } },
-      { phrase: { text: 'Можно счёт, пожалуйста?', say: 'MOHZH-nah shchyot pah-ZHAHL-stah', means: 'May I have the check, please?' } },
+      { phrase: { text: 'Можно счёт, пожалуйста?', say: 'MOHZH-nah shyot pah-ZHAHL-stah', means: 'May I have the check, please?' } },
       { speak: { text: 'Можно меню, пожалуйста?', say: 'MOHZH-nah mee-NYOO pah-ZHAHL-stah', means: 'May I have the menu, please?' } },
       {
         say: 'Дайте is the polite command “give.” You use it for one stranger and for several people, because it matches вы. To a friend, say дай.',
@@ -263,7 +263,7 @@ export const LESSONS = [
             'Дайте воду, пожалуйста.   (воду: the accusative)',
             'Дайте хлеб, пожалуйста.   (хлеб: no change)',
             'Принесите чай, пожалуйста.   Please bring tea.',
-            'Покажите меню, пожалуйста.   Please show me the menu.',
+            'Покажите сумку, пожалуйста.   Please show me the bag.',
             'Friend: Дай книгу. Принеси чай.',
           ],
         },
@@ -271,7 +271,7 @@ export const LESSONS = [
       { say: 'See what happened? Everything from last lesson is still here. The thing you ask for goes into the accusative: воду, книгу. Hold on to it.' },
       { say: 'Use дайте, принесите and скажите with strangers, shop staff and anyone older. Friends get дай, принеси and скажи. RUSS 302 covers this fully.' },
       { phrase: { text: 'Дайте воду, пожалуйста.', say: 'DAY-tyeh VOH-doo pah-ZHAHL-stah', means: 'Please give me water.' } },
-      { say: 'Принесите is what you say to a waiter, and Покажите is for a shop assistant: Покажите, пожалуйста, меню. Same pattern, same pleasant tone.' },
+      { say: 'Принесите is what you say to a waiter, and Покажите is for a shop assistant: Покажите, пожалуйста, сумку. Same pattern, same pleasant tone.' },
       { phrase: { text: 'Принесите чай, пожалуйста.', say: 'pree-nee-SEE-tyeh chay pah-ZHAHL-stah', means: 'Please bring tea.' } },
       { speak: { text: 'Дайте хлеб, пожалуйста.', say: 'DAY-tyeh khlyep pah-ZHAHL-stah', means: 'Please give me bread.' } },
       {
@@ -350,8 +350,8 @@ export const LESSONS = [
           after: 'Aunt Zina nods her approval. Polite Russian is mostly three small words: Извините, пожалуйста, спасибо.',
         },
       },
-      { translate: { ask: 'Write in Russian: Please give me water.', accept: ['Дайте воду, пожалуйста', 'Дайте, пожалуйста, воду', 'Пожалуйста, дайте воду', 'Дайте мне воду, пожалуйста', 'dayte vodu pozhaluysta', 'dayte pozhaluista vodu', 'dayte vodu pozhaluista', 'dayte pozhaluysta vodu', 'dajte vodu pozhalujsta'], hint: 'Дайте + the accusative of вода + пожалуйста.' } },
-      { translate: { ask: 'Write in Russian: May I come in?', accept: ['Можно войти', 'mozhno voyti', 'mozhno vojti', 'mozhno voiti'], hint: 'Можно + the verb войти.' } },
+      { translate: { ask: 'Write in Russian: Please give me water.', accept: ['Дайте воду, пожалуйста', 'Дайте, пожалуйста, воду', 'Пожалуйста, дайте воду', 'Дайте мне воду, пожалуйста', 'Дайте мне, пожалуйста, воду', 'Пожалуйста, дайте мне воду', 'Дайте воды, пожалуйста', 'Дайте, пожалуйста, воды', 'Дайте мне воды, пожалуйста', 'dayte vodu pozhaluysta', 'dayte mne vodu pozhaluysta', 'dayte vody pozhaluysta', 'dayte pozhaluysta vody', 'dayte pozhaluista vodu', 'dayte vodu pozhaluista', 'dayte pozhaluysta vodu', 'dajte vodu pozhalujsta'], hint: 'Дайте + the accusative of вода + пожалуйста.' } },
+      { translate: { ask: 'Write in Russian: May I come in?', accept: ['Можно войти', 'Можно зайти', 'mozhno voyti', 'mozhno vojti', 'mozhno voiti', 'mozhno zayti', 'mozhno zajti', 'mozhno zaiti'], hint: 'Можно + the verb войти.' } },
       {
         listen: {
           text: 'Принесите чай, пожалуйста.',
@@ -388,7 +388,7 @@ export const LESSONS = [
       { term: 'извините', means: 'excuse me, sorry', say: 'eez-vee-NEE-tyeh' },
       { term: 'войти', means: 'to come in', say: 'vigh-TEE' },
       { term: 'меню', means: 'menu', say: 'mee-NYOO' },
-      { term: 'счёт', means: 'the check, the bill', say: 'shchyot' },
+      { term: 'счёт', means: 'the check, the bill', say: 'shyot' },
     ],
     homework: {
       deed: 'Write and act out a six-line café order in Russian',
@@ -450,20 +450,20 @@ export const LESSONS = [
       { phrase: { text: 'двадцать пять', say: 'DVAHT-tsat pyaht', means: 'twenty-five' } },
       { speak: { text: 'пятьдесят', say: 'pee-dee-SYAHT', means: 'fifty' } },
       {
-        say: 'Above a hundred, the round numbers are 200 двести, 300 триста, 500 пятьсот and 1000 тысяча. Real prices use them all the time.',
+        say: 'Above a hundred, the round numbers you will see most are 200 двести, 300 триста, 500 пятьсот and 1000 тысяча. Real prices use them all the time.',
         board: {
           title: '100 and beyond',
           lines: [
             '100 сто     200 двести     300 триста',
             '500 пятьсот     1000 тысяча',
             '150 сто пятьдесят',
-            '1 и 2 have genders: один рубль, одна копейка, два, две',
+            '1 and 2 have genders: один рубль, одна копейка, две копейки',
           ],
         },
       },
       { say: 'Now the shopper’s question: Сколько стоит? Literally, “how much does it cost?” For several things, say Сколько стоят?' },
       { phrase: { text: 'Сколько это стоит?', say: 'SKOHL-kah EH-tah STOH-eet', means: 'How much does this cost?' } },
-      { phrase: { text: 'Хлеб стоит пятьдесят рублей.', say: 'khlyep STOH-eet pee-dee-SYAHT rub-LYAY', means: 'The bread costs fifty rubles.' } },
+      { phrase: { text: 'Хлеб стоит пятьдесят рублей.', say: 'khlyep STOH-eet pee-dee-SYAHT roob-LYAY', means: 'The bread costs fifty rubles.' } },
       {
         say: 'Here is the rule that surprises everyone. The word “ruble” changes with the number. One рубль. Two to four рубля. Five and up, рублей.',
         board: {
@@ -482,7 +482,7 @@ export const LESSONS = [
       { say: 'At a register you will hear С вас сто рублей, “that is a hundred from you.” You only need to catch the number and pay.' },
       {
         check: {
-          ask: 'Which is right? «Книга стоит три ___.»',
+          ask: 'Which is right? «Это стоит три ___.»',
           replies: ['рубль', 'рубля', 'рублей'],
           right: 1,
           why: 'Three takes the рубля form, like two and four. Рубль is only for 1, 21, 31 and so on. Рублей is for five and more.',
@@ -501,7 +501,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which is right? «Мёд стоит двенадцать ___.»',
+          ask: 'Which is right? «Это стоит двенадцать ___.»',
           replies: ['рублей', 'рубль', 'рубля'],
           right: 0,
           why: 'Eleven to fourteen are the exception. Even though twelve ends in 2, the word is рублей, never рубля.',
@@ -560,8 +560,8 @@ export const LESSONS = [
           after: 'Now you can read any price tag, and you will hear the ending before you hear the number.',
         },
       },
-      { translate: { ask: 'Write in Russian: How much does bread cost?', accept: ['Сколько стоит хлеб', 'Сколько стоит хлеб?', 'skolko stoit khleb', 'skolko stoit hleb', 'skolko khleb stoit'], hint: 'Сколько + стоит + хлеб.' } },
-      { translate: { ask: 'Write in Russian: It costs thirty rubles.', accept: ['Это стоит тридцать рублей', 'Стоит тридцать рублей', 'eto stoit tridtsat rubley', 'stoit tridtsat rubley', 'eto stoit tridcat rubley', 'stoit tridcat rubley', 'eto stoit tridtsat rublei', 'stoit tridtsat rublei', 'eto stoit tridtsat rublej', 'stoit tridtsat rublej'], hint: 'Тридцать takes the рублей ending.' } },
+      { translate: { ask: 'Write in Russian: How much does bread cost?', accept: ['Сколько стоит хлеб', 'Сколько хлеб стоит', 'skolko stoit khleb', 'skolko stoit hleb', 'skolko khleb stoit'], hint: 'Сколько + стоит + хлеб.' } },
+      { translate: { ask: 'Write in Russian: It costs thirty rubles.', accept: ['Это стоит тридцать рублей', 'Стоит тридцать рублей', 'Он стоит тридцать рублей', 'Она стоит тридцать рублей', 'Оно стоит тридцать рублей', 'on stoit tridtsat rubley', 'ona stoit tridtsat rubley', 'eto stoit tridtsat rubley', 'stoit tridtsat rubley', 'eto stoit tridcat rubley', 'stoit tridcat rubley', 'eto stoit tridtsat rublei', 'stoit tridtsat rublei', 'eto stoit tridtsat rublej', 'stoit tridtsat rublej'], hint: 'Тридцать takes the рублей ending.' } },
       {
         listen: {
           text: 'тридцать пять рублей',
@@ -593,15 +593,15 @@ export const LESSONS = [
       { term: 'сколько', means: 'how much, how many', say: 'SKOHL-kah' },
       { term: 'стоит', means: 'costs', say: 'STOH-eet' },
       { term: 'рубль', means: 'ruble (1)', say: 'roobl' },
-      { term: 'рубля', means: 'rubles (2, 3, 4)', say: 'rub-LYAH' },
-      { term: 'рублей', means: 'rubles (5 and more)', say: 'rub-LYAY' },
+      { term: 'рубля', means: 'rubles (2, 3, 4)', say: 'roob-LYAH' },
+      { term: 'рублей', means: 'rubles (5 and more)', say: 'roob-LYAY' },
       { term: 'копейка', means: 'kopeck', say: 'kah-PYAY-kah' },
       { term: 'один, два, три', means: 'one, two, three', say: 'ah-DEEN, dvah, tree' },
       { term: 'пять, десять', means: 'five, ten', say: 'pyaht, DYEH-syat' },
       { term: 'двадцать', means: 'twenty', say: 'DVAHT-tsat' },
       { term: 'пятьдесят', means: 'fifty', say: 'pee-dee-SYAHT' },
       { term: 'сто', means: 'one hundred', say: 'stoh' },
-      { term: 'тысяча', means: 'one thousand', say: 'TY-syah-chah' },
+      { term: 'тысяча', means: 'one thousand', say: 'TY-see-chah' },
     ],
     homework: {
       deed: 'Read ten real prices aloud in Russian with the right ruble word',
@@ -658,7 +658,7 @@ export const LESSONS = [
             'молоко → молока      мясо → мяса',
             'яблоко → яблока      варенье → варенья',
             'Молока нет.   There is no milk.',
-            'кофе, меню, метро, такси never change: нет кофе',
+            'Borrowed кофе, меню, метро, такси never change',
           ],
         },
       },
@@ -686,19 +686,20 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The same нет says what a person does not have. Last time you said у меня есть брат. The opposite is У меня нет брата. Брат becomes брата.',
+        say: 'The same нет says what a person does not have. In RUSS 102 you said у меня есть брат. The opposite is У меня нет брата. Брат becomes брата.',
         board: {
           title: 'У меня нет …',
           lines: [
             'У меня есть брат.   →   У меня нет брата.',
             'У меня есть сестра.   →   У меня нет сестры.',
-            'У меня нет сдачи.   I have no change.',
+            'У меня нет сдачи.   I have no change. (a cashier’s line)',
             'У меня нет времени.   I have no time. (learn it whole)',
           ],
         },
       },
       { phrase: { text: 'У меня нет брата.', say: 'oo mee-NYAH nyet BRAH-tah', means: 'I have no brother.' } },
-      { phrase: { text: 'У меня нет сдачи.', say: 'oo mee-NYAH nyet ZDAH-chee', means: 'I have no change.' } },
+      { say: 'Сдача is the change a seller hands back. So У меня нет сдачи is what a cashier says when you pay with a big note: “I have no change for that.”' },
+      { phrase: { text: 'У меня нет сдачи.', say: 'oo mee-NYAH nyet ZDAH-chee', means: 'I have no change (to give you).' } },
       { speak: { text: 'Чая нет, но есть кофе.', say: 'CHAH-yah nyet, noh yest KOH-fyeh', means: 'There is no tea, but there is coffee.' } },
       { speak: { text: 'У меня нет времени.', say: 'oo mee-NYAH nyet VRYEH-mee-nee', means: 'I have no time.' } },
       {
@@ -745,23 +746,30 @@ export const LESSONS = [
               why: 'Чая нет means no tea. Но is “but,” and есть кофе is “there is coffee.” Кофе never changes.',
             },
             {
-              do: 'Say you have no change',
-              ask: 'How do you say “I have no change”?',
-              replies: ['У меня нет сдача', 'У меня нет сдачи', 'Нет у меня сдачу'],
+              do: 'Pay for the honey with a 1000-ruble note',
+              ask: 'Aunt Zina sighs: «У меня нет сдачи.» What does she mean?',
+              replies: ['She has no change for that note', 'She has no honey left', 'The honey is free today'],
+              right: 0,
+              why: 'Сдача is the change a seller gives back. After нет it becomes сдачи, -а to -и, because ч never takes ы.',
+            },
+            {
+              do: 'You pay with a 200-ruble note instead, and she offers a bag',
+              ask: 'You did not bring one. How do you say “I have no bag”?',
+              replies: ['У меня нет сумка', 'У меня нет сумки', 'Нет у меня сумку'],
               right: 1,
-              why: 'Нет asks for the genitive, and сдача becomes сдачи, -а to -и.',
+              why: 'Нет asks for the genitive. Сумка becomes сумки, with -и, not -ы, because the letter before it is к.',
             },
             {
               do: 'Aunt Zina laughs',
-              see: '«Ничего, у меня есть!» she says, and counts out your change. “Never mind, I have some.” Есть again, and now you know both sides.',
+              see: '«Ничего, вот пакет!» she says, drops the honey into a plastic bag and counts out ninety-nine rubles in change. “Never mind, here is a bag.”',
             },
           ],
           record: 'Write two things your kitchen has and two it does not, with есть and нет.',
           after: 'You can now ask for it, ask politely, pay, and hear that it is all gone. That is shopping in Russian.',
         },
       },
-      { translate: { ask: 'Write in Russian: There is no water.', accept: ['Нет воды', 'Воды нет', 'У нас нет воды', 'Здесь нет воды', 'net vody', 'nyet vody', 'vody net', 'vody nyet'], hint: 'Нет + the genitive of вода.' } },
-      { translate: { ask: 'Write in Russian: Do you have tea? (formal)', accept: ['У вас есть чай', 'У вас есть чай?', 'u vas est chay', 'u vas est chai', 'u vas yest chay', 'u vas yest chai'], hint: 'У вас есть + the plain word for tea.' } },
+      { translate: { ask: 'Write in Russian: There is no water.', accept: ['Нет воды', 'Воды нет', 'У нас нет воды', 'Здесь нет воды', 'Тут нет воды', 'net vody', 'nyet vody', 'vody net', 'vody nyet'], hint: 'Нет + the genitive of вода.' } },
+      { translate: { ask: 'Write in Russian: Do you have tea? (formal)', accept: ['У вас есть чай', 'У вас чай есть', 'u vas est chay', 'u vas chay est', 'u vas chai yest', 'u vas est chai', 'u vas yest chay', 'u vas yest chai'], hint: 'У вас есть + the plain word for tea.' } },
       {
         listen: {
           text: 'У нас нет сыра.',
@@ -779,7 +787,7 @@ export const LESSONS = [
         },
       },
       { pause: 'Вопросы? Any questions about нет or the genitive? Ask me: hold V to talk, or type it.' },
-      { say: 'You now have the accusative for what you want and the genitive for what is missing. Two cases already. The rest follow the same pattern.' },
+      { say: 'You now have the accusative for what you want and the genitive for what is missing. Two new cases already, and the others work the same way.' },
     ],
     recap: [
       'Ask У вас есть …? and answer Есть or Нет. After есть the noun does not change.',
@@ -795,7 +803,7 @@ export const LESSONS = [
       { term: 'нет воды', means: 'there is no water', say: 'nyet vah-DY' },
       { term: 'нет хлеба', means: 'there is no bread', say: 'nyet KHLYEH-bah' },
       { term: 'нет молока', means: 'there is no milk', say: 'nyet mah-lah-KAH' },
-      { term: 'нет чая', means: 'there is no tea', say: 'nyet CHAH-ya' },
+      { term: 'нет чая', means: 'there is no tea', say: 'nyet CHAH-yah' },
       { term: 'сыр', means: 'cheese', say: 'syr' },
       { term: 'сдача', means: 'change (money back)', say: 'ZDAH-chah' },
       { term: 'время', means: 'time', say: 'VRYEH-myah' },
@@ -866,8 +874,8 @@ export const EXAM = [
   },
   {
     ask: 'How do you say “I am hungry”?',
-    replies: ['Я хочу пить', 'Я хочу есть', 'Я хочу хлеб', 'Я есть хочу'],
+    replies: ['Я хочу пить', 'Я хочу есть', 'Я хочу хлеб', 'Я не хочу есть'],
     right: 1,
-    why: 'Хочу + есть, “to eat,” means I want to eat: I am hungry. Хочу пить is “I am thirsty.”',
+    why: 'Хочу + есть, “to eat,” means I want to eat: I am hungry. Хочу пить is “I am thirsty,” and Я не хочу есть is “I am not hungry.”',
   },
 ];

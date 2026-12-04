@@ -76,7 +76,7 @@ export const LESSONS = [
         lab: {
           title: 'Two versions of one scene',
           at: 1,
-          intro: 'Come to the wings. Marcus and I will read the same scene twice, in two versions. Listen for the one you would lean forward to watch.',
+          intro: 'Come to the wings. Marcus and Bea, down from the gallery, will read one scene twice. Listen for the version you would lean forward to watch.',
           steps: [
             {
               do: 'Hear version A: both characters agree',
@@ -267,8 +267,8 @@ export const LESSONS = [
               why: 'The pan is a stand-in for a bigger hurt. Subtext lets the audience feel the real conflict without anyone naming it.',
             },
             {
-              do: 'Cover the names and read the lines alone',
-              see: 'Jo speaks in clipped short lines. Kit speaks in softer, longer ones. You can tell who is speaking without a label. That is voice.',
+              do: 'Cover the names in a third scene',
+              see: 'One speaker asks question after question in long, winding sentences. The other answers in a word or two. With the names covered, you still know who is speaking. That is voice.',
             },
           ],
           record: 'In your own words: what does the pan stand for, and why is it more powerful than saying "I am hurt"?',
@@ -293,7 +293,7 @@ export const LESSONS = [
         check: {
           ask: 'Which line is the weakest way to tell the audience that Eli and Dara are twins?',
           replies: [
-            'DARA: "Stop copying me. We are twins, not one person."',
+            'DARA: "Stop copying my outfit. Mom quit dressing us alike years ago."',
             'ELI: "Twins, as we both know, and born two minutes apart, you and I."',
             'DARA: "You always take my side of the birthday cake."',
             'ELI: "Mom said you came first. Just once, I wish I had."',
@@ -312,7 +312,7 @@ export const LESSONS = [
           lines: [
             'JO: You took the good pan.',
             'KIT: It was mine.',
-            'JO: (a beat) Of course.',
+            'JO: (pause) Of course.',
             'Names in capitals; directions short, in parentheses',
           ],
         },
@@ -334,7 +334,7 @@ export const LESSONS = [
           tests: [
             { name: '50 to 140 words', words: [50, 140] },
             { name: 'At least six lines of dialogue', count: '^[A-Z]{2,}:', flags: 'm', min: 6 },
-            { name: 'Never says "I am angry/sad/hurt/sorry"', lacks: '\\bI(\\s+am|\'m|\\s+feel)\\s+(so\\s+|very\\s+)?(angry|sad|hurt|sorry|guilty|upset|jealous)\\b', flags: 'i' },
+            { name: 'Never says "I am angry/sad/hurt/sorry"', lacks: '\\bI(\\s+am|[\'’]m|\\s+feel|\\s+was|\\s+felt)\\s+(?:(?:so|very|really|just|truly|too)\\s+)*(angry|sad|hurt|sorry|guilty|upset|jealous|mad|ashamed)\\b|\\byou\\s+(?:make|made)\\s+me\\s+(?:feel\\s+)?(?:so\\s+)?(angry|sad|mad|hurt|upset)\\b', flags: 'i' },
             { name: 'Includes at least one question', uses: '\\?' },
             { name: 'Mentions a concrete object', uses: '\\b(cake|candle|card|gift|present|plate|pan|phone|chair|coat|key|keys|cup|door)\\b', flags: 'i' },
           ],
@@ -419,7 +419,7 @@ export const LESSONS = [
       },
       { say: 'Inside a scene, the smallest unit is a beat: one shift in tactic. When a character stops asking nicely and starts begging, that is a new beat.' },
       {
-        say: 'Now the whole play. Stories rise and fall. In the 1800s a German writer, Gustav Freytag, drew that shape as a pyramid.',
+        say: 'Now the whole play. Stories rise and fall. In the 1800s a German writer, Gustav Freytag, drew a version of this shape as a pyramid.',
         board: {
           title: 'The shape of a story',
           lines: [
@@ -435,7 +435,7 @@ export const LESSONS = [
       { say: 'A tip: link beats with "but" and "therefore," not "and then." "She asks; BUT he refuses; THEREFORE she lies." That chain feels inevitable.' },
       { say: 'The rising action is a staircase. Each step makes the problem harder and the choices narrower, until the character must act. That act is the climax.' },
       {
-        say: 'Now our special form: the ten-minute play. Festivals and classes love it. It runs about ten pages, since a script page roughly equals a minute.',
+        say: 'Now our special form: the ten-minute play. Festivals and classes love it. It runs about ten pages, since a page of script is roughly a minute.',
         board: {
           title: 'The ten-minute play',
           lines: [
@@ -456,7 +456,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Lay out the cards in order',
-              see: 'You line up eight cards: a couple arrives at a dock, a ferry is canceled, they argue about a trip, a secret slips out, he leaves, she stays, a call, and the last look.',
+              see: 'You line up nine cards: a couple arrives at a dock, the ferry is canceled, they snack and talk weather, they argue, a secret slips out, he leaves, she stays, a call, the last look.',
             },
             {
               do: 'Find the inciting incident',
@@ -472,9 +472,9 @@ export const LESSONS = [
             {
               do: 'Place the climax',
               ask: 'Where does the climax belong, about how far through the play?',
-              replies: ['About page 1', 'About page 8 or 9', 'At the very last line'],
+              replies: ['About page 1', 'About page 8 or 9', 'About page 5, the exact middle'],
               right: 1,
-              why: 'The climax lands near the end, with just enough time left for the ending. Page 1 is setup, and the very last line leaves no room to show what changed.',
+              why: 'The climax lands near the end, with just enough time left for the ending. Page 1 is setup, and page 5 is the middle of the rising action.',
             },
           ],
           record: 'In your own words: which card did you cut, and why did the play improve?',
@@ -524,18 +524,18 @@ export const LESSONS = [
           prompt: 'Outline a ten-minute play in five lines, one for each part of the shape: setup, inciting incident, rising action, climax and ending. Start each line with its label.',
           starter: 'A story happens and then it ends.',
           tests: [
-            { name: 'At least 40 words', words: [40, 160] },
-            { name: 'Has a Setup line', uses: '\\bsetup\\b', flags: 'i' },
-            { name: 'Has an Inciting incident line', uses: '\\binciting incident\\b', flags: 'i' },
-            { name: 'Has a Rising action line', uses: '\\brising action\\b', flags: 'i' },
-            { name: 'Has a Climax line', uses: '\\bclimax\\b', flags: 'i' },
-            { name: 'Has an Ending line', uses: '\\bending\\b', flags: 'i' },
+            { name: '40 to 160 words', words: [40, 160] },
+            { name: 'A line that starts with Setup', uses: '^\\s*setup\\b', flags: 'im' },
+            { name: 'A line that starts with Inciting incident', uses: '^\\s*inciting incident\\b', flags: 'im' },
+            { name: 'A line that starts with Rising action', uses: '^\\s*rising action\\b', flags: 'im' },
+            { name: 'A line that starts with Climax', uses: '^\\s*climax\\b', flags: 'im' },
+            { name: 'A line that starts with Ending', uses: '^\\s*ending\\b', flags: 'im' },
           ],
           hints: [
             'Write five short lines, one starting with each label.',
             'Keep it to one place and two or three characters. Say what each person wants.',
           ],
-          solution: 'Setup: Two sisters wait on a bench at a closed bus station at night. Inciting incident: the last bus has left, and one sister admits she was never going home. Rising action: they argue about the lie and the money she took. Climax: the older sister must choose to report her or give her the ticket. Ending: she hands over the ticket and sits alone, listening to the bus pull away.',
+          solution: 'Setup: Two sisters wait on a bench in an empty bus station at night.\nInciting incident: the younger one admits she took their mother\'s savings and bought a single ticket.\nRising action: they argue about the money and who deserves the seat on the last bus.\nClimax: the older sister must choose between reporting the theft and letting her sister board.\nEnding: she lets her go and sits alone as the bus pulls away.',
           review: 'Does it follow the shape, with one place, a few characters and a single conflict? Does the inciting incident really disrupt things, and does the climax force a choice?',
           after: 'That outline is the spine of a real play. Tomorrow it can be a draft.',
         },
@@ -603,7 +603,7 @@ export const LESSONS = [
         lab: {
           title: 'Hear your scene read cold',
           at: 1,
-          intro: 'Come to the wings. Marcus and I have never seen your scene. We will read it cold, and you will take notes without saying a word.',
+          intro: 'Come to the wings. Marcus and Bea have never seen your scene. They will read it cold, and you will take notes without saying a word.',
           steps: [
             {
               do: 'Sit silently and listen to the first page',
@@ -640,7 +640,7 @@ export const LESSONS = [
         say: 'After the read, ask questions. Skip "Did you like it?" Ask what the play was about, where they got bored, and what each person wanted.',
       },
       {
-        say: 'One good method is Liz Lerman\'s Critical Response Process. Opinions come last, and only if the writer asks for them. The board shows the four steps.',
+        say: 'One good method is Liz Lerman\'s Critical Response Process. Opinions come last, and only if the writer says yes. The board shows the four steps.',
         board: {
           title: 'Critical Response, in short',
           lines: [
@@ -693,7 +693,7 @@ export const LESSONS = [
       { say: 'And cut first. Most drafts run long. Cut a line, a speech, even a scene, then reread. If nothing is missed, it stays cut. Save each draft separately.' },
       {
         check: {
-          ask: 'After a table read, three of four readers stumble over the same long speech. What should the writer do first?',
+          ask: 'After a table read, three of the four people in the room say they lost the thread during the same long speech. What should the writer do first?',
           replies: [
             'Ignore it, because actors can learn anything',
             'Add a stage direction explaining how to say it',
@@ -716,12 +716,13 @@ export const LESSONS = [
         code: {
           title: 'Plan a revision from three notes',
           kind: 'write',
-          prompt: 'You heard your script read. Notes: a reader tripped on a very long speech; the room drifted during a talk about directions; nobody could say what Jo wanted. Write a plan of three or four sentences.',
+          prompt: 'You heard your script read. Notes: a reader tripped on a very long speech; the room drifted during a talk about directions; nobody could say what Jo wanted. Write a plan of three to five sentences.',
           starter: 'I will fix everything later.',
           tests: [
             { name: '3 to 5 sentences', sentences: [3, 5] },
-            { name: 'Plans to cut or shorten the long speech', uses: '\\b(cut|trim|shorten|break|split)\\b', flags: 'i' },
-            { name: 'Deals with the dead stretch (directions, drift)', uses: '\\b(directions|drift|dead|boring|bored|stretch|cut)\\b', flags: 'i' },
+            { name: 'Deals with the long speech', uses: '\\b(speech|monologue)\\b', flags: 'i' },
+            { name: 'Plans to cut, shorten or break something up', uses: '\\b(cut|trim|shorten|break|split)\\b', flags: 'i' },
+            { name: 'Deals with the dead stretch (directions, drift)', uses: '\\b(directions|drift|dead|boring|bored|stretch)\\b', flags: 'i' },
             { name: 'Clarifies Jo\'s want', uses: '\\b(want|wants|objective|goal)\\b', flags: 'i' },
             { name: 'Plans to hear it read aloud again', uses: '\\b(again|reread|re-read|second read|another read|read aloud)\\b', flags: 'i' },
           ],
@@ -769,8 +770,8 @@ export const EXAM = [
     why: 'A specific action, aimed at a person, with a deadline. The others are moods or broad goals an actor cannot do in a scene.',
   },
   {
-    ask: 'A character wants to win a race, but her real need is to forgive her brother. What is this gap called?',
-    replies: ['A rhyme', 'The want and the need', 'A stage direction', 'A cue'],
+    ask: 'A character wants to win a race, but her real need is to forgive her brother. How do writers describe this gap?',
+    replies: ['A rhyme', 'Want versus need', 'A stage direction', 'A cue'],
     right: 1,
     why: 'The want is what she chases and knows; the need is what would truly help her. The gap gives the play depth.',
   },

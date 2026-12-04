@@ -22,7 +22,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Welcome back. In SEMI 202 you followed one wafer through the fab. Now it comes out the far end, finished. The first question is: which dies actually work?',
+        say: 'Welcome back. In SEMI 202 you followed one wafer through the fab. Now it comes out finished. First question: which dies actually work?',
         board: {
           title: 'SEMI 303 · Lesson 1: Wafer test',
           lines: [
@@ -35,7 +35,7 @@ export const LESSONS = [
       },
       { say: 'Jun-ho calls it sorting the wafer. The idea is to find the bad dies now, before anyone spends money cutting them out and packaging them.' },
       {
-        say: 'The tool is a probe card: a circuit board with a ring of tiny needles, laid out to match the pads on one die. A machine called a prober steps the wafer under it.',
+        say: 'The tool is a probe card: a circuit board of tiny needles laid out to match one die’s pads. A machine called a prober steps the wafer under it.',
         board: {
           title: 'Wafer probe',
           lines: [
@@ -164,7 +164,7 @@ export const LESSONS = [
           after: 'A cost model. Real wafer prices are confidential and vary widely, but the arithmetic is the same.',
         },
       },
-      { say: 'One more job for the tester. A die that passes but runs slowly is not thrown away. It is binned as a slower grade and sold for less. Memories can repair spare rows, too.' },
+      { say: 'One more job for the tester. A die that passes but runs slowly is not thrown away: it is binned as a slower grade and sold for less.' },
       {
         explain: {
           ask: 'In your own words: why is every die tested at the wafer, before it is packaged?',
@@ -232,7 +232,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Step one, backgrinding. The wafer is about 775 microns thick during the fab, to survive handling. Before packaging, it is ground down, often to a few hundred microns or less.' },
+      { say: 'Step one, backgrinding. A 300 mm wafer is about 775 microns thick for handling in the fab. Before packaging it is ground thinner, often far thinner.' },
       { say: 'Step two, dicing. The wafer is stuck to tape on a frame, and a thin diamond blade saws along the streets between dies. Lasers can also be used.' },
       { say: 'Then pick and place. A machine lifts dies off the tape one at a time, and it reads the wafer map from last lesson, so it only picks the good ones.' },
       {
@@ -294,7 +294,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Next, molding. The assembly is placed in a mold, and hot epoxy molding compound is pushed in. It sets hard, sealing the die and wires in black plastic.',
+        say: 'Next, molding. The assembly goes in a mold and hot epoxy molding compound is pushed in. It sets hard, sealing the die and wires in black plastic.',
         board: {
           title: 'Molding and finishing',
           lines: [
@@ -305,8 +305,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Package families come from that. Leadframe types like QFN are cheap and simple. A BGA has a small circuit board inside and a grid of balls, for hundreds or thousands of connections.' },
-      { say: 'The part is not done. Final test comes after packaging. Assembly can damage a die, so every unit is tested again, usually at full speed and sometimes hot and cold.' },
+      { say: 'Leadframe packages like QFN are cheap and simple. A BGA has a small circuit board inside and a grid of balls, for hundreds of connections or more.' },
+      { say: 'The part is not done. Final test comes after packaging. Assembly can damage a die, so each unit is tested again, at full speed, even hot and cold.' },
       {
         say: 'Every stage has its own yield, and the stages multiply. A 99% stage looks harmless until it sits behind two others.',
         board: {
@@ -398,7 +398,7 @@ export const LESSONS = [
       },
       { say: 'The limit of wire bonding is geometry. The wires leave from pads around the edge. A bigger die has much more area, but only a bit more edge.' },
       {
-        say: 'Flip chip fixes that. Tiny solder bumps are put on pads all over the die’s top face. The die is flipped, aligned to the substrate and heated, and the bumps melt and join.',
+        say: 'Flip chip fixes that. Solder bumps go on pads all over the die’s face. The die is flipped, aligned to the substrate and heated, and the bumps join.',
         board: {
           title: 'Flip chip',
           lines: [
@@ -409,7 +409,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Bumps do two more things. They are short, so the electrical path is tiny, with less inductance. And the whole back of the die is free, so a heat sink can touch it.' },
+      { say: 'Bumps do two more things. They are short, so the path has little inductance. And the back of the die is free, so a heat sink can touch it.' },
       {
         check: {
           ask: 'A die doubles in side length. How do the wire-bond pad sites around its edge and the flip-chip bump sites across its face grow?',
@@ -418,8 +418,8 @@ export const LESSONS = [
           why: 'Edge length doubles when the side doubles, and area is the side squared, so it quadruples. That is why an area array pulls ahead as chips grow.',
         },
       },
-      { say: 'One problem. Silicon expands about 3 parts per million per degree, but the organic substrate under it expands about five times as much. Heat the pair and the bumps are sheared.' },
-      { say: 'The cure is underfill: a thin epoxy that flows by capillary action between die and substrate, fills the gaps between bumps and spreads that stress across the whole face.' },
+      { say: 'One problem. Silicon expands about 3 parts per million per degree, an organic substrate about five times as much. Heating shears the bumps.' },
+      { say: 'The cure is underfill: a thin epoxy that flows between die and substrate, fills the gaps between bumps and spreads the stress across the whole face.' },
       {
         say: 'Now a bigger idea. Why not just build one huge chip? Because yield falls exponentially with area. Remember Y = e to the minus A times D0?',
         board: {
@@ -432,8 +432,8 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Check the arithmetic. The big die wastes more than half its wafer area. The four small dies, each tested before assembly, waste less than a fifth. That is the chiplet argument.' },
-      { say: 'Splitting also lets you mix technologies, like cutting-edge logic with older, cheaper parts. Standards such as UCIe aim to let chiplets from different makers talk to each other.' },
+      { say: 'The big die wastes over half its wafer area. The four small dies, each tested first, waste under a fifth. That is the chiplet argument.' },
+      { say: 'Splitting also lets you mix technologies: new logic with older, cheaper parts. Standards such as UCIe aim to let chiplets from different makers talk.' },
       {
         check: {
           ask: 'Why test each chiplet before it is assembled into the package, a step called known good die?',
@@ -443,7 +443,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The chiplets must talk fast. The fix is 2.5D: a thin slice of silicon, an interposer, with wiring far finer than a circuit board, joined to the package by through-silicon vias.',
+        say: 'Chiplets must talk fast. The fix is 2.5D: an interposer, a thin silicon slice with wiring far finer than a circuit board, joined down by TSVs.',
         board: {
           title: '2.5D and 3D',
           lines: [
@@ -492,8 +492,8 @@ export const LESSONS = [
         },
       },
       { say: 'Then 3D, stacking dies. Memory is the best known: high-bandwidth memory stacks several DRAM dies, thinned and joined by vertical TSVs, on a base die.' },
-      { say: 'The finest joins are hybrid bonds. Copper pads are polished flush with oxide and pressed together face to face, at a pitch of only a few microns to ten.' },
-      { say: 'The costs: heat is trapped in the middle of a stack, and yields multiply. Stack eight dies of 99% each and only 0.99⁸, about 92%, survive. So each die must be tested first.' },
+      { say: 'The finest joins are hybrid bonds. Copper pads, polished flush with oxide, are pressed together face to face, at a pitch of a few microns to ten.' },
+      { say: 'The costs: a stack traps heat, and yields multiply. Eight dies at 99% each leave only 0.99⁸, about 92%, good. So test each die first.' },
       {
         solve: {
           title: 'Bumps on a die',
@@ -551,7 +551,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'A chip that passes test today still has to last. A car part may run for fifteen years. We cannot wait fifteen years, so this lesson is about cheating time, honestly.',
+        say: 'A chip that passes test today still has to last. A car part may run fifteen years, and we cannot wait that long. So today we speed up time, honestly.',
         board: {
           title: 'SEMI 303 · Lesson 4: Reliability',
           lines: [
@@ -585,18 +585,18 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Qualification tests apply stress on purpose. Each test is aimed at a different weakness. The exact numbers come from standards, such as JEDEC’s, and the automotive AEC-Q100.',
+        say: 'Qualification tests apply stress on purpose, each aimed at a weakness. The numbers come from standards such as JEDEC’s and automotive AEC-Q100.',
         board: {
           title: 'Typical qualification tests',
           lines: [
             'HTOL: powered at ~125 °C for about 1,000 hours',
-            'Temperature cycling: swing between hot and cold, e.g. −55 to 125 °C',
+            'Temp cycling: swing hot and cold, e.g. −55 to 125 °C',
             'Humidity (THB): 85 °C and 85% humidity, about 1,000 hours',
             'ESD: zaps to model handling and static discharge',
           ],
         },
       },
-      { say: 'Each test finds a different thing. Hot running finds silicon wear-out. Temperature cycling finds cracked solder and lifted wires from unequal expansion. Humidity finds corrosion.' },
+      { say: 'Hot running finds silicon wear-out. Temperature cycling finds cracked solder and lifted wires from unequal expansion. Humidity finds corrosion.' },
       {
         say: 'To cheat time, we use heat. Chemistry speeds up as it warms. The Arrhenius equation tells how much, from the activation energy of the failure.',
         board: {
@@ -609,7 +609,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'So at that factor of 78, a thousand hours at 125 °C stands for about 78,000 hours at 55 °C, close to nine years. It is a model, and each failure mechanism has its own Ea.' },
+      { say: 'At a factor of 78, a thousand hours at 125 °C stands for about 78,000 hours at 55 °C, nearly nine years. It is a model; each mechanism has its own Ea.' },
       {
         say: 'Results are quoted as FIT, failures in time: failures per billion device-hours. It is a rate, and low is good.',
         board: {
@@ -683,7 +683,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'That sequence is the pattern of failure analysis. Confirm the failure electrically. Then do the non-destructive checks first. Only then cut the part open.',
+        say: 'That is the pattern of failure analysis. Confirm the failure electrically, do the non-destructive checks first, and only then cut the part open.',
         board: {
           title: 'Failure analysis ladder',
           lines: [
@@ -696,7 +696,7 @@ export const LESSONS = [
         },
       },
       { say: 'The reason for the order is simple. You can only cut a part open once. If you cut first and had not scanned, the clue about the gap would be gone.' },
-      { say: 'And a cause is not found until you know where it came from. Lot, wafer and die position records trace the failed part back to a day, a tool and a place.' },
+      { say: 'A cause is not found until you know where it came from. Lot, wafer and die position records trace a failed part back to a day, a tool and a place.' },
       {
         check: {
           ask: 'A part fails only sometimes in the field. You have one returned unit. What do you do first?',

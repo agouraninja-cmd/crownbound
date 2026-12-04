@@ -66,7 +66,7 @@ export const LESSONS = [
         },
       },
       { say: 'The meaning is wider than in English. J’ai mangé can be “I ate” or “I have eaten.” French does not split them, and you will not need to.' },
-      { say: 'Listen for the ending. Je parle, in the present, ends on a closed sound. J’ai parlé ends on a clear ay. That one sound is how you hear the past.' },
+      { say: 'Listen for the ending. Je parle, in the present, ends on a soft, faint sound. J’ai parlé ends on a clear ay. That one sound is how you hear the past.' },
       { speak: { text: 'J’ai parlé. J’ai fini. J’ai vendu.', say: 'zhay pahr-lay. zhay fee-nee. zhay vahN-dew', means: 'I talked. I finished. I sold.' } },
       { say: 'Try the three patterns aloud. Hear the final sound: ay, ee, ew. Then read a few full sentences.' },
       { phrase: { text: 'Nous avons regardé un film.', say: 'noo zah-vohN ruh-gahr-day uhN feelm', means: 'We watched a movie.' } },
@@ -216,7 +216,7 @@ export const LESSONS = [
       },
       { say: 'You do not say j’ai allé. You say je suis allé. Most verbs about going, coming, arriving and changing take être. Here they are.' },
       {
-        say: 'There are sixteen. They come in pairs of opposites, which makes them easier to learn. These are the first ten.',
+        say: 'There are sixteen. Most come in pairs of opposites, which makes them easier to learn. These are the first ten.',
         board: {
           title: 'Ten verbs that take être',
           lines: [
@@ -229,7 +229,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'And the other six. Note the irregular ones: né and mort.',
+        say: 'And the other six. Two have irregular participles: né and mort.',
         board: {
           title: 'Six more',
           lines: [
@@ -269,7 +269,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Reflexive verbs, the ones with me, te, se, always take être. Je me suis levé. Elle s’est réveillée. The participle agrees with the subject.',
+        say: 'Reflexive verbs, the ones with me, te, se, always take être. Je me suis levé. Elle s’est réveillée. The participle usually agrees with the subject.',
         board: {
           title: 'Reflexive verbs: always être',
           lines: [
@@ -410,9 +410,9 @@ export const LESSONS = [
         },
       },
       { say: 'Listen to this. Parlais, parlait and parlaient are said the same way: pahr-leh. Only nous and vous sound different: parlions, parliez.' },
-      { phrase: { text: 'Je jouais au foot avec mes amis.', say: 'zhuh zhoo-eh oh foot ah-vehk meh zah-mee', means: 'I used to play soccer with my friends.' } },
+      { phrase: { text: 'Je jouais au foot avec mes amis.', say: 'zhuh zhoo-eh oh foot ah-vehk may zah-mee', means: 'I used to play soccer with my friends.' } },
       { phrase: { text: 'Nous parlions tous les jours.', say: 'noo pahr-lyohN too lay zhoor', means: 'We used to talk every day.' } },
-      { speak: { text: 'Je jouais au foot avec mes amis.', say: 'zhuh zhoo-eh oh foot ah-vehk meh zah-mee', means: 'I used to play soccer with my friends.' } },
+      { speak: { text: 'Je jouais au foot avec mes amis.', say: 'zhuh zhoo-eh oh foot ah-vehk may zah-mee', means: 'I used to play soccer with my friends.' } },
       {
         say: 'The nous rule works for every verb but one. Even irregular verbs use their nous stem, so the stem tells you everything.',
         board: {
@@ -499,7 +499,7 @@ export const LESSONS = [
           after: 'Voilà. You painted a picture of your childhood without counting a single event.',
         },
       },
-      { translate: { ask: 'Write in French: When I was little, I lived in a small town.', accept: ['quand j’étais petit, j’habitais dans une petite ville', 'quand j’étais petit j’habitais dans une petite ville', 'quand j’étais petite, j’habitais dans une petite ville', 'quand j’étais petite j’habitais dans une petite ville', 'quand j’étais petit, j’habitais dans une petite ville.', 'quand j’étais petit, j’habitais dans un petit village', 'quand j’étais petit j’habitais dans un petit village'], hint: 'Quand j’… petit, j’habit… dans …' } },
+      { translate: { ask: 'Write in French: When I was little, I lived in a small town.', accept: ['quand j’étais petit, j’habitais dans une petite ville', 'quand j’étais petit j’habitais dans une petite ville', 'quand j’étais petite, j’habitais dans une petite ville', 'quand j’étais petite j’habitais dans une petite ville', 'quand j’étais petit, j’habitais dans une petite ville.', 'quand j’étais petit, j’habitais dans un petit village', 'quand j’étais petit j’habitais dans un petit village', 'quand j’étais petite, j’habitais dans un petit village', 'quand j’étais petit, je vivais dans une petite ville', 'quand j’étais petite, je vivais dans une petite ville', 'quand j’étais petit, je vivais dans un petit village', 'quand j’étais petite, je vivais dans un petit village'], hint: 'Quand j’… petit, j’habit… dans …' } },
       { translate: { ask: 'Write in French: It was raining.', accept: ['il pleuvait'], hint: 'Pleuvoir: il pleuv…' } },
       { speak: { text: 'Quand j’étais petit, j’habitais à la campagne.', say: 'kahN zhay-teh puh-tee, zhah-bee-teh ah lah kahN-pah-nyuh', means: 'When I was little, I lived in the country.' } },
       {
@@ -508,7 +508,7 @@ export const LESSONS = [
           ask: 'What did she say?',
           replies: ['We always ate together.', 'We ate together yesterday.', 'We will eat together soon.'],
           right: 0,
-          why: 'Mangions is the imparfait of manger, and toujours is a habit clue: we always ate together. The ending -ions sounds like lyohN.',
+          why: 'Mangions is the imparfait of manger, and toujours is a habit clue: we always ate together. The ending -ions sounds like yohN.',
         },
       },
       {
@@ -609,7 +609,7 @@ export const LESSONS = [
       },
       { say: 'Feelings follow the same rule. How you felt is the background: j’étais content. What you did next is the event: j’ai souri, I smiled.' },
       { say: 'A short list of events, one after another, is all passé composé. Je me suis levé, j’ai pris un café, je suis parti. Each one pushes the story forward.' },
-      { phrase: { text: 'J’ai habité à Lyon pendant trois ans.', say: 'zhay ah-bee-tay ah lee-ohN pahN-dahN trwah zahN', means: 'I lived in Lyon for three years.' } },
+      { phrase: { text: 'J’ai habité à Lyon pendant trois ans.', say: 'zhay ah-bee-tay ah lyohN pahN-dahN trwah zahN', means: 'I lived in Lyon for three years.' } },
       {
         check: {
           ask: 'Which sentence is a habit, not a single event?',
@@ -661,7 +661,7 @@ export const LESSONS = [
             },
             {
               do: 'Describe what she found',
-              ask: 'The cat was thin and hungry. Which pair is right?',
+              ask: 'It was a cat, thin and hungry. Which pair is right?',
               replies: ['Il était maigre et il avait faim.', 'Il a été maigre et il a eu faim.', 'Il est maigre et il a faim.'],
               right: 0,
               why: 'A description of how someone was takes the imparfait: il était maigre, il avait faim. The second would turn each state into a one-time event.',
@@ -678,8 +678,8 @@ export const LESSONS = [
           after: 'Bravo. Scene, event, event, ending: that is how French stories are told.',
         },
       },
-      { translate: { ask: 'Write in French: It was raining when I went out. (a man speaking)', accept: ['il pleuvait quand je suis sorti', 'il pleuvait quand je suis sorti.'], hint: 'Il pleuv… quand je suis …' } },
-      { translate: { ask: 'Write in French: Suddenly, the door opened.', accept: ['soudain, la porte s’est ouverte', 'soudain la porte s’est ouverte', 'tout à coup, la porte s’est ouverte', 'tout à coup la porte s’est ouverte'], hint: 'Soudain, la porte s’est …' } },
+      { translate: { ask: 'Write in French: It was raining when I went out. (a man speaking)', accept: ['il pleuvait quand je suis sorti', 'il pleuvait lorsque je suis sorti'], hint: 'Il pleuv… quand je suis …' } },
+      { translate: { ask: 'Write in French: Suddenly, the door opened.', accept: ['soudain, la porte s’est ouverte', 'soudain la porte s’est ouverte', 'tout à coup, la porte s’est ouverte', 'tout à coup la porte s’est ouverte', 'la porte s’est soudain ouverte', 'la porte s’est ouverte soudain'], hint: 'Soudain, la porte s’est …' } },
       { speak: { text: 'Il pleuvait. Je marchais. Soudain, j’ai vu un chat.', say: 'eel pluh-veh. zhuh mahr-sheh. soo-daN, zhay vew uhN shah', means: 'It was raining. I was walking. Suddenly, I saw a cat.' } },
       {
         listen: {

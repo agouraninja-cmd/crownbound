@@ -509,8 +509,8 @@ export const LESSONS = [
             {
               do: 'Find a cell with chromosomes lined up in the middle',
               ask: 'Dark chromosomes form a neat line across the center of one cell. Which stage is it?',
-              replies: ['Metaphase', 'Prophase', 'Telophase'],
-              right: 0,
+              replies: ['Prophase', 'Metaphase', 'Telophase'],
+              right: 1,
               why: 'Chromosomes aligned at the middle plate is metaphase. In prophase they are condensing but scattered. In telophase they are at opposite ends.',
             },
             {
@@ -680,7 +680,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'In 2006 Shinya Yamanaka showed the lock can be picked. Four factors (Oct4, Sox2, Klf4, c-Myc) turned skin cells pluripotent again.',
+        say: 'In 2006 Shinya Yamanaka showed the lock can be picked. Four factors (Oct4, Sox2, Klf4, c-Myc) reset mouse cells. Human skin followed in 2007.',
         board: {
           title: 'iPS cells',
           lines: [
@@ -709,8 +709,8 @@ export const LESSONS = [
             {
               do: 'Read the red layer',
               ask: 'The red layer fills 45 mm of a 100 mm column. What is the hematocrit?',
-              replies: ['45%', '55%', '4.5%'],
-              right: 0,
+              replies: ['55%', '4.5%', '45%'],
+              right: 2,
               why: 'Hematocrit is the share of the blood volume that is red cells: 45 of 100 is 45%. A typical adult falls roughly between 36% and 50%, depending on sex.',
             },
             {

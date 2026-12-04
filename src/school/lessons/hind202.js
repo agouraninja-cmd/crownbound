@@ -17,11 +17,13 @@ const PAUSE = 'Any questions so far? Ask me anything — hold V to talk, or type
 // Typed Roman spellings of Hindi vary a lot (hain / hai, jaunga / jaoonga).
 // rom() lays them side by side: each part is one word or alternatives joined by
 // “|”, and every way through is a form to accept. dv() gives a Devanagari answer
-// with and without its dots (nukta) and its moon-dot (ँ for ं), as people type it.
+// with and without its dots (nukta) and its moon-dot (ँ for ं), and with the older
+// spelling of a verb's ending (गये, गयी for गए, गई), as people type it.
 const rom = (...parts) =>
   parts.reduce((all, part) => all.flatMap((a) => part.split('|').map((b) => (a ? `${a} ${b}` : b))), ['']);
+const dots = (s) => [s, s.replace(/़/g, ''), s.replace(/ँ/g, 'ं'), s.replace(/़/g, '').replace(/ँ/g, 'ं')];
 const dv = (...list) =>
-  [...new Set(list.flatMap((s) => [s, s.replace(/़/g, ''), s.replace(/ँ/g, 'ं'), s.replace(/़/g, '').replace(/ँ/g, 'ं')]))];
+  [...new Set(list.flatMap((s) => dots(s).flatMap((d) => [d, d.replace(/(\S)ए/g, '$1ये').replace(/(\S)ई/g, '$1यी')])))];
 
 const MAIN = 'main|mai|mein';
 const HAIN = 'hain|hai|hein';
@@ -85,7 +87,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Roots that end in a vowel (जा, आ, खा) keep the vowel in full: जाऊँगा. Roots that end in a consonant (कर, मिल, रह) use signs: करूँगा, रहेंगे.' },
+      { say: 'After a root ending in a vowel (जा, आ, खा), the ending’s vowel is written in full: जाऊँगा. After a consonant (कर, मिल, रह), as a sign: करूँगा, रहेंगे.' },
       {
         check: {
           ask: 'A woman says: “Tomorrow I will do my homework.” Which verb is hers? कल मैं होमवर्क ___।',
@@ -94,7 +96,7 @@ export const LESSONS = [
           why: 'करूँ- is the “I” ending, and a woman takes गी: करूँगी. करूँगा would be a man, and करेगी is “she will do.”',
         },
       },
-      { say: 'होना, “to be, to happen,” is a little special: मैं हूँगा, वह होगा, तुम होगे, हम होंगे. वह कल घर पर होगा means “He will be at home tomorrow.”' },
+      { say: 'होना, “to be, to happen,” is special: मैं हूँगा (also होऊँगा), वह होगा, तुम होगे, हम होंगे. वह कल घर पर होगा means “He will be at home tomorrow.”' },
       { phrase: { text: 'वह कल घर पर होगा', say: 'vah kal ghar par hogā · vuh kul ghur par ho-gaa', means: 'He will be at home tomorrow' } },
       { say: 'And the weather uses it too: कल बारिश होगी, “It will rain tomorrow.” बारिश होगी is rain-will-happen. We will use that again.' },
       { say: 'Politeness takes the plural, as always. आप कब आएँगे? is “When will you come?” to a man. To a woman, आप कब आएँगी? To a friend: तुम कब आओगे?' },
@@ -162,26 +164,26 @@ export const LESSONS = [
               why: 'The future of करना with मैं is करूँगा. आराम किया would need मैंने, and करता था is “used to rest.”',
             },
             {
-              do: 'Ask a friend about her week',
-              ask: 'Ask a friend: “What will you do on Sunday?”',
+              do: 'Ask a friend about his week',
+              ask: 'Ask a male friend: “What will you do on Sunday?”',
               replies: ['रविवार को तुम क्या करोगे?', 'रविवार को तुम क्या किया?', 'रविवार को तुम क्या करता है?'],
               right: 0,
               why: 'तुम takes the ओ ending in the future: करोगे. The other two use the wrong tense or do not agree with तुम.',
             },
           ],
           record: 'In Hindi, write what you will do on three days of the coming week, with the day and को.',
-          after: 'A plan is the future in action. Native speakers do this every Sunday evening.',
+          after: 'A plan is the future in action. Say your own week this way and the tense becomes a habit.',
         },
       },
       { listen: { text: 'वह कल दिल्ली जाएगी', ask: 'What did you hear?', replies: ['She will go to Delhi tomorrow', 'She went to Delhi yesterday', 'He will go to Delhi tomorrow'], right: 0, why: 'जाएगी is the future, feminine: “she will go.” गई would be the past, and जाएगा would be a man.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Tomorrow I will go to the market.', accept: [...dv('मैं कल बाज़ार जाऊँगा', 'मैं कल बाज़ार जाऊँगी', 'कल मैं बाज़ार जाऊँगा', 'कल मैं बाज़ार जाऊँगी', 'मैं कल बाजार जाउँगा', 'मैं कल बाजार जाउंगा'), ...rom(MAIN, KAL, BAZAR, JAUNGA), ...rom(KAL, MAIN, BAZAR, JAUNGA)], hint: 'main kal bazaar …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Tomorrow I will go to the market.', accept: [...dv('मैं कल बाज़ार जाऊँगा', 'मैं कल बाज़ार जाऊँगी', 'कल मैं बाज़ार जाऊँगा', 'कल मैं बाज़ार जाऊँगी', 'कल बाज़ार जाऊँगा', 'कल बाज़ार जाऊँगी', 'मैं कल बाजार जाउँगा', 'मैं कल बाजार जाउंगा'), ...rom(MAIN, KAL, BAZAR, JAUNGA), ...rom(KAL, MAIN, BAZAR, JAUNGA)], hint: 'main kal bazaar …' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): We will meet on Saturday.', accept: [...dv('हम शनिवार को मिलेंगे', 'हम शनिवार को मिलेंगी', 'शनिवार को हम मिलेंगे', 'शनिवार को हम मिलेंगी'), ...rom('hum|ham', 'shanivar|shanivaar|shaniwar|shanivaar', 'ko', 'milenge|milengi'), ...rom('shanivar|shanivaar|shaniwar', 'ko', 'hum|ham', 'milenge|milengi')], hint: 'ham shanivar ko …' } },
       { note: { prompt: 'In Hindi, write your plan for the next three days, one line a day: the day with को, then what you will do. Use the future.', example: 'सोमवार को मैं स्कूल जाऊँगा। मंगलवार को मैं दोस्त से मिलूँगा।' } },
       { pause: PAUSE },
     ],
     recap: [
       'The future is root + a person ending + गा: जाऊँगा, जाएगा, जाओगे, जाएँगे. गा and गे are male, and गी is female, one or several.',
-      'Vowel roots keep the full ending (जाऊँगा, खाएगा) and consonant roots use signs (करूँगा, मिलेंगे). होना is होगा, होंगे.',
+      'After a vowel root the ending is written in full vowels (जाऊँगा, खाएगा), after a consonant root as signs (करूँगा, मिलेंगे). होना is होगा, होंगे.',
       'कल is “tomorrow” with a future verb. For a day, add को: सोमवार को. The future has no ने, and नहीं goes before the verb.',
       'Ask plans with कब and क्या: आप कब आएँगे? तुम कल क्या करोगे?',
     ],
@@ -301,16 +303,16 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'But careful. With चाहता हूँ the verb does not match the thing: मैं चिट्ठी लिखना चाहता हूँ. The matching is only for “must,” with मुझे.' },
-      { say: 'Should: मुझे जाना चाहिए is “I should go.” Same चाहिए you know, now with a verb. आपको आराम करना चाहिए: “You should rest.” Past: मुझे जाना था.' },
+      { say: 'Careful. With चाहता हूँ the verb stays -ना: मैं चिट्ठी लिखना चाहता हूँ. Matching is for “must.” In casual speech many say लिखना है too.' },
+      { say: 'Should: मुझे जाना चाहिए is “I should go.” आपको आराम करना चाहिए: “You should rest.” Past: मुझे जाना था, “I had to go.”' },
       { phrase: { text: 'मुझे कल जाना है', say: 'mujhe kal jānā hai · mu-jheh kul jaa-naa hai', means: 'I have to go tomorrow' } },
       { speak: { text: 'मुझे खाना बनाना है', say: 'mujhe khānā banānā hai · mu-jheh khaa-naa ba-naa-naa hai', means: 'I have to cook' } },
       {
         check: {
-          ask: 'Which says “I have to write a letter”? (चिट्ठी is feminine.)',
-          replies: ['मुझे चिट्ठी लिखना है', 'मुझे चिट्ठी लिखनी है', 'मैं चिट्ठी लिखनी चाहता हूँ'],
+          ask: 'Which says “I have to write a letter” in careful, standard Hindi? (चिट्ठी is feminine.)',
+          replies: ['मुझे चिट्ठी लिखना है', 'मुझे चिट्ठी लिखनी है', 'मैं चिट्ठी लिखना चाहता हूँ'],
           right: 1,
-          why: 'It is a must, so मुझे, and the verb matches the feminine letter: लिखनी है. The third says “want,” and want does not match.',
+          why: 'It is a must, so मुझे, and the verb matches the feminine letter: लिखनी है. The first leaves it unmatched, which you hear in casual talk. The third says “want.”',
         },
       },
       { say: 'Let us try these on a real guest. Sarla Aunty has the tea ready on the courtyard swing, and she will ask you what you like. Go and sit.' },
@@ -349,7 +351,7 @@ export const LESSONS = [
         },
       },
       { listen: { text: 'मुझे कल जल्दी उठना है', ask: 'What must the speaker do?', replies: ['Get up early tomorrow', 'Get up late yesterday', 'Wants to sleep early'], right: 0, why: 'मुझे … उठना है is a must: “I have to get up.” जल्दी is “early” and कल, with a must, is tomorrow.' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): I like Hindi films.', accept: [...dv('मुझे हिंदी फ़िल्में पसंद हैं', 'हिंदी फ़िल्में मुझे पसंद हैं', 'मुझे हिन्दी फ़िल्में पसंद हैं', 'मुझे हिंदी फिल्में पसंद हैं', 'मुझे हिंदी फ़िल्में अच्छी लगती हैं'), ...rom(MUJHE, HINDI, 'filmein|filmen|filmain|philmein', 'pasand', HAIN), ...rom(HINDI, 'filmein|filmen|filmain|philmein', MUJHE, 'pasand', HAIN)], hint: 'mujhe hindi filmein …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): I like Hindi films.', accept: [...dv('मुझे हिंदी फ़िल्में पसंद हैं', 'हिंदी फ़िल्में मुझे पसंद हैं', 'मुझे हिन्दी फ़िल्में पसंद हैं', 'मुझे हिंदी फिल्में पसंद हैं', 'मुझे हिन्दी फिल्में पसंद हैं', 'मुझे हिंदी फ़िल्में अच्छी लगती हैं', 'मुझे हिन्दी फ़िल्में अच्छी लगती हैं', 'मुझे हिंदी फिल्में अच्छी लगती हैं', 'मुझे हिंदी फ़िल्म पसंद है'), ...rom(MUJHE, HINDI, 'filmein|filmen|filmain|philmein', 'pasand', HAIN), ...rom(HINDI, 'filmein|filmen|filmain|philmein', MUJHE, 'pasand', HAIN)], hint: 'mujhe hindi filmein …' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): I want to go home.', accept: [...dv('मैं घर जाना चाहता हूँ', 'मैं घर जाना चाहती हूँ'), ...rom(MAIN, 'ghar', 'jana|jaana', 'chahta|chahtaa|chaahta|chahti|chaahti', 'hoon|hun|hu')], hint: 'main ghar jaana …' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): I have to go tomorrow.', accept: [...dv('मुझे कल जाना है', 'कल मुझे जाना है'), ...rom(MUJHE, KAL, 'jana|jaana', 'hai|hain'), ...rom(KAL, MUJHE, 'jana|jaana', 'hai|hain')], hint: 'mujhe kal …' } },
       { note: { prompt: 'In Hindi: three things you like, two you want to do and three you have to do this week. Use मुझे … पसंद है, चाहता / चाहती हूँ and मुझे … है.', example: 'मुझे चाय पसंद है। मैं हिंदी सीखना चाहता हूँ। मुझे कल जाना है।' } },
@@ -407,7 +409,7 @@ export const LESSONS = [
       },
       { say: 'An opinion uses the “to me” frame again. लगता है is “it seems.” So मुझे लगता है कि is “it seems to me that,” and कि is “that.”' },
       {
-        say: 'After कि, say your idea as a plain sentence. लगता है never changes, whoever you are. Only the idea after it has its own agreement.',
+        say: 'After कि, say your idea as a plain sentence. In this frame लगता है never changes, whoever you are. Only the idea after it has its own agreement.',
         board: {
           title: 'मुझे लगता है कि …',
           lines: [
@@ -434,7 +436,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'To disagree gently, thank first. आप सही कहते हैं, लेकिन मुझे लगता है कि … means “You are right, but I think that …” Elders love it.' },
+      { say: 'To disagree gently, agree first. आप सही कहते हैं, लेकिन मुझे लगता है कि … means “You are right, but I think that …” It sounds polite.' },
       { say: 'Give your reason with क्योंकि, from HIND 201: मुझे यह फ़िल्म पसंद है क्योंकि गाने अच्छे हैं. An opinion with a reason is a real opinion.' },
       { phrase: { text: 'आप सही कहते हैं', say: 'āp sahī kahte haiṅ · aap sa-hee kah-teh hai(n)', means: 'You are right (polite)' } },
       {
@@ -497,7 +499,7 @@ export const LESSONS = [
       { speak: { text: 'मुझे लगता है कि वह सही है', say: 'mujhe lagtā hai ki vah sahī hai · mu-jheh lug-taa hai ki vuh sa-hee hai', means: 'I think he is right' } },
       {
         check: {
-          ask: 'Which says “The girl is shorter than the boy”? (छोटा, छोटी = short, small.)',
+          ask: 'Which says “The girl is younger than the boy”? (छोटा, छोटी = younger, small.)',
           replies: ['लड़की लड़के से छोटी है', 'लड़की लड़का से छोटी है', 'लड़की लड़के से छोटा है'],
           right: 0,
           why: 'लड़का bends to लड़के before से, and छोटी agrees with the first thing, the girl. The others leave लड़का unbent or use a masculine adjective.',
@@ -514,7 +516,7 @@ export const LESSONS = [
             {
               do: 'Compare their size',
               ask: 'Imran says “यह पोस्टर उस पोस्टर से बड़ा है,” tapping the left one. Which is bigger?',
-              replies: ['The near one he is tapping (यह)', 'The far one (वह)'],
+              replies: ['The near one he is tapping (यह)', 'The far one (वह, उस)'],
               right: 0,
               why: 'यह is “this,” the near one, the first thing. “This is bigger than that” puts the first thing, the left poster, as the bigger.',
             },
@@ -533,8 +535,8 @@ export const LESSONS = [
       },
       { listen: { text: 'मुझे लगता है कि यह फ़िल्म अच्छी है', ask: 'What does the speaker say?', replies: ['I think this film is good', 'I saw this film yesterday', 'I want to see this film'], right: 0, why: 'मुझे लगता है कि is “I think that,” and the idea is यह फ़िल्म अच्छी है, “this film is good.”' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): I think that the tea is hot.', accept: [...dv('मुझे लगता है कि चाय गरम है', 'मुझे लगता है चाय गरम है'), ...rom(MUJHE, 'lagta|lagtaa', 'hai', 'ki|ke', 'chai|chay|chaay', 'garam|garm', 'hai|hain'), ...rom(MUJHE, 'lagta|lagtaa', 'hai', 'chai|chay|chaay', 'garam|garm', 'hai|hain')], hint: 'mujhe lagta hai ki …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): An elephant is bigger than a mouse.', accept: [...dv('हाथी चूहे से बड़ा है', 'हाथी चूहे से बड़ा होता है'), ...rom('haathi|hathi|haathee', 'chuhe|choohe|chuhay', 'se', 'bada|baraa|badaa', 'hai|hota hai')], hint: 'haathi chuhe se …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): This is the best film.', accept: [...dv('यह सबसे अच्छी फ़िल्म है', 'यह सबसे अच्छी फिल्म है', 'ये सबसे अच्छी फ़िल्म है', 'ये सबसे अच्छी फिल्म है'), ...rom('yah|yeh|ye', 'sabse|sab se', 'achhi|acchi|achchi|achhee', 'film|philm', 'hai')], hint: 'yah sabse … film hai' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): An elephant is bigger than a mouse.', accept: [...dv('हाथी चूहे से बड़ा है', 'हाथी चूहे से बड़ा होता है'), ...rom('haathi|hathi|haathee', 'chuhe|choohe|chuhay', 'se', 'bada|bara|baraa|badaa', 'hai|hota hai')], hint: 'haathi chuhe se …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): This is the best film.', accept: [...dv('यह सबसे अच्छी फ़िल्म है', 'यह सबसे अच्छी फिल्म है', 'ये सबसे अच्छी फ़िल्म है', 'ये सबसे अच्छी फिल्म है'), ...rom('yah|yeh|ye', 'sabse|sab se', 'achhi|acchi|achchi|achhee|achi', 'film|philm', 'hai')], hint: 'yah sabse … film hai' } },
       { note: { prompt: 'In Hindi, give three opinions with मुझे लगता है कि and make two comparisons with से, about films, food or places you know.', example: 'मुझे लगता है कि चाय कॉफ़ी से अच्छी है। मेरा घर स्कूल से दूर है।' } },
       { pause: PAUSE },
     ],
@@ -600,7 +602,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'In speech तो is often dropped: अगर कल बारिश होगी, मैं घर पर रहूँगा. You will hear both. Keep the future on each side.' },
+      { say: 'तो is often dropped. You will also hear a past form first: अगर बारिश हुई, तो …; both are right. For now keep the future on each side.' },
       { say: 'Both sentences look to tomorrow, so both use the future: बारिश होगी, रहूँगा. The word मेरे पास is from HIND 104: “with me,” so “I have.”' },
       { phrase: { text: 'अगर बारिश होगी, तो मैं नहीं आऊँगा', say: 'agar bāriś hogī, to maiṅ nahīṅ āūṅgā · u-gur baa-rish ho-gee, toh mai(n) na-hee(n) aa-oo(n)-gaa', means: 'If it rains, I will not come (a man)' } },
       { speak: { text: 'अगर मेरे पास समय होगा, तो मैं आऊँगा', say: 'agar mere pās samay hogā, to maiṅ āūṅgā · u-gur meh-reh paas su-may ho-gaa, toh mai(n) aa-oo(n)-gaa', means: 'If I have time, I will come (a man)' } },
@@ -624,6 +626,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'होगा can also guess about right now. वह घर पर होगा is “He is probably at home,” not “He will be at home.”' },
       { say: 'Add नहीं after शायद for “maybe not”: शायद वह नहीं आएगा. And to say you don’t know, say मुझे पता नहीं: “to me, it is not known.”' },
       { phrase: { text: 'शायद वह कल आएगी', say: 'śāyad vah kal āegī · shaa-yud vuh kul aa-eh-gee', means: 'Maybe she will come tomorrow' } },
       { speak: { text: 'शायद वह घर पर होगा', say: 'śāyad vah ghar par hogā · shaa-yud vuh ghur par ho-gaa', means: 'He is probably at home' } },
@@ -712,8 +715,8 @@ export const LESSONS = [
       },
       { listen: { text: 'अगर बारिश होगी तो हम नहीं जाएँगे', ask: 'What is the plan?', replies: ['They won’t go if it rains', 'They didn’t go because it rained', 'They will go in the rain'], right: 0, why: 'अगर बारिश होगी तो … नहीं जाएँगे: if it rains, they will not go. A past reason would use क्योंकि and a past verb.' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): Maybe she will come tomorrow.', accept: [...dv('शायद वह कल आएगी', 'शायद कल वह आएगी', 'वह शायद कल आएगी', 'शायद वो कल आएगी'), ...rom('shayad|shaayad', 'vah|vo|woh|wo', 'kal|kul', 'aayegi|ayegi|aaegi|aegi'), ...rom('shayad|shaayad', 'kal|kul', 'vah|vo|woh|wo', 'aayegi|ayegi|aaegi|aegi')], hint: 'shayad vah kal …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): Shall we have tea?', accept: [...dv('चाय पिएँ', 'चलो चाय पिएँ', 'चाय पिएं', 'क्या हम चाय पिएँ', 'हम चाय पिएँ', 'क्या हम चाय पिएं'), ...rom('chai|chay|chaay', 'piyen|pien|piyein|piyen'), ...rom('kya', 'hum|ham', 'chai|chay|chaay', 'piyen|pien|piyein')], hint: 'chai …' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): If it rains, I will stay at home.', accept: [...dv('अगर बारिश होगी तो मैं घर पर रहूँगा', 'अगर बारिश होगी तो मैं घर पर रहूँगी', 'अगर बारिश होगी मैं घर पर रहूँगा', 'अगर बारिश होगी मैं घर पर रहूँगी'), ...rom('agar', 'barish|baarish', 'hogi|hogee', 'to|', MAIN, 'ghar', 'par', 'rahunga|rahungi|rahoonga|rahoongi')].map((a) => a.replace(/\s+/g, ' ').trim()), hint: 'agar barish hogi, to main …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): Shall we have tea?', accept: [...dv('चाय पिएँ', 'चलो चाय पिएँ', 'चाय पिएं', 'क्या हम चाय पिएँ', 'हम चाय पिएँ', 'क्या हम चाय पिएं'), ...rom('chai|chay|chaay', 'piyen|pien|piyein|piyen'), ...rom('kya', 'hum|ham', 'chai|chay|chaay', 'piyen|pien|piyein|piyen')], hint: 'chai …' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): If it rains, I will stay at home.', accept: [...dv('अगर बारिश होगी तो मैं घर पर रहूँगा', 'अगर बारिश होगी तो मैं घर पर रहूँगी', 'अगर बारिश होगी मैं घर पर रहूँगा', 'अगर बारिश होगी मैं घर पर रहूँगी', 'अगर बारिश हुई तो मैं घर पर रहूँगा', 'अगर बारिश हुई तो मैं घर पर रहूँगी', 'अगर बारिश होगी तो मैं घर में रहूँगा', 'अगर बारिश होगी तो मैं घर में रहूँगी', 'अगर बारिश हो तो मैं घर पर रहूँगा', 'अगर बारिश हो तो मैं घर पर रहूँगी'), ...rom('agar', 'barish|baarish', 'hogi|hogee', 'to|', MAIN, 'ghar', 'par', 'rahunga|rahungi|rahoonga|rahoongi')].map((a) => a.replace(/\s+/g, ' ').trim()), hint: 'agar barish hogi, to main …' } },
       { note: { prompt: 'In Hindi, write a plan with a friend for this weekend: two suggestions with “shall we?”, and one plan with अगर … तो … that depends on the weather.', example: 'शनिवार को फ़िल्म देखें? अगर बारिश होगी, तो हम घर पर रहेंगे।' } },
       { pause: PAUSE },
     ],
@@ -766,21 +769,21 @@ export const EXAM = [
     why: 'Liking uses the “to me” frame, and the thing liked, समोसे, is plural, so हैं. The others miss the frame or use the wrong verb.',
   },
   {
-    ask: 'Which sentence means “I want to learn to sing”? (गाना is to sing.)',
+    ask: 'A woman says: “I want to learn to sing.” (गाना is to sing.) Which sentence is hers?',
     replies: ['मुझे गाना सीखना चाहिए', 'मुझे गाना सीखना है', 'मैं गाना सीखती हूँ', 'मैं गाना सीखना चाहती हूँ'],
     right: 3,
     why: 'Want + -ना is चाहती हूँ for a woman. The first is “I should,” the second “I have to,” and the third “I learn,” a habit.',
   },
   {
-    ask: 'Which sentence says “I have to read two books”? (किताब is feminine.)',
+    ask: 'In careful, standard Hindi, which says “I have to read two books”? (किताब is feminine.)',
     replies: ['मुझे दो किताबें पढ़नी हैं', 'मुझे दो किताबें पढ़ना है', 'मैं दो किताबें पढ़ना चाहती हूँ', 'मुझे दो किताबें पढ़नी चाहता हूँ'],
     right: 0,
     why: 'A must is मुझे … -ना है, and the -ना verb matches the thing: feminine plural, पढ़नी हैं. The third says “want,” not “must.”',
   },
   {
     ask: 'Which sentence says “I think that he is right”?',
-    replies: ['मैं लगता है कि वह सही है', 'मुझे लगता हूँ कि वह सही है', 'मुझे लगता है वह कि सही है', 'मुझे लगता है कि वह सही है'],
-    right: 3,
+    replies: ['मैं लगता है कि वह सही है', 'मुझे लगता हूँ कि वह सही है', 'मुझे लगता है कि वह सही है', 'मुझे लगता है वह कि सही है'],
+    right: 2,
     why: 'The opinion frame is मुझे लगता है कि, and then a plain sentence. The others break the “to me” frame or move कि.',
   },
   {
@@ -803,8 +806,8 @@ export const EXAM = [
   },
   {
     ask: 'A friend says “चाय पिएँ?” with a rising voice. What is she asking?',
-    replies: ['Did you have tea?', 'Where is the tea?', 'Will you have tea tomorrow?', 'Shall we have tea?'],
-    right: 3,
+    replies: ['Shall we have tea?', 'Did you have tea?', 'Where is the tea?', 'Will you have tea tomorrow?'],
+    right: 0,
     why: 'The “we” form पिएँ, with a rising voice, is the suggestion “Shall we have tea?” The past would be पी, and the plain future पिएँगे.',
   },
 ];

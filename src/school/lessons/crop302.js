@@ -32,7 +32,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A gene is a stretch of DNA that carries one instruction. Genes sit on chromosomes. Most crops have two sets of chromosomes, one from each parent.' },
+      { say: 'A gene is a stretch of DNA that carries one instruction. Genes sit on chromosomes. Corn, soybeans and peas have two sets of chromosomes, one from each parent.' },
       {
         say: 'So a plant has two copies of each gene, and the two copies can be different versions. Those versions are called alleles.',
         board: {
@@ -224,7 +224,7 @@ export const LESSONS = [
       { say: 'Force corn to self-pollinate for several generations, called inbreeding, and the plants turn uniform, small and weak. That is inbreeding depression.' },
       { say: 'Cross two different inbred lines, though, and the offspring are big and strong. Shull and East described this hybrid vigor, or heterosis.' },
       {
-        say: 'In 1918 Donald Jones found a way to make that seed cheaply, and hybrid corn spread. Today most corn seed is a single-cross hybrid.',
+        say: 'In 1918 Donald Jones’s double-cross method made hybrid seed cheap enough to sell. Today most corn seed is a simpler single-cross hybrid.',
         board: {
           title: 'Making hybrid corn',
           lines: [
@@ -309,7 +309,7 @@ export const LESSONS = [
         },
       },
       { say: 'Why many places? A variety that wins on deep, wet soil may lose in a dry year on a hillside. Genes and environment interact.' },
-      { say: 'Breeding and better farming together raised U.S. corn yields from about 30 bushels per acre in the 1930s to well over 150 today.' },
+      { say: 'Breeding and better farming together raised U.S. corn yields from about 25 bushels per acre in the 1930s to well over 150 today.' },
       {
         solve: {
           title: 'Beating the check',
@@ -491,7 +491,7 @@ export const LESSONS = [
         },
       },
       { say: 'A 2016 review by the U.S. National Academies found no evidence that the GE foods on the market were less safe to eat than conventional ones.' },
-      { say: 'It also noted real problems. Herbicide-resistant weeds spread, and some insects evolved resistance to Bt. Those are management failures.' },
+      { say: 'It also noted real problems. Herbicide-resistant weeds spread, and some insects evolved resistance to Bt, often where one trait was overused.' },
       { say: 'Other concerns are about people, not plants: who owns the seed, how much it costs, whether foods are labeled, and whether farmers have a choice.' },
       { say: 'Rules differ. In the U.S., USDA, EPA and FDA each oversee part, and bioengineered foods are labeled. The EU is stricter. Organic excludes GE.' },
       {
@@ -571,7 +571,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'PVP comes from a 1970 law. The Supreme Court upheld plant patents in 2001, and in 2013 barred replanting seed saved from patented soybeans.' },
+      { say: 'PVP comes from a 1970 law. In 2001 the Supreme Court said plants can carry utility patents. In 2013 it barred replanting seed saved from patented soybeans.' },
       { say: 'Buying patented seed means signing a technology agreement: plant it once, do not save it. Many farmers accept that for the traits and yield.' },
       {
         check: {
@@ -598,7 +598,7 @@ export const LESSONS = [
         lab: {
           title: 'Reading a seed lot',
           at: 2,
-          intro: 'Come over to the seed trays. Zuri tests a lot of pasture grass seed. She rolled 100 seeds in damp towels a week ago, and now she counts.',
+          intro: 'Come over to the seed trays. Zuri tests a lot of pasture grass seed. She rolled 100 seeds in damp towels two weeks ago, and now she counts.',
           steps: [
             {
               do: 'Unroll a towel and count the sprouts',

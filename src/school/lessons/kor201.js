@@ -171,9 +171,9 @@ export const LESSONS = [
           why: '만났어요 is the past of 만나다 (to meet). The ㅆ marks the past, so this already happened.',
         },
       },
-      tr('I went to school', ['학교에 갔어요', '저는 학교에 갔어요', 'hakgyoe gasseoyo', 'jeoneun hakgyoe gasseoyo', 'hakkyoe gasseoyo'], 'hakgyo + the place tag + gasseoyo'),
-      tr('I ate rice (a meal)', ['밥을 먹었어요', '밥 먹었어요', 'bapeul meogeosseoyo', 'bap meogeosseoyo'], 'bap + the object tag + meogeosseoyo'),
-      tr('I did not go yesterday', ['어제 안 갔어요', '안 갔어요', 'eoje an gasseoyo', 'an gasseoyo'], 'eoje + an + the past of gada'),
+      tr('I went to school', ['학교에 갔어요', '저는 학교에 갔어요', '학교 갔어요', 'hakgyoe gasseoyo', 'jeoneun hakgyoe gasseoyo', 'hakkyoe gasseoyo', 'hakgyo gasseoyo'], 'hakgyo + the place tag + gasseoyo'),
+      tr('I ate rice (a meal)', ['밥을 먹었어요', '밥 먹었어요', '저는 밥을 먹었어요', 'bapeul meogeosseoyo', 'bap meogeosseoyo', 'jeoneun bapeul meogeosseoyo'], 'bap + the object tag + meogeosseoyo'),
+      tr('I did not go yesterday', ['어제 안 갔어요', '안 갔어요', '저는 어제 안 갔어요', '어제 가지 않았어요', 'eoje an gasseoyo', 'an gasseoyo', 'jeoneun eoje an gasseoyo'], 'eoje + an + the past of gada'),
       {
         listen: {
           text: '어제 영화를 봤어요',
@@ -284,7 +284,7 @@ export const LESSONS = [
       { say: 'Two rules. No tense inside it: never 피곤했어서. And what comes after cannot be a command or “let’s.” The next class gives you a tool for that.' },
       { say: 'You have been using it all along. 만나서 반가워요 is “Nice to meet you,” literally “meeting, I’m glad.” 늦어서 죄송해요 is “Sorry I’m late.”' },
       { say: '도서관에 가서 공부했어요 means you went to the library and studied there: the first step sets up the second. 공부하고 집에 갔어요 is two separate things.' },
-      ph('밥을 먹고 커피를 마셨어요', 'babeul meokgo keopireul masyeosseoyo', 'bah-beul muhk-goh kuh-pee-reul mah-shyuh-ssuh-yoh', 'I ate, and then had coffee'),
+      ph('밥을 먹고 커피를 마셨어요', 'babeul meokgo keopireul masyeosseoyo', 'bah-beul muhk-kkoh kuh-pee-reul mah-shyuh-ssuh-yoh', 'I ate, and then had coffee'),
       ph('비가 와서 집에 있었어요', 'biga waseo jibe isseosseoyo', 'bee-gah wah-suh jee-beh iss-uh-ssuh-yoh', 'It rained, so I stayed home'),
       ph('피곤해서 일찍 잤어요', 'pigonhaeseo iljjik jasseoyo', 'pee-gohn-heh-suh eel-jjeek jah-ssuh-yoh', 'I was tired, so I slept early'),
       ph('만나서 반가워요', 'mannaseo bangawoyo', 'mahn-nah-suh bahn-gah-wuh-yoh', 'Nice to meet you'),
@@ -358,10 +358,10 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: '이 식당은 맛있어요. ___ 비싸요. Which word fits?',
+          ask: '이 식당은 맛있어요. ___ 비싸요. Which word makes it “It is tasty, but expensive”?',
           replies: ['그리고', '그래서', '그런데'],
           right: 2,
-          why: 'Tasty but expensive: a contrast. 그런데 is the soft “but.” 그래서 would mean the price is a result of the taste.',
+          why: 'Tasty but expensive: a contrast. 그런데 is the soft “but.” 그리고 only adds a second fact, and 그래서 would make the price a result of the taste.',
         },
       },
       {
@@ -372,8 +372,8 @@ export const LESSONS = [
           why: '가서 is “went and,” the first step setting up the second. The last verb, 샀어요, carries the past.',
         },
       },
-      tr('I was tired, so I slept early', ['피곤해서 일찍 잤어요', 'pigonhaeseo iljjik jasseoyo', 'pigonhaeseo iljik jasseoyo'], 'pigonhae + seo + iljjik + jasseoyo'),
-      tr('I ate and then drank coffee', ['밥을 먹고 커피를 마셨어요', '먹고 커피를 마셨어요', 'babeul meokgo keopireul masyeosseoyo', 'meokgo keopireul masyeosseoyo'], 'bap + eul + meokgo + keopi + reul + masyeosseoyo'),
+      tr('I was tired, so I slept early', ['피곤해서 일찍 잤어요', '저는 피곤해서 일찍 잤어요', '피곤해서 일찍 잠을 잤어요', 'pigonhaeseo iljjik jasseoyo', 'pigonhaeseo iljik jasseoyo', 'jeoneun pigonhaeseo iljjik jasseoyo'], 'pigonhae + seo + iljjik + jasseoyo'),
+      tr('I ate and then drank coffee', ['밥을 먹고 커피를 마셨어요', '밥 먹고 커피 마셨어요', '먹고 커피를 마셨어요', 'babeul meokgo keopireul masyeosseoyo', 'bap meokgo keopi masyeosseoyo', 'meokgo keopireul masyeosseoyo'], 'bap + eul + meokgo + keopi + reul + masyeosseoyo'),
       tr('It rained, so I stayed home', ['비가 와서 집에 있었어요', 'biga waseo jibe isseosseoyo'], 'biga + waseo + jibe + isseosseoyo'),
       {
         listen: {
@@ -475,7 +475,7 @@ export const LESSONS = [
       ph('자기 전에 이를 닦아요', 'jagi jeone ireul dakkayo', 'jah-gee juh-neh ee-reul dah-kkah-yoh', 'I brush my teeth before bed'),
       ph('집에 갈 때 버스를 타요', 'jibe gal ttae beoseureul tayo', 'jee-beh gahl ttae buh-seu-reul tah-yoh', 'When I go home, I take the bus'),
       ph('먹은 후에 커피를 마셨어요', 'meogeun hue keopireul masyeosseoyo', 'muh-geun hoo-eh kuh-pee-reul mah-shyuh-ssuh-yoh', 'After eating, I had coffee'),
-      sp('먹기 전에 손을 씻었어요', 'meokgi jeone soneul ssiseosseoyo', 'muk-gee juh-neh soh-neul ssi-suh-ssuh-yoh', 'I washed my hands before eating'),
+      sp('먹기 전에 손을 씻었어요', 'meokgi jeone soneul ssiseosseoyo', 'muhk-kkee juh-neh soh-neul ssi-suh-ssuh-yoh', 'I washed my hands before eating'),
       {
         say: '-(으)ㄹ 때 is “when.” 때 means a time, a moment. After a vowel add ㄹ 때: 갈 때. After a consonant add 을 때: 먹을 때.',
         board: {
@@ -573,9 +573,9 @@ export const LESSONS = [
           why: '자기 전에 is “before sleeping.” 잔 후에 is “after sleeping,” and 잘 때 is “when sleeping.”',
         },
       },
-      tr('I brush my teeth before bed', ['자기 전에 이를 닦아요', 'jagi jeone ireul dakkayo', 'jagi jeone ireul dakayo'], 'jagi + jeone + ireul + dakkayo'),
+      tr('I brush my teeth before bed', ['자기 전에 이를 닦아요', '저는 자기 전에 이를 닦아요', 'jagi jeone ireul dakkayo', 'jagi jeone ireul dakayo'], 'jagi + jeone + ireul + dakkayo'),
       tr('After class I met a friend', ['수업 후에 친구를 만났어요', 'sueop hue chingureul mannasseoyo'], 'sueop + hue + chingureul + mannasseoyo'),
-      tr('When I go home, I take the bus', ['집에 갈 때 버스를 타요', 'jibe gal ttae beoseureul tayo', 'jibe gal tte beoseureul tayo'], 'jibe + gal ttae + beoseureul + tayo'),
+      tr('When I go home, I take the bus', ['집에 갈 때 버스를 타요', '집에 갈 때 버스 타요', 'jibe gal ttae beoseureul tayo', 'jibe gal ttae beoseu tayo', 'jibe gal tte beoseureul tayo', 'jibe gal ddae beoseureul tayo'], 'jibe + gal ttae + beoseureul + tayo'),
       {
         listen: {
           text: '밥을 먹은 후에 커피를 마셨어요',
@@ -659,7 +659,7 @@ export const LESSONS = [
       },
       { say: '한국에 가 봤어요? is “Have you been to Korea?” and 김치 먹어 봤어요? is “Have you tried kimchi?” Answer 네, 가 봤어요. Or 아니요, 아직 안 가 봤어요: “not yet.”' },
       {
-        say: 'Drop the past tense and you get a friendly push: 한번 먹어 보세요, “Just try it.” You will hear it in every restaurant and shop. 입어 보세요 is “try it on.”',
+        say: 'Swap 봤어요 for 보세요 and you get a friendly push: 한번 먹어 보세요, “Just try it.” You will hear it in every restaurant and shop. 입어 보세요 is “try it on.”',
         board: {
           title: '-아/어 보세요 · please try',
           lines: [
@@ -686,12 +686,12 @@ export const LESSONS = [
         },
       },
       { say: 'Never is 없어요: 간 적이 없어요, “I have never been.” Do not use 안 here. And 적이 is said jeo-gi: the ㄱ links to the next block.' },
-      { say: 'Both are experience. 먹어 봤어요 is casual, “I tried it.” 본 적이 있어요 is exact: “I have seen it at some point.” A plain 봤어요 can just mean “I saw.”' },
+      { say: 'Both are experience. 먹어 봤어요 says you tried it. 본 적이 있어요 says you have seen it at some point. A bare 봤어요, with no verb before it, just means “I saw.”' },
       ph('한국에 간 적이 있어요', 'hanguge gan jeogi isseoyo', 'hahn-goo-geh gahn juh-gee iss-uh-yoh', 'I have been to Korea'),
       ph('한국에 간 적이 없어요', 'hanguge gan jeogi eopseoyo', 'hahn-goo-geh gahn juh-gee uhp-ssuh-yoh', 'I have never been to Korea'),
       sp('아직 안 가 봤어요', 'ajik an ga bwasseoyo', 'ah-jeek ahn gah bwah-ssuh-yoh', 'I have not been yet'),
       sp('이 영화 본 적이 있어요', 'i yeonghwa bon jeogi isseoyo', 'ee yuhng-hwah bohn juh-gee iss-uh-yoh', 'I have seen this movie'),
-      { say: 'You can add when: 작년에 가 봤어요, “I went last year.” 어렸을 때 먹어 봤어요, “I tried it when I was little.” Those are the connectors from the last lesson.' },
+      { say: 'You can add when: 작년에 가 봤어요, “I went last year.” 어렸을 때 먹어 봤어요, “I tried it when I was little.” Those are the time words and 때 from before.' },
       {
         say: 'Now all four lessons together make a little story. Read it: when, what, how it went. Notice the past, 전에, 아/어 봤어요 and a feeling at the end.',
         board: {
@@ -732,7 +732,7 @@ export const LESSONS = [
               right: 0,
               why: '없어요 is “have none,” so 간 적이 없어요 is “I have never gone.” 있어요 would say that you have.',
             },
-            { do: 'Take the spoon and try it', see: 'Bok says 한번 먹어 보세요 and watches your face. It is salty and good. You say 맛있어요! and she laughs: 그럼 더 줄까요? You have just had an experience in Korean, and told it.' },
+            { do: 'Take the spoon and try it', see: 'Bok says 한번 먹어 보세요 and watches your face. It is salty and good. You say 맛있어요! and she laughs: 그럼 더 줄까요? (Then shall I give you more?) You had an experience in Korean, and told it.' },
           ],
           record: 'Write three things you have tried and one thing you have never done, in Korean.',
           after: 'Now you can talk about your life. Ask the next person you meet in Korean: 어디 가 봤어요?',
@@ -741,9 +741,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A friend asks 김치 먹어 봤어요? and you have never had it. Which is the best answer?',
-          replies: ['네, 먹었어요', '아니요, 먹어요', '아니요, 안 먹어 봤어요', '네, 먹을 거예요'],
+          replies: ['네, 먹었어요', '아니요, 먹어요', '아니요, 안 먹어 봤어요', '아니요, 먹은 적이 있어요'],
           right: 2,
-          why: '안 먹어 봤어요 is “I have not tried it.” 네 would say that you have. 먹어요 and 먹을 거예요 are present and future.',
+          why: '안 먹어 봤어요 is “I have not tried it.” 네 would say that you have. 먹어요 is present, and 먹은 적이 있어요 says you have.',
         },
       },
       {
@@ -762,7 +762,7 @@ export const LESSONS = [
           why: '읽 ends in a consonant, so it takes 은: 읽은 적이 있어요. 읽는 is a present form, and 읽 alone has nothing to attach 적 to.',
         },
       },
-      tr('Have you tried kimchi?', ['김치 먹어 봤어요', '김치 먹어 본 적이 있어요', 'gimchi meogeo bwasseoyo', 'gimchi meogeo bon jeogi isseoyo'], 'gimchi + meogeo + bwasseoyo'),
+      tr('Have you tried kimchi?', ['김치 먹어 봤어요', '김치를 먹어 봤어요', '김치 먹어 본 적이 있어요', '김치를 먹은 적이 있어요', '김치 먹은 적이 있어요', 'gimchi meogeo bwasseoyo', 'gimchireul meogeo bwasseoyo', 'gimchi meogeo bon jeogi isseoyo', 'gimchi meogeun jeogi isseoyo'], 'gimchi + meogeo + bwasseoyo'),
       tr('I have never been to Korea', ['한국에 간 적이 없어요', 'hanguge gan jeogi eopseoyo', '한국에 가 본 적이 없어요', 'hanguge ga bon jeogi eopseoyo'], 'hanguge + gan jeogi + eopseoyo'),
       tr('I have seen this movie', ['이 영화 본 적이 있어요', '이 영화를 본 적이 있어요', 'i yeonghwa bon jeogi isseoyo', 'i yeonghwareul bon jeogi isseoyo'], 'i yeonghwa + bon jeogi + isseoyo'),
       {
@@ -778,7 +778,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Tell a four-line story from your own life using a past tense, 전에 or 후에, and 봤어요 or 적이 있어요.',
-          example: '작년에 친구를 만났어요. 만난 후에 영화를 봤어요. 한국 영화는 처음 본 적이 있어요.',
+          example: '작년에 친구를 만났어요. 만난 후에 영화를 봤어요. 한국 영화를 본 적이 있어요.',
         },
       },
       { say: '정말 잘했어요! You can now tell what happened, how it happened and what you have been through. Next class we look ahead: plans, opinions and ifs.' },
@@ -786,7 +786,7 @@ export const LESSONS = [
     recap: [
       '-아/어 봤어요 is “have tried”; -아/어 보세요 is “please try it.”',
       '-(으)ㄴ 적이 있어요 is “have ever done”; -(으)ㄴ 적이 없어요 is “never have,” with no 안.',
-      'Both are experience: 봤어요 is casual, 적이 있어요 is “at some point in my life.”',
+      'Both are experience: -아/어 봤어요 is “tried it,” and 적이 있어요 is “at some point in my life.”',
       'Your four patterns (past, linking, order, experience) fit together into a story.',
     ],
     words: [
@@ -835,10 +835,10 @@ export const EXAM = [
     why: '그래서 means “so.” The rain is the reason for the result.',
   },
   {
-    ask: '이 식당은 맛있어요. ___ 비싸요. Which word fits?',
+    ask: '이 식당은 맛있어요. ___ 비싸요. Which word makes it “It is tasty, but expensive”?',
     replies: ['그래서', '그런데', '그리고', '어제'],
     right: 1,
-    why: 'Tasty but expensive is a contrast, so 그런데, the soft “but.”',
+    why: 'Tasty but expensive is a contrast, so 그런데, the soft “but.” 그리고 only adds a fact.',
   },
   {
     ask: 'Which sentence means “I brush my teeth before I sleep”?',

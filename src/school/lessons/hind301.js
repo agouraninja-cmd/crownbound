@@ -70,7 +70,7 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'आज के मुख्य समाचार', say: 'āj ke mukhya samācār · aaj keh mookh-yuh suh-maa-chaar', means: 'Today’s main news' } },
+      { phrase: { text: 'आज के मुख्य समाचार', say: 'āj ke mukhya samāchār · aaj keh mookh-yuh suh-maa-chaar', means: 'Today’s main news' } },
       { say: 'You will hear that exact line on the radio news. Sanskrit-based words sound like a ceremony: long, even and a little grand.' },
       { say: 'These clues are hints, not laws. Some Sanskrit-based words have no joined letter. Use the clues together with what you know of the word.' },
       {
@@ -89,7 +89,7 @@ export const LESSONS = [
       { phrase: { text: 'आज की ताज़ा ख़बर', say: 'āj kī tāzā khabar · aaj kee taa-zaa kha-bar (kh as in “loch”)', means: 'Today’s latest news' } },
       { say: 'Say the dotted ख़ from the back of the throat, like the ch in Scottish “loch.” Beginners say plain ख. People forgive you, but it is worth trying.' },
       { speak: { text: 'आज की ताज़ा ख़बर', say: 'āj kī tāzā khabar · aaj kee taa-zaa kha-bar', means: 'Today’s latest news' } },
-      { speak: { text: 'आज के मुख्य समाचार', say: 'āj ke mukhya samācār · aaj keh mookh-yuh suh-maa-chaar', means: 'Today’s main news' } },
+      { speak: { text: 'आज के मुख्य समाचार', say: 'āj ke mukhya samāchār · aaj keh mookh-yuh suh-maa-chaar', means: 'Today’s main news' } },
       {
         say: 'Stock three is English. Hindi spells English words by sound. डॉक्टर, स्टेशन, फ़ोन, टिकट, कॉलेज, ट्रेन: say them aloud and they give themselves away.',
         board: {
@@ -131,9 +131,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'Which word is the Persian-Arabic one, marked by the dot under ज़?',
-          replies: ['विज्ञान', 'पुस्तक', 'इंतज़ार'],
+          replies: ['विज्ञान', 'प्रश्न', 'इंतज़ार'],
           right: 2,
-          why: 'इंतज़ार, “waiting,” has the dot. विज्ञान (science) and पुस्तक (book) are Sanskrit-based, with joined letters and no dots.',
+          why: 'इंतज़ार, “waiting,” has the dot. विज्ञान (science) and प्रश्न (question) are Sanskrit-based, with joined letters and no dots.',
         },
       },
       { say: 'Now use your eye. I have a pile of cards cut from real newspapers and signs. Come to the table and sort them into the three stocks.' },
@@ -141,7 +141,7 @@ export const LESSONS = [
         lab: {
           title: 'Sorting word cards into three trays',
           at: 0,
-          intro: 'Come to the demonstration table. I keep three trays there, and a pile of cards cut from real newspapers and shop signs.',
+          intro: 'Come to the demonstration table. I keep a tray for each stock there, and a pile of cards cut from real newspapers and shop signs.',
           steps: [
             {
               do: 'Pick up the first card',
@@ -180,7 +180,7 @@ export const LESSONS = [
       { say: 'Good sorting. From now on, meet every long new word with one question: is it formal, everyday or English? It narrows the meaning at once.' },
       { listen: { text: 'मेरा दोस्त स्टेशन पर इंतज़ार कर रहा है', ask: 'Where is the friend, and what is he doing?', replies: ['Waiting at the station', 'Buying a ticket at the station', 'Teaching at the school'], right: 0, why: 'स्टेशन पर is “at the station,” and इंतज़ार कर रहा है is “is waiting.” Three stocks in one line: English, Persian-Arabic and the core.' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): Today’s latest news.', accept: [...dv('आज की ताज़ा ख़बर', 'आज की ताजा खबर', 'आज की ताज़ा ख़बरें', 'ताज़ा ख़बर'), ...rom('aaj|aj', 'ki|kee', 'taza|taaza|tazaa', 'khabar|khabr|khabar'), ...rom('taza|taaza', 'khabar|khabr')], hint: 'aaj ki … khabar' } },
-      { translate: { ask: 'Write in Hindi: Thank you very much (the everyday word, not the formal one).', accept: [...dv('बहुत-बहुत शुक्रिया', 'बहुत शुक्रिया', 'शुक्रिया'), ...rom('bahut', 'bahut', 'shukriya|shukria|shukriyaa'), ...rom('bahut', 'shukriya|shukria|shukriyaa'), 'shukriya', 'shukria'], hint: 'shuk…' } },
+      { translate: { ask: 'Write in Hindi: Thank you very much (the everyday word, not the formal one).', accept: [...dv('बहुत-बहुत शुक्रिया', 'बहुत बहुत शुक्रिया', 'बहुत शुक्रिया', 'शुक्रिया'), ...rom('bahut', 'bahut', 'shukriya|shukria|shukriyaa'), ...rom('bahut', 'shukriya|shukria|shukriyaa'), 'shukriya', 'shukria'], hint: 'shuk…' } },
       { note: { prompt: 'Pick five Hindi words you know. Beside each, write which stock you think it comes from and what clue told you.', example: 'किताब — Persian-Arabic, because I have seen it written with the formal word पुस्तक beside it.' } },
       { pause: PAUSE },
     ],
@@ -191,7 +191,7 @@ export const LESSONS = [
       'News and notices lean formal; chat and film songs lean everyday. A real reader recognizes both.',
     ],
     words: [
-      { term: 'समाचार (samācār)', means: 'news (formal)', say: 'suh-maa-chaar' },
+      { term: 'समाचार (samāchār)', means: 'news (formal)', say: 'suh-maa-chaar' },
       { term: 'ख़बर (khabar)', means: 'news (everyday)', say: 'kha-bar' },
       { term: 'विद्यालय (vidyālay)', means: 'school (formal)', say: 'vid-yaa-lay' },
       { term: 'धन्यवाद (dhanyavād)', means: 'thank you (formal)', say: 'dhun-yuh-vaad' },
@@ -360,7 +360,7 @@ export const LESSONS = [
       { say: 'Now you can read a whole class of long sentences. Find जो, find the comma, find वह. Everything between them is detail.' },
       { listen: { text: 'जो मेहनत करता है, वह जीतता है', ask: 'What did you hear?', replies: ['The one who works hard wins', 'The one who wins works hard', 'The one who rests wins'], right: 0, why: 'The जो-half says “who works hard,” and the वह-half says “that one wins.” जीतता is “wins.”' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): The man who came yesterday is my uncle.', accept: [...dv('जो आदमी कल आया था, वह मेरा चाचा है', 'जो आदमी कल आया था वह मेरा चाचा है', 'जो आदमी कल आया था, वो मेरा चाचा है', 'जो आदमी कल आया था वो मेरा चाचा है'), ...rom('jo', 'aadmi|admi', KAL, 'aaya|aya', 'tha', WOH, MERA, 'chacha|chaacha', HAI)], hint: 'jo aadmi kal … tha, vah …' } },
-      { translate: { ask: 'Write in Hindi: The one who has a ticket will go in.', accept: [...dv('जिसके पास टिकट है, वह अंदर जाएगा', 'जिसके पास टिकट है वह अंदर जाएगा', 'जिसके पास टिकट है, वो अंदर जाएगा', 'जिसके पास टिकट है वो अंदर जाएगा'), ...rom('jiske|jiskay', 'paas|pas', 'ticket|tikat|tikit', 'hai', WOH, 'andar', 'jayega|jaayega|jaega|jaaega')], hint: 'jiske paas ticket hai, …' } },
+      { translate: { ask: 'Write in Hindi: The one who has a ticket will go in.', accept: [...dv('जिसके पास टिकट है, वह अंदर जाएगा', 'जिसके पास टिकट है वह अंदर जाएगा', 'जिसके पास टिकट है, वो अंदर जाएगा', 'जिसके पास टिकट है वो अंदर जाएगा', 'जिसके पास टिकट है, वह अन्दर जाएगा', 'जिसके पास टिकट है वह अन्दर जाएगा', 'जिसके पास टिकिट है, वह अंदर जाएगा'), ...rom('jiske|jiskay', 'paas|pas', 'ticket|tikat|tikit', 'hai', WOH, 'andar', 'jayega|jaayega|jaega|jaaega')], hint: 'jiske paas ticket hai, …' } },
       { note: { prompt: 'Write two sentences of your own with जो … वह … about people you know. Say who they are and what they do.', example: 'जो लड़की मेरे पास बैठती है, वह मेरी दोस्त है।' } },
       { pause: PAUSE },
     ],
@@ -444,9 +444,9 @@ export const LESSONS = [
           ],
         },
       },
-      { phrase: { text: 'मेरा नंबर लिख लीजिए', say: 'merā nambar likh līje · may-raa num-bur likh lee-jeh', means: 'Please write down my number' } },
-      { phrase: { text: 'मुझे रास्ता बता दीजिए', say: 'mujhe rāstā batā dīje · mu-jheh raa-staa ba-taa dee-jeh', means: 'Please tell me the way' } },
-      { speak: { text: 'मेरा नंबर लिख लीजिए', say: 'merā nambar likh līje · may-raa num-bur likh lee-jeh', means: 'Please write down my number' } },
+      { phrase: { text: 'मेरा नंबर लिख लीजिए', say: 'merā nambar likh lījie · may-raa num-bur likh lee-jeh', means: 'Please write down my number' } },
+      { phrase: { text: 'मुझे रास्ता बता दीजिए', say: 'mujhe rāstā batā dījie · mu-jheh raa-staa ba-taa dee-jeh', means: 'Please tell me the way' } },
+      { speak: { text: 'मेरा नंबर लिख लीजिए', say: 'merā nambar likh lījie · may-raa num-bur likh lee-jeh', means: 'Please write down my number' } },
       { say: 'The helper carries the tense and the person: कर लिया (did it), कर लूँगा (I will), कर लेता हूँ (I usually do), कर लीजिए (please do it).' },
       { say: 'Now कर लेना and कर देना. “ठीक है, मैं कर लूँगा” is “OK, I will take care of it myself.” “यह काम कर दीजिए” is “please do this job for me.”' },
       { speak: { text: 'यह काम कर दीजिए', say: 'yah kām kar dījie · yuh kaam kur dee-jee-eh', means: 'Please do this work for me' } },
@@ -479,7 +479,7 @@ export const LESSONS = [
           ask: 'Which sentence says “My friend has arrived”?',
           replies: ['मेरा दोस्त आ गया', 'मेरे दोस्त ने आ लिया', 'मेरा दोस्त आ दिया'],
           right: 0,
-          why: 'आना is intransitive, so it takes the helper जाना, and there is no ने: आ गया.',
+          why: 'आ गया is the pair for an arrival. आना is intransitive, so there is no ने, and आ लिया or आ दिया do not exist.',
         },
       },
       { say: 'Let us test your feel for these. Come to the table: a notebook, a key and a cup of tea are waiting, and I will speak only in pairs.' },
@@ -522,7 +522,7 @@ export const LESSONS = [
           after: 'Every pair answers one question: who is this action for? That is why pairs sound so natural to a native speaker.',
         },
       },
-      { say: 'Notice the question underneath: who is this action for? That one question picks the helper, and it is why pairs sound so natural to a native ear.' },
+      { say: 'A caution: “who is it for?” is a guide, not a law. Some pairs are simply fixed, like भूल जाना and खो जाना, so learn the common ones as chunks.' },
       { listen: { text: 'मेरा फ़ोन खो गया', ask: 'What happened?', replies: ['My phone got lost', 'I gave away my phone', 'I took a phone'], right: 0, why: 'खो गया is “got lost,” जाना for a change that happens to the thing. देना would be giving it away.' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): Please tell me the way.', accept: [...dv('मुझे रास्ता बता दीजिए', 'रास्ता बता दीजिए', 'मुझे रास्ता बता दीजिये'), ...rom('mujhe|mujhay', 'rasta|raasta', 'bata|bataa', 'dijiye|dijie|deejiye'), ...rom('rasta|raasta', 'bata|bataa', 'dijiye|dijie|deejiye')], hint: 'mujhe rasta bata …' } },
       { translate: { ask: 'Write in Hindi (romanization is fine): I have read the book.', accept: [...dv('मैंने किताब पढ़ ली', 'मैंने किताब पढ ली', 'मैंने किताब पढ़ ली है'), ...rom('maine|mainay', 'kitab|kitaab', 'padh|parh', 'li|lee'), ...rom('maine|mainay', 'kitab|kitaab', 'padh|parh', 'li|lee', 'hai')], hint: 'maine kitab padh …' } },
@@ -533,7 +533,7 @@ export const LESSONS = [
       'A pair is the root of one verb plus लेना, देना or जाना, which takes every ending: पढ़ लिया, बता दिया, आ गया, कर दीजिए.',
       'लेना: for yourself, taken in. देना: for another, going out. जाना: a change, an arrival, something that happens.',
       'लिख लो is “write it down,” लिख दो “write it for me”; रख लो is “keep it,” रख दो “put it down.”',
-      'The ने rule works with लेना and देना pairs (मैंने खा लिया); जाना pairs never take ने (वह सो गया).',
+      'The ने rule works with a transitive verb plus लेना or देना (मैंने खा लिया); जाना pairs never take ने (वह सो गया).',
     ],
     words: [
       { term: 'कर लेना (kar lenā)', means: 'to get it done, take care of it', say: 'kur lay-naa' },
@@ -547,7 +547,7 @@ export const LESSONS = [
       { term: 'खो जाना (kho jānā)', means: 'to get lost', say: 'kho jaa-naa' },
       { term: 'हो जाना (ho jānā)', means: 'to become, to turn', say: 'ho jaa-naa' },
       { term: 'रास्ता (rāstā)', means: 'way, road', say: 'raa-staa' },
-      { term: 'चाबी (cābī)', means: 'key', say: 'chaa-bee' },
+      { term: 'चाबी (chābī)', means: 'key', say: 'chaa-bee' },
       { term: 'पत्र (patra)', means: 'letter', say: 'put-ruh' },
       { term: 'ठंडा (ṭhaṇḍā)', means: 'cold', say: 'tun-daa' },
     ],
@@ -685,9 +685,9 @@ export const LESSONS = [
       {
         check: {
           ask: 'A menu lists “लस्सी — मीठी / नमकीन.” You don’t like sweet drinks. Which do you order?',
-          replies: ['नमकीन', 'मीठी', 'बिना चीनी'],
+          replies: ['नमकीन', 'मीठी', 'शाकाहारी'],
           right: 0,
-          why: 'नमकीन is “salty,” the other lassi. मीठी is sweet, and बिना चीनी, “without sugar,” is a tea request, not a lassi.',
+          why: 'नमकीन is “salty,” the other lassi. मीठी is sweet, and शाकाहारी means “vegetarian”: it is not a taste at all.',
         },
       },
       { say: 'Prices put ₹ before or after the number, and “₹६०” is “₹60.” Use HIND 103’s numbers: साठ, अस्सी, सौ. Ask क्या है? when a dish is a mystery.' },
@@ -716,8 +716,8 @@ export const LESSONS = [
         },
       },
       { listen: { text: 'फ़िल्म कल से सिनेमाघरों में', ask: 'What did you hear?', replies: ['The film opens in cinemas tomorrow', 'The film leaves cinemas tomorrow', 'The film will be on TV tomorrow'], right: 0, why: 'कल से is “from tomorrow,” and सिनेमाघरों में is “in cinemas.” A poster line with no verb, like a headline.' } },
-      { translate: { ask: 'Write in Hindi or Roman letters: See you tomorrow.', accept: [...dv('कल मिलते हैं', 'कल मिलेंगे', 'कल मिलते हैं।', 'कल मिलेंगे।'), ...rom(KAL, 'milte|milenge', 'hain|hai|hein|h'), ...rom(KAL, 'milenge')], hint: 'kal mil…' } },
-      { translate: { ask: 'Write in Hindi (romanization is fine): What is today’s special?', accept: [...dv('आज का ख़ास क्या है', 'आज का खास क्या है', 'आज का ख़ास क्या है?'), ...rom('aaj|aj', 'ka|kaa', 'khas|khaas|khaass', 'kya|kyaa', HAI)], hint: 'aaj ka … kya hai?' } },
+      { translate: { ask: 'Write in Hindi or Roman letters: See you tomorrow.', accept: [...dv('कल मिलते हैं', 'कल मिलेंगे', 'कल मिलते हैं।', 'कल मिलेंगे।', 'कल मिलते', 'कल मिलना'), ...rom(KAL, 'milte|milenge', 'hain|hai|hein|h'), ...rom(KAL, 'milenge')], hint: 'kal mil…' } },
+      { translate: { ask: 'Write in Hindi (romanization is fine): What is today’s special?', accept: [...dv('आज का ख़ास क्या है', 'आज का खास क्या है', 'आज का ख़ास क्या है?'), ...rom('aaj|aj', 'ka|kaa', 'khas|khaas|khaass', 'kya|kyaa', HAI), ...rom('aaj|aj', 'ka|kaa', 'khas|khaas|khaass', 'kya|kyaa')], hint: 'aaj ka … kya hai?' } },
       { explain: { ask: 'In your own words: how is reading a headline different from reading a friend’s text in Roman letters?', look: ['short', 'verb', 'है', 'spelling', 'sound', 'Roman'], model: 'A headline is short and formal, and it drops है or the verb, so I add it back; the news comes first. A Roman-letter text is casual, spelled by ear, so one word has many spellings and I read it by sound.' } },
       { pause: PAUSE },
     ],
@@ -729,7 +729,7 @@ export const LESSONS = [
     ],
     words: [
       { term: 'शीर्षक (śīrṣak)', means: 'headline, title', say: 'sheer-shuk' },
-      { term: 'फ़ैसला (faislā)', means: 'decision', say: 'fai-slaa' },
+      { term: 'बारिश (bāriś)', means: 'rain', say: 'baa-rish' },
       { term: 'जीत (jīt)', means: 'win, victory', say: 'jeet' },
       { term: 'हार (hār)', means: 'defeat, loss', say: 'haar' },
       { term: 'निर्देशक (nirdeśak)', means: 'director', say: 'nir-day-shuk' },
@@ -794,8 +794,8 @@ export const EXAM = [
   },
   {
     ask: 'You want to say “Please tell me the way.” Which is the best pair?',
-    replies: ['रास्ता बता लीजिए', 'रास्ता बता दीजिए', 'रास्ता बता जाइए', 'रास्ता बता गया'],
-    right: 1,
+    replies: ['रास्ता बता लीजिए', 'रास्ता बता जाइए', 'रास्ता बता गया', 'रास्ता बता दीजिए'],
+    right: 3,
     why: 'The telling goes out to you, so देना: बता दीजिए. लीजिए would make it “tell it to yourself,” and the other two are not requests.',
   },
   {
@@ -805,7 +805,7 @@ export const EXAM = [
     why: 'खुलेगा is the future of “opens,” and आज is “today.” Headlines often use the future for what is about to happen.',
   },
   {
-    ask: 'A friend texts: “Main thodi der mein aa raha hoon.” What is she saying?',
+    ask: 'A friend texts: “Main thodi der mein aa raha hoon.” What is the friend saying?',
     replies: ['I will be there shortly', 'I came a while ago', 'I am not coming', 'I left a while ago'],
     right: 0,
     why: 'थोड़ी देर में is “in a little while,” and आ रहा हूँ is “I am coming.” In Roman Hindi, read by sound.',

@@ -153,7 +153,7 @@ export const LESSONS = [
             },
             {
               do: 'Look for a rival explanation',
-              ask: 'Mail-ballot states are also wealthier, and richer people vote more. What is wealth here?',
+              ask: 'Suppose mail-ballot states were also wealthier, and richer people vote more. What is wealth here?',
               replies: ['A hypothesis', 'A confounder', 'A unit of analysis'],
               right: 1,
               why: 'Wealth may help cause higher turnout and may also be linked to a state’s voting rules. A third factor like that is a confounder.',
@@ -251,7 +251,7 @@ export const LESSONS = [
         },
       },
       { say: 'Think of soup. You do not drink the whole pot. You stir it and take a spoonful. Random choice is the stirring. Without it, you taste only the top.' },
-      { say: 'The most famous failure is 1936. A magazine, the Literary Digest, mailed ballots to millions of people picked from phone books and car registrations.' },
+      { say: 'The most famous failure is 1936. The Literary Digest mailed ballots to millions, using lists of phone owners, car owners and its own readers.' },
       { say: 'About 2.4 million answered. The magazine predicted Alf Landon would beat Franklin Roosevelt. Roosevelt won in a landslide. A huge sample, a bad one.' },
       { say: 'Why? In the Depression many voters had neither a phone nor a car, and those who replied differed from those who did not. Size cannot fix tilt.' },
       {
@@ -281,6 +281,7 @@ export const LESSONS = [
       },
       { say: '“95 percent confidence” means: run the poll 100 times with fresh random samples, and about 95 of the results land within the margin of the truth.' },
       { say: 'That is why pollsters stop near 1,000 people. Going from 1,000 to 4,000 only moves the margin from about 3 points to 1.5, and costs four times more.' },
+      { say: 'One catch: the margin is for the whole sample. Look at just young voters, or one state, and fewer people are behind the number, so its margin grows.' },
       { say: 'Your turn. Come to the ballot table. The box is locked, but we can see how samples behave.' },
       {
         lab: {
@@ -305,17 +306,17 @@ export const LESSONS = [
             },
             {
               do: 'Draw from the top layer',
-              ask: 'The top 200 ballots were dropped last by Ada’s supporters’ club: 150 are for Ada. What is wrong with this sample?',
+              ask: 'The top 300 ballots were dropped in last by a club of Ada’s supporters: 225 are for Ada. You draw only from this layer. What is wrong with that?',
               replies: ['It is too small', 'It is biased: not everyone had a chance', 'It is too random'],
               right: 1,
               why: 'The top layer is not a random draw from the whole box. It over-represents one group, which is selection bias.',
             },
             {
-              do: 'Draw a thousand more from the top',
-              ask: 'Would drawing 1,000 more from the top layer fix it?',
-              replies: ['Yes, more data always helps', 'No, a bigger biased sample is still biased'],
+              do: 'Count the whole top layer',
+              ask: 'You count all 300 top ballots: 75 percent for Ada, three times your random 100. Is that a better guide to the whole box?',
+              replies: ['Yes, it is a bigger sample', 'No, a bigger biased sample is still biased'],
               right: 1,
-              why: 'A larger sample shrinks luck but not tilt. This is exactly what went wrong for the Literary Digest.',
+              why: 'A larger sample shrinks luck but not tilt. The truth is 52 percent, and the random 100 came much closer. The Literary Digest made this mistake.',
             },
           ],
           record: 'In your own words: the difference between a small sample and a biased one.',
@@ -361,14 +362,14 @@ export const LESSONS = [
             'Double-barreled: asks two things in one question',
             'Order: earlier questions color later answers',
             'Label: “welfare” versus “assistance to the poor”',
-            'Surveys find the second label wins more support',
+            'General Social Survey: the second gets more support',
           ],
         },
       },
       {
-        say: 'Modern polls also face almost no one answering. Pollsters correct this by weighting. Copy how it works.',
+        say: 'Modern polls also face very few people answering. Pollsters adjust for who did answer by weighting. Copy a made-up example.',
         board: {
-          title: 'Weighting',
+          title: 'Weighting (made-up numbers)',
           lines: [
             'Compare the sample with known facts about adults',
             'Young adults: 20% of the public, 10% of respondents',
@@ -460,7 +461,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Before you trust any table, read the title, the units, the year, the source and the footnotes. Half of all mistakes are a unit misread.' },
+      { say: 'Before you trust any table, read the title, the units, the year, the source and the footnotes. Many mistakes are a unit misread.' },
       {
         check: {
           ask: 'A table lists “Turnout: 0.62” for a county. Another lists “62.” What should you do first?',
@@ -503,7 +504,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'One more number trap. A single odd case can drag an average. Incomes in five districts, in thousands: 40, 42, 45, 47 and 250.',
+        say: 'One more number trap. A single odd case can drag an average. Imagine incomes in five districts, in thousands: 40, 42, 45, 47 and 250.',
         board: {
           title: 'Mean versus median',
           lines: [
@@ -539,7 +540,7 @@ export const LESSONS = [
             'No, because states cannot be compared',
           ],
           right: 2,
-          why: 'Inferring individual behavior from group data is the ecological fallacy. In many recent U.S. elections, richer voters within a state leaned Republican.',
+          why: 'Inferring individual behavior from group data is the ecological fallacy. In several U.S. elections since 2000, richer voters within a state were more likely to vote Republican.',
         },
       },
       { say: 'Also remember missing data. Countries with weak governments often report less. The gaps are rarely random, so ask who is missing and why.' },
@@ -669,7 +670,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Which sentence is strongest evidence for a claim about turnout?',
+          ask: 'Which sentence is strongest evidence for a claim about turnout? (The figures are made up.)',
           replies: [
             'Everyone knows young people never vote.',
             'In the county’s 2022 survey of 600 adults, 38 percent of those under 30 said they voted.',
@@ -731,7 +732,7 @@ export const LESSONS = [
             },
             {
               do: 'Add the evidence',
-              ask: 'You add: “In a 2022 county survey of 600 adults, 38 percent of those under 30 said they voted.” What is still missing?',
+              ask: 'You add this made-up evidence: “In a 2022 county survey of 600 adults, 38 percent of those under 30 said they voted.” What is still missing?',
               replies: ['A source cited in the paper’s style', 'More adjectives', 'A longer quotation'],
               right: 0,
               why: 'A reader must be able to find the survey. Cite it, and give the survey’s measure of voting.',
@@ -895,7 +896,7 @@ export const EXAM = [
     why: 'It infers how individuals behave from how whole places voted. The pattern across places may not hold for the people inside them.',
   },
   {
-    ask: 'Which sentence reports evidence best in a research paper?',
+    ask: 'Which sentence reports evidence best in a research paper? (The figures are made up.)',
     replies: [
       'A 2022 survey of 800 county adults found 61 percent trust local government, give or take about 3.5 points.',
       'Everyone trusts local government these days.',

@@ -453,7 +453,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Engineers call this the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's shock absorber is built to have a Q near one." },
+      { say: "Engineers call this the quality factor, Q = ω₀/γ. A tuning fork has a Q in the thousands. A car's shock absorber is built for a Q near one half." },
       {
         check: {
           ask: "Damping on an oscillator is reduced. What happens to the poles of its response, and to the resonance?",

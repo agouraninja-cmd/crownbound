@@ -48,7 +48,7 @@ export const LESSONS = [
         },
       },
       { say: 'Extrinsic is not bad. Scholarships and trophies are real. The danger is when rewards start to feel like control. Then the fun can fade.' },
-      { say: 'This is called the overjustification effect. In a classic study, children paid to draw something they already loved later drew it less on their own.' },
+      { say: 'This is the overjustification effect. In a classic study, children promised a prize for drawing later drew less on their own, though they loved it.' },
       {
         say: 'Self-determination theory, from Edward Deci and Richard Ryan, says why. People stay motivated when three needs are met.',
         board: {
@@ -663,7 +663,7 @@ export const LESSONS = [
             'TASK cohesion: we are committed to the same goal',
             'SOCIAL cohesion: we like and trust each other',
             'Both are linked to better performance',
-            'Commitment to the task matters most',
+            'Task cohesion often shows the stronger link',
             'Success also builds cohesion: it works both ways.',
           ],
         },
@@ -676,7 +676,7 @@ export const LESSONS = [
           why: 'The friendships are strong, so social cohesion is fine. They do not share a goal, so task cohesion is low. A shared goal is what drives performance; liking each other is not enough.',
         },
       },
-      { say: 'And a danger. Social loafing is the tendency to put in less effort in a group than alone. Ivan Steiner’s formula for it is simple.' },
+      { say: 'And a danger. Social loafing is the tendency to put in less effort in a group than alone. Ivan Steiner’s formula for what a group produces is simple.' },
       {
         lab: {
           title: 'Fixing a loafing tug-of-war team',
@@ -863,11 +863,11 @@ export const EXAM = [
     ask: 'A gymnast thinks, “Don’t fall off the beam.” What is a better approach, based on what you studied?',
     replies: [
       'Try harder not to think about falling',
-      'Replace it with a short instructional cue about the movement',
       'Ignore the thought and say nothing',
+      'Replace it with a short instructional cue about the movement',
       'Think about the crowd instead',
     ],
-    right: 1,
+    right: 2,
     why: 'Trying to ban a thought often brings it up more. A short cue about what to do gives attention a job.',
   },
   {
@@ -885,11 +885,11 @@ export const EXAM = [
     ask: 'A tug-of-war team does worse together than the sum of what each member can pull alone. Which idea best fits?',
     replies: [
       'Social cohesion has no effect on teams',
-      'Actual output is potential minus process losses, such as social loafing and poor coordination',
-      'Teams always improve when effort is not measured',
       'Only individual talent matters in team sports',
+      'Teams always improve when effort is not measured',
+      'Actual output is potential minus process losses, such as social loafing and poor coordination',
     ],
-    right: 1,
+    right: 3,
     why: 'Steiner’s formula says that actual performance equals potential minus process losses. Loafing and poor timing are two such losses, and visible individual effort can shrink them.',
   },
 ];

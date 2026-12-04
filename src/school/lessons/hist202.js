@@ -138,14 +138,14 @@ export const LESSONS = [
             },
             {
               do: 'Compare the metals',
-              ask: 'Which two states struck coins that could pay for long-distance trade?',
+              ask: 'Which two states struck gold coins that could pay for long-distance trade?',
               replies: [
                 'The caliphate and the Franks',
                 'Byzantium and the Franks',
                 'Byzantium and the caliphate',
               ],
               right: 2,
-              why: 'Both used gold and had wide trading networks. A coin is evidence: its metal, pictures and words show what a state valued and how far its money could travel.',
+              why: 'Both struck gold and had wide trading networks. (The caliphate struck silver too.) A coin is evidence: its metal, pictures and words show what a state valued and how far its money could travel.',
             },
           ],
           record: 'In your own words: what can a coin tell a historian that a chronicle cannot?',
@@ -181,7 +181,7 @@ export const LESSONS = [
             'Both are years CE, so subtract the earlier from the later.',
             '1453 − 476. Try 1453 − 500 = 953, then add back 24.',
           ],
-          solution: '1453 − 476 = 977 years. The “Roman” state in the east lasted nearly four times as long as the United States has existed.',
+          solution: '1453 − 476 = 977 years. That is nearly four times the age of the United States.',
           after: 'Almost a thousand years. “The fall of Rome” depends on which Rome you mean.',
         },
       },
@@ -474,7 +474,7 @@ export const LESSONS = [
             },
             {
               do: 'Plan Year 2',
-              ask: 'The pattern shifts one step: winter grain, then spring crop, then fallow. Which field rests in Year 2?',
+              ask: 'Each field follows the order winter grain, spring crop, fallow, then repeats. Which field rests in Year 2?',
               replies: ['Field A', 'Field B', 'Field C'],
               right: 1,
               why: 'The order is winter grain, spring crop, fallow, then winter grain again. A gets the spring crop, B (the spring crop) rests, and C (fallow) gets the winter wheat.',
@@ -554,7 +554,7 @@ export const LESSONS = [
       },
       { say: 'Better farming fed more people, and Europe’s population roughly doubled between 1000 and 1300. Extra food let towns grow, with markets and craftsmen.' },
       { say: 'In towns, craftsmen formed guilds: groups of one trade, like weavers or bakers, that set quality and prices and trained apprentices.' },
-      { say: 'Towns grew universities too: Bologna for law, Paris for theology, and Oxford, all by the 1100s. Students banded together much as craftsmen did.' },
+      { say: 'Towns grew universities too: Bologna for law, Paris for theology, and Oxford, taking shape by about 1200. Students banded together as craftsmen did.' },
       { say: 'Kings were limited too. In 1215 English barons made King John seal Magna Carta, which said that even a king is under the law.' },
       {
         check: {

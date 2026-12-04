@@ -149,7 +149,7 @@ export const LESSONS = [
             'Priority = 9 × 4.',
           ],
           solution: 'Gap = 10 − 6 = 4. Priority = importance × gap = 9 × 4 = 36. Compare that with “Confidence,” importance 8, rating 4: gap 6, priority 48. Confidence would be the first thing to work on, though the athlete decides.',
-          after: 'The athlete helps pick the priority, which is why the profile works. You are the guide, not the judge.',
+          after: 'Scoring schemes vary; this is one simple way. The athlete helps pick the priority, which is why the profile works.',
         },
       },
       {
