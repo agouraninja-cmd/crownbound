@@ -136,16 +136,16 @@ export const LESSONS = [
       {
         solve: {
           title: 'Soybean basis',
-          prompt: 'Soybeans: cash price $11.20, nearby futures $11.85. What is the basis in dollars? Use a minus sign for under.',
-          answer: -0.65,
+          prompt: 'Soybeans at another elevator: cash price $10.95, nearby futures $11.40. What is the basis in dollars? Use a minus sign for under.',
+          answer: -0.45,
           tolerance: 0.005,
           unit: 'dollars',
-          accept: ['-65', '-65 cents', '-65¢', '65 under', '65 cents under', '65¢ under', '0.65 under'],
+          accept: ['-45', '-45 cents', '-45¢', '45 under', '45 cents under', '45¢ under', '0.45 under'],
           hints: [
             'Basis = cash − futures.',
-            '11.20 − 11.85 = −0.65.',
+            '10.95 − 11.40 = −0.45.',
           ],
-          solution: 'Basis = cash − futures = $11.20 − $11.85 = −$0.65, which traders call 65 under.',
+          solution: 'Basis = cash − futures = $10.95 − $11.40 = −$0.45, which traders call 45 under.',
           after: 'Negative is normal. If a basis ever turns positive, buyers are bidding over futures to get grain.',
         },
       },
@@ -210,7 +210,7 @@ export const LESSONS = [
       { term: 'futures contract', means: 'a standard agreement to deliver a set amount of a commodity in a set month at a price agreed now' },
       { term: 'hedger', means: 'a trader who has or needs the real commodity and uses futures to manage price risk' },
       { term: 'speculator', means: 'a trader who takes price risk hoping to profit, with no use for the physical commodity' },
-      { term: 'strong basis', means: 'a basis closer to zero or positive: the buyer pays nearer to futures' },
+      { term: 'strong basis', means: 'a higher basis (less under futures, or further over): the buyer pays more against futures' },
       { term: 'exchange', means: 'the organized market where futures are bought and sold' },
     ],
     homework: {
@@ -290,10 +290,10 @@ export const LESSONS = [
       { say: 'And budget for margin. A futures account must be funded. If prices rise against a short hedge, margin calls demand cash before your grain is sold.' },
       {
         check: {
-          ask: 'A farm expects 42,000 bushels of corn and wants to hedge only what it is sure to grow. What is the most sensible number of contracts?',
+          ask: 'A farm has 42,000 bushels of corn in its bins and wants to hedge as much as it can without going over. How many contracts?',
           replies: ['10', '8', '9', '4'],
           right: 1,
-          why: 'Each contract is 5,000 bushels. 8 contracts is 40,000 bushels, just under the expected crop. 9 would be 45,000, more than expected, which risks over-hedging.',
+          why: 'Each contract is 5,000 bushels. 8 contracts is 40,000 bushels, just under what is in the bins. 9 would be 45,000, more than it has, which is over-hedging.',
         },
       },
       {
@@ -478,12 +478,12 @@ export const LESSONS = [
             '20,000 bu before planting at $4.60',
             '20,000 bu in June at $4.90',
             '20,000 bu at harvest at $4.40',
-            '20,000 bu in spring at $4.10',
+            '20,000 bu the next spring at $4.10',
             'Average = (4.60 + 4.90 + 4.40 + 4.10) ÷ 4 = $4.50',
           ],
         },
       },
-      { say: 'No piece hit the high or the low. That is the point: no single day decides the year. If the pieces differ in size, use a weighted average.' },
+      { say: 'The average sits between the best sale and the worst: no single day decides the year. If the pieces differ in size, use a weighted average.' },
       {
         solve: {
           title: 'The average price',
@@ -521,7 +521,7 @@ export const LESSONS = [
             'He can ignore the contracts',
           ],
           right: 0,
-          why: 'A contract is a promise to deliver. Drought also pushes prices up, so buying back the missing bushels costs more than he sold them for. That is why caps on early sales matter.',
+          why: 'A contract is a promise to deliver. A widespread drought often pushes prices up too, so buying back the missing bushels costs more than he sold them for. That is why caps on early sales matter.',
         },
       },
       {
@@ -555,11 +555,11 @@ export const LESSONS = [
         lab: {
           title: 'Choosing a contract',
           at: 1,
-          intro: 'Come to the price board. It is October, and the elevator has put two offers up. Read each as a marketer would.',
+          intro: 'Come to the price board. It is early summer, the crop still in the field, and the elevator has put two offers up. Read each as a marketer would.',
           steps: [
             {
               do: 'Read the forward contract',
-              see: 'Offer A: $4.55 for December delivery. That is futures at $4.85 with a basis of −30¢, both locked now. Cash today is $4.20.',
+              see: 'Offer A: $4.55 for delivery at harvest. That is December futures at $4.85 with a basis of −30¢, both locked now.',
             },
             {
               do: 'Read the HTA',
@@ -581,7 +581,7 @@ export const LESSONS = [
                 'Neither',
               ],
               right: 0,
-              why: 'The forward contract fixes the weak harvest basis now. The HTA lets you wait and set basis when it has narrowed, if it does.',
+              why: 'The forward contract fixes the harvest basis now. The HTA lets you wait and set basis later, when it may have narrowed, though you carry the risk that it has not.',
             },
             {
               do: 'Test the risk',
@@ -624,7 +624,7 @@ export const LESSONS = [
             '$0.70 × 15,000 bushels.',
           ],
           solution: 'Margin = $4.90 − $4.20 = $0.70 a bushel. 15,000 bushels × $0.70 = $10,500 above breakeven locked in.',
-          after: '$10,500 is a certain profit on a quarter of the crop. The other three-quarters still carry risk.',
+          after: 'That $10,500 is a margin locked on a quarter of the crop, if the crop comes in as expected. The other three-quarters still carry price risk.',
         },
       },
       { pause: PAUSE },
@@ -802,7 +802,7 @@ export const LESSONS = [
           lines: [
             'Licenses and permits for selling food',
             'Cottage food laws for home-made goods',
-            'Meat must be inspected (USDA or state)',
+            'Meat: USDA- or state-inspected processing (few exemptions)',
             'Labels: weights, ingredients, what you may claim',
             '“Organic” is a legal term: USDA sets the rules',
           ],
@@ -829,12 +829,12 @@ export const LESSONS = [
           ask: 'What is the main extra risk a CSA farmer takes on that a farmers-market vendor does not?',
           replies: [
             'None: it is the same',
-            'Members have paid in advance, so a crop failure still has to be made good',
+            'Members have paid in advance, so a crop failure hits a promise already sold',
             'Selling to people who don’t pay',
             'Having no price set',
           ],
           right: 1,
-          why: 'The money comes first, and the promise of weekly boxes stays all season. A hailstorm in July means you must still fill the boxes, or refund. Plan for diverse crops and a reserve.',
+          why: 'The money comes first; the weekly boxes are owed all season. Members agree to share some risk, but a July hailstorm still leaves boxes to fill and members to keep. Plan diverse crops and a reserve.',
         },
       },
       { pause: PAUSE },
@@ -876,10 +876,10 @@ export const EXAM = [
     why: 'Basis = cash − futures = 3.80 − 4.15 = −0.35, or 35 under. The sign matters: cash below futures is negative.',
   },
   {
-    ask: 'A corn futures contract covers 5,000 bushels. A farm expects 62,000 bushels and hedges no more than it will surely grow. At most, how many contracts?',
+    ask: 'A corn futures contract covers 5,000 bushels. A farm has 62,000 bushels in its bins and hedges as much as it can without going over. How many contracts?',
     replies: ['13', '14', '12', '62'],
     right: 2,
-    why: '12 contracts cover 60,000 bushels. 13 would be 65,000, more than the farm expects, which turns part of the hedge into a bet.',
+    why: '12 contracts cover 60,000 bushels. 13 would be 65,000, more than the farm has, which turns part of the hedge into a bet.',
   },
   {
     ask: 'Your cost for a jar of jam is $3. You want a 40% margin on price. What price do you charge?',

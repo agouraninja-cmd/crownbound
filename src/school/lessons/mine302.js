@@ -51,7 +51,7 @@ export const LESSONS = [
         lab: {
           title: 'Crushing a core in the rock press',
           at: 0,
-          intro: 'Come to the demonstration table. Luz has the hydraulic rock press running, and a granite core, 50 mm across. We will find out what it can carry.',
+          intro: 'Come to the demonstration table. I have the hydraulic rock press running, and a granite core, 50 mm across. We will find out what it can carry.',
           steps: [
             {
               do: 'Load the core between the steel plates',
@@ -59,7 +59,7 @@ export const LESSONS = [
             },
             {
               do: 'Watch it fail',
-              see: 'At 300 kN there is a loud crack and the core splits lengthwise into slabs and shatters at the ends. The gauge drops back to near zero. Hard rock fails suddenly.',
+              see: 'At 300 kN there is a sharp crack. The core bursts into long slabs split along its length, with cones of rock left at the ends. The gauge drops to near zero. Hard rock fails suddenly.',
             },
             {
               do: 'Compute the strength',
@@ -139,7 +139,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Horizontal stress comes partly from rock pushing sideways under its weight, partly from the plates’ squeeze. Weight alone cannot give it: measure it.' },
+      { say: 'Horizontal stress comes partly from rock pushing sideways under its weight, partly from tectonic squeeze. Weight cannot predict it: measure it.' },
       { say: 'A mine at 1,000 m is loaded to about 27 MPa before anyone digs. Weak rocks like shale can have a UCS near or below that. Depth matters.' },
       {
         solve: {
@@ -203,7 +203,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Compute UCS and a depth stress for three cases by hand',
-      how: 'Work out: (1) a 54 mm core that fails at 400 kN (area = π × 27² mm²); (2) the vertical stress at 200 m, 600 m and 1,200 m using 0.027 MPa per meter; (3) the factor of safety of a rock with UCS 80 MPa at each of those depths. At which depth does FS drop below 3? Write down the units each time.',
+      how: 'Work out: (1) a 54 mm core that fails at 400 kN (area = π × 27² mm²); (2) the vertical stress at 200 m, 600 m and 1,200 m using 0.027 MPa per meter; (3) a rough factor of safety, UCS ÷ σv, for a rock with UCS 80 MPa at each of those depths. At which depth does FS drop below 3? Write down the units each time.',
     },
   },
 
@@ -262,7 +262,7 @@ export const LESSONS = [
             },
             {
               do: 'Look at the joint surfaces',
-              see: 'Slightly rough, tight joints about 30 cm apart, rust-stained, with the rock beside them a little weathered. No clay. A fair joint condition: about 20 of 30.',
+              see: 'Slightly rough, tight joints about 30 cm apart, rust-stained, the rock beside them badly weathered. No clay. In RMR, spacing of 0.2–0.6 m scores 10 of 20; this condition, 20 of 30.',
             },
             {
               do: 'Read the driller’s water note',
@@ -273,7 +273,7 @@ export const LESSONS = [
               ask: 'RQD 73.5% falls in which quality class?',
               replies: ['Fair', 'Excellent', 'Very poor'],
               right: 0,
-              why: '50–75 is fair. It is close to the next class up, good, which begins at 75. RQD alone is blunt, so we add more factors.',
+              why: '50–75 is fair, close to good, which begins at 75. In RMR, an RQD of 50–75 scores 13 of 20. RQD alone is blunt, so we add more factors.',
             },
           ],
           record: 'In your own words: why does RQD ignore pieces shorter than 10 cm?',
@@ -311,7 +311,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'A final RMR',
-          prompt: 'A rock mass scores: strength 12, RQD 13, joint spacing 10, joint condition 20, groundwater 10. The joint direction is unfavorable for the tunnel, an adjustment of −10. What is the final RMR?',
+          prompt: 'The rock mass from that tray scores: strength 12 (its UCS falls in the 100–250 MPa band), RQD 13, joint spacing 10, joint condition 20, groundwater 10. The joint direction is unfavorable for the tunnel, an adjustment of −10. What is the final RMR?',
           answer: 55,
           hints: [
             'Add the five ratings first: 12 + 13 + 10 + 20 + 10.',
@@ -335,7 +335,7 @@ export const LESSONS = [
           why: '21–40 is class IV, poor. Expect short stand-up time and heavy support, with the face supported quickly. It can be tunneled, just carefully.',
         },
       },
-      { say: 'Joints come in sets: groups that run the same way because one stress made them. Map the sets and you can predict which blocks will drop or slide.' },
+      { say: 'Joints come in sets: groups that run the same way because the same stresses made them. Map the sets and you can predict which blocks drop or slide.' },
       {
         say: 'Now slopes: open pit walls, road cuts, dam abutments. A slope fails when the weight along a surface beats the strength along it.',
         board: {
@@ -345,7 +345,7 @@ export const LESSONS = [
             'Wedge: sliding on two planes along their line',
             'Toppling: slender blocks tip forward over their base',
             'Circular: weak or soil-like rock, curved surface',
-            'The joints, not the rock, set the mode',
+            'Mostly the joints, not the rock, set the mode',
           ],
         },
       },
@@ -354,7 +354,7 @@ export const LESSONS = [
         board: {
           title: 'Planar sliding',
           lines: [
-            'Needs: plane dips out of the face (daylights)',
+            'Needs: plane daylights, striking within ~20° of the face',
             'Plane dip ψ below the face angle',
             'Dry, no cohesion: it slides only if ψ is above φ',
             'FS = tan φ ÷ tan ψ    (FS below 1 means it slides)',
@@ -466,7 +466,7 @@ export const LESSONS = [
             '3 × σv = 3 × 10 = 30.',
             'Subtract σh = 5 from 30.',
           ],
-          solution: 'σθ = 3 × 10 − 5 = 25 MPa. The side wall is carrying two and a half times the original vertical stress. If the rock’s UCS is below that, it spalls.',
+          solution: 'σθ = 3 × 10 − 5 = 25 MPa. The side wall is carrying two and a half times the original vertical stress. If that nears the rock’s strength, the wall spalls. In hard, brittle rock spalling can begin well below the UCS.',
         },
       },
       { say: 'At 25 MPa the wall can spall, with slabs peeling off. In very deep, hard rock this can turn into a rockburst: a sudden, violent failure.' },
@@ -499,7 +499,7 @@ export const LESSONS = [
       },
       { say: 'Take out more rock and each pillar carries more: σp = σv ÷ (1 − e), where e is the share of rock removed. It climbs steeply as e nears 100%.' },
       {
-        say: 'Strength of a pillar depends on its shape. A squat pillar is stronger than a tall slender one of the same rock. One rule of thumb is Bieniawski’s.',
+        say: 'A pillar’s strength depends on its shape: a squat one beats a tall, slender one of the same rock. One rule, from coal mines, is Bieniawski’s.',
         board: {
           title: 'Pillar strength (rule of thumb)',
           lines: [
@@ -521,14 +521,14 @@ export const LESSONS = [
             'It depends only on the roof',
           ],
           right: 1,
-          why: 'Strength rises with w ÷ h. The wide one has 2.0 against 0.5. Same rock, same cross-section idea, but the squat shape is confined by its ends and is stronger.',
+          why: 'Strength rises with w ÷ h: 2.0 for the wide one against 0.5. Same rock, but the squat pillar is held in by the roof and floor at its ends, so it is stronger.',
         },
       },
       {
         lab: {
           title: 'Squat and slender plaster pillars',
           at: 0,
-          intro: 'Back to the demonstration table. Luz has cast plaster pillars, each 5 cm square, one short, one tall. The press will tell us which is the safer shape.',
+          intro: 'Back to the demonstration table. I have cast plaster pillars, each 5 cm square, one short, one tall. The press will tell us which is the safer shape.',
           steps: [
             {
               do: 'Press the tall, slender pillar',
@@ -551,7 +551,7 @@ export const LESSONS = [
             },
             {
               do: 'Take out one of four pillars',
-              see: 'Luz lifts one pillar from a row of four under a plate. Its neighbors take its share and the next one cracks within seconds. A cascade of failures, called a pillar run, follows.',
+              see: 'I slide one pillar out of a loaded row of four under a plate. Its neighbors take its share and the next one cracks within seconds. A cascade of failures, called a pillar run, follows.',
             },
             {
               do: 'Think about the cascade',
@@ -627,7 +627,7 @@ export const LESSONS = [
             'Weight = 3.375 × 26 = 87.75 kN. Multiply by the 1.5 factor of safety.',
           ],
           solution: 'Volume = 1.5 × 1.5 × 1.5 = 3.375 m³. Weight = 3.375 × 26 = 87.75 kN. With FS 1.5: 87.75 × 1.5 = 131.6 kN per bolt, so choose a bolt rated above that.',
-          after: 'A bolt rated near 130 kN. Real designs also check how well the bolt grips.',
+          after: 'So pick a bolt rated above 132 kN. Real designs also check how well the bolt grips the rock.',
         },
       },
       {
@@ -683,7 +683,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Falls of ground, loose rock falling from the roof or walls, are among the most common ground-related hazards in mines. Most give signs first.',
+        say: 'Falls of ground, loose rock dropping from the roof or walls, have long been a leading cause of deaths underground. Most give signs first.',
       },
       {
         say: 'Underground, watch for cracking sounds, small falls, new cracks, bulging walls and new water. On a slope: cracks behind the crest, a bulging toe.',
@@ -764,7 +764,7 @@ export const LESSONS = [
             'A prism that moves a little faster in rain, then slows',
           ],
           right: 1,
-          why: 'Steady creep can be managed. Accelerating movement means the slope is losing strength and failing. Speed doubling daily is the pattern that precedes a collapse.',
+          why: 'Steady creep can be managed. Accelerating movement means the slope is losing strength and failing. Speed doubling daily is the classic pattern before a collapse.',
         },
       },
       { say: 'Support is tested too. A pull test loads a few bolts to prove they hold what the design says. A bolt nobody tested is a guess.' },
@@ -785,7 +785,7 @@ export const LESSONS = [
         lab: {
           title: 'The blast box',
           at: 0,
-          intro: 'Back to the demonstration table. Luz has a sand box with a row of small charges and a vibration sensor. We will fire it two ways.',
+          intro: 'Back to the demonstration table: sand in a steel box under a clear lid, tiny charges in a row and a vibration sensor. We fire from behind the shield.',
           steps: [
             {
               do: 'Fire the whole row at once',
@@ -891,9 +891,9 @@ export const LESSONS = [
 export const EXAM = [
   {
     ask: 'A 50 mm diameter core (area 1,964 mm²) fails at 200 kN. About what is its unconfined compressive strength?',
-    replies: ['102 MPa', '10 MPa', '1,020 MPa', '392 MPa'],
+    replies: ['102 MPa', '10 MPa', '1,020 MPa', '393 MPa'],
     right: 0,
-    why: '200 kN is 200,000 N. 200,000 ÷ 1,964 = 102 MPa. If you forget to turn kN into N you get 0.1, and a wrong area gives the others.',
+    why: '200 kN is 200,000 N. 200,000 ÷ 1,964 = 102 MPa. 10 and 1,020 are slips of a power of ten, and 393 comes from multiplying 200 by 1.964 instead of dividing.',
   },
   {
     ask: 'A rock is squeezed from its sides while a press loads the ends. Compared with the unconfined test, what happens to the load it carries?',

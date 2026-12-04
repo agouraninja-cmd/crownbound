@@ -30,7 +30,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "A sensor, or transducer, turns something you care about into something you can record, usually a voltage. A thermocouple turns a temperature difference into millivolts." },
+      { say: "A sensor, or transducer, turns what you care about into a voltage you can record. A thermocouple turns a temperature difference into millivolts." },
       {
         say: "Know three numbers for any sensor. Sensitivity is output per unit of input. Range is how far it works. Resolution is the smallest step it shows.",
         board: {
@@ -75,7 +75,7 @@ export const LESSONS = [
           steps: [
             { do: "Connect the probe to nothing and look", see: "A wobbling 60 Hz sine wave, several millivolts tall. The probe picks up the building's wiring: electromagnetic interference, not thermal noise." },
             { do: "Switch to a shielded, twisted cable", see: "The hum drops to a tiny fraction. Shielding blocks electric fields, and twisting makes magnetic pickup cancel. A bare wire is an antenna." },
-            { do: "Flash the dim LED from a square-wave source that also triggers the scope", see: "On the photodiode, a very faint square wave, buried in fuzz. One sweep barely shows it. The fuzz is random, so it changes each sweep." },
+            { do: "Flash the dim LED, with the scope triggered by its drive", see: "On the photodiode, a very faint square wave, buried in fuzz. One sweep barely shows it. The fuzz is random, so it changes each sweep." },
             {
               do: "Average 25 sweeps together",
               ask: "Random noise falls as 1/√N when you average N sweeps. After 25 sweeps, the noise falls by about:",
@@ -359,7 +359,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: "Some measurements cannot be done in air, or at room temperature. Remove the air and the gas noise goes. Cool the apparatus and the thermal noise goes.",
+        say: "Some measurements cannot be done in air or at room temperature. Remove the air and nothing scatters a beam. Cool the apparatus and its noise falls.",
         board: {
           title: "EP 303 · Lesson 3: Vacuum, cold, clean",
           lines: [
@@ -387,16 +387,16 @@ export const LESSONS = [
         board: {
           title: "Pressure ranges (in pascals)",
           lines: [
-            "Rough: 10⁵ down to about 1 Pa",
+            "Rough: 10⁵ down to about 10⁻¹ Pa",
             "High vacuum: 10⁻¹ down to about 10⁻⁷ Pa",
             "Ultra-high vacuum: below about 10⁻⁷ Pa",
             "Rough: scroll or rotary pump. High: a turbo pump",
-            "Between 1 and 0.1 Pa: medium. Boundaries vary by source.",
+            "Boundaries vary by source; some add a 'medium' range.",
           ],
         },
       },
       { say: "Gauges differ too. A Pirani gauge reads heat loss to the gas, down to about 0.1 Pa. Below that, an ion gauge counts ions made from the gas." },
-      { say: "A turbomolecular pump spins its blades faster than sound. It cannot start from air, so a rough pump backs it and pumps out its exhaust first." },
+      { say: "A turbomolecular pump's blade tips move at hundreds of meters per second, near the molecules' speed. It cannot start from air: a rough pump backs it." },
       { say: "Why pump at all? An electron beam or an atom beam must get from source to target without a collision, so λ has to be much longer than the chamber." },
       {
         lab: {
@@ -413,13 +413,13 @@ export const LESSONS = [
               right: 0,
               why: "Water at 20 °C has a vapor pressure of about 2.3 kPa. Once the jar pressure falls to that, bubbles form freely. You did not heat it: you lowered the pressure around it.",
             },
-            { do: "Ring the bell on its soft mount", see: "As the air thins the ring fades away to almost silence, though you still see the clapper strike. Sound needs gas to carry it." },
+            { do: "Ring the bell on its soft mount", see: "As the air thins the ring grows much fainter, though you still see the clapper strike. Sound needs gas to carry it." },
             {
-              do: "Estimate the mean free path at 1 Pa",
-              ask: "The gauge reads 1 Pa. Using λ ≈ 6.8 × 10⁻³ Pa·m / P, the mean free path is about:",
-              replies: ["6.8 mm", "6.8 μm", "68 m"],
+              do: "Estimate the mean free path at 100 Pa",
+              ask: "The gauge reads 100 Pa. Using λ ≈ 6.8 × 10⁻³ Pa·m / P, the mean free path is about:",
+              replies: ["68 μm", "6.8 mm", "68 nm"],
               right: 0,
-              why: "λ = 6.8e-3 / 1 = 0.0068 m = 6.8 mm. The jar is about 20 cm wide, so a molecule still collides with others dozens of times crossing it. A rough pump stops here.",
+              why: "λ = 6.8e-3 / 100 = 6.8e-5 m = 68 μm. Crossing a 20 cm jar, a molecule still hits others about 3,000 times. With water in the jar, its vapor keeps the pressure from falling far.",
             },
           ],
           record: "In your own words: what changed for the marshmallow and the water when the pressure fell?",
@@ -438,7 +438,7 @@ export const LESSONS = [
             "6.8e-3 / 1.0e-4 = 68 m.",
           ],
           solution: "λ = 6.8e-3 Pa·m / 1.0e-4 Pa = 68 m. The chamber is only a meter or two across, so a molecule hits a wall dozens of times before it hits another molecule. Gas now acts as separate particles.",
-          after: "Sixty-eight meters, in a room-sized box. Beams of electrons and atoms can fly straight, as in a particle accelerator.",
+          after: "Sixty-eight meters, in a chamber a meter or two across. Beams of electrons and atoms fly straight across it, as in an electron microscope.",
         },
       },
       { say: "Pressure sets how fast a clean surface gets dirty. At 10⁻⁴ Pa (10⁻⁶ torr) it gathers a layer of gas in about a second. At 10⁻⁷ Pa, about 20 minutes." },
@@ -451,7 +451,7 @@ export const LESSONS = [
         },
       },
       {
-        say: "Now cold. Liquid nitrogen boils at 77 K. Liquid helium at 4.2 K. Johnson noise is √T, so cooling a resistor from 300 K to 4.2 K cuts its noise a lot.",
+        say: "Now cold. Liquid nitrogen boils at 77 K. Liquid helium at 4.2 K. Johnson noise goes as √T, so cooling a resistor from 300 K to 4.2 K cuts it a lot.",
         board: {
           title: "Why cool a detector",
           lines: [
@@ -462,7 +462,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Heat leaks into cold things three ways: through solids, through gas, and as radiation. A vacuum jacket kills the gas path. Shiny layers cut radiation." },
+      { say: "Heat leaks into cold things three ways: through solids, through gas, and as radiation. A dewar's vacuum jacket stops gas. Shiny layers cut radiation." },
       { say: "A cold shield helps with radiation. A 77 K shield around a 4 K stage intercepts most of the heat from 300 K walls, since radiated power goes as T⁴." },
       {
         solve: {
@@ -481,9 +481,9 @@ export const LESSONS = [
       {
         check: {
           ask: "Liquid nitrogen boils into gas that takes up about 700 times the liquid's volume. What is the main danger in a small closed room?",
-          replies: ["The gas is explosive", "The gas is poisonous", "The gas displaces oxygen, and you could black out", "The gas is too hot"],
+          replies: ["The gas can explode", "The gas is poisonous", "It pushes out the oxygen", "The gas is too hot"],
           right: 2,
-          why: "Nitrogen is harmless, but it pushes oxygen out. In a small closed room a spill can leave too little to breathe. Ventilate, wear a face shield, never seal it in.",
+          why: "Nitrogen is not toxic, but it pushes oxygen out, and you can black out with no warning. In a small closed room a spill can leave too little to breathe. Ventilate, wear a face shield, never seal it in.",
         },
       },
       { say: "Finally, clean. A fingerprint outgasses for weeks. Wear gloves, use clean metal, and bake the chamber for hours at 100 to 200 °C. Dust ruins optics." },
@@ -499,7 +499,7 @@ export const LESSONS = [
     ],
     recap: [
       "Mean free path in air at 300 K is about (6.8 × 10⁻³ Pa·m)/P: 67 nm at one atmosphere, 68 m at 10⁻⁴ Pa.",
-      "A rough pump reaches about 1 Pa and backs a turbo pump for high vacuum. Ultra-high vacuum needs baking to drive off gas.",
+      "A rough pump reaches about 1 to 0.1 Pa and backs a turbo pump for high vacuum. Ultra-high vacuum needs baking to drive off gas.",
       "Johnson noise ∝ √T, so cooling to 4.2 K cuts it 8.45 times. Heat leaks in by solids, gas and radiation: a vacuum jacket stops gas.",
       "Liquid nitrogen expands about 700 times, so ventilate and never seal it in. Fingerprints and dust ruin clean measurements.",
     ],
@@ -633,7 +633,7 @@ export const LESSONS = [
             },
           ],
           record: "In your own words: what is your result with its uncertainty, and what could still be a systematic error?",
-          after: "649 nm, give or take 2. The label says 650. Your result and the label agree.",
+          after: "649 nm, give or take 2: the 0.26% uncertainty in y carries through to λ. The label says 650, so your result and the label agree.",
         },
       },
       {
@@ -737,7 +737,7 @@ export const EXAM = [
   },
   {
     ask: "A lock-in amplifier is locked to a 1.35 kHz chopper. Why does it ignore the 60 Hz hum and 120 Hz flicker in the same photodiode signal?",
-    replies: ["It filters out low frequencies only", "It multiplies by the reference, so only signal at 1.35 kHz becomes steady", "It amplifies hum less than signal", "It subtracts the room light"],
+    replies: ["It blocks all frequencies below 1 kHz", "Multiplying by the reference makes only 1.35 kHz steady", "It amplifies the hum less than the signal", "It subtracts a reading of the room light"],
     right: 1,
     why: "Multiplying by the reference turns only components at the reference frequency into a steady voltage. Hum at 60 or 120 Hz becomes a fast oscillation, which the output low-pass averages away.",
   },
@@ -745,24 +745,24 @@ export const EXAM = [
     ask: "A vacuum chamber is at 1 × 10⁻² Pa. Using λ ≈ (6.8 × 10⁻³ Pa·m)/P, what is the mean free path of air molecules?",
     replies: ["6.8 nm", "68 mm", "6.8 m", "0.68 m"],
     right: 3,
-    why: "λ = 6.8e-3 / 1e-2 = 0.68 m. Pressure and mean free path are inversely proportional: a thousand times less pressure than 10 Pa multiplies λ a thousandfold.",
+    why: "λ = 6.8e-3 / 1e-2 = 0.68 m. Pressure and mean free path are inversely proportional: a hundred times less pressure than 1 Pa (λ = 6.8 mm) makes λ a hundred times longer.",
   },
   {
-    ask: "After pumping, a chamber closed off from the pump shows a pressure that rises quickly and then levels off. What is the most likely cause?",
-    replies: ["A large leak to the room", "The turbo pump is spinning backward", "The gauge has too little gain", "Gas leaving the chamber walls (outgassing) that tapers off"],
+    ask: "A pumped chamber is closed off from its pump. Its pressure rises quickly at first, then more and more slowly, staying far below room pressure. What is the most likely cause?",
+    replies: ["A steady leak to the room", "The turbo pump spinning backward", "Too little gain in the gauge", "Gas leaving the walls (outgassing)"],
     right: 3,
-    why: "A real leak would keep the pressure climbing steadily. Outgassing from walls, water and fingerprints begins quickly and fades, so the pressure levels. Baking the chamber drives that gas out.",
+    why: "A real leak would keep the pressure climbing at a steady rate. Outgassing from walls, water and fingerprints begins quickly and fades, so the rise slows. Baking the chamber drives that gas out.",
   },
   {
     ask: "A 600 Hz tone is sampled at 1,000 samples per second. What does the sampled data show, and what prevents it?",
-    replies: ["600 Hz; no problem occurs", "400 Hz, an alias; an anti-alias filter before the ADC prevents it", "1,600 Hz; a faster pump prevents it", "300 Hz; a bigger ADC prevents it"],
+    replies: ["600 Hz, with no problem", "400 Hz; an anti-alias filter stops it", "1,600 Hz; a shielded cable stops it", "300 Hz; a finer ADC stops it"],
     right: 1,
     why: "The Nyquist limit is 500 Hz, so 600 Hz folds to |1000 − 600| = 400 Hz. A low-pass anti-alias filter before the ADC removes frequencies above the limit before they can fold.",
   },
   {
     ask: "A measurement of a speed gives 31.2 ± 0.2 m/s, but a ruler used in the experiment was found to read 1% long. What does that do to your uncertainty?",
-    replies: ["Nothing: averaging removes it", "It is random, so it adds to the scatter", "It is a systematic error: repeating will not remove it, so correct for it", "It makes the standard error smaller"],
+    replies: ["Nothing: averaging removes it", "It is random, so it adds scatter", "It is systematic: correct for it", "It shrinks the standard error"],
     right: 2,
-    why: "A ruler that reads long shifts every reading the same way. More readings will not reveal it. Correct the result for the known offset, and include the calibration's own uncertainty.",
+    why: "A ruler that reads long shifts every reading the same way; 1% of 31.2 is 0.3 m/s, more than the ±0.2. Repeats will not reveal it. Correct the result for the known offset, and include the calibration's own uncertainty.",
   },
 ];

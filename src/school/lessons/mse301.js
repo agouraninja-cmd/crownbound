@@ -25,7 +25,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "In glass, atoms sit in no pattern. In a crystal they repeat like tiles on a floor, in all three directions. That order decides many of the properties." },
+      { say: "In glass, atoms sit in no repeating pattern. In a crystal they repeat like floor tiles, in all three directions. That order decides many properties." },
       {
         say: "Two ideas describe the order. The lattice is an imaginary grid of points. Put the same group of atoms on every point and you have the crystal.",
         board: {
@@ -105,7 +105,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'Why does an FCC metal come out denser than a BCC one made of the same-size atoms?',
+          ask: 'Why do the same atoms come out denser packed as FCC than packed as BCC?',
           replies: ['FCC packs more of the cell with atoms: 74% versus 68%', 'FCC atoms are heavier', 'FCC has fewer atoms per cell', 'BCC cells are larger'],
           right: 0,
           why: 'Same atoms, but FCC leaves less empty space (74% filled versus 68%). That is also why iron shrinks slightly when it turns from BCC to FCC on heating.',
@@ -134,7 +134,7 @@ export const LESSONS = [
             },
             {
               do: 'Build an FCC cell',
-              see: 'Corners plus a sphere on the middle of each of six faces. Each face sphere is shared with the neighboring cell. Esther counts the neighbors of one atom by hand: twelve.',
+              see: 'Corners plus a sphere on the middle of each of six faces. Each face sphere is shared with the neighboring cell. Esther sets two cells side by side and counts the neighbors of the face sphere they share: twelve.',
             },
             {
               do: 'Count atoms in the FCC cell',
@@ -159,7 +159,7 @@ export const LESSONS = [
             'a = 2√2 × 0.128 nm = 0.3621 nm = 3.621×10⁻⁸ cm. Cube it: V = 4.75×10⁻²³ cm³.',
             'Mass of the cell = 4 × 63.55 ÷ 6.022×10²³ = 4.22×10⁻²² g. Divide by V.',
           ],
-          solution: 'a = 0.3621 nm = 3.621×10⁻⁸ cm, V = a³ = 4.748×10⁻²³ cm³. Mass = 4 × 63.55 ÷ 6.022×10²³ = 4.221×10⁻²² g. Density = 4.221×10⁻²² ÷ 4.748×10⁻²³ = 8.89 ≈ 8.9 g/cm³. Measured: 8.94.',
+          solution: 'a = 0.3621 nm = 3.621×10⁻⁸ cm, V = a³ = 4.748×10⁻²³ cm³. Mass = 4 × 63.55 ÷ 6.022×10²³ = 4.221×10⁻²² g. Density = 4.221×10⁻²² ÷ 4.748×10⁻²³ = 8.89 ≈ 8.9 g/cm³. Measured: about 8.96.',
           after: 'Within one percent of the measured value, from nothing but a radius. That is how we trust the model.',
         },
       },
@@ -310,7 +310,7 @@ export const LESSONS = [
             },
             {
               do: 'Read the iron powder trace',
-              see: 'Esther holds up the chart. Three strong peaks with copper X-rays, at 2θ = 44.7°, 65.0° and 82.3°. Their sin²θ values come to 0.145, 0.289 and 0.434.',
+              see: 'Esther holds up the chart. Three strong peaks with copper X-rays, at 2θ = 44.7°, 65.0° and 82.3°. Their sin²θ values come to 0.145, 0.289 and 0.433.',
             },
             {
               do: 'Take the ratios',
@@ -364,7 +364,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Predict the first three peaks of aluminum and check against data',
-      how: 'Aluminum is FCC with a = 0.4050 nm. For the (111), (200) and (220) planes, find d = a ÷ √(h²+k²+l²), then θ from sin θ = 0.1542 ÷ 2d, then 2θ. Look up a reference pattern for aluminum with copper X-rays and compare. (You should land near 38.5°, 44.7°, 65.1°.)',
+      how: 'Aluminum is FCC with a = 0.4050 nm. For the (111), (200) and (220) planes, find d = a ÷ √(h²+k²+l²), then θ from sin θ = 0.1542 ÷ 2d, then 2θ. Look up a reference pattern for aluminum with copper X-rays and compare. (You should land near 38.5°, 44.8° and 65.2°.)',
       link: 'https://www.doitpoms.ac.uk/tlplib/xray-diffraction/index.php',
     },
   },
@@ -409,9 +409,9 @@ export const LESSONS = [
       {
         say: "Here k is Boltzmann's constant, 8.617×10⁻⁵ eV per kelvin, and T is in kelvin. Q_v is the energy to make one vacancy.",
         board: {
-          title: 'Vacancies in copper at 1000 K',
+          title: 'Vacancies in gold at 1000 K',
           lines: [
-            'Q_v = 0.9 eV,   k = 8.617 × 10⁻⁵ eV/K,   T = 1000 K',
+            'Q_v ≈ 0.9 eV,   k = 8.617 × 10⁻⁵ eV/K,   T = 1000 K',
             'kT = 0.08617 eV',
             'Q_v / kT = 10.44',
             'exp(−10.44) = 2.9 × 10⁻⁵',
@@ -421,14 +421,14 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The same copper is heated from 1000 K to 1200 K. What happens to the vacancy fraction?',
+          ask: 'The same gold is heated from 1000 K to 1200 K. What happens to the vacancy fraction?',
           replies: ['It rises a lot, since the exponent gets smaller', 'It stays the same', 'It falls', 'It rises only by 20%'],
           right: 0,
-          why: 'Q_v/kT shrinks as T grows, so exp(−Q_v/kT) rises steeply. Vacancies depend exponentially on temperature. A modest rise in T multiplies them many times.',
+          why: 'Q_v/kT shrinks as T grows, so exp(−Q_v/kT) rises steeply. Vacancies depend exponentially on temperature. Here a 20% rise in T multiplies them almost six times.',
         },
       },
       {
-        say: "Now the big one. A dislocation is an extra half-plane of atoms squeezed into the crystal. The line is where the half-plane ends.",
+        say: "Now the big one, the dislocation. The simplest kind, an edge dislocation, is an extra half-plane of atoms. The line is where the half-plane ends.",
         board: {
           title: 'Line defects',
           lines: [
@@ -517,7 +517,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'Vacancies per million atoms',
-          prompt: 'Copper at 1000 K has vacancy formation energy Q_v = 0.9 eV. Use `N_v/N = exp(−Q_v/kT)` with k = 8.617×10⁻⁵ eV/K. How many vacancies per million atoms? (e^−10.44 = 2.9×10⁻⁵.)',
+          prompt: 'Gold at 1000 K has vacancy formation energy Q_v = 0.9 eV. Use `N_v/N = exp(−Q_v/kT)` with k = 8.617×10⁻⁵ eV/K. How many vacancies per million atoms? (e^−10.44 = 2.9×10⁻⁵.)',
           answer: 29,
           tolerance: 1.5,
           unit: 'per million',
@@ -566,8 +566,8 @@ export const LESSONS = [
       { term: 'Hall-Petch relation', means: 'yield strength rises as grain size falls: σy = σ0 + k/√d' },
     ],
     homework: {
-      deed: 'Work-harden and anneal a paper clip or wire at home',
-      how: 'Bend a steel paper clip back and forth at one spot, counting bends until it gets harder to bend and snaps, noting how the force feels. Then bend a fresh copper wire (from old electrical cable) the same way and compare. Write one paragraph linking what you felt to dislocations. Do not heat anything without adult supervision.',
+      deed: 'Work-harden a paper clip and a copper wire at home',
+      how: 'Bend a steel paper clip back and forth at one spot, counting bends until it gets harder to bend and snaps, noting how the force feels. Then bend a length of copper wire stripped from an old, unplugged cable the same way and compare. Write one paragraph linking what you felt to dislocations. Leave annealing to the lab: a stove or torch flame is a burn and fire risk.',
       link: 'https://www.doitpoms.ac.uk/tlplib/dislocations/index.php',
     },
   },
@@ -680,7 +680,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "One more place diffusion rules: a silicon chip. Dopant atoms are driven in at about a thousand degrees Celsius, for a measured time, to a set depth." },
+      { say: "Diffusion also rules a chip. Dopants are implanted near the silicon's surface, then heated near 1000 °C, and diffusion sets their final depth." },
       {
         lab: {
           title: 'Carburizing steel bars',
@@ -812,10 +812,10 @@ export const EXAM = [
     why: 'BCC allows only h + k + l even, giving (110), (200), (211) and a 1 : 2 : 3 progression. FCC would be 3 : 4 : 8. The ratios do not depend on the wavelength.',
   },
   {
-    ask: 'Copper at 1000 K has about 29 vacancies per million atoms. If it is heated to 1200 K, the vacancy fraction will…',
+    ask: 'Gold at 1000 K has about 29 vacancies per million atoms. If it is heated to 1200 K, the vacancy fraction will…',
     replies: ['Stay nearly the same', 'Rise by a few percent', 'Rise many times over', 'Fall'],
     right: 2,
-    why: 'N_v/N = exp(−Q_v/kT) depends exponentially on 1/T. Going from 1000 K to 1200 K cuts the exponent by one sixth, which multiplies the fraction many times.',
+    why: 'N_v/N = exp(−Q_v/kT) depends exponentially on 1/T. Going from 1000 K to 1200 K cuts the exponent by one sixth, which multiplies the fraction almost six times.',
   },
   {
     ask: 'A bent wire gets harder the more you bend it. The best explanation is…',

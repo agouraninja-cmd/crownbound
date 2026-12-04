@@ -44,13 +44,13 @@ export const LESSONS = [
             '你 nǐ — you (friends, peers, children)',
             '您 nín — you (polite, ONE person)',
             '您好 · 谢谢您 · 您请坐',
-            'Several people: 你们, never 您们',
+            'Several people: 你们, or politely 各位 gèwèi',
           ],
         },
       },
       { say: 'With friends and classmates, 您 sounds distant, even teasing. Places differ: Beijing uses 您 more freely. If unsure, start with 您, then follow them.' },
       {
-        say: 'Next, titles. A Chinese name puts the surname first, then the title. Teacher Wang is 王老师. Doctor Li is 李医生. Manager Zhang is 张经理.',
+        say: 'Next, titles. In Chinese the surname comes first, then the title. Teacher Wang is 王老师. Doctor Li is 李医生. Manager Zhang is 张经理.',
         board: {
           title: 'Surname + title',
           lines: [
@@ -63,13 +63,13 @@ export const LESSONS = [
       },
       { say: '老师, lǎoshī, is for teachers and also for respected professionals. 师傅, shīfu, is for drivers, cooks and skilled workers. It honors the craft.' },
       {
-        say: 'Older adults you do not know are often 阿姨, āyí, auntie, or 叔叔, shūshu, uncle. It is warm, not rude. 先生 is Mr. and 女士 is Ms., both formal.',
+        say: 'Strangers about your parents’ age are often 阿姨, āyí, auntie, or 叔叔, shūshu, uncle. It is warm, not rude. 先生 is Mr. and 女士 is Ms., both formal.',
         board: {
           title: 'Other ways to address',
           lines: [
             '师傅 shīfu — driver, cook, tradesperson',
-            '阿姨 āyí — a woman older than you',
-            '叔叔 shūshu — a man older than you',
+            '阿姨 āyí — a woman about your parents’ age',
+            '叔叔 shūshu — a man about your parents’ age',
             '先生 Mr. · 女士 Ms. (formal)',
           ],
         },
@@ -83,7 +83,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'To ask a name politely, say 请问您贵姓？ Literally: your honored surname? The answer is 我姓王. Humble speakers say 免贵姓王: my humble surname is Wang.',
+        say: 'To ask a name politely, say 请问您贵姓？ Literally: your honored surname? The answer is 我姓王. A modest answer is 免贵姓王: no “honored” needed, I’m Wang.',
         board: {
           title: 'Asking a name politely',
           lines: [
@@ -94,7 +94,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Among friends you may be 小王 or 老王. 小 is for someone younger or junior, 老 for someone older or senior. 老 here is friendly, not about age as an insult.' },
+      { say: 'Among friends you may be 小王 or 老王. 小 is for someone younger or junior, 老 for someone older or senior. Between friends 老 is warm, not an insult.' },
       { say: 'Now 请, qǐng, please. It opens an invitation: 请坐, please sit; 请进, please come in; 请喝茶, please have tea.' },
       { say: 'To ask a favor, add 麻烦你, máfan nǐ: sorry to trouble you. 不好意思 is a small “excuse me” or “sorry”. 对不起 is for a real apology.' },
       {
@@ -138,7 +138,7 @@ export const LESSONS = [
               right: 1,
               why: '您好 and 请问您贵姓 are polite and fit an older person. The others are blunt.',
             },
-            { do: 'Listen to her answer', see: 'She smiles. “我姓邱。” Wǒ xìng Qiū. My surname is Qiu. (One way to write that surname is 邱.) “请坐，请坐。” Please sit.' },
+            { do: 'Listen to her answer', see: 'She smiles. “我姓邱。” Wǒ xìng Qiū. My surname is Qiu. (Several surnames sound like Qiū; hers is written 邱.) “请坐，请坐。” Please sit.' },
             {
               do: 'Choose how to address her',
               ask: 'Which address is polite and safe for her?',
@@ -166,15 +166,15 @@ export const LESSONS = [
       { speak: { text: '您好，请问您贵姓？', say: 'Nín hǎo, qǐngwèn nín guìxìng? · neen how, ching-wen neen gway-shing', means: 'Hello, may I ask your surname?' } },
       { speak: { text: '王老师，请坐。', say: 'Wáng lǎoshī, qǐng zuò. · wahng low-shrr, ching dzwoh', means: 'Teacher Wang, please sit.' } },
       { speak: { text: '不好意思，麻烦你帮我拍张照。', say: 'Bù hǎo yìsi, máfan nǐ bāng wǒ pāi zhāng zhào. · boo how ee-suh, mah-fahn nee bahng woh pie jahng jow', means: 'Excuse me, could you take a photo for me?' } },
-      { translate: { ask: 'Type in pinyin: Teacher Wang, please sit.', accept: ['wáng lǎoshī qǐng zuò', 'wáng lǎoshī, qǐng zuò', '王老师请坐', '王老师，请坐'], hint: 'Wáng + lǎoshī, then qǐng zuò' } },
-      { translate: { ask: 'Type in pinyin: May I ask your surname? (very polite)', accept: ['qǐngwèn nín guìxìng', 'nín hǎo qǐngwèn nín guìxìng', 'qǐng wèn nín guì xìng', '请问您贵姓', '您好请问您贵姓'], hint: 'qǐngwèn + nín + guìxìng' } },
+      { translate: { ask: 'Type in pinyin: Teacher Wang, please sit.', accept: ['wáng lǎoshī qǐng zuò', 'wáng lǎoshī, qǐng zuò', 'qǐng zuò wáng lǎoshī', '王老师请坐', '王老师，请坐', '请坐王老师'], hint: 'The surname, then the title, then “please” + “sit”' } },
+      { translate: { ask: 'Type in pinyin: May I ask your surname? (very polite)', accept: ['qǐngwèn nín guìxìng', 'nín hǎo qǐngwèn nín guìxìng', 'qǐng wèn nín guì xìng', '请问您贵姓', '您好请问您贵姓'], hint: '“May I ask”, the polite “you”, then “honored surname”' } },
       { listen: { text: '不好意思，打扰一下。', ask: 'What is the speaker doing?', replies: ['Getting your attention politely', 'Saying goodbye', 'Ordering food'], right: 0, why: 'Bù hǎo yìsi, dǎrǎo yíxià. 打扰 means to disturb. This is the polite way to start when you need someone’s attention.' } },
-      { listen: { text: '我姓李，您叫我小李就行。', ask: 'What does she say to call her?', replies: ['Little Li', 'Teacher Li', 'Old Li'], right: 0, why: 'Wǒ xìng Lǐ, nín jiào wǒ Xiǎo Lǐ jiù xíng. 小李 is friendly and informal. She invites you to drop the titles.' } },
+      { listen: { text: '我姓李，您叫我小李就行。', ask: 'What does she ask you to call her?', replies: ['Little Li', 'Teacher Li', 'Old Li'], right: 0, why: 'Wǒ xìng Lǐ, nín jiào wǒ Xiǎo Lǐ jiù xíng. 小李 is friendly and informal. She invites you to drop the titles.' } },
       { note: { prompt: 'List three people you know and write, in pinyin, how you would greet each one in Chinese.', example: 'My teacher: Lǐ lǎoshī, nín hǎo. My friend: Xiǎo Wáng, nǐ hǎo.' } },
       { pause: PAUSE },
     ],
     recap: [
-      '您 is the polite “you” for one person, for elders, teachers, customers. With friends use 你. For several people, 你们.',
+      '您 is the polite “you” for one person, for elders, teachers, customers. With friends use 你. For several people, 你们 or 各位.',
       'Surname first, then the title: 王老师, 李医生, 张经理. 师傅 honors a skilled worker and 阿姨 and 叔叔 are warm for older adults.',
       'Ask a name with 请问您贵姓？ and answer 我姓…, or humbly 免贵姓…. Friends may become 小王 or 老王.',
       '请 invites, 麻烦你 asks a favor, 不好意思 excuses a small thing, 对不起 apologizes, and 没关系 and 不客气 answer.',
@@ -185,7 +185,7 @@ export const LESSONS = [
       { term: '请问 (qǐngwèn)', means: 'may I ask…', say: 'ching-wen' },
       { term: '老师 (lǎoshī)', means: 'teacher, respected professional', say: 'low-shrr' },
       { term: '师傅 (shīfu)', means: 'master of a trade, driver, cook', say: 'shrr-foo' },
-      { term: '阿姨 (āyí)', means: 'auntie, an older woman', say: 'ah-ee' },
+      { term: '阿姨 (āyí)', means: 'auntie, a woman your parents’ age', say: 'ah-ee' },
       { term: '先生 (xiānsheng)', means: 'Mr., sir', say: 'shyen-shung' },
       { term: '女士 (nǚshì)', means: 'Ms., madam', say: 'nyew-shrr' },
       { term: '贵姓 (guìxìng)', means: 'your honored surname', say: 'gway-shing' },
@@ -237,7 +237,7 @@ export const LESSONS = [
       {
         say: '吧 also softens a guess. 他是老师吧？ means: he is a teacher, I take it? You are checking, not claiming. 今天很冷吧？ It’s cold today, isn’t it?',
       },
-      { say: 'Watch 好吧, hǎo ba. It means “OK, fine,” but it can sound like giving in. 好啊, hǎo a, sounds glad. Your tone makes the difference.' },
+      { say: 'Watch 好吧, hǎo ba. It means “OK, fine,” but it can sound like giving in. 好啊, hǎo a, sounds glad. One small particle makes the difference.' },
       {
         say: 'Now 呢, ne. It carries a question forward without repeating it. 我很好，你呢？ I am fine, and you? 我的手机呢？ Where is my phone?',
         board: {
@@ -281,7 +281,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: '恐怕, kǒngpà, is “I’m afraid”. 不太方便 is “not very convenient”. 有点儿事 is “a bit of business”: a reason with no detail, and no one asks.' },
+      { say: '恐怕, kǒngpà, is “I’m afraid”. 不太方便 is “not very convenient”. 有点儿事 is “a bit of business”: a reason with no detail. Polite people won’t ask for more.' },
       { say: 'A warning. “I’ll think about it,” 我考虑一下, is often a polite no. But not always. Look at the tone, and whether they offer another time.' },
       {
         check: {
@@ -345,8 +345,8 @@ export const LESSONS = [
       { speak: { text: '我很好，你呢？', say: 'Wǒ hěn hǎo, nǐ ne? · woh hun how, nee nuh', means: 'I’m fine, and you?' } },
       { speak: { text: '好啊，什么时候？', say: 'Hǎo a, shénme shíhou? · how ah, shun-muh shrr-hoh', means: 'Sure, when?' } },
       { speak: { text: '谢谢，不过那天有事，下次吧。', say: 'Xièxie, búguò nà tiān yǒu shì, xià cì ba. · shyeh-shyeh, boo-gwoh nah tyen yoh shrr, shyah tsuh bah', means: 'Thanks, but I have something that day. Next time.' } },
-      { translate: { ask: 'Type in pinyin: Let’s go.', accept: ['wǒmen zǒu ba', 'zánmen zǒu ba', 'zǒu ba', '我们走吧', '咱们走吧', '走吧'], hint: 'wǒmen + zǒu + ba' } },
-      { translate: { ask: 'Type in pinyin: I’m fine, and you?', accept: ['wǒ hěn hǎo nǐ ne', 'wǒ hǎo nǐ ne', '我很好你呢', '我很好，你呢'], hint: 'wǒ hěn hǎo, nǐ + ne' } },
+      { translate: { ask: 'Type in pinyin: Let’s go.', accept: ['wǒmen zǒu ba', 'zánmen zǒu ba', 'zǒu ba', '我们走吧', '咱们走吧', '走吧'], hint: '“We” + “go”, then the particle for a suggestion' } },
+      { translate: { ask: 'Type in pinyin: I’m fine, and you?', accept: ['wǒ hěn hǎo nǐ ne', 'wǒ hǎo nǐ ne', '我很好你呢', '我很好，你呢'], hint: '“I am (very) well”, then “you” + the follow-up particle' } },
       { listen: { text: '好啊，我们什么时候去？', ask: 'What does she think of the plan?', replies: ['She likes it and asks when', 'She refuses it', 'She asks where it is'], right: 0, why: 'Hǎo a, wǒmen shénme shíhou qù? 好啊 is glad, and 什么时候 asks when.' } },
       { listen: { text: '恐怕不太方便，下次吧。', ask: 'What is she doing?', replies: ['Accepting happily', 'Politely declining', 'Asking the price'], right: 1, why: 'Kǒngpà bú tài fāngbiàn, xià cì ba. 恐怕 and 不太方便 soften a refusal, and 下次吧 offers another time.' } },
       { explain: { ask: 'Explain how to say no kindly in Chinese, in your own words.', look: ['thank', 'soften', 'reason', 'next time'], model: 'Thank them, soften with 不过 or 恐怕, give a small reason without detail, and offer another time with 下次吧.' } },
@@ -415,9 +415,9 @@ export const LESSONS = [
         },
       },
       { say: 'Seating has a pattern, and it varies by region. The seat of honor is often the one facing the door. Let the host show you where to sit.' },
-      { say: 'You may hear 请上座, qǐng shàngzuò: please take the seat of honor. A polite guest declines once, then sits. The host insists, and everyone is happy.' },
+      { say: 'You may hear 请上座, qǐng shàngzuò: please take the seat of honor. A polite guest declines once. The host insists, the guest sits, and everyone is happy.' },
       {
-        say: 'Chopsticks have rules. Never stand them upright in rice: it looks like incense at a grave. Do not tap the bowl or point. Use serving chopsticks.',
+        say: 'Chopsticks have rules. Never stand them upright in rice: it looks like incense for the dead. Do not tap the bowl or point. Use serving chopsticks.',
         board: {
           title: 'Chopstick manners',
           lines: [
@@ -474,7 +474,7 @@ export const LESSONS = [
             '随意，随意，我先走了。',
           ],
           right: 0,
-          why: '以茶代酒 is tea in place of wine, with a reason (I am driving) and thanks. It keeps the toast and keeps your word.',
+          why: '以茶代酒 is tea in place of wine, with a reason (I am driving) and thanks. You still join the toast, and you stay safe to drive.',
         },
       },
       {
@@ -540,8 +540,8 @@ export const LESSONS = [
       { speak: { text: '来，多吃点儿，别客气。', say: 'Lái, duō chī diǎnr, bié kèqi. · lye, dwoh chrr dyar, byeh kuh-chee', means: 'Come on, eat more, don’t stand on ceremony.' } },
       { speak: { text: '我敬您一杯，祝您身体健康。', say: 'Wǒ jìng nín yì bēi, zhù nín shēntǐ jiànkāng. · woh jing neen ee bay, joo neen shun-tee jyen-kahng', means: 'I toast you, and wish you good health.' } },
       { speak: { text: '这顿我请客，下次你请。', say: 'Zhè dùn wǒ qǐngkè, xià cì nǐ qǐng. · juh dwun woh ching-kuh, shyah tsuh nee ching', means: 'This meal is my treat. You pay next time.' } },
-      { translate: { ask: 'Type in pinyin: Please have some tea.', accept: ['qǐng hē chá', 'qǐng hē cha', '请喝茶'], hint: 'qǐng + hē (drink) + chá' } },
-      { translate: { ask: 'Type in pinyin: This meal is my treat.', accept: ['zhè dùn wǒ qǐngkè', 'zhè dùn wǒ qǐng kè', 'wǒ qǐngkè', '这顿我请客', '我请客'], hint: 'zhè dùn + wǒ + qǐngkè' } },
+      { translate: { ask: 'Type in pinyin: Please have some tea.', accept: ['qǐng hē chá', '请喝茶'], hint: '“Please”, then “drink”, then “tea”' } },
+      { translate: { ask: 'Type in pinyin: This meal is my treat.', accept: ['zhè dùn wǒ qǐngkè', 'zhè dùn fàn wǒ qǐngkè', 'wǒ qǐngkè', 'zhè dùn wǒ lái', 'zhè dùn fàn wǒ qǐng', '这顿我请客', '这顿饭我请客', '我请客', '这顿我来', '这顿饭我请'], hint: '“This meal” (with the measure word 顿), then “I”, then “treat”' } },
       { listen: { text: '这顿我来，你别客气。', ask: 'Who will pay?', replies: ['The speaker', 'The listener', 'They will split it'], right: 0, why: 'Zhè dùn wǒ lái, nǐ bié kèqi. 这顿我来 is it’s on me, and 别客气 is don’t stand on ceremony.' } },
       { listen: { text: '我开车，以茶代酒。', ask: 'Why is she drinking tea?', replies: ['She does not like wine', 'She is driving', 'The wine is gone'], right: 1, why: 'Wǒ kāichē, yǐ chá dài jiǔ. 开车 is to drive, and 以茶代酒 is tea in place of wine.' } },
       { note: { prompt: 'Write the four habits of a good guest at a Chinese table that you will remember.', example: 'wait for elders, never stand chopsticks in rice, toast with 敬, thank the host' } },
@@ -649,15 +649,15 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Some gifts are unlucky because of how they sound. A clock, 钟, sounds like 送终, attending someone’s death. A pear, 梨, sounds like 离, to part.',
+        say: 'Some gifts are unlucky because of how they sound. To give a clock, 送钟, sounds like 送终, tending someone as they die. A pear, 梨, sounds like 离, to part.',
         board: {
           title: 'Gifts to avoid',
           lines: [
-            '钟 clock → 送终 (death rites)',
+            '送钟 give a clock ≈ 送终 (tend the dying)',
             '梨 pear → 离 lí (to part)',
             '伞 umbrella → 散 sàn (to scatter)',
             '白 white wrapping, white flowers → funerals',
-            '绿帽子 green hat → a cheating spouse',
+            '绿帽子 green hat → a man whose wife cheats',
           ],
         },
       },
@@ -676,7 +676,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'A lucky (吉利, jílì) number can cost money: plates and phone numbers full of 8s sell for more. The 2008 Beijing Olympics opened on 8/8, at 8:08 p.m.' },
+      { say: 'A lucky (吉利, jílì) number can cost money: plates and phone numbers full of 8s sell for more. The 2008 Beijing Olympics opened at 8 p.m. on 8/8/08.' },
       {
         check: {
           ask: 'You choose a gift for a wedding. Which is the safest, luckiest choice?',
@@ -712,7 +712,7 @@ export const LESSONS = [
               ask: 'Which amount would many people avoid for a wedding envelope?',
               replies: ['¥600', '¥800', '¥400', '¥1000'],
               right: 2,
-              why: '4 sounds like 死, death, so any amount with a 4 is avoided. 6 and 8 are fine.',
+              why: '4 sounds like 死, death, so amounts with a 4 are avoided at a wedding. 6 and 8 are lucky, and 1000 is a fine round sum.',
             },
             { do: 'Receive a gift', see: 'The professor holds out a small book: “一点儿小意思，请收下。” Yìdiǎnr xiǎo yìsi, qǐng shōuxià. A small token, please accept it.' },
             {
@@ -735,8 +735,8 @@ export const LESSONS = [
       { speak: { text: '哪里哪里，我还差得远呢。', say: 'Nǎli nǎli, wǒ hái chà de yuǎn ne. · nah-lee nah-lee, woh high chah duh ywen nuh', means: 'Oh, not at all, I have a long way to go.' } },
       { speak: { text: '不用不用，您太客气了。', say: 'Búyòng búyòng, nín tài kèqi le. · boo-yohng boo-yohng, neen tigh kuh-chee luh', means: 'No, no, you are too kind.' } },
       { speak: { text: '祝您新年快乐，万事如意。', say: 'Zhù nín xīnnián kuàilè, wànshì rúyì. · joo neen sheen-nyen kwigh-luh, wahn-shrr roo-ee', means: 'Happy New Year, may all go as you wish.' } },
-      { translate: { ask: 'Type in pinyin: You flatter me.', accept: ['guòjiǎng le', 'guòjiǎng', '过奖了', '过奖'], hint: 'guò + jiǎng, then le' } },
-      { translate: { ask: 'Type in pinyin: A small token, please accept it.', accept: ['yìdiǎnr xiǎo yìsi qǐng shōuxià', 'yìdiǎn xiǎo yìsi qǐng shōuxià', 'yīdiǎnr xiǎo yìsi qǐng shōuxià', 'xiǎo yìsi qǐng shōuxià', '一点儿小意思请收下'], hint: 'a small token (xiǎo yìsi) + please receive' } },
+      { translate: { ask: 'Type in pinyin: You flatter me.', accept: ['guòjiǎng le', 'guòjiǎng', 'nín guòjiǎng le', 'nǐ guòjiǎng le', '过奖了', '过奖', '您过奖了', '你过奖了'], hint: '“Too much” + “praise”, then le' } },
+      { translate: { ask: 'Type in pinyin: A small token, please accept it.', accept: ['yìdiǎnr xiǎo yìsi qǐng shōuxià', 'yìdiǎn xiǎo yìsi qǐng shōuxià', 'yīdiǎnr xiǎo yìsi qǐng shōuxià', 'yīdiǎn xiǎo yìsi qǐng shōuxià', 'xiǎo yìsi qǐng shōuxià', '一点儿小意思请收下', '一点小意思请收下', '小意思请收下'], hint: 'a small token (xiǎo yìsi) + please receive' } },
       { listen: { text: '您的中文说得真好！', ask: 'What did he do?', replies: ['Complimented your Chinese', 'Asked the price', 'Said goodbye'], right: 0, why: 'Nín de Zhōngwén shuō de zhēn hǎo! 说得真好 means speak really well. The modest reply is 哪里哪里.' } },
       { listen: { text: '四不是好数字，因为它听起来像死。', ask: 'Why is four not a good number?', replies: ['It sounds like “death”', 'It is too large', 'It sounds like “money”'], right: 0, why: 'Sì bú shì hǎo shùzì, yīnwèi tā tīng qǐlái xiàng sǐ. 四 sì sounds like 死 sǐ, death.' } },
       { note: { prompt: 'Write one gift and one number you would choose for a Chinese friend’s celebration and one you would avoid.', example: 'Gift: tea. Avoid: a clock. Number: 888. Avoid: 4.' } },
@@ -814,7 +814,7 @@ export const EXAM = [
       'Resting chopsticks flat on the rest',
     ],
     right: 0,
-    why: 'Upright chopsticks in rice look like incense at a grave. The other three are good manners.',
+    why: 'Upright chopsticks in rice look like incense burned for the dead. The other three are good manners.',
   },
   {
     ask: 'You are driving, and a host proposes a toast with wine. What is the polite answer?',

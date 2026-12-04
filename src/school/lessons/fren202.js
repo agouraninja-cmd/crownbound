@@ -23,7 +23,7 @@ export const LESSONS = [
     goals: [
       'Give an opinion with je pense que, je crois que and à mon avis',
       'Agree and disagree, strongly or politely',
-      'Back an opinion with a reason: parce que, car, pourtant',
+      'Back an opinion with a reason (parce que, car) and a contrast (pourtant)',
     ],
     steps: [
       {
@@ -62,10 +62,11 @@ export const LESSONS = [
         board: {
           title: 'Agreeing and disagreeing',
           lines: [
-            'Je suis d’accord · Tu as raison · Exactement',
-            'Absolument · Moi aussi · C’est vrai',
-            'Je ne suis pas d’accord · Tu as tort',
-            'Pas du tout · Moi non plus · Ça dépend',
+            'Yes: Je suis d’accord · Tu as raison · Exactement',
+            'Absolument · C’est vrai · Moi aussi (me too)',
+            'Moi non plus (me neither: agrees with a “not”)',
+            'No: Je ne suis pas d’accord · Tu as tort · Pas du tout',
+            'In between: Ça dépend',
           ],
         },
       },
@@ -142,7 +143,7 @@ export const LESSONS = [
           after: 'Voilà. You gave a view, agreed, disagreed with grace and gave a reason. That is the whole game.',
         },
       },
-      { translate: { ask: 'Write in French: I think it is a good idea.', accept: ['je pense que c’est une bonne idée', 'je crois que c’est une bonne idée', 'je trouve que c’est une bonne idée', 'à mon avis, c’est une bonne idée', 'à mon avis c’est une bonne idée'], hint: 'Je pense que c’… une bonne …' } },
+      { translate: { ask: 'Write in French: I think it is a good idea.', accept: ['je pense que c’est une bonne idée', 'je crois que c’est une bonne idée', 'je trouve que c’est une bonne idée', 'à mon avis, c’est une bonne idée', 'à mon avis c’est une bonne idée', 'selon moi, c’est une bonne idée'], hint: 'Je pense que c’… une bonne …' } },
       { translate: { ask: 'Write in French: You are right.', accept: ['tu as raison', 'vous avez raison'], hint: 'Tu as …' } },
       {
         listen: {
@@ -230,7 +231,6 @@ export const LESSONS = [
       { phrase: { text: 'Demain, je travaillerai à la maison.', say: 'duh-maN, zhuh trah-vah-yuh-ray ah lah meh-zohN', means: 'Tomorrow, I will work at home.' } },
       { say: 'Say it as people do. The middle e often disappears: pahr-luh-ray becomes pahr-lray. What matters is the clear ay at the end of je parlerai.' },
       { phrase: { text: 'Nous partirons la semaine prochaine.', say: 'noo pahr-tee-rohN lah suh-mehn proh-shehn', means: 'We will leave next week.' } },
-      { speak: { text: 'Je serai là à huit heures.', say: 'zhuh suh-ray lah ah wee tuhr', means: 'I will be there at eight.' } },
       { speak: { text: 'Nous partirons la semaine prochaine.', say: 'noo pahr-tee-rohN lah suh-mehn proh-shehn', means: 'We will leave next week.' } },
       {
         say: 'A handful of the most useful verbs have irregular stems. The endings never change. Learn the stems and you have the verbs.',
@@ -246,6 +246,7 @@ export const LESSONS = [
         },
       },
       { phrase: { text: 'Demain, il fera beau.', say: 'duh-maN, eel fuh-rah boh', means: 'Tomorrow the weather will be nice.' } },
+      { speak: { text: 'Je serai là à huit heures.', say: 'zhuh suh-ray lah ah wee tuhr', means: 'I will be there at eight.' } },
       {
         check: {
           ask: 'You will go to Paris next week. Which sentence uses the futur simple?',
@@ -279,7 +280,7 @@ export const LESSONS = [
       { phrase: { text: 'Je t’appellerai dès que j’arriverai.', say: 'zhuh tah-pehl-ray deh kuh zhah-ree-vuh-ray', means: 'I will call you as soon as I arrive.' } },
       { say: 'In French you say: as soon as I will arrive. Both verbs take the future. The same goes for quand, lorsque and aussitôt que.' },
       { say: 'Which future? In speech, aller plus infinitive is more common: je vais travailler. The futur simple suits promises, predictions and writing.' },
-      { say: 'A few -er verbs change their spelling. Acheter gives j’achèterai, and appeler gives j’appellerai. Your ear catches an extra eh before the r.' },
+      { say: 'Some -er verbs change spelling. Acheter gives j’achèterai, appeler gives j’appellerai: an open eh in the stem, ah-sheh-tray, ah-pehl-ray.' },
       {
         lab: {
           title: 'Monsieur Lucien’s almanac',
@@ -307,8 +308,8 @@ export const LESSONS = [
           after: 'Très bien. Predictions, promises and plans: all with the same six endings.',
         },
       },
-      { translate: { ask: 'Write in French: Tomorrow I will call you.', accept: ['demain, je t’appellerai', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je t’appelerai', 'demain je t’appelerai', 'je t’appelerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain', 'demain, je te téléphonerai', 'demain je te téléphonerai', 'je te téléphonerai demain', 'demain, je vous téléphonerai', 'demain je vous téléphonerai', 'je vous téléphonerai demain', 'demain, je t’appèlerai', 'demain je t’appèlerai', 'je t’appèlerai demain'], hint: 'Demain, je t’appel… (futur)' } },
-      { translate: { ask: 'Write in French: We will be in Paris next week.', accept: ['nous serons à paris la semaine prochaine', 'la semaine prochaine, nous serons à paris', 'la semaine prochaine nous serons à paris'], hint: 'Nous ser… à Paris …' } },
+      { translate: { ask: 'Write in French, with the futur simple: Tomorrow I will call you.', accept: ['demain, je t’appellerai', 'demain je t’appellerai', 'je t’appellerai demain', 'demain, je vous appellerai', 'demain je vous appellerai', 'je vous appellerai demain', 'demain, je te téléphonerai', 'demain je te téléphonerai', 'je te téléphonerai demain', 'demain, je vous téléphonerai', 'demain je vous téléphonerai', 'je vous téléphonerai demain'], hint: 'Demain, je t’appel… (futur)' } },
+      { translate: { ask: 'Write in French: We will be in Paris next week.', accept: ['nous serons à paris la semaine prochaine', 'la semaine prochaine, nous serons à paris', 'la semaine prochaine nous serons à paris', 'on sera à paris la semaine prochaine', 'la semaine prochaine, on sera à paris'], hint: 'Nous ser… à Paris …' } },
       { speak: { text: 'Il y aura du soleil.', say: 'eel ee oh-rah dew soh-lehy', means: 'There will be sunshine.' } },
       {
         listen: {
@@ -432,7 +433,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The golden rule: the conditional never follows si. Si j’avais, never si j’aurais. Si takes the imparfait, the other half the conditional.' },
+      { say: 'The golden rule: the conditional never follows si meaning if. Si j’avais, never si j’aurais. Si takes the imparfait, the other half the conditional.' },
       {
         check: {
           ask: 'Complete: “Si nous ___ plus de temps, nous irions au musée.”',
@@ -448,7 +449,7 @@ export const LESSONS = [
         lab: {
           title: 'If Monsieur Lucien had more room',
           at: 1,
-          intro: 'Come over to the bookstall. Monsieur Lucien has a wish for his box, and a question about the price of a book you like.',
+          intro: 'Come over to the bookstall. Monsieur Lucien has a wish for his box, and you have your eye on one of his books.',
           steps: [
             { do: 'Hear his wish', see: '“Si j’avais plus de place, j’achèterais tous les livres de la rue.” He looks at the lid of the box, which is full to the hinges.' },
             {
@@ -459,7 +460,7 @@ export const LESSONS = [
               why: 'Si plus the imparfait sets up an imagined situation, and the result takes the conditional. He does not have more room, so it is a wish.',
             },
             {
-              do: 'Ask the price of the book',
+              do: 'Ask for the book',
               ask: 'Which sentence is the most polite?',
               replies: ['Je veux ce livre.', 'Je voudrais ce livre, s’il vous plaît.', 'Donnez-moi ce livre.'],
               right: 1,
@@ -651,8 +652,8 @@ export const LESSONS = [
               why: 'Goûter, to taste. It is an -er verb, so que tu goûtes looks like the present, and it is the subjunctive because of il faut que.',
             },
             {
-              do: 'Ask for more bread',
-              ask: 'Which sentence says “I have to take some more bread”?',
+              do: 'Reach for the bread',
+              ask: 'Which sentence says “I have to take some bread”?',
               replies: ['Il faut que je prends du pain.', 'Il faut que je prenne du pain.', 'Il faut que je prendre du pain.'],
               right: 1,
               why: 'Il faut que needs the subjunctive: que je prenne. Prends is the present, and prendre is the infinitive. Neither belongs after que.',
@@ -669,7 +670,7 @@ export const LESSONS = [
           after: 'Excellent. The stew was good, and so was your French.',
         },
       },
-      { translate: { ask: 'Write in French: I have to leave.', accept: ['il faut que je parte', 'je dois partir', 'il faut partir', 'il faut que je m’en aille', 'il faut que j’y aille', 'je dois m’en aller', 'je dois y aller'], hint: 'Il faut que je … (partir)' } },
+      { translate: { ask: 'Write in French: I have to leave.', accept: ['il faut que je parte', 'je dois partir', 'il faut que je m’en aille', 'il faut que j’y aille', 'je dois m’en aller', 'je dois y aller'], hint: 'Il faut que je … (partir)' } },
       { translate: { ask: 'Write in French: I want you to come.', accept: ['je veux que tu viennes', 'je veux que vous veniez'], hint: 'Je veux que tu vienn…' } },
       { speak: { text: 'Je veux que tu viennes.', say: 'zhuh vuh kuh tew vyehn', means: 'I want you to come.' } },
       {

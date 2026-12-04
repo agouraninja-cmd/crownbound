@@ -48,14 +48,14 @@ export const LESSONS = [
       { say: 'Posture matters here. Slumped in a chair, your ribs cannot open. Sit on the front half of the seat with your feet flat, and keep your chin level.' },
       { say: 'Chest voice next. A voice from the throat sounds tight and tires fast. A voice from the chest sounds warm and carries. Try humming, then speaking low.' },
       {
-        say: 'Warm up before you go on air, like any athlete. Hum, roll your lips, read something aloud, and sip room-temperature water. Many coaches skip the ice.',
+        say: 'Warm up before air, like any athlete. Hum, roll your lips, read aloud and sip water. If your throat feels rough, swallow instead of clearing it hard.',
         board: {
           title: 'A five-minute warm-up',
           lines: [
             'Shake out your jaw and shoulders',
             'Hum up and down; lip trills ("brrr")',
             'Read a paragraph aloud, slowly, then faster',
-            'Sip room-temperature water',
+            'Sip water; swallow rather than clear your throat',
           ],
         },
       },
@@ -106,7 +106,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read a line from the throat, then from the chest',
-              see: 'Leroy watches the screen. The throat voice is thin and sharp and your neck feels tight. The chest voice is fuller. You can feel your ribs hum.',
+              see: 'Leroy watches the screen. The throat voice is thin and sharp and your neck feels tight. The chest voice is fuller. You can feel a buzz in your chest.',
             },
             {
               do: 'Say "Pete’s big blast" close and straight into the mic',
@@ -231,7 +231,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Say the name first. A listener who hears "Steals it, Lopez!" has to wait for the name. "Lopez steals it" gives him what he needs right away.' },
+      { say: 'Say the name first. A listener who hears "Steals it, Lopez!" has to wait for the name. "Lopez steals it" gives the listener the name right away.' },
       {
         say: 'Radio and television call a game differently. On radio the voice carries everything. On television, the picture shows it, so say less and add more.',
         board: {
@@ -291,8 +291,8 @@ export const LESSONS = [
               why: 'The moment is the crowd’s. A short call, then silence, lets listeners hear the arena. Give the score right after the roar fades.',
             },
             {
-              do: 'Say the score and the clock after the cheer',
-              see: 'You wait two seconds of arena noise, then say, "Westfield 58, Eastside 57, and that is the ballgame." Leroy nods. "That is the call: short, then the sound, then the facts."',
+              do: 'Say the final score after the cheer',
+              see: 'You wait a few seconds of arena noise, then say, "Westfield 58, Eastside 57, and that is the ballgame." Leroy nods. "That is the call: short, then the sound, then the facts."',
             },
           ],
           record: 'In your own words: why is the pause after the buzzer part of the call?',
@@ -312,7 +312,7 @@ export const LESSONS = [
         },
       },
       { say: 'Do not shout for the sake of it. Raise your energy for the real peaks only, or the big moments will have nowhere left to go.' },
-      { say: 'Give the score often, so that anyone who has just tuned in can follow within a minute. Many crews give it after every scoring play and at set times.' },
+      { say: 'Give the score often, so anyone who has just tuned in is never lost for long. Many crews give it after every scoring play and every few minutes.' },
       { say: 'Avoid cliché. "He gave 110 percent" tells nobody anything. Say what you see: the sprint back on defense, the dive for the loose ball.' },
       { say: 'Preparation helps. Learn the names and numbers beforehand, keep a spotting board, and write a few facts on the page. You will use only some of them.' },
       {
@@ -331,7 +331,7 @@ export const LESSONS = [
         explain: {
           ask: 'In your own words: what does a play-by-play announcer do on radio that television mostly leaves to the picture?',
           look: ['describe', 'score', 'where', 'see', 'picture', 'eyes'],
-          model: 'On radio the announcer is the listener’s eyes, so he describes who, where and what, and gives the score and clock often. On television the picture shows the action, so he adds context.',
+          model: 'On radio the announcer is the listener’s eyes, describing who, where and what, and giving the score and clock often. On television the picture shows the action, so the announcer adds context.',
         },
       },
       { pause: PAUSE },
@@ -354,7 +354,7 @@ export const LESSONS = [
             'Start with the name and the place: "Lopez has the loose ball at midcourt."',
             'Follow each move with its own short sentence, then the buzzer and the score.',
           ],
-          solution: 'Lopez has the loose ball at midcourt. Two dribbles. She drives down the right side. Eastside collapses on her. Floater from eight feet, and the buzzer sounds. It drops! Westfield 58, Eastside 57.',
+          solution: 'Lopez has the loose ball at midcourt. Two dribbles, and she is gone. She drives down the right side. Floater from eight feet, up before the buzzer. It drops! Westfield 58, Eastside 57.',
           review: 'A short, present-tense call: name first, strong verbs, place, the buzzer and the score. Energy should rise with the play and not be spent in the first line.',
           after: 'Short sentences, strong verbs, then the score. Now say it aloud once, and time it.',
         },
@@ -375,7 +375,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Call two minutes of a game aloud and record it',
-      how: 'Play a game clip with the sound off (or watch a live game) and call it into your phone’s recorder: name first, present tense, score and clock every minute. Listen back. Count how often you gave the score and where you talked over a big moment. 30 minutes.',
+      how: 'Play a game clip with the sound off (or watch a live game) and call it into your phone’s recorder: name first, present tense, score and clock at least every two minutes. Listen back. Count how often you gave the score and where you talked over a big moment. 30 minutes.',
     },
   },
 
@@ -497,12 +497,12 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Studio shows live on timing. A break that must start at an exact time is called a hard out, and the host has to land the segment on it.',
+        say: 'Studio shows live on timing. A time the show must hit exactly, for a break or the end of the show, is a hard out. The host lands the segment on it.',
         board: {
           title: 'Show timing words',
           lines: [
             'Rundown: the plan, segment by segment',
-            'Hard out: a break that starts at an exact time',
+            'Hard out: a time you must finish on, exactly',
             'Tease: a short promo for what is coming after the break',
             'Wrap: finish the thought now',
           ],
@@ -536,20 +536,20 @@ export const LESSONS = [
         code: {
           title: 'Write the color',
           kind: 'write',
-          prompt: 'Lopez’s floater just dropped. Notes: she was 1-for-7 from three tonight; Eastside’s guard went under every screen all night, daring her to shoot; she attacked the rim instead. Write 2 to 4 sentences of color that explain why the shot worked.',
+          prompt: 'Lopez’s floater just dropped to win it. Notes: Eastside’s center, Grant, was the only defender back; Grant has five blocked shots tonight; Lopez stopped at eight feet instead of taking the ball to the rim. Write 2 to 4 sentences of color that explain why the shot worked.',
           starter: 'Great shot. Wow.',
           tests: [
             { name: 'Between 2 and 4 sentences', sentences: [2, 4] },
             { name: 'Between 25 and 80 words', words: [25, 80] },
             { name: 'Explains why (because, which is why, so)', uses: 'because|which is why|that is why|that.s why|so she|so lopez|since', flags: 'i' },
-            { name: 'Uses the notes (1-for-7, rim, screen or under)', uses: '1-for-7|1 for 7|one for seven|rim|screen|under', flags: 'i' },
+            { name: 'Uses the notes (Grant, the blocks, eight feet or the rim)', uses: 'Grant|block|eight feet|8 feet|rim', flags: 'i' },
             { name: 'No empty superlatives (amazing, unbelievable, incredible)', lacks: '\\b(amazing|unbelievable|incredible)\\b', flags: 'i' },
           ],
           hints: [
-            'Start with the dare: the guard went under the screen, and she was 1-for-7 from three.',
-            'Then say why the floater worked: she took the rim instead of the dare.',
+            'Start with what Lopez saw: Grant was the only one back, and she has five blocks tonight.',
+            'Then say why the floater worked: she stopped short of the rim, so Grant could not reach the ball.',
           ],
-          solution: 'That is the right read. Eastside’s guard went under every screen all night, daring Lopez to shoot, and she was 1-for-7 from three. So she attacked the rim instead, and that is why the floater was there.',
+          solution: 'That is a smart finish. Grant was the only Eastside player back, and she has five blocks tonight, so Lopez never took the ball all the way to her. She stopped at eight feet and floated it over Grant’s reach, which is why the shot was there.',
           review: 'Two to four sentences that explain why the play worked, using the notes, with a reason word such as because, and no empty superlatives. The voice is the color commentator’s, not the play-by-play’s.',
           after: 'Explain, add, feel: in that order. Then hand the call back.',
         },
@@ -598,6 +598,7 @@ export const LESSONS = [
         },
       },
       { say: 'The truck is a mobile control room outside the stadium. Inside, a crew watches many pictures at once and chooses, every few seconds, what viewers see.' },
+      { say: 'Some games are now produced from a control room far away, the camera feeds sent over fiber or the internet. The jobs and the language are the same.' },
       {
         say: 'Start with the people. Each has a job, and a broadcast works only when each one does it and trusts the others to do theirs.',
         board: {
@@ -615,12 +616,12 @@ export const LESSONS = [
       {
         say: 'The director calls shots aloud: "Ready camera two. Take two." The technical director presses the button on "take." Everyone hears it and prepares.',
         board: {
-          title: 'The director’s language',
+          title: 'The language of the truck',
           lines: [
-            '"Ready two": camera 2 operator be set',
+            '"Ready two": camera 2 and the TD get set',
             '"Take two": the TD cuts to camera 2',
             '"Dissolve to three": a slower blend',
-            '"Roll replay": the replay operator plays the clip',
+            '"Roll replay" (often the producer): the clip plays',
           ],
         },
       },
@@ -647,7 +648,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Listen as the play happens',
-              see: 'A midfielder is fouled near the box. The producer says, "We need that again." The director says, "Ready replay." A voice answers, "Replay ready."',
+              see: 'A midfielder is fouled near the box. The producer says, "We need that again. Give me the angle from four." A voice answers, "Replay ready."',
             },
             {
               do: 'Decide who cues the clip',
@@ -662,7 +663,7 @@ export const LESSONS = [
             },
             {
               do: 'Hear the director call the cut',
-              see: '"Roll replay. Take replay." On the monitor, the foul runs again from a second angle, in slow motion, with a "REPLAY" tag in the corner. Then: "Ready two. Take two." Back to live.',
+              see: 'The producer: "Roll replay." The director: "Take replay." On the monitor, the foul runs again from a second angle, in slow motion, with a "REPLAY" tag in the corner. Then: "Ready two. Take two." Back to live.',
             },
             {
               do: 'Check the audio',
@@ -711,7 +712,7 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'The play is live and the ball is in the corner. The producer wants to show a replay. What should the director do?',
+          ask: 'The play is live and the ball is in the corner. The producer wants to show a replay. What should the crew do?',
           replies: [
             'Wait for the whistle or a dead ball, then roll the replay',
             'Cut to the replay right away so the audience does not miss it',
@@ -755,12 +756,12 @@ export const EXAM = [
     ask: 'You are about to go on air for a three-hour game. Which habit will best protect your voice?',
     replies: [
       'Speak from the throat so you sound sharper',
-      'Warm up, breathe from the belly and sip room-temperature water',
-      'Drink ice water often',
+      'Warm up, breathe from the belly and sip water',
+      'Clear your throat hard before every segment',
       'Shout the first hour to sound exciting',
     ],
     right: 1,
-    why: 'Low breath, a warm-up and room-temperature water keep the voice relaxed and steady. Throat-voice and shouting wear it out, and a long game is a lot to ask of it.',
+    why: 'Low breath, a warm-up and water keep the voice relaxed and steady. Throat-voice, hard throat-clearing and shouting strain it, and a long game asks a lot.',
   },
   {
     ask: 'Your "p" and "b" sounds thump on the recording. What do you try first?',
@@ -807,7 +808,7 @@ export const EXAM = [
     why: 'A short call, then silence, lets listeners hear the moment. The score follows once the roar fades.',
   },
   {
-    ask: 'What is the best job for a color commentator?',
+    ask: 'What is a color commentator’s main job?',
     replies: [
       'Call every pass in the same way the play-by-play does',
       'Explain why a play worked and add a fact or story the audience does not have',

@@ -65,19 +65,19 @@ export const LESSONS = [
       { say: 'Inflammation is not the enemy. It brings in the cells that clean up and start repair. Our job early is to protect the injury, not to switch it off.' },
       { say: 'What each phase needs: protection in the first, gentle movement in the second, and steadily rising load in the third.' },
       {
-        say: 'A well-known recent guide has two parts: PEACE for the first days, then LOVE. It replaced the older RICE habit.',
+        say: 'A well-known recent guide has two parts: PEACE for the first days, then LOVE. It updates the older RICE habit.',
         board: {
           title: 'PEACE & LOVE',
           lines: [
             'PEACE: Protect, Elevate, Avoid anti-inflammatory drugs and',
-            '  routine icing, Compress, Educate (the body heals itself)',
+            '  routine icing, Compress, Educate (favor active recovery)',
             'LOVE: Load (move as pain allows), Optimism,',
             '  Vascularization (easy cardio), Exercise (restore it)',
           ],
         },
       },
       { say: 'The authors doubt routine anti-inflammatory drugs and icing, since inflammation starts repair. Evidence is thin; medicine is the doctor’s call.' },
-      { say: 'Not every twisted ankle needs an X-ray. Ottawa rules: with ankle pain, image if the back edge of an ankle bone is tender or four steps are impossible.' },
+      { say: 'Not every twisted ankle needs an X-ray. Ottawa rules: image if the back edge or tip of either ankle bone is tender, or four steps are impossible.' },
       {
         say: 'Now tendons. A tendon is a rope of collagen. When it hurts from overuse, such as the Achilles of a runner, we call it tendinopathy.',
         board: {
@@ -97,7 +97,7 @@ export const LESSONS = [
           ask: 'A man’s sore Achilles has been painful for weeks. His doctor has found no tear. What is the best general plan?',
           replies: ['Total rest until pain is zero', 'Stretch it hard every day', 'Load it gradually and raise the load over weeks', 'Wear a tight brace and stop walking'],
           right: 2,
-          why: 'A tendon with tendinopathy needs graded load to adapt. Total rest weakens it, and hard stretching can compress the sore spot against bone.',
+          why: 'A tendon with tendinopathy needs graded load to adapt. Total rest weakens it, and hard stretching does not build it and can irritate it, mostly near the heel.',
         },
       },
       { say: 'How do you know the load is right? Many programs use pain as a guide: a little during exercise is fine, if it settles by the next morning.' },
@@ -113,7 +113,7 @@ export const LESSONS = [
             },
             {
               do: 'Look and feel',
-              see: 'The outer ankle, in front of and below the bone, is puffy and bruised, and tender there. The bone itself, the back edge of the outer ankle bone, is not tender.',
+              see: 'The outer ankle, in front of and below the bone, is puffy, bruised and tender. The back edge and tip of both ankle bones are not tender, nor are the key foot spots.',
             },
             {
               do: 'Apply the Ottawa ankle rules',
@@ -124,7 +124,7 @@ export const LESSONS = [
                 'Yes: any bruise means an X-ray',
               ],
               right: 1,
-              why: 'With ankle pain, imaging is for tenderness on the bone at the back edge of either ankle bone, or not being able to take four steps. Swelling and bruising alone do not count.',
+              why: 'With ankle pain, imaging is for tenderness at the back edge or tip of either ankle bone, or not being able to take four steps. Swelling and bruising alone do not count.',
             },
             {
               do: 'Draw the heel forward',
@@ -149,7 +149,7 @@ export const LESSONS = [
               why: 'Early protection with early, pain-guided movement beats both rest and aggressive stretching. Load rises as the ligament matures.',
             },
           ],
-          record: 'In your own words: how did you tell a sprain from a fracture without an X-ray?',
+          record: 'In your own words: how did you decide this ankle did not need an X-ray?',
           after: 'That was a real ankle exam. Most ankle sprains heal well with protection, then progressive loading.',
         },
       },
@@ -199,7 +199,7 @@ export const LESSONS = [
     goals: [
       'Describe the early goals of rehab after a knee or hip replacement',
       'Apply weight-bearing orders, stair rules and hip precautions',
-      'Recognize the warning signs that need a call to the surgeon',
+      'Recognize the warning signs that need the surgeon, or 911',
     ],
     steps: [
       {
@@ -257,7 +257,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'The surgeon also writes a weight-bearing order for the operated leg. Joint replacements are usually allowed full weight, and some repairs are not.',
+        say: 'The surgeon also writes a weight-bearing order. Joint replacements are usually weight bearing as tolerated; some fracture repairs are not.',
         board: {
           title: 'Weight-bearing orders',
           lines: [
@@ -270,20 +270,20 @@ export const LESSONS = [
         },
       },
       { say: 'Stairs: up with the good, down with the bad. The strong leg lifts you up, and going down the operated leg goes first so the strong one can lower you.' },
-      { say: 'Call the surgeon for a calf that is swollen, hot and tender, for fever, a wound that opens or oozes, sudden chest pain or sudden shortness of breath.' },
+      { say: 'Call the surgeon for a hot, swollen, tender calf, a fever, or a wound that opens or oozes. Sudden chest pain or breathlessness: call 911.' },
       {
         lab: {
           title: 'Stairs and the lag, with Walt',
           at: 1,
-          intro: 'Come to the parallel bars. Walt is going to show you what his early weeks looked like. Priya will guard him with a gait belt.',
+          intro: 'Come to the parallel bars. Walt will show you his early weeks, with a low step set between the bars. Priya will guard him with a gait belt.',
           steps: [
             {
               do: 'Watch him stand from the chair',
-              see: 'Walt scoots forward and pushes up from the armrests, not the walker. He stands, pauses to steady himself, and takes hold of the walker before stepping. His right knee is the new one.',
+              see: 'Walt scoots forward and pushes up from the armrests, not by pulling on the bars. He stands, pauses to steady himself, then takes hold of the bars. His right knee is the new one.',
             },
             {
               do: 'Watch him climb a step',
-              ask: 'Walt steps onto the low step with the walker beside him. Which leg goes up first?',
+              ask: 'Holding both bars, Walt faces the low step. Which leg goes up first?',
               replies: ['His left leg, the strong one', 'His right leg, the operated one', 'Whichever feels easier'],
               right: 0,
               why: 'Up with the good: the stronger leg lifts the body. The operated leg then follows.',
@@ -293,7 +293,7 @@ export const LESSONS = [
               ask: 'Now he goes down again. Which leg goes first?',
               replies: ['His left leg, the strong one', 'His right leg, the operated one'],
               right: 1,
-              why: 'Down with the bad: the operated leg steps down first, with the cane or rail, while the strong leg controls the lowering.',
+              why: 'Down with the bad: the operated leg steps down first, with his weight on the bars, while the strong leg bends to control the lowering.',
             },
             {
               do: 'Have him lift the leg on the mat',
@@ -302,9 +302,9 @@ export const LESSONS = [
             {
               do: 'Pick the treatment',
               ask: 'What is the best exercise to address the lag?',
-              replies: ['Quad sets and short, supported straight-leg lifts', 'Long hamstring stretches', 'Rest until it goes away'],
+              replies: ['Quad sets and short-arc lifts over a towel roll', 'Long hamstring stretches', 'Rest until it goes away'],
               right: 0,
-              why: 'The quadriceps must learn to hold the knee straight. Quad sets, then lifts over a small range, build that control without forcing the joint.',
+              why: 'The quadriceps must learn to hold the knee straight. Quad sets, then short-arc lifts over a roll, build that control without forcing the joint.',
             },
           ],
           record: 'In your own words: why does the operated knee need to straighten fully before it bends a long way?',
@@ -324,8 +324,8 @@ export const LESSONS = [
       },
       {
         note: {
-          prompt: 'Write the three warning signs that mean a call to the surgeon, in your own words.',
-          example: 'A hot, swollen, tender calf; fever or a wound that opens; sudden chest pain or breathlessness.',
+          prompt: 'Write the warning signs after joint surgery, in your own words, and which ones mean calling 911 instead.',
+          example: 'Call the surgeon: a hot, swollen, tender calf; fever; a wound that opens. Call 911: sudden chest pain or breathlessness.',
         },
       },
       { pause: PAUSE },
@@ -335,7 +335,7 @@ export const LESSONS = [
       'After a knee replacement, full straightening and early bend come first, and the quadriceps must be woken up.',
       'Hip precautions depend on the surgical approach. The surgeon’s order always wins.',
       'Weight-bearing orders run from NWB to FWB. Stairs: up with the good, down with the bad.',
-      'A hot swollen calf, fever, a draining wound, chest pain or sudden breathlessness need a call to the surgeon.',
+      'Call the surgeon for a hot swollen calf, fever or a draining wound. Sudden chest pain or breathlessness means 911.',
     ],
     words: [
       { term: 'extensor lag', means: 'the knee cannot fully straighten actively, though it can passively' },
@@ -379,17 +379,17 @@ export const LESSONS = [
             'II: large movement in the free part of the range',
             'III: large movement up to the stiff end of the range',
             'IV: small movement at the stiff end of the range',
-            'V: quick small thrust (manipulation, needs advanced training)',
+            'V: quick small thrust (manipulation, needs specific training)',
           ],
         },
       },
-      { say: 'Grades I and II are for pain. Grades III and IV stretch a stiff joint to its end feel, the firm stop you sense. Grade V, the “crack”, takes training.' },
+      { say: 'Grades I and II ease pain. III and IV stretch a stiff joint into its end feel, the stop felt at the limit. Grade V, the “crack”, takes training.' },
       {
         check: {
           ask: 'A knee will not bend past 100 degrees, and the stiffness, not pain, is the problem. Which grade fits best?',
           replies: ['Grade I', 'Grade II', 'Grade III or IV', 'Grade V on day one'],
           right: 2,
-          why: 'Stiffness needs movement into the resistance at the end of range, so grade III or IV. Grades I and II target pain. Grade V is a thrust that needs advanced training.',
+          why: 'Stiffness needs movement into the resistance at the end of range, so grade III or IV. Grades I and II target pain. Grade V is a thrust, used selectively and only with specific training.',
         },
       },
       { say: 'Soft-tissue work includes massage, pressure on tender knots and stretching. It often brings short-term relief, and the relief fades without exercise.' },
@@ -402,14 +402,14 @@ export const LESSONS = [
             'Heat: stiffness, sore muscles; about 15 to 20 minutes',
             'TENS: pain relief with a buzzing current',
             'NMES: current that makes a muscle contract',
-            'Ultrasound: warmth from sound; modest evidence',
+            'Ultrasound: warmth from sound; weak evidence for most uses',
           ],
         },
       },
       { say: 'Cold numbs and may ease pain for a while, with a towel between the pack and the skin. Heat loosens stiff tissue, but not on a freshly swollen joint.' },
       { say: 'TENS sends small pulses through skin electrodes. The tingle can quiet pain signals. The patient should feel a strong, comfortable buzz, not a twitch.' },
       { say: 'NMES uses stronger current to make a muscle contract. After knee surgery it can help wake a quadriceps that will not fire, with voluntary exercise.' },
-      { say: 'Ultrasound is the old standby, but studies show only modest extra benefit for most problems. Ask what it adds beyond exercise.' },
+      { say: 'Ultrasound is the old standby, but studies show little or no added benefit for most problems. Ask what it adds beyond exercise.' },
       {
         check: {
           ask: 'An ankle was twisted yesterday. It is warm, swollen and bruised. A patient asks for a heat pack. What do you suggest?',
@@ -477,7 +477,7 @@ export const LESSONS = [
             },
             {
               do: 'Set up the TENS',
-              ask: 'Priya places the electrodes around the sore knee. How strong should the current be?',
+              ask: 'You place the electrodes around the sore knee and turn the unit up slowly. How strong should the current be?',
               replies: [
                 'A strong, comfortable tingle with no muscle twitching',
                 'As high as he can stand',
@@ -523,9 +523,9 @@ export const LESSONS = [
       { say: 'Tools and hands open the door. Exercise carries the patient through it. Next: deciding when someone is ready to go back to sport.' },
     ],
     recap: [
-      'Joint mobilization has five grades: I and II for pain, III and IV for stiffness, V a thrust that needs advanced training.',
+      'Joint mobilization has five grades: I and II for pain, III and IV for stiffness, V a thrust that takes specific training.',
       'Cold can ease pain for a while, and heat eases stiffness. Neither goes on skin that cannot feel.',
-      'TENS is a strong, comfortable tingle; NMES makes a muscle contract; ultrasound has only modest evidence.',
+      'TENS is a strong, comfortable tingle; NMES makes a muscle contract; ultrasound has weak evidence for most uses.',
       'Screen skin, sensation, red flags and devices before every treatment, then reassess with the same measurement.',
     ],
     words: [
@@ -651,7 +651,7 @@ export const LESSONS = [
                 'No: below 90%, so keep building strength and hopping',
               ],
               right: 2,
-              why: 'The usual goal is at least 90% on the strength and hop tests. She is below it, so more rehab comes first.',
+              why: 'The usual goal is at least 90% on the strength and hop tests. She is below it, and short of the nine months in the ACL study, so more rehab comes first.',
             },
             {
               do: 'Watch the landing on video',
@@ -710,7 +710,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Do a single-leg hop test on yourself and compute the LSI',
-      how: 'With a tape measure and a friend, mark a start line. Hop on one leg three times, landing on the same foot and holding still for two seconds, and write the best distance. Repeat on the other leg. Compute the LSI. If you are hurt or sore, skip this and use the numbers from the lesson.',
+      how: 'Warm up first. With a tape measure and a friend, mark a start line. Hop on one leg three times, landing on the same foot and holding still for two seconds, and write the best distance. Repeat on the other leg. Compute the LSI. If you are hurt or sore, skip this and use the numbers from the lesson.',
     },
   },
 ];
@@ -735,10 +735,10 @@ export const EXAM = [
     why: 'After a posterior approach the hip is most at risk of slipping out when bent beyond 90 degrees, crossed over the midline or turned inward. The surgeon’s order governs.',
   },
   {
-    ask: 'Walt is going up one step with a walker after a right knee replacement. Which leg goes up first?',
-    replies: ['The operated right leg', 'The walker only', 'The strong left leg', 'Either one, they are the same'],
+    ask: 'Walt is climbing stairs with a rail and a cane after a right knee replacement. Which leg goes up first?',
+    replies: ['The operated right leg', 'The cane and the right leg together', 'The strong left leg', 'Either one, they are the same'],
     right: 2,
-    why: 'Up with the good, down with the bad. The strong leg lifts the body up, and the operated leg leads going down.',
+    why: 'Up with the good, down with the bad. The strong leg steps up first, then the cane and the operated leg follow. Going down, the cane and operated leg lead.',
   },
   {
     ask: 'A patient who weighs 200 pounds is ordered 25% partial weight bearing. About how much weight may he put on the leg?',

@@ -107,7 +107,7 @@ export const LESSONS = [
           title: 'Common heart failure medicines',
           lines: [
             'Furosemide (a loop diuretic): removes fluid; watch potassium, BP',
-            'ACE inhibitors, ARBs, ARNIs: ease the load; cough, potassium',
+            'ACE inhibitors, ARBs, ARNIs: watch BP, potassium; ACE: cough',
             'Beta blockers: slow the heart; check pulse and BP first',
             'Spironolactone: spares potassium, so watch for too much',
             'SGLT2 inhibitors: help many patients; genital infections',
@@ -229,7 +229,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'COPD is chronic obstructive pulmonary disease: airflow that is limited and not fully reversible. Most cases follow years of smoking, but not all.' },
+      { say: 'COPD is chronic obstructive pulmonary disease: airflow that stays limited and often worsens. Most cases follow years of smoking, but not all.' },
       { say: 'Two conditions overlap in it. Chronic bronchitis is a long cough with mucus. Emphysema is destruction of the air sacs. Most patients have both.' },
       {
         say: 'You will recognize these patients from across the room. Look for the pattern, not one sign.',
@@ -320,7 +320,7 @@ export const LESSONS = [
               ask: 'What flow do you set to start?',
               replies: ['10 L/min to be safe', '6 L/min', '2 L/min, as ordered'],
               right: 2,
-              why: 'You give what is ordered and adjust within the range. A cannula cannot give 10 L/min comfortably, and more is not safer in COPD.',
+              why: 'You start what is ordered, and this order says to call before any change. A cannula cannot give 10 L/min comfortably, and more is not safer in COPD.',
             },
             { do: 'Place the cannula', see: 'The prongs curve down into the nostrils and the tubing loops behind the ears. You check for pressure on the skin there and pad it if needed.' },
             {
@@ -533,7 +533,7 @@ export const LESSONS = [
           intro: 'Come to the demonstration table. This is an incentive spirometer. Let us teach it the way you will teach a patient after surgery.',
           steps: [
             { do: 'Sit upright and seal your lips on the mouthpiece', see: 'You hold the device level, exhale normally and then close your lips tightly around the mouthpiece.' },
-            { do: 'Breathe in slowly and deeply', see: 'The piston rises in the chamber. A slow breath keeps it in the target zone. A quick, hard breath shoots it up but opens little of the lung.' },
+            { do: 'Breathe in slowly and deeply', see: 'The piston rises to show how much air you took in. A slow breath keeps the small flow marker in its target zone. A quick, hard breath shoots it up.' },
             {
               do: 'Hold the breath, then rest',
               ask: 'After the breath, what do you tell the patient to do?',
@@ -648,7 +648,7 @@ export const LESSONS = [
       },
       { say: 'Expected findings can wait more than unexpected ones. Soreness by a fresh incision is expected. Sudden severe pain, or a rigid belly, is not.' },
       {
-        say: 'Nursing schools now teach clinical judgment as six steps. They are what experienced nurses do in their heads, spoken aloud.',
+        say: 'The NCLEX, the licensing exam, now tests clinical judgment as six steps. They are what experienced nurses do in their heads, spoken aloud.',
         board: {
           title: 'Clinical judgment: six steps',
           lines: [
@@ -707,7 +707,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'You cannot do it all alone, so you delegate. The law and the nurse practice acts decide what you may hand off. Learn the five rights.',
+        say: 'You cannot do it all alone, so you delegate. Your state’s nurse practice act and hospital policy decide what you may hand off. Learn the five rights.',
         board: {
           title: 'The five rights of delegation',
           lines: [
@@ -746,9 +746,9 @@ export const LESSONS = [
             {
               do: 'Choose who is first',
               ask: 'Which patient needs you first?',
-              replies: ['A', 'B', 'C', 'D'],
+              replies: ['Card A', 'Card B', 'Card C', 'Card D'],
               right: 1,
-              why: 'B has an airway and breathing problem with new confusion: unstable and getting worse. C comes second, then A, with D last. You may also call for help for B while you treat C.',
+              why: 'B has a breathing problem with new confusion: unstable and getting worse. C comes second, then A, with D last. A colleague could start C’s juice while you go to B.',
             },
           ],
           record: 'In your own words: how would you explain your order to the charge nurse?',
@@ -760,12 +760,12 @@ export const LESSONS = [
           title: 'Order the four patients',
           prompt: 'Using the four cards, type the letters in the order you would see them, first to last, with no spaces. Example form: ACDB.',
           answer: 'BCAD',
-          accept: ['b c a d'],
+          accept: ['b c a d', 'b-c-a-d'],
           hints: [
             'Breathing problems with new confusion come before anything else.',
             'B first. Next the glucose of 62. Then pain that is due soon, and last, the stable patient waiting for teaching.',
           ],
-          solution: 'B (airway and breathing, new confusion), C (low glucose, quickly treated), A (stable pain, a dose is soon due), D (stable, teaching can wait). In real life you might call for help for B and treat C right after.',
+          solution: 'B (airway and breathing, new confusion), C (low glucose, quickly treated), A (stable pain, a dose is soon due), D (stable, teaching can wait). In real life you would go to B, call for help, and ask a colleague to treat C at once.',
           after: 'Defensible, not rigid. A good reason for another order, said calmly, is also good judgment.',
         },
       },
@@ -891,8 +891,8 @@ export const EXAM = [
   },
   {
     ask: 'Four patients need you. Which comes first? A: stable pain. B: new confusion with a breathing rate of 30. C: stable, needs teaching. D: a request for water.',
-    replies: ['A', 'D', 'B', 'C'],
-    right: 2,
+    replies: ['A, with stable pain', 'B, with new confusion and fast breathing', 'C, who needs teaching', 'D, who asks for water'],
+    right: 1,
     why: 'Breathing problems and new confusion are unstable and urgent. By the ABCs, B comes first. The other three are stable, so they wait a few minutes.',
   },
 ];

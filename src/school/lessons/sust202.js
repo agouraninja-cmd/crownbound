@@ -31,7 +31,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The USDA National Organic Program sets the rules, under a 1990 law. Certification judges how food was grown, not how it tastes or what is in it.' },
+      { say: 'The USDA National Organic Program sets the rules, under a 1990 law. Certification judges how food was grown, not how it tastes or how healthy it is.' },
       {
         say: 'These are the core rules for a crop farm. A certifier checks every one.',
         board: {
@@ -45,7 +45,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Organic does not mean no pesticides. Some natural ones are allowed, like copper, spinosad and pyrethrin." },
+      { say: "Organic does not mean no pesticides. Natural ones like spinosad and pyrethrin are allowed, and a few listed synthetics, like copper sprays." },
       { say: "They are a last resort, after prevention and gentle controls." },
       {
         check: {
@@ -56,7 +56,7 @@ export const LESSONS = [
         },
       },
       { say: "Animals have rules too." },
-      { say: "Organic livestock get organic feed and real access to the outdoors, and they are never given growth hormones or antibiotics." },
+      { say: "Organic livestock get organic feed and outdoor access, and no hormones or antibiotics. A sick animal treated with them loses organic status." },
       {
         say: 'How does anyone know a farm follows the rules? It is paperwork and inspection.',
         board: {
@@ -100,7 +100,7 @@ export const LESSONS = [
       {
         solve: {
           title: 'What percent organic?',
-          prompt: 'A cereal weighs 400 g, not counting water and salt. Of that, 372 g is organic ingredients. What percent organic is it, rounded to the nearest whole number?',
+          prompt: 'A cereal weighs 400 g, not counting water and salt. Of that, 372 g is organic ingredients. What percent organic is it? The rule rounds down to a whole number.',
           answer: 93,
           unit: 'percent',
           hints: [
@@ -109,7 +109,7 @@ export const LESSONS = [
             'Now compare it to the 95% and 70% cutoffs on the board.',
           ],
           solution: '372 ÷ 400 = 0.93, so 93%. That is under 95, so it cannot say "organic" or carry the seal, but it is over 70, so it may say "made with organic" and name the ingredients.',
-          after: 'Two points short of the seal. The line is hard: 94.9 percent does not get it.',
+          after: 'Two points short of the seal. The line is hard: the rule rounds down, so 94.9 percent counts as 94.',
         },
       },
       {
@@ -229,7 +229,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The crop has to be ended before planting. Some, like oats, die in the winter cold. Others are mowed, roller-crimped flat, tilled in, or sprayed.' },
+      { say: 'The crop has to be ended before planting. Some, like oats, die in a cold winter. Others are mowed, roller-crimped flat, tilled in, or sprayed.' },
       { say: 'Timing matters. A mature rye cover is mostly carbon, and the microbes that break it down can tie up soil nitrogen for a while. Next lesson shows why.' },
       {
         check: {
@@ -274,7 +274,7 @@ export const LESSONS = [
           ask: 'A herd is moved so fast that each paddock returns after only 10 days of rest, but the grass needs 30. What is likely to happen?',
           replies: ['The grass recovers faster', 'The grass is grazed again before it recovers, so it thins out', 'Nothing; rest time does not matter'],
           right: 1,
-          why: 'Returning too soon takes the new growth before the plants rebuild their roots and reserves. Plants weaken and the sward thins. The rest must match the regrowth.',
+          why: 'Returning too soon takes the new growth before the plants rebuild their roots and reserves. Plants weaken and the pasture thins. The rest must match the regrowth.',
         },
       },
       {
@@ -399,7 +399,7 @@ export const LESSONS = [
           title: 'Organic rule for compost',
           lines: [
             'Start with a C:N between 25:1 and 40:1',
-            'Hold 131–170°F for 3 days in a vessel or aerated pile',
+            'Hold 131–170°F for 3 days in-vessel or in a static aerated pile',
             'Or 131–170°F for 15 days in a windrow, turned 5 times',
             'Made this way, it counts as compost, not raw manure',
           ],
@@ -432,7 +432,7 @@ export const LESSONS = [
       { say: "Finished compost is dark, crumbly and smells like a forest floor. You cannot tell what went in." },
       { say: "It has cooled, and it does not reheat when you turn it." },
       { say: "Use it as a soil builder, not a fast fertilizer. Its N-P-K is low, and only a little of its nitrogen is available the first year." },
-      { say: "The rest releases slowly. A soil test guides the rest." },
+      { say: "The rest releases slowly over the years. Let a soil test guide how much you use." },
       {
         explain: {
           ask: 'In your own words, explain why a compost pile needs both browns and greens, and what you would see if the balance is wrong.',
@@ -451,8 +451,8 @@ export const LESSONS = [
     words: [
       { term: 'compost', means: 'Organic material broken down under managed, aerobic conditions' },
       { term: 'C:N ratio', means: 'Parts of carbon to parts of nitrogen, by weight' },
-      { term: 'thermophilic', means: 'Heat-loving; the microbes that run a pile at 131°F and above' },
-      { term: 'windrow', means: 'A long row of compost, turned by machine' },
+      { term: 'thermophilic', means: 'Heat-loving; the microbes that run a hot pile, above about 113°F' },
+      { term: 'windrow', means: 'A long row of compost, turned often, usually by machine' },
       { term: 'browns and greens', means: 'Carbon-rich and nitrogen-rich materials' },
       { term: 'humus', means: 'Dark, stable, well-decayed organic matter' },
     ],
@@ -485,14 +485,14 @@ export const LESSONS = [
           ],
         },
       },
-      { say: "Yield first. Across many studies, organic farms average lower yields than conventional ones, roughly 10 to 25 percent lower." },
-      { say: "The size of the gap varies a lot." },
+      { say: "Yield first. Across many studies, organic farms average lower yields than conventional ones, about 20 to 25 percent lower." },
+      { say: "But the gap varies a lot: small for some crops, much wider for others." },
       {
         say: 'The gap depends on the crop and the management. It is not a single number.',
         board: {
           title: 'What the yield studies find',
           lines: [
-            'Average organic yield is lower: roughly 10–25% less',
+            'Average organic yield is lower: about 20–25% less',
             'Smaller gap: legumes, many fruits, good soils',
             'Larger gap: cereals and many vegetables',
             'Rotation and diverse plantings narrow the gap',
@@ -502,7 +502,7 @@ export const LESSONS = [
       { say: "On costs, the picture shifts." },
       { say: "Organic farms often spend more on labor, because weeding is by hand or machine, and more per unit on approved fertilizers and organic seed." },
       { say: 'There are certification fees and paperwork too. And there are three transition years, paying organic costs while still selling at conventional prices.' },
-      { say: "Conventional farms spend more on synthetic fertilizer and pesticides, whose prices swing with energy markets." },
+      { say: "Conventional farms spend more on synthetic fertilizer and pesticides. Nitrogen fertilizer's price swings with natural gas." },
       { say: "Regenerative practices often cut those, but add cover crop seed and new equipment." },
       {
         say: 'Price is where organic tries to pay for the lower yield. Organic crops usually sell at a premium, and the premium varies by crop, year and buyer.',
@@ -511,7 +511,7 @@ export const LESSONS = [
           lines: [
             'Revenue = yield × price',
             'Net return = revenue − costs',
-            'Break-even price = (costs + net you want) ÷ yield',
+            'Price needed = (costs + net you want) ÷ yield',
             'Example (practice numbers): 40 bu × $22 = $880',
             '$880 − $560 costs = $320 per acre',
           ],
@@ -543,7 +543,7 @@ export const LESSONS = [
       },
       {
         solve: {
-          title: 'What price breaks even?',
+          title: 'What price matches conventional?',
           prompt: 'Conventional corn: 180 bu × $4.50 = $810, minus $420 costs, nets $390 per acre. Organic costs $650 per acre and yields 144 bu. What organic price per bushel nets the same $390?',
           answer: 7.22,
           tolerance: 0.02,
@@ -554,7 +554,7 @@ export const LESSONS = [
             '1,040 ÷ 144.',
           ],
           solution: 'Revenue needed = 650 + 390 = $1,040 per acre. Price = 1,040 ÷ 144 = $7.22 per bushel. Any organic price above that beats the conventional $390 net, if the yield holds.',
-          after: 'That is a break-even price. Compare it to what organic buyers really pay, and to how reliably you can reach that yield.',
+          after: 'That is the break-even price against conventional. Compare it to what organic buyers really pay, and to how reliably you can reach that yield.',
         },
       },
       { say: "Do not forget the transition. For three years you carry organic costs and lower yields without the premium." },
@@ -593,22 +593,22 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Write three fair sentences comparing conventional, organic and regenerative farming for a friend who thinks one is simply best.',
-          example: 'Organic usually yields less but sells for more and avoids synthetic inputs. Regenerative focuses on soil practices and has no legal standard. Conventional yields the most and costs the least per bushel, with higher input and runoff concerns.',
+          example: 'Organic usually yields less but sells for more and avoids most synthetic inputs. Regenerative focuses on soil practices and has no legal standard. Conventional usually yields the most and costs the least per bushel, with higher input and runoff concerns.',
         },
       },
       { pause: PAUSE },
     ],
     recap: [
-      'Organic yields average roughly 10 to 25 percent lower than conventional, and the gap varies by crop and management.',
+      'Organic yields average about 20 to 25 percent lower than conventional, and the gap varies by crop and management.',
       'Costs shift: organic spends more on labor, certification and transition; conventional spends more on synthetic inputs.',
-      'Net return = yield × price − costs; break-even price = (costs + wanted net) ÷ yield.',
+      'Net return = yield × price − costs; price needed = (costs + wanted net) ÷ yield, and with no net that is break-even.',
       'Weigh money, work, risk, soil and water, and values; and ask which practices lie behind any label.',
     ],
     words: [
       { term: 'yield gap', means: 'The percent by which one system\'s yield falls below another\'s' },
       { term: 'premium', means: 'The extra price a certified crop earns over a conventional one' },
       { term: 'net return', means: 'Revenue minus costs, here per acre' },
-      { term: 'break-even price', means: 'The price at which revenue equals costs plus the net you want' },
+      { term: 'break-even price', means: 'The price at which revenue just covers costs; add a net to match another system' },
       { term: 'transition', means: 'The 36 months before a field can sell as organic' },
     ],
     homework: {
@@ -662,7 +662,7 @@ export const EXAM = [
     why: 'Leaves and sawdust are carbon-rich with little nitrogen, so the ratio is far too high. Add greens like manure, clippings or food scraps.',
   },
   {
-    ask: '60 lb of carbon and 2 lb of nitrogen sit in a mix. What is its C:N ratio?',
+    ask: 'A mix holds 60 lb of carbon and 2 lb of nitrogen. What is its C:N ratio?',
     replies: ['120 : 1', '62 : 1', '30 : 1', '58 : 1'],
     right: 2,
     why: 'C:N = 60 ÷ 2 = 30:1, right in the 25 to 30 target.',

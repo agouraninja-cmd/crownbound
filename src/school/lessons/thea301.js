@@ -88,7 +88,7 @@ export const LESSONS = [
             {
               do: 'Underline the given circumstances',
               ask: 'The page says "the night before the funeral" and "his coat still on the chair." Which given circumstance is that?',
-              replies: ['Where: a kitchen', 'When and what came before: the eve of a death', 'Who: the sisters\' ages'],
+              replies: ['Where: a kitchen', 'When and what came before: the night before the funeral, after a death', 'Who: the sisters\' ages'],
               right: 1,
               why: 'The night before the funeral tells you the time and what has just happened. These facts shape every choice an actor will make.',
             },
@@ -154,8 +154,8 @@ export const LESSONS = [
             { name: '4 to 6 sentences', sentences: [4, 6] },
             { name: 'States a spine (wants, against, tries, fights)', uses: '\\b(wants?|tries|try|fights?|against|struggles?|must)\\b', flags: 'i' },
             { name: 'Gives a set choice', uses: '\\b(set|stage|walls?|furniture|platform|floor|room)\\b', flags: 'i' },
-            { name: 'Gives a lighting choice', uses: '\\b(light|lights|lighting|shadow|glow|dim|warm|cool)\\b', flags: 'i' },
-            { name: 'Gives a costume choice', uses: '\\b(costumes?|clothes|clothing|dress(es)?|coats?|fabrics?|cloth|uniforms?|suits?|robes?|shoes|hats?)\\b', flags: 'i' },
+            { name: 'Gives a lighting choice', uses: '\\b(lights?|lighting|lamps?|spotlights?|shadows?|glow|dim|bright|darkness|wash|beam)\\b', flags: 'i' },
+            { name: 'Gives a costume choice', uses: '\\b(costumes?|clothes|clothing|dress(es)?|coats?|fabrics?|cloth|uniforms?|suits?|robes?|shoes|hats?|wears?|wearing|dressed)\\b', flags: 'i' },
           ],
           hints: [
             'First sentence: who wants what, against what. Then link each design choice back to it.',
@@ -224,7 +224,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The adjustment is your best tool. Ask for the scene again with a new want. You are not judging the first read; you are seeing how she takes direction.' },
+      { say: 'The adjustment is your best tool. Ask for the scene again with a new want. Beyond the first read, you see how she takes direction.' },
       {
         lab: {
           title: 'Run an audition at the table',
@@ -594,11 +594,11 @@ export const LESSONS = [
               ask: 'The light cue lands two seconds late. To whom do you speak?',
               replies: ['Directly to the lighting operator', 'To the stage manager, who talks to the operator', 'To the actor on stage'],
               right: 1,
-              why: 'Notes go through the stage manager so the crew hears one voice, and the manager keeps the book up to date. Skipping that chain causes confusion.',
+              why: 'Notes go through the stage manager so the crew hears one voice. A late cue is often the call, which the manager moves in the book. Skipping that chain causes confusion.',
             },
             {
               do: 'Fix and repeat the cue',
-              see: 'Bea adjusts the timing and Marcus says, "Back to cue 3." This time the light lands on the actor\'s line. You nod, and the team moves on without a speech.',
+              see: 'Marcus moves his call earlier in the book, tells Bea, and says, "Back to cue 3." This time the light lands on the actor\'s line. You nod, and the team moves on without a speech.',
             },
             {
               do: 'Decide what to fix first',
@@ -638,7 +638,7 @@ export const LESSONS = [
           lines: [
             'Real audiences, real reactions',
             'Watch for laughs, silences and confusion',
-            'Small fixes only; the show is near its final shape',
+            'Changes are rehearsed by day before they go in',
             'Notes after each preview, in writing',
           ],
         },
@@ -703,7 +703,7 @@ export const LESSONS = [
             { name: '40 to 100 words', words: [40, 100] },
             { name: 'Says thank you', uses: '\\b(thank|thanks|grateful)\\b', flags: 'i' },
             { name: 'Names something specific (scene, moment, line)', uses: '\\b(scene|moment|line|act|ending|silence|laugh|song|pause)\\b', flags: 'i' },
-            { name: 'Gives one thing to remember (listen, breathe, trust)', uses: '\\b(listen|breathe|trust|remember|enjoy|play)\\b', flags: 'i' },
+            { name: 'Gives one thing to remember (listen, breathe, trust)', uses: '\\b(listen|breathe|trust|remember|enjoy|relax|have fun)\\b', flags: 'i' },
             { name: 'Avoids negative orders (do not mess, do not fail)', lacks: '\\b(mess|screw)\\s+(it\\s+)?up\\b|\\b(do not|don[\'’]t)\\s+(fail|mess|screw|blow)\\b', flags: 'i' },
           ],
           hints: [
@@ -824,8 +824,8 @@ export const EXAM = [
   },
   {
     ask: 'Your show has 30 cues and a cue-to-cue takes about 3 minutes per cue. How many hours will it take?',
-    replies: ['1 hour', '1.5 hours', '3 hours', '90 hours'],
-    right: 1,
+    replies: ['1 hour', '3 hours', '1.5 hours', '90 hours'],
+    right: 2,
     why: '30 × 3 = 90 minutes, which is 1.5 hours. Book extra time for breaks and fixes.',
   },
 ];

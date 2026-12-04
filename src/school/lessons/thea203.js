@@ -80,11 +80,11 @@ export const LESSONS = [
           steps: [
             {
               do: 'Hear version A: both characters agree',
-              see: 'Marcus: "Can we borrow the car?" Bea: "Sure, take it." Marcus: "Thanks." Bea: "No problem." The scene ends in four lines. Nobody wanted anything hard.',
+              see: 'Marcus: "Can I borrow the car?" Bea: "Sure, take it." Marcus: "Thanks." Bea: "No problem." The scene ends in four lines. Nobody wanted anything hard.',
             },
             {
               do: 'Hear version B: they want opposite things',
-              see: 'Marcus needs the car tonight to reach a job interview. Bea has promised it to someone else and is hiding why. Every line is a push. The scene crackles and lasts longer.',
+              see: 'Marcus needs the car in the morning to get to a job interview. Bea has promised it to someone else and is hiding why. Every line is a push. The scene crackles and lasts longer.',
             },
             {
               do: 'Name the want and the obstacle in B',
@@ -148,9 +148,9 @@ export const LESSONS = [
           starter: 'My character is a person who wants a good life.',
           tests: [
             { name: '40 to 110 words', words: [40, 110] },
-            { name: 'Gives a want that starts with "to" plus a verb', uses: '\\bwants?\\s+to\\s+[a-z]+', flags: 'i' },
+            { name: 'Gives a want that starts with "to" plus a verb', uses: '\\bwants?\\s*:?\\s*to\\s+[a-z]+', flags: 'i' },
             { name: 'Names an obstacle', uses: '\\b(obstacle|stands? in (her|his|their) way|blocks?|refuses?|stops?|afraid|fear|but)\\b', flags: 'i' },
-            { name: 'Says what is at stake', uses: '\\b(stakes?|loses?|lose|if (she|he|they) fails?|costs?)\\b', flags: 'i' },
+            { name: 'Says what is at stake', uses: '\\b(stakes?|loses?|lose|lost|fails?|risks?|costs?)\\b', flags: 'i' },
             { name: 'Avoids the weak wants (happy, good life, loved)', lacks: '\\b(be happy|good life|be loved|feel better)\\b', flags: 'i' },
           ],
           hints: [
@@ -329,14 +329,14 @@ export const LESSONS = [
         code: {
           title: 'Rewrite an on-the-nose scene',
           kind: 'write',
-          prompt: 'Rewrite this exchange so the characters never name their feelings. Make the quarrel about an object, and keep each speaker\'s name in capitals with a colon.',
+          prompt: 'Rewrite this exchange so the characters never name their feelings. Make the quarrel about an object (a cake, a card, a gift), include at least one question, and keep each speaker\'s name in capitals with a colon.',
           starter: 'ANA: I am angry that you forgot my birthday.\nBEN: I feel guilty and I am sorry.',
           tests: [
             { name: '50 to 140 words', words: [50, 140] },
             { name: 'At least six lines of dialogue', count: '^[A-Z]{2,}:', flags: 'm', min: 6 },
             { name: 'Never says "I am angry/sad/hurt/sorry"', lacks: '\\bI(\\s+am|[\'’]m|\\s+feel|\\s+was|\\s+felt)\\s+(?:(?:so|very|really|just|truly|too)\\s+)*(angry|sad|hurt|sorry|guilty|upset|jealous|mad|ashamed)\\b|\\byou\\s+(?:make|made)\\s+me\\s+(?:feel\\s+)?(?:so\\s+)?(angry|sad|mad|hurt|upset)\\b', flags: 'i' },
             { name: 'Includes at least one question', uses: '\\?' },
-            { name: 'Mentions a concrete object', uses: '\\b(cake|candle|card|gift|present|plate|pan|phone|chair|coat|key|keys|cup|door)\\b', flags: 'i' },
+            { name: 'Mentions a concrete object (a cake, a card, a gift...)', uses: '\\b(cakes?|candles?|cards?|gifts?|presents?|balloons?|flowers?|roses?|ribbons?|bows?|wrapping|frosting|icing|plates?|pans?|dish(es)?|forks?|spoons?|cups?|mugs?|glass(es)?|bottles?|wine|phones?|calendars?|chairs?|tables?|coats?|jackets?|scarf|scarves|sweaters?|shirts?|shoes?|hats?|keys?|doors?|box(es)?|bags?|tickets?|rings?|necklaces?|watch|clock|photos?|pictures?|books?|car)\\b', flags: 'i' },
           ],
           hints: [
             'Pick one object, like a cake or a card, and let them fight about that.',
@@ -418,6 +418,7 @@ export const LESSONS = [
         },
       },
       { say: 'Inside a scene, the smallest unit is a beat: one shift in tactic. When a character stops asking nicely and starts begging, that is a new beat.' },
+      { say: 'Careful: in a script, "(beat)" in parentheses means something else, a short pause. Same word, two jobs; the context tells you which.' },
       {
         say: 'Now the whole play. Stories rise and fall. In the 1800s a German writer, Gustav Freytag, drew a version of this shape as a pyramid.',
         board: {
@@ -432,7 +433,7 @@ export const LESSONS = [
         },
       },
       { say: 'The inciting incident knocks the character\'s life off balance and gives her a want she must chase. Without it, there is no story to tell.' },
-      { say: 'A tip: link beats with "but" and "therefore," not "and then." "She asks; BUT he refuses; THEREFORE she lies." That chain feels inevitable.' },
+      { say: 'A tip: link events with "but" and "therefore," not "and then." "She asks; BUT he refuses; THEREFORE she lies." That chain feels inevitable.' },
       { say: 'The rising action is a staircase. Each step makes the problem harder and the choices narrower, until the character must act. That act is the climax.' },
       {
         say: 'Now our special form: the ten-minute play. Festivals and classes love it. It runs about ten pages, since a page of script is roughly a minute.',
@@ -452,7 +453,7 @@ export const LESSONS = [
         lab: {
           title: 'Lay out a play on index cards',
           at: 0,
-          intro: 'Come to the table. I have index cards, one for each beat of a ten-minute play. Let us build its shape, then fix its problems.',
+          intro: 'Come to the table. I have index cards, one for each event of a ten-minute play. Let us build its shape, then fix its problems.',
           steps: [
             {
               do: 'Lay out the cards in order',
@@ -478,7 +479,7 @@ export const LESSONS = [
             },
           ],
           record: 'In your own words: which card did you cut, and why did the play improve?',
-          after: 'Cards are the cheapest rewrite tool in the theater. A beat moves in a second, with no retyping.',
+          after: 'Cards are the cheapest rewrite tool in the theater. An event moves in a second, with no retyping.',
         },
       },
       { say: 'The stage has limits, and good writers use them. You cannot cut to another city. Keep one place and few set pieces; light and sound suggest the rest.' },
@@ -513,7 +514,7 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Pick a favorite movie or play. In one line each, write its inciting incident, climax and ending.',
-          example: 'Inciting incident: the fish is found missing. Climax: the cat confesses. Ending: the family adopts a second fish.',
+          example: 'Finding Nemo. Inciting incident: a diver takes Nemo. Climax: Marlin trusts Nemo to swim into a net to save Dory. Ending: Marlin waves Nemo off to school.',
         },
       },
       { pause: PAUSE },
@@ -615,7 +616,7 @@ export const LESSONS = [
             },
             {
               do: 'Notice a dead stretch',
-              see: 'During a long exchange about directions, you feel the room fade. Nobody wants anything in that bit, and the readers sound bored. You mark it too.',
+              see: 'During a long exchange about driving directions, you feel the room fade. Nobody wants anything in that bit, and the readers sound bored. You mark it too.',
             },
             {
               do: 'Decide what the stumble means',
@@ -627,7 +628,7 @@ export const LESSONS = [
             {
               do: 'Ask a question after the read',
               ask: 'Which question gives you the most useful information from Bea?',
-              replies: ['"What did Jo want in the middle scene?"', '"Did you like it?"', '"Is it good?"'],
+              replies: ['"What did my main character want in the middle?"', '"Did you like it?"', '"Is it good?"'],
               right: 0,
               why: 'If Bea cannot name the want, it is not clear on the page. Yes-or-no opinion questions tell you very little.',
             },
@@ -716,21 +717,21 @@ export const LESSONS = [
         code: {
           title: 'Plan a revision from three notes',
           kind: 'write',
-          prompt: 'You heard your script read. Notes: a reader tripped on a very long speech; the room drifted during a talk about directions; nobody could say what Jo wanted. Write a plan of three to five sentences.',
+          prompt: 'You heard your script read. Notes: a reader tripped on a very long speech; the room drifted during a talk about driving directions; nobody could say what Jo wanted. Write a plan of three to five sentences.',
           starter: 'I will fix everything later.',
           tests: [
             { name: '3 to 5 sentences', sentences: [3, 5] },
             { name: 'Deals with the long speech', uses: '\\b(speech|monologue)\\b', flags: 'i' },
             { name: 'Plans to cut, shorten or break something up', uses: '\\b(cut|trim|shorten|break|split)\\b', flags: 'i' },
             { name: 'Deals with the dead stretch (directions, drift)', uses: '\\b(directions|drift|dead|boring|bored|stretch)\\b', flags: 'i' },
-            { name: 'Clarifies Jo\'s want', uses: '\\b(want|wants|objective|goal)\\b', flags: 'i' },
-            { name: 'Plans to hear it read aloud again', uses: '\\b(again|reread|re-read|second read|another read|read aloud)\\b', flags: 'i' },
+            { name: 'Clarifies Jo\'s want', uses: '\\b(want|wants|wanted|objective|goal)\\b', flags: 'i' },
+            { name: 'Plans to hear it read aloud again', uses: '\\b(again|reread|re-read|second read|second reading|another read|another reading|read aloud|read it aloud)\\b', flags: 'i' },
           ],
           hints: [
             'One sentence for each note, then one on how you will check the changes.',
             'Cutting is a fine fix for a speech and a dead stretch. For Jo, say what she wants.',
           ],
-          solution: 'I will break the long speech into three shorter lines and let another character interrupt it. I will cut the talk about directions, because nobody wants anything in it. I will add one line early on where Jo says she must reach her sister before midnight, so her want is clear. Then I will hold another read aloud to hear whether it works.',
+          solution: 'I will break the long speech into three shorter lines and let another character interrupt it. I will cut the talk about driving directions, because nobody wants anything in it. I will add one line early on where Jo says she must reach her sister before midnight, so her want is clear. Then I will hold another read aloud to hear whether it works.',
           review: 'Does the plan answer each of the three notes with a specific change, and does it prefer cutting and clarifying a want to adding explanation? Does it include a way to check the result?',
           after: 'That is a real revision plan. Do it, hear it again, and repeat.',
         },

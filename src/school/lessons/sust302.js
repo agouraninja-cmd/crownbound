@@ -172,14 +172,14 @@ export const LESSONS = [
     recap: [
       'A short supply chain has fewer steps, so more of the price can stay with the farm, but the farmer takes on the selling.',
       'In a CSA members pay ahead for a share of the season, and farmer and members share the weather’s risk.',
-      'A co-op is owned by its members, one member one vote: shoppers in a consumer co-op, farmers in a producer co-op.',
+      'A co-op is owned by its members, usually one member one vote: shoppers in a consumer co-op, farmers in a producer co-op.',
       '“Local” has no single legal meaning on most labels; always ask where and how far.',
     ],
     words: [
       { term: 'supply chain', means: 'the path food takes from farm to eater' },
       { term: 'farmers market', means: 'a market where farmers sell directly to shoppers' },
       { term: 'CSA', means: 'community supported agriculture: members pay ahead for a share of a farm’s harvest' },
-      { term: 'cooperative', means: 'a business owned by the people who use it, one member one vote' },
+      { term: 'cooperative', means: 'a business owned by the people who use it, usually one member one vote' },
       { term: 'direct sales', means: 'selling straight to the customer without a middleman' },
       { term: 'local food', means: 'food from nearby, with no single legal distance in general use' },
     ],
@@ -259,7 +259,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read the pins',
-              see: 'Six farms lie within 40 miles. One grows carrots, one apples, two lettuce and greens, one potatoes, one eggs. The hub sits in the middle of them, and the school district is ten miles beyond it.',
+              see: 'Six farms lie within 40 miles of the hub, which sits among them. One grows carrots, one apples, two lettuce and greens, one potatoes, one eggs. The school district is ten miles beyond the hub.',
             },
             {
               do: 'Ask what the school wants',
@@ -490,7 +490,7 @@ export const LESSONS = [
             { name: 'Between 20 and 80 words', words: [20, 80] },
             { name: 'Avoids the word “organic”', lacks: '\\borganic\\b', flags: 'i' },
             { name: 'Says what you actually do (no, never, without)', uses: '\\b(no|never|without|don.t|do not)\\b', flags: 'i' },
-            { name: 'Says you are not certified', uses: '(\\b(not|isn.t|aren.t|never)\\s+(\\w+\\s+)?certified|uncertified|no\\s+(official\\s+)?certification)', flags: 'i' },
+            { name: 'Says you are not certified', uses: '(\\b(not|isn.t|aren.t|never)\\s+(\\w+\\s+)?certified|uncertified|\\b(no|without)\\s+(\\w+\\s+)?certification|(\\bnot|n.t)\\s+(have|hold)\\s+(\\w+\\s+)?certification)', flags: 'i' },
             { name: 'Invites questions (ask, visit, talk, come)', uses: '\\b(ask|visit|talk|come|see)\\b', flags: 'i' },
           ],
           hints: [
@@ -563,7 +563,8 @@ export const LESSONS = [
         },
       },
       { say: 'Start with a word. Food security means all people, at all times, have enough food for an active, healthy life. Insecurity is when they do not.' },
-      { say: 'Recent USDA surveys put food insecurity at around 13 percent of U.S. households, about one in eight. That is more than hunger alone suggests.' },
+      { say: 'Recent USDA surveys put food insecurity at around 13 percent of U.S. households, about one in eight.' },
+      { say: 'Not all of it is going hungry. Many of those households eat cheaper, plainer food, or worry the food will run out before the money comes.' },
       {
         say: 'Why do people lack food in a country that grows so much? Usually one of four gaps.',
         board: {
@@ -604,14 +605,17 @@ export const LESSONS = [
       { say: 'Gleaning means gathering good crops left in fields after harvest, or never picked, and giving them away. Volunteers do it with the farmer’s blessing.' },
       {
         say: 'Now waste. USDA estimates that 30 to 40 percent of the U.S. food supply goes uneaten. That is food, land, water and labor thrown away.',
+      },
+      {
+        say: 'EPA ranks the fixes on its Wasted Food Scale, which in 2023 replaced its older food recovery hierarchy. Prevention is best; landfill is worst.',
         board: {
-          title: 'The EPA food recovery hierarchy',
+          title: 'EPA’s Wasted Food Scale, best first',
           lines: [
-            '1. Reduce at the source',
-            '2. Feed hungry people',
+            '1. Prevent: make and buy less surplus',
+            '2. Donate to feed people, or upcycle into new food',
             '3. Feed animals',
-            '4. Industrial uses (fuel, oils)',
-            '5. Compost — 6. Landfill or incinerate, the last resort',
+            '4. Compost, or a digester that makes biogas',
+            'Last: landfill or burning',
           ],
         },
       },
@@ -619,14 +623,14 @@ export const LESSONS = [
         lab: {
           title: 'Sorting the waste',
           at: 0,
-          intro: 'Come to the demonstration table. Leilani has four food waste situations. Place each one on the hierarchy.',
+          intro: 'Come to the demonstration table. Leilani has four food waste situations. Place each one on the scale.',
           steps: [
             {
               do: 'Take the first card: a bakery bakes far too many loaves',
               ask: 'Where on the hierarchy is the best fix?',
               replies: ['Bake fewer to begin with', 'Send them to the landfill', 'Compost the extras'],
               right: 0,
-              why: 'Reducing at the source is the top step. Food never made as surplus is the cheapest to deal with.',
+              why: 'Prevention is the top step. Food never made as surplus is the cheapest to deal with.',
             },
             {
               do: 'Take the second card: day-old loaves, still wholesome',
@@ -640,14 +644,14 @@ export const LESSONS = [
               ask: 'What is a good step after people?',
               replies: ['Feed them to livestock', 'Landfill them', 'Leave them as is'],
               right: 0,
-              why: 'Next on the list is feeding animals. Only what cannot be used that way, or for industrial uses, should drop to compost.',
+              why: 'Next on the scale is feeding animals. Only what cannot be used that way should drop to compost or a digester.',
             },
             {
               do: 'Take the fourth card: coffee grounds and peel scraps',
               ask: 'Where do scraps that no one can eat belong?',
               replies: ['Landfill', 'Compost', 'Pantry'],
               right: 1,
-              why: 'Scraps people cannot eat can become soil in a compost pile instead of methane in a landfill. It is the best fate for true leftovers.',
+              why: 'Scraps people cannot eat can become soil in a compost pile instead of methane in a landfill. Compost or a digester is the best fate for true leftovers.',
             },
           ],
           record: 'In your own words: why is feeding people ranked above composting?',
@@ -701,7 +705,7 @@ export const LESSONS = [
     recap: [
       'Food security means all people can always get enough healthy food; insecurity affects about 13 percent of U.S. households.',
       'Access fails through money, distance, transport and time. Communities answer with SNAP matches, pantries, gardens, mobile markets and gleaning.',
-      'The EPA hierarchy ranks waste fixes: reduce, feed people, feed animals, industrial use, compost, landfill last.',
+      'EPA’s Wasted Food Scale ranks waste fixes: prevent, donate or upcycle, feed animals, compost or digest, landfill last.',
       'Pounds of food recovered divided by 1.2 gives meals; date labels are mostly about quality, not safety.',
     ],
     words: [
@@ -711,7 +715,7 @@ export const LESSONS = [
       { term: 'SNAP', means: 'the federal food assistance program for low-income households' },
       { term: 'food bank', means: 'a warehouse that collects food and supplies many pantries' },
       { term: 'gleaning', means: 'gathering leftover or unsold crops to give away' },
-      { term: 'food recovery hierarchy', means: 'EPA’s ranking of the best ways to handle surplus food' },
+      { term: 'Wasted Food Scale', means: 'EPA’s ranking of the best ways to handle surplus food; it replaced the food recovery hierarchy in 2023' },
     ],
     homework: {
       deed: 'Map where your community can get food help and fresh food',
@@ -735,10 +739,10 @@ export const EXAM = [
     why: 'A CSA share is a share of the harvest, good or bad. Members take part of the risk in exchange for fresh food and a known farm.',
   },
   {
-    ask: 'Which business is owned and run by the people who use it, one member one vote?',
+    ask: 'Which business is owned by the people who use it, and usually run on one member, one vote?',
     replies: ['A food hub run for profit', 'A chain grocery', 'A farmers market stall', 'A cooperative'],
     right: 3,
-    why: 'A co-op belongs to its members, whether shoppers (consumer co-op) or farmers (producer co-op), one member one vote.',
+    why: 'A co-op belongs to its members, whether shoppers (consumer co-op) or farmers (producer co-op), usually one member one vote.',
   },
   {
     ask: 'A school wants carrots from several small farms but only one weekly delivery and one invoice. What fits?',
@@ -771,10 +775,10 @@ export const EXAM = [
     why: 'Cage-free addresses cages only. Pasture, organic or local would each need a different claim or certification.',
   },
   {
-    ask: 'A bakery has 100 lb of safe, unsold bread. By the EPA food recovery hierarchy, what is the best choice?',
+    ask: 'A bakery has 100 lb of safe, unsold bread. By EPA’s Wasted Food Scale, what is the best choice?',
     replies: ['Donate it to feed people', 'Compost it', 'Send it to a landfill', 'Burn it for fuel'],
     right: 0,
-    why: 'Feeding people ranks above animal feed, industrial use and compost. Good Samaritan law protects good-faith donors.',
+    why: 'Feeding people ranks above animal feed, compost and landfill. Good Samaritan law protects good-faith donors.',
   },
   {
     ask: 'A store donates 480 lb of food a week to a food bank. At 1.2 lb per meal, how many meals is that?',

@@ -101,7 +101,7 @@ export const LESSONS = [
           after: 'That is how a lawyer reads a case, and how a risk manager reads one before it happens. They look for the same four things.',
         },
       },
-      { say: 'Notice what negligence is not. A bad outcome alone is not negligence. A pitcher can throw a perfect pitch and a batter can still be hit.' },
+      { say: 'Notice what negligence is not. A bad outcome alone is not negligence. A coach can follow every safe practice and a player can still be hurt.' },
       {
         say: 'Players accept some risks. A tackle hurts; a foul ball flies. The law calls it assumption of risk, for dangers that are part of the sport.',
         board: {
@@ -109,7 +109,7 @@ export const LESSONS = [
           lines: [
             'A player accepts the risks built into the game',
             'A tackle, a pitch, a collision: part of the sport',
-            'Not the risks of someone’s carelessness',
+            'Not extra risks that a program’s carelessness adds',
             'A bad field, no medics, an ignored warning: not accepted',
             'States differ on the details: check your state',
           ],
@@ -128,7 +128,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Ordinary negligence is a mistake. Gross negligence or recklessness is conscious disregard of an obvious danger. A waiver rarely covers that.' },
+      { say: 'Ordinary negligence is a mistake. Gross negligence is an extreme lack of care; recklessness is ignoring a known danger. Waivers rarely cover either.' },
       {
         check: {
           ask: 'A club has a signed waiver. It knowingly lets children swim in a pool with a broken drain cover. A child is hurt. How strong is the waiver?',
@@ -173,7 +173,7 @@ export const LESSONS = [
     ],
     recap: [
       'Negligence has four elements: duty, breach, causation (actual and proximate) and damages. Miss one and the claim fails.',
-      'Players assume risks built into the sport, not those of carelessness. A waiver may release ordinary negligence, not recklessness; check your state.',
+      'Players assume risks built into the sport, not those carelessness adds. A waiver may release ordinary negligence, not recklessness; check your state.',
       'Under comparative negligence, an injured person’s recovery shrinks by his share of fault; some states bar him if his share is too large.',
     ],
     words: [
@@ -222,7 +222,7 @@ export const LESSONS = [
             'Acceptance: the other agrees to those terms',
             'Consideration: each side gives something of value',
             'Capacity and legality: adults, and a lawful purpose',
-            'Writing: many contracts must be written to be enforced',
+            'Writing: some must be written, like deals over a year',
           ],
         },
       },
@@ -290,9 +290,9 @@ export const LESSONS = [
           title: 'Sports agents',
           lines: [
             'Negotiate contracts and endorsements for the athlete',
-            'Pro unions certify agents; no certificate, no deals',
+            'Pro unions certify agents to negotiate player contracts',
             'Some unions cap the fee; practice differs by league',
-            'NFL: about 3% of the contract (check current rules)',
+            'NFL union cap: 3% of pay (check current rules)',
             'Most states regulate agents who sign college athletes',
           ],
         },
@@ -300,12 +300,12 @@ export const LESSONS = [
       {
         solve: {
           title: 'The agent’s fee',
-          prompt: 'A rookie signs a four-year contract worth $8,000,000 in total. His agent’s fee is 3% of the contract value (a common NFL rate; check current rules). What fee does the agent earn?',
+          prompt: 'A rookie signs a four-year contract worth $8,000,000 in total. His agent’s fee is 3% of the contract value (the NFL union’s cap; check current rules). If the player is paid the full contract, what fee does the agent earn?',
           answer: 240000,
           unit: 'dollars',
           accept: ['$240,000'],
           hints: ['3% is 0.03 as a decimal.', 'Multiply 0.03 by $8,000,000.'],
-          solution: 'Fee = 3% × $8,000,000 = 0.03 × 8,000,000 = $240,000, usually paid as the athlete is paid, not up front.',
+          solution: 'Fee = 3% × $8,000,000 = 0.03 × 8,000,000 = $240,000. It is paid as the athlete is paid, so if he is cut early, the agent earns less.',
           after: 'Fee limits exist because the athlete is the one hiring the agent. The agent works for him.',
         },
       },
@@ -322,7 +322,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'The CBA is why a rule like a salary cap can be fair to all: it was agreed by both sides, in writing. That is the chart by the demonstration table.' },
+      { say: 'The CBA is why a rule like a salary cap can stand in court: both sides agreed to it, in writing. That is the salary cap chart here in the room.' },
       { say: 'Guarantees vary by league. NFL contracts mostly pay only while a player is on the team; baseball and basketball mostly guarantee them.' },
       {
         check: {
@@ -342,7 +342,7 @@ export const LESSONS = [
       { say: 'Next: the law that opened school sport to everyone, and what changed for college athletes’ names and faces.' },
     ],
     recap: [
-      'A binding contract has offer, acceptance, consideration, capacity and a lawful purpose, and many must be in writing.',
+      'A binding contract has offer, acceptance, consideration, capacity and a lawful purpose; some, like deals over a year, must be in writing.',
       'A coach’s contract turns on term, pay, cause and buyout; exact words decide disputes.',
       'Agents owe a fiduciary duty and some unions limit their fees. A CBA is the union’s deal with owners; strikes and lockouts are pressure tools.',
     ],
@@ -413,8 +413,8 @@ export const LESSONS = [
         board: {
           title: 'The three-part test (any one passes)',
           lines: [
-            '1. Proportionality: spots match each sex’s share of students',
-            '2. History: a record of expanding spots for the under-served sex',
+            '1. Proportionality: spots substantially match enrollment',
+            '2. History: a record, still going, of adding spots for it',
             '3. Interest: fully meets the under-served sex’s interest',
             'Proportionality is the safest harbor',
           ],
@@ -422,21 +422,21 @@ export const LESSONS = [
       },
       {
         check: {
-          ask: 'A university’s students are 55% women, but only 40% of its athletes. It has a long history of adding women’s teams. What may it argue?',
+          ask: 'A university’s students are 55% women, but only 40% of its athletes. It has long added women’s teams and still does. What may it argue?',
           replies: ['Nothing; prong one is the only way to pass', 'It may argue it passes under the second prong: a record of expanding opportunities', 'Title IX does not apply to college', 'That all schools must be exactly 50/50'],
           right: 1,
-          why: 'Any one prong is enough. A real history of adding opportunities for the under-served sex can meet the second prong even when the numbers are not proportional.',
+          why: 'Any one prong is enough. A history and continuing practice of adding opportunities for the under-served sex can meet the second prong even when the numbers are not proportional.',
         },
       },
       {
         solve: {
           title: 'The proportionality gap',
-          prompt: 'A school has 400 athletic participation spots in all. Women are 55% of its students but hold 170 of the spots. To match their share exactly with 400 spots, how many more of those spots would go to women?',
+          prompt: 'A school has 400 athletic participation spots in all. Women are 55% of its students but hold 170 of the spots. If the total stays at 400, how many more of those spots would have to go to women to match their share exactly?',
           answer: 50,
           unit: 'spots',
           hints: ['Find women’s fair share of 400 spots: 55% of 400.', '55% of 400 is 220. Subtract the 170 they hold.'],
           solution: 'Fair share = 0.55 × 400 = 220 spots. Women now hold 170, so the gap is 220 − 170 = 50 spots. Real courts allow a small gap, not an exact match.',
-          after: 'Courts look at the size of the gap, and at whether a viable team could be built from it. Numbers start the argument; they do not end it.',
+          after: 'Regulators ask whether the gap could field a viable team. Adding women’s spots without cutting men’s takes more than 50.',
         },
       },
       { say: 'Why do numbers matter here? Because opportunity is countable. You can count the spots for each sex, so a school’s claim can be checked.' },
@@ -453,7 +453,7 @@ export const LESSONS = [
           ],
         },
       },
-      { say: 'Mind the line between a business deal and pay for play. Many rules still bar paying a recruit to enroll. Ask your school’s compliance office.' },
+      { say: 'Mind the line between a business deal and pay for play. A booster’s deal must pay for real work, not for picking a school. Ask compliance.' },
       {
         lab: {
           title: 'An athlete’s first NIL deal',
@@ -480,7 +480,7 @@ export const LESSONS = [
             },
             {
               do: 'Check the school and the posts',
-              see: 'She must also report the deal to her school if its rules or her state’s law require it, and any paid post must clearly say it is an ad, as the FTC requires.',
+              see: 'She should report the deal to her school: Division I rules require it above a small amount, and schools and states add rules. Paid posts must say they are ads (FTC).',
             },
           ],
           record: 'In your own words: which two questions would you ask before signing a deal like this?',
@@ -555,7 +555,7 @@ export const LESSONS = [
     ],
     homework: {
       deed: 'Read a school’s Title IX or NIL policy and summarize it',
-      how: 'Find your school’s (or a school near you) public Title IX page or NIL policy. Write five lines: who the coordinator is, how to report a problem, and one rule that surprised you. Or find its athletics participation numbers and compute the gap. 25 minutes.',
+      how: 'Find your school’s (or a nearby school’s) public Title IX page or NIL policy. Write five lines: who the coordinator is, how to report a problem, and one rule that surprised you. Or find its athletics participation numbers and compute the gap. 25 minutes.',
     },
   },
 
@@ -688,9 +688,9 @@ export const LESSONS = [
           after: 'The league is out $5,000, not nothing. Insurance moves a big loss; it rarely moves all of it.',
         },
       },
-      { say: 'Policies cover different things. General liability covers harm to others. Workers’ comp covers employees hurt on the job; most states require it.' },
+      { say: 'Policies differ. General liability covers harm to others. Workers’ comp covers employees hurt on the job; nearly every state requires it.' },
       { say: 'A real example: a program’s transport. A bus charter, a driver’s record and the school’s policy on vans are all risks, and each has a treatment.' },
-      { say: 'Ask vendors for a certificate of insurance, and to name you an additional insured. Insurers also drop programs that have careless records.' },
+      { say: 'Ask vendors for a certificate of insurance, and to name you an additional insured. A poor safety record raises premiums, or loses the policy.' },
       {
         check: {
           ask: 'A camp director says, “We have insurance, so we do not need safety rules.” What is the best reply?',
@@ -765,7 +765,7 @@ export const EXAM = [
     ask: 'A runner is injured by a collision in a race, a danger of the sport. Which doctrine most likely limits her claim against the race?',
     replies: ['Buyout', 'Proximate cause', 'Assumption of risk', 'Proportionality'],
     right: 2,
-    why: 'Participants generally accept risks built into the sport. They do not accept risks created by carelessness, such as a course that was never cleared of hazards.',
+    why: 'Participants generally accept risks built into the sport. They do not accept extra risks the organizer’s carelessness creates, such as a course never cleared of hazards.',
   },
   {
     ask: 'A waiver is signed by every participant. Which fact is most likely to make a court refuse to enforce it?',
@@ -798,7 +798,7 @@ export const EXAM = [
     why: 'When owners stop play it is a lockout. When players stop playing, it is a strike. Both are pressure tools used while a CBA is being bargained.',
   },
   {
-    ask: 'A school has 500 participation spots. Women are 60% of students and hold 260 spots. What is the proportionality gap in spots?',
+    ask: 'A school has 500 participation spots. Women are 60% of students and hold 260 spots. If the total stays at 500, how many more spots would women need to match their share?',
     replies: ['20', '30', '60', '40'],
     right: 3,
     why: '60% of 500 is 300 spots. Women hold 260, so the gap is 40. A school can still pass Title IX by meeting another prong, such as a history of expansion.',

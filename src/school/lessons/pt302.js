@@ -73,9 +73,10 @@ export const LESSONS = [
           why: 'Right-side weakness points to the left brain, and language trouble does too, since language usually lives on the left. The brain controls the opposite side of the body.',
         },
       },
-      { say: 'Muscle tone is the resting stiffness of a muscle. Right after a stroke the limb is often floppy. Over days or weeks, many patients develop spasticity.' },
+      { say: 'Not every brain injury is a stroke. A traumatic brain injury, from a fall or crash, can weaken one or both sides and upset memory, attention and mood.' },
+      { say: 'Muscle tone is the resistance a relaxed muscle gives when you move it. Right after a stroke the limb is often floppy. Later, many develop spasticity.' },
       { say: 'Spasticity is resistance that grows with speed. It tends to pull the arm into a bent, tucked position and the leg into a straight, pointed one.' },
-      { say: 'The pointed foot is why many patients trip. They catch the toes, which is foot drop, and they swing the leg out in a circle to clear the floor.' },
+      { say: 'The pointed foot, with weak muscles that should lift it, makes the toes catch: foot drop. Many swing the leg out in an arc to clear the floor.' },
       {
         say: 'The brain can reorganize: neuroplasticity. Recovery is fastest in the first weeks to three months, but it can continue for years with practice.',
         board: {
@@ -167,6 +168,7 @@ export const LESSONS = [
       { term: 'hemiparesis', means: 'weakness of one side of the body' },
       { term: 'aphasia', means: 'trouble with speaking or understanding language' },
       { term: 'spasticity', means: 'muscle stiffness that grows with the speed of stretch' },
+      { term: 'traumatic brain injury (TBI)', means: 'brain damage from a blow or jolt to the head, as in a fall or a crash' },
       { term: 'neuroplasticity', means: 'the brain’s ability to reorganize and learn new pathways' },
     ],
     homework: {
@@ -216,7 +218,7 @@ export const LESSONS = [
           title: 'Levels of assistance',
           lines: [
             'Independent: needs no one',
-            'Supervision, or contact guard: someone near, a hand ready',
+            'Supervision: stand by, no touch · Contact guard: hands on',
             'Minimal assist: patient does 75% or more',
             'Moderate assist: patient does 50 to 74%',
             'Maximal assist: 25 to 49%. Total assist: under 25%',
@@ -271,7 +273,7 @@ export const LESSONS = [
             },
             {
               do: 'Guard her stand-pivot',
-              ask: 'Priya sits on the mat table, weak right side. She will pivot to a chair on her left. Where do you stand?',
+              ask: 'Priya sits in a chair by the bars, weak right side. She will pivot to a wheelchair on her left. Where do you stand?',
               replies: ['On her weak right side, hands on the belt', 'On her strong left side, in the chair’s way', 'Behind her, pulling her up by the arms'],
               right: 0,
               why: 'You guard the weak side, block her right knee with yours and hold the belt. She pivots toward the strong side, so the chair is on her left.',
@@ -289,7 +291,7 @@ export const LESSONS = [
             },
             {
               do: 'Time Walt over 10 meters',
-              see: 'Two tape marks, ten meters apart, with a few steps of runway before the first. Walt walks at his usual pace with his walker. The stopwatch reads 14 seconds between the marks.',
+              see: 'Two tape marks, ten meters apart, with a few steps of runway before the first and after the second. Walt walks at his usual pace with his walker. The stopwatch reads 14 seconds between the marks.',
             },
             {
               do: 'Work out the speed',
@@ -333,14 +335,14 @@ export const LESSONS = [
     words: [
       { term: 'transfer', means: 'moving from one surface to another, like bed to chair' },
       { term: 'gait belt', means: 'a belt around the waist used to steady a patient' },
-      { term: 'contact guard', means: 'staying close with a hand ready, touching only if needed' },
+      { term: 'contact guard', means: 'hands on the patient for safety, but giving no lifting help' },
       { term: 'ankle-foot orthosis (AFO)', means: 'a brace that holds the foot up so the toes clear the floor' },
       { term: 'circumduction', means: 'swinging a stiff leg out in an arc while walking' },
       { term: '10-meter walk test', means: 'timing a 10-meter walk to find speed' },
     ],
     homework: {
       deed: 'Time a walk and compute walking speed',
-      how: 'Mark 10 meters with a tape measure or about 33 feet in a hallway. Start a few steps before the first mark. Have someone with a stopwatch time you at your normal pace between the marks. Compute 10 ÷ seconds. Repeat after 3 days. Compare with the categories on the board.',
+      how: 'Mark 10 meters with a tape measure or about 33 feet in a hallway. Start a few steps before the first mark and keep going a few steps past the second. Have someone with a stopwatch time you at your normal pace between the marks. Compute 10 ÷ seconds. Repeat after 3 days. Compare with the categories on the board.',
     },
   },
 
@@ -356,7 +358,7 @@ export const LESSONS = [
     ],
     steps: [
       {
-        say: 'Falls are one of the most preventable harms we see. In the U.S., more than one in four adults over 65 falls each year.',
+        say: 'Falls are one of the most preventable harms we see. In the U.S., about one in four adults 65 and older falls each year.',
         board: {
           title: 'PT 302 · Lesson 3: Preventing falls',
           lines: ['Why older adults fall', 'Screening: questions and tests', 'What works to prevent falls', 'Medicines and the home'],
@@ -437,7 +439,7 @@ export const LESSONS = [
               ask: 'One yes of the three questions. What is the next step?',
               replies: ['Nothing; one fall is just bad luck', 'Assess his gait, strength and balance', 'Send him to the hospital'],
               right: 1,
-              why: 'Any yes means assess. A fall in the past year is the strongest predictor of another.',
+              why: 'Any yes means assess. A fall in the past year is one of the strongest predictors of another.',
             },
             {
               do: 'Time the Timed Up and Go',
@@ -547,7 +549,7 @@ export const LESSONS = [
           title: 'Setting intensity',
           lines: [
             'Estimated max heart rate = 220 − age (rough, ±10 or more)',
-            'Moderate: about 50 to 70% of that maximum',
+            'Moderate: about 50 to 70% of that maximum (AHA)',
             'Talk test: can talk in sentences, not sing = moderate',
             'Perceived exertion 0 to 10: aim for about 5 to 6',
             'Beta-blockers slow the pulse: use the talk test and scale',
@@ -562,7 +564,7 @@ export const LESSONS = [
           why: 'Beta-blockers hold the heart rate down, so pulse targets mislead. The talk test and a perceived exertion score track how hard he is really working.',
         },
       },
-      { say: 'Diabetes first. Exercise lowers blood sugar. A patient on insulin or similar drugs can go too low, with sweating, shakiness, confusion. Know the plan.' },
+      { say: 'Diabetes first. Exercise lowers blood sugar. On insulin or some diabetes pills, a patient can go too low: sweating, shaking, confusion. Know the plan.' },
       { say: 'Check glucose first. At about 70 mg/dL or less, treat the low with fast sugar. Many plans add a snack below about 90 to 100 if on insulin.' },
       { say: 'Foot care matters, too. Numb feet can hide blisters. Check shoes and socks before and the skin after. That is routine, not extra.' },
       { say: 'Heart disease and high blood pressure: start gently, warm up and cool down, and never hold the breath while straining. Breathe out on the effort.' },
@@ -596,7 +598,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'Read his blood pressure and pulse',
-              see: 'Priya reports blood pressure 148 over 88 and a pulse of 74, sitting quietly. Walt says he feels fine and slept well. Resting numbers are well below the do-not-start cutoff.',
+              see: 'Priya reports blood pressure 148 over 88 and a pulse of 74, sitting quietly. Walt says he feels fine and slept well.',
             },
             {
               do: 'Decide',

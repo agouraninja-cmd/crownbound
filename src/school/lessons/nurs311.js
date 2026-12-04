@@ -74,7 +74,8 @@ export const LESSONS = [
           why: 'Sidewalks, parks, air and traffic are the built environment. They shape how much people can walk, play and breathe clean air.',
         },
       },
-      { say: 'Two words to know. A health disparity is a difference in health between groups. Health equity is a fair chance for all to be as healthy as possible.' },
+      { say: 'Two words to know. A health disparity is a preventable difference in health between groups, tied to disadvantage such as poverty or racism.' },
+      { say: 'Health equity is a fair chance for everyone to be as healthy as possible. Closing disparities is how you move toward it.' },
       { say: 'Equal is not always equitable. A clinic open 9 to 5 is open equally to all, but a worker with no paid leave cannot reach it.' },
       {
         say: 'To work on a population you must count it. Two counts do most of the work, and they are easy to mix up.',
@@ -91,7 +92,7 @@ export const LESSONS = [
       { say: 'Look at the bottom of incidence. People who already have the condition cannot get a new case, so they are left out of it.' },
       {
         check: {
-          ask: 'A clinic reports every patient it sees this week who has high blood pressure, divided by all its patients. Which count is that?',
+          ask: 'A clinic counts every patient it saw this week who has high blood pressure, old or new, and divides by all the patients it saw. Which count is that?',
           replies: ['Incidence', 'Prevalence', 'A rate of cure', 'A disparity'],
           right: 1,
           why: 'It counts everyone who has the condition right now, new or old. Incidence would count only people who developed it during the period.',
@@ -165,7 +166,7 @@ export const LESSONS = [
       { term: 'population', means: 'a group of people who share a place, age, condition or other trait' },
       { term: 'upstream', means: 'the causes behind a health problem, such as housing, income and neighborhood' },
       { term: 'social determinants of health', means: 'the conditions where people live, learn, work and play that shape their health' },
-      { term: 'health disparity', means: 'a difference in health between groups of people' },
+      { term: 'health disparity', means: 'a preventable difference in health between groups, tied to social or economic disadvantage' },
       { term: 'health equity', means: 'a fair chance for everyone to be as healthy as possible' },
       { term: 'prevalence', means: 'the share of a population that has a condition right now' },
       { term: 'incidence', means: 'the new cases in a period among people who could get the condition' },
@@ -202,7 +203,7 @@ export const LESSONS = [
       },
       { say: 'You would never plan a patient’s care before assessing her. A community is no different. Assess first, then diagnose, then plan.' },
       {
-        say: 'A common model sees a community as people at the core, surrounded by parts of daily life that help or hurt their health.',
+        say: 'One common model, Community as Partner, sees a community as people at the core, surrounded by parts of daily life that help or hurt their health.',
         board: {
           title: 'Look at the whole community',
           lines: [
@@ -288,8 +289,8 @@ export const LESSONS = [
       { say: 'Town A has more visits, 45 against 36. But Town B’s rate is double. Town B has twice as many asthma emergency visits for every child.' },
       {
         solve: {
-          title: 'Lead tests per 10,000',
-          prompt: 'Town C had 28 childhood lead-test results above the action level among 7,000 children tested. What is the rate per 10,000 children?',
+          title: 'High lead levels per 10,000',
+          prompt: 'In Town C, 7,000 children had a blood lead test, and 28 had a level above the CDC’s blood lead reference value. What is the rate per 10,000 children tested?',
           answer: 40,
           unit: 'per 10,000',
           hints: [
@@ -297,7 +298,7 @@ export const LESSONS = [
             '28 ÷ 7,000 = 0.004.',
             'Multiply by 10,000: 0.004 × 10,000 = 40.',
           ],
-          solution: '28 ÷ 7,000 = 0.004. Multiply by 10,000 to put it on the same base as other towns: 40 per 10,000 children.',
+          solution: '28 ÷ 7,000 = 0.004. Multiply by 10,000 to put it on the same base as other towns: 40 per 10,000 children tested.',
           after: 'A rate puts towns on the same scale. Whenever you compare places, ask what the denominator is.',
         },
       },
@@ -424,6 +425,8 @@ export const LESSONS = [
           why: 'She already has the disease. The aim is to prevent its complications, such as ulcers and amputation. That is tertiary prevention.',
         },
       },
+      { say: 'Screening means testing people with no symptoms to find a disease early. It must be paired with treatment that works better when started early.' },
+      { say: 'A screening test is not a diagnosis. A positive result says “look closer.” A diagnostic test then confirms or rules it out.' },
       {
         check: {
           ask: 'A screening test for a disease comes back positive in a woman with no symptoms. What does that tell you?',
@@ -432,8 +435,6 @@ export const LESSONS = [
           why: 'A screening test only says look closer. Some positives are false alarms, so a diagnostic test confirms the result before any treatment.',
         },
       },
-      { say: 'Screening means testing people with no symptoms to find a disease early. It must be paired with treatment that works better when started early.' },
-      { say: 'A screening test is not a diagnosis. A positive result says “look closer.” A diagnostic test then confirms or rules it out.' },
       {
         say: 'Now the other half of the day. Sometimes disease is not a trickle but a wave. Learn four words.',
         board: {
@@ -442,7 +443,7 @@ export const LESSONS = [
             'Endemic: the usual level in a place',
             'Outbreak: more than usual, in a place or group',
             'Epidemic: a large outbreak over a wider area',
-            'Pandemic: an epidemic across the world',
+            'Pandemic: an epidemic across many countries or continents',
           ],
         },
       },
@@ -460,6 +461,7 @@ export const LESSONS = [
           ],
         },
       },
+      { say: 'An epi curve is a bar chart of new cases by hour or day. Its shape hints at how the disease spread: from one source, or person to person.' },
       { say: 'Control starts as early as you can, even before you know the cause. Do not wait for proof if people are being harmed.' },
       { say: 'Two control tools: isolation separates people who are sick, and quarantine separates people who were exposed but are not yet ill.' },
       { say: 'In the U.S., states require certain diseases to be reported to the health department. The list differs by state, so check yours.' },
@@ -531,12 +533,13 @@ export const LESSONS = [
           after: 'That comparison is how real investigators find a source. The method is the same for a wedding or a city.',
         },
       },
-      { say: 'Last, vaccines. When enough people are immune, the disease cannot find its next host, and those who are not are shielded too. That is herd immunity.' },
+      { say: 'Last, vaccines. When enough people are immune, the disease struggles to find its next host, so those who are not immune are shielded too.' },
+      { say: 'That protection of the whole group is called herd immunity.' },
       {
         board: {
           title: 'Herd immunity threshold',
           lines: [
-            'R0: people one case infects in a fully susceptible group',
+            'R0: how many one case infects, on average, when no one is immune',
             'Threshold = 1 − (1 ÷ R0)',
             'R0 = 2 → 1 − 0.5 = 50% must be immune',
             'R0 = 4 → 1 − 0.25 = 75% must be immune',

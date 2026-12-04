@@ -82,7 +82,7 @@ export const LESSONS = [
           steps: [
             {
               do: 'The athletic trainer reaches her first',
-              see: 'Marcus kneels beside her, asks what happened, checks the ankle and sees she cannot bear weight. He stops practice for her and calls the team physician.',
+              see: 'The athletic trainer kneels beside her, asks what happened, checks the ankle and sees she cannot bear weight. He stops practice for her and calls the team physician.',
             },
             {
               do: 'The physician decides about an X-ray',
@@ -126,7 +126,7 @@ export const LESSONS = [
           lines: [
             'Athletic trainer: 4 + about 2 (master\'s) = about 6',
             'Physical therapist: 4 + 3 (DPT) = about 7',
-            'Physician assistant: 4 + about 2 (master\'s) = about 6–7',
+            'Physician assistant: 4 + 2 to 3 (master\'s) = about 6–7',
             'Family medicine sports doctor: 4 + 4 + 3 + 1–2 = 12–13',
             'Orthopedic surgeon: 4 + 4 + 5 + 1 = 14',
           ],
@@ -181,7 +181,7 @@ export const LESSONS = [
       { term: 'orthopedic surgeon', means: 'a doctor who treats bones, joints, ligaments and tendons, including by surgery' },
       { term: 'residency', means: 'paid training in a medical specialty after medical school' },
       { term: 'fellowship', means: 'extra training in a sub-specialty after residency' },
-      { term: 'physical therapist', means: 'a clinician who treats movement problems with exercise and manual care; holds a DPT' },
+      { term: 'physical therapist', means: 'a clinician who treats movement problems with exercise and manual care; new PTs earn a DPT' },
       { term: 'physician assistant', means: 'a clinician who examines, diagnoses and prescribes as part of a team with a physician' },
     ],
     homework: {
@@ -215,7 +215,7 @@ export const LESSONS = [
       },
       { say: 'Sport injuries fall into a handful of kinds. Let me give you the words doctors use, because they are used exactly.' },
       {
-        say: 'Five words first. A sprain is a ligament injury. A strain is a muscle or tendon injury. A fracture is a broken bone, a contusion a bruise.',
+        say: 'Five words. Sprain: a hurt ligament. Strain: a hurt muscle or tendon. Fracture: a broken bone. Contusion: a bruise. Dislocation: a joint out of place.',
         board: {
           title: 'Five words',
           lines: [
@@ -371,8 +371,8 @@ export const LESSONS = [
       {
         explain: {
           ask: 'In your own words: what is the difference between a sprain and a strain, and an acute and an overuse injury?',
-          look: ['ligament', 'muscle', 'tendon', 'single', 'gradual'],
-          model: 'A sprain is a ligament injury, and a strain is a muscle or tendon injury. An acute injury happens in one moment, like a twisted ankle. An overuse injury builds slowly because training outruns what the tissue can take.',
+          look: ['ligament', 'muscle', 'tendon', 'single', 'slowly'],
+          model: 'A sprain is a ligament injury, and a strain is a muscle or tendon injury. An acute injury happens in a single moment, like a twisted ankle. An overuse injury builds slowly because training outruns what the tissue can take.',
         },
       },
       { pause: PAUSE },
@@ -502,7 +502,7 @@ export const LESSONS = [
         },
       },
       {
-        say: 'Now treatment. It works like a ladder, and doctors start at the bottom and climb only as far as they need to.',
+        say: 'Now treatment. It works like a ladder: start at the bottom and climb only as far as needed. Some, like a badly broken bone, start at the top.',
         board: {
           title: 'The ladder of care',
           lines: [
@@ -510,7 +510,7 @@ export const LESSONS = [
             '2 Rehabilitation: exercise and loading (physical therapy)',
             '3 Medicine: pain relievers such as ibuprofen',
             '4 Injections: corticosteroid, others',
-            '5 Surgery: when the lower steps cannot work',
+            '5 Surgery: when the lower steps fail, or the injury needs it',
           ],
         },
       },
@@ -549,7 +549,7 @@ export const LESSONS = [
           title: 'The right test',
           prompt: 'Answer in one word. A pitcher\'s elbow ligament (the UCL) is suspected to be torn, and an X-ray shows no break. Which imaging test shows ligaments best?',
           answer: 'MRI',
-          accept: ['magnetic resonance imaging', 'an MRI'],
+          accept: ['magnetic resonance imaging', 'an MRI', 'MRI scan', 'an MRI scan', 'MR arthrogram'],
           hints: [
             'It is the test that shows soft tissue best and uses a magnet.',
             'The three letters are M, R and I.',
@@ -573,11 +573,11 @@ export const LESSONS = [
       {
         note: {
           prompt: 'Explain the ladder of care to a friend in three sentences, as if they just hurt a knee.',
-          example: 'You start with rest and gentle movement, then rehab. Medicine helps pain. Only if that fails does a doctor think of shots or surgery.',
+          example: 'You start with rest and gentle movement, then rehab. Medicine helps pain. Most of the time, shots or surgery come only if that fails.',
         },
       },
       { pause: PAUSE },
-      { say: 'Remember the ladder: the least invasive thing that works. Surgery is real medicine, but never the first choice.' },
+      { say: 'Remember the ladder: the least invasive thing that works. Surgery is real medicine, but rarely the first choice.' },
     ],
     recap: [
       'History and exam come first. Then pick imaging for the question: X-ray for bone, MRI for ligament and cartilage, ultrasound for tendon.',
@@ -718,7 +718,7 @@ export const LESSONS = [
           after: 'Nobody learns this from a catalogue. You learn it by seeing the work.',
         },
       },
-      { say: 'Whatever you pick, you will be tested twice: once to get in, once to get licensed. Both exams reward steady study over months, not a final week.' },
+      { say: 'Expect exams at both ends: the MCAT to get into medical school, and a national exam to be licensed on every road. Study steadily for months.' },
       {
         say: 'Schools look at more than grades. They want experience. Shadowing professionals, clinical or patient-care hours, volunteering and, for some, research.',
         board: {
@@ -764,10 +764,10 @@ export const LESSONS = [
           starter: '',
           tests: [
             { name: 'Between 35 and 120 words', words: [35, 120] },
-            { name: 'Names a road: doctor, physician, PT, physical therapist, PA or trainer', uses: 'doctor|physician|medical school|\\bPT\\b|physical therap|\\bPA\\b|athletic train', flags: 'i' },
+            { name: 'Names a road: doctor, PT, PA, trainer, nurse or another', uses: 'doctor|physician|medical school|\\bPT\\b|physical therap|\\bPA\\b|athletic train|trainer|occupational therap|nurs|dietit', flags: 'i' },
             { name: 'Names a person or place to shadow', uses: 'shadow|clinic|hospital|volunteer|interview', flags: 'i' },
             { name: 'Names a course', uses: 'course|class|biology|chemistry|anatomy|physiology|physics', flags: 'i' },
-            { name: 'Three to six sentences', sentences: [3, 6] },
+            { name: 'Three to five sentences', sentences: [3, 5] },
           ],
           hints: [
             'Sentence one: the road you will look at first. Sentence two: who or where you will shadow.',
@@ -855,7 +855,7 @@ export const EXAM = [
     why: 'Pain that builds with repeated overhead loading and no single event is overuse. The rotator cuff tendons are the common culprit.',
   },
   {
-    ask: 'A team of 20 athletes plays 30 events and every athlete takes part in all of them. The team has 12 injuries. What is the rate per 1,000 athlete-exposures?',
+    ask: 'A team of 20 athletes holds 30 practices and games, and every athlete takes part in all of them. The team has 12 injuries. What is the rate per 1,000 athlete-exposures?',
     replies: [
       '20',
       '2',
@@ -901,12 +901,12 @@ export const EXAM = [
   {
     ask: 'Which sequence describes the path to becoming a physical therapist in the U.S.?',
     replies: [
-      'Bachelor\'s, three-year DPT, national PT exam and state license',
       'Bachelor\'s, medical school, residency',
       'High school diploma and a weekend course',
+      'Bachelor\'s, three-year DPT, national PT exam and state license',
       'Bachelor\'s and the PANCE exam',
     ],
-    right: 0,
+    right: 2,
     why: 'Physical therapists earn a doctor of physical therapy after a bachelor\'s and pass the national PT exam and a state license. The PANCE is for PAs.',
   },
   {
