@@ -419,7 +419,7 @@ export const PATHS = [
     'Collect real animal hours: work with a veterinarian, on a farm, at a shelter or in research. Schools want a variety of hours and experience.',
     'Gather letters of recommendation, including at least one from a veterinarian. Take the GRE only if a school you apply to still asks for it.',
     'Apply through VMCAS, the Veterinary Medical College Application Service, usually in the fall about a year before you start. Check each school’s deadlines.',
-    'Complete the D.V.M., the Doctor of Veterinary Medicine: four years of classes and labs, then clinical work with real patients in the last year.',
+    'Complete the D.V.M., the Doctor of Veterinary Medicine, in four years: about three of classes and labs, then a final year of clinical work with real patients.',
     'Pass the NAVLE, the North American Veterinary Licensing Examination, normally taken in your final year of vet school.',
     'Get a license in the state where you will work. Most states add their own requirements, so check your state. Some graduates then do a one-year internship.',
   ] },

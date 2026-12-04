@@ -216,8 +216,9 @@ export function currentClass({ done = [], resume = null, track = null, major = n
     if (n > 0 && !finished(c.id, heard)) return c.id;
   }
   const all = CLASSES.map((c) => c.id);
-  // his major's degree and then general education; with no major yet, general education
-  const order = major || minor || phd || track === 'gened' ? [...planOf({ major, minor, phd }), ...all] : all;
+  // his major's degree and then general education; with no major yet, general education — a newcomer
+  // too (ENG 101 here on the Commons, as Maren says, not the catalogue's first class four bridges off)
+  const order = [...planOf({ major, minor, phd }), ...all];
   for (const id of order) {
     const c = classById(id);
     // (a class whose lessons are not on the shelf yet is nobody's class now)

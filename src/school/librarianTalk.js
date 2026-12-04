@@ -1,5 +1,5 @@
 import { runTalk } from '../ui/talk.js';
-import { classById, CAMPUSES, campusOfClass } from './catalogue.js';
+import { classById, CAMPUSES, HALLS, campusOfClass, hallOfClass } from './catalogue.js';
 import { fit, placeOf } from './counselorTalk.js';
 import { loadBook, currentClass, nextChapter, furtherFor } from './books.js';
 import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../state/state.js';
@@ -15,16 +15,16 @@ import { school, lessonsDone, heroName, metProfessor, meetProfessor } from '../s
 //
 //   librarianTalk(t) → Promise<point | null>   the script itself, for runTalk (talk.js)
 //   talkWithLibrarian({ onVoice }) → Promise<point | null>   the same, run in the speech box
-//   point: where he sent the player — a shelf id ('cs101' … 'cs303', 'further'),
+//   point: where he sent the player — a shelf id ('hall:<hall>', 'further'),
 //          'carrel', 'computer', or 'campus:<peak>' for a book kept in another
 //          peak's bookcase — or null (main.js may waymark it)
 //
 // What to read next follows his whole plan — his major, general education,
 // his minor and his doctorate (books.js currentClass). This library shelves the
-// books of Computer Science, Software Engineering and English (the classes the
-// building was raised with: campus/library.js); every other class's book
-// stands in the bookcase of its own peak (peaks/kit.js, shelf 'campus:<id>'),
-// and he says so.
+// books of the Commons' own halls, a run of shelves a hall (campus/library.js
+// SHELF_HALL); every other class's book — Computer Science's and Software
+// Engineering's too, on Coppercrown since the Ten Peaks — stands in the
+// bookcase of its own peak (peaks/kit.js, shelf 'campus:<id>'), and he says so.
 //   librarianLines() → Promise: the lines he would say, for the suite to measure
 //
 // What he should read next names a chapter, and a class's lessons are fetched
@@ -36,8 +36,10 @@ export const LIBRARIAN = { name: 'Aldous Penn', short: 'Aldous', title: 'the lib
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// the classes whose shelves stand in this library (campus/library.js: CS's ten, SE's six, English's ten)
-export const onOurShelves = (id) => /^(cs|se|eng)\d/.test(String(id ?? '')) && !!classById(id);
+// the classes whose shelves stand in this library: since the Ten Peaks, every class of the Commons, a
+// run of shelves a hall (campus/library.js SHELF_HALL, shelf 'hall:<id>'); Computer Science and Software
+// Engineering went to Coppercrown with their hall, and their books to its bookcase
+export const onOurShelves = (id) => !!classById(id) && campusOfClass(id) === 'commons';
 // the class he is on, by his major, minor and doctorate
 const classNow = (done, book) =>
   currentClass({ done, resume: book?.resume ?? null, track: book?.track ?? null, major: book?.major ?? null, minor: book?.minor ?? null, phd: book?.phd ?? null });
@@ -46,10 +48,11 @@ const fitted = (lines) => lines.flatMap((l) => fit(l));
 // where a class's book is: here, or in its peak's bookcase
 function shelfOf(cid) {
   const c = classById(cid);
-  if (onOurShelves(cid)) return { lines: [`The ${c.code} shelf — every class here has its own, marked with its number. Its book is “${c.title}”.`], point: cid };
+  const hall = hallOfClass(cid);
+  if (onOurShelves(cid)) return { lines: [`The ${c.code} book, “${c.title}”, is on the shelves of ${HALLS[hall]?.name ?? 'its hall'} — each hall here has its own.`], point: hall ? `hall:${hall}` : null };
   const peak = campusOfClass(cid);
   return {
-    lines: [`The ${c.code} book, “${c.title}”, isn’t kept here. It stands in the bookcase on ${CAMPUSES[peak]?.name ?? 'its own peak'}.`, 'Each peak keeps the books of the classes taught there. This library holds Computer Science, Software Engineering and English.'],
+    lines: [`The ${c.code} book, “${c.title}”, isn’t kept here. It stands in the bookcase on ${CAMPUSES[peak]?.name ?? 'its own peak'}.`, 'Each peak keeps the books of the classes taught there. This library holds the books of the Commons’ own halls.'],
     point: `campus:${peak}`,
   };
 }
@@ -71,7 +74,7 @@ export async function readNext({ done = lessonsDone(), book = school() } = {}) {
     // (its book would not come just now: he can still say which shelf)
     const c = classById(cid);
     if (!onOurShelves(cid)) return { lines: fitted(where.lines), point: where.point };
-    return { lines: fitted([`The ${c.code} shelf has your next book, “${c.title}”. Start where you left off.`]), point: cid };
+    return { lines: fitted([`Your next book is “${c.title}”, for ${c.code}, on the shelves of ${HALLS[hallOfClass(cid)]?.name ?? 'its hall'}. Start where you left off.`]), point: where.point };
   }
   const lines = [];
   if (!done.length) {
@@ -100,10 +103,10 @@ function whereTo() {
     answers: [
       c
         ? { lines: fitted(here.lines), point: here.point }
-        : { lines: ['Every class here has its own shelf, marked with its number. You’ve heard them all — read any you like.'], point: 'further' },
+        : { lines: ['Every hall of the Commons has its own shelves here. You’ve heard them all — read any you like.'], point: 'further' },
       {
         lines: [
-          'This library shelves Computer Science, Software Engineering and English. Each peak keeps its own classes’ books.',
+          'This library shelves the books of the Commons’ own halls. Each peak keeps its own classes’ books.',
           'Look for the bookcase in a hall on any peak. Every book is the class itself: a chapter a lesson.',
         ],
         point: null,
@@ -138,7 +141,7 @@ export async function librarianTalk(t) {
     await t.say('The librarian', `Welcome to ${LIBRARY.name}${you ? `, ${you}` : ''}! Mind the mist on the steps — the falls never stop.`);
     await say(`I’m ${LIBRARIAN.name}, the librarian. If it’s written down anywhere, I can help you find it.`);
     await say('Every class has a book: the class itself, each lesson a chapter, to read before or after.');
-    await say('Computer Science, Software Engineering and English are shelved here.');
+    await say('Every hall of the Commons has its shelves here: the sciences, English, the arts and more.');
     await say('Each of the other peaks keeps its books in a bookcase of its own.');
     await say('The carrels are for studying. Sit at one and I’ll quiz you on what you’ve heard in class — a few quick cards.');
     await say('The computers are yours to use: write code, build a page, write a letter. Press Print, collect it from the tray.');

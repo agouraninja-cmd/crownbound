@@ -92,12 +92,12 @@ ok('chapterOf finds a lesson', books.chapterOf('cs202-3')?.chapter.n === 3 && bo
 ok('chapterOf refuses a stranger', books.chapterOf('cs999-1') === null && books.compileBook('nope') === null);
 
 // where he is
-ok('a newcomer is on CS 101', books.currentClass({ done: [] }) === 'cs101');
+ok('a newcomer starts with general education (ENG 101), as Maren says', books.currentClass({ done: [] }) === 'eng101');
 ok('general education starts with its own (ENG 101 first since English opened)', books.currentClass({ done: [], track: 'gened' }) === 'eng101');
 ok('a class begun is the class', books.currentClass({ done: ['cs102-1'] }) === 'cs102');
 ok('a lesson left wins', books.currentClass({ done: ['cs102-1'], resume: { lesson: 'cs103-2' } }) === 'cs103');
 const all101 = lessonsOf('cs101').map((l) => l.id);
-ok('after CS 101, the next open class', books.currentClass({ done: all101 }) === 'cs102');
+ok('after CS 101, the next open class of his degree', books.currentClass({ done: all101, major: 'cs' }) === 'cs102');
 ok('next chapter', books.nextChapter('cs101', ['cs101-1', 'cs101-2']) === 2 && books.nextChapter('cs101', all101) === null);
 const everything = CLASSES.flatMap((c) => lessonsOf(c.id).map((l) => l.id));
 ok('every class heard: none', books.currentClass({ done: everything }) === null);
@@ -259,7 +259,8 @@ const t1 = stubT([1]);
 const p1 = await L.librarianTalk(t1);
 ok('first time: he introduces himself, names the library, and is met', S.metProfessor('librarian') && t1.said.some((s) => /Aldous Penn/.test(s.text)) && t1.said.some((s) => /Library under the Falls/.test(s.text)), `${t1.said.length} lines`);
 ok('…says what the library is for (shelves, carrels, computers, further reading)', ['shelf', 'carrels', 'computers', 'further-reading'].every((w) => t1.said.some((s) => s.text.includes(w))));
-ok('…and where to start (CS 101), the book fetched while he thinks', p1 === 'cs101' && t1.said.some((s) => /CS 101 book, chapter 1/.test(s.text)) && t1.said.waits === 1);
+// (a newcomer starts with general education, ENG 101, whose book is on the Scriptorium's shelves here)
+ok('…and where to start (ENG 101, on the shelves here), the book fetched while he thinks', p1 === 'hall:en' && t1.said.some((s) => /ENG 101 book, chapter 1/.test(s.text)) && !t1.said.some((s) => /isn’t kept here/.test(s.text)) && t1.said.waits === 1);
 ok(`first-time lines fit the box (longest ${longest(t1.said)})`, !tooLong(t1.said).length, tooLong(t1.said).map((s) => s.text).join(' | '));
 // after: every branch of the menu
 const t2 = stubT([0, 0, 0, 1, 0, 2, 0, 3, 1, 2, 3]);
@@ -270,7 +271,8 @@ ok(`menu lines fit the box (longest ${longest(t2.said)})`, !tooLong(t2.said).len
 S.finishLesson('cs101-1');
 S.finishLesson('cs101-2');
 const rn = await L.readNext();
-ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'cs101' && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
+// (CS 101 is on Coppercrown since the Ten Peaks: its book in that peak's bookcase, and he says so)
+ok('read next: chapter 3 of CS 101, and a further book', rn.point === 'campus:tech' && rn.lines.some((l) => /bookcase on Coppercrown/.test(l)) && /Chapter 3 of the CS 101 book/.test(rn.lines[0]) && rn.lines.some((l) => /further-reading/.test(l)) && rn.lines.some((l) => /Professor Wren teaches it/.test(l)), rn.lines.join(' / '));
 const longLines = [];
 for (const c of CLASSES) for (let i = 0; i < c.lessons; i++) {
   const done = [...CLASSES.slice(0, CLASSES.indexOf(c)).flatMap((x) => lessonsOf(x.id).map((l) => l.id)), ...lessonsOf(c.id).slice(0, i).map((l) => l.id)];

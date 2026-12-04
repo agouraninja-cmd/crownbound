@@ -260,7 +260,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   P.sign({ x: 41.4, z: -6, ry: -HALF, title: 'The wharf', lines: [hallName('guildhall'), 'North: the Boardroom Tower', 'South: the crane', `East: the bridge to ${peakName(E)}`] });
 
   P.view({ id: 'north', label: 'look out over the fells', x: 0, z: -71.6, y: 2.4, at: [0, -30, -400], line: 'North, the Grimfells run on into snow and haze. Every pass between them was once somebody’s trade route.' });
-  P.view({ id: 'west', label: 'look out to the west', x: -83.6, z: -36, y: 1.2, at: [-400, -50, -40], line: `West across the gulf stands ${peakName(W)}, grey granite and white marble: ${peakPlain(W) || 'the next peak'}.` });
+  P.view({ id: 'west', label: 'look out to the west', x: -83.6, z: -36, y: 1.2, at: [-400, -50, -40], line: `West across the gulf stands ${peakName(W)}, gray granite and white marble: ${peakPlain(W) || 'the next peak'}.` });
   P.view({ id: 'east', label: 'look out to the east', x: 81.6, z: -2, y: -0.8, at: [400, -40, 40], line: `East, past the wharf, ${peakName(E)} rises in its scaffolding: ${peakPlain(E) || 'the next peak'}.` });
   P.view({ id: 'south', label: 'look out over the cloud', x: -17.6, z: 43.4, y: -3, at: [-60, -40, 400], line: 'Below lies the sea of cloud. The blimps come and go from it like ships into a harbor.' });
   P.view({ id: 'market', label: 'look out from the market', x: -83.6, z: 37.6, y: -1, at: [-400, -60, 260], line: 'From the end of the market street the whole ring of peaks curves away into the sun.' });

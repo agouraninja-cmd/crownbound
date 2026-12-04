@@ -418,7 +418,7 @@ export const PATHS = [
       'Earn a bachelor\'s degree in any major, with the pre-med courses: biology, general and organic chemistry, biochemistry, physics, and often statistics.',
       'Gain clinical experience and shadow physicians; add volunteering and research. Schools want proof you have seen patient care up close.',
       'Take the MCAT, usually the year before you apply, then apply through AMCAS (M.D.) or AACOMAS (D.O.) and interview.',
-      'Medical school (M.D. or D.O.) lasts 4 years: two years of classes, then clinical rotations. Take USMLE Step 1 and Step 2 CK (D.O. students may take COMLEX).',
+      'Medical school lasts 4 years: classes, then clinical rotations. M.D. students take USMLE Step 1 and Step 2 CK; D.O. students, COMLEX Levels 1 and 2.',
       'In your last year, apply for residency and learn your placement in the March residency Match.',
       'Residency is paid training, 3 to 7 years depending on specialty. You take Step 3 (or COMLEX Level 3), usually during the first or second year.',
       'Apply for a state medical license (rules vary: check your state), then earn board certification in your specialty.',

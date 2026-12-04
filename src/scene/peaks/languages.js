@@ -387,7 +387,7 @@ export function buildPeak({ clock = () => new Date() } = {}) {
   for (const r of zen.rocks) P.solid(r[0], r[1], r[2], { y1: 1.5 + 1.2 });
   stand(pagoda(), 79, -17.4);
   P.block([77.1, 80.9, -19.3, -15.5], { y1: 1.5 + 12, sight: true });
-  P.exhibit({ x: 75.4, z: -14.4, label: 'the pagoda', title: 'The Swaying Pagoda', text: 'Tall wooden pagodas have stood through earthquakes for more than a thousand years. A heavy central post, the shinbashira, hangs almost free inside, and each storey sways against the next like a snake, which soaks up the shaking. The builders of the Tokyo Skytree borrowed the idea.' });
+  P.exhibit({ x: 75.4, z: -14.4, label: 'the pagoda', title: 'The Swaying Pagoda', text: 'Tall wooden pagodas have stood through earthquakes for more than a thousand years. A heavy central post, the shinbashira, hangs almost free inside, and each story sways against the next like a snake, which soaks up the shaking. The builders of the Tokyo Skytree borrowed the idea.' });
   P.exhibit({ x: 76, z: -4, label: 'the raked garden', title: 'The Dry Garden', text: 'In a dry garden the raked gravel stands for water and the rocks for islands. Monks rake the lines fresh each morning as a quiet practice. The most famous, at Ryōan-ji in Kyoto, sets fifteen stones so that from any one spot on its veranda you can never see all fifteen at once.' });
   // the stepwell before the Marigold Pavilion: stone steps down into it, garlands strung over it
   stand(stepwellDress(44, 50, 15, 29), 0, 0, 0, 1.5);

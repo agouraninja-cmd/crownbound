@@ -505,9 +505,19 @@ function programRow(ids, book) {
       if (!c) return ''; // (a degree may name a class the catalogue does not hold yet)
       const p = classProgress(book, id);
       const state = p.finished ? 'done' : p.heard || p.test?.tries ? 'begun' : '';
-      return `<span class="sc-chip ${state}" title="${esc(c.title)} — ${esc(p.word)}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
+      return `<span class="sc-chip ${state}" title="${esc(c.title)}, on ${esc(peakOf(c.campus))} — ${esc(p.word)}">${esc(c.code)}${state === 'done' ? ' ✓' : ''}</span>`;
     })
     .join('');
+}
+// a degree's classes taught on other peaks than its own, as a line: "Also on Highstrand Commons: BIO 101, CHEM 101." ('' if none)
+// (a real degree sends a student across campus; here, across the bridges — he should see where before he goes)
+function elsewhereLine(ids, home) {
+  const by = new Map();
+  for (const id of ids) {
+    const c = classById(id);
+    if (c && c.campus !== home) by.set(c.campus, [...(by.get(c.campus) ?? []), id]);
+  }
+  return [...by].map(([campus, list]) => `Also on ${esc(peakOf(campus))}: ${esc(codeRange(list))}.`).join(' ');
 }
 const finishedOf = (ids, book) => ids.filter((id) => finishedClass(book, id)).length;
 const peakOf = (c) => CAMPUSES[c]?.name ?? '';
@@ -522,7 +532,7 @@ function mineHtml(book) {
   if (!major && !minor && !field) html += `<p class="sc-blurb">${book?.track === 'gened' ? 'General education for now — no major yet.' : 'No major chosen yet.'} Any counselor can help you choose: there is one on every peak.</p>`;
   if (major) {
     const ids = degreeOf(major.id);
-    html += `<p class="sc-blurb"><span class="sc-mine">your major</span> <b>${esc(major.name)}</b> — ${finishedOf(ids, book)} of ${ids.length} classes finished, on ${esc(peakOf(major.campus))}.</p><p class="sc-chips">${programRow(ids, book)}</p>`;
+    html += `<p class="sc-blurb"><span class="sc-mine">your major</span> <b>${esc(major.name)}</b> — ${finishedOf(ids, book)} of ${ids.length} classes finished, on ${esc(peakOf(major.campus))}.${elsewhereLine(ids, major.campus) ? ` ${elsewhereLine(ids, major.campus)}` : ''}</p><p class="sc-chips">${programRow(ids, book)}</p>`;
   }
   html += `<p class="sc-blurb"><span class="sc-gened">${esc(GEN_ED.short)}</span> ${esc(GEN_ED.name)} — ${finishedOf(ge, book)} of ${ge.length} finished. ${esc(GEN_ED.about)} Taught ${esc(GEN_ED.where)}, on ${esc(peakOf('commons'))}.</p><p class="sc-chips">${programRow(ge, book)}</p>`;
   if (minor) {
@@ -557,11 +567,13 @@ function degreeHtml(m, book, { campus = m.campus } = {}) {
   if (majorById(book?.phd?.field)?.id === m.id) tags.push('your doctorate’s field');
   const careers = careersOf(m.id);
   const minor = m.kind === 'professional' ? [] : minorOf(m.id); // (the J.D. is no one's minor: counselorTalk.js)
+  const also = elsewhereLine(ids, m.campus);
   return `<div class="sc-degree${tags.length ? ' mine' : ''}">
       <h4 class="sc-dept">${esc(m.name)}${m.kind === 'professional' ? ' <span class="sc-gened">professional doctorate</span>' : ''}${tags.map((t) => ` <span class="sc-mine">${esc(t)}</span>`).join('')}</h4>
       <p class="sc-blurb">${esc(m.about)} ${m.campus !== campus ? `Taught on ${esc(peakOf(m.campus))}.` : `Taught in ${esc(m.hall)}.`}</p>
       <p class="sc-chips">${programRow(ids, book)}</p>
       <span class="sc-meta">${finishedOf(ids, book)} of ${ids.length} finished · plus general education${minor.length ? ` · as a minor: ${esc(codeRange(minor))}` : ''}</span>
+      ${also ? `<span class="sc-meta">${also}</span>` : ''}
       ${careers.length ? `<span class="sc-meta sc-careers">Careers: ${esc(careers.join(' · '))}</span>` : ''}
     </div>`;
 }

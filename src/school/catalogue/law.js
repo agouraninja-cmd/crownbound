@@ -346,7 +346,7 @@ export const PATHS = [
     'Practice for years and earn a name for skill and fairness. Many states require five to ten years as a lawyer before you may sit on a trial court.',
     'Learn how your state picks its judges: election by the voters, appointment by the governor, or a merit commission followed by a retention vote.',
     'Many judges start lower — as a magistrate, an administrative law judge or a part-time municipal judge — and move up from there.',
-    'Federal judges are nominated by the President and confirmed by the Senate. District, appeals and Supreme Court judges then serve for life.',
+    'Federal district, appeals and Supreme Court judges are nominated by the President, confirmed by the Senate, and then serve for life.',
     'New judges go to judicial school: the National Judicial College teaches state judges, and the Federal Judicial Center federal ones.',
     'On the bench you follow a code of judicial conduct: stay impartial, step aside from any case you have a stake in, and give up practicing law.',
   ] },

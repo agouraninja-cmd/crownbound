@@ -854,7 +854,7 @@ export const PATHS = [
   { id: 'proficiency', title: 'How to become certified in a language',
     steps: [
       'Know the clock: the U.S. Foreign Service Institute plans about 1,100 class hours for Russian or Hindi, and about 2,200 for Japanese, Chinese, Korean or Arabic.',
-      'Japanese: the JLPT has five levels, N5 (easiest) to N1, and tests reading and listening. Employers in Japan often ask for N2. It is mostly given in December.',
+      'Japanese: the JLPT has five levels, N5 (easiest) to N1, and tests reading and listening. Employers in Japan often ask for N2. It is held in July and December.',
       'Chinese: the HSK is moving from six levels to nine, and a separate test, the HSKK, covers speaking. Universities in China often ask for level 4 or 5.',
       'Korean: TOPIK I covers levels 1 and 2, TOPIK II levels 3 to 6, set by your score. Korean universities usually ask for level 3 or more. Scores last two years.',
       'Russian: the TORFL has six levels and tests speaking and writing too. Its First Level (B1) is the usual bar for entering a Russian university.',

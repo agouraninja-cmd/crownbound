@@ -387,6 +387,22 @@ export function loadState() {
   return { messages };
 }
 
+// The game left open past midnight (a class, a show, a tab left up): the new day is
+// turned as a load would turn it — yesterday's deeds come down and what was set
+// ahead for today goes up (its reminders and its lock with it), the stamina, the
+// streak's fire, the week, the month. Returns the day's words, or null while it is
+// still the day the save last turned (counters.date, rollover's own mark).
+export function turnTheDay() {
+  if (!state || state.counters.date === todayStr()) return null;
+  const messages = rollover();
+  state.lastPlayedAt = new Date().toISOString();
+  save();
+  emit('day');
+  emit('stamina');
+  emit('farm');
+  return messages;
+}
+
 // ---------- the opening ----------
 
 // A save begun from nothing owes its player the opening (src/ui/intro.js: the

@@ -54,7 +54,7 @@ import { inClass, speakingNow, notebookOpen, classHoldsKeys, classRoaming, class
 import * as CATALOGUE from './school/catalogue.js';
 const { COUNSELOR } = CATALOGUE;
 import { dealerTalk, DEALER } from './folk/dealerTalk.js';
-import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers } from './state/state.js';
+import { whereAmI, setWhereAmI, wherePeak, spendCoins, addCoins, ownsHorse, horseName, buyHorse, postDaily, completeDaily, dailyDeeds, metProfessor, school, STAT_NAMES, addPaper, papers, turnTheDay } from './state/state.js';
 import { chooseByBlimp, chooserShown, flight as blimpFlight, crossingCard, peakName, peakPlain } from './ui/peaksmap.js';
 
 const { messages: bootMessages } = loadState();
@@ -362,12 +362,12 @@ function retireForTheNight() {
 }
 
 // up from the cot: today's deed, posted from bed, refills the pool
-function wakeFromRest() {
+function wakeFromRest(line = 'The deed is done — your strength comes flooding back. Up you get!') {
   resting = false;
   document.body.classList.remove('abed');
   setRestVisible(false);
   player.respawn(world.wakeSpot.x, world.wakeSpot.z); // on his feet beside the cot
-  toast('The deed is done — your strength comes flooding back. Up you get!', 'gold');
+  toast(line, 'gold');
   if (!isPanelOpen()) player.setEnabled(true); // else when the board closes
 }
 
@@ -394,6 +394,8 @@ function rouse() {
 onChange((reason) => {
   if (reason === 'stamina' && staminaSpent() && !abed()) spentPending = true;
   if (reason === 'quests' && resting && !staminaSpent()) wakeFromRest();
+  // (abed, spent, with the game left open past midnight: the new day is his — turnTheDay)
+  if (reason === 'day' && resting && !staminaSpent()) wakeFromRest('A new day — your strength is back. Up you get!');
 });
 
 // E hurries the walk home
@@ -3251,6 +3253,9 @@ function liftLock(why) {
 }
 
 function checkDeedTime() {
+  // (the game left open past midnight — a class, a show: the new day is turned here, as a load turns it,
+  // so what was set ahead for today is on the board and its reminders and its lock come)
+  for (const m of turnTheDay() ?? []) toast(m.text, m.style);
   if (lockMode === 'off') {
     if (deedLock) liftLock('off');
     return;
